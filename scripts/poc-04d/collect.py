@@ -222,6 +222,115 @@ def _normalize_text(parts):
     return "\n".join(out).strip()
 
 
+# Some pages render collapsed sections (accordions) on the client: the HTML has empty hidden regions and the
+# section content exists only in the embedded Next.js flight payload (self.__next_f.push([1,"..."])).
+# The payload is data: it is only parsed as JSON and walked, never executed.
+_RSC_PUSH_RE = re.compile(r"self\.__next_f\.push\((\[.*?\])\)\s*</script>", re.S)
+_RSC_ROW_RE = re.compile(r"^([0-9a-f]+):([\[{\"].*)$")
+_RSC_REF_RE = re.compile(r"^\$L([0-9a-f]+)$")
+_RSC_BLOCK = {"p", "li", "ul", "ol", "br", "h1", "h2", "h3", "h4", "h5", "pre", "div", "tr", "blockquote"}
+_RSC_MAX_DEPTH = 100
+
+
+def _rsc_rows(html):
+    chunks = []
+    for m in _RSC_PUSH_RE.finditer(html):
+        try:
+            arr = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if isinstance(arr, list) and len(arr) == 2 and arr[0] == 1 and isinstance(arr[1], str):
+            chunks.append(arr[1])
+    rows = {}
+    for line in "".join(chunks).split("\n"):
+        m = _RSC_ROW_RE.match(line)
+        if not m:
+            continue
+        try:
+            rows[m.group(1)] = json.loads(m.group(2))
+        except ValueError:
+            continue
+    return rows
+
+
+def _rsc_is_element(node):
+    return isinstance(node, list) and len(node) == 4 and node[0] == "$" and isinstance(node[1], str) and isinstance(node[3], dict)
+
+
+def _rsc_find_body(node, depth=0):
+    """First element that is a div whose class list contains 'changelog' (same rule as the DOM parser)."""
+    if depth > _RSC_MAX_DEPTH:
+        return None
+    if _rsc_is_element(node):
+        props = node[3]
+        if node[1] == "div" and "changelog" in str(props.get("className", "")).split():
+            return node
+        return _rsc_find_body(props.get("children"), depth + 1)
+    if isinstance(node, list):
+        for x in node:
+            found = _rsc_find_body(x, depth + 1)
+            if found is not None:
+                return found
+    return None
+
+
+def _rsc_render(node, rows, parts, active, depth=0):
+    if depth > _RSC_MAX_DEPTH:
+        return
+    if isinstance(node, str):
+        m = _RSC_REF_RE.match(node)
+        if m:
+            rid = m.group(1)
+            if rid in rows and rid not in active:
+                active.add(rid)
+                _rsc_render(rows[rid], rows, parts, active, depth + 1)
+                active.discard(rid)
+        elif not node.startswith("$"):
+            parts.append(node)
+        return
+    if _rsc_is_element(node):
+        tag, props = node[1], node[3]
+        if tag in ("script", "style"):
+            return
+        block = tag in _RSC_BLOCK
+        if tag.startswith("$") and isinstance(props.get("title"), str):
+            parts.extend(["\n", props["title"], "\n"])  # collapsible section: its title is the section heading
+            block = True
+        if block:
+            parts.append("\n")
+        if tag == "li":
+            parts.append("- ")
+        _rsc_render(props.get("children"), rows, parts, active, depth + 1)
+        if block:
+            parts.append("\n")
+        return
+    if isinstance(node, list):
+        for x in node:
+            _rsc_render(x, rows, parts, active, depth + 1)
+
+
+def _rsc_changelog_text(html):
+    """Body text of the changelog article from the embedded payload, or None when it is absent or unusable."""
+    rows = _rsc_rows(html)
+    for row in rows.values():
+        body = _rsc_find_body(row)
+        if body is not None:
+            parts = []
+            _rsc_render(body[3].get("children"), rows, parts, set())
+            return _normalize_text(parts) or None
+    return None
+
+
+def _empty_collapsed_regions(html):
+    """Count hidden, empty role=region containers: content that a server-rendered DOM walk cannot see."""
+    n = 0
+    for m in re.finditer(r"<div\b([^>]*)></div>", html):
+        attrs = m.group(1)
+        if 'role="region"' in attrs and re.search(r"\shidden(?:=|\s|$)", attrs):
+            n += 1
+    return n
+
+
 def parse_kiro_changelog(html, registry):
     """Extract structured fields from a Kiro changelog page. Raises CollectError."""
     p = _KiroParser()
@@ -239,6 +348,19 @@ def parse_kiro_changelog(html, registry):
     if not text:
         raise CollectError("missing_required_element", "no changelog body (div.changelog) text")
     warnings = []
+    empty_regions = _empty_collapsed_regions(html)
+    rsc_text = _rsc_changelog_text(html) if empty_regions else None
+    if rsc_text:
+        # Use the payload body only if every line of the DOM body is contained in it (consistency check).
+        flat = " ".join(rsc_text.split())
+        if all(" ".join(ln.split()) in flat for ln in text.split("\n") if ln.strip()):
+            text = rsc_text
+            warnings.append("body_from_embedded_payload")
+        else:
+            warnings.append("embedded_payload_differs_from_dom")
+            rsc_text = None
+    if empty_regions and not rsc_text:
+        warnings.append("collapsed_sections_without_content:%d" % empty_regions)
     published = None
     raw_time = " ".join("".join(p.time_parts).split())
     if p.time_attr:

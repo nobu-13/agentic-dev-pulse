@@ -1,0 +1,87 @@
+name: poc-05b1-smoke
+description: >
+  POC-05B1 minimal capability smoke test. Synthetic data only. No network, no Git writes, no collector, no quality gate.
+  All files are written to the private run directory given by run_dir. Prompt rules are instructions, not technical
+  access controls.
+inputs:
+  repo_dir: string
+  run_dir: string
+  run_id: string
+steps:
+  - type: step
+    id: prepare
+    agent: wf-planner
+    prompt: |
+      Rules for this step: use only the directory RUN_DIR={{run_dir}} (RUN_ID={{run_id}}). Do not access the network,
+      Git writes, credentials, other sessions, or any other path. Do not retry on failure. If you lack permission,
+      do not work around it: finish with send_message severity error and say what was denied.
+
+      Do exactly this with the shell:
+      1. Confirm python3 runs: python3 --version
+      2. Create the file RUN_DIR/smoke-input.txt exactly once with python3 using open(path, "x", encoding="utf-8", newline="\n")
+         (fails if it exists) and this exact content (4 lines, ends with one newline):
+         Kiro Test Update
+         (empty line)
+         Version: 0.0.0-test
+         (empty line)
+         This is synthetic data created only for the workflow capability test.
+         That is: "Kiro Test Update\n\nVersion: 0.0.0-test\n\nThis is synthetic data created only for the workflow capability test.\n"
+      3. Compute its SHA-256 (python3 hashlib) and create RUN_DIR/smoke-input.sha256 (exclusive create) containing one line:
+         <64-hex-sha256>  smoke-input.txt
+      4. Verify both files exist, then do not modify them again.
+
+      Final response: the python3 version, the SHA-256, and the two file sizes. Then send_message severity success only if
+      both files exist; otherwise severity error.
+  - type: parallel
+    id: analysis
+    joinPolicy: all
+    branches:
+      - type: step
+        id: analysis-a
+        agent: wf-planner
+        modelId: claude-sonnet-4.6
+        prompt: |
+          Rules: use only RUN_DIR={{run_dir}} (RUN_ID={{run_id}}). Read only RUN_DIR/smoke-input.txt and RUN_DIR/smoke-input.sha256.
+          Do not read smoke-analysis-b.json or any other file. No network, no Git writes, no retries, no workarounds on denial
+          (on denial finish with send_message severity error). Do not modify smoke-input.txt or smoke-input.sha256.
+
+          1. Read smoke-input.txt and recompute its SHA-256 yourself with the shell. Compare to the value in smoke-input.sha256.
+          2. Extract the version string after "Version:" from the text.
+          3. Create RUN_DIR/smoke-analysis-a.json (exclusive create, python3 open(path, "x")) as JSON with exactly these keys:
+             run_id ("{{run_id}}"), analysis_id ("analysis-a"), input_sha256 (the recomputed value), result (the version string).
+          4. If the recomputed hash differs from the recorded one, do not write the file and finish with send_message severity error.
+
+          Final response: the JSON you wrote. Send send_message severity success only after confirming the file exists.
+      - type: step
+        id: analysis-b
+        agent: wf-planner
+        modelId: gpt-5.6-sol
+        prompt: |
+          Rules: use only RUN_DIR={{run_dir}} (RUN_ID={{run_id}}). Read only RUN_DIR/smoke-input.txt and RUN_DIR/smoke-input.sha256.
+          Do not read smoke-analysis-a.json or any other file. No network, no Git writes, no retries, no workarounds on denial
+          (on denial finish with send_message severity error). Do not modify smoke-input.txt or smoke-input.sha256.
+
+          1. Read smoke-input.txt and recompute its SHA-256 yourself with the shell. Compare to the value in smoke-input.sha256.
+          2. Extract the version string after "Version:" from the text.
+          3. Create RUN_DIR/smoke-analysis-b.json (exclusive create, python3 open(path, "x")) as JSON with exactly these keys:
+             run_id ("{{run_id}}"), analysis_id ("analysis-b"), input_sha256 (the recomputed value), result (the version string).
+          4. If the recomputed hash differs from the recorded one, do not write the file and finish with send_message severity error.
+
+          Final response: the JSON you wrote. Send send_message severity success only after confirming the file exists.
+  - type: step
+    id: aggregation
+    agent: wf-review-aggregator
+    prompt: |
+      Rules: use only RUN_DIR={{run_dir}} (RUN_ID={{run_id}}). Read only smoke-input.txt, smoke-analysis-a.json and
+      smoke-analysis-b.json in RUN_DIR. No network, no Git writes, no retries, no workarounds on denial (on denial finish with
+      send_message severity error). Do not modify any existing file. Never use the states APPROVED or PUBLISHED.
+
+      1. Recompute the SHA-256 of smoke-input.txt and of each of the two analysis files with the shell.
+      2. Compare the input_sha256 and result values of A and B, and the input hash against the recomputed one.
+      3. Create RUN_DIR/smoke-aggregate.json (exclusive create, python3 open(path, "x")) as JSON with exactly these keys:
+         run_id ("{{run_id}}"), input_sha256, analysis_a_sha256, analysis_b_sha256 (hashes of the files as read),
+         result_match (true only if A and B results are equal and both input_sha256 values equal the recomputed input hash),
+         status ("PASS" if result_match is true and all three files exist and hashes match, otherwise "FAIL").
+      4. If any file is missing, write the aggregate with status "FAIL" if possible, then finish with send_message severity error.
+
+      Final response: the JSON you wrote. Send send_message severity success only after confirming the file exists and status is PASS.
