@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-update-record-v1",
+  "title": "Agentic Dev Pulse - Update Record v1 (POC-04D)",
+  "description": "One record per update. Product category and change type are separate attributes. Required fields grow with analysis_level (1 Archived, 2 Summarized, 3 Analyzed, 4 Cross-checked). pipeline_stage (set by scripts/AI) and review_status (REVIEW_REQUIRED/VALIDATION_FAILED by gate/AI; APPROVED/PUBLISHED only with a human approval/publication record) are separate attributes. Category values are validated against scripts/poc-04d/registry.json so categories can be added without schema changes.",
+  "type": "object",
+  "required": [
+    "schema_version", "update_id", "product", "primary_category", "related_categories",
+    "title", "version", "release_status", "published_date", "updated_date", "retrieved_at",
+    "source_url", "source_type", "source_metadata", "content_sha256",
+    "evidence_references", "analysis_level", "pipeline_stage", "review_status", "discussion"
+  ],
+  "properties": {
+    "schema_version": { "const": "adp-update-record/v1" },
+    "update_id": { "$ref": "#/definitions/update_id" },
+    "product": { "type": "string", "minLength": 1 },
+    "primary_category": { "type": ["string", "null"], "description": "null = unclassified. Unclassified updates still belong to the product-wide view. 'General' is a real category, distinct from product-wide." },
+    "related_categories": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "change_types": { "type": "array", "items": { "type": "string", "enum": ["new_feature", "improvement", "fix", "security", "breaking", "deprecation", "docs", "other"] } },
+    "title": { "type": "string", "minLength": 1 },
+    "version": { "type": ["string", "null"] },
+    "release_status": { "type": "string", "enum": ["stable", "prerelease", "draft", "unknown"] },
+    "published_date": { "$ref": "#/definitions/date_info" },
+    "updated_date": { "$ref": "#/definitions/date_info" },
+    "retrieved_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "source_url": { "type": "string", "pattern": "^https?://" },
+    "source_type": { "type": "string", "enum": ["changelog_page", "github_release", "blog_post", "github_repo", "other"] },
+    "source_metadata": {
+      "type": "object",
+      "properties": {
+        "canonical_url": { "type": ["string", "null"] },
+        "etag": { "type": ["string", "null"] },
+        "last_modified": { "type": ["string", "null"], "description": "HTTP Last-Modified header. Not the article update date." },
+        "related_prs": { "type": "array", "items": { "type": "string", "pattern": "^\\d+$" } },
+        "source_commit": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "summary_ja": { "type": "string", "minLength": 1 },
+    "summary_en": { "type": "string", "minLength": 1 },
+    "changes": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/claim" } },
+    "technical_impact": { "type": "array", "items": { "$ref": "#/definitions/claim" } },
+    "security_considerations": { "type": "array", "items": { "$ref": "#/definitions/claim" } },
+    "compatibility_considerations": { "type": "array", "items": { "$ref": "#/definitions/claim" } },
+    "known_limitations": { "type": "array", "items": { "$ref": "#/definitions/claim" } },
+    "unknowns": { "type": "array", "items": { "$ref": "#/definitions/claim" } },
+    "flagged_claims": {
+      "type": "array",
+      "description": "Claims found UNSUPPORTED or CONTRADICTED during analysis/cross-check. Counted once per dedupe_key. Never part of published claim arrays.",
+      "items": { "$ref": "#/definitions/claim" }
+    },
+    "evidence_references": { "type": "array", "items": { "$ref": "#/definitions/evidence_reference" } },
+    "analysis_level": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "pipeline_stage": { "type": "string", "enum": ["COLLECTED", "ANALYZED", "CROSS_CHECKED"] },
+    "review_status": { "type": "string", "enum": ["REVIEW_REQUIRED", "VALIDATION_FAILED", "APPROVED", "PUBLISHED"] },
+    "approval": {
+      "type": "object",
+      "required": ["approved_by", "approved_at", "approval_ref"],
+      "properties": {
+        "approved_by": { "type": "string", "minLength": 1 },
+        "approved_at": { "type": "string", "minLength": 1 },
+        "approval_ref": { "type": "string", "minLength": 1, "description": "e.g. merged PR URL or merge commit. Recorded by the human gate outside the workflow." }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "required": ["published_at", "deployment_ref"],
+      "properties": {
+        "published_at": { "type": "string", "minLength": 1 },
+        "deployment_ref": { "type": "string", "minLength": 1, "description": "e.g. GitHub Actions run URL of a successful Pages deployment." }
+      }
+    },
+    "discussion": {
+      "type": "object",
+      "required": ["key", "discussion_id"],
+      "properties": {
+        "key": { "$ref": "#/definitions/update_id", "description": "Stable association key. Equals update_id. One Discussion for ja and en." },
+        "discussion_id": { "type": ["string", "null"], "description": "null until a real Discussion exists. Never invented by AI." },
+        "url": { "type": ["string", "null"] }
+      }
+    },
+    "cross_check": {
+      "type": "object",
+      "required": ["dual_analysis_complete", "analysis_a_sha256", "analysis_b_sha256", "human_review_items"],
+      "properties": {
+        "dual_analysis_complete": { "type": "boolean" },
+        "analysis_a_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "analysis_b_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "agreements": { "type": "array" },
+        "disagreements": { "type": "array" },
+        "human_review_items": { "type": "array" }
+      }
+    },
+    "run_id": { "type": "string", "pattern": "^\\d{8}T\\d{6}Z-[0-9a-f]{8}$" },
+    "analysis_id": { "type": "string", "enum": ["analysis-a", "analysis-b", "aggregate"] },
+    "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "model_claim": { "type": ["string", "null"], "description": "Self-reported by the agent. Not evidence of the executed model." }
+  },
+  "allOf": [
+    { "if": { "required": ["analysis_level"], "properties": { "analysis_level": { "minimum": 2 } } },
+      "then": { "required": ["summary_ja", "summary_en", "change_types", "changes"] } },
+    { "if": { "required": ["analysis_level"], "properties": { "analysis_level": { "minimum": 3 } } },
+      "then": { "required": ["technical_impact", "security_considerations", "compatibility_considerations", "known_limitations", "unknowns"] } },
+    { "if": { "required": ["analysis_level"], "properties": { "analysis_level": { "minimum": 4 } } },
+      "then": { "required": ["cross_check"] } },
+    { "if": { "required": ["review_status"], "properties": { "review_status": { "enum": ["APPROVED", "PUBLISHED"] } } },
+      "then": { "required": ["approval"] } },
+    { "if": { "required": ["review_status"], "properties": { "review_status": { "const": "PUBLISHED" } } },
+      "then": { "required": ["publication"] } }
+  ],
+  "definitions": {
+    "update_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$",
+      "description": "Derived from product + source kind + canonical source key (URL path or release tag). Never from title, body or hash, so edits keep the same ID."
+    },
+    "date_info": {
+      "type": ["object", "null"],
+      "required": ["value", "precision", "source"],
+      "properties": {
+        "value": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$" },
+        "precision": { "type": "string", "enum": ["day", "second"] },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": ["claim_id", "type", "text_ja", "text_en"],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN", "UNSUPPORTED", "CONTRADICTED"] },
+        "text_ja": { "type": "string", "minLength": 1 },
+        "text_en": { "type": "string", "minLength": 1 },
+        "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "basis": { "type": "string", "description": "Required for INFERENCE: what it rests on and what is assumed." },
+        "dedupe_key": { "type": "string", "description": "Same inference/issue stated twice shares one key and is counted once." }
+      }
+    },
+    "evidence_reference": {
+      "type": "object",
+      "required": ["ref_id", "update_id", "locator"],
+      "properties": {
+        "ref_id": { "type": "string", "minLength": 1 },
+        "update_id": { "$ref": "#/definitions/update_id" },
+        "locator": { "type": "string", "minLength": 1, "description": "'text' for a quoted excerpt, or 'metadata:<field>' for a collected field." },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Minimal verbatim quote; must occur in the private source text." },
+        "url": { "type": "string" }
+      }
+    }
+  }
+}
