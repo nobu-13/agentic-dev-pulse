@@ -1,8 +1,9 @@
 # POC-04D test run (raw output)
-date_utc: 2026-12-07T08:23:28Z
+date_utc: 2026-12-07T09:23:31Z
 python: Python 3.11.15
 command: python3 -W ignore::ResourceWarning -m unittest discover -v -s scripts/poc-04d/tests
 network: tests use a local 127.0.0.1 HTTP server and synthetic data only
+note: after PR #2 review remediation (metadata integrity + artifact path boundary). Without -W ignore, one ResourceWarning (unclosed socket from the stdlib test HTTP server) appears; not fixed (out of scope).
 -----
 test_bad_releases_rejected (test_collect.GithubRelease.test_bad_releases_rejected) ... ok
 test_http_metadata_kept_separate_from_dates (test_collect.GithubRelease.test_http_metadata_kept_separate_from_dates) ... ok
@@ -28,6 +29,19 @@ test_public_summary_has_no_text_or_raw_body (test_collect.RunDir.test_public_sum
 test_run_id_collision_and_format (test_collect.RunDir.test_run_id_collision_and_format) ... ok
 test_run_root_inside_git_repo_refused (test_collect.RunDir.test_run_root_inside_git_repo_refused) ... ok
 test_update_id_ignores_title_and_body (test_collect.RunDir.test_update_id_ignores_title_and_body) ... ok
+test_analysis_and_aggregate_symlinks_rejected_and_not_read (test_gate.ArtifactBoundary.test_analysis_and_aggregate_symlinks_rejected_and_not_read) ... ok
+test_boundary_violation_exit_code_is_nonzero (test_gate.ArtifactBoundary.test_boundary_violation_exit_code_is_nonzero) ... ok
+test_hashed_inventory_never_follows_symlinks_outside (test_gate.ArtifactBoundary.test_hashed_inventory_never_follows_symlinks_outside) ... ok
+test_manifest_symlink_rejected_and_not_read (test_gate.ArtifactBoundary.test_manifest_symlink_rejected_and_not_read) ... ok
+test_normal_run_has_no_path_findings (test_gate.ArtifactBoundary.test_normal_run_has_no_path_findings) ... ok
+test_raw_directory_symlinked_outside_rejected (test_gate.ArtifactBoundary.test_raw_directory_symlinked_outside_rejected) ... ok
+test_raw_file_absolute_path_rejected_and_not_read (test_gate.ArtifactBoundary.test_raw_file_absolute_path_rejected_and_not_read) ... ok
+test_raw_file_must_be_the_expected_path (test_gate.ArtifactBoundary.test_raw_file_must_be_the_expected_path) ... ok
+test_raw_file_outside_run_dir_rejected (test_gate.ArtifactBoundary.test_raw_file_outside_run_dir_rejected) ... ok
+test_raw_file_symlink_to_outside_rejected_and_not_read (test_gate.ArtifactBoundary.test_raw_file_symlink_to_outside_rejected_and_not_read) ... ok
+test_raw_file_wrong_type_rejected (test_gate.ArtifactBoundary.test_raw_file_wrong_type_rejected) ... ok
+test_source_file_symlink_rejected_and_not_read (test_gate.ArtifactBoundary.test_source_file_symlink_rejected_and_not_read) ... ok
+test_symlinked_directory_in_run_dir_rejected (test_gate.ArtifactBoundary.test_symlinked_directory_in_run_dir_rejected) ... ok
 test_exit_codes_and_validation_json_written_by_script (test_gate.Cli.test_exit_codes_and_validation_json_written_by_script) ... ok
 test_missing_run_dir_fails (test_gate.Cli.test_missing_run_dir_fails) ... ok
 test_usage_error_exit_code (test_gate.Cli.test_usage_error_exit_code) ... ok
@@ -71,6 +85,20 @@ test_partial_collection_fails (test_gate.Integrity.test_partial_collection_fails
 test_raw_response_tampering (test_gate.Integrity.test_raw_response_tampering) ... ok
 test_reused_older_artifact_by_mtime (test_gate.Integrity.test_reused_older_artifact_by_mtime) ... ok
 test_source_tampering_changes_hash_checks (test_gate.Integrity.test_source_tampering_changes_hash_checks) ... ok
+test_other_source_metadata_differs (test_gate.MetadataIntegrity.test_other_source_metadata_differs) ... ok
+test_primary_category_differs_even_if_valid_in_registry (test_gate.MetadataIntegrity.test_primary_category_differs_even_if_valid_in_registry) ... ok
+test_published_date_cannot_be_dropped (test_gate.MetadataIntegrity.test_published_date_cannot_be_dropped) ... ok
+test_published_date_differs (test_gate.MetadataIntegrity.test_published_date_differs) ... ok
+test_related_categories_differ_even_if_valid_in_registry (test_gate.MetadataIntegrity.test_related_categories_differ_even_if_valid_in_registry) ... ok
+test_release_status_differs (test_gate.MetadataIntegrity.test_release_status_differs) ... ok
+test_retrieved_at_differs (test_gate.MetadataIntegrity.test_retrieved_at_differs) ... ok
+test_source_commit_differs (test_gate.MetadataIntegrity.test_source_commit_differs) ... ok
+test_source_type_differs (test_gate.MetadataIntegrity.test_source_type_differs) ... ok
+test_title_differs (test_gate.MetadataIntegrity.test_title_differs) ... ok
+test_unmodified_analysis_passes_and_inference_is_still_allowed (test_gate.MetadataIntegrity.test_unmodified_analysis_passes_and_inference_is_still_allowed) ... ok
+test_updated_date_cannot_be_invented_when_source_is_null (test_gate.MetadataIntegrity.test_updated_date_cannot_be_invented_when_source_is_null) ... ok
+test_version_differs (test_gate.MetadataIntegrity.test_version_differs) ... ok
+test_null_category_stays_null (test_gate.MetadataIntegrityUnclassified.test_null_category_stays_null) ... ok
 test_update_appears_in_each_related_category_with_one_record (test_gate.MultiCategory.test_update_appears_in_each_related_category_with_one_record) ... ok
 test_collected_stage_passes (test_gate.Positive.test_collected_stage_passes) ... ok
 test_dual_passes_and_never_recommends_approval (test_gate.Positive.test_dual_passes_and_never_recommends_approval) ... ok
@@ -91,7 +119,7 @@ test_single_model_variant_has_no_model_and_no_aggregation (test_workflow_static.
 test_templates_use_only_declared_inputs (test_workflow_static.WorkflowStatic.test_templates_use_only_declared_inputs) ... ok
 
 ----------------------------------------------------------------------
-Ran 85 tests in 2.486s
+Ran 112 tests in 3.127s
 
 OK
 exit_code: 0

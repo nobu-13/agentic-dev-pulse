@@ -420,6 +420,233 @@ class MultiCategory(GateBase):
         self.assertEqual([u["update_id"] for u in C.select_view(updates, "category", ("Kiro", "General"))], [])
 
 
+class MetadataIntegrity(GateBase):
+    """Collected values are authoritative: an analysis may not change or invent them."""
+
+    def uid(self, prefix):
+        return [u for u in self.uids if u.startswith(prefix)][0]
+
+    def assert_field_rejected(self, prefix, field, fn):
+        self.build("dual")
+        u = self.uid(prefix)
+        self.edit("analysis-a-%s.json" % u, fn)
+        self.edit("aggregate-%s.json" % u, lambda g: g["cross_check"].update(analysis_a_sha256=C.sha256_file(self.p("analysis-a-%s.json" % u))))
+        rep = self.gate()
+        self.assertRejected(rep, "record.metadata.%s" % field)
+        self.assertNotIn("record.schema", rep["failed_checks"])  # the edit is schema-valid: only the metadata check can catch it
+
+    def test_title_differs(self):
+        self.assert_field_rejected("kiro", "title", lambda o: o.update(title="A different title"))
+
+    def test_version_differs(self):
+        self.assert_field_rejected("kiro", "version", lambda o: o.update(version="1.0.0"))
+
+    def test_published_date_differs(self):
+        self.assert_field_rejected("kiro", "published_date", lambda o: o.update(
+            published_date={"value": "2020-01-01", "precision": "day", "source": "html:article>time(text)"}))
+
+    def test_published_date_cannot_be_dropped(self):
+        self.assert_field_rejected("aidlc", "published_date", lambda o: o.update(published_date=None))
+
+    def test_updated_date_cannot_be_invented_when_source_is_null(self):
+        self.assert_field_rejected("kiro", "updated_date", lambda o: o.update(
+            updated_date={"value": "2027-01-01", "precision": "day", "source": "analysis"}))
+
+    def test_release_status_differs(self):
+        self.assert_field_rejected("aidlc", "release_status", lambda o: o.update(release_status="stable"))
+
+    def test_primary_category_differs_even_if_valid_in_registry(self):
+        self.assert_field_rejected("kiro", "primary_category", lambda o: o.update(primary_category="IDE"))
+
+    def test_related_categories_differ_even_if_valid_in_registry(self):
+        self.assert_field_rejected("kiro", "related_categories", lambda o: o.update(related_categories=["IDE"]))
+
+    def test_source_commit_differs(self):
+        def f(o):
+            o["source_metadata"]["source_commit"] = "b" * 40
+        self.assert_field_rejected("aidlc", "source_commit", f)
+
+    def test_source_type_differs(self):
+        self.assert_field_rejected("kiro", "source_type", lambda o: o.update(source_type="blog_post"))
+
+    def test_retrieved_at_differs(self):
+        self.assert_field_rejected("kiro", "retrieved_at", lambda o: o.update(retrieved_at="2020-01-01T00:00:00Z"))
+
+    def test_other_source_metadata_differs(self):
+        def f(o):
+            o["source_metadata"]["etag"] = '"forged"'
+        self.assert_field_rejected("kiro", "source_metadata", f)
+
+    def test_unmodified_analysis_passes_and_inference_is_still_allowed(self):
+        self.build("dual")
+        rep = self.gate()
+        self.assertEqual(rep["overall"], "PASSED")
+        self.assertFalse([c for c in rep["checks"] if c["id"].startswith("record.metadata") and c["result"] != "PASSED"])
+        self.assertTrue(any(c["id"] == "claim.inference_basis" for c in rep["checks"]))
+
+
+class MetadataIntegrityUnclassified(GateBase):
+    cats = None
+
+    def test_null_category_stays_null(self):
+        self.build("dual")
+        kiro = [u for u in self.uids if u.startswith("kiro")][0]
+        self.edit("analysis-a-%s.json" % kiro, lambda o: o.update(primary_category="CLI"))
+        self.assertRejected(self.gate(), "record.metadata.primary_category")
+
+
+class Spy:
+    """Records every path the gate hashes or parses, so tests can prove an outside file was never read."""
+
+    def __enter__(self):
+        self.seen = set()
+        self.o_hash, self.o_read = C.sha256_file, C.read_json
+
+        def note(p):
+            self.seen.add(os.path.realpath(p))
+            self.seen.add(os.path.abspath(p))
+
+        def h(p):
+            note(p)
+            return self.o_hash(p)
+
+        def r(p):
+            note(p)
+            return self.o_read(p)
+        C.sha256_file, C.read_json = h, r
+        return self
+
+    def __exit__(self, *a):
+        C.sha256_file, C.read_json = self.o_hash, self.o_read
+
+
+class ArtifactBoundary(GateBase):
+    def setUp(self):
+        super().setUp()
+        self.outside_dir = os.path.join(self.work, "outside")
+        os.makedirs(self.outside_dir)
+        self.outside = os.path.join(self.outside_dir, "outside.json")
+        with open(self.outside, "w") as f:
+            f.write('{"synthetic": "harmless"}')
+
+    def gate_spy(self, **kw):
+        with Spy() as spy:
+            rep = self.gate(**kw)
+        self.assertNotIn(os.path.realpath(self.outside), spy.seen, "gate read a file outside the run directory")
+        return rep
+
+    def set_raw_file(self, value, uid=None):
+        uid = uid or self.uids[0]
+
+        def f(o):
+            for e in o["sources"]:
+                if e["update_id"] == uid:
+                    e["raw_file"] = value
+        self.edit("run.json", f)
+
+    def test_normal_run_has_no_path_findings(self):
+        self.build("dual")
+        rep = self.gate_spy()
+        self.assertEqual(rep["overall"], "PASSED")
+        self.assertFalse([c for c in rep["checks"] if c["id"].startswith("path.") and c["result"] != "PASSED"])
+
+    def test_raw_file_absolute_path_rejected_and_not_read(self):
+        self.set_raw_file(self.outside)
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.boundary")
+        self.assertNotIn(("source.raw_sha256", self.uids[0]), [(c["id"], c["update_id"]) for c in rep["checks"]])
+
+    def test_raw_file_outside_run_dir_rejected(self):
+        for value in ("../outside/outside.json", "raw/../../outside/outside.json", "./raw/x", "raw//x", ""):
+            with self.subTest(value):
+                self.set_raw_file(value)
+                rep = self.gate_spy(stage="collected", expected=None)
+                self.assertRejected(rep, "path.boundary")
+
+    def test_raw_file_must_be_the_expected_path(self):
+        self.set_raw_file("run.json")  # inside the run dir, but not this update's raw file
+        self.assertRejected(self.gate_spy(stage="collected", expected=None), "path.boundary")
+        self.set_raw_file("raw/%s.raw" % self.uids[1])
+        self.assertRejected(self.gate_spy(stage="collected", expected=None), "path.boundary")
+
+    def test_raw_file_wrong_type_rejected(self):
+        self.set_raw_file(None)
+        self.assertRejected(self.gate_spy(stage="collected", expected=None), "path.boundary")
+
+    def test_raw_file_symlink_to_outside_rejected_and_not_read(self):
+        u = self.uids[0]
+        raw = self.p("raw/%s.raw" % u)
+        os.chmod(raw, 0o600)
+        os.remove(raw)
+        os.symlink(self.outside, raw)
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.boundary")
+        self.assertRejected(rep, "path.symlink")
+
+    def test_raw_directory_symlinked_outside_rejected(self):
+        u = self.uids[0]
+        shutil_rmtree(self.p("raw"))
+        with open(os.path.join(self.outside_dir, "%s.raw" % u), "w") as f:
+            f.write("synthetic")
+        os.symlink(self.outside_dir, self.p("raw"))
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.boundary")
+        self.assertRejected(rep, "path.symlink")
+
+    def test_source_file_symlink_rejected_and_not_read(self):
+        u = self.uids[0]
+        src = self.p("source-%s.json" % u)
+        os.chmod(src, 0o600)
+        os.remove(src)
+        os.symlink(self.outside, src)
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.boundary")
+
+    def test_analysis_and_aggregate_symlinks_rejected_and_not_read(self):
+        for prefix in ("analysis-a", "analysis-b", "aggregate"):
+            with self.subTest(prefix):
+                self.build("dual")
+                path = self.p("%s-%s.json" % (prefix, self.uids[0]))
+                os.remove(path)
+                os.symlink(self.outside, path)
+                self.assertRejected(self.gate_spy(), "path.boundary")
+                os.remove(path)
+
+    def test_manifest_symlink_rejected_and_not_read(self):
+        os.chmod(self.p("run.json"), 0o600)
+        os.remove(self.p("run.json"))
+        os.symlink(self.outside, self.p("run.json"))
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.boundary")
+
+    def test_hashed_inventory_never_follows_symlinks_outside(self):
+        self.build("dual")
+        os.symlink(self.outside, self.p("notes.json"))
+        rep = self.gate_spy()
+        self.assertRejected(rep, "path.symlink")
+        self.assertEqual(rep["artifact_sha256"]["notes.json"], "SYMLINK_NOT_READ")
+
+    def test_symlinked_directory_in_run_dir_rejected(self):
+        os.symlink(self.outside_dir, self.p("extra"))
+        rep = self.gate_spy(stage="collected", expected=None)
+        self.assertRejected(rep, "path.symlink")
+
+    def test_boundary_violation_exit_code_is_nonzero(self):
+        self.build("dual")
+        os.symlink(self.outside, self.p("notes.json"))
+        r = subprocess.run([sys.executable, GATE, "--run-dir", self.dir, "--expected-manifest-sha256", self.manifest],
+                           capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAILED path.symlink", r.stdout)
+
+
+def shutil_rmtree(path):
+    import shutil
+    for root, dirs, files in os.walk(path):
+        os.chmod(root, 0o700)
+    shutil.rmtree(path)
+
+
 class Cli(GateBase):
     def run_cli(self, *extra):
         return subprocess.run([sys.executable, GATE, "--run-dir", self.dir, *extra], capture_output=True, text=True,

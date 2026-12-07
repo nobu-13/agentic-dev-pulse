@@ -40,7 +40,11 @@ Workflow はスクリプトを Agent に実行させるだけで、取得も検�
 
 ## 5. Quality Gate の範囲
 
-実装済み(機械的): 成果物の存在と非空、JSON構文、スキーマの部分集合による検証、状態値、Update ID の整合・重複、入力 SHA-256、生レスポンス SHA-256、マニフェストの整合、実行ID一致、更新時刻による再利用検出、孤立成果物、A/B 両方の存在と相違、集約が引用するハッシュの実在、根拠参照の存在、FACT の根拠必須、抜粋が原文に実在すること、INFERENCE の `basis`、UNSUPPORTED/CONTRADICTED の公開禁止、日英トークン一致(バージョン、PR番号、`識別子`)、製品とカテゴリの整合、Discussion ID の捏造禁止、AI による APPROVED/PUBLISHED の拒否。
+実装済み(機械的): 成果物の存在と非空、JSON構文、スキーマの部分集合による検証、状態値、Update ID の整合・重複、入力 SHA-256、生レスポンス SHA-256、マニフェストの整合、収集済みメタデータ(title、version、published_date、updated_date、release_status、primary_category、related_categories、source_type、retrieved_at、source_metadata〔source_commit を含む〕)が分析結果で変更・補完されていないこと(null は null のまま)、成果物パスの境界(絶対パス・`..`・シンボリックリンク・実行ディレクトリ外を、内容を読む前に拒否。マニフェストの `raw_file` は期待パスと照合)、実行ID一致、更新時刻による再利用検出、孤立成果物、A/B 両方の存在と相違、集約が引用するハッシュの実在、根拠参照の存在、FACT の根拠必須、抜粋が原文に実在すること、INFERENCE の `basis`、UNSUPPORTED/CONTRADICTED の公開禁止、日英トークン一致(バージョン、PR番号、`識別子`)、製品とカテゴリの整合、Discussion ID の捏造禁止、AI による APPROVED/PUBLISHED の拒否。
+
+PR #2 の独立監査で見つかった2点(収集済みメタデータの照合不足、成果物パスの境界未検証)は修正済み。回帰テストを追加した(テスト数は `test-results.txt` を参照)。収集値は確定値であり、LLM が書き換える設計にしない。カテゴリの補完が必要になった場合は、収集値を上書きせず、将来 `suggested_categories` のような別属性で提案する(設計案、未実装)。
+
+パス境界の制約: 標準ライブラリによるパス検査のみで、OSレベルのアクセス分離ではない。チェックと読み取りの間に差し替えられる競合(TOCTOU)は防げない。Gate はシンボリックリンクを一律に拒否し、辿らない。
 
 未検証・非対象: 完全な JSON Schema 準拠(標準ライブラリの部分実装。`format` は未適用)、事実の正確性、翻訳品質、推論の妥当性、実行モデルの確認(`NOT_PROVEN`)、改ざん耐性(下記)。
 

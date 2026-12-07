@@ -27,6 +27,9 @@ SRC_REQUIRED = {"schema": str, "run_id": str, "update_id": str, "product": str, 
                 "http": dict, "warnings": list, "release_status": str}
 TOKEN_RES = [re.compile(r"#\d+"), re.compile(r"\b\d+\.\d+(?:\.\d+)*\b"), re.compile(r"`[^`]+`")]
 MTIME_TOLERANCE = 5.0
+# Collected values that analyses must carry over unchanged (None must stay None).
+META_FIELDS = ["title", "version", "published_date", "updated_date", "release_status", "primary_category",
+               "related_categories", "source_type", "retrieved_at", "source_metadata"]
 
 
 def norm(s):
@@ -56,8 +59,54 @@ class Gate:
         self.checks.append({"id": cid, "update_id": uid, "result": result, "detail": detail})
         return ok
 
+    def resolve(self, rel, uid=None, expected=None, record=True):
+        """Map a relative artifact name to a path inside the run directory, or None.
+
+        Checks run before any open/stat of file content: no absolute paths, no '..',
+        no symlink anywhere in the path, and the real path stays under the run directory.
+        Stdlib-only path checks; this is not OS-level isolation.
+        """
+        def bad(msg):
+            if record:
+                self.add("path.boundary", False, "%s: %r" % (msg, rel if isinstance(rel, str) else type(rel).__name__), uid)
+            return None
+        if not isinstance(rel, str) or not rel:
+            return bad("artifact path missing or not a string")
+        if "\x00" in rel or "\\" in rel:
+            return bad("artifact path contains NUL or backslash")
+        if os.path.isabs(rel):
+            return bad("absolute artifact path rejected")
+        parts = rel.split("/")
+        if any(x in ("", ".", "..") for x in parts):
+            return bad("path traversal rejected")
+        if expected is not None and rel != expected:
+            return bad("unexpected artifact path (expected %r)" % expected)
+        cur = self.dir
+        for x in parts:
+            cur = os.path.join(cur, x)
+            if os.path.islink(cur):
+                return bad("symlink in artifact path rejected")
+        base = os.path.realpath(self.dir)
+        if os.path.commonpath([base, os.path.realpath(cur)]) != base:
+            return bad("artifact path escapes the run directory")
+        return cur
+
+    def safe_hash(self, rel):
+        path = self.resolve(rel, record=False)
+        return C.sha256_file(path) if path and os.path.isfile(path) else None
+
+    def check_tree(self):
+        """Reject every symlink under the run directory without following it."""
+        for root, dirs, files in os.walk(self.dir):
+            for n in sorted(dirs + files):
+                full = os.path.join(root, n)
+                if os.path.islink(full):
+                    self.add("path.symlink", False, "symlink in run directory not followed: %s" % os.path.relpath(full, self.dir))
+
     def load(self, name, cid, uid=None, required_type=dict):
-        path = os.path.join(self.dir, name)
+        path = self.resolve(name, uid)
+        if path is None:
+            return None
         if not os.path.isfile(path):
             self.add(cid + ".exists", False, "missing file: %s" % name, uid)
             return None
@@ -144,8 +193,8 @@ class Gate:
             actual_content = C.sha256_text(src["text"])
             self.add("source.content_sha256", actual_content == src["content_sha256"] == e.get("content_sha256"),
                      "recomputed %s, file says %s, manifest says %s" % (actual_content, src["content_sha256"], e.get("content_sha256")), uid)
-            raw = os.path.join(self.dir, e.get("raw_file", ""))
-            if self.add("source.raw_exists", os.path.isfile(raw) and os.path.getsize(raw) > 0, "raw response missing/empty", uid):
+            raw = self.resolve(e.get("raw_file"), uid, expected="raw/%s.raw" % uid)
+            if raw is not None and self.add("source.raw_exists", os.path.isfile(raw) and os.path.getsize(raw) > 0, "raw response missing/empty", uid):
                 self.add("source.raw_sha256", C.sha256_file(raw) == e.get("raw_sha256") == src["http"].get("raw_sha256"),
                          "raw response hash differs", uid)
             self.add("source.product", src["product"] in self.registry["products"], "unknown product %r" % src["product"], uid)
@@ -167,6 +216,11 @@ class Gate:
                  "%s input hash does not match the collected source" % p, uid)
         self.add("record.source_identity", rec["product"] == src["product"] and rec["source_url"] == src["source_url"],
                  "%s product/source_url differ from collected source" % p, uid)
+        for f in META_FIELDS:
+            self.add("record.metadata.%s" % f, rec.get(f) == src.get(f),
+                     "%s %s %r differs from the collected value %r (collected values are authoritative; null stays null)" % (p, f, rec.get(f), src.get(f)), uid)
+        self.add("record.metadata.source_commit", rec["source_metadata"].get("source_commit") == src.get("source_commit"),
+                 "%s source_commit %r differs from the collected value %r" % (p, rec["source_metadata"].get("source_commit"), src.get("source_commit")), uid)
         self.add("record.level", level_ok(rec["analysis_level"]), "%s analysis_level %r not allowed here" % (p, rec["analysis_level"]), uid)
         self.add("record.pipeline_stage", rec["pipeline_stage"] == stage_expected, "%s pipeline_stage %r != %r" % (p, rec["pipeline_stage"], stage_expected), uid)
         rs = rec["review_status"]
@@ -236,7 +290,7 @@ class Gate:
                     self.fresh(b_name, uid)
                     self.check_record(b_name, b, src, "analysis-b", lambda l: l == 3, "ANALYZED", uid)
                 if a is not None and b is not None:
-                    self.add("dual.distinct", C.sha256_file(os.path.join(self.dir, a_name)) != C.sha256_file(os.path.join(self.dir, b_name)),
+                    self.add("dual.distinct", self.safe_hash(a_name) != self.safe_hash(b_name),
                              "analysis A and B files are byte-identical", uid)
                 if g is not None:
                     self.fresh(g_name, uid)
@@ -246,8 +300,7 @@ class Gate:
                         self.add("dual.complete", cc["dual_analysis_complete"] is True and both,
                                  "aggregate claims dual_analysis_complete=%r but analysis A/B present=%r" % (cc["dual_analysis_complete"], both), uid)
                         for who, nm in (("a", a_name), ("b", b_name)):
-                            pth = os.path.join(self.dir, nm)
-                            actual = C.sha256_file(pth) if os.path.isfile(pth) else None
+                            actual = self.safe_hash(nm)
                             self.add("dual.aggregate_hash_%s" % who, cc["analysis_%s_sha256" % who] == actual,
                                      "aggregate cites analysis-%s hash %s, actual %s" % (who, cc["analysis_%s_sha256" % who], actual), uid)
             self.per_update[uid] = None
@@ -266,7 +319,8 @@ class Gate:
                 if f == "validation.json":
                     continue
                 full = os.path.join(root, f)
-                hashes[os.path.relpath(full, self.dir)] = C.sha256_file(full)
+                rel = os.path.relpath(full, self.dir)
+                hashes[rel] = "SYMLINK_NOT_READ" if os.path.islink(full) else C.sha256_file(full)
         failed_uids = {c["update_id"] for c in failed if c["update_id"]}
         global_fail = any(c["update_id"] is None for c in failed)
         for uid in list(self.per_update):
@@ -299,6 +353,7 @@ class Gate:
 
     def run_all(self):
         if self.check_run():
+            self.check_tree()
             srcs = self.check_sources()
             for u in srcs:
                 self.per_update.setdefault(u, None)
