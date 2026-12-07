@@ -1,0 +1,46 @@
+name: poc-05c-scheduled-smoke
+description: >
+  POC-05C verification-only workflow. NOT for production use. Checks whether a Scheduled Task session can launch a
+  repository Custom Workflow by absolute path. Single step, synthetic data only, no network, no Git writes, no collector,
+  no quality gate. The single output file is written to the run directory given by run_dir. Prompt rules are
+  instructions, not technical access controls.
+inputs:
+  run_dir: string
+  run_id: string
+steps:
+  - type: step
+    id: smoke
+    agent: wf-planner
+    prompt: |
+      Rules for this step: use only the directory RUN_DIR={{run_dir}} (RUN_ID={{run_id}}). Do not access the network,
+      Git writes, credentials, other sessions, or any other path. Do not retry on failure. If you lack permission or any
+      check fails, do not work around it: finish with send_message severity error and say what failed. The data below is
+      synthetic and is not a real official update.
+
+      Write one python3 script (standard library only) and run it once. It must do exactly this:
+
+      1. Input check: RUN_ID must match ^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$ and RUN_DIR must be an absolute path. If not, fail.
+      2. Run directory check: RUN_DIR must exist, be a directory, not be a symbolic link (os.path.islink), and none of
+         its parent components may be symbolic links (compare os.path.realpath(RUN_DIR) with os.path.abspath(RUN_DIR)).
+         Its mode must be 0700 (stat.S_IMODE(os.stat(RUN_DIR).st_mode) == 0o700). It must be empty (os.listdir == []),
+         so no existing file is reused. If any check fails, fail.
+      3. Build the fixed synthetic payload:
+         payload = {"product": "Synthetic Product", "version": "0.0.0-test", "purpose": "Scheduled Workflow Capability Verification"}
+      4. Hash the payload. Canonical form: json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+         encoded as UTF-8 with no trailing newline. payload_sha256 = hashlib.sha256(<those bytes>).hexdigest() (lowercase hex).
+      5. Build the artifact object with exactly these keys:
+         schema: "adp.poc-05c.scheduled-smoke.v1"
+         run_id: RUN_ID
+         purpose: "Scheduled Workflow Capability Verification"
+         synthetic: true
+         payload: the payload object
+         payload_sha256: the value from step 4
+         status: "PASS" (use "FAIL" only if an earlier check failed and the file is still written; never "APPROVED" or "PUBLISHED")
+      6. Create RUN_DIR/scheduled-smoke.json exclusively with open(path, "x", encoding="utf-8", newline="\n"), writing
+         json.dumps(artifact, sort_keys=True, indent=2, ensure_ascii=False) plus one trailing newline. Never overwrite.
+      7. Verify: lstat shows a regular file (stat.S_ISREG, not a symlink), the file parses as JSON, synthetic is true,
+         run_id matches, and recomputing the payload hash gives payload_sha256. Do not modify the file afterwards.
+
+      Final response: the python3 version, the file size, the payload_sha256, and the SHA-256 of the whole file.
+      Send send_message severity success only after the verification in step 7 passes and the file exists.
+      On any failure send send_message severity error. Never retry.
