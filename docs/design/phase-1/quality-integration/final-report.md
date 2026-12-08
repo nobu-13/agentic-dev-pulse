@@ -9,8 +9,8 @@ Three states stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a command w
 | Item | Value | Label |
 |---|---|---|
 | main SHA | `aaa1d5e0965976c0d3adaf2cb2e2bb28bc4c965c` | REPORTED (orchestrator) |
-| Tested parent SHA (all counts below apply to this tree) | `b5166f543e00f713d3ed62c64f43275b52162636` | VERIFIED (`git rev-parse HEAD` before the tests) |
-| Report commit SHA | `d70e216d3e325c232120e5c2991f8e1729bdba48` | VERIFIED |
+| Tested parent SHA (all counts below apply to this tree) | `40fa5e98d2e3292c8446df361f3774ef821259fc` | VERIFIED (`git rev-parse HEAD` before the tests; this is the review-fix commit, it supersedes the earlier tested parent `b5166f5`) |
+| Report commit SHA | recorded in section 15 after the report commit exists | VERIFIED |
 | Final HEAD SHA | the newest line of `git log --oneline -1` | see section 14 |
 | PR | [#16](https://github.com/nobu-13/agentic-dev-pulse/pull/16), base `main`, head `feat/phase1-autonomous-mvp` | REPORTED (orchestrator) |
 
@@ -20,14 +20,14 @@ A commit cannot contain its own SHA. Order of commits: tested parent (code, test
 
 | Command | Result | Label |
 |---|---|---|
-| `python3 -m pytest -q` | 668 passed, 789 subtests passed | VERIFIED |
+| `python3 -m pytest -q` | 674 passed, 789 subtests passed | VERIFIED |
 | `cd site && npm test` (vitest) | 7 files, 87 passed | VERIFIED |
 | `ASTRO_TELEMETRY_DISABLED=1 npm run build` | 12 pages built | VERIFIED |
 | `ASTRO_TELEMETRY_DISABLED=1 npx astro check` | 0 errors, 0 warnings, 0 hints | VERIFIED |
 | `python3 -m adp.cli publish-check` | REJECTED `NO_PUBLISHED_INDEX` (fails closed, `data/site-data` does not exist; expected) | VERIFIED |
 | `"enabled": true` in `sources.json` | 0 matches (all sources disabled) | VERIFIED |
 
-Counts moved from the briefing baseline 659 to 668 because this task added 9 tests (`tests/adp/test_adp_integration_evidence.py`). Without `ASTRO_TELEMETRY_DISABLED=1`, `astro check` printed a telemetry `mkdirSync` stack trace in this sandbox before the setting was used; this is an environment quirk, not a code failure (INFERENCE from the stack frames, which are in `@astrojs/telemetry`).
+Counts moved from the briefing baseline 659 to 668 because this task added 9 tests (`tests/adp/test_adp_integration_evidence.py`), and to 674 because the review follow-up added 6 tests (section 15). Without `ASTRO_TELEMETRY_DISABLED=1`, `astro check` printed a telemetry `mkdirSync` stack trace in this sandbox before the setting was used; this is an environment quirk, not a code failure (INFERENCE from the stack frames, which are in `@astrojs/telemetry`).
 
 ## 3. Work packages / WP別状況
 
@@ -141,3 +141,18 @@ Score: **84 / 100**. Criteria (the weights are mine, not agreed with a human):
 Mission commits (VERIFIED by `git log --oneline aaa1d5e..HEAD`, which also lists the earlier Phase 1 commits): `13ad842` WP1 and WP2, `c9b5f62` WP3, `576628e` WP5, `7599a56` WP4, `46aef42` WP6, `f1a2a0c` WP7, `b5166f5` WP8 tests and tasks.md (tested parent), then the report commit and the SHA follow-up commit.
 
 Report commit SHA: `d70e216d3e325c232120e5c2991f8e1729bdba48` (VERIFIED by `git rev-parse`). Tested parent SHA: `b5166f543e00f713d3ed62c64f43275b52162636`. The final HEAD is the follow-up commit that wrote this line; read it from `git log --oneline -1`.
+
+## 15. Review follow-up (review 2026-12-09-221700) / レビュー対応
+
+| # | Finding | Action | Label |
+|---|---|---|---|
+| 1 | AWS-verification guard bypassed by a negation in the previous sentence | Fixed in `_claims_verification` (`src/adp/agentic.py`): the negation window starts at the sentence start and the Japanese tail stops at a sentence end. 4 new test cases (previous-sentence negation EN and JA, same-sentence negation still allowed) | VERIFIED |
+| 2 | `analyze-prepare` ignored open PRs and orphan branches | Fixed: `analyze-prepare --repo owner/name` reads the same remote state as `plan` (`src/adp/cli.py`); the run prompt, `aidlc.json`, `kiro.json` and the scheduled-tasks README pass `--repo`. Tests: prepare skips a candidate with an open PR or orphan branch; the CLI passes remote state to `prepare` | VERIFIED (fakes); real remote NOT_EXECUTED |
+| 3 | Quote volume grew to about 3.2 to 3.8 KB per version | Not changed. Each quote is within the 200 character cap and the repository is MIT-0 with a no-full-reproduction registry policy. A total cap would force fewer grounded claims, which is a quality decision. Human decision needed: keep, or cap the total quoted characters per record (a validator change plus a re-analysis) | DECISION_PENDING_HUMAN |
+| 4 | Old `analysis-input` bundles remain in git | Not changed. Retention option C (delete, keep manifest) removes evidence and is a human decision; no history rewrite. Option A stays until a human chooses | DECISION_PENDING_HUMAN |
+| 5 | Kiro daily failure noise while ide, cli, web, powers have no sources | Not changed in code: relaxing the Completeness Gate or the division rule would hide real gaps. Do not register the Kiro Scheduled Task until those four divisions have sources or the package definition changes. The AI-DLC task is unaffected | DECISION_PENDING_HUMAN |
+| 6 | Site loader does not verify marker digests | No change needed: `deploy-pages.yml` runs `publish-check` before `npm run build`. New test `test_deploy_workflow_runs_publish_check_before_build` pins the order | VERIFIED |
+
+Also noted by the review and left open: `_check_coverage` accepts an empty chunk list or an unknown chunk status. Not exercised by any real bundle; deferred.
+
+Final record: tested parent SHA `40fa5e98d2e3292c8446df361f3774ef821259fc` (pytest 674 passed + 789 subtests, vitest 87, build 12 pages). Report commit SHA: see the follow-up commit that edits this line.
