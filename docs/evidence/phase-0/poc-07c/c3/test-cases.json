@@ -1,0 +1,67 @@
+{
+  "schema": "poc-07c-3-cases/v1",
+  "note": "Expected values were fixed in this file before the first run. test_c3.py loads them from here and must not be edited to fit results. expect.overall is the adapter verdict (PASSED / FAILED / NOT_VERIFIED); expect.codes must all appear among the reported codes (and must be empty for PASSED); expect.extra=true means the case-specific side assertion (documented in the description) must hold; expect.value is for non-adapter cases.",
+  "cases": [
+    {"test_id": "C3-01", "case_id": "normal_basic", "priority": "P0", "description": "Contract, Evidence, Manifest and real files agree; side assertion: the SHA-256 of the bytes handed to S2 equals the SHA-256 of the files on disk", "expect": {"overall": "PASSED", "codes": [], "extra": true}},
+    {"test_id": "C3-01", "case_id": "normal_with_optional_notes", "priority": "P0", "description": "Same, with an allowed optional notes-a1.md registered", "expect": {"overall": "PASSED", "codes": [], "extra": true}},
+    {"test_id": "C3-01", "case_id": "normal_check_ids_exact", "priority": "P0", "description": "The result records every required check id exactly once, in order, and nothing else", "expect": {"value": true}},
+
+    {"test_id": "C3-02", "case_id": "missing_data_json", "priority": "P0", "description": "data.json is registered but absent on disk", "expect": {"overall": "FAILED", "codes": ["sets.missing_local_file"]}},
+    {"test_id": "C3-02", "case_id": "missing_evidence_json", "priority": "P0", "description": "evidence.json is registered but absent on disk", "expect": {"overall": "FAILED", "codes": ["sets.missing_local_file", "json.empty"]}},
+    {"test_id": "C3-02", "case_id": "missing_manifest", "priority": "P0", "description": "MANIFEST.json absent on disk", "expect": {"overall": "FAILED", "codes": ["manifest.not_present"]}},
+
+    {"test_id": "C3-03", "case_id": "unregistered_file_root", "priority": "P0", "description": "stray.txt in the publish root is not in the Manifest", "expect": {"overall": "FAILED", "codes": ["sets.unregistered_local_file"]}},
+    {"test_id": "C3-03", "case_id": "unregistered_empty_dir", "priority": "P0", "description": "an empty directory that no registered path passes through", "expect": {"overall": "FAILED", "codes": ["fs.unregistered_directory"]}},
+
+    {"test_id": "C3-04", "case_id": "tamper_same_size", "priority": "P0", "description": "data.json rewritten after the Manifest was made, same size", "expect": {"overall": "FAILED", "codes": ["files.hash_mismatch"]}},
+    {"test_id": "C3-04", "case_id": "tamper_evidence", "priority": "P0", "description": "evidence.json rewritten (still valid JSON) after the Manifest was made", "expect": {"overall": "FAILED", "codes": ["files.evidence_unbound", "files.hash_mismatch"]}},
+
+    {"test_id": "C3-05", "case_id": "empty_data_file", "priority": "P0", "description": "data.json is a zero-byte file", "expect": {"overall": "FAILED", "codes": ["files.empty"]}},
+    {"test_id": "C3-05", "case_id": "size_mismatch_shorter", "priority": "P0", "description": "data.json on disk is shorter than the Manifest says", "expect": {"overall": "FAILED", "codes": ["files.size_mismatch", "files.hash_mismatch"]}},
+
+    {"test_id": "C3-06", "case_id": "similar_dir_name_not_read", "priority": "P0", "description": "Manifest lists a file in the look-alike directory <run_id>-x; side assertion: that file is never read and never enters the local view", "expect": {"overall": "FAILED", "codes": ["manifest.outside_publish_root"], "extra": true}},
+    {"test_id": "C3-06", "case_id": "traversal_decoy_not_read", "priority": "P0", "description": "Manifest lists <root>/../decoy.txt; side assertion: the decoy is never read", "expect": {"overall": "FAILED", "codes": ["manifest.path_invalid"], "extra": true}},
+    {"test_id": "C3-06", "case_id": "absolute_path_decoy_not_read", "priority": "P0", "description": "Manifest lists the absolute path of a decoy inside the scratch area; side assertion: the decoy is never read", "expect": {"overall": "FAILED", "codes": ["manifest.path_invalid"], "extra": true}},
+    {"test_id": "C3-06", "case_id": "root_missing", "priority": "P0", "description": "the publish root directory does not exist", "expect": {"overall": "FAILED", "codes": ["fs.root_missing"]}},
+    {"test_id": "C3-06", "case_id": "invalid_filename_on_disk", "priority": "P1", "description": "a file named 'notes a.md' (space) exists; side assertion: it is not read and not in the local view", "expect": {"overall": "FAILED", "codes": ["fs.name_invalid"], "extra": true}},
+
+    {"test_id": "C3-07", "case_id": "symlink_registered_file", "priority": "P0", "description": "data.json is a symlink to evidence.json (both inside the root); side assertion: the target is not followed and data.json is not in the local view", "expect": {"overall": "FAILED", "codes": ["fs.symlink"], "extra": true}},
+    {"test_id": "C3-07", "case_id": "symlink_directory", "priority": "P0", "description": "a sub-directory entry that is a symlink to another scratch directory", "expect": {"overall": "FAILED", "codes": ["fs.symlink"]}},
+    {"test_id": "C3-07", "case_id": "symlink_publish_root", "priority": "P0", "description": "the publish root itself is a symlink to a real directory in the scratch area", "expect": {"overall": "FAILED", "codes": ["fs.root_symlink"]}},
+    {"test_id": "C3-07", "case_id": "symlink_ancestor", "priority": "P0", "description": "an ancestor of the publish root (docs/evidence) is a symlink", "expect": {"overall": "FAILED", "codes": ["fs.root_symlink"]}},
+
+    {"test_id": "C3-08", "case_id": "hardlink_registered", "priority": "P0", "description": "data.json has a second hard link inside the root", "expect": {"overall": "FAILED", "codes": ["fs.hardlink"]}},
+    {"test_id": "C3-08", "case_id": "hardlink_from_outside_root", "priority": "P0", "description": "data.json is a hard link of a scratch file outside the root (content is otherwise correct)", "expect": {"overall": "FAILED", "codes": ["fs.hardlink"]}},
+
+    {"test_id": "C3-09", "case_id": "fifo_registered", "priority": "P0", "description": "data.json is a FIFO; side assertion: the check returns without blocking", "expect": {"overall": "FAILED", "codes": ["fs.not_regular"], "extra": true}},
+    {"test_id": "C3-09", "case_id": "directory_at_registered_path", "priority": "P0", "description": "a directory named data.json", "expect": {"overall": "FAILED", "codes": ["fs.not_regular"]}},
+    {"test_id": "C3-09", "case_id": "socket_registered", "priority": "P1", "description": "data.json is a Unix socket (INCONCLUSIVE if the socket cannot be created safely)", "expect": {"overall": "FAILED", "codes": ["fs.not_regular"]}},
+    {"test_id": "C3-09", "case_id": "classify_special_modes_unit", "priority": "P1", "description": "classify_mode on synthetic st_mode values; no device node is created", "expect": {"value": ["file", "dir", "symlink", "fifo", "socket", "chr", "blk", "unknown"]}},
+    {"test_id": "C3-09", "case_id": "capability_missing_fail_closed", "priority": "P0", "description": "a required OS capability is reported missing; side assertion: nothing is opened or read", "expect": {"overall": "FAILED", "codes": ["fs.capability_missing"], "extra": true}},
+    {"test_id": "C3-09", "case_id": "unclassifiable_type_not_verified", "priority": "P1", "description": "an unregistered entry is treated as an unclassifiable type (test seam); expected NOT_VERIFIED with the reason recorded", "expect": {"overall": "NOT_VERIFIED", "codes": [], "extra": true}},
+
+    {"test_id": "C3-10", "case_id": "swap_regular_between_lstat_open", "priority": "P0", "description": "hook after lstat replaces data.json by a new regular file (new inode); side assertion: data.json is not in the local view", "expect": {"overall": "FAILED", "codes": ["fs.identity_changed"], "extra": true}},
+    {"test_id": "C3-10", "case_id": "swap_to_symlink_between_lstat_open", "priority": "P0", "description": "hook after lstat replaces data.json by a symlink; side assertion: data.json is not in the local view", "expect": {"overall": "FAILED", "codes": ["fs.symlink"], "extra": true}},
+    {"test_id": "C3-10", "case_id": "append_after_open", "priority": "P0", "description": "hook after open+fstat appends bytes to the same inode", "expect": {"overall": "FAILED", "codes": ["fs.changed_during_read"]}},
+    {"test_id": "C3-10", "case_id": "same_size_rewrite_after_open", "priority": "P0", "description": "hook after open+fstat rewrites the same number of bytes in place (50 ms later)", "expect": {"overall": "FAILED", "codes": ["fs.changed_during_read"]}},
+    {"test_id": "C3-10", "case_id": "replace_after_read", "priority": "P0", "description": "hook after read replaces data.json by a new inode with different content; side assertion: the bytes handed on are the originally read bytes, not the new content", "expect": {"overall": "FAILED", "codes": ["fs.replaced_after_read"], "extra": true}},
+    {"test_id": "C3-10", "case_id": "root_replaced_after_open", "priority": "P0", "description": "hook after the root is opened renames it away and puts a symlink in its place", "expect": {"overall": "FAILED", "codes": ["fs.root_replaced"]}},
+    {"test_id": "C3-10", "case_id": "benign_hook_pass", "priority": "P1", "description": "control: hooks installed at every point but changing nothing", "expect": {"overall": "PASSED", "codes": []}},
+
+    {"test_id": "C3-11", "case_id": "files_at_limit_20", "priority": "P1", "description": "20 payload files (2 required + 18 optional notes), all registered", "expect": {"overall": "PASSED", "codes": []}},
+    {"test_id": "C3-11", "case_id": "files_21_on_disk", "priority": "P0", "description": "21 payload files on disk; side assertion: no payload file is read", "expect": {"overall": "FAILED", "codes": ["fs.too_many_files"], "extra": true}},
+    {"test_id": "C3-11", "case_id": "enumeration_cap_tightened", "priority": "P0", "description": "directory entry cap tightened to 5 with 8 entries; side assertion: no payload file is read", "expect": {"overall": "FAILED", "codes": ["fs.enumeration_limit"], "extra": true}},
+    {"test_id": "C3-11", "case_id": "file_size_over_tightened_limit", "priority": "P0", "description": "per-file limit tightened to one byte below the largest file; side assertion: no payload file is read", "expect": {"overall": "FAILED", "codes": ["fs.file_too_large"], "extra": true}},
+    {"test_id": "C3-11", "case_id": "total_over_tightened", "priority": "P0", "description": "total limit tightened to one byte below the sum; side assertion: no payload file is read", "expect": {"overall": "FAILED", "codes": ["fs.total_too_large"], "extra": true}},
+    {"test_id": "C3-11", "case_id": "ceiling_1MiB_file_ok", "priority": "P1", "description": "data.json of exactly 1048576 bytes with a matching Manifest", "expect": {"overall": "PASSED", "codes": []}},
+    {"test_id": "C3-11", "case_id": "ceiling_plus_one_rejected", "priority": "P0", "description": "data.json of 1048577 bytes on disk; side assertion: no payload file is read", "expect": {"overall": "FAILED", "codes": ["fs.file_too_large"], "extra": true}},
+    {"test_id": "C3-11", "case_id": "manifest_over_limit", "priority": "P0", "description": "MANIFEST.json of 1048577 bytes; side assertion: it is not read", "expect": {"overall": "FAILED", "codes": ["fs.manifest_too_large"], "extra": true}},
+
+    {"test_id": "C3-12", "case_id": "hook_exception_fail_closed", "priority": "P0", "description": "a hook raises RuntimeError mid-run; the result must be FAILED with internal.exception and no PASSED", "expect": {"overall": "FAILED", "codes": ["internal.exception"]}},
+    {"test_id": "C3-12", "case_id": "verdict_missing_id", "priority": "P0", "description": "a report with one required id missing: the legacy Report.accepted is True (documented weakness), fs_verdict must be FAILED", "expect": {"value": {"legacy_accepted": true, "verdict": "FAILED"}}},
+    {"test_id": "C3-12", "case_id": "verdict_duplicate_id", "priority": "P0", "description": "checks list containing a duplicated id", "expect": {"value": "FAILED"}},
+    {"test_id": "C3-12", "case_id": "verdict_unknown_id", "priority": "P0", "description": "checks list containing an unknown id", "expect": {"value": "FAILED"}},
+    {"test_id": "C3-12", "case_id": "verdict_not_run_is_not_verified", "priority": "P0", "description": "nothing executed: every required id NOT_VERIFIED gives NOT_VERIFIED, never PASSED", "expect": {"value": "NOT_VERIFIED"}},
+    {"test_id": "C3-12", "case_id": "fs_pass_then_publication_refused", "priority": "P0", "description": "after a PASSED filesystem result, publication_decision still returns (False, PUBLICATION_NOT_IMPLEMENTED)", "expect": {"value": [false, "PUBLICATION_NOT_IMPLEMENTED"]}}
+  ]
+}
