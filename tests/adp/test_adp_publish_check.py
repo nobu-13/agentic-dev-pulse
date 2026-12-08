@@ -241,3 +241,14 @@ def test_marker_file_alone_is_not_proof_of_approval(tmp_path):
 def test_correction_and_removal_fields_reject(tmp_path):
     assert "CORRECTED" in codes(write_tree(tmp_path, lambda i, it, d, r: r.update(correction={"note": "x"})))
     assert "CORRECTED" in codes(write_tree(tmp_path, lambda i, it, d, r: r.update(corrected=True)))
+
+
+def test_local_dry_run_index_or_detail_is_rejected(tmp_path):
+    """Data produced with --local-enable (sources enabled in memory) is a dry run and is never publishable."""
+    root = write_tree(tmp_path / "a", lambda index, item, detail, rec: index.update(local_dry_run=True, registry_overrides=["syn-rel"]))
+    assert "LOCAL_DRY_RUN" in codes(root)
+    root = write_tree(tmp_path / "b", lambda index, item, detail, rec: detail["labels"].update(local_dry_run=True))
+    assert "LOCAL_DRY_RUN" in codes(root)
+    root = write_tree(tmp_path / "c", lambda index, item, detail, rec: (index.update(local_dry_run=False, registry_overrides=[]),
+                                                                       detail["labels"].update(local_dry_run=False)))
+    assert codes(root) == set()

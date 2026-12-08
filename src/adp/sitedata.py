@@ -29,8 +29,11 @@ def analysis_state(analysis):
     return "NOT_ANALYZED"
 
 
-def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False):
-    """records: v2 records. states: review_status values to export. preview=True marks the data as not published."""
+def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False, local_dry_run=None):
+    """records: v2 records. states: review_status values to export. preview=True marks the data as not published.
+    local_dry_run: ids of sources enabled in memory for this run (--local-enable). Such data is a dry run and carries
+    local_dry_run true in the index and in every detail label, so it cannot be mistaken for published data."""
+    dry = sorted(local_dry_run or [])
     warnings, items, details, seen_keys = [], [], {}, {}
     for r in records:
         errs = Rec.validate_record(r)
@@ -56,9 +59,10 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False)
                       "last_verified_at": r["retrieved_at"]})
         details[uid] = {"schema_version": SCHEMA, "record": r, "labels": {
             "unofficial": True, "data_origin": _origin(r), "analysis": analysis, "analysis_state": analysis_state(analysis),
-            "preview_not_published": bool(preview)}}
+            "preview_not_published": bool(preview), "local_dry_run": bool(dry)}}
     origins = sorted({i["data_origin"] for i in items})
     index = {"schema_version": SCHEMA, "generated_at": iso(now), "preview_not_published": bool(preview),
+             "local_dry_run": bool(dry), "registry_overrides": dry,
              "published": False,  # the exporter never marks data published; a human-reviewed change to data/ does
              "data_origin": origins[0] if len(origins) == 1 else ("MIXED" if origins else "NONE"),
              "unofficial": True, "whole_product_coverage": False, "items": items, "warnings": warnings}

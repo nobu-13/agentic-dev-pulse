@@ -9,7 +9,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | # | Step id | What |
 |---|---|---|
 | 1 | clone | Fresh clone every run. |
-| 2 | sha_check | `git rev-parse HEAD` and `origin/main`. A mismatch stops (`FAILED_SHA_MISMATCH`). |
+| 2 | sha_check | `git rev-parse HEAD` and `origin/main`. A mismatch stops (`FAILED_SHA_MISMATCH`). Then `adp.cli scheduled-check` verifies that `--repo` and the clone origin are the tracker repository of the definition (`FAILED_REPO_MISMATCH`). |
 | 3 | registry_check | Preflight tests (`FAILED_PREFLIGHT`), read `sources.json`. A disabled REQUIRED source ends the run as NOT_ENABLED. |
 | 4 | remote_state | `git fetch`, read `data/`, open PR and orphan branch sets (read only). |
 | 5 | collect | `python3 -m adp.cli plan --package <id> --out <dir> --repo <owner/name> --data-dir data`. No update record is built. |
@@ -33,6 +33,8 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 | COLLECTION_FAILED | Failure Issue. A REQUIRED source failure is never NO_UPDATES. |
 | Partial (some REQUIRED failed) | Same as COLLECTION_FAILED. AUXILIARY failures are logged only. |
 | NOT_ENABLED | Log only. |
+
+`plan` or `analyze-prepare` exiting 2 with `remote published state unreadable` is `FAILED_REMOTE_STATE`: failure Issue, log, credit record. No analysis and no fallback to the local `data/`.
 
 Synthetic dry-run evidence: `docs/evidence/phase-1/quality-integration/scheduled-task-dry-run.md`.
 

@@ -34,8 +34,12 @@
     },
     {
       "id": "sha_check",
-      "action": "Run git rev-parse HEAD and git rev-parse origin/main. Record both in the run log. Stop with FAILED_SHA_MISMATCH if they differ.",
-      "failure_code": "FAILED_SHA_MISMATCH"
+      "action": "Run git rev-parse HEAD and git rev-parse origin/main. Record both in the run log. Stop with FAILED_SHA_MISMATCH if they differ. Then run PYTHONPATH=src python3 -m adp.cli scheduled-check --definition docs/ops/scheduled-tasks/aidlc.json --repo <owner/name> --origin-url \"$(git remote get-url origin)\". Stop with FAILED_REPO_MISMATCH on a non-zero exit (the repo or the clone origin is not the tracker repository nobu-13/agentic-dev-pulse).",
+      "failure_code": "FAILED_SHA_MISMATCH",
+      "failure_codes": [
+        "FAILED_SHA_MISMATCH",
+        "FAILED_REPO_MISMATCH"
+      ]
     },
     {
       "id": "registry_check",
@@ -47,7 +51,8 @@
     },
     {
       "id": "collect",
-      "action": "Run python3 -m adp.cli plan --package aidlc --out <work>/plan --repo <owner/name> --data-dir data. This collects official GitHub sources and builds plan.json and plan-summary.json. It writes no update record. Do NOT run python3 -m adp.cli run in a scheduled task (that is the DETERMINISTIC_TEMPLATE path)."
+      "action": "Run python3 -m adp.cli plan --package aidlc --out <work>/plan --repo <owner/name> --data-dir data. This collects official GitHub sources and builds plan.json and plan-summary.json. It writes no update record. Do NOT run python3 -m adp.cli run in a scheduled task (that is the DETERMINISTIC_TEMPLATE path). If `plan` or `analyze-prepare` exits 2 with `remote published state unreadable`, the run stops with FAILED_REMOTE_STATE: failure Issue, log and credit record, no analysis, no fallback to the local `data/`, no retry of HTTP 403 or 429.",
+      "failure_code": "FAILED_REMOTE_STATE"
     },
     {
       "id": "decide",
@@ -55,7 +60,8 @@
     },
     {
       "id": "analyze_prepare",
-      "action": "Run python3 -m adp.cli analyze-prepare --package aidlc --out <work>/agentic --latest-stable <session_cap> --data-dir data --repo <owner/name>. Bundles go to <work> outside git. Candidates beyond the session cap stay PENDING (NOT_SELECTED_FOR_AGENTIC_ANALYSIS) and are reported, not analyzed. Never select older history automatically."
+      "action": "Run python3 -m adp.cli analyze-prepare --package aidlc --out <work>/agentic --latest-stable <session_cap> --data-dir data --repo <owner/name>. Bundles go to <work> outside git. Candidates beyond the session cap stay PENDING (NOT_SELECTED_FOR_AGENTIC_ANALYSIS) and are reported, not analyzed. Never select older history automatically. If `plan` or `analyze-prepare` exits 2 with `remote published state unreadable`, the run stops with FAILED_REMOTE_STATE: failure Issue, log and credit record, no analysis, no fallback to the local `data/`, no retry of HTTP 403 or 429.",
+      "failure_code": "FAILED_REMOTE_STATE"
     },
     {
       "id": "agent_analysis",

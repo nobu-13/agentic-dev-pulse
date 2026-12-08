@@ -31,7 +31,13 @@ FIELDS = ("specific_changes", "aws_developer_impact", "use_cases", "how_to_use",
 MAX_CHUNK_CHARS = 6000
 MAX_INPUT_CHARS = 30000
 MAX_CHUNKS = 8
+MAX_INPUT_CHARS_CEILING = 60000  # an explicit --max-input-chars may raise the bundle budget, never beyond this
 MAX_TEXT = 1000
+# Quote volume: project self-imposed standard (an internal discipline, NOT a legally safe limit; see
+# docs/design/phase-1/pre-acceptance/quote-policy.md). Per quote the limit is quote_limit_chars (200). Per record the
+# quotes together stay within RECORD_QUOTE_BUDGET. Unused and duplicate quotes are not stored.
+RECORD_QUOTE_BUDGET = 1500
+COVERAGE_STATUSES = ("ANALYZED", "UNANALYZED")
 IMPACT_CLASSES = ("DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN")
 PERSPECTIVES = ("IAC", "CLOUDFORMATION_CDK", "CI_CD", "HUMAN_GATE", "PARALLEL_AGENTS", "SECURITY", "DEVELOPER_EXPERIENCE",
                 "TESTING", "REPRODUCIBILITY", "OPS_AUTOMATION")
@@ -141,7 +147,7 @@ def build_chunks(lines, base=0, max_chunk=None, max_total=None, max_chunks=None)
         ls = []
         for i, t in items:
             loc = "CHANGELOG.md:section-heading" if i == 0 else "CHANGELOG.md:section-line-%d" % i
-            ls.append({"ref_id": "e%d" % n_ref, "locator": loc, "text": t})
+            ls.append({"ref_id": "e%d" % n_ref, "locator": loc, "text": t, "file_line": base + i + 1, "line_sha256": sha256_text(t)})
             n_ref += 1
         out.append({"chunk_id": "c%d" % (len(out) + 1), "heading": heading, "line_count": len(items), "char_count": chars,
                     "first_line": base + items[0][0] + 1, "last_line": base + items[-1][0] + 1, "lines": ls})
@@ -164,7 +170,8 @@ def _src_ref(reg, cand, now):
             "origin": cand.origin}
 
 
-def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality, changelog_cand=None, synthetic=False):
+def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality, changelog_cand=None, synthetic=False,
+                         max_input_chars=None):
     """Structured input for the agent. Section text is kept only as quote-limited line excerpts (never the whole file)."""
     c = m.candidate
     pid = package_cfg["id"]
@@ -180,10 +187,12 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
            "excerpt": ("release_status=%s; published=%s" % (c.release_status, c.published or "unknown"))[:limit]}]
     found = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
     sec_start, sec = found if found else (0, None)
-    chunks, cov = build_chunks(sec, sec_start) if sec else ([], None)
+    total_budget = min(max_input_chars or MAX_INPUT_CHARS, MAX_INPUT_CHARS_CEILING)
+    chunks, cov = build_chunks(sec, sec_start, max_total=total_budget) if sec else ([], None)
     constraints = []
     meta = {"found": sec is not None, "total_lines": len(sec) if sec else 0, "split": False, "chunks": chunks,
             "source_id": changelog_cand.source_id if changelog_cand is not None else None,
+            "source_content_sha256": changelog_cand.content_sha256 if changelog_cand is not None else None,
             "url": changelog_cand.url if changelog_cand is not None else None, "section_range": None, "analyzed_range": None, "unanalyzed_ranges": [], "constraints": constraints, "truncated": False}
     if sec:
         meta["section_range"] = {"first_line": sec_start + 1, "last_line": sec_start + len(sec), "nonblank_lines": cov["nonblank_lines"],
@@ -194,7 +203,7 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
         meta["split"] = cov["split"]
         meta["truncated"] = bool(cov["unanalyzed_ranges"])
         constraints.append("Lines are whole. No line is cut. Quotes in evidence stay within %d chars." % limit)
-        constraints.append("Input budget: %d chars per chunk, %d chars and %d chunks per bundle." % (MAX_CHUNK_CHARS, MAX_INPUT_CHARS, MAX_CHUNKS))
+        constraints.append("Input budget: %d chars per chunk, %d chars and %d chunks per bundle." % (MAX_CHUNK_CHARS, total_budget, MAX_CHUNKS))
         if cov["split"]:
             constraints.append("The section was split at heading and bullet boundaries. Findings must be merged across chunks.")
         if cov["unanalyzed_ranges"]:
@@ -227,7 +236,9 @@ def evidence_index(bundle):
     sec = bundle["changelog_section"]
     for ch in sec.get("chunks", []):
         for ln in ch["lines"]:
-            idx[ln["ref_id"]] = {"locator": ln["locator"], "url": sec["url"], "text": ln["text"]}
+            idx[ln["ref_id"]] = {"locator": ln["locator"], "url": sec["url"], "text": ln["text"], "file_line": ln.get("file_line"),
+                                 "line_sha256": ln.get("line_sha256"), "source_id": sec.get("source_id"),
+                                 "source_content_sha256": sec.get("source_content_sha256")}
     return idx
 
 
@@ -274,6 +285,7 @@ def validate_analysis_output(out, bundle):
             errs.append("evidence: quote for %s exceeds %d chars" % (rid, limit))
         quotes[rid] = e["quote"]
     errs += _check_coverage(out, bundle)
+    errs += _check_quote_policy(out, quotes)
     pairs = [("summary", out["summary"])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
     found = bundle["changelog_section"]["found"]
@@ -323,6 +335,30 @@ def validate_analysis_output(out, bundle):
             errs.append("%s: ja equals en" % n)
         if len(ja) >= 10 and not CJK_RE.search(ja):
             errs.append("%s: ja text has no Japanese characters" % n)
+    return errs
+
+
+def _check_quote_policy(out, quotes):
+    """Self-imposed quote volume standard (NOT a legal limit). Every stored quote is cited by a claim, no quote text is
+    stored twice, and all quotes of one record together stay within RECORD_QUOTE_BUDGET characters."""
+    errs = []
+    cited = set()
+    for items in out["fields"].values():
+        for it in items:
+            cited.update(it.get("evidence_refs") or [])
+    for rid in quotes:
+        if rid not in cited:
+            errs.append("evidence: quote %s is not cited by any claim (unused quotes are not stored)" % rid)
+    seen = {}
+    for rid, q in quotes.items():
+        key = " ".join(q.split())
+        if key in seen:
+            errs.append("evidence: %s repeats the quote of %s (duplicate quotes are not stored)" % (rid, seen[key]))
+        seen.setdefault(key, rid)
+    total = sum(len(q) for q in quotes.values())
+    if total > RECORD_QUOTE_BUDGET:
+        errs.append("evidence: quotes total %d chars, over the %d char record budget (cut quotes or turn weak claims into UNKNOWN)"
+                    % (total, RECORD_QUOTE_BUDGET))
     return errs
 
 
@@ -397,18 +433,27 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle):
 
 
 def _check_coverage(out, bundle):
-    """Per-chunk coverage and the integration result. Bundles without chunks (legacy or no section) need none."""
-    chunks = bundle["changelog_section"].get("chunks") or []
+    """Per-chunk coverage and the integration result. Bundles without a CHANGELOG section (or legacy bundles without the
+    chunk list) need none. A found section of a prompt v2 bundle must have chunks, and the output must declare every one."""
+    sec = bundle["changelog_section"]
+    chunks = sec.get("chunks") or []
     if not chunks:
+        if sec.get("found") and bundle.get("prompt_version") == PROMPT_VERSION:
+            return ["bundle: a CHANGELOG section was found but the bundle has no chunks (cannot be analyzed or covered)"]
         return []
     cov = out.get("coverage")
     if not isinstance(cov, dict):
         return ["coverage: required when the bundle has chunks"]
+    declared = cov.get("chunks")
+    if not isinstance(declared, list) or not declared:
+        return ["coverage: chunks must list every chunk of the bundle (an empty list is not accepted)"]
     errs, seen = [], {}
-    for c in cov.get("chunks") or []:
+    for c in declared:
         cid = c.get("chunk_id")
         if cid in seen:
             errs.append("coverage: duplicate chunk %s" % cid)
+        if c.get("status") not in COVERAGE_STATUSES:
+            errs.append("coverage: chunk %s has unknown status %s" % (str(cid)[:20], str(c.get("status"))[:20]))
         seen[cid] = c
     want = [c["chunk_id"] for c in chunks]
     for cid in want:
@@ -452,8 +497,17 @@ def build_record_from_output(out, bundle, now):
     uid = bundle["update_id"]
     cand, seed = bundle["candidate"], bundle["record_seed"]
     ev_by_id = evidence_index(bundle)
-    refs = [{"ref_id": e["ref_id"], "update_id": uid, "locator": ev_by_id[e["ref_id"]]["locator"], "excerpt": e["quote"],
-             "url": ev_by_id[e["ref_id"]]["url"]} for e in out["evidence"]]
+    refs = []
+    for e in out["evidence"]:
+        src = ev_by_id[e["ref_id"]]
+        ref = {"ref_id": e["ref_id"], "update_id": uid, "locator": src["locator"], "excerpt": e["quote"], "url": src["url"],
+               "quote_sha256": sha256_text(e["quote"])}
+        # Trace data to find the line again without storing it: file line, hash of the whole upstream line, hash of the file.
+        for k_src, k_ref in (("file_line", "file_line"), ("line_sha256", "source_line_sha256"), ("source_id", "source_id"),
+                             ("source_content_sha256", "source_content_sha256")):
+            if src.get(k_src) is not None:
+                ref[k_ref] = src[k_src]
+        refs.append(ref)
     claims, sections = [], {}
     for f in FIELDS:
         sections[f] = []
@@ -529,7 +583,7 @@ def select_candidates(collection, plan, select=None, latest_stable=1):
 # ----------------------------------------------------------------------------------------------- prepare / ingest
 
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
-            orphan_branches=None, synthetic=False, session_id=None):
+            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None):
     """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model."""
     pid = cfg["id"]
     store = C.PrivateStore()
@@ -552,21 +606,22 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         os.makedirs(os.path.join(out_dir, "analysis-input"), exist_ok=True)
         decisions = {d["update_id"]: d for d in plan["candidates"]}
         for uid in chosen:
-            b = build_analysis_input(by_id[uid], decisions[uid], reg, col, now, cfg, quality, cl, synthetic)
+            b = build_analysis_input(by_id[uid], decisions[uid], reg, col, now, cfg, quality, cl, synthetic, max_input_chars)
             write_json(os.path.join(out_dir, "analysis-input", uid + ".json"), b)
     finally:
         store.cleanup()
     write_json(os.path.join(out_dir, "plan.json"), plan)
     summary = {"schema_version": "adp-agentic-prepare/v1", "package": pid, "prepared_at": iso(now), "package_state": plan["package_state"],
                "selected": chosen, "counts": plan["counts"], "scope": col.scope_summary(), "disabled_sources": col.disabled(),
-               "release_notes_body_used": False, "model_called_by_python": False}
+               "release_notes_body_used": False, "model_called_by_python": False,
+               "local_dry_run": bool(overrides), "registry_overrides": sorted(overrides or [])}
     if divisions is not None:
         summary["divisions"] = divisions
     write_json(os.path.join(out_dir, "prepare-summary.json"), summary)
     return summary
 
 
-def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None):
+def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None):
     """Validate analysis-output/<id>.json against analysis-input/<id>.json, build records, run the Gate, dry-run delivery,
     export a site data preview. Rejected or missing outputs are recorded and produce no record."""
     plan0 = read_json(os.path.join(out_dir, "plan.json"))
@@ -615,11 +670,12 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     # No site data for a BLOCKed run: a record the Gate rejects is not shown, not even as a preview.
     exportable = records if gate_res["verdict"] in ("PASS", "REVIEW") else []
     index = S.export_site_data(exportable, os.path.join(out_dir, "site-data"), now,
-                               states=("REVIEW_REQUIRED", "APPROVED", "PUBLISHED"), preview=True)
+                               states=("REVIEW_REQUIRED", "APPROVED", "PUBLISHED"), preview=True, local_dry_run=overrides)
     summary = {"schema_version": "adp-agentic-ingest/v1", "package": cfg["id"], "generated_at": iso(now),
                "results": results, "accepted": sorted(accepted), "gate_verdict": gate_res["verdict"],
                "gate_reason_codes": gate_res["reason_codes"], "delivery_dry_run": [d["state"] for d in deliveries],
                "remote_writes": 0, "exported_items": len(index["items"]), "fact_accuracy": FACT_ACCURACY,
+               "local_dry_run": bool(overrides), "registry_overrides": sorted(overrides or []),
                "model_called_by_python": False}
     write_json(os.path.join(out_dir, "ingest-summary.json"), summary)
     return summary

@@ -73,6 +73,8 @@ def check_published(data_dir, registry=None, allow_any_dir=False):
         errs.append(("PREVIEW", "index.preview_not_published must be false"))
     if index.get("data_origin") != "REAL":
         errs.append(("DATA_ORIGIN", "index.data_origin is %r, must be REAL" % (index.get("data_origin"),)))
+    if index.get("local_dry_run") or index.get("registry_overrides"):
+        errs.append(("LOCAL_DRY_RUN", "index comes from a local dry run (sources enabled in memory); it is never published"))
     items = index.get("items")
     if not isinstance(items, list):
         return errs + [("INDEX_ITEMS", "items must be an array")]
@@ -139,6 +141,8 @@ def _check_item(site, it, pos, registry, seen):
         bad("PREVIEW", "detail labels.preview_not_published must be false")
     if labels.get("data_origin") != "REAL":
         bad("DATA_ORIGIN", "detail data_origin is %r" % (labels.get("data_origin"),))
+    if labels.get("local_dry_run"):
+        bad("LOCAL_DRY_RUN", "detail comes from a local dry run")
     if not _human_marker_ok(d.get("human_review")):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
     _check_binding(it, d, rec, bad)

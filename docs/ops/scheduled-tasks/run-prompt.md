@@ -19,14 +19,17 @@ HARD RULES
 STEPS (use a temp work directory outside the repository, <WORK>)
 1. Fresh clone: `git clone https://github.com/<OWNER/NAME>.git` into a new empty directory. Never reuse a previous tree.
 2. SHA check: record `git rev-parse HEAD` and `git rev-parse origin/main`. If they differ, stop with FAILED_SHA_MISMATCH.
+   Target check: run `PYTHONPATH=src python3 -m adp.cli scheduled-check --definition docs/ops/scheduled-tasks/<PACKAGE>.json --repo <OWNER/NAME> --origin-url "$(git remote get-url origin)"`. A non-zero exit stops the run with FAILED_REPO_MISMATCH (the repository or the clone origin is not the tracker repository of the definition). Never write to the upstream project.
 3. Registry check: run `PYTHONPATH=src python3 -m pytest -q` (failure: FAILED_PREFLIGHT). Read sources.json for <PACKAGE>. If a REQUIRED source is disabled, end with NOT_ENABLED: write the log and credit record only.
 4. Published data and remote state: run `git fetch origin`. Published records are under data/. The plan command reads open PRs and orphan branches (read only).
 5. Collect: `PYTHONPATH=src python3 -m adp.cli plan --package <PACKAGE> --out <WORK>/plan --repo <OWNER/NAME> --data-dir data`.
+   If this command exits 2 with `remote published state unreadable`, stop with FAILED_REMOTE_STATE: open a failure Issue, write steps 13 and 14, END. Do not fall back to the local data/ directory, do not retry HTTP 403 or 429, do not analyze.
 6. Decide: read <WORK>/plan/plan-summary.json.
    - outcome NO_UPDATES: write steps 13 and 14, then END. Do not run steps 7 to 12. Do not analyze anything.
    - outcome COLLECTION_FAILED (also partial or not enabled): open a failure Issue with adp.oplog.render_failure_issue, write steps 13 and 14, END. Never treat a REQUIRED source failure as NO_UPDATES. Do not retry HTTP 403 or 429.
    - outcome UPDATES: continue.
 7. Prepare: `PYTHONPATH=src python3 -m adp.cli analyze-prepare --package <PACKAGE> --out <WORK>/agentic --latest-stable 3 --data-dir data --repo <OWNER/NAME>` (same `--repo` as step 5, so open PRs and orphan branches are skipped).
+   If this command exits 2 with `remote published state unreadable`, stop with FAILED_REMOTE_STATE exactly as in step 5: failure Issue, steps 13 and 14, END. Never continue with the local data/ directory alone.
    Session cap: at most 3 updates per run. The rest stay PENDING and are only reported. Never analyze the whole history and never re-analyze a published update. Backfill needs a human decision.
 8. Analysis: for each file <WORK>/agentic/analysis-input/<update_id>.json (newest first), read docs/ops/agentic-analysis-instructions.md and write <WORK>/agentic/analysis-output/<update_id>.json yourself. Use only the bundle. Set model.name to the real model name only if you can see it, else UNKNOWN. Mark inference as INFERENCE and gaps as UNKNOWN. Never claim you tested anything in an AWS environment.
 9. Claim check: for each output, confirm that every FACT quote is a verbatim fragment of a bundle line, every CONTEXTUAL_IMPACT has basis and unverified_items, and coverage lists every chunk. Fix the output file if not. This is a same-agent cross-check, not an independent model and not a human fact check. Say so in the log.
