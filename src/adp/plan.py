@@ -3,6 +3,9 @@ from . import schema
 from .util import branch_name, iso
 
 DECISIONS = ("NEW", "CONTENT_UPDATE", "UNCHANGED", "PENDING", "EXCLUDED")
+# Prerelease policy per package (packages/<id>/package.json). UNDECIDED keeps prereleases PENDING for a human.
+# EXCLUDE_MVP records the decision "prereleases are not part of MVP public output" (AI-DLC, requirements H-3 default).
+PRERELEASE_POLICIES = ("UNDECIDED", "EXCLUDE_MVP")
 
 
 def _status_list(outcomes, role):
@@ -22,12 +25,15 @@ def derive_outcome(package_state, required_statuses, counts):
 
 
 def build_plan(collection, session_id, now, published=None, open_prs=None, orphan_branches=None,
-               max_updates=5, synthetic=False):
+               max_updates=5, synthetic=False, prerelease_policy="UNDECIDED"):
     """published: {update_id: {"content_sha256", "canonical_key"}}. open_prs / orphan_branches: sets of branch names."""
     if not isinstance(max_updates, int) or max_updates < 1:
         raise ValueError("max_updates must be a positive integer")
+    if prerelease_policy not in PRERELEASE_POLICIES:
+        raise ValueError("unknown prerelease_policy: %r" % (prerelease_policy,))
     published, open_prs, orphan_branches = published or {}, set(open_prs or ()), set(orphan_branches or ())
     pub_keys = {v["canonical_key"]: uid for uid, v in published.items()}
+    release_versions = {m.candidate.version for m in collection.candidates if m.candidate.kind == "release" and m.candidate.version}
     cands = []
     for m in collection.candidates:
         c = m.candidate
@@ -40,6 +46,13 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
             d.update(decision="EXCLUDED", reason_code="UNSTABLE_CONTENT_HASH")
         elif c.release_status == "draft":
             d.update(decision="EXCLUDED", reason_code="DRAFT_RELEASE")
+        elif c.kind == "file":
+            # Repository files corroborate releases. They are not updates by themselves.
+            d.update(decision="EXCLUDED", reason_code="SUPPORTING_FILE_ONLY")
+        elif c.kind == "tag" and c.version in release_versions:
+            d.update(decision="EXCLUDED", reason_code="TAG_COVERED_BY_RELEASE")
+        elif c.release_status == "prerelease" and prerelease_policy == "EXCLUDE_MVP":
+            d.update(decision="EXCLUDED", reason_code="PRERELEASE_EXCLUDED_MVP")
         elif prev and prev["content_sha256"] == c.content_sha256:
             d.update(decision="UNCHANGED")
         elif not prev and c.canonical_key in pub_keys:

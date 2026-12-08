@@ -122,6 +122,9 @@ class GhApiClient:
 
 # ----------------------------------------------------------------------- GitHub
 
+PRERELEASE_TAG_RE = re.compile(r"^v?\d+(\.\d+){1,3}-[0-9A-Za-z][0-9A-Za-z.-]*$")
+
+
 def _day(ts):
     return ts[:10] if isinstance(ts, str) and re.match(r"^\d{4}-\d{2}-\d{2}", ts) else None
 
@@ -161,8 +164,10 @@ class GitHubAdapter:
                 raise AdapterError("PARSE_ERROR", "TAG_SHAPE", resp.status)
             url = "https://github.com/%s/releases/tag/%s" % (repo, name)
             h = sha256_text(canonical_json({"name": name, "commit": sha}))
+            # A semver pre-release suffix (v1.2.3-rc.1, -preview.2026...) marks a tag-only prerelease (INFERENCE from the name).
+            status = "prerelease" if PRERELEASE_TAG_RE.match(name) else "unknown"
             out.append(Candidate(make_update_id(source["package_id"], "tag", name), "tag", source["source_id"],
-                                 canonical_key(url), url, name, name, None, h, sha256_bytes(resp.body), "unknown",
+                                 canonical_key(url), url, name, name, None, h, sha256_bytes(resp.body), status,
                                  "AUTO", resp.status))
         return out
 

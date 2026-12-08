@@ -28,12 +28,14 @@ DEFAULT_SEVERITY = {
     "dedupe.published": BLOCK, "dedupe.in_run": BLOCK, "dedupe.open_pr": BLOCK, "dedupe.claim_id": BLOCK,
     "dedupe.claim_key": REVIEW, "stability.hash": BLOCK, "review.flagged_claims": REVIEW,
     "review.unknown_status": REVIEW, "review.unknowns": REVIEW,
+    "policy.release_status": BLOCK,
 }
 # Safety checks that configuration may not weaken.
 LOCKED_BLOCK = {k for k in DEFAULT_SEVERITY if k.split(".")[0] in ("schema", "raw_text", "permission", "path", "quote")} | {
     "completeness.failed", "completeness.claimed", "coverage.plan", "coverage.hash", "evidence.fact",
-    "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash"}
-DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500}
+    "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash",
+    "policy.release_status"}
+DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED"}
 
 HTML_RE = re.compile(r"<!doctype\s+html|<\s*(html|head|body|script|style|div|iframe|table)\b", re.I)
 PATH_RES = [re.compile(p) for p in (r"/tmp/", r"/var/folders/", r"/home/[A-Za-z0-9_.-]+", r"/Users/[A-Za-z0-9_.-]+",
@@ -198,6 +200,10 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         seen_keys[ck] = uid
         if not v2:
             continue
+        # release status policy: drafts never ship; prereleases are excluded when the package policy says so
+        rs = rec["release_status"]
+        if rs == "draft" or (rs == "prerelease" and config["prerelease_policy"] == "EXCLUDE_MVP"):
+            res.fail("policy.release_status", "%s record not allowed (prerelease_policy=%s)" % (rs, config["prerelease_policy"]), uid)
         # collection claim
         col = rec["collection"]
         if col["status"] == "COMPLETE" and (state != "COMPLETE" or col["failures"]):

@@ -101,9 +101,13 @@ class GhApiRemote:
         args = ["gh", "api", "--method", method, "repos/%s/%s" % (self.repo, path)]
         for k, v in (fields or {}).items():
             args += ["-f", "%s=%s" % (k, v)]
-        code, out, _ = self.runner(args)
+        code, out, err = self.runner(args)
         if code != 0:
-            return None
+            # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
+            # pre-publication re-check pass although the remote could not be read).
+            if b"HTTP 404" in (err or b"") or b"Not Found" in (err or b""):
+                return None
+            raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED")
         return json.loads(out.decode("utf-8")) if out.strip() else {}
 
     def main_tip(self):
@@ -124,8 +128,10 @@ class GhApiRemote:
 
     def count_prs(self, name):
         guard_branch(name)
-        d = self._call("GET", "pulls?state=open&head=%s" % name)
-        return len(d or [])
+        # GitHub ignores a `head` filter that lacks the `owner:` prefix and returns every open PR (found in the AI-DLC
+        # dry run), so the owner is always sent and the result is filtered on head.ref again.
+        d = self._call("GET", "pulls?state=open&head=%s:%s" % (self.repo.split("/")[0], name))
+        return len([p for p in (d or []) if not isinstance(p, dict) or p.get("head", {}).get("ref", name) == name])
 
     def write_branch(self, name, files):
         guard_branch(name)

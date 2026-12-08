@@ -1,0 +1,72 @@
+"""Package configuration: packages/<id>/package.json and packages/<id>/quality.json.
+
+A package config names its sources (all must exist in the Source Registry under the same package id), the prerelease
+policy and the Quality Gate config. It cannot enable anything: only sources.json enables a source.
+"""
+import os
+
+from . import gate as G
+from . import plan as P
+from .util import REPO_ROOT, read_json
+
+PACKAGES_DIR = REPO_ROOT / "packages"
+OFFICIAL_SITE_HOSTS = ("kiro.dev",)
+
+
+class PackageError(ValueError):
+    def __init__(self, errors):
+        self.errors = list(errors)
+        super().__init__("; ".join("%s: %s" % e for e in self.errors[:10]))
+
+
+def validate_package(cfg, quality, reg, dir_name=None):
+    errs = []
+    if cfg.get("schema_version") != "adp-package/v1":
+        errs.append(("SCHEMA_VERSION", "expected adp-package/v1"))
+    pid = cfg.get("id")
+    if not isinstance(pid, str) or not pid:
+        return errs + [("ID", "missing id")]
+    if dir_name is not None and dir_name != pid:
+        errs.append(("ID_DIR_MISMATCH", "%s in directory %s" % (pid, dir_name)))
+    for k in ("product", "repository_note", "languages", "source_ids", "prerelease_policy", "max_updates_per_session"):
+        if k not in cfg:
+            errs.append(("MISSING_FIELD", k))
+    if errs:
+        return errs
+    if cfg["prerelease_policy"] not in P.PRERELEASE_POLICIES:
+        errs.append(("PRERELEASE_POLICY", cfg["prerelease_policy"]))
+    if sorted(cfg["languages"]) != ["en", "ja"]:
+        errs.append(("LANGUAGES", "must be en and ja"))
+    if not isinstance(cfg["max_updates_per_session"], int) or cfg["max_updates_per_session"] < 1:
+        errs.append(("MAX_UPDATES", "positive integer required"))
+    reg_ids = {s["source_id"] for s in reg.sources(pid)}
+    if set(cfg["source_ids"]) != reg_ids:
+        errs.append(("SOURCE_IDS", "differ from the registry: %s" % sorted(set(cfg["source_ids"]) ^ reg_ids)))
+    for sid in cfg["source_ids"]:
+        if reg.has(sid) and reg.get(sid)["package_id"] != pid:
+            errs.append(("SOURCE_WRONG_PACKAGE", sid))
+    for s in reg.sources(pid):
+        if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS) and s["enabled"]:
+            errs.append(("OFFICIAL_SITE_ENABLED", s["source_id"]))
+    if cfg.get("whole_product_coverage") is not False:
+        errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
+    if quality.get("prerelease_policy", cfg["prerelease_policy"]) != cfg["prerelease_policy"]:
+        errs.append(("QUALITY_POLICY_MISMATCH", "quality.json prerelease_policy differs from package.json"))
+    try:
+        G.resolve_severity(quality)
+    except G.ConfigError as e:
+        errs.append(("QUALITY_CONFIG", str(e)))
+    return errs
+
+
+def load_package(package_id, reg, packages_dir=None):
+    """Returns (package_cfg, gate_config). Raises PackageError."""
+    base = os.path.join(str(packages_dir or PACKAGES_DIR), package_id)
+    cfg = read_json(os.path.join(base, "package.json"))
+    quality = read_json(os.path.join(base, "quality.json"))
+    errs = validate_package(cfg, quality, reg, package_id)
+    if errs:
+        raise PackageError(errs)
+    gate_cfg = dict(quality)
+    gate_cfg["prerelease_policy"] = cfg["prerelease_policy"]
+    return cfg, gate_cfg
