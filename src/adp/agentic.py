@@ -32,6 +32,7 @@ MAX_CHUNK_CHARS = 6000
 MAX_INPUT_CHARS = 30000
 MAX_CHUNKS = 8
 MAX_INPUT_CHARS_CEILING = 60000  # an explicit --max-input-chars may raise the bundle budget, never beyond this
+MAX_CHUNKS_RAISED = 12  # chunk cap used together with an explicit --max-input-chars
 MAX_TEXT = 1000
 # Quote volume: project self-imposed standard (an internal discipline, NOT a legally safe limit; see
 # docs/design/phase-1/pre-acceptance/quote-policy.md). Per quote the limit is quote_limit_chars (200). Per record the
@@ -188,7 +189,8 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
     found = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
     sec_start, sec = found if found else (0, None)
     total_budget = min(max_input_chars or MAX_INPUT_CHARS, MAX_INPUT_CHARS_CEILING)
-    chunks, cov = build_chunks(sec, sec_start, max_total=total_budget) if sec else ([], None)
+    chunks, cov = (build_chunks(sec, sec_start, max_total=total_budget, max_chunks=MAX_CHUNKS_RAISED if max_input_chars else None)
+                   if sec else ([], None))
     constraints = []
     meta = {"found": sec is not None, "total_lines": len(sec) if sec else 0, "split": False, "chunks": chunks,
             "source_id": changelog_cand.source_id if changelog_cand is not None else None,
@@ -203,7 +205,8 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
         meta["split"] = cov["split"]
         meta["truncated"] = bool(cov["unanalyzed_ranges"])
         constraints.append("Lines are whole. No line is cut. Quotes in evidence stay within %d chars." % limit)
-        constraints.append("Input budget: %d chars per chunk, %d chars and %d chunks per bundle." % (MAX_CHUNK_CHARS, total_budget, MAX_CHUNKS))
+        constraints.append("Input budget: %d chars per chunk, %d chars and %d chunks per bundle." % (
+            MAX_CHUNK_CHARS, total_budget, MAX_CHUNKS_RAISED if max_input_chars else MAX_CHUNKS))
         if cov["split"]:
             constraints.append("The section was split at heading and bullet boundaries. Findings must be merged across chunks.")
         if cov["unanalyzed_ranges"]:

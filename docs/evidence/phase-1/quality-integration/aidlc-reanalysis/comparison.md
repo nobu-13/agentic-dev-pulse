@@ -62,3 +62,7 @@ Not improved or new risk:
 2. Decide on the two weak AWS links (v2.11.5 shared IaC merge, v2.11.4 credentials guard).
 3. Decide whether to raise the input budget so v2.11.4 can be read to the end, or to add a second analysis pass for the remaining 29 lines.
 4. Retention (open item from the retention review): committed `analysis-input` bundles of the first run (`docs/evidence/phase-1/functional/aidlc-agentic/analysis-input/`) still hold cut upstream lines. Option C (replace them with a manifest) is recommended. Nothing was deleted in this task. The new bundles are not committed.
+
+---
+
+**Superseded for review (pre-acceptance finalization).** The final analysis of both versions, with a bilingual review table, a 1,500 character quote budget and v2.11.4 lines 211 to 246 read, is in `../../pre-acceptance/aidlc-final/`. This file and its outputs are kept unchanged above as history; their quote volume (3.2 to 3.8 KB per record) is over the new budget.

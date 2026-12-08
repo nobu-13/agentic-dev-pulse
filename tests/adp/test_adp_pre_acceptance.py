@@ -19,7 +19,6 @@ from adp.util import read_json
 ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
 MANIFEST = ROOT / "docs" / "evidence" / "phase-1" / "quality-integration" / "input-retention-manifest.json"
-REANALYSIS = ROOT / "docs" / "evidence" / "phase-1" / "quality-integration" / "aidlc-reanalysis"
 
 
 def _bundle(tmp_path, changelog=TA.CHANGELOG):
@@ -70,6 +69,59 @@ def test_record_keeps_trace_data_without_storing_the_line(tmp_path):
     assert ref["quote_sha256"] == hashlib.sha256(ref["excerpt"].encode("utf-8")).hexdigest()
     assert ref["source_content_sha256"] == b["changelog_section"]["source_content_sha256"]
     assert ref["source_id"] and len(ref["excerpt"]) <= 200
+
+
+FINAL = ROOT / "docs" / "evidence" / "phase-1" / "pre-acceptance" / "aidlc-final"
+FINAL_IDS = ("aidlc-release-v2.11.5", "aidlc-release-v2.11.4")
+
+
+@pytest.mark.parametrize("name", FINAL_IDS)
+def test_final_outputs_obey_quote_policy(name):
+    o = read_json(str(FINAL / "analysis-output" / (name + ".json")))
+    quotes = {e["ref_id"]: e["quote"] for e in o["evidence"]}
+    assert sum(map(len, quotes.values())) <= AG.RECORD_QUOTE_BUDGET
+    assert max(map(len, quotes.values())) <= 200
+    assert len(set(quotes.values())) == len(quotes)
+    cited = {r for items in o["fields"].values() for it in items for r in (it.get("evidence_refs") or [])}
+    assert set(quotes) == cited
+
+
+@pytest.mark.parametrize("name", FINAL_IDS)
+def test_final_outputs_are_grounded_bilingual_and_honest(name):
+    o = read_json(str(FINAL / "analysis-output" / (name + ".json")))
+    man = {i["update_id"]: i for i in read_json(str(FINAL / "input-manifest.json"))["items"]}[name]
+    assert o["input_sha256"] == man["input_sha256"] and man["unanalyzed_ranges"] == []
+    assert o["model"]["name"] == "UNKNOWN" and o["model"]["produced_by"] == "kiro-agent"
+    assert [c["status"] for c in o["coverage"]["chunks"]] == ["ANALYZED"] * len(man["chunks"])
+    assert o["coverage"]["integration"]["performed"] is True
+    for items in o["fields"].values():
+        for it in items:
+            assert it["text"]["ja"].strip() and it["text"]["en"].strip() and it["text"]["ja"] != it["text"]["en"]
+            if it["kind"] == "FACT":
+                assert it["evidence_refs"]
+            if it["kind"] == "INFERENCE":
+                assert it["basis"].strip()
+            assert not AG._claims_verification(it["text"]["en"]) and not AG._claims_verification(it["text"]["ja"])
+    impact = o["fields"]["aws_developer_impact"]
+    assert all(i["classification"] in AG.IMPACT_CLASSES for i in impact)
+    assert not any(i["classification"] == "DIRECT_IMPACT" for i in impact)  # no quoted line names AWS
+
+
+def test_v2_11_4_unread_range_is_closed():
+    man = {i["update_id"]: i for i in read_json(str(FINAL / "input-manifest.json"))["items"]}["aidlc-release-v2.11.4"]
+    assert man["analyzed_range"]["last_line"] >= 246 and man["unanalyzed_ranges"] == []
+
+
+def test_review_table_is_bilingual_and_records_no_approval():
+    t = (FINAL / "review-table.md").read_text(encoding="utf-8")
+    assert "No human approval is recorded" in t and "人間による承認は記録されていません" in t
+    for uid in FINAL_IDS:
+        o = read_json(str(FINAL / "analysis-output" / (uid + ".json")))
+        n = sum(len(v) for v in o["fields"].values())
+        assert "(%s) / " % uid in t
+        assert n > 0
+    assert t.count("☐ OK") == sum(sum(len(v) for v in read_json(str(FINAL / "analysis-output" / (u + ".json")))["fields"].values()) for u in FINAL_IDS)
+    assert "APPROVED" not in t
 
 
 def test_quote_policy_doc_does_not_claim_legal_safety():
