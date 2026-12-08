@@ -1,0 +1,478 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.11.5",
+  "input_sha256": "ef2215fd7e7ecb5fe15beb786c2fcf3adbe79dd8d7a0599e5f8b10ba1ab46af2",
+  "status": "ANALYZED",
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v2"
+  },
+  "summary": {
+    "en": "AI-DLC 2.11.5 is marked breaking for scripts: `aidlc config`, `unit pin`, `system workspace-sync`, `engine worktree`, `plugin sync` and `doctor --json` change exit codes or refuse input they used to accept. Some fixes touch Kiro users.",
+    "ja": "AI-DLC 2.11.5 はスクリプト向けの破壊的変更を含むとされています。`aidlc config`、`unit pin`、`system workspace-sync`、`engine worktree`、`plugin sync`、`doctor --json` で、終了コードや入力の扱いが変わります。Kiro 利用者に関わる修正も含まれます。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "Compatibility: breaking for scripts"
+    },
+    {
+      "ref_id": "e72",
+      "quote": "`aidlc config` changes nothing and exits 5 with the step to take"
+    },
+    {
+      "ref_id": "e73",
+      "quote": "`aidlc unit pin` exits 1 with `Unit \"<unit>\" source conflicts: <files>. Nothing was pinned.`"
+    },
+    {
+      "ref_id": "e74",
+      "quote": "exits 1 with `workspace-sync does not take <flag>; nothing was changed`"
+    },
+    {
+      "ref_id": "e75",
+      "quote": "a `purge` then deleted every parked attempt for the slug"
+    },
+    {
+      "ref_id": "e76",
+      "quote": "in a Claude Code or Codex CLI project with no plugin installed and nothing composed exits 0 with `no installed plugins; nothing to sync`, where it exited 1"
+    },
+    {
+      "ref_id": "e77",
+      "quote": "so `\"status\"` can read `\"warning\"` where it read `\"ok\"`; `ok` and the exit code are unchanged"
+    },
+    {
+      "ref_id": "e7",
+      "quote": "once it is built again with `aidlc plugin build kiro` and installed again"
+    },
+    {
+      "ref_id": "e68",
+      "quote": "at a terminal with Kiro CLI 2.24.1 or later found, Enter at `aidlc config`'s harness question sets up Kiro (Kiro IDE, and Kiro CLI on its v3 engine) where it took Kiro CLI (V2)"
+    },
+    {
+      "ref_id": "e52",
+      "quote": "`aidlc config` no longer takes a project down to an older release"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "(`rg --pre <program>`, `sort --compress-program <program>`, `git grep -O<program>`, `sort --o=<file>`) waits for the plan"
+    },
+    {
+      "ref_id": "e41",
+      "quote": "`/aidlc unit pin` tries the Unit's merge with main before the merge question"
+    },
+    {
+      "ref_id": "e53",
+      "quote": "offers the update instead of a refusal in engine words. On a native install you are asked once"
+    },
+    {
+      "ref_id": "e6",
+      "quote": "Authors of plugins that bring their own agents for Kiro have one step below"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config` no longer rewrites a project that a newer AI-DLC set up to an older release. It changes nothing and exits 5 with the step to take.",
+          "ja": "`aidlc config` は、より新しい AI-DLC で設定されたプロジェクトを古いリリースへ書き戻さなくなりました。何も変更せず、次の手順を示して終了コード 5 で終わります。"
+        },
+        "evidence_refs": [
+          "e52",
+          "e72"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc unit pin` tries the Unit's merge with main before the merge question, and exits 1 when the Unit conflicts.",
+          "ja": "`aidlc unit pin` はマージの質問の前に、そのUnitを main にマージできるか試し、競合する場合は終了コード 1 で終わります。"
+        },
+        "evidence_refs": [
+          "e41",
+          "e73"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc system workspace-sync` refuses a flag or word it does not take, exits 1 and changes nothing.",
+          "ja": "`aidlc system workspace-sync` は、受け付けないフラグや語を拒否し、終了コード 1 で何も変更しません。"
+        },
+        "evidence_refs": [
+          "e74"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc engine worktree purge`, `restore`, `list` and `info` refuse stray words. Before, a `purge` with a stray word deleted every parked attempt for the slug.",
+          "ja": "`aidlc engine worktree` の `purge`、`restore`、`list`、`info` は余分な語を拒否します。以前は余分な語があっても `purge` が実行され、そのスラッグの退避済み試行がすべて削除されました。"
+        },
+        "evidence_refs": [
+          "e75"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc engine plugin sync` in a Claude Code or Codex CLI project with no plugin installed and nothing composed now exits 0 with `no installed plugins; nothing to sync`, where it exited 1.",
+          "ja": "Claude Code または Codex CLI のプロジェクトで、プラグインが入っておらず何も構成されていない場合の `aidlc engine plugin sync` は、以前は終了コード 1 でしたが、`no installed plugins; nothing to sync` と表示して終了コード 0 で終わります。"
+        },
+        "evidence_refs": [
+          "e76"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc doctor --json` and `--quiet` can now read `warning` where they read `ok`; the CHANGELOG says `ok` and the exit code are unchanged.",
+          "ja": "`aidlc doctor --json` と `--quiet` は、以前 `ok` だった場合に `warning` と読めることがあります。CHANGELOG は、`ok` と終了コードは変わらないとしています。"
+        },
+        "evidence_refs": [
+          "e77"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "On a native install, work that a newer AI-DLC wrote now offers the update, asked once, instead of a refusal.",
+          "ja": "ネイティブインストールでは、より新しい AI-DLC が書いた作業記録に対して、拒否ではなく更新の提案(確認は1回)が出ます。"
+        },
+        "evidence_refs": [
+          "e53"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "At a terminal with Kiro CLI 2.24.1 or later found, pressing Enter at the harness question of `aidlc config` now sets up Kiro (Kiro IDE, and Kiro CLI on its v3 engine), where it set up Kiro CLI (V2).",
+          "ja": "Kiro CLI 2.24.1 以降が見つかる端末では、`aidlc config` のハーネスの質問で Enter を押すと、以前の Kiro CLI (V2) ではなく Kiro(Kiro IDE と v3 エンジンの Kiro CLI)がセットアップされます。"
+        },
+        "evidence_refs": [
+          "e68"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION",
+          "REPRODUCIBILITY"
+        ],
+        "evidence_refs": [
+          "e4",
+          "e72",
+          "e73",
+          "e74",
+          "e76",
+          "e77"
+        ],
+        "basis": "The CHANGELOG marks the release breaking for scripts and lists the exit-code and refusal changes, each with a condition (a project set up with a newer AI-DLC than the computer has, a Unit that conflicts with main, a flag the command does not take, a Claude Code or Codex CLI project with no plugin). The link to AWS projects is reasoning; the text names no AWS service.",
+        "text": {
+          "en": "A CI job for an AWS project that runs `aidlc config` or `aidlc unit pin`, passes a flag to `aidlc system workspace-sync` that it does not take, or checks the exit code of `aidlc engine plugin sync` can behave differently after the upgrade. `aidlc doctor --json` and `--quiet` can read `warning` where they read `ok`, but the CHANGELOG says `ok` and the exit code are unchanged.",
+          "ja": "AWS プロジェクトの CI ジョブが `aidlc config` や `aidlc unit pin` を実行する場合、`aidlc system workspace-sync` に受け付けないフラグを渡す場合、または `aidlc engine plugin sync` の終了コードを確認する場合、更新後に挙動が変わる可能性があります。`aidlc doctor --json` と `--quiet` は `ok` だった場合に `warning` と読めることがありますが、CHANGELOG は `ok` と終了コードは変わらないとしています。"
+        },
+        "contextual": {
+          "reasoning": {
+            "en": "The release is marked breaking for scripts and lists changed exit codes, each tied to a condition. A job that wraps these commands and meets a condition depends on the old behavior. For `doctor` only the status text and the warning count change. Nothing in the text mentions AWS.",
+            "ja": "このリリースはスクリプト向けの破壊的変更とされ、終了コードの変更が条件付きで列挙されています。これらのコマンドを呼び、かつ条件に当てはまるジョブは旧挙動に依存しています。`doctor` で変わるのは status の文字列と警告数だけです。テキストは AWS に触れていません。"
+          },
+          "assumed_aws_context": {
+            "en": "The team runs AI-DLC commands in an automated job (for example CodeBuild or another CI system) while building an AWS workload.",
+            "ja": "チームが AWS ワークロードの構築中に、自動化されたジョブ(CodeBuild など)で AI-DLC のコマンドを実行している。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "A job calls one of the listed commands and meets the stated condition (for example the project was set up with a newer AI-DLC than the job's image has).",
+              "ja": "ジョブが挙げられたコマンドを呼び、記載された条件に当てはまる(例: プロジェクトがジョブのイメージより新しい AI-DLC でセットアップされている)。"
+            },
+            {
+              "en": "The job or its image upgrades AI-DLC to 2.11.5 or later.",
+              "ja": "ジョブまたはそのイメージが AI-DLC を 2.11.5 以降へ更新する。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "No AWS environment, CodeBuild project or pipeline was used or checked.",
+              "ja": "AWS 環境、CodeBuild プロジェクト、パイプラインは使用も確認もしていない。"
+            },
+            {
+              "en": "Whether a given team's jobs call these commands is unknown.",
+              "ja": "個々のチームのジョブがこれらのコマンドを呼ぶかどうかは不明である。"
+            },
+            {
+              "en": "The CHANGELOG lists cases that keep the old behavior (a pinned project, the copy channel, `--pin`, `--unpin`, `--from`, and `aidlc unit pin` with a git older than 2.38). Whether a team's jobs fall into them is unknown.",
+              "ja": "CHANGELOG には旧挙動が残るケース(pin したプロジェクト、コピーチャネル、`--pin`、`--unpin`、`--from`、git 2.38 未満での `aidlc unit pin`)が記載されています。個々のチームのジョブが該当するかどうかは不明である。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ],
+        "evidence_refs": [
+          "e7",
+          "e6"
+        ],
+        "basis": "The CHANGELOG addresses authors of plugins that bring their own agents for Kiro and says the plugin gets the shorter start once it is built again and installed again. That the plugin keeps working without a rebuild is my reading: the text does not say it stops. Whether a team uses Kiro for AWS work is an assumption.",
+        "text": {
+          "en": "The author of an AI-DLC plugin that brings its own Kiro agents rebuilds it with `aidlc plugin build kiro`. A team that uses such a plugin installs the rebuilt plugin again to get the shorter Kiro helper start.",
+          "ja": "独自の Kiro エージェントを持つ AI-DLC プラグインの作者は、`aidlc plugin build kiro` でプラグインを再ビルドします。そのプラグインを使うチームは、再ビルドされたプラグインを再インストールすると、Kiro ヘルパーの短い起動を得られます。"
+        },
+        "contextual": {
+          "reasoning": {
+            "en": "The rebuild is a step for plugin authors; users of the plugin install the rebuilt version. The CHANGELOG gives the gain as a shorter start of each Kiro helper.",
+            "ja": "再ビルドはプラグイン作者の手順で、プラグインの利用者は再ビルドされた版をインストールします。CHANGELOG は、効果を各 Kiro ヘルパーの短い起動として述べています。"
+          },
+          "assumed_aws_context": {
+            "en": "The team uses Kiro as its development environment for an AWS workload.",
+            "ja": "チームが AWS ワークロードの開発環境として Kiro を使っている。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "The team uses, or writes, a plugin that brings its own agents for Kiro.",
+              "ja": "チームが、独自の Kiro エージェントを持つプラグインを使っている、または作っている。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "No Kiro session, plugin build or AWS environment was run. The size figures are the CHANGELOG's own.",
+              "ja": "Kiro のセッション、プラグインのビルド、AWS 環境は実行していない。サイズの数値は CHANGELOG の記載のままである。"
+            },
+            {
+              "en": "Whether an old, not rebuilt plugin keeps working on 2.11.5 is not stated in the text.",
+              "ja": "再ビルドしていない旧プラグインが 2.11.5 で動き続けるかどうかは、テキストに記載がない。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The CHANGELOG names no AWS service, so a direct effect on a specific AWS service cannot be stated.",
+          "ja": "CHANGELOG は AWS のサービス名を挙げていないため、特定の AWS サービスへの直接の影響は述べられません。"
+        },
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Teams that share one project across machines on different AI-DLC versions are protected from a silent downgrade of the project files, and a Unit that conflicts with main is stopped before the merge approval.",
+          "ja": "AI-DLC のバージョンが異なる複数のマシンで1つのプロジェクトを共有するチームは、プロジェクトファイルが気付かないうちに古い版へ戻されることを避けられ、main と競合するUnitはマージ承認の前に止まります。"
+        },
+        "evidence_refs": [
+          "e52",
+          "e41"
+        ],
+        "basis": "Both items are stated in the CHANGELOG; the team-sharing use case is the reading of them."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A plugin that brings its own agents for Kiro takes the shorter start after `aidlc plugin build kiro` and a new install.",
+          "ja": "独自の Kiro エージェントを持つプラグインは、`aidlc plugin build kiro` と再インストールの後に、短い起動を得ます。"
+        },
+        "evidence_refs": [
+          "e7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "On a native install, work that a newer AI-DLC wrote offers the update instead of a refusal, asked once.",
+          "ja": "ネイティブインストールでは、より新しい AI-DLC が書いた作業に対して、拒否ではなく更新の提案が1回出ます。"
+        },
+        "evidence_refs": [
+          "e53"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Scripts and CI jobs that call the commands listed under Script compatibility, in the situations the CHANGELOG names, should be re-run against 2.11.5 in a test project before the upgrade reaches a shared pipeline.",
+          "ja": "「Script compatibility」に挙げられたコマンドを、CHANGELOG の示す状況で呼ぶスクリプトや CI ジョブは、共有パイプラインへ更新を反映する前に、テスト用プロジェクトで 2.11.5 に対して再実行して確認するのが妥当です。"
+        },
+        "evidence_refs": [
+          "e4",
+          "e72"
+        ],
+        "basis": "The release is marked breaking for scripts and lists exit-code changes; re-running before rollout is a precaution I derive from that."
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The CHANGELOG lists cases that keep the old behavior of `aidlc config` (`--pin`, `--unpin`, `--from`, a pinned project, the copy channel, sections that write only records) and says that with a git older than 2.38 the merge check of `aidlc unit pin` stays with `aidlc unit land`. These are not quoted here; read the Script compatibility section before relying on an exit code.",
+          "ja": "CHANGELOG には、`aidlc config` の旧挙動が残るケース(`--pin`、`--unpin`、`--from`、pin したプロジェクト、コピーチャネル、記録だけを書くセクション)と、git 2.38 未満では `aidlc unit pin` のマージ確認が `aidlc unit land` に残ることが記載されています。ここでは引用していません。終了コードに依存する前に Script compatibility の節を読んでください。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "How copied, pinned and package-manager installs and unattended runs handle work that a newer AI-DLC wrote is not covered by a quote here. Read the CHANGELOG line before relying on it.",
+          "ja": "コピーインストール、pin したプロジェクト、パッケージマネージャーのインストール、無人実行が、より新しい AI-DLC の作業をどう扱うかは、ここでは引用で確認していません。依存する前に CHANGELOG の該当行を読んでください。"
+        }
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The release is marked as breaking for scripts.",
+          "ja": "このリリースはスクリプト向けの破壊的変更とされています。"
+        },
+        "evidence_refs": [
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config` exits 5 and changes nothing in a project that a newer AI-DLC set up.",
+          "ja": "より新しい AI-DLC で設定されたプロジェクトでは、`aidlc config` は何も変更せず終了コード 5 で終わります。"
+        },
+        "evidence_refs": [
+          "e72"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc unit pin` exits 1 for a Unit whose merge with main conflicts.",
+          "ja": "main とのマージが競合するUnitに対して、`aidlc unit pin` は終了コード 1 で終わります。"
+        },
+        "evidence_refs": [
+          "e73"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc engine plugin sync` exits 0 instead of 1 in a Claude Code or Codex CLI project with no plugin installed and nothing composed.",
+          "ja": "Claude Code または Codex CLI のプロジェクトで、プラグインが入っておらず何も構成されていない場合、`aidlc engine plugin sync` は終了コード 1 ではなく 0 で終わります。"
+        },
+        "evidence_refs": [
+          "e76"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc doctor --json` and `--quiet` can now read `warning` where they read `ok`; the CHANGELOG says `ok` and the exit code are unchanged.",
+          "ja": "`aidlc doctor --json` と `--quiet` は、以前 `ok` だった場合に `warning` と読めることがあります。CHANGELOG は、`ok` と終了コードは変わらないとしています。"
+        },
+        "evidence_refs": [
+          "e77"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "While a code plan waits for approval, a read command that starts another program or writes a file through an option now waits for the plan.",
+          "ja": "コード計画の承認待ちの間、別のプログラムを起動する、またはオプションでファイルを書き込む読み取りコマンドは、計画が承認されるまで待機します。"
+        },
+        "evidence_refs": [
+          "e21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A `purge` with a stray word used to delete every parked attempt for the slug; the command now refuses the word.",
+          "ja": "余分な語を付けた `purge` はスラッグの退避済み試行をすべて削除していましたが、現在はその語が拒否されます。"
+        },
+        "evidence_refs": [
+          "e75"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Effects on any specific AWS service or AWS-hosted pipeline are not described in the CHANGELOG.",
+          "ja": "特定の AWS サービスや AWS 上のパイプラインへの影響は、CHANGELOG に記載がありません。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The measured figures in the CHANGELOG (for example the shorter checks and fewer prompts) were not reproduced here.",
+          "ja": "CHANGELOG に記載された測定値(検査時間の短縮や確認回数の減少など)は、ここでは再現していません。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Whether the facts are read correctly has not been checked by a human.",
+          "ja": "ここに書いた事実が正しく読み取れているかは、人間による確認を受けていません。"
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c4",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c5",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c6",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "note": {
+        "en": "After reading all six chunks, the breaking-for-scripts list (c6) was matched with the intro (c1) and the detailed bullets (c2 to c5). Only items that a quote supports kept a claim; the rest were left out or are UNKNOWN.",
+        "ja": "6つのチャンクをすべて読んだ後、スクリプト互換性の一覧(c6)を冒頭(c1)と詳細(c2〜c5)に突き合わせました。引用で裏付けられる項目だけを主張として残し、他は除外するか UNKNOWN にしました。"
+      }
+    }
+  },
+  "sources": [
+    "aidlc-release-meta",
+    "aidlc-git-files"
+  ]
+}

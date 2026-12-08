@@ -1,0 +1,462 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.11.4",
+  "input_sha256": "8b4b28585bf239ccfe629ccef6846b3140d6a06ef8c36bfb78f034c244bff596",
+  "status": "ANALYZED",
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v2"
+  },
+  "summary": {
+    "en": "AI-DLC 2.11.4 is marked breaking for scripts. It makes Kiro one harness (`kiro-v2` for Kiro CLI V2), lets the `infra` plan write Terraform or CDK under a code plan approval, and changes several `aidlc unit` and `doctor --json` behaviors.",
+    "ja": "AI-DLC 2.11.4 はスクリプト向けの破壊的変更を含むとされています。Kiro を1つのハーネスにまとめ(Kiro CLI V2 は `kiro-v2`)、`infra` プランがコード計画の承認の下で Terraform や CDK を書くようになり、`aidlc unit` と `doctor --json` の挙動がいくつか変わります。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "Compatibility: breaking for scripts"
+    },
+    {
+      "ref_id": "e100",
+      "quote": "`aidlc config --harness kiro` now sets up or refreshes Kiro (Kiro IDE, and Kiro CLI on its v3 engine); pass `--harness kiro-v2` for Kiro CLI (V2)"
+    },
+    {
+      "ref_id": "e39",
+      "quote": "Code Generation writes the Terraform or CDK under your code plan approval, Build and Test runs its static checks without applying anything, and Environment Provisioning applies what you approved"
+    },
+    {
+      "ref_id": "e108",
+      "quote": "the `infra` plan runs 15 stages instead of 13, adding Code Generation"
+    },
+    {
+      "ref_id": "e107",
+      "quote": "install those tools in the job before AI-DLC starts"
+    },
+    {
+      "ref_id": "e102",
+      "quote": "no line (every team project from an earlier release, its `org.md` included), `aidlc unit share` pushes nothing and `aidlc unit claim`, `status`, `publish`, `pin`, `gate`, `land` and `release` exit 1"
+    },
+    {
+      "ref_id": "e103",
+      "quote": "every `aidlc unit` command prints its usage and exits 0 for `--help` or `-h`, and exits 2 with `{\"error\":\"unit <verb> does not take <word>\""
+    },
+    {
+      "ref_id": "e109",
+      "quote": "when the workflow has warnings the plain report shows (such as hooks that have not run for a day), and lists each in `data.checks`; `--quiet` counts them; `ok` and the exit code are unchanged"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "once built again with `aidlc plugin build <harness>` and installed again"
+    },
+    {
+      "ref_id": "e67",
+      "quote": "A system package install nobody asked for now waits for your go-ahead on finished and archived work too"
+    },
+    {
+      "ref_id": "e5",
+      "quote": "only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type"
+    },
+    {
+      "ref_id": "e101",
+      "quote": "adds `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, or Copilot CLI refuses AI-DLC's commands; a `--deny-tool` of `shell(bun)` or `shell(aidlc)` no longer stops them"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config --harness kiro` now sets up or refreshes one Kiro harness for Kiro IDE and Kiro CLI on its v3 engine; Kiro CLI (V2) is now `--harness kiro-v2`.",
+          "ja": "`aidlc config --harness kiro` は、Kiro IDE と v3 エンジンの Kiro CLI を1つのハーネスとして設定・更新します。Kiro CLI (V2) は `--harness kiro-v2` になりました。"
+        },
+        "evidence_refs": [
+          "e100"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The `infra` plan now runs Code Generation and Build and Test (15 stages instead of 13). Code Generation writes Terraform or CDK under the code plan approval, Build and Test runs static checks without applying anything, and Environment Provisioning applies what you approved.",
+          "ja": "`infra` プランは Code Generation と Build and Test を実行するようになりました(13 段階から 15 段階)。Code Generation はコード計画の承認の下で Terraform または CDK を書き、Build and Test は何も適用せず静的チェックだけを行い、Environment Provisioning は承認した内容を適用します。"
+        },
+        "evidence_refs": [
+          "e39",
+          "e108"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A system package install nobody asked for now waits for your go-ahead on finished and archived work too.",
+          "ja": "誰も依頼していないシステムパッケージのインストールは、完了済みやアーカイブ済みの作業でも、承認を待つようになりました。"
+        },
+        "evidence_refs": [
+          "e67"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Plugins listed in the notes take this release's fixes once they are built again with `aidlc plugin build <harness>` and installed again.",
+          "ja": "リリースノートに挙げられたプラグインは、`aidlc plugin build <harness>` で再ビルドして再インストールすると、このリリースの修正を取り込みます。"
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "IAC",
+          "CLOUDFORMATION_CDK",
+          "HUMAN_GATE"
+        ],
+        "evidence_refs": [
+          "e39",
+          "e108"
+        ],
+        "basis": "The CHANGELOG says the infra plan now writes Terraform or CDK under a code plan approval, checks it without applying in Build and Test, and applies what you approved in Environment Provisioning. AWS CDK and Terraform are commonly used on AWS, but the text does not say AWS, so the link is reasoning.",
+        "text": {
+          "en": "A team that uses the `infra` plan to write CDK or Terraform for an AWS workload gets generated infrastructure code behind a code plan approval. Build and Test only runs static checks; the Environment Provisioning stage applies what the team approved.",
+          "ja": "`infra` プランで AWS ワークロード向けの CDK や Terraform を書くチームには、コード計画の承認の下で生成されたインフラコードが提供されます。Build and Test は静的チェックだけを行い、承認した内容は Environment Provisioning の段階が適用します。"
+        },
+        "contextual": {
+          "reasoning": {
+            "en": "The infra plan used to reach the Deployment Pipeline gate with no infrastructure code written; now Code Generation writes it under approval, Build and Test applies nothing, and Environment Provisioning applies what you approved. Teams that count stages (13) in automation need to expect 15.",
+            "ja": "以前の `infra` プランはIaCが書かれないままデプロイパイプラインのゲートへ進みましたが、今は Code Generation が承認の下で書き、Build and Test は何も適用せず、Environment Provisioning が承認した内容を適用します。段階数(13)を前提にした自動化は 15 に合わせる必要があります。"
+          },
+          "assumed_aws_context": {
+            "en": "The infrastructure is defined with the AWS CDK (or Terraform with an AWS provider) for an AWS account.",
+            "ja": "インフラは AWS アカウント向けに AWS CDK(または AWS プロバイダを使う Terraform)で定義されている。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "The team runs the `infra` plan.",
+              "ja": "チームが `infra` プランを実行している。"
+            },
+            {
+              "en": "Automation that depends on the number of stages is updated from 13 to 15.",
+              "ja": "段階数に依存する自動化があれば、13 から 15 に更新する。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "No CDK or Terraform code was generated, deployed or run in an AWS account.",
+              "ja": "CDK や Terraform のコードの生成、デプロイ、AWS アカウントでの実行はしていない。"
+            },
+            {
+              "en": "Whether the generated code is correct or safe for AWS is unknown.",
+              "ja": "生成されるコードが AWS に対して正しく安全かどうかは不明である。"
+            },
+            {
+              "en": "The text does not say whether an unattended (CI) run of the `infra` plan stops at the code plan approval. The CHANGELOG lists unattended runs on the `infra` plan among the scripts that are affected.",
+              "ja": "無人(CI)での `infra` プラン実行がコード計画の承認で止まるかどうかは、テキストに記載がない。CHANGELOG は、`infra` プランの無人実行を影響を受けるスクリプトとして挙げている。"
+            },
+            {
+              "en": "Whether Environment Provisioning applies to an AWS account is not stated.",
+              "ja": "Environment Provisioning が AWS アカウントに適用するかどうかは記載がない。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE",
+          "OPS_AUTOMATION"
+        ],
+        "evidence_refs": [
+          "e100",
+          "e5"
+        ],
+        "basis": "The CHANGELOG changes what `--harness kiro` means, and says that only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. Using Kiro for AWS work is an assumption.",
+        "text": {
+          "en": "A team that scripts AI-DLC setup for Kiro should check whether the script passes `--harness kiro` for Kiro CLI (V2): `kiro` now means Kiro IDE and Kiro CLI v3, and `kiro-v2` means Kiro CLI (V2).",
+          "ja": "Kiro 向けの AI-DLC セットアップをスクリプト化しているチームは、スクリプトが Kiro CLI (V2) のために `--harness kiro` を渡していないか確認する必要があります。`kiro` は今は Kiro IDE と Kiro CLI v3 を、`kiro-v2` は Kiro CLI (V2) を指します"
+        },
+        "contextual": {
+          "reasoning": {
+            "en": "The text says `kiro` used to mean Kiro CLI (V2) and now means the shared harness. Scripts that pass `--harness kiro` for Kiro CLI (V2) change what they type.",
+            "ja": "テキストによると、`kiro` は以前 Kiro CLI (V2) を指していましたが、現在は共有ハーネスを指します。Kiro CLI (V2) のために `--harness kiro` を渡すスクリプトは、渡す値を変える必要があります。"
+          },
+          "assumed_aws_context": {
+            "en": "The team uses Kiro for development of an AWS workload and sets up AI-DLC from a script.",
+            "ja": "チームが AWS ワークロードの開発に Kiro を使い、スクリプトから AI-DLC をセットアップしている。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "A script passes `--harness kiro` to AI-DLC.",
+              "ja": "スクリプトが `--harness kiro` を AI-DLC に渡している。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "No Kiro setup or script was run.",
+              "ja": "Kiro のセットアップやスクリプトは実行していない。"
+            },
+            {
+              "en": "The CHANGELOG also describes a switch of a Kiro CLI (V2) project with `--harness kiro --yes` and an exit 2 without a terminal; that is not quoted here.",
+              "ja": "CHANGELOG には、Kiro CLI (V2) プロジェクトを `--harness kiro --yes` で切り替える動作や、端末がない場合の終了コード 2 も記載されていますが、ここでは引用していません。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The CHANGELOG names no AWS service, so a direct effect on a specific AWS service cannot be stated.",
+          "ja": "CHANGELOG は AWS のサービス名を挙げていないため、特定の AWS サービスへの直接の影響は述べられません。"
+        },
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The `infra` plan can be used to have AI-DLC draft infrastructure code for review, with the code plan approval as the human checkpoint. Build and Test only runs static checks, and Environment Provisioning applies what you approved.",
+          "ja": "`infra` プランは、AI-DLC にインフラコードを下書きさせてレビューする用途に使えます。コード計画の承認が人間のチェックポイントになります。Build and Test は静的チェックだけを行い、承認した内容は Environment Provisioning が適用します。"
+        },
+        "evidence_refs": [
+          "e39"
+        ],
+        "basis": "The CHANGELOG describes the approval, the static-only checks and the apply step; the drafting-for-review use case is my reading."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Pass `--harness kiro-v2` to set up Kiro CLI (V2); `--harness kiro` sets up Kiro IDE and Kiro CLI on its v3 engine.",
+          "ja": "Kiro CLI (V2) をセットアップするには `--harness kiro-v2` を渡します。`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を設定します。"
+        },
+        "evidence_refs": [
+          "e100"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "In unattended runs, install system tools in the job before AI-DLC starts.",
+          "ja": "無人実行では、AI-DLC を開始する前にジョブ内でシステムツールをインストールしておきます。"
+        },
+        "evidence_refs": [
+          "e107"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Rebuild and reinstall affected plugins with `aidlc plugin build <harness>` to take this release's fixes.",
+          "ja": "対象のプラグインは `aidlc plugin build <harness>` で再ビルドして再インストールすると、このリリースの修正を取り込みます。"
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Scripts that pass `--harness kiro` for Kiro CLI (V2), run `aidlc unit` commands without an agent, read `aidlc doctor --json`, allow AI-DLC's commands by name in a `copilot -p` job, or run unattended on the `infra` plan need review before they move to 2.11.4.",
+          "ja": "Kiro CLI (V2) のために `--harness kiro` を渡すスクリプト、エージェントなしで `aidlc unit` コマンドを実行するスクリプト、`aidlc doctor --json` を読むスクリプト、`copilot -p` のジョブで AI-DLC のコマンドを名前で許可しているもの、`infra` プランを無人で実行するものは、2.11.4 へ移行する前に確認が必要です。"
+        },
+        "evidence_refs": [
+          "e4",
+          "e100",
+          "e102",
+          "e109",
+          "e101",
+          "e108"
+        ],
+        "basis": "The release is marked breaking for scripts and these are the situations that the notes list as affected."
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "While a team project's file has Way of Working words but no `Integration branch` line (every team project from an earlier release), `aidlc unit share` pushes nothing and `aidlc unit claim`, `status`, `publish`, `pin`, `gate`, `land` and `release` exit 1.",
+          "ja": "チームプロジェクトのファイルに Way of Working の記述があるのに `Integration branch` 行がない間(以前のリリースのチームプロジェクトはすべて該当)は、`aidlc unit share` は何もプッシュせず、`aidlc unit claim`、`status`、`publish`、`pin`、`gate`、`land`、`release` は終了コード 1 で終わります。"
+        },
+        "evidence_refs": [
+          "e102"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The release is marked as breaking for scripts.",
+          "ja": "このリリースはスクリプト向けの破壊的変更とされています。"
+        },
+        "evidence_refs": [
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Every `aidlc unit` command prints its usage and exits 0 for `--help` or `-h`, and exits 2 for a word or option it does not take, where both were ignored before.",
+          "ja": "`aidlc unit` の各コマンドは、`--help` または `-h` で使い方を表示して終了コード 0 で終わり、受け付けない語やオプションには終了コード 2 を返します。以前はどちらも無視されていました。"
+        },
+        "evidence_refs": [
+          "e103"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "When the workflow has warnings the plain report shows, `aidlc doctor --json` lists each in `data.checks` and `--quiet` counts them; the CHANGELOG says `ok` and the exit code are unchanged.",
+          "ja": "プレーンなレポートが示すワークフローの警告がある場合、`aidlc doctor --json` は各警告を `data.checks` に列挙し、`--quiet` はそれらを数えます。CHANGELOG は、`ok` と終了コードは変わらないとしています。"
+        },
+        "evidence_refs": [
+          "e109"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The `infra` plan runs 15 stages instead of 13.",
+          "ja": "`infra` プランは13段階ではなく15段階を実行します。"
+        },
+        "evidence_refs": [
+          "e108"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config --harness kiro` now targets Kiro IDE and Kiro CLI v3; Kiro CLI (V2) uses `--harness kiro-v2`.",
+          "ja": "`aidlc config --harness kiro` は Kiro IDE と Kiro CLI v3 を対象とし、Kiro CLI (V2) は `--harness kiro-v2` を使います。"
+        },
+        "evidence_refs": [
+          "e100"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "On Copilot CLI, a `copilot -p` job that allows exactly `shell(bun)` or `shell(aidlc)` adds `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, or Copilot CLI refuses AI-DLC's commands. A `--deny-tool` of `shell(bun)` or `shell(aidlc)` no longer stops them; deny `shell(.aidlc/bin/aidlc-engine)` instead.",
+          "ja": "Copilot CLI で `shell(bun)` または `shell(aidlc)` だけを許可している `copilot -p` のジョブは、`--allow-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する必要があります。追加しないと、Copilot CLI は AI-DLC のコマンドを拒否します。`shell(bun)` や `shell(aidlc)` への `--deny-tool` はもう AI-DLC のコマンドを止めないため、代わりに `shell(.aidlc/bin/aidlc-engine)` を拒否してください。"
+        },
+        "evidence_refs": [
+          "e101"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A system package install nobody asked for waits for your go-ahead on finished and archived work as well, as on running work since 2.11.3. In unattended runs (`AIDLC_UNATTENDED=1`) it is held too.",
+          "ja": "誰も依頼していないシステムパッケージのインストールは、実行中の作業と同様に、完了済み・アーカイブ済みの作業でも承認待ちになります(2.11.3 以降、実行中の作業ではすでにそうでした)。無人実行(`AIDLC_UNATTENDED=1`)でも保留されます。"
+        },
+        "evidence_refs": [
+          "e67",
+          "e107"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Effects on any specific AWS service or AWS-hosted pipeline are not described in the CHANGELOG.",
+          "ja": "特定の AWS サービスや AWS 上のパイプラインへの影響は、CHANGELOG に記載がありません。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Whether the generated Terraform or CDK code targets AWS is not stated in the CHANGELOG.",
+          "ja": "生成される Terraform や CDK のコードが AWS を対象とするかどうかは、CHANGELOG に記載がありません。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Other script-breaking items in the section (`aidlc system rollback` and `versions` flags, `aidlc engine intent add-repo` without `--url`, `aidlc engine knowledge onboard` with several paths, the Windows execution-policy installer step, the team Unit rule that no lead stays on 2.11.2 or earlier) are not analyzed here.",
+          "ja": "同じ節にある他のスクリプト互換性の項目(`aidlc system rollback` と `versions` のフラグ、`--url` なしの `aidlc engine intent add-repo`、複数パスの `aidlc engine knowledge onboard`、Windows 実行ポリシー向けインストーラーの手順、チーム Unit で 2.11.2 以前のリードが残れない規則)は、ここでは分析していません。"
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Whether the facts are read correctly has not been checked by a human.",
+          "ja": "ここに書いた事実が正しく読み取れているかは、人間による確認を受けていません。"
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c4",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c5",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c6",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c7",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c8",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c9",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "note": {
+        "en": "All nine chunks were read, including lines 211 to 246 that the earlier run left unread (c7 to c9). The breaking-for-scripts list (c9) was matched with the intro (c1) and the Kiro, infra and team-work bullets. Only items that a quote supports kept a claim.",
+        "ja": "9つのチャンクをすべて読みました。前回未読だった 211〜246 行(c7〜c9)も含みます。スクリプト互換性の一覧(c9)を冒頭(c1)と、Kiro、infra、チーム作業の項目に突き合わせました。引用で裏付けられる項目だけを主張として残しました。"
+      }
+    }
+  },
+  "sources": [
+    "aidlc-release-meta",
+    "aidlc-git-files"
+  ]
+}

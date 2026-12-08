@@ -2,6 +2,8 @@
 
 状態 / Status: **REVIEW_REQUIRED. 人間による承認は記録されていません。 No human approval is recorded.** 最後の列は人間が記入する欄で、空欄のままです / The last column is for a human and is empty.
 
+> 履歴 / History: 事実確認後の表は `../../operational-readiness/aidlc-final/review-table.md` です / the fact-checked table is `../../operational-readiness/aidlc-final/review-table.md`. Known issues of this version are listed there.
+
 ## 読み方 / How to read
 
 - 分析は Kiro エージェント(この作業のエージェント)自身が書きました。モデル名は **UNKNOWN**(環境から見えないため推測していません)/ The Kiro agent of this session wrote the analysis. Model name **UNKNOWN** (not visible, not guessed).

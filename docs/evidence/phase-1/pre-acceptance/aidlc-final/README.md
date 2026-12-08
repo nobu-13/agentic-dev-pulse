@@ -2,6 +2,8 @@
 
 Date: 2026-12-08. Labels: VERIFIED (run in this task), REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED. **Nothing here is human-approved.** Fact accuracy: UNCONFIRMED_PENDING_HUMAN_REVIEW. Review table for a human: [`review-table.md`](review-table.md).
 
+> **Superseded for review** by `../../operational-readiness/aidlc-final/` (fact-checked against pinned upstream commits, claims corrected). This directory stays as history.
+
 ## What this is
 
 A new analysis of the two latest stable AI-DLC releases under the 1,500 character quote budget ([`quote-policy.md`](../../../../design/phase-1/pre-acceptance/quote-policy.md)). It supersedes `../../quality-integration/aidlc-reanalysis/` for review purposes. That directory stays as history (its outputs hold 3.2 to 3.8 KB of quotes and are not valid under the new budget).
