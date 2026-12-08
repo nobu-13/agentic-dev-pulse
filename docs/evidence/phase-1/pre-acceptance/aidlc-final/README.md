@@ -39,6 +39,10 @@ The earlier run left v2.11.4 lines 211 to 246 unread by the input budget. This r
 - No AWS environment, CodeBuild project, Kiro session or CDK/Terraform run was used: every CONTEXTUAL item lists that under `unverified_items`.
 - Upstream numbers (for example approval cards per run) are the CHANGELOG's own and were not reproduced.
 
+## Site preview data
+
+`site-data/` is the `analyze-ingest` export of the two records (`preview_not_published` true, `published` false, `local_dry_run` true, `registry_overrides` lists the three sources enabled in memory). Use it for the local UI check in `docs/ops/ui-browser-check.md`. `publish-check` refuses it by design (`LOCAL_DRY_RUN`, and it lives under `docs/evidence`).
+
 ## Reproduce
 
 ```

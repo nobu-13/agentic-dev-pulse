@@ -39,3 +39,32 @@ The major upgrades (astro 7, vitest 5) are not required by this task and stay a 
 ## Lint (WP7)
 
 `ruff` 0.17.2 is available but the repo has no ruff config. With ruff defaults plus the installed rule selection, `ruff check src` reports 192 findings (171 are UP031 printf-style formatting) and the whole tree reports 603. The pyflakes and syntax rules pass: `ruff check src --select F,E9` reports no findings (VERIFIED). A full cleanup would rewrite many lines (and 417 fixes are unsafe), so it is deferred. eslint is not installed in `site/`. Adding a lint config is a separate decision.
+
+## Pre-acceptance re-check (2026-12-08)
+
+Commands run in `site/` (Node v22.23.4, npm 11.4.2): `npm ci`, `npm audit --json`, `npm audit --omit=dev --json`, `npm audit fix --dry-run`. All VERIFIED.
+
+- **Result: 8 findings, unchanged** (1 low, 1 moderate, 3 high, 3 critical). Same packages: astro, vitest (direct); sharp, zod, zod-to-ts, esbuild (via astro); tinypool, @vitest/mocker (via vitest).
+- **No SemVer-compatible fix.** Every `fixAvailable` is `isSemVerMajor: true` (astro 7.4.14, vitest 5.1.2). `npm audit fix --dry-run` changes nothing. No major upgrade was made. `package.json` and the lockfile are unchanged.
+- **New detail**: the astro advisory list now also names an XSS through unescaped attribute names in spread props. `grep` over `site/src` finds no `{...props}` spread, no `define:vars`, no `server:defer`, no `set:html`, no `astro:assets`, `<Image>` or `<Picture>`. `astro.config.mjs` sets `output: "static"` and no adapter. VERIFIED. So none of the named astro or sharp code paths is used. INFERENCE for the advisory text itself, which was read only as a title.
+- **Packaging observation**: vitest sits in `dependencies`, not `devDependencies`, so `npm audit --omit=dev` still lists all 8. This only affects how audit labels them. `site/dist` is static HTML and CSS, so no package is shipped to visitors either way. A human may move vitest to `devDependencies` (a small, separate change; not done here because it edits the lockfile and the task forbids package churn).
+
+### Impact by area / 影響の整理
+
+| Area | Affected | How | Reaches an outside attacker |
+|---|---|---|---|
+| Build (`npm run build`) | astro, sharp, zod, zod-to-ts | Runs on repository content on a CI runner or developer machine. No image or `define:vars` use | Only through repository or pull request content |
+| Dev (`astro dev`, `vitest`) | esbuild (dev server, Windows), vitest, tinypool, @vitest/mocker | Local tools. Dev server is not exposed | Only if a developer runs them on untrusted code |
+| CI/CD (`build.yml`) | astro, vitest and their dependencies | Runs `npm ci`, `npm run build`, `astro check`, `npm test` on `push` and `pull_request`. `permissions: contents: read`; no `secrets.*`, no `pull_request_target` (grep of `.github/workflows`, VERIFIED). A malicious pull request can already run code through its own tests; the vulnerable runner adds little | Pull request authors (fork PRs run with a read-only token and no secrets, REPORTED from GitHub's default fork behaviour, not tested here) |
+| CI/CD (`deploy-pages.yml`) | same | Manual, main only, off unless `ADP_PAGES_DEPLOY_ENABLED` is `true`. Builds from main after `publish-check`. The build job has read-only contents; Pages write is a separate job | No (needs a human to start it) |
+| Public site | none | Static output only | No |
+
+### Decision input (a human decides; none is recorded)
+
+| Option | What it means | Cost and risk | Needed to choose |
+|---|---|---|---|
+| Accept for now | Keep astro 5.18.2 and vitest 3.2.7 until a dedicated upgrade task | None now. Residual risk is limited to build and test machines (table above) | Confirmation that fork PRs get no secrets and that nobody runs the dev tools on untrusted code |
+| Mitigate | Keep versions; restrict who can trigger `build.yml` (for example require approval for first-time contributors, a repository setting), keep `permissions: contents: read`, never add secrets to that workflow | Settings change by a human; no code change | Repository settings access |
+| Fix | Separate task: astro 5 to 7 and vitest 3 to 5 with a full rebuild, `astro check`, vitest and the browser viewport check | Large. Breaking changes in both tools; the viewport test is NOT_EXECUTED so the visual result could not be checked here | A human-approved task and a machine with Chromium |
+
+Not done: no major version update, no `npm audit fix --force`, no lockfile change.

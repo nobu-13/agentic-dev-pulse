@@ -308,3 +308,31 @@ def test_input_budget_option_raises_budget_and_chunk_cap(tmp_path, monkeypatch):
 def test_cli_rejects_out_of_range_max_input_chars(capsys):
     assert cli.main(["analyze-prepare", "--package", "aidlc", "--out", "x", "--max-input-chars", "999999"]) == 2
     assert "--max-input-chars must be between" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------ WP5 acceptance preparation
+
+def test_final_site_preview_is_labelled_dry_run_and_never_publishable():
+    sd = FINAL / "site-data"
+    idx = read_json(str(sd / "index.json"))
+    assert idx["preview_not_published"] is True and idx["published"] is False and idx["local_dry_run"] is True
+    assert idx["registry_overrides"] and len(idx["items"]) == 2
+    for it in idx["items"]:
+        assert "human_review" not in it
+    errs = PC.check_published(str(sd), allow_any_dir=True)
+    assert errs and {"EVIDENCE_PATH"} <= {c for c, _ in errs}
+
+
+def test_ui_check_doc_covers_the_acceptance_steps_without_a_second_doc():
+    t = (ROOT / "docs" / "ops" / "ui-browser-check.md").read_text(encoding="utf-8")
+    for needle in ("360, 375, 768 and 1440", "Filters", "ja/en", "Related items", "publish-check", "NO_PUBLISHED_INDEX", "does not record any approval"):
+        assert needle in t, needle
+    docs = [p.name for p in (ROOT / "docs" / "ops").glob("*.md")]
+    assert not [d for d in docs if "acceptance" in d.lower()]
+
+
+def test_npm_audit_doc_records_the_recheck_and_no_major_upgrade():
+    t = (ROOT / "docs" / "ops" / "npm-audit-triage.md").read_text(encoding="utf-8")
+    assert "Pre-acceptance re-check" in t and "8 findings, unchanged" in t and "Decision input" in t
+    pkg = json.loads((ROOT / "site" / "package.json").read_text(encoding="utf-8"))
+    assert pkg["dependencies"]["astro"].startswith("5.") and pkg["dependencies"]["vitest"].startswith("3.")
