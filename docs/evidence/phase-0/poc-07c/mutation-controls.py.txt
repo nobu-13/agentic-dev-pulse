@@ -1,0 +1,37 @@
+# POC-07C-2 mutation controls (ad-hoc check of test power; not part of the test suite).
+# Method: copy scripts/poc-04d (without its tests), scripts/poc-07c and tests/poc-07c to a temporary directory
+# OUTSIDE the repository, weaken exactly one behaviour, run the POC-07C-2 tests, expect at least one failure.
+# Run from the repository root:  python3 docs/evidence/phase-0/poc-07c/mutation-controls.py.txt
+import os, re, shutil, subprocess, tempfile
+
+SRC = os.getcwd()
+MUTS = [
+    ("dup keys allowed", "scripts/poc-07c/strict.py", "        if k in d:\n            raise StrictError(\"json.duplicate_key\", repr(k)[:80])\n", "        if False:\n            pass\n"),
+    ("loose enum/const equality", "scripts/poc-07c/strict.py", "    if type(a) is not type(b):\n        return False\n", "    if False:\n        return False\n"),
+    ("NOT_VERIFIED ignored in derivation", "scripts/poc-07c/integrity.py", "    if \"NOT_VERIFIED\" in results:\n        return \"NOT_VERIFIED\", set()\n", "    pass\n"),
+    ("duplicate check ids not detected", "scripts/poc-07c/integrity.py", "    if any(n > 1 for n in cnt.values()):\n        codes.add(\"vr.check_duplicate\")\n", "    pass\n"),
+    ("required set read from manifest (always satisfied)", "scripts/poc-07c/integrity.py", "    missing = sorted(set(required) - mf)", "    missing = []"),
+    ("datetime round trip/constructor skipped", "scripts/poc-07c/strict.py", "    try:\n        dt = _build_dt(*[int(x) for x in m.groups()])\n    except ValueError as e:\n        raise StrictError(\"datetime.invalid\", \"%r: %s\" % (s[:40], e))\n    if fmt_utc(dt) != s:\n        raise StrictError(\"datetime.roundtrip\", repr(s)[:60])\n    return dt", "    return datetime(2026,12,8,0,5,0,tzinfo=timezone.utc)"),
+    ("TRUSTED_ANCHORED accepted", "scripts/poc-07c/integrity.py", "    if obj[\"authenticity\"] != \"NOT_PROVEN\":", "    if False:"),
+    ("schema lint disabled", "scripts/poc-07c/strict.py", "    errs = []\n    root_defs", "    return []\n    errs = []\n    root_defs"),
+    ("self reference check disabled", "scripts/poc-07c/integrity.py", "    if any(norm_key(p) == mkey or norm_key(p).rsplit(\"/\", 1)[-1] == \"manifest.json\" for p in paths):", "    if False:"),
+    ("publication trusts claimed integrity (equivalent mutant: the validator already enforces claim == derived)", "scripts/poc-07c/integrity.py", "    derived, _ = derive_overall(obj[\"stage\"], obj[\"checks\"])\n    if derived == \"PASSED\":", "    derived = obj[\"integrity\"]\n    if derived == \"PASSED\":"),
+    ("digest check disabled", "scripts/poc-07c/integrity.py", "    if compute_checks_digest(obj[\"checks\"]) != obj[\"checks_digest\"]:", "    if False:"),
+    ("head requirement removed", "scripts/poc-07c/integrity.py", "    if st in (\"S4\", \"S5\", \"S6\", \"S7\") and t[\"head_commit_sha\"] is None:", "    if False:"),
+]
+for name, f, old, new in MUTS:
+    d = tempfile.mkdtemp(prefix="mut-")
+    for sub in ("scripts/poc-04d", "scripts/poc-07c", "tests/poc-07c"):
+        shutil.copytree(os.path.join(SRC, sub), os.path.join(d, sub),
+                        ignore=shutil.ignore_patterns("__pycache__", "tests" if sub == "scripts/poc-04d" else "zzz"))
+    p = os.path.join(d, f)
+    s = open(p).read()
+    if old not in s:
+        print("PATTERN NOT FOUND:", name)
+        continue
+    open(p, "w").write(s.replace(old, new, 1))
+    r = subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests/poc-07c", "-p", "test_*.py"], cwd=d,
+                       capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    m = re.search(r"FAILED \((.*?)\)", r.stderr)
+    print("%-100s -> %s (%s)" % (name, "DETECTED" if r.returncode else "NOT DETECTED", m.group(1) if m else "OK"))
+    shutil.rmtree(d, ignore_errors=True)
