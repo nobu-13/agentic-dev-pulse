@@ -1,5 +1,7 @@
 # Phase 1 Product Quality and Operational Integration: Final Report
 
+> **Current results: see [`../pre-acceptance/final-report.md`](../pre-acceptance/final-report.md).** The numbers and open items below are the historical state at the tested parent `40fa5e9` and are kept unchanged. Counts, the quote volume, the retention decision and the v2.11.4 unread range have since changed; the pre-acceptance report names the currently valid values.
+
 Language: English with Japanese headings. 日本語見出し付きの英語レポート。
 Labels: VERIFIED (run in this task), REPORTED (stated by the orchestrator or an evidence file, not re-run), INFERENCE, UNKNOWN, NOT_EXECUTED.
 Three states stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a command was run and passed), HUMAN-APPROVED (a person approved). **Nothing in this report is human-approved.** Predecessor: [`../functional/final-report.md`](../functional/final-report.md).

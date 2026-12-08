@@ -336,3 +336,26 @@ def test_npm_audit_doc_records_the_recheck_and_no_major_upgrade():
     assert "Pre-acceptance re-check" in t and "8 findings, unchanged" in t and "Decision input" in t
     pkg = json.loads((ROOT / "site" / "package.json").read_text(encoding="utf-8"))
     assert pkg["dependencies"]["astro"].startswith("5.") and pkg["dependencies"]["vitest"].startswith("3.")
+
+
+# ------------------------------------------------------------------ WP6 report and task reconciliation
+
+def test_tasks_md_has_the_pre_acceptance_section_and_scope_statements():
+    t = (ROOT / ".kiro" / "specs" / "phase1-mvp" / "tasks.md").read_text(encoding="utf-8")
+    assert "## Pre-Acceptance Finalization (task-pre-acceptance)" in t
+    for wp in ("WP1", "WP2", "WP3", "WP4", "WP5", "WP6"):
+        assert "| %s |" % wp in t.split("## Pre-Acceptance Finalization")[1].split("## M7")[0]
+    assert "does not satisfy the MVP completion condition" in t and "Final human approval stays pending" in t
+    assert "a project standard, not a legal limit" in t
+    assert "No task here is human-approved" in t
+
+
+def test_old_report_points_to_current_results_and_keeps_history():
+    old = (ROOT / "docs" / "design" / "phase-1" / "quality-integration" / "final-report.md").read_text(encoding="utf-8")
+    assert "pre-acceptance/final-report.md" in old.split("## 1.")[0]
+    assert "674 passed, 789 subtests passed" in old  # historical numbers are not erased
+
+
+def test_pre_acceptance_report_distinguishes_tested_sha_from_docs_only_commits():
+    new = (ROOT / "docs" / "design" / "phase-1" / "pre-acceptance" / "final-report.md").read_text(encoding="utf-8")
+    assert "tested SHA" in new and "docs-only follow-up" in new.lower()
