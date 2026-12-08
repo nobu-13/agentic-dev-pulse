@@ -359,3 +359,20 @@ def test_old_report_points_to_current_results_and_keeps_history():
 def test_pre_acceptance_report_distinguishes_tested_sha_from_docs_only_commits():
     new = (ROOT / "docs" / "design" / "phase-1" / "pre-acceptance" / "final-report.md").read_text(encoding="utf-8")
     assert "tested SHA" in new and "docs-only follow-up" in new.lower()
+
+
+@pytest.mark.parametrize("cmd", ["plan", "analyze-prepare"])
+def test_remote_state_failure_exits_2_with_the_message_the_run_prompt_names(cmd, monkeypatch, capsys, tmp_path):
+    """The run prompt tells the agent to stop on exit 2 with `remote published state unreadable` (FAILED_REMOTE_STATE).
+    This pins that the CLI really prints that text and does not continue with the local data directory."""
+    from adp import remote_state as RS
+
+    def boom(client, repo):
+        raise RS.RemoteStateError("REMOTE_STATE_READ_FAILED", "tree: HTTP 500")
+
+    monkeypatch.setattr(RS, "load_remote_state", boom)
+    args = [cmd, "--package", "aidlc", "--out", str(tmp_path / "o"), "--repo", "nobu-13/agentic-dev-pulse", "--local-enable"]
+    assert cli.main(args) == 2
+    err = capsys.readouterr().err
+    assert "remote published state unreadable" in err and "REMOTE_STATE_READ_FAILED" in err
+    assert not (tmp_path / "o").exists()  # nothing written, no fallback to local data
