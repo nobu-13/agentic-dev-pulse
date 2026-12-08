@@ -61,11 +61,87 @@ class Candidate:
                 "release_status": self.release_status, "origin": self.origin}
 
 
+# Inventory scope of one fetched source. Only the first two may support a NO_UPDATES conclusion.
+EXHAUSTIVE_SCOPES = ("COMPLETE_HISTORY", "INCREMENTAL_REACHED_KNOWN")
+SCOPES = EXHAUSTIVE_SCOPES + ("LIMITED", "INCOMPLETE")
+_SCOPE_RANK = {"COMPLETE_HISTORY": 0, "INCREMENTAL_REACHED_KNOWN": 1, "LIMITED": 2, "INCOMPLETE": 3}
+
+
 @dataclass
 class AdapterResult:
     source_id: str
     candidates: list
     requests: list
+    scope: str = "COMPLETE_HISTORY"
+    pages: int = 0
+
+
+class AdapterPartial(AdapterError):
+    """A paged fetch failed after some pages were read. `partial` holds what was read (scope INCOMPLETE).
+    The source counts as FAILED, so the package can never conclude NO_UPDATES from it."""
+
+    def __init__(self, kind, message_code, http_status, partial):
+        super().__init__(kind, message_code, http_status)
+        self.partial = partial
+
+
+API_HOST = "api.github.com"
+
+
+def next_link(headers):
+    """Returns the rel="next" URL of a GitHub Link header as a relative REST path, or None."""
+    link = {str(k).lower(): v for k, v in (headers or {}).items()}.get("link")
+    if not link:
+        return None
+    for part in link.split(","):
+        m = re.match(r'\s*<([^>]+)>\s*;\s*rel="next"', part)
+        if m:
+            u = urlsplit(m.group(1))
+            if u.scheme != "https" or (u.hostname or "").lower() != API_HOST:
+                raise AdapterError("PARSE_ERROR", "BAD_NEXT_LINK")
+            return u.path.lstrip("/") + ("?" + u.query if u.query else "")
+    return None
+
+
+def rebase_next(link, endpoint):
+    """GitHub may answer with /repositories/<id>/<name>?page=N for a repos/<owner>/<repo>/<name> request.
+    Accept only that form or the same path, and keep the registry path: only the query (the cursor) is taken."""
+    path, _, query = link.partition("?")
+    base = _path_only(endpoint)
+    last = base.rsplit("/", 1)[-1]
+    if path != base and not re.match(r"^repositories/\d+/%s$" % re.escape(last), path):
+        raise AdapterError("ENDPOINT_NOT_ALLOWED", "NEXT_LINK_OUTSIDE_ENDPOINT")
+    return base + ("?" + query if query else "")
+
+
+def _rate_remaining(headers):
+    v = {str(k).lower(): x for k, x in (headers or {}).items()}.get("x-ratelimit-remaining")
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def get_all_pages(client, endpoint, max_pages=20):
+    """Read-only helper for lists (used by remote state). Returns the concatenated JSON lists.
+    Any failure or a hit page cap raises AdapterError: callers must never treat a truncated list as complete."""
+    out, nxt, pages = [], endpoint + ("&" if "?" in endpoint else "?") + "per_page=100", 0
+    while nxt:
+        resp = client.get(nxt)
+        if resp.status != 200:
+            raise AdapterError("HTTP_ERROR" if resp.status not in (403, 429) else "ACCESS_RESTRICTED",
+                               "HTTP_%d" % resp.status, resp.status)
+        data = resp.json()
+        if not isinstance(data, list):
+            raise AdapterError("PARSE_ERROR", "EXPECTED_LIST", resp.status)
+        out += data
+        pages += 1
+        nxt = next_link(resp.headers)
+        if nxt and pages >= max_pages:
+            raise AdapterError("HTTP_ERROR", "PAGE_CAP_REACHED")
+        if nxt and _rate_remaining(resp.headers) == 0:
+            raise AdapterError("ACCESS_RESTRICTED", "RATE_LIMIT_EXHAUSTED", resp.status)
+    return out
 
 
 def _path_only(endpoint):
@@ -98,8 +174,10 @@ class EndpointGuard:
 class GhApiClient:
     """Production client: `gh api` REST only (GET). GraphQL is refused. The runner is injectable for tests."""
 
-    def __init__(self, runner=None):
+    def __init__(self, runner=None, include_headers=False):
+        """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator."""
         self.runner = runner or self._run
+        self.include_headers = include_headers
 
     @staticmethod
     def _run(args):
@@ -110,14 +188,32 @@ class GhApiClient:
         ep = endpoint.lstrip("/")
         if "graphql" in ep.lower() or ep.startswith("http") or ".." in ep or not re.match(r"^[A-Za-z0-9._/%?=&-]+$", ep):
             raise AdapterError("CLIENT_REFUSED", "ONLY_REST_PATHS")
-        code, out, err = self.runner(["gh", "api", "--method", "GET", ep])
+        args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + [ep]
+        code, out, err = self.runner(args)
+        status, headers, body = 200, {}, out
+        if self.include_headers and out.startswith(b"HTTP/"):
+            status, headers, body = self._split(out)
         if code == 0:
-            return Response(200, out)
+            return Response(status if self.include_headers and status else 200, body, headers)
         m = re.search(rb"HTTP (\d{3})", err or b"")
-        status = int(m.group(1)) if m else 0
+        status = int(m.group(1)) if m else (status if status != 200 else 0)
         if status == 0:
             raise AdapterError("NETWORK", "GH_API_FAILED")
-        return Response(status, b"")
+        return Response(status, b"", headers)
+
+    @staticmethod
+    def _split(out):
+        head, _, body = out.partition(b"\r\n\r\n")
+        if not _:
+            head, _, body = out.partition(b"\n\n")
+        lines = head.decode("latin-1").splitlines()
+        m = re.match(r"HTTP/\S+\s+(\d{3})", lines[0])
+        headers = {}
+        for ln in lines[1:]:
+            k, sep, v = ln.partition(":")
+            if sep:
+                headers[k.strip().lower()] = v.strip()
+        return (int(m.group(1)) if m else 0), headers, body
 
 
 # ----------------------------------------------------------------------- GitHub
@@ -132,25 +228,94 @@ def _day(ts):
 class GitHubAdapter:
     """Parses GitHub REST list/content responses. Release bodies and issue text are never read."""
 
-    def __init__(self, client):
-        self.client = client
+    def __init__(self, client, mode="initial", max_pages=10, known_ids=None, per_page=None):
+        """mode initial: read every page up to max_pages. mode incremental: read /releases newest first and stop at
+        the first page that contains an already published update_id (known_ids). Tags have no date order in the
+        API, so tags are always read in full up to max_pages."""
+        if mode not in ("initial", "incremental"):
+            raise ValueError("mode must be initial or incremental")
+        if not isinstance(max_pages, int) or max_pages < 1:
+            raise ValueError("max_pages must be a positive integer")
+        if per_page is not None and not (isinstance(per_page, int) and 1 <= per_page <= 100):
+            raise ValueError("per_page must be 1..100 or None (GitHub default of 30)")
+        self.client, self.mode, self.max_pages, self.per_page = client, mode, max_pages, per_page
+        self.known_ids = set(known_ids or ())
 
     def fetch(self, source):
         guard = EndpointGuard(self.client, source)
-        cands = []
+        cands, seen, scope, pages = [], set(), "COMPLETE_HISTORY", 0
+
+        def add(items):
+            for c in items:
+                k = (c.update_id, c.content_sha256)  # identical repeats collapse; a changed hash stays visible
+                if k not in seen:
+                    seen.add(k)
+                    cands.append(c)
+
+        def partial(e):
+            return AdapterPartial(e.kind, e.message_code, e.http_status,
+                                  AdapterResult(source["source_id"], list(cands), list(guard.requests), "INCOMPLETE", pages))
+
         for ep in source["endpoints"]:
             p = _path_only(ep)
-            resp = guard.get(ep)
             repo = "/".join(p.split("/")[1:3])
-            if p.endswith("/tags"):
-                cands += self._tags(source, repo, resp)
-            elif p.endswith("/releases"):
-                cands += self._releases(source, repo, resp)
-            elif "/contents/" in p:
-                cands.append(self._file(source, repo, p, resp))
-            else:
-                raise AdapterError("PARSE_ERROR", "UNSUPPORTED_ENDPOINT_SHAPE")
-        return AdapterResult(source["source_id"], cands, list(guard.requests))
+            try:
+                if p.endswith("/tags") or p.endswith("/releases"):
+                    parse = self._tags if p.endswith("/tags") else self._releases
+                    stop = self.mode == "incremental" and p.endswith("/releases")
+                    items, sc, n = self._paged(guard, source, ep, repo, parse, stop)
+                    add(items)
+                    pages += n
+                    if _SCOPE_RANK[sc] > _SCOPE_RANK[scope]:
+                        scope = sc
+                elif "/contents/" in p:
+                    add([self._file(source, repo, p, guard.get(ep))])
+                    pages += 1
+                else:
+                    raise AdapterError("PARSE_ERROR", "UNSUPPORTED_ENDPOINT_SHAPE")
+            except AdapterPartial as e:
+                add(e.partial.candidates)
+                pages += e.partial.pages
+                raise partial(e)
+            except AdapterError as e:
+                if pages or cands:
+                    raise partial(e)
+                raise
+        return AdapterResult(source["source_id"], cands, list(guard.requests), scope, pages)
+
+    def _paged(self, guard, source, ep, repo, parse, stop_at_known):
+        """Follows Link rel=next. Returns (candidates, scope, pages)."""
+        out, pages = [], 0
+        nxt = ep
+        if self.per_page and "per_page=" not in ep:
+            nxt = ep + ("&" if "?" in ep else "?") + "per_page=%d" % self.per_page
+        while True:
+            try:
+                resp = guard.get(nxt)
+                page = parse(source, repo, resp)
+            except AdapterError as e:
+                if pages == 0:
+                    raise
+                raise AdapterPartial(e.kind, e.message_code, e.http_status,
+                                     AdapterResult(source["source_id"], out, [], "INCOMPLETE", pages))
+            pages += 1
+            out += page
+            try:
+                link = next_link(resp.headers)
+                link = rebase_next(link, ep) if link else None
+            except AdapterError as e:  # a next page exists but cannot be followed safely: the read is incomplete
+                raise AdapterPartial(e.kind, e.message_code, e.http_status,
+                                     AdapterResult(source["source_id"], out, [], "INCOMPLETE", pages))
+            if link is None:
+                return out, "COMPLETE_HISTORY", pages
+            if stop_at_known and any(c.update_id in self.known_ids for c in page):
+                return out, "INCREMENTAL_REACHED_KNOWN", pages
+            if pages >= self.max_pages or len(guard.requests) >= guard.max_requests:
+                return out, "LIMITED", pages
+            if _rate_remaining(resp.headers) == 0:
+                raise AdapterPartial("ACCESS_RESTRICTED", "RATE_LIMIT_EXHAUSTED", resp.status,
+                                     AdapterResult(source["source_id"], out, [], "INCOMPLETE", pages))
+            nxt = link
 
     def _tags(self, source, repo, resp):
         data = resp.json()

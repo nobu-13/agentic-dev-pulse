@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import registry as R
-from .adapters import AdapterError, Candidate
+from .adapters import EXHAUSTIVE_SCOPES, AdapterError, AdapterPartial, Candidate
 from .util import ensure_outside_repo
 
 STATES = ("COMPLETE", "COLLECTION_PARTIAL", "COLLECTION_FAILED", "NOT_ENABLED")
@@ -60,6 +60,8 @@ class SourceOutcome:
     inventory_count: int = 0
     failure: Optional[dict] = None
     reason: Optional[str] = None
+    scope: Optional[str] = None  # COMPLETE_HISTORY, INCREMENTAL_REACHED_KNOWN, LIMITED, INCOMPLETE, NOT_COLLECTED
+    pages: int = 0
 
 
 @dataclass
@@ -70,6 +72,9 @@ class CollectionResult:
     candidates: list
     inventory: dict
     stopped_sources: list = field(default_factory=list)
+
+    def scope_summary(self):
+        return {o.source_id: {"scope": o.scope, "pages": o.pages} for o in self.outcomes}
 
     def failures(self, role):
         return [o.failure for o in self.outcomes if o.status == "FAILED" and o.role == role]
@@ -95,6 +100,9 @@ def completeness(outcomes):
         return "COLLECTION_PARTIAL" if ok else "COLLECTION_FAILED"
     if any(o.status == "DISABLED" for o in req):
         return "NOT_ENABLED"
+    # A truncated read (page cap, request budget) is healthy but not exhaustive: never COMPLETE.
+    if any(o.scope is not None and o.scope not in EXHAUSTIVE_SCOPES for o in ok):
+        return "COLLECTION_PARTIAL"
     return "COMPLETE"
 
 
@@ -139,13 +147,13 @@ def collect_package(reg, package_id, adapters, now, store=None, manual=None):
             manual_ok = s["method"] == "MANUAL"
         if s["method"] == "MANUAL":
             if manual_ok:
-                outcomes.append(SourceOutcome(sid, role, "OK", len(inventory[sid])))
+                outcomes.append(SourceOutcome(sid, role, "OK", len(inventory[sid]), scope="COMPLETE_HISTORY"))
             else:
-                outcomes.append(SourceOutcome(sid, role, "DISABLED", reason="NO_MANUAL_INPUT"))
+                outcomes.append(SourceOutcome(sid, role, "DISABLED", reason="NO_MANUAL_INPUT", scope="NOT_COLLECTED"))
             continue
         ok, reason = R.check_stage(s, "collect", now)
         if not ok:
-            outcomes.append(SourceOutcome(sid, role, "DISABLED", reason=reason))
+            outcomes.append(SourceOutcome(sid, role, "DISABLED", reason=reason, scope="NOT_COLLECTED"))
             continue
         adapter = adapters.get(sid)
         if adapter is None:
@@ -153,8 +161,19 @@ def collect_package(reg, package_id, adapters, now, store=None, manual=None):
             continue
         try:
             res = adapter.fetch(s)
+        except AdapterPartial as e:
+            # Pages read before the failure are kept as candidates, but the source is FAILED/INCOMPLETE.
+            part = e.partial
+            inventory[sid] = [{"update_id": c.update_id, "published": c.published, "url": c.url,
+                               "content_sha256": c.content_sha256} for c in part.candidates]
+            add(part.candidates, sid)
+            outcomes.append(SourceOutcome(sid, role, "FAILED", len(part.candidates), failure=_failure(sid, e),
+                                          scope="INCOMPLETE", pages=part.pages))
+            if e.kind == "ACCESS_RESTRICTED":
+                stopped.append(sid)
+            continue
         except AdapterError as e:
-            outcomes.append(SourceOutcome(sid, role, "FAILED", failure=_failure(sid, e)))
+            outcomes.append(SourceOutcome(sid, role, "FAILED", failure=_failure(sid, e), scope="INCOMPLETE"))
             if e.kind == "ACCESS_RESTRICTED":
                 stopped.append(sid)  # no retry, no workaround; a re-evaluation trigger
             continue
@@ -164,7 +183,8 @@ def collect_package(reg, package_id, adapters, now, store=None, manual=None):
         inventory[sid] = [{"update_id": c.update_id, "published": c.published, "url": c.url,
                            "content_sha256": c.content_sha256} for c in res.candidates]
         add(res.candidates, sid)
-        outcomes.append(SourceOutcome(sid, role, "OK", len(res.candidates)))
+        outcomes.append(SourceOutcome(sid, role, "OK", len(res.candidates),
+                                      scope=getattr(res, "scope", "COMPLETE_HISTORY"), pages=getattr(res, "pages", 0)))
     state = completeness(outcomes)
     return CollectionResult(package_id, state, outcomes, sorted(merged.values(), key=lambda m: m.update_id),
                             inventory, stopped)

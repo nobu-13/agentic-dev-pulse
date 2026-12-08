@@ -16,6 +16,7 @@ from . import oplog as O
 from . import plan as P
 from . import sitedata as S
 from .registry import Registry
+from .remote_state import select_heads
 from .util import branch_name, iso, write_json
 
 
@@ -31,8 +32,11 @@ def local_enable(reg_doc, package_id, now, who="adp-local-dry-run"):
     return Registry(doc, now), enabled
 
 
-def github_adapters(reg, package_id, client):
-    return {s["source_id"]: A.GitHubAdapter(client) for s in reg.sources(package_id) if s["method"] == "GITHUB_API"}
+def github_adapters(reg, package_id, client, mode="initial", max_pages=10, known_ids=None, per_page=100):
+    """mode initial reads all pages up to max_pages; incremental stops at the first page with a known published item
+    (releases only). Costs: initial is about pages x sources requests, incremental is usually 1 page per source."""
+    return {s["source_id"]: A.GitHubAdapter(client, mode, max_pages, known_ids, per_page)
+            for s in reg.sources(package_id) if s["method"] == "GITHUB_API"}
 
 
 def _changelog(col, cfg):
@@ -47,25 +51,18 @@ def load_published(data_dir):
     """Reads published records (data/updates/<update_id>/<hash8>/data.json) into {update_id: {content_sha256, canonical_key}}.
     With several versions per update_id the current one is the head of the supersedes chain: the version whose
     content_sha256 no other version supersedes. An ambiguous or broken chain raises ValueError (fail closed)."""
-    out = {}
     root = os.path.join(data_dir, "updates")
     if not os.path.isdir(root):
-        return out
+        return {}
+    versions = {}
     for uid in sorted(os.listdir(root)):
-        versions = []
         for h in sorted(os.listdir(os.path.join(root, uid))):
             f = os.path.join(root, uid, h, "data.json")
             if os.path.isfile(f) and not os.path.islink(f):
                 with open(f, encoding="utf-8") as fh:
-                    versions.append(json.load(fh))
-        if not versions:
-            continue
-        superseded = {v.get("supersedes_content_sha256") for v in versions}
-        heads = [v for v in versions if v["content_sha256"] not in superseded]
-        if len(heads) != 1:
-            raise ValueError("published versions of %s do not form one supersedes chain" % uid)
-        out[uid] = {"content_sha256": heads[0]["content_sha256"], "canonical_key": heads[0].get("canonical_key")}
-    return out
+                    versions.setdefault(uid, []).append(json.load(fh))
+    heads = select_heads(versions)
+    return {uid: {"content_sha256": h["content_sha256"], "canonical_key": h.get("canonical_key")} for uid, h in heads.items()}
 
 
 def remote_branch_state(remote, candidates):
@@ -83,7 +80,8 @@ def remote_branch_state(remote, candidates):
 
 def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session_id=None, synthetic=False,
                 published=None, manual=None, overrides=None, delivery_target="NONE",
-                open_prs=None, orphan_branches=None):
+                open_prs=None, orphan_branches=None, refresh_mode="initial", max_pages=None,
+                published_origin="LOCAL_DATA_DIR"):
     """Returns the run summary (also written to out_dir/run-summary.json)."""
     pid = cfg["id"]
     store = C.PrivateStore()
@@ -150,6 +148,9 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
                "excluded": sorted((d["update_id"], d["reason_code"]) for d in plan["candidates"] if d["decision"] == "EXCLUDED"),
                "analysis": AN.TEMPLATE_ANALYSIS, "registry_overrides": overrides or [],
                "inventory_counts": {o.source_id: o.inventory_count for o in col.outcomes},
-               "inventory_scope": "FIRST_API_PAGE_ONLY (up to 30 tags and 30 releases per source); not an exhaustive history"}
+               "published_origin": published_origin,
+               "inventory_scope": {"mode": refresh_mode, "max_pages": max_pages, "sources": col.scope_summary(),
+                                   "exhaustive": all(o.scope in A.EXHAUSTIVE_SCOPES for o in col.outcomes if o.status == "OK")
+                                   and all(o.status == "OK" for o in col.outcomes if o.role == "REQUIRED")}}
     write_json(os.path.join(out_dir, "run-summary.json"), summary)
     return summary

@@ -9,6 +9,7 @@ import sys
 from . import adapters as A
 from . import delivery as D
 from . import pipeline as PL
+from . import remote_state as RS
 from .package import load_package
 from .registry import Registry
 from .util import read_json, utc_now
@@ -24,6 +25,10 @@ def main(argv=None):
     r.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
     r.add_argument("--data-dir", default="data", help="published records directory (read for re-run dedupe)")
     r.add_argument("--local-enable", action="store_true")
+    r.add_argument("--mode", choices=("initial", "incremental"), default="initial",
+                   help="initial: read all pages up to --max-pages (full, bounded). incremental: read releases newest "
+                        "first and stop at the first page with an already published item (cheap, usually 1 page per source)")
+    r.add_argument("--max-pages", type=int, default=10, help="page cap per endpoint (100 items per page); a hit cap means a non-exhaustive scope")
     a = ap.parse_args(argv)
     now = utc_now()
     reg = Registry.load(now=now)
@@ -31,16 +36,32 @@ def main(argv=None):
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
-    client = A.GhApiClient()
+    if a.max_pages < 1:
+        ap.error("--max-pages must be at least 1")
+    client = A.GhApiClient(include_headers=True)
     remote, target = None, "NONE"
+    published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        # The remote main branch is the canonical published state. A read failure stops the run (exit 2).
+        try:
+            st = RS.load_remote_state(client, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable, no summary written)" % (
+                a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        origin = "REMOTE_MAIN:%s" % a.repo
     if a.repo:
         # enabled=True allows reads; env={} means ADP_ENABLE_REMOTE_WRITES is never seen, so every write is refused.
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
         target = "REAL_REMOTE_READ_ONLY:" + a.repo
-    published = PL.load_published(a.data_dir)
+    if published is None:
+        published = PL.load_published(a.data_dir)
+    adapters = PL.github_adapters(reg, a.package, client, a.mode, a.max_pages, set(published))
     try:
-        s = PL.run_package(reg, cfg, gate_cfg, PL.github_adapters(reg, a.package, client), now, a.out, remote=remote,
-                           published=published, overrides=overrides, delivery_target=target)
+        s = PL.run_package(reg, cfg, gate_cfg, adapters, now, a.out, remote=remote,
+                           published=published, overrides=overrides, delivery_target=target, open_prs=open_prs,
+                           orphan_branches=orphans, refresh_mode=a.mode, max_pages=a.max_pages, published_origin=origin)
     except D.DeliveryError as e:
         # Fails closed: no run-summary.json is written, so the non-zero exit is the failure signal.
         print("package=%s state=FAILED reason_code=%s (remote read failed, no summary written)" % (a.package, e.code),

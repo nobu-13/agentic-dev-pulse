@@ -11,6 +11,7 @@ from .util import REPO_ROOT, read_json
 
 PACKAGES_DIR = REPO_ROOT / "packages"
 OFFICIAL_SITE_HOSTS = ("kiro.dev",)
+DEFAULT_PRERELEASE_POLICY = "EXCLUDE_MVP"
 
 
 class PackageError(ValueError):
@@ -28,12 +29,13 @@ def validate_package(cfg, quality, reg, dir_name=None):
         return errs + [("ID", "missing id")]
     if dir_name is not None and dir_name != pid:
         errs.append(("ID_DIR_MISMATCH", "%s in directory %s" % (pid, dir_name)))
-    for k in ("product", "repository_note", "languages", "source_ids", "prerelease_policy", "max_updates_per_session"):
+    for k in ("product", "repository_note", "languages", "source_ids", "max_updates_per_session"):
         if k not in cfg:
             errs.append(("MISSING_FIELD", k))
     if errs:
         return errs
-    if cfg["prerelease_policy"] not in P.PRERELEASE_POLICIES:
+    # Default is stable-only: prereleases are excluded unless a package sets UNDECIDED (kept PENDING for a human).
+    if cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY) not in P.PRERELEASE_POLICIES:
         errs.append(("PRERELEASE_POLICY", cfg["prerelease_policy"]))
     if sorted(cfg["languages"]) != ["en", "ja"]:
         errs.append(("LANGUAGES", "must be en and ja"))
@@ -50,7 +52,7 @@ def validate_package(cfg, quality, reg, dir_name=None):
             errs.append(("OFFICIAL_SITE_ENABLED", s["source_id"]))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
-    if quality.get("prerelease_policy", cfg["prerelease_policy"]) != cfg["prerelease_policy"]:
+    if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):
         errs.append(("QUALITY_POLICY_MISMATCH", "quality.json prerelease_policy differs from package.json"))
     try:
         G.resolve_severity(quality)
@@ -68,5 +70,7 @@ def load_package(package_id, reg, packages_dir=None):
     if errs:
         raise PackageError(errs)
     gate_cfg = dict(quality)
+    cfg = dict(cfg)
+    cfg.setdefault("prerelease_policy", DEFAULT_PRERELEASE_POLICY)
     gate_cfg["prerelease_policy"] = cfg["prerelease_policy"]
     return cfg, gate_cfg

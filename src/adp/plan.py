@@ -9,17 +9,28 @@ PRERELEASE_POLICIES = ("UNDECIDED", "EXCLUDE_MVP")
 
 
 def _status_list(outcomes, role):
-    return [{"source_id": o.source_id, "status": o.status, "inventory_count": o.inventory_count}
-            for o in outcomes if o.role == role]
+    out = []
+    for o in outcomes:
+        if o.role == role:
+            d = {"source_id": o.source_id, "status": o.status, "inventory_count": o.inventory_count}
+            if o.scope is not None:
+                d["scope"] = o.scope
+            out.append(d)
+    return out
 
 
-def derive_outcome(package_state, required_statuses, counts):
+# Scopes that allow a NO_UPDATES conclusion. A missing scope (older plans) counts as exhaustive.
+EXHAUSTIVE_SCOPES = ("COMPLETE_HISTORY", "INCREMENTAL_REACHED_KNOWN")
+
+
+def derive_outcome(package_state, required_statuses, counts, required_scopes=None):
     """Single definition used by both the builder and the Gate (the Gate never trusts a self-reported outcome)."""
     if package_state == "COLLECTION_FAILED":
         return "COLLECTION_FAILED"
     if counts["new"] + counts["content_update"] > 0:
         return "UPDATES"
-    if package_state == "COMPLETE" and required_statuses and all(s == "OK" for s in required_statuses):
+    exhaustive = all(sc in EXHAUSTIVE_SCOPES for sc in (required_scopes or ()) if sc is not None)
+    if package_state == "COMPLETE" and required_statuses and all(s == "OK" for s in required_statuses) and exhaustive:
         return "NO_UPDATES"
     return "COLLECTION_FAILED"
 
@@ -86,7 +97,8 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
             "generated_at": iso(now), "package_state": collection.state,
             "source_completeness": {"required": req, "auxiliary": _status_list(collection.outcomes, "AUXILIARY")},
             "candidates": cands, "limits": {"max_updates_per_session": max_updates, "deferred": sorted(deferred)},
-            "outcome": derive_outcome(collection.state, [r["status"] for r in req], counts), "counts": counts}
+            "outcome": derive_outcome(collection.state, [r["status"] for r in req], counts,
+                                      [r.get("scope") for r in req]), "counts": counts}
     if synthetic:
         plan["synthetic"] = True
     return plan
@@ -117,10 +129,14 @@ def verify_plan(plan):
         errs.append(("STATE_INCONSISTENT", "COMPLETE with a required source that is not OK"))
     if plan["package_state"] == "COLLECTION_FAILED" and any(s == "OK" for s in statuses):
         errs.append(("STATE_INCONSISTENT", "COLLECTION_FAILED with a healthy required source"))
-    want = derive_outcome(plan["package_state"], statuses, exp)
+    scopes = [r.get("scope") for r in req]
+    if plan["package_state"] == "COMPLETE" and any(sc is not None and sc not in EXHAUSTIVE_SCOPES for sc in scopes):
+        errs.append(("STATE_INCONSISTENT", "COMPLETE with a required source that is not exhaustive"))
+    want = derive_outcome(plan["package_state"], statuses, exp, scopes)
     if plan["outcome"] != want:
         errs.append(("OUTCOME_MISMATCH", "reported %s, recomputed %s" % (plan["outcome"], want)))
-    if plan["outcome"] == "NO_UPDATES" and (plan["package_state"] != "COMPLETE" or any(s != "OK" for s in statuses)):
+    if plan["outcome"] == "NO_UPDATES" and (plan["package_state"] != "COMPLETE" or any(s != "OK" for s in statuses)
+                                            or any(sc is not None and sc not in EXHAUSTIVE_SCOPES for sc in scopes)):
         errs.append(("NO_UPDATES_UNSAFE", "NO_UPDATES requires every required source OK"))
     lim = plan["limits"]
     if exp["to_process"] > lim["max_updates_per_session"]:

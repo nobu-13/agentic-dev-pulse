@@ -104,7 +104,7 @@ Baseline measured 2026-12 before this work (FEAT-001): `python3 -m pytest -q` 52
 | WP | Content | Status | Class |
 |---|---|---|---|
 | WP1 | Align progress docs with implementation state | IMPLEMENTED_PENDING_HUMAN_REVIEW | IMPLEMENTED/TESTED (docs) |
-| WP2 | GitHub pagination, scope tracking, remote published state, prerelease policy | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP2 | GitHub pagination, scope tracking, remote published state, prerelease policy | IMPLEMENTED_PENDING_HUMAN_REVIEW (`adapters.py`, `remote_state.py`, `tests/adp/test_adp_pagination.py`, evidence `docs/evidence/phase-1/functional/wp2-pagination-remote-state.md`; pytest PASS, real read-only run PASS) | IMPLEMENTED/TESTED |
 | WP3 | Agentic AI analysis by the Kiro agent (replace template as primary path) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP5 | Web UI completion | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
@@ -117,8 +117,7 @@ The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/
 ### Known gaps
 
 - `aws_developer_impact` is never produced by the analysis.
-- Only the first API page is collected (run summary constant `FIRST_API_PAGE_ONLY`).
-- No remote published-state load: published records come from the local `data/` directory only.
+- Resolved by WP2: pagination (Link following, page cap, scope recorded in the run summary) and the remote published-state load (`--repo` reads `main` through REST; without `--repo` the local `data/` directory is used).
 - The deploy guard relies on the `preview_not_published` flag in the site data index.
 - Analysis is template-only (`DETERMINISTIC_TEMPLATE`, `ai_generated` false); no AI model output exists in the run results.
 - Real-run result (T3.3): real GitHub metadata, template text, Gate REVIEW, delivery dry run with `remote_writes=0`. No real PR was created.
