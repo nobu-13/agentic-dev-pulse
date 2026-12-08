@@ -9,6 +9,7 @@ import os
 import re
 import tempfile
 
+from . import analysis as AN
 from . import plan as P
 from . import record as Rec
 from . import registry as R
@@ -28,13 +29,13 @@ DEFAULT_SEVERITY = {
     "dedupe.published": BLOCK, "dedupe.in_run": BLOCK, "dedupe.open_pr": BLOCK, "dedupe.claim_id": BLOCK,
     "dedupe.claim_key": REVIEW, "stability.hash": BLOCK, "review.flagged_claims": REVIEW,
     "review.unknown_status": REVIEW, "review.unknowns": REVIEW,
-    "policy.release_status": BLOCK,
+    "policy.release_status": BLOCK, "analysis.agentic": BLOCK,
 }
 # Safety checks that configuration may not weaken.
 LOCKED_BLOCK = {k for k in DEFAULT_SEVERITY if k.split(".")[0] in ("schema", "raw_text", "permission", "path", "quote")} | {
     "completeness.failed", "completeness.claimed", "coverage.plan", "coverage.hash", "evidence.fact",
     "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash",
-    "policy.release_status"}
+    "policy.release_status", "analysis.agentic"}
 DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED"}
 
 HTML_RE = re.compile(r"<!doctype\s+html|<\s*(html|head|body|script|style|div|iframe|table)\b", re.I)
@@ -262,6 +263,7 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         for e in rec["evidence_references"]:
             if len(e.get("excerpt", "")) > pol_limit:
                 res.fail("quote.limit", "excerpt %s exceeds %d chars" % (e["ref_id"][:40], pol_limit), uid)
+        _analysis_origin(res, rec, uid)
         # ja/en parity
         _parity(res, rec, uid)
         if rec["flagged_claims"]:
@@ -300,6 +302,34 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
                 if longest > config["max_string_chars"]:
                     res.fail("raw_text.long_string", "string of %d chars in %s" % (longest, rel))
     return res.as_dict()
+
+
+def _analysis_origin(res, rec, uid):
+    """ai_generated true is allowed only for a validated Kiro agent output whose text still matches the validated digest.
+    Template records must say ai_generated false. A record without an analysis block is not judged here."""
+    a = (rec.get("source_metadata") or {}).get("analysis")
+    if a is None:
+        return
+    origin, ai = a.get("origin"), a.get("ai_generated")
+    why = None
+    if origin == "DETERMINISTIC_TEMPLATE":
+        why = None if ai is False else "template origin must have ai_generated false"
+    elif origin == "AGENT_INFERENCE":
+        m = a.get("model") or {}
+        if ai is not True or a.get("validated") is not True:
+            why = "AGENT_INFERENCE needs ai_generated true and validated true"
+        elif m.get("produced_by") != "kiro-agent" or not m.get("name"):
+            why = "model block lacks produced_by kiro-agent or name"
+        elif a.get("fact_accuracy") != "UNCONFIRMED_PENDING_HUMAN_REVIEW" or a.get("accuracy") != "NOT_MEASURED":
+            why = "accuracy must stay unconfirmed until a human reviews it"
+        elif a.get("output_sha256") != AN.analysis_digest(rec):
+            why = "record text differs from the validated output (digest mismatch)"
+    elif ai is True:
+        why = "ai_generated true without a validated output"
+    if why:
+        res.fail("analysis.agentic", why, uid)
+    else:
+        res.ok("analysis.agentic", uid)
 
 
 def _parity(res, rec, uid):

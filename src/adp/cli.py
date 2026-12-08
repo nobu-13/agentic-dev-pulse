@@ -7,6 +7,7 @@ import argparse
 import sys
 
 from . import adapters as A
+from . import agentic as AG
 from . import delivery as D
 from . import pipeline as PL
 from . import remote_state as RS
@@ -29,8 +30,23 @@ def main(argv=None):
                    help="initial: read all pages up to --max-pages (full, bounded). incremental: read releases newest "
                         "first and stop at the first page with an already published item (cheap, usually 1 page per source)")
     r.add_argument("--max-pages", type=int, default=10, help="page cap per endpoint (100 items per page); a hit cap means a non-exhaustive scope")
+    pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
+    pr.add_argument("--package", required=True)
+    pr.add_argument("--out", required=True)
+    pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
+    pr.add_argument("--latest-stable", type=int, default=1)
+    pr.add_argument("--data-dir", default="data")
+    pr.add_argument("--local-enable", action="store_true")
+    pr.add_argument("--max-pages", type=int, default=10)
+    ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
+    ing.add_argument("--package", required=True)
+    ing.add_argument("--out", required=True)
+    ing.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
+    ing.add_argument("--local-enable", action="store_true")
     a = ap.parse_args(argv)
     now = utc_now()
+    if a.cmd in ("analyze-prepare", "analyze-ingest"):
+        return _agentic(a, now)
     reg = Registry.load(now=now)
     overrides = []
     if a.local_enable:
@@ -70,6 +86,34 @@ def main(argv=None):
     print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
         s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
     return 0
+
+
+def _agentic(a, now):
+    reg = Registry.load(now=now)
+    if a.local_enable:
+        reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    if a.cmd == "analyze-prepare":
+        if a.max_pages < 1 or a.latest_stable < 1:
+            print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
+            return 2
+        client = A.GhApiClient(include_headers=True)
+        published = PL.load_published(a.data_dir)
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+        try:
+            s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
+                           published=published)
+        except AG.AgenticError as e:
+            print("analyze-prepare failed: %s" % e, file=sys.stderr)
+            return 2
+        print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
+        return 0
+    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={}) if a.repo else None
+    published = PL.load_published("data")
+    s = AG.ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published)
+    print("package=%s accepted=%d gate=%s results=%s" % (
+        s["package"], len(s["accepted"]), s["gate_verdict"], ",".join("%s:%s" % (r["update_id"], r["result"]) for r in s["results"])))
+    return 0 if s["accepted"] and s["gate_verdict"] in ("PASS", "REVIEW") else 1
 
 
 if __name__ == "__main__":

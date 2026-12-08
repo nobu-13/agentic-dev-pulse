@@ -105,7 +105,7 @@ Baseline measured 2026-12 before this work (FEAT-001): `python3 -m pytest -q` 52
 |---|---|---|---|
 | WP1 | Align progress docs with implementation state | IMPLEMENTED_PENDING_HUMAN_REVIEW | IMPLEMENTED/TESTED (docs) |
 | WP2 | GitHub pagination, scope tracking, remote published state, prerelease policy | IMPLEMENTED_PENDING_HUMAN_REVIEW (`adapters.py`, `remote_state.py`, `tests/adp/test_adp_pagination.py`, evidence `docs/evidence/phase-1/functional/wp2-pagination-remote-state.md`; pytest PASS, real read-only run PASS) | IMPLEMENTED/TESTED |
-| WP3 | Agentic AI analysis by the Kiro agent (replace template as primary path) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP3 | Agentic AI analysis by the Kiro agent (replace template as primary path) | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/agentic.py`, `analyze-prepare` / `analyze-ingest`, `schemas/agentic-analysis.schema.json`, Gate check `analysis.agentic`, `tests/adp/test_adp_agentic.py`, design `docs/design/phase-1/functional/agentic-analysis.md`; pytest PASS. The workflow is built. A real run is WP4 evidence) | IMPLEMENTED/TESTED (mechanics only; fact accuracy not measured) |
 | WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP5 | Web UI completion | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP6 | Audit | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |

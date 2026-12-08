@@ -6,7 +6,7 @@ CHANGELOG.md heading line. Do not describe this output as measured AI analysis.
 """
 import re
 
-from .util import iso
+from .util import canonical_json, iso, sha256_text
 
 TEMPLATE_ANALYSIS = {"origin": "DETERMINISTIC_TEMPLATE", "ai_generated": False, "accuracy": "NOT_MEASURED",
                      "note": "Text is generated from a fixed template and metadata. No model was called."}
@@ -114,3 +114,11 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
     if decision["decision"] == "CONTENT_UPDATE":
         rec["supersedes_content_sha256"] = decision["previous_content_sha256"]
     return rec
+
+
+def analysis_digest(rec):
+    """Tamper-evidence for agent text: hash over the parts of a record that carry agent-written content.
+    The Gate recomputes it. It proves the record still equals what the validator accepted, not that it is true."""
+    sections = ((rec.get("source_metadata") or {}).get("analysis") or {}).get("sections")
+    return sha256_text(canonical_json({"summary": rec.get("summary"), "claims": rec.get("claims"),
+                                       "evidence_references": rec.get("evidence_references"), "sections": sections}))

@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-agentic-analysis-v1",
+  "title": "Agentic Dev Pulse - Agentic analysis output v1 (written by the Kiro agent, validated by Python)",
+  "description": "Structure only. Grounding (verbatim quotes, evidence ids, AWS relation, ja/en parity) is checked by adp.agentic.validate_analysis_output.",
+  "type": "object",
+  "required": ["schema_version", "update_id", "input_sha256", "status", "model", "summary", "evidence", "fields", "sources"],
+  "properties": {
+    "schema_version": { "const": "adp-agentic-analysis/v1" },
+    "update_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+    "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "type": "string", "enum": ["ANALYZED", "INSUFFICIENT_SOURCES"] },
+    "model": {
+      "type": "object",
+      "required": ["name", "produced_by", "ai_generated", "prompt_version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "produced_by": { "const": "kiro-agent" },
+        "ai_generated": { "const": true },
+        "prompt_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "summary": { "$ref": "#/definitions/localized" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "quote"],
+        "properties": { "ref_id": { "type": "string", "minLength": 1 }, "quote": { "type": "string", "minLength": 1, "maxLength": 200 } }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": ["specific_changes", "aws_developer_impact", "use_cases", "how_to_use", "applicability", "constraints",
+                   "compatibility", "security_considerations", "unknowns"],
+      "properties": {
+        "specific_changes": { "$ref": "#/definitions/items" },
+        "aws_developer_impact": { "$ref": "#/definitions/items" },
+        "use_cases": { "$ref": "#/definitions/items" },
+        "how_to_use": { "$ref": "#/definitions/items" },
+        "applicability": { "$ref": "#/definitions/items" },
+        "constraints": { "$ref": "#/definitions/items" },
+        "compatibility": { "$ref": "#/definitions/items" },
+        "security_considerations": { "$ref": "#/definitions/items" },
+        "unknowns": { "$ref": "#/definitions/items" }
+      }
+    },
+    "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  },
+  "definitions": {
+    "localized": {
+      "type": "object",
+      "required": ["ja", "en"],
+      "properties": { "ja": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "text"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN"] },
+          "text": { "$ref": "#/definitions/localized" },
+          "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "basis": { "type": "string" }
+        }
+      }
+    }
+  }
+}
