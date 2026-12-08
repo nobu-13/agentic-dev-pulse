@@ -252,3 +252,28 @@ def test_template_records_stay_non_ai():
     src = inspect.getsource(AG)
     assert "import requests" not in src and "urllib" not in src and "subprocess" not in src
     assert "model_called_by_python" in src
+
+
+def test_selection_is_newest_stable_not_lowest_update_id(tmp_path):
+    reg = _reg()
+    items = [("v%d.0.0" % i, False, False) for i in range(1, 8)]
+    resp = releases_resp(*items)
+    body = json.loads(resp.body)
+    for i, it in enumerate(body):  # the highest version is the newest
+        it["published_at"] = "2026-12-%02dT00:00:00Z" % (i + 1)
+    client = FakeClient({TAGS: tags_resp("v1.0.0"), REL: A.Response(200, json.dumps(body).encode()),
+                         FILE: file_resp("CHANGELOG.md", CHANGELOG)})
+    ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
+    s = AG.prepare(reg, CFG, QUALITY, ad, NOW, str(tmp_path / "o"), latest_stable=2, synthetic=True)
+    assert s["selected"] == ["syn-release-v7.0.0", "syn-release-v6.0.0"]
+    from adp import plan as P
+    assert P.verify_plan(read_json(str(tmp_path / "o" / "plan.json"))) == []
+
+
+def test_blocked_run_exports_no_site_data(tmp_path):
+    reg, out, uid, b = _prepare(tmp_path)
+    plan = read_json(os.path.join(out, "plan.json"))
+    plan["package_state"] = "NOT_ENABLED"  # a required source is not enabled: the Gate must BLOCK records
+    write_json(os.path.join(out, "plan.json"), plan)
+    s = _ingest(tmp_path, reg, out, _out(b))
+    assert s["gate_verdict"] == "BLOCK" and s["exported_items"] == 0

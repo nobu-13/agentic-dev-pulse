@@ -294,10 +294,14 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         col = C.collect_package(reg, pid, adapters, now, store)
         sid = session_id or "%s-agentic-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
-                            max_updates=cfg["max_updates_per_session"], synthetic=synthetic,
-                            prerelease_policy=cfg["prerelease_policy"])
+                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+        # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
+        # newest stable first, and the session limit is then applied to the selection.
         chosen = select_candidates(col, plan, select, latest_stable)
+        if len(chosen) > cfg["max_updates_per_session"]:
+            raise AgenticError("selection exceeds max_updates_per_session=%d" % cfg["max_updates_per_session"])
         plan = narrow_plan(plan, set(chosen), "NOT_SELECTED_FOR_AGENTIC_ANALYSIS")
+        plan["limits"]["max_updates_per_session"] = cfg["max_updates_per_session"]
         by_id = {m.update_id: m for m in col.candidates}
         cl = next((m.candidate for m in col.candidates
                    if m.candidate.kind == "file" and m.candidate.title == cfg.get("changelog_file", "CHANGELOG.md")), None)
@@ -362,7 +366,9 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
             deliveries.append({"update_id": r["update_id"], "state": res["state"], "reason_code": res["reason_code"],
                                "branch": res["branch"], "dry_run": res["dry_run"]})
     write_json(os.path.join(out_dir, "delivery-dry-run.json"), {"results": deliveries})
-    index = S.export_site_data(records, os.path.join(out_dir, "site-data"), now,
+    # No site data for a BLOCKed run: a record the Gate rejects is not shown, not even as a preview.
+    exportable = records if gate_res["verdict"] in ("PASS", "REVIEW") else []
+    index = S.export_site_data(exportable, os.path.join(out_dir, "site-data"), now,
                                states=("REVIEW_REQUIRED", "APPROVED", "PUBLISHED"), preview=True)
     summary = {"schema_version": "adp-agentic-ingest/v1", "package": cfg["id"], "generated_at": iso(now),
                "results": results, "accepted": sorted(accepted), "gate_verdict": gate_res["verdict"],
