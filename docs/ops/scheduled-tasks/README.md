@@ -2,6 +2,12 @@
 
 Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. All 17 sources in `sources.json` are still `enabled=false`, so a registered task would collect nothing until a human enables sources through a reviewed PR.
 
+## AI-DLC early operation (先行運用) and what it does not mean
+
+An early operation of the AI-DLC package alone is possible: only `aidlc.json` would be registered by a human (T6.6, after the Ruleset recheck), and only AI-DLC sources would be enabled by a reviewed PR. `kiro.json` is not registered and stays `NOT_REGISTERED`; the Kiro Scheduled Task would fail daily until the ide, cli, web and powers divisions have sources or the package definition changes (decision pending, see `docs/design/phase-1/quality-integration/kiro-product-division.md`).
+
+**An AI-DLC early operation does not satisfy the original MVP completion condition or the Public Beta start condition.** Both conditions need the two packages (AI-DLC and Kiro) implemented, a real-data pass for each, a Scheduled Task set up, and the other items in section 5 of `docs/design/phase-1/m1/requirements.md`. The Kiro Completeness Gate is not weakened to make AI-DLC alone look sufficient. Final human approval stays pending. Nothing in this repository records that approval.
+
 ## Run sequence (14 steps, includes the agent analysis)
 
 The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the same steps for machines.

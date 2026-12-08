@@ -256,3 +256,55 @@ def test_run_prompt_handles_remote_state_failure_and_target_check():
     assert t.count("remote published state unreadable") == 2 and t.count("FAILED_REMOTE_STATE") >= 2
     assert "scheduled-check" in t and "FAILED_REPO_MISMATCH" in t
     assert "do not fall back to the local data/" in t.lower() or "never continue with the local data/" in t.lower()
+
+
+# ------------------------------------------------------------------ WP4 Kiro package and operation policy
+
+def test_kiro_divisions_unchanged_and_only_crew_verified():
+    d = json.loads((ROOT / "packages" / "kiro" / "package.json").read_text(encoding="utf-8"))["divisions"]
+    assert sorted(d) == ["cli", "crew", "ide", "powers", "web"]
+    assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
+    assert all(v["required_for_package"] for v in d.values())
+    assert all(not v["source_ids"] for k, v in d.items() if k != "crew")
+
+
+def test_no_scheduled_task_is_registered_and_no_source_is_enabled():
+    for pkg in ("aidlc", "kiro"):
+        dfn = json.loads((SCHED / (pkg + ".json")).read_text(encoding="utf-8"))
+        assert dfn["status"] == "NOT_REGISTERED" and dfn["enabled"] is False
+    reg = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    assert not [s["source_id"] for s in reg["sources"] if s.get("enabled")]
+
+
+def test_aidlc_early_operation_is_not_mvp_or_public_beta_completion():
+    t = (SCHED / "README.md").read_text(encoding="utf-8")
+    assert "does not satisfy the original MVP completion condition or the Public Beta start condition" in t
+    assert "Final human approval stays pending" in t
+    assert "Nothing here is registered or enabled" in t
+
+
+def test_input_budget_option_raises_budget_and_chunk_cap(tmp_path, monkeypatch):
+    from adp import adapters as A
+    big = "# Changelog\n\n## [1.1.0] - 2026-12-01\n\n" + "\n".join("- item %d %s" % (i, "x" * 150) for i in range(80)) + "\n"
+    monkeypatch.setattr(AG, "MAX_CHUNK_CHARS", 1500)
+    monkeypatch.setattr(AG, "MAX_INPUT_CHARS", 4000)
+
+    def prep(sub, **kw):
+        client = TA.FakeClient({TA.TAGS: TA.tags_resp("v1.1.0"), TA.REL: TA.releases_resp(("v1.1.0", False, False)),
+                                TA.FILE: TA.file_resp("CHANGELOG.md", big)})
+        ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
+        out = str(tmp_path / sub)
+        s = AG.prepare(TA._reg(), TA.CFG, TA.QUALITY, ad, TA.NOW, out, synthetic=True, **kw)
+        return read_json(os.path.join(out, "analysis-input", s["selected"][0] + ".json"))["changelog_section"]
+
+    default = prep("a")
+    raised = prep("b", max_input_chars=40000)
+    assert default["unanalyzed_ranges"] and default["analyzed_range"]["chars"] <= 4000
+    assert raised["unanalyzed_ranges"] == [] and raised["analyzed_range"]["lines"] == 81
+    assert len(raised["chunks"]) > AG.MAX_CHUNKS
+    assert "40000 chars and %d chunks" % AG.MAX_CHUNKS_RAISED in " ".join(raised["constraints"])
+
+
+def test_cli_rejects_out_of_range_max_input_chars(capsys):
+    assert cli.main(["analyze-prepare", "--package", "aidlc", "--out", "x", "--max-input-chars", "999999"]) == 2
+    assert "--max-input-chars must be between" in capsys.readouterr().err

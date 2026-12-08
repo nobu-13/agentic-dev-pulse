@@ -79,3 +79,7 @@ Why the Gate is unchanged: it recomputes completeness from `plan.json`. The lowe
 - Which sources would cover `ide`, `cli`, `web`, `powers`, and whether all five stay required. A human decides the package definition.
 - Whether a Crew only publication path (reviewed outside the Gate) is wanted. Not built. `review_eligible` only marks what a human could review.
 - Real-world Crew collection beyond the one page read above: NOT_EXECUTED.
+
+## Pre-acceptance confirmation (unchanged decision)
+
+The division scheme above is kept as is. IDE, CLI, Web, Crew and Powers stay divisions inside the single `kiro` package, and only Crew is verified. The Completeness Gate for the whole Kiro package is not weakened: a healthy Crew division never makes the `kiro` package COMPLETE (`test_crew_ok_division_complete_but_kiro_package_not_complete`). The Kiro Scheduled Task is not registered (`docs/ops/scheduled-tasks/kiro.json` stays `NOT_REGISTERED`, `enabled` false). No human approval is recorded here.
