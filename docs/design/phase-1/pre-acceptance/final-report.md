@@ -11,7 +11,7 @@ Three states stay apart: IMPLEMENTED, VERIFIED, HUMAN-APPROVED. **Nothing in thi
 | main SHA | `aaa1d5e0965976c0d3adaf2cb2e2bb28bc4c965c` | REPORTED (orchestrator) |
 | Starting HEAD of this task | `a32ab11502e6f718e3ba1e376eb29c64065e1f68` (clean, local equal to remote) | REPORTED (orchestrator) |
 | **Tested SHA** (all counts below ran on this tree) | `26c573a0631c696b12facdf9d28924c2c460d66d` | VERIFIED (`git rev-parse HEAD` before and after the runs, clean tree) |
-| Report commit | the commit whose message starts with `docs: pre-acceptance final report`; read it with `git log --oneline` | see section 11 |
+| Report commit | `6dd2bbca07f52d3501da0f8edb6604e040cec0f8` | VERIFIED (`git rev-parse` after the commit) |
 | Final HEAD | the newest line of `git log --oneline -1` | see section 11 |
 | PR | Draft PR #16, not touched; nothing was pushed | REPORTED |
 
@@ -112,4 +112,4 @@ Local commits of this task (nothing pushed), oldest first:
 | `bb2ee36` | docs: reconcile tasks.md with the pre-acceptance work, add report stub and pointer note in the old report (WP6) |
 | `26c573a` | test: pin the remote-state failure exit code and message that the run prompt relies on (WP2). **Tested SHA** |
 
-WP1 and WP2 code share `9db23b5` because the hunks in `agentic.py` and `cli.py` interleave. The report commit and the SHA follow-up commit come after the tested SHA; read both from `git log --oneline`.
+WP1 and WP2 code share `9db23b5` because the hunks in `agentic.py` and `cli.py` interleave. The report commit `6dd2bbc` and the SHA follow-up commit (the final HEAD, which wrote the report SHA into section 1) come after the tested SHA; read the final HEAD from `git log --oneline -1`.
