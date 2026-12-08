@@ -24,3 +24,8 @@ So the real analysis exists and validates (`run/updates/kiro-release-v0.14.3.jso
 - The excerpts mention "Amazon Ergo". The analysis states only that this is an Amazon-named model, and marks the AWS developer relation as INFERENCE with a weak basis.
 - The CHANGELOG heading date (2026-12-06) differs from the release date (2026-12-07). This is listed in `unknowns`.
 - No human approval is recorded. See the AI-DLC `review-checklist.md` for the review steps (same method).
+
+
+## Input retention
+
+The `analysis-input/` file of this run was removed in a new commit (retention option C) and replaced by `../../quality-integration/input-retention-manifest.json`. `input_sha256` in `analysis-output/*.json` can no longer be recomputed from this tree. The file remains in Git history (last present at `a32ab11`). No history was rewritten.

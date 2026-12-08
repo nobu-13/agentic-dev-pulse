@@ -44,3 +44,7 @@ Choose A for this feature. Choose C after WP3 has produced the replacement evide
 
 - `analyze-prepare` writes bundles to a temp directory. Evidence committed to git must not include `analysis-input/`.
 - A record keeps quotes of at most `quote_limit_chars` (200) plus coverage ranges and counts (`source_metadata.changelog_coverage`), never CHANGELOG text.
+
+## Resolution (pre-acceptance finalization)
+
+Option C was implemented by the agent in a new commit: the three `analysis-input` bundles listed above were deleted and `input-retention-manifest.json` (same directory) records for each file its SHA-256, the `input_sha256` that the committed output binds, the sources, the analyzed scope, the counts and the reason. Constraints: the bundle hash can no longer be recomputed from the working tree; the files stay in Git history and in earlier clones; history was not rewritten and nothing was force-pushed. This is not a human approval of option C (a human may still ask for a different handling). The statements above describe the state before the removal.

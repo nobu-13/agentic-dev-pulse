@@ -25,6 +25,8 @@ Run date: 2026-12-08. Target: `awslabs/aidlc-workflows`. Labels: VERIFIED (obser
 
 ## Excerpt storage
 
+> **Retention option C applied (pre-acceptance).** The `analysis-input/` files described below were removed in a new commit and replaced by `../../quality-integration/input-retention-manifest.json` (original hashes, sources, scope, counts, reason). `input_sha256` in `analysis-output/*.json` can no longer be recomputed from this tree. The files remain in Git history (last present at `a32ab11`). No history was rewritten.
+
 `analysis-input/*.json` holds at most 60 non-blank lines of the version's CHANGELOG section, each cut to 200 characters (`quality.json` `quote_limit_chars`). The whole file and the section are not stored. For both versions the section is longer than the excerpt (v2.11.5: 100 lines, v2.11.4: 144 lines), so the analysis covers only the visible part. The outputs list this under `unknowns`.
 
 ## What the agent did (INFERENCE labels)
