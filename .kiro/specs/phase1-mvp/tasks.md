@@ -13,7 +13,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
 | M2 | Core Platform | IMPLEMENTED_PENDING_HUMAN_REVIEW (agent-verified by pytest; not approved by a human) |
 | M3 | Kiro Package and first real-data run | IN_PROGRESS (T3.1, T3.3, T3.4, T3.5, T3.7 IMPLEMENTED_PENDING_HUMAN_REVIEW; T3.2, T3.6, T3.8 wait for a human) |
-| M4 | Web Application | NOT_STARTED |
+| M4 | Web Application | IMPLEMENTED_PENDING_HUMAN_REVIEW |
 | M5 | AI-DLC Package | NOT_STARTED |
 | M6 | Automation and Community | NOT_STARTED |
 | M7 | Public Beta and Operational Validation | BLOCKED_ON_HUMAN (outside this development mission) |
@@ -61,11 +61,11 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
-| T4.1 | Astro project with `en` default and `ja` | T1.4 | NOT_STARTED | `npm ci`, `npm run build`, `npx astro check` pass | Commands PASS |
-| T4.2 | Site data export from public records | T2.6 | IMPLEMENTED_PENDING_HUMAN_REVIEW (exporter `src/adp/sitedata.py` and a preview in the AI-DLC evidence; TypeScript reader not done) | `adp-site-data/v1`; removed records excluded; duplicate warning | pytest |
-| T4.3 | Pages: list, detail, filters, About, Privacy, correction guidance | T4.1, T4.2 | NOT_STARTED | UI-01 to UI-10, UI-13; unofficial and AI labels; last verified time; sample-data banner on synthetic data; no external requests; mobile-first | Site tests |
-| T4.4 | GitHub Pages base path | T4.1 | NOT_STARTED | Links work under a repository sub-path | Site tests |
-| T4.5 | Empty and invalid data handling | T4.2 | NOT_STARTED | Build fails on schema mismatch; empty list renders | Site tests |
+| T4.1 | Astro project with `en` default and `ja` | T1.4 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`site/`; npm ci, build, astro check PASS) | `npm ci`, `npm run build`, `npx astro check` pass | Commands PASS |
+| T4.2 | Site data export from public records | T2.6 | IMPLEMENTED_PENDING_HUMAN_REVIEW (exporter `src/adp/sitedata.py`, a preview in the AI-DLC evidence, and the TypeScript reader/validator `site/src/lib/`) | `adp-site-data/v1`; removed records excluded; duplicate warning | pytest |
+| T4.3 | Pages: list, detail, filters, About, Privacy, correction guidance | T4.1, T4.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW (site tests PASS; browser mobile check NOT_EXECUTED, see `docs/evidence/phase-1/m4/README.md`) | UI-01 to UI-10, UI-13; unofficial and AI labels; last verified time; sample-data banner on synthetic data; no external requests; mobile-first | Site tests |
+| T4.4 | GitHub Pages base path | T4.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW (base path test PASS; Pages not enabled) | Links work under a repository sub-path | Site tests |
+| T4.5 | Empty and invalid data handling | T4.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW (bad index fails build; bad items skipped with warning, `ADP_STRICT=1` fails) | Build fails on schema mismatch; empty list renders | Site tests |
 | T4.6 | Enable Pages | T4.3 | BLOCKED_ON_HUMAN | A human enables Pages. Agents do not | Human |
 | T4.7 | Trademark and name check | none | BLOCKED_ON_HUMAN | H-7 | Human |
 

@@ -1,0 +1,100 @@
+---
+import Base from "../layouts/Base.astro";
+import Badges from "../components/Badges.astro";
+import Giscus from "../components/Giscus.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import type { Claim, Lang, Localized } from "../lib/types";
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const d = t(lang);
+const detail = getSiteData().details.get(id)!;
+const rec = detail.record;
+const labels = detail.labels;
+const evidence = new Map(rec.evidence_references.map((e) => [e.ref_id, e]));
+const groups: [string, Claim["kind"]][] = [
+  [d.detail.facts, "FACT"],
+  [d.detail.inferences, "INFERENCE"],
+  [d.detail.unknowns, "UNKNOWN"],
+];
+const isLoc = (v: unknown): v is Localized =>
+  typeof v === "object" && v !== null && typeof (v as Localized).en === "string" && typeof (v as Localized).ja === "string";
+const impact = isLoc(rec.localized?.aws_developer_impact) ? (rec.localized.aws_developer_impact as Localized) : null;
+const guidance = rec.usage_guidance;
+const ai = labels.analysis.ai_generated;
+const aiText = ai === true ? d.detail.aiYes : ai === false ? d.detail.aiNo : d.detail.aiUnknown;
+const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is string => !!c);
+---
+<Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]}>
+  <p><a href={href(lang, "")}>{d.detail.back}</a></p>
+  <h1>{rec.title[lang]}</h1>
+  <p><Badges lang={lang} reviewStatus={rec.review_status} dataOrigin={labels.data_origin} /></p>
+  <dl class="facts-list">
+    <dt>{d.detail.source}</dt>
+    <dd>{rec.source_type} ({rec.package})</dd>
+    {rec.version && (<><dt>{d.detail.version}</dt><dd>{rec.version}</dd></>)}
+    <dt>{d.detail.published}</dt>
+    <dd>{rec.published_date ? <time datetime={rec.published_date.value}>{rec.published_date.value}</time> : d.detail.unknownDate}</dd>
+    <dt>{d.detail.lastVerified}</dt>
+    <dd><time datetime={rec.retrieved_at}>{rec.retrieved_at}</time></dd>
+    {cats.length > 0 && (<><dt>{d.detail.category}</dt><dd>{cats.join(", ")}</dd></>)}
+  </dl>
+  <p>{rec.summary[lang]}</p>
+  <p><a class="button" href={rec.source_url} rel="noopener noreferrer" data-official-source>{d.detail.officialSource}</a></p>
+
+  <section class="card" aria-labelledby="ai-h" data-ai-label={String(ai)}>
+    <h2 id="ai-h">{d.detail.aiTitle}</h2>
+    <p>{aiText}</p>
+    {labels.analysis.note && <p class="meta">{labels.analysis.note}</p>}
+    <p class="meta">{d.detail.accuracy}: {labels.analysis.accuracy === "NOT_MEASURED" ? d.detail.accuracyNotMeasured : labels.analysis.accuracy}</p>
+  </section>
+
+  {groups.map(([label, kind]) => {
+    const list = rec.claims.filter((c) => c.kind === kind);
+    return (
+      <section aria-labelledby={`g-${kind}`} data-claims={kind}>
+        <h2 id={`g-${kind}`}>{label}</h2>
+        {list.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+          <ul class="claims">
+            {list.map((c) => (
+              <li>
+                <p>{c.text[lang]}</p>
+                {c.basis && <p class="meta">{d.detail.basis}: {c.basis}</p>}
+                {c.evidence_refs.map((r) => {
+                  const e = evidence.get(r);
+                  return e ? (
+                    <blockquote class="evidence">
+                      <p><code>{e.excerpt}</code></p>
+                      <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a></footer>
+                    </blockquote>
+                  ) : <p class="meta">{d.detail.evidence} {r}</p>;
+                })}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  })}
+
+  <section aria-labelledby="impact-h" data-section="impact">
+    <h2 id="impact-h">{d.detail.impact}</h2>
+    {impact ? <p>{impact[lang]}</p> : <p class="meta">{d.detail.notAnalyzed}</p>}
+  </section>
+  <section aria-labelledby="guidance-h" data-section="guidance">
+    <h2 id="guidance-h">{d.detail.guidance}</h2>
+    {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
+      <ul class="claims">{guidance.map((g) => <li><p>{g.text[lang]}</p></li>)}</ul>
+    )}
+  </section>
+  <section aria-labelledby="constraints-h" data-section="constraints">
+    <h2 id="constraints-h">{d.detail.constraints}</h2>
+    {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
+      <ul class="claims">{guidance.map((g) => <li><p>{g.constraints[lang]}</p></li>)}</ul>
+    )}
+  </section>
+
+  <Giscus lang={lang} discussionKey={rec.discussion.key} />
+</Base>

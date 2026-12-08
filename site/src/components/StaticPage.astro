@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import { getSiteData } from "../lib/load";
+import { t, correctionUrl } from "../lib/i18n";
+import { repository } from "../config/community";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; kind: "about" | "privacy" | "corrections" }
+const { lang, kind } = Astro.props;
+const d = t(lang);
+const data = getSiteData();
+const page = d[kind];
+const url = repository.slug ? correctionUrl(repository.slug, repository.correctionTemplate) : "";
+---
+<Base lang={lang} page={`${kind}/`} title={page.title}>
+  <h1>{page.title}</h1>
+  {page.body.map((p) => <p>{p}</p>)}
+  {kind === "about" && (
+    <>
+      <p data-coverage={String(data.index.whole_product_coverage)}>{data.index.whole_product_coverage ? d.about.coverageYes : d.about.coverageNo}</p>
+      <h2>{d.about.sources}</h2>
+      <p>{d.about.sourcesBody}</p>
+      <h2>{d.about.policy}</h2>
+      {d.about.policyBody.map((p) => <p>{p}</p>)}
+    </>
+  )}
+  {kind === "corrections" && (
+    <p>{url ? <a class="button" href={url} rel="noopener noreferrer" data-correction-link>{d.corrections.link}</a> : d.corrections.linkOff}</p>
+  )}
+</Base>

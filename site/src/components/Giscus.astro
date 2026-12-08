@@ -1,0 +1,16 @@
+---
+import { giscus } from "../config/community";
+import { t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; discussionKey: string }
+const { lang, discussionKey } = Astro.props;
+const d = t(lang);
+// Enabled mode would need a script. It is intentionally not implemented while giscus.enabled is false.
+const enabled = giscus.enabled && giscus.repo !== "" && giscus.repoId !== "";
+---
+<section class="card" aria-labelledby="discussion-h" data-giscus={enabled ? "enabled" : "disabled"}>
+  <h2 id="discussion-h">{d.giscus.title}</h2>
+  <p>{d.giscus.disabled}</p>
+  <p><strong>{d.giscus.key}:</strong> <code>{discussionKey}</code></p>
+</section>

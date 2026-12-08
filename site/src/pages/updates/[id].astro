@@ -1,0 +1,10 @@
+---
+import DetailPage from "../../components/DetailPage.astro";
+import { getSiteData } from "../../lib/load";
+
+export function getStaticPaths() {
+  return getSiteData().items.map((i) => ({ params: { id: i.update_id } }));
+}
+const { id } = Astro.params;
+---
+<DetailPage lang="en" id={id!} />

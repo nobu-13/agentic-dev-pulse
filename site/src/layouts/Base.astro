@@ -1,0 +1,74 @@
+---
+import "../styles/global.css";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { otherLang } from "../lib/paths";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  /** Page path inside a language, for example "", "about/" or "updates/<id>/". */
+  page: string;
+  title: string;
+  description?: string;
+}
+const { lang, page, title, description } = Astro.props;
+const d = t(lang);
+const data = getSiteData();
+const origin = data.index.data_origin;
+const showSample = origin === "SYNTHETIC" || origin === "MIXED";
+const showPreview = data.index.preview_not_published;
+const other = otherLang(lang);
+const site = Astro.site!;
+const abs = (l: Lang) => new URL(href(l, page), site).href;
+const nav: [string, string][] = [
+  ["", d.nav.home],
+  ["about/", d.nav.about],
+  ["privacy/", d.nav.privacy],
+  ["corrections/", d.nav.corrections],
+];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title} | {d.siteName}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={abs(lang)} />
+    <link rel="alternate" hreflang="en" href={abs("en")} />
+    <link rel="alternate" hreflang="ja" href={abs("ja")} />
+    <link rel="alternate" hreflang="x-default" href={abs("en")} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{d.skip}</a>
+    {showSample && (
+      <div class="banner banner-sample" role="status" data-banner="sample">
+        <strong>{d.banner.sample}</strong> {d.banner.sampleDetail}
+      </div>
+    )}
+    {showPreview && (
+      <div class="banner banner-preview" role="status" data-banner="preview">
+        <strong>{d.banner.preview}</strong> {d.banner.previewDetail}
+      </div>
+    )}
+    <header class="site-header">
+      <a class="wordmark" href={href(lang, "")}>{d.siteName}</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          {nav.map(([p, label]) => <li><a href={href(lang, p)}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>{d.switchTo}</a>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p data-unofficial>{d.footer.unofficial}</p>
+      <p>{d.footer.noLogos}</p>
+    </footer>
+  </body>
+</html>

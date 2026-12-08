@@ -1,0 +1,9 @@
+---
+import { t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+interface Props { lang: Lang; reviewStatus: string; dataOrigin: string }
+const { lang, reviewStatus, dataOrigin } = Astro.props;
+const d = t(lang);
+---
+{reviewStatus === "REVIEW_REQUIRED" && <span class="badge badge-review" data-badge="review">{d.badge.pendingReview}</span>}
+{dataOrigin === "SYNTHETIC" && <span class="badge badge-sample" data-badge="sample">{d.badge.sample}</span>}

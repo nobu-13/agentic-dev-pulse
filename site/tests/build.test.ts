@@ -1,0 +1,242 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { FIXTURES, SITE_URL, build, htmlFiles, internalPath, read, refs, resolveFile, type BuildResult } from "./helpers";
+
+const BASE = "/agentic-dev-pulse/";
+const many = path.join(FIXTURES, "many");
+const PAGES = ["", "about/", "privacy/", "corrections/"];
+
+let root: BuildResult; // real evidence data, base "/"
+let sub: BuildResult; // many fixture, sub-path base
+let empty: BuildResult;
+let bad: BuildResult;
+let strict: BuildResult;
+let badIndex: BuildResult;
+
+beforeAll(() => {
+  root = build("default", { base: "/" });
+  sub = build("sub", { data: many, base: BASE });
+  empty = build("empty", { data: path.join(FIXTURES, "empty"), base: BASE });
+  bad = build("inconsistent", { data: path.join(FIXTURES, "inconsistent"), base: BASE });
+  strict = build("strict", { data: path.join(FIXTURES, "inconsistent"), base: BASE, strict: true });
+  badIndex = build("bad-index", { data: path.join(FIXTURES, "bad-index-schema"), base: BASE });
+});
+
+const ids = (dir: string) => fs.readdirSync(path.join(dir, "updates")).map((f) => f.replace(/\.json$/, ""));
+
+describe("builds", () => {
+  it("default evidence data and the many fixture build", () => {
+    expect(root.status, root.log).toBe(0);
+    expect(sub.status, sub.log).toBe(0);
+  });
+});
+
+describe("i18n routing", () => {
+  for (const [name, get, data] of [["root", () => root, null], ["sub", () => sub, many]] as const) {
+    it(`${name}: every page exists in en and ja`, () => {
+      const b = get();
+      const detailIds = data ? ids(data) : ["aidlc-release-v2.11.4", "aidlc-release-v2.11.5"];
+      const pages = [...PAGES, ...detailIds.map((i) => `updates/${i}/`)];
+      for (const p of pages) {
+        expect(fs.existsSync(path.join(b.out, p, "index.html")), "en " + p).toBe(true);
+        expect(fs.existsSync(path.join(b.out, "ja", p, "index.html")), "ja " + p).toBe(true);
+      }
+    });
+  }
+
+  it("sets html lang, hreflang alternates and a switcher that keeps the page", () => {
+    const base = BASE.replace(/\/$/, "");
+    for (const p of [...PAGES, "updates/kiro-sample-12/"]) {
+      const en = read(sub.out, path.join(p, "index.html"));
+      const ja = read(sub.out, path.join("ja", p, "index.html"));
+      expect(en).toContain('<html lang="en">');
+      expect(ja).toContain('<html lang="ja">');
+      for (const html of [en, ja]) {
+        expect(html).toContain(`hreflang="en" href="${SITE_URL}${base}/${p}"`);
+        expect(html).toContain(`hreflang="ja" href="${SITE_URL}${base}/ja/${p}"`);
+        expect(html).toContain('hreflang="x-default"');
+      }
+      expect(en).toMatch(new RegExp(`<a class="lang-switch" href="${base}/ja/${p}"`));
+      expect(ja).toMatch(new RegExp(`<a class="lang-switch" href="${base}/${p}"`));
+    }
+  });
+
+  it("uses record text in the matching language", () => {
+    expect(read(sub.out, "updates/kiro-sample-12/index.html")).toContain("Sample kiro update 12");
+    expect(read(sub.out, "ja/updates/kiro-sample-12/index.html")).toContain("サンプル kiro 更新 12");
+  });
+});
+
+describe("links", () => {
+  for (const [name, get, base] of [["root", () => root, "/"], ["sub", () => sub, BASE], ["empty", () => empty, BASE]] as const) {
+    it(`${name}: all internal links and assets resolve to files and carry the base`, () => {
+      const b = get();
+      expect(b.status, b.log).toBe(0);
+      const files = htmlFiles(b.out);
+      expect(files.length).toBeGreaterThanOrEqual(8);
+      const problems: string[] = [];
+      for (const f of files) {
+        for (const r of refs(fs.readFileSync(f, "utf8"))) {
+          const p = internalPath(r);
+          if (p === null) continue;
+          if (!p.startsWith(base)) problems.push(`${path.relative(b.out, f)}: ${r} lacks base ${base}`);
+          else if (!resolveFile(b.out, base, p)) problems.push(`${path.relative(b.out, f)}: ${r} does not resolve`);
+        }
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+
+  it("keeps external links external and opens none from the site's own assets", () => {
+    const html = read(sub.out, "updates/aidlc-sample-01/index.html");
+    expect(html).toContain('href="https://example.invalid/aidlc-sample-01"');
+    for (const f of htmlFiles(sub.out)) {
+      const h = fs.readFileSync(f, "utf8");
+      expect(h).not.toMatch(/<script[^>]+src="https?:/);
+      expect(h).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+href="https?:/);
+    }
+  });
+
+  it("links the correction request to the issue template URL", () => {
+    expect(read(sub.out, "corrections/index.html")).toContain(
+      'href="https://github.com/nobu-13/agentic-dev-pulse/issues/new?template=correction-request.yml"');
+  });
+});
+
+describe("base path", () => {
+  it("prefixes the home list links with the base", () => {
+    const html = read(sub.out, "index.html");
+    expect(html).toContain(`href="${BASE}updates/aidlc-sample-01/"`);
+    expect(html).toContain(`href="${BASE}ja/"`);
+    expect(html).not.toMatch(/href="\/(?!agentic-dev-pulse\/)[^"]*"/);
+  });
+  it("uses plain root links with base /", () => {
+    expect(read(root.out, "index.html")).toContain('href="/updates/aidlc-release-v2.11.5/"');
+  });
+});
+
+describe("home page", () => {
+  it("lists latest first with filters data attributes and last verified", () => {
+    const html = read(sub.out, "index.html");
+    const order = [...html.matchAll(/data-update-id="([^"]+)"/g)].map((m) => m[1]);
+    expect(order).toHaveLength(12);
+    expect(order[0]).toBe("kiro-sample-12");
+    expect(html).toContain('data-package="aidlc"');
+    expect(html).toContain('data-package="kiro"');
+    expect(html).toMatch(/data-categories="[a-z]+(,[a-z]+)?"/);
+    expect(html).toContain("Last verified");
+    expect(html).toContain('id="f-package"');
+    expect(html).toContain('id="f-category"');
+  });
+  it("renders the list without needing JS (all items present, filters hidden until script runs)", () => {
+    const html = read(sub.out, "index.html");
+    expect(html).toMatch(/<form class="filters" id="filters" hidden/);
+  });
+});
+
+describe("banners and labels", () => {
+  it("shows sample and review badges for synthetic data without the preview banner", () => {
+    const html = read(sub.out, "index.html");
+    expect(html).toContain('data-banner="sample"');
+    expect(html).not.toContain('data-banner="preview"');
+    expect(html).toContain('data-badge="review"');
+    expect(read(sub.out, "ja/index.html")).toContain("サンプルデータ");
+  });
+  it("shows the preview banner and review badge, and no sample banner, for real preview data", () => {
+    const html = read(root.out, "index.html");
+    expect(html).toContain('data-banner="preview"');
+    expect(html).toContain("Preview, not published, pending human review");
+    expect(html).not.toContain('data-banner="sample"');
+    expect(html).toContain("Pending human review");
+  });
+  it("shows the unofficial notice in every footer", () => {
+    for (const f of htmlFiles(sub.out)) expect(fs.readFileSync(f, "utf8")).toContain("data-unofficial");
+  });
+});
+
+describe("detail page content", () => {
+  it("groups claims and shows evidence, no AI claim when ai_generated is false", () => {
+    const html = read(root.out, "updates/aidlc-release-v2.11.5/index.html");
+    for (const k of ["FACT", "INFERENCE", "UNKNOWN"]) expect(html).toContain(`data-claims="${k}"`);
+    expect(html).toContain("Facts");
+    expect(html).toContain("Inferences");
+    expect(html).toContain("Unknown");
+    expect(html).toContain("Compatibility: breaking for scripts");
+    expect(html).toContain("CHANGELOG.md:compatibility-line");
+    expect(html).toContain('data-ai-label="false"');
+    expect(html).toContain("No AI model was called");
+    expect(html).toContain("NOT_MEASURED");
+    expect(html).not.toMatch(/generated by an AI model/);
+    expect(html).toContain("Last verified");
+    expect(html).toContain("2026-11-25");
+    expect(html).toContain("data-official-source");
+  });
+  it("says not analyzed when impact, guidance and constraints are absent", () => {
+    const html = read(root.out, "updates/aidlc-release-v2.11.5/index.html");
+    expect((html.match(/Not analyzed\./g) ?? []).length).toBe(3);
+    expect(html).toContain("AWS developer impact");
+  });
+  it("shows impact, guidance and constraints when present, and an AI label when ai_generated is true", () => {
+    const withExtra = read(sub.out, "updates/aidlc-sample-03/index.html");
+    expect(withExtra).toContain("Synthetic AWS developer impact.");
+    expect(withExtra).toContain("Synthetic usage guidance.");
+    expect(withExtra).toContain("Synthetic constraint.");
+    expect(withExtra).not.toContain("Not analyzed.");
+    const ai = read(sub.out, "updates/kiro-sample-02/index.html");
+    expect(ai).toContain('data-ai-label="true"');
+    expect(ai).toContain("generated by an AI model");
+    expect(ai).not.toContain("No AI model was called");
+  });
+  it("renders Japanese labels on the Japanese page", () => {
+    const ja = read(root.out, "ja/updates/aidlc-release-v2.11.5/index.html");
+    expect(ja).toContain("事実");
+    expect(ja).toContain("AI モデルは呼び出していません");
+    expect(ja).toContain("未分析");
+  });
+  it("shows the disabled discussion placeholder with the key and loads no script for it", () => {
+    const html = read(root.out, "updates/aidlc-release-v2.11.5/index.html");
+    expect(html).toContain('data-giscus="disabled"');
+    expect(html).toContain("<code>aidlc-release-v2.11.5</code>");
+    expect(html).not.toContain("giscus.app");
+  });
+});
+
+describe("about page", () => {
+  it("states limited coverage and unofficial status", () => {
+    const html = read(root.out, "about/index.html");
+    expect(html).toContain('data-coverage="false"');
+    expect(html).toContain("does not cover all of Kiro");
+    expect(html).toContain("not affiliated");
+  });
+});
+
+describe("empty data", () => {
+  it("builds and shows the empty state in both languages", () => {
+    expect(empty.status, empty.log).toBe(0);
+    expect(read(empty.out, "index.html")).toContain("data-empty");
+    expect(read(empty.out, "ja/index.html")).toContain("まだ表示できる更新がありません");
+    expect(fs.existsSync(path.join(empty.out, "updates"))).toBe(false);
+  });
+});
+
+describe("inconsistent data", () => {
+  it("skips invalid items, warns in the build log and shows a notice", () => {
+    expect(bad.status, bad.log).toBe(0);
+    expect(bad.log).toContain("[adp-site] WARNING skipped aidlc-sample-02");
+    expect(bad.log).toContain("[adp-site] WARNING skipped aidlc-sample-05");
+    const pages = fs.readdirSync(path.join(bad.out, "updates"));
+    expect(pages).toEqual(["aidlc-sample-01"]);
+    const html = read(bad.out, "index.html");
+    expect(html).toContain('data-notice="data-warnings"');
+    expect(html).toContain("aidlc-sample-03");
+  });
+  it("fails the build in strict mode", () => {
+    expect(strict.status).not.toBe(0);
+    expect(strict.log).toContain("ADP_STRICT=1");
+  });
+  it("fails the build on a bad index schema_version", () => {
+    expect(badIndex.status).not.toBe(0);
+    expect(badIndex.log).toContain("schema_version");
+  });
+});
