@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
+import { analysisState, awsImpactStated } from "./analysis";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
 export const PUBLISHED_SITE_DATA = "../data/site-data";
@@ -64,6 +65,8 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
     details.set(item.update_id, detail);
     items.push({
       ...item,
+      state: analysisState(detail),
+      awsImpactStated: awsImpactStated(detail),
       primary_category: detail.record.primary_category,
       related_categories: detail.record.related_categories,
     });

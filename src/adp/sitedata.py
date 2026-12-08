@@ -16,6 +16,19 @@ def _origin(r):
     return "SYNTHETIC" if r.get("synthetic") else "REAL"
 
 
+def analysis_state(analysis):
+    """ANALYZED (agent text), INSUFFICIENT_SOURCES (agent found too little), TEMPLATE (fixed template) or NOT_ANALYZED.
+
+    The state is derived from source_metadata.analysis only. It never says anything about human review.
+    """
+    a = analysis or {}
+    if a.get("origin") == "AGENT_INFERENCE":
+        return "INSUFFICIENT_SOURCES" if a.get("status") == "INSUFFICIENT_SOURCES" else "ANALYZED"
+    if a.get("origin") == "DETERMINISTIC_TEMPLATE":
+        return "TEMPLATE"
+    return "NOT_ANALYZED"
+
+
 def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False):
     """records: v2 records. states: review_status values to export. preview=True marks the data as not published."""
     warnings, items, details, seen_keys = [], [], {}, {}
@@ -39,9 +52,11 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False)
         items.append({"update_id": uid, "package": r["package"], "title": r["title"], "summary": r["summary"],
                       "version": r["version"], "release_status": r["release_status"], "published_date": r["published_date"],
                       "source_url": r["source_url"], "source_type": r["source_type"], "review_status": r["review_status"],
-                      "data_origin": _origin(r), "analysis_origin": analysis.get("origin"), "last_verified_at": r["retrieved_at"]})
+                      "data_origin": _origin(r), "analysis_origin": analysis.get("origin"), "analysis_state": analysis_state(analysis),
+                      "last_verified_at": r["retrieved_at"]})
         details[uid] = {"schema_version": SCHEMA, "record": r, "labels": {
-            "unofficial": True, "data_origin": _origin(r), "analysis": analysis, "preview_not_published": bool(preview)}}
+            "unofficial": True, "data_origin": _origin(r), "analysis": analysis, "analysis_state": analysis_state(analysis),
+            "preview_not_published": bool(preview)}}
     origins = sorted({i["data_origin"] for i in items})
     index = {"schema_version": SCHEMA, "generated_at": iso(now), "preview_not_published": bool(preview),
              "published": False,  # the exporter never marks data published; a human-reviewed change to data/ does

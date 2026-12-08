@@ -2,6 +2,9 @@ import type { Detail, IndexItem, SiteIndex } from "./types";
 
 export const SCHEMA_VERSION = "adp-site-data/v1";
 const ORIGINS = ["REAL", "SYNTHETIC", "MIXED", "NONE"];
+export const SECTION_FIELDS = ["specific_changes", "aws_developer_impact", "use_cases", "how_to_use", "applicability",
+  "constraints", "compatibility", "security_considerations", "unknowns"];
+const STATES = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
 const CLAIM_KINDS = ["FACT", "INFERENCE", "UNKNOWN"];
 
 type Obj = Record<string, unknown>;
@@ -55,6 +58,20 @@ export function validateIndex(raw: unknown): SiteIndex {
   return raw as unknown as SiteIndex;
 }
 
+/** Optional agentic sections. Every id must name an existing claim, so a page never renders a dangling reference. */
+function sectionErrors(sections: unknown, claims: unknown, id: string): string[] {
+  if (sections === undefined) return [];
+  if (!isObj(sections)) return [`${id}.labels.analysis.sections: must be an object`];
+  const known = new Set(Array.isArray(claims) ? claims.map((c) => (isObj(c) ? c.claim_id : undefined)) : []);
+  const errs: string[] = [];
+  for (const [field, ids] of Object.entries(sections)) {
+    if (!SECTION_FIELDS.includes(field)) errs.push(`${id}.labels.analysis.sections.${field}: unknown field`);
+    else if (!Array.isArray(ids)) errs.push(`${id}.labels.analysis.sections.${field}: must be an array`);
+    else for (const c of ids) if (!known.has(c)) errs.push(`${id}.labels.analysis.sections.${field}: unknown claim ${JSON.stringify(c)}`);
+  }
+  return errs;
+}
+
 /** Returns problems for a detail file. Empty means usable for the given index item. */
 export function validateDetail(raw: unknown, item: IndexItem): string[] {
   const id = item.update_id;
@@ -88,6 +105,11 @@ export function validateDetail(raw: unknown, item: IndexItem): string[] {
     if (!isStr(labels.data_origin)) errs.push(`${id}.labels.data_origin: missing`);
     if (!isObj(labels.analysis) || !isStr(labels.analysis.origin) || !isStr(labels.analysis.accuracy)) {
       errs.push(`${id}.labels.analysis: needs origin and accuracy`);
+    } else {
+      errs.push(...sectionErrors(labels.analysis.sections, rec.claims, id));
+    }
+    if (labels.analysis_state !== undefined && !STATES.includes(labels.analysis_state as string)) {
+      errs.push(`${id}.labels.analysis_state: invalid`);
     }
   }
   return errs;

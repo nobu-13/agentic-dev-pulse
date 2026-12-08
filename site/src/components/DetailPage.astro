@@ -5,6 +5,7 @@ import Giscus from "../components/Giscus.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
+import { agenticSections, analysisState, modelName, relatedItems } from "../lib/analysis";
 import type { Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -25,12 +26,16 @@ const impact = isLoc(rec.localized?.aws_developer_impact) ? (rec.localized.aws_d
 const guidance = rec.usage_guidance;
 const ai = labels.analysis.ai_generated;
 const aiText = ai === true ? d.detail.aiYes : ai === false ? d.detail.aiNo : d.detail.aiUnknown;
+const state = analysisState(detail);
+const sections = agenticSections(detail);
+const agentic = sections.length > 0;
+const related = relatedItems(getSiteData().items, id);
 const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is string => !!c);
 ---
 <Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]}>
   <p><a href={href(lang, "")}>{d.detail.back}</a></p>
   <h1>{rec.title[lang]}</h1>
-  <p><Badges lang={lang} reviewStatus={rec.review_status} dataOrigin={labels.data_origin} /></p>
+  <p><Badges lang={lang} reviewStatus={rec.review_status} dataOrigin={labels.data_origin} state={state} /></p>
   <dl class="facts-list">
     <dt>{d.detail.source}</dt>
     <dd>{rec.source_type} ({rec.package})</dd>
@@ -48,9 +53,54 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
     <h2 id="ai-h">{d.detail.aiTitle}</h2>
     <p>{aiText}</p>
     {labels.analysis.note && <p class="meta">{labels.analysis.note}</p>}
+    <p data-state-detail={state}>{d.agentic.stateDetail[state]}</p>
+    {ai === true && (
+      <>
+        <p><strong>{d.agentic.aiLabel}</strong>. {d.agentic.model}: <span data-model>{modelName(detail) === "UNKNOWN" ? d.agentic.modelUnknown : modelName(detail)}</span>
+          {labels.analysis.prompt_version && <span>. {d.agentic.prompt}: {labels.analysis.prompt_version}</span>}</p>
+        <p data-not-verified>{d.agentic.notVerified}</p>
+      </>
+    )}
     <p class="meta">{d.detail.accuracy}: {labels.analysis.accuracy === "NOT_MEASURED" ? d.detail.accuracyNotMeasured : labels.analysis.accuracy}</p>
   </section>
 
+  {agentic ? (
+    <>
+      <nav aria-label={d.agentic.sections} class="section-nav">
+        <ul>{sections.map((sec) => <li><a href={`#sec-${sec.field}`}>{d.agentic.section[sec.field]}</a></li>)}</ul>
+      </nav>
+      <ul class="kind-legend" aria-label="FACT / INFERENCE / UNKNOWN">
+        {(["FACT", "INFERENCE", "UNKNOWN"] as const).map((k) => (
+          <li><span class={`kind kind-${k.toLowerCase()}`}>{d.agentic.kind[k]}</span> {d.agentic.kindHelp[k]}</li>
+        ))}
+      </ul>
+      {sections.map((sec) => (
+        <section id={`sec-${sec.field}`} aria-labelledby={`h-${sec.field}`} data-section={sec.field}>
+          <h2 id={`h-${sec.field}`}>{d.agentic.section[sec.field]}</h2>
+          {sec.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+            <ul class="claims">
+              {sec.claims.map((c) => (
+                <li class={`claim claim-${c.kind.toLowerCase()}`} data-kind={c.kind}>
+                  <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> {c.text[lang]}</p>
+                  {c.basis && <p class="meta">{d.detail.basis}: {c.basis}</p>}
+                  {c.evidence_refs.map((r) => {
+                    const e = evidence.get(r);
+                    return e ? (
+                      <blockquote class="evidence">
+                        <p><code>{e.excerpt}</code></p>
+                        <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a></footer>
+                      </blockquote>
+                    ) : <p class="meta">{d.detail.evidence} {r}</p>;
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </>
+  ) : (
+    <>
   {groups.map(([label, kind]) => {
     const list = rec.claims.filter((c) => c.kind === kind);
     return (
@@ -93,6 +143,15 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
     <h2 id="constraints-h">{d.detail.constraints}</h2>
     {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
       <ul class="claims">{guidance.map((g) => <li><p>{g.constraints[lang]}</p></li>)}</ul>
+    )}
+  </section>
+    </>
+  )}
+
+  <section class="related" aria-labelledby="related-h" data-section="related">
+    <h2 id="related-h">{d.agentic.related}</h2>
+    {related.length === 0 ? <p class="meta">{d.agentic.noRelated}</p> : (
+      <ul>{related.map((r) => <li><a href={href(lang, `updates/${r.update_id}/`)}>{r.title[lang]}</a></li>)}</ul>
     )}
   </section>
 

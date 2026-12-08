@@ -14,6 +14,15 @@ export interface Dict {
     empty: string; noMatch: string; count: string; dataWarnings: string; generated: string;
   };
   badge: { pendingReview: string; sample: string };
+  agentic: {
+    state: Record<"ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED", string>;
+    stateDetail: Record<"ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED", string>;
+    kind: Record<"FACT" | "INFERENCE" | "UNKNOWN", string>;
+    kindHelp: Record<"FACT" | "INFERENCE" | "UNKNOWN", string>;
+    section: Record<string, string>;
+    aiLabel: string; model: string; modelUnknown: string; notVerified: string; prompt: string;
+    awsUnknown: string; awsStated: string; filterState: string; related: string; noRelated: string; sections: string;
+  };
   detail: {
     published: string; lastVerified: string; source: string; officialSource: string; version: string;
     facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; excerpt: string;
@@ -51,6 +60,26 @@ export const dict: Record<Lang, Dict> = {
       dataWarnings: "Some entries were skipped because their data was invalid:", generated: "Data generated",
     },
     badge: { pendingReview: "Pending human review", sample: "Sample" },
+    agentic: {
+      state: { ANALYZED: "Analyzed by AI", INSUFFICIENT_SOURCES: "Not analyzed (sources too thin)", TEMPLATE: "Template only", NOT_ANALYZED: "Not analyzed" },
+      stateDetail: {
+        ANALYZED: "An AI agent read the collected source excerpts and wrote this analysis.",
+        INSUFFICIENT_SOURCES: "An AI agent looked at this update and found too little source text to analyze.",
+        TEMPLATE: "Only a fixed template and source metadata were used. No analysis of the content was done.",
+        NOT_ANALYZED: "No analysis is recorded for this update.",
+      },
+      kind: { FACT: "FACT", INFERENCE: "INFERENCE", UNKNOWN: "UNKNOWN" },
+      kindHelp: { FACT: "Stated in the source, with a quoted excerpt", INFERENCE: "Reasoned from the source, not stated in it", UNKNOWN: "The source does not say" },
+      section: {
+        specific_changes: "Specific changes", aws_developer_impact: "AWS developer impact", use_cases: "Use cases", how_to_use: "How to use",
+        applicability: "Who this applies to", constraints: "Constraints", compatibility: "Compatibility", security_considerations: "Security",
+        unknowns: "Unknowns",
+      },
+      aiLabel: "AI generated analysis", model: "Model", modelUnknown: "UNKNOWN (not recorded)",
+      notVerified: "Facts have not been verified by a human. Check the official source before relying on this.",
+      prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "AWS impact stated",
+      filterState: "Analysis", related: "Related updates", noRelated: "No related updates.", sections: "Analysis sections",
+    },
     detail: {
       published: "Published", lastVerified: "Last verified", source: "Source", officialSource: "Open the official source", version: "Version",
       facts: "Facts", inferences: "Inferences", unknowns: "Unknown", noneInGroup: "None recorded.", evidence: "Evidence", excerpt: "Quoted excerpt",
@@ -128,6 +157,26 @@ export const dict: Record<Lang, Dict> = {
       dataWarnings: "データが不正なため、次の項目を除外しました:", generated: "データ生成時刻",
     },
     badge: { pendingReview: "人間のレビュー待ち", sample: "サンプル" },
+    agentic: {
+      state: { ANALYZED: "AI 分析済み", INSUFFICIENT_SOURCES: "未分析(情報源が不足)", TEMPLATE: "テンプレートのみ", NOT_ANALYZED: "未分析" },
+      stateDetail: {
+        ANALYZED: "AI エージェントが収集した情報源の抜粋を読み、この分析を書きました。",
+        INSUFFICIENT_SOURCES: "AI エージェントがこの更新を確認しましたが、分析するには情報源のテキストが不足していました。",
+        TEMPLATE: "固定のテンプレートと情報源のメタデータだけを使っています。内容の分析は行っていません。",
+        NOT_ANALYZED: "この更新の分析は記録されていません。",
+      },
+      kind: { FACT: "事実(FACT)", INFERENCE: "推論(INFERENCE)", UNKNOWN: "不明(UNKNOWN)" },
+      kindHelp: { FACT: "情報源に記載があり、引用抜粋つき", INFERENCE: "情報源から推論したもので、記載はない", UNKNOWN: "情報源には書かれていない" },
+      section: {
+        specific_changes: "具体的な変更", aws_developer_impact: "AWS 開発者への影響", use_cases: "ユースケース", how_to_use: "使い方",
+        applicability: "対象となる人", constraints: "制約", compatibility: "互換性", security_considerations: "セキュリティ",
+        unknowns: "不明な点",
+      },
+      aiLabel: "AI が生成した分析", model: "モデル", modelUnknown: "UNKNOWN(記録なし)",
+      notVerified: "事実は人間による検証を受けていません。利用前に公式の情報源を確認してください。",
+      prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "AWS への影響の記載あり",
+      filterState: "分析", related: "関連する更新", noRelated: "関連する更新はありません。", sections: "分析の項目",
+    },
     detail: {
       published: "公開日", lastVerified: "最終確認", source: "情報源", officialSource: "公式の情報源を開く", version: "バージョン",
       facts: "事実", inferences: "推論", unknowns: "不明", noneInGroup: "記録はありません。", evidence: "根拠", excerpt: "引用抜粋",

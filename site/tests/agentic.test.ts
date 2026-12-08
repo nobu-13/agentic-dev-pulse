@@ -1,0 +1,127 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { agenticSections, analysisState, awsImpactStated, modelName, relatedItems } from "../src/lib/analysis";
+import { filterItems } from "../src/lib/filters";
+import { loadSiteData } from "../src/lib/load";
+import { validateDetail } from "../src/lib/validate";
+import { SITE_ROOT, build, htmlFiles, read, type BuildResult } from "./helpers";
+
+// FEAT-004 real agentic preview data (not published). The directory is read only.
+const PREVIEW = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aidlc-agentic/site-data");
+const ID = "aidlc-release-v2.11.5";
+const readJson = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
+
+let out: BuildResult;
+beforeAll(() => {
+  out = build("agentic", { data: PREVIEW, base: "/" });
+});
+
+describe("agentic reader", () => {
+  const data = loadSiteData(PREVIEW, { strict: true });
+  const detail = data.details.get(ID)!;
+  it("loads the preview records without warnings", () => {
+    expect(data.warnings).toEqual([]);
+    expect(data.items).toHaveLength(2);
+  });
+  it("derives ANALYZED, model UNKNOWN and an unstated AWS impact", () => {
+    expect(analysisState(detail)).toBe("ANALYZED");
+    expect(modelName(detail)).toBe("UNKNOWN");
+    expect(awsImpactStated(detail)).toBe(false);
+    expect(data.items.every((i) => i.state === "ANALYZED")).toBe(true);
+  });
+  it("orders sections by schema and resolves claims", () => {
+    const secs = agenticSections(detail);
+    expect(secs.map((s) => s.field)[0]).toBe("specific_changes");
+    expect(secs.find((s) => s.field === "aws_developer_impact")!.claims[0].kind).toBe("UNKNOWN");
+  });
+  it("relates items of the same package", () => {
+    expect(relatedItems(data.items, ID).map((i) => i.update_id)).toEqual(["aidlc-release-v2.11.4"]);
+    expect(relatedItems(data.items, "missing")).toEqual([]);
+  });
+  it("filters by analysis state", () => {
+    const m = data.items.map((i) => ({ package: i.package, categories: [], state: i.state }));
+    expect(filterItems(m, { package: "", category: "", state: "TEMPLATE" })).toHaveLength(0);
+    expect(filterItems(m, { package: "", category: "", state: "ANALYZED" })).toHaveLength(2);
+  });
+  it("treats template data as TEMPLATE with no sections", () => {
+    const tpl = loadSiteData(path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data"));
+    for (const d of tpl.details.values()) {
+      expect(analysisState(d)).toBe("TEMPLATE");
+      expect(agenticSections(d)).toEqual([]);
+    }
+  });
+});
+
+describe("agentic validation", () => {
+  const item = readJson(path.join(PREVIEW, "index.json")).items.find((i: any) => i.update_id === ID);
+  const raw = () => readJson(path.join(PREVIEW, "updates", ID + ".json"));
+  it("accepts the real record", () => expect(validateDetail(raw(), item)).toEqual([]));
+  it("rejects a section that names a missing claim", () => {
+    const d = raw();
+    d.labels.analysis.sections.use_cases.push("nope-9");
+    expect(validateDetail(d, item).join()).toMatch(/unknown claim "nope-9"/);
+  });
+  it("rejects an unknown section field and a bad state", () => {
+    const d = raw();
+    d.labels.analysis.sections.bogus = [];
+    d.labels.analysis_state = "MAYBE";
+    const e = validateDetail(d, item).join();
+    expect(e).toMatch(/bogus: unknown field/);
+    expect(e).toMatch(/analysis_state: invalid/);
+  });
+  it("keeps older records without analysis_state valid", () => {
+    const d = raw();
+    delete d.labels.analysis_state;
+    expect(validateDetail(d, item)).toEqual([]);
+  });
+});
+
+describe("agentic pages", () => {
+  it("builds 2 more pages than the 4 static pages per language for 2 items", () => {
+    expect(out.status).toBe(0);
+    expect(htmlFiles(out.out).length).toBe(12);
+  });
+  it("detail page separates FACT, INFERENCE and UNKNOWN by text label", () => {
+    const html = read(out.out, `updates/${ID}/index.html`);
+    for (const k of ["FACT", "INFERENCE", "UNKNOWN"]) {
+      expect(html).toContain(`data-kind="${k}"`);
+      expect(html).toContain(`kind kind-${k.toLowerCase()}`);
+    }
+    expect(html).toContain('data-section="aws_developer_impact"');
+    expect(html).toContain("do not mention AWS");
+  });
+  it("shows the AI label, model UNKNOWN and not-human-verified notice", () => {
+    const html = read(out.out, `updates/${ID}/index.html`);
+    expect(html).toContain("AI generated analysis");
+    expect(html).toContain("UNKNOWN (not recorded)");
+    expect(html).toContain("data-not-verified");
+    expect(html).toContain("have not been verified by a human");
+    expect(html).toContain('data-state="ANALYZED"');
+    expect(html).toContain("data-official-source");
+    expect(html).not.toMatch(/human[- ]approved|reviewed by/i);
+  });
+  it("renders Japanese labels and Japanese claim text", () => {
+    const ja = read(out.out, `ja/updates/${ID}/index.html`);
+    expect(ja).toContain("AI 分析済み");
+    expect(ja).toContain("事実(FACT)");
+    expect(ja).toContain("AWS 開発者への影響");
+    expect(ja).toContain("人間による検証を受けていません");
+  });
+  it("list page shows state badge, AWS unknown badge, state filter and related link", () => {
+    const home = read(out.out, "index.html");
+    expect(home).toContain('data-badge="state"');
+    expect(home).toContain("AWS impact: unknown");
+    expect(home).toContain('id="f-state"');
+    const detail = read(out.out, `updates/${ID}/index.html`);
+    expect(detail).toContain('data-section="related"');
+    expect(detail).toContain("/updates/aidlc-release-v2.11.4/");
+  });
+  it("template records keep the template label and are not labelled AI", () => {
+    const tpl = build("agentic-template", { base: "/" });
+    expect(tpl.status).toBe(0);
+    const html = read(tpl.out, "updates/aidlc-release-v2.11.5/index.html");
+    expect(html).toContain('data-state-detail="TEMPLATE"');
+    expect(html).not.toContain("data-not-verified");
+  });
+});

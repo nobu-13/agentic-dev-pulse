@@ -5,7 +5,7 @@ import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { itemCategories, uniqueSorted } from "../lib/filters";
-import type { Lang } from "../lib/types";
+import type { AnalysisState, Lang } from "../lib/types";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,6 +14,7 @@ const data = getSiteData();
 const items = data.items;
 const packages = uniqueSorted(items.map((i) => i.package));
 const categories = uniqueSorted(items.flatMap(itemCategories));
+const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
 const verified = items.map((i) => i.last_verified_at).sort().at(-1);
 ---
 <Base lang={lang} page="" title={d.home.title} description={d.tagline}>
@@ -43,6 +44,12 @@ const verified = items.map((i) => i.last_verified_at).sort().at(-1);
           {categories.map((c) => <option value={c}>{c}</option>)}
         </select>
       </label>
+      <label>{d.agentic.filterState}
+        <select name="state" id="f-state">
+          <option value="">{d.home.all}</option>
+          {states.map((st) => <option value={st}>{d.agentic.state[st]}</option>)}
+        </select>
+      </label>
       <span class="count" aria-live="polite"><span id="shown">{items.length}</span> {d.home.count}</span>
     </form>
   )}
@@ -51,7 +58,7 @@ const verified = items.map((i) => i.last_verified_at).sort().at(-1);
   ) : (
     <ul class="updates" id="updates">
       {items.map((i) => (
-        <li class="update" data-package={i.package} data-categories={itemCategories(i).join(",")} data-update-id={i.update_id}>
+        <li class="update" data-package={i.package} data-categories={itemCategories(i).join(",")} data-state={i.state} data-update-id={i.update_id}>
           <h2><a href={href(lang, `updates/${i.update_id}/`)}>{i.title[lang]}</a></h2>
           <p class="meta">
             <span class="pkg">{i.package}</span>
@@ -60,7 +67,14 @@ const verified = items.map((i) => i.last_verified_at).sort().at(-1);
           </p>
           <p class="meta">{d.detail.source}: <a href={i.source_url} rel="noopener noreferrer">{i.source_url}</a></p>
           <p>{i.summary[lang]}</p>
-          <p><Badges lang={lang} reviewStatus={i.review_status} dataOrigin={i.data_origin} /></p>
+          <p>
+            <Badges lang={lang} reviewStatus={i.review_status} dataOrigin={i.data_origin} state={i.state} />
+            {i.state === "ANALYZED" && (
+              <span class={`badge ${i.awsImpactStated ? "badge-aws" : "badge-aws-unknown"}`} data-badge="aws">
+                {i.awsImpactStated ? d.agentic.awsStated : d.agentic.awsUnknown}
+              </span>
+            )}
+          </p>
         </li>
       ))}
     </ul>
@@ -76,11 +90,13 @@ const verified = items.map((i) => i.last_verified_at).sort().at(-1);
         el,
         package: el.dataset.package ?? "",
         categories: (el.dataset.categories ?? "").split(",").filter(Boolean),
+        state: el.dataset.state ?? "",
       }));
       const apply = () => {
         const pkg = (document.getElementById("f-package") as HTMLSelectElement).value;
         const cat = (document.getElementById("f-category") as HTMLSelectElement).value;
-        const visible = new Set(filterItems(model, { package: pkg, category: cat }));
+        const state = (document.getElementById("f-state") as HTMLSelectElement).value;
+        const visible = new Set(filterItems(model, { package: pkg, category: cat, state }));
         for (const m of model) m.el.hidden = !visible.has(m);
         (document.getElementById("shown") as HTMLElement).textContent = String(visible.size);
         (document.getElementById("no-match") as HTMLElement).hidden = visible.size > 0;

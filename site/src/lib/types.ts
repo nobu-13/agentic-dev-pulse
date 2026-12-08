@@ -27,6 +27,8 @@ export interface IndexItem {
   review_status: string;
   data_origin: string;
   analysis_origin: string | null;
+  /** ANALYZED, INSUFFICIENT_SOURCES, TEMPLATE or NOT_ANALYZED. Older data omits it; the reader derives it. */
+  analysis_state?: string;
   last_verified_at: string;
 }
 
@@ -97,7 +99,15 @@ export interface AnalysisLabel {
   ai_generated: boolean | null;
   accuracy: string;
   note?: string;
+  fact_accuracy?: string;
+  status?: string;
+  model?: { name?: string; produced_by?: string };
+  prompt_version?: string;
+  /** Field name to claim ids, written by the agentic merge. Absent for template records. */
+  sections?: Record<string, string[]>;
 }
+
+export type AnalysisState = "ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED";
 
 export interface DetailLabels {
   unofficial: boolean;
@@ -114,6 +124,9 @@ export interface Detail {
 
 /** A list entry joined with the category data that only the detail file carries. */
 export interface ViewItem extends IndexItem {
+  state: AnalysisState;
+  /** True when the record states an AWS developer impact as FACT or INFERENCE. */
+  awsImpactStated: boolean;
   primary_category: string | null;
   related_categories: string[];
 }
