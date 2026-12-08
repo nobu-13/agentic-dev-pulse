@@ -21,13 +21,26 @@ from .util import canonical_json, iso, read_json, sha256_text, write_json
 
 INPUT_SCHEMA = "adp-agentic-input/v1"
 OUTPUT_SCHEMA = "adp-agentic-analysis/v1"
-PROMPT_VERSION = "agentic-analysis-prompt/v1"
+PROMPT_VERSION = "agentic-analysis-prompt/v2"
 ORIGIN = "AGENT_INFERENCE"
 FACT_ACCURACY = "UNCONFIRMED_PENDING_HUMAN_REVIEW"
 FIELDS = ("specific_changes", "aws_developer_impact", "use_cases", "how_to_use", "applicability", "constraints",
           "compatibility", "security_considerations", "unknowns")
-MAX_SECTION_LINES = 60
+# Input budget (characters of CHANGELOG text handed to the agent in one bundle). The bundle lives in a temp dir outside git.
+MAX_CHUNK_CHARS = 6000
+MAX_INPUT_CHARS = 30000
+MAX_CHUNKS = 8
 MAX_TEXT = 1000
+IMPACT_CLASSES = ("DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN")
+PERSPECTIVES = ("IAC", "CLOUDFORMATION_CDK", "CI_CD", "HUMAN_GATE", "PARALLEL_AGENTS", "SECURITY", "DEVELOPER_EXPERIENCE",
+                "TESTING", "REPRODUCIBILITY", "OPS_AUTOMATION")
+CONTEXTUAL_KEYS = ("reasoning", "assumed_aws_context", "applicability_conditions", "unverified_items")
+# Wording that claims the analysis was checked in an AWS environment. A negated mention ("not verified in AWS") is allowed.
+VERIFIED_EN = re.compile(r"\b(verified|tested|validated|confirmed|ran|run|deployed|works?|worked)\b[^.]{0,40}\b(in|on|with|against)\b[^.]{0,30}\bAWS\b"
+                         r"|\bAWS\b[^.]{0,30}\b(was|were|has been|have been)\s+(verified|tested|validated|confirmed)", re.I)
+VERIFIED_JA = re.compile(r"AWS[^。]{0,20}(で|上で|環境で)[^。]{0,12}(動作確認|検証|テスト|実行|デプロイ)(済|し(た|ました|てい)|でき(た|ました)|確認)")
+NEGATION_EN = re.compile(r"\b(not|never|no|without|cannot|unverified|untested)\b|n't", re.I)
+NEGATION_JA = re.compile(r"(未|ていない|しない|していません|ません|不明|できない|ない)")
 FORBIDDEN_SOURCE_MARKERS = ("release-notes", "third-party", "kiro.dev")
 CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]")
 AWS_RE = re.compile(r"\b(AWS|Amazon)\b", re.I)
@@ -48,7 +61,7 @@ def _allowed_sources(reg, package_id):
 
 
 def _section(text, version):
-    """Lines of the CHANGELOG section for `version` (heading first) or None."""
+    """(start_index, lines) of the CHANGELOG section for `version` (heading first) or None."""
     if not text or not version:
         return None
     v = re.escape(version.lstrip("v"))
@@ -57,7 +70,91 @@ def _section(text, version):
     if start is None:
         return None
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    return lines[start:end]
+    return start, lines[start:end]
+
+
+def _units(lines, base):
+    """Indivisible units of non-blank section lines: a heading, or a bullet with its continuation lines.
+    Returns [(is_heading, [(section_index, text)])]. A line is never cut and never separated from its continuation."""
+    units = []
+    for i, ln in enumerate(lines):
+        t = ln.rstrip()
+        if not t.strip():
+            continue
+        item = (i, t.strip())
+        head = t.lstrip().startswith("#")
+        bullet = bool(re.match(r"^\s*([-*+]|\d+[.)])\s", t))
+        indented = t.startswith((" ", "\t"))
+        if units and not head and not bullet and indented and units[-1][2] == "bullet":
+            units[-1][1].append(item)
+        else:
+            units.append([head, [item], "head" if head else ("bullet" if bullet else "text")])
+    return [(u[0], u[1]) for u in units]
+
+
+def build_chunks(lines, base=0, max_chunk=None, max_total=None, max_chunks=None):
+    """Split a CHANGELOG section into whole-line chunks within an input budget. Returns (chunks, coverage).
+    Small sections are one chunk. Large ones are packed by heading blocks, then by units. Nothing is cut mid-line.
+    Whatever does not fit the budget is reported as an unanalyzed range."""
+    max_chunk, max_total, max_chunks = max_chunk or MAX_CHUNK_CHARS, max_total or MAX_INPUT_CHARS, max_chunks or MAX_CHUNKS
+    units = _units(lines, base)
+    # blocks start at a heading (the section heading itself is the first block's head)
+    blocks = []
+    for is_head, items in units:
+        if is_head or not blocks:
+            blocks.append([])
+        blocks[-1].append((is_head, items))
+    chunks, cur, cur_chars = [], [], 0
+
+    def flush():
+        nonlocal cur, cur_chars
+        if cur:
+            chunks.append(cur)
+        cur, cur_chars = [], 0
+
+    def size(u):
+        return sum(len(t) + 1 for _, t in u[1])
+
+    for blk in blocks:
+        bsize = sum(size(u) for u in blk)
+        if cur and cur_chars + bsize > max_chunk:
+            flush()
+        if bsize <= max_chunk:
+            cur.extend(blk)
+            cur_chars += bsize
+            continue
+        for u in blk:  # an oversized block is packed unit by unit at bullet boundaries
+            if cur and cur_chars + size(u) > max_chunk:
+                flush()
+            cur.append(u)
+            cur_chars += size(u)
+    flush()
+    out, used, total_chars = [], 0, sum(size(u) for c in chunks for u in c)
+    n_ref = 3
+    for idx, c in enumerate(chunks):
+        items = [it for u in c for it in u[1]]
+        chars = sum(len(t) + 1 for _, t in items)
+        if len(out) >= max_chunks or used + chars > max_total:
+            break
+        heading = next((t for u in c if u[0] for _, t in u[1]), None)
+        ls = []
+        for i, t in items:
+            loc = "CHANGELOG.md:section-heading" if i == 0 else "CHANGELOG.md:section-line-%d" % i
+            ls.append({"ref_id": "e%d" % n_ref, "locator": loc, "text": t})
+            n_ref += 1
+        out.append({"chunk_id": "c%d" % (len(out) + 1), "heading": heading, "line_count": len(items), "char_count": chars,
+                    "first_line": base + items[0][0] + 1, "last_line": base + items[-1][0] + 1, "lines": ls})
+        used += chars
+    rest = chunks[len(out):]
+    unanalyzed = []
+    if rest:
+        its = [it for c in rest for u in c for it in u[1]]
+        unanalyzed.append({"first_line": base + its[0][0] + 1, "last_line": base + its[-1][0] + 1, "line_count": len(its),
+                           "char_count": sum(len(t) + 1 for _, t in its), "reason": "INPUT_BUDGET"})
+    nonblank = sum(len(u[1]) for u in units)
+    cov = {"nonblank_lines": nonblank, "total_chars": total_chars, "analyzed_chars": used,
+           "analyzed_lines": sum(c["line_count"] for c in out), "unanalyzed_ranges": unanalyzed, "split": len(chunks) > 1}
+    return out, cov
 
 
 def _src_ref(reg, cand, now):
@@ -80,21 +177,27 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
     ev = [{"ref_id": "e1", "locator": "github-%s-metadata:name" % kind, "source_id": c.source_id, "url": c.url, "excerpt": ver[:limit]},
           {"ref_id": "e2", "locator": "github-%s-metadata:status-and-date" % kind, "source_id": c.source_id, "url": c.url,
            "excerpt": ("release_status=%s; published=%s" % (c.release_status, c.published or "unknown"))[:limit]}]
-    sec = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
-    meta = {"found": sec is not None, "total_lines": len(sec) if sec else 0, "excerpt_lines": 0, "truncated": False,
-            "lines_cut_to_limit": 0}
+    found = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
+    sec_start, sec = found if found else (0, None)
+    chunks, cov = build_chunks(sec, sec_start) if sec else ([], None)
+    constraints = []
+    meta = {"found": sec is not None, "total_lines": len(sec) if sec else 0, "split": False, "chunks": chunks,
+            "source_id": changelog_cand.source_id if changelog_cand is not None else None,
+            "url": changelog_cand.url if changelog_cand is not None else None, "section_range": None, "analyzed_range": None, "unanalyzed_ranges": [], "constraints": constraints, "truncated": False}
     if sec:
-        n = 3
-        nonblank = [(i, ln.strip()) for i, ln in enumerate(sec) if ln.strip()]
-        for i, ln in nonblank[:MAX_SECTION_LINES]:
-            cut = ln[:limit]
-            meta["lines_cut_to_limit"] += int(len(ln) > limit)
-            loc = "CHANGELOG.md:section-heading" if i == 0 else "CHANGELOG.md:section-line-%d" % i
-            ev.append({"ref_id": "e%d" % n, "locator": loc, "source_id": changelog_cand.source_id, "url": changelog_cand.url,
-                       "excerpt": cut})
-            n += 1
-        meta["excerpt_lines"] = n - 3
-        meta["truncated"] = len(nonblank) > MAX_SECTION_LINES
+        meta["section_range"] = {"first_line": sec_start + 1, "last_line": sec_start + len(sec), "nonblank_lines": cov["nonblank_lines"],
+                                 "chars": cov["total_chars"]}
+        meta["analyzed_range"] = ({"first_line": chunks[0]["first_line"], "last_line": chunks[-1]["last_line"], "lines": cov["analyzed_lines"],
+                                   "chars": cov["analyzed_chars"]} if chunks else None)
+        meta["unanalyzed_ranges"] = cov["unanalyzed_ranges"]
+        meta["split"] = cov["split"]
+        meta["truncated"] = bool(cov["unanalyzed_ranges"])
+        constraints.append("Lines are whole. No line is cut. Quotes in evidence stay within %d chars." % limit)
+        constraints.append("Input budget: %d chars per chunk, %d chars and %d chunks per bundle." % (MAX_CHUNK_CHARS, MAX_INPUT_CHARS, MAX_CHUNKS))
+        if cov["split"]:
+            constraints.append("The section was split at heading and bullet boundaries. Findings must be merged across chunks.")
+        if cov["unanalyzed_ranges"]:
+            constraints.append("Part of the section is outside the input budget and is NOT analyzed.")
     srefs = [{**_src_ref(reg, c, now), "source_id": sid, "role": reg.get(sid)["role"]} for sid in m.source_ids]
     if sec is not None:
         srefs.append(_src_ref(reg, changelog_cand, now))
@@ -115,6 +218,16 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
                         "source_type": "github_release" if c.kind == "release" else "github_tag",
                         "source_references": srefs, "collection": collection.collection_block()},
     }
+
+
+def evidence_index(bundle):
+    """ref_id -> {locator, url, text}. Metadata excerpts and whole CHANGELOG lines. Lines live in the temp bundle only."""
+    idx = {e["ref_id"]: {"locator": e["locator"], "url": e["url"], "text": e["excerpt"]} for e in bundle["evidence_candidates"]}
+    sec = bundle["changelog_section"]
+    for ch in sec.get("chunks", []):
+        for ln in ch["lines"]:
+            idx[ln["ref_id"]] = {"locator": ln["locator"], "url": sec["url"], "text": ln["text"]}
+    return idx
 
 
 def input_sha256(bundle):
@@ -145,7 +258,8 @@ def validate_analysis_output(out, bundle):
         if _forbidden(s) or s not in allowed:
             errs.append("sources: %s is not an allowed source" % s[:60])
     limit = bundle["quote_limit_chars"]
-    excerpts = {e["ref_id"]: e["excerpt"] for e in bundle["evidence_candidates"]}
+    idx = evidence_index(bundle)
+    excerpts = {r: v["text"] for r, v in idx.items()}
     quotes = {}
     for e in out["evidence"]:
         rid = e["ref_id"]
@@ -158,6 +272,7 @@ def validate_analysis_output(out, bundle):
         if len(e["quote"]) > limit:
             errs.append("evidence: quote for %s exceeds %d chars" % (rid, limit))
         quotes[rid] = e["quote"]
+    errs += _check_coverage(out, bundle)
     pairs = [("summary", out["summary"])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
     found = bundle["changelog_section"]["found"]
@@ -182,8 +297,15 @@ def validate_analysis_output(out, bundle):
                 errs.append("%s: INFERENCE without basis" % where)
             if f == "unknowns" and kind != "UNKNOWN":
                 errs.append("%s: unknowns items must be UNKNOWN" % where)
-            if f == "aws_developer_impact" and kind in ("FACT", "INFERENCE") and not refs:
-                errs.append("%s: ungrounded AWS developer impact (needs evidence_refs, else use UNKNOWN)" % where)
+            if f == "aws_developer_impact":
+                if kind in ("FACT", "INFERENCE") and not refs:
+                    errs.append("%s: ungrounded AWS developer impact (needs evidence_refs, else use UNKNOWN)" % where)
+                errs += _check_impact(it, where, kind, refs, quotes, idx, bundle)
+            elif it.get("classification") or it.get("contextual"):
+                errs.append("%s: classification and contextual belong to aws_developer_impact only" % where)
+            for p in it.get("perspectives") or []:
+                if p not in PERSPECTIVES:
+                    errs.append("%s: unknown perspective %s" % (where, str(p)[:30]))
             if kind == "FACT" and AWS_RE.search(it["text"]["en"]) and not any(AWS_RE.search(quotes.get(r, "")) for r in refs):
                 errs.append("%s: FACT mentions AWS or Amazon but no cited quote does" % where)
             if kind == "UNKNOWN" and refs:
@@ -203,7 +325,120 @@ def validate_analysis_output(out, bundle):
     return errs
 
 
+def _claims_verification(text):
+    """True if text claims a check in an AWS environment and the match is not negated nearby."""
+    for rx, neg in ((VERIFIED_EN, NEGATION_EN), (VERIFIED_JA, NEGATION_JA)):
+        for m in rx.finditer(text):
+            window = text[max(0, m.start() - 25):m.end() + (6 if neg is NEGATION_JA else 0)]
+            if not neg.search(window):
+                return True
+    return False
+
+
+def _loc(v):
+    return (v.get("ja") or "") + "\n" + (v.get("en") or "") if isinstance(v, dict) else str(v or "")
+
+
+def _check_impact(it, where, kind, refs, quotes, idx, bundle):
+    """Rules for one aws_developer_impact item (prompt v2): DIRECT_IMPACT, CONTEXTUAL_IMPACT or UNKNOWN."""
+    errs = []
+    cls = it.get("classification")
+    ctx = it.get("contextual")
+    if cls is None:
+        if bundle.get("prompt_version") == PROMPT_VERSION:
+            errs.append("%s: classification is required (DIRECT_IMPACT, CONTEXTUAL_IMPACT or UNKNOWN)" % where)
+        return errs
+    if cls not in IMPACT_CLASSES:
+        return ["%s: unknown classification %s" % (where, str(cls)[:30])]
+    texts = [_loc(it["text"]), it.get("basis") or ""]
+    if cls == "UNKNOWN":
+        if kind != "UNKNOWN":
+            errs.append("%s: classification UNKNOWN requires kind UNKNOWN" % where)
+        if ctx:
+            errs.append("%s: UNKNOWN impact must not carry contextual details" % where)
+    elif cls == "DIRECT_IMPACT":
+        if kind != "FACT":
+            errs.append("%s: DIRECT_IMPACT requires kind FACT" % where)
+        if not any(AWS_RE.search(quotes.get(r, "")) for r in refs):
+            errs.append("%s: DIRECT_IMPACT needs an evidence quote that mentions AWS or Amazon" % where)
+        if ctx:
+            errs.append("%s: DIRECT_IMPACT must not carry contextual details" % where)
+    else:
+        if kind != "INFERENCE":
+            errs.append("%s: CONTEXTUAL_IMPACT requires kind INFERENCE" % where)
+        if not refs:
+            errs.append("%s: CONTEXTUAL_IMPACT needs evidence_refs (the official basis)" % where)
+        elif not any(str(idx.get(r, {}).get("locator", "")).startswith("CHANGELOG.md:") for r in refs):
+            errs.append("%s: CONTEXTUAL_IMPACT must cite at least one CHANGELOG line, not only release metadata" % where)
+        if not (it.get("basis") or "").strip():
+            errs.append("%s: CONTEXTUAL_IMPACT needs basis" % where)
+        if not isinstance(ctx, dict):
+            errs.append("%s: CONTEXTUAL_IMPACT needs contextual {reasoning, assumed_aws_context, applicability_conditions, unverified_items}" % where)
+        else:
+            for k in CONTEXTUAL_KEYS:
+                v = ctx.get(k)
+                if k in ("applicability_conditions", "unverified_items"):
+                    ok = isinstance(v, list) and v and all(isinstance(x, dict) and (x.get("ja") or "").strip() and (x.get("en") or "").strip() for x in v)
+                else:
+                    ok = isinstance(v, dict) and (v.get("ja") or "").strip() and (v.get("en") or "").strip()
+                if not ok:
+                    errs.append("%s: contextual.%s is missing or lacks ja/en" % (where, k))
+                elif k != "unverified_items":
+                    texts.extend(_loc(x) for x in (v if isinstance(v, list) else [v]))
+    for t in texts:
+        if _claims_verification(t):
+            errs.append("%s: wording claims verification in an AWS environment (not allowed)" % where)
+            break
+    return errs
+
+
+def _check_coverage(out, bundle):
+    """Per-chunk coverage and the integration result. Bundles without chunks (legacy or no section) need none."""
+    chunks = bundle["changelog_section"].get("chunks") or []
+    if not chunks:
+        return []
+    cov = out.get("coverage")
+    if not isinstance(cov, dict):
+        return ["coverage: required when the bundle has chunks"]
+    errs, seen = [], {}
+    for c in cov.get("chunks") or []:
+        cid = c.get("chunk_id")
+        if cid in seen:
+            errs.append("coverage: duplicate chunk %s" % cid)
+        seen[cid] = c
+    want = [c["chunk_id"] for c in chunks]
+    for cid in want:
+        c = seen.get(cid)
+        if c is None:
+            errs.append("coverage: chunk %s is omitted (declare it ANALYZED or UNANALYZED with a reason)" % cid)
+        elif c.get("status") == "UNANALYZED" and not (c.get("reason") or "").strip():
+            errs.append("coverage: chunk %s is UNANALYZED without a reason" % cid)
+    for cid in seen:
+        if cid not in want:
+            errs.append("coverage: unknown chunk %s" % str(cid)[:20])
+    analyzed = [cid for cid in want if seen.get(cid, {}).get("status") == "ANALYZED"]
+    integ = cov.get("integration") or {}
+    if len(analyzed) > 1 and not integ.get("performed"):
+        errs.append("coverage: integration over %d analyzed chunks is required" % len(analyzed))
+    if integ.get("performed") and sorted(integ.get("chunks") or []) != sorted(analyzed):
+        errs.append("coverage: integration.chunks must list exactly the analyzed chunks")
+    if not analyzed and out.get("status") == "ANALYZED":
+        errs.append("coverage: status ANALYZED with no analyzed chunk")
+    return errs
+
+
 # ----------------------------------------------------------------------------------------------- merge
+
+def _coverage_record(out, bundle):
+    """Coverage facts kept in the record: ranges and counts only, never CHANGELOG text."""
+    sec = bundle["changelog_section"]
+    cov = out.get("coverage") or {}
+    declared = [{"chunk_id": c["chunk_id"], "status": c["status"]} for c in cov.get("chunks") or []]
+    return {"section_range": sec.get("section_range"), "analyzed_range": sec.get("analyzed_range"),
+            "unanalyzed_ranges": sec.get("unanalyzed_ranges", []), "split": sec.get("split", False),
+            "chunks": declared, "integration_performed": bool((cov.get("integration") or {}).get("performed")),
+            "constraints": list(sec.get("constraints", []))}
+
 
 def build_record_from_output(out, bundle, now):
     """Merge a VALIDATED output into a v2 record. Raises AgenticError if validation fails."""
@@ -212,7 +447,7 @@ def build_record_from_output(out, bundle, now):
         raise AgenticError("; ".join(errs[:5]))
     uid = bundle["update_id"]
     cand, seed = bundle["candidate"], bundle["record_seed"]
-    ev_by_id = {e["ref_id"]: e for e in bundle["evidence_candidates"]}
+    ev_by_id = evidence_index(bundle)
     refs = [{"ref_id": e["ref_id"], "update_id": uid, "locator": ev_by_id[e["ref_id"]]["locator"], "excerpt": e["quote"],
              "url": ev_by_id[e["ref_id"]]["url"]} for e in out["evidence"]]
     claims, sections = [], {}
@@ -223,6 +458,9 @@ def build_record_from_output(out, bundle, now):
             cl = {"claim_id": cid, "kind": it["kind"], "text": it["text"], "evidence_refs": list(it.get("evidence_refs") or [])}
             if it.get("basis"):
                 cl["basis"] = it["basis"]
+            for k in ("classification", "contextual", "perspectives"):
+                if it.get(k):
+                    cl[k] = copy.deepcopy(it[k])
             claims.append(cl)
             sections[f].append(cid)
     analysis = {"origin": ORIGIN, "ai_generated": True, "accuracy": "NOT_MEASURED", "fact_accuracy": FACT_ACCURACY,
@@ -237,7 +475,8 @@ def build_record_from_output(out, bundle, now):
         "published_date": {"value": cand["published"], "precision": "day", "source": "github.published_at"} if cand["published"] else None,
         "updated_date": None, "retrieved_at": iso(now), "source_url": cand["url"], "source_type": seed["source_type"],
         "source_metadata": {"data_origin": "SYNTHETIC" if bundle["synthetic"] else "REAL", "analysis": analysis, "unofficial": True,
-                            "repository": bundle["repository"], "changelog_section_found": bundle["changelog_section"]["found"]},
+                            "repository": bundle["repository"], "changelog_section_found": bundle["changelog_section"]["found"],
+                            "changelog_coverage": _coverage_record(out, bundle)},
         "content_sha256": cand["content_sha256"], "claims": claims, "flagged_claims": [], "evidence_references": refs,
         "source_references": copy.deepcopy(seed["source_references"]), "collection": seed["collection"],
         "analysis_level": 3, "pipeline_stage": "ANALYZED", "review_status": "REVIEW_REQUIRED",

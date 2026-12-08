@@ -21,6 +21,9 @@ export interface Dict {
     kindHelp: Record<"FACT" | "INFERENCE" | "UNKNOWN", string>;
     section: Record<string, string>;
     aiLabel: string; model: string; modelUnknown: string; notVerified: string; prompt: string;
+    impact: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
+    impactHelp: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
+    ctx: { notice: string; reasoning: string; context: string; conditions: string; unverified: string; basisSources: string };
     awsUnknown: string; awsStated: string; filterState: string; related: string; noRelated: string; sections: string;
   };
   detail: {
@@ -77,6 +80,15 @@ export const dict: Record<Lang, Dict> = {
       },
       aiLabel: "AI generated analysis", model: "Model", modelUnknown: "UNKNOWN (not recorded)",
       notVerified: "Facts have not been verified by a human. Check the official source before relying on this.",
+      impact: { DIRECT_IMPACT: "Direct impact", CONTEXTUAL_IMPACT: "Contextual impact (inference)", UNKNOWN: "Impact unknown" },
+      impactHelp: {
+        DIRECT_IMPACT: "The official source states an impact on AWS environments",
+        CONTEXTUAL_IMPACT: "Reasoned from confirmed changes. Not stated by the source and not tested in AWS",
+        UNKNOWN: "Not enough grounds to say",
+      },
+      ctx: { notice: "INFERENCE: not stated by the official source and not verified in any AWS environment.", reasoning: "Reasoning",
+             context: "Assumed AWS development context", conditions: "Conditions for this to apply", unverified: "Not verified",
+             basisSources: "Basis in the official source" },
       prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "AWS impact stated",
       filterState: "Analysis", related: "Related updates", noRelated: "No related updates.", sections: "Analysis sections",
     },
@@ -174,6 +186,15 @@ export const dict: Record<Lang, Dict> = {
       },
       aiLabel: "AI が生成した分析", model: "モデル", modelUnknown: "UNKNOWN(記録なし)",
       notVerified: "事実は人間による検証を受けていません。利用前に公式の情報源を確認してください。",
+      impact: { DIRECT_IMPACT: "直接の影響", CONTEXTUAL_IMPACT: "文脈上の影響(推論)", UNKNOWN: "影響は不明" },
+      impactHelp: {
+        DIRECT_IMPACT: "公式情報に AWS 環境への影響が記載されている",
+        CONTEXTUAL_IMPACT: "確認済みの変更内容から考察したもの。情報源には記載がなく、AWS 環境では動作確認していない",
+        UNKNOWN: "判断する十分な根拠がない",
+      },
+      ctx: { notice: "推論(INFERENCE): 公式情報には記載がなく、AWS 環境では検証していません。", reasoning: "推論の過程",
+             context: "想定する AWS 開発の文脈", conditions: "適用される条件", unverified: "未検証の事項",
+             basisSources: "根拠となる公式情報" },
       prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "AWS への影響の記載あり",
       filterState: "分析", related: "関連する更新", noRelated: "関連する更新はありません。", sections: "分析の項目",
     },

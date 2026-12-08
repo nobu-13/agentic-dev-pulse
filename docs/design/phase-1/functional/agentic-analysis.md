@@ -1,6 +1,6 @@
 # Agentic analysis workflow (WP3)
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXECUTED.
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Updated by Quality Integration FEAT-001 (prompt v2): sections 3 and 4 below describe v1 input; the v2 input is in `docs/design/phase-1/quality-integration/analysis-input.md` and the v2 AWS impact rules are in section 5. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXECUTED.
 
 ## 1. Responsibility split
 
@@ -45,3 +45,19 @@ Output (`adp-agentic-analysis/v1`): `status` (ANALYZED or INSUFFICIENT_SOURCES),
 ## 5. Limits (INFERENCE)
 
 Validation proves grounding and shape. It does not prove that a FACT statement is correct or complete. Fact accuracy stays UNCONFIRMED until a human checks the checklist.
+
+## 5. AWS developer impact classification (prompt v2)
+
+`aws_developer_impact` used to end in UNKNOWN whenever the official text did not mention AWS. Prompt v2 separates three cases. The validator (`adp.agentic._check_impact`) enforces them. Python never writes the text.
+
+| Classification | Kind | Rule |
+|---|---|---|
+| DIRECT_IMPACT | FACT | A cited quote mentions AWS or Amazon. |
+| CONTEXTUAL_IMPACT | INFERENCE | Cites evidence including at least one CHANGELOG line (not only release metadata). Requires `basis` and `contextual` with `reasoning`, `assumed_aws_context`, `applicability_conditions`, `unverified_items` (ja and en, lists non-empty). |
+| UNKNOWN | UNKNOWN | No evidence cited. Stays valid and expected when there is no honest connection. |
+
+- Wording that claims a check in an AWS environment is rejected in en and ja. A negated mention ("not verified in AWS", "AWS 環境では動作確認していません") is allowed. This is a pattern check (INFERENCE: it catches common phrasings, not every paraphrase). The human review remains the control.
+- Forced linkage is limited by structure: CONTEXTUAL_IMPACT without an official CHANGELOG line, or DIRECT_IMPACT without an AWS quote, is rejected. Whether a connection is sensible is a judgment that only review can confirm.
+- `perspectives` is optional: IAC, CLOUDFORMATION_CDK, CI_CD, HUMAN_GATE, PARALLEL_AGENTS, SECURITY, DEVELOPER_EXPERIENCE, TESTING, REPRODUCIBILITY, OPS_AUTOMATION.
+- Records keep `classification`, `perspectives` and `contextual` on the claim (covered by the analysis digest). The site shows the classification and, for CONTEXTUAL_IMPACT, an INFERENCE notice and the five items, in ja and en.
+- Prompt v1 outputs (committed evidence) have no classification. The validator requires it only for bundles prepared with prompt v2.

@@ -1,4 +1,4 @@
-import type { AnalysisState, Claim, Detail, Lang, Localized, ViewItem } from "./types";
+import type { AnalysisState, Claim, ContextualImpact, Detail, Lang, Localized, ViewItem } from "./types";
 import { SECTION_FIELDS } from "./validate";
 
 const STATES: AnalysisState[] = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
@@ -31,6 +31,11 @@ export function agenticSections(detail: Detail): AgenticSection[] {
 
 export function awsImpactStated(detail: Detail): boolean {
   return agenticSections(detail).some((s) => s.field === "aws_developer_impact" && s.claims.some((c) => c.kind !== "UNKNOWN"));
+}
+
+/** A CONTEXTUAL_IMPACT claim is a reasoned inference, never shown as a stated fact or as checked in AWS. */
+export function contextualOf(c: Claim): ContextualImpact | null {
+  return c.classification === "CONTEXTUAL_IMPACT" && c.contextual ? c.contextual : null;
 }
 
 export function modelName(detail: Detail): string {

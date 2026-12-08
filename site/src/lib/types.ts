@@ -57,6 +57,18 @@ export interface Claim {
   text: Localized;
   evidence_refs: string[];
   basis?: string | null;
+  classification?: ImpactClass;
+  perspectives?: string[];
+  contextual?: ContextualImpact;
+}
+
+export type ImpactClass = "DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN";
+
+export interface ContextualImpact {
+  reasoning: Localized;
+  assumed_aws_context: Localized;
+  applicability_conditions: Localized[];
+  unverified_items: Localized[];
 }
 
 export interface Evidence {

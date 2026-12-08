@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "adp-agentic-analysis-v1",
   "title": "Agentic Dev Pulse - Agentic analysis output v1 (written by the Kiro agent, validated by Python)",
-  "description": "Structure only. Grounding (verbatim quotes, evidence ids, AWS relation, ja/en parity) is checked by adp.agentic.validate_analysis_output.",
+  "description": "Structure only. Grounding (verbatim quotes, evidence ids, AWS impact classification, coverage, ja/en parity) is checked by adp.agentic.validate_analysis_output.",
   "type": "object",
   "required": ["schema_version", "update_id", "input_sha256", "status", "model", "summary", "evidence", "fields", "sources"],
   "properties": {
@@ -45,7 +45,30 @@
         "unknowns": { "$ref": "#/definitions/items" }
       }
     },
-    "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "coverage": {
+      "type": "object",
+      "required": ["chunks"],
+      "properties": {
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["chunk_id", "status"],
+            "properties": { "chunk_id": { "type": "string", "minLength": 1 }, "status": { "enum": ["ANALYZED", "UNANALYZED"] }, "reason": { "type": "string" } }
+          }
+        },
+        "integration": {
+          "type": "object",
+          "required": ["performed"],
+          "properties": {
+            "performed": { "type": "boolean" },
+            "chunks": { "type": "array", "items": { "type": "string" } },
+            "note": { "$ref": "#/definitions/localized" }
+          }
+        }
+      }
+    }
   },
   "definitions": {
     "localized": {
@@ -62,7 +85,21 @@
           "kind": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN"] },
           "text": { "$ref": "#/definitions/localized" },
           "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-          "basis": { "type": "string" }
+          "basis": { "type": "string" },
+          "classification": { "enum": ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] },
+          "perspectives": {
+            "type": "array",
+            "items": { "enum": ["IAC", "CLOUDFORMATION_CDK", "CI_CD", "HUMAN_GATE", "PARALLEL_AGENTS", "SECURITY", "DEVELOPER_EXPERIENCE", "TESTING", "REPRODUCIBILITY", "OPS_AUTOMATION"] }
+          },
+          "contextual": {
+            "type": "object",
+            "properties": {
+              "reasoning": { "$ref": "#/definitions/localized" },
+              "assumed_aws_context": { "$ref": "#/definitions/localized" },
+              "applicability_conditions": { "type": "array", "items": { "$ref": "#/definitions/localized" } },
+              "unverified_items": { "type": "array", "items": { "$ref": "#/definitions/localized" } }
+            }
+          }
         }
       }
     }

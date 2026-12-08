@@ -6,6 +6,7 @@ export const SECTION_FIELDS = ["specific_changes", "aws_developer_impact", "use_
   "constraints", "compatibility", "security_considerations", "unknowns"];
 const STATES = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
 const CLAIM_KINDS = ["FACT", "INFERENCE", "UNKNOWN"];
+const IMPACT_CLASSES = ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"];
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -92,7 +93,14 @@ export function validateDetail(raw: unknown, item: IndexItem): string[] {
   else {
     rec.claims.forEach((c, i) => {
       if (!isObj(c) || !CLAIM_KINDS.includes(c.kind as string)) errs.push(`${id}.record.claims[${i}]: bad kind`);
-      else errs.push(...localizedErrors(c.text, `${id}.record.claims[${i}].text`));
+      else {
+        errs.push(...localizedErrors(c.text, `${id}.record.claims[${i}].text`));
+        if (c.classification !== undefined && !IMPACT_CLASSES.includes(c.classification as string))
+          errs.push(`${id}.record.claims[${i}].classification: invalid`);
+        if (c.classification === "CONTEXTUAL_IMPACT" && c.kind !== "INFERENCE")
+          errs.push(`${id}.record.claims[${i}]: CONTEXTUAL_IMPACT must be INFERENCE`);
+        if (c.classification === "DIRECT_IMPACT" && c.kind !== "FACT") errs.push(`${id}.record.claims[${i}]: DIRECT_IMPACT must be FACT`);
+      }
     });
   }
   if (!Array.isArray(rec.evidence_references)) errs.push(`${id}.record.evidence_references: must be an array`);

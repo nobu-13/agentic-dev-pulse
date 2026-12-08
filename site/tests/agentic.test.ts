@@ -125,3 +125,57 @@ describe("agentic pages", () => {
     expect(html).not.toContain("data-not-verified");
   });
 });
+
+describe("contextual AWS impact (CONTEXTUAL_IMPACT)", () => {
+  // Synthetic variant of the preview record. The claim below is a test fixture, not an analysis result.
+  const TMP = path.join(SITE_ROOT, "dist-test", "ctx-data");
+  const loc = (en: string, ja: string) => ({ en, ja });
+  const makeData = () => {
+    fs.rmSync(TMP, { recursive: true, force: true });
+    fs.cpSync(PREVIEW, TMP, { recursive: true });
+    const f = path.join(TMP, "updates", ID + ".json");
+    const d = readJson(f);
+    const c = d.record.claims.find((x: any) => x.claim_id === "aws-developer-impact-1");
+    Object.assign(c, {
+      kind: "INFERENCE", classification: "CONTEXTUAL_IMPACT", perspectives: ["CI_CD"], evidence_refs: ["e4"], basis: "The line marks a breaking change for scripts.",
+      text: loc("CI jobs that call the tool may need a check.", "ツールを呼ぶ CI ジョブは確認が必要になる可能性があります。"),
+      contextual: {
+        reasoning: loc("A breaking change for scripts can affect pipeline steps.", "スクリプト向けの破壊的変更はパイプラインに影響し得ます。"),
+        assumed_aws_context: loc("A CI job for AWS IaC.", "AWS の IaC 向け CI ジョブ。"),
+        applicability_conditions: [loc("The pipeline calls the tool from a script.", "パイプラインがスクリプトからツールを呼ぶ。")],
+        unverified_items: [loc("Not verified in any AWS environment.", "AWS 環境では検証していません。")],
+      },
+    });
+    fs.writeFileSync(f, JSON.stringify(d));
+    return d;
+  };
+  it("validates and keeps the INFERENCE kind", () => {
+    const d = makeData();
+    const item = readJson(path.join(TMP, "index.json")).items.find((i: any) => i.update_id === ID);
+    expect(validateDetail(d, item)).toEqual([]);
+    const bad = JSON.parse(JSON.stringify(d));
+    bad.record.claims.find((x: any) => x.claim_id === "aws-developer-impact-1").kind = "FACT";
+    expect(validateDetail(bad, item).join()).toMatch(/CONTEXTUAL_IMPACT must be INFERENCE/);
+    bad.record.claims.find((x: any) => x.claim_id === "aws-developer-impact-1").classification = "MAYBE";
+    expect(validateDetail(bad, item).join()).toMatch(/classification: invalid/);
+  });
+  it("shows the classification with an INFERENCE notice in en and ja", () => {
+    makeData();
+    const r = build("agentic-ctx", { data: TMP, base: "/" });
+    expect(r.status).toBe(0);
+    const en = read(r.out, `updates/${ID}/index.html`);
+    expect(en).toContain('data-impact="CONTEXTUAL_IMPACT"');
+    expect(en).toContain("Contextual impact (inference)");
+    expect(en).toContain("data-inference-notice");
+    expect(en).toContain("not verified in any AWS environment");
+    expect(en).toContain("Not verified in any AWS environment.");
+    const ja = read(r.out, `ja/updates/${ID}/index.html`);
+    expect(ja).toContain("文脈上の影響(推論)");
+    expect(ja).toContain("AWS 環境では検証していません");
+    expect(ja).toContain("想定する AWS 開発の文脈");
+  });
+  it("keeps UNKNOWN records free of contextual blocks", () => {
+    const html = read(out.out, `updates/${ID}/index.html`);
+    expect(html).not.toContain("data-contextual");
+  });
+});

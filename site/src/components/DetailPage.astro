@@ -5,7 +5,7 @@ import Giscus from "../components/Giscus.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { agenticSections, analysisState, modelName, relatedItems } from "../lib/analysis";
+import { contextualOf, agenticSections, analysisState, modelName, relatedItems } from "../lib/analysis";
 import type { Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -82,7 +82,21 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
               {sec.claims.map((c) => (
                 <li class={`claim claim-${c.kind.toLowerCase()}`} data-kind={c.kind}>
                   <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> {c.text[lang]}</p>
+                  {c.classification && (
+                    <p data-impact={c.classification}><strong>{d.agentic.impact[c.classification]}</strong>. <span class="meta">{d.agentic.impactHelp[c.classification]}</span></p>
+                  )}
                   {c.basis && <p class="meta">{d.detail.basis}: {c.basis}</p>}
+                  {contextualOf(c) && (
+                    <div class="contextual" data-contextual>
+                      <p data-inference-notice><strong>{d.agentic.ctx.notice}</strong></p>
+                      <p>{d.agentic.ctx.reasoning}: {contextualOf(c)!.reasoning[lang]}</p>
+                      <p>{d.agentic.ctx.context}: {contextualOf(c)!.assumed_aws_context[lang]}</p>
+                      <p>{d.agentic.ctx.conditions}:</p>
+                      <ul>{contextualOf(c)!.applicability_conditions.map((x) => <li>{x[lang]}</li>)}</ul>
+                      <p>{d.agentic.ctx.unverified}:</p>
+                      <ul>{contextualOf(c)!.unverified_items.map((x) => <li>{x[lang]}</li>)}</ul>
+                    </div>
+                  )}
                   {c.evidence_refs.map((r) => {
                     const e = evidence.get(r);
                     return e ? (

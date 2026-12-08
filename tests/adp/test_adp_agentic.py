@@ -42,7 +42,7 @@ def _prepare(tmp_path, changelog=CHANGELOG):
 
 
 def _ref(bundle, needle):
-    return next(e for e in bundle["evidence_candidates"] if needle in e["excerpt"])["ref_id"]
+    return next(r for r, v in AG.evidence_index(bundle).items() if needle in v["text"])
 
 
 def _out(bundle, **over):
@@ -60,7 +60,7 @@ def _out(bundle, **over):
         "fields": {
             "specific_changes": [{"kind": "FACT", "text": t("The section has a compatibility line.", "該当節に互換性に関する行があります。"),
                                   "evidence_refs": [comp]}],
-            "aws_developer_impact": [{"kind": "UNKNOWN", "text": t("No AWS relation is shown in the excerpts.", "抜粋には AWS との関係は示されていません。")}],
+            "aws_developer_impact": [{"kind": "UNKNOWN", "classification": "UNKNOWN", "text": t("No AWS relation is shown in the excerpts.", "抜粋には AWS との関係は示されていません。")}],
             "use_cases": [{"kind": "UNKNOWN", "text": t("Use cases are not stated.", "ユースケースは記載されていません。")}],
             "how_to_use": [{"kind": "UNKNOWN", "text": t("Usage is not stated.", "使い方は記載されていません。")}],
             "applicability": [{"kind": "INFERENCE", "basis": "The line says breaking.",
@@ -74,6 +74,10 @@ def _out(bundle, **over):
         },
         "sources": ["syn-rel", "syn-files"],
     }
+    if found:
+        o["coverage"] = {"chunks": [{"chunk_id": c["chunk_id"], "status": "ANALYZED"} for c in bundle["changelog_section"]["chunks"]]}
+        if len(o["coverage"]["chunks"]) > 1:
+            o["coverage"]["integration"] = {"performed": True, "chunks": [c["chunk_id"] for c in o["coverage"]["chunks"]]}
     o.update(over)
     return o
 
@@ -87,7 +91,8 @@ def test_prepare_writes_bundle_with_limited_excerpts_and_no_release_notes(tmp_pa
     assert b["release_notes_body_used"] is False and "syn-release-notes" not in b["allowed_source_ids"]
     assert b["changelog_section"]["found"] is True and uid == "syn-release-v1.1.0"
     assert all(len(e["excerpt"]) <= b["quote_limit_chars"] for e in b["evidence_candidates"])
-    assert "SECRET BODY TEXT" not in json.dumps(b) and "old" not in [e["excerpt"] for e in b["evidence_candidates"]]
+    texts = [v["text"] for v in AG.evidence_index(b).values()]
+    assert "SECRET BODY TEXT" not in json.dumps(b) and "old" not in texts and "Compatibility: breaking for scripts" in texts
     plan = read_json(os.path.join(out, "plan.json"))
     from adp import plan as P
     assert P.verify_plan(plan) == []
@@ -131,15 +136,15 @@ def test_ungrounded_aws_impact_rejected(tmp_path):
     _, _, _, b = _prepare(tmp_path)
     o = _out(b)
     o["fields"]["aws_developer_impact"] = [{"kind": "INFERENCE", "basis": "Guess.", "text": {
-        "en": "AWS developers benefit.", "ja": "AWS 開発者に利点があります。"}}]
+        "en": "AWS developers benefit.", "ja": "AWS 開発者に利点があります。"}, "classification": "CONTEXTUAL_IMPACT"}]
     assert any("ungrounded AWS" in e for e in AG.validate_analysis_output(o, b))
-    o["fields"]["aws_developer_impact"] = [{"kind": "FACT", "evidence_refs": o["evidence"][0] and [o["evidence"][0]["ref_id"]], "text": {
+    o["fields"]["aws_developer_impact"] = [{"kind": "FACT", "classification": "DIRECT_IMPACT", "evidence_refs": [o["evidence"][0]["ref_id"]], "text": {
         "en": "It works with AWS Lambda.", "ja": "AWS Lambda と連携します。"}}]
     assert any("mentions AWS" in e for e in AG.validate_analysis_output(o, b))
     # grounded: the cited quote itself mentions Amazon
     amz = _ref(b, "Amazon")
     o["evidence"].append({"ref_id": amz, "quote": "Uses the Amazon Bedrock runtime now"})
-    o["fields"]["aws_developer_impact"] = [{"kind": "FACT", "evidence_refs": [amz], "text": {
+    o["fields"]["aws_developer_impact"] = [{"kind": "FACT", "classification": "DIRECT_IMPACT", "evidence_refs": [amz], "text": {
         "en": "The version uses the Amazon Bedrock runtime.", "ja": "このバージョンは Amazon Bedrock ランタイムを使います。"}}]
     assert AG.validate_analysis_output(o, b) == []
 
@@ -277,3 +282,225 @@ def test_blocked_run_exports_no_site_data(tmp_path):
     write_json(os.path.join(out, "plan.json"), plan)
     s = _ingest(tmp_path, reg, out, _out(b))
     assert s["gate_verdict"] == "BLOCK" and s["exported_items"] == 0
+
+
+# ----------------------------------------------------------------------------------------- WP1 impact classification
+
+def _loc(en, ja):
+    return {"en": en, "ja": ja}
+
+
+def _contextual(b, **over):
+    ref = _ref(b, "Compatibility")
+    it = {"kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT", "evidence_refs": [ref], "perspectives": ["CI_CD", "TESTING"],
+          "basis": "The line marks a breaking change for scripts.",
+          "text": _loc("CI scripts that call the tool may need a check before upgrading.", "ツールを呼び出す CI スクリプトは、アップグレード前の確認が必要になる可能性があります。"),
+          "contextual": {"reasoning": _loc("A breaking change for scripts can affect pipeline steps.", "スクリプト向けの破壊的変更はパイプラインの工程に影響し得ます。"),
+                         "assumed_aws_context": _loc("A team that runs this tool inside a CI job for AWS IaC.", "AWS の IaC 向け CI ジョブでこのツールを実行するチーム。"),
+                         "applicability_conditions": [_loc("The pipeline calls the tool from a script.", "パイプラインがスクリプトからツールを呼び出す。")],
+                         "unverified_items": [_loc("Not verified in any AWS environment.", "AWS 環境では検証していません。")]}}
+    it.update(over)
+    return it
+
+
+def _with_impact(b, item):
+    o = _out(b)
+    o["fields"]["aws_developer_impact"] = [item]
+    return o
+
+
+def test_three_impact_classifications_accepted(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    assert AG.validate_analysis_output(_out(b), b) == []  # UNKNOWN
+    assert AG.validate_analysis_output(_with_impact(b, _contextual(b)), b) == []
+    amz = _ref(b, "Amazon")
+    o = _with_impact(b, {"kind": "FACT", "classification": "DIRECT_IMPACT", "evidence_refs": [amz],
+                         "text": _loc("The version uses the Amazon Bedrock runtime.", "このバージョンは Amazon Bedrock ランタイムを使います。")})
+    o["evidence"].append({"ref_id": amz, "quote": "Uses the Amazon Bedrock runtime now"})
+    assert AG.validate_analysis_output(o, b) == []
+    rec = AG.build_record_from_output(_with_impact(b, _contextual(b)), b, NOW)
+    cl = next(c for c in rec["claims"] if c["claim_id"] == "aws-developer-impact-1")
+    assert cl["classification"] == "CONTEXTUAL_IMPACT" and cl["kind"] == "INFERENCE" and cl["contextual"]["unverified_items"]
+
+
+def test_classification_required_and_kind_bound(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    o = _out(b)
+    del o["fields"]["aws_developer_impact"][0]["classification"]
+    assert any("classification is required" in e for e in AG.validate_analysis_output(o, b))
+    assert any("requires kind INFERENCE" in e for e in AG.validate_analysis_output(_with_impact(b, _contextual(b, kind="FACT")), b))
+    o = _out(b)
+    o["fields"]["aws_developer_impact"][0]["classification"] = "MAYBE"
+    assert AG.validate_analysis_output(o, b)  # schema enum
+    o = _out(b)
+    o["fields"]["use_cases"][0]["classification"] = "UNKNOWN"
+    assert any("belong to aws_developer_impact" in e for e in AG.validate_analysis_output(o, b))
+
+
+def test_direct_impact_needs_aws_quote(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    item = {"kind": "FACT", "classification": "DIRECT_IMPACT", "evidence_refs": [_ref(b, "Compatibility")],
+            "text": _loc("Scripts change.", "スクリプトに変更があります。")}
+    assert any("DIRECT_IMPACT needs an evidence quote" in e for e in AG.validate_analysis_output(_with_impact(b, item), b))
+
+
+@pytest.mark.parametrize("drop", ["reasoning", "assumed_aws_context", "applicability_conditions", "unverified_items"])
+def test_contextual_requires_each_item(tmp_path, drop):
+    _, _, _, b = _prepare(tmp_path)
+    it = _contextual(b)
+    del it["contextual"][drop]
+    assert any("contextual.%s" % drop in e for e in AG.validate_analysis_output(_with_impact(b, it), b))
+
+
+def test_contextual_requires_basis_evidence_and_changelog_line(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    assert any("needs evidence_refs" in e for e in AG.validate_analysis_output(_with_impact(b, _contextual(b, evidence_refs=[])), b))
+    o = _with_impact(b, _contextual(b, evidence_refs=["e1"]))
+    o["evidence"].append({"ref_id": "e1", "quote": b["evidence_candidates"][0]["excerpt"]})
+    assert any("at least one CHANGELOG line" in e for e in AG.validate_analysis_output(o, b))
+    assert any("needs basis" in e for e in AG.validate_analysis_output(_with_impact(b, _contextual(b, basis="")), b))
+    it = _contextual(b)
+    del it["contextual"]
+    assert any("needs contextual" in e for e in AG.validate_analysis_output(_with_impact(b, it), b))
+
+
+@pytest.mark.parametrize("en,ja", [
+    ("We verified this in an AWS environment.", "AWS 環境で動作確認しました。"),
+    ("It was tested on AWS and works.", "AWS 上でテスト済みです。"),
+    ("Confirmed against AWS CloudFormation deploys.", "AWS で検証済みです。"),
+])
+def test_verified_in_aws_wording_rejected(tmp_path, en, ja):
+    _, _, _, b = _prepare(tmp_path)
+    it = _contextual(b, text=_loc(en, ja))
+    assert any("verification in an AWS environment" in e for e in AG.validate_analysis_output(_with_impact(b, it), b))
+
+
+def test_negated_verification_wording_allowed(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    it = _contextual(b, text=_loc("This was not verified in an AWS environment.", "AWS 環境では動作確認していません。"))
+    assert AG.validate_analysis_output(_with_impact(b, it), b) == []
+
+
+def test_unknown_perspective_rejected(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    errs = AG.validate_analysis_output(_with_impact(b, _contextual(b, perspectives=["MAGIC"])), b)
+    assert errs  # schema enum rejects it
+
+
+# ------------------------------------------------------------------------------------------- WP2 input chunking
+
+def _lines(n, width=80, neg=True):
+    out = ["## [9.0.0] - 2026-12-01", ""]
+    for i in range(n):
+        if i % 10 == 0:
+            out.append("### Group %d" % (i // 10))
+        out.append("- item %d %s%s" % (i, "x" * width, " does NOT break anything" if neg and i % 7 == 0 else ""))
+        if i % 5 == 0:
+            out.append("  continuation of item %d without negation" % i)
+    return out
+
+
+def test_small_section_is_one_chunk_no_split():
+    chunks, cov = AG.build_chunks(_lines(10))
+    assert len(chunks) == 1 and cov["split"] is False and cov["unanalyzed_ranges"] == []
+
+
+def test_large_section_split_at_boundaries_never_mid_line():
+    lines = _lines(200, width=120)
+    chunks, cov = AG.build_chunks(lines, max_chunk=3000, max_total=10 ** 6, max_chunks=100)
+    assert len(chunks) > 1 and cov["split"] is True and cov["unanalyzed_ranges"] == []
+    originals = {ln.strip() for ln in lines if ln.strip()}
+    got = [ln["text"] for c in chunks for ln in c["lines"]]
+    assert all(t in originals for t in got)  # every line is whole
+    assert len(got) == len(originals)  # nothing dropped, order kept
+    assert all(c["char_count"] <= 3000 for c in chunks)
+    for c in chunks:  # a bullet and its continuation are never separated
+        texts = [ln["text"] for ln in c["lines"]]
+        for i, t in enumerate(texts):
+            if t.startswith("continuation of item"):
+                assert i > 0 and texts[i - 1].startswith("- item")
+
+
+def test_negation_and_long_lines_preserved_whole():
+    long = "- " + "word " * 120 + "does not apply to the legacy mode"
+    chunks, _ = AG.build_chunks(["## [1.0.0]", long, "- short"])
+    texts = [ln["text"] for c in chunks for ln in c["lines"]]
+    assert long in texts and len(long) > 200
+
+
+def test_budget_cap_enforced_and_unanalyzed_declared():
+    chunks, cov = AG.build_chunks(_lines(400, width=150), max_chunk=2000, max_total=7000, max_chunks=100)
+    assert sum(c["char_count"] for c in chunks) <= 7000
+    assert cov["unanalyzed_ranges"] and cov["unanalyzed_ranges"][0]["reason"] == "INPUT_BUDGET"
+    assert cov["unanalyzed_ranges"][0]["first_line"] == chunks[-1]["last_line"] + 1 or cov["unanalyzed_ranges"][0]["first_line"] > chunks[-1]["last_line"]
+    chunks, cov = AG.build_chunks(_lines(400), max_chunk=500, max_total=10 ** 6, max_chunks=3)
+    assert len(chunks) == 3 and cov["unanalyzed_ranges"]
+
+
+BIG = "# Changelog\n\n" + "\n".join(_lines(120, width=100) + ["Compatibility: breaking for scripts"]).replace("9.0.0", "1.1.0") + "\n\n## [1.0.0] - 2026-11-01\n\nold\n"
+
+
+def test_prepare_large_changelog_has_chunks_and_coverage(tmp_path, monkeypatch):
+    monkeypatch.setattr(AG, "MAX_CHUNK_CHARS", 3000)
+    _, out, uid, b = _prepare(tmp_path, changelog=BIG)
+    sec = b["changelog_section"]
+    assert sec["found"] and sec["split"] is True and len(sec["chunks"]) > 1
+    assert sec["section_range"]["first_line"] == 3 and sec["analyzed_range"] and sec["constraints"]
+    assert sec["unanalyzed_ranges"] == [] and sec["truncated"] is False
+    assert not any(t in json.dumps(b["evidence_candidates"]) for t in ("item 5",))  # lines live in chunks only
+
+
+def test_prepare_budget_exceeded_records_unanalyzed(tmp_path, monkeypatch):
+    monkeypatch.setattr(AG, "MAX_CHUNK_CHARS", 1500)
+    monkeypatch.setattr(AG, "MAX_INPUT_CHARS", 4000)
+    _, out, uid, b = _prepare(tmp_path, changelog=BIG)
+    sec = b["changelog_section"]
+    assert sec["truncated"] is True and sec["unanalyzed_ranges"][0]["reason"] == "INPUT_BUDGET"
+    assert sum(c["char_count"] for c in sec["chunks"]) <= 4000
+
+
+def test_coverage_required_and_omitted_chunk_rejected(tmp_path, monkeypatch):
+    monkeypatch.setattr(AG, "MAX_CHUNK_CHARS", 3000)
+    _, out, uid, b = _prepare(tmp_path, changelog=BIG)
+    ref = _ref(b, "item 1 ")
+    quote = AG.evidence_index(b)[ref]["text"][:60]
+
+    def mk():
+        o = _out(b, evidence=[{"ref_id": ref, "quote": quote}])
+        for f in ("specific_changes", "compatibility"):
+            o["fields"][f][0]["evidence_refs"] = [ref]
+        o["fields"]["applicability"][0]["evidence_refs"] = [ref]
+        return o
+
+    assert AG.validate_analysis_output(mk(), b) == []
+    o = mk()
+    del o["coverage"]
+    assert any("coverage: required" in e for e in AG.validate_analysis_output(o, b))
+    o = mk()
+    o["coverage"]["chunks"].pop()
+    assert any("is omitted" in e for e in AG.validate_analysis_output(o, b))
+    o = mk()
+    o["coverage"]["chunks"][-1] = {"chunk_id": o["coverage"]["chunks"][-1]["chunk_id"], "status": "UNANALYZED"}
+    assert any("without a reason" in e for e in AG.validate_analysis_output(o, b))
+    o = mk()
+    last = o["coverage"]["chunks"][-1]
+    last.update(status="UNANALYZED", reason="out of scope")
+    o["coverage"]["integration"]["chunks"] = [c["chunk_id"] for c in o["coverage"]["chunks"][:-1]]
+    assert AG.validate_analysis_output(o, b) == []
+    o = mk()
+    del o["coverage"]["integration"]
+    assert any("integration" in e for e in AG.validate_analysis_output(o, b))
+
+
+def test_record_keeps_coverage_ranges_without_changelog_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(AG, "MAX_CHUNK_CHARS", 3000)
+    _, out, uid, b = _prepare(tmp_path, changelog=BIG)
+    ref = _ref(b, "item 1 ")
+    o = _out(b, evidence=[{"ref_id": ref, "quote": AG.evidence_index(b)[ref]["text"][:60]}])
+    for f in ("specific_changes", "compatibility", "applicability"):
+        o["fields"][f][0]["evidence_refs"] = [ref]
+    rec = AG.build_record_from_output(o, b, NOW)
+    cov = rec["source_metadata"]["changelog_coverage"]
+    assert cov["split"] is True and cov["section_range"] and cov["integration_performed"] and cov["chunks"]
+    assert "does NOT break anything" not in json.dumps(rec)
+    assert all(len(e["excerpt"]) <= 200 for e in rec["evidence_references"])
