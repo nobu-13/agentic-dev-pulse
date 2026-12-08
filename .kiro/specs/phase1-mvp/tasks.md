@@ -11,7 +11,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | M | Name | Status |
 |---|---|---|
 | M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
-| M2 | Core Platform | IN_PROGRESS |
+| M2 | Core Platform | IMPLEMENTED_PENDING_HUMAN_REVIEW (agent-verified by pytest; not approved by a human) |
 | M3 | Kiro Package and first real-data run | NOT_STARTED |
 | M4 | Web Application | NOT_STARTED |
 | M5 | AI-DLC Package | NOT_STARTED |
@@ -41,8 +41,8 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | T2.6 | Update record v2 schema | T1.4 | COMPLETED | Fields in `data-model.md` section 2; v1 records still validate; `discussion.key == update_id` | pytest (`python3 -m pytest tests/adp -q` PASS) |
 | T2.7 | Quality Gate extension | T2.5, T2.6 | COMPLETED | Checks: schema, completeness, coverage vs plan, FACT/INFERENCE evidence, per-stage permission, no raw text, ja/en parity, dedupe, quote limit; severity from config | pytest with BLOCK and REVIEW fixtures (`python3 -m pytest -q` PASS) |
 | T2.8 | GitHub Delivery with dry run and read-back | T2.7 | COMPLETED | Remote with the 07C method set; dry-run; never writes `main`; pre-publication recheck and post-creation duplicate check; real remote used only through `gh api` and only when explicitly enabled | pytest against a simulated remote. A real PR is NOT_EXECUTED unless a human enables it (`python3 -m pytest -q` PASS against a simulated remote; real PR and real gh api writes NOT_EXECUTED) |
-| T2.9 | Operational log and failure issue rendering | T2.5 | NOT_STARTED | Markdown output; redaction of secrets and local paths; no source text | pytest |
-| T2.10 | Metrics record schema | T1.3 | NOT_STARTED | `adp-metrics/v1` with `NOT_MEASURED` and reason codes; synthetic flag; no 0 for unmeasured | pytest |
+| T2.9 | Operational log and failure issue rendering | T2.5 | COMPLETED | Markdown output; redaction of secrets and local paths; no source text | pytest (`python3 -m pytest -q` PASS) |
+| T2.10 | Metrics record schema | T1.3 | COMPLETED | `adp-metrics/v1` with `NOT_MEASURED` and reason codes; synthetic flag; no 0 for unmeasured | pytest (`python3 -m pytest -q` PASS) |
 
 ## M3: Kiro Package and first real-data integration
 
