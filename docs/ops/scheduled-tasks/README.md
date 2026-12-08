@@ -7,7 +7,7 @@ Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled.
 1. Clone the tracker repository fresh.
 2. SHA check: record `git rev-parse HEAD` and `git rev-parse origin/main`. A mismatch stops the run (`FAILED_SHA_MISMATCH`).
 3. Preflight tests (`python3 -m pytest -q`). A failure stops the run (`FAILED_PREFLIGHT`).
-4. `python3 -m adp.cli run --package <id> --out <dir>`.
+4. `python3 -m adp.cli run --package <id> --out <dir> --repo <owner/name> --data-dir data`.
 5. Branch on `run-summary.json` outcome:
 
 | Outcome | Action |
@@ -24,7 +24,7 @@ Use `adp.oplog.render_run_log` and `render_failure_issue`. They print whiteliste
 
 ## Recovery
 
-- Re-running is safe. The plan marks an update with an open PR or existing branch as PENDING, so no second PR is created.
+- Re-running is safe when `--repo` and `--data-dir` are given (the CLI then reads `data/` and the open PR and branch sets, read-only). The plan marks an update with an open PR or existing branch as PENDING, so no second PR is created.
 - A leftover branch is reported as `ORPHAN_BRANCH`. A human decides whether to delete it.
 - HTTP 403 and 429 are not retried or worked around. They are re-evaluation triggers for the source.
 - Three consecutive failures: a human reviews the source.

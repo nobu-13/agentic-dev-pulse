@@ -15,6 +15,14 @@ STATUS_EN = {"stable": "stable", "prerelease": "prerelease", "draft": "draft", "
 MAX_EXCERPT = 180
 
 
+_NO_BREAKING = re.compile(r"\b(no|not|without|non|zero)\b[^.;,]{0,20}\bbreaking\b|\bnon-breaking\b", re.I)
+
+
+def _mentions_breaking(line):
+    """True when the line mentions breaking changes and does not negate them ("no breaking changes")."""
+    return "breaking" in line.lower() and not _NO_BREAKING.search(line)
+
+
 def changelog_facts(text, version):
     """Heading line and 'Compatibility:' line of the section for `version`. Returns {} if absent. Text is not kept."""
     if not text or not version:
@@ -66,7 +74,7 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
         claims.append({"claim_id": "c3", "kind": "FACT", "evidence_refs": ["e3"], "text": {
             "en": "The CHANGELOG section carries a compatibility line (quoted in the evidence).",
             "ja": "CHANGELOG の該当節に互換性に関する行があります(根拠に引用)。"}})
-        if "breaking" in facts["compatibility"].lower():
+        if _mentions_breaking(facts["compatibility"]):
             claims.append({"claim_id": "c4", "kind": "INFERENCE", "evidence_refs": ["e3"],
                            "basis": "The compatibility line mentions breaking. The section body was not analyzed.", "text": {
                 "en": "Users of this tool may need to read the CHANGELOG compatibility notes before upgrading.",

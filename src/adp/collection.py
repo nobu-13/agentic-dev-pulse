@@ -37,7 +37,8 @@ class PrivateStore:
         return path
 
     def cleanup(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        if self._owned:
+            shutil.rmtree(self.root, ignore_errors=True)
 
 
 @dataclass

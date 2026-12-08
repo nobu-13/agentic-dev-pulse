@@ -66,7 +66,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | T4.3 | Pages: list, detail, filters, About, Privacy, correction guidance | T4.1, T4.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW (site tests PASS; browser mobile check NOT_EXECUTED, see `docs/evidence/phase-1/m4/README.md`) | UI-01 to UI-10, UI-13; unofficial and AI labels; last verified time; sample-data banner on synthetic data; no external requests; mobile-first | Site tests |
 | T4.4 | GitHub Pages base path | T4.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW (base path test PASS; Pages not enabled) | Links work under a repository sub-path | Site tests |
 | T4.5 | Empty and invalid data handling | T4.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW (bad index fails build; bad items skipped with warning, `ADP_STRICT=1` fails) | Build fails on schema mismatch; empty list renders | Site tests |
-| T4.6 | Enable Pages | T4.3 | BLOCKED_ON_HUMAN | A human enables Pages. Agents do not | Human |
+| T4.6 | Enable Pages | T4.3 | BLOCKED_ON_HUMAN (the AI-DLC preview data in `docs/evidence/phase-1/m3/` is `REVIEW_REQUIRED` and `preview_not_published`. The deploy workflow now sets `ADP_REQUIRE_PUBLISHED=1` and needs the human-set variable `ADP_SITE_DATA_DIR`. The build fails on preview data, so deploy needs reviewed, human-approved site data) | A human enables Pages. Agents do not | Human |
 | T4.7 | Trademark and name check | none | BLOCKED_ON_HUMAN | H-7 | Human |
 
 ## M5: AI-DLC Package
@@ -76,7 +76,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | T5.1 | AI-DLC adapter and package config on the common platform | T3.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW (config and the common GitHub adapter only; the core changes are listed in `aidlc-real-run.md` section 3) | Extension needs config and adapter only, no core change (or the exceptions are listed) | pytest |
 | T5.2 | Cross-package relations and `also_relevant_to` | T2.6 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/relations.py`, `tests/adp/test_adp_relations.py`, `docs/design/phase-1/m5/reuse-review.md`; synthetic data only) | Owner package is canonical; ambiguous owner gives REVIEW | pytest |
 | T5.3 | Enable AI-DLC sources | T5.1 | BLOCKED_ON_HUMAN | A human sets `enabled=true` through a reviewed PR | Human |
-| T5.4 | Prerelease handling decision | T1.6 | BLOCKED_ON_HUMAN | H-3 | Human |
+| T5.4 | Prerelease handling decision | T1.6 | BLOCKED_ON_HUMAN (the agent default `prerelease_policy=EXCLUDE_MVP` in `packages/aidlc/` is NOT an approved H-3 decision. It excludes 30 prerelease records from the real-run output. A human must confirm or change it before the first deploy) | H-3 | Human |
 
 ## M6: Automation and Community (inert preparation only)
 
@@ -98,3 +98,11 @@ Public Beta start and 14-day stability are human-gated. See `docs/design/phase-1
 ## Dependency summary
 
 T1.x then T2.2 to T2.10, then M3 and M4 in parallel where inputs exist, then M5 and M6. Human tasks (T1.6, T3.2, T3.6, T3.8, T4.6, T4.7, T5.3, T5.4, T6.6, T6.7) do not block unrelated implementation tasks.
+
+## Review follow-up (semantic review 2026-12-08-144450)
+
+- Re-run safety: the CLI loads `data/` (`--data-dir`) as `published` and, with `--repo`, reads open PR and orphan branch sets (read-only) for the plan and the Gate.
+- Gate rejects v1 records (`schema.record`). A non-COMPLETE package with records is BLOCK (`completeness.failed`). Partial with no records stays REVIEW.
+- `evidence_rate` is NOT_MEASURED. The old 100% was structural. The stored `metrics.json` in `docs/evidence/phase-1/m3/` predates this and was not regenerated.
+- `PrivateStore.cleanup` deletes only roots it created. Write calls that return 404 raise `REMOTE_WRITE_FAILED`. The c4 inference ignores negated "breaking" text.
+- Not done: the `github-pages` environment branch rules are a repository setting. A human must verify them (add to the Ruleset recheck). `adp-local-dry-run` override markers are still absent from exported site data; the run summary records them.

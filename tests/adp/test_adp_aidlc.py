@@ -1,5 +1,6 @@
 """AI-DLC package, prerelease policy, platform fixes and the pipeline. Fixtures are SYNTHETIC (example-org).
 The committed real-data evidence is checked for consistency only (no network)."""
+import tempfile
 import base64
 import json
 import os
@@ -187,8 +188,8 @@ def test_pipeline_required_failure_never_no_updates(tmp_path):
     client = FakeClient({TAGS: A.Response(500), REL: releases_resp(*RELS), FILE: file_resp("CHANGELOG.md", CHANGELOG)})
     ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
     s = PL.run_package(reg, _syn_cfg(), {"prerelease_policy": "EXCLUDE_MVP"}, ad, NOW, str(tmp_path / "o"), synthetic=True)
-    assert s["package_state"] == "COLLECTION_PARTIAL" and s["outcome"] == "UPDATES" and s["gate_verdict"] == "REVIEW"
-    assert s["delivery"] == "NOT_RUN" or s["delivery"] == "DRY_RUN_OK"
+    assert s["package_state"] == "COLLECTION_PARTIAL" and s["outcome"] == "UPDATES" and s["gate_verdict"] == "BLOCK"
+    assert s["delivery"] == "NOT_RUN"
 
 
 def test_content_update_record_carries_previous_hash(tmp_path):
@@ -258,3 +259,43 @@ def test_committed_real_run_is_consistent_and_labelled():
     assert read_json(EVID / "gate-result.json")["verdict"] in ("PASS", "REVIEW")
     d = read_json(EVID / "delivery-dry-run.json")
     assert all(x["dry_run"] for x in d["results"]) and all("write_branch" not in x["steps"] for x in d["results"])
+
+
+def test_breaking_inference_ignores_negation():
+    from adp import analysis as AN
+    assert AN._mentions_breaking("Breaking changes: config format changed")
+    assert not AN._mentions_breaking("No breaking changes")
+    assert not AN._mentions_breaking("Fully backward compatible, non-breaking")
+
+
+def test_load_published_reads_data_dir(tmp_path):
+    import json
+    d = tmp_path / "updates" / "u1" / "abcd1234"
+    d.mkdir(parents=True)
+    (d / "data.json").write_text(json.dumps({"content_sha256": "a" * 64, "canonical_key": "k"}))
+    assert PL.load_published(str(tmp_path)) == {"u1": {"content_sha256": "a" * 64, "canonical_key": "k"}}
+    assert PL.load_published(str(tmp_path / "missing")) == {}
+
+
+def test_private_store_keeps_caller_supplied_root(tmp_path):
+    from adp import collection as C
+    import os
+    root = os.path.join(tempfile.gettempdir(), "adp-keep-%d" % os.getpid())
+    st = C.PrivateStore(root)
+    try:
+        st.cleanup()
+        assert os.path.isdir(root)
+    finally:
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_write_404_is_a_failure_not_absence():
+    from adp import delivery as D
+    r = D.GhApiRemote("o/r", lambda a: (1, b"", b"HTTP 404 Not Found"), enabled=True, env={"ADP_ENABLE_REMOTE_WRITES": "1"})
+    assert r._call("GET", "git/ref/heads/x") is None
+    try:
+        r._call("POST", "git/refs", {}, write=True)
+        assert False
+    except D.DeliveryError as e:
+        assert "REMOTE_WRITE_FAILED" in str(e)

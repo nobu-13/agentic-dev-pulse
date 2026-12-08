@@ -76,12 +76,19 @@ def test_collection_failed_blocks(tmp_path):
     assert res["verdict"] == "BLOCK" and "completeness.failed" in failed(res)
 
 
-def test_partial_is_review_by_default(tmp_path):
+def test_partial_with_records_is_blocked(tmp_path):
     r = make_record()
     p = make_plan([r], state="COLLECTION_PARTIAL")
     p["source_completeness"]["required"].append({"source_id": "x", "status": "FAILED", "inventory_count": 0})
     r["collection"]["status"] = "COLLECTION_PARTIAL"
     res = run(tmp_path, [r], p)
+    assert res["verdict"] == "BLOCK" and failed(res) == {"completeness.partial", "completeness.failed"}
+
+
+def test_partial_without_records_is_review_by_default(tmp_path):
+    p = make_plan([], state="COLLECTION_PARTIAL")
+    p["source_completeness"]["required"].append({"source_id": "x", "status": "FAILED", "inventory_count": 0})
+    res = run(tmp_path, [], p)
     assert res["verdict"] == "REVIEW" and failed(res) == {"completeness.partial"}
 
 
@@ -375,10 +382,10 @@ def test_gate_result_has_no_source_text(tmp_path):
     assert "LEAK-CANARY" not in json.dumps(run(tmp_path, [r], make_plan([r])))
 
 
-def test_v1_record_in_run_is_accepted_for_schema_but_checked_for_coverage(tmp_path):
+def test_v1_record_in_run_is_rejected(tmp_path):
     from test_adp_record import V1
     v1 = copy.deepcopy(V1)
     p = make_plan([make_record("kiro-changelog-x", package="kiro")])
     p["candidates"][0]["content_sha256"] = v1["content_sha256"]
     res = run(tmp_path, [v1], p)
-    assert "schema.record" not in failed(res)
+    assert res["verdict"] == "BLOCK" and "schema.record" in failed(res)

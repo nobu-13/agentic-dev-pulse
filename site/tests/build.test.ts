@@ -25,6 +25,14 @@ beforeAll(() => {
 
 const ids = (dir: string) => fs.readdirSync(path.join(dir, "updates")).map((f) => f.replace(/\.json$/, ""));
 
+describe("deploy guard", () => {
+  it("ADP_REQUIRE_PUBLISHED=1 refuses preview data", () => {
+    const r = build("require-published", { base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("preview_not_published");
+  });
+});
+
 describe("builds", () => {
   it("default evidence data and the many fixture build", () => {
     expect(root.status, root.log).toBe(0);

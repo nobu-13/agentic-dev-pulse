@@ -22,6 +22,7 @@ def main(argv=None):
     r.add_argument("--package", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
+    r.add_argument("--data-dir", default="data", help="published records directory (read for re-run dedupe)")
     r.add_argument("--local-enable", action="store_true")
     a = ap.parse_args(argv)
     now = utc_now()
@@ -36,8 +37,9 @@ def main(argv=None):
         # enabled=True allows reads; env={} means ADP_ENABLE_REMOTE_WRITES is never seen, so every write is refused.
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
         target = "REAL_REMOTE_READ_ONLY:" + a.repo
+    published = PL.load_published(a.data_dir)
     s = PL.run_package(reg, cfg, gate_cfg, PL.github_adapters(reg, a.package, client), now, a.out, remote=remote,
-                       overrides=overrides, delivery_target=target)
+                       published=published, overrides=overrides, delivery_target=target)
     print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
         s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
     return 0

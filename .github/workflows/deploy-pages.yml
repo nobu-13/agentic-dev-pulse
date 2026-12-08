@@ -24,6 +24,10 @@ jobs:
     env:
       ADP_BASE: /agentic-dev-pulse/
       ADP_SITE_URL: https://nobu-13.github.io
+      # Preview (REVIEW_REQUIRED) records must not be deployed. The build fails on preview_not_published data.
+      # ADP_SITE_DATA_DIR is a human-set repository variable pointing at reviewed, published site data.
+      ADP_REQUIRE_PUBLISHED: "1"
+      ADP_SITE_DATA: ${{ vars.ADP_SITE_DATA_DIR }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,8 +36,13 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - name: Require explicit published site data
+        run: test -n "$ADP_SITE_DATA" || { echo "ADP_SITE_DATA_DIR variable is not set"; exit 1; }
       - run: npm run build
       - run: npm test
+        env:
+          ADP_REQUIRE_PUBLISHED: ""
+          ADP_SITE_DATA: ""
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

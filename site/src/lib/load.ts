@@ -81,6 +81,11 @@ export function getSiteData(): SiteData {
   if (!cached) {
     const dir = path.resolve(process.cwd(), process.env.ADP_SITE_DATA || DEFAULT_SITE_DATA);
     cached = loadSiteData(dir, { strict: process.env.ADP_STRICT === "1", log: (m) => console.warn(m) });
+    // Deploy builds set ADP_REQUIRE_PUBLISHED=1 so preview (unreviewed) records can never be published by accident.
+    if (process.env.ADP_REQUIRE_PUBLISHED === "1" && cached.index.preview_not_published) {
+      cached = undefined;
+      throw new Error("ADP_REQUIRE_PUBLISHED=1 but the site data is marked preview_not_published. Refusing to build.");
+    }
   }
   return cached;
 }

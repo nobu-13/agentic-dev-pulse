@@ -16,7 +16,7 @@ from . import oplog as O
 from . import plan as P
 from . import sitedata as S
 from .registry import Registry
-from .util import iso, write_json
+from .util import branch_name, iso, write_json
 
 
 def local_enable(reg_doc, package_id, now, who="adp-local-dry-run"):
@@ -43,15 +43,50 @@ def _changelog(col, cfg):
     return None
 
 
+def load_published(data_dir):
+    """Reads published records (data/updates/<update_id>/<hash8>/data.json) into {update_id: {content_sha256, canonical_key}}.
+    A missing directory means nothing is published yet. When several versions exist the lexically last hash wins
+    only if no newer marker exists, so callers with content updates should keep one version per update_id."""
+    out = {}
+    root = os.path.join(data_dir, "updates")
+    if not os.path.isdir(root):
+        return out
+    for uid in sorted(os.listdir(root)):
+        for h in sorted(os.listdir(os.path.join(root, uid))):
+            f = os.path.join(root, uid, h, "data.json")
+            if os.path.isfile(f) and not os.path.islink(f):
+                r = json.load(open(f, encoding="utf-8"))
+                out[uid] = {"content_sha256": r["content_sha256"], "canonical_key": r.get("canonical_key")}
+    return out
+
+
+def remote_branch_state(remote, candidates):
+    """Read-only lookup of open PR branches and orphan branches for the candidates' branch names."""
+    open_prs, orphans = set(), set()
+    for m in candidates:
+        c = m.candidate
+        br = branch_name(c.update_id, c.content_sha256)
+        if remote.pr_exists(br):
+            open_prs.add(br)
+        elif remote.branch_exists(br):
+            orphans.add(br)
+    return open_prs, orphans
+
+
 def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session_id=None, synthetic=False,
-                published=None, manual=None, overrides=None, delivery_target="NONE"):
+                published=None, manual=None, overrides=None, delivery_target="NONE",
+                open_prs=None, orphan_branches=None):
     """Returns the run summary (also written to out_dir/run-summary.json)."""
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
         col = C.collect_package(reg, pid, adapters, now, store, manual)
         sid = session_id or "%s-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
-        plan = P.build_plan(col, sid, now, published=published, max_updates=cfg["max_updates_per_session"],
+        if remote is not None and open_prs is None and orphan_branches is None:
+            open_prs, orphan_branches = remote_branch_state(
+                remote, [m for m in col.candidates if m.candidate.kind != "file"])
+        plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
+                            max_updates=cfg["max_updates_per_session"],
                             synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
         cl = _changelog(col, cfg)
         run_dir = os.path.join(out_dir, "run")
@@ -69,7 +104,7 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
         write_json(os.path.join(run_dir, "plan.json"), plan)
     finally:
         store.cleanup()
-    gate_res = G.run_gate(run_dir, reg, gate_cfg, published, None, now)
+    gate_res = G.run_gate(run_dir, reg, gate_cfg, published, open_prs, now)
     write_json(os.path.join(out_dir, "gate-result.json"), gate_res)
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:
@@ -90,8 +125,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
         f.write(O.render_run_log(log_in))
     period = iso(now)[:7]
     mrec = M.default_record(pid, period, synthetic, no_independent_inventory=True)
-    if records:
-        mrec["metrics"]["evidence_rate"] = M.evidence_rate_from_records(records, period, synthetic)
+    # evidence_rate stays NOT_MEASURED: the template builder always attaches e1 to c1, so the structural ratio
+    # cannot fail and says nothing about evidence quality. It needs a human or independent review sample.
     errs = M.validate_metrics(mrec)
     if errs:
         raise ValueError("metrics invalid: %s" % errs[0])

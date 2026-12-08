@@ -174,8 +174,9 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         d = cands[uid]
         if d["decision"] == "EXCLUDED" and d.get("reason_code") == "UNSTABLE_CONTENT_HASH":
             res.fail("stability.hash", "same update_id with different hashes in one session", uid)
-    if state == "COLLECTION_FAILED" and files:
-        res.fail("completeness.failed", "records present although collection failed")
+    if state != "COMPLETE" and files:
+        # A partial collection may report, but it never opens a PR with records (runbook: partial is treated as failed).
+        res.fail("completeness.failed", "records present although package_state=%s" % state)
 
     seen_keys = {}
     limit = config["quote_limit_chars"]
@@ -199,6 +200,7 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
             res.fail("dedupe.in_run", "canonical_key shared with %s" % seen_keys[ck], uid)
         seen_keys[ck] = uid
         if not v2:
+            res.fail("schema.record", "adp-update-record/v1 is not accepted by the Gate (v2 required)", uid)
             continue
         # release status policy: drafts never ship; prereleases are excluded when the package policy says so
         rs = rec["release_status"]

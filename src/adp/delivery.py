@@ -105,7 +105,7 @@ class GhApiRemote:
         if code != 0:
             # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
             # pre-publication re-check pass although the remote could not be read).
-            if b"HTTP 404" in (err or b"") or b"Not Found" in (err or b""):
+            if not write and (b"HTTP 404" in (err or b"") or b"Not Found" in (err or b"")):
                 return None
             raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED")
         return json.loads(out.decode("utf-8")) if out.strip() else {}
