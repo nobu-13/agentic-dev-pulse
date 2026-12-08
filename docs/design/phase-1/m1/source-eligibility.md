@@ -4,6 +4,7 @@
 - 基準: `main` = `444bfaaae9e6de36bc451eef3fc5502b78ebd408`(POC-07E 最終設計、`operational-design.md` §27、`phase1-handoff.md`)
 - 範囲: 情報源の利用条件の調査と、収集方式・Source Registry の**設計案**。実装、クローラー、自動収集の有効化、外部への問い合わせの送信は行っていない。
 - 位置づけ: 本書は法的助言ではない。法的な最終判断と、個別許諾の取得・受理は人間が行う。
+- R1(独立レビュー後の限定修正、確認日同じ): Kiro Crew の情報源を種類ごとに再評価(§2.5)、AI-DLC の Release メタデータと本文を分離(§2.4)、Feed の個別許諾の扱いを「法的必須とは断定しない」形に修正(§2.1(c))、問い合わせ窓口と文案の修正(§7)、四つの許諾の独立と段階ごとの確認(§6)、Phase 1 を止めない方針と選択肢(§9.3)。
 
 ## ラベル
 
@@ -22,20 +23,21 @@
 
 | 項目 | 結論 |
 |---|---|
-| Kiro 公式サイトの自動収集 | **許諾を確認できない。** Kiro 公式サイトのフッターの Site Terms は `https://aws.amazon.com/terms/` を指し(VERIFIED)、その規約は、データマイニング、ロボット等の収集・抽出ツールの使用を、一般に付与する利用許諾に含めていない(VERIFIED)。個別の書面許諾が必要と推論する(INFERENCE)。 |
-| Kiro 公式の Feed | Changelog と Blog に RSS と Atom がある(VERIFIED)。ただし Feed 自身が「Site Terms に従う」と表示しており、Feed の存在は許諾の根拠にならない(VERIFIED)。 |
-| Kiro 公式の GitHub | 変更履歴に相当する Release、Tag は見つからない。`kirodotdev/Kiro` は Issue の窓口でライセンスなし(VERIFIED)。 |
-| AI-DLC 公式リポジトリ | MIT-0。タグ、リリース、`CHANGELOG.md` を GitHub REST API で取得でき、リポジトリのライセンスと GitHub の API 規約から、Git 上のファイルとタグは採用可能(VERIFIED + INFERENCE)。Release Notes の本文は、MIT-0 の対象かが明記されていない(UNKNOWN)。 |
-| Kiro パッケージ | **自動収集方式は現時点で成立していない。** 不成立が確定したわけではなく、個別許諾の結果で決まる。 |
+| Kiro 公式サイトの自動収集 | **許諾を確認できない。** フッターの Site Terms は `https://aws.amazon.com/terms/` を指し(VERIFIED)、規約は、データマイニング、ロボット等の収集・抽出ツールの使用を、一般に付与する利用許諾に含めていない(VERIFIED)。この規定が公式 RSS の機械取得に及ぶかは、規約に明記がない(UNKNOWN)。個別許諾が法的に必須かは**確定していない**。本プロジェクトは、明示的な確認が済むまで有効化しない、という**自主的な条件**を置く(§2.1)。 |
+| Kiro 公式の Feed | Changelog と Blog に RSS と Atom がある(VERIFIED)。Feed 自身が「Site Terms に従う」と表示している(VERIFIED)。Feed の存在だけを根拠に有効化しない。CONDITIONAL を維持する。 |
+| Kiro の GitHub | `kirodotdev/Kiro` は Issue の窓口でライセンスなし、Release と Tag なし(VERIFIED)。**`kirodotdev/KiroCrew`(Apache-2.0)は、AI-DLC と同じ基準で、情報の種類ごとに分けて評価した(§2.5)。** Tag、Release のメタデータ、リポジトリ内のコードと文書は ELIGIBLE の候補。Release Notes の本文は CONDITIONAL。ただし Crew は Kiro の一製品であり、Kiro IDE、CLI、Web 全体の情報収集の成立を意味しない。 |
+| AI-DLC 公式リポジトリ | MIT-0。Git 上のファイル、タグ、**Release のメタデータ**(バージョン、日時、URL、プレリリース区分)は ELIGIBLE の候補。Release Notes の本文のみ、MIT-0 の対象かが明記されていない(UNKNOWN)ため CONDITIONAL とし、メタデータとは分離した(§2.4)。 |
+| Kiro パッケージ | **Kiro の公式サイト(IDE、CLI、Web を含む製品全体の変更履歴)の自動収集方式は、現時点で成立していない。** 不成立が確定したわけではなく、確認の結果で決まる。Crew の GitHub 情報源が成立しても、これは変わらない。 |
 | AI-DLC パッケージ | GitHub REST API を使う方式で、収集経路は成立し得る。M5 まで有効化しない。 |
-| 問い合わせ | **必要。** 英語の文案を §7 に用意した(送信していない)。 |
+| 問い合わせ | **推奨。** 英語の文案を §7 に用意した(送信していない)。 |
 
 ### 1.2 判定を分ける
 
 | 判定 | 結果 |
 |---|---|
 | 調査成果物(M1-WP1)の完了 | 人間のレビューを待つ(自己評価は最終報告) |
-| Kiro 自動収集方式の成立 | **未成立(NOT ESTABLISHED)。** 個別許諾が得られるまで有効化しない |
+| Kiro 公式サイトの自動収集方式の成立 | **未成立(NOT ESTABLISHED)。** 明示的な確認(許諾、または人間による文書化された判断)が済むまで有効化しない |
+| Kiro Crew の GitHub 情報源の成立 | 成立し得る(ELIGIBLE の候補)。Kiro IDE、CLI、Web 全体の成立は意味しない |
 
 ### 1.3 今回の調査アクセスの記録
 
@@ -48,6 +50,8 @@
 | GitHub | REST API 数十回、`github.com` の Atom 3 本の存在確認 | 認証済みの 5,000 回/時の枠の範囲 |
 | `docs.github.com` | 2 リクエスト | 1 件は本文が取得できなかった |
 | `awslabs.github.io` | 1 リクエスト | サンドボックスの経路で拒否(403)。内容は未確認 |
+
+R1(独立レビュー後の限定修正)で追加した取得: `kiro.dev/support/` 1 回(窓口の用途の確認)。GitHub REST API で `kirodotdev/KiroCrew` のメタデータ、`LICENSE`、`NOTICE`、`CHANGELOG.md`、Tag、Release の確認(十数回)。
 
 これらの取得は、情報源の有効化や、本番運用の許諾を意味しない(`operational-design.md` §27.3 と同じ扱い)。
 
@@ -85,21 +89,32 @@
 | # | 判断 | 根拠 |
 |---|---|---|
 | J1 | Site Terms は `kiro.dev` のサイトに適用されると扱う。 | F1(フッターのリンク)と F9(Kiro 自身が Feed に「Site Terms に従う」と表示)。ただし、規約本文の「AWS Site」の定義が `kiro.dev` を含むかは、規約本文には明示されていない(UNKNOWN)。Kiro 自身の表示を根拠に、適用されるものとして安全側に扱う。 |
-| J2 | 自動収集(Feed の定期取得を含む)は、一般に付与された利用許諾の範囲に含まれていない。 | F3(ロボット等の収集ツールを許諾に含めない)。Feed を取得するプログラムが、F3 の「ロボット等」に当たるかは、規約に明記がない(UNKNOWN)。一方、Feed 自体が Site Terms の下にある(F9)ため、「Feed は取得を想定した提供なので許諾がある」とは判断できない。 |
+| J2 | ページのクローリングなどの自動収集は、F3 の文言上、一般に付与された利用許諾に含まれていないと読める。**Feed の定期取得が F3 の「ロボット等」に当たるかは、規約に明記がなく、判断できない**(UNKNOWN)。 | F3。Feed 自体が Site Terms の下にある(F9)ため、「Feed は取得を想定した提供だから許諾がある」とも、「Feed の取得は禁止されている」とも、断定できない。 |
 | J3 | AI による加工は、規約に条項がない(F8)ため、規約上の明示的な許可も禁止もない。ただし F3 の「派生的な利用」(derivative use)が、独自に書いた要約や分析に及ぶかは不明。 | F3、F8 |
 | J4 | サマリと分析を GitHub Pages で公開する行為は、「個人的な利用」(F3)の範囲を超えると解する余地がある。 | F3。プロジェクトが非商用でも、F3 は「個人的な利用」を許諾の中心に置く。事実や考え方を独自の文章で表現する行為が著作権法上どう扱われるか(日本、各国)は、法的な判断が必要で、本書では行っていない。 |
 | J5 | 非商用であること、`robots.txt` が許可していること、公開ページへのアクセスが成功したこと、Feed が存在することは、いずれも自動収集と再配布の許諾の根拠にしない。 | 指示、`operational-design.md` §27.2、F3、F9 |
 
-#### (c) 個別許諾の必要性(INFERENCE)
+#### (c) 個別許諾の必要性と、本プロジェクトの有効化条件
 
-- 自動収集(ページと Feed の定期取得)を有効にするには、AWS または Kiro チームによる**明示的な許諾**(書面。メールでよいかは問い合わせで確認)を得る必要がある、と推論する。規約は、ダウンロードと改変に「express written consent of AWS」を求めている(F3)。
-- 許諾が必要な範囲は、取得だけでなく、**加工と公開(日英サマリ、分析、出典の表示方法、短い引用)**を含めて確認する(J3、J4)。
-- 許諾の窓口と手続きは、公式情報から確定できない(UNKNOWN)。§7 に問い合わせを用意した。
+次の四つを区別する。
+
+| 区分 | 内容 | ラベル |
+|---|---|---|
+| ① 規約の実際の記載 | F3、F4、F9。ダウンロードと改変に AWS の書面同意を求め、一般の許諾にロボット等の収集ツールを含めない。AI による加工の条項はない(F8)。 | VERIFIED |
+| ② RSS の機械取得への適用についての推論 | Feed の定期取得が F3 の「ロボット等」に当たるかは、規約に書かれていない。当たる読み方も、当たらない読み方も成り立つ。Feed に「Site Terms に従う」と表示がある(F9)ことは、Feed が Site Terms の外にある(無条件の提供)とは読めない、という限度でのみ根拠になる。 | UNKNOWN(どちらとも断定しない) |
+| ③ 本プロジェクトの自主的な有効化条件 | 上記が確定しないため、本プロジェクトは、**次のいずれかが記録されるまで、Kiro 公式サイトの自動収集を有効にしない**。(a) AWS または Kiro チームからの、取得、加工、公開に関する明示的な回答(許諾、または推奨される利用条件)。(b) 人間が、不確実性を理解した上で、有効化を判断し、その根拠を記録したもの(Phase 0 の `risk-acceptance.md` のような形式)。これは本プロジェクトの方針であり、法的な要件ではない。 | 方針(INFERENCE に基づく) |
+| ④ 個別許諾が法的に必須か | **確定していない。** 本書は、必須とも不要とも断定しない。法的な判断は人間(必要なら専門家)が行う。 | UNKNOWN |
+
+- 許諾を確認する範囲は、取得だけでなく、**加工と公開(日英サマリ、分析、出典の表示方法、引用)**を含める(J3、J4)。
+- RSS が存在することだけを根拠に有効化することは、しない。
+- 許諾の窓口と手続きは、公式情報から確定できない(UNKNOWN)。§7 に問い合わせの案を用意した。
+- したがって `kiro-changelog-feed` などの `eligibility_status` は、条件(上記 ③ の (a) または (b))が記録されるまで CONDITIONAL とする。
 
 #### (d) 確認できない事項(UNKNOWN)
 
 | # | 事項 |
 |---|---|
+| U0 | 個別許諾が法的に必須か(上記 ④)。 |
 | U1 | 「AWS Site」の定義に `kiro.dev` が含まれるかの、規約本文での明示。 |
 | U2 | Feed を取得するプログラム(RSS リーダーに相当)が、F3 の「ロボット等」に当たるか。AWS または Kiro が Feed の機械取得を許容する意図を示した文書。 |
 | U3 | `kiro.dev/docs`、Changelog、Blog の本文に、Site Terms とは別のライセンスがあるか(F7 は `docs.aws.amazon.com` のみ)。 |
@@ -116,16 +131,20 @@
 
 | ID(案) | 情報源 | 取得方式 | 状態 | MVP での採否 | 主な理由 |
 |---|---|---|---|---|---|
-| `kiro-changelog-feed` | Kiro Changelog の RSS / Atom | A | **CONDITIONAL** | 条件充足後に採用候補(推奨) | 公式が提供する取得手段(VERIFIED)。ただし Site Terms の下にあり(F9)、個別許諾が条件 |
+| `kiro-changelog-feed` | Kiro Changelog の RSS / Atom | A | **CONDITIONAL** | 条件充足後に採用候補(推奨) | 公式が提供する取得手段(VERIFIED)。ただし Site Terms の下にあり(F9)、機械取得への適用は不明(UNKNOWN)。条件は §2.1(c) ③ |
 | `kiro-changelog-page` | Kiro Changelog の各エントリのページ(HTML) | C | **CONDITIONAL** | 条件充足後に採用候補 | Feed の `description` は短い(F15)。分析の本文はページにある。許諾が条件。`robots.txt` は許可(F12)だが根拠にしない |
 | `kiro-blog-feed` | Kiro Blog の RSS / Atom と記事のページ | A / C | **CONDITIONAL** | 見送り(補助情報源の候補。MVP の必須にしない) | 条件は Changelog と同じ。MVP に必要な範囲を超えるため、候補を増やさない |
 | `kiro-docs` | `kiro.dev/docs` | C | **EXCLUDED** | MVP 対象外 | 更新を知る公式 Feed が確認できない(U9)。`robots.txt` が `/docs/*.md` を `Disallow` にしており、機械取得の意図が見えない(F12)。ライセンス不明(U3)。更新の検知コストが高い |
 | `kiro-github-issues` | `kirodotdev/Kiro`(Issue 窓口) | B | **EXCLUDED** | MVP 対象外 | 公式の Issue 窓口で、第三者の投稿が中心。Release と Tag はなし。リポジトリのライセンスなし(VERIFIED)。第三者コンテンツは原則対象外 |
-| `kiro-github-crew-releases` | `kirodotdev/KiroCrew` の Release | B | **PENDING** | 見送り | Apache-2.0(VERIFIED)。ただし Release Notes の本文がライセンスの対象かは明記がない(UNKNOWN)。Kiro Crew は Kiro の一つの製品面で、Changelog が Crew を扱っている(F15 の例)。MVP に不要 |
+| `kiro-crew-git-tags` | `kirodotdev/KiroCrew` の Git Tag | B | **ELIGIBLE の候補** | M3 の対象候補(§9.3)。有効化は未判断 | 事実情報。Apache-2.0 のリポジトリ。API 規約を守る(§2.5) |
+| `kiro-crew-release-meta` | 同 Release のメタデータ(バージョン、公開日、URL、プレリリース区分) | B | **ELIGIBLE の候補** | M3 の対象候補。有効化は未判断 | 事実情報。Release Notes 本文とは分離(§2.5) |
+| `kiro-crew-git-files` | 同リポジトリの `CHANGELOG.md`、`README.md`、`docs/`、`LICENSE`、`NOTICE` | B | **ELIGIBLE の候補** | M3 の対象候補。有効化は未判断 | Apache-2.0。`NOTICE` と `THIRD-PARTY-NOTICES` で第三者の部分を確認(§2.5) |
+| `kiro-crew-release-notes` | 同 Release の Release Notes 本文 | B | **CONDITIONAL** | 条件充足まで、本文は使わない | GitHub の Release オブジェクトで、リポジトリのファイルではない。Apache-2.0 の対象かは明記がない(UNKNOWN)。他の情報を巻き込まない |
 | `kiro-github-other` | `kirodotdev` のその他のリポジトリ(`powers`、`Kiro` など) | B | **EXCLUDED** | MVP 対象外 | `powers` と `Kiro` はライセンスなし(VERIFIED)。`kiro-reviewer-action` などは変更履歴の情報源ではない |
 | `aidlc-git-files` | `awslabs/aidlc-workflows` のファイル(`CHANGELOG.md`、`README.md`、`docs/`、`LICENSE`) | B | **ELIGIBLE** | 採用(M5 で実装) | MIT-0(VERIFIED)。GitHub の API 規約(§2.4) |
 | `aidlc-tags` | 同リポジトリのタグ | B | **ELIGIBLE** | 採用(M5 で実装) | タグ名、コミット、日時は事実情報。API 規約を守る |
-| `aidlc-releases` | 同リポジトリの GitHub Releases(REST API) | B | **CONDITIONAL** | 採用候補。条件充足まで、メタデータのみを使う案 | Release Notes の本文が MIT-0 の対象かは明記がない(UNKNOWN)。条件は §2.4 |
+| `aidlc-release-meta` | 同 Release のメタデータ(バージョン、公開日、URL、プレリリース区分) | B | **ELIGIBLE** | 採用(M5 で実装。M3 への前倒しは §9.3) | 事実情報。API 規約を守る。Release Notes 本文とは分離(§2.4) |
+| `aidlc-release-notes` | 同 Release の Release Notes 本文 | B | **CONDITIONAL** | 条件充足まで、本文は使わない | MIT-0 の対象かは明記がない(UNKNOWN)。メタデータなど他の情報を巻き込まない。条件は §2.4 |
 | `aidlc-pages` | `awslabs.github.io/aidlc-workflows/`(公式ドキュメントサイト) | C | **PENDING** | 見送り | サンドボックスから取得できず(403)、サイトの利用条件を確認できていない。リポジトリの `docs/` で足りる(INFERENCE) |
 | `aidlc-github-atom` | `github.com` の releases / tags / commits の Atom | A | **EXCLUDED** | 採用しない | REST API(Rate Limit が文書化されている)を優先する。Atom の存在(VERIFIED)は許諾の根拠にしない |
 | `aidlc-third-party` | Issue、PR のコメント、Discussions | B | **EXCLUDED** | MVP 対象外 | 第三者コンテンツ。原則として対象外とする指示 |
@@ -142,7 +161,7 @@ Kiro の 3 件(Changelog の Feed とページ、Blog)は、サイトの共通�
 | 4 | ライセンスと適用範囲 | サイトの文書のライセンスの記載は確認できず(U3)。F7 は `docs.aws.amazon.com` のみ | 権利表示は All rights reserved(F9) | 同左 | 同左(RSS で確認) |
 | 5 | `robots.txt` | `Allow: /`、対象パスは `Disallow` ではない(F12)。許諾の根拠にしない | 該当なし | 該当なし | 該当なし |
 | 6 | 公式 API・RSS・Atom | 公式の REST API は確認できず(UNKNOWN)。`sitemap.xml` はある | RSS、Atom あり(F13) | (Feed の `link` から到達) | RSS、Atom あり(F13) |
-| 7 | 自動収集の許諾状態 | **未確認(個別許諾が必要と推論、J2)** | 未許諾 | 未許諾 | 未許諾 |
+| 7 | 自動収集の許諾状態 | **未確認**(機械取得への適用は UNKNOWN、§2.1(c)) | 未確認 | 未確認 | 未確認 |
 | 8 | AI による加工・分析の条件 | 規約に条項なし(F8)。「派生的な利用」の範囲は不明(J3、U4) | 同左 | 同左 | 同左 |
 | 9 | サマリ・分析結果の公開条件 | 「個人的な利用」の範囲を超える可能性(J4)。条件は未確認(U4) | 同左 | 同左 | 同左 |
 | 10 | Rate Limit とアクセス制限 | 公開された Rate Limit は確認できず(U6) | `max-age=3600`、ETag、Last-Modified あり(F14)。自主上限は §6.2 | 自主上限は §6.2 | 同左(Feed) |
@@ -150,13 +169,12 @@ Kiro の 3 件(Changelog の Feed とページ、Blog)は、サイトの共通�
 | 12 | 原文・画像・引用 | 引用、転載の条件は未確認(U4)。方針: 全文転載、全文翻訳、画像の転載、HTML の保存をしない(§28) | 同左 | 同左 | 同左 |
 | 13 | 判断根拠の公式 URL | `https://aws.amazon.com/terms/`、`https://kiro.dev/robots.txt`、`https://kiro.dev/license/` | `https://kiro.dev/changelog/feed.rss`、`.../feed.atom` | `https://kiro.dev/changelog/` | `https://kiro.dev/blog/feed.rss` |
 | 14 | 確認日 | 2026-12-08 | 同左 | 同左 | 同左 |
-| 15 | MVP での採否 | - | CONDITIONAL。許諾後に採用候補 | CONDITIONAL。許諾後に採用候補 | CONDITIONAL。見送り |
+| 15 | MVP での採否 | - | CONDITIONAL。§2.1(c) ③ の条件の記録後に採用候補 | 同左 | CONDITIONAL。見送り |
 
-`kiro-docs`、`kiro-github-issues`、`kiro-github-crew-releases`、`kiro-github-other` は、§2.2 の理由で MVP の対象としないため、15 項目の詳細表は作成しない。
+`kiro-docs`、`kiro-github-issues`、`kiro-github-other` は、§2.2 の理由で MVP の対象としないため、15 項目の詳細表は作成しない。`kirodotdev/KiroCrew` は §2.5 で評価する。
 
 - `kiro-docs`: Site Terms が適用される(J1)。ライセンスは不明(U3)。`robots.txt` は `/docs/*.md` と `/llms.txt` を `Disallow` にしている(F12)。
 - `kirodotdev/Kiro`: リポジトリの README は「公開の Issue とフィードバックの窓口で、製品のソースコードはここにない」と説明する(VERIFIED)。Release は 0 件、Tag は 0 件、ライセンスなし(VERIFIED)。
-- `kirodotdev/KiroCrew`: Apache-2.0。Release あり(例: `v0.14.3`、`v0.15.0-rc.6`)。Release Notes の本文は Apache-2.0 の「Work」に当たるかの記載を確認していない(UNKNOWN)。
 - `kirodotdev` の `powers` ほか: `powers` はライセンスなし(README に、Kiro ユーザー向けの個別の許諾の説明がある)。変更履歴の情報源ではない。
 
 ### 2.4 AI-DLC 系情報源の詳細(15 項目)
@@ -194,29 +212,67 @@ Kiro の 3 件(Changelog の Feed とページ、Blog)は、サイトの共通�
 | AJ3 | Release Notes の本文は、GitHub の Release オブジェクトに保存される文章で、リポジトリのファイルではない。`LICENSE` の「関連文書ファイル」に当たるかは、明記がない(UNKNOWN)。内容は、公式のボットがリポジトリのコミット件名から生成した一覧である(A7)ため、MIT-0 の範囲にあると考える余地は大きいが、推論にとどまる。 |
 | AJ4 | MIT-0 は GitHub の利用条件とは別の層である。MIT-0 が使用を許しても、API の Rate Limit と API Terms は守る必要がある(G1、G4)。逆に、GitHub の ToS が公開リポジトリへの合法なアクセスを制限しない(G2)としても、コンテンツの権利は `LICENSE` で決まる。 |
 
-#### 15 項目
+#### 15 項目(Release のメタデータと Release Notes 本文を分離)
 
-| # | 項目 | `aidlc-git-files` / `aidlc-tags` | `aidlc-releases` |
-|---|---|---|---|
-| 1 | URL と提供主体 | `https://github.com/awslabs/aidlc-workflows`(AWS Labs) | `https://github.com/awslabs/aidlc-workflows/releases` |
-| 2 | 情報の種類 | ファイル(`CHANGELOG.md` など)、タグ名、コミット | リリースの題名、日時、プレリリースの区分、Release Notes、添付ファイル(15 件) |
-| 3 | 適用される規約 | MIT-0(A1)、GitHub ToS | 同左 |
-| 4 | ライセンスと適用範囲 | MIT-0。ソフトウェアと関連文書ファイル(A1)。第三者のコンテンツの一覧はなし(A3) | リポジトリのライセンスの対象か不明(AJ3)。添付ファイル(バイナリ)は収集しない |
-| 5 | `robots.txt` | 取得は REST API。`github.com` の `robots.txt` は確認していない(API を使うため根拠にしない) | 同左 |
-| 6 | 公式 API・Feed | REST API(contents、tags)。`github.com` の Atom もある(採用しない) | REST API(releases)。Atom もある |
-| 7 | 自動収集の許諾状態 | API の利用は ToS H に従う限り可。ライセンス上の制限はない | 同左(API の利用は可。本文の取扱いが条件) |
-| 8 | AI による加工 | MIT-0 に制限なし | 本文について未確認(AJ3)。メタデータは制限なし |
-| 9 | サマリ・分析の公開 | MIT-0 に制限なし。出典は任意(A1)だが、方針として明示(R58) | 本文からの事実の抽出は可と推論。本文の転載は不要(方針) |
-| 10 | Rate Limit | G4。自主上限は §6.2 | 同左 |
-| 11 | 出典表示 | MIT-0 は不要。方針としてリポジトリ URL と Release URL を表示 | 同左 |
-| 12 | 原文・画像・引用 | 引用は 200 文字以内(§28)。保存方針は §28 | 同左 |
-| 13 | 根拠の公式 URL | `LICENSE`、ToS(§H、D.6、D.8)、AUP、Rate Limit の文書 | 同左 |
-| 14 | 確認日 | 2026-12-08 | 同左 |
-| 15 | MVP での採否 | ELIGIBLE。採用(M5 で実装) | CONDITIONAL |
+| # | 項目 | `aidlc-git-files` / `aidlc-tags` | `aidlc-release-meta` | `aidlc-release-notes` |
+|---|---|---|---|---|
+| 1 | URL と提供主体 | `https://github.com/awslabs/aidlc-workflows`(AWS Labs) | `https://github.com/awslabs/aidlc-workflows/releases`(REST: `/releases`) | 同左 |
+| 2 | 情報の種類 | ファイル(`CHANGELOG.md` など)、タグ名、コミット | タグ名(バージョン)、公開日時、URL、プレリリース区分。添付ファイルの有無(添付は収集しない) | Release Notes の本文 |
+| 3 | 適用される規約 | MIT-0(A1)、GitHub ToS | GitHub ToS(API Terms)。事実情報で、著作物性が低い(INFERENCE) | GitHub ToS、MIT-0 の対象かは不明 |
+| 4 | ライセンスと適用範囲 | MIT-0。ソフトウェアと関連文書ファイル(A1)。第三者のコンテンツの一覧はなし(A3) | 事実情報のため、ライセンスの適用範囲に左右されない(INFERENCE) | リポジトリのファイルではなく、MIT-0 の対象か不明(AJ3) |
+| 5 | `robots.txt` | 取得は REST API。参考にもしない | 同左 | 同左 |
+| 6 | 公式 API・Feed | REST API(contents、tags) | REST API(releases) | 同左 |
+| 7 | 自動収集の許諾状態 | API の利用は ToS H に従う限り可。ライセンス上の制限はない | 同左 | 同左(取得自体は API 規約の範囲。本文の利用が条件) |
+| 8 | AI による加工 | MIT-0 に制限なし | 制限は確認できない | 未確認(AJ3) |
+| 9 | サマリ・分析の公開 | MIT-0 に制限なし。出典は任意(A1)だが、方針として明示(R58) | 事実の記載として問題は確認できない | 未確認 |
+| 10 | Rate Limit | G4。自主上限は §6.2 | 同左 | 同左 |
+| 11 | 出典表示 | MIT-0 は不要。方針としてリポジトリ URL と Release URL を表示 | 同左 | 同左 |
+| 12 | 原文・画像・引用 | 引用の取扱いは §6.4。方針として全文を転載しない | (本文なし) | 本文は条件充足まで使わない |
+| 13 | 根拠の公式 URL | `LICENSE`、ToS(H、D.6、D.8)、AUP、Rate Limit の文書 | ToS(H)、Rate Limit の文書 | 同左 |
+| 14 | 確認日 | 2026-12-08 | 同左 | 同左 |
+| 15 | MVP での採否 | ELIGIBLE。採用(M5 で実装) | ELIGIBLE。採用(M5 で実装。前倒しは §9.3) | CONDITIONAL。条件充足まで本文を使わない |
 
-**`aidlc-releases` の条件(案):** 人間が、(1) Release Notes の本文を MIT-0 の対象として扱う(または対象でなくても、事実の抽出と独自の要約のみに使い、本文を保存、転載しない)と判断し、その根拠を Registry に記録する。または、(2) リポジトリの管理者(awslabs)に確認する。条件を満たすまでは、メタデータ(タグ名、日時、URL、プレリリースの区分)のみを使う。
+**`aidlc-release-notes` の条件(案):** 人間が、(1) Release Notes の本文を MIT-0 の対象として扱う、または、対象でなくても事実の抽出と独自の要約のみに使う、と判断してその根拠を Registry に記録する。または、(2) リポジトリの管理者(awslabs)に確認する。条件を満たすまでは、**本文だけを使わない**。Tag、Release のメタデータ、`CHANGELOG.md` の利用には影響しない。
+
+**Release メタデータだけでも、更新の検知(新しいバージョンの公開)と、バージョン、公開日、URL、プレリリース区分の記録はできる**(INFERENCE)。分析の深さは、`CHANGELOG.md`(正式版)に依存する(U11)。
 
 **Issues、PR のコメント、Discussions、Community の投稿**は、第三者コンテンツのため対象外(`aidlc-third-party`、EXCLUDED)。Release Notes に含まれるコミット件名や PR 番号は、貢献者の文章を含み得るが、A5 により同じ条件でライセンスされると推論する(INFERENCE)。PR のコメントや Issue の本文は取得しない。
+
+### 2.5 Kiro Crew(`kirodotdev/KiroCrew`)の再評価
+
+AI-DLC と同じ基準(リポジトリのライセンス、GitHub のサービス利用条件、対象ファイルの例外、NOTICE、第三者コンテンツ)を適用し、情報の種類ごとに分けて評価する。Release Notes の本文のライセンスが不明であることを理由に、他の情報を除外しない。
+
+#### 事実(VERIFIED、確認日 2026-12-08)
+
+| # | 事実 | 根拠 |
+|---|---|---|
+| C1 | `LICENSE` は Apache License 2.0。GitHub API も `Apache-2.0` を返す。著作権表示は Amazon.com, Inc. またはその関連会社(`NOTICE`)。 | `LICENSE`、`NOTICE`、`GET /repos/kirodotdev/KiroCrew` |
+| C2 | `NOTICE` は、Apache-2.0 の下の製品であることと、第三者のコンポーネントが `THIRD-PARTY-NOTICES` に記載されていることを述べる。同梱の OpenDyslexic フォント(`website/public/fonts/opendyslexic/`)は SIL Open Font License 1.1 で、Apache-2.0 の例外にあたる。 | `NOTICE` |
+| C3 | `CONTRIBUTING.md`: 貢献は、プロジェクトと同じライセンスで受け付ける。第三者の依存関係は `THIRD-PARTY-NOTICES` に記録する。GitHub ToS D.6(A5)も同旨。 | `CONTRIBUTING.md` |
+| C4 | Apache-2.0 の条文: §2 は複製、派生物の作成、公開表示、頒布を許諾する。§4 は、コピーを頒布する場合に、ライセンスの写し、著作権表示、`NOTICE` の内容の保持、変更の表示を求める。§6 は、名称や商標の使用許諾を含まない(Licensor の名称は、出所の説明と `NOTICE` の複製のための合理的で慣習的な使用を除く)。 | `LICENSE` §2、§4、§6 |
+| C5 | Tag: `v0.15.0-rc.6` から続く rc の系列と、`v0.14.x`。Tag と Release は対応する。 | `GET /repos/kirodotdev/KiroCrew/tags` |
+| C6 | Release: 取得した 100 件(1 ページの上限)のうち、正式版が 21 件(最新は `v0.14.3`、2026-12-07)、プレリリースが 79 件(最新は `v0.15.0-rc.6`、2026-12-07)。100 件を超えるかは未確認。作成者は `github-actions[bot]`。添付ファイルは 25 件(収集しない)。 | `GET /repos/kirodotdev/KiroCrew/releases` |
+| C7 | `CHANGELOG.md` はリポジトリ内のファイルで、最新の項目は `0.15.0`(2026-11-30)。一方、正式版の最新は `v0.14.3`(2026-12-07)で、`CHANGELOG.md` の先頭の項目と一致しない。 | `CHANGELOG.md`、Release |
+| C8 | Release Notes の本文の長さは Release により大きく異なる(例: `v0.14.3` は約 2,500 文字、`v0.15.0-rc.6` は約 54,000 文字)。 | Release |
+| C9 | `docs/`(`blog`、`reference` など)、`website/`、`site/`、`THIRD-PARTY-NOTICES` などのディレクトリがある。ファイルごとのライセンスは確認していない。 | リポジトリのルート |
+
+#### 情報の種類ごとの評価
+
+| 情報の種類 | `source_id`(案) | 利用条件(ライセンス、GitHub API 規約) | 例外、NOTICE、第三者 | 状態 | MVP での採否と有効化 |
+|---|---|---|---|---|---|
+| Git Tag | `kiro-crew-git-tags` | 名称、コミットは事実情報。API 規約(G1、G4)を守る | なし | **ELIGIBLE の候補** | 採否は M3 の判断(§9.3)。有効化は `false` |
+| Release のメタデータ(バージョン、公開日、URL、プレリリース区分) | `kiro-crew-release-meta` | 事実情報。API 規約を守る。本文とは別に扱う | なし | **ELIGIBLE の候補** | 同上 |
+| リポジトリ内のコード | (収集しない) | Apache-2.0 の対象(C1)。使用、複製、派生物の作成は許諾されている(C4) | 同梱フォントなど第三者の部分は別ライセンス(C2)。コードを再頒布する場合は §4 の条件 | ライセンス上は問題を確認できない | **MVP で収集しない**(更新の情報源として不要)。`source_id` を設けない |
+| 文書と変更履歴(`CHANGELOG.md`、`README.md`、`docs/`) | `kiro-crew-git-files` | Apache-2.0 の対象と推論する(C1、C3)。引用や複製を公開する場合は、§4 の条件(ライセンスの写し、`NOTICE` の保持)を満たす必要がある(INFERENCE) | `THIRD-PARTY-NOTICES`、フォント、画像、`website/` は対象に含めない。対象パスを `endpoints` で限定する(§6)。`docs/` のファイルごとのライセンスは未確認(UNKNOWN) | **ELIGIBLE の候補**(対象パスを限定した場合) | 同上。`CHANGELOG.md` の網羅性は未確認(C7) |
+| Release Notes の本文 | `kiro-crew-release-notes` | Release オブジェクトの文章で、リポジトリのファイルではない。Apache-2.0 の「Work」に当たるかは明記がない(UNKNOWN) | 作成者は公式のボット。貢献者の文章を含み得る(A5 と同様に INFERENCE) | **CONDITIONAL** | 条件(AI-DLC の `aidlc-release-notes` と同じ。§2.4)の充足まで本文を使わない |
+
+条件は AI-DLC と同じ基準を適用する。`kiro-crew-release-notes` が CONDITIONAL でも、他の 3 件は影響を受けない。
+
+#### Kiro 全体の収集との関係
+
+- `kirodotdev/KiroCrew` は、Kiro の製品面の一つである Crew のリポジトリである(`kirodotdev/Kiro` の README: VERIFIED)。IDE、CLI、Web の変更履歴は含まない(INFERENCE)。
+- `kirodotdev/Kiro` は Release と Tag を持たない(VERIFIED)。IDE、CLI、Web の変更を公開する公式の GitHub Release を、本作業では見つけていない(`kirodotdev` の全リポジトリを網羅した確認ではない。UNKNOWN)。
+- したがって、**Crew の情報源が成立しても、Kiro IDE、CLI、Web 全体の情報収集が成立したとは判断しない。** Kiro パッケージが「Kiro 全体の更新を扱う」と主張するには、Changelog の Feed など、Crew 以外の情報源が必要である(§3)。Crew のみで始める場合は、パッケージの範囲を「Kiro Crew」と明示する必要がある(人間の判断、§9.3)。
 
 ---
 
@@ -226,16 +282,18 @@ Kiro の 3 件(Changelog の Feed とページ、Blog)は、サイトの共通�
 
 | 項目 | 判定 |
 |---|---|
-| 自動収集経路 | **未成立(NOT ESTABLISHED)。** 状態は CONDITIONAL(個別許諾が条件)。個別許諾の結果が出るまで有効化しない |
-| 不成立の確定か | いいえ。許諾が得られれば成立し得る。得られなければ、自動収集は成立しない |
-| 現時点で自動収集できる Kiro の情報源 | **なし**(ELIGIBLE のものがない) |
-| 暫定の経路 | 人間による情報登録(§5 の D)。自動収集の成立や網羅性の証明にはならない |
+| Kiro 公式サイト(IDE、CLI、Web を含む製品全体の変更履歴)の自動収集経路 | **未成立(NOT ESTABLISHED)。** `kiro-changelog-feed` などは CONDITIONAL(§2.1(c) ③ の条件)。条件が記録されるまで有効化しない |
+| 不成立の確定か | いいえ。確認の結果で成立し得る。個別許諾が法的に必須かも確定していない(U0) |
+| Kiro Crew の GitHub 情報源 | **成立し得る**(Tag、Release メタデータ、文書は ELIGIBLE の候補。§2.5)。範囲は **Kiro Crew のみ** |
+| Kiro パッケージ全体 | **成立していない。** Crew の情報源が成立しても、Kiro IDE、CLI、Web 全体の情報収集の成立を意味しない |
+| 暫定の経路 | 人間による情報登録(§5 の D)。利用条件に問題がない範囲に限る。自動収集の成立や網羅性の証明にはならない |
 
 ### 3.2 成立のために必要な条件
 
-1. AWS または Kiro チームから、`kiro-changelog-feed`(と必要なら `kiro-changelog-page`)の自動取得の許諾を得る(§7)。
+1. `kiro-changelog-feed`(と必要なら `kiro-changelog-page`)について、§2.1(c) ③ の (a) 運営側の明示的な回答、または (b) 人間が判断して記録した有効化の根拠、を得る(§7)。
 2. 同時に、加工(日英サマリ、分析)と公開(GitHub Pages)、引用、出典表示の条件を確認する。
-3. 許諾の内容を Source Registry に記録し、人間が有効化する。
+3. 内容を Source Registry に記録し、人間が有効化する。
+4. Crew のみで Kiro パッケージを始める場合は、パッケージの範囲を「Kiro Crew」と明示する(§2.5、人間の判断)。
 
 ### 3.3 許諾の結果ごとの分岐(INFERENCE)
 
@@ -263,8 +321,8 @@ Kiro Web 上で、公式 Feed を GET する処理自体は技術的に可能と
 | 項目 | 判定 |
 |---|---|
 | 収集経路 | **成立し得る。** GitHub REST API(tags、contents、releases)を、Rate Limit を守って使う方式 |
-| ELIGIBLE な情報源 | `aidlc-git-files`、`aidlc-tags` |
-| CONDITIONAL な情報源 | `aidlc-releases`(Release Notes の本文) |
+| ELIGIBLE な情報源 | `aidlc-git-files`、`aidlc-tags`、`aidlc-release-meta` |
+| CONDITIONAL な情報源 | `aidlc-release-notes`(Release Notes の本文のみ) |
 | 有効化 | M1 では行わない。実装は M5 |
 
 ### 4.2 必須・補助の区分の提案(確定は M5)
@@ -275,7 +333,8 @@ Kiro Web 上で、公式 Feed を GET する処理自体は技術的に可能と
 |---|---|---|---|
 | `aidlc-tags` | ELIGIBLE | 必須 | 更新の検知(新しいタグ) |
 | `aidlc-git-files`(`CHANGELOG.md`) | ELIGIBLE | 必須 | 正式版の説明。正式版の全件を網羅するかは未確認 |
-| `aidlc-releases` | CONDITIONAL | 補助(条件を満たすまで) | 必須にすると、条件を満たすまでパッケージが `COMPLETE` にならない |
+| `aidlc-release-meta` | ELIGIBLE | 必須 | 公開日、URL、プレリリース区分。更新の検知を `aidlc-tags` と相互に確認 |
+| `aidlc-release-notes` | CONDITIONAL | 補助(条件を満たすまで) | 必須にすると、条件を満たすまでパッケージが `COMPLETE` にならない |
 
 ### 4.3 AI-DLC に特有の注意(INFERENCE)
 
@@ -297,7 +356,7 @@ Kiro Web 上で、公式 Feed を GET する処理自体は技術的に可能と
 
 | 評価項目 | A. 公式 API・RSS・Atom | B. 公式 GitHub Releases 等 | C. 明示的な許諾に基づく Web 情報収集 | D. 人間による情報登録 |
 |---|---|---|---|---|
-| 利用条件 | Kiro の Feed: Site Terms の下(F9)。個別許諾が必要と推論。GitHub の Atom: 採用しない | AI-DLC: MIT-0 と GitHub API Terms で、Git 上のファイルとタグは可。Kiro: 該当する Release がない | 許諾を得た範囲に限る。現状、許諾なし | 自動収集の問題は避けられる。公開条件(U4)は残る(§3.4) |
+| 利用条件 | Kiro の Feed: Site Terms の下(F9)。機械取得への適用は不明(UNKNOWN)。自主条件は §2.1(c) ③。GitHub の Atom: 採用しない | AI-DLC: MIT-0 と GitHub API Terms で、Git 上のファイル、タグ、Release メタデータは可。Kiro Crew: Apache-2.0 で、同様(§2.5)。Kiro IDE、CLI、Web: 該当する公式 Release を見つけていない | 許諾を得た範囲に限る。現状、許諾なし | 自動収集の問題は避けられる。公開条件(U4)は残る(§3.4) |
 | 情報の網羅性 | Kiro の Feed は 25 件で、題名、日付、短い説明のみ。25 件の期間は未記録(U8) | AI-DLC: Release は 98 件を取得できた。`CHANGELOG.md` の網羅性は未確認 | 本文が得られる。範囲は許諾による | 人間の作業量に依存。**網羅性を証明できない** |
 | 鮮度 | Feed は 1 時間キャッシュ(F14)。検知は日次で足りる | Release は毎日出る(A6)。日次の検知で足りる | ページの更新は Feed と同程度 | 人間の登録の頻度に依存 |
 | 更新検知の可能性 | ETag、Last-Modified、`guid`、`pubDate`(F14、F15)で可能 | タグ名、Release ID、ETag で可能 | Hash(`content_sha256`)で可能。誤検知の頻度は未測定(REPORTED) | 人間が検知する。機械的な検知なし |
@@ -310,17 +369,17 @@ Kiro Web 上で、公式 Feed を GET する処理自体は技術的に可能と
 
 | 区分 | 方式 | 条件 |
 |---|---|---|
-| **推奨** | **A(Changelog の RSS / Atom)で更新を検知し、詳細が必要なエントリのみ C で取得する** | 個別許諾を得て、Registry に記録し、人間が有効化した後 |
-| 暫定 | **D(人間による情報登録)** | 自動収集の成立、網羅性の証明として扱わない。公開は §3.4 の確認後 |
-| 代替(許諾が Feed のみの場合) | A のみ + D で詳細を補う | 詳細の分析が浅くなる(INFERENCE) |
-| 補助の候補(MVP では見送り) | B(`kirodotdev/KiroCrew` の Release) | Release Notes の扱いが未確認(PENDING)。Crew のみ |
-| 成立しない場合 | 自動収集は成立しない。D のみ | 事実を明記し、「網羅」を主張しない |
+| **推奨(Kiro 全体)** | **A(Changelog の RSS / Atom)で更新を検知し、詳細が必要なエントリのみ C で取得する** | §2.1(c) ③ の条件が記録され、Registry に記録され、人間が有効化した後 |
+| 並行して成立し得る | **B(`kirodotdev/KiroCrew` の Tag、Release メタデータ、`CHANGELOG.md`)** | **Crew のみ。** Kiro 全体の代わりにならない。Release Notes 本文は条件充足まで使わない |
+| 暫定 | **D(人間による情報登録)** | 利用条件に問題がない範囲に限る。自動収集の成立、網羅性の証明として扱わない。公開は §3.4 の確認後 |
+| 代替(Feed のみ可の場合) | A のみ + D で詳細を補う | 詳細の分析が浅くなる(INFERENCE) |
+| 成立しない場合 | Kiro 全体の自動収集は成立しない。B(Crew)と D のみ | 事実を明記し、「網羅」を主張しない |
 
 ### 5.3 AI-DLC パッケージ
 
 | 区分 | 方式 | 条件 |
 |---|---|---|
-| **推奨** | **B(GitHub REST API: tags、`CHANGELOG.md`、releases)** | `aidlc-git-files` と `aidlc-tags` は ELIGIBLE。`aidlc-releases` は条件充足後。M5 で実装、有効化 |
+| **推奨** | **B(GitHub REST API: tags、`CHANGELOG.md`、Release メタデータ)** | `aidlc-git-files`、`aidlc-tags`、`aidlc-release-meta` は ELIGIBLE。`aidlc-release-notes` の本文は条件充足後。実装は M5(前倒しは §9.3) |
 | 代替 | D(人間による情報登録) | API が使えない場合 |
 | 採用しない | A(`github.com` の Atom)、C(`awslabs.github.io`) | REST API を優先。サイトは条件が未確認(PENDING) |
 
@@ -344,13 +403,14 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 | 規約・ライセンス | `terms_urls` | 適用される規約の URL と、その規約の最終更新日、確認日 | R55 |
 | | `license` | SPDX 識別子または `NONE` / `UNKNOWN`、および適用範囲の説明 | R55 |
 | | `robots_status` | `robots.txt` の確認結果。**参考情報であり、許諾の根拠にしない** | R56 |
-| 許諾 | `automation_permission` | 自動収集の許諾状態: `GRANTED`、`NOT_GRANTED`、`REQUIRES_PERMISSION`、`UNCONFIRMED` | R55、R56 |
-| | `processing_permission` | AI による加工、日英サマリ、分析の許諾状態(同上) | R55、R57 |
-| | `publication_permission` | サマリ、分析、引用の公開の許諾状態(同上) | R54、R57 |
-| | `redistribution_permission` | 原文、画像の再配布の許諾状態(同上)。MVP は原則 `NOT_GRANTED`(転載しない) | R57 |
-| | `permission_evidence` | 許諾の根拠の参照(問い合わせの ID、回答の日付、要点)。**メールの本文や個人情報は Commit しない** | R54、R55 |
-| 公開の条件 | `attribution` | 出典表示の条件(文言、リンクの要否) | R58 |
-| | `quote_policy` | 引用の最大文字数(現行は 200)、画像と全文の可否、`raw_publication`(原文公開の可否) | R57 |
+| 許諾(四つを**独立した項目**として持つ。§6.2) | `automation_permission` | **自動取得**の可否。`state`: `GRANTED`、`NOT_GRANTED`、`CONDITIONAL`、`UNCONFIRMED`、`NOT_APPLICABLE`(手動登録)。`basis`: 下記の「根拠の種類」 | R55、R56 |
+| | `processing_permission` | **AI による加工**(日英サマリ、分析、翻訳の要約)の可否。`state` と `basis` は同上 | R55、R57 |
+| | `publication_permission` | **生成結果の公開**(サマリ、分析、出典つきの短い引用)の可否。同上 | R54、R57 |
+| | `redistribution_permission` | **原文の再配布**(全文、画像、HTML の公開)の可否。同上。**MVP の必須条件ではない**(§6.2 の 5) | R57 |
+| | `permission_basis_kinds` | `basis` の種類: `LICENSE`(ライセンスの明文)、`SERVICE_TERMS`(GitHub API Terms など)、`WRITTEN_PERMISSION`(運営側の明示的な回答)、`HUMAN_DECISION`(人間が不確実性を理解して判断し、記録したもの)、`NO_RESTRICTION_FOUND`(制限を確認できない。INFERENCE として明示)、`NONE`。**`ROBOTS_TXT`、`FEED_EXISTS`、`NON_COMMERCIAL`、`ACCESS_SUCCEEDED` は根拠の種類として存在しない** | R56 |
+| | `permission_evidence` | 各許諾の根拠の参照(問い合わせの ID、回答の日付、要点)。**メールの本文や個人情報は Commit しない** | R54、R55 |
+| 公開の条件 | `attribution` | 出典表示の条件(文言、リンクの要否)。提供元が求める条件と、プロジェクトの方針(常に公式 URL へリンク)を分けて記録 | R58 |
+| プロジェクトの方針(許諾とは別) | `project_policy` | 本プロジェクトが**自主的に**行わない、または制限すること。例: `no_full_reproduction`(全文を転載しない)、`no_full_translation`、`no_image_reproduction`、`no_raw_html_in_public_repo`、`quote_limit`(引用の自主上限と、その単位)。**ライセンスが許していても、方針で制限できる。方針は許諾の根拠にならず、許諾は方針の根拠にならない** | R57 |
 | 制限 | `rate_limit` | 提供元の文書化された制限と、自主上限(1 日あたりの Run 数、1 Run あたりの最大リクエスト数、最小間隔、条件付き GET の使用) | R56 |
 | 判定 | `eligibility_status` | `ELIGIBLE`、`CONDITIONAL`、`PENDING`、`EXCLUDED` | R55 |
 | | `conditions` | `CONDITIONAL` の充足すべき条件の一覧と、充足状態 | R55 |
@@ -366,14 +426,27 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 
 ### 6.2 不変条件(案)
 
-1. `enabled = true` にできるのは、`eligibility_status = ELIGIBLE` で、かつ `automation_permission = GRANTED` で、かつ `reeval_due` が期限内の場合に限る。
+**段階ごとの確認(収集、分析、公開)。** 四つの許諾は互いに推論しない(例: 取得できるから加工できる、加工できるから公開できる、とは扱わない)。各段階の Gate が、その段階に必要な許諾を、実行時に Registry から確認する。
+
+| 段階 | 必要な条件(すべて満たすこと) | 満たさない場合 |
+|---|---|---|
+| 収集 | `enabled = true`、`eligibility_status = ELIGIBLE`、`automation_permission.state = GRANTED`(手動登録は `NOT_APPLICABLE`)、`reeval_due` が期限内、`endpoints` の範囲内 | 取得しない。失敗ではなく「無効」として記録する |
+| 分析(AI による加工) | 上記の収集の条件(または手動登録の入力)に加え、`processing_permission.state = GRANTED` | 分析しない。メタデータのみ保持するか、対象外とする |
+| 公開 | 上記に加え、`publication_permission.state = GRANTED`。公開前の Gate(C-5 の拡張)が、更新の `source_id` ごとに確認する | PR を作らない、または公開対象から外す。人間のレビューに回す |
+| 原文の再配布 | **MVP では確認しない。必須条件にしない。** `redistribution_permission` は記録するが、`project_policy` で転載しない | 該当なし(転載しない) |
+
+不変条件:
+
+1. `enabled = true` にできるのは、`eligibility_status = ELIGIBLE` で、かつ `automation_permission.state = GRANTED`(または `NOT_APPLICABLE`)で、かつ `reeval_due` が期限内の場合に限る。`enabled` は収集の有効化のみを表し、分析と公開の許諾を含まない。
 2. `CONDITIONAL`、`PENDING`、`EXCLUDED` の情報源は、`enabled = false`。条件を満たした場合は、人間が再判定してから ELIGIBLE にする。
 3. `enabled` を `true` にする変更は、人間のレビューを経る(PR のレビューと Merge)。Agent は有効化しない。
-4. `robots_status`、Feed の存在、非商用であることは、`automation_permission` を `GRANTED` にする根拠として記録できない。
-5. `role`(必須・補助)は、`eligibility_status` に影響されない。ただし、必須の情報源が有効でない場合、パッケージは `COMPLETE` にならない(R49)。
-6. `endpoints` にない URL を取得しない。アクセス制限(403、429)を受けた場合は、回避せずに停止し、記録する。
-7. 自主上限(案): 1 日 1 Run、Kiro の Feed は 1 Run あたり RSS または Atom の一方のみ 1 リクエスト(条件付き GET)、新規エントリのページは 1 Run あたりの件数に上限を設ける(許諾の内容による)。GitHub は、認証ありで 1 Run あたり数十リクエスト以内(上限 G4 の十分内側)。
-8. 許諾の根拠(`permission_evidence`)は、要点と日付のみを Commit し、メールの本文、氏名、メールアドレスは Commit しない(R54)。
+4. `basis` に、`robots_status`、Feed の存在、非商用であること、アクセスの成功を使えない(上記の種類にない)。`HUMAN_DECISION` と `NO_RESTRICTION_FOUND` は、人間のレビューを経て、`evidence` に推論であることを明記して記録する。
+5. **`redistribution_permission` は MVP の必須条件にしない。** 原文を再配布しない設計のため、`GRANTED` でなくても、収集、分析、公開は成立する。
+6. **許諾と方針を混同しない。** `redistribution_permission = GRANTED`(例: MIT-0 のリポジトリ)でも、`project_policy` で全文を転載しない。逆に、`project_policy` が転載しないことは、`redistribution_permission` を `NOT_GRANTED` にする根拠にならない。
+7. `role`(必須・補助)は、`eligibility_status` に影響されない。ただし、必須の情報源が有効でない場合、パッケージは `COMPLETE` にならない(R49)。
+8. `endpoints` にない URL を取得しない。アクセス制限(403、429)を受けた場合は、回避せずに停止し、記録する。
+9. 自主上限(案): 1 日 1 Run、Kiro の Feed は 1 Run あたり RSS または Atom の一方のみ 1 リクエスト(条件付き GET)、新規エントリのページは 1 Run あたりの件数に上限を設ける(許諾の内容による)。GitHub は、認証ありで 1 Run あたり数十リクエスト以内(上限 G4 の十分内側)。
+10. 許諾の根拠(`permission_evidence`)は、要点と日付のみを Commit し、メールの本文、氏名、メールアドレスは Commit しない(R54)。
 
 ### 6.3 再評価の周期(R62、案)
 
@@ -389,7 +462,7 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 
 | 要件 | 本書での扱い |
 |---|---|
-| R57 | `quote_policy`、`redistribution_permission` に反映。原文を保存しない(§28)。「サマリが原文の長い連続した表現を含まないこと」の検査は別作業 |
+| R57 | `project_policy` と四つの許諾に反映。原文を保存しない(§28)。**引用の上限(現行スキーマの 200 文字)は、既存の設計上の自主基準であり、法的に安全な上限ではない。** 引用が適法となる条件は、情報源とその利用条件による(U4、U16)。許諾が確認できない情報源では、引用を含めて公開しない設定にできる(§28)。「サマリが原文の長い連続した表現を含まないこと」の検査は別作業 |
 | R58 | `attribution` に反映。表示の設計は M1 の別作業、実装は M4 |
 | R59 | 名称、ロゴ、商標は別作業。Kiro の名称の利用条件は UNKNOWN(U7)。F6 は AWS の商標について述べる |
 | R60、R61 | 本書の対象外 |
@@ -400,70 +473,77 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 
 ### 7.1 問い合わせの必要性
 
-**必要。** 公式情報だけでは、Kiro 公式サイトの自動収集、加工、公開の条件を確定できない(U1〜U6)。送信は人間が行う(本作業では送信していない)。
+**推奨する。** 公式情報だけでは、Kiro 公式サイトの Feed の機械取得、加工、公開の条件を確定できない(U0〜U6)。Kiro Crew、AI-DLC の GitHub 情報源は、問い合わせなしで評価できた。送信は人間が行う(本作業では送信していない)。
 
-### 7.2 窓口の候補
+### 7.2 窓口の整理
 
-| 候補 | URL | 評価 |
-|---|---|---|
-| Kiro のお問い合わせフォーム | `https://pages.awscloud.com/kiro-contact-us.html` | `kiro.dev/support/` からリンクされている(VERIFIED)。ページ上のどの項目(営業向けなど)に対応するリンクかは確認していない(UNKNOWN)。許諾の相談を受け付けるかも不明。**第一候補** |
-| Kiro の Support の連絡先 | `https://support.aws.amazon.com/#/contacts/kiro` | `kiro.dev/support/` からリンクされている(VERIFIED)。サポートの問い合わせの窓口で、許諾の相談に適するかは不明(UNKNOWN) |
-| AWS の Legal | `https://aws.amazon.com/legal/` | フッターの「Legal」(VERIFIED)。連絡先は確認していない(UNKNOWN) |
-| `kirodotdev/Kiro` の Issue | `https://github.com/kirodotdev/Kiro/issues` | 公開の窓口で、バグと機能の提案用。**許諾の相談には使わない**(公開され、第三者が見るため) |
-| Kiro の Discord | - | Community が運営(ページの説明: VERIFIED)。正式な許諾の窓口ではない |
-| AWS の Copyright Agent | `aws.amazon.com/terms/` に記載 | 著作権侵害の通知専用(規約本文: VERIFIED)。**使わない** |
+`https://kiro.dev/support/`(確認日 2026-12-08)に掲載された窓口の用途は、次のとおり(VERIFIED)。**このページに、サイトの内容の利用許諾や、Feed の利用条件を相談する窓口の記載はない。** 窓口の対応表は、ページのリンクのラベルと URL から作成した。
 
-推奨: 第一候補のフォームを使い、回答がない場合は 2 番目の候補へ。回答は、日付、窓口、要点を記録する(個人情報は Commit しない)。
+| ページ上の項目 | リンク先 | ページが示す用途 | 許諾の相談への適否 |
+|---|---|---|---|
+| Billing & account | `https://support.aws.amazon.com/#/contacts/kiro`(ラベル: Billing support) | 契約、クレジット、請求書、税金の問い合わせ | 不適(用途が異なる) |
+| Get help / report a bug | `https://github.com/kirodotdev/Kiro/issues/new/choose` | 不具合の報告。公開の Issue | 不適(公開の窓口。許諾の相談を載せない) |
+| 同上 | AWS Support Center(`console.aws.amazon.com/support`) | AWS Support プランがある場合のケース | 不明(プランの有無による。UNKNOWN) |
+| Kiro Student Program | SheerID の各フォーム、および `https://app.kiro.dev/account/usage?support_form`(ラベル: support form。「Kiro またはプラットフォームの問題は Kiro のサポートチームへ」) | 学生・教員の認証、Kiro やプラットフォームの問題 | 不明(サインインが必要か不明。許諾の相談を受けるか不明。UNKNOWN) |
+| Request a feature | `https://github.com/kirodotdev/Kiro/issues/new?template=feature_request.yml` | 機能の提案。公開 | 不適 |
+| Report a security issue | `https://github.com/kirodotdev/Kiro/security/policy` | 脆弱性の非公開の報告 | 不適 |
+| **Talk to sales / Contact sales** | `https://pages.awscloud.com/kiro-contact-us.html` | 企業、組織への導入、調達、ボリューム価格 | **許諾相談の正式窓口とは判断しない。** 営業向けの用途で、本件を扱うかは不明(UNKNOWN)。他に適切な窓口がない場合に、担当部署への取次ぎを依頼する手段として使えるかは、人間が判断する |
+| Discord | `https://kiro.dev/discord/` | Community が運営。「アカウント、請求、セキュリティの問題には、上記の窓口を使う」と案内 | 正式な許諾の窓口ではない |
+| Office Hours | Discord の `#office-hours`(隔週) | Kiro の製品チームに、ライブで質問し、新しいリリースを聞く | 担当部署を尋ねる(取次ぎ先を確認する)用途には使える可能性がある(INFERENCE)。公開の場のため、許諾の可否や詳細は書かない。正式な許諾を得る手段ではない |
+| フッターの Legal | `https://aws.amazon.com/legal/` | 法的情報のページ | 連絡先を確認していない(UNKNOWN) |
+| AWS の Copyright Agent | `aws.amazon.com/terms/` に記載 | 著作権侵害の通知専用(規約本文: VERIFIED) | **使わない** |
+
+#### 担当部署への取次ぎの順序(案。選択は人間が行う)
+
+1. **Kiro サポートフォーム**(アカウントでアクセスできる場合): 窓口の案内を依頼する(「サイトの内容と Feed の利用条件を、どの担当に確認すればよいか」)。
+2. **Office Hours**: 公開の場で、「Changelog の Feed の利用条件を相談する担当と窓口はどこか」とだけ質問する(取得、公開の詳細や、プロジェクトの計画の詳細は書かない)。
+3. **Contact sales(取次ぎの依頼として)**: 上記で窓口が分からない場合に、本文の冒頭で「営業の問い合わせではなく、適切な担当への転送を依頼したい」と明示する。**回答がない、または不適切と言われる可能性がある**(UNKNOWN)。
+4. 回答を得たら、窓口、日付、要点のみを `permission_evidence` に記録する(個人情報、メール本文は Commit しない)。
 
 ### 7.3 確認すべき事項
 
-1. `kiro.dev` の Site Terms は、Changelog と Blog、Feed に適用されるか。
-2. 推奨される取得方式(公式の API、RSS、Atom)と、Feed の機械取得の許諾の有無。
-3. 自動取得の許諾の条件(User-Agent、頻度、Rate Limit)。
-4. 独自の日英サマリと技術分析の作成(AI の利用を含む)と、GitHub Pages での公開の条件。
-5. 出典表示の方法、短い引用(上限 200 文字)の可否、画像、図の扱い。
-6. 許諾の形式(書面、メール)と、有効期間、取消しの方法。
-7. 「Kiro」の名称、ロゴの、非公式プロジェクトでの扱い。
-8. Changelog の網羅性(Feed が全更新を含むか)。
+1. Changelog と Blog の公式 RSS / Atom を、本プロジェクトが自動で取得してよいか。その場合の推奨される頻度、User-Agent、条件付き GET の扱い。
+2. 公式情報をもとに、独自の日英サマリと技術分析(AI の支援を含む)を作成し、GitHub Pages で公開してよいか。その条件。
+3. 出典の表示方法。引用してよい範囲と条件(固定の文字数を前提にせず、運営側の基準を確認する)。
+4. 個別ページの取得が必要な場合の条件。
+5. 許諾の形式、有効期間、取消しの方法、連絡先。
+6. 「Kiro」の名称とロゴの、非公式プロジェクトでの扱い。
+7. Feed が、公式の全更新を網羅するか。
 
-### 7.4 問い合わせ文案(英語)
+### 7.4 問い合わせ文案(英語、簡潔版)
 
-> Subject: Request for guidance on using Kiro's official Changelog feed for a non-commercial community project
+> Subject: Question about using Kiro's official Changelog RSS feed in a non-commercial community project
 >
-> Hello Kiro team,
+> Hello,
 >
-> I am an individual developer and I run a small, non-commercial, open-source project called Agentic Dev Pulse (https://github.com/nobu-13/agentic-dev-pulse). It is an independent community project, not affiliated with or endorsed by AWS or Kiro. Its goal is to help developers understand and adopt Kiro and AI-DLC by tracking official updates and providing short summaries and technical notes in English and Japanese.
+> I am an individual developer running Agentic Dev Pulse, a non-commercial, open-source community project (https://github.com/nobu-13/agentic-dev-pulse). It is independent and not affiliated with or endorsed by AWS or Kiro. It aims to help developers understand Kiro and AI-DLC by publishing short English and Japanese summaries and technical notes on GitHub Pages.
 >
-> Before enabling any automated collection, I would like to confirm what is permitted. The AWS Site Terms linked in the Kiro site footer (https://aws.amazon.com/terms/) say that the general license does not include data mining, robots, or similar data gathering and extraction tools, and that other uses require express written consent. I do not want to assume that the existence of robots.txt rules or the RSS/Atom feeds grants permission, so I am asking directly.
+> I would like to fetch Kiro's official Changelog RSS feed (https://kiro.dev/changelog/feed.rss) once a day. The feed states that it is subject to the AWS Site Terms, and I could not tell from the terms whether this kind of automated retrieval is covered, so I am asking before enabling anything. Nothing is enabled now.
 >
 > What I plan to do:
-> - Publish the results on GitHub Pages (a public, ad-free site).
-> - Link to the original official page for every item. I will not republish full articles, translate full articles, copy images or diagrams, or store the original HTML in a public repository.
-> - Write my own short English and Japanese summaries and technical analysis. I may use AI tools to help draft these, with human review, and I will label AI-generated content and clearly separate facts from inference.
-> - Check for updates at low frequency, for example once a day, using conditional requests (ETag / Last-Modified), with a descriptive User-Agent that identifies the project and a contact link.
+> - Fetch the feed once a day with conditional requests (ETag / Last-Modified) and a User-Agent that identifies the project and a contact URL.
+> - Write my own English and Japanese summaries and technical analysis, with AI assistance and human review, labeled as AI-assisted.
+> - Link to the official page for every item.
+> - Not republish full articles, not translate full articles, and not copy images or diagrams.
 >
-> My questions:
-> 1. Is there a recommended official API, RSS, or Atom feed, or another recommended method, for tracking Kiro updates (Changelog, Blog)? The Changelog and Blog feeds state that they are subject to the AWS Site Terms.
-> 2. May I fetch the official Changelog feed (https://kiro.dev/changelog/feed.rss or feed.atom) automatically at the frequency above? If so, may I also fetch individual Changelog entry pages when a new entry appears, and under what limits (frequency, request count, User-Agent)?
-> 3. Under what conditions may I publish original summaries and analysis based on this information, including short quotations (I plan to limit them to 200 characters, each with a link to the source)?
-> 4. What attribution wording do you require? Are there any restrictions on mentioning the names "Kiro" and "AI-DLC" in the project description, and should I avoid using official logos?
-> 5. If automated collection is not permitted, is manual curation (a person reading the official pages and writing original summaries with links) acceptable for public posting?
-> 6. Whom should I contact in the future if my use changes, and how should I handle a withdrawal of permission?
->
-> I would appreciate any guidance, even a pointer to the right team. I will keep all automated collection disabled until I hear back. If you would like me to remove or change anything, please tell me and I will act promptly.
+> Questions:
+> 1. Is automated daily retrieval of the Changelog RSS feed acceptable? If not, is there a recommended feed, API, or method?
+> 2. What conditions apply to publishing original summaries and analysis based on it (attribution wording, quotation limits, use of the names "Kiro" and "AI-DLC")?
+> 3. Do you recommend a different fetch frequency or User-Agent format?
+> 4. If this is not the right channel, could you point me to the right team?
 >
 > Thank you for your time.
 >
-> [Name]
-> [Contact email]
-> Project: https://github.com/nobu-13/agentic-dev-pulse
-> Planned site: [GitHub Pages URL, once decided]
+> [Name] / [Contact email]
+> https://github.com/nobu-13/agentic-dev-pulse
+
+Office Hours 用の短い質問(案): "Who is the right contact for questions about using the Kiro Changelog RSS feed in a non-commercial community project (automated daily fetch, original summaries with links)? Which channel should I use?"
 
 注意:
 
-- `[Name]`、`[Contact email]`、サイトの URL は、送信者(人間)が埋める。
-- 頻度(1 日 1 回)は案であり、変更してよい。
-- この文案は Kiro 向けである。AI-DLC は MIT-0 のリポジトリのため、同様の許諾の確認は不要と考える(INFERENCE)。`aidlc-releases` の条件(§2.4)を満たすために、awslabs に Release Notes の扱いを確認する場合は、別の文案を作る(本作業では作成しない)。
+- `[Name]`、`[Contact email]` は送信者(人間)が埋める。公開の場には、メールアドレスを書かない。
+- 頻度(1 日 1 回)は案であり、変更してよい。引用の上限は、文案では固定していない(運営側の基準を確認する)。
+- この文案は Kiro 向けである。AI-DLC と Kiro Crew は、リポジトリのライセンスと GitHub の API 規約で評価できた。Release Notes の本文の扱い(§2.4、§2.5)を、リポジトリの管理者に確認する場合は、別の文案を作る(本作業では作成しない)。
 
 ---
 
@@ -471,17 +551,20 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 
 | # | 事項 | 状況 | 影響 |
 |---|---|---|---|
-| U1〜U9 | Kiro の Site Terms の適用範囲、Feed の機械取得、ライセンス、公開条件、窓口、Rate Limit、名称、Feed の網羅性、Docs の Feed | §2.1(d) | Kiro パッケージの成立 |
-| U10 | AI-DLC の Release Notes の本文が MIT-0 の対象か(AJ3) | 明記なし | `aidlc-releases` の状態 |
+| U0〜U9 | 個別許諾が法的に必須か、Site Terms の適用範囲、Feed の機械取得、ライセンス、公開条件、窓口、Rate Limit、名称、Feed の網羅性、Docs の Feed | §2.1(d) | Kiro 公式サイトの自動収集の成立 |
+| U10 | AI-DLC の Release Notes の本文が MIT-0 の対象か(AJ3) | 明記なし | `aidlc-release-notes` の状態(メタデータは影響なし) |
 | U11 | `CHANGELOG.md` が正式版の全件を網羅するか | 未検証 | `aidlc-git-files` を必須にする条件 |
 | U12 | `awslabs.github.io/aidlc-workflows/` の利用条件 | サンドボックスで取得できず(403) | `aidlc-pages`(PENDING) |
 | U13 | Kiro Web の Scheduled Task から GitHub REST API を呼ぶ認証経路と権限の範囲 | REPORTED(07A の未決事項) | M2、M3、M5 |
 | U14 | Kiro の Changelog の更新頻度と、Feed の 25 件の期間 | 未測定 | 手動登録の作業量、Source Inventory(R53) |
-| U15 | `kirodotdev/KiroCrew` の Release Notes の本文のライセンス上の扱い | 未確認 | 補助情報源の候補 |
+| U15 | `kirodotdev/KiroCrew` の Release Notes の本文のライセンス上の扱い | 未確認 | `kiro-crew-release-notes` の状態(他の Crew の情報源は影響なし) |
+| U18 | `kirodotdev/KiroCrew` の `docs/` のファイルごとのライセンス、`CHANGELOG.md` の網羅性(最新の項目が正式版の最新と一致しない)、Release が 100 件を超えるか | 未確認 | `kiro-crew-git-files` の対象パスの確定(M3 の設計時) |
+| U19 | Kiro IDE、CLI、Web の変更を公開する公式の GitHub Release の有無(`kirodotdev` の全リポジトリの網羅確認はしていない) | 未確認 | Kiro 全体の収集の代替経路 |
+| U20 | サポートフォーム(`app.kiro.dev/account/usage?support_form`)のサインイン要否と、許諾の相談の可否。Contact sales が取次ぎに応じるか | 未確認 | 問い合わせの窓口の選択 |
 | U16 | 著作権と引用の適用条件(日本、各国)の法的な判断 | 未判断。人間(必要なら専門家)による判断 | 引用と公開の設計 |
 | U17 | GitHub の `robots.txt` と、`github.com` の Atom の利用条件 | 未確認(採用しないため) | なし |
 
-**ブロッカー:** Kiro の自動収集は、個別許諾(§7)の結果待ち。AI-DLC の収集は、M5 まで有効化しないため、現時点のブロッカーではない。
+**ブロッカー:** Kiro 公式サイトの自動収集の有効化は、§2.1(c) ③ の条件(運営側の回答、または人間の判断の記録)待ち。**これは Kiro 公式サイトの有効化だけのブロッカーであり、Phase 1 全体を止める理由にならない**(§9.3)。AI-DLC と Kiro Crew の GitHub 情報源は、このブロッカーの影響を受けない。
 
 ---
 
@@ -489,15 +572,19 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 
 ### 9.1 M1-WP2(要件・基本設計)
 
-- Kiro の自動収集が未成立であることを、前提として要件に入れる。「Kiro の収集は、許諾の取得後に有効化する」と「手動登録の入口を、正式な入力経路として設計する」を、両方満たす構成にする。
+- Kiro 公式サイトの自動収集が未成立であることを、前提として要件に入れる。「Kiro の収集は、§2.1(c) ③ の条件が記録された後に有効化する」と「手動登録の入口を、正式な入力経路として設計する」を、両方満たす構成にする。
+- 収集、分析、公開の各段階で、四つの許諾(§6.2)を別々に確認する Gate を、基本設計に含める。
+- Kiro パッケージの範囲(Kiro 全体か、Kiro Crew のみか)の表示を、要件に含める(§2.5)。
 - パッケージの状態(`COMPLETE`、`COLLECTION_PARTIAL`、`COLLECTION_FAILED`、R49)に、「必須の情報源が未有効」の扱いを定義する必要がある。
 - AI-DLC のプレリリース(毎日出る)の扱い(正式版のみ、またはすべて)を決める(§4.3)。
-- 手動登録の公開条件(§3.4)について、人間の判断(許諾待ち、またはリスクの受理)の手順を定義する。
-- R53 の指標(網羅率の分母)は、手動登録の場合、公式の更新を独自に列挙する手段がないため、定義できない。Feed の許諾が得られた場合のみ、分母(Source Inventory)を定義できる。
+- 手動登録の公開条件(§3.4)について、人間の判断(運営側の回答待ち、またはリスクの受理)の手順を定義する。
+- R53 の指標(網羅率の分母)は、手動登録の場合、公式の更新を独自に列挙する手段がないため、定義できない。Feed の有効化条件が記録された場合のみ、分母(Source Inventory)を定義できる。
 
 ### 9.2 M1-WP3(スキーマと契約)
 
 - §6 の管理項目を、`sources.json` のスキーマ案に落とす。`eligibility_status` と `enabled` と `role` と `mvp_adoption` を、別の項目として持つ。
+- 四つの許諾(自動取得、AI による加工、生成結果の公開、原文の再配布)を、それぞれ `state` と `basis` を持つ独立した項目にする。`project_policy`(自主方針)は、許諾とは別の項目にする。
+- 同じリポジトリでも、Tag、Release メタデータ、文書、Release Notes 本文を、別の `source_id` として登録できるようにする(§2.4、§2.5)。
 - `enabled` の不変条件(§6.2)を、検証(Gate)で機械的に確認できるようにする案を検討する。
 - `permission_evidence` に、個人情報を含めない規則を入れる。
 - 更新レコードに、情報源が手動登録か自動収集かを示す項目の要否を検討する(R58 の透明性)。
@@ -507,11 +594,26 @@ R54、R55〜R62 を考慮した管理項目の案。**スキーマ(JSON Schema)�
 | マイルストーン | 影響 |
 |---|---|
 | M2 | 共通基盤の Adapter は、GitHub REST(`aidlc`)と手動登録の入口を優先する。Feed の Adapter は、許諾の前に作り込まない(YAGNI)。作る場合は、合成データのみでテストし、`enabled = false` を維持する |
-| M3 | 「実データによる最初の統合検証」は、Kiro の自動収集が許諾待ちの場合、成立しない。選択肢(**人間が判断**): (1) 許諾を待つ、(2) 手動登録の Kiro のデータで検証する(収集の検証にはならない)、(3) AI-DLC の GitHub REST を前倒しして、収集から PR 作成までの通しを検証する(M5 の一部を前倒し) |
-| M4 | 出典表示、AI 生成の表示、非公式の明示は、各情報源の `attribution` と `quote_policy` に従う |
-| M5 | `aidlc-git-files` と `aidlc-tags` を有効化できる。`aidlc-releases` は条件充足後 |
+| M3 | 「実データによる最初の統合検証」の対象は、§9.3.2 の選択肢から人間が決める |
+| M4 | 出典表示、AI 生成の表示、非公式の明示は、各情報源の `attribution` と `project_policy` に従う |
+| M5 | `aidlc-git-files`、`aidlc-tags`、`aidlc-release-meta` を有効化できる。`aidlc-release-notes` は条件充足後 |
 | M6 | Scheduled Task の設定の前に、情報源ごとの `enabled` の状態を人間が確認する |
 | M7 | 許諾の再評価(R62)の運用を開始する |
+
+#### 9.3.1 Kiro 公式サイトの確認待ちで Phase 1 全体を止めない方針
+
+Kiro 公式サイトの有効化は、確認が済むまで行わない。**ただし、Phase 1 の他の作業(M1-WP2 以降、M2 の共通基盤、M3 の実データ検証、M4)は、この確認を待たずに進められる**(INFERENCE)。理由は、ELIGIBLE の情報源(AI-DLC、Kiro Crew の GitHub)があり、共通基盤は情報源に依存しない設計(`operational-design.md` §4)であるため。問い合わせの回答は、Registry の更新(再判定)として取り込む。
+
+#### 9.3.2 選択肢の評価(ロードマップの最終決定は人間が行う)
+
+| 選択肢 | 条件 | 内容 | 利点 | 注意 |
+|---|---|---|---|---|
+| **A. 当初のロードマップを維持** | Kiro 公式 RSS を利用できる(§2.1(c) ③ の条件が記録される) | M3 で Kiro の Feed を使った通しを行い、M5 で AI-DLC | 計画どおり。Kiro 全体を扱える | 回答の時期が M3 の開始に間に合うかが不明(U5)。間に合わない場合は B〜D |
+| **B. Kiro Crew の GitHub 情報源を M3 の対象として先行** | `kiro-crew-git-tags`、`kiro-crew-release-meta`、`kiro-crew-git-files` が ELIGIBLE と確定(人間のレビュー) | M3 の「実データによる最初の統合検証」を、Kiro パッケージ(範囲: **Kiro Crew のみ**)で行う | Kiro パッケージの実データの通しを、確認待ちなしで始められる。M3 の設計(Kiro の Adapter、パッケージ設定)を検証できる | **Kiro IDE、CLI、Web 全体の収集ではない。** パッケージの範囲を明示する。Crew 固有の Parser が、Feed の Adapter の検証にならない。`CHANGELOG.md` の網羅性と Release の件数に注意(U18)。Release は rc が多く、更新の件数と PR の数に影響する |
+| **C. Kiro の情報源が成立しない場合、AI-DLC の実データ統合検証を M3 へ前倒し** | Kiro の Feed が成立せず、B も採用しない | M5 の AI-DLC の GitHub Adapter とパッケージ設定のうち、通しに必要な最小限を M3 に前倒しする | 実データの通し(収集、分析、Gate、PR)を確実に検証できる。パッケージ拡張方式(`operational-design.md` §4)の確認が早まる | M5 の範囲の一部が前倒しになる。Kiro パッケージの検証は後ろにずれる。プレリリースが毎日出るため、対象(正式版のみか)を決める必要がある(§4.3) |
+| **D. 手動登録を暫定経路とする** | 利用条件に問題がない範囲(§3.4) | 人間が Kiro の更新を登録する入口を、正式な入力経路として設計し、A〜C と併用する | 確認待ちでも、Kiro の情報を扱える | **自動収集の成立、網羅性の証明にならない。** 公開は §3.4 の確認後。R53 の分母を定義できない。人間の作業負担が高い |
+
+組合せの例(INFERENCE): A が間に合うなら A。間に合わない場合は、C を基本に、B と D を併用する。M3 の対象を一つに絞る必要はなく、M3 の対象に AI-DLC と Kiro Crew の両方を含める案もある。いずれも人間が決める。
 
 ### 9.4 Phase 0 の既存 PoC との関係
 
