@@ -1,0 +1,57 @@
+# POC-07C-2-R1 R18 reproduction: does publication_decision allow publication for Validation Results that were
+# never produced by an executed verifier? Artificial data only. No file is written by this script.
+# Run from the repository root:  PYTHONDONTWRITEBYTECODE=1 python3 docs/evidence/phase-0/poc-07c/r18-reproduction.py.txt
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.getcwd(), "scripts", "poc-07c"))
+import integrity as I  # noqa: E402
+
+RUN_ID = "20261208T000000Z-0a1b2c3d"
+BASE = "8523e8487535314f3d36ecbf9ab9e1c8008cc322"
+HEAD = "b" * 40
+NOW = datetime(2026, 12, 8, 0, 10, 0, tzinfo=timezone.utc)
+with open("scripts/poc-07c/contract/integrity-contract.poc.json", "rb") as f:
+    CB = f.read()
+CTX = I.make_ctx(CB, RUN_ID, BASE, NOW)
+ART = I.synthetic(CTX)
+D = I.dumps
+
+
+def decide(label, data):
+    r = I.publication_decision(data, CTX)
+    print(json.dumps({"case": label, "return": list(r)}, ensure_ascii=False))
+    ev = getattr(I, "evaluate_result", None)
+    if ev is not None:
+        print(json.dumps({"case": label, "evaluate_result": ev(data, CTX)}, ensure_ascii=False, sort_keys=True))
+    return r[0]
+
+
+allowed = []
+print("# A. catalogue (synthetic, nothing executed) records, structurally valid")
+for st in I.STAGES:
+    m = None if st == "S1" else ART["manifest_bytes"]
+    h = HEAD if st in ("S4", "S5", "S6", "S7") else None
+    v = I.build_validation_result(st, I.catalog_checks(st), CTX, manifest_bytes=m, head_commit_sha=h)
+    allowed.append(decide("A.%s catalogue record, no check executed" % st, D(v)))
+print("# B. record whose manifest hash/size do not belong to the real Manifest")
+for st in ("S2", "S7"):
+    h = HEAD if st == "S7" else None
+    v = I.build_validation_result(st, I.catalog_checks(st), CTX, manifest_bytes=b"some other manifest\n", head_commit_sha=h)
+    allowed.append(decide("B.%s manifest hash differs from the real Manifest" % st, D(v)))
+print("# C. self-declared executor github_actions on an unexecuted S7 record")
+v = I.build_validation_result("S7", I.catalog_checks("S7"), CTX, manifest_bytes=ART["manifest_bytes"], head_commit_sha=HEAD, executor="github_actions")
+allowed.append(decide("C.S7 executor=github_actions (self-declared)", D(v)))
+print("# D. real S1/S2 check results (checks really executed in this process)")
+r1 = I.check_s1(ART["evidence_bytes"], CTX)
+allowed.append(decide("D.S1 real report", D(I.build_validation_result("S1", r1.checks(I.required_checks("S1")), CTX))))
+r2 = I.check_s2(ART["evidence_bytes"], ART["manifest_bytes"], ART["local_files"], CTX)
+allowed.append(decide("D.S2 real report", D(I.build_validation_result("S2", r2.checks(I.required_checks("S2")), CTX, manifest_bytes=ART["manifest_bytes"]))))
+print("# E. reference: records that must stay refused")
+bad = I.catalog_checks("S1", "FAILED")
+allowed.append(decide("E.S1 all FAILED", D(I.build_validation_result("S1", bad, CTX))))
+allowed.append(decide("E.garbage bytes", b"not json"))
+print(json.dumps({"summary": {"inputs": len(allowed), "allowed_true": sum(1 for a in allowed if a), "allowed_false": sum(1 for a in allowed if not a)}}))

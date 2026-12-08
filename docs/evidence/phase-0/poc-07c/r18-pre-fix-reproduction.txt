@@ -1,0 +1,25 @@
+# R18 reproduction BEFORE the fix (publication_decision as of POC-07C-2)
+date_utc: 2026-12-08T04:16:09Z
+implementation sha256: strict.py=af1e55b3f9e38a34d012a21188fd5e2fb8a492c1765daa9ad9b473554d02f942 integrity.py=e444fe8c41325d1878859023e36b920e320b056d9b3041e0bdbefe80adb4f6a4
+command: PYTHONDONTWRITEBYTECODE=1 python3 docs/evidence/phase-0/poc-07c/r18-reproduction.py.txt
+-----
+# A. catalogue (synthetic, nothing executed) records, structurally valid
+{"case": "A.S1 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S2 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S3 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S4 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S5 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S6 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "A.S7 catalogue record, no check executed", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+# B. record whose manifest hash/size do not belong to the real Manifest
+{"case": "B.S2 manifest hash differs from the real Manifest", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "B.S7 manifest hash differs from the real Manifest", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+# C. self-declared executor github_actions on an unexecuted S7 record
+{"case": "C.S7 executor=github_actions (self-declared)", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+# D. real S1/S2 check results (checks really executed in this process)
+{"case": "D.S1 real report", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+{"case": "D.S2 real report", "return": [true, "publish.allowed", "integrity PASSED; authenticity NOT_PROVEN"]}
+# E. reference: records that must stay refused
+{"case": "E.S1 all FAILED", "return": [false, "publish.integrity_failed", "integrity FAILED: not publishable"]}
+{"case": "E.garbage bytes", "return": [false, "publish.invalid_result", "invalid validation result: ['json.invalid']"]}
+{"summary": {"inputs": 14, "allowed_true": 12, "allowed_false": 2}}
