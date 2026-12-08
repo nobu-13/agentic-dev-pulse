@@ -2,6 +2,30 @@
 
 Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing is published. No Pages, Discussions or Scheduled Task is enabled.
 
+## From collection to the published page (who does what)
+
+Merge equals publication: the delivery Pull Request carries the exact files that land on `main`. Nothing else generates `data/site-data/`.
+
+| # | Step | Command and actor | Output |
+|---|---|---|---|
+| 1 | Collect | `adp.cli plan --repo <o/n>` (Scheduled Task agent, read only) | `plan.json`; remote `main`, open PRs and branches are read, a read failure stops the run |
+| 2 | Agentic analysis | `analyze-prepare --repo`, the Kiro agent writes `analysis-output/<id>.json`, `analyze-ingest --repo` | validated records under `<out>/run/updates/` (REVIEW_REQUIRED, AGENT_INFERENCE), preview `site-data/` |
+| 3 | Quality Gate | inside `analyze-ingest`; `deliver` runs it again over the same records | PASS or REVIEW continues, BLOCK stops |
+| 4 | PR delivery | `adp.cli deliver --repo <o/n>` (dry run) or `--execute` with `ADP_ENABLE_REMOTE_WRITES=1` (only after a human enabled it) | branch `adp/<id>/<hash8>` and one PR with three files: `data/updates/<id>/<hash8>/data.json`, `data/site-data/updates/<id>.json`, `data/site-data/index.json` (main's index plus this item). Draft state: `preview_not_published` true, `published` false, no `human_review` |
+| 5 | Human review in the PR | the reviewer edits the branch (below), then runs `publish-check` on it | the marker with the digests, written by the reviewer only |
+| 6 | Merge | a human, under branch protection | `main` holds the reviewed `data/` |
+| 7 | Deploy | `deploy-pages.yml` (manual, `ADP_PAGES_DEPLOY_ENABLED`), `publish-check` then `npm run build` with `ADP_REQUIRE_PUBLISHED=1` | GitHub Pages (human action, not enabled) |
+| 8 | UI | Astro site reads `../data/site-data` | ja/en, filters, detail with FACT, INFERENCE, UNKNOWN |
+
+Reviewer edits in the PR branch (edit the same record in both places, `publish-check` rejects a difference with `RECORD_STORE_MISMATCH`):
+
+1. `data/updates/<id>/<hash8>/data.json` and the `record` in `data/site-data/updates/<id>.json`: `review_status` `PUBLISHED`, plus `approval` (`approved_by`, `approved_at`, `approval_ref`) and `publication` (`published_at`, `deployment_ref`), as the schema requires.
+2. Detail: `labels.preview_not_published` false. Index: `published` true and `preview_not_published` false (first publication), the item `review_status` `PUBLISHED`.
+3. Add the same `human_review` marker to the index item and the detail (digests below, computed after the last edit).
+4. `PYTHONPATH=src python3 -m adp.cli publish-check` on the PR branch must print PASSED. Merging a PR that skips these steps publishes nothing: `publish-check` fails closed and the deploy workflow stops before the build.
+
+Tests: `tests/adp/test_adp_delivery_run.py` (`test_pr_content_becomes_publishable_only_after_the_human_edits_it`, the payload has no marker, a later edit is refused). Known gaps: no helper command writes the reviewer edits (they are manual on purpose; a helper that takes the reviewer name from the human is a possible follow-up); two open delivery PRs both change `index.json` and the second one conflicts when the first is merged (re-run after the merge); the real GitHub PR path has only run against fake remotes (NOT_EXECUTED).
+
 ## Rule
 
 The repository `data/` directory on `main` is the only canonical published source. Its site data lives in `data/site-data/` (`adp-site-data/v1`). Validation output, run directories and everything under `docs/evidence/` are never published. The site build default (`docs/evidence/.../site-data`) is a preview for local work only.

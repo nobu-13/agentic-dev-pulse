@@ -6,7 +6,7 @@ Status: NOT_EXECUTED in this environment. One bounded attempt, `npx playwright i
 
 1. `cd site && npm ci`
 2. `npm i --no-save @playwright/test && npx playwright install chromium` (no change to `package.json`).
-3. Build against local preview data: `ASTRO_TELEMETRY_DISABLED=1 npm run build` (default input is the evidence preview data; the detail path `updates/aidlc-release-v2.11.5/` must exist in it, otherwise change `PAGES` in the test).
+3. Build against local preview data: `ADP_SITE_DATA=../docs/evidence/phase-1/operational-readiness/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run build` (without `ADP_SITE_DATA` the default input is an older evidence preview; the detail path `updates/aidlc-release-v2.11.5/` must exist in it, otherwise change `PAGES` in the test).
 4. `npm run preview` in one terminal (serves `http://localhost:4321/`).
 5. In another terminal: `ADP_BASE_URL=http://localhost:4321/ npx playwright test tests/browser/viewports.playwright.mjs`.
 
@@ -24,16 +24,30 @@ Record the outcome as VERIFIED with date, browser version and commit SHA, or lea
 
 ## Acceptance check on your own machine (pre-acceptance, minimal)
 
-Use the final analysis preview data (two AI-DLC records, `local_dry_run` true, not published): `docs/evidence/phase-1/pre-acceptance/aidlc-final/site-data`. The default data (`functional/aidlc-agentic/site-data`) is the older prompt v1 analysis. No Chromium download is needed for the manual steps: any desktop browser with a responsive-design mode works. The Playwright file above is optional.
+Use the latest fact-checked analysis preview data (two AI-DLC records, `local_dry_run` true, not published): `docs/evidence/phase-1/operational-readiness/aidlc-final/site-data` (the pre-acceptance preview and the default `m3` data are older history). No Chromium download is needed for the manual steps: any desktop browser with a responsive-design mode works. The Playwright file above is optional.
 
 1. Start the site (`cd site && npm ci`):
-   `ADP_SITE_DATA=../docs/evidence/phase-1/pre-acceptance/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run dev` (opens `http://localhost:4321/`). Or `npm run build` then `npm run preview` for the built output. Do not expose the dev server to a network.
+   `ADP_SITE_DATA=../docs/evidence/phase-1/operational-readiness/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run dev` (opens `http://localhost:4321/`). Or `npm run build` then `npm run preview` for the built output. Do not expose the dev server to a network.
 2. Widths: open the home page and a detail page (`/updates/aidlc-release-v2.11.5/`) at 360, 375, 768 and 1440 px. Pass: no horizontal scroll, text readable, header and filters usable.
 3. Filters: on the home page filter by package and by analysis state; the list narrows and the filter can be cleared. (Two records only, both analyzed.)
-4. ja/en: switch language on the home page and on a detail page. The page stays the same and the labels and claims change language. Pick 3 claims and compare ja and en meaning (the full list is in `aidlc-final/review-table.md`).
+4. ja/en: switch language on the home page and on a detail page. The page stays the same and the labels and claims change language. Pick 3 claims and compare ja and en meaning (the full list is in `docs/evidence/phase-1/operational-readiness/aidlc-final/review-table.md`).
 5. Article detail: title, version, release status, link to the upstream release, the preview banner ("not published"), the AI label (model UNKNOWN, facts not human verified).
 6. Technical analysis: each claim shows FACT, INFERENCE or UNKNOWN as text, not only by colour. Evidence quotes are short. AWS developer impact items show their class (CONTEXTUAL_IMPACT) with assumed context, conditions and unverified items. Coverage shows lines read (v2.11.4: 104 to 246) and no unread range.
 7. Related items: links on the detail page open an existing page (this data has two records, so check that the link to the other version works).
-8. Publication boundary: the site shows the "preview, not published" banner. From the repository root run `PYTHONPATH=src python3 -m adp.cli publish-check`. Expected: `REJECTED NO_PUBLISHED_INDEX` and exit 1 (nothing is published, `data/site-data` does not exist). Also confirm `ADP_REQUIRE_PUBLISHED=1 npm run build` refuses to build with this data.
+8. Publication boundary: the site shows the "preview, not published" banner. From the repository root run `PYTHONPATH=src python3 -m adp.cli publish-check`. Expected: `REJECTED NO_PUBLISHED_INDEX` and exit 1 (nothing is published, `data/site-data` does not exist). Also confirm `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../docs/evidence/phase-1/operational-readiness/aidlc-final/site-data npm run build` refuses to build (the message names the preview marker and the missing `human_review` marker).
 
 Record the result per step with date, browser and version, and the commit SHA. Leave a step NOT_EXECUTED if you did not run it. This file does not record any approval.
+
+## Preview procedure with the latest AI-DLC analysis: result of the agent's run (2026-12-09)
+
+Commands (from `site/`, `ASTRO_TELEMETRY_DISABLED=1`), against `docs/evidence/phase-1/operational-readiness/aidlc-final/site-data`:
+
+| Check | Result | Label |
+|---|---|---|
+| `ADP_SITE_DATA=<preview> npm run build` | 12 pages built (home, about, privacy, corrections, two detail pages, each in en and ja) | VERIFIED |
+| `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=<preview> npm run build` | refused: detail is marked preview, detail has no human_review marker | VERIFIED |
+| `ADP_REQUIRE_PUBLISHED=1 npm run build` (reads `../data/site-data`, which does not exist yet) | refused | VERIFIED |
+| Built HTML check (grep of `dist/`): ja home and detail exist, home lists both releases, filter controls present, detail shows FACT, INFERENCE and UNKNOWN as text, link to `github.com/awslabs/aidlc-workflows`, link to the other release, preview banner, `viewport` meta, giscus block present but `data-giscus="disabled"` with no giscus script | all present | VERIFIED (static markup only) |
+| Layout at 360, 375, 768, 1440 px; filter, ja/en switch and mobile readability as a user sees them | Chromium unavailable, no download was retried | NOT_EXECUTED |
+
+Human steps for the NOT_EXECUTED row are the "Acceptance check on your own machine" section above. giscus, Discussions and Pages stay disabled (`site/src/config/community.ts`).
