@@ -45,18 +45,26 @@ def _changelog(col, cfg):
 
 def load_published(data_dir):
     """Reads published records (data/updates/<update_id>/<hash8>/data.json) into {update_id: {content_sha256, canonical_key}}.
-    A missing directory means nothing is published yet. When several versions exist the lexically last hash wins
-    only if no newer marker exists, so callers with content updates should keep one version per update_id."""
+    With several versions per update_id the current one is the head of the supersedes chain: the version whose
+    content_sha256 no other version supersedes. An ambiguous or broken chain raises ValueError (fail closed)."""
     out = {}
     root = os.path.join(data_dir, "updates")
     if not os.path.isdir(root):
         return out
     for uid in sorted(os.listdir(root)):
+        versions = []
         for h in sorted(os.listdir(os.path.join(root, uid))):
             f = os.path.join(root, uid, h, "data.json")
             if os.path.isfile(f) and not os.path.islink(f):
-                r = json.load(open(f, encoding="utf-8"))
-                out[uid] = {"content_sha256": r["content_sha256"], "canonical_key": r.get("canonical_key")}
+                with open(f, encoding="utf-8") as fh:
+                    versions.append(json.load(fh))
+        if not versions:
+            continue
+        superseded = {v.get("supersedes_content_sha256") for v in versions}
+        heads = [v for v in versions if v["content_sha256"] not in superseded]
+        if len(heads) != 1:
+            raise ValueError("published versions of %s do not form one supersedes chain" % uid)
+        out[uid] = {"content_sha256": heads[0]["content_sha256"], "canonical_key": heads[0].get("canonical_key")}
     return out
 
 

@@ -38,8 +38,14 @@ def main(argv=None):
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
         target = "REAL_REMOTE_READ_ONLY:" + a.repo
     published = PL.load_published(a.data_dir)
-    s = PL.run_package(reg, cfg, gate_cfg, PL.github_adapters(reg, a.package, client), now, a.out, remote=remote,
-                       published=published, overrides=overrides, delivery_target=target)
+    try:
+        s = PL.run_package(reg, cfg, gate_cfg, PL.github_adapters(reg, a.package, client), now, a.out, remote=remote,
+                           published=published, overrides=overrides, delivery_target=target)
+    except D.DeliveryError as e:
+        # Fails closed: no run-summary.json is written, so the non-zero exit is the failure signal.
+        print("package=%s state=FAILED reason_code=%s (remote read failed, no summary written)" % (a.package, e.code),
+              file=sys.stderr)
+        return 2
     print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
         s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
     return 0

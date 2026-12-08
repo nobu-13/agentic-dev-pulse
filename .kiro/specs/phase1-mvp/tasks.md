@@ -89,7 +89,13 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | T6.5 | Managed tests: NO_UPDATES, failure, partial failure, duplicate rerun | T2.5, T2.8 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`tests/adp/test_adp_managed.py`, synthetic data) | Run with synthetic data, labelled `synthetic` | pytest |
 | T6.6 | Register Scheduled Task | T6.4 | BLOCKED_ON_HUMAN | After the Ruleset recheck; agents do not register | Human |
 | T6.7 | Enable Discussions and giscus | T6.3 | BLOCKED_ON_HUMAN | Human action | Human |
-| T6.8 | Final report with VERIFIED, REPORTED, INFERENCE, UNKNOWN | all | NOT_STARTED | `docs/design/phase-1/final-report.md` | Doc |
+| T6.8 | Final report with VERIFIED, REPORTED, INFERENCE, UNKNOWN | all | IMPLEMENTED_PENDING_HUMAN_REVIEW | `docs/design/phase-1/final-report.md` | Doc |
+
+## Review follow-up round 2 (semantic review 2026-12-08-144738)
+
+- `load_published` picks the head of the supersedes chain per `update_id` and raises `ValueError` when the chain is not unique (fail closed). Tested with two hash directories.
+- The CLI maps `DeliveryError` from remote reads to exit code 2 with a stderr message. No `run-summary.json` is written on that path, so the non-zero exit is the failure signal. Not changed: writing a failed summary, because the run has no collected state to summarize at that point.
+- T4.6 human note: the deploy guard keys on `preview_not_published` in the index. The human must export the reviewed site data without that flag and point `ADP_SITE_DATA_DIR` at it. Pointing it at unreviewed data lacking the flag would pass the guard.
 
 ## M7 (outside this mission)
 
@@ -103,6 +109,6 @@ T1.x then T2.2 to T2.10, then M3 and M4 in parallel where inputs exist, then M5 
 
 - Re-run safety: the CLI loads `data/` (`--data-dir`) as `published` and, with `--repo`, reads open PR and orphan branch sets (read-only) for the plan and the Gate.
 - Gate rejects v1 records (`schema.record`). A non-COMPLETE package with records is BLOCK (`completeness.failed`). Partial with no records stays REVIEW.
-- `evidence_rate` is NOT_MEASURED. The old 100% was structural. The stored `metrics.json` in `docs/evidence/phase-1/m3/` predates this and was not regenerated.
+- `evidence_rate` is NOT_MEASURED. The old 100% was structural. The stored `metrics.json` in `docs/evidence/phase-1/m3/` was edited to NOT_MEASURED (`NOT_YET_RUN`) and a test checks it.
 - `PrivateStore.cleanup` deletes only roots it created. Write calls that return 404 raise `REMOTE_WRITE_FAILED`. The c4 inference ignores negated "breaking" text.
 - Not done: the `github-pages` environment branch rules are a repository setting. A human must verify them (add to the Ruleset recheck). `adp-local-dry-run` override markers are still absent from exported site data; the run summary records them.

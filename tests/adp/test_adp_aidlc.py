@@ -257,6 +257,8 @@ def test_committed_real_run_is_consistent_and_labelled():
     idx = read_json(EVID / "site-data" / "index.json")
     assert idx["data_origin"] == "REAL" and idx["preview_not_published"] is True
     assert read_json(EVID / "gate-result.json")["verdict"] in ("PASS", "REVIEW")
+    m = read_json(EVID / "metrics.json")["metrics"]["evidence_rate"]
+    assert m["status"] == "NOT_MEASURED" and m["value"] is None
     d = read_json(EVID / "delivery-dry-run.json")
     assert all(x["dry_run"] for x in d["results"]) and all("write_branch" not in x["steps"] for x in d["results"])
 
@@ -299,3 +301,19 @@ def test_write_404_is_a_failure_not_absence():
         assert False
     except D.DeliveryError as e:
         assert "REMOTE_WRITE_FAILED" in str(e)
+
+
+def test_load_published_picks_head_of_supersedes_chain(tmp_path):
+    def put(h, sha, sup=None):
+        d = tmp_path / "updates" / "u1" / h
+        d.mkdir(parents=True)
+        rec = {"content_sha256": sha, "canonical_key": "k"}
+        if sup:
+            rec["supersedes_content_sha256"] = sup
+        (d / "data.json").write_text(json.dumps(rec))
+    put("zzzz0000", "a" * 64)
+    put("aaaa0000", "b" * 64, "a" * 64)
+    assert PL.load_published(str(tmp_path))["u1"]["content_sha256"] == "b" * 64
+    put("mmmm0000", "c" * 64)
+    with pytest.raises(ValueError):
+        PL.load_published(str(tmp_path))
