@@ -1,0 +1,150 @@
+{
+  "assumptions": [
+    "GitHub API answers (Run, artifact, contents, tree, blob) are accurate and complete.",
+    "The Base commit on main was placed by a trustworthy process (the sandbox has no Human Gate / Ruleset).",
+    "This Gate file and its TRUST_ROOT / CAPS constants are the reviewed copy.",
+    "The Gate clock is correct; no clock tolerance is applied."
+  ],
+  "checks": [
+    {
+      "detail": "repository id 1488168531",
+      "id": "gate.repository",
+      "result": "PASSED"
+    },
+    {
+      "detail": "Base policy equals the Gate's TRUST_ROOT; limits are within the Gate caps (it may only tighten)",
+      "id": "gate.policy_trust_root",
+      "result": "PASSED"
+    },
+    {
+      "detail": "workflow_dispatch of .github/workflows/adp-trusted-verify.yml on main at ad457c89a8fc",
+      "id": "gate.run_provenance",
+      "result": "PASSED"
+    },
+    {
+      "detail": "run_attempt == 1",
+      "id": "gate.run_attempt",
+      "result": "PASSED"
+    },
+    {
+      "detail": "main tip == Run commit",
+      "id": "gate.base_is_main_tip",
+      "result": "PASSED"
+    },
+    {
+      "detail": "8 Base files fetched at the Run commit",
+      "id": "gate.base_files",
+      "result": "PASSED"
+    },
+    {
+      "detail": "one artifact bound to Run 48049048821",
+      "id": "gate.artifact_selection",
+      "result": "PASSED"
+    },
+    {
+      "detail": "archive sha256 equals the API digest (integrity of transport only)",
+      "id": "gate.archive_digest",
+      "result": "PASSED"
+    },
+    {
+      "detail": "exactly the 4 expected regular files",
+      "id": "gate.archive_members",
+      "result": "PASSED"
+    },
+    {
+      "detail": "adp-anchor/v1, TRUSTED, issuer.kind github_actions (the issuer string proves nothing)",
+      "id": "gate.anchor_structure",
+      "result": "PASSED"
+    },
+    {
+      "detail": "base, verifier commit and head match GitHub's records and the requested subject",
+      "id": "gate.anchor_binding",
+      "result": "PASSED"
+    },
+    {
+      "detail": "issued_at <= now < issued_at + 86400 s (age 794 s)",
+      "id": "gate.anchor_time",
+      "result": "PASSED"
+    },
+    {
+      "detail": "Anchor field, artifact copy and the Gate-fetched Manifest are identical",
+      "id": "gate.manifest_three_way",
+      "result": "PASSED"
+    },
+    {
+      "detail": "run-directory path-set digest matches (measurement definition; NOT a change-set evaluation)",
+      "id": "gate.changed_paths",
+      "result": "PASSED"
+    },
+    {
+      "detail": "run-binding.json agrees with the API (including the run attempt)",
+      "id": "gate.sidecar_crosscheck",
+      "result": "PASSED"
+    },
+    {
+      "detail": "Verifier, common module, policy, contract and schemas match GitHub's blobs at the Run commit",
+      "id": "gate.verifier_report",
+      "result": "PASSED"
+    }
+  ],
+  "gate": "adp-gate-check-poc/v1",
+  "guarantees": [
+    "The Run metadata (event, branch, workflow path, commit, repository id, attempt) matched the reviewed constants.",
+    "The downloaded archive bytes equal the digest GitHub recorded (transport integrity only).",
+    "The Anchor's Manifest hash equals the Manifest the Gate fetched itself from the subject commit."
+  ],
+  "hashes": {
+    "anchor_json_sha256": "02668120bdb4de16fca29f343a6d81b4eac31f93c120bfed9f20cb8e7007fb64",
+    "archive_sha256": "fb6b748ee2a22b93c78ac2e01b8d4496d699a58e20aed55400866d83d1f7d7a8",
+    "manifest_sha256_anchor_field": "277265c56f787d42b99c65af8f5ebfa88cc3ea6056a17de25a25c010c51b8481",
+    "manifest_sha256_artifact_copy": "277265c56f787d42b99c65af8f5ebfa88cc3ea6056a17de25a25c010c51b8481",
+    "manifest_sha256_gate_fetched": "277265c56f787d42b99c65af8f5ebfa88cc3ea6056a17de25a25c010c51b8481",
+    "workflow_file_blob": "c568d4ee7c860393ca109dc5156f38f8f0e874b7"
+  },
+  "inputs": {
+    "expected_repository_id": 1488168531,
+    "repo": "nobu-13/agentic-dev-pulse-sandbox",
+    "run_id": 48049048821,
+    "subject_sha": "678ff7e8cac1a554a20b5c2aa1ea0de70c3378c8"
+  },
+  "measurement_authenticity_candidate": "TRUSTED_ANCHORED",
+  "measurement_only": true,
+  "not_guaranteed": [
+    "Independence of the verifier from the Agent is NOT proven (measurement only).",
+    "No change-set evaluation: changed_paths_digest covers the run directory path set only (3B-1 measurement definition).",
+    "No protection against a Base workflow/policy change approved through a weak Human Gate.",
+    "No publication decision, no race or concurrency control (C-5).",
+    "Not a replacement for the C-2/C-3 verifier (the minimal Verifier checks only a subset)."
+  ],
+  "note": "Measurement result only. The Human Gate is a separate mandatory condition. Publication stays disabled.",
+  "observations": {
+    "anchor_age_seconds": 794,
+    "api_date_header": "Tue, 08 Dec 2026 11:35:36 GMT",
+    "changed_paths_digest_scope": "run-directory path set only; NOT a change set; not used for protected-path assurance.",
+    "entries_outside_run_dir": 22,
+    "gate_now_utc": "2026-12-08T11:35:33Z",
+    "issued_minus_run_started_seconds": 17,
+    "run_metadata": {
+      "conclusion": "success",
+      "created_at": "2026-12-08T11:22:02Z",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "ad457c89a8fc39c3036ec661490e255adb5c9f4a",
+      "id": 48049048821,
+      "path": ".github/workflows/adp-trusted-verify.yml",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-08T11:22:02Z",
+      "status": "completed",
+      "triggering_actor": "nobu-13",
+      "updated_at": "2026-12-08T11:22:24Z",
+      "workflow_id": 445396224
+    },
+    "time_rule": "0 <= floor(now) - issued < 86400 s; future: no tolerance; Gate clock only"
+  },
+  "overall": "PASSED",
+  "publication": "PUBLICATION_NOT_IMPLEMENTED",
+  "scope_notes": {
+    "authenticity_field": "measurement_authenticity_candidate is a measurement label, not an authenticity proof.",
+    "changed_paths_digest": "run-directory path set only; NOT a change set; not used for protected-path assurance."
+  }
+}
