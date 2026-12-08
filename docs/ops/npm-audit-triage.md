@@ -21,6 +21,21 @@ All of `site/` is a static build. No Astro server, server islands, SSR adapter o
 - Risk until then: the critical findings are in build and test tooling run against repo-controlled content. Do not run the Astro dev server or vitest on untrusted checkouts or untrusted pull requests with secrets available.
 - CI note: `build.yml` runs `npm ci` and the tests on pull requests. Treat fork pull requests as untrusted. REPORTED from workflow names; not re-audited here.
 
+## Re-check (quality integration WP7, 2026-12)
+
+- `npm audit --json` in `site/`: 8 findings (1 low, 1 moderate, 3 high, 3 critical), identical to the earlier run. VERIFIED.
+- `npm audit fix --dry-run` offers no change; every `fixAvailable` entry is `isSemVerMajor: true` (astro 7.4.14, vitest 5.1.2). VERIFIED. No fix was applied, `--force` was not run. No SemVer-compatible fix exists, so nothing was changed in `package.json` or the lockfile.
+- Usage path, checked in the source: `grep` over `site/src` and `astro.config.mjs` finds no `define:vars`, `server:defer` (server islands), `astro:assets`, `<Image>` or `<Picture>`. `astro.config.mjs` sets `output: "static"` and no adapter. VERIFIED. So the astro advisories on `define:vars` and server islands, and the sharp advisories (image processing), have no code path in this site. INFERENCE for the exact advisory text, which is not re-read here.
+
+| Group | Packages | Where it runs | Reaches the browser | Reachable by outside input | Status |
+|---|---|---|---|---|---|
+| Build tool | astro, sharp, zod, zod-to-ts, esbuild | `npm run build` on a CI runner or a developer machine | No. `site/dist` is static HTML and CSS | Only repository content and pull request content | Deferred, major only |
+| Test tool | vitest, tinypool, @vitest/mocker | `npm test` in CI and locally | No | Pull request code runs under `npm test` (REPORTED: `build.yml` runs it on pull requests) | Deferred, major only |
+
+Impact scope: none of the 8 packages is shipped to site visitors. The exposure is the machine that builds or tests. The realistic risk is a malicious pull request whose code runs in `npm test` or `npm run build`; severity labels such as "critical" do not change that, and a vulnerable test runner adds little beyond the arbitrary code execution a pull request already gets from the test files themselves. `build.yml` runs on `push` and `pull_request` with read-only permissions and uses no secrets (VERIFIED by grep), which limits the damage. `deploy-pages.yml` is manual, main-only and inert. INFERENCE for the overall risk.
+
+The major upgrades (astro 7, vitest 5) are not required by this task and stay a separate, human-approved task.
+
 ## Lint (WP7)
 
 `ruff` 0.17.2 is available but the repo has no ruff config. With ruff defaults plus the installed rule selection, `ruff check src` reports 192 findings (171 are UP031 printf-style formatting) and the whole tree reports 603. The pyflakes and syntax rules pass: `ruff check src --select F,E9` reports no findings (VERIFIED). A full cleanup would rewrite many lines (and 417 fixes are unsafe), so it is deferred. eslint is not installed in `site/`. Adding a lint config is a separate decision.
