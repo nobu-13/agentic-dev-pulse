@@ -25,7 +25,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | 9 | claim_verification | Quote and structure cross-check by the same agent (not independent, not human). |
 | 10 | analyze_ingest | Validation and record build. MISSING_OUTPUT or REJECTED is a failure. |
 | 11 | quality_gate | Deliver only validated AGENT_INFERENCE records. |
-| 12 | delivery | Branch and Pull Request. Never push to main. |
+| 12 | delivery | `adp.cli deliver --package <id> --out <dir> --repo <owner/name>`. Dry run by default (`DELIVERY_MODE: DRY_RUN` in the prompt). A real PR needs `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and a human who set `DELIVERY_MODE: EXECUTE`. Never push to main. See "Delivery step" below. |
 | 13 | log | `adp.oplog.render_run_log` or `render_failure_issue`. |
 | 14 | credit_record | `adp-credit-record/v1` line. |
 
@@ -41,6 +41,23 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 | NOT_ENABLED | Log only. |
 
 `plan` or `analyze-prepare` exiting 2 with `remote published state unreadable` is `FAILED_REMOTE_STATE`: failure Issue, log, credit record. No analysis and no fallback to the local `data/`.
+
+## Delivery step (step 12)
+
+`adp.cli deliver` reads what `analyze-ingest` wrote (`ingest-summary.json`, `run/updates/*.json`), re-runs the Quality Gate over `run/`, re-reads main, branches and open PRs (read only), then calls the existing delivery code (`delivery.deliver`). It writes `delivery-result.json` in `--out`. The default is a dry run. Writes need all of: `--execute`, `ADP_ENABLE_REMOTE_WRITES=1`, and records from a run without `--local-enable` (local dry-run data and synthetic records are refused for `--execute`).
+
+The PR payload (one PR per update_id) is the record `data/updates/<id>/<hash8>/data.json`, the site-data detail `data/site-data/updates/<id>.json` and the merged `data/site-data/index.json`. It is an unreviewed draft: no `human_review` marker is written. A human adds it in the PR (`docs/ops/publication-boundary.md`).
+
+| Per-update state | Meaning | Exit |
+|---|---|---|
+| DRY_RUN_OK | dry run passed all re-checks, nothing written | 0 |
+| DELIVERED | branch written, read back equal, one PR | 0 |
+| STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS, STOPPED_PR_EXISTS, STOPPED_BASE_MOVED | PENDING: nothing was created | 0 |
+| REFUSED_GATE, REFUSED_INPUT, REFUSED_RECORD | Gate BLOCK, bad payload, or record not a validated AGENT_INFERENCE draft | 1 |
+| FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED, FAILED_REMOTE | a branch may exist (`branch_may_exist`); no retry, a human decides | 1 |
+| NOT_ATTEMPTED | an earlier record failed | 1 |
+
+Exit 2 means the command could not start: remote state unreadable (`FAILED_REMOTE_STATE`), `REMOTE_WRITES_NOT_ENABLED`, unreadable input. The command stops after the first failed record. `tests/adp/test_adp_delivery_run.py` pins the agreement between this table, the prompt, the definitions and the CLI.
 
 Synthetic dry-run evidence: `docs/evidence/phase-1/quality-integration/scheduled-task-dry-run.md`.
 

@@ -1,6 +1,7 @@
 """Command line entry: python3 -m adp.cli run --package aidlc --out DIR [--repo owner/name] [--local-enable]
 
-Reads GitHub only through `gh api` GET. Delivery is a dry run. Remote writes cannot be enabled from here.
+Reads GitHub only through `gh api` GET. `run`, `plan`, `analyze-*` never write to a remote. Only `deliver --execute` can
+write (branch and Pull Request), and only with ADP_ENABLE_REMOTE_WRITES=1; `deliver` without --execute is a dry run.
 --local-enable enables the package's ELIGIBLE GitHub sources in memory for this run only (sources.json is not changed).
 """
 import argparse
@@ -10,13 +11,14 @@ import sys
 from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
+from . import delivery_run as DR
 from . import pipeline as PL
 from . import publish_check as PC
 from . import remote_state as RS
 from . import scheduled as SC
 from .package import load_package
 from .registry import Registry
-from .util import read_json, utc_now
+from .util import read_json, utc_now, write_json
 from .registry import REGISTRY_PATH
 
 
@@ -56,8 +58,17 @@ def main(argv=None):
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
-    ing.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
+    ing.add_argument("--repo", default=None, help="owner/name: read the remote main published state and open PRs (read-only) for the "
+                     "Gate and the delivery dry run. Without --repo the local data/ directory is used (labelled in the summary)")
+    ing.add_argument("--data-dir", default="data", help="published records directory, used only without --repo")
     ing.add_argument("--local-enable", action="store_true")
+    dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
+                        "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
+    dl.add_argument("--package", required=True)
+    dl.add_argument("--out", required=True, help="the --out directory of analyze-prepare and analyze-ingest")
+    dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
+    dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
+    dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
     pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
@@ -86,6 +97,8 @@ def main(argv=None):
     now = utc_now()
     if a.cmd in ("analyze-prepare", "analyze-ingest"):
         return _agentic(a, now)
+    if a.cmd == "deliver":
+        return _deliver(a, now)
     if a.cmd == "plan":
         return _plan(a, now)
     reg = Registry.load(now=now)
@@ -157,6 +170,40 @@ def _plan(a, now):
     return 0
 
 
+def _deliver(a, now):
+    """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
+    Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
+    reg = Registry.load(now=now)
+    if a.local_enable:
+        reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    if a.execute and os.environ.get(D.WRITE_ENV) != "1":
+        print("package=%s delivery=REFUSED reason_code=REMOTE_WRITES_NOT_ENABLED (--execute needs %s=1; nothing was written)" % (
+            a.package, D.WRITE_ENV), file=sys.stderr)
+        return 2
+    client = A.GhApiClient(include_headers=True)
+    try:
+        st = RS.load_remote_state(client, a.repo)
+    except RS.RemoteStateError as e:
+        print("package=%s state=FAILED reason_code=%s (remote published state unreadable, nothing delivered)" % (a.package, e.code), file=sys.stderr)
+        return 2
+    # Reads need enabled=True. Writes are possible only with --execute (the env check above already passed).
+    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {})
+    try:
+        base_tip = remote.main_tip()
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip)
+    except (D.DeliveryError, OSError, ValueError) as e:
+        print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
+        return 2
+    res["repo"], res["published_origin"] = a.repo, "REMOTE_MAIN:%s" % a.repo
+    write_json(os.path.join(a.out, "delivery-result.json"), res)
+    for r in res["results"]:
+        print("deliver update_id=%s state=%s reason_code=%s branch=%s pr=%s" % (
+            r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")))
+    print("package=%s mode=%s delivery=%s gate=%s results=%d" % (a.package, res["mode"], res["overall"], res["gate_verdict"], len(res["results"])))
+    return res["exit_code"]
+
+
 def _agentic(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -191,9 +238,20 @@ def _agentic(a, now):
             return 2
         print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
         return 0
-    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={}) if a.repo else None
-    published = PL.load_published("data")
-    s = AG.ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, overrides=overrides)
+    remote, open_prs, origin = None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        # Same source of truth as analyze-prepare: the remote main branch. A read failure stops the run (exit 2).
+        try:
+            st = RS.load_remote_state(A.GhApiClient(include_headers=True), a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, origin = st["published"], st["open_prs"], "REMOTE_MAIN:%s" % a.repo
+        remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
+    else:
+        published = PL.load_published(a.data_dir)
+    s = AG.ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
+                  published_origin=origin)
     print("package=%s accepted=%d gate=%s results=%s" % (
         s["package"], len(s["accepted"]), s["gate_verdict"], ",".join("%s:%s" % (r["update_id"], r["result"]) for r in s["results"])))
     return 0 if s["accepted"] and s["gate_verdict"] in ("PASS", "REVIEW") else 1

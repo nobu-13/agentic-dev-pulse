@@ -17,6 +17,9 @@ ALLOWED_PREFIXES = ("data/", "evidence/")
 BRANCH_RE = re.compile(r"^adp/[a-z0-9][a-z0-9._-]{2,119}/[0-9a-f]{8}$")
 PATH_RE = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
 WRITE_ENV = "ADP_ENABLE_REMOTE_WRITES"
+# Result states of deliver(). The Scheduled Task prompt and the `deliver` command name exactly these (a test pins it).
+STATES = ("DRY_RUN_OK", "DELIVERED", "REFUSED_GATE", "REFUSED_INPUT", "STOPPED_ALREADY_PUBLISHED", "STOPPED_BRANCH_EXISTS",
+          "STOPPED_PR_EXISTS", "STOPPED_BASE_MOVED", "FAILED_READBACK", "FAILED_UNEXPECTED_PATHS", "DUPLICATE_PR_DETECTED")
 
 
 class DeliveryError(Exception):
@@ -33,8 +36,9 @@ def guard_branch(name):
 class SimulatedRemote:
     """In-memory GitHub. Same methods as 07C's SimulatedRemote, plus count_prs and hooks for failure injection."""
 
-    def __init__(self, main_tip="0" * 40, main_runs=(), branches=(), prs=()):
+    def __init__(self, main_tip="0" * 40, main_runs=(), branches=(), prs=(), main_files=None):
         self._tip, self._runs = main_tip, set(main_runs)
+        self.main_files = dict(main_files or {})
         self._pre_branches = set(branches)
         self._prs = {p: 1 for p in prs}
         self.branches, self.log, self.main_writes = {}, [], 0
@@ -47,6 +51,9 @@ class SimulatedRemote:
 
     def run_on_main(self, run_id):
         return run_id in self._runs
+
+    def read_main_file(self, path):
+        return self.main_files.get(path)
 
     def branch_exists(self, name):
         return name in self.branches or name in self._pre_branches
@@ -119,6 +126,14 @@ class GhApiRemote:
     def run_on_main(self, key):
         return self._call("GET", "contents/data/updates/%s/data.json?ref=main" % key) is not None
 
+    def read_main_file(self, path):
+        """Bytes of a file on main, or None when it does not exist (404). Any other failure raises."""
+        _check_files({path: b""})
+        d = self._call("GET", "contents/%s?ref=main" % path)
+        if not d:
+            return None
+        return base64.b64decode(d["content"])
+
     def branch_exists(self, name):
         guard_branch(name)
         return self._call("GET", "git/ref/heads/%s" % name) is not None
@@ -139,8 +154,14 @@ class GhApiRemote:
         tip = self.main_tip()
         self._call("POST", "git/refs", {"ref": "refs/heads/%s" % name, "sha": tip}, write=True)
         for path, data in sorted(files.items()):
-            self._call("PUT", "contents/%s" % path, {"message": "chore: add %s" % path,
-                       "content": base64.b64encode(data).decode("ascii"), "branch": name}, write=True)
+            fields = {"message": "chore: add %s" % path, "content": base64.b64encode(data).decode("ascii"), "branch": name}
+            # A file that already exists (data/site-data/index.json, from main) must be updated with the blob sha,
+            # otherwise the contents API answers 422.
+            existing = self._call("GET", "contents/%s?ref=%s" % (path, name))
+            if isinstance(existing, dict) and existing.get("sha"):
+                fields["sha"] = existing["sha"]
+                fields["message"] = "chore: update %s" % path
+            self._call("PUT", "contents/%s" % path, fields, write=True)
 
     def read_branch(self, name):
         guard_branch(name)

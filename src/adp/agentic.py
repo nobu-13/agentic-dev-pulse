@@ -13,6 +13,7 @@ import re
 from . import analysis as AN
 from . import collection as C
 from . import delivery as D
+from . import delivery_run as DR
 from . import division as DV
 from . import gate as G
 from . import plan as P
@@ -624,7 +625,8 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     return summary
 
 
-def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None):
+def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None,
+           published_origin="LOCAL_DATA_DIR"):
     """Validate analysis-output/<id>.json against analysis-input/<id>.json, build records, run the Gate, dry-run delivery,
     export a site data preview. Rejected or missing outputs are recorded and produce no record."""
     plan0 = read_json(os.path.join(out_dir, "plan.json"))
@@ -663,10 +665,14 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:
         for r in records:
-            files = {"data/updates/%s/%s/data.json" % (r["update_id"], r["content_sha256"][:8]):
-                     (json.dumps(r, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")}
-            res = D.deliver(remote, r["update_id"], r["content_sha256"], files, gate_res, "Add %s" % r["update_id"],
-                            "Dry run only.", dry_run=True)
+            # The same payload `adp.cli deliver` would send (record, site-data detail, merged index): dry run == real run.
+            try:
+                raw = remote.read_main_file(DR.SITE_INDEX_PATH)
+                files = DR.build_files(r, json.loads(raw.decode("utf-8")) if raw is not None else None, now)
+                res = D.deliver(remote, r["update_id"], r["content_sha256"], files, gate_res, DR.pr_title(r),
+                                "Dry run only.", dry_run=True)
+            except (D.DeliveryError, ValueError) as e:
+                res = {"state": "FAILED_REMOTE", "reason_code": getattr(e, "code", "BAD_INPUT"), "branch": None, "dry_run": True}
             deliveries.append({"update_id": r["update_id"], "state": res["state"], "reason_code": res["reason_code"],
                                "branch": res["branch"], "dry_run": res["dry_run"]})
     write_json(os.path.join(out_dir, "delivery-dry-run.json"), {"results": deliveries})
@@ -679,6 +685,6 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
                "gate_reason_codes": gate_res["reason_codes"], "delivery_dry_run": [d["state"] for d in deliveries],
                "remote_writes": 0, "exported_items": len(index["items"]), "fact_accuracy": FACT_ACCURACY,
                "local_dry_run": bool(overrides), "registry_overrides": sorted(overrides or []),
-               "model_called_by_python": False}
+               "published_origin": published_origin, "model_called_by_python": False}
     write_json(os.path.join(out_dir, "ingest-summary.json"), summary)
     return summary
