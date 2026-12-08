@@ -10,7 +10,7 @@ Three states stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a command w
 |---|---|---|
 | main SHA | `aaa1d5e0965976c0d3adaf2cb2e2bb28bc4c965c` | REPORTED (orchestrator) |
 | Tested parent SHA (all counts below apply to this tree) | `b5166f543e00f713d3ed62c64f43275b52162636` | VERIFIED (`git rev-parse HEAD` before the tests) |
-| Report commit SHA | recorded in section 14 by the follow-up commit | see section 14 |
+| Report commit SHA | `d70e216d3e325c232120e5c2991f8e1729bdba48` | VERIFIED |
 | Final HEAD SHA | the newest line of `git log --oneline -1` | see section 14 |
 | PR | [#16](https://github.com/nobu-13/agentic-dev-pulse/pull/16), base `main`, head `feat/phase1-autonomous-mvp` | REPORTED (orchestrator) |
 
@@ -140,4 +140,4 @@ Score: **84 / 100**. Criteria (the weights are mine, not agreed with a human):
 
 Mission commits (VERIFIED by `git log --oneline aaa1d5e..HEAD`, which also lists the earlier Phase 1 commits): `13ad842` WP1 and WP2, `c9b5f62` WP3, `576628e` WP5, `7599a56` WP4, `46aef42` WP6, `f1a2a0c` WP7, `b5166f5` WP8 tests and tasks.md (tested parent), then the report commit and the SHA follow-up commit.
 
-Report commit SHA: PENDING (written by the follow-up commit).
+Report commit SHA: `d70e216d3e325c232120e5c2991f8e1729bdba48` (VERIFIED by `git rev-parse`). Tested parent SHA: `b5166f543e00f713d3ed62c64f43275b52162636`. The final HEAD is the follow-up commit that wrote this line; read it from `git log --oneline -1`.
