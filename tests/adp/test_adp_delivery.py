@@ -1,0 +1,224 @@
+import json
+
+import pytest
+from adp import delivery as D
+from adp.util import branch_name, sha256_bytes
+from adp_helpers import H
+
+UID = "syn-release-v1-0-0"
+CH = H("content")
+PASS = {"verdict": "PASS"}
+FILES = {"data/updates/%s/%s/data.json" % (UID, CH[:8]): b'{"a":1}', "evidence/%s/plan.json" % UID: b"{}"}
+BR = branch_name(UID, CH)
+
+
+def go(remote, **kw):
+    args = dict(update_id=UID, content_sha256=CH, files=FILES, gate_result=PASS, title="t", body="b", dry_run=False, enabled=True)
+    args.update(kw)
+    return D.deliver(remote, **args)
+
+
+def test_07c_method_set_is_present():
+    import importlib.util, os
+    from adp.util import REPO_ROOT
+    spec = importlib.util.spec_from_file_location("pg07c", REPO_ROOT / "scripts" / "poc-07c" / "publication_gate.py")
+    import sys
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "poc-07c"))
+    try:
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.remove(str(REPO_ROOT / "scripts" / "poc-07c"))
+    legacy = {m for m in dir(mod.SimulatedRemote) if not m.startswith("_")}
+    for cls in (D.SimulatedRemote, D.GhApiRemote):
+        assert legacy <= {m for m in dir(cls) if not m.startswith("_")}
+
+
+def test_dry_run_writes_nothing():
+    r = D.SimulatedRemote()
+    out = go(r, dry_run=True)
+    assert out["state"] == "DRY_RUN_OK" and r.log == [] and r.branches == {}
+    assert out["branch"] == BR
+
+
+def test_dry_run_is_the_default():
+    r = D.SimulatedRemote()
+    out = D.deliver(r, UID, CH, FILES, PASS, "t", "b")
+    assert out["state"] == "DRY_RUN_OK" and r.log == []
+
+
+def test_real_write_needs_explicit_enable():
+    r = D.SimulatedRemote()
+    out = go(r, enabled=False)
+    assert out["state"] == "REFUSED_INPUT" and out["reason_code"] == "DELIVERY_NOT_ENABLED" and r.log == []
+
+
+def test_delivery_success_with_readback_and_single_pr():
+    r = D.SimulatedRemote()
+    out = go(r)
+    assert out["state"] == "DELIVERED" and r.log == ["write_branch", "create_pr"]
+    assert out["steps"] == ["recheck", "write_branch", "read_back", "create_pr", "post_check"]
+    assert r.count_prs(BR) == 1 and sorted(r.branches[BR]) == sorted(FILES)
+
+
+def test_review_verdict_may_deliver_block_may_not():
+    assert go(D.SimulatedRemote(), gate_result={"verdict": "REVIEW"})["state"] == "DELIVERED"
+    r = D.SimulatedRemote()
+    for v in ("BLOCK", None, "PASSED"):
+        assert go(r, gate_result={"verdict": v})["state"] == "REFUSED_GATE"
+    assert r.log == []
+
+
+@pytest.mark.parametrize("files", [
+    {}, {"main.txt": b"x"}, {"data/../x": b"x"}, {"/data/x": b"x"}, {"data/x y": b"x"}, {"data/x": "text-not-bytes"},
+    {"evidence/../../etc/passwd": b"x"}, {"data//x": b"x"},
+])
+def test_bad_file_sets_refused(files):
+    r = D.SimulatedRemote()
+    assert go(r, files=files)["state"] == "REFUSED_INPUT" and r.log == []
+
+
+def test_bad_ids_refused():
+    r = D.SimulatedRemote()
+    assert go(r, update_id="Bad Id")["state"] == "REFUSED_INPUT"
+    assert go(r, content_sha256="zz")["state"] == "REFUSED_INPUT"
+    assert r.log == []
+
+
+@pytest.mark.parametrize("name", ["main", "master", "HEAD", "adp/x", "feature/foo", "adp/../main/abcdef12", ""])
+def test_never_writes_main_or_arbitrary_branch(name):
+    r = D.SimulatedRemote()
+    with pytest.raises(D.DeliveryError):
+        r.write_branch(name, {"data/x": b"x"})
+    assert r.log == []
+
+
+def test_branch_name_is_function_of_update_and_content8():
+    assert BR == "adp/%s/%s" % (UID, CH[:8])
+
+
+def test_recheck_already_published():
+    r = D.SimulatedRemote(main_runs=["%s/%s" % (UID, CH[:8])])
+    out = go(r)
+    assert out["state"] == "STOPPED_ALREADY_PUBLISHED" and r.log == []
+
+
+def test_recheck_branch_exists_and_pr_exists():
+    r = D.SimulatedRemote(branches=[BR])
+    assert go(r)["state"] == "STOPPED_BRANCH_EXISTS" and r.log == []
+    r = D.SimulatedRemote(prs=[BR])
+    assert go(r)["state"] == "STOPPED_PR_EXISTS" and r.log == []
+
+
+def test_rerun_after_delivery_is_blocked_not_duplicated():
+    r = D.SimulatedRemote()
+    assert go(r)["state"] == "DELIVERED"
+    assert go(r)["state"] == "STOPPED_BRANCH_EXISTS"
+    assert r.count_prs(BR) == 1
+
+
+def test_base_moved():
+    r = D.SimulatedRemote(main_tip="a" * 40)
+    assert go(r, base_tip="b" * 40)["state"] == "STOPPED_BASE_MOVED"
+    assert go(r, base_tip="a" * 40)["state"] == "DELIVERED"
+
+
+def test_readback_mismatch_stops_before_pr():
+    r = D.SimulatedRemote()
+    r.corrupt_readback = True
+    out = go(r)
+    assert out["state"] == "FAILED_READBACK" and "create_pr" not in r.log
+
+
+def test_unexpected_changed_paths_stop_before_pr():
+    r = D.SimulatedRemote()
+    r.extra_paths = ["data/other"]
+    out = go(r)
+    assert out["state"] == "FAILED_READBACK" or out["state"] == "FAILED_UNEXPECTED_PATHS"
+    assert "create_pr" not in r.log
+
+
+def test_post_creation_duplicate_detected():
+    r = D.SimulatedRemote()
+    r.duplicate_pr_on_create = True
+    out = go(r)
+    assert out["state"] == "DUPLICATE_PR_DETECTED" and out["reason_code"] == "PR_COUNT_NOT_ONE"
+
+
+def test_simulated_remote_never_touches_main():
+    r = D.SimulatedRemote()
+    go(r)
+    assert all(not k.startswith("main") for k in r.branches) and r.main_tip() == "0" * 40
+
+
+# ------------------------------------------------------------- real remote (fake runner only)
+class Runner:
+    def __init__(self, responses=None):
+        self.calls, self.responses = [], responses or {}
+
+    def __call__(self, args):
+        self.calls.append(args)
+        for key, val in self.responses.items():
+            if key in " ".join(args):
+                return val
+        return 0, b"{}", b""
+
+
+def test_ghapi_remote_disabled_by_default_makes_no_calls():
+    run = Runner()
+    g = D.GhApiRemote("example-org/example-repo", run)
+    for fn in (g.main_tip, lambda: g.branch_exists(BR), lambda: g.count_prs(BR)):
+        with pytest.raises(D.DeliveryError) as e:
+            fn()
+        assert e.value.code == "REMOTE_NOT_ENABLED"
+    assert run.calls == []
+
+
+def test_ghapi_remote_writes_need_env_flag_too():
+    run = Runner({"git/ref/heads/main": (0, json.dumps({"object": {"sha": "a" * 40}}).encode(), b"")})
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={})
+    with pytest.raises(D.DeliveryError) as e:
+        g.write_branch(BR, FILES)
+    assert e.value.code == "REMOTE_WRITES_NOT_ENABLED"
+    assert not any("POST" in c or "PUT" in c for c in run.calls)
+
+
+def test_ghapi_remote_requests_are_rest_and_target_branch_only():
+    run = Runner({"git/ref/heads/main": (0, json.dumps({"object": {"sha": "a" * 40}}).encode(), b"")})
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"})
+    g.write_branch(BR, FILES)
+    g.create_pr(BR, "t", "b")
+    flat = [" ".join(c) for c in run.calls]
+    assert all(c.startswith("gh api --method") for c in flat)
+    assert not any("graphql" in c.lower() for c in flat)
+    writes = [c for c in flat if "--method PUT" in c]
+    assert len(writes) == len(FILES) and all("branch=%s" % BR in c for c in writes)
+    assert not any("refs/heads/main" in c for c in flat if "POST" in c)
+    assert any("pulls" in c and "base=main" in c for c in flat)
+
+
+def test_ghapi_remote_refuses_main_branch_and_bad_repo():
+    g = D.GhApiRemote("example-org/example-repo", Runner(), enabled=True, env={D.WRITE_ENV: "1"})
+    with pytest.raises(D.DeliveryError):
+        g.write_branch("main", FILES)
+    with pytest.raises(D.DeliveryError):
+        g.create_pr("main", "t", "b")
+    with pytest.raises(D.DeliveryError):
+        D.GhApiRemote("bad repo; rm", Runner())
+
+
+def test_ghapi_remote_rejects_bad_file_paths_before_any_call():
+    run = Runner()
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"})
+    with pytest.raises(D.DeliveryError):
+        g.write_branch(BR, {"../x": b"x"})
+    assert run.calls == []
+
+
+def test_ghapi_readback_roundtrip_via_fake():
+    import base64
+    content = base64.b64encode(b"hello").decode()
+    run = Runner({"compare/main": (0, json.dumps({"files": [{"filename": "data/a"}]}).encode(), b""),
+                  "contents/data/a": (0, json.dumps({"content": content}).encode(), b"")})
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={})
+    assert g.read_branch(BR) == {"data/a": b"hello"}
