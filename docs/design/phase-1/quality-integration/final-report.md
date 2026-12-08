@@ -10,7 +10,7 @@ Three states stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a command w
 |---|---|---|
 | main SHA | `aaa1d5e0965976c0d3adaf2cb2e2bb28bc4c965c` | REPORTED (orchestrator) |
 | Tested parent SHA (all counts below apply to this tree) | `40fa5e98d2e3292c8446df361f3774ef821259fc` | VERIFIED (`git rev-parse HEAD` before the tests; this is the review-fix commit, it supersedes the earlier tested parent `b5166f5`) |
-| Report commit SHA | recorded in section 15 after the report commit exists | VERIFIED |
+| Report commit SHA | `d344e31f680954b41a90a24c3b422e49e3889dcd` | VERIFIED |
 | Final HEAD SHA | the newest line of `git log --oneline -1` | see section 14 |
 | PR | [#16](https://github.com/nobu-13/agentic-dev-pulse/pull/16), base `main`, head `feat/phase1-autonomous-mvp` | REPORTED (orchestrator) |
 
@@ -155,4 +155,4 @@ Report commit SHA: `d70e216d3e325c232120e5c2991f8e1729bdba48` (VERIFIED by `git 
 
 Also noted by the review and left open: `_check_coverage` accepts an empty chunk list or an unknown chunk status. Not exercised by any real bundle; deferred.
 
-Final record: tested parent SHA `40fa5e98d2e3292c8446df361f3774ef821259fc` (pytest 674 passed + 789 subtests, vitest 87, build 12 pages). Report commit SHA: see the follow-up commit that edits this line.
+Final record: tested parent SHA `40fa5e98d2e3292c8446df361f3774ef821259fc` (pytest 674 passed + 789 subtests, vitest 87, build 12 pages). Report commit SHA: `d344e31f680954b41a90a24c3b422e49e3889dcd`.
