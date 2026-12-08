@@ -1,0 +1,144 @@
+"""Publication check. Decides publishability by positive evidence, never by the absence of a preview flag.
+
+The only canonical published tree is the repository `data/` directory on `main`. Its site data lives in
+`data/site-data/` (adp-site-data/v1). Validation and evidence output (docs/evidence/..., run directories) is never
+published. Nothing in this module writes a human review marker: only a human sets `human_review` on an item.
+
+Positive evidence required for every published item:
+  - the index carries `published: true`, `preview_not_published: false`, `data_origin: REAL`
+  - the index item and its detail carry `review_status: PUBLISHED` and a human review marker
+    (`human_review` with decision APPROVED, reviewed_by and reviewed_at)
+  - the detail record passes the v2 schema, is not synthetic, not removed, not corrected
+  - every source of the record is registered, ELIGIBLE and has publication_permission GRANTED
+"""
+import json
+import os
+
+from . import record as Rec
+from .registry import Registry
+from .util import REPO_ROOT
+
+SITE_SUBDIR = "site-data"
+SCHEMA = "adp-site-data/v1"
+CANONICAL_DATA_DIR = REPO_ROOT / "data"
+
+
+def _load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _under_evidence(path):
+    parts = os.path.normpath(os.path.realpath(path)).split(os.sep)
+    return any(parts[i] == "docs" and parts[i + 1] == "evidence" for i in range(len(parts) - 1))
+
+
+def _human_marker_ok(m):
+    return (isinstance(m, dict) and m.get("decision") == "APPROVED" and isinstance(m.get("reviewed_by"), str)
+            and bool(m["reviewed_by"].strip()) and isinstance(m.get("reviewed_at"), str) and bool(m["reviewed_at"].strip()))
+
+
+def check_published(data_dir, registry=None, allow_any_dir=False):
+    """Returns a list of (code, detail). Empty means the tree is publishable."""
+    errs = []
+    real = os.path.realpath(data_dir)
+    if _under_evidence(data_dir):
+        return [("EVIDENCE_PATH", "path is under docs/evidence and can never be published")]
+    if not allow_any_dir and real != os.path.realpath(CANONICAL_DATA_DIR):
+        return [("NOT_CANONICAL_DIR", "only the repository data/ directory can be published")]
+    site = os.path.join(data_dir, SITE_SUBDIR)
+    if os.path.islink(site) or os.path.islink(os.path.join(site, "index.json")):
+        return [("SYMLINK", "site data must not be a symbolic link")]
+    idx_path = os.path.join(site, "index.json")
+    if not os.path.isfile(idx_path):
+        return [("NO_PUBLISHED_INDEX", "%s/index.json is missing (nothing is published)" % SITE_SUBDIR)]
+    try:
+        index = _load(idx_path)
+    except ValueError as e:
+        return [("INDEX_UNREADABLE", str(e)[:120])]
+    if not isinstance(index, dict) or index.get("schema_version") != SCHEMA:
+        return [("INDEX_SCHEMA", "schema_version must be %s" % SCHEMA)]
+    if index.get("published") is not True:
+        errs.append(("NOT_MARKED_PUBLISHED", "index.published is not true"))
+    if index.get("preview_not_published") is not False:
+        errs.append(("PREVIEW", "index.preview_not_published must be false"))
+    if index.get("data_origin") != "REAL":
+        errs.append(("DATA_ORIGIN", "index.data_origin is %r, must be REAL" % (index.get("data_origin"),)))
+    items = index.get("items")
+    if not isinstance(items, list):
+        return errs + [("INDEX_ITEMS", "items must be an array")]
+    if registry is None:
+        registry = Registry.load()
+    seen = set()
+    for pos, it in enumerate(items):
+        errs.extend(_check_item(site, it, pos, registry, seen))
+    return errs
+
+
+def _check_item(site, it, pos, registry, seen):
+    if not isinstance(it, dict) or not isinstance(it.get("update_id"), str):
+        return [("ITEM_SHAPE", "items[%d]" % pos)]
+    uid = it["update_id"]
+    errs = []
+
+    def bad(code, detail):
+        errs.append((code, "%s: %s" % (uid, detail)))
+
+    if uid in seen:
+        bad("DUPLICATE_UPDATE_ID", "listed twice")
+    seen.add(uid)
+    if os.sep in uid or uid.startswith(".") or "/" in uid:
+        return errs + [("ITEM_ID", "unsafe update_id")]
+    if it.get("review_status") != "PUBLISHED":
+        bad("REVIEW_STATUS", "index review_status is %r, must be PUBLISHED" % (it.get("review_status"),))
+    if it.get("data_origin") != "REAL":
+        bad("DATA_ORIGIN", "item data_origin is %r" % (it.get("data_origin"),))
+    if it.get("removed") or it.get("corrected"):
+        bad("REMOVED_OR_CORRECTED", "removed or corrected items are not published")
+    if not _human_marker_ok(it.get("human_review")):
+        bad("NO_HUMAN_REVIEW", "index item lacks an APPROVED human_review marker")
+    f = os.path.join(site, "updates", uid + ".json")
+    if not os.path.isfile(f) or os.path.islink(f):
+        return errs + [("NO_DETAIL", "%s: updates/%s.json is missing" % (uid, uid))]
+    try:
+        d = _load(f)
+    except ValueError:
+        return errs + [("DETAIL_UNREADABLE", uid)]
+    rec = d.get("record") if isinstance(d, dict) else None
+    labels = d.get("labels") if isinstance(d, dict) else None
+    if not isinstance(rec, dict) or not isinstance(labels, dict):
+        return errs + [("DETAIL_SHAPE", uid)]
+    problems = Rec.validate_record(rec)
+    if problems:
+        bad("RECORD_SCHEMA", problems[0])
+        return errs
+    if rec.get("update_id") != uid:
+        bad("ID_MISMATCH", "detail record update_id differs")
+    if rec.get("synthetic"):
+        bad("SYNTHETIC", "synthetic record")
+    if rec.get("removed"):
+        bad("REMOVED", "record is removed")
+    if rec.get("corrected") or rec.get("correction"):
+        bad("CORRECTED", "record is marked corrected")
+    if rec.get("review_status") != "PUBLISHED":
+        bad("REVIEW_STATUS", "record review_status is %r, must be PUBLISHED" % (rec.get("review_status"),))
+    if labels.get("preview_not_published") is not False:
+        bad("PREVIEW", "detail labels.preview_not_published must be false")
+    if labels.get("data_origin", "REAL") != "REAL":
+        bad("DATA_ORIGIN", "detail data_origin is %r" % (labels.get("data_origin"),))
+    if not _human_marker_ok(d.get("human_review")):
+        bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
+    refs = rec.get("source_references") or []
+    if not refs:
+        bad("NO_SOURCES", "record has no source_references")
+    for ref in refs:
+        sid = ref.get("source_id")
+        if not registry.has(sid):
+            bad("UNKNOWN_SOURCE", str(sid))
+            continue
+        s = registry.get(sid)
+        if s["eligibility_status"] != "ELIGIBLE":
+            bad("SOURCE_NOT_ELIGIBLE", sid)
+        if s["publication_permission"]["state"] != "GRANTED":
+            bad("PUBLICATION_NOT_GRANTED", sid)
+    return errs

@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { FIXTURES, SITE_URL, build, htmlFiles, internalPath, read, refs, resolveFile, type BuildResult } from "./helpers";
+import { FIXTURES, SITE_ROOT, SITE_URL, build, htmlFiles, internalPath, read, refs, resolveFile, type BuildResult } from "./helpers";
 
 const BASE = "/agentic-dev-pulse/";
 const many = path.join(FIXTURES, "many");
@@ -30,6 +31,61 @@ describe("deploy guard", () => {
     const r = build("require-published", { base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("preview_not_published");
+  });
+});
+
+function publishedVariant(name: string, edit: (idx: Record<string, any>, details: Record<string, any>) => void): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `adp-pub-${name}-`));
+  fs.cpSync(many, dir, { recursive: true });
+  const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+  idx.items = idx.items.filter((i: any) => i.review_status === "PUBLISHED");
+  idx.published = true;
+  idx.data_origin = "REAL";
+  const details: Record<string, any> = {};
+  const hr = { decision: "APPROVED", reviewed_by: "test-human", reviewed_at: "2030-01-01T00:00:00Z" };
+  for (const i of idx.items) {
+    i.data_origin = "REAL";
+    i.human_review = hr;
+    const f = path.join(dir, "updates", `${i.update_id}.json`);
+    const d = JSON.parse(fs.readFileSync(f, "utf8"));
+    d.record.synthetic = false;
+    d.labels.data_origin = "REAL";
+    details[i.update_id] = d;
+  }
+  edit(idx, details);
+  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
+  for (const [id, d] of Object.entries(details)) fs.writeFileSync(path.join(dir, "updates", `${id}.json`), JSON.stringify(d));
+  return dir;
+}
+
+describe("publication boundary", () => {
+  it("required-published refuses the evidence data directory", () => {
+    const evidence = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data");
+    const r = build("pub-evidence", { data: evidence, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("not positively published");
+  });
+  it("refuses data without the positive published marker even when preview_not_published is false", () => {
+    const dir = publishedVariant("nomarker", (idx) => { delete idx.published; });
+    const r = build("pub-nomarker", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("index.published is not true");
+  });
+  it("refuses items without a human review marker", () => {
+    const dir = publishedVariant("nohuman", (idx) => { delete idx.items[0].human_review; });
+    const r = build("pub-nohuman", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("no human_review marker");
+  });
+  it("refuses REVIEW_REQUIRED items", () => {
+    const dir = publishedVariant("review", (idx) => { idx.items[0].review_status = "REVIEW_REQUIRED"; });
+    const r = build("pub-review", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+  });
+  it("accepts a positively published fixture", () => {
+    const dir = publishedVariant("ok", () => {});
+    const r = build("pub-ok", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status, r.log).toBe(0);
   });
 });
 

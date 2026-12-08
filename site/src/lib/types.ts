@@ -40,6 +40,8 @@ export interface SiteIndex {
   schema_version: string;
   generated_at: string;
   preview_not_published: boolean;
+  /** Positive published marker. Only a human-reviewed change to the repository data/ directory sets it to true. */
+  published?: boolean;
   data_origin: DataOrigin;
   unofficial: boolean;
   whole_product_coverage: boolean;

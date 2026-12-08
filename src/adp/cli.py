@@ -10,6 +10,7 @@ from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
 from . import pipeline as PL
+from . import publish_check as PC
 from . import remote_state as RS
 from .package import load_package
 from .registry import Registry
@@ -43,7 +44,16 @@ def main(argv=None):
     ing.add_argument("--out", required=True)
     ing.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
     ing.add_argument("--local-enable", action="store_true")
+    pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
+    pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
+    pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    if a.cmd == "publish-check":
+        errs = PC.check_published(a.dir, allow_any_dir=a.allow_any_dir_for_tests)
+        for code, detail in errs:
+            print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
+        return 1 if errs else 0
     now = utc_now()
     if a.cmd in ("analyze-prepare", "analyze-ingest"):
         return _agentic(a, now)

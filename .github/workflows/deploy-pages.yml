@@ -1,6 +1,7 @@
 # Manual Pages deploy. Inert by default.
 # It runs only when a human starts it (workflow_dispatch) AND has set the repository variable
 # ADP_PAGES_DEPLOY_ENABLED to the string "true". A merge to main alone cannot deploy.
+# It also runs only on refs/heads/main and only after `adp publish-check` accepts the repository data/ directory.
 # Enabling GitHub Pages in the repository settings is a separate human action (T4.7).
 name: deploy-pages
 
@@ -16,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' }}
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,10 +25,10 @@ jobs:
     env:
       ADP_BASE: /agentic-dev-pulse/
       ADP_SITE_URL: https://nobu-13.github.io
-      # Preview (REVIEW_REQUIRED) records must not be deployed. The build fails on preview_not_published data.
-      # ADP_SITE_DATA_DIR is a human-set repository variable pointing at reviewed, published site data.
+      # Only the repository data/site-data directory on main is published. The build requires positive evidence
+      # (published marker, PUBLISHED status, human review marker). The absence of a preview flag is not enough.
       ADP_REQUIRE_PUBLISHED: "1"
-      ADP_SITE_DATA: ${{ vars.ADP_SITE_DATA_DIR }}
+      ADP_SITE_DATA: ../data/site-data
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,9 +36,10 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - name: Publication check (positive evidence, repository data/ only)
+        working-directory: .
+        run: PYTHONPATH=src python3 -m adp.cli publish-check
       - run: npm ci
-      - name: Require explicit published site data
-        run: test -n "$ADP_SITE_DATA" || { echo "ADP_SITE_DATA_DIR variable is not set"; exit 1; }
       - run: npm run build
       - run: npm test
         env:
@@ -48,7 +50,7 @@ jobs:
           path: site/dist
   deploy:
     needs: build
-    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' }}
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

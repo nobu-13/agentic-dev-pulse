@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
+export const PUBLISHED_SITE_DATA = "../data/site-data";
 export const DEFAULT_SITE_DATA = "../docs/evidence/phase-1/m3/aidlc-real-run/site-data";
 
 export interface LoadOptions {
@@ -74,18 +75,50 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
   return { index, items: sortItems(items), details, warnings };
 }
 
+/** Positive evidence of a published state. Returns problems; empty means publishable. Absence of a preview flag is not enough. */
+export function publishedProblems(dir: string, data: SiteData): string[] {
+  const errs: string[] = [];
+  const parts = path.resolve(dir).split(path.sep);
+  if (parts.some((p, i) => p === "docs" && parts[i + 1] === "evidence")) errs.push("data directory is under docs/evidence");
+  const idx = data.index as unknown as Record<string, unknown>;
+  if (idx.published !== true) errs.push("index.published is not true");
+  if (idx.preview_not_published !== false) errs.push("index.preview_not_published is not false");
+  if (idx.data_origin !== "REAL") errs.push(`index.data_origin is ${JSON.stringify(idx.data_origin)}, not REAL`);
+  if (data.warnings.length) errs.push(`${data.warnings.length} item(s) failed validation`);
+  for (const it of data.index.items as unknown as Array<Record<string, unknown>>) {
+    const hr = it.human_review as Record<string, unknown> | undefined;
+    if (it.review_status !== "PUBLISHED") errs.push(`${it.update_id}: review_status is not PUBLISHED`);
+    if (it.data_origin !== "REAL") errs.push(`${it.update_id}: data_origin is not REAL`);
+    if (!hr || hr.decision !== "APPROVED" || !hr.reviewed_by || !hr.reviewed_at) errs.push(`${it.update_id}: no human_review marker`);
+  }
+  for (const [id, d] of data.details) {
+    if (d.labels.preview_not_published !== false) errs.push(`${id}: detail is marked preview`);
+    const rec = d.record as unknown as Record<string, unknown>;
+    if (rec.synthetic) errs.push(`${id}: synthetic record`);
+    if (rec.removed) errs.push(`${id}: removed record`);
+  }
+  return errs;
+}
+
 let cached: SiteData | undefined;
 
 /** Loads the directory named by ADP_SITE_DATA once per build. */
 export function getSiteData(): SiteData {
   if (!cached) {
-    const dir = path.resolve(process.cwd(), process.env.ADP_SITE_DATA || DEFAULT_SITE_DATA);
-    cached = loadSiteData(dir, { strict: process.env.ADP_STRICT === "1", log: (m) => console.warn(m) });
-    // Deploy builds set ADP_REQUIRE_PUBLISHED=1 so preview (unreviewed) records can never be published by accident.
-    if (process.env.ADP_REQUIRE_PUBLISHED === "1" && cached.index.preview_not_published) {
-      cached = undefined;
-      throw new Error("ADP_REQUIRE_PUBLISHED=1 but the site data is marked preview_not_published. Refusing to build.");
+    const required = process.env.ADP_REQUIRE_PUBLISHED === "1";
+    // A required-published build reads only the repository data/site-data directory unless a directory is named explicitly.
+    const dir = path.resolve(process.cwd(), process.env.ADP_SITE_DATA || (required ? PUBLISHED_SITE_DATA : DEFAULT_SITE_DATA));
+    if (required && !fs.existsSync(path.join(dir, "index.json"))) {
+      throw new Error(`ADP_REQUIRE_PUBLISHED=1 but there is no published site data at ${dir} (preview_not_published data is never accepted). Refusing to build.`);
     }
+    const data = loadSiteData(dir, { strict: required || process.env.ADP_STRICT === "1", log: (m) => console.warn(m) });
+    if (required) {
+      const problems = publishedProblems(dir, data);
+      if (problems.length) {
+        throw new Error(`ADP_REQUIRE_PUBLISHED=1 but the site data is not positively published (preview_not_published alone is not accepted). Refusing to build:\n${problems.join("\n")}`);
+      }
+    }
+    cached = data;
   }
   return cached;
 }

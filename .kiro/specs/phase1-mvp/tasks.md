@@ -106,7 +106,7 @@ Baseline measured 2026-12 before this work (FEAT-001): `python3 -m pytest -q` 52
 | WP1 | Align progress docs with implementation state | IMPLEMENTED_PENDING_HUMAN_REVIEW | IMPLEMENTED/TESTED (docs) |
 | WP2 | GitHub pagination, scope tracking, remote published state, prerelease policy | IMPLEMENTED_PENDING_HUMAN_REVIEW (`adapters.py`, `remote_state.py`, `tests/adp/test_adp_pagination.py`, evidence `docs/evidence/phase-1/functional/wp2-pagination-remote-state.md`; pytest PASS, real read-only run PASS) | IMPLEMENTED/TESTED |
 | WP3 | Agentic AI analysis by the Kiro agent (replace template as primary path) | IMPLEMENTED_PENDING_HUMAN_REVIEW (real run: AI-DLC v2.11.5 and v2.11.4 `AGENT_INFERENCE`, Gate REVIEW, evidence `docs/evidence/phase-1/functional/aidlc-agentic/`; Kiro Crew v0.14.3 analyzed but Gate BLOCK `NOT_ENABLED`, `kiro-crew-agentic/`; model name UNKNOWN, fact accuracy unconfirmed; `src/adp/agentic.py`, `analyze-prepare` / `analyze-ingest`, `schemas/agentic-analysis.schema.json`, Gate check `analysis.agentic`, `tests/adp/test_adp_agentic.py`, design `docs/design/phase-1/functional/agentic-analysis.md`; pytest PASS. The workflow is built. A real run is WP4 evidence) | IMPLEMENTED/TESTED (mechanics only; fact accuracy not measured) |
-| WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/publish_check.py`, `python3 -m adp.cli publish-check`, positive published marker and human review marker, site `ADP_REQUIRE_PUBLISHED` checks them, `deploy-pages.yml` main-only with publish-check before build, `tests/adp/test_adp_publish_check.py`, `site/tests/build.test.ts`, `docs/ops/publication-boundary.md`; pytest and vitest PASS; real deployment NOT_EXECUTED) | IMPLEMENTED/TESTED |
 | WP5 | Web UI completion | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP6 | Audit | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
 | WP7 | Dependency audit handling | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
@@ -118,7 +118,7 @@ The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/
 
 - `aws_developer_impact` is UNKNOWN in the real AI-DLC agentic records (no AWS mention in the excerpts). The agentic path can emit it only with evidence.
 - Resolved by WP2: pagination (Link following, page cap, scope recorded in the run summary) and the remote published-state load (`--repo` reads `main` through REST; without `--repo` the local `data/` directory is used).
-- The deploy guard relies on the `preview_not_published` flag in the site data index.
+- Resolved by WP4: the deploy guard requires positive published evidence from `data/site-data` (see `docs/ops/publication-boundary.md`). `data/site-data` does not exist yet, so a deploy fails closed.
 - The `run` command still builds template records (`DETERMINISTIC_TEMPLATE`, `ai_generated` false). Agent-written records come from `analyze-prepare` / `analyze-ingest` (WP3, WP4 evidence). Their fact accuracy is unconfirmed until a human reviews them.
 - Real-run result (T3.3): real GitHub metadata, template text, Gate REVIEW, delivery dry run with `remote_writes=0`. No real PR was created.
 - Browser mobile check is NOT_EXECUTED (no browser available).

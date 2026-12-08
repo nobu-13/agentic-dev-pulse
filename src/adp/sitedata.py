@@ -44,6 +44,7 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False)
             "unofficial": True, "data_origin": _origin(r), "analysis": analysis, "preview_not_published": bool(preview)}}
     origins = sorted({i["data_origin"] for i in items})
     index = {"schema_version": SCHEMA, "generated_at": iso(now), "preview_not_published": bool(preview),
+             "published": False,  # the exporter never marks data published; a human-reviewed change to data/ does
              "data_origin": origins[0] if len(origins) == 1 else ("MIXED" if origins else "NONE"),
              "unofficial": True, "whole_product_coverage": False, "items": items, "warnings": warnings}
     os.makedirs(os.path.join(out_dir, "updates"), exist_ok=True)
