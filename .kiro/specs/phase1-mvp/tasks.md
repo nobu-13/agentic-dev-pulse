@@ -117,7 +117,7 @@ The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/
 
 ### Known gaps
 
-- `aws_developer_impact` is UNKNOWN in the real AI-DLC agentic records (no AWS mention in the excerpts). Prompt v2 (Quality Integration WP1) adds CONTEXTUAL_IMPACT as an INFERENCE; the committed records are still prompt v1 until WP3 re-analyzes them.
+- `aws_developer_impact` is UNKNOWN in the real AI-DLC agentic records (no AWS mention in the excerpts). Prompt v2 (Quality Integration WP1) adds CONTEXTUAL_IMPACT as an INFERENCE; the committed records under `functional/aidlc-agentic/` are still prompt v1. The prompt v2 re-analysis is in `quality-integration/aidlc-reanalysis/` (evidence only, not merged into `data/`).
 - Resolved by WP2: pagination (Link following, page cap, scope recorded in the run summary) and the remote published-state load (`--repo` reads `main` through REST; without `--repo` the local `data/` directory is used).
 - Resolved by WP4: the deploy guard requires positive published evidence from `data/site-data` (see `docs/ops/publication-boundary.md`). `data/site-data` does not exist yet, so a deploy fails closed.
 - The `run` command still builds template records (`DETERMINISTIC_TEMPLATE`, `ai_generated` false). Agent-written records come from `analyze-prepare` / `analyze-ingest` (WP3, WP4 evidence). Their fact accuracy is unconfirmed until a human reviews them.
@@ -136,7 +136,8 @@ Baseline at c99231d (VERIFIED, FEAT-001): `python3 -m pytest -q` 601 passed, 789
 |---|---|---|---|
 | WP1 | AWS impact classification DIRECT_IMPACT / CONTEXTUAL_IMPACT / UNKNOWN (prompt v2) | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/agentic.py` `_check_impact`, `schemas/agentic-analysis.schema.json`, `site/src/lib/analysis.ts`, `DetailPage.astro`, ja/en labels, `docs/ops/agentic-analysis-instructions.md`, design `docs/design/phase-1/functional/agentic-analysis.md` section 5; pytest and vitest PASS) | IMPLEMENTED/TESTED (mechanics only; quality of real analysis is WP3) |
 | WP2 | Section-aware analysis input with budget and coverage record | IMPLEMENTED_PENDING_HUMAN_REVIEW (`build_chunks`, coverage in output and record, design `docs/design/phase-1/quality-integration/analysis-input.md`, retention review `docs/evidence/phase-1/quality-integration/input-retention-review.md`; pytest PASS) | IMPLEMENTED/TESTED |
-| WP3 to WP8 | See the later features of the task | NOT_STARTED in this feature | n/a |
+| WP3 | Real re-analysis of AI-DLC v2.11.5 and v2.11.4 with prompt v2, verification pass, before/after comparison | IMPLEMENTED_PENDING_HUMAN_REVIEW (evidence `docs/evidence/phase-1/quality-integration/aidlc-reanalysis/`: `analysis-output/*.json`, `verification.md`, `comparison.md`; both ACCEPTED with 6 of 6 chunks analyzed and integration; v2.11.4 lines 211 to 246 unread by budget; 6 CONTEXTUAL_IMPACT items, no DIRECT_IMPACT; model UNKNOWN; verification is an AI cross-check by the same agent family, not independent-model; human fact check NOT_DONE) | IMPLEMENTED/TESTED (mechanics only; fact accuracy not measured) |
+| WP4 to WP8 | See the later features of the task | NOT_STARTED in this feature | n/a |
 
 Open from the retention review: committed `analysis-input` bundles under `docs/evidence/phase-1/functional/` hold about 10 KB of cut upstream lines per AI-DLC version. Option C (replace after WP3 with a manifest) is recommended and needs a decision. Nothing was deleted and no history was rewritten.
 

@@ -1,0 +1,294 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "aidlc-release-v2.11.5",
+ "input_sha256": "abd1b26c0b062bb54eb760c454560a1b49a8736edb48912389094d9fdab1c67c",
+ "status": "ANALYZED",
+ "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v2"},
+ "summary": {
+  "en": "AI-DLC 2.11.5 is a stable release (2026-11-25) whose full CHANGELOG section was read in six chunks. It rolls up fixes in four areas: how a reply to the plan question starts work, how approvals and gates behave (including team Units and strict Guard Policy), how `aidlc config`, `pin` and `doctor` treat projects set up by a newer release, and printed commands, Windows and per-harness behavior. The section marks the release as breaking for scripts and lists six script-visible behavior changes (exit codes, refused arguments, warning counts).",
+  "ja": "AI-DLC 2.11.5 は安定版(2026-11-25)で、CHANGELOG の該当セクション全体を 6 チャンクに分けて読んだ。変更は主に四つの領域に及ぶ。プラン質問への返答で作業が始まる仕組み、承認とゲートの挙動(チーム Unit と strict の Guard Policy を含む)、新しいリリースで設定されたプロジェクトに対する `aidlc config`、`pin`、`doctor` の扱い、そして表示されるコマンドと Windows やハーネス別の挙動である。セクションは「スクリプトに対して破壊的」と明記し、スクリプトから見える挙動変更(終了コード、拒否される引数、警告数)を挙げている。"
+ },
+ "evidence": [
+  {"ref_id": "e4", "quote": "Compatibility: breaking for scripts"},
+  {"ref_id": "e6", "quote": "Scripts are affected if they: run `aidlc config` in a project set up with a newer AI-DLC than the computer has; run `aidlc unit pin` on a Unit whose code conflicts with main"},
+  {"ref_id": "e7", "quote": "a plugin that brings its own agents for Kiro gives them this release's shorter start"},
+  {"ref_id": "e9", "quote": "a reply in your own words (`/aidlc go ahead`, or \"go ahead\" in a new chat) starts the work with the depth, review level and Guard Policy you typed with the request"},
+  {"ref_id": "e14", "quote": "starts at the team's strict with the other settings you typed"},
+  {"ref_id": "e15", "quote": "A choice the agent records as left to it now needs a reply of yours since that question was asked"},
+  {"ref_id": "e18", "quote": "\"Fix R-01 and R-02 as suggested, then go on\" at a reviewed gate approves it after the agent makes the fix"},
+  {"ref_id": "e19", "quote": "shows every listed stage's open findings before you answer, where it showed the first stage's and said none were open"},
+  {"ref_id": "e21", "quote": "`sort --o=<file>`) waits for the plan, like any command AI-DLC cannot read; a plain read, and a program run directly, are as before"},
+  {"ref_id": "e26", "quote": "Refined Mockups runs for a project with a user interface on the classic and workshop plans"},
+  {"ref_id": "e27", "quote": "its review reports a story no Unit exposes, or a mockup screen no Unit builds, as a Major finding"},
+  {"ref_id": "e29", "quote": "counts as built only when that Unit builds it"},
+  {"ref_id": "e32", "quote": "The developer builds from the whole code plan you approved."},
+  {"ref_id": "e34", "quote": "approves a Unit whose check did not pass (every test green under a coverage threshold, say) in one step, recorded with your words and the failed run"},
+  {"ref_id": "e36", "quote": "the files a teammate's commit brought are no longer read as the build's change"},
+  {"ref_id": "e37", "quote": "the Unit's review reads, searches and tests it by its path from the project"},
+  {"ref_id": "e38", "quote": "Each Unit's test command is recorded so it runs as written from the project root"},
+  {"ref_id": "e39", "quote": "where purge deleted every parked attempt for that slug, the only copies kept"},
+  {"ref_id": "e41", "quote": "A Unit whose code conflicts with one that landed since it published is refused there"},
+  {"ref_id": "e44", "quote": "stays refused with the lines you meet before the move"},
+  {"ref_id": "e48", "quote": "An HTML page (a spec exported from Word, Confluence or Google Docs) added with `/aidlc knowledge onboard` is stored as its text"},
+  {"ref_id": "e52", "quote": "the update to the project's release, or the pin that takes the project down on purpose"},
+  {"ref_id": "e54", "quote": "Nothing is staged or committed for you."},
+  {"ref_id": "e55", "quote": "A command AI-DLC prints runs as printed."},
+  {"ref_id": "e57", "quote": "where each ran a real sync: repositories cloned, the managed `.gitignore` block rewritten and `aidlc.code-workspace` written"},
+  {"ref_id": "e58", "quote": "the pinned release is checked in full once per session instead of on every command and hook call"},
+  {"ref_id": "e62", "quote": "says `no installed plugins; nothing to sync`"},
+  {"ref_id": "e68", "quote": "name an agent model that is not in Kiro CLI's model list, since Kiro runs such an agent on your chat's model without saying so"},
+  {"ref_id": "e72", "quote": "exits 5 with the step to take (`{ \"ok\": true, \"status\": \"action-needed\" }` under `--json`), where it rewrote the project's files to the older release and exited 0"},
+  {"ref_id": "e73", "quote": "exits 1 with `Unit \"<unit>\" source conflicts: <files>. Nothing was pinned.` for a Unit whose merge with main would conflict"},
+  {"ref_id": "e74", "quote": "exits 1 with `workspace-sync does not take <flag>; nothing was changed` for a flag or word it does not take"},
+  {"ref_id": "e75", "quote": "exit 1 with `worktree <verb> does not take \"<word>\". Valid flags: ...`"},
+  {"ref_id": "e76", "quote": "exits 0 with `no installed plugins; nothing to sync`, where it exited 1 with `host inventory unavailable; ...`"},
+  {"ref_id": "e77", "quote": "so `\"status\"` can read `\"warning\"` where it read `\"ok\"`; `ok` and the exit code are unchanged"}
+ ],
+ "coverage": {
+  "chunks": [
+   {"chunk_id": "c1", "status": "ANALYZED"},
+   {"chunk_id": "c2", "status": "ANALYZED"},
+   {"chunk_id": "c3", "status": "ANALYZED"},
+   {"chunk_id": "c4", "status": "ANALYZED"},
+   {"chunk_id": "c5", "status": "ANALYZED"},
+   {"chunk_id": "c6", "status": "ANALYZED"}
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": ["c1", "c2", "c3", "c4", "c5", "c6"],
+   "note": {
+    "en": "After reading each chunk, the intro and script list (c1) were matched with the detailed bullets (c2 to c5) and with the Script compatibility bullets (c6), so each breaking item is tied to the bullet that explains it.",
+    "ja": "各チャンクを読んだ後、冒頭の概要とスクリプト一覧(c1)を、詳細の箇条書き(c2〜c5)および Script compatibility の箇条書き(c6)と突き合わせ、各破壊的変更をその説明箇所に結び付けた。"
+   }
+  }
+ },
+ "fields": {
+  "specific_changes": [
+   {"kind": "FACT", "evidence_refs": ["e9"], "text": {
+     "en": "A reply to the plan question in the user's own words (for example \"go ahead\") now starts the work with the depth, review level and Guard Policy typed with the request, where it used the plan's own settings before.",
+     "ja": "プラン質問に自分の言葉(例: \"go ahead\")で答えると、リクエストと一緒に入力した depth、レビューレベル、Guard Policy で作業が始まるようになった。以前はプラン既定の設定が使われていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e14"], "text": {
+     "en": "Under a Guard Policy the team locked at strict, a request typed with a lower setting now starts at the team's strict with the other typed settings. The first step names where the team set it.",
+     "ja": "チームが strict に固定した Guard Policy の下では、より低い設定を付けたリクエストも、他の入力設定を保ったままチームの strict で開始される。最初のステップで設定場所が示される。"}},
+   {"kind": "FACT", "evidence_refs": ["e15"], "text": {
+     "en": "A choice the agent records as left to it now needs a reply from the user after the question was asked, so the record no longer shows an answer to a question the user never saw.",
+     "ja": "エージェントが「任せる」と記録した選択は、質問後にユーザーの返信がある場合にのみ成立する。ユーザーが見ていない質問に答えたという記録は残らなくなった。"}},
+   {"kind": "FACT", "evidence_refs": ["e18"], "text": {
+     "en": "At a reviewed gate, a reply that asks for a fix and to go on approves the gate after the fix, so the gate is not shown a second time for another approval.",
+     "ja": "レビュー済みゲートで「修正して進める」と返信すると、修正後にそのゲートが承認され、再承認のためにゲートが再表示されることはなくなった。"}},
+   {"kind": "FACT", "evidence_refs": ["e19"], "text": {
+     "en": "One question that covers several stages (Construction Unit by Unit) now shows the open findings of every listed stage before the user answers. It showed only the first stage's findings and said none were open.",
+     "ja": "複数ステージを一つにまとめた質問(Unit 単位の Construction)は、回答前に列挙された全ステージの未解決の指摘を表示する。以前は最初のステージ分だけを示し、未解決なしと伝えていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e21"], "text": {
+     "en": "While a code plan waits for approval, a read command that starts another program or writes a file through an option now waits for the plan like any command AI-DLC cannot read. A plain read is as before.",
+     "ja": "コードプランの承認待ちの間、別のプログラムを起動する、またはオプションでファイルを書く読み取りコマンドは、AI-DLC が読めないコマンドと同様にプランを待つ。通常の読み取りは従来どおり。"}},
+   {"kind": "FACT", "evidence_refs": ["e27"], "text": {
+     "en": "The Units Generation review now reports a story that no Unit exposes, or a mockup screen that no Unit builds, as a Major finding.",
+     "ja": "Units Generation のレビューは、どの Unit も公開しないストーリー、またはどの Unit も構築しないモックアップ画面を Major の指摘として報告する。"}},
+   {"kind": "FACT", "evidence_refs": ["e29"], "text": {
+     "en": "A criterion handed from one Unit to another counts as built only when the receiving Unit builds it. Build and Test lists such an unbuilt criterion as uncovered.",
+     "ja": "ある Unit から別の Unit に引き継いだ基準は、引き継ぎ先の Unit が構築した場合にのみ「構築済み」と数えられる。構築されていない基準は Build and Test で未カバーとして列挙される。"}},
+   {"kind": "FACT", "evidence_refs": ["e32"], "text": {
+     "en": "The developer helper now builds from the whole code plan the user approved. On some harnesses AI-DLC hands the plan and its test instructions over at start. On other harnesses the agent is given the exact command whose output it passes on.",
+     "ja": "開発者ヘルパーは、承認されたコードプラン全体から構築する。一部のハーネスでは AI-DLC が開始時にプランとテスト手順を渡し、他のハーネスでは、エージェントは、出力を引き渡す正確なコマンドを与えられる。"}},
+   {"kind": "FACT", "evidence_refs": ["e34"], "text": {
+     "en": "At a Unit checkpoint, \"Approve it as it is\" now approves a Unit whose check failed in one step and records the user's words and the failed run. Under a strict Guard Policy locked by the team the check stays required.",
+     "ja": "Unit のチェックポイントで「そのまま承認」と答えると、チェックに失敗した Unit を一度で承認し、ユーザーの言葉と失敗した実行を記録する。チームが strict に固定している場合、チェックは引き続き必須である。"}},
+   {"kind": "FACT", "evidence_refs": ["e36"], "text": {
+     "en": "After a plain `git pull` during Code Generation, files that a teammate's commit brought are no longer read as the build's own change. This affects the approval text, the code plan question and the strict-mode close of Code Generation.",
+     "ja": "Code Generation 中に通常の `git pull` を行っても、チームメイトのコミットで届いたファイルはビルド自身の変更とは見なされない。承認文、コードプランの質問、strict でのコード生成の終了に影響する。"}},
+   {"kind": "FACT", "evidence_refs": ["e37"], "text": {
+     "en": "For code kept in a repository beside the project and recorded for the work, the Unit's review now reads, searches and tests it by its path from the project, where each read was refused before.",
+     "ja": "プロジェクトの隣のリポジトリにあり作業に記録されたコードを、Unit のレビューはプロジェクトからのパスで読み取り、検索し、テストできる。以前は各読み取りが拒否されていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e38"], "text": {
+     "en": "Each Unit's test command is recorded so that it runs as written from the project root, so the Unit's review and Build and Test run the same command.",
+     "ja": "各 Unit のテストコマンドは、プロジェクトルートからそのまま実行できる形で記録され、Unit のレビューと Build and Test が同じコマンドを実行する。"}},
+   {"kind": "FACT", "evidence_refs": ["e41"], "text": {
+     "en": "`/aidlc unit pin` now tries the Unit's merge with main before the merge question. A Unit that conflicts with one landed since it was published is refused at pin, with the files and the owner's next step.",
+     "ja": "`/aidlc unit pin` は、マージの質問の前に Unit と main のマージを試す。公開後に別の Unit が着地して衝突する場合は pin の時点で拒否され、衝突ファイルと所有者の次の手順が示される。"}},
+   {"kind": "FACT", "evidence_refs": ["e52"], "text": {
+     "en": "In a project set up with a newer AI-DLC than the computer has, `aidlc config` no longer rewrites the project to an older release. It changes nothing and names two ways on: update to the project's release, or pin the project down on purpose.",
+     "ja": "コンピューターより新しい AI-DLC で設定されたプロジェクトでは、`aidlc config` はプロジェクトを古いリリースに書き換えなくなった。何も変更せず、プロジェクトのリリースへ更新するか、意図的に pin するかの二つの進み方を示す。"}},
+   {"kind": "FACT", "evidence_refs": ["e57"], "text": {
+     "en": "`aidlc system workspace-sync` now prints usage for `--help` and refuses unknown flags or words by name. Before, those inputs ran a real sync (clones, a rewritten managed `.gitignore` block, a written workspace file).",
+     "ja": "`aidlc system workspace-sync` は `--help` で使い方を表示し、未知のフラグや語は名前を挙げて拒否する。以前はこれらの入力でも実際の同期(クローン、管理対象の `.gitignore` ブロックの書き換え、ワークスペースファイルの書き込み)が走っていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e39"], "text": {
+     "en": "`aidlc engine worktree purge` and `restore` now refuse a word they do not read, such as a day count typed without its flag name. Before, `purge` could delete every parked attempt for the slug, the only copies kept.",
+     "ja": "`aidlc engine worktree purge` と `restore` は、フラグ名なしで入力した日数のような、解釈できない語を拒否する。以前は `purge` が、そのスラッグの保存済みの試行をすべて削除する場合があり、それが唯一のコピーだった。"}},
+   {"kind": "FACT", "evidence_refs": ["e58"], "text": {
+     "en": "In a project pinned with `aidlc config --pin`, the pinned release is checked in full once per session instead of on every command and hook call.",
+     "ja": "`aidlc config --pin` で pin したプロジェクトでは、pin したリリースの完全な確認が、コマンドやフックの呼び出しごとではなくセッションにつき一度になった。"}},
+   {"kind": "FACT", "evidence_refs": ["e48"], "text": {
+     "en": "An HTML page added with `/aidlc knowledge onboard` (for example a spec exported from Word, Confluence or Google Docs) is now stored as its text instead of raw markup.",
+     "ja": "`/aidlc knowledge onboard` で追加した HTML ページ(Word、Confluence、Google Docs から書き出した仕様書など)は、生のマークアップではなくテキストとして保存される。"}},
+   {"kind": "FACT", "evidence_refs": ["e68"], "text": {
+     "en": "On Kiro, `aidlc config models`, its `--check` and doctor now name an agent model that is not in Kiro CLI's model list, because Kiro runs such an agent on the chat's model without saying so.",
+     "ja": "Kiro では、`aidlc config models`、その `--check`、doctor が、Kiro CLI のモデル一覧にないエージェントモデルを指摘する。Kiro はそのエージェントを通知なしにチャットのモデルで動かすためである。"}},
+   {"kind": "FACT", "evidence_refs": ["e26"], "text": {
+     "en": "Refined Mockups now runs for a project with a user interface on the classic and workshop plans.",
+     "ja": "Refined Mockups は、ユーザーインターフェースを持つプロジェクトで classic と workshop のプランでも実行される。"}}
+  ],
+  "aws_developer_impact": [
+   {"kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT", "perspectives": ["CI_CD", "OPS_AUTOMATION", "REPRODUCIBILITY"],
+    "evidence_refs": ["e4", "e72", "e73", "e74", "e75", "e76", "e77"],
+    "basis": "The CHANGELOG lists exit codes and refused arguments that changed. Build or deploy jobs for an AWS project often call CLI tools unattended and branch on exit codes and JSON status. This link is reasoning, not a statement in the text.",
+    "text": {
+     "en": "If a pipeline for an AWS project calls these commands (for example a CodeBuild or CI job that runs `aidlc config`, `unit pin`, `workspace-sync` or `doctor --json`), the changed exit codes and the new refusals can fail or flip a step that passed before.",
+     "ja": "AWS プロジェクトのパイプライン(例: `aidlc config`、`unit pin`、`workspace-sync`、`doctor --json` を呼ぶ CodeBuild や CI のジョブ)がこれらのコマンドを呼ぶ場合、変更された終了コードや新しい拒否により、以前は通ったステップが失敗または状態が変わる可能性がある。"},
+    "contextual": {
+     "reasoning": {
+      "en": "The text says scripts may break and gives exit 5 for `aidlc config`, exit 1 for `unit pin` and `worktree` misuse, and a changed exit for plugin sync. Unattended jobs depend on exit codes, so a job that wraps these commands is exposed. Nothing in the text mentions AWS services.",
+      "ja": "テキストはスクリプトが壊れる可能性を示し、`aidlc config` の終了コード 5、`unit pin` と `worktree` の誤用での終了コード 1、plugin sync の終了コードの変更を挙げている。無人のジョブは終了コードに依存するため、これらを呼ぶジョブは影響を受ける。テキストは AWS サービスには触れていない。"},
+     "assumed_aws_context": {
+      "en": "The team runs AI-DLC commands in an automated job (such as CodeBuild or another CI system) as part of building an AWS workload.",
+      "ja": "チームが AWS ワークロードの構築の一環として、自動化されたジョブ(CodeBuild や他の CI など)で AI-DLC のコマンドを実行している。"},
+     "applicability_conditions": [
+      {"en": "A job runs `aidlc config`, `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree` or `aidlc doctor --json` or `--quiet`.", "ja": "ジョブが `aidlc config`、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、または `aidlc doctor --json` や `--quiet` を実行している。"},
+      {"en": "The job or its image upgrades AI-DLC to 2.11.5 or later.", "ja": "ジョブまたはそのイメージが AI-DLC を 2.11.5 以降に更新する。"}
+     ],
+     "unverified_items": [
+      {"en": "No AWS environment, CodeBuild project or pipeline was used or checked.", "ja": "AWS 環境、CodeBuild プロジェクト、パイプラインは使用も確認もしていない。"},
+      {"en": "Whether a given team's jobs call these commands is unknown.", "ja": "個々のチームのジョブがこれらのコマンドを呼ぶかどうかは不明である。"}
+     ]}},
+   {"kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT", "perspectives": ["REPRODUCIBILITY", "DEVELOPER_EXPERIENCE"],
+    "evidence_refs": ["e52", "e58"],
+    "basis": "The text describes protection from downgrade and faster pinned checks. Teams that deploy infrastructure from a shared repository often pin tool versions per project. The connection to AWS work is reasoning only.",
+    "text": {
+     "en": "Teams that keep a shared repository for AWS infrastructure or application code and pin the AI-DLC release per project get a guard: an older install no longer rewrites a project set up by a newer one, and a pinned project checks its release less often.",
+     "ja": "AWS のインフラやアプリのコードを共有リポジトリで管理し、プロジェクトごとに AI-DLC のリリースを pin するチームには保護が加わる。古いインストールが、新しいリリースで設定されたプロジェクトを書き換えなくなり、pin したプロジェクトのリリース確認も頻度が下がる。"},
+    "contextual": {
+     "reasoning": {
+      "en": "Developers on one repository may run different AI-DLC releases. The change stops a silent downgrade and makes the next step explicit. This matters for any shared repository, including those with AWS code.",
+      "ja": "同じリポジトリで開発者が異なる AI-DLC リリースを使う場合がある。この変更は黙った格下げを止め、次の手順を明示する。AWS のコードを含むものを含め、共有リポジトリ全般に関係する。"},
+     "assumed_aws_context": {
+      "en": "A team shares one repository with AWS-related code and its members use different AI-DLC releases.",
+      "ja": "チームが AWS 関連のコードを含む一つのリポジトリを共有し、メンバーが異なる AI-DLC リリースを使っている。"},
+     "applicability_conditions": [
+      {"en": "Members run `aidlc config` on machines with different AI-DLC releases.", "ja": "メンバーが異なる AI-DLC リリースのマシンで `aidlc config` を実行する。"}
+     ],
+     "unverified_items": [
+      {"en": "No AWS environment or project was used. The speed numbers in the text were measured on Linux and Windows Server by the publisher and were not reproduced.", "ja": "AWS 環境やプロジェクトは使用していない。テキストの速度の数値は提供元が Linux と Windows Server で測定したもので、再現していない。"}
+     ]}},
+   {"kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT", "perspectives": ["PARALLEL_AGENTS", "IAC"],
+    "evidence_refs": ["e41", "e73"],
+    "basis": "The text says a Unit whose code conflicts with a landed Unit is now refused at pin. Parallel Units that edit shared files can conflict. Whether those shared files are infrastructure templates is an assumption.",
+    "text": {
+     "en": "When several team Units edit a shared file such as an infrastructure template, an early merge test at pin can surface the conflict before the merge question instead of at land.",
+     "ja": "複数のチーム Unit がインフラのテンプレートなど共有ファイルを編集する場合、pin 時の早期マージ検査により、衝突を land ではなくマージの質問の前に把握できる。"},
+    "contextual": {
+     "reasoning": {
+      "en": "Two Units that change the same stack or module file produce a merge conflict. The earlier check names the files and the owner's next step. The text does not mention infrastructure files.",
+      "ja": "同じスタックやモジュールのファイルを変更する二つの Unit はマージ衝突を起こす。早期の検査は衝突ファイルと所有者の次の手順を示す。テキストはインフラファイルには触れていない。"},
+     "assumed_aws_context": {
+      "en": "Team Units change shared infrastructure-as-code files for an AWS workload.",
+      "ja": "チーム Unit が AWS ワークロード向けの共有 Infrastructure as Code ファイルを変更している。"},
+     "applicability_conditions": [
+      {"en": "The team uses team-owned Units and runs `unit pin`, with git 2.38 or later.", "ja": "チームがチーム所有の Unit を使い `unit pin` を実行し、git が 2.38 以降である。"}
+     ],
+     "unverified_items": [
+      {"en": "No infrastructure repository or AWS environment was used. The text says the check stays with land for a git older than 2.38; the git version of a team was not checked.", "ja": "インフラのリポジトリや AWS 環境は使用していない。テキストによると、git 2.38 未満では pin は従来の挙動のままになる。"}
+     ]}}
+  ],
+  "use_cases": [
+   {"kind": "INFERENCE", "evidence_refs": ["e41", "e44"], "basis": "The bullets describe team Units, pin, land and a team board. Teams that split Units across people are the ones that meet these steps.",
+    "text": {
+     "en": "Teams that split work into Units across several people are the main audience for the pin merge test, the stricter redo and switch rules on main, and the team board.",
+     "ja": "作業を Unit に分けて複数人で進めるチームが、pin のマージ検査、main でのより厳格な redo と切り替えの規則、チームボードの主な対象である。"}},
+   {"kind": "INFERENCE", "evidence_refs": ["e34", "e36"], "basis": "The bullets change what Approve records and how teammate files are read after a pull. Developers who approve Units and pull often meet both.",
+    "text": {
+     "en": "Developers who approve Units at checkpoints and pull teammates' work during Code Generation are affected by the failed-check approval record and the git pull fix.",
+     "ja": "チェックポイントで Unit を承認し、Code Generation 中にチームメイトの変更を pull する開発者は、失敗チェック時の承認記録と git pull の修正の影響を受ける。"}},
+   {"kind": "INFERENCE", "evidence_refs": ["e48"], "basis": "The bullet covers HTML pages exported from document tools and stored in the knowledge base.",
+    "text": {
+     "en": "Teams that feed exported HTML specs into the knowledge base can expect smaller, text-only copies.",
+     "ja": "エクスポートした HTML 仕様書をナレッジベースに取り込むチームでは、タグを除いたテキストのみの、より小さなコピーが期待できる。"}}
+  ],
+  "how_to_use": [
+   {"kind": "FACT", "evidence_refs": ["e52"], "text": {
+     "en": "When `aidlc config` reports that the project was set up with a newer AI-DLC, choose one of two ways: update the computer to the project's release, or pin the project on purpose.",
+     "ja": "`aidlc config` がプロジェクトは新しい AI-DLC で設定されていると報告したら、コンピューターをプロジェクトのリリースに更新するか、意図的にプロジェクトを pin するかのいずれかを選ぶ。"}},
+   {"kind": "FACT", "evidence_refs": ["e7"], "text": {
+     "en": "A plugin that brings its own agents for Kiro gets this release's shorter start after it is built again with `aidlc plugin build kiro` and installed again.",
+     "ja": "Kiro 用に独自のエージェントを持つプラグインは、`aidlc plugin build kiro` で再ビルドして再インストールすると、このリリースの短縮された起動を利用できる。"}},
+   {"kind": "FACT", "evidence_refs": ["e55"], "text": {
+     "en": "Commands that AI-DLC prints are meant to run as printed, including on a copy install, Codex CLI and Windows.",
+     "ja": "AI-DLC が表示するコマンドは、コピーインストール、Codex CLI、Windows でも、表示されたとおりに実行できるようになっている。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "The section does not give a full upgrade procedure for scripts beyond the update-or-pin step.",
+     "ja": "セクションは、更新か pin かの手順以外に、スクリプト向けの完全なアップグレード手順を示していない。"}}
+  ],
+  "applicability": [
+   {"kind": "FACT", "evidence_refs": ["e6"], "text": {
+     "en": "Scripts are affected if they run `aidlc config` in a project set up with a newer AI-DLC than the computer has, or run `aidlc unit pin` on a Unit whose code conflicts with main. The same list names other triggers that are covered under compatibility.",
+     "ja": "コンピューターより新しい AI-DLC で設定されたプロジェクトで `aidlc config` を実行する、または main と衝突する Unit に `aidlc unit pin` を実行するスクリプトが影響を受ける。同じ一覧にある他の条件は互換性の項に記載した。"}},
+   {"kind": "FACT", "evidence_refs": ["e77"], "text": {
+     "en": "On Kiro, `aidlc doctor --json` and `--quiet` can count a warning for an agent model that is not in Kiro CLI's model list, so a project that read `ok` can read `warning`. The `ok` field and the exit code are unchanged.",
+     "ja": "Kiro では `aidlc doctor --json` と `--quiet` が、Kiro CLI のモデル一覧にないエージェントモデルを警告として数える場合があり、`ok` だったプロジェクトが `warning` になることがある。`ok` フィールドと終了コードは変わらない。"}}
+  ],
+  "constraints": [
+   {"kind": "FACT", "evidence_refs": ["e44"], "text": {
+     "en": "On a team's main, after main moves on to Build and Test while teams hold Units, switching to building the Units alone or changing when approvals are asked stays refused.",
+     "ja": "チームの main で、チームが Unit を保持したまま main が Build and Test に進んだ後は、Unit だけの構築への切り替えや承認を求める時点の変更は拒否されたままである。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "The text does not say how many projects or teams are affected by any single change.",
+     "ja": "テキストは、個々の変更がどれだけのプロジェクトやチームに影響するかを述べていない。"}}
+  ],
+  "compatibility": [
+   {"kind": "FACT", "evidence_refs": ["e4"], "text": {
+     "en": "The section carries the line `Compatibility: breaking for scripts`.",
+     "ja": "セクションには `Compatibility: breaking for scripts` という行がある。"}},
+   {"kind": "FACT", "evidence_refs": ["e72"], "text": {
+     "en": "In a project set up with a newer AI-DLC than the computer has, `aidlc config` now changes nothing and exits 5 (status `action-needed` under `--json`). It rewrote the project to the older release and exited 0 before.",
+     "ja": "コンピューターより新しい AI-DLC で設定されたプロジェクトでは、`aidlc config` は何も変更せず終了コード 5(`--json` では status が `action-needed`)で終わる。以前はプロジェクトを古いリリースに書き換えて終了コード 0 で終わっていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e73"], "text": {
+     "en": "`aidlc unit pin` now exits 1 with a source-conflict message for a Unit whose merge with main would conflict. It pinned the Unit before.",
+     "ja": "main とのマージが衝突する Unit に対し、`aidlc unit pin` はソース衝突のメッセージとともに終了コード 1 で終わる。以前はその Unit を pin していた。"}},
+   {"kind": "FACT", "evidence_refs": ["e74"], "text": {
+     "en": "`aidlc system workspace-sync` now exits 1 for a flag or word it does not take, such as `--dry-run` or `status`, and changes nothing. Before, those inputs ran the sync.",
+     "ja": "`aidlc system workspace-sync` は、`--dry-run` や `status` など受け付けないフラグや語に対して終了コード 1 で終わり、何も変更しない。以前はこれらの入力で同期が実行されていた。"}},
+   {"kind": "FACT", "evidence_refs": ["e75"], "text": {
+     "en": "`aidlc engine worktree purge`, `restore`, `list` and `info` now exit 1 for a word that is not a flag's value. Before, the word was passed over and the command ran.",
+     "ja": "`aidlc engine worktree` の `purge`、`restore`、`list`、`info` は、フラグの値でない語に対して終了コード 1 で終わる。以前はその語は無視されてコマンドが実行された。"}},
+   {"kind": "FACT", "evidence_refs": ["e76"], "text": {
+     "en": "`aidlc engine plugin sync` in a Claude Code or Codex CLI project with no plugin installed now exits 0 with a short message. It exited 1 before.",
+     "ja": "プラグインが未インストールの Claude Code または Codex CLI のプロジェクトで `aidlc engine plugin sync` を実行すると、短いメッセージとともに終了コード 0 で終わる。以前は終了コード 1 だった。"}},
+   {"kind": "FACT", "evidence_refs": ["e77"], "text": {
+     "en": "`aidlc doctor --json` and `--quiet` count one more warning per harness whose setup files git does not track yet, so the `status` can read `warning` where it read `ok`. The `ok` field and the exit code are unchanged.",
+     "ja": "`aidlc doctor --json` と `--quiet` は、git がセットアップファイルをまだ追跡していないハーネスごとに警告を一つ多く数えるため、`status` が `ok` から `warning` になる場合がある。`ok` フィールドと終了コードは変わらない。"}},
+   {"kind": "INFERENCE", "evidence_refs": ["e6", "e72"], "basis": "The scripts list in the intro and the Script compatibility bullets name the same commands. A script that is not on that list is not covered by the text, but the text does not promise that.",
+    "text": {
+     "en": "Before upgrading, review any automation that calls the commands in the Script compatibility list and any check that reads the `doctor` status or warning count.",
+     "ja": "アップグレード前に、Script compatibility の一覧にあるコマンドを呼ぶ自動化や、`doctor` の status や警告数を読む確認を見直すべきである。"}}
+  ],
+  "security_considerations": [
+   {"kind": "FACT", "evidence_refs": ["e21"], "text": {
+     "en": "While a code plan waits for approval, a read command that starts another program or writes a file through an option waits for the plan like any command AI-DLC cannot read. Plain reads and directly run programs are as before.",
+     "ja": "コードプランの承認待ちの間、別のプログラムを起動する、またはオプションでファイルを書く読み取りコマンドは、AI-DLC が読めないコマンドと同様にプランを待つ。通常の読み取りと直接実行するプログラムは従来どおり。"}},
+   {"kind": "FACT", "evidence_refs": ["e39"], "text": {
+     "en": "`worktree purge` could delete every parked attempt for a slug when a stray word was typed. The section says those were the only copies kept. The command now refuses such a word.",
+     "ja": "余分な語を入力すると、`worktree purge` がそのスラッグの保存済みの試行をすべて削除する場合があり、それが唯一のコピーだったとセクションは述べている。現在はそのような語を拒否する。"}},
+   {"kind": "INFERENCE", "evidence_refs": ["e21", "e14"], "basis": "Both bullets add a stop or a stricter default before work proceeds. The text does not call either a vulnerability fix.",
+    "text": {
+     "en": "The read-command wait and the strict Guard Policy handling add guards before changes proceed. The text does not describe them as security fixes.",
+     "ja": "読み取りコマンドの待機と strict の Guard Policy の扱いは、変更が進む前のガードを増やす。テキストはこれらをセキュリティ修正とは述べていない。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "The section names no CVE or vulnerability fix.",
+     "ja": "セクションには CVE や脆弱性修正の記載がない。"}}
+  ],
+  "unknowns": [
+   {"kind": "UNKNOWN", "text": {
+     "en": "Whether each statement above matches the upstream source has not been checked by a human. Fact accuracy is unconfirmed.",
+     "ja": "上記の各記述が上流の情報源と一致するかどうかは、人間による確認がされておらず、事実の正確性は未確認である。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "Measured figures in the section (approval counts, 0.49 s to 0.23 s) come from the publisher and were not reproduced.",
+     "ja": "セクション内の測定値(承認回数、0.49 秒から 0.23 秒など)は提供元のもので、再現していない。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "The effect on any AWS environment is not stated in the section and was not tested. Only the contextual inferences above relate the changes to AWS work.",
+     "ja": "AWS 環境への影響はセクションに記載がなく、試してもいない。変更を AWS の開発に結び付けているのは上記の文脈的な推論のみである。"}},
+   {"kind": "UNKNOWN", "text": {
+     "en": "Release Notes, the README and other pages were not used, so changes that appear only there are not covered. The whole CHANGELOG section was read, with no unanalyzed range.",
+     "ja": "Release Notes、README、その他のページは使っていないため、それらにのみある変更は対象外である。CHANGELOG セクション全体を読んでおり、未分析の範囲はない。"}}
+  ]
+ },
+ "sources": ["aidlc-release-meta", "aidlc-git-files"]
+}
