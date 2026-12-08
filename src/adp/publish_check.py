@@ -9,6 +9,10 @@ Positive evidence required for every published item:
   - the index item and its detail carry `review_status: PUBLISHED` and a human review marker
     (`human_review` with decision APPROVED, reviewed_by and reviewed_at)
   - the detail record passes the v2 schema, is not synthetic, not removed, not corrected
+  - the human_review marker of the index item and of the detail are identical and carry the digests of the reviewed
+    record (`reviewed_content_sha256` = record.content_sha256, `reviewed_record_sha256` = review_digest(record)), so an
+    updated or edited record is rejected until a human reviews it again. The marker is a claim in a file: it does not
+    prove that a human approved anything. main branch protection and the Human Gate are the authority.
   - every source of the record is registered, ELIGIBLE and has publication_permission GRANTED
 """
 import json
@@ -16,7 +20,7 @@ import os
 
 from . import record as Rec
 from .registry import Registry
-from .util import REPO_ROOT
+from .util import REPO_ROOT, canonical_json, sha256_text
 
 SITE_SUBDIR = "site-data"
 SCHEMA = "adp-site-data/v1"
@@ -36,6 +40,11 @@ def _under_evidence(path):
 def _human_marker_ok(m):
     return (isinstance(m, dict) and m.get("decision") == "APPROVED" and isinstance(m.get("reviewed_by"), str)
             and bool(m["reviewed_by"].strip()) and isinstance(m.get("reviewed_at"), str) and bool(m["reviewed_at"].strip()))
+
+
+def review_digest(rec):
+    """sha256 over the canonical JSON of the whole record (existing canonical_json). A reviewer records it in the marker."""
+    return sha256_text(canonical_json(rec))
 
 
 def check_published(data_dir, registry=None, allow_any_dir=False):
@@ -132,6 +141,7 @@ def _check_item(site, it, pos, registry, seen):
         bad("DATA_ORIGIN", "detail data_origin is %r" % (labels.get("data_origin"),))
     if not _human_marker_ok(d.get("human_review")):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
+    _check_binding(it, d, rec, bad)
     refs = rec.get("source_references") or []
     if not refs:
         bad("NO_SOURCES", "record has no source_references")
@@ -146,3 +156,20 @@ def _check_item(site, it, pos, registry, seen):
         if s["publication_permission"]["state"] != "GRANTED":
             bad("PUBLICATION_NOT_GRANTED", sid)
     return errs
+
+
+def _check_binding(it, d, rec, bad):
+    """The reviewed content must be the published content: index item, detail and marker digests must agree."""
+    m_item, m_det = it.get("human_review"), d.get("human_review")
+    if _human_marker_ok(m_item) and _human_marker_ok(m_det) and m_item != m_det:
+        bad("MARKER_MISMATCH", "index and detail human_review markers differ")
+    for field in ("title", "summary", "version", "source_url", "review_status"):
+        if field in it and it[field] != rec.get(field):
+            bad("INDEX_DETAIL_MISMATCH", "index %s differs from the detail record" % field)
+    for label, m in (("index", m_item), ("detail", m_det)):
+        if not _human_marker_ok(m):
+            continue
+        if m.get("reviewed_content_sha256") != rec.get("content_sha256"):
+            bad("STALE_REVIEW", "%s marker reviewed_content_sha256 does not match record.content_sha256 (re-review needed)" % label)
+        if m.get("reviewed_record_sha256") != review_digest(rec):
+            bad("RECORD_CHANGED_AFTER_REVIEW", "%s marker reviewed_record_sha256 does not match the record (re-review needed)" % label)

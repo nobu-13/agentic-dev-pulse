@@ -23,7 +23,7 @@ def granted_registry():
     return make_registry(src)
 
 
-def write_tree(root, edit=None, uid="syn-release-v1-0-0"):
+def write_tree(root, edit=None, uid="syn-release-v1-0-0", bind=True):
     rec = make_record(uid, review_status="PUBLISHED", synthetic=False,
                       approval={"approved_by": "test-human", "approved_at": "2030-01-01T00:00:00Z", "approval_ref": "test-ref"},
                       publication={"published_at": "2030-01-02T00:00:00Z", "deployment_ref": "test-ref"})
@@ -35,6 +35,12 @@ def write_tree(root, edit=None, uid="syn-release-v1-0-0"):
              "items": [item]}
     if edit:
         edit(index, item, detail, rec)
+    if bind:
+        # the human marker binds the reviewed record (content hash and whole-record digest); computed after edits
+        for m in (item.get("human_review"), detail.get("human_review")):
+            if m is not None:
+                m.update(reviewed_content_sha256=rec["content_sha256"],
+                         reviewed_record_sha256=PC.review_digest(rec))
     site = Path(root) / "site-data"
     (site / "updates").mkdir(parents=True, exist_ok=True)
     write_json(str(site / "index.json"), index)
@@ -176,3 +182,62 @@ def test_deploy_workflow_is_main_only_and_checks_first():
     assert body.index("adp.cli publish-check") < body.index("npm run build")
     assert "ADP_SITE_DATA_DIR" not in body and 'ADP_REQUIRE_PUBLISHED: "1"' in body
     assert "docs/evidence" not in body
+
+
+def _tree_changed_after_review(tmp_path, change):
+    root = write_tree(tmp_path)
+    p = Path(root) / "site-data" / "updates" / "syn-release-v1-0-0.json"
+    d = json.loads(p.read_text())
+    change(d["record"])
+    write_json(str(p), d)
+    return root
+
+
+def test_review_binding_accepts_matching_digests(tmp_path):
+    assert codes(write_tree(tmp_path)) == set()
+
+
+def test_updated_article_content_requires_re_review(tmp_path):
+    root = _tree_changed_after_review(tmp_path, lambda r: r.update(content_sha256="f" * 64))
+    c = codes(root)
+    assert {"STALE_REVIEW", "RECORD_CHANGED_AFTER_REVIEW"} <= c
+
+
+def test_record_edited_after_review_rejected(tmp_path):
+    root = _tree_changed_after_review(tmp_path, lambda r: r["title"].update(en="Edited title after the review"))
+    c = codes(root)
+    assert "RECORD_CHANGED_AFTER_REVIEW" in c and "STALE_REVIEW" not in c
+
+
+def test_marker_without_digests_rejected(tmp_path):
+    c = codes(write_tree(tmp_path, bind=False))
+    assert {"STALE_REVIEW", "RECORD_CHANGED_AFTER_REVIEW"} <= c
+
+
+def test_index_and_detail_markers_must_match(tmp_path):
+    root = write_tree(tmp_path)
+    idx = Path(root) / "site-data" / "index.json"
+    d = json.loads(idx.read_text()); d["items"][0]["human_review"]["reviewed_by"] = "someone-else"
+    idx.write_text(json.dumps(d))
+    assert "MARKER_MISMATCH" in codes(root)
+
+
+def test_index_must_describe_the_reviewed_record(tmp_path):
+    root = write_tree(tmp_path)
+    idx = Path(root) / "site-data" / "index.json"
+    d = json.loads(idx.read_text()); d["items"][0]["summary"] = "different text than the reviewed record"
+    idx.write_text(json.dumps(d))
+    assert "INDEX_DETAIL_MISMATCH" in codes(root)
+
+
+def test_marker_file_alone_is_not_proof_of_approval(tmp_path):
+    """A well-formed marker with matching digests passes the check: the check cannot tell who wrote it.
+    Authority stays with main branch protection and the Human Gate (documented in publication-boundary.md)."""
+    assert codes(write_tree(tmp_path, lambda i, it, d, r: (it["human_review"].update(reviewed_by="anyone"), d["human_review"].update(reviewed_by="anyone")))) == set()
+    doc = (ROOT / "docs" / "ops" / "publication-boundary.md").read_text(encoding="utf-8")
+    assert "does not prove" in doc and "main" in doc
+
+
+def test_correction_and_removal_fields_reject(tmp_path):
+    assert "CORRECTED" in codes(write_tree(tmp_path, lambda i, it, d, r: r.update(correction={"note": "x"})))
+    assert "CORRECTED" in codes(write_tree(tmp_path, lambda i, it, d, r: r.update(corrected=True)))

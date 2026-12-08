@@ -19,6 +19,23 @@ Publishability is decided by evidence that something is published, never by the 
 
 The exporter (`sitedata.export_site_data`) always writes `published: false` and never writes `human_review`. Only a human-reviewed change to `data/` sets them. This repository records no approval.
 
+## What the human_review marker does and does not prove
+
+A `human_review` marker is a JSON object in a file. The marker does not prove that a human approved the content: anyone who can commit to `data/` can write the same fields, and `publish-check` cannot tell who wrote them. The check only proves that the marker is well formed and bound to this exact content. The authority stays with the existing mechanism: `main` is the canonical source, changes reach `main` only through a pull request that a human approves under branch protection, and the Human Gate decides publication. No Trusted Anchor (signed approval) is built or planned in Phase 1. This repository records no approval.
+
+## Reviewed content equals published content
+
+The marker carries two digests, written by the human reviewer's change and checked by `publish-check`:
+
+| Field | Must equal | Catches |
+|---|---|---|
+| `reviewed_content_sha256` | `record.content_sha256` (existing field, hash of the normalized source content) | the source article was updated after review (re-review needed) |
+| `reviewed_record_sha256` | `sha256(canonical_json(record))`, from `adp.publish_check.review_digest` | any edit of the record (title, summary, analysis, references) after review |
+
+The index item marker and the detail marker must be identical, and the index item `title`, `summary`, `version`, `source_url` and `review_status` must equal the detail record. A mismatch yields `MARKER_MISMATCH`, `INDEX_DETAIL_MISMATCH`, `STALE_REVIEW` or `RECORD_CHANGED_AFTER_REVIEW`. To compute the digest after the final edit:
+`PYTHONPATH=src python3 -c "import json,sys; from adp.publish_check import review_digest as d; print(d(json.load(open(sys.argv[1]))['record']))" data/site-data/updates/<id>.json`.
+The site loader check (`ADP_REQUIRE_PUBLISHED`) does not verify the digests; `publish-check` runs first in the workflow and is authoritative. Corrected or removed records (`removed`, `corrected`, `correction`) are rejected, so a correction or deletion takes the item off the next publication.
+
 ## Commands
 
 - `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures, and only takes effect when `ADP_TEST_ALLOW_ANY_DIR=1` is also set. An empty `items` list is rejected. The site loader's `ADP_REQUIRE_PUBLISHED=1` check is a secondary gate (markers and labels only); `publish-check` is authoritative for the source registry, canonical directory and symlinks. Paths under `docs/evidence` are rejected even with that flag.
