@@ -87,6 +87,7 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
   if (idx.published !== true) errs.push("index.published is not true");
   if (idx.preview_not_published !== false) errs.push("index.preview_not_published is not false");
   if (idx.data_origin !== "REAL") errs.push(`index.data_origin is ${JSON.stringify(idx.data_origin)}, not REAL`);
+  if (data.index.items.length === 0) errs.push("index has no items; an empty site is never published");
   if (data.warnings.length) errs.push(`${data.warnings.length} item(s) failed validation`);
   for (const it of data.index.items as unknown as Array<Record<string, unknown>>) {
     const hr = it.human_review as Record<string, unknown> | undefined;
@@ -99,6 +100,9 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
     const rec = d.record as unknown as Record<string, unknown>;
     if (rec.synthetic) errs.push(`${id}: synthetic record`);
     if (rec.removed) errs.push(`${id}: removed record`);
+    const dhr = (d as unknown as Record<string, unknown>).human_review as Record<string, unknown> | undefined;
+    if (!dhr || dhr.decision !== "APPROVED" || !dhr.reviewed_by || !dhr.reviewed_at) errs.push(`${id}: detail has no human_review marker`);
+    if (d.labels.data_origin !== "REAL") errs.push(`${id}: detail data_origin is not REAL`);
   }
   return errs;
 }

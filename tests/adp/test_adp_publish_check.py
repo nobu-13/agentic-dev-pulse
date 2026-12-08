@@ -114,12 +114,37 @@ def test_missing_detail_rejected(tmp_path):
     assert "NO_DETAIL" in codes(root)
 
 
-def test_cli_exit_codes(tmp_path, capsys):
+def test_cli_exit_codes(tmp_path, capsys, monkeypatch):
     assert cli.main(["publish-check", "--dir", str(tmp_path)]) == 1
     assert "NOT_CANONICAL_DIR" in capsys.readouterr().err
     assert cli.main(["publish-check"]) == 1  # repo data/ has no published site data
     root = write_tree(tmp_path / "ok")
-    assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) in (0, 1)
+    assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1  # flag alone is ignored
+    assert "NOT_CANONICAL_DIR" in capsys.readouterr().err
+    monkeypatch.setenv("ADP_TEST_ALLOW_ANY_DIR", "1")
+    assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1  # fixture source is not in the real registry
+    err = capsys.readouterr().err
+    assert "NOT_CANONICAL_DIR" not in err and "UNKNOWN_SOURCE" in err
+
+
+def test_empty_items_rejected(tmp_path):
+    root = write_tree(tmp_path)
+    idx = Path(root) / "site-data" / "index.json"
+    d = json.loads(idx.read_text()); d["items"] = []
+    idx.write_text(json.dumps(d))
+    assert "EMPTY_INDEX" in codes(root)
+
+
+def test_missing_detail_data_origin_rejected(tmp_path):
+    root = write_tree(tmp_path, lambda index, item, detail, rec: detail["labels"].pop("data_origin"))
+    assert "DATA_ORIGIN" in codes(root)
+
+
+def test_updates_symlink_rejected(tmp_path):
+    root = write_tree(tmp_path)
+    up = Path(root) / "site-data" / "updates"
+    real = Path(root) / "elsewhere"; up.rename(real); up.symlink_to(real)
+    assert "SYMLINK" in codes(root)
 
 
 def test_exporter_never_marks_published(tmp_path):

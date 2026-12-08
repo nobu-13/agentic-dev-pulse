@@ -50,6 +50,7 @@ function publishedVariant(name: string, edit: (idx: Record<string, any>, details
     const d = JSON.parse(fs.readFileSync(f, "utf8"));
     d.record.synthetic = false;
     d.labels.data_origin = "REAL";
+    d.human_review = hr;
     details[i.update_id] = d;
   }
   edit(idx, details);
@@ -76,6 +77,23 @@ describe("publication boundary", () => {
     const r = build("pub-nohuman", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("no human_review marker");
+  });
+  it("refuses a detail without a human review marker", () => {
+    const dir = publishedVariant("nodetailhuman", (_idx, details) => { delete details[Object.keys(details)[0]].human_review; });
+    const r = build("pub-nodetailhuman", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("detail has no human_review marker");
+  });
+  it("refuses a detail without data_origin REAL", () => {
+    const dir = publishedVariant("nodetailorigin", (_idx, details) => { delete details[Object.keys(details)[0]].labels.data_origin; });
+    const r = build("pub-nodetailorigin", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+  });
+  it("refuses an empty index", () => {
+    const dir = publishedVariant("empty", (idx) => { idx.items = []; });
+    const r = build("pub-empty", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("no items");
   });
   it("refuses REVIEW_REQUIRED items", () => {
     const dir = publishedVariant("review", (idx) => { idx.items[0].review_status = "REVIEW_REQUIRED"; });

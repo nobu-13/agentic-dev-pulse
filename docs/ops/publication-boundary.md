@@ -21,7 +21,7 @@ The exporter (`sitedata.export_site_data`) always writes `published: false` and 
 
 ## Commands
 
-- `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures. Paths under `docs/evidence` are rejected even with that flag.
+- `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures, and only takes effect when `ADP_TEST_ALLOW_ANY_DIR=1` is also set. An empty `items` list is rejected. The site loader's `ADP_REQUIRE_PUBLISHED=1` check is a secondary gate (markers and labels only); `publish-check` is authoritative for the source registry, canonical directory and symlinks. Paths under `docs/evidence` are rejected even with that flag.
 - Site build: `ADP_REQUIRE_PUBLISHED=1` reads `../data/site-data` by default and fails unless the same positive evidence holds.
 
 ## Workflow `deploy-pages.yml`

@@ -4,6 +4,7 @@ Reads GitHub only through `gh api` GET. Delivery is a dry run. Remote writes can
 --local-enable enables the package's ELIGIBLE GitHub sources in memory for this run only (sources.json is not changed).
 """
 import argparse
+import os
 import sys
 
 from . import adapters as A
@@ -49,7 +50,9 @@ def main(argv=None):
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.cmd == "publish-check":
-        errs = PC.check_published(a.dir, allow_any_dir=a.allow_any_dir_for_tests)
+        # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
+        allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"
+        errs = PC.check_published(a.dir, allow_any_dir=allow)
         for code, detail in errs:
             print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))

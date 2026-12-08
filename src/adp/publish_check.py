@@ -69,6 +69,8 @@ def check_published(data_dir, registry=None, allow_any_dir=False):
         return errs + [("INDEX_ITEMS", "items must be an array")]
     if registry is None:
         registry = Registry.load()
+    if not items:
+        errs.append(("EMPTY_INDEX", "index.items is empty; an empty site is never published"))
     seen = set()
     for pos, it in enumerate(items):
         errs.extend(_check_item(site, it, pos, registry, seen))
@@ -98,6 +100,8 @@ def _check_item(site, it, pos, registry, seen):
     if not _human_marker_ok(it.get("human_review")):
         bad("NO_HUMAN_REVIEW", "index item lacks an APPROVED human_review marker")
     f = os.path.join(site, "updates", uid + ".json")
+    if os.path.islink(os.path.join(site, "updates")):
+        return errs + [("SYMLINK", "updates directory must not be a symbolic link")]
     if not os.path.isfile(f) or os.path.islink(f):
         return errs + [("NO_DETAIL", "%s: updates/%s.json is missing" % (uid, uid))]
     try:
@@ -124,7 +128,7 @@ def _check_item(site, it, pos, registry, seen):
         bad("REVIEW_STATUS", "record review_status is %r, must be PUBLISHED" % (rec.get("review_status"),))
     if labels.get("preview_not_published") is not False:
         bad("PREVIEW", "detail labels.preview_not_published must be false")
-    if labels.get("data_origin", "REAL") != "REAL":
+    if labels.get("data_origin") != "REAL":
         bad("DATA_ORIGIN", "detail data_origin is %r" % (labels.get("data_origin"),))
     if not _human_marker_ok(d.get("human_review")):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
