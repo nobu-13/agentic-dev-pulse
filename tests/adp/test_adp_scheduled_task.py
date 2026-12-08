@@ -183,3 +183,8 @@ def test_cli_exposes_plan_and_agentic_commands_but_scheduled_flow_does_not_use_r
     for c in ("plan", "analyze-prepare", "analyze-ingest"):
         assert 'add_parser("%s"' % c in src
     assert callable(cli.main)
+
+
+def test_deploy_workflow_runs_publish_check_before_build():
+    wf = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
+    assert wf.index("adp.cli publish-check") < wf.index("npm run build")

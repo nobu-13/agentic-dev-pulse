@@ -381,6 +381,44 @@ def test_negated_verification_wording_allowed(tmp_path):
     assert AG.validate_analysis_output(_with_impact(b, it), b) == []
 
 
+@pytest.mark.parametrize("en,ja", [
+    ("This does not break scripts. Tested in AWS.", "互換性は失われない。AWS 環境で動作確認済み。"),
+    ("The change is not risky. Verified on AWS Lambda.", "問題はありません。AWS 上でテスト済みです。"),
+])
+def test_negation_in_previous_sentence_does_not_cancel_claim(en, ja):
+    assert AG._claims_verification(en)
+    assert AG._claims_verification(ja)
+
+
+def test_negation_in_same_sentence_still_cancels_claim():
+    assert not AG._claims_verification("It was not tested in AWS. Other text follows.")
+    assert not AG._claims_verification("AWS 環境では動作確認していません。別の文。")
+
+
+def test_prepare_skips_updates_with_open_pr_or_orphan_branch(tmp_path):
+    from adp.delivery import branch_name
+    _, out, uid, b = _prepare(tmp_path)
+    cand = read_json(os.path.join(out, "plan.json"))["candidates"]
+    d = next(c for c in cand if c["update_id"] == uid)
+    branch = branch_name(uid, d["content_sha256"] if "content_sha256" in d else b["content_sha256"])
+    client = FakeClient({TAGS: tags_resp("v1.1.0"), REL: releases_resp(("v1.1.0", False, False)),
+                         FILE: file_resp("CHANGELOG.md", CHANGELOG)})
+    ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
+    for kw in ({"open_prs": {branch}}, {"orphan_branches": {branch}}):
+        s = AG.prepare(_reg(), CFG, QUALITY, ad, NOW, str(tmp_path / "again"), synthetic=True, **kw)
+        assert s["selected"] == []
+
+
+def test_cli_analyze_prepare_reads_remote_state_with_repo(tmp_path, monkeypatch):
+    from adp import cli
+    seen = {}
+    monkeypatch.setattr(cli.RS, "load_remote_state", lambda client, repo: {"published": {}, "open_prs": {"b"}, "orphan_branches": {"o"}})
+    monkeypatch.setattr(cli.AG, "prepare", lambda *a, **k: seen.update(k) or {"package": "aidlc", "package_state": "COMPLETE", "selected": []})
+    monkeypatch.setattr(cli.PL, "github_adapters", lambda *a, **k: {})
+    assert cli.main(["analyze-prepare", "--package", "aidlc", "--out", str(tmp_path), "--repo", "o/r"]) == 0
+    assert seen["open_prs"] == {"b"} and seen["orphan_branches"] == {"o"}
+
+
 def test_unknown_perspective_rejected(tmp_path):
     _, _, _, b = _prepare(tmp_path)
     errs = AG.validate_analysis_output(_with_impact(b, _contextual(b, perspectives=["MAGIC"])), b)

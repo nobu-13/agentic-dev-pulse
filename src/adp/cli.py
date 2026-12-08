@@ -45,6 +45,8 @@ def main(argv=None):
     pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
     pr.add_argument("--latest-stable", type=int, default=1)
     pr.add_argument("--data-dir", default="data")
+    pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
+                    "branches (read-only) so already proposed updates are not analyzed again")
     pr.add_argument("--local-enable", action="store_true")
     pr.add_argument("--max-pages", type=int, default=10)
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
@@ -148,11 +150,20 @@ def _agentic(a, now):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
             return 2
         client = A.GhApiClient(include_headers=True)
-        published = PL.load_published(a.data_dir)
+        published, open_prs, orphans = None, None, None
+        if a.repo:
+            try:
+                st = RS.load_remote_state(client, a.repo)
+            except RS.RemoteStateError as e:
+                print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+                return 2
+            published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        if published is None:
+            published = PL.load_published(a.data_dir)
         adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
-                           published=published)
+                           published=published, open_prs=open_prs, orphan_branches=orphans)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2

@@ -14,7 +14,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | 4 | remote_state | `git fetch`, read `data/`, open PR and orphan branch sets (read only). |
 | 5 | collect | `python3 -m adp.cli plan --package <id> --out <dir> --repo <owner/name> --data-dir data`. No update record is built. |
 | 6 | decide | `plan-summary.json`. NO_UPDATES ends here (no prepare, no analysis). |
-| 7 | analyze_prepare | `analyze-prepare --latest-stable <session_cap>`. Bundles stay outside git. |
+| 7 | analyze_prepare | `analyze-prepare --latest-stable <session_cap> --repo <owner/name>` (same remote state as `plan`). Bundles stay outside git. |
 | 8 | agent_analysis | The Kiro Agent writes `analysis-output/<id>.json` per `docs/ops/agentic-analysis-instructions.md`. |
 | 9 | claim_verification | Quote and structure cross-check by the same agent (not independent, not human). |
 | 10 | analyze_ingest | Validation and record build. MISSING_OUTPUT or REJECTED is a failure. |

@@ -330,7 +330,10 @@ def _claims_verification(text):
     """True if text claims a check in an AWS environment and the match is not negated nearby."""
     for rx, neg in ((VERIFIED_EN, NEGATION_EN), (VERIFIED_JA, NEGATION_JA)):
         for m in rx.finditer(text):
-            window = text[max(0, m.start() - 25):m.end() + (6 if neg is NEGATION_JA else 0)]
+            # The window never crosses a sentence boundary, so a negation in the previous sentence cannot cancel a claim.
+            start = max(text.rfind(c, 0, m.start()) for c in ".。!?！？\n") + 1
+            tail = re.split(r"[。.!?！？\n]", text[m.end():m.end() + (6 if neg is NEGATION_JA else 0)])[0]
+            window = text[max(start, m.start() - 25):m.end()] + tail
             if not neg.search(window):
                 return True
     return False
