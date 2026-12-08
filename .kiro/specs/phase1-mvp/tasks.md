@@ -181,3 +181,15 @@ T1.x then T2.2 to T2.10, then M3 and M4 in parallel where inputs exist, then M5 
 - `evidence_rate` is NOT_MEASURED. The old 100% was structural. The stored `metrics.json` in `docs/evidence/phase-1/m3/` was edited to NOT_MEASURED (`NOT_YET_RUN`) and a test checks it.
 - `PrivateStore.cleanup` deletes only roots it created. Write calls that return 404 raise `REMOTE_WRITE_FAILED`. The c4 inference ignores negated "breaking" text.
 - Not done: the `github-pages` environment branch rules are a repository setting. A human must verify them (add to the Ruleset recheck). `adp-local-dry-run` override markers are still absent from exported site data; the run summary records them.
+
+## Operational Readiness (progress note, WP1 to WP3; WP4, WP5 and the final report follow in the next run)
+
+Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran in this task), HUMAN_APPROVED (a human decided). **HUMAN_APPROVED is not set for anything below.**
+
+| WP | Content | IMPLEMENTED | VERIFIED | HUMAN_APPROVED |
+|---|---|---|---|---|
+| WP1 | `adp.cli deliver` (dry run default; `--execute` plus `ADP_ENABLE_REMOTE_WRITES=1`; refuses local dry-run and synthetic data for writes); `delivery_run.py`; `GhApiRemote.read_main_file` and blob `sha` on update of an existing file; `analyze-ingest --repo` reads remote main state like `analyze-prepare`; STEP 12 in `run-prompt.md`, `aidlc.json`, `kiro.json`, README | yes | fake remotes and fake runner only (`tests/adp/test_adp_delivery_run.py`); real GitHub write NOT_EXECUTED | no |
+| WP2 | AI-DLC v2.11.5 and v2.11.4 re-read with context, pinned to upstream commit SHAs, 15 corrections in `docs/evidence/phase-1/operational-readiness/aidlc-final/` | yes | pins and file hashes fetched and compared; validator ACCEPTED, Gate REVIEW; same-agent reading, not independent | no (human fact check NOT_DONE) |
+| WP3 | Delivery PR carries record store, site-data detail and merged index; `publish-check` `RECORD_STORE_MISMATCH`; map and reviewer steps in `docs/ops/publication-boundary.md`; preview procedure in `docs/ops/ui-browser-check.md` | yes | preview build 12 pages, deploy-path refusal, static HTML check; browser layout NOT_EXECUTED | no |
+
+Open for the next run: WP4 (Kiro policy), WP5 (ops docs, npm audit docs), final report. Human decisions pending: enabling real PR delivery, the reviewer-edit helper, registration of Scheduled Tasks, Pages and giscus.
