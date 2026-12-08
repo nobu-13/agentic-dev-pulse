@@ -1,0 +1,62 @@
+# POC-07C-5: test-run-c5 (raw output)
+date_utc: 2026-12-08T12:28:03Z
+python: Python 3.11.15
+command: ADP_C5_RESULTS=docs/evidence/phase-0/poc-07c/c5/test-results.json python3 -W ignore::ResourceWarning -m unittest discover -v -s tests/poc-07c -p 'test_c5.py'
+-----
+test_01_no_updates (test_c5.T.test_01_no_updates) ... ok
+test_02_collection_failed (test_c5.T.test_02_collection_failed) ... ok
+test_03_collection_partial (test_c5.T.test_03_collection_partial) ... ok
+test_04_complete_with_failures_is_inconsistent (test_c5.T.test_04_complete_with_failures_is_inconsistent) ... ok
+test_05_malformed_outcome (test_c5.T.test_05_malformed_outcome) ... ok
+test_06_count_new_updates (test_c5.T.test_06_count_new_updates) ... ok
+test_07_happy_path (test_c5.T.test_07_happy_path) ... ok
+test_08_warnings_are_review_items_not_stops (test_c5.T.test_08_warnings_are_review_items_not_stops) ... ok
+test_09_data_url_differs_from_evidence (test_c5.T.test_09_data_url_differs_from_evidence) ... ok
+test_10_data_hash_differs_from_evidence (test_c5.T.test_10_data_hash_differs_from_evidence) ... ok
+test_11_data_without_source_url (test_c5.T.test_11_data_without_source_url) ... ok
+test_12_synthetic_evidence (test_c5.T.test_12_synthetic_evidence) ... ok
+test_13_evidence_says_partial (test_c5.T.test_13_evidence_says_partial) ... ok
+test_14_approval_in_data (test_c5.T.test_14_approval_in_data) ... ok
+test_15_unknown_category (test_c5.T.test_15_unknown_category) ... ok
+test_16_disk_differs_from_manifest (test_c5.T.test_16_disk_differs_from_manifest) ... ok
+test_17_unexpected_extra_file (test_c5.T.test_17_unexpected_extra_file) ... ok
+test_18_run_on_main (test_c5.T.test_18_run_on_main) ... ok
+test_19_branch_exists (test_c5.T.test_19_branch_exists) ... ok
+test_20_pr_exists (test_c5.T.test_20_pr_exists) ... ok
+test_21_stale_base (test_c5.T.test_21_stale_base) ... ok
+test_22_remote_unavailable (test_c5.T.test_22_remote_unavailable) ... ok
+test_23_post_write_content_differs (test_c5.T.test_23_post_write_content_differs) ... ok
+test_24_post_write_unexpected_path (test_c5.T.test_24_post_write_unexpected_path) ... ok
+test_25_publication_decision_still_refuses_and_schema_compatible (test_c5.T.test_25_publication_decision_still_refuses_and_schema_compatible) ... ok
+tearDownModule (test_c5) ... ERROR
+
+======================================================================
+ERROR: tearDownModule (test_c5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/projects/sandbox/agentic-dev-pulse/tests/poc-07c/test_c5.py", line 100, in tearDownModule
+    json.dump({"cases": RECORDS, "summary": {"total": n, "pass": p, "fail": n - p}}, f, indent=2, sort_keys=True)
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type set is not JSON serializable
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.053s
+
+FAILED (errors=1)
+exit_code: 1
