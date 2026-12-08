@@ -1,0 +1,100 @@
+# Tasks: Phase 1 MVP (Agentic Dev Pulse)
+
+**This file is the source of truth for progress.** Update the status column in the same commit that changes the work.
+
+Status values: `COMPLETED`, `IN_PROGRESS`, `NOT_STARTED`, `BLOCKED` (technical blocker), `BLOCKED_ON_HUMAN` (needs a human decision or action). `IMPLEMENTED_PENDING_HUMAN_REVIEW` marks work that is finished by the agent but not approved by a human. No task is recorded as human-approved by an agent.
+
+Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without running the command.
+
+## Milestone status
+
+| M | Name | Status |
+|---|---|---|
+| M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
+| M2 | Core Platform | NOT_STARTED |
+| M3 | Kiro Package and first real-data run | NOT_STARTED |
+| M4 | Web Application | NOT_STARTED |
+| M5 | AI-DLC Package | NOT_STARTED |
+| M6 | Automation and Community | NOT_STARTED |
+| M7 | Public Beta and Operational Validation | BLOCKED_ON_HUMAN (outside this development mission) |
+
+## M1: Requirements and Architecture
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T1.1 | Source eligibility and Source Registry design | none | IMPLEMENTED_PENDING_HUMAN_REVIEW | `docs/design/phase-1/m1/source-eligibility.md` exists with sources, permissions, invariants | Doc review (human) |
+| T1.2 | Product and UI requirements, acceptance separation | T1.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW | `requirements.md` has PR, UI, OP, CP IDs and a three-stage completion table | Doc review (human) |
+| T1.3 | Seven quality metrics with NOT_MEASURED rule | T1.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW | `quality-metrics.md` defines numerator, denominator, method, location for 7 metrics; no targets | Doc review (human) |
+| T1.4 | Architecture and data model | T1.1, T1.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW | `architecture.md`, `data-model.md` cover the fields in `data-model.md` sections 1 to 5 | Doc review (human) |
+| T1.5 | Kiro Specs | T1.2 to T1.4 | IMPLEMENTED_PENDING_HUMAN_REVIEW | This directory has `requirements.md`, `design.md`, `tasks.md` | `ls .kiro/specs/phase1-mvp` |
+| T1.6 | Human review and approval of M1 | T1.1 to T1.5 | BLOCKED_ON_HUMAN | A human records approval. Open items H-1 to H-8 in `requirements.md` section 7 resolved or accepted | Human |
+
+## M2: Core Platform (minimum needed for the M3 run)
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T2.1 | Baseline: existing suites pass | none | COMPLETED | 226 passed, 789 subtests passed on the baseline (FEAT-001) | `python3 -m pytest scripts/poc-04d/tests tests/poc-07c -q` PASS |
+| T2.2 | Source Registry module, schema and invariants | T1.4 | NOT_STARTED | Loads `sources.json`; rejects `enabled` without ELIGIBLE and permission; rejects forbidden `basis` kinds; unverified permission means disabled; all initial sources `enabled=false` | pytest, including invalid fixtures |
+| T2.3 | Adapters: GitHub REST, manual, synthetic feed | T2.2 | NOT_STARTED | GitHub adapter works through an injectable client (`gh api` in production); manual adapter marks `origin=MANUAL`; feed adapter is tested on synthetic data only and its Kiro sources stay disabled; requests outside `endpoints` rejected | pytest with fakes |
+| T2.4 | Collection, normalization, Source Inventory, Completeness Gate | T2.3 | NOT_STARTED | Package states `COMPLETE`, `COLLECTION_PARTIAL`, `COLLECTION_FAILED`, `NOT_ENABLED`; raw text stays in a temp dir outside the repo | pytest |
+| T2.5 | Change detection and `plan.json` | T2.4 | NOT_STARTED | Decisions NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED; `NO_UPDATES` only when all required sources are healthy; a required-source failure is never `NO_UPDATES`; session limit; counts reconcile | pytest including abnormal cases |
+| T2.6 | Update record v2 schema | T1.4 | NOT_STARTED | Fields in `data-model.md` section 2; v1 records still validate; `discussion.key == update_id` | pytest |
+| T2.7 | Quality Gate extension | T2.5, T2.6 | NOT_STARTED | Checks: schema, completeness, coverage vs plan, FACT/INFERENCE evidence, per-stage permission, no raw text, ja/en parity, dedupe, quote limit; severity from config | pytest with BLOCK and REVIEW fixtures |
+| T2.8 | GitHub Delivery with dry run and read-back | T2.7 | NOT_STARTED | Remote with the 07C method set; dry-run; never writes `main`; pre-publication recheck and post-creation duplicate check; real remote used only through `gh api` and only when explicitly enabled | pytest against a simulated remote. A real PR is NOT_EXECUTED unless a human enables it |
+| T2.9 | Operational log and failure issue rendering | T2.5 | NOT_STARTED | Markdown output; redaction of secrets and local paths; no source text | pytest |
+| T2.10 | Metrics record schema | T1.3 | NOT_STARTED | `adp-metrics/v1` with `NOT_MEASURED` and reason codes; synthetic flag; no 0 for unmeasured | pytest |
+
+## M3: Kiro Package and first real-data integration
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T3.1 | Package configs for `aidlc` and `kiro` | T2.2 | NOT_STARTED | `packages/<id>/package.json` and `quality.json`; Kiro official sources disabled | pytest |
+| T3.2 | Choose real-data target | T1.6 | BLOCKED_ON_HUMAN | Human decision H-2 recorded. Default used by the agent: AI-DLC (stable releases, metadata and git files only) | Human |
+| T3.3 | Real-data AI-DLC run through `gh api` | T2.5, T2.7, T3.1 | NOT_STARTED | Real GitHub metadata only; no Release Notes body; no raw text stored; AI analysis labelled by origin; synthetic content labelled | Run log; real vs synthetic recorded |
+| T3.4 | Kiro Crew eligibility check document | T3.1 | NOT_STARTED | Tags, release metadata, Apache-2.0 docs only; Kiro official site not enabled | Doc |
+| T3.5 | Kiro package foundations | T3.1 | NOT_STARTED | Kiro package loads with all sources disabled or Crew only; manual path works | pytest |
+| T3.6 | Human review of a real-data PR | T3.3 | BLOCKED_ON_HUMAN | Review recorded; metric 2 sample taken | Human |
+| T3.7 | Common platform review after real data | T3.3 | NOT_STARTED | List of fixes feeding back into M2 code | Doc and tests |
+| T3.8 | Kiro official site enablement | T1.6 | BLOCKED_ON_HUMAN | Written permission or documented human decision (H-1) | Human |
+
+## M4: Web Application
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T4.1 | Astro project with `en` default and `ja` | T1.4 | NOT_STARTED | `npm ci`, `npm run build`, `npx astro check` pass | Commands PASS |
+| T4.2 | Site data export from public records | T2.6 | NOT_STARTED | `adp-site-data/v1`; removed records excluded; duplicate warning | pytest |
+| T4.3 | Pages: list, detail, filters, About, Privacy, correction guidance | T4.1, T4.2 | NOT_STARTED | UI-01 to UI-10, UI-13; unofficial and AI labels; last verified time; sample-data banner on synthetic data; no external requests; mobile-first | Site tests |
+| T4.4 | GitHub Pages base path | T4.1 | NOT_STARTED | Links work under a repository sub-path | Site tests |
+| T4.5 | Empty and invalid data handling | T4.2 | NOT_STARTED | Build fails on schema mismatch; empty list renders | Site tests |
+| T4.6 | Enable Pages | T4.3 | BLOCKED_ON_HUMAN | A human enables Pages. Agents do not | Human |
+| T4.7 | Trademark and name check | none | BLOCKED_ON_HUMAN | H-7 | Human |
+
+## M5: AI-DLC Package
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T5.1 | AI-DLC adapter and package config on the common platform | T3.3 | NOT_STARTED | Extension needs config and adapter only, no core change (or the exceptions are listed) | pytest |
+| T5.2 | Cross-package relations and `also_relevant_to` | T2.6 | NOT_STARTED | Owner package is canonical; ambiguous owner gives REVIEW | pytest |
+| T5.3 | Enable AI-DLC sources | T5.1 | BLOCKED_ON_HUMAN | A human sets `enabled=true` through a reviewed PR | Human |
+| T5.4 | Prerelease handling decision | T1.6 | BLOCKED_ON_HUMAN | H-3 | Human |
+
+## M6: Automation and Community (inert preparation only)
+
+| ID | Task | Depends on | Status | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| T6.1 | Scheduled Task definitions (not registered) and runbook | T2.8, T3.3 | NOT_STARTED | Explicit clone and SHA check; NO_UPDATES handling; credit logging step | Static test |
+| T6.2 | Actions build and Pages deploy workflows gated by explicit human enable | T4.1 | NOT_STARTED | Static test proves a merge alone cannot deploy | Static test |
+| T6.3 | Discussions and giscus docs, community policy, correction Issue template | T4.3 | NOT_STARTED | giscus disabled placeholder only | Doc and site test |
+| T6.4 | Ruleset recheck procedure | none | NOT_STARTED | Procedure documented | Doc |
+| T6.5 | Managed tests: NO_UPDATES, failure, partial failure, duplicate rerun | T2.5, T2.8 | NOT_STARTED | Run with synthetic data, labelled `synthetic` | pytest |
+| T6.6 | Register Scheduled Task | T6.4 | BLOCKED_ON_HUMAN | After the Ruleset recheck; agents do not register | Human |
+| T6.7 | Enable Discussions and giscus | T6.3 | BLOCKED_ON_HUMAN | Human action | Human |
+| T6.8 | Final report with VERIFIED, REPORTED, INFERENCE, UNKNOWN | all | NOT_STARTED | `docs/design/phase-1/final-report.md` | Doc |
+
+## M7 (outside this mission)
+
+Public Beta start and 14-day stability are human-gated. See `docs/design/phase-1/m1/requirements.md` section 5.
+
+## Dependency summary
+
+T1.x then T2.2 to T2.10, then M3 and M4 in parallel where inputs exist, then M5 and M6. Human tasks (T1.6, T3.2, T3.6, T3.8, T4.6, T4.7, T5.3, T5.4, T6.6, T6.7) do not block unrelated implementation tasks.
