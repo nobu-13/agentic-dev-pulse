@@ -14,6 +14,7 @@ Positive evidence required for every published item:
     updated or edited record is rejected until a human reviews it again. The marker is a claim in a file: it does not
     prove that a human approved anything. main branch protection and the Human Gate are the authority.
   - every source of the record is registered, ELIGIBLE and has publication_permission GRANTED
+  - when data/updates/<id>/<hash8>/data.json exists (the delivery PR writes it) it equals the detail record
 """
 import json
 import os
@@ -146,6 +147,7 @@ def _check_item(site, it, pos, registry, seen):
     if not _human_marker_ok(d.get("human_review")):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
     _check_binding(it, d, rec, bad)
+    _check_record_store(site, rec, bad)
     refs = rec.get("source_references") or []
     if not refs:
         bad("NO_SOURCES", "record has no source_references")
@@ -160,6 +162,21 @@ def _check_item(site, it, pos, registry, seen):
         if s["publication_permission"]["state"] != "GRANTED":
             bad("PUBLICATION_NOT_GRANTED", sid)
     return errs
+
+
+def _check_record_store(site, rec, bad):
+    """The delivery PR carries the record under data/updates/<id>/<hash8>/data.json too (the source of the next run's dedupe).
+    When it exists it must equal the record the site shows, so the reviewer cannot publish an edit in only one of the two."""
+    store = os.path.join(os.path.dirname(site), "updates", rec["update_id"], str(rec.get("content_sha256", ""))[:8], "data.json")
+    if not os.path.isfile(store) or os.path.islink(store):
+        return
+    try:
+        stored = _load(store)
+    except ValueError:
+        bad("RECORD_STORE_MISMATCH", "data/updates record is not valid JSON")
+        return
+    if stored != rec:
+        bad("RECORD_STORE_MISMATCH", "data/updates/%s/%s/data.json differs from the record in site-data (edit both together)" % (rec["update_id"], str(rec.get("content_sha256", ""))[:8]))
 
 
 def _check_binding(it, d, rec, bad):

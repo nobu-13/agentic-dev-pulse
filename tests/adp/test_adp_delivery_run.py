@@ -204,6 +204,62 @@ def test_payload_has_no_human_review_and_publish_check_fails_closed(tmp_path):
     assert {"NOT_MARKED_PUBLISHED", "PREVIEW", "REVIEW_STATUS", "NO_HUMAN_REVIEW"} <= errs
 
 
+def test_publish_check_rejects_an_edit_made_in_only_one_of_record_store_and_site_data(tmp_path):
+    reg, out, uid = _ingested(tmp_path, real=True)
+    rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
+    files = DR.build_files(rec, None, NOW)
+    for p, b in files.items():
+        t = tmp_path / "pub" / p
+        t.parent.mkdir(parents=True, exist_ok=True)
+        t.write_bytes(b)
+    data = str(tmp_path / "pub" / "data")
+    assert "RECORD_STORE_MISMATCH" not in {c for c, _ in PC.check_published(data, allow_any_dir=True)}
+    store = tmp_path / "pub" / DR.record_path(rec)
+    edited = json.loads(store.read_text(encoding="utf-8"))
+    edited["summary"]["en"] = "Edited in the record store only."
+    store.write_text(json.dumps(edited), encoding="utf-8")
+    assert "RECORD_STORE_MISMATCH" in {c for c, _ in PC.check_published(data, allow_any_dir=True)}
+
+
+def test_pr_content_becomes_publishable_only_after_the_human_edits_it(tmp_path):
+    """Merge == publication: the PR payload plus the reviewer's edits (played by this test) is exactly what publish-check accepts."""
+    reg, out, uid = _ingested(tmp_path, real=True)
+    rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
+    files = DR.build_files(rec, None, NOW)
+    root = tmp_path / "pub"
+    for p, b in files.items():
+        (root / p).parent.mkdir(parents=True, exist_ok=True)
+        (root / p).write_bytes(b)
+    data = str(root / "data")
+    assert PC.check_published(data, registry=reg, allow_any_dir=True)  # as delivered: refused
+    # --- the human reviewer's edit in the PR (no code path of adp writes this) ---
+    pub = json.loads(json.dumps(rec))
+    pub.update(review_status="PUBLISHED", approval={"approved_by": "test-human", "approved_at": "2026-12-09T00:00:00Z", "approval_ref": "https://example.invalid/pr/1"},
+               publication={"published_at": "2026-12-09T00:00:00Z", "deployment_ref": "https://example.invalid/pr/1"})
+    marker = {"decision": "APPROVED", "reviewed_by": "test-human", "reviewed_at": "2026-12-09T00:00:00Z",
+              "reviewed_content_sha256": pub["content_sha256"], "reviewed_record_sha256": PC.review_digest(pub)}
+    (root / DR.record_path(rec)).write_text(json.dumps(pub), encoding="utf-8")
+    dp = root / "data" / "site-data" / "updates" / (uid + ".json")
+    d = json.loads(dp.read_text(encoding="utf-8"))
+    d["record"] = pub
+    d["labels"]["preview_not_published"] = False
+    d["human_review"] = marker
+    dp.write_text(json.dumps(d), encoding="utf-8")
+    ip = root / "data" / "site-data" / "index.json"
+    idx = json.loads(ip.read_text(encoding="utf-8"))
+    idx.update(published=True, preview_not_published=False)
+    idx["items"][0].update(review_status="PUBLISHED", human_review=marker)
+    ip.write_text(json.dumps(idx), encoding="utf-8")
+    errs = PC.check_published(data, registry=reg, allow_any_dir=True)
+    assert errs == [], errs
+    # a later edit of the record without a new review is refused (hash binding)
+    pub["summary"]["en"] = "Changed after review."
+    d["record"] = pub
+    dp.write_text(json.dumps(d), encoding="utf-8")
+    (root / DR.record_path(rec)).write_text(json.dumps(pub), encoding="utf-8")
+    assert "RECORD_CHANGED_AFTER_REVIEW" in {c for c, _ in PC.check_published(data, registry=reg, allow_any_dir=True)}
+
+
 def test_index_merge_keeps_other_items_and_replaces_same_id(tmp_path):
     reg, out, uid = _ingested(tmp_path, real=True)
     rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
