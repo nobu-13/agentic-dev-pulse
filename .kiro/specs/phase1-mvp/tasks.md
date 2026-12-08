@@ -12,10 +12,10 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 |---|---|---|
 | M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
 | M2 | Core Platform | IMPLEMENTED_PENDING_HUMAN_REVIEW (agent-verified by pytest; not approved by a human) |
-| M3 | Kiro Package and first real-data run | IN_PROGRESS (T3.1, T3.3, T3.4, T3.5, T3.7 IMPLEMENTED_PENDING_HUMAN_REVIEW; T3.2, T3.6, T3.8 wait for a human) |
-| M4 | Web Application | IMPLEMENTED_PENDING_HUMAN_REVIEW |
-| M5 | AI-DLC Package | NOT_STARTED |
-| M6 | Automation and Community | NOT_STARTED |
+| M3 | Kiro Package and first real-data run | IN_PROGRESS (T3.1, T3.3, T3.4, T3.5, T3.7 IMPLEMENTED_PENDING_HUMAN_REVIEW; T3.2, T3.6, T3.8 BLOCKED_ON_HUMAN) |
+| M4 | Web Application | IN_PROGRESS (T4.1 to T4.5 IMPLEMENTED_PENDING_HUMAN_REVIEW; T4.6, T4.7 BLOCKED_ON_HUMAN) |
+| M5 | AI-DLC Package | IN_PROGRESS (T5.1, T5.2 IMPLEMENTED_PENDING_HUMAN_REVIEW; T5.3, T5.4 BLOCKED_ON_HUMAN) |
+| M6 | Automation and Community | IN_PROGRESS (T6.1 to T6.5, T6.8 IMPLEMENTED_PENDING_HUMAN_REVIEW, inert preparation only; T6.6, T6.7 BLOCKED_ON_HUMAN) |
 | M7 | Public Beta and Operational Validation | BLOCKED_ON_HUMAN (outside this development mission) |
 
 ## M1: Requirements and Architecture
@@ -96,6 +96,37 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 - `load_published` picks the head of the supersedes chain per `update_id` and raises `ValueError` when the chain is not unique (fail closed). Tested with two hash directories.
 - The CLI maps `DeliveryError` from remote reads to exit code 2 with a stderr message. No `run-summary.json` is written on that path, so the non-zero exit is the failure signal. Not changed: writing a failed summary, because the run has no collected state to summarize at that point.
 - T4.6 human note: the deploy guard keys on `preview_not_published` in the index. The human must export the reviewed site data without that flag and point `ADP_SITE_DATA_DIR` at it. Pointing it at unreviewed data lacking the flag would pass the guard.
+
+## Functional Completion (task-functional-completion)
+
+Baseline measured 2026-12 before this work (FEAT-001): `python3 -m pytest -q` 521 passed, 789 subtests passed; site build 12 pages; `astro check` 0 errors, 0 warnings; vitest 60 passed. No task here is human-approved.
+
+| WP | Content | Status | Class |
+|---|---|---|---|
+| WP1 | Align progress docs with implementation state | IMPLEMENTED_PENDING_HUMAN_REVIEW | IMPLEMENTED/TESTED (docs) |
+| WP2 | GitHub pagination, scope tracking, remote published state, prerelease policy | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP3 | Agentic AI analysis by the Kiro agent (replace template as primary path) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP5 | Web UI completion | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP6 | Audit | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP7 | Dependency audit handling | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| T3.2, T3.6, T3.8, T4.6, T4.7, T5.3, T5.4, T6.6, T6.7, T1.6 | Human decisions and actions | BLOCKED_ON_HUMAN | BLOCKED_ON_HUMAN |
+
+The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/`) map to the WPs above in order.
+
+### Known gaps
+
+- `aws_developer_impact` is never produced by the analysis.
+- Only the first API page is collected (run summary constant `FIRST_API_PAGE_ONLY`).
+- No remote published-state load: published records come from the local `data/` directory only.
+- The deploy guard relies on the `preview_not_published` flag in the site data index.
+- Analysis is template-only (`DETERMINISTIC_TEMPLATE`, `ai_generated` false); no AI model output exists in the run results.
+- Real-run result (T3.3): real GitHub metadata, template text, Gate REVIEW, delivery dry run with `remote_writes=0`. No real PR was created.
+- Browser mobile check is NOT_EXECUTED (no browser available).
+
+### npm audit inventory (site/, for WP7; nothing fixed yet)
+
+8 vulnerabilities: astro (critical, direct), vitest (critical, direct), tinypool (critical, via vitest), @vitest/mocker (moderate, via vitest), sharp (high, via astro), zod and zod-to-ts (high, via astro), esbuild (low, via astro). `npm audit fix --force` would install astro 7 (breaking) and is not used.
 
 ## M7 (outside this mission)
 
