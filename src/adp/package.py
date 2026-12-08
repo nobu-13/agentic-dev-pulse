@@ -5,6 +5,7 @@ policy and the Quality Gate config. It cannot enable anything: only sources.json
 """
 import os
 
+from . import division as DV
 from . import gate as G
 from . import plan as P
 from .util import REPO_ROOT, read_json
@@ -54,6 +55,8 @@ def validate_package(cfg, quality, reg, dir_name=None):
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):
         errs.append(("QUALITY_POLICY_MISMATCH", "quality.json prerelease_policy differs from package.json"))
+    official_ids = {s["source_id"] for s in reg.sources(pid) if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS)}
+    errs += DV.validate_divisions(cfg, official_ids)
     try:
         G.resolve_severity(quality)
     except G.ConfigError as e:

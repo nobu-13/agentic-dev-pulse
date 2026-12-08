@@ -10,6 +10,7 @@ from . import adapters as A
 from . import analysis as AN
 from . import collection as C
 from . import delivery as D
+from . import division as DV
 from . import gate as G
 from . import metrics as M
 from . import oplog as O
@@ -86,6 +87,7 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     store = C.PrivateStore()
     try:
         col = C.collect_package(reg, pid, adapters, now, store)
+        divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-plan-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
                             max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
@@ -100,6 +102,9 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
                "session_cap": cfg["max_updates_per_session"], "disabled_sources": col.disabled(),
                "required_failures": col.failures("REQUIRED"), "registry_overrides": overrides or [],
                "published_origin": published_origin, "template_records_written": 0, "remote_writes": 0}
+    if divisions is not None:
+        summary["divisions"] = divisions
+        summary["update_review"] = DV.update_review(divisions, plan)
     write_json(os.path.join(out_dir, "plan-summary.json"), summary)
     return summary
 
@@ -113,6 +118,7 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
     store = C.PrivateStore()
     try:
         col = C.collect_package(reg, pid, adapters, now, store, manual)
+        divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         if remote is not None and open_prs is None and orphan_branches is None:
             open_prs, orphan_branches = remote_branch_state(
@@ -178,5 +184,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
                "inventory_scope": {"mode": refresh_mode, "max_pages": max_pages, "sources": col.scope_summary(),
                                    "exhaustive": all(o.scope in A.EXHAUSTIVE_SCOPES for o in col.outcomes if o.status == "OK")
                                    and all(o.status == "OK" for o in col.outcomes if o.role == "REQUIRED")}}
+    if divisions is not None:
+        summary["divisions"] = divisions
+        write_json(os.path.join(out_dir, "division-report.json"), divisions)
     write_json(os.path.join(out_dir, "run-summary.json"), summary)
     return summary

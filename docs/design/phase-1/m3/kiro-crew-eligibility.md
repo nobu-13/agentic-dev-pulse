@@ -44,3 +44,7 @@ Only fields 1 to 5 were read. No Release Notes body was read or stored. No file 
 - `packages/kiro/package.json`: all 10 Kiro sources listed, `whole_product_coverage=false`. A test checks that no Kiro official site source is eligible or granted.
 - Kiro adapter behavior is tested on synthetic data only (`tests/adp/test_adp_kiro.py`). No real Crew collection was run. The first real data run is AI-DLC (T3.3).
 - Enabling Crew sources needs a reviewed change to `sources.json` by a human (task T3.8 and H-1 cover the official site, not Crew; Crew enablement follows the same reviewed-PR rule as T5.3).
+
+## 6. Product division (added by WP4)
+
+Crew is treated as the `crew` division of the `kiro` package, with its own collection state and review eligibility. A COMPLETE Crew division does not make the package COMPLETE. See `docs/design/phase-1/quality-integration/kiro-product-division.md`. Eligibility results above are unchanged and all sources stay `enabled=false`.

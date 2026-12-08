@@ -13,6 +13,7 @@ import re
 from . import analysis as AN
 from . import collection as C
 from . import delivery as D
+from . import division as DV
 from . import gate as G
 from . import plan as P
 from . import schema
@@ -531,6 +532,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     store = C.PrivateStore()
     try:
         col = C.collect_package(reg, pid, adapters, now, store)
+        divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-agentic-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
                             max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
@@ -555,6 +557,8 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     summary = {"schema_version": "adp-agentic-prepare/v1", "package": pid, "prepared_at": iso(now), "package_state": plan["package_state"],
                "selected": chosen, "counts": plan["counts"], "scope": col.scope_summary(), "disabled_sources": col.disabled(),
                "release_notes_body_used": False, "model_called_by_python": False}
+    if divisions is not None:
+        summary["divisions"] = divisions
     write_json(os.path.join(out_dir, "prepare-summary.json"), summary)
     return summary
 
