@@ -1,0 +1,16 @@
+# R1 reproduction AFTER the fix (same script text as the pre-fix run)
+date_utc: 2026-12-08T08:06:42Z
+filesystem_integrity.py sha256: 351fe0ea88bef6b8fd4c7a47cbf7cadd6b074d8592512837e54eec756083af0c
+test_c3.py sha256: 089ed0e6d6d5f18bae286ee33873a61ba4d69ed39a8686ede8ed774124782ab0
+command: PYTHONDONTWRITEBYTECODE=1 python3 docs/evidence/phase-0/poc-07c/c3/r1/reproduction.py.txt
+-----
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed"], "late_file_in_local_view": false, "overall": "FAILED", "payload_reads": 2, "scenario": "R21-a unregistered file added after the first enumeration"}
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-b registered file removed after it had been read"}
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-c read file replaced by a new inode with identical content after it had been read"}
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-d read file rewritten in place with identical bytes after it had been read"}
+{"audit_expectation_after_fix": "FAILED with a file-set change code", "codes": ["fs.fileset_changed", "fs.unregistered_directory", "sets.unregistered_local_file"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-e nested directory replaced after the first enumeration"}
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-h 70 files added after the first enumeration (re-enumeration must stay bounded)"}
+{"audit_expectation_after_fix": "FAILED", "codes": ["fs.fileset_changed", "fs.metadata_changed", "sets.missing_local_file"], "overall": "FAILED", "payload_reads": 2, "scenario": "R23-o metadata of the file changed between lstat and open (same inode, same bytes)"}
+{"audit_expectation_after_fix": "get_snapshot() available only when PASSED", "has_get_snapshot": true, "has_snapshot_attr": false, "overall": "PASSED", "scenario": "R22 snapshot API on a PASSED result"}
+{"audit_expectation_after_fix": "TypeError (not accepted)", "public_function_accepted_hooks": false, "public_signature": ["base_dir", "ctx"], "scenario": "interface: public check_filesystem called with hooks="}
+{"cleanup": {"leftover_top_level": [], "problems": [], "registered_entries": 149, "removed": 147, "scratch_exists_after": false}}

@@ -55,6 +55,7 @@ class Scratch:
     def start(self):
         if os.path.lexists(SCRATCH):
             raise RuntimeError("%s already exists: refusing to start" % SCRATCH)
+        self.created = []  # R1: a second module in the same process may start a fresh scratch area
         os.mkdir(SCRATCH)
         self.created.append(["dir", SCRATCH])
 
@@ -115,6 +116,23 @@ class Scratch:
         tmp = p + ".swap"
         self.symlink(target, tmp)
         os.replace(tmp, p)
+
+    def replace_with_fifo(self, p):
+        tmp = p + ".swap"
+        self.mkfifo(tmp)
+        os.replace(tmp, p)
+
+    def replace_dir(self, src, files):
+        """Rename directory `src` to `src-old` and create a new `src` holding `files` (name -> bytes)."""
+        self._inside(src)
+        old = src + "-old"
+        os.rename(src, old)
+        for ent in self.created:
+            if ent[1] == src or ent[1].startswith(src + os.sep):
+                ent[1] = old + ent[1][len(src):]
+        self.mkdir(src)
+        for n, b in files.items():
+            self.write(os.path.join(src, n), b)
 
     def append(self, p, b):
         self._inside(p)
@@ -232,7 +250,9 @@ def case(cid):
 
 
 def run_fs(base, ctx=None, **kw):
-    return F.check_filesystem(base, ctx or CTX, **kw)
+    # R1: the test seams (hooks, platform, max_entries, ...) are no longer accepted by the public check_filesystem;
+    # the tests call the test-only entry point. Same arguments, same meaning, no change to any expectation.
+    return F._check_filesystem_with_test_seams(base, ctx or CTX, **kw)
 
 
 def sha_of(path):

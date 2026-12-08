@@ -1,0 +1,16 @@
+# R1 reproduction BEFORE the fix (code as in commit e5394e35b300a849011df68cd2a329a748f42f43)
+date_utc: 2026-12-08T08:03:03Z
+filesystem_integrity.py sha256: e1c42a33263e1d56046465fc31e4ccffad6554c51a0109e46c65a1ddef5e0281
+test_c3.py sha256: f87ec22f10efa80c77bceadc41f8765ec100afdb7d653897b2d61c3bf29b8b26
+command: PYTHONDONTWRITEBYTECODE=1 python3 docs/evidence/phase-0/poc-07c/c3/r1/reproduction.py.txt
+-----
+{"audit_expectation_after_fix": "FAILED", "codes": [], "late_file_in_local_view": false, "overall": "PASSED", "payload_reads": 2, "scenario": "R21-a unregistered file added after the first enumeration"}
+{"audit_expectation_after_fix": "FAILED", "codes": [], "overall": "PASSED", "payload_reads": 2, "scenario": "R21-b registered file removed after it had been read"}
+{"audit_expectation_after_fix": "FAILED", "codes": [], "overall": "PASSED", "payload_reads": 2, "scenario": "R21-c read file replaced by a new inode with identical content after it had been read"}
+{"audit_expectation_after_fix": "FAILED", "codes": [], "overall": "PASSED", "payload_reads": 2, "scenario": "R21-d read file rewritten in place with identical bytes after it had been read"}
+{"audit_expectation_after_fix": "FAILED with a file-set change code", "codes": ["fs.unregistered_directory", "sets.unregistered_local_file"], "overall": "FAILED", "payload_reads": 2, "scenario": "R21-e nested directory replaced after the first enumeration"}
+{"audit_expectation_after_fix": "FAILED", "codes": [], "overall": "PASSED", "payload_reads": 2, "scenario": "R21-h 70 files added after the first enumeration (re-enumeration must stay bounded)"}
+{"audit_expectation_after_fix": "FAILED", "codes": [], "overall": "PASSED", "payload_reads": 2, "scenario": "R23-o metadata of the file changed between lstat and open (same inode, same bytes)"}
+{"audit_expectation_after_fix": "get_snapshot() available only when PASSED", "has_get_snapshot": false, "has_snapshot_attr": false, "overall": "PASSED", "scenario": "R22 snapshot API on a PASSED result"}
+{"audit_expectation_after_fix": "TypeError (not accepted)", "public_function_accepted_hooks": true, "public_signature": ["base_dir", "ctx", "hooks", "platform", "max_entries", "max_depth"], "scenario": "interface: public check_filesystem called with hooks="}
+{"cleanup": {"leftover_top_level": [], "problems": [], "registered_entries": 149, "removed": 147, "scratch_exists_after": false}}

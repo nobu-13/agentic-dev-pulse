@@ -1,0 +1,97 @@
+# POC-07C-3-R1 reproduction of the audit findings (R21, R22, R23, interface separation). Artificial data only, inside
+# tests/poc-07c/.scratch/ (created and removed entry by entry through test_c3.Scratch). It is run twice with the same
+# text: before the fix and after the fix.
+# Run from the repository root:  PYTHONDONTWRITEBYTECODE=1 python3 docs/evidence/phase-0/poc-07c/c3/r1/reproduction.py.txt
+import json
+import os
+import sys
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.getcwd(), "tests", "poc-07c"))
+import test_c3 as T  # noqa: E402
+
+SC, F = T.SC, T.F
+DP, EVP = T.DP, T.EVP
+OUT = []
+
+
+def emit(label, expectation, r, extra=None):
+    d = {"scenario": label, "audit_expectation_after_fix": expectation, "overall": r.overall, "codes": r.codes,
+         "payload_reads": r.stats["payload_reads"]}
+    if extra:
+        d.update(extra)
+    OUT.append(d)
+    print(json.dumps(d, ensure_ascii=False, sort_keys=True))
+
+
+def replace_dir(src):
+    old = src + "-old"
+    os.rename(src, old)
+    for ent in SC.created:
+        if ent[1] == src or ent[1].startswith(src + os.sep):
+            ent[1] = old + ent[1][len(src):]
+    SC.mkdir(src)
+    SC.write(os.path.join(src, "b.txt"), b"replacement\n")
+
+
+SC.start()
+try:
+    n = [0]
+
+    def run(label, expectation, hooks, setup=None, extra_fn=None):
+        n[0] += 1
+        name = "rep%02d" % n[0]
+        base = T.make_run(name)
+        if setup:
+            setup(base)
+        r = T.run_fs(base, hooks=hooks(base))
+        emit(label, expectation, r, extra_fn(base, r) if extra_fn else None)
+
+    root = T.rootdir
+    run("R21-a unregistered file added after the first enumeration", "FAILED",
+        lambda b: {"after_enumeration": lambda i: SC.write(os.path.join(root(b), "late.txt"), b"late\n")},
+        extra_fn=lambda b, r: {"late_file_in_local_view": "docs/evidence/runs/%s/late.txt" % T.RUN_ID in r.local_paths})
+    run("R21-b registered file removed after it had been read", "FAILED",
+        lambda b: {"after_read": T.hook_for(EVP, lambda i: os.unlink(os.path.join(root(b), "data.json")))})
+    run("R21-c read file replaced by a new inode with identical content after it had been read", "FAILED",
+        lambda b: {"after_read": T.hook_for(EVP, lambda i: SC.replace_file(os.path.join(root(b), "data.json"), T.ART["local_files"][DP]))})
+
+    def touch(b):
+        time.sleep(0.05)
+        SC.rewrite_same_size(os.path.join(root(b), "data.json"), T.ART["local_files"][DP])
+    run("R21-d read file rewritten in place with identical bytes after it had been read", "FAILED",
+        lambda b: {"after_read": T.hook_for(EVP, lambda i: touch(b))})
+    run("R21-e nested directory replaced after the first enumeration", "FAILED with a file-set change code",
+        lambda b: {"after_enumeration": lambda i: replace_dir(os.path.join(root(b), "sub"))},
+        setup=lambda b: (SC.mkdir(os.path.join(root(b), "sub")), SC.write(os.path.join(root(b), "sub", "a.txt"), b"a\n")))
+
+    def many(b):
+        for k in range(70):
+            SC.write(os.path.join(root(b), "m%02d.txt" % k), b"m")
+    run("R21-h 70 files added after the first enumeration (re-enumeration must stay bounded)", "FAILED",
+        lambda b: {"after_enumeration": lambda i: many(b)})
+
+    def meta_between(b):
+        time.sleep(0.05)
+        SC.rewrite_same_size(os.path.join(root(b), "data.json"), T.ART["local_files"][DP])
+    run("R23-o metadata of the file changed between lstat and open (same inode, same bytes)", "FAILED",
+        lambda b: {"after_lstat": T.hook_for(DP, lambda i: meta_between(b))})
+
+    # R22 / interface
+    base = T.make_run("rep90")
+    r = T.run_fs(base)
+    print(json.dumps({"scenario": "R22 snapshot API on a PASSED result", "audit_expectation_after_fix": "get_snapshot() available only when PASSED",
+                      "overall": r.overall, "has_snapshot_attr": hasattr(r, "snapshot"), "has_get_snapshot": hasattr(r, "get_snapshot")}, sort_keys=True))
+    base = T.make_run("rep91")
+    try:
+        F.check_filesystem(base, T.CTX, hooks={})
+        accepted = True
+    except TypeError:
+        accepted = False
+    print(json.dumps({"scenario": "interface: public check_filesystem called with hooks=", "audit_expectation_after_fix": "TypeError (not accepted)",
+                      "public_function_accepted_hooks": accepted,
+                      "public_signature": list(F.check_filesystem.__code__.co_varnames[:F.check_filesystem.__code__.co_argcount])}, sort_keys=True))
+finally:
+    c = SC.cleanup()
+    print(json.dumps({"cleanup": c}, sort_keys=True))
