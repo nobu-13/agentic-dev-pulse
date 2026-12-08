@@ -109,7 +109,8 @@ Baseline measured 2026-12 before this work (FEAT-001): `python3 -m pytest -q` 52
 | WP4 | Publication boundary (deploy guard not reliant on `preview_not_published` alone) | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/publish_check.py`, `python3 -m adp.cli publish-check`, positive published marker and human review marker, site `ADP_REQUIRE_PUBLISHED` checks them, `deploy-pages.yml` main-only with publish-check before build, `tests/adp/test_adp_publish_check.py`, `site/tests/build.test.ts`, `docs/ops/publication-boundary.md`; pytest and vitest PASS; real deployment NOT_EXECUTED) | IMPLEMENTED/TESTED |
 | WP5 | Web UI completion | IMPLEMENTED_PENDING_HUMAN_REVIEW (agentic sections, FACT/INFERENCE/UNKNOWN labels with text, analyzed / not analyzed / template state badge and filter, AI label with model UNKNOWN and facts not human verified, related items, ja/en; `site/src/lib/analysis.ts`, `sitedata.py` `analysis_state`, `site/tests/agentic.test.ts`; built against FEAT-004 preview data, 12 pages; vitest, astro check, pytest PASS; viewport tests `site/tests/browser/viewports.playwright.mjs` NOT_EXECUTED, no Chromium installed) | IMPLEMENTED/TESTED |
 | WP6 | Audit | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
-| WP7 | Dependency audit handling | NOT_STARTED | TECHNICAL_UNIMPLEMENTED |
+| WP7 | Dependency audit triage and lint | IMPLEMENTED_PENDING_HUMAN_REVIEW (`docs/ops/npm-audit-triage.md`: 8 findings, all fixes SemVer-major, upgrades DEFERRED; lint DEFERRED, `ruff --select F,E9` passes) | IMPLEMENTED/TESTED (docs) |
+| WP8 | Integration verification and final report | IMPLEMENTED_PENDING_HUMAN_REVIEW (`docs/design/phase-1/functional/final-report.md`; pytest 598, vitest 81, build 12 pages, astro check 0 errors) | IMPLEMENTED/TESTED |
 | T3.2, T3.6, T3.8, T4.6, T4.7, T5.3, T5.4, T6.6, T6.7, T1.6 | Human decisions and actions | BLOCKED_ON_HUMAN | BLOCKED_ON_HUMAN |
 
 The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/`) map to the WPs above in order.
@@ -123,7 +124,7 @@ The T7.x ids (FEAT-001 to FEAT-007 in `.agents/tasks/task-functional-completion/
 - Real-run result (T3.3): real GitHub metadata, template text, Gate REVIEW, delivery dry run with `remote_writes=0`. No real PR was created.
 - Browser mobile check is NOT_EXECUTED (no browser available; viewport test file for 360/375/768/1440 is written but not run).
 
-### npm audit inventory (site/, for WP7; nothing fixed yet)
+### npm audit inventory (site/, WP7; triaged in `docs/ops/npm-audit-triage.md`, nothing fixed)
 
 8 vulnerabilities: astro (critical, direct), vitest (critical, direct), tinypool (critical, via vitest), @vitest/mocker (moderate, via vitest), sharp (high, via astro), zod and zod-to-ts (high, via astro), esbuild (low, via astro). `npm audit fix --force` would install astro 7 (breaking) and is not used.
 

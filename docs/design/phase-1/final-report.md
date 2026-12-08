@@ -1,5 +1,7 @@
 # Phase 1 Final Report (T6.8)
 
+> **Superseded in part.** This report is kept as history. The current report is [`functional/final-report.md`](functional/final-report.md). Statements below that are now stale: "Analysis in records is template-based" (agentic analysis exists, see WP3), "lint (none configured)", and test counts (now 598 pytest, 81 vitest).
+
 Language: English with Japanese headings. 日本語見出し付きの英語レポート。
 Labels: VERIFIED (run by the author of this report in this session), REPORTED (stated by the orchestrator or another party, not re-run here), INFERENCE (reasoned, not observed), UNKNOWN, NOT_EXECUTED (not run).
 
