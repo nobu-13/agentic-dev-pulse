@@ -74,7 +74,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
 | T5.1 | AI-DLC adapter and package config on the common platform | T3.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW (config and the common GitHub adapter only; the core changes are listed in `aidlc-real-run.md` section 3) | Extension needs config and adapter only, no core change (or the exceptions are listed) | pytest |
-| T5.2 | Cross-package relations and `also_relevant_to` | T2.6 | NOT_STARTED | Owner package is canonical; ambiguous owner gives REVIEW | pytest |
+| T5.2 | Cross-package relations and `also_relevant_to` | T2.6 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`src/adp/relations.py`, `tests/adp/test_adp_relations.py`, `docs/design/phase-1/m5/reuse-review.md`; synthetic data only) | Owner package is canonical; ambiguous owner gives REVIEW | pytest |
 | T5.3 | Enable AI-DLC sources | T5.1 | BLOCKED_ON_HUMAN | A human sets `enabled=true` through a reviewed PR | Human |
 | T5.4 | Prerelease handling decision | T1.6 | BLOCKED_ON_HUMAN | H-3 | Human |
 
@@ -82,11 +82,11 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
-| T6.1 | Scheduled Task definitions (not registered) and runbook | T2.8, T3.3 | NOT_STARTED | Explicit clone and SHA check; NO_UPDATES handling; credit logging step | Static test |
-| T6.2 | Actions build and Pages deploy workflows gated by explicit human enable | T4.1 | NOT_STARTED | Static test proves a merge alone cannot deploy | Static test |
-| T6.3 | Discussions and giscus docs, community policy, correction Issue template | T4.3 | NOT_STARTED | giscus disabled placeholder only | Doc and site test |
-| T6.4 | Ruleset recheck procedure | none | NOT_STARTED | Procedure documented | Doc |
-| T6.5 | Managed tests: NO_UPDATES, failure, partial failure, duplicate rerun | T2.5, T2.8 | NOT_STARTED | Run with synthetic data, labelled `synthetic` | pytest |
+| T6.1 | Scheduled Task definitions (not registered) and runbook | T2.8, T3.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`docs/ops/scheduled-tasks/`, inert and not registered; `tests/adp/test_adp_automation.py`) | Explicit clone and SHA check; NO_UPDATES handling; credit logging step | Static test |
+| T6.2 | Actions build and Pages deploy workflows gated by explicit human enable | T4.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`.github/workflows/`, deploy only by workflow_dispatch plus `vars.ADP_PAGES_DEPLOY_ENABLED`; static test) | Static test proves a merge alone cannot deploy | Static test |
+| T6.3 | Discussions and giscus docs, community policy, correction Issue template | T4.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`docs/ops/discussions-giscus-setup.md`, `docs/community/policy.md`, `.github/ISSUE_TEMPLATE/`; `site/tests/community.test.ts`; giscus and Discussions not enabled) | giscus disabled placeholder only | Doc and site test |
+| T6.4 | Ruleset recheck procedure | none | IMPLEMENTED_PENDING_HUMAN_REVIEW (`docs/ops/ruleset-recheck.md`; procedure only, not executed) | Procedure documented | Doc |
+| T6.5 | Managed tests: NO_UPDATES, failure, partial failure, duplicate rerun | T2.5, T2.8 | IMPLEMENTED_PENDING_HUMAN_REVIEW (`tests/adp/test_adp_managed.py`, synthetic data) | Run with synthetic data, labelled `synthetic` | pytest |
 | T6.6 | Register Scheduled Task | T6.4 | BLOCKED_ON_HUMAN | After the Ruleset recheck; agents do not register | Human |
 | T6.7 | Enable Discussions and giscus | T6.3 | BLOCKED_ON_HUMAN | Human action | Human |
 | T6.8 | Final report with VERIFIED, REPORTED, INFERENCE, UNKNOWN | all | NOT_STARTED | `docs/design/phase-1/final-report.md` | Doc |

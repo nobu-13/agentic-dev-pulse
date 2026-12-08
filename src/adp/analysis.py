@@ -42,7 +42,8 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
     """m: MergedCandidate. decision: the plan candidate dict. changelog: {"cand": Candidate, "facts": {...}} or None."""
     c = m.candidate
     uid = c.update_id
-    repo = "awslabs/aidlc-workflows" if package_cfg["id"] == "aidlc" else package_cfg["id"]
+    repo = package_cfg.get("repository", package_cfg["id"])
+    name = package_cfg.get("display_name", package_cfg["id"])
     st = c.release_status
     ver = c.version or c.title
     date_en = c.published or "date unknown"
@@ -87,8 +88,8 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
     rec = {
         "schema_version": "adp-update-record/v2", "package": package_cfg["id"], "update_id": uid, "product": package_cfg["product"],
         "canonical_key": c.canonical_key,
-        "title": {"en": "%s %s (%s)" % (package_cfg["id"].upper() if package_cfg["id"] == "aidlc" else package_cfg["id"], ver, STATUS_EN[st]),
-                  "ja": "%s %s(%s)" % (package_cfg["id"].upper() if package_cfg["id"] == "aidlc" else package_cfg["id"], ver, STATUS_JA[st])},
+        "title": {"en": "%s %s (%s)" % (name, ver, STATUS_EN[st]),
+                  "ja": "%s %s(%s)" % (name, ver, STATUS_JA[st])},
         "summary": {
             "en": "%s %s of %s, published %s. Generated from release metadata and one CHANGELOG heading. No AI analysis was run; "
                   "the release notes body was not read." % (kind_en, ver, repo, date_en),

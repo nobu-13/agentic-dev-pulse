@@ -1,0 +1,52 @@
+# Manual Pages deploy. Inert by default.
+# It runs only when a human starts it (workflow_dispatch) AND has set the repository variable
+# ADP_PAGES_DEPLOY_ENABLED to the string "true". A merge to main alone cannot deploy.
+# Enabling GitHub Pages in the repository settings is a separate human action (T4.7).
+name: deploy-pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    env:
+      ADP_BASE: /agentic-dev-pulse/
+      ADP_SITE_URL: https://nobu-13.github.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

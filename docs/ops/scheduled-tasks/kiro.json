@@ -1,0 +1,39 @@
+{
+  "schema_version": "adp-scheduled-task-definition/v1",
+  "status": "NOT_REGISTERED",
+  "note": "Definition only. Registering a Scheduled Task is a human action (T6.6) after the Ruleset recheck. Agents never register it.",
+  "package": "kiro",
+  "enabled": false,
+  "schedule": { "cron": "0 21 * * *", "timezone": "UTC", "note": "Proposed once per day. Registration chooses the final value." },
+  "repository": { "tracker": "nobu-13/agentic-dev-pulse", "upstream": "kirodotdev/KiroCrew", "clone": "git clone https://github.com/nobu-13/agentic-dev-pulse.git", "fresh_clone_each_run": true },
+  "steps": [
+    { "id": "clone", "action": "Clone the tracker repository into a fresh directory. Do not reuse a previous working tree." },
+    { "id": "sha_check", "action": "Run git rev-parse HEAD and git rev-parse origin/main. Record both in the run log. Stop with FAILED_SHA_MISMATCH if they differ.", "failure_code": "FAILED_SHA_MISMATCH" },
+    { "id": "preflight", "action": "Run python3 -m pytest -q. Stop with FAILED_PREFLIGHT if it fails.", "failure_code": "FAILED_PREFLIGHT" },
+    { "id": "run", "action": "Run python3 -m adp.cli run --package kiro --out <dir>. Read run-summary.json." },
+    { "id": "branch", "action": "Per outcome rules below." },
+    { "id": "log", "action": "Write the run log and the credit consumption record (format below). Redaction is applied by adp.oplog." }
+  ],
+  "outcome_rules": {
+    "UPDATES": "Gate PASS or REVIEW: deliver through a branch and a Pull Request (never push to main). Gate BLOCK: no PR, failure Issue.",
+    "NO_UPDATES": "Allowed only when package_state is COMPLETE and every REQUIRED source is OK. Write the log, make no PR, no Issue.",
+    "COLLECTION_FAILED": "A REQUIRED source failure is never NO_UPDATES. Open a failure Issue from render_failure_issue. Do not retry HTTP 403 or 429.",
+    "PARTIAL": "If some REQUIRED sources failed, the package is not COMPLETE. Treat as COLLECTION_FAILED. AUXILIARY failures are logged and do not block."
+  },
+  "failure_logging": {
+    "renderer": "adp.oplog.render_failure_issue",
+    "forbidden_content": ["source text", "tokens", "environment dumps", "local paths"]
+  },
+  "recovery": {
+    "rerun": "Safe. Planning is idempotent: an existing PR or branch for the same update_id and content hash gives PENDING, not a second PR.",
+    "orphan_branch": "A human decides whether to delete it.",
+    "repeated_failure": "After 3 consecutive failures a human reviews the source (re-evaluation trigger)."
+  },
+  "credit_logging": {
+    "required": true,
+    "format": "adp-credit-record/v1",
+    "fields": ["run_id", "package", "started_at", "ended_at", "outcome", "credits_consumed", "credits_source", "synthetic"],
+    "credits_source_values": ["REPORTED_BY_PLATFORM", "NOT_MEASURED"],
+    "rule": "Record NOT_MEASURED when the platform does not report credits. Never estimate and never write a guessed number."
+  }
+}
