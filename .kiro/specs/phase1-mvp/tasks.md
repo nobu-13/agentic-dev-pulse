@@ -12,7 +12,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 |---|---|---|
 | M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
 | M2 | Core Platform | IMPLEMENTED_PENDING_HUMAN_REVIEW (agent-verified by pytest; not approved by a human) |
-| M3 | Kiro Package and first real-data run | NOT_STARTED |
+| M3 | Kiro Package and first real-data run | IN_PROGRESS (T3.1, T3.3, T3.4, T3.5, T3.7 IMPLEMENTED_PENDING_HUMAN_REVIEW; T3.2, T3.6, T3.8 wait for a human) |
 | M4 | Web Application | NOT_STARTED |
 | M5 | AI-DLC Package | NOT_STARTED |
 | M6 | Automation and Community | NOT_STARTED |
@@ -48,13 +48,13 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
-| T3.1 | Package configs for `aidlc` and `kiro` | T2.2 | NOT_STARTED | `packages/<id>/package.json` and `quality.json`; Kiro official sources disabled | pytest |
+| T3.1 | Package configs for `aidlc` and `kiro` | T2.2 | IMPLEMENTED_PENDING_HUMAN_REVIEW | `packages/<id>/package.json` and `quality.json`; Kiro official sources disabled | `python3 -m pytest -q` PASS |
 | T3.2 | Choose real-data target | T1.6 | BLOCKED_ON_HUMAN | Human decision H-2 recorded. Default used by the agent: AI-DLC (stable releases, metadata and git files only) | Human |
-| T3.3 | Real-data AI-DLC run through `gh api` | T2.5, T2.7, T3.1 | NOT_STARTED | Real GitHub metadata only; no Release Notes body; no raw text stored; AI analysis labelled by origin; synthetic content labelled | Run log; real vs synthetic recorded |
-| T3.4 | Kiro Crew eligibility check document | T3.1 | NOT_STARTED | Tags, release metadata, Apache-2.0 docs only; Kiro official site not enabled | Doc |
-| T3.5 | Kiro package foundations | T3.1 | NOT_STARTED | Kiro package loads with all sources disabled or Crew only; manual path works | pytest |
+| T3.3 | Real-data AI-DLC run through `gh api` | T2.5, T2.7, T3.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW | Real GitHub metadata only; no Release Notes body; no raw text stored; AI analysis labelled by origin; synthetic content labelled | Run log; real vs synthetic recorded. Done 2026-12-08: `docs/design/phase-1/m3/aidlc-real-run.md`, `docs/evidence/phase-1/m3/aidlc-real-run/`. Real metadata, template text (no AI model), Gate REVIEW, delivery DRY RUN with `remote_writes=0` |
+| T3.4 | Kiro Crew eligibility check document | T3.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW | Tags, release metadata, Apache-2.0 docs only; Kiro official site not enabled | Doc: `docs/design/phase-1/m3/kiro-crew-eligibility.md`. Crew sources stay disabled |
+| T3.5 | Kiro package foundations | T3.1 | IMPLEMENTED_PENDING_HUMAN_REVIEW | Kiro package loads with all sources disabled or Crew only; manual path works | pytest |
 | T3.6 | Human review of a real-data PR | T3.3 | BLOCKED_ON_HUMAN | Review recorded; metric 2 sample taken | Human |
-| T3.7 | Common platform review after real data | T3.3 | NOT_STARTED | List of fixes feeding back into M2 code | Doc and tests |
+| T3.7 | Common platform review after real data | T3.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW | List of fixes feeding back into M2 code | Doc and tests: section 3 of `aidlc-real-run.md`; `tests/adp/test_adp_aidlc.py` |
 | T3.8 | Kiro official site enablement | T1.6 | BLOCKED_ON_HUMAN | Written permission or documented human decision (H-1) | Human |
 
 ## M4: Web Application
@@ -62,7 +62,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
 | T4.1 | Astro project with `en` default and `ja` | T1.4 | NOT_STARTED | `npm ci`, `npm run build`, `npx astro check` pass | Commands PASS |
-| T4.2 | Site data export from public records | T2.6 | NOT_STARTED | `adp-site-data/v1`; removed records excluded; duplicate warning | pytest |
+| T4.2 | Site data export from public records | T2.6 | IMPLEMENTED_PENDING_HUMAN_REVIEW (exporter `src/adp/sitedata.py` and a preview in the AI-DLC evidence; TypeScript reader not done) | `adp-site-data/v1`; removed records excluded; duplicate warning | pytest |
 | T4.3 | Pages: list, detail, filters, About, Privacy, correction guidance | T4.1, T4.2 | NOT_STARTED | UI-01 to UI-10, UI-13; unofficial and AI labels; last verified time; sample-data banner on synthetic data; no external requests; mobile-first | Site tests |
 | T4.4 | GitHub Pages base path | T4.1 | NOT_STARTED | Links work under a repository sub-path | Site tests |
 | T4.5 | Empty and invalid data handling | T4.2 | NOT_STARTED | Build fails on schema mismatch; empty list renders | Site tests |
@@ -73,7 +73,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
-| T5.1 | AI-DLC adapter and package config on the common platform | T3.3 | NOT_STARTED | Extension needs config and adapter only, no core change (or the exceptions are listed) | pytest |
+| T5.1 | AI-DLC adapter and package config on the common platform | T3.3 | IMPLEMENTED_PENDING_HUMAN_REVIEW (config and the common GitHub adapter only; the core changes are listed in `aidlc-real-run.md` section 3) | Extension needs config and adapter only, no core change (or the exceptions are listed) | pytest |
 | T5.2 | Cross-package relations and `also_relevant_to` | T2.6 | NOT_STARTED | Owner package is canonical; ambiguous owner gives REVIEW | pytest |
 | T5.3 | Enable AI-DLC sources | T5.1 | BLOCKED_ON_HUMAN | A human sets `enabled=true` through a reviewed PR | Human |
 | T5.4 | Prerelease handling decision | T1.6 | BLOCKED_ON_HUMAN | H-3 | Human |
