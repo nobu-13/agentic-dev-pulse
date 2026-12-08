@@ -32,6 +32,13 @@ def main(argv=None):
                    help="initial: read all pages up to --max-pages (full, bounded). incremental: read releases newest "
                         "first and stop at the first page with an already published item (cheap, usually 1 page per source)")
     r.add_argument("--max-pages", type=int, default=10, help="page cap per endpoint (100 items per page); a hit cap means a non-exhaustive scope")
+    pl = sub.add_parser("plan", help="collect and plan only (no records, no template path); writes plan.json and plan-summary.json")
+    pl.add_argument("--package", required=True)
+    pl.add_argument("--out", required=True)
+    pl.add_argument("--repo", default=None, help="owner/name; read the remote main published state (read-only)")
+    pl.add_argument("--data-dir", default="data")
+    pl.add_argument("--local-enable", action="store_true")
+    pl.add_argument("--max-pages", type=int, default=10)
     pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
     pr.add_argument("--package", required=True)
     pr.add_argument("--out", required=True)
@@ -60,6 +67,8 @@ def main(argv=None):
     now = utc_now()
     if a.cmd in ("analyze-prepare", "analyze-ingest"):
         return _agentic(a, now)
+    if a.cmd == "plan":
+        return _plan(a, now)
     reg = Registry.load(now=now)
     overrides = []
     if a.local_enable:
@@ -98,6 +107,34 @@ def main(argv=None):
         return 2
     print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
         s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
+    return 0
+
+
+def _plan(a, now):
+    reg = Registry.load(now=now)
+    overrides = []
+    if a.local_enable:
+        reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, _ = load_package(a.package, reg)
+    if a.max_pages < 1:
+        print("--max-pages must be at least 1", file=sys.stderr)
+        return 2
+    client = A.GhApiClient(include_headers=True)
+    published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        try:
+            st = RS.load_remote_state(client, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        origin = "REMOTE_MAIN:%s" % a.repo
+    if published is None:
+        published = PL.load_published(a.data_dir)
+    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+    s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
+                     overrides=overrides, published_origin=origin)
+    print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
     return 0
 
 

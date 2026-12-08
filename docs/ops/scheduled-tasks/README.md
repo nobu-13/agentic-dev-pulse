@@ -2,21 +2,39 @@
 
 Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. All 17 sources in `sources.json` are still `enabled=false`, so a registered task would collect nothing until a human enables sources through a reviewed PR.
 
-## Run sequence
+## Run sequence (14 steps, includes the agent analysis)
 
-1. Clone the tracker repository fresh.
-2. SHA check: record `git rev-parse HEAD` and `git rev-parse origin/main`. A mismatch stops the run (`FAILED_SHA_MISMATCH`).
-3. Preflight tests (`python3 -m pytest -q`). A failure stops the run (`FAILED_PREFLIGHT`).
-4. `python3 -m adp.cli run --package <id> --out <dir> --repo <owner/name> --data-dir data`.
-5. Branch on `run-summary.json` outcome:
+The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the same steps for machines.
+
+| # | Step id | What |
+|---|---|---|
+| 1 | clone | Fresh clone every run. |
+| 2 | sha_check | `git rev-parse HEAD` and `origin/main`. A mismatch stops (`FAILED_SHA_MISMATCH`). |
+| 3 | registry_check | Preflight tests (`FAILED_PREFLIGHT`), read `sources.json`. A disabled REQUIRED source ends the run as NOT_ENABLED. |
+| 4 | remote_state | `git fetch`, read `data/`, open PR and orphan branch sets (read only). |
+| 5 | collect | `python3 -m adp.cli plan --package <id> --out <dir> --repo <owner/name> --data-dir data`. No update record is built. |
+| 6 | decide | `plan-summary.json`. NO_UPDATES ends here (no prepare, no analysis). |
+| 7 | analyze_prepare | `analyze-prepare --latest-stable <session_cap>`. Bundles stay outside git. |
+| 8 | agent_analysis | The Kiro Agent writes `analysis-output/<id>.json` per `docs/ops/agentic-analysis-instructions.md`. |
+| 9 | claim_verification | Quote and structure cross-check by the same agent (not independent, not human). |
+| 10 | analyze_ingest | Validation and record build. MISSING_OUTPUT or REJECTED is a failure. |
+| 11 | quality_gate | Deliver only validated AGENT_INFERENCE records. |
+| 12 | delivery | Branch and Pull Request. Never push to main. |
+| 13 | log | `adp.oplog.render_run_log` or `render_failure_issue`. |
+| 14 | credit_record | `adp-credit-record/v1` line. |
+
+Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session`); the rest stay PENDING. Published updates are never re-analyzed and history is never analyzed in bulk. `python3 -m adp.cli run` is not used in a scheduled task, because it builds DETERMINISTIC_TEMPLATE records. A template-only result is the failure `TEMPLATE_ONLY_RESULT`.
 
 | Outcome | Action |
 |---|---|
 | UPDATES, gate PASS or REVIEW | Branch and Pull Request. Never push to main. |
 | UPDATES, gate BLOCK | No PR. Failure Issue. |
-| NO_UPDATES | Log only. Valid only if state is COMPLETE and all REQUIRED sources are OK. |
+| NO_UPDATES | Log and credit record only. No analysis. Valid only if state is COMPLETE and all REQUIRED sources are OK. |
 | COLLECTION_FAILED | Failure Issue. A REQUIRED source failure is never NO_UPDATES. |
 | Partial (some REQUIRED failed) | Same as COLLECTION_FAILED. AUXILIARY failures are logged only. |
+| NOT_ENABLED | Log only. |
+
+Synthetic dry-run evidence: `docs/evidence/phase-1/quality-integration/scheduled-task-dry-run.md`.
 
 ## Failure logging
 

@@ -1,28 +1,106 @@
 {
-  "schema_version": "adp-scheduled-task-definition/v1",
+  "schema_version": "adp-scheduled-task-definition/v2",
   "status": "NOT_REGISTERED",
-  "note": "Definition only. Registering a Scheduled Task is a human action (T6.6) after the Ruleset recheck. Agents never register it.",
+  "note": "Definition only. Registering a Scheduled Task is a human action (T6.6) after the Ruleset recheck. Agents never register it. Paste-ready prompt: run-prompt.md.",
   "package": "aidlc",
   "enabled": false,
-  "schedule": { "cron": "0 21 * * *", "timezone": "UTC", "note": "Proposed once per day. Registration chooses the final value." },
-  "repository": { "tracker": "nobu-13/agentic-dev-pulse", "upstream": "awslabs/aidlc-workflows", "clone": "git clone https://github.com/nobu-13/agentic-dev-pulse.git", "fresh_clone_each_run": true },
+  "schedule": {
+    "cron": "0 21 * * *",
+    "timezone": "UTC",
+    "note": "Proposed once per day. Registration chooses the final value."
+  },
+  "repository": {
+    "tracker": "nobu-13/agentic-dev-pulse",
+    "upstream": "awslabs/aidlc-workflows",
+    "clone": "git clone https://github.com/nobu-13/agentic-dev-pulse.git",
+    "fresh_clone_each_run": true
+  },
+  "session": {
+    "session_cap": 3,
+    "cap_rule": "At most session_cap analyses per run (and never above max_updates_per_session in packages/aidlc/package.json). Remaining updates stay PENDING and are reported, not analyzed.",
+    "history_rule": "Analyze only candidates the plan marks NEW or CONTENT_UPDATE, newest stable release first. Published (UNCHANGED) updates are never re-analyzed. No all-history analysis; a backfill needs a human decision.",
+    "no_updates_rule": "NO_UPDATES ends the run before analyze-prepare. No bundle is built and no agent analysis is run."
+  },
+  "analysis_path": {
+    "required_origin": "AGENT_INFERENCE",
+    "forbidden_command": "python3 -m adp.cli run",
+    "template_fallback": "Forbidden. DETERMINISTIC_TEMPLATE records are never delivered and a template-only result is a failure (TEMPLATE_ONLY_RESULT), not a success.",
+    "missing_agent_output": "analyze-ingest records MISSING_OUTPUT, builds no record and exits non-zero."
+  },
   "steps": [
-    { "id": "clone", "action": "Clone the tracker repository into a fresh directory. Do not reuse a previous working tree." },
-    { "id": "sha_check", "action": "Run git rev-parse HEAD and git rev-parse origin/main. Record both in the run log. Stop with FAILED_SHA_MISMATCH if they differ.", "failure_code": "FAILED_SHA_MISMATCH" },
-    { "id": "preflight", "action": "Run python3 -m pytest -q. Stop with FAILED_PREFLIGHT if it fails.", "failure_code": "FAILED_PREFLIGHT" },
-    { "id": "run", "action": "Run python3 -m adp.cli run --package aidlc --out <dir> --repo <owner/name> --data-dir data. Read run-summary.json." },
-    { "id": "branch", "action": "Per outcome rules below." },
-    { "id": "log", "action": "Write the run log and the credit consumption record (format below). Redaction is applied by adp.oplog." }
+    {
+      "id": "clone",
+      "action": "Clone the tracker repository into a fresh directory. Do not reuse a previous working tree. Never push to main."
+    },
+    {
+      "id": "sha_check",
+      "action": "Run git rev-parse HEAD and git rev-parse origin/main. Record both in the run log. Stop with FAILED_SHA_MISMATCH if they differ.",
+      "failure_code": "FAILED_SHA_MISMATCH"
+    },
+    {
+      "id": "registry_check",
+      "action": "Run python3 -m pytest -q (stop with FAILED_PREFLIGHT on failure). Read sources.json for package aidlc: list each source id with enabled and role. If a REQUIRED source is disabled the run ends as NOT_ENABLED (log only, no analysis). Never enable a source and never fetch a kiro.dev site."
+    },
+    {
+      "id": "remote_state",
+      "action": "Run git fetch origin and read published records under data/ (read-only). The plan command with --repo also reads the open PR and orphan branch sets from main. A read failure stops the run (FAILED_REMOTE_STATE)."
+    },
+    {
+      "id": "collect",
+      "action": "Run python3 -m adp.cli plan --package aidlc --out <work>/plan --repo <owner/name> --data-dir data. This collects official GitHub sources and builds plan.json and plan-summary.json. It writes no update record. Do NOT run python3 -m adp.cli run in a scheduled task (that is the DETERMINISTIC_TEMPLATE path)."
+    },
+    {
+      "id": "decide",
+      "action": "Read plan-summary.json. If outcome is NO_UPDATES (package_state COMPLETE, every REQUIRED source OK, to_process 0): write the log and credit record and END. Skip steps 7 to 12 entirely. If outcome is COLLECTION_FAILED: failure Issue, END. Only outcome UPDATES continues."
+    },
+    {
+      "id": "analyze_prepare",
+      "action": "Run python3 -m adp.cli analyze-prepare --package aidlc --out <work>/agentic --latest-stable <session_cap> --data-dir data. Bundles go to <work> outside git. Candidates beyond the session cap stay PENDING (NOT_SELECTED_FOR_AGENTIC_ANALYSIS) and are reported, not analyzed. Never select older history automatically."
+    },
+    {
+      "id": "agent_analysis",
+      "action": "The Kiro Agent reads each analysis-input/<update_id>.json and writes analysis-output/<update_id>.json following docs/ops/agentic-analysis-instructions.md. One bundle at a time, newest first, at most session_cap bundles. No script writes this text."
+    },
+    {
+      "id": "claim_verification",
+      "action": "Reconcile each output with its bundle: every FACT quote is a verbatim fragment of a bundle line, every CONTEXTUAL_IMPACT carries basis and unverified_items, no claim of AWS testing, coverage lists every chunk. Fix the output file (never the validator or the bundle). This is an AI cross-check by the same agent, not an independent model and not a human fact check."
+    },
+    {
+      "id": "analyze_ingest",
+      "action": "Run python3 -m adp.cli analyze-ingest --package aidlc --out <work>/agentic --repo <owner/name>. Exit code 0 requires at least one ACCEPTED output and a PASS or REVIEW verdict. A MISSING_OUTPUT or REJECTED result is a failure, not a success."
+    },
+    {
+      "id": "quality_gate",
+      "action": "Read ingest-summary.json and gate-result.json. Deliver only records whose analysis origin is AGENT_INFERENCE and validated. A record with origin DETERMINISTIC_TEMPLATE is never delivered; a template-only result is the failure TEMPLATE_ONLY_RESULT. Gate BLOCK: no PR, failure Issue."
+    },
+    {
+      "id": "delivery",
+      "action": "Gate PASS or REVIEW: deliver through a branch and a Pull Request that a human reviews (never push to main, never approve, never merge). Re-runs are safe: an existing PR or branch for the same update_id and content hash gives PENDING."
+    },
+    {
+      "id": "log",
+      "action": "Write the run log with adp.oplog.render_run_log (failure: render_failure_issue). Redaction is applied by adp.oplog."
+    },
+    {
+      "id": "credit_record",
+      "action": "Append one adp-credit-record/v1 line (format below). Record NOT_MEASURED when the platform does not report credits."
+    }
   ],
   "outcome_rules": {
     "UPDATES": "Gate PASS or REVIEW: deliver through a branch and a Pull Request (never push to main). Gate BLOCK: no PR, failure Issue.",
-    "NO_UPDATES": "Allowed only when package_state is COMPLETE and every REQUIRED source is OK. Write the log, make no PR, no Issue.",
+    "NO_UPDATES": "Allowed only when package_state is COMPLETE and every REQUIRED source is OK. Write the log and credit record, make no PR, no Issue, and run no analysis.",
     "COLLECTION_FAILED": "A REQUIRED source failure is never NO_UPDATES. Open a failure Issue from render_failure_issue. Do not retry HTTP 403 or 429.",
-    "PARTIAL": "If some REQUIRED sources failed, the package is not COMPLETE. Treat as COLLECTION_FAILED. AUXILIARY failures are logged and do not block."
+    "PARTIAL": "If some REQUIRED sources failed, the package is not COMPLETE. Treat as COLLECTION_FAILED. AUXILIARY failures are logged and do not block.",
+    "NOT_ENABLED": "A REQUIRED source is disabled in sources.json. Log only. No analysis, no PR."
   },
   "failure_logging": {
     "renderer": "adp.oplog.render_failure_issue",
-    "forbidden_content": ["source text", "tokens", "environment dumps", "local paths"]
+    "forbidden_content": [
+      "source text",
+      "tokens",
+      "environment dumps",
+      "local paths"
+    ]
   },
   "recovery": {
     "rerun": "Safe. Planning is idempotent: an existing PR or branch for the same update_id and content hash gives PENDING, not a second PR.",
@@ -32,8 +110,20 @@
   "credit_logging": {
     "required": true,
     "format": "adp-credit-record/v1",
-    "fields": ["run_id", "package", "started_at", "ended_at", "outcome", "credits_consumed", "credits_source", "synthetic"],
-    "credits_source_values": ["REPORTED_BY_PLATFORM", "NOT_MEASURED"],
+    "fields": [
+      "run_id",
+      "package",
+      "started_at",
+      "ended_at",
+      "outcome",
+      "credits_consumed",
+      "credits_source",
+      "synthetic"
+    ],
+    "credits_source_values": [
+      "REPORTED_BY_PLATFORM",
+      "NOT_MEASURED"
+    ],
     "rule": "Record NOT_MEASURED when the platform does not report credits. Never estimate and never write a guessed number."
   }
 }

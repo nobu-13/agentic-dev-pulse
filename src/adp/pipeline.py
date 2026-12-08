@@ -78,6 +78,32 @@ def remote_branch_state(remote, candidates):
     return open_prs, orphans
 
 
+def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, orphan_branches=None, session_id=None,
+              synthetic=False, overrides=None, published_origin="LOCAL_DATA_DIR"):
+    """Collect and plan only (Scheduled Task steps 5 and 6). Builds no update record, so the DETERMINISTIC_TEMPLATE path
+    is not reachable from here, and nothing is delivered. Writes plan.json and plan-summary.json to out_dir."""
+    pid = cfg["id"]
+    store = C.PrivateStore()
+    try:
+        col = C.collect_package(reg, pid, adapters, now, store)
+        sid = session_id or "%s-plan-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
+        plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
+                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+    finally:
+        store.cleanup()
+    os.makedirs(out_dir, exist_ok=True)
+    write_json(os.path.join(out_dir, "plan.json"), plan)
+    to_process = [d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")]
+    summary = {"schema_version": "adp-plan-summary/v1", "package": pid, "session_id": sid, "generated_at": iso(now),
+               "data_origin": "SYNTHETIC" if synthetic else "REAL", "package_state": plan["package_state"],
+               "outcome": plan["outcome"], "counts": plan["counts"], "to_process": to_process,
+               "session_cap": cfg["max_updates_per_session"], "disabled_sources": col.disabled(),
+               "required_failures": col.failures("REQUIRED"), "registry_overrides": overrides or [],
+               "published_origin": published_origin, "template_records_written": 0, "remote_writes": 0}
+    write_json(os.path.join(out_dir, "plan-summary.json"), summary)
+    return summary
+
+
 def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session_id=None, synthetic=False,
                 published=None, manual=None, overrides=None, delivery_target="NONE",
                 open_prs=None, orphan_branches=None, refresh_mode="initial", max_pages=None,
