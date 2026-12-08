@@ -11,7 +11,7 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | M | Name | Status |
 |---|---|---|
 | M1 | Requirements and Architecture | IMPLEMENTED_PENDING_HUMAN_REVIEW (not approved by a human) |
-| M2 | Core Platform | NOT_STARTED |
+| M2 | Core Platform | IN_PROGRESS |
 | M3 | Kiro Package and first real-data run | NOT_STARTED |
 | M4 | Web Application | NOT_STARTED |
 | M5 | AI-DLC Package | NOT_STARTED |
@@ -34,11 +34,11 @@ Verification values: `PASS`, `FAIL`, `NOT_EXECUTED`. Never mark PASS without run
 | ID | Task | Depends on | Status | Acceptance criteria | Verification |
 |---|---|---|---|---|---|
 | T2.1 | Baseline: existing suites pass | none | COMPLETED | 226 passed, 789 subtests passed on the baseline (FEAT-001) | `python3 -m pytest scripts/poc-04d/tests tests/poc-07c -q` PASS |
-| T2.2 | Source Registry module, schema and invariants | T1.4 | NOT_STARTED | Loads `sources.json`; rejects `enabled` without ELIGIBLE and permission; rejects forbidden `basis` kinds; unverified permission means disabled; all initial sources `enabled=false` | pytest, including invalid fixtures |
-| T2.3 | Adapters: GitHub REST, manual, synthetic feed | T2.2 | NOT_STARTED | GitHub adapter works through an injectable client (`gh api` in production); manual adapter marks `origin=MANUAL`; feed adapter is tested on synthetic data only and its Kiro sources stay disabled; requests outside `endpoints` rejected | pytest with fakes |
-| T2.4 | Collection, normalization, Source Inventory, Completeness Gate | T2.3 | NOT_STARTED | Package states `COMPLETE`, `COLLECTION_PARTIAL`, `COLLECTION_FAILED`, `NOT_ENABLED`; raw text stays in a temp dir outside the repo | pytest |
-| T2.5 | Change detection and `plan.json` | T2.4 | NOT_STARTED | Decisions NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED; `NO_UPDATES` only when all required sources are healthy; a required-source failure is never `NO_UPDATES`; session limit; counts reconcile | pytest including abnormal cases |
-| T2.6 | Update record v2 schema | T1.4 | NOT_STARTED | Fields in `data-model.md` section 2; v1 records still validate; `discussion.key == update_id` | pytest |
+| T2.2 | Source Registry module, schema and invariants | T1.4 | COMPLETED | Loads `sources.json`; rejects `enabled` without ELIGIBLE and permission; rejects forbidden `basis` kinds; unverified permission means disabled; all initial sources `enabled=false` | pytest, including invalid fixtures (`python3 -m pytest tests/adp -q` PASS) |
+| T2.3 | Adapters: GitHub REST, manual, synthetic feed | T2.2 | COMPLETED | GitHub adapter works through an injectable client (`gh api` in production); manual adapter marks `origin=MANUAL`; feed adapter is tested on synthetic data only and its Kiro sources stay disabled; requests outside `endpoints` rejected | pytest with fakes (`python3 -m pytest tests/adp -q` PASS) |
+| T2.4 | Collection, normalization, Source Inventory, Completeness Gate | T2.3 | COMPLETED | Package states `COMPLETE`, `COLLECTION_PARTIAL`, `COLLECTION_FAILED`, `NOT_ENABLED`; raw text stays in a temp dir outside the repo | pytest (`python3 -m pytest tests/adp -q` PASS) |
+| T2.5 | Change detection and `plan.json` | T2.4 | COMPLETED | Decisions NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED; `NO_UPDATES` only when all required sources are healthy; a required-source failure is never `NO_UPDATES`; session limit; counts reconcile | pytest including abnormal cases (`python3 -m pytest tests/adp -q` PASS) |
+| T2.6 | Update record v2 schema | T1.4 | COMPLETED | Fields in `data-model.md` section 2; v1 records still validate; `discussion.key == update_id` | pytest (`python3 -m pytest tests/adp -q` PASS) |
 | T2.7 | Quality Gate extension | T2.5, T2.6 | NOT_STARTED | Checks: schema, completeness, coverage vs plan, FACT/INFERENCE evidence, per-stage permission, no raw text, ja/en parity, dedupe, quote limit; severity from config | pytest with BLOCK and REVIEW fixtures |
 | T2.8 | GitHub Delivery with dry run and read-back | T2.7 | NOT_STARTED | Remote with the 07C method set; dry-run; never writes `main`; pre-publication recheck and post-creation duplicate check; real remote used only through `gh api` and only when explicitly enabled | pytest against a simulated remote. A real PR is NOT_EXECUTED unless a human enables it |
 | T2.9 | Operational log and failure issue rendering | T2.5 | NOT_STARTED | Markdown output; redaction of secrets and local paths; no source text | pytest |
