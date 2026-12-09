@@ -47,3 +47,7 @@ Chosen: A for small sections, B for large ones, C always when more than one chun
 - Bundle `input_sha256` covers the whole bundle, including line text. The record keeps only the hash.
 - Lines in a code fence or table are treated as text units. Very long single lines stay whole and may use a chunk alone.
 - Existing committed bundles (prompt v1) remain valid for the Gate because their output does not require coverage (`chunks` absent).
+
+## Update for prompt v3 (content quality, run 1)
+
+The bundle is now commit-pinned: `changelog_section` carries `commit_sha`, `blob_sha`, `path`, `repo`; the line numbers (`file_line`) are those of the file at the release's own commit; `url` is the commit permalink. `provenance.pin_status` is `UNPINNED` when the tag commit cannot be resolved, and the CHANGELOG is then not used (`found` false). Every line has a `unit_id` (an indivisible bullet with its continuation lines) and `unit_kind` (`head` or `item`) so that coverage can be checked. `supplements[]` and `source_catalog` are described in `functional/agentic-analysis.md` section 6. A version is read at its own commit because its section sits at different lines at later commits (AI-DLC v2.11.4: line 4 at its own commit, about 100 lines lower at the v2.11.5 commit).
