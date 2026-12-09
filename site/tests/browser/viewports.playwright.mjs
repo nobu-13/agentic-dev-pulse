@@ -10,6 +10,10 @@
 // Optional: ADP_CHROMIUM=<path to chrome or chrome-headless-shell>, ADP_WIDTHS=360,375,768,1024,1440, ADP_NO_SHOTS=1.
 // Site keys: final = real preview with analyzed records and packages aidlc and kiro, tmpl = default data (TEMPLATE records),
 // many = tests/fixtures/many (long text), zeta = many with kiro renamed to a package without a definition (synthetic).
+// Preview site (GitHub Pages-like sub-path, see docs/ops/pages-preview-runbook.md): ADP_SITES='preview=http://localhost:PORT/agentic-dev-pulse/preview/'
+// serves the SYNTHETIC preview; the Pages artifact root (index.html notice, 404.html) is expected one level up. Use
+// site/tests/browser/pages_like_server.py <artifact-parent-dir> <port> so unknown paths return the root 404.html like GitHub Pages.
+// The preview run uses widths 360,375,390,430,768,1024,1440 unless ADP_WIDTHS is set, and only runs the preview checks for that key.
 // Exit code 1 when any check fails. Every printed line is a check that ran in a real browser.
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +21,7 @@ import { chromium } from "playwright";
 
 const SITES = Object.fromEntries((process.env.ADP_SITES ?? "final=http://localhost:4401/").split(",").map((s) => s.split(/=(.*)/s).slice(0, 2)));
 const WIDTHS = (process.env.ADP_WIDTHS ?? "360,375,768,1024,1440").split(",").map(Number);
+const PREVIEW_WIDTHS = (process.env.ADP_WIDTHS ?? "360,375,390,430,768,1024,1440").split(",").map(Number);
 const SHOTS = process.env.ADP_NO_SHOTS ? null : process.env.ADP_SHOT_DIR ?? null;
 const SHOT_MAX_H = 2400; // screenshots show the top 2400 px of each page to keep the size moderate
 const ANALYZED = "updates/aidlc-release-v2.11.5/";
@@ -58,6 +63,7 @@ async function firstUpdate(base) {
 }
 
 for (const [key, base] of Object.entries(SITES)) {
+  if (key === "preview") continue; // handled by previewChecks below
   const first = await firstUpdate(base);
   const pages = (PAGES[key] ?? [""]).map((p) => p.replace("__FIRST__", first ?? "")).filter((p) => !p.includes("updates//"));
   for (const lang of ["", "ja/"]) {
@@ -389,6 +395,191 @@ async function urlStateChecks(base, lang) {
   rec(tot === shown, `By package total equals the unfiltered result count ${tag}`, `${tot} vs ${shown}`);
   await c3.ctx.close();
 }
+
+// ---- Preview checks (SYNTHETIC preview served under a sub-path like GitHub Pages). ----
+const PREVIEW_ANALYZED = "updates/kiro-synthetic-0-3-1/";
+const PREVIEW_TEMPLATE = "updates/kiro-synthetic-0-1-1/";
+const PREVIEW_PAGES = ["", "updates/", PREVIEW_ANALYZED, PREVIEW_TEMPLATE, "packages/kiro/", "packages/aidlc/", "about/", "privacy/", "corrections/"];
+
+async function openWatched(width, url, height = 900) {
+  const ctx = await browser.newContext({ viewport: { width, height } });
+  const page = await ctx.newPage();
+  const errs = [], bad = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  page.on("response", (r) => r.status() >= 400 && bad.push(`${r.status()} ${r.url()}`));
+  page.on("requestfailed", (r) => bad.push(`FAILED ${r.url()}`));
+  const resp = await page.goto(url);
+  return { ctx, page, errs, bad, resp };
+}
+
+async function previewChecks(base) {
+  const origin = new URL(base).origin;
+  const basePath = new URL(base).pathname; // /agentic-dev-pulse/preview/
+  const rootPath = basePath.replace(/preview\/$/, ""); // /agentic-dev-pulse/
+  for (const lang of ["", "ja/"]) {
+    const L = lang ? "ja" : "en";
+    for (const w of PREVIEW_WIDTHS) {
+      for (const p of PREVIEW_PAGES) {
+        const url = base + lang + p;
+        const { ctx, page, errs, bad, resp } = await openWatched(w, url);
+        const label = `preview ${L} ${p || "home"} @${w}`;
+        rec(resp?.status() === 200, `status 200 ${label}`, `status=${resp?.status()}`);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        rec(over <= 0, `no horizontal overflow ${label}`, `overflow=${over}`);
+        rec(errs.length === 0, `no console errors ${label}`, errs.join("|"));
+        rec(bad.length === 0, `no failed requests or status >= 400 ${label}`, bad.join("|"));
+        const b = await page.evaluate(() => {
+          const el = document.querySelector('[data-banner="pages-preview"]');
+          const tb = document.querySelector(".topbar");
+          const rb = el?.getBoundingClientRect(), rt = tb?.getBoundingClientRect();
+          return { visible: !!el && !!rb && rb.width > 0 && rb.height > 0 && getComputedStyle(el).visibility !== "hidden", text: el?.textContent?.trim().length ?? 0,
+            overlap: !!rb && !!rt && rb.bottom > rt.top + 1 && rb.top < rt.bottom - 1, bannerBottom: rb?.bottom, topbarTop: rt?.top, robots: document.querySelector("meta[name=robots]")?.getAttribute("content") ?? "" };
+        });
+        rec(b.visible && b.text > 20, `pages-preview banner visible ${label}`);
+        rec(!b.overlap, `banner does not cover the top bar ${label}`, `bannerBottom=${b.bannerBottom} topbarTop=${b.topbarTop}`);
+        rec(/noindex/.test(b.robots), `meta robots includes noindex ${label}`, b.robots);
+        await ctx.close();
+      }
+    }
+    // all internal anchors return 200 (one width is enough, the HTML does not depend on width)
+    for (const p of PREVIEW_PAGES) {
+      const { ctx, page } = await openWatched(1440, base + lang + p);
+      const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.href));
+      const internal = [...new Set(hrefs.filter((h) => h.startsWith(origin)).map((h) => h.split("#")[0]))];
+      const failures = [];
+      for (const h of internal) {
+        const r = await fetch(h);
+        if (r.status !== 200) failures.push(`${r.status} ${h}`);
+        if (!new URL(h).pathname.startsWith(rootPath)) failures.push(`outside ${rootPath}: ${h}`);
+      }
+      rec(failures.length === 0 && internal.length > 0, `all ${internal.length} internal anchors return 200 ${L} ${p || "home"}`, failures.join("|"));
+      await ctx.close();
+    }
+    // direct navigation to an article and to deep-linked Latest Updates
+    for (const p of [PREVIEW_ANALYZED, PREVIEW_TEMPLATE]) {
+      const { ctx, page, errs, bad, resp } = await openWatched(375, base + lang + p, 812);
+      rec(resp?.status() === 200 && (await page.locator("h1").count()) === 1 && errs.length === 0 && bad.length === 0, `direct navigation to ${p} ${L}`, `status=${resp?.status()} ${errs.join("|")} ${bad.join("|")}`);
+      await ctx.close();
+    }
+    {
+      const q = "?package=kiro&sort=oldest"; // no text query: record text is English only, so a q would match nothing in JA
+      const { ctx, page, errs, bad } = await openWatched(1440, base + lang + "updates/" + q);
+      rec((await page.inputValue("#f-package")) === "kiro" && (await page.inputValue("#f-sort")) === "oldest", `deep link restores package and sort ${L}`);
+      const n1 = await page.locator("#updates > *:not([hidden])").count();
+      await page.reload();
+      rec((await page.inputValue("#f-package")) === "kiro" && new URL(page.url()).search === q && (await page.locator("#updates > *:not([hidden])").count()) === n1 && n1 > 0, `reload keeps filter state from the URL ${L}`, `${page.url()} n=${n1}`);
+      rec(errs.length === 0 && bad.length === 0, `deep link has no console errors or failed requests ${L}`, errs.join("|") + bad.join("|"));
+      await ctx.close();
+    }
+    {
+      const { ctx, page, errs, bad } = await openWatched(1440, base + lang + "updates/?page=2");
+      const u = new URL(page.url());
+      const n = await page.locator("#updates > *:not([hidden])").count();
+      rec(u.searchParams.get("page") === "2" && n > 0 && n < 10, `deep link page=2 shows the second page ${L}`, `${page.url()} n=${n}`);
+      await page.reload();
+      rec(new URL(page.url()).searchParams.get("page") === "2" && (await page.locator("#updates > *:not([hidden])").count()) === n, `reload keeps page=2 ${L}`);
+      rec(errs.length === 0 && bad.length === 0, `page=2 deep link has no console errors or failed requests ${L}`, errs.join("|") + bad.join("|"));
+      await ctx.close();
+    }
+    // global search from Overview and language switch keep the base path and the query
+    {
+      const { ctx, page } = await openWatched(1440, base + lang);
+      await page.fill("#gs-q", "kiro");
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/updates\/\?q=kiro/);
+      const u = new URL(page.url());
+      rec(u.pathname === `${basePath}${lang}updates/` && u.searchParams.get("q") === "kiro", `global search lands on ${basePath}${lang}updates/?q= ${L}`, page.url());
+      const href = await page.locator("a[data-lang-switch]").getAttribute("href");
+      rec(href.startsWith(basePath) && href.includes("q=kiro"), `language switch link keeps base and query ${L}`, href);
+      await page.locator("a[data-lang-switch]").click();
+      await page.waitForLoadState();
+      const u2 = new URL(page.url());
+      rec(u2.pathname === `${basePath}${lang ? "" : "ja/"}updates/` && u2.searchParams.get("q") === "kiro", `language switch keeps page and query ${L}`, page.url());
+      await ctx.close();
+    }
+  }
+  // language switch keeps the page for article and package pages
+  for (const p of ["", PREVIEW_ANALYZED, "packages/kiro/"]) {
+    const { ctx, page } = await openWatched(1440, base + p);
+    await page.locator("a[data-lang-switch]").click();
+    await page.waitForLoadState();
+    rec(new URL(page.url()).pathname === `${basePath}ja/${p}`, `language switch en to ja keeps page ${p || "home"}`, page.url());
+    await ctx.close();
+  }
+  // missing URLs return the root 404.html with working absolute links (GitHub Pages behaviour)
+  for (const missing of ["nope/", "ja/nope/", "updates/no-such-article/"]) {
+    for (const w of [375, 1440]) {
+      const { ctx, page } = await openWatched(w, base + missing);
+      const resp = await page.goto(base + missing);
+      const links = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")));
+      const bannerOk = await page.locator('[data-banner="pages-preview"]').isVisible();
+      const fails = [];
+      for (const h of new Set(links.filter((x) => x.startsWith("/")))) {
+        const r = await fetch(origin + h);
+        if (r.status !== 200) fails.push(`${r.status} ${h}`);
+      }
+      const absolute = links.filter((x) => !x.startsWith("#")).every((x) => x.startsWith(rootPath) || /^https?:/.test(x));
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      rec(resp?.status() === 404 && (await page.locator('[data-page="not-found"]').count()) === 1 && absolute && fails.length === 0 && bannerOk && over <= 0, `missing URL ${missing} returns the root 404.html with working absolute links @${w}`, `status=${resp?.status()} absolute=${absolute} fails=${fails.join("|")} banner=${bannerOk} overflow=${over}`);
+      await ctx.close();
+    }
+  }
+  // artifact root notice links into preview/ and is noindex, no failed requests
+  for (const w of [375, 1440]) {
+    const { ctx, page, errs, bad, resp } = await openWatched(w, origin + rootPath);
+    const linksPreview = await page.$$eval("a[href]", (as, bp) => as.some((a) => new URL(a.href).pathname === bp), basePath);
+    const robots = (await page.locator("meta[name=robots]").getAttribute("content")) ?? "";
+    const marker = (await page.locator("[data-adp-preview-root]").count()) > 0;
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    rec(resp?.status() === 200 && linksPreview && /noindex/.test(robots) && marker && errs.length === 0 && bad.length === 0 && over <= 0, `artifact root notice links into preview/, noindex, marker, no errors @${w}`, `links=${linksPreview} robots=${robots} marker=${marker} ${errs.join("|")} ${bad.join("|")} overflow=${over}`);
+    await ctx.close();
+  }
+  { // robots.txt is served and disallows everything
+    const r = await fetch(origin + rootPath + "robots.txt");
+    const t = await r.text();
+    rec(r.status === 200 && /Disallow:\s*\//.test(t), "root robots.txt is served and disallows crawling", `status=${r.status}`);
+  }
+  // menu works under the sub-path on phones
+  for (const w of [360, 390, 430]) {
+    const { ctx, page } = await openWatched(w, base);
+    await page.locator("#menu-toggle").click();
+    const hrefs = await page.locator("#sidebar a.nav-item").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+    rec(hrefs.length >= 4 && hrefs.every((h) => h.startsWith(basePath) || h.startsWith("https://github.com/nobu-13/")), `menu opens and its internal links keep the base path @${w}`, hrefs.join(","));
+    await ctx.close();
+  }
+  // back and forward after a filter change
+  {
+    const { ctx, page } = await openWatched(1440, base + "updates/");
+    await page.selectOption("#f-sort", "oldest");
+    await page.waitForFunction(() => location.search.includes("sort=oldest"));
+    await page.goBack();
+    await page.waitForFunction(() => !location.search.includes("sort=oldest"));
+    await page.goForward();
+    await page.waitForFunction(() => location.search.includes("sort=oldest"));
+    rec((await page.inputValue("#f-sort")) === "oldest" && new URL(page.url()).pathname === `${basePath}updates/`, "back and forward restore the sort under the sub-path");
+    await ctx.close();
+  }
+  if (SHOTS) await previewShots(base, origin, rootPath);
+}
+
+async function previewShots(base, origin, rootPath) {
+  const shot = async (name, url, w, h, full = true) => {
+    const { ctx, page } = await openWatched(w, url, h);
+    const hh = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.screenshot({ path: path.join(SHOTS, name), type: "jpeg", quality: 70, fullPage: full, clip: full ? { x: 0, y: 0, width: w, height: Math.min(hh, SHOT_MAX_H) } : undefined });
+    await ctx.close();
+  };
+  await shot("overview-en-375.jpg", base, 375, 812);
+  await shot("overview-ja-1440.jpg", base + "ja/", 1440, 900);
+  await shot("updates-filters-390.jpg", base + "updates/?q=synthetic&package=kiro&sort=oldest", 390, 844);
+  await shot("article-analyzed-430.jpg", base + PREVIEW_ANALYZED, 430, 932);
+  await shot("package-kiro-768.jpg", base + "packages/kiro/", 768, 1024);
+  await shot("404-375.jpg", base + "nope/", 375, 812);
+  await shot("artifact-root-375.jpg", origin + rootPath, 375, 812);
+}
+
+if (SITES.preview) await previewChecks(SITES.preview);
 
 for (const [key, base] of Object.entries(SITES)) {
   if (key !== "final") continue;
