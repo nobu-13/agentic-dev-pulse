@@ -95,6 +95,7 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 
 - 追加したテスト(変更範囲のみ): `tests/adp/test_adp_final_refinement_wp1.py` の 16 件(クイックサマリー 5 から 8 件と claim ID の解決、`scope` マーカー、N-1 の訂正と UNKNOWN の維持、N-2 の doctor の主張、`verify-refs` の件数、input-manifest の doctor 範囲、サイズ報告、レビュー表、自己採点の合計、古い証跡の保持)。古い証跡のテストは変更していない。
 - **tested SHA(最後のコード・テスト・サイトの変更)**: `610bb5ec7a643f61ac368bce706c4b8f09172e27`(テスト追加。run B にコードとサイトの変更はない)。この SHA で pytest 864 を実行した(VERIFIED)。それ以降の commit は文書のみ: `docs/ops/ui-browser-check.md`、`.kiro/specs/phase1-mvp/tasks.md`、前回の報告へのポインタ、この報告。
+- **Crew 確認後の再実行(VERIFIED)**: commit `a27907e`(クイックサマリー 3 の修正と再 ingest)の後、`python3 -m pytest -q` 864 passed(789 subtests)、vitest 93、`astro build` 12 ページ、`astro check` 0 errors、`verify-refs` 171 件すべて MATCH、`analyze-ingest` 2 件 ACCEPTED と Gate REVIEW(`review.unknowns` のみ)、`ADP_REQUIRE_PUBLISHED=1` のビルドは拒否(exit 1)、`publish-check` は `REJECTED NO_PUBLISHED_INDEX`、`sources.json` の有効は 0 件、`docs/evidence/phase-0` の差分なし。既存のテストの期待値は変更していない(コードとサイトの変更はなく、テストは新しい文面でそのまま通った)。コード、テスト、サイトの最後の変更は引き続き `610bb5e`。証跡データの最後の変更は `a27907e`。それ以降(WP2 から WP4 と本節)は文書のみ。
 - run B の commit(local のみ。push していない): `2d6f07b`(分析と証跡)、`abdfe4f`(手順書)、`610bb5e`(テスト)。以降の文書の commit は最終返信を参照。
 
 ## 8. 残存課題 / Open items
@@ -169,6 +170,6 @@ N-5 から N-9 など、Crew が挙げた軽微な指摘は、公開前の修正
 
 文書間の不整合(未修正、INFERENCE): `tasks.md` の T4.6 の行は `ADP_SITE_DATA_DIR` と書くが、現在の `deploy-pages.yml` は `ADP_SITE_DATA=../data/site-data` を使う。`docs/ops/scheduled-tasks/README.md` の runbook 9 と `docs/ops/ruleset-recheck.md` は Pages を T4.7 と書くが、`tasks.md` では Pages は T4.6、T4.7 は商標。
 
-### 消費クレジットと実行時間 / Credits and execution time
+## 13. 消費クレジットと実行時間 / Credits and execution time
 
 UNKNOWN。この環境の agent には公開されておらず、記録していない(推測値は書かない)。
