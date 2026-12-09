@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { FIXTURES, SITE_ROOT, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
 import { loadRegistry } from "../src/lib/packages";
+import { loadSiteData } from "../src/lib/load";
 import { lineupColumns, sourceDisplayName } from "../src/lib/display";
 
 const AGENTIC = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aidlc-agentic/site-data");
@@ -49,26 +50,34 @@ describe("package extensibility", () => {
     }
     expect(read(zeta.out, "index.html")).toContain('data-package="zeta"');
   });
-  it("shows divisions and completeness for a package that defines them, and not for one that does not", () => {
-    const kiro = read(ag.out, "packages/kiro/index.html");
-    expect(kiro).toContain('data-section="lineup"');
-    expect(kiro).toContain('data-verified="false"');
-    expect(kiro).toContain('data-coverage="false"');
-    expect(kiro).toContain("does not cover the whole product");
-    expect(kiro).toContain("data-empty-package");
-    const aidlc = read(ag.out, "packages/aidlc/index.html");
-    expect(aidlc).not.toContain('data-section="lineup"');
-    expect(aidlc).toContain('data-section="sources"');
-    expect(aidlc).toContain('data-section="timeline"');
+  it("shows divisions and coverage exactly as each package definition and the loaded data say", () => {
+    const registry = loadRegistry([], path.resolve(SITE_ROOT, ".."));
+    const loaded = loadSiteData(AGENTIC);
+    expect(registry.length).toBeGreaterThan(0);
+    for (const p of registry) {
+      const html = read(ag.out, `packages/${p.id}/index.html`);
+      const hasDivisions = (p.divisions?.length ?? 0) > 0;
+      expect(html.includes('data-section="lineup"'), `${p.id} lineup`).toBe(hasDivisions);
+      for (const x of p.divisions ?? []) expect(html).toContain(`data-division="${x.key}" data-verified="${x.verifiedInPhase1}"`);
+      expect(html).toContain(`data-coverage="${p.wholeProductCoverage}"`);
+      expect(html.includes("does not cover the whole product"), `${p.id} whole product note`).toBe(!p.wholeProductCoverage);
+      const count = loaded.items.filter((i) => i.package === p.id).length;
+      expect(html.includes("data-empty-package"), `${p.id} empty state`).toBe(count === 0);
+      expect(html.includes('data-section="sources"'), `${p.id} sources`).toBe(p.sources.length > 0);
+      const versions = loaded.items.filter((i) => i.package === p.id && i.version).length;
+      expect(html.includes('data-section="timeline"'), `${p.id} timeline`).toBe(versions >= 2);
+    }
   });
   it("never has an empty card on any package page", () => {
     for (const b of [ag, many]) for (const f of htmlFiles(b.out).filter((f) => f.includes(`${path.sep}packages${path.sep}`))) expect(emptyCards(fs.readFileSync(f, "utf8")), f).toEqual([]);
   });
-  it("labels sources from permission fields without claiming more", () => {
-    const html = read(ag.out, "packages/aidlc/index.html");
-    expect(html).toMatch(/data-source-state="ENABLED"/);
-    expect(html).toContain("This does not mean data was collected.");
-    expect(html).toMatch(/Not available/);
+  it("labels every source from its permission fields without claiming more", () => {
+    const registry = loadRegistry([], path.resolve(SITE_ROOT, ".."));
+    const html = registry.map((p) => read(ag.out, `packages/${p.id}/index.html`)).join("\n");
+    const states = new Set(registry.flatMap((p) => p.sources.map((s) => s.enabled)));
+    expect(states.size).toBeGreaterThan(0);
+    for (const s of states) expect(html).toContain(`data-source-state="${s}"`);
+    if (states.has("ENABLED")) expect(html).toContain("This does not mean data was collected.");
   });
 });
 

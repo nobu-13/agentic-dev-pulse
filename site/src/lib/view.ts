@@ -1,5 +1,5 @@
 import type { Claim, Detail, Evidence, ViewItem } from "./types";
-import { changeCounts, type ChangeCounts } from "./updates";
+import { changeCounts, compareDates, type ChangeCounts } from "./updates";
 
 /** Replaces {name} placeholders. Used for strings that carry a count. */
 export function fmt(s: string, v: Record<string, string | number>): string {
@@ -35,9 +35,18 @@ export function countsFor(items: ViewItem[], details: Map<string, Detail>): Tota
   return sumCounts(items.map((i) => changeCounts(details.get(i.update_id))));
 }
 
-/** Latest last_verified_at of the items, or null when there are none. */
+/**
+ * Latest last_verified_at of the items, or null when there are none. Compared as instants (Date.parse), not as text,
+ * because timestamps may carry different offsets ("Z" or "+09:00"). A value that is not a timestamp is ignored.
+ */
 export function lastChecked(items: { last_verified_at: string }[]): string | null {
-  return items.map((i) => i.last_verified_at).filter(Boolean).sort().at(-1) ?? null;
+  let best: { value: string; ms: number } | null = null;
+  for (const i of items) {
+    const ms = Date.parse(i.last_verified_at);
+    if (!i.last_verified_at || Number.isNaN(ms)) continue;
+    if (!best || ms > best.ms) best = { value: i.last_verified_at, ms };
+  }
+  return best?.value ?? null;
 }
 
 export function discussionsUrl(slug: string): string {
@@ -69,16 +78,9 @@ export function countBy(values: string[]): [string, number][] {
 
 export type SortDir = "newest" | "oldest";
 
-/** Sort by published date. Undated items come last in both directions. Ties keep the update_id order. */
+/** Sort by published date with the documented rule of compareDates. Undated items come last in both directions. Ties keep the update_id order. */
 export function sortByDate<T extends { date: string | null; id: string }>(rows: T[], dir: SortDir): T[] {
-  return [...rows].sort((a, b) => {
-    if (a.date !== b.date) {
-      if (!a.date) return 1;
-      if (!b.date) return -1;
-      return (a.date < b.date ? -1 : 1) * (dir === "newest" ? -1 : 1);
-    }
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
+  return [...rows].sort((a, b) => compareDates(a.date, b.date, dir) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 export const PAGE_SIZE = 10;
@@ -110,4 +112,14 @@ export function barSegments(c: ChangeCounts): { key: "direct" | "contextual" | "
 export function lineRange(url: string): string {
   const m = /#(L\d+(?:-L\d+)?)$/.exec(url);
   return m ? m[1] : "";
+}
+
+/** The value when it is a well-formed https URL, otherwise "". Used before a record URL becomes a link. */
+export function httpsUrl(value: string | null | undefined): string {
+  if (!value) return "";
+  try {
+    return new URL(value).protocol === "https:" ? value : "";
+  } catch {
+    return "";
+  }
 }

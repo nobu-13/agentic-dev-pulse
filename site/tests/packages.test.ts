@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
 import path from "node:path";
 import { buildRegistry, dotIndex, loadRegistry, packageStatus, parseSources, sourceEnabled } from "../src/lib/packages";
 import { SITE_ROOT } from "./helpers";
@@ -41,9 +42,15 @@ describe("registry", () => {
     expect(r[1]).toMatchObject({ displayName: "Zeta", repository: "", sources: [] });
   });
   it("reads the real packages directory read-only", () => {
-    const r = loadRegistry([], path.resolve(SITE_ROOT, ".."));
-    expect(r.map((p) => p.id)).toEqual(expect.arrayContaining(["aidlc", "kiro"]));
-    expect(r.find((p) => p.id === "kiro")!.divisions?.length).toBeGreaterThan(0);
+    const root = path.resolve(SITE_ROOT, "..");
+    const r = loadRegistry([], root);
+    // Expected ids and divisions come from the package definition files themselves.
+    const dirs = fs.readdirSync(path.join(root, "packages"), { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(root, "packages", e.name, "package.json")));
+    expect(r.map((p) => p.id).sort()).toEqual(dirs.map((e) => JSON.parse(fs.readFileSync(path.join(root, "packages", e.name, "package.json"), "utf8")).id).sort());
+    for (const p of r) {
+      const raw = JSON.parse(fs.readFileSync(path.join(root, "packages", p.id, "package.json"), "utf8"));
+      expect(p.divisions?.map((x) => x.key) ?? []).toEqual(Object.keys(raw.divisions ?? {}));
+    }
   });
   it("gives an empty registry without a root", () => expect(loadRegistry([], null)).toEqual([]));
 });

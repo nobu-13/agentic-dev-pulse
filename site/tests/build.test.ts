@@ -144,7 +144,7 @@ describe("i18n routing", () => {
     it(`${name}: every page exists in en and ja`, () => {
       const b = get();
       const detailIds = data ? ids(data) : ["aidlc-release-v2.11.4", "aidlc-release-v2.11.5"];
-      const pkgs = data ? ["aidlc", "kiro"] : ["aidlc", "kiro"];
+      const pkgs = ["aidlc", "kiro"];
       const pages = [...PAGES, ...detailIds.map((i) => `updates/${i}/`), ...pkgs.map((p) => `packages/${p}/`)];
       for (const p of pages) {
         expect(fs.existsSync(path.join(b.out, p, "index.html")), "en " + p).toBe(true);

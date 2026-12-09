@@ -383,7 +383,7 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
   .featured { grid-template-columns: minmax(0, 1fr) 11rem; align-items: center; }
   .illus { display: block; }
 }
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 72rem) {
@@ -524,7 +524,7 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 .featured .checks { margin: 0.35rem 0; gap: 0.2rem; font-size: 0.875rem; line-height: 1.45; }
 .featured .checks .icon { margin-top: 0.1rem; }
 .featured-foot { margin-top: 0.5rem; }
-.featured-foot .button { min-height: 2.5rem; }
+.featured-foot .button { min-height: var(--tap); }
 .rule { font-size: 0.75rem; color: var(--text-secondary); flex: 1 1 12rem; }
 .rule summary { cursor: pointer; color: var(--text-secondary); min-height: 1.5rem; display: flex; align-items: center; }
 .rule .meta { font-size: 0.75rem; display: block; margin: 0.25rem 0 0; }
@@ -594,7 +594,7 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 .donut-seg[data-dot="4"] { stroke: var(--error); }
 .donut-seg[data-dot="5"] { stroke: var(--primary); }
 .donut-center { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 1.5rem; pointer-events: none; }
-.pkg-legend .row-link { min-height: 2.5rem; }
+
 .kv-wide { grid-column: 1 / -1; text-align: left !important; color: var(--text-secondary); }
 
 /* Package Detail. */
@@ -626,3 +626,25 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 /* Two columns on a phone: an odd last tile takes the full row. From 40rem the columns follow --lineup-cols. */
 .lineup .tile-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 40rem) { .lineup .tile-card:last-child:nth-child(odd) { grid-column: auto; } }
+
+/* Responsive polish (WP8): stat text wraps, controls reach 44px, long values wrap. */
+.stat, .stat > * { min-width: 0; }
+.stat-sub, .stat-label { overflow-wrap: anywhere; }
+.lang-switch, .seg-group > *, .button, summary, .row-link, .timeline a { min-height: var(--tap); }
+.lang-switch, .seg-group > *, summary { display: inline-flex; align-items: center; }
+.timeline a { display: inline-flex; align-items: center; }
+/* The whole update card is the tap target: the title link stretches over it. */
+.update { position: relative; }
+.update-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.update-title a:focus-visible { outline: none; }
+.update-title a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.src > summary, .group > summary { display: flex; }
+.mono, code { overflow-wrap: anywhere; }
+/* Featured card: the illustration sits in the top right corner so the text uses the full width (keeps the JA card as short as EN). */
+@media (min-width: 48rem) {
+  .featured { display: block; position: relative; }
+  .featured .illus { position: absolute; inset-block-start: 0.9rem; inset-inline-end: 1.1rem; inline-size: 5.5rem; max-inline-size: 5.5rem; }
+  .featured-top, .featured-title, .featured-body > .meta { padding-inline-end: 6.5rem; }
+}
+details > summary, .more > summary, .claim-evidence > summary, .source-details > summary, .toc-mobile > summary, .rule > summary { min-height: var(--tap); }
+.rule > summary { display: inline-flex; align-items: center; }

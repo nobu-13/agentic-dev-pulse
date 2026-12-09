@@ -264,3 +264,14 @@ Commands (from `site/`, `ASTRO_TELEMETRY_DISABLED=1`), against `docs/evidence/ph
 | Layout at 360, 375, 768, 1440 px; filter, ja/en switch and mobile readability as a user sees them | Chromium unavailable, no download was retried | NOT_EXECUTED |
 
 Human steps for the NOT_EXECUTED row are the "Acceptance check on your own machine" section above. giscus, Discussions and Pages stay disabled (`site/src/config/community.ts`).
+
+## Latest Updates URL state and Package Detail checks (WP5, WP6, WP8)
+
+Run against the `many` fixture build (`ADP_SITE_DATA=tests/fixtures/many`) served on a local port:
+
+- Global search: type a term in the top bar on Overview and press Enter. Expect `/updates/?q=<term>`, the term in the page search box and the filtered count.
+- URL state: change Package, Period or Sort. The address gains `package`, `period`, `sort` (defaults are left out). Back and forward restore the previous filters. Opening `/updates/?q=foo&package=aidlc&page=2` restores the state (a page past the end is clamped).
+- Language switch: the EN/JA link keeps the current query string.
+- Package pages: Kiro shows the Product Lineup (one row at 1440, 2 columns with a full-width odd tile on a phone); AI-DLC and a package without definition show no lineup. Information Sources rows are compact and expand to the details; a granted permission reads "Permitted" and the details say "Collection not confirmed".
+- Overflow: at 360, 375, 768, 1024 and 1440 (EN and JA) `document.documentElement.scrollWidth - innerWidth` must be 0 on Overview, Latest Updates, Article and Package pages.
+- Inline text links (headings, breadcrumbs, locators) are not enlarged to 44px; buttons, summaries, language switch and list rows are.
