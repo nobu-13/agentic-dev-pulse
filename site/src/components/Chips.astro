@@ -1,0 +1,17 @@
+---
+import { t } from "../lib/i18n";
+import type { KindCounts } from "../lib/view";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; counts: KindCounts }
+const { lang, counts } = Astro.props;
+const d = t(lang);
+const total = counts.FACT + counts.INFERENCE + counts.UNKNOWN;
+---
+{total > 0 && (
+  <ul class="chips" aria-label={d.ui.article.chips}>
+    {(["FACT", "INFERENCE", "UNKNOWN"] as const).map((k) => (
+      <li class={`chip chip-${k.toLowerCase()}`} data-chip={k}>{k} <strong>{counts[k]}</strong></li>
+    ))}
+  </ul>
+)}

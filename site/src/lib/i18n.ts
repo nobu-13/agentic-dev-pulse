@@ -1,4 +1,5 @@
 import type { Lang } from "./types";
+import { enUi, jaUi, type Ui } from "./i18n-ui";
 
 export interface Dict {
   siteName: string;
@@ -15,6 +16,7 @@ export interface Dict {
     productLabel: string; typeLabel: string;
     counts: { direct: string; contextual: string; unknown: string };
   };
+  ui: Ui;
   switchTo: string;
   switchLabel: string;
   skip: string;
@@ -70,6 +72,7 @@ export const dict: Record<Lang, Dict> = {
       productLabel: "Product", typeLabel: "Source type",
       counts: { direct: "Direct impact", contextual: "Contextual impact", unknown: "Unknown" },
     },
+    ui: enUi,
     switchTo: "日本語",
     switchLabel: "Switch to Japanese",
     skip: "Skip to content",
@@ -195,6 +198,7 @@ export const dict: Record<Lang, Dict> = {
       productLabel: "プロダクト", typeLabel: "情報源の種類",
       counts: { direct: "直接の影響", contextual: "文脈上の影響", unknown: "不明" },
     },
+    ui: jaUi,
     switchTo: "English",
     switchLabel: "英語に切り替え",
     skip: "本文へ移動",

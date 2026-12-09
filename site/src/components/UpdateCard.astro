@@ -1,0 +1,68 @@
+---
+import Badges from "./Badges.astro";
+import Icon from "./Icon.astro";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { itemCategories } from "../lib/filters";
+import { changeCounts, searchText } from "../lib/updates";
+import { quickSummary } from "../lib/analysis";
+import type { Detail, Lang, ViewItem } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  item: ViewItem;
+  detail?: Detail;
+  /** Heading level of the title (2 on pages whose h1 is the page title, 3 inside a card with its own h2). */
+  level?: 2 | 3;
+  /** The first card of a list gets the glowing border. */
+  first?: boolean;
+  /** Adds the data attributes the Latest Updates filters read. */
+  filterable?: boolean;
+}
+const { lang, item, detail, level = 3, first = false, filterable = false } = Astro.props;
+const d = t(lang);
+const Heading = `h${level}` as "h2" | "h3";
+const counts = changeCounts(detail);
+const quick = detail ? quickSummary(detail)[0] : undefined;
+const line = quick ? quick.text[lang] : item.summary[lang];
+const product = detail?.record.product ?? "";
+const attrs = filterable
+  ? {
+      "data-package": item.package,
+      "data-categories": itemCategories(item).join(","),
+      "data-state": item.state,
+      "data-type": item.source_type,
+      "data-product": product,
+      "data-date": item.published_date?.value ?? "",
+      "data-search": searchText(item, lang),
+    }
+  : {};
+---
+<li class:list={["update", { "update-first": first }]} data-update-id={item.update_id} {...attrs}>
+  <span class="tile" aria-hidden="true"><Icon name="updates" /></span>
+  <div class="update-body">
+    <Heading class="update-title"><a href={href(lang, `updates/${item.update_id}/`)}>{item.title[lang]}</a></Heading>
+    <p class="pill-row">
+      <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state} />
+      {item.state === "ANALYZED" && (
+        <span class={`badge ${item.awsImpactStated ? "badge-aws" : "badge-aws-unknown"}`} data-badge="aws">
+          {item.awsImpactStated ? d.agentic.awsStated : d.agentic.awsUnknown}
+        </span>
+      )}
+    </p>
+    <p class="meta meta-row">
+      {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+      <span class="sep" aria-hidden="true">|</span>
+      <span class="pkg">{item.package}</span>
+      {item.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{item.version}</span></>}
+      {counts && (
+        <>
+          <span class="sep" aria-hidden="true">|</span>
+          <span data-counts>{d.updates.counts.direct} {counts.direct}, {d.updates.counts.contextual} {counts.contextual}, {d.updates.counts.unknown} {counts.unknown}</span>
+        </>
+      )}
+    </p>
+    <p class="update-line" data-summary-line>{line}</p>
+  </div>
+  <Icon name="chevron" size={20} class="go" />
+</li>
