@@ -16,6 +16,9 @@ export const enUi = {
     latest: "Latest updates", viewAll: "View all updates",
     glance: "Analysis at a glance", glanceNote: "Claims in all listed updates, by impact classification.",
     packagesHeading: "Packages",
+    newestOn: "Newest: {date}", checkedAt: "{time} UTC", keyPoints: "Key points", featuredWhy: "Why this update?",
+    changesMeta: "{n} changes ({direct} Direct / {contextual} Contextual)", unknownExtra: "{unknown} Unknown",
+    pkgUpdates: "{n} updates", pkgUpdatesOne: "{n} update", viewLatest: "View latest updates",
   },
   glanceTotal: "{n} classified claims in total",
   list: {
@@ -36,6 +39,10 @@ export const enUi = {
     reviewPending: "Pending", reviewPublished: "Published", updateType: "Source type", repository: "Repository", package: "Package",
     group: "Group {n}", claimsCount: "{n} claims", noEvidence: "No evidence references are recorded.", evidenceHelp: "Each line links to the pinned source lines.",
     openDiscussions: "Open in GitHub Discussions", openSource: "Open source", legacyTech: "Facts, inferences and unknowns",
+    aiGenerated: "AI-generated analysis", reviewState: "Human review: {status}", factsUnchecked: "Facts not verified by a person", unknownItems: "{n} unknown items",
+    fullSummary: "Full summary and all key points", methodology: "Analysis methodology", sourceDetails: "Source details", officialSources: "Official sources",
+    contextualCount: "Contextual impact claims", awsDirect: "Direct impact stated", awsContextual: "Contextual only (inference)", awsNone: "None shown",
+    technicalNote: "Open a group to read its items. Groups that hold unknown items stay open.", viewItems: "{n} items", showEvidence: "Evidence",
     chips: "Claim counts by kind", packagePage: "Package page", viewPackage: "View package", unknownKept: "Unknown items are always shown.",
   },
   pkg: {
@@ -73,6 +80,9 @@ export const jaUi: Ui = {
     latest: "最新の更新", viewAll: "すべての更新を見る",
     glance: "分析の概要", glanceNote: "掲載中の更新に含まれる主張を、影響の分類別に数えています。",
     packagesHeading: "パッケージ",
+    newestOn: "最新: {date}", checkedAt: "{time} UTC", keyPoints: "重要ポイント", featuredWhy: "選ばれた理由",
+    changesMeta: "{n} 件の変更(直接 {direct} / 文脈 {contextual})", unknownExtra: "不明 {unknown}",
+    pkgUpdates: "{n} 件の更新", pkgUpdatesOne: "{n} 件の更新", viewLatest: "最新の更新を見る",
   },
   glanceTotal: "分類済みの主張は合計 {n} 件",
   list: {
@@ -93,6 +103,10 @@ export const jaUi: Ui = {
     reviewPending: "保留中", reviewPublished: "公開済み", updateType: "情報源の種類", repository: "リポジトリ", package: "パッケージ",
     group: "グループ {n}", claimsCount: "{n} 件の主張", noEvidence: "根拠の参照は記録されていません。", evidenceHelp: "各行は固定された情報源の行へリンクしています。",
     openDiscussions: "GitHub Discussions で開く", openSource: "情報源を開く", legacyTech: "事実・推論・不明",
+    aiGenerated: "AI が生成した分析", reviewState: "人間のレビュー: {status}", factsUnchecked: "事実は人間による確認前です", unknownItems: "不明な項目 {n} 件",
+    fullSummary: "概要の全文とすべての重要ポイント", methodology: "分析の作成方法", sourceDetails: "情報源の詳細", officialSources: "公式情報源",
+    contextualCount: "文脈に基づく影響の主張", awsDirect: "直接の影響あり", awsContextual: "文脈に基づく推論のみ", awsNone: "なし",
+    technicalNote: "グループを開くと項目を読めます。不明な項目を含むグループは開いたままです。", viewItems: "{n} 件", showEvidence: "根拠",
     chips: "種類別の主張の数", packagePage: "パッケージのページ", viewPackage: "パッケージを見る", unknownKept: "不明な項目は常に表示します。",
   },
   pkg: {

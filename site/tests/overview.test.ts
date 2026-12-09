@@ -8,8 +8,10 @@ import { sumCounts } from "../src/lib/view";
 
 const BASE = "/agentic-dev-pulse/";
 const AGENTIC = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aidlc-agentic/site-data");
-let many: BuildResult, empty: BuildResult, agentic: BuildResult, template: BuildResult;
+const FINAL = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/final-refinement/aidlc-final/site-data");
+let many: BuildResult, empty: BuildResult, agentic: BuildResult, template: BuildResult, fin: BuildResult;
 beforeAll(() => {
+  fin = build("ov-final", { data: FINAL, base: "/" });
   many = build("ov-many", { data: path.join(FIXTURES, "many"), base: BASE });
   empty = build("ov-empty", { data: path.join(FIXTURES, "empty"), base: BASE });
   agentic = build("ov-agentic", { data: AGENTIC, base: "/" });
@@ -43,7 +45,7 @@ describe("no invented numbers", () => {
     const html = read(empty.out, "index.html");
     expect(html).toContain("data-empty");
     for (const k of ["updates", "analyzed", "checked"]) {
-      expect(html).toMatch(new RegExp(`data-stat="${k}"[^>]*>\\s*<span class="stat-label">[^<]*</span>\\s*<strong class="stat-value">Not available</strong>`));
+      expect(html).toMatch(new RegExp(`data-stat="${k}"[^>]*>\\s*<div class="stat-head">[^]*?<span class="stat-label">[^<]*</span></div>\\s*<strong class="stat-value">Not available</strong>`));
     }
     expect(html).not.toContain('data-section="glance"');
   });
@@ -102,5 +104,28 @@ describe("preview boundary", () => {
   it("still refuses preview data when publication is required", () => {
     const r = build("ov-require", { data: AGENTIC, base: "/", requirePublished: true });
     expect(r.status).not.toBe(0);
+  });
+});
+
+describe("overview dashboard layout", () => {
+  it("builds the Featured Update with a short lead, at most three points and the button", () => {
+    expect(fin.status, fin.log).toBe(0);
+    const html = read(fin.out, "index.html");
+    const f = html.slice(html.indexOf("data-featured="), html.indexOf('id="latest"'));
+    expect(f).toContain("data-featured-lead");
+    const lead = f.match(/data-featured-lead>([^<]*)</)![1];
+    expect((lead.match(/\. /g) ?? []).length).toBeLessThanOrEqual(1);
+    expect((f.match(/data-featured-points>([^]*?)<\/ul>/)?.[1].match(/<li>/g) ?? []).length).toBeLessThanOrEqual(3);
+    expect(f).toContain("data-featured-link");
+    expect(f).not.toMatch(/style="[^"]*height/);
+  });
+  it("puts Latest updates right after the Featured card and shows real counts in the meta line", () => {
+    const html = read(fin.out, "index.html");
+    expect(html.indexOf('id="latest"')).toBeGreaterThan(html.indexOf("data-featured="));
+    expect(html).toContain('class="lrow"');
+  });
+  it("shows the real last_verified_at as Last checked, not a build time", () => {
+    const html = read(fin.out, "index.html");
+    expect(html).toMatch(/data-stat="checked"[^]*?<time datetime="2026-12-09T02:35:02Z">2026-12-09<\/time>/);
   });
 });

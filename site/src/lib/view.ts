@@ -105,3 +105,9 @@ export function reviewKind(status: string): ReviewKind {
 export function barSegments(c: ChangeCounts): { key: "direct" | "contextual" | "unknown"; count: number }[] {
   return (["direct", "contextual", "unknown"] as const).map((key) => ({ key, count: c[key] })).filter((s) => s.count > 0);
 }
+
+/** Line range of a source permalink as shown to people, "L12-L18" or "L12". Empty when the URL has no line anchor. */
+export function lineRange(url: string): string {
+  const m = /#(L\d+(?:-L\d+)?)$/.exec(url);
+  return m ? m[1] : "";
+}
