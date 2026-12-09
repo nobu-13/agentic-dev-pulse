@@ -157,6 +157,18 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 
 N-5 から N-9 など、Crew が挙げた軽微な指摘は、公開前の修正対象にせず、公開後の改善候補として残す。**本文は repository にないため内容は UNKNOWN**(推測で書かない)。N-3 も同様に UNKNOWN。人間が Crew の記録から本文を確認し、必要なら Issue にする。他に、この報告の R1(長い行の圧縮)、R6(EN の分量)、R10(`verify-refs` が CHANGELOG.md の補足を扱えない)も公開後の候補。
 
+## 12. 残る Human Gate(判断の時期別) / Remaining Human Gates by decision timing
+
+表は `.kiro/specs/phase1-mvp/tasks.md` の「Human Gates by decision timing」にある(新しい文書は作っていない。表が長いため全体はそこに置いた)。すべての行が NOT_APPROVED で、推奨は既存の文書に従った RECOMMENDATION (agent) であり、決定ではない。
+
+| 分類 | 行(Task ID。ない項目は「—」) | 推奨の一言 |
+|---|---|---|
+| A. PR #16 のマージ前 | T4.3 の一部(ブラウザ受入)、— AI 分析の事実確認、— 追加参照 3 パスと最大 5 ファイル、— 引用基準、— Option C、— npm audit の残存リスク、— 撤回設計の確認、T1.6、T3.2、— PR #16 のマージ | 受入のチェックリストを実施してからマージ。3 パス・5 ファイル、引用基準、Option C は残す。npm audit は条件付きの受容。撤回設計は確認 |
+| B. AI-DLC 先行運用の前 | — Kiro の段階的運用、T5.4、T5.3、— Ruleset の再確認(手順 T6.4)、T6.6、— 実 PR の配送 | A を今、B を準備、C を最終形。正式版のみ。REQUIRED の 2 情報源だけ有効化。Ruleset 再確認の後に `aidlc.json` だけ登録。配送は dry run から |
+| C. Public Beta の前 | T3.6、T3.8(+ Kiro パッケージの定義)、T4.6、T4.7、T6.7、M7 | 人間のレビュー後に公開。`kiro.dev` は許諾まで無効。Pages、Discussions、giscus は公開直前 |
+
+文書間の不整合(未修正、INFERENCE): `tasks.md` の T4.6 の行は `ADP_SITE_DATA_DIR` と書くが、現在の `deploy-pages.yml` は `ADP_SITE_DATA=../data/site-data` を使う。`docs/ops/scheduled-tasks/README.md` の runbook 9 と `docs/ops/ruleset-recheck.md` は Pages を T4.7 と書くが、`tasks.md` では Pages は T4.6、T4.7 は商標。
+
 ### 消費クレジットと実行時間 / Credits and execution time
 
 UNKNOWN。この環境の agent には公開されておらず、記録していない(推測値は書かない)。
