@@ -1,0 +1,69 @@
+"""WP4: a new package needs only data (packages/<id>/, sources.json entries), no change in the common modules.
+
+SYNTHETIC package "demo" under a temp directory. The allow-lists pin the known package-named strings in src/adp, so a new
+hard-coded package name in a common module fails here and must be justified.
+"""
+import json
+import re
+from pathlib import Path
+
+from adp import collection as C
+from adp import adapters as A
+from adp import plan as P
+from adp.package import load_package
+from adp_helpers import NOW, FakeClient, make_registry, make_source, tags_resp
+
+SRC = Path(__file__).resolve().parents[2] / "src" / "adp"
+# Files that may mention a package or product name, and why (reviewed in WP4).
+ALLOWED_KIRO = {
+    "adapters.py": "docstring: the Kiro official feeds stay disabled",
+    "agentic.py": "'kiro-agent' is the analysing agent identity; the 'kiro.dev' marker is an official-site host",
+    "cli.py": "help text and module docstring",
+    "division.py": "KNOWN_DIVISIONS vocabulary is Kiro product divisions (a new package with divisions needs it extended)",
+    "gate.py": "'kiro-agent' agent identity",
+    "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
+}
+
+
+def _hits(word):
+    out = {}
+    for p in sorted(SRC.glob("*.py")):
+        n = len(re.findall(word, p.read_text(encoding="utf-8"), re.I))
+        if n:
+            out[p.name] = n
+    return out
+
+
+def test_no_aidlc_name_in_common_modules_except_the_cli_docstring():
+    assert set(_hits("aidlc")) <= {"cli.py"}
+    first = (SRC / "cli.py").read_text(encoding="utf-8").splitlines()[0]
+    assert "aidlc" in first.lower() or not _hits("aidlc")
+
+
+def test_kiro_name_appears_only_in_the_reviewed_files():
+    assert set(_hits("kiro")) <= set(ALLOWED_KIRO)
+
+
+def test_no_package_id_branching_in_common_modules():
+    pat = re.compile(r"""(package(_id)?|pid)\s*(==|!=|in)\s*[(\[]?\s*["'](aidlc|kiro)["']""")
+    bad = [p.name for p in SRC.glob("*.py") if pat.search(p.read_text(encoding="utf-8"))]
+    assert bad == []
+
+
+def test_new_synthetic_package_loads_collects_and_plans_without_code_changes(tmp_path):
+    src = make_source("demo-tags", package="demo", endpoints=["repos/example-org/demo/tags"])
+    reg = make_registry(src)
+    d = tmp_path / "demo"
+    d.mkdir()
+    (d / "package.json").write_text(json.dumps({
+        "schema_version": "adp-package/v1", "id": "demo", "product": "Demo (synthetic)", "repository_note": "synthetic",
+        "repository": "example-org/demo", "display_name": "demo", "languages": ["en", "ja"], "source_ids": ["demo-tags"],
+        "prerelease_policy": "EXCLUDE_MVP", "max_updates_per_session": 5, "whole_product_coverage": False,
+        "changelog_file": "CHANGELOG.md", "categories": []}), encoding="utf-8")
+    (d / "quality.json").write_text((SRC.parents[1] / "packages" / "aidlc" / "quality.json").read_text(encoding="utf-8"), encoding="utf-8")
+    cfg, gate_cfg = load_package("demo", reg, packages_dir=tmp_path)
+    assert cfg["id"] == "demo" and gate_cfg["prerelease_policy"] == "EXCLUDE_MVP"
+    client = FakeClient({"repos/example-org/demo/tags": tags_resp("v1.0.0")})
+    col = C.collect_package(reg, "demo", {"demo-tags": A.GitHubAdapter(client)}, NOW)
+    plan = P.build_plan(col, "s", NOW)
+    assert plan["outcome"] == "UPDATES" and plan["candidates"][0]["update_id"].startswith("demo-")
