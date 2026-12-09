@@ -1,8 +1,53 @@
 # UI browser check (reproduction steps)
 
-Status: NOT_EXECUTED in this environment. One bounded attempt, `npx playwright install chromium` (about 100 s limit), failed with `Failed to download Chrome for Testing ... Download failure`. The browser CDN is not reachable from the sandbox. No further environment work was done. The existing test file is `site/tests/browser/viewports.playwright.mjs` (widths 360, 375, 768, 1440; pages home, detail, ja home, ja detail; FACT/INFERENCE/UNKNOWN labels on the detail page). Vitest, `astro build` and `astro check` do run here and are recorded in the task report.
+Status: EXECUTED for the dashboard redesign (FEAT-004). A headless Chromium (chrome-headless-shell 151.0.7922.10, Linux sandbox) ran `site/tests/browser/viewports.playwright.mjs`: 335 checks passed, 0 failed (log: `docs/design/phase-1/ui-redesign/browser-run.txt`, screenshots: `docs/design/phase-1/ui-redesign/screenshots/`, JPEG, top 2400 px of each page). The older sections below this one are history from before a browser was available and keep their NOT_EXECUTED labels. Desktop Safari, Firefox, real devices and macOS were NOT_EXECUTED.
 
-## Run on a local machine
+## What the script checks (node, `playwright` library, no `package.json` change)
+
+- Widths 360, 375, 768, 1024, 1440 in English and Japanese: no horizontal overflow and no console error on Overview, Latest Updates, Article Detail (analyzed record, and a TEMPLATE record), and Package Detail for every package in the registry (aidlc, kiro) and for a package without a definition (`zeta`, built from `tests/fixtures/many` with kiro renamed).
+- The `many` fixture (long text, 12 records) at 360 px: no element wider than the viewport.
+- Mobile menu: toggle visible at 360, 375 and 768, opens, shows nav items, Escape closes. Hidden at 1440. At 1440 the sidebar is 240 px wide and canvas and sidebar colors are #101014 and #19191F.
+- Keyboard: first Tab stop is the skip link; the next focused controls show an outline or ring (375 and 1440).
+- Language switch (EN to JA to EN) keeps the page for Overview, Latest Updates, Article Detail and Package Detail.
+- Latest Updates filters: search with no match empties the list and shows the notice, the analysis state filter narrows the list, clearing restores it, the filter panel opens at 375.
+
+## Run it
+
+```
+cd site && npm ci
+npm i --no-save playwright && npx playwright install chromium     # package.json stays unchanged
+export ASTRO_TELEMETRY_DISABLED=1
+ADP_OUT_DIR=/tmp/adp/final ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data npm run build
+ADP_OUT_DIR=/tmp/adp/tmpl  npm run build                       # default data (TEMPLATE records)
+ADP_OUT_DIR=/tmp/adp/many  ADP_SITE_DATA=tests/fixtures/many npm run build
+# for zeta: copy tests/fixtures/many to a temp dir, rename package kiro to zeta in index.json and in updates/*.json (record.package), build with that dir
+```
+
+Serve each output directory (for example `python3 -m http.server 4401` inside `/tmp/adp/final`; 4402 tmpl, 4403 many, 4404 zeta) and run:
+
+```
+ADP_SITES='final=http://localhost:4401/,tmpl=http://localhost:4402/,many=http://localhost:4403/,zeta=http://localhost:4404/' \
+ADP_SHOT_DIR=../docs/design/phase-1/ui-redesign/screenshots node tests/browser/viewports.playwright.mjs
+```
+
+Optional variables: `ADP_CHROMIUM` (browser executable), `ADP_WIDTHS`, `ADP_NO_SHOTS=1`. A single site works too (`ADP_SITES=final=http://localhost:4321/` with `npm run preview`). Exit code 1 means a check failed.
+
+## Human acceptance steps for the new UI
+
+Use the macOS commands in the section "Acceptance check on your own machine" below (steps 1 to 4). The page list is now: `/`, `/updates/`, `/updates/aidlc-release-v2.11.5/`, `/updates/aidlc-release-v2.11.4/`, `/packages/aidlc/`, `/packages/kiro/`, each also under `/ja/`, plus `/about/`, `/privacy/`, `/corrections/`. At 360, 375, 768, 1024 and 1440 px check by eye:
+
+- [ ] Overview: four summary tiles, featured update, package status, community and information source status; no horizontal scroll.
+- [ ] Latest Updates: search and filters narrow the list, Filters button on narrow screens, Clear filters, count text, pager only when more than 10 items.
+- [ ] Article Detail: analysis labels, FACT / INFERENCE / UNKNOWN as text, evidence locators, table of contents (side navigation on desktop, details block on mobile), giscus disabled text.
+- [ ] Package Detail: status pill, latest updates, release timeline, lineup, completeness and sources when data exists.
+- [ ] Mobile menu opens, closes with the X button and Escape, links work. Tab key shows a visible focus ring everywhere.
+- [ ] EN/JA switch keeps the page.
+
+Record the outcome with date, browser, version and commit SHA, or leave NOT_EXECUTED. Nothing here publishes, approves or enables anything.
+
+## History: run on a local machine (old test file)
+
+Superseded by "Run it" above; the test file is no longer a @playwright/test spec.
 
 1. `cd site && npm ci`
 2. `npm i --no-save @playwright/test && npx playwright install chromium` (no change to `package.json`).
