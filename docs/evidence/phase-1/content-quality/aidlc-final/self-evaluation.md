@@ -1,5 +1,7 @@
 # 自己評価と前後比較 / Self-evaluation and before/after (content quality, run 3)
 
+> **Superseded by** `../../final-refinement/aidlc-final/` (final content refinement, run B) for review. This directory stays as history; its numbers are the run 3 numbers.
+
 Labels: VERIFIED (a command ran in this task), REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED. **This is a self-evaluation by the agent that wrote the analyses. It is not an independent review, not a pass of the Kiro Crew re-review, and not human approval (`HUMAN_APPROVED` is not set).** Scores use the same 100-point scale as the Kiro Crew review (v2.11.5 was 75, v2.11.4 was 74 there). The Crew's own P1 list is not in the repository, so completeness against it is UNKNOWN.
 
 ## 1. 自己採点 / Self-scores

@@ -1,5 +1,7 @@
 # AI-DLC v2.11.5 and v2.11.4: content quality improvement (prompt v3), run 3
 
+> **Superseded by** `../../final-refinement/aidlc-final/` (final content refinement, run B) for review. This directory stays as history; its numbers are the run 3 numbers.
+
 Date: 2026-12-09. Labels: VERIFIED (a command ran in this task), REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED. **Nothing here is human-approved and nothing is independently verified.** Fact accuracy stays `UNCONFIRMED_PENDING_HUMAN_REVIEW`. For a human: [`review-table.md`](review-table.md). Self-evaluation and before/after: [`self-evaluation.md`](self-evaluation.md) (v2.11.5 85 of 100, v2.11.4 89 of 100; previous self-score 83 and 83; target 90 not reached).
 
 This regeneration supersedes run 2 of this directory (in git history) and `../../operational-readiness/aidlc-final/` for review. The older evidence stays as history.

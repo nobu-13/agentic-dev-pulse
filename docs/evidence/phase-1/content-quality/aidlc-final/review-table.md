@@ -1,5 +1,7 @@
 # AI-DLC v2.11.5 / v2.11.4 分析レビュー表 (内容品質改善・prompt v3・第3回) / Bilingual review table (content quality, prompt v3, run 3)
 
+> **Superseded by** `../../final-refinement/aidlc-final/` (final content refinement, run B) for review. This directory stays as history; its numbers are the run 3 numbers.
+
 状態 / Status: **REVIEW_REQUIRED. 人間による承認は記録されていません。 No human approval is recorded. 独立検証でもありません / Not an independent verification.** 最後の列は人間が記入する欄で、空欄のままです / The last column is for a human and is empty.
 
 この表は `../../operational-readiness/aidlc-final/review-table.md` を置き換えます(旧表は履歴として残してあります)/ This table supersedes `../../operational-readiness/aidlc-final/review-table.md`, which stays as history.
