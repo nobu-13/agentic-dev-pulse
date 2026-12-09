@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
 import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
@@ -100,10 +101,10 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
                   {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
                   <span class="sep" aria-hidden="true">{"\u2022"}</span><span>{d.ui.article.analysis}</span>
                 </p>
-                {lead && <p class="featured-lead" data-featured-lead>{lead}</p>}
+                {lead && <p class="featured-lead" data-featured-lead><Inline text={lead} /></p>}
                 {bullets.length > 0 && (
                   <ul class="checks" data-featured-points>
-                    {bullets.map((b) => <li><Icon name="check" size={18} /><span>{b}</span></li>)}
+                    {bullets.map((b) => <li><Icon name="check" size={18} /><span><Inline text={b} /></span></li>)}
                   </ul>
                 )}
                 <div class="featured-foot">

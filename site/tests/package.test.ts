@@ -137,6 +137,19 @@ describe("package detail structure (derived from the package definitions)", () =
   });
 });
 
+describe("real package definitions (pinned, so a regression in the shipped data shows even if the page logic changes)", () => {
+  it("Kiro has a lineup with unverified divisions and states that it does not cover the whole product", () => {
+    const kiro = read(ag.out, "packages/kiro/index.html");
+    expect(kiro).toContain('data-section="lineup"');
+    expect(kiro).toContain('data-verified="false"');
+    expect(kiro).toContain('data-coverage="false"');
+    expect(kiro).toContain("does not cover the whole product");
+  });
+  it("AIDLC has no lineup section", () => {
+    expect(read(ag.out, "packages/aidlc/index.html")).not.toContain('data-section="lineup"');
+  });
+});
+
 describe("no package-name branching", () => {
   it("has no literal 'kiro' or 'aidlc' in site/src code (allowlist: community.ts, display-names.ts, the default data path)", () => {
     const src = path.join(SITE_ROOT, "src");

@@ -30,31 +30,50 @@ export function parseDateValue(value: string | null | undefined): Date | null {
 
 /**
  * Ordering key of a date value that may be YYYY, YYYY-MM, YYYY-MM-DD, or a day followed by a time (THH:MM[:SS], read as UTC).
- * `ms` is the first moment the value can mean: an absent month or day counts as the lowest value for ORDERING ONLY.
- * Nothing is filled in for display, and no month, day or time is ever guessed into a date that people read.
- * `precision` is 1 year, 2 month, 3 day, 4 day and time. Null for a value that is not a date.
+ * `parts` holds only the components the value really has: [year], [year, month], [year, month, day] or
+ * [year, month, day, seconds of day]. Nothing is filled in: an absent month, day or time is never given a value.
+ * `precision` is 1 year, 2 month, 3 day, 4 day and time (equal to parts.length). Null for a value that is not a date.
  */
-export function dateKey(value: string | null | undefined): { ms: number; precision: 1 | 2 | 3 | 4 } | null {
-  const base = parseDateValue(value);
-  if (!value || !base) return null;
-  const m = /^\d{4}(?:-(\d{2}))?(?:-(\d{2}))?(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(value.trim())!;
-  const precision = m[3] !== undefined ? 4 : m[2] !== undefined ? 3 : m[1] !== undefined ? 2 : 1;
-  const time = m[3] !== undefined ? (Number(m[3]) * 3600 + Number(m[4]) * 60 + Number(m[5] ?? 0)) * 1000 : 0;
-  return { ms: base.getTime() + (precision === 4 ? time : 0), precision: precision as 1 | 2 | 3 | 4 };
+export function dateKey(value: string | null | undefined): { parts: number[]; precision: 1 | 2 | 3 | 4 } | null {
+  if (!value || !parseDateValue(value)) return null;
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(value.trim())!;
+  const parts = [Number(m[1])];
+  if (m[2] !== undefined) parts.push(Number(m[2]));
+  if (m[2] !== undefined && m[3] !== undefined) parts.push(Number(m[3]));
+  if (parts.length === 3 && m[4] !== undefined) parts.push(Number(m[4]) * 3600 + Number(m[5]) * 60 + Number(m[6] ?? 0));
+  return { parts, precision: parts.length as 1 | 2 | 3 | 4 };
+}
+
+/** Compares two dates only on the components both have. 0 means they overlap (one may contain the other) or are equal. */
+function overlapOrder(ka: { parts: number[] }, kb: { parts: number[] }): number {
+  const n = Math.min(ka.parts.length, kb.parts.length);
+  for (let i = 0; i < n; i++) if (ka.parts[i] !== kb.parts[i]) return ka.parts[i] < kb.parts[i] ? -1 : 1;
+  return 0;
+}
+
+/** True when both are dates and neither is clearly before the other (equal, or one is a less precise form of the other). */
+export function datesOverlap(a: string | null | undefined, b: string | null | undefined): boolean {
+  const ka = dateKey(a);
+  const kb = dateKey(b);
+  return !!ka && !!kb && overlapOrder(ka, kb) === 0;
 }
 
 /**
  * Comparator for lists that show the newest first (direction "newest") or the oldest first ("oldest").
- * Rule, in order: a dated item comes before an undated one in both directions; then the earliest possible moment
- * (see dateKey) decides, so 2026-05 sorts as 2026-05-01; if that is equal, the more precise date comes first in both
- * directions (2026-05-01 before 2026-05); then the caller's tie-breaker. Returns 0 only for a full tie.
- * This is a total order (transitive), so Array.sort gives the same result for any input order.
+ * No missing month, day or time is guessed. Rule, in order:
+ * 1. a dated item comes before an undated one in both directions;
+ * 2. dates are compared only on the components both values have, so 2026-05 and 2026-05-20 overlap and do not decide;
+ * 3. overlapping dates: the more precise one comes first in both directions (2026-05-20 and 2026-05-01 before 2026-05);
+ * 4. the caller's tie-breaker (update_id). Returns 0 only for equal precision and equal components.
+ * This is a total order (a less precise date sorts after every more precise date it contains), so Array.sort gives the same
+ * result for any input order.
  */
 export function compareDates(a: string | null | undefined, b: string | null | undefined, dir: "newest" | "oldest" = "newest"): number {
   const ka = dateKey(a);
   const kb = dateKey(b);
   if (!ka || !kb) return ka ? -1 : kb ? 1 : 0;
-  if (ka.ms !== kb.ms) return (ka.ms < kb.ms ? -1 : 1) * (dir === "newest" ? -1 : 1);
+  const o = overlapOrder(ka, kb);
+  if (o !== 0) return o * (dir === "newest" ? -1 : 1);
   return kb.precision - ka.precision;
 }
 
@@ -145,18 +164,21 @@ export function toRow(
 }
 
 /**
- * Featured Update rule: the newest published_date wins (compareDates, so mixed precision is handled by one documented rule).
- * Dates that mean the same earliest moment tie: an ANALYZED item beats any other state, then the more precise date wins,
- * then the smaller update_id. Undated items rank below dated ones. Deterministic for a given data set.
+ * Featured Update rule: the newest published_date wins. A date that is clearly older than another dated item is out
+ * (compareDates compares only the components both dates have; no missing month or day is guessed). Among the items left,
+ * whose dates are the newest or overlap the newest (for example 2026-05 and 2026-05-20), an ANALYZED item beats any
+ * other state, then the more precise date wins, then the smaller update_id. Undated items rank below dated ones.
+ * Deterministic for a given data set, independent of input order.
  */
 export function pickFeatured<T extends { update_id: string; published_date: { value: string } | null; state: string }>(items: T[]): T | null {
   if (items.length === 0) return null;
-  return [...items].sort((a, b) => {
-    const byDate = compareDates(a.published_date?.value, b.published_date?.value, "newest");
-    if (byDate !== 0 && dateKey(a.published_date?.value)?.ms !== dateKey(b.published_date?.value)?.ms) return byDate;
+  const date = (x: T) => x.published_date?.value;
+  const open = items.filter((x) => !items.some((y) => y !== x && dateKey(date(y)) && (!dateKey(date(x)) || (!datesOverlap(date(x), date(y)) && compareDates(date(y), date(x), "newest") < 0))));
+  return [...open].sort((a, b) => {
     const sa = a.state === "ANALYZED" ? 1 : 0;
     const sb = b.state === "ANALYZED" ? 1 : 0;
     if (sa !== sb) return sb - sa;
+    const byDate = compareDates(date(a), date(b), "newest");
     if (byDate !== 0) return byDate;
     return a.update_id < b.update_id ? -1 : a.update_id > b.update_id ? 1 : 0;
   })[0];

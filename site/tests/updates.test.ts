@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { ALL_FILTER_IDS, FIXTURES, build, expectedFilterIds, read, type BuildResult } from "./helpers";
 import { loadSiteData } from "../src/lib/load";
@@ -88,6 +90,30 @@ describe("list model helpers", () => {
     expect(paginate([], 1)).toEqual({ rows: [], page: 1, pages: 1 });
   });
   it("fills placeholders", () => expect(fmt("{n} of {m}", { n: 1, m: 2 })).toBe("1 of 2"));
+});
+
+describe("Latest Updates type filter with two source types", () => {
+  it("renders the type filter with exactly the types present, and the package filter too", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-types-"));
+    fs.cpSync(path.join(FIXTURES, "many"), dir, { recursive: true });
+    const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+    idx.items.forEach((t: any, n: number) => {
+      if (n % 2 !== 0) return;
+      t.source_type = "changelog";
+      const f = path.join(dir, "updates", `${t.update_id}.json`);
+      const d = JSON.parse(fs.readFileSync(f, "utf8"));
+      d.record.source_type = "changelog";
+      fs.writeFileSync(f, JSON.stringify(d));
+    });
+    fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
+    const r = build("upd-two-types", { data: dir, base: "/" });
+    expect(r.status, r.log).toBe(0);
+    const html = read(r.out, "updates/index.html");
+    const sel = new RegExp('<select[^>]*id="f-type"[^>]*>([\\s\\S]*?)</select>').exec(html);
+    expect(sel, "type filter").not.toBeNull();
+    const values = [...sel![1].matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]).filter((v) => v !== "");
+    expect(values.sort()).toEqual(["changelog", "github_release"]);
+  });
 });
 
 describe("Latest Updates page output", () => {

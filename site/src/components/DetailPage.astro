@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Giscus from "./Giscus.astro";
 import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
 import ClaimItem from "./ClaimItem.astro";
 import Chips from "./Chips.astro";
 import { getSiteData } from "../lib/load";
@@ -166,10 +167,10 @@ const crumbs = [
             <h2 id="quick-h" class="card-title"><Icon name="sparkle" size={20} />{d.agentic.layer.quickTitle}</h2>
             <Chips lang={lang} counts={quickKinds} />
           </div>
-          {lead && <p class="qs-lead" data-qs-lead>{lead}</p>}
+          {lead && <p class="qs-lead" data-qs-lead><Inline text={lead} /></p>}
           {points.length > 0 && (
             <ul class="checks qs-points" data-qs-points>
-              {points.map((p) => <li class="inset"><Icon name="check" size={18} /><span>{p}</span></li>)}
+              {points.map((p) => <li class="inset"><Icon name="check" size={18} /><span><Inline text={p} /></span></li>)}
             </ul>
           )}
           <details class="more">
@@ -207,7 +208,7 @@ const crumbs = [
                 <summary>
                   <span class="num" aria-hidden="true">{n + 1}</span>
                   <h3 id={`h-${sec.field}`}>{d.agentic.section[sec.field]}</h3>
-                  <span class="count">{fmt(a.viewItems, { n: sec.claims.length })}</span>
+                  <span class="count">{fmt(sec.claims.length === 1 ? a.viewItemsOne : a.viewItems, { n: sec.claims.length })}</span>
                   <Chips lang={lang} counts={kindCounts(sec.claims)} />
                   <Icon name="chevron" size={18} class="chev" />
                 </summary>
@@ -300,7 +301,7 @@ const crumbs = [
         <section class="card section-card" id="evidence" aria-labelledby="evidence-h" data-section="evidence">
           <div class="card-head">
             <h2 id="evidence-h" class="card-title"><Icon name="link" size={20} />{a.evidence}</h2>
-            <span class="count">{fmt(a.viewItems, { n: evidenceList.length })}</span>
+            <span class="count">{fmt(evidenceList.length === 1 ? a.viewItemsOne : a.viewItems, { n: evidenceList.length })}</span>
           </div>
           <p class="meta">{a.evidenceHelp}</p>
           <ul class="rows">

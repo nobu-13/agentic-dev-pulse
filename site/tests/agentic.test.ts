@@ -254,3 +254,17 @@ describe("Layer 1 quick summary and the scope marker (optional fields)", () => {
     expect(html).toContain("data-layer=\"detail-note\"");
   });
 });
+
+describe("extracts show code spans as code, not as backtick characters", () => {
+  it("has no literal backtick inside the Quick Summary lead and key points of any article or featured block", () => {
+    let checked = 0;
+    for (const f of htmlFiles(out.out)) {
+      const html = fs.readFileSync(f, "utf8");
+      for (const m of html.matchAll(/<(p|ul)[^>]*data-(?:qs-lead|qs-points|featured-lead|featured-points)[^>]*>([\s\S]*?)<\/\1>/g)) {
+        checked++;
+        expect(m[2].replace(/<[^>]*>/g, ""), f).not.toContain("`");
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});

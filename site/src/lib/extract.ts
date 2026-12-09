@@ -82,3 +82,20 @@ export function keyPoints(items: PointLike[], lang: "en" | "ja", limit = 3, maxC
 export function isWhole(text: string, extract: string | null): boolean {
   return extract !== null && extract.replace(/\s+/g, " ") === text.trim().replace(/\s+/g, " ");
 }
+
+/**
+ * Splits text into plain and `code` segments for display, so the backtick markers are not shown as characters.
+ * Wording is unchanged. An unpaired backtick stays as plain text.
+ */
+export function inlineParts(text: string): { text: string; code: boolean }[] {
+  const out: { text: string; code: boolean }[] = [];
+  const re = /`([^`\n]+)`/g;
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), code: false });
+    out.push({ text: m[1], code: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), code: false });
+  return out;
+}

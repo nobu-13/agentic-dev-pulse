@@ -47,7 +47,7 @@ export const enUi = {
     aiGenerated: "AI-generated analysis", reviewState: "Human review: {status}", factsUnchecked: "Facts not verified by a person", unknownItems: "{n} unknown items",
     fullSummary: "Full summary and all key points", methodology: "Analysis methodology", sourceDetails: "Source details", officialSources: "Official sources",
     contextualCount: "Contextual impact claims", awsDirect: "Direct impact stated", awsContextual: "Contextual only (inference)", awsNone: "None shown",
-    technicalNote: "Open a group to read its items. Groups that hold unknown items stay open.", viewItems: "{n} items", showEvidence: "Evidence",
+    technicalNote: "Open a group to read its items. Groups that hold unknown items stay open.", viewItems: "{n} items", viewItemsOne: "{n} item", showEvidence: "Evidence",
     chips: "Claim counts by kind", packagePage: "Package page", viewPackage: "View package", unknownKept: "Unknown items are always shown.",
   },
   pkg: {
@@ -126,7 +126,7 @@ export const jaUi: Ui = {
     aiGenerated: "AI が生成した分析", reviewState: "人間のレビュー: {status}", factsUnchecked: "事実は人間による確認前です", unknownItems: "不明な項目 {n} 件",
     fullSummary: "概要の全文とすべての重要ポイント", methodology: "分析の作成方法", sourceDetails: "情報源の詳細", officialSources: "公式情報源",
     contextualCount: "文脈に基づく影響の主張", awsDirect: "直接の影響あり", awsContextual: "文脈に基づく推論のみ", awsNone: "なし",
-    technicalNote: "グループを開くと項目を読めます。不明な項目を含むグループは開いたままです。", viewItems: "{n} 件", showEvidence: "根拠",
+    technicalNote: "グループを開くと項目を読めます。不明な項目を含むグループは開いたままです。", viewItems: "{n} 件", viewItemsOne: "{n} 件", showEvidence: "根拠",
     chips: "種類別の主張の数", packagePage: "パッケージのページ", viewPackage: "パッケージを見る", unknownKept: "不明な項目は常に表示します。",
   },
   pkg: {

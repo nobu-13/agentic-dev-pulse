@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
@@ -110,9 +111,9 @@ const crumbs = [
               {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
               {featured.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{featured.version}</span></>}
             </p>
-            {lead && <p class="featured-lead">{lead}</p>}
+            {lead && <p class="featured-lead"><Inline text={lead} /></p>}
             {bullets.length > 0 && (
-              <ul class="checks">{bullets.map((b) => <li><Icon name="check" size={18} /><span>{b}</span></li>)}</ul>
+              <ul class="checks">{bullets.map((b) => <li><Icon name="check" size={18} /><span><Inline text={b} /></span></li>)}</ul>
             )}
             <p class="featured-foot">
               <a class="button" href={href(lang, `updates/${featured.update_id}/`)}>{d.ui.overview.readFull}<Icon name="chevron" size={16} class="go-inline" /></a>

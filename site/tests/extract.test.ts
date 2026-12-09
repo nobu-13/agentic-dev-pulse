@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWhole, keyPoints, leadSentences, splitSentences } from "../src/lib/extract";
+import { inlineParts, isWhole, keyPoints, leadSentences, splitSentences } from "../src/lib/extract";
 
 describe("splitSentences", () => {
   it("does not split inside versions, code spans or parentheses", () => {
@@ -55,5 +55,17 @@ describe("isWhole", () => {
     expect(isWhole("A. B.", "A. B.")).toBe(true);
     expect(isWhole("A. B.", "A.")).toBe(false);
     expect(isWhole("A.", null)).toBe(false);
+  });
+});
+
+describe("inlineParts", () => {
+  it("separates code spans from plain text without changing the wording", () => {
+    expect(inlineParts("Run `aidlc config` now. Then `x`.")).toEqual([
+      { text: "Run ", code: false }, { text: "aidlc config", code: true }, { text: " now. Then ", code: false }, { text: "x", code: true }, { text: ".", code: false },
+    ]);
+  });
+  it("keeps an unpaired backtick as plain text and handles empty text", () => {
+    expect(inlineParts("a ` b")).toEqual([{ text: "a ` b", code: false }]);
+    expect(inlineParts("")).toEqual([]);
   });
 });
