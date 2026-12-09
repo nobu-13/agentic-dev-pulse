@@ -134,6 +134,29 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 
 結果は日付、ブラウザ、commit SHA とともに記録し、実行しなかった手順は NOT_EXECUTED のままにする。この報告は承認を記録しない。
 
+## 11. Crew の最終内容確認の記録 / Crew final content check (recorded after run B)
+
+**REPORTED(オーケストレーターの伝達)。Crew のレビュー本文は repository にない(UNKNOWN)。この agent は再実行していない。** 次の内容は伝えられた結論だけを記録する。
+
+| 項目 | 内容 |
+|---|---|
+| 結論 | `READY_FOR_HUMAN_ACCEPTANCE`(人間の受入テストに進める) |
+| P0 / P1 | 0 件 / 0 件。公開前に必須の修正なし |
+| N-1、N-2、N-4 | 解消済みと判断 |
+| 根拠の照合 | evidence verification 171 件中 171 件が一致(この agent の `verify-refs` と同じ件数。WP1 の後に再実行して 171 件すべて MATCH を VERIFIED) |
+| MINOR の分類 | 妥当と判断 |
+| クイックサマリーの内容 | 妥当と判断 |
+| サイズ削減による情報の欠落 | 重要な情報の欠落はないと判断 |
+| 限界(伝えられたもの) | 単一 agent によるレビュー。121 件の claim すべてを 1 件ずつ確認したものではない。実コマンドは実行していない(aidlc は未実行) |
+
+**この結果は人間の承認ではない。** `HUMAN_APPROVED` は設定していない。分析の事実の正確さは `UNCONFIRMED_PENDING_HUMAN_REVIEW` のままで、人間の確認(受入テスト)が必要。
+
+この確認の後の変更(WP1、commit `a27907e`): v2.11.4 のクイックサマリー 3 に Copilot の `--deny-tool` の注意を追記、v2.11.5 のクイックサマリー 3 に `invalid-config` の終了コード 2 を追記、本報告の v2.11.4 の MINOR 件数を 6 から 8 に訂正(section 3 の注)。claim、引用、参照 ID は追加していない(v2.11.4 の項目に既存の `security-considerations-1` を指す ID を足した)。Crew は修正後の文面を見ていない(INFERENCE: 依頼文の順序から)。
+
+### 公開後の改善候補 / Post-publication improvement candidates
+
+N-5 から N-9 など、Crew が挙げた軽微な指摘は、公開前の修正対象にせず、公開後の改善候補として残す。**本文は repository にないため内容は UNKNOWN**(推測で書かない)。N-3 も同様に UNKNOWN。人間が Crew の記録から本文を確認し、必要なら Issue にする。他に、この報告の R1(長い行の圧縮)、R6(EN の分量)、R10(`verify-refs` が CHANGELOG.md の補足を扱えない)も公開後の候補。
+
 ### 消費クレジットと実行時間 / Credits and execution time
 
 UNKNOWN。この環境の agent には公開されておらず、記録していない(推測値は書かない)。

@@ -62,6 +62,10 @@ PYTHONPATH=src python3 -m adp.cli verify-refs --package aidlc --site-data <dir>/
 PYTHONPATH=src python3 -m adp.cli analysis-size --package aidlc --output <dir>/analysis-output/<update_id>.json --bundle <dir>/analysis-input/<update_id>.json --out size-report.json
 ```
 
+## Crew final content check (REPORTED, not human approval)
+
+The Crew's final content check returned `READY_FOR_HUMAN_ACCEPTANCE` (P0 0, P1 0, N-1, N-2 and N-4 resolved, evidence 171 of 171 matched, MINOR classification and quick summary content judged reasonable, no material information loss from the size reduction). It was a single-agent review, not a line-by-line check of all 121 claims, with no real-command execution. **This is REPORTED (the review text is not in the repository) and is not human approval.** Details and the post-publication improvement candidates (N-5 to N-9, text UNKNOWN): [`final-report.md` section 11](../../../../design/phase-1/final-content-refinement/final-report.md). After that check, quick-summary item 3 of both versions was edited (deny-tool note, `invalid-config` exit 2) and the v2.11.4 MINOR count corrected to 8; `verify-refs` stays 171 of 171 MATCH.
+
 ## Not done
 
 No human fact check, no independent (other-model) review, no AWS environment run, no execution of aidlc, no browser viewport check (NOT_EXECUTED). The exact-path allowlist (now three files) and the supplement count of 5 need a human decision. The text of the Crew's N-3 and N-5 to N-9 is not in the repository (UNKNOWN). `HUMAN_APPROVED` is not set.

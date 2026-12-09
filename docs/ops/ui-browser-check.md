@@ -22,22 +22,157 @@ Check at 360, 375, 768 and 1440 px: no horizontal scroll. The test file covers o
 
 Record the outcome as VERIFIED with date, browser version and commit SHA, or leave NOT_EXECUTED.
 
-## Acceptance check on your own machine (pre-acceptance, minimal)
+## Acceptance check on your own machine (macOS Terminal, copy and paste)
 
-Use the latest analysis preview data, the final content refinement (two consolidated AI-DLC records under prompt v3 with a Quick summary, `local_dry_run` true, not published): `docs/evidence/phase-1/final-refinement/aidlc-final/site-data`. History: the content quality run 3 preview `docs/evidence/phase-1/content-quality/aidlc-final/site-data` and the operational-readiness preview `docs/evidence/phase-1/operational-readiness/aidlc-final/site-data` stay in git; the pre-acceptance preview and the default `m3` data are older. No Chromium download is needed for the manual steps: any desktop browser with a responsive-design mode works. The Playwright file above is optional.
+Purpose: a human looks at the latest AI-DLC preview (v2.11.5 and v2.11.4, the final refinement data, `local_dry_run` true, not published) in a desktop browser. Nothing here publishes anything, enables GitHub Pages, Discussions or giscus, or approves anything. **The agent could not run any browser viewport test in its Linux sandbox (Chromium is not available and the download was not retried): browser viewport checks are NOT_EXECUTED by the agent.** Every command below was run in the Linux sandbox except where marked "not run" (see "What the agent ran").
 
-1. Start the site (`cd site && npm ci`):
-   `ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run dev` (opens `http://localhost:4321/`). Or `npm run build` then `npm run preview` for the built output. Do not expose the dev server to a network.
-2. Widths: open the home page and a detail page (`/updates/aidlc-release-v2.11.5/`) at 360, 375, 768 and 1440 px. Pass: no horizontal scroll, text readable, header and filters usable.
-3. Filters: on the home page filter by package and by analysis state; the list narrows and the filter can be cleared. (Two records only, both analyzed.)
-4. ja/en: switch language on the home page and on a detail page. The page stays the same and the labels and claims change language. Pick 3 claims and compare ja and en meaning (the full list is in `docs/evidence/phase-1/final-refinement/aidlc-final/review-table.md`).
-4b. Quick summary: at the top of each detail page (`Quick summary` in English, `クイックサマリー` in Japanese) read the 8 points. Each says whether action is needed (REQUIRED, RECOMMENDED, NONE), carries a FACT, INFERENCE or UNKNOWN label no stronger than the items it points at, and links to those items. Open two of the links and check that the item says the same as the point; in v2.11.4 check that the `guard_policy: off` item is marked as existing behavior (not new in 2.11.4).
-5. Article detail: title, version, release status, link to the upstream release, the preview banner ("not published"), the AI label (model UNKNOWN, facts not human verified).
-6. Technical analysis: each claim shows FACT, INFERENCE or UNKNOWN as text, not only by colour. Evidence quotes are short. AWS developer impact items show their class (CONTEXTUAL_IMPACT) with assumed context, conditions and unverified items. Coverage shows lines read (v2.11.5: 4 to 102, v2.11.4: 4 to 146 of its own commit's `CHANGELOG.md`; the lines the analysis sets aside as MINOR are listed with a reason) and no unread range; evidence shows quotes and reference links with commit-pinned permalinks.
-7. Related items: links on the detail page open an existing page (this data has two records, so check that the link to the other version works).
-8. Publication boundary: the site shows the "preview, not published" banner. From the repository root run `PYTHONPATH=src python3 -m adp.cli publish-check`. Expected: `REJECTED NO_PUBLISHED_INDEX` and exit 1 (nothing is published, `data/site-data` does not exist). Also confirm `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data npm run build` refuses to build (the message names the preview marker and the missing `human_review` marker).
+Data used: `docs/evidence/phase-1/final-refinement/aidlc-final/site-data`. Older previews stay in git as history (content quality run 3, operational readiness); do not use them for this check.
 
-Record the result per step with date, browser and version, and the commit SHA. Leave a step NOT_EXECUTED if you did not run it. This file does not record any approval.
+### 1. Prerequisites (once)
+
+```
+git --version
+node -v
+npm -v
+```
+
+- Node: `site/package.json` says `"engines": {"node": ">=20"}`, CI uses Node 22 (`.github/workflows/build.yml`). Use **Node 22**. Astro 5.18.2 needs a current Node, so older than 20 will not work.
+- If `node -v` is missing or older than 20, pick one: `brew install node@22` (then follow the PATH line Homebrew prints, open a new Terminal tab, check `node -v`), or with nvm `nvm install 22 && nvm use 22`.
+- If `git` is missing, macOS offers to install the Command Line Tools; accept and rerun.
+- Python 3 is only needed for step 6 (`publish-check`). The agent used Python 3.11; other versions are UNKNOWN.
+
+### 2. Get the latest branch
+
+First time (clone over https; no SSH key and no login needed for a public repository; if the repository is private Git asks for your GitHub credentials):
+
+```
+mkdir -p ~/work && cd ~/work
+git clone --branch feat/phase1-autonomous-mvp https://github.com/nobu-13/agentic-dev-pulse.git
+cd agentic-dev-pulse
+```
+
+You already have a clone:
+
+```
+cd ~/work/agentic-dev-pulse
+git status --short
+git fetch origin
+git checkout feat/phase1-autonomous-mvp
+git pull --ff-only origin feat/phase1-autonomous-mvp
+```
+
+`git status --short` should print nothing. If it prints files, stop, and use a fresh clone in another folder instead of changing your working copy.
+
+Print the commit and compare it with the SHA in the body of PR #16 (the final HEAD is only known after the last commit; this file cannot contain it):
+
+```
+git rev-parse HEAD
+git log --oneline -5
+```
+
+If the SHA differs from the PR body, run `git fetch origin` and `git pull --ff-only origin feat/phase1-autonomous-mvp` again. Write the SHA down: you record it with your results.
+
+### 3. Install and build the preview
+
+```
+cd site
+npm ci
+ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run build
+```
+
+Expected: the last lines say `12 page(s) built` and `Complete!`. `ADP_SITE_DATA` is read by `site/src/lib/load.ts` and resolved relative to the directory where you run the command, which is `site/` here, so the path above starts with `../`. Without `ADP_SITE_DATA` the build reads an older default preview.
+
+### 4. Open the preview
+
+```
+ASTRO_TELEMETRY_DISABLED=1 npm run preview
+```
+
+Open **http://localhost:4321/** in a browser (Safari, Chrome or Firefox). The default base path is `/` (`ADP_BASE` is unset; do not set it for this check, because it would move every URL under that path). If port 4321 is taken, Astro prints the port it used; open the URL it prints under `Local`.
+
+Why `build` then `preview`: it serves the same static files that would be deployed, and the data is fixed at build time. `npm run dev` also works (same URL; set `ADP_SITE_DATA=...` in front of it exactly as in step 3 because dev reads the data too), but it is not the built output. Use `dev` only if you want to see changes immediately.
+
+Stop the server with **Ctrl+C** in that Terminal window. Check that nothing is still listening: `lsof -i :4321` should print nothing. Do not expose the server to a network (do not add `--host`).
+
+Page URLs (base `http://localhost:4321`): `/`, `/updates/aidlc-release-v2.11.5/`, `/updates/aidlc-release-v2.11.4/`, `/ja/`, `/ja/updates/aidlc-release-v2.11.5/`, `/ja/updates/aidlc-release-v2.11.4/`, `/about/`, `/privacy/`, `/corrections/`.
+
+### 5. Browser checklist
+
+Tick each box and write the result next to it. Leave a box unticked and write NOT_EXECUTED if you did not do it.
+
+- [ ] **Top page** (`/`). Expect: heading "Latest updates"; the banner "Preview, not published, pending human review" at the top; two cards, "AIDLC v2.11.5 (stable)" and "AIDLC v2.11.4 (stable)"; "2 updates shown".
+- [ ] **Package filter and list** (top page). Use Package (All, aidlc), Category (All only), Analysis (All, Analyzed by AI). Expect: choosing `aidlc` or `Analyzed by AI` still shows 2 updates (both records match); choosing All restores the list. The control must not break the page. (Only these values exist in this data, so the list cannot become shorter.)
+- [ ] **AI-DLC v2.11.5 detail** (`/updates/aidlc-release-v2.11.5/`). Expect: title, version, a link "Open the official source" (GitHub release page), the preview banner, the AI notice ("This text was generated by an AI model", model UNKNOWN, "Facts have not been verified by a human").
+- [ ] **AI-DLC v2.11.4 detail** (`/updates/aidlc-release-v2.11.4/`). Same expectations.
+- [ ] **Quick Summary** (first section on each detail page, "Quick summary"; Japanese "クイックサマリー"). Expect 8 points. Each has a FACT, INFERENCE or UNKNOWN label, an action line (Action required / recommended / none) and "Details:" links that jump to the items below. Open two links per version and check the item says the same as the point. Specific points to read:
+  - [ ] v2.11.5 point 3: `aidlc doctor` exit code 2 for `invalid-config`, otherwise 1 if a check failed, otherwise 0 ("as implemented in the code at this commit", not run).
+  - [ ] v2.11.4 point 3: Copilot allow rule **and** the `--deny-tool` note (a deny of `shell(bun)` or `shell(aidlc)` no longer stops AI-DLC's commands; add `--deny-tool='shell(.aidlc/bin/aidlc-engine)'`; managed settings form).
+  - [ ] v2.11.4 point 2: `guard_policy: off` for `infra` is shown as existing behavior since 2.11.0, not new.
+- [ ] **Technical Analysis** (the sections below the quick summary: Specific changes, AWS developer impact, Use cases, How to use, Who this applies to, Constraints, Compatibility, Security, Unknowns). Expect: each item starts with a FACT, INFERENCE or UNKNOWN label as text. AWS developer impact items show their class (for example CONTEXTUAL_IMPACT) and, for an inference, the assumed context and what is unverified.
+- [ ] **Evidence** (under each item). Expect: short quotes in a box and "Reference link" boxes with "Evidence rNN: CHANGELOG.md:Lnn-Lnn @<7-char commit>" (a quote box may show a section-line name instead of Lnn). v2.11.5 uses commit 30d674e, v2.11.4 uses 61fdb12.
+- [ ] **ja/en switch** (link "日本語" in the header on an English page, "English" on a Japanese page). Expect: you stay on the same page type (home to home, detail to detail of the same version); headings and labels change language. Compare 3 claims (for example the quick summary points above) in both languages for the same meaning, conditions and certainty.
+- [ ] **FACT / INFERENCE / UNKNOWN identification.** Expect: the legend near the top of the analysis explains the three labels; the label is readable without colour (text); an UNKNOWN item says what could not be determined.
+- [ ] **Official source links.** Click 3 "Evidence" links per version. Expect: GitHub opens at `awslabs/aidlc-workflows/blob/<full commit SHA>/...#L...` (a commit-pinned permalink, not a branch) at the stated lines. Also check one doctor link in v2.11.5 (`core/tools/aidlc-doctor.ts`, lines 703-723) and the v2.11.4 Copilot lines (`CHANGELOG.md` L16 and L138).
+- [ ] **Mobile view.** In Safari: Develop menu, Enter Responsive Design Mode (enable the Develop menu in Settings, Advanced). In Chrome: View, Developer, Developer Tools, then the device toolbar (Cmd+Shift+M), set the size to **360, 375, 768 and 1440** wide. At each width check the top page and one detail page. Expect: no horizontal scroll bar, text readable, header links and filters usable.
+- [ ] **giscus disabled state.** At the bottom of each detail page the "Comments" section. Expect: the text "Comments are not enabled. When a maintainer turns them on, discussion for this update will use the key below. No external script is loaded." (Japanese: "コメントは有効ではありません。…") and a discussion key; no comment box and no request to giscus.app.
+- [ ] **About, Privacy, Corrections** pages open in both languages.
+
+Record the result for each box with the date, browser and version, and the commit SHA from step 2. This file does not record any approval.
+
+### 6. Publication boundary check (the deploy path must refuse preview data)
+
+Still in `site/`:
+
+```
+ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run build; echo "exit=$?"
+```
+
+Expected: the build fails, `exit=1`, with this message (followed by a stack trace you can ignore): `ADP_REQUIRE_PUBLISHED=1 but the site data is not positively published (preview_not_published alone is not accepted). Refusing to build:` and a list that includes `data directory is under docs/evidence`, `index.preview_not_published is not false`, `aidlc-release-v2.11.4: no human_review marker` and the same lines for v2.11.5. A refused build can leave `site/dist` incomplete, so run the step 3 build again before you start the preview again.
+
+Then from the repository root:
+
+```
+cd ..
+PYTHONPATH=src python3 -m adp.cli publish-check; echo "exit=$?"
+```
+
+Expected: `publish-check REJECTED NO_PUBLISHED_INDEX: site-data/index.json is missing (nothing is published)`, then `publish-check FAILED (1 problem(s))` and `exit=1`. This is the correct result: nothing is published.
+
+### 7. Optional: repository tests
+
+```
+python3 -m pip install pytest   # only if pytest is missing
+python3 -m pytest -q
+cd site && HOME=/tmp ASTRO_TELEMETRY_DISABLED=1 npm test && npx astro check
+```
+
+Expected at the agent's last run: pytest all passed, vitest 93 passed, `astro check` 0 errors (see the final report for the counts and the tested SHA).
+
+### What the agent ran for this procedure (Linux sandbox, Node v22.23.4, npm 11.4.2)
+
+| Command | Result | Label |
+|---|---|---|
+| step 3 build exactly as written (`npm ci` not rerun; `node_modules` already present) | 12 pages built; `dist/` has `index.html`, `updates/aidlc-release-v2.11.{4,5}/index.html`, `ja/...` | VERIFIED |
+| step 4 `npm run preview`, bounded to 25 s, checked with `curl` | `http://localhost:4321/` printed as `Local`; `/`, both detail pages, `/ja/` and a ja detail page returned HTTP 200; each detail page contained the Quick summary heading; the server was stopped by the time limit and no process or listener remained | VERIFIED |
+| `ADP_SITE_DATA=... npm run dev`, bounded to 20 s, checked with `curl` | same URL `http://localhost:4321/`, HTTP 200 on three pages, stopped by the time limit, nothing left running | VERIFIED |
+| step 6 refusal build exactly as written | refused, exit 1, message as above | VERIFIED |
+| step 6 `publish-check` | `REJECTED NO_PUBLISHED_INDEX`, exit 1 | VERIFIED |
+| Heading, option and link names in step 5 | read from the built HTML in `dist/` (static markup) | VERIFIED (markup only) |
+| Cloning over https, `git fetch`/`pull`, nvm and brew commands, macOS Terminal, Safari/Chrome device mode, lsof | not run (the agent works in an existing clone in a Linux sandbox) | NOT_EXECUTED |
+| Browser rendering and viewport widths 360, 375, 768, 1440; ja/en switch and filter behavior as clicked by a user; giscus display as rendered | no browser in the sandbox | NOT_EXECUTED |
+
+### Optional: automated viewport test (Playwright)
+
+This is the existing `site/tests/browser/viewports.playwright.mjs`. It downloads Chromium and installs a test library without changing `package.json`, so it is optional.
+
+```
+cd site
+npm i --no-save @playwright/test && npx playwright install chromium
+ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data ASTRO_TELEMETRY_DISABLED=1 npm run build
+npm run preview
+```
+
+In a second Terminal window: `cd ~/work/agentic-dev-pulse/site && ADP_BASE_URL=http://localhost:4321/ npx playwright test tests/browser/viewports.playwright.mjs`. Stop the preview with Ctrl+C when done.
 
 ## Preview procedure with the final refinement data: result of the agent's run (final content refinement run B, 2026-12-09)
 
