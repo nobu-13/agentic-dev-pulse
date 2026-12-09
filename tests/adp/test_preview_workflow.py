@@ -50,7 +50,7 @@ def test_no_secrets_or_env_dump():
 
 
 def test_concurrency_and_environment():
-    assert re.search(r"concurrency:\n  group: pages-preview\n  cancel-in-progress: false", CODE)
+    assert re.search(r"concurrency:\n  group: pages\n  cancel-in-progress: false", CODE)
     assert re.search(r"environment:\n      name: github-pages\n      url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}", CODE)
 
 
