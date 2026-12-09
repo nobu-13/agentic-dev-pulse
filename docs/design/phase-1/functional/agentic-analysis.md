@@ -61,3 +61,19 @@ Validation proves grounding and shape. It does not prove that a FACT statement i
 - `perspectives` is optional: IAC, CLOUDFORMATION_CDK, CI_CD, HUMAN_GATE, PARALLEL_AGENTS, SECURITY, DEVELOPER_EXPERIENCE, TESTING, REPRODUCIBILITY, OPS_AUTOMATION.
 - Records keep `classification`, `perspectives` and `contextual` on the claim (covered by the analysis digest). The site shows the classification and, for CONTEXTUAL_IMPACT, an INFERENCE notice and the five items, in ja and en.
 - Prompt v1 outputs (committed evidence) have no classification. The validator requires it only for bundles prepared with prompt v2.
+
+## 6. Prompt v3 (content quality improvement, run 1)
+
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Sections 3 to 5 describe v1 and v2. Prompt v3 adds the following; the rules for the agent are in `docs/ops/agentic-analysis-instructions.md`, the quote rules in `docs/design/phase-1/pre-acceptance/quote-policy.md`.
+
+| Topic | Change | Where |
+|---|---|---|
+| Primary sources | The CHANGELOG is read at the release's tag commit (`?ref=<sha>`). `analyze-prepare --supplement PATH@<commit or release>[:START-END]` adds at most 3 files (20,000 characters each, 40,000 in total) of the same eligible repository, read at the same commit. Allowed paths: the registry endpoints of the git-files source plus the package's `supplement_path_prefixes` (AI-DLC: `docs/`). Issues and pull requests are NOT_ELIGIBLE (`aidlc-third-party`, EXCLUDED) and no slot reads them | `pinning.py`, `agentic.prepare` |
+| Bundle | `provenance` (tag, tag commit, `pin_status`), `source_catalog` (labels `release-metadata`, `changelog`, `s1`..), `supplements[]`, `unit_id` on every CHANGELOG line | `agentic.build_analysis_input` |
+| Output | `references[]` (reference links with `range_sha256`), `change_coverage[]`, `unknown_reason` and `checked_sources` on UNKNOWN items | `schemas/agentic-analysis.schema.json` |
+| Validation (errors) | `REF_UNVERIFIED`, UNKNOWN reason rules, unmapped CHANGELOG units, DIRECT_IMPACT AWS-term guard, model prompt version equals the bundle's | `agentic.validate_analysis_output`, `quality.py` |
+| Flags (REVIEW) | condition words without an applicability item, ja/en hedging, negation, condition and "unknown" marker differences, a hedged FACT | `agentic.quality_flags`, Gate `quality.*` |
+| Record | evidence references carry commit, blob, path, line range, permalink; `source_metadata` carries `provenance`, `source_labels`, `change_coverage`, `quality_flags`; `analysis.rules_prompt_version` stamps the rule set | `agentic.build_record_from_output` |
+| Gate (v3 records only) | `evidence.pinning`, `analysis.unknown_reason`, `analysis.aws_impact` (BLOCK, locked); `quality.change_coverage`, `quality.conditions`, `quality.certainty_parity` (REVIEW, configurable) | `gate._strict_quality` |
+
+The data model for "who is affected, under which condition, what to check, what to do, exceptions" reuses `specific_changes`, `applicability`, `constraints`, `compatibility` and `how_to_use`; no field and no UI component was added for it. Reference links are shown by the existing detail page (link plus short commit, no quotation). Honest limit: all of the above is mechanical. It does not establish that an analysis is right or complete (see the semantic checklist in the instructions).
