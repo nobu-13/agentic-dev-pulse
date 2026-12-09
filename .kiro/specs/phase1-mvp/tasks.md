@@ -217,9 +217,9 @@ Open human decisions (none set; `HUMAN_APPROVED` is not set): (1) confirm or rev
 
 Final report (run 3): `docs/design/phase-1/content-quality-improvement/final-report.md`. Still for a human: the decisions above.
 
-#### Final Content Refinement (run A of 2: engine, config, instructions)
+#### Final Content Refinement (run A: engine, config, instructions; run B: analyses and final report; status)
 
-Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran in this task), HUMAN_APPROVED (a human decided). **HUMAN_APPROVED is not set for anything here.** Run B rewrites the two AI-DLC analyses and writes the final report; run A did not touch either.
+Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran in this task), HUMAN_APPROVED (a human decided). **HUMAN_APPROVED is not set for anything here.** Run A did not touch either analysis; run B (below the run A table) rewrote both and wrote the final report `docs/design/phase-1/final-content-refinement/final-report.md`.
 
 | WP | Content | IMPLEMENTED | VERIFIED | HUMAN_APPROVED |
 |---|---|---|---|---|
@@ -228,3 +228,15 @@ Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran
 | WP3 | Instructions: section H (three layers, skeleton, 50 to 70 percent indicator, writing rules, quote/reference/summary/consideration recap), optional `scope` (`CHANGED_IN_VERSION` or `EXISTING_CONTEXT`) on items and claims, semantic checklist items 7 to 11 and 13; none is a BLOCK | yes | schema and merge tests; whether future analyses follow the rules is a semantic question, NOT_MEASURED | no |
 
 Tests at the last code or test change (`173993b`): pytest 848 passed (789 subtests), vitest 93, `astro build` 12 pages, `astro check` 0 errors. Later commits are docs only. Old committed analyses without `quick_summary` still validate against the output schema (tested).
+
+Run B (the user's mission: limited correction of remaining technical statements, better information volume and priority, reflection into future analyses; **not** a pursuit of 90 points). Triggered by the Crew's second independent review (single agent, not a human approval): v2.11.5 75 to 86, v2.11.4 74 to 88, P0 0, P1 0, MINOR_REVISION_REQUIRED. The Crew's N-1 to N-9 list is not in the repository except N-1, N-2 and N-4; the text of N-3 and N-5 to N-9 is UNKNOWN.
+
+| WP | Content | IMPLEMENTED | VERIFIED | HUMAN_APPROVED |
+|---|---|---|---|---|
+| WP1 | Technical corrections. N-1: v2.11.4 no longer says plan approval applies to every `infra` run; the scope file `core/scopes/aidlc-infra.md` (L14, L27) lowers plan approval for undirected work, and whether an unattended run is undirected work stays UNKNOWN with reason and checked sources. N-2: v2.11.5 doctor JSON `status` (`failed` / `warning` / `ok`, exit 2 for `invalid-config`, `usage` errors) is FACT as implemented, from `core/tools/aidlc-doctor.ts` L584-L739 at `30d674e` (739 lines, 31,288 bytes, blob `afd7834e`); not executed. N-4: `guard_policy: off` for `infra` is `scope: EXISTING_CONTEXT`, since 2.11.0, confirmed from the CHANGELOG at `61fdb12` line 379 | yes | read of the pinned files; `verify-refs` MATCH 171 of 171 | no |
+| WP2 | Both analyses rewritten as consolidated three-layer outputs: claims 99 to 53 (v2.11.5) and 124 to 68 (v2.11.4); body EN 118 to 76 percent and 121 to 83 percent of the CHANGELOG section, JA 74 to 50 and 78 to 56; repeated JA sentences 9 to 0; `quick_summary` 8 items each; NOT_ANALYZED 5 and 6 to 0 (MINOR 12 and 6 with reasons); important-changes checklist in `review-table.md` with no unexplained drop; self-score 87 and 89 (previous 85 and 89), not adjusted toward 90 | yes | `analyze-ingest` ACCEPTED both, Gate REVIEW (`review.unknowns` only), 0 quality flags, same-agent check, not independent | no |
+| WP3 | Instructions: two practical rules (an older `CHANGELOG.md` entry as a supplement cited by link, never by quote; code slices written as "as implemented in the code at the pinned commit") and consolidation notes | yes | `docs/ops/agentic-analysis-instructions.md` | no |
+
+Tests at the last code or test change (`610bb5ec7a643f61ac368bce706c4b8f09172e27`; run B changed no code or site file): pytest 864 passed (789 subtests; 16 new in `tests/adp/test_adp_final_refinement_wp1.py`), vitest 93, `astro build` 12 pages (default data and against `ADP_SITE_DATA=../docs/evidence/phase-1/final-refinement/aidlc-final/site-data`), `astro check` 0 errors; `ADP_REQUIRE_PUBLISHED=1` with that preview still refuses; `sources.json` has 0 enabled sources; no `docs/evidence/phase-0` diff. Later commits are docs only. Evidence: `docs/evidence/phase-1/final-refinement/aidlc-final/` (the content quality directory stays as history with a "superseded by" pointer). Browser viewport check NOT_EXECUTED. Still open for a human: keeping the three-file exact-path allowlist (adds `core/tools/aidlc-doctor.ts`) and the supplement count of 5, the fact check of both analyses, and the earlier open decisions listed above.
+
+Final report (run B): `docs/design/phase-1/final-content-refinement/final-report.md`.

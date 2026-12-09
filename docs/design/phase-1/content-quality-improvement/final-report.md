@@ -1,5 +1,8 @@
 # Content Quality Improvement: Final Report
 
+
+> **Pointer:** the later final content refinement (run B) has its own report, `docs/design/phase-1/final-content-refinement/final-report.md`, with the consolidated analyses and newer numbers. This report keeps its historical numbers (run 3: 99 and 124 claims, self-score 85 and 89) unchanged.
+
 Language: 日本語(英語の用語を併記)。Japanese with English key terms.
 Labels: VERIFIED(この作業で実行・確認した)、REPORTED(オーケストレーターまたは既存ファイルの記述。再実行していない)、INFERENCE(推論)、UNKNOWN(確認できない)、NOT_EXECUTED(実行していない)。
 Status: IMPLEMENTED(コードまたは文書がある)、VERIFIED(確認を実行した)、HUMAN_APPROVED(人間が承認した)。**HUMAN_APPROVED はこの報告のどの項目にも設定していない。** 自己評価は独立レビューでも人間の承認でもない。この報告は aidlc を実行したと主張しない(NOT_EXECUTED)。
