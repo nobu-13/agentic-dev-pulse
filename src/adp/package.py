@@ -55,6 +55,10 @@ def validate_package(cfg, quality, reg, dir_name=None):
     for pre in cfg.get("supplement_path_prefixes", []):
         if not (isinstance(pre, str) and pre.endswith("/") and re.match(r"^[A-Za-z0-9._/-]+$", pre) and ".." not in pre and not pre.startswith("/")):
             errs.append(("SUPPLEMENT_PREFIX", "must be a relative directory path ending in /: %s" % str(pre)[:40]))
+    for pth in cfg.get("supplement_paths", []):
+        if not (isinstance(pth, str) and not pth.endswith("/") and re.match(r"^[A-Za-z0-9._/-]+$", pth) and ".." not in pth
+                and not pth.startswith("/") and pth.lower().endswith(".md")):
+            errs.append(("SUPPLEMENT_PATH", "must be an exact relative markdown file path (no prefix, no trailing /): %s" % str(pth)[:60]))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):

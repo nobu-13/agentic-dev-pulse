@@ -148,6 +148,30 @@ def test_supplement_without_package_prefix_is_not_allowed_and_count_is_capped(tm
     assert PIN.allowed_path({"endpoints": [FILE]}, "example-org/example-repo", "CHANGELOG.md", ()) == FILE
 
 
+def test_exact_supplement_paths_are_allowed_but_core_prefix_is_not():
+    src = {"endpoints": [FILE]}
+    exact = ("core/scopes/aidlc-infra.md", "core/aidlc-common/stages/operation/environment-provisioning.md")
+    for p in exact:
+        assert PIN.allowed_path(src, "example-org/example-repo", p, ("docs/",), exact).endswith("/contents/" + p)
+        with pytest.raises(PIN.PinError, match="outside the eligible path allowlist"):
+            PIN.allowed_path(src, "example-org/example-repo", p, ("docs/",), ())
+    for other in ("core/scopes/aidlc-enterprise.md", "core/aidlc-common/stages/operation/other.md", "core/scopes/aidlc-infra.md.bak", "core/"):
+        with pytest.raises((PIN.PinError, ValueError)):
+            PIN.allowed_path(src, "example-org/example-repo", other, ("docs/",), exact)
+
+
+def test_package_validation_of_supplement_paths_and_real_aidlc_config():
+    from adp.package import load_package, validate_package
+    from adp.registry import Registry
+    reg = Registry.load()
+    cfg, gate_cfg = load_package("aidlc", reg)
+    assert cfg["supplement_paths"] == ["core/scopes/aidlc-infra.md", "core/aidlc-common/stages/operation/environment-provisioning.md"]
+    assert "core/" not in cfg["supplement_path_prefixes"]
+    for bad in (["core/"], ["core/scopes/../x.md"], ["/core/x.md"], ["core/x.sh"]):
+        errs = validate_package(dict(cfg, supplement_paths=bad), gate_cfg, reg, "aidlc")
+        assert any(c == "SUPPLEMENT_PATH" for c, _ in errs), bad
+
+
 def test_supplement_bytes_are_bounded():
     pf = PIN.PinnedFile("o/r", "docs/x.md", "a" * 40, "b" * 40, "c" * 64, "\n".join("line %d %s" % (i, "x" * 80) for i in range(500)), 200)
     sp = PIN.build_supplement(pf, "src", 1)

@@ -880,7 +880,7 @@ def resolve_pin(col, cand, cl, adapters, reg, cfg):
     pin.update(files_source=src, client=ad.client)
     try:
         pf = PIN.fetch_pinned_file(ad.client, src, cfg["repository"], cfg.get("changelog_file", "CHANGELOG.md"), commit,
-                                   cfg.get("supplement_path_prefixes", []))
+                                   cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
     except (A.AdapterError, PIN.PinError) as e:
         pin["problem"] = "%s" % (getattr(e, "message_code", None) or str(e))[:80]
         return pin
@@ -903,7 +903,8 @@ def build_supplements(pin, parsed, now):
         if pin["file"] is None:
             raise AgenticError("supplement %s: the release has no pinned commit" % path)
         try:
-            pf = PIN.fetch_pinned_file(pin["client"], pin["files_source"], pin["file"].repo, path, pin["commit_sha"], pin.get("prefixes", []))
+            pf = PIN.fetch_pinned_file(pin["client"], pin["files_source"], pin["file"].repo, path, pin["commit_sha"], pin.get("prefixes", []),
+                                       pin.get("exact_paths", []))
             ent = PIN.build_supplement(pf, pin["files_source"]["source_id"], len(out) + 1, a, b)
         except (A.AdapterError, PIN.PinError) as e:
             raise AgenticError("supplement %s: %s" % (path, getattr(e, "message_code", None) or e))
@@ -952,6 +953,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         for uid in chosen:
             pin = resolve_pin(col, by_id[uid].candidate, cl, adapters, reg, cfg)
             pin["prefixes"] = cfg.get("supplement_path_prefixes", [])
+            pin["exact_paths"] = cfg.get("supplement_paths", [])
             sup = build_supplements(pin, parsed, now)
             used.update((e["path"], c) for e in sup for p, c, _, _ in parsed if p == e["path"])
             cl_pinned = pinned_changelog_candidate(cl, pin["file"]) if pin["file"] is not None else None

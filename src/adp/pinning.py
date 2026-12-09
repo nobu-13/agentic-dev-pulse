@@ -95,23 +95,26 @@ class PinnedFile:
         return self.text.split("\n")
 
 
-def allowed_path(source, repo, path, prefixes):
+def allowed_path(source, repo, path, prefixes, exact_paths=()):
     """The registry decides: the path is an exact endpoint of the (eligible) source, or lies under a path prefix that the
-    package configuration lists for it (scope of the eligibility decision, e.g. docs/)."""
+    package configuration lists for it (scope of the eligibility decision, e.g. docs/), or is one of the package's
+    `supplement_paths` (exact file paths, no prefix semantics; see packages/<id>/package.json supplement_path_note)."""
     safe_path(path)
     ep = "repos/%s/contents/%s" % (repo, path)
     if ep in {A._path_only(e) for e in source["endpoints"]}:
         return ep
     if any(path.startswith(p) for p in (prefixes or ()) if p.endswith("/")):
         return ep
+    if path in (exact_paths or ()):
+        return ep
     raise PinError("path %s is outside the eligible path allowlist" % path)
 
 
-def fetch_pinned_file(client, source, repo, path, commit_sha, prefixes=()):
+def fetch_pinned_file(client, source, repo, path, commit_sha, prefixes=(), exact_paths=()):
     """GET contents/<path>?ref=<commit SHA> through the endpoint guard. Returns PinnedFile. Raises A.AdapterError or PinError."""
     if not COMMIT_RE.match(commit_sha or ""):
         raise PinError("commit must be a full 40 hex SHA")
-    ep = allowed_path(source, repo, path, prefixes)
+    ep = allowed_path(source, repo, path, prefixes, exact_paths)
     guard = A.EndpointGuard(client, {**source, "endpoints": list(source["endpoints"]) + [ep]})
     resp = guard.get("%s?ref=%s" % (ep, commit_sha))
     d = resp.json()

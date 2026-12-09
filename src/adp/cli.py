@@ -62,7 +62,7 @@ def main(argv=None):
                     help="bounded supplementary primary source (repeatable, at most %d files, %d chars each, %d in total): a file of the "
                     "eligible repository read with ?ref=<commit>. COMMIT is a full 40-hex SHA or 'release' (the analyzed release's own "
                     "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
-                    "git-files source and the package's supplement_path_prefixes" % (
+                    "git-files source and the package's supplement_path_prefixes and exact supplement_paths" % (
                         PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
@@ -266,7 +266,7 @@ def _verify_refs(a):
                     raw = f.read()
                 cache[key] = (PIN.raw_lines(raw), PIN.git_blob_sha(raw))
             else:
-                pf = PIN.fetch_pinned_file(client, src, repo, path, commit, cfg.get("supplement_path_prefixes", []))
+                pf = PIN.fetch_pinned_file(client, src, repo, path, commit, cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
                 cache[key] = (pf.lines, pf.blob_sha)
         return cache[key]
 
