@@ -5,6 +5,8 @@ write (branch and Pull Request), and only with ADP_ENABLE_REMOTE_WRITES=1; `deli
 --local-enable enables the package's ELIGIBLE GitHub sources in memory for this run only (sources.json is not changed).
 """
 import argparse
+import glob
+import json
 import os
 import sys
 
@@ -12,13 +14,14 @@ from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
+from . import pinning as PIN
 from . import pipeline as PL
 from . import publish_check as PC
 from . import remote_state as RS
 from . import scheduled as SC
 from .package import load_package
 from .registry import Registry
-from .util import read_json, utc_now, write_json
+from .util import iso, read_json, utc_now, write_json
 from .registry import REGISTRY_PATH
 
 
@@ -55,6 +58,12 @@ def main(argv=None):
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
+    pr.add_argument("--supplement", action="append", default=None, metavar="PATH@COMMIT[:START-END]",
+                    help="bounded supplementary primary source (repeatable, at most %d files, %d chars each, %d in total): a file of the "
+                    "eligible repository read with ?ref=<commit>. COMMIT is a full 40-hex SHA or 'release' (the analyzed release's own "
+                    "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
+                    "git-files source and the package's supplement_path_prefixes" % (
+                        PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -69,6 +78,14 @@ def main(argv=None):
     dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
+    vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
+                        "commits (line number, line hash, quote, blob); writes a report, changes nothing")
+    vr.add_argument("--package", required=True)
+    vr.add_argument("--site-data", default=None, help="a site-data directory (reads updates/*.json)")
+    vr.add_argument("--detail", action="append", default=None, help="a site-data detail file or a record file (repeatable)")
+    vr.add_argument("--pin", action="append", default=None, metavar="UPDATE_ID=COMMIT", help="40-hex commit of the release when the record does not carry one")
+    vr.add_argument("--files-dir", default=None, help="offline: read <DIR>/<commit>/<path> instead of the GitHub contents API")
+    vr.add_argument("--out", default=None, help="write the JSON report here")
     pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
@@ -86,6 +103,8 @@ def main(argv=None):
             print("scheduled-check %s: %s" % (SC.FAILURE_CODE, p), file=sys.stderr)
         print("scheduled-check %s" % ("FAILED (%d problem(s))" % len(probs) if probs else "PASSED"))
         return 2 if probs else 0
+    if a.cmd == "verify-refs":
+        return _verify_refs(a)
     if a.cmd == "publish-check":
         # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
         allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"
@@ -204,6 +223,60 @@ def _deliver(a, now):
     return res["exit_code"]
 
 
+def _verify_refs(a):
+    """Exit 0: every git reference matches at its pinned commit. Exit 1: some reference mismatches, has no pin or could not be read.
+    Exit 2: could not start. Read-only: GET only, nothing written except the optional --out report."""
+    now = utc_now()
+    reg = Registry.load(now=now)
+    cfg, _ = load_package(a.package, reg)
+    repo, changelog = cfg["repository"], cfg.get("changelog_file", "CHANGELOG.md")
+    src = next((s for s in reg.sources(a.package) if "repos/%s/contents/%s" % (repo, changelog) in s["endpoints"]), None)
+    if src is None or src["eligibility_status"] != "ELIGIBLE" or AG._forbidden(src["source_id"]):
+        print("verify-refs: no eligible git-files source for %s" % a.package, file=sys.stderr)
+        return 2
+    pins = {}
+    for p in a.pin or []:
+        uid, _, sha = p.partition("=")
+        if not PIN.COMMIT_RE.match(sha):
+            print("verify-refs: --pin needs UPDATE_ID=<40 hex commit>", file=sys.stderr)
+            return 2
+        pins[uid] = sha
+    files = list(a.detail or [])
+    if a.site_data:
+        files += sorted(glob.glob(os.path.join(a.site_data, "updates", "*.json")))
+    if not files:
+        print("verify-refs: nothing to verify (--site-data or --detail)", file=sys.stderr)
+        return 2
+    cache = {}
+    client = A.GhApiClient()
+
+    def read_file(commit, path):
+        key = (commit, path)
+        if key not in cache:
+            if a.files_dir:
+                with open(os.path.join(a.files_dir, commit, path), "rb") as f:
+                    raw = f.read()
+                cache[key] = (PIN.raw_lines(raw), PIN.git_blob_sha(raw))
+            else:
+                pf = PIN.fetch_pinned_file(client, src, repo, path, commit, cfg.get("supplement_path_prefixes", []))
+                cache[key] = (pf.lines, pf.blob_sha)
+        return cache[key]
+
+    results = []
+    for fn in files:
+        results += PIN.verify_detail(read_json(fn), lambda uid, ref: pins.get(uid), read_file, repo)
+    summary = PIN.summarize(results)
+    report = {"schema_version": "adp-verify-refs/v1", "package": a.package, "repository": repo, "checked_at": iso(now),
+              "read_only": True, "summary": summary, "results": results}
+    if a.out:
+        write_json(a.out, report)
+    for r in results:
+        print("verify-refs %s %s %s %s%s" % (r["update_id"], r["ref_id"], r["status"], r.get("commit", "-")[:12],
+                                           " -> line %s" % r["correct_file_line"] if r.get("correct_file_line") not in (None, r.get("stored_file_line")) else ""))
+    print("verify-refs summary %s" % json.dumps(summary, sort_keys=True))
+    return 0 if set(summary) <= {"MATCH", "NON_GIT"} else 1
+
+
 def _agentic(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -232,7 +305,7 @@ def _agentic(a, now):
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                            published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides)
+                           overrides=overrides, supplements=a.supplement)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2

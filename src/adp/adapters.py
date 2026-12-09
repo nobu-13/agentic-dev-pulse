@@ -52,6 +52,7 @@ class Candidate:
     origin: str = "AUTO"
     http_status: Optional[int] = None
     text: str = field(default="", repr=False)  # private: never serialized into public outputs
+    commit_sha: Optional[str] = None  # tag candidates: the commit the tag points to (from the tags API)
 
     def public(self):
         """Identifiers and hashes only."""
@@ -333,7 +334,7 @@ class GitHubAdapter:
             status = "prerelease" if PRERELEASE_TAG_RE.match(name) else "unknown"
             out.append(Candidate(make_update_id(source["package_id"], "tag", name), "tag", source["source_id"],
                                  canonical_key(url), url, name, name, None, h, sha256_bytes(resp.body), status,
-                                 "AUTO", resp.status))
+                                 "AUTO", resp.status, commit_sha=sha if re.match(r"^[0-9a-f]{40}$", str(sha)) else None))
         return out
 
     def _releases(self, source, repo, resp):

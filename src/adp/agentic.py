@@ -6,24 +6,29 @@ docs/design/phase-1/functional/agentic-analysis.md. The deterministic template i
 fallback (origin DETERMINISTIC_TEMPLATE, ai_generated false).
 """
 import copy
+import dataclasses
 import json
 import os
 import re
 
+from . import adapters as A
 from . import analysis as AN
 from . import collection as C
 from . import delivery as D
 from . import delivery_run as DR
 from . import division as DV
 from . import gate as G
+from . import pinning as PIN
 from . import plan as P
+from . import quality as Q
 from . import schema
 from . import sitedata as S
-from .util import canonical_json, iso, read_json, sha256_text, write_json
+from .util import canonical_json, iso, normalize_text, read_json, sha256_text, write_json
 
 INPUT_SCHEMA = "adp-agentic-input/v1"
 OUTPUT_SCHEMA = "adp-agentic-analysis/v1"
-PROMPT_VERSION = "agentic-analysis-prompt/v2"
+PROMPT_VERSION = "agentic-analysis-prompt/v3"
+LEGACY_PROMPT_VERSIONS = ("agentic-analysis-prompt/v1", "agentic-analysis-prompt/v2")  # committed evidence; looser rules
 ORIGIN = "AGENT_INFERENCE"
 FACT_ACCURACY = "UNCONFIRMED_PENDING_HUMAN_REVIEW"
 FIELDS = ("specific_changes", "aws_developer_impact", "use_cases", "how_to_use", "applicability", "constraints",
@@ -139,7 +144,7 @@ def build_chunks(lines, base=0, max_chunk=None, max_total=None, max_chunks=None)
             cur_chars += size(u)
     flush()
     out, used, total_chars = [], 0, sum(size(u) for c in chunks for u in c)
-    n_ref = 3
+    n_ref, n_unit = 3, 0
     for idx, c in enumerate(chunks):
         items = [it for u in c for it in u[1]]
         chars = sum(len(t) + 1 for _, t in items)
@@ -147,10 +152,13 @@ def build_chunks(lines, base=0, max_chunk=None, max_total=None, max_chunks=None)
             break
         heading = next((t for u in c if u[0] for _, t in u[1]), None)
         ls = []
-        for i, t in items:
-            loc = "CHANGELOG.md:section-heading" if i == 0 else "CHANGELOG.md:section-line-%d" % i
-            ls.append({"ref_id": "e%d" % n_ref, "locator": loc, "text": t, "file_line": base + i + 1, "line_sha256": sha256_text(t)})
-            n_ref += 1
+        for u in c:
+            n_unit += 1
+            for i, t in u[1]:
+                loc = "CHANGELOG.md:section-heading" if i == 0 else "CHANGELOG.md:section-line-%d" % i
+                ls.append({"ref_id": "e%d" % n_ref, "locator": loc, "text": t, "file_line": base + i + 1, "line_sha256": sha256_text(t),
+                           "unit_id": "u%d" % n_unit, "unit_kind": "head" if u[0] else "item"})
+                n_ref += 1
         out.append({"chunk_id": "c%d" % (len(out) + 1), "heading": heading, "line_count": len(items), "char_count": chars,
                     "first_line": base + items[0][0] + 1, "last_line": base + items[-1][0] + 1, "lines": ls})
         used += chars
@@ -173,9 +181,16 @@ def _src_ref(reg, cand, now):
 
 
 def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality, changelog_cand=None, synthetic=False,
-                         max_input_chars=None):
-    """Structured input for the agent. Section text is kept only as quote-limited line excerpts (never the whole file)."""
+                         max_input_chars=None, pin=None, supplements=None):
+    """Structured input for the agent. Section text is kept only as quote-limited line excerpts (never the whole file).
+
+    pin: {"commit_sha", "tag", "file": PinnedFile or None, "problem": str or None}. Git-hosted primary sources are read at the
+    release's own commit. Without a pinned CHANGELOG (pin None or no file) the CHANGELOG is NOT used: the bundle then has no
+    section and the analysis can only be INSUFFICIENT_SOURCES. supplements: bundle entries from pinning.build_supplement."""
     c = m.candidate
+    pf = (pin or {}).get("file")
+    if pf is None:
+        changelog_cand = None
     pid = package_cfg["id"]
     allowed = _allowed_sources(reg, pid)
     for sid in m.source_ids + ([changelog_cand.source_id] if changelog_cand is not None else []):
@@ -184,9 +199,12 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
     limit = min([quality.get("quote_limit_chars", 200)] + [reg.get(s)["project_policy"]["quote_limit_chars"] for s in allowed])
     ver = c.version or c.title
     kind = "release" if c.kind == "release" else "tag"
-    ev = [{"ref_id": "e1", "locator": "github-%s-metadata:name" % kind, "source_id": c.source_id, "url": c.url, "excerpt": ver[:limit]},
+    skind = "RELEASE_META" if kind == "release" else "TAG_META"
+    ev = [{"ref_id": "e1", "locator": "github-%s-metadata:name" % kind, "source_id": c.source_id, "url": c.url, "excerpt": ver[:limit],
+           "source_kind": skind, "retrieved_at": iso(now), "content_sha256": c.content_sha256},
           {"ref_id": "e2", "locator": "github-%s-metadata:status-and-date" % kind, "source_id": c.source_id, "url": c.url,
-           "excerpt": ("release_status=%s; published=%s" % (c.release_status, c.published or "unknown"))[:limit]}]
+           "excerpt": ("release_status=%s; published=%s" % (c.release_status, c.published or "unknown"))[:limit],
+           "source_kind": skind, "retrieved_at": iso(now), "content_sha256": c.content_sha256}]
     found = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
     sec_start, sec = found if found else (0, None)
     total_budget = min(max_input_chars or MAX_INPUT_CHARS, MAX_INPUT_CHARS_CEILING)
@@ -196,7 +214,9 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
     meta = {"found": sec is not None, "total_lines": len(sec) if sec else 0, "split": False, "chunks": chunks,
             "source_id": changelog_cand.source_id if changelog_cand is not None else None,
             "source_content_sha256": changelog_cand.content_sha256 if changelog_cand is not None else None,
-            "url": changelog_cand.url if changelog_cand is not None else None, "section_range": None, "analyzed_range": None, "unanalyzed_ranges": [], "constraints": constraints, "truncated": False}
+            "url": changelog_cand.url if changelog_cand is not None else None, "source_label": "changelog",
+            "source_kind": "GIT_FILE", "path": pf.path if pf else None, "commit_sha": pf.commit_sha if pf else None,
+            "blob_sha": pf.blob_sha if pf else None, "repo": pf.repo if pf else None, "section_range": None, "analyzed_range": None, "unanalyzed_ranges": [], "constraints": constraints, "truncated": False}
     if sec:
         meta["section_range"] = {"first_line": sec_start + 1, "last_line": sec_start + len(sec), "nonblank_lines": cov["nonblank_lines"],
                                  "chars": cov["total_chars"]}
@@ -212,9 +232,26 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
             constraints.append("The section was split at heading and bullet boundaries. Findings must be merged across chunks.")
         if cov["unanalyzed_ranges"]:
             constraints.append("Part of the section is outside the input budget and is NOT analyzed.")
-    srefs = [{**_src_ref(reg, c, now), "source_id": sid, "role": reg.get(sid)["role"]} for sid in m.source_ids]
+    tag_sha = (pin or {}).get("commit_sha")
+    srefs = [{**_src_ref(reg, c, now), "source_id": sid, "role": reg.get(sid)["role"],
+              **({"tag_commit_sha": tag_sha} if tag_sha else {})} for sid in m.source_ids]
     if sec is not None:
-        srefs.append(_src_ref(reg, changelog_cand, now))
+        srefs.append({**_src_ref(reg, changelog_cand, now), "commit_sha": pf.commit_sha, "blob_sha": pf.blob_sha, "path": pf.path})
+    for sp in supplements or []:
+        srefs.append({"source_id": sp["source_id"], "role": reg.get(sp["source_id"])["role"], "url": sp["url"], "retrieved_at": iso(now),
+                      "http_status": 200, "raw_sha256": sp["raw_sha256"], "content_sha256": sp["raw_sha256"], "origin": "AUTO",
+                      "commit_sha": sp["commit_sha"], "blob_sha": sp["blob_sha"], "path": sp["path"]})
+    catalog = [{"label": "release-metadata", "source_kind": skind, "source_id": c.source_id, "url": c.url}]
+    if sec is not None:
+        catalog.append({"label": "changelog", "source_kind": "GIT_FILE", "source_id": changelog_cand.source_id, "path": pf.path,
+                        "commit_sha": pf.commit_sha, "blob_sha": pf.blob_sha, "url": pf.url})
+    for sp in supplements or []:
+        catalog.append({"label": sp["source_label"], "source_kind": "GIT_FILE", "source_id": sp["source_id"], "path": sp["path"],
+                        "commit_sha": sp["commit_sha"], "blob_sha": sp["blob_sha"], "url": sp["url"]})
+    if pin is not None and pin.get("problem"):
+        constraints.append("Pinned CHANGELOG unavailable: %s. The CHANGELOG is not used." % str(pin["problem"])[:120])
+    elif pin is None:
+        constraints.append("No commit pin was supplied. The CHANGELOG is not used.")
     name = package_cfg.get("display_name", pid)
     labels_en = {"stable": "stable", "prerelease": "prerelease", "draft": "draft", "unknown": "unclassified"}
     return {
@@ -226,6 +263,9 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
                       "release_status": c.release_status, "url": c.url, "canonical_key": c.canonical_key,
                       "content_sha256": c.content_sha256, "source_ids": list(m.source_ids)},
         "plan_decision": {k: decision[k] for k in ("decision", "previous_content_sha256") if k in decision},
+        "provenance": {"repository": package_cfg.get("repository", pid), "tag": c.version, "tag_commit_sha": tag_sha,
+                       "pin_status": "PINNED" if pf is not None else "UNPINNED", "pin_problem": (pin or {}).get("problem")},
+        "source_catalog": catalog, "supplements": list(supplements or []),
         "changelog_section": meta, "evidence_candidates": ev,
         "record_seed": {"title": {"en": "%s %s (%s)" % (name, ver, labels_en[c.release_status]),
                                   "ja": "%s %s(%s)" % (name, ver, AN.STATUS_JA[c.release_status])},
@@ -235,15 +275,48 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
 
 
 def evidence_index(bundle):
-    """ref_id -> {locator, url, text}. Metadata excerpts and whole CHANGELOG lines. Lines live in the temp bundle only."""
-    idx = {e["ref_id"]: {"locator": e["locator"], "url": e["url"], "text": e["excerpt"]} for e in bundle["evidence_candidates"]}
+    """ref_id -> {locator, url, text, ...}. Metadata excerpts, whole CHANGELOG lines and whole supplement lines.
+    Lines live in the temp bundle only. For commit-pinned bundles every line carries commit, blob, path and a permalink."""
+    idx = {}
+    for e in bundle["evidence_candidates"]:
+        idx[e["ref_id"]] = {"locator": e["locator"], "url": e["url"], "text": e["excerpt"], "source_label": "release-metadata",
+                            "source_kind": e.get("source_kind"), "source_id": e.get("source_id"), "retrieved_at": e.get("retrieved_at"),
+                            "source_content_sha256": e.get("content_sha256")}
     sec = bundle["changelog_section"]
     for ch in sec.get("chunks", []):
         for ln in ch["lines"]:
-            idx[ln["ref_id"]] = {"locator": ln["locator"], "url": sec["url"], "text": ln["text"], "file_line": ln.get("file_line"),
-                                 "line_sha256": ln.get("line_sha256"), "source_id": sec.get("source_id"),
-                                 "source_content_sha256": sec.get("source_content_sha256")}
+            ent = {"locator": ln["locator"], "url": sec["url"], "text": ln["text"], "file_line": ln.get("file_line"),
+                   "line_sha256": ln.get("line_sha256"), "source_id": sec.get("source_id"),
+                   "source_content_sha256": sec.get("source_content_sha256"), "unit_id": ln.get("unit_id"), "unit_kind": ln.get("unit_kind"),
+                   "source_label": "changelog"}
+            if sec.get("commit_sha"):
+                ent.update(source_kind="GIT_FILE", repo=sec.get("repo"), path=sec.get("path"), commit_sha=sec["commit_sha"],
+                           blob_sha=sec.get("blob_sha"), url=PIN.permalink(sec["repo"], sec["commit_sha"], sec["path"], ln["file_line"]))
+            idx[ln["ref_id"]] = ent
+    for sp in bundle.get("supplements") or []:
+        for ln in sp["lines"]:
+            idx[ln["ref_id"]] = {"locator": "%s:L%d" % (sp["path"], ln["file_line"]), "text": ln["text"], "file_line": ln["file_line"],
+                                 "line_sha256": ln["line_sha256"], "source_id": sp["source_id"], "source_content_sha256": sp["raw_sha256"],
+                                 "source_label": sp["source_label"], "source_kind": "GIT_FILE", "repo": sp["repo"], "path": sp["path"],
+                                 "commit_sha": sp["commit_sha"], "blob_sha": sp["blob_sha"], "unit_id": None, "unit_kind": "supplement",
+                                 "url": PIN.permalink(sp["repo"], sp["commit_sha"], sp["path"], ln["file_line"])}
     return idx
+
+
+def source_lines(bundle):
+    """label -> {meta, lines: {file_line: text}} for the git sources of a bundle (changelog and supplements)."""
+    out = {}
+    sec = bundle["changelog_section"]
+    if sec.get("chunks"):
+        out["changelog"] = {"meta": sec, "kind": "GIT_FILE", "path": sec.get("path"), "commit_sha": sec.get("commit_sha"),
+                            "blob_sha": sec.get("blob_sha"), "repo": sec.get("repo"),
+                            "lines": {ln["file_line"]: ln for ch in sec["chunks"] for ln in ch["lines"]},
+                            "span": (sec["chunks"][0]["first_line"], sec["chunks"][-1]["last_line"])}
+    for sp in bundle.get("supplements") or []:
+        out[sp["source_label"]] = {"meta": sp, "kind": "GIT_FILE", "path": sp["path"], "commit_sha": sp["commit_sha"],
+                                   "blob_sha": sp["blob_sha"], "repo": sp["repo"], "lines": {ln["file_line"]: ln for ln in sp["lines"]},
+                                   "span": (sp["first_line"], sp["last_line"])}
+    return out
 
 
 def input_sha256(bundle):
@@ -290,6 +363,16 @@ def validate_analysis_output(out, bundle):
         quotes[rid] = e["quote"]
     errs += _check_coverage(out, bundle)
     errs += _check_quote_policy(out, quotes)
+    strict = bundle.get("prompt_version") == PROMPT_VERSION
+    rerrs, reftext, refmeta = _check_references(out, bundle, strict)
+    errs += rerrs
+    texts = {**quotes, **reftext}
+    labels = {c["label"] for c in bundle.get("source_catalog", [])}
+    if strict:
+        if out["model"]["prompt_version"] != bundle["prompt_version"]:
+            errs.append("model.prompt_version %s differs from the bundle %s" % (out["model"]["prompt_version"][:40], bundle["prompt_version"]))
+        if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") != "PINNED":
+            errs.append("bundle: a CHANGELOG section without a commit pin cannot be analyzed")
     pairs = [("summary", out["summary"])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
     found = bundle["changelog_section"]["found"]
@@ -306,8 +389,8 @@ def validate_analysis_output(out, bundle):
             refs = it.get("evidence_refs") or []
             kind = it["kind"]
             for r in refs:
-                if r not in quotes:
-                    errs.append("%s: evidence_ref %s has no entry in evidence" % (where, r))
+                if r not in texts:
+                    errs.append("%s: evidence_ref %s has no entry in evidence or references" % (where, r))
             if kind == "FACT" and not refs:
                 errs.append("%s: FACT without evidence_refs" % where)
             if kind == "INFERENCE" and not (it.get("basis") or "").strip():
@@ -317,17 +400,21 @@ def validate_analysis_output(out, bundle):
             if f == "aws_developer_impact":
                 if kind in ("FACT", "INFERENCE") and not refs:
                     errs.append("%s: ungrounded AWS developer impact (needs evidence_refs, else use UNKNOWN)" % where)
-                errs += _check_impact(it, where, kind, refs, quotes, idx, bundle)
+                errs += _check_impact(it, where, kind, refs, texts, idx, bundle, refmeta, strict)
             elif it.get("classification") or it.get("contextual"):
                 errs.append("%s: classification and contextual belong to aws_developer_impact only" % where)
             for p in it.get("perspectives") or []:
                 if p not in PERSPECTIVES:
                     errs.append("%s: unknown perspective %s" % (where, str(p)[:30]))
-            if kind == "FACT" and AWS_RE.search(it["text"]["en"]) and not any(AWS_RE.search(quotes.get(r, "")) for r in refs):
-                errs.append("%s: FACT mentions AWS or Amazon but no cited quote does" % where)
+            if kind == "FACT" and AWS_RE.search(it["text"]["en"]) and not any(AWS_RE.search(texts.get(r, "")) for r in refs):
+                errs.append("%s: FACT mentions AWS or Amazon but no cited quote or reviewed reference does" % where)
             if kind == "UNKNOWN" and refs:
                 errs.append("%s: UNKNOWN must not cite evidence" % where)
+            if strict and kind == "UNKNOWN":
+                errs += Q.unknown_errors(it, where, labels)
             pairs.append((where, it["text"]))
+    if strict:
+        errs += _check_change_coverage(out, bundle, idx, refmeta)
     for n, t in pairs:
         ja, en = t["ja"].strip(), t["en"].strip()
         if not ja or not en:
@@ -383,8 +470,11 @@ def _loc(v):
     return (v.get("ja") or "") + "\n" + (v.get("en") or "") if isinstance(v, dict) else str(v or "")
 
 
-def _check_impact(it, where, kind, refs, quotes, idx, bundle):
-    """Rules for one aws_developer_impact item (prompt v2): DIRECT_IMPACT, CONTEXTUAL_IMPACT or UNKNOWN."""
+def _check_impact(it, where, kind, refs, quotes, idx, bundle, refmeta=None, strict=False):
+    """Rules for one aws_developer_impact item (prompt v2/v3): DIRECT_IMPACT, CONTEXTUAL_IMPACT or UNKNOWN.
+    quotes: ref_id -> text the claim may rely on (a verbatim quote, or the text of a verified referenced range).
+    strict (v3): DIRECT_IMPACT needs a term of the documented AWS list (quality.AWS_TERMS_*) in that text, or an AWS-oriented path."""
+    refmeta = refmeta or {}
     errs = []
     cls = it.get("classification")
     ctx = it.get("contextual")
@@ -403,7 +493,11 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle):
     elif cls == "DIRECT_IMPACT":
         if kind != "FACT":
             errs.append("%s: DIRECT_IMPACT requires kind FACT" % where)
-        if not any(AWS_RE.search(quotes.get(r, "")) for r in refs):
+        if strict:
+            if not any(Q.aws_terms(quotes.get(r, "")) or Q.aws_path((refmeta.get(r) or idx.get(r) or {}).get("path")) for r in refs):
+                errs.append("%s: DIRECT_IMPACT needs a cited quote or reviewed reference containing an AWS term (documented list), "
+                            "or a reference to an AWS-oriented path; otherwise use CONTEXTUAL_IMPACT or UNKNOWN" % where)
+        elif not any(AWS_RE.search(quotes.get(r, "")) for r in refs):
             errs.append("%s: DIRECT_IMPACT needs an evidence quote that mentions AWS or Amazon" % where)
         if ctx:
             errs.append("%s: DIRECT_IMPACT must not carry contextual details" % where)
@@ -412,7 +506,8 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle):
             errs.append("%s: CONTEXTUAL_IMPACT requires kind INFERENCE" % where)
         if not refs:
             errs.append("%s: CONTEXTUAL_IMPACT needs evidence_refs (the official basis)" % where)
-        elif not any(str(idx.get(r, {}).get("locator", "")).startswith("CHANGELOG.md:") for r in refs):
+        elif not any(str(idx.get(r, {}).get("locator", "")).startswith("CHANGELOG.md:") or idx.get(r, {}).get("source_kind") == "GIT_FILE"
+                     or (refmeta.get(r) or {}).get("kind") == "GIT_FILE" for r in refs):
             errs.append("%s: CONTEXTUAL_IMPACT must cite at least one CHANGELOG line, not only release metadata" % where)
         if not (it.get("basis") or "").strip():
             errs.append("%s: CONTEXTUAL_IMPACT needs basis" % where)
@@ -434,6 +529,137 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle):
             errs.append("%s: wording claims verification in an AWS environment (not allowed)" % where)
             break
     return errs
+
+
+def _check_references(out, bundle, strict):
+    """Reference links (permalink to a commit-pinned path and line range). A link is accepted only when the range was fetched into
+    this bundle and the hash the agent recorded equals the hash of the fetched lines (otherwise REF_UNVERIFIED).
+    Returns (errors, {ref_id: text of the range}, {ref_id: meta})."""
+    refs = out.get("references") or []
+    if not refs:
+        return [], {}, {}
+    if not strict:
+        return ["references: reference links need a prompt v3 bundle"], {}, {}
+    errs, texts, meta, seen = [], {}, {}, set()
+    src = source_lines(bundle)
+    ev_ids = set(evidence_index(bundle)) | {e["ref_id"] for e in out["evidence"]}
+    for r in refs:
+        rid = r.get("ref_id", "?")
+        if rid in seen or rid in ev_ids or not re.match(r"^r[0-9]+$", str(rid)):
+            errs.append("references: ref_id %s must be unique and look like r1, r2" % str(rid)[:20])
+            continue
+        seen.add(rid)
+        s = src.get(r.get("source"))
+        if s is None:
+            errs.append("REF_UNVERIFIED: %s points at source %s which was not fetched into this bundle" % (rid, str(r.get("source"))[:30]))
+            continue
+        a, b = r.get("first_line"), r.get("last_line")
+        if not (isinstance(a, int) and isinstance(b, int) and 1 <= a <= b):
+            errs.append("references: %s needs 1 <= first_line <= last_line" % rid)
+            continue
+        if a < s["span"][0] or b > s["span"][1]:
+            errs.append("REF_UNVERIFIED: %s lines %d-%d are outside the fetched range %d-%d of %s" % (rid, a, b, s["span"][0], s["span"][1], r["source"]))
+            continue
+        if b - a + 1 > Q.MAX_REF_SPAN_LINES:
+            errs.append("references: %s spans more than %d lines" % (rid, Q.MAX_REF_SPAN_LINES))
+            continue
+        got = [s["lines"][n] for n in sorted(s["lines"]) if a <= n <= b]
+        if not got:
+            errs.append("REF_UNVERIFIED: %s has no fetched line in %d-%d" % (rid, a, b))
+            continue
+        want = PIN.range_sha256([ln["text"] for ln in got])
+        if r.get("range_sha256") != want:
+            errs.append("REF_UNVERIFIED: %s range_sha256 does not match the fetched lines %d-%d (compute it from the bundle lines)" % (rid, a, b))
+            continue
+        texts[rid] = "\n".join(ln["text"] for ln in got)
+        meta[rid] = {"kind": s["kind"], "path": s["path"], "source": r["source"], "first_line": a, "last_line": b,
+                     "unit_ids": sorted({ln.get("unit_id") for ln in got if ln.get("unit_id")}), "range_sha256": want}
+    cited = {x for items in out["fields"].values() for it in items for x in (it.get("evidence_refs") or [])}
+    for rid in seen:
+        if rid not in cited:
+            errs.append("references: %s is not cited by any claim" % rid)
+    return errs, texts, meta
+
+
+def _units_of(bundle):
+    """{unit_id: {first_line, chunk_id}} for the non-heading units of the analyzed chunks."""
+    out = {}
+    for ch in bundle["changelog_section"].get("chunks") or []:
+        for ln in ch["lines"]:
+            if ln.get("unit_kind") == "item" and ln["unit_id"] not in out:
+                out[ln["unit_id"]] = {"first_line": ln["file_line"], "chunk_id": ch["chunk_id"]}
+    return out
+
+
+def covered_units(out, idx, refmeta):
+    """Units cited by a claim (a quote on one of its lines, or a reference whose range includes one of its lines)."""
+    cov = set()
+    for items in out["fields"].values():
+        for it in items:
+            for r in it.get("evidence_refs") or []:
+                if idx.get(r, {}).get("unit_id"):
+                    cov.add(idx[r]["unit_id"])
+                cov.update((refmeta.get(r) or {}).get("unit_ids") or [])
+    return cov
+
+
+def _check_change_coverage(out, bundle, idx, refmeta):
+    """Every CHANGELOG item unit of an analyzed chunk is cited by a claim, or listed in change_coverage as MINOR or NOT_ANALYZED
+    with a reason. Mechanical: it shows that no bullet was silently dropped, not that the claims about it are right."""
+    units = _units_of(bundle)
+    if not units:
+        return []
+    errs, listed = [], set()
+    unanalyzed = {c["chunk_id"] for c in (out.get("coverage") or {}).get("chunks") or [] if c.get("status") == "UNANALYZED"}
+    for i, e in enumerate(out.get("change_coverage") or []):
+        where = "change_coverage[%d]" % i
+        if e.get("disposition") not in Q.DISPOSITIONS:
+            errs.append("%s: disposition must be one of %s" % (where, ", ".join(Q.DISPOSITIONS)))
+        rs = e.get("reason") or {}
+        if not ((rs.get("ja") or "").strip() and (rs.get("en") or "").strip()):
+            errs.append("%s: reason (ja and en) is required" % where)
+        for u in e.get("unit_ids") or []:
+            if u not in units:
+                errs.append("%s: unknown unit %s" % (where, str(u)[:20]))
+            listed.add(u)
+        if not e.get("unit_ids"):
+            errs.append("%s: unit_ids is empty" % where)
+    cov = covered_units(out, idx, refmeta)
+    missing = [u for u, v in units.items() if u not in cov and u not in listed and v["chunk_id"] not in unanalyzed]
+    if missing:
+        errs.append("change_coverage: %d CHANGELOG unit(s) are not cited by a claim and not listed as MINOR or NOT_ANALYZED: %s"
+                    % (len(missing), ", ".join("%s(line %d)" % (u, units[u]["first_line"]) for u in missing[:8])))
+    return errs
+
+
+def quality_flags(out, bundle):
+    """Non-blocking mechanical flags (heuristics): condition words without an applicability item, ja/en marker differences.
+    They go into the record and the Quality Gate reports them as REVIEW. They are not errors and not a quality verdict."""
+    idx = evidence_index(bundle)
+    _, reftext, refmeta = _check_references(out, bundle, bundle.get("prompt_version") == PROMPT_VERSION)
+    flags = []
+    applic = set()
+    for it in out["fields"]["applicability"]:
+        if it["kind"] in ("FACT", "INFERENCE"):
+            for r in it.get("evidence_refs") or []:
+                applic.add(idx.get(r, {}).get("unit_id") or r)
+                applic.update((refmeta.get(r) or {}).get("unit_ids") or [])
+    for f, items in out["fields"].items():
+        for i, it in enumerate(items):
+            where = "%s[%d]" % (f, i)
+            for code, d in Q.parity_flags(it["text"], it["kind"]):
+                flags.append({"code": code, "where": where, "detail": d})
+            if f in ("applicability", "unknowns") or it["kind"] != "FACT":
+                continue
+            for r in it.get("evidence_refs") or []:
+                text = idx.get(r, {}).get("text") or reftext.get(r) or ""
+                units = ([idx[r]["unit_id"]] if idx.get(r, {}).get("unit_id") else list((refmeta.get(r) or {}).get("unit_ids") or [])) or [r]
+                if Q.condition_words(text) and not any(u in applic for u in units):
+                    flags.append({"code": "CONDITION_WITHOUT_APPLICABILITY", "where": where,
+                                  "detail": "cited source line has condition words (%s) but no applicability item cites the same unit" %
+                                            ",".join(Q.condition_words(text)[:3])})
+                    break
+    return flags
 
 
 def _check_coverage(out, bundle):
@@ -493,6 +719,25 @@ def _coverage_record(out, bundle):
             "constraints": list(sec.get("constraints", []))}
 
 
+def _change_coverage_record(out, bundle, idx, refmeta):
+    """What happened to each CHANGELOG item unit. Counts, unit ids and the agent's short reasons. No CHANGELOG text."""
+    units = _units_of(bundle)
+    cov = covered_units(out, idx, refmeta)
+    listed = {}
+    for e in out.get("change_coverage") or []:
+        for u in e["unit_ids"]:
+            listed[u] = e["disposition"]
+    unanalyzed = {c["chunk_id"] for c in (out.get("coverage") or {}).get("chunks") or [] if c.get("status") == "UNANALYZED"}
+    skipped = [u for u, v in units.items() if v["chunk_id"] in unanalyzed]
+    unmapped = [u for u, v in units.items() if u not in cov and u not in listed and u not in skipped]
+    return {"units_total": len(units), "cited": len([u for u in units if u in cov]),
+            "minor": len([u for u, d in listed.items() if d == "MINOR" and u not in cov]),
+            "not_analyzed": len([u for u, d in listed.items() if d == "NOT_ANALYZED" and u not in cov]),
+            "in_unanalyzed_chunks": len(skipped), "unmapped_units": unmapped,
+            "dispositions": [{"unit_ids": list(e["unit_ids"]), "disposition": e["disposition"], "reason": e["reason"]}
+                             for e in out.get("change_coverage") or []]}
+
+
 def build_record_from_output(out, bundle, now):
     """Merge a VALIDATED output into a v2 record. Raises AgenticError if validation fails."""
     errs = validate_analysis_output(out, bundle)
@@ -501,6 +746,8 @@ def build_record_from_output(out, bundle, now):
     uid = bundle["update_id"]
     cand, seed = bundle["candidate"], bundle["record_seed"]
     ev_by_id = evidence_index(bundle)
+    strict = bundle.get("prompt_version") == PROMPT_VERSION
+    _, reftext, refmeta = _check_references(out, bundle, strict)
     refs = []
     for e in out["evidence"]:
         src = ev_by_id[e["ref_id"]]
@@ -511,6 +758,28 @@ def build_record_from_output(out, bundle, now):
                              ("source_content_sha256", "source_content_sha256")):
             if src.get(k_src) is not None:
                 ref[k_ref] = src[k_src]
+        if strict:
+            ref.update(reference_type=PIN.REF_QUOTE, source_kind=src["source_kind"], source_label=src["source_label"])
+            if src["source_kind"] == "GIT_FILE":
+                ref.update(repo=src["repo"], path=src["path"], source_commit_sha=src["commit_sha"], blob_sha=src["blob_sha"],
+                           line_start=src["file_line"], line_end=src["file_line"], unit_ids=[src["unit_id"]] if src.get("unit_id") else [],
+                           aws_terms=Q.aws_terms(src["text"]), condition_words=Q.condition_words(src["text"]))
+            else:
+                ref["retrieved_at"] = src["retrieved_at"]
+        refs.append(ref)
+    for r in out.get("references") or []:
+        m = refmeta[r["ref_id"]]
+        s_ = source_lines(bundle)[m["source"]]
+        sha = bundle["changelog_section"]["source_content_sha256"] if m["source"] == "changelog" else s_["meta"]["raw_sha256"]
+        ref = {"ref_id": r["ref_id"], "update_id": uid, "locator": "%s:L%d-L%d" % (m["path"], m["first_line"], m["last_line"]),
+               "url": PIN.permalink(s_["repo"], s_["commit_sha"], m["path"], m["first_line"], m["last_line"]),
+               "reference_type": PIN.REF_LINK, "source_kind": "GIT_FILE", "source_label": m["source"], "source_id": s_["meta"].get("source_id"),
+               "source_content_sha256": sha, "repo": s_["repo"], "path": m["path"], "source_commit_sha": s_["commit_sha"],
+               "blob_sha": s_["blob_sha"], "line_start": m["first_line"], "line_end": m["last_line"], "range_sha256": m["range_sha256"],
+               "unit_ids": m["unit_ids"], "aws_terms": Q.aws_terms(reftext[r["ref_id"]]),
+               "condition_words": Q.condition_words(reftext[r["ref_id"]])}
+        if (r.get("note") or "").strip():
+            ref["note"] = r["note"].strip()[:300]
         refs.append(ref)
     claims, sections = [], {}
     for f in FIELDS:
@@ -520,7 +789,7 @@ def build_record_from_output(out, bundle, now):
             cl = {"claim_id": cid, "kind": it["kind"], "text": it["text"], "evidence_refs": list(it.get("evidence_refs") or [])}
             if it.get("basis"):
                 cl["basis"] = it["basis"]
-            for k in ("classification", "contextual", "perspectives"):
+            for k in ("classification", "contextual", "perspectives", "unknown_reason", "checked_sources"):
                 if it.get(k):
                     cl[k] = copy.deepcopy(it[k])
             claims.append(cl)
@@ -528,7 +797,7 @@ def build_record_from_output(out, bundle, now):
     analysis = {"origin": ORIGIN, "ai_generated": True, "accuracy": "NOT_MEASURED", "fact_accuracy": FACT_ACCURACY,
                 "status": out["status"], "validated": True,
                 "model": {"name": out["model"]["name"], "produced_by": "kiro-agent"}, "prompt_version": out["model"]["prompt_version"],
-                "input_sha256": out["input_sha256"], "sections": sections,
+                "input_sha256": out["input_sha256"], "sections": sections, "rules_prompt_version": bundle["prompt_version"],
                 "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only."}
     rec = {
         "schema_version": "adp-update-record/v2", "package": bundle["package"], "update_id": uid, "product": bundle["product"],
@@ -547,6 +816,12 @@ def build_record_from_output(out, bundle, now):
     }
     if bundle["plan_decision"].get("decision") == "CONTENT_UPDATE":
         rec["supersedes_content_sha256"] = bundle["plan_decision"]["previous_content_sha256"]
+    if strict:
+        md = rec["source_metadata"]
+        md["provenance"] = {k: (bundle.get("provenance") or {}).get(k) for k in ("repository", "tag", "tag_commit_sha", "pin_status")}
+        md["source_labels"] = [c["label"] for c in bundle["source_catalog"]]
+        md["change_coverage"] = _change_coverage_record(out, bundle, ev_by_id, refmeta)
+        md["quality_flags"] = quality_flags(out, bundle)
     analysis["output_sha256"] = AN.analysis_digest(rec)
     return rec
 
@@ -586,9 +861,73 @@ def select_candidates(collection, plan, select=None, latest_stable=1):
 
 # ----------------------------------------------------------------------------------------------- prepare / ingest
 
+def resolve_pin(col, cand, cl, adapters, reg, cfg):
+    """Pin the CHANGELOG of one candidate to the commit of its tag. Returns {"commit_sha", "file", "problem", "files_source", "client"}.
+    Never raises for a read problem: an unpinned bundle simply has no CHANGELOG section (INSUFFICIENT_SOURCES)."""
+    commit = cand.commit_sha if cand.kind == "tag" else PIN.tag_commit(col, cand.version)
+    pin = {"commit_sha": commit, "tag": cand.version, "file": None, "problem": None, "files_source": None, "client": None}
+    if not commit:
+        pin["problem"] = "the tag of %s was not read from the tags source (no commit to pin)" % (cand.version or "?")
+        return pin
+    if cl is None:
+        pin["problem"] = "the CHANGELOG source was not collected"
+        return pin
+    src = reg.get(cl.source_id)
+    ad = adapters.get(cl.source_id)
+    if src["eligibility_status"] != "ELIGIBLE" or _forbidden(cl.source_id) or ad is None:
+        pin["problem"] = "the CHANGELOG source is not an eligible readable source"
+        return pin
+    pin.update(files_source=src, client=ad.client)
+    try:
+        pf = PIN.fetch_pinned_file(ad.client, src, cfg["repository"], cfg.get("changelog_file", "CHANGELOG.md"), commit,
+                                   cfg.get("supplement_path_prefixes", []))
+    except (A.AdapterError, PIN.PinError) as e:
+        pin["problem"] = "%s" % (getattr(e, "message_code", None) or str(e))[:80]
+        return pin
+    pin["file"] = pf
+    return pin
+
+
+def pinned_changelog_candidate(cl, pf):
+    """The CHANGELOG candidate as read at the pinned commit. Line numbers equal GitHub's; the url is the commit permalink."""
+    return dataclasses.replace(cl, text=pf.text, url=pf.url, content_sha256=sha256_text(normalize_text(pf.text)), raw_sha256=pf.raw_sha256,
+                               http_status=pf.http_status)
+
+
+def build_supplements(pin, parsed, now):
+    """Fetch the supplementary files that belong to this release (commit equals the release commit). Bounded count and bytes."""
+    out, total = [], 0
+    for path, commit, a, b in parsed:
+        if commit not in ("release", pin["commit_sha"]):
+            continue
+        if pin["file"] is None:
+            raise AgenticError("supplement %s: the release has no pinned commit" % path)
+        try:
+            pf = PIN.fetch_pinned_file(pin["client"], pin["files_source"], pin["file"].repo, path, pin["commit_sha"], pin.get("prefixes", []))
+            ent = PIN.build_supplement(pf, pin["files_source"]["source_id"], len(out) + 1, a, b)
+        except (A.AdapterError, PIN.PinError) as e:
+            raise AgenticError("supplement %s: %s" % (path, getattr(e, "message_code", None) or e))
+        total += ent["chars"]
+        if total > PIN.SUPPLEMENT_MAX_TOTAL_CHARS:
+            raise AgenticError("supplements exceed %d characters in total" % PIN.SUPPLEMENT_MAX_TOTAL_CHARS)
+        out.append(ent)
+    return out
+
+
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
-            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None):
-    """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model."""
+            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None):
+    """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model.
+    supplements: ["PATH@<40 hex commit or release>[:START-END]", ...] bounded extra primary sources (see pinning.py)."""
+    parsed = []
+    for a in supplements or []:
+        try:
+            parsed.append(PIN.parse_supplement(a))
+        except PIN.PinError as e:
+            raise AgenticError(str(e))
+    if len(parsed) > PIN.SUPPLEMENT_MAX_FILES:
+        raise AgenticError("at most %d --supplement files per run" % PIN.SUPPLEMENT_MAX_FILES)
+    if len({(p, c) for p, c, _, _ in parsed}) != len(parsed):
+        raise AgenticError("--supplement repeats a path")
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
@@ -609,9 +948,18 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
                    if m.candidate.kind == "file" and m.candidate.title == cfg.get("changelog_file", "CHANGELOG.md")), None)
         os.makedirs(os.path.join(out_dir, "analysis-input"), exist_ok=True)
         decisions = {d["update_id"]: d for d in plan["candidates"]}
+        used = set()
         for uid in chosen:
-            b = build_analysis_input(by_id[uid], decisions[uid], reg, col, now, cfg, quality, cl, synthetic, max_input_chars)
+            pin = resolve_pin(col, by_id[uid].candidate, cl, adapters, reg, cfg)
+            pin["prefixes"] = cfg.get("supplement_path_prefixes", [])
+            sup = build_supplements(pin, parsed, now)
+            used.update((e["path"], c) for e in sup for p, c, _, _ in parsed if p == e["path"])
+            cl_pinned = pinned_changelog_candidate(cl, pin["file"]) if pin["file"] is not None else None
+            b = build_analysis_input(by_id[uid], decisions[uid], reg, col, now, cfg, quality, cl_pinned, synthetic, max_input_chars,
+                                     pin=pin, supplements=sup)
             write_json(os.path.join(out_dir, "analysis-input", uid + ".json"), b)
+        if parsed and not used:
+            raise AgenticError("no --supplement matches the commit of a selected release (a supplement is read at the release's own commit)")
     finally:
         store.cleanup()
     write_json(os.path.join(out_dir, "plan.json"), plan)
@@ -651,8 +999,13 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
         if errs:
             results.append({"update_id": uid, "result": "REJECTED", "errors": errs[:20]})
             continue
-        records.append(build_record_from_output(out, bundle, now))
-        results.append({"update_id": uid, "result": "ACCEPTED", "errors": []})
+        rec = build_record_from_output(out, bundle, now)
+        records.append(rec)
+        res = {"update_id": uid, "result": "ACCEPTED", "errors": []}
+        flags = (rec["source_metadata"].get("quality_flags") or [])
+        if flags:
+            res["quality_flags"] = flags[:20]  # mechanical heuristics; the Gate reports them as REVIEW
+        results.append(res)
     accepted = {r["update_id"] for r in records}
     plan = narrow_plan(plan0, accepted, "AGENTIC_OUTPUT_NOT_ACCEPTED")
     run_dir = os.path.join(out_dir, "run")

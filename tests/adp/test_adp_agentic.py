@@ -51,6 +51,7 @@ def _out(bundle, **over):
     comp = _ref(bundle, "Compatibility") if found else "e1"
     quote = "Compatibility: breaking for scripts" if found else bundle["evidence_candidates"][0]["excerpt"]
     t = lambda en, ja: {"en": en, "ja": ja}  # noqa: E731
+    unk = {"unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["changelog" if found else "release-metadata"]}
     o = {
         "schema_version": AG.OUTPUT_SCHEMA, "update_id": bundle["update_id"], "input_sha256": AG.input_sha256(bundle),
         "status": "ANALYZED", "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": True,
@@ -60,17 +61,17 @@ def _out(bundle, **over):
         "fields": {
             "specific_changes": [{"kind": "FACT", "text": t("The section has a compatibility line.", "該当節に互換性に関する行があります。"),
                                   "evidence_refs": [comp]}],
-            "aws_developer_impact": [{"kind": "UNKNOWN", "classification": "UNKNOWN", "text": t("No AWS relation is shown in the excerpts.", "抜粋には AWS との関係は示されていません。")}],
-            "use_cases": [{"kind": "UNKNOWN", "text": t("Use cases are not stated.", "ユースケースは記載されていません。")}],
-            "how_to_use": [{"kind": "UNKNOWN", "text": t("Usage is not stated.", "使い方は記載されていません。")}],
+            "aws_developer_impact": [{"kind": "UNKNOWN", "classification": "UNKNOWN", **unk, "text": t("No AWS relation is shown in the excerpts.", "抜粋には AWS との関係は示されていません。")}],
+            "use_cases": [{"kind": "UNKNOWN", **unk, "text": t("Use cases are not stated.", "ユースケースは記載されていません。")}],
+            "how_to_use": [{"kind": "UNKNOWN", **unk, "text": t("Usage is not stated.", "使い方は記載されていません。")}],
             "applicability": [{"kind": "INFERENCE", "basis": "The line says breaking.",
                                "text": t("Script users should check before upgrading.", "スクリプト利用者はアップグレード前に確認すべきです。"),
                                "evidence_refs": [comp]}],
-            "constraints": [{"kind": "UNKNOWN", "text": t("Constraints are not stated.", "制約は記載されていません。")}],
+            "constraints": [{"kind": "UNKNOWN", **unk, "text": t("Constraints are not stated.", "制約は記載されていません。")}],
             "compatibility": [{"kind": "FACT", "text": t("The line mentions breaking changes for scripts.", "この行はスクリプト向けの破壊的変更に言及しています。"),
                                "evidence_refs": [comp]}],
-            "security_considerations": [{"kind": "UNKNOWN", "text": t("Security notes are not stated.", "セキュリティに関する記載はありません。")}],
-            "unknowns": [{"kind": "UNKNOWN", "text": t("The behavior change itself is not described.", "変更された動作そのものは記載されていません。")}],
+            "security_considerations": [{"kind": "UNKNOWN", **unk, "text": t("Security notes are not stated.", "セキュリティに関する記載はありません。")}],
+            "unknowns": [{"kind": "UNKNOWN", **unk, "text": t("The behavior change itself is not described.", "変更された動作そのものは記載されていません。")}],
         },
         "sources": ["syn-rel", "syn-files"],
     }
@@ -78,8 +79,17 @@ def _out(bundle, **over):
         o["coverage"] = {"chunks": [{"chunk_id": c["chunk_id"], "status": "ANALYZED"} for c in bundle["changelog_section"]["chunks"]]}
         if len(o["coverage"]["chunks"]) > 1:
             o["coverage"]["integration"] = {"performed": True, "chunks": [c["chunk_id"] for c in o["coverage"]["chunks"]]}
+        rest = [u for u in AG._units_of(bundle) if u != AG.evidence_index(bundle)[comp]["unit_id"]]
+        if rest:
+            o["change_coverage"] = [{"unit_ids": rest, "disposition": "MINOR", "reason": t("Not relevant here.", "ここでは関係がありません。")}]
     o.update(over)
     return o
+
+
+def _minor_rest(bundle, cited_ref):
+    """change_coverage that lists every item unit except the one of cited_ref as MINOR (test helper)."""
+    rest = [u for u in AG._units_of(bundle) if u != AG.evidence_index(bundle)[cited_ref]["unit_id"]]
+    return [{"unit_ids": rest, "disposition": "MINOR", "reason": {"en": "Not relevant here.", "ja": "ここでは関係がありません。"}}]
 
 
 def _errs(bundle, **over):
@@ -341,7 +351,7 @@ def test_direct_impact_needs_aws_quote(tmp_path):
     _, _, _, b = _prepare(tmp_path)
     item = {"kind": "FACT", "classification": "DIRECT_IMPACT", "evidence_refs": [_ref(b, "Compatibility")],
             "text": _loc("Scripts change.", "スクリプトに変更があります。")}
-    assert any("DIRECT_IMPACT needs an evidence quote" in e for e in AG.validate_analysis_output(_with_impact(b, item), b))
+    assert any("DIRECT_IMPACT needs a cited quote" in e for e in AG.validate_analysis_output(_with_impact(b, item), b))
 
 
 @pytest.mark.parametrize("drop", ["reasoning", "assumed_aws_context", "applicability_conditions", "unverified_items"])
@@ -508,6 +518,7 @@ def test_coverage_required_and_omitted_chunk_rejected(tmp_path, monkeypatch):
         for f in ("specific_changes", "compatibility"):
             o["fields"][f][0]["evidence_refs"] = [ref]
         o["fields"]["applicability"][0]["evidence_refs"] = [ref]
+        o["change_coverage"] = _minor_rest(b, ref)
         return o
 
     assert AG.validate_analysis_output(mk(), b) == []
@@ -537,6 +548,7 @@ def test_record_keeps_coverage_ranges_without_changelog_text(tmp_path, monkeypat
     o = _out(b, evidence=[{"ref_id": ref, "quote": AG.evidence_index(b)[ref]["text"][:60]}])
     for f in ("specific_changes", "compatibility", "applicability"):
         o["fields"][f][0]["evidence_refs"] = [ref]
+    o["change_coverage"] = _minor_rest(b, ref)
     rec = AG.build_record_from_output(o, b, NOW)
     cov = rec["source_metadata"]["changelog_coverage"]
     assert cov["split"] is True and cov["section_range"] and cov["integration_performed"] and cov["chunks"]

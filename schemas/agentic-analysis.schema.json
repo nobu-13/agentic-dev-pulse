@@ -46,6 +46,35 @@
       }
     },
     "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "references": {
+      "type": "array",
+      "description": "Reference links (prompt v3): a permalink to a commit-pinned path and line range. Accepted only if the range was fetched into the bundle and range_sha256 matches (else REF_UNVERIFIED).",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "source", "first_line", "last_line", "range_sha256"],
+        "properties": {
+          "ref_id": { "type": "string", "pattern": "^r[0-9]+$" },
+          "source": { "type": "string", "minLength": 1 },
+          "first_line": { "type": "integer", "minimum": 1 },
+          "last_line": { "type": "integer", "minimum": 1 },
+          "range_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "note": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "change_coverage": {
+      "type": "array",
+      "description": "Prompt v3: CHANGELOG item units that no claim cites. Every unit is cited by a claim or listed here as MINOR or NOT_ANALYZED with a reason.",
+      "items": {
+        "type": "object",
+        "required": ["unit_ids", "disposition", "reason"],
+        "properties": {
+          "unit_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "disposition": { "enum": ["MINOR", "NOT_ANALYZED"] },
+          "reason": { "$ref": "#/definitions/localized" }
+        }
+      }
+    },
     "coverage": {
       "type": "object",
       "required": ["chunks"],
@@ -86,6 +115,8 @@
           "text": { "$ref": "#/definitions/localized" },
           "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "basis": { "type": "string" },
+          "unknown_reason": { "type": "string" },
+          "checked_sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "classification": { "enum": ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] },
           "perspectives": {
             "type": "array",

@@ -4,6 +4,7 @@ A package config names its sources (all must exist in the Source Registry under 
 policy and the Quality Gate config. It cannot enable anything: only sources.json enables a source.
 """
 import os
+import re
 
 from . import division as DV
 from . import gate as G
@@ -51,6 +52,9 @@ def validate_package(cfg, quality, reg, dir_name=None):
     for s in reg.sources(pid):
         if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS) and s["enabled"]:
             errs.append(("OFFICIAL_SITE_ENABLED", s["source_id"]))
+    for pre in cfg.get("supplement_path_prefixes", []):
+        if not (isinstance(pre, str) and pre.endswith("/") and re.match(r"^[A-Za-z0-9._/-]+$", pre) and ".." not in pre and not pre.startswith("/")):
+            errs.append(("SUPPLEMENT_PREFIX", "must be a relative directory path ending in /: %s" % str(pre)[:40]))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):

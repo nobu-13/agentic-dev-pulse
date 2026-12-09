@@ -91,6 +91,8 @@
         "text": { "$ref": "#/definitions/localized" },
         "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "basis": { "type": "string" },
+        "unknown_reason": { "type": "string" },
+        "checked_sources": { "type": "array", "items": { "type": "string" } },
         "classification": { "enum": ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] },
         "perspectives": { "type": "array", "items": { "type": "string" } },
         "contextual": { "type": "object" },
@@ -116,7 +118,21 @@
         "update_id": { "$ref": "#/definitions/update_id" },
         "locator": { "type": "string", "minLength": 1 },
         "excerpt": { "type": "string", "minLength": 1 },
-        "url": { "type": "string" }
+        "url": { "type": "string" },
+        "reference_type": { "type": "string", "enum": ["QUOTE", "LINK"] },
+        "source_kind": { "type": "string", "enum": ["GIT_FILE", "TAG_META", "RELEASE_META", "WEB"] },
+        "source_label": { "type": "string" },
+        "repo": { "type": "string" },
+        "path": { "type": "string" },
+        "source_commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "line_start": { "type": "integer", "minimum": 1 },
+        "line_end": { "type": "integer", "minimum": 1 },
+        "range_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "unit_ids": { "type": "array", "items": { "type": "string" } },
+        "aws_terms": { "type": "array", "items": { "type": "string" } },
+        "condition_words": { "type": "array", "items": { "type": "string" } },
+        "retrieved_at": { "type": "string" }
       }
     },
     "source_reference": {
@@ -130,7 +146,11 @@
         "http_status": { "type": ["integer", "null"] },
         "raw_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
         "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "origin": { "type": "string", "enum": ["AUTO", "MANUAL"] }
+        "origin": { "type": "string", "enum": ["AUTO", "MANUAL"] },
+        "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "path": { "type": "string" },
+        "tag_commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
       }
     },
     "failure": {

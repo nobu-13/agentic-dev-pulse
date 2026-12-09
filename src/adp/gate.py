@@ -11,6 +11,7 @@ import tempfile
 
 from . import analysis as AN
 from . import plan as P
+from . import quality as Q
 from . import record as Rec
 from . import registry as R
 from .util import branch_name, read_json
@@ -30,12 +31,15 @@ DEFAULT_SEVERITY = {
     "dedupe.claim_key": REVIEW, "stability.hash": BLOCK, "review.flagged_claims": REVIEW,
     "review.unknown_status": REVIEW, "review.unknowns": REVIEW,
     "policy.release_status": BLOCK, "analysis.agentic": BLOCK,
+    # Prompt v3 records (mechanical checks only; they do not show that an analysis is right, see quality.py)
+    "evidence.pinning": BLOCK, "analysis.unknown_reason": BLOCK, "analysis.aws_impact": BLOCK,
+    "quality.change_coverage": REVIEW, "quality.conditions": REVIEW, "quality.certainty_parity": REVIEW,
 }
 # Safety checks that configuration may not weaken.
 LOCKED_BLOCK = {k for k in DEFAULT_SEVERITY if k.split(".")[0] in ("schema", "raw_text", "permission", "path", "quote")} | {
     "completeness.failed", "completeness.claimed", "coverage.plan", "coverage.hash", "evidence.fact",
     "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash",
-    "policy.release_status", "analysis.agentic"}
+    "policy.release_status", "analysis.agentic", "evidence.pinning", "analysis.unknown_reason", "analysis.aws_impact"}
 DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED"}
 
 HTML_RE = re.compile(r"<!doctype\s+html|<\s*(html|head|body|script|style|div|iframe|table)\b", re.I)
@@ -264,6 +268,7 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
             if len(e.get("excerpt", "")) > pol_limit:
                 res.fail("quote.limit", "excerpt %s exceeds %d chars" % (e["ref_id"][:40], pol_limit), uid)
         _analysis_origin(res, rec, uid)
+        _strict_quality(res, rec, uid)
         # ja/en parity
         _parity(res, rec, uid)
         if rec["flagged_claims"]:
@@ -330,6 +335,21 @@ def _analysis_origin(res, rec, uid):
         res.fail("analysis.agentic", why, uid)
     else:
         res.ok("analysis.agentic", uid)
+
+
+def _strict_quality(res, rec, uid):
+    """Mechanical checks of records analyzed under prompt v3 (rules_prompt_version stamped by the merge). Older records are not
+    judged here. REVIEW checks only report; none of these checks says the analysis is correct or complete."""
+    if not Q.is_strict_record(rec):
+        return
+    for cid, probs in (("evidence.pinning", Q.pin_problems(rec)), ("analysis.unknown_reason", Q.unknown_record_problems(rec)),
+                       ("analysis.aws_impact", Q.aws_record_problems(rec)), ("quality.change_coverage", Q.coverage_record_problems(rec)),
+                       ("quality.conditions", Q.condition_record_flags(rec)),
+                       ("quality.certainty_parity", Q.parity_record_flags(rec))):
+        if probs:
+            res.fail(cid, "; ".join(probs[:3]) + (" (+%d)" % (len(probs) - 3) if len(probs) > 3 else ""), uid)
+        else:
+            res.ok(cid, uid)
 
 
 def _parity(res, rec, uid):
