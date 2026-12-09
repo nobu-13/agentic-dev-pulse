@@ -8,12 +8,14 @@ import re
 
 from . import division as DV
 from . import gate as G
+from . import pinning as PIN
 from . import plan as P
 from .util import REPO_ROOT, read_json
 
 PACKAGES_DIR = REPO_ROOT / "packages"
 OFFICIAL_SITE_HOSTS = ("kiro.dev",)
 DEFAULT_PRERELEASE_POLICY = "EXCLUDE_MVP"
+SUPPLEMENT_EXTENSIONS = (".md", ".ts")  # exact supplement_paths only; the file type is not a license to widen a prefix
 
 
 class PackageError(ValueError):
@@ -57,8 +59,12 @@ def validate_package(cfg, quality, reg, dir_name=None):
             errs.append(("SUPPLEMENT_PREFIX", "must be a relative directory path ending in /: %s" % str(pre)[:40]))
     for pth in cfg.get("supplement_paths", []):
         if not (isinstance(pth, str) and not pth.endswith("/") and re.match(r"^[A-Za-z0-9._/-]+$", pth) and ".." not in pth
-                and not pth.startswith("/") and pth.lower().endswith(".md")):
-            errs.append(("SUPPLEMENT_PATH", "must be an exact relative markdown file path (no prefix, no trailing /): %s" % str(pth)[:60]))
+                and not pth.startswith("/") and pth.lower().endswith(SUPPLEMENT_EXTENSIONS)):
+            errs.append(("SUPPLEMENT_PATH", "must be an exact relative .md or .ts file path (no prefix, no trailing /): %s" % str(pth)[:60]))
+    if "supplement_max_files" in cfg:
+        n = cfg["supplement_max_files"]
+        if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= PIN.SUPPLEMENT_MAX_FILES_CEILING:
+            errs.append(("SUPPLEMENT_MAX_FILES", "integer from 1 to %d required" % PIN.SUPPLEMENT_MAX_FILES_CEILING))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):

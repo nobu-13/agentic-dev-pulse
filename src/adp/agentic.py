@@ -48,6 +48,7 @@ COVERAGE_STATUSES = ("ANALYZED", "UNANALYZED")
 IMPACT_CLASSES = ("DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN")
 PERSPECTIVES = ("IAC", "CLOUDFORMATION_CDK", "CI_CD", "HUMAN_GATE", "PARALLEL_AGENTS", "SECURITY", "DEVELOPER_EXPERIENCE",
                 "TESTING", "REPRODUCIBILITY", "OPS_AUTOMATION")
+QUICK_SUMMARY_RANGE = (5, 8)  # recommended item count of the optional Layer 1; a soft flag, never an error
 CONTEXTUAL_KEYS = ("reasoning", "assumed_aws_context", "applicability_conditions", "unverified_items")
 # Wording that claims the analysis was checked in an AWS environment. A negated mention ("not verified in AWS") is allowed.
 VERIFIED_EN = re.compile(r"\b(verified|tested|validated|confirmed|ran|run|deployed|works?|worked)\b[^.]{0,40}\b(in|on|with|against)\b[^.]{0,30}\bAWS\b"
@@ -374,6 +375,8 @@ def validate_analysis_output(out, bundle):
         if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") != "PINNED":
             errs.append("bundle: a CHANGELOG section without a commit pin cannot be analyzed")
     pairs = [("summary", out["summary"])]
+    errs += _check_quick_summary(out)
+    pairs += [("quick_summary[%d]" % i, q["text"]) for i, q in enumerate(out.get("quick_summary") or [])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
     found = bundle["changelog_section"]["found"]
     if not found and not insufficient:
@@ -426,6 +429,32 @@ def validate_analysis_output(out, bundle):
             errs.append("%s: ja equals en" % n)
         if len(ja) >= 10 and not CJK_RE.search(ja):
             errs.append("%s: ja text has no Japanese characters" % n)
+    return errs
+
+
+def claim_ids_of(out):
+    """claim_id -> kind, with the ids that build_record_from_output assigns (field name with '-', then -N from 1)."""
+    return {"%s-%d" % (f.replace("_", "-"), i): it["kind"] for f in FIELDS for i, it in enumerate(out["fields"][f], 1)}
+
+
+def _check_quick_summary(out):
+    """Layer 1 (optional). Every item names existing items of fields; the label of a summary item cannot be stronger than what
+    it points at (a FACT summary needs FACT items only; an UNKNOWN summary UNKNOWN items only). The count is not checked here."""
+    qs = out.get("quick_summary")
+    if not qs:
+        return []
+    if out["status"] == "INSUFFICIENT_SOURCES":
+        return ["quick_summary: must be empty when status is INSUFFICIENT_SOURCES"]
+    known, errs = claim_ids_of(out), []
+    for i, q in enumerate(qs):
+        for cid in q["claim_ids"]:
+            if cid not in known:
+                errs.append("quick_summary[%d]: claim id %s does not name an item of fields" % (i, cid[:40]))
+        kinds = {known[c] for c in q["claim_ids"] if c in known}
+        if q["kind"] == "FACT" and kinds - {"FACT"}:
+            errs.append("quick_summary[%d]: a FACT summary item may point at FACT items only (use INFERENCE)" % i)
+        if q["kind"] == "UNKNOWN" and kinds - {"UNKNOWN"}:
+            errs.append("quick_summary[%d]: an UNKNOWN summary item may point at UNKNOWN items only" % i)
     return errs
 
 
@@ -659,6 +688,13 @@ def quality_flags(out, bundle):
                                   "detail": "cited source line has condition words (%s) but no applicability item cites the same unit" %
                                             ",".join(Q.condition_words(text)[:3])})
                     break
+    qs = out.get("quick_summary") or []
+    for i, q in enumerate(qs):
+        for code, d in Q.parity_flags(q["text"], q["kind"]):
+            flags.append({"code": code, "where": "quick_summary[%d]" % i, "detail": d})
+    if qs and not QUICK_SUMMARY_RANGE[0] <= len(qs) <= QUICK_SUMMARY_RANGE[1]:
+        flags.append({"code": "QUICK_SUMMARY_COUNT", "where": "quick_summary",
+                      "detail": "%d items; 5 to 8 are recommended (informational, not a defect)" % len(qs)})
     return flags
 
 
@@ -789,7 +825,7 @@ def build_record_from_output(out, bundle, now):
             cl = {"claim_id": cid, "kind": it["kind"], "text": it["text"], "evidence_refs": list(it.get("evidence_refs") or [])}
             if it.get("basis"):
                 cl["basis"] = it["basis"]
-            for k in ("classification", "contextual", "perspectives", "unknown_reason", "checked_sources"):
+            for k in ("classification", "contextual", "perspectives", "unknown_reason", "checked_sources", "scope"):
                 if it.get(k):
                     cl[k] = copy.deepcopy(it[k])
             claims.append(cl)
@@ -822,6 +858,9 @@ def build_record_from_output(out, bundle, now):
         md["source_labels"] = [c["label"] for c in bundle["source_catalog"]]
         md["change_coverage"] = _change_coverage_record(out, bundle, ev_by_id, refmeta)
         md["quality_flags"] = quality_flags(out, bundle)
+    if out.get("quick_summary"):
+        analysis["quick_summary"] = [{k: copy.deepcopy(q[k]) for k in ("kind", "text", "claim_ids", "action_needed") if q.get(k)}
+                                     for q in out["quick_summary"]]
     analysis["output_sha256"] = AN.analysis_digest(rec)
     return rec
 
@@ -925,8 +964,12 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
             parsed.append(PIN.parse_supplement(a))
         except PIN.PinError as e:
             raise AgenticError(str(e))
-    if len(parsed) > PIN.SUPPLEMENT_MAX_FILES:
-        raise AgenticError("at most %d --supplement files per run" % PIN.SUPPLEMENT_MAX_FILES)
+    try:
+        limit = PIN.supplement_file_limit(cfg)
+    except PIN.PinError as e:
+        raise AgenticError(str(e))
+    if len(parsed) > limit:
+        raise AgenticError("at most %d --supplement files per run for package %s" % (limit, cfg.get("id")))
     if len({(p, c) for p, c, _, _ in parsed}) != len(parsed):
         raise AgenticError("--supplement repeats a path")
     pid = cfg["id"]

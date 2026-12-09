@@ -1,4 +1,4 @@
-import type { AnalysisState, Claim, ContextualImpact, Detail, Lang, Localized, ViewItem } from "./types";
+import type { AnalysisState, Claim, QuickSummaryItem, ContextualImpact, Detail, Lang, Localized, ViewItem } from "./types";
 import { SECTION_FIELDS } from "./validate";
 
 const STATES: AnalysisState[] = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
@@ -27,6 +27,11 @@ export function agenticSections(detail: Detail): AgenticSection[] {
     field,
     claims: (sections[field] ?? []).map((id) => byId.get(id)).filter((c): c is Claim => !!c),
   }));
+}
+
+/** Layer 1 items of an analyzed record, or an empty list (older records, template records). */
+export function quickSummary(detail: Detail): QuickSummaryItem[] {
+  return detail.labels.analysis.sections ? detail.labels.analysis.quick_summary ?? [] : [];
 }
 
 export function awsImpactStated(detail: Detail): boolean {

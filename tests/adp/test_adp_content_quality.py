@@ -165,7 +165,7 @@ def test_package_validation_of_supplement_paths_and_real_aidlc_config():
     from adp.registry import Registry
     reg = Registry.load()
     cfg, gate_cfg = load_package("aidlc", reg)
-    assert cfg["supplement_paths"] == ["core/scopes/aidlc-infra.md", "core/aidlc-common/stages/operation/environment-provisioning.md"]
+    assert cfg["supplement_paths"][:2] == ["core/scopes/aidlc-infra.md", "core/aidlc-common/stages/operation/environment-provisioning.md"]
     assert "core/" not in cfg["supplement_path_prefixes"]
     for bad in (["core/"], ["core/scopes/../x.md"], ["/core/x.md"], ["core/x.sh"]):
         errs = validate_package(dict(cfg, supplement_paths=bad), gate_cfg, reg, "aidlc")

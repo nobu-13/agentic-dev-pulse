@@ -62,6 +62,19 @@ export interface Claim {
   classification?: ImpactClass;
   perspectives?: string[];
   contextual?: ContextualImpact;
+  /** Optional. EXISTING_CONTEXT marks pre-existing behavior given as context, not a change in this version. */
+  scope?: ClaimScope;
+}
+
+export type ClaimScope = "CHANGED_IN_VERSION" | "EXISTING_CONTEXT";
+export type ActionNeeded = "REQUIRED" | "RECOMMENDED" | "NONE";
+
+/** Layer 1 item: a short statement that points at claims of the technical sections. Optional; old records have none. */
+export interface QuickSummaryItem {
+  kind: "FACT" | "INFERENCE" | "UNKNOWN";
+  text: Localized;
+  claim_ids: string[];
+  action_needed?: ActionNeeded;
 }
 
 export type ImpactClass = "DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN";
@@ -123,6 +136,8 @@ export interface AnalysisLabel {
   prompt_version?: string;
   /** Field name to claim ids, written by the agentic merge. Absent for template records. */
   sections?: Record<string, string[]>;
+  /** Layer 1, written by the agentic merge when the analysis has one. Absent for older records. */
+  quick_summary?: QuickSummaryItem[];
 }
 
 export type AnalysisState = "ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED";

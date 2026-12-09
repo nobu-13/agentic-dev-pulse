@@ -203,3 +203,53 @@ describe("evidence pinned to a commit", () => {
     expect(html).toContain("Reference link (no quotation)");
   });
 });
+
+describe("Layer 1 quick summary and the scope marker (optional fields)", () => {
+  const TMP = path.join(SITE_ROOT, "dist-test", "quick-data");
+  const loc = (en: string, ja: string) => ({ en, ja });
+  const makeData = () => {
+    fs.rmSync(TMP, { recursive: true, force: true });
+    fs.cpSync(PREVIEW, TMP, { recursive: true });
+    const f = path.join(TMP, "updates", ID + ".json");
+    const d = readJson(f);
+    const first = d.labels.analysis.sections.specific_changes[0];
+    d.labels.analysis.quick_summary = [
+      { kind: "FACT", text: loc("Fixture point for the quick summary.", "クイックサマリーの試験用の要点。"), claim_ids: [first], action_needed: "RECOMMENDED" },
+    ];
+    d.record.claims.find((c: any) => c.claim_id === first).scope = "EXISTING_CONTEXT";
+    fs.writeFileSync(f, JSON.stringify(d));
+    return { d, first, item: readJson(path.join(TMP, "index.json")).items.find((i: any) => i.update_id === ID) };
+  };
+  it("validates, and rejects a dangling claim id or a bad action", () => {
+    const { d, item } = makeData();
+    expect(validateDetail(d, item)).toEqual([]);
+    const bad = JSON.parse(JSON.stringify(d));
+    bad.labels.analysis.quick_summary[0].claim_ids = ["nope-9"];
+    expect(validateDetail(bad, item).join()).toMatch(/quick_summary\[0\]: unknown claim "nope-9"/);
+    bad.labels.analysis.quick_summary[0] = { ...d.labels.analysis.quick_summary[0], action_needed: "MAYBE" };
+    expect(validateDetail(bad, item).join()).toMatch(/action_needed: invalid/);
+  });
+  it("renders Layer 1 first with links to the items, in en and ja, and marks existing behavior", () => {
+    const { first } = makeData();
+    const r = build("agentic-quick", { data: TMP, base: "/" });
+    expect(r.status, r.log).toBe(0);
+    const en = read(r.out, `updates/${ID}/index.html`);
+    expect(en).toContain('data-layer="quick-summary"');
+    expect(en).toContain("Fixture point for the quick summary.");
+    expect(en).toContain("Check recommended");
+    expect(en).toContain(`href="#claim-${first}"`);
+    expect(en).toContain(`id="claim-${first}"`);
+    expect(en).toContain('data-scope="EXISTING_CONTEXT"');
+    expect(en.indexOf('data-layer="quick-summary"')).toBeLessThan(en.indexOf('data-section="specific_changes"'));
+    const ja = read(r.out, `ja/updates/${ID}/index.html`);
+    expect(ja).toContain("クイックサマリー");
+    expect(ja).toContain("クイックサマリーの試験用の要点。");
+    expect(ja).toContain("確認を推奨");
+  });
+  it("leaves older records (no quick_summary, no scope) without a Layer 1 block", () => {
+    const html = read(out.out, `updates/${ID}/index.html`);
+    expect(html).not.toContain('data-layer="quick-summary"');
+    expect(html).not.toContain("data-scope");
+    expect(html).toContain("data-layer=\"detail-note\"");
+  });
+});

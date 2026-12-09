@@ -5,7 +5,7 @@ import Giscus from "../components/Giscus.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { contextualOf, agenticSections, analysisState, modelName, relatedItems } from "../lib/analysis";
+import { contextualOf, agenticSections, analysisState, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import type { Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -29,6 +29,7 @@ const aiText = ai === true ? d.detail.aiYes : ai === false ? d.detail.aiNo : d.d
 const state = analysisState(detail);
 const sections = agenticSections(detail);
 const agentic = sections.length > 0;
+const quick = quickSummary(detail);
 const related = relatedItems(getSiteData().items, id);
 const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is string => !!c);
 ---
@@ -66,6 +67,21 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
 
   {agentic ? (
     <>
+      {quick.length > 0 && (
+        <section id="quick-summary" aria-labelledby="quick-h" data-layer="quick-summary">
+          <h2 id="quick-h">{d.agentic.layer.quickTitle}</h2>
+          <p class="meta">{d.agentic.layer.quickHelp}</p>
+          <ul class="claims">
+            {quick.map((q) => (
+              <li class={`claim claim-${q.kind.toLowerCase()}`} data-kind={q.kind}>
+                <p><span class={`kind kind-${q.kind.toLowerCase()}`}>{d.agentic.kind[q.kind]}</span> {q.text[lang]}</p>
+                {q.action_needed && <p class="meta" data-action={q.action_needed}>{d.agentic.layer.action[q.action_needed]}</p>}
+                <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{cid}</a></>)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <nav aria-label={d.agentic.sections} class="section-nav">
         <ul>{sections.map((sec) => <li><a href={`#sec-${sec.field}`}>{d.agentic.section[sec.field]}</a></li>)}</ul>
       </nav>
@@ -74,14 +90,16 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
           <li><span class={`kind kind-${k.toLowerCase()}`}>{d.agentic.kind[k]}</span> {d.agentic.kindHelp[k]}</li>
         ))}
       </ul>
+      <p class="meta" data-layer="detail-note">{d.agentic.layer.detailNote}</p>
       {sections.map((sec) => (
         <section id={`sec-${sec.field}`} aria-labelledby={`h-${sec.field}`} data-section={sec.field}>
           <h2 id={`h-${sec.field}`}>{d.agentic.section[sec.field]}</h2>
           {sec.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
             <ul class="claims">
               {sec.claims.map((c) => (
-                <li class={`claim claim-${c.kind.toLowerCase()}`} data-kind={c.kind}>
+                <li id={`claim-${c.claim_id}`} class={`claim claim-${c.kind.toLowerCase()}`} data-kind={c.kind}>
                   <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> {c.text[lang]}</p>
+                  {c.scope === "EXISTING_CONTEXT" && <p class="meta" data-scope="EXISTING_CONTEXT">{d.agentic.scope.EXISTING_CONTEXT}</p>}
                   {c.classification && (
                     <p data-impact={c.classification}><strong>{d.agentic.impact[c.classification]}</strong>. <span class="meta">{d.agentic.impactHelp[c.classification]}</span></p>
                   )}

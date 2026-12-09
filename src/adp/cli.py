@@ -59,11 +59,11 @@ def main(argv=None):
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
     pr.add_argument("--supplement", action="append", default=None, metavar="PATH@COMMIT[:START-END]",
-                    help="bounded supplementary primary source (repeatable, at most %d files, %d chars each, %d in total): a file of the "
+                    help="bounded supplementary primary source (repeatable, at most the package's supplement_max_files, default %d, hard ceiling %d; %d chars each, %d in total): a file of the "
                     "eligible repository read with ?ref=<commit>. COMMIT is a full 40-hex SHA or 'release' (the analyzed release's own "
                     "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
                     "git-files source and the package's supplement_path_prefixes and exact supplement_paths" % (
-                        PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
+                        PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILES_CEILING, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -86,6 +86,13 @@ def main(argv=None):
     vr.add_argument("--pin", action="append", default=None, metavar="UPDATE_ID=COMMIT", help="40-hex commit of the release when the record does not carry one")
     vr.add_argument("--files-dir", default=None, help="offline: read <DIR>/<commit>/<path> instead of the GitHub contents API")
     vr.add_argument("--out", default=None, help="write the JSON report here")
+    sz = sub.add_parser("analysis-size", help="metric only: body characters of an analysis-output file per language, the ratio to the "
+                        "analyzed CHANGELOG section and a repetition heuristic. Never a Gate finding or a publication condition")
+    sz.add_argument("--package", required=True)
+    sz.add_argument("--output", required=True, help="analysis-output/<update_id>.json")
+    sz.add_argument("--bundle", default=None, help="the matching analysis-input/<update_id>.json (CHANGELOG characters are read from it)")
+    sz.add_argument("--changelog-chars", type=int, default=None, help="characters of the analyzed CHANGELOG section (instead of --bundle)")
+    sz.add_argument("--out", default=None, help="also write the JSON report here")
     pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
@@ -106,6 +113,8 @@ def main(argv=None):
         return 2 if probs else 0
     if a.cmd == "verify-refs":
         return _verify_refs(a)
+    if a.cmd == "analysis-size":
+        return _analysis_size(a)
     if a.cmd == "publish-check":
         # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
         allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"
@@ -229,6 +238,31 @@ def _deliver(a, now):
             r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")))
     print("package=%s mode=%s delivery=%s gate=%s results=%d" % (a.package, res["mode"], res["overall"], res["gate_verdict"], len(res["results"])))
     return res["exit_code"]
+
+
+def _analysis_size(a):
+    """Exit 0 always when the report could be produced (it is a metric), 2 when an input cannot be read."""
+    from . import quality as Q
+    try:
+        load_package(a.package, Registry.load(now=utc_now()))
+        out = read_json(a.output)
+        chars = a.changelog_chars
+        if chars is None and a.bundle:
+            chars = Q.bundle_changelog_chars(read_json(a.bundle))
+    except Exception as e:  # unreadable input, unknown package: report and stop
+        print("analysis-size: %s" % str(e)[:120], file=sys.stderr)
+        return 2
+    rep = Q.analysis_size(out, chars)
+    rep["package"] = a.package
+    if a.out:
+        write_json(a.out, rep)
+    for lang in ("ja", "en"):
+        e = rep["languages"][lang]
+        print("analysis-size %s body_chars=%d changelog_chars=%s ratio=%s guideline=%s layers=%s repeated=%d near_dup=%d" % (
+            lang, e["body_chars"], chars, e.get("ratio", "-"), e.get("guideline_position", "-"), json.dumps(e["by_layer"], sort_keys=True),
+            rep["repetition"][lang]["exact_repeated_sentences"], rep["repetition"][lang]["near_duplicate_sentences"]))
+    print("analysis-size metric_only=true (an indicator, not a publication condition)")
+    return 0
 
 
 def _verify_refs(a):

@@ -73,6 +73,23 @@ function sectionErrors(sections: unknown, claims: unknown, id: string): string[]
   return errs;
 }
 
+/** Optional Layer 1. Every claim id must name an existing claim and every item needs ja and en text. */
+function quickSummaryErrors(qs: unknown, claims: unknown, id: string): string[] {
+  if (qs === undefined) return [];
+  if (!Array.isArray(qs)) return [`${id}.labels.analysis.quick_summary: must be an array`];
+  const known = new Set(Array.isArray(claims) ? claims.map((c) => (isObj(c) ? c.claim_id : undefined)) : []);
+  const errs: string[] = [];
+  qs.forEach((q, i) => {
+    const w = `${id}.labels.analysis.quick_summary[${i}]`;
+    if (!isObj(q) || !isObj(q.text) || !isStr(q.text.en) || !isStr(q.text.ja)) errs.push(`${w}: needs text.en and text.ja`);
+    else if (!["FACT", "INFERENCE", "UNKNOWN"].includes(q.kind as string)) errs.push(`${w}.kind: invalid`);
+    else if (!Array.isArray(q.claim_ids) || q.claim_ids.length === 0) errs.push(`${w}.claim_ids: must be a non-empty array`);
+    else for (const c of q.claim_ids) if (!known.has(c)) errs.push(`${w}: unknown claim ${JSON.stringify(c)}`);
+    if (isObj(q) && q.action_needed !== undefined && !["REQUIRED", "RECOMMENDED", "NONE"].includes(q.action_needed as string)) errs.push(`${w}.action_needed: invalid`);
+  });
+  return errs;
+}
+
 /** Returns problems for a detail file. Empty means usable for the given index item. */
 export function validateDetail(raw: unknown, item: IndexItem): string[] {
   const id = item.update_id;
@@ -115,6 +132,7 @@ export function validateDetail(raw: unknown, item: IndexItem): string[] {
       errs.push(`${id}.labels.analysis: needs origin and accuracy`);
     } else {
       errs.push(...sectionErrors(labels.analysis.sections, rec.claims, id));
+      errs.push(...quickSummaryErrors(labels.analysis.quick_summary, rec.claims, id));
     }
     if (labels.analysis_state !== undefined && !STATES.includes(labels.analysis_state as string)) {
       errs.push(`${id}.labels.analysis_state: invalid`);

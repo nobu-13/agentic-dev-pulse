@@ -15,7 +15,8 @@ from .util import sha256_text
 
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 PATH_RE = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
-SUPPLEMENT_MAX_FILES = 3          # supplementary files per bundle
+SUPPLEMENT_MAX_FILES = 3          # default of supplementary files per bundle (a package may set supplement_max_files)
+SUPPLEMENT_MAX_FILES_CEILING = 5  # hard ceiling: no package config may raise the count above this
 SUPPLEMENT_MAX_FILE_CHARS = 20000  # characters read from one supplementary file (whole lines)
 SUPPLEMENT_MAX_TOTAL_CHARS = 40000
 SOURCE_KINDS = ("GIT_FILE", "TAG_META", "RELEASE_META", "WEB")  # WEB: non-git (url + retrieved_at + content_sha256)
@@ -93,6 +94,14 @@ class PinnedFile:
     @property
     def lines(self):
         return self.text.split("\n")
+
+
+def supplement_file_limit(cfg):
+    """Max supplementary files per bundle for a package: its `supplement_max_files`, else the default 3, never above the ceiling."""
+    n = (cfg or {}).get("supplement_max_files", SUPPLEMENT_MAX_FILES)
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= SUPPLEMENT_MAX_FILES_CEILING:
+        raise PinError("supplement_max_files must be an integer from 1 to %d" % SUPPLEMENT_MAX_FILES_CEILING)
+    return n
 
 
 def allowed_path(source, repo, path, prefixes, exact_paths=()):

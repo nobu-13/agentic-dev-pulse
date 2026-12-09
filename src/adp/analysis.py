@@ -119,6 +119,9 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
 def analysis_digest(rec):
     """Tamper-evidence for agent text: hash over the parts of a record that carry agent-written content.
     The Gate recomputes it. It proves the record still equals what the validator accepted, not that it is true."""
-    sections = ((rec.get("source_metadata") or {}).get("analysis") or {}).get("sections")
-    return sha256_text(canonical_json({"summary": rec.get("summary"), "claims": rec.get("claims"),
-                                       "evidence_references": rec.get("evidence_references"), "sections": sections}))
+    a = (rec.get("source_metadata") or {}).get("analysis") or {}
+    parts = {"summary": rec.get("summary"), "claims": rec.get("claims"),
+             "evidence_references": rec.get("evidence_references"), "sections": a.get("sections")}
+    if a.get("quick_summary"):  # optional Layer 1; absent keys keep the digest of older records unchanged
+        parts["quick_summary"] = a["quick_summary"]
+    return sha256_text(canonical_json(parts))

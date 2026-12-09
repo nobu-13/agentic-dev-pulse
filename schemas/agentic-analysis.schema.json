@@ -45,6 +45,20 @@
         "unknowns": { "$ref": "#/definitions/items" }
       }
     },
+    "quick_summary": {
+      "type": "array",
+      "description": "Optional Layer 1 (prompt v3, content quality run A): the 5 to 8 most important points of the update. Each item points at existing items of fields by id (field name with - for _, then -N, N from 1: specific-changes-1) and never carries its own evidence. Old outputs without it stay valid.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "text", "claim_ids"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN"] },
+          "text": { "$ref": "#/definitions/localized" },
+          "claim_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*-[0-9]+$" } },
+          "action_needed": { "enum": ["REQUIRED", "RECOMMENDED", "NONE"] }
+        }
+      }
+    },
     "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "references": {
       "type": "array",
@@ -115,6 +129,7 @@
           "text": { "$ref": "#/definitions/localized" },
           "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "basis": { "type": "string" },
+          "scope": { "enum": ["CHANGED_IN_VERSION", "EXISTING_CONTEXT"], "description": "Optional. CHANGED_IN_VERSION: new or changed in this version. EXISTING_CONTEXT: pre-existing behavior given as context." },
           "unknown_reason": { "type": "string" },
           "checked_sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "classification": { "enum": ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] },

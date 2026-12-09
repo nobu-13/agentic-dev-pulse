@@ -8,6 +8,7 @@ docs/ops/agentic-analysis-instructions.md under "Semantic checklist" and stay wi
 optional reviewer. A passing check is never a quality guarantee.
 """
 import re
+import unicodedata
 
 from . import pinning as PIN
 
@@ -232,6 +233,9 @@ def parity_record_flags(rec):
     for c in rec.get("claims") or []:
         for code, d in parity_flags(c.get("text"), c.get("kind")):
             out.append("%s: %s %s" % (c.get("claim_id"), code, d))
+    for i, q in enumerate(((rec.get("source_metadata") or {}).get("analysis") or {}).get("quick_summary") or []):
+        for code, d in parity_flags(q.get("text"), q.get("kind")):
+            out.append("quick_summary[%d]: %s %s" % (i, code, d))
     return out
 
 
@@ -242,3 +246,92 @@ def coverage_record_problems(rec):
     if cc.get("unmapped_units"):
         return ["%d CHANGELOG unit(s) are not mapped to a claim, MINOR or NOT_ANALYZED" % len(cc["unmapped_units"])]
     return []
+
+
+# ----------------------------------------------------------------------------------------------- size and repetition (METRIC ONLY)
+# An evaluation indicator for authors and reviewers (content quality run A). It is never an error, a Gate finding or a
+# publication condition: a long analysis can be right and a short one wrong. Nothing in adp.gate or adp.agentic calls it.
+
+SIZE_GUIDELINE = (0.5, 0.7)  # analysis body of roughly 50 to 70 percent of the analyzed CHANGELOG section (indicator, not a rule)
+_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])|\n+")
+_NORM_DROP = re.compile(r"[\s\W_]+", re.UNICODE)
+MIN_REPEAT_CHARS = {"en": 25, "ja": 12}
+NEAR_DUP_JACCARD = 0.85
+
+
+def _body_items(out):
+    """(where, layer, localized text) for the analysis body. Excludes evidence quotes, reference notes, basis strings,
+    change_coverage reasons, metadata and the model block."""
+    items = [("summary", "summary", out.get("summary"))]
+    for i, q in enumerate(out.get("quick_summary") or []):
+        items.append(("quick_summary[%d]" % i, "layer1", q.get("text")))
+    for f, lst in (out.get("fields") or {}).items():
+        for i, it in enumerate(lst or []):
+            items.append(("%s[%d]" % (f, i), "layer2", it.get("text")))
+            c = it.get("contextual") or {}
+            for k in ("reasoning", "assumed_aws_context"):
+                if c.get(k):
+                    items.append(("%s[%d].%s" % (f, i, k), "layer2", c[k]))
+            for k in ("applicability_conditions", "unverified_items"):
+                for j, x in enumerate(c.get(k) or []):
+                    items.append(("%s[%d].%s[%d]" % (f, i, k, j), "layer2", x))
+    return items
+
+
+def _sentences(text):
+    return [s.strip() for s in _SENT_SPLIT.split(text or "") if s and s.strip()]
+
+
+def bundle_changelog_chars(bundle):
+    """Characters of the analyzed CHANGELOG section lines in an analysis-input bundle (sum of the chunk char_count values)."""
+    return sum(c.get("char_count", 0) for c in ((bundle or {}).get("changelog_section") or {}).get("chunks") or [])
+
+
+def analysis_size(out, changelog_chars=None):
+    """Per-language character counts of the analysis body and the ratio to the analyzed CHANGELOG section, plus a repetition
+    heuristic. Returns a plain dict. `guideline_position` is BELOW, WITHIN or ABOVE the 50 to 70 percent indicator
+    (None when changelog_chars is missing). The numbers are an evaluation indicator, not a verdict."""
+    items = _body_items(out)
+    res = {"schema_version": "adp-analysis-size/v1", "metric_only": True, "guideline": list(SIZE_GUIDELINE),
+           "changelog_chars": changelog_chars, "languages": {}, "layers": {}, "repetition": {}}
+    for lang in ("ja", "en"):
+        total, layers = 0, {}
+        for _, layer, v in items:
+            n = len((v or {}).get(lang) or "") if isinstance(v, dict) else 0
+            total += n
+            layers[layer] = layers.get(layer, 0) + n
+        entry = {"body_chars": total, "by_layer": layers}
+        if changelog_chars:
+            r = total / changelog_chars
+            entry["ratio"] = round(r, 3)
+            entry["guideline_position"] = "BELOW" if r < SIZE_GUIDELINE[0] else ("ABOVE" if r > SIZE_GUIDELINE[1] else "WITHIN")
+        res["languages"][lang] = entry
+    res["layers"] = {"quick_summary_items": len(out.get("quick_summary") or []),
+                     "item_counts": {f: len(v or []) for f, v in (out.get("fields") or {}).items()}}
+    for lang in ("ja", "en"):
+        seen, exact, near = {}, [], []
+        toks = []
+        for where, _, v in items:
+            if where == "summary":
+                continue  # the summary legitimately restates the body; it is compared with nothing
+            for s in _sentences((v or {}).get(lang) if isinstance(v, dict) else ""):
+                key = _NORM_DROP.sub("", unicodedata.normalize("NFKC", s).lower())
+                if len(key) < MIN_REPEAT_CHARS[lang]:
+                    continue
+                if where.startswith("quick_summary"):
+                    continue  # Layer 1 restates Layer 2 by design; repetition is judged inside Layer 2 only
+                if key in seen and seen[key] != where:
+                    exact.append({"sentence": s[:120], "where": [seen[key], where]})
+                    continue
+                seen.setdefault(key, where)
+                if lang == "en":
+                    w = frozenset(re.findall(r"[a-z0-9]+", s.lower()))
+                    if len(w) >= 6:
+                        for w2, s2, wh2 in toks:
+                            if wh2 != where and len(w & w2) / len(w | w2) >= NEAR_DUP_JACCARD:
+                                near.append({"sentence": s[:120], "similar_to": s2[:120], "where": [wh2, where]})
+                                break
+                        toks.append((w, s, where))
+        res["repetition"][lang] = {"exact_repeated_sentences": len(exact), "near_duplicate_sentences": len(near),
+                                   "examples": (exact + near)[:5]}
+    return res

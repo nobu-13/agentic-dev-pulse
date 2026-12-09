@@ -25,6 +25,8 @@ export interface Dict {
     impactHelp: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
     ctx: { notice: string; reasoning: string; context: string; conditions: string; unverified: string; basisSources: string };
     awsUnknown: string; awsStated: string; filterState: string; related: string; noRelated: string; sections: string;
+    layer: { quickTitle: string; quickHelp: string; detailNote: string; action: Record<"REQUIRED" | "RECOMMENDED" | "NONE", string>; goTo: string };
+    scope: { EXISTING_CONTEXT: string; CHANGED_IN_VERSION: string };
   };
   detail: {
     published: string; lastVerified: string; source: string; officialSource: string; version: string;
@@ -91,6 +93,12 @@ export const dict: Record<Lang, Dict> = {
              basisSources: "Basis in the official source" },
       prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "AWS impact stated",
       filterState: "Analysis", related: "Related updates", noRelated: "No related updates.", sections: "Analysis sections",
+      layer: {
+        quickTitle: "Quick summary", quickHelp: "The main points of this update. Each points at the detailed items below, which carry the evidence.",
+        detailNote: "Technical analysis follows. Evidence (short quotes and links to the pinned source lines) is shown under each item.",
+        action: { REQUIRED: "Action required", RECOMMENDED: "Check recommended", NONE: "No action needed" }, goTo: "Details",
+      },
+      scope: { EXISTING_CONTEXT: "Existing behavior (context, not new in this version)", CHANGED_IN_VERSION: "Changed in this version" },
     },
     detail: {
       published: "Published", lastVerified: "Last verified", source: "Source", officialSource: "Open the official source", version: "Version",
@@ -197,6 +205,12 @@ export const dict: Record<Lang, Dict> = {
              basisSources: "根拠となる公式情報" },
       prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "AWS への影響の記載あり",
       filterState: "分析", related: "関連する更新", noRelated: "関連する更新はありません。", sections: "分析の項目",
+      layer: {
+        quickTitle: "クイックサマリー", quickHelp: "この更新の要点です。各項目は、根拠をもつ下の詳細項目を指しています。",
+        detailNote: "以降が技術的な分析です。根拠(短い引用と、固定された情報源の行へのリンク)は各項目の下に表示します。",
+        action: { REQUIRED: "対応が必要", RECOMMENDED: "確認を推奨", NONE: "対応は不要" }, goTo: "詳細",
+      },
+      scope: { EXISTING_CONTEXT: "既存の仕様(背景であり、このバージョンの新規変更ではない)", CHANGED_IN_VERSION: "このバージョンでの変更" },
     },
     detail: {
       published: "公開日", lastVerified: "最終確認", source: "情報源", officialSource: "公式の情報源を開く", version: "バージョン",
