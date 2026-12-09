@@ -3,7 +3,8 @@
 # variable ADP_PREVIEW_DEPLOY_ENABLED to the string "true", and starts it from a branch other than main.
 # It publishes only the committed synthetic data set (site/preview-data/synthetic-v1) under /agentic-dev-pulse/preview/.
 # It does not use the Publication Gate (no publish-check, no ADP_REQUIRE_PUBLISHED) because it never publishes real data.
-# A pre-flight check refuses to run when the official site root looks live.
+# A pre-flight check fails closed: it passes only on HTTP 404 or on HTTP 200 with the preview notice marker.
+# The same check runs again at the start of the deploy job, before actions/deploy-pages.
 # Enabling Pages and the github-pages environment branch policy are separate human actions.
 name: deploy-preview-pages
 
@@ -58,15 +59,18 @@ jobs:
         run: python3 scripts/preview_artifact.py assemble --site-out preview-build/preview --out preview-build --base /agentic-dev-pulse/preview/
       - name: Inspect artifact
         run: python3 scripts/preview_artifact.py inspect --artifact preview-build --base /agentic-dev-pulse/preview/
-      - name: Pre-flight official site guard
+      - name: Pre-flight official site guard (fail closed)
         run: |
           body="$(mktemp)"
           code="$(curl -sS -m 20 -o "$body" -w '%{http_code}' https://nobu-13.github.io/agentic-dev-pulse/)" || { echo "network error while checking the official site root"; exit 1; }
-          if [ "$code" = "200" ] && ! grep -q 'data-adp-preview-root' "$body"; then
-            echo "official site may be live, refusing to overwrite"
+          if [ "$code" = "404" ]; then
+            echo "official site root check passed (HTTP 404, nothing deployed)"
+          elif [ "$code" = "200" ] && grep -q 'data-adp-preview-root' "$body"; then
+            echo "official site root check passed (HTTP 200, preview notice)"
+          else
+            echo "official site may be live or state is unknown (HTTP $code), refusing to overwrite"
             exit 1
           fi
-          echo "official site root check passed (HTTP $code)"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: preview-build
@@ -82,5 +86,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Pre-flight official site guard (fail closed)
+        run: |
+          body="$(mktemp)"
+          code="$(curl -sS -m 20 -o "$body" -w '%{http_code}' https://nobu-13.github.io/agentic-dev-pulse/)" || { echo "network error while checking the official site root"; exit 1; }
+          if [ "$code" = "404" ]; then
+            echo "official site root check passed (HTTP 404, nothing deployed)"
+          elif [ "$code" = "200" ] && grep -q 'data-adp-preview-root' "$body"; then
+            echo "official site root check passed (HTTP 200, preview notice)"
+          else
+            echo "official site may be live or state is unknown (HTTP $code), refusing to overwrite"
+            exit 1
+          fi
       - id: deployment
         uses: actions/deploy-pages@v4

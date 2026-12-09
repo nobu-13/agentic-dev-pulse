@@ -111,6 +111,12 @@ Set the variable to false or delete it, Settings > Pages > Unpublish site, remov
 
 noindex and robots.txt are not access control and robots.txt is ignored at the project path; the preview is public; Pages caching; Safari and real devices not tested; Chromium only; registry and sources text is public repo config; the workflow was never executed; environment branch policy default is UNKNOWN until Pages is enabled.
 
+## 11a. Review follow-up decisions
+
+- Official-site guard now fails closed (passes only on HTTP 404, or HTTP 200 with `data-adp-preview-root`) and runs again at the start of the deploy job before `actions/deploy-pages`.
+- `site/src/pages/404.astro` is not gated on preview mode. Adding `404.html` (noindex) to the official build output is an intentional change: a project Pages site needs a 404 page that works under the sub-path. The Publication Gate is unaffected.
+- `test_real_preview_build_passes_inspection` now has a subprocess timeout (300 s). It already writes its build output to an isolated `tmp_path` (`ADP_OUT_DIR`) and uses a temporary `HOME`. It still shares `site/.astro` and `node_modules` with vitest, because isolating the Astro cache needs a change to `site/astro.config.mjs`, which is out of scope here. Run it sequentially with `npm test`, not in parallel.
+
 ## 12. Final HEAD SHA
 
 See final `git rev-parse HEAD`; recorded by the orchestrator.

@@ -72,7 +72,7 @@ def test_env_and_publication_gate_untouched():
 
 def test_steps_present():
     for s in ("npm ci", "git diff --exit-code site/preview-data", "npm run build", "preview_artifact.py assemble",
-              "preview_artifact.py inspect", "official site may be live, refusing to overwrite", "data-adp-preview-root",
+              "preview_artifact.py inspect", "refusing to overwrite", "data-adp-preview-root",
               "curl -sS -m 20"):
         assert s in CODE, s
     assert "path: preview-build" in CODE
@@ -85,3 +85,18 @@ def test_official_deploy_workflow_unchanged_guards():
     assert 'ADP_REQUIRE_PUBLISHED: "1"' in t
     assert "publish-check" in t
     assert "ADP_PAGES_DEPLOY_ENABLED" in t
+
+
+def test_official_site_guard_fails_closed_in_both_jobs():
+    for job in ("build", "deploy"):
+        b = job_block(job)
+        assert "Pre-flight official site guard" in b, job
+        assert '[ "$code" = "404" ]' in b
+        assert '[ "$code" = "200" ] && grep -q \'data-adp-preview-root\' "$body"' in b
+        # anything else falls into the final else branch that exits 1
+        assert re.search(r"else\n\s+echo \"[^\n]*refusing to overwrite[^\n]*\"\n\s+exit 1\n\s+fi", b)
+        assert 'if [ "$code" = "200" ] && !' not in b
+    build = job_block("build")
+    assert build.index("Pre-flight official site guard") < build.index("upload-pages-artifact")
+    deploy = job_block("deploy")
+    assert deploy.index("Pre-flight official site guard") < deploy.index("actions/deploy-pages")

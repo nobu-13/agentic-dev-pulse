@@ -158,7 +158,7 @@ def test_real_preview_build_passes_inspection(tmp_path):
                ADP_SITE_DATA="preview-data/synthetic-v1", ADP_BASE=BASE, ADP_SITE_URL="https://nobu-13.github.io",
                ADP_OUT_DIR=str(tmp_path / "build" / "preview"))
     env.pop("ADP_REQUIRE_PUBLISHED", None)
-    b = subprocess.run(["npm", "run", "build"], cwd=SITE, env=env, capture_output=True, text=True)
+    b = subprocess.run(["npm", "run", "build"], cwd=SITE, env=env, capture_output=True, text=True, timeout=300)
     assert b.returncode == 0, b.stdout[-2000:] + b.stderr[-2000:]
     out = tmp_path / "build"
     a = run("assemble", "--site-out", str(out / "preview"), "--out", str(out), "--base", BASE)
