@@ -54,3 +54,5 @@ PYTHONPATH=src python3 -m adp.cli analyze-ingest --package aidlc --out <TEMP> --
 ```
 
 The result will differ if upstream `CHANGELOG.md` changed (compare `source_content_sha256`).
+
+> **Also superseded** by `../../content-quality/aidlc-final/` (content quality, prompt v3).

@@ -31,3 +31,7 @@ PYTHONPATH=src python3 -m adp.cli analyze-ingest --package aidlc --out <TEMP> --
 ## Not done
 
 No human fact check. No AWS environment, CodeBuild project, Kiro session or CDK/Terraform run. Upstream measurements (seconds, approval cards) were not reproduced.
+
+## Superseded (content quality, run 2)
+
+**SUPERSEDED for review by `../../content-quality/aidlc-final/`** (prompt v3, commit-pinned references, own-commit line numbers, change coverage, documentation supplements). This directory stays as history and its tests still apply. Known defects of this analysis: all 26 references lack pinning fields and the 12 v2.11.4 line numbers are 100 too high (see `../../content-quality/verify-refs-existing-analyses.json`).

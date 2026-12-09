@@ -24,3 +24,7 @@ Result (VERIFIED, 26 stored evidence references = 14 for v2.11.5 + 12 for v2.11.
 So for run 2: all 26 references need the new pinning fields (they will come from a regenerated analysis under prompt v3, not from editing), and the 12 v2.11.4 line numbers must be recomputed at `61fdb122...` (the stored `source_line_sha256` values matched, so the line texts are unchanged). `review-table.md` of `operational-readiness/aidlc-final` uses the old line numbers for v2.11.4 and needs the same correction. The existing analysis outputs and site data were not changed in run 1.
 
 Bundles and inputs stay outside git (temp directory). This directory holds only the report (identifiers, hashes and line numbers, no upstream text).
+
+## Run 2: regenerated analyses (`aidlc-final/`)
+
+`aidlc-final/` holds the prompt v3 analyses of v2.11.5 and v2.11.4, written by the Kiro agent after reading the full CHANGELOG sections and documentation supplements at each version's commit. All 118 stored references MATCH their pinned commits (`aidlc-final/verify-refs.json`). It supersedes `../operational-readiness/aidlc-final/` for review. Self-evaluation: 83 of 100 for both versions (target 90 not reached); see `aidlc-final/self-evaluation.md`. Not human-approved, not independently verified.
