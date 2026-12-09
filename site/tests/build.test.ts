@@ -347,3 +347,80 @@ describe("inconsistent data", () => {
     expect(badIndex.log).toContain("schema_version");
   });
 });
+
+describe("application shell", () => {
+  it("renders the sidebar with dynamic package children, community link and unofficial pill on every page", () => {
+    for (const f of htmlFiles(sub.out)) {
+      const html = fs.readFileSync(f, "utf8");
+      expect(html, f).toContain('id="sidebar"');
+      expect(html, f).toContain('data-package="aidlc"');
+      expect(html, f).toContain('data-package="kiro"');
+      expect(html, f).toContain('href="https://github.com/nobu-13/agentic-dev-pulse/discussions"');
+      expect(html, f).toMatch(/rel="noopener noreferrer"/);
+      expect(html, f).toMatch(/class="pill pill-primary"/);
+    }
+    expect(read(sub.out, "index.html")).toContain('aria-current="page" data-nav="overview"');
+    expect(read(sub.out, "about/index.html")).toContain('aria-current="page" data-nav="about"');
+  });
+  it("shows only the nav items of the design: no Analysis, GitHub, Privacy or Corrections in the sidebar", () => {
+    const html = read(sub.out, "index.html");
+    const side = html.slice(html.indexOf('<aside'), html.indexOf("</aside>"));
+    expect(side).not.toMatch(/privacy|corrections/);
+    for (const n of ["overview", "updates", "packages", "community", "about"]) expect(side).toContain(`data-nav="${n}"`);
+  });
+  it("lists privacy and corrections in the footer", () => {
+    const html = read(sub.out, "index.html");
+    const foot = html.slice(html.indexOf("<footer"));
+    expect(foot).toContain(`href="${BASE}privacy/"`);
+    expect(foot).toContain(`href="${BASE}corrections/"`);
+  });
+  it("has a mobile menu button with aria-expanded and aria-controls, and the nav stays in the HTML without JS", () => {
+    const html = read(sub.out, "index.html");
+    expect(html).toMatch(/<button[^>]*id="menu-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="sidebar"/);
+    expect(html).toMatch(/id="menu-toggle"[^>]*\shidden/);
+    expect(html).toContain('<aside class="sidebar" id="sidebar"');
+  });
+  it("marks the active language segment and keeps a link to the other one", () => {
+    const en = read(sub.out, "about/index.html");
+    expect(en).toContain('<span aria-current="true" lang="en">EN</span>');
+    const ja = read(sub.out, "ja/about/index.html");
+    expect(ja).toContain('<span aria-current="true" lang="ja">JA</span>');
+  });
+  it("adds a nav entry for a package that has items but no definition", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-zeta-"));
+    fs.cpSync(many, dir, { recursive: true });
+    const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+    for (const target of idx.items.filter((i: any) => i.package === "kiro")) {
+      target.package = "zeta";
+      const f = path.join(dir, "updates", `${target.update_id}.json`);
+      const d = JSON.parse(fs.readFileSync(f, "utf8"));
+      d.record.package = "zeta";
+      fs.writeFileSync(f, JSON.stringify(d));
+    }
+    fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
+    const r = build("zeta", { data: dir, base: BASE });
+    expect(r.status, r.log).toBe(0);
+    const html = read(r.out, "index.html");
+    expect(html).toContain('data-package="zeta"');
+    expect(html).toContain('data-package="aidlc"');
+    // kiro is defined in packages/, stays listed with no items, and reads "not available" instead of 0.
+    expect(html).toMatch(/data-package="kiro"[\s\S]*?data-package-status="none">Not available</);
+  });
+});
+
+describe("fonts and external origins", () => {
+  it("bundles fonts under _astro and references no other origin from HTML or CSS", () => {
+    const astroDir = path.join(sub.out, "_astro");
+    const files = fs.readdirSync(astroDir);
+    expect(files.some((f) => f.endsWith(".woff2"))).toBe(true);
+    const css = files.filter((f) => f.endsWith(".css")).map((f) => fs.readFileSync(path.join(astroDir, f), "utf8")).join("\n");
+    expect(css).toContain("@font-face");
+    expect(css).not.toMatch(/url\(\s*["']?(?:https?:)?\/\//);
+    expect(css).not.toMatch(/fonts\.(?:googleapis|gstatic)/);
+    for (const f of htmlFiles(sub.out)) {
+      const html = fs.readFileSync(f, "utf8");
+      expect(html, f).not.toMatch(/fonts\.(?:googleapis|gstatic)/);
+      for (const tag of html.match(/<(?:link|script|img|source)\b[^>]*>/g) ?? []) expect(tag, f).not.toMatch(/(?:href|src)="(?:https?:)?\/\/(?!example\.test)/);
+    }
+  });
+});

@@ -3,7 +3,18 @@ import type { Lang } from "./types";
 export interface Dict {
   siteName: string;
   tagline: string;
-  nav: { home: string; about: string; privacy: string; corrections: string };
+  nav: { overview: string; updates: string; packages: string; community: string; about: string; privacy: string; corrections: string };
+  shell: {
+    subtitle: string; navLabel: string; breadcrumbLabel: string; menuOpen: string; menuClose: string; language: string;
+    unofficialPill: string; unofficialText: string; externalLink: string; footerNav: string;
+  };
+  pkgStatus: Record<"none" | "published" | "pending" | "listed", string>;
+  updates: {
+    featured: string; featuredRule: string; searchLabel: string; searchPlaceholder: string; periodLabel: string;
+    period: Record<"all" | "7d" | "30d" | "90d", string>;
+    productLabel: string; typeLabel: string;
+    counts: { direct: string; contextual: string; unknown: string };
+  };
   switchTo: string;
   switchLabel: string;
   skip: string;
@@ -45,7 +56,20 @@ export const dict: Record<Lang, Dict> = {
   en: {
     siteName: "Agentic Dev Pulse",
     tagline: "An unofficial tracker of updates to agentic development tools",
-    nav: { home: "Updates", about: "About", privacy: "Privacy", corrections: "Corrections" },
+    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", about: "About", privacy: "Privacy", corrections: "Corrections" },
+    shell: {
+      subtitle: "Kiro / AI-DLC / AWS Dev Tools", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
+      unofficialPill: "Unofficial Project", unofficialText: "A personal, non-profit initiative for the developer community.",
+      externalLink: "(opens in a new tab)", footerNav: "Site information",
+    },
+    pkgStatus: { none: "Not available", published: "Published", pending: "Pending review", listed: "Listed" },
+    updates: {
+      featured: "Featured update", featuredRule: "Featured rule: the update with the newest published date. If dates tie, an analyzed update comes first, then the smaller update ID.",
+      searchLabel: "Search", searchPlaceholder: "Title, summary, package or version", periodLabel: "Period",
+      period: { all: "All time", "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days" },
+      productLabel: "Product", typeLabel: "Source type",
+      counts: { direct: "Direct impact", contextual: "Contextual impact", unknown: "Unknown" },
+    },
     switchTo: "日本語",
     switchLabel: "Switch to Japanese",
     skip: "Skip to content",
@@ -157,7 +181,20 @@ export const dict: Record<Lang, Dict> = {
   ja: {
     siteName: "Agentic Dev Pulse",
     tagline: "エージェント型開発ツールの更新を追う非公式トラッカー",
-    nav: { home: "更新一覧", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
+    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
+    shell: {
+      subtitle: "Kiro / AI-DLC / AWS 開発ツール", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
+      unofficialPill: "非公式プロジェクト", unofficialText: "開発者コミュニティのための、個人による非営利の取り組みです。",
+      externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
+    },
+    pkgStatus: { none: "利用不可", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
+    updates: {
+      featured: "注目の更新", featuredRule: "注目の基準: 公開日が最も新しい更新。同日の場合は分析済みの更新を優先し、次に更新 ID が小さいものを選びます。",
+      searchLabel: "検索", searchPlaceholder: "タイトル、概要、パッケージ、バージョン", periodLabel: "期間",
+      period: { all: "すべての期間", "7d": "過去 7 日", "30d": "過去 30 日", "90d": "過去 90 日" },
+      productLabel: "プロダクト", typeLabel: "情報源の種類",
+      counts: { direct: "直接の影響", contextual: "文脈上の影響", unknown: "不明" },
+    },
     switchTo: "English",
     switchLabel: "英語に切り替え",
     skip: "本文へ移動",

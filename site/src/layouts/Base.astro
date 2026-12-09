@@ -1,9 +1,17 @@
 ---
+import "../styles/tokens.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/noto-sans-jp/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import "../styles/global.css";
+import PulseLogo from "../components/PulseLogo.astro";
+import Icon from "../components/Icon.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { otherLang } from "../lib/paths";
+import { repository } from "../config/community";
+import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
 import type { Lang } from "../lib/types";
 
 interface Props {
@@ -22,25 +30,40 @@ const showPreview = data.index.preview_not_published;
 const other = otherLang(lang);
 const site = Astro.site!;
 const abs = (l: Lang) => new URL(href(l, page), site).href;
-const nav: [string, string][] = [
-  ["", d.nav.home],
+
+// Sidebar model. Packages come from the package registry plus any package that has items.
+const registry = loadRegistry([...new Set(data.items.map((i) => i.package))]);
+const packages = registry.map((p) => ({
+  id: p.id,
+  label: p.displayName,
+  dot: dotIndex(p.id),
+  status: packageStatus(data.items.filter((i) => i.package === p.id)),
+}));
+const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
+// Destinations that exist today. Latest Updates and package children point at the list on the Overview page.
+const listHref = href(lang, "") + "#updates";
+const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
+const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
+const footerLinks: [string, string][] = [
   ["about/", d.nav.about],
   ["privacy/", d.nav.privacy],
   ["corrections/", d.nav.corrections],
 ];
+const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>{title} | {d.siteName}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={abs(lang)} />
     <link rel="alternate" hreflang="en" href={abs("en")} />
     <link rel="alternate" hreflang="ja" href={abs("ja")} />
     <link rel="alternate" hreflang="x-default" href={abs("en")} />
+    <script is:inline>document.documentElement.setAttribute("data-js", "");</script>
   </head>
   <body>
     <a class="skip" href="#main">{d.skip}</a>
@@ -54,21 +77,96 @@ const nav: [string, string][] = [
         <strong>{d.banner.preview}</strong> {d.banner.previewDetail}
       </div>
     )}
-    <header class="site-header">
-      <a class="wordmark" href={href(lang, "")}>{d.siteName}</a>
-      <nav aria-label="Main">
-        <ul class="nav">
-          {nav.map(([p, label]) => <li><a href={href(lang, p)}>{label}</a></li>)}
-        </ul>
-      </nav>
-      <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>{d.switchTo}</a>
-    </header>
+    <div class="app">
+      <header class="topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label={d.shell.menuOpen} data-label-open={d.shell.menuOpen} data-label-close={d.shell.menuClose} hidden>
+          <Icon name="menu" />
+          <Icon name="close" />
+        </button>
+        <a class="brand brand-mobile" href={href(lang, "")}>
+          <PulseLogo size={28} />
+          <span class="brand-name">{d.siteName}</span>
+        </a>
+        <p class="crumb"><strong>{title}</strong></p>
+        <div class="topbar-end">
+          <div class="seg-group" role="group" aria-label={d.shell.language}>
+            {lang === "en" ? <span aria-current="true" lang="en">EN</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>EN</a>}
+            {lang === "ja" ? <span aria-current="true" lang="ja">JA</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>JA</a>}
+          </div>
+        </div>
+      </header>
+      <aside class="sidebar" id="sidebar" aria-label={d.shell.navLabel}>
+        <a class="brand brand-desktop" href={href(lang, "")}>
+          <PulseLogo size={36} />
+          <span><span class="brand-name">{d.siteName}</span><span class="brand-sub">{d.shell.subtitle}</span></span>
+        </a>
+        <nav aria-label={d.shell.navLabel}>
+          <ul class="nav-list">
+            <li><a class="nav-item" href={href(lang, "")} aria-current={isCurrentPage("overview")} data-nav="overview"><Icon name="overview" /><span class="nav-label">{d.nav.overview}</span></a></li>
+            <li><a class="nav-item" href={listHref} data-nav="updates" data-section-current={current === "updates" ? "" : undefined} aria-current={current === "updates" ? "true" : undefined}><Icon name="updates" /><span class="nav-label">{d.nav.updates}</span></a></li>
+            <li>
+              <details class="nav-group" open data-nav="packages">
+                <summary class="nav-sub-toggle"><Icon name="packages" /><span class="nav-label">{d.nav.packages}</span><Icon name="chevron" size={16} class="chev" /></summary>
+                <ul class="nav-children" data-package-list>
+                  {packages.map((p) => (
+                    <li>
+                      <a class="nav-child" href={listHref} data-package={p.id}>
+                        <span class="dot" data-dot={p.dot} aria-hidden="true"></span>
+                        <span class="mono">{p.label}</span>
+                        <span class={`pill ${pillClass[p.status.kind]}`} data-package-status={p.status.kind}>{d.pkgStatus[p.status.kind]}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+            {communityUrl && (
+              <li><a class="nav-item" href={communityUrl} rel="noopener noreferrer" target="_blank" data-nav="community"><Icon name="community" /><span class="nav-label">{d.nav.community}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
+            )}
+            <li><a class="nav-item" href={href(lang, "about/")} aria-current={isCurrentPage("about")} data-nav="about"><Icon name="about" /><span class="nav-label">{d.nav.about}</span></a></li>
+          </ul>
+        </nav>
+        <div class="unofficial-box">
+          <span class="pill pill-primary">{d.shell.unofficialPill}</span>
+          <p>{d.shell.unofficialText}</p>
+        </div>
+      </aside>
+      <div class="content">
     <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
       <p data-unofficial>{d.footer.unofficial}</p>
       <p>{d.footer.noLogos}</p>
+      <nav aria-label={d.shell.footerNav}>
+        <ul class="footer-links">
+          {footerLinks.map(([p, label]) => <li><a href={href(lang, p)}>{label}</a></li>)}
+        </ul>
+      </nav>
     </footer>
+      </div>
+    </div>
+    <script>
+      const toggle = document.getElementById("menu-toggle") as HTMLButtonElement | null;
+      const sidebar = document.getElementById("sidebar");
+      if (toggle && sidebar) {
+        toggle.hidden = false;
+        const set = (open: boolean) => {
+          sidebar.toggleAttribute("data-open", open);
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? "");
+        };
+        toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+            set(false);
+            toggle.focus();
+          }
+        });
+        sidebar.addEventListener("click", (e) => {
+          if ((e.target as HTMLElement).closest("a")) set(false);
+        });
+      }
+    </script>
   </body>
 </html>
