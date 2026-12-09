@@ -182,7 +182,7 @@ T1.x then T2.2 to T2.10, then M3 and M4 in parallel where inputs exist, then M5 
 - `PrivateStore.cleanup` deletes only roots it created. Write calls that return 404 raise `REMOTE_WRITE_FAILED`. The c4 inference ignores negated "breaking" text.
 - Not done: the `github-pages` environment branch rules are a repository setting. A human must verify them (add to the Ruleset recheck). `adp-local-dry-run` override markers are still absent from exported site data; the run summary records them.
 
-## Operational Readiness (progress note, WP1 to WP3; WP4, WP5 and the final report follow in the next run)
+## Operational Readiness (status; final report `docs/design/phase-1/operational-readiness/final-report.md`)
 
 Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran in this task), HUMAN_APPROVED (a human decided). **HUMAN_APPROVED is not set for anything below.**
 
@@ -191,5 +191,9 @@ Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran
 | WP1 | `adp.cli deliver` (dry run default; `--execute` plus `ADP_ENABLE_REMOTE_WRITES=1`; refuses local dry-run and synthetic data for writes); `delivery_run.py`; `GhApiRemote.read_main_file` and blob `sha` on update of an existing file; `analyze-ingest --repo` reads remote main state like `analyze-prepare`; STEP 12 in `run-prompt.md`, `aidlc.json`, `kiro.json`, README | yes | fake remotes and fake runner only (`tests/adp/test_adp_delivery_run.py`); real GitHub write NOT_EXECUTED | no |
 | WP2 | AI-DLC v2.11.5 and v2.11.4 re-read with context, pinned to upstream commit SHAs, 15 listed changes (10 corrected, 3 added, 2 removed) in `docs/evidence/phase-1/operational-readiness/aidlc-final/` | yes | pins and file hashes fetched and compared; validator ACCEPTED, Gate REVIEW; same-agent reading, not independent | no (human fact check NOT_DONE) |
 | WP3 | Delivery PR carries record store, site-data detail and merged index; `publish-check` `RECORD_STORE_MISMATCH`; map and reviewer steps in `docs/ops/publication-boundary.md`; preview procedure in `docs/ops/ui-browser-check.md` | yes | preview build 12 pages, deploy-path refusal, static HTML check; browser layout NOT_EXECUTED | no |
+| WP4 | Kiro product division operating policy: source table per division, options A (AI-DLC first), B (Kiro in stages), C (both ready), recommendation A now, B prepared, C end state; findings on package-specific names in common modules; `tests/adp/test_adp_extensibility.py` (4 tests). In `docs/design/phase-1/quality-integration/kiro-product-division.md` | yes | grep of `src/adp`, `schemas`, `site/src`; 4 new tests; kiro.dev not fetched; sources not enabled | no (recommendation only) |
+| WP5 | Human runbook (13 situations) and new-package checklist in `docs/ops/scheduled-tasks/README.md`; npm audit re-check and recommended conditional risk acceptance in `docs/ops/npm-audit-triage.md`; quote standard and retention option C statements in `quote-policy.md` | yes | `npm audit` re-run: 8 findings unchanged; CLI names and flags read from `src/adp/cli.py`; the procedures themselves not executed | no (recommendation only) |
 
-Open for the next run: WP4 (Kiro policy), WP5 (ops docs, npm audit docs), final report. Human decisions pending: enabling real PR delivery, the reviewer-edit helper, registration of Scheduled Tasks, Pages and giscus.
+Tests at the last code change (`92e623a6c397ceedfe94ef7153f6c92e144fd9e5`): pytest 755 passed (789 subtests), vitest 87, `astro build` 12 pages, `astro check` 0 errors, `ruff --select F,E9` pass, `publish-check` REJECTED `NO_PUBLISHED_INDEX` (expected). Later commits are docs only.
+
+Still not done and for a human: enabling real PR delivery, the reviewer-edit helper, source enabling, Scheduled Task registration (T6.6), Pages (T4.7), Discussions and giscus (T6.7), AI-DLC fact check, browser check, npm audit decision, option C and quote standard acceptance, Kiro package definition (H-1), final approval.

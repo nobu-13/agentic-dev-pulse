@@ -4,6 +4,8 @@ Language: English with Japanese headings. 日本語見出し付きの英語レ�
 Labels: VERIFIED (run in this task), REPORTED (stated by the orchestrator or a file, not re-run), INFERENCE, UNKNOWN, NOT_EXECUTED.
 Three states stay apart: IMPLEMENTED, VERIFIED, HUMAN-APPROVED. **Nothing in this report is human-approved.** This report holds the currently valid results. Earlier reports keep their historical numbers and point here.
 
+> Later work: see `docs/design/phase-1/operational-readiness/final-report.md` (Operational Readiness: `deliver`, fact-checked AI-DLC analysis, Kiro policy, runbook, npm audit). Its test counts supersede the numbers below; the numbers below stay as the historical record of this task.
+
 ## 1. SHA record / SHA記録
 
 | Item | Value | Label |
