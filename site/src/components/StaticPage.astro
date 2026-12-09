@@ -13,7 +13,8 @@ const page = d[kind];
 const url = repository.slug ? correctionUrl(repository.slug, repository.correctionTemplate) : "";
 ---
 <Base lang={lang} page={`${kind}/`} title={page.title}>
-  <h1>{page.title}</h1>
+  <header class="page-head"><h1>{page.title}</h1></header>
+  <section class="card prose" aria-label={page.title}>
   {page.body.map((p) => <p>{p}</p>)}
   {kind === "about" && (
     <>
@@ -27,4 +28,5 @@ const url = repository.slug ? correctionUrl(repository.slug, repository.correcti
   {kind === "corrections" && (
     <p>{url ? <a class="button" href={url} rel="noopener noreferrer" data-correction-link>{d.corrections.link}</a> : d.corrections.linkOff}</p>
   )}
+  </section>
 </Base>

@@ -1,0 +1,170 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import UpdateCard from "./UpdateCard.astro";
+import GlanceBar from "./GlanceBar.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import { itemCategories, uniqueSorted } from "../lib/filters";
+import { countsFor, fmt, githubRepoUrl, lastChecked } from "../lib/view";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const d = t(lang);
+const p = d.ui.pkg;
+const data = getSiteData();
+const registry = loadRegistry([...new Set(data.items.map((i) => i.package))]);
+const pkg = registry.find((x) => x.id === id)!;
+const items = data.items.filter((i) => i.package === id);
+const st = packageStatus(items);
+const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
+const counts = countsFor(items, data.details);
+const checked = lastChecked(items);
+const repoUrl = githubRepoUrl(pkg.repository);
+const divisions = pkg.divisions ?? [];
+const verifiedCount = divisions.filter((x) => x.verifiedInPhase1).length;
+const pendingReview = items.filter((i) => i.review_status === "REVIEW_REQUIRED").length;
+const timeline = items.filter((i) => i.published_date);
+const focus = uniqueSorted(items.flatMap(itemCategories));
+const srcLabel = { ENABLED: p.sourceEnabled, DISABLED: p.sourceOff, UNCONFIRMED: p.sourceUnknown } as const;
+const srcHelp = { ENABLED: p.sourceEnabledHelp, DISABLED: p.sourceOffHelp, UNCONFIRMED: p.sourceUnknownHelp } as const;
+const srcClass = { ENABLED: "pill-success", DISABLED: "pill-muted", UNCONFIRMED: "pill-muted" } as const;
+const showCompleteness = pkg.defined;
+const notes = divisions.filter((x) => x.note !== "");
+---
+<Base lang={lang} page={`packages/${id}/`} title={pkg.displayName} description={pkg.product}>
+  <nav class="breadcrumb" aria-label={p.breadcrumb}>
+    <ol>
+      <li><a href={href(lang, "")}>{p.home}</a></li>
+      <li><a href={href(lang, "") + "#packages"}>{p.packages}</a></li>
+      <li aria-current="page"><span>{pkg.displayName}</span></li>
+    </ol>
+  </nav>
+  <header class="pkg-head" data-package-page={pkg.id}>
+    <span class="tile tile-lg" aria-hidden="true"><span class="dot" data-dot={dotIndex(pkg.id)}></span><Icon name="packages" size={26} /></span>
+    <div>
+      <h1>{pkg.displayName} <span class={`pill ${pillClass[st.kind]}`} data-package-status={st.kind}>{d.pkgStatus[st.kind]}</span></h1>
+      {pkg.defined && pkg.product && <p class="lead" data-product>{pkg.product}</p>}
+      {!pkg.defined && <p class="lead">{p.undefinedNote}</p>}
+      {repoUrl && <p class="meta">{p.repo}: <a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg.repository}<Icon name="external" size={14} /></a></p>}
+    </div>
+  </header>
+
+  <div class="dash">
+    <div class="dash-main">
+      {divisions.length > 0 && (
+        <section class="card" aria-labelledby="lineup-h" id="lineup" data-section="lineup">
+          <h2 id="lineup-h">{p.lineup}</h2>
+          <ul class="tiles">
+            {divisions.map((x) => (
+              <li class="tile-card" data-division={x.key} data-verified={String(x.verifiedInPhase1)}>
+                <strong class="mono">{x.key}</strong>
+                <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="card" aria-labelledby="latest-h" id="updates" data-section="updates">
+        <h2 id="latest-h">{p.latest}</h2>
+        {items.length === 0 ? (
+          <div data-empty-package>
+            <p>{p.noUpdates}</p>
+            <p class="meta">{p.noUpdatesWhy}</p>
+          </div>
+        ) : (
+          <>
+            <ul class="updates">
+              {items.map((i, n) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} first={n === 0} />)}
+            </ul>
+            <p><a class="text-link" href={href(lang, "updates/")}>{d.ui.overview.viewAll}</a></p>
+          </>
+        )}
+      </section>
+
+      {counts && (
+        <section class="card" aria-labelledby="ana-h" data-section="analysis">
+          <h2 id="ana-h">{p.analysis}</h2>
+          <GlanceBar lang={lang} counts={counts} id="package" />
+        </section>
+      )}
+
+      {timeline.length >= 2 && (
+        <section class="card" aria-labelledby="tl-h" data-section="timeline">
+          <h2 id="tl-h">{p.timeline}</h2>
+          <ol class="timeline">
+            {timeline.map((i) => (
+              <li><time datetime={i.published_date!.value}>{i.published_date!.value}</time> <a href={href(lang, `updates/${i.update_id}/`)}>{i.title[lang]}</a></li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {focus.length > 0 && (
+        <section class="card" aria-labelledby="focus-h" data-section="focus">
+          <h2 id="focus-h">{p.focus}</h2>
+          <ul class="chips">{focus.map((c) => <li class="chip">{c}</li>)}</ul>
+        </section>
+      )}
+
+      {showCompleteness && (
+        <section class="card" aria-labelledby="comp-h" id="completeness" data-section="completeness" data-coverage={String(pkg.wholeProductCoverage)}>
+          <h2 id="comp-h">{p.completeness}</h2>
+          <p>{pkg.wholeProductCoverage ? p.wholeYes : p.notWhole}</p>
+          {pkg.repositoryNote && <p class="meta" data-repository-note>{pkg.repositoryNote}</p>}
+          {notes.length > 0 && (
+            <ul class="rows">
+              {notes.map((x) => (
+                <li class="row-static stack" data-division-note={x.key}>
+                  <span><strong class="mono">{x.key}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
+                  <span class="meta">{x.note}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+
+    <div class="dash-side">
+      <section class="card" aria-labelledby="st-h" data-section="package-status">
+        <h2 id="st-h">{p.status}</h2>
+        <dl class="kv">
+          <dt>{d.ui.article.package}</dt><dd>{pkg.displayName}</dd>
+          <dt>{p.overall}</dt><dd><span class={`pill ${pillClass[st.kind]}`}>{d.pkgStatus[st.kind]}</span></dd>
+          {divisions.length > 0 && (<><dt>{p.products}</dt><dd>{fmt(p.productsValue, { verified: verifiedCount, total: divisions.length })}</dd></>)}
+          {checked && (<><dt>{p.lastChecked}</dt><dd><time datetime={checked}>{checked}</time></dd></>)}
+          {pendingReview > 0 && (<><dt>{p.nextAction}</dt><dd>{fmt(p.nextReview, { n: pendingReview })}</dd></>)}
+        </dl>
+      </section>
+
+      {pkg.sources.length > 0 && (
+        <section class="card" aria-labelledby="src-h" id="sources" data-section="sources">
+          <h2 id="src-h">{p.sources}</h2>
+          <ul class="rows">
+            {pkg.sources.map((s) => (
+              <li class="row-static stack" data-source={s.id} data-source-state={s.enabled}>
+                <span class="source-line">
+                  <span class="mono">{s.id}</span>
+                  <span class={`pill ${srcClass[s.enabled]}`} title={srcHelp[s.enabled]}>{srcLabel[s.enabled]}</span>
+                </span>
+                <span class="meta">{srcHelp[s.enabled]}</span>
+                {s.endpoint && /^https:\/\//.test(s.endpoint) ? (
+                  <a class="locator" href={s.endpoint} rel="noopener noreferrer">{s.endpoint}<Icon name="external" size={14} /></a>
+                ) : s.endpoint ? (
+                  <code class="meta">{s.endpoint}</code>
+                ) : (
+                  <span class="meta">{p.sourceNoEndpoint}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+</Base>
