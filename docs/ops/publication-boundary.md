@@ -60,9 +60,25 @@ The index item marker and the detail marker must be identical, and the index ite
 `PYTHONPATH=src python3 -c "import json,sys; from adp.publish_check import review_digest as d; print(d(json.load(open(sys.argv[1]))['record']))" data/site-data/updates/<id>.json`.
 The site loader check (`ADP_REQUIRE_PUBLISHED`) does not verify the digests; `publish-check` runs first in the workflow and is authoritative. Corrected or removed records (`removed`, `corrected`, `correction`) are rejected, so a correction or deletion takes the item off the next publication.
 
+## Withdrawing every published item
+
+Wrong information must not stay on the deployed site just because the last article was withdrawn. Three states look alike ("nothing to show") and are kept apart by `publish-check`:
+
+| State | Index | Result |
+|---|---|---|
+| 1. Before the first publication | `data/site-data/index.json` does not exist | `NO_PUBLISHED_INDEX`, fail closed (unchanged) |
+| 2. Reviewed withdrawal of every published item | `items: []`, `withdrawn_all: true`, `withdrawal` block, no `updates/*.json` | accepted when every condition below holds |
+| 3. Anything else with zero items, or malformed data | an empty index without `withdrawn_all`, an unreadable or wrong-schema index, a broken `withdrawal` | rejected (`EMPTY_INDEX`, `INDEX_UNREADABLE`, `INDEX_SCHEMA`, `WITHDRAWAL_*`) |
+
+Conditions of state 2 (all checked by `publish_check._check_withdrawal`): `published: true`, `preview_not_published: false`, `data_origin: REAL`; `withdrawal.reason` and `withdrawn_at`; `withdrawal.previous_published_ids` (non-empty, unique) listing what was withdrawn; `withdrawal.withdrawals[]` with one `{update_id, reason, withdrawn_at}` per previous id; `withdrawal.human_review` with `decision: APPROVED`, `reviewed_by`, `reviewed_at` and `reviewed_index_sha256` equal to `publish_check.withdrawal_digest(index)` (the digest of the index without that one field, so a later edit is detected, `WITHDRAWAL_STALE_REVIEW`); with `--previous-index`, the previous ids equal the items of the currently deployed index. An index that lists items together with `withdrawn_all` is rejected (`WITHDRAWAL_WITH_ITEMS`). The marker is a claim in a file, like every `human_review` marker: it proves binding to this index, not who wrote it. Branch protection and the Human Gate stay the authority.
+
+Draft helper (no marker is written): `PYTHONPATH=src python3 -c "import json,sys; from adp.publish_check import prepare_withdrawal as p; print(json.dumps(p(json.load(open('data/site-data/index.json')), 'REASON', '2030-01-01T00:00:00Z'), indent=2, ensure_ascii=False))"`. After the reviewer's last edit: `... from adp.publish_check import withdrawal_digest as d; print(d(json.load(open('data/site-data/index.json'))))` and write the value into `withdrawal.human_review.reviewed_index_sha256`.
+
+Site and deploy: with `ADP_REQUIRE_PUBLISHED=1` the loader accepts zero items only for `withdrawn_all` with a reason, previous ids and a marker (the digest is checked by `publish-check`, which runs first). The home page then shows the withdrawn notice (en and ja) and no detail pages are built. `deploy-pages.yml` uploads the whole `site/dist`, so the deployment replaces the stale pages; the workflow itself needed no change. A later delivery PR that adds a new item drops `withdrawn_all` and `withdrawal` from the merged index. The `data/updates/<id>/<hash8>/data.json` records stay as the dedupe store. Not executed: a real deployment (NOT_EXECUTED). Tests: `tests/adp/test_adp_withdrawal.py`, `site/tests/build.test.ts`.
+
 ## Commands
 
-- `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures, and only takes effect when `ADP_TEST_ALLOW_ANY_DIR=1` is also set. An empty `items` list is rejected. The site loader's `ADP_REQUIRE_PUBLISHED=1` check is a secondary gate (markers and labels only); `publish-check` is authoritative for the source registry, canonical directory and symlinks. Paths under `docs/evidence` are rejected even with that flag.
+- `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures, and only takes effect when `ADP_TEST_ALLOW_ANY_DIR=1` is also set. An empty `items` list is rejected unless the index is a reviewed withdrawal of every published item (section "Withdrawing every published item"). `--previous-index PATH` (optional) names the index that is currently deployed; a withdrawal must then list exactly its items. The site loader's `ADP_REQUIRE_PUBLISHED=1` check is a secondary gate (markers and labels only); `publish-check` is authoritative for the source registry, canonical directory and symlinks. Paths under `docs/evidence` are rejected even with that flag.
 - Site build: `ADP_REQUIRE_PUBLISHED=1` reads `../data/site-data` by default and fails unless the same positive evidence holds.
 
 ## Workflow `deploy-pages.yml`
