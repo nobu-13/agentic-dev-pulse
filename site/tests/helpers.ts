@@ -13,7 +13,7 @@ export interface BuildResult {
 }
 
 /** Runs a real `astro build` into dist-test/<name> with the given data directory and base path. */
-export function build(name: string, opts: { data?: string; base: string; strict?: boolean; requirePublished?: boolean }): BuildResult {
+export function build(name: string, opts: { data?: string; base: string; strict?: boolean; requirePublished?: boolean; env?: Record<string, string> }): BuildResult {
   const out = path.join(SITE_ROOT, "dist-test", name);
   fs.rmSync(out, { recursive: true, force: true });
   const env: NodeJS.ProcessEnv = {
@@ -31,6 +31,8 @@ export function build(name: string, opts: { data?: string; base: string; strict?
   if (opts.strict) env.ADP_STRICT = "1";
   delete env.ADP_REQUIRE_PUBLISHED;
   if (opts.requirePublished) env.ADP_REQUIRE_PUBLISHED = "1";
+  delete env.ADP_PREVIEW_DEPLOY;
+  Object.assign(env, opts.env ?? {});
   const r = spawnSync(process.execPath, [path.join(SITE_ROOT, "node_modules/astro/astro.js"), "build"], {
     cwd: SITE_ROOT, env, encoding: "utf8",
   });

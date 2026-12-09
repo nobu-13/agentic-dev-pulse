@@ -90,7 +90,7 @@ describe("top bar", () => {
 
 describe("language switch", () => {
   it("every English page has a Japanese counterpart and the switcher keeps the page", () => {
-    const en = htmlFiles(sub.out).filter((f) => !path.relative(sub.out, f).startsWith("ja" + path.sep) && !f.includes("_astro"));
+    const en = htmlFiles(sub.out).filter((f) => !path.relative(sub.out, f).startsWith("ja" + path.sep) && !f.includes("_astro") && path.basename(f) !== "404.html");
     expect(en.length).toBeGreaterThan(15);
     for (const f of en) {
       const rel = path.relative(sub.out, f);

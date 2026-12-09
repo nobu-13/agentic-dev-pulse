@@ -9,6 +9,7 @@ import Icon from "../components/Icon.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
+import { isPreviewDeploy } from "../lib/preview";
 import { otherLang } from "../lib/paths";
 import { repository } from "../config/community";
 import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
@@ -22,8 +23,11 @@ interface Props {
   description?: string;
   /** Breadcrumb trail shown in the top bar. The last entry is the current page and has no href. Omit on top-level pages. */
   crumbs?: { label: string; href?: string }[];
+  /** Adds a robots noindex meta. The preview deployment adds one to every page regardless. */
+  noindex?: boolean;
 }
-const { lang, page, title, description, crumbs = [] } = Astro.props;
+const { lang, page, title, description, crumbs = [], noindex = false } = Astro.props;
+const pagesPreview = isPreviewDeploy();
 const d = t(lang);
 const data = getSiteData();
 const origin = data.index.data_origin;
@@ -67,6 +71,7 @@ const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? 
     <meta name="color-scheme" content="dark" />
     <title>{title} | {d.siteName}</title>
     {description && <meta name="description" content={description} />}
+    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : noindex ? <meta name="robots" content="noindex" /> : null}
     <link rel="canonical" href={abs(lang)} />
     <link rel="alternate" hreflang="en" href={abs("en")} />
     <link rel="alternate" hreflang="ja" href={abs("ja")} />
@@ -75,6 +80,11 @@ const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? 
   </head>
   <body>
     <a class="skip" href="#main">{d.skip}</a>
+    {pagesPreview && (
+      <div class="banner banner-pages-preview" role="status" data-banner="pages-preview">
+        <strong>{d.banner.pagesPreview}</strong> {d.banner.pagesPreviewDetail}
+      </div>
+    )}
     {showSample && (
       <div class="banner banner-sample" role="status" data-banner="sample">
         <strong>{d.banner.sample}</strong> {d.banner.sampleDetail}

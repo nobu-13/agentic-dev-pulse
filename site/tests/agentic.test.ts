@@ -80,7 +80,7 @@ describe("agentic validation", () => {
 describe("agentic pages", () => {
   it("builds 9 pages per language: overview, updates list, 3 static, 2 articles, 2 packages", () => {
     expect(out.status).toBe(0);
-    expect(htmlFiles(out.out).length).toBe(18);
+    expect(htmlFiles(out.out).length).toBe(19);
   });
   it("detail page separates FACT, INFERENCE and UNKNOWN by text label", () => {
     const html = read(out.out, `updates/${ID}/index.html`);

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
 import { analysisState, awsImpactStated } from "./analysis";
+import { isPreviewDeploy, previewProblems } from "./preview";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
 export const PUBLISHED_SITE_DATA = "../data/site-data";
@@ -119,6 +120,20 @@ let cached: SiteData | undefined;
 
 /** Loads the directory named by ADP_SITE_DATA once per build. */
 export function getSiteData(): SiteData {
+  if (!cached && isPreviewDeploy()) {
+    // Preview mode is additive and exclusive: it never runs together with the Publication Gate and reads only explicit synthetic data.
+    if (process.env.ADP_REQUIRE_PUBLISHED === "1") {
+      throw new Error("ADP_PREVIEW_DEPLOY=1 and ADP_REQUIRE_PUBLISHED=1 are mutually exclusive. Refusing to build the preview.");
+    }
+    if (!process.env.ADP_SITE_DATA) {
+      throw new Error("ADP_PREVIEW_DEPLOY=1 needs ADP_SITE_DATA to name the synthetic data set explicitly. Refusing to build the preview.");
+    }
+    const dir = path.resolve(process.cwd(), process.env.ADP_SITE_DATA);
+    const data = loadSiteData(dir, { strict: true, log: (m) => console.warn(m) });
+    const problems = previewProblems(dir, data);
+    if (problems.length) throw new Error(`ADP_PREVIEW_DEPLOY=1 but the data is not the synthetic preview data set. Refusing to build the preview:\n${problems.join("\n")}`);
+    cached = data;
+  }
   if (!cached) {
     const required = process.env.ADP_REQUIRE_PUBLISHED === "1";
     // A required-published build reads only the repository data/site-data directory unless a directory is named explicitly.

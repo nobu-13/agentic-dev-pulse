@@ -21,7 +21,7 @@ export interface Dict {
   switchTo: string;
   switchLabel: string;
   skip: string;
-  banner: { sample: string; preview: string; sampleDetail: string; previewDetail: string };
+  banner: { sample: string; preview: string; sampleDetail: string; previewDetail: string; pagesPreview: string; pagesPreviewDetail: string };
   footer: { unofficial: string; noLogos: string };
   home: {
     title: string; lastVerified: string; filters: string; package: string; category: string; all: string;
@@ -83,6 +83,8 @@ export const dict: Record<Lang, Dict> = {
       preview: "Preview, not published, pending human review",
       sampleDetail: "This site is showing sample or synthetic data. Do not rely on it.",
       previewDetail: "These pages are a preview. They have not been published and are waiting for human review.",
+      pagesPreview: "PREVIEW for design and function acceptance. SYNTHETIC data.",
+      pagesPreviewDetail: "Every record here is invented (SYNTHETIC). This is not official and not published, and nothing here is real Kiro or AI-DLC information. The noindex setting only asks search engines to skip this site. It is not access control.",
     },
     footer: {
       unofficial: "Unofficial. Agentic Dev Pulse is an independent project and is not affiliated with, endorsed by, or sponsored by Amazon Web Services or Kiro.",
@@ -210,6 +212,8 @@ export const dict: Record<Lang, Dict> = {
       preview: "プレビュー(未公開、人間によるレビュー待ち)",
       sampleDetail: "このサイトはサンプルまたは合成データを表示しています。信頼しないでください。",
       previewDetail: "これらのページはプレビューです。公開されておらず、人間によるレビューを待っています。",
+      pagesPreview: "デザインと機能の受け入れ確認用のプレビューです。合成データです。",
+      pagesPreviewDetail: "ここにある記録はすべて架空(合成、SYNTHETIC)です。公式のものではなく、公開もされていません。Kiro や AI-DLC の実際の情報は一切含まれません。noindex は検索エンジンに載せないよう依頼する設定にすぎず、アクセス制御ではありません。",
     },
     footer: {
       unofficial: "非公式です。Agentic Dev Pulse は独立したプロジェクトであり、Amazon Web Services および Kiro とは提携・承認・後援の関係にありません。",
