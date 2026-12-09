@@ -4,6 +4,8 @@ Language: 日本語(英語の用語を併記)。Japanese with English key terms.
 Labels: VERIFIED(この作業で実行・確認した)、REPORTED(オーケストレーターまたは既存ファイルの記述。再実行していない)、INFERENCE(推論)、UNKNOWN(確認できない)、NOT_EXECUTED(実行していない)。
 Status: IMPLEMENTED(コードまたは文書がある)、VERIFIED(確認を実行した)、HUMAN_APPROVED(人間が承認した)。**HUMAN_APPROVED はこの報告のどの項目にも設定していない。** 人間の承認記録は作成していない。
 
+> **後続の作業への注記 / Pointer (content quality improvement, 2026-12-09).** この報告の数値と記述は当時のもので、履歴として変更していない。AI-DLC v2.11.5 と v2.11.4 の分析は、その後 prompt v3 で再生成された(commit に固定した参照、補足の一次情報、`core/` の 2 ファイルの読み取り)。現在のレビュー対象は `docs/evidence/phase-1/content-quality/aidlc-final/`、最終報告は `docs/design/phase-1/content-quality-improvement/final-report.md`。This report's numbers are kept as written; the analyses it describes are superseded for review.
+
 ## 1. 開始条件 / Starting conditions
 
 | 項目 | 値 | ラベル |
@@ -66,6 +68,8 @@ WP1 から WP3 は前回の実行の結果で、ここでは REPORTED として�
 - 判断:いずれも小さく、変更していない(YAGNI)。新しい区分名または別の公式サイトホストを持つパッケージを加えるときに触る箇所として文書化した。**パッケージ追加が共通基盤の大幅変更を要する構造にはなっていない**(INFERENCE。実際に AWS パッケージを追加して確かめてはいない)。
 
 ## 4. AI-DLC分析の確認結果 / AI-DLC analysis check
+
+> 注記(履歴の保持): この節が挙げる `operational-readiness/aidlc-final/review-table.md` の v2.11.4 の行番号(L104 から L247 を基準とした値)は v2.11.5 の commit のファイルの行で、v2.11.4 の commit では 100 行小さい(run 1 の `verify-refs` で VERIFIED)。後続の再生成で自身の commit の行番号に直した。数値は当時のまま残す。`docs/evidence/phase-1/content-quality/aidlc-final/` を参照。
 
 (前回の実行の結果。REPORTED。この実行では再確認していない。)
 
