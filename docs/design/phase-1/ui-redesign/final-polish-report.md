@@ -80,7 +80,16 @@ VERIFIED: no horizontal overflow and no console errors at 360, 375, 768, 1024, 1
 
 ## 12. Regression
 
-All at the test-target commit: `python3 -m pytest -q` 864 passed (VERIFIED); `npm test` 267 passed in 19 files (VERIFIED); `astro check` 0 errors, 0 warnings (VERIFIED); `npm run build` 18 pages (VERIFIED); browser 535 passed, 0 failed (`browser-run-final-polish.txt`, VERIFIED). Preview boundary: `ADP_REQUIRE_PUBLISHED=1 npm run build` exits 1 (VERIFIED); with the final-refinement preview data it refuses with "index.preview_not_published is not false". Publication Gate code untouched (item 13). No existing test expectation was weakened; earlier features changed expectations only where the design changed (recorded in the FEAT-002 and FEAT-003 notes: breadcrumb text, sidebar links, section order).
+All at the test-target commit: `python3 -m pytest -q` 864 passed (VERIFIED); `npm test` 274 passed in 19 files (VERIFIED); `astro check` 0 errors, 0 warnings (VERIFIED); `npm run build` 18 pages (VERIFIED); browser 535 passed, 0 failed (`browser-run-final-polish.txt`, rerun after the review fixes: 535 passed, VERIFIED). Preview boundary: `ADP_REQUIRE_PUBLISHED=1 npm run build` exits 1 (VERIFIED); with the final-refinement preview data it refuses with "index.preview_not_published is not false". Publication Gate code untouched (item 13). No existing test expectation was weakened; earlier features changed expectations only where the design changed (recorded in the FEAT-002 and FEAT-003 notes: breadcrumb text, sidebar links, section order).
+
+### Review fixes (second review)
+
+- Date rule: no missing month or day is guessed, not even for ordering. Dates are compared only on the components both have, so `2026-05` and `2026-05-20` overlap. Overlapping dates tie on the date; the more precise one is listed first (in both sort directions), then update_id. A less precise date sorts after every more precise date it contains, so this is a total order and input order does not matter. Featured Update: items clearly older than another dated item are out; among the rest an ANALYZED item wins, then the more precise date, then update_id. Tests in `dates.test.ts` were updated for the new rule (VERIFIED).
+- Code spans (backticks) in Quick Summary, Featured lead and key points render as `<code>` (`Inline.astro`, `inlineParts`). Backticks inside claim items are unchanged and still show as text (not in the extract scope, UNVERIFIED as a design choice). JA Featured stays under 320 px (306 px measured).
+- "1 item" singular form added (EN; JA unchanged).
+- The sidebar assertions in `build.test.ts` and `shell.test.ts` (Privacy, Corrections, GitHub) were deliberately reversed because the design moved those links into the sidebar.
+- Kiro and AIDLC package assertions are pinned again (`package.test.ts`); the type filter options are asserted with a two-type fixture built in `updates.test.ts`. The conditional `f-state` check in `agentic.test.ts` stays; `expectedFilterIds` covers it.
+- Not changed: the phone article shows "Specific changes" collapsed by design (script collapses groups without UNKNOWN items on phones; tests check the server-rendered HTML). The collapsed "On this page" card on phones is a closed details element. "AIDLC v2.11.5" in the title is the source release title, not site text, and is left as data.
 
 ## 13. Forbidden-area diff
 
@@ -92,7 +101,7 @@ NOT_EXECUTED: comparison with approved mockup images and Safari screenshots; Saf
 
 ## 15. Final test-target SHA
 
-`ce4561d50cf115b176442bbcc87249b2db6d43cf`. It contains all code, tests and the browser script. Later commits only add documentation, logs and screenshots.
+`700cd6c1b21c844e8f564849ad2afcac5590fa20`. It contains all code, tests and the browser script. Later commits only add documentation, logs and screenshots (the earlier test-target `ce4561d` was superseded by review fixes).
 
 ## 16. Final HEAD SHA
 
