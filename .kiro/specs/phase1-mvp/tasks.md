@@ -197,3 +197,18 @@ Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran
 Tests at the last code change (`92e623a6c397ceedfe94ef7153f6c92e144fd9e5`): pytest 755 passed (789 subtests), vitest 87, `astro build` 12 pages, `astro check` 0 errors, `ruff --select F,E9` pass, `publish-check` REJECTED `NO_PUBLISHED_INDEX` (expected). Later commits are docs only.
 
 Still not done and for a human: enabling real PR delivery, the reviewer-edit helper, source enabling, Scheduled Task registration (T6.6), Pages (T4.7), Discussions and giscus (T6.7), AI-DLC fact check, browser check, npm audit decision, option C and quote standard acceptance, Kiro package definition (H-1), final approval.
+
+### Content Quality Improvement (run 1 of 3: engine; status)
+
+Triggered by the independent content review (single agent, not a blind review, no human approval): MINOR_REVISION_REQUIRED, P0 0, P1 5. Status words stay apart: IMPLEMENTED (code or docs exist), VERIFIED (a check ran in this task), HUMAN_APPROVED (a human decided). **HUMAN_APPROVED is not set for anything below.** The analysis content fixes (WP1) and the report are later runs; the two committed AI-DLC analyses were not changed.
+
+| WP | Content | IMPLEMENTED | VERIFIED | HUMAN_APPROVED |
+|---|---|---|---|---|
+| WP2 | Prompt v3. `analyze-prepare --supplement PATH@<commit or release>[:START-END]` (at most 3 files, 20,000 chars each, 40,000 total; paths = registry endpoints plus package `supplement_path_prefixes`; read at the release commit). Output `references[]` (reference links with `range_sha256`, `REF_UNVERIFIED`), `unknown_reason` and `checked_sources`. Issues and PRs: NOT_ELIGIBLE, no slot | yes | fake clients (`tests/adp/test_adp_content_quality.py`); a real prepare of v2.11.5 and v2.11.4 with `--supplement README.md@release:1-30` ran read-only (bundle only, outside git) | no |
+| WP4 | CHANGELOG read at the tag commit; evidence carries `source_commit_sha`, `blob_sha`, line range, permalink; non-git sources keep url, `retrieved_at`, content hash; `verify-refs` (read only); `quote-policy.md` updated; site shows reference links and the short commit | yes | `verify-refs` on the existing 26 references: 14 MATCH (v2.11.5), 12 LINE_SHIFTED by exactly 100 lines (v2.11.4); all 26 quotes verbatim at their own commits; none carry pinning fields. Report in `docs/evidence/phase-1/content-quality/` | no |
+| WP5 | Validator and Gate checks for v3 records: pinning, UNKNOWN reasons, AWS-term guard for DIRECT_IMPACT (BLOCK); CHANGELOG change coverage, condition words, ja/en marker differences (REVIEW). Instructions with a semantic checklist and an optional Kiro Crew review procedure (docs/ops/agentic-analysis-instructions.md) | yes | unit tests with synthetic data. Mechanical checks do not show that an analysis is correct; semantic review stays with the agent, a human or an optional reviewer | no |
+| WP6 | Reviewed withdrawal of every published item: `withdrawn_all` index with a `withdrawal` block and a digest-bound marker; `NO_PUBLISHED_INDEX` and malformed data still rejected; `publish-check --previous-index`; site shows the withdrawn empty state; boundary doc and runbook updated | yes | `tests/adp/test_adp_withdrawal.py`, vitest build tests; a real deployment NOT_EXECUTED | no |
+
+Tests at the last code change (`a71bb9b`): pytest 802 passed (789 subtests), vitest 90, `astro build` 12 pages, `astro check` 0 errors. Later commits are docs only.
+
+Next runs: WP1 regenerate the two AI-DLC analyses under prompt v3 (the 12 v2.11.4 line numbers and all 26 pins), review table, report. Still for a human: fact check, Scheduled Task registration, real delivery, Pages, source enabling, final approval.
