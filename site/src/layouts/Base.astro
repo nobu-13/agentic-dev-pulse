@@ -40,9 +40,8 @@ const packages = registry.map((p) => ({
   status: packageStatus(data.items.filter((i) => i.package === p.id)),
 }));
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
-// Destinations that exist today. Latest Updates and package children point at the list on the Overview page.
-const listHref = href(lang, "") + "#updates";
 const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
+const currentPackage = page.startsWith("packages/") ? page.slice("packages/".length).replace(/\/$/, "") : "";
 const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
 const footerLinks: [string, string][] = [
   ["about/", d.nav.about],
@@ -103,14 +102,14 @@ const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
         <nav aria-label={d.shell.navLabel}>
           <ul class="nav-list">
             <li><a class="nav-item" href={href(lang, "")} aria-current={isCurrentPage("overview")} data-nav="overview"><Icon name="overview" /><span class="nav-label">{d.nav.overview}</span></a></li>
-            <li><a class="nav-item" href={listHref} data-nav="updates" data-section-current={current === "updates" ? "" : undefined} aria-current={current === "updates" ? "true" : undefined}><Icon name="updates" /><span class="nav-label">{d.nav.updates}</span></a></li>
+            <li><a class="nav-item" href={href(lang, "updates/")} data-nav="updates" data-section-current={current === "updates" && page !== "updates/" ? "" : undefined} aria-current={page === "updates/" ? "page" : undefined}><Icon name="updates" /><span class="nav-label">{d.nav.updates}</span></a></li>
             <li>
               <details class="nav-group" open data-nav="packages">
                 <summary class="nav-sub-toggle"><Icon name="packages" /><span class="nav-label">{d.nav.packages}</span><Icon name="chevron" size={16} class="chev" /></summary>
                 <ul class="nav-children" data-package-list>
                   {packages.map((p) => (
                     <li>
-                      <a class="nav-child" href={listHref} data-package={p.id}>
+                      <a class="nav-child" href={href(lang, `packages/${p.id}/`)} data-package={p.id} aria-current={currentPackage === p.id ? "page" : undefined}>
                         <span class="dot" data-dot={p.dot} aria-hidden="true"></span>
                         <span class="mono">{p.label}</span>
                         <span class={`pill ${pillClass[p.status.kind]}`} data-package-status={p.status.kind}>{d.pkgStatus[p.status.kind]}</span>

@@ -1,109 +1,187 @@
 ---
 import Base from "../layouts/Base.astro";
-import Badges from "../components/Badges.astro";
+import Badges from "./Badges.astro";
+import Icon from "./Icon.astro";
+import UpdateCard from "./UpdateCard.astro";
+import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { itemCategories, uniqueSorted } from "../lib/filters";
-import type { AnalysisState, Lang } from "../lib/types";
+import { repository, giscus } from "../config/community";
+import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import { pickFeatured } from "../lib/updates";
+import { quickSummary } from "../lib/analysis";
+import { countsFor, discussionsUrl, fmt, lastChecked } from "../lib/view";
+import type { Lang } from "../lib/types";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
+const o = d.ui.overview;
+const other: Lang = lang === "en" ? "ja" : "en";
 const data = getSiteData();
 const items = data.items;
 const withdrawn = data.index.withdrawn_all === true;
-const packages = uniqueSorted(items.map((i) => i.package));
-const categories = uniqueSorted(items.flatMap(itemCategories));
-const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
-const verified = items.map((i) => i.last_verified_at).sort().at(-1);
+const registry = loadRegistry([...new Set(items.map((i) => i.package))]);
+const checked = lastChecked(items);
+const analyzed = items.filter((i) => i.state === "ANALYZED").length;
+const featured = pickFeatured(items);
+const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
+const bullets = featuredDetail ? quickSummary(featuredDetail).slice(0, 3) : [];
+const counts = countsFor(items, data.details);
+const latest = items.slice(0, 5);
+const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
+const discussions = discussionsUrl(repository.slug);
+const giscusOn = giscus.enabled && giscus.repo !== "" && giscus.repoId !== "";
+const sourceRows = registry
+  .filter((p) => p.sources.length > 0)
+  .map((p) => ({
+    p,
+    enabled: p.sources.filter((s) => s.enabled === "ENABLED").length,
+    off: p.sources.filter((s) => s.enabled === "DISABLED").length,
+    unconfirmed: p.sources.filter((s) => s.enabled === "UNCONFIRMED").length,
+  }));
+const stats: { key: string; label: string; value: string; sub?: string; time?: string }[] = [
+  { key: "updates", label: o.statUpdates, value: items.length > 0 ? String(items.length) : d.ui.notAvailable },
+  { key: "packages", label: o.statPackages, value: registry.length > 0 ? String(registry.length) : d.ui.notAvailable, sub: registry.length > 0 ? o.packagesWord : undefined },
+  { key: "analyzed", label: o.statAnalyzed, value: items.length > 0 ? String(analyzed) : d.ui.notAvailable, sub: items.length > 0 ? fmt(o.analyzedOf, { n: items.length }) : undefined },
+  { key: "checked", label: o.statChecked, value: checked ? checked.slice(0, 10) : d.ui.notAvailable, time: checked ?? undefined },
+];
 ---
-<Base lang={lang} page="" title={d.home.title} description={d.tagline}>
-  <h1>{d.home.title}</h1>
-  <p class="lead">{d.tagline}</p>
-  <p class="meta">
-    {verified && <span>{d.home.lastVerified}: <time datetime={verified}>{verified}</time></span>}
-    <span> | {d.home.generated}: <time datetime={data.index.generated_at}>{data.index.generated_at}</time></span>
-  </p>
+<Base lang={lang} page="" title={d.ui.overview.title} description={d.tagline}>
+  <header class="page-head">
+    <h1>{o.title}</h1>
+    <p class="lead">{o.subtitle}</p>
+    <p class="meta" lang={other}>{t(other).tagline}</p>
+  </header>
   {data.warnings.length > 0 && (
     <div class="notice" role="status" data-notice="data-warnings">
       <p>{d.home.dataWarnings}</p>
       <ul>{data.warnings.map((w) => <li>{w}</li>)}</ul>
     </div>
   )}
-  {items.length > 0 && (
-    <form class="filters" id="filters" hidden aria-label={d.home.filters}>
-      <label>{d.home.package}
-        <select name="package" id="f-package">
-          <option value="">{d.home.all}</option>
-          {packages.map((p) => <option value={p}>{p}</option>)}
-        </select>
-      </label>
-      <label>{d.home.category}
-        <select name="category" id="f-category">
-          <option value="">{d.home.all}</option>
-          {categories.map((c) => <option value={c}>{c}</option>)}
-        </select>
-      </label>
-      <label>{d.agentic.filterState}
-        <select name="state" id="f-state">
-          <option value="">{d.home.all}</option>
-          {states.map((st) => <option value={st}>{d.agentic.state[st]}</option>)}
-        </select>
-      </label>
-      <span class="count" aria-live="polite"><span id="shown">{items.length}</span> {d.home.count}</span>
-    </form>
-  )}
-  {items.length === 0 ? (
-    <p class="empty" data-empty>{withdrawn ? d.home.withdrawn : d.home.empty}</p>
-  ) : (
-    <ul class="updates" id="updates">
-      {items.map((i) => (
-        <li class="update" data-package={i.package} data-categories={itemCategories(i).join(",")} data-state={i.state} data-update-id={i.update_id}>
-          <h2><a href={href(lang, `updates/${i.update_id}/`)}>{i.title[lang]}</a></h2>
-          <p class="meta">
-            <span class="pkg">{i.package}</span>
-            {i.published_date && <span> | {d.detail.published}: <time datetime={i.published_date.value}>{i.published_date.value}</time></span>}
-            <span> | {d.home.lastVerified}: <time datetime={i.last_verified_at}>{i.last_verified_at}</time></span>
-          </p>
-          <p class="meta">{d.detail.source}: <a href={i.source_url} rel="noopener noreferrer">{i.source_url}</a></p>
-          <p>{i.summary[lang]}</p>
-          <p>
-            <Badges lang={lang} reviewStatus={i.review_status} dataOrigin={i.data_origin} state={i.state} />
-            {i.state === "ANALYZED" && (
-              <span class={`badge ${i.awsImpactStated ? "badge-aws" : "badge-aws-unknown"}`} data-badge="aws">
-                {i.awsImpactStated ? d.agentic.awsStated : d.agentic.awsUnknown}
-              </span>
-            )}
-          </p>
-        </li>
-      ))}
-    </ul>
-  )}
-  <p class="empty" id="no-match" hidden>{d.home.noMatch}</p>
-  <script>
-    import { filterItems } from "../lib/filters";
-    const form = document.getElementById("filters") as HTMLFormElement | null;
-    if (form) {
-      form.hidden = false;
-      const rows = Array.from(document.querySelectorAll<HTMLElement>("#updates > li"));
-      const model = rows.map((el) => ({
-        el,
-        package: el.dataset.package ?? "",
-        categories: (el.dataset.categories ?? "").split(",").filter(Boolean),
-        state: el.dataset.state ?? "",
-      }));
-      const apply = () => {
-        const pkg = (document.getElementById("f-package") as HTMLSelectElement).value;
-        const cat = (document.getElementById("f-category") as HTMLSelectElement).value;
-        const state = (document.getElementById("f-state") as HTMLSelectElement).value;
-        const visible = new Set(filterItems(model, { package: pkg, category: cat, state }));
-        for (const m of model) m.el.hidden = !visible.has(m);
-        (document.getElementById("shown") as HTMLElement).textContent = String(visible.size);
-        (document.getElementById("no-match") as HTMLElement).hidden = visible.size > 0;
-      };
-      form.addEventListener("change", apply);
-      form.addEventListener("submit", (e) => e.preventDefault());
-    }
-  </script>
+
+  <ul class="stats" aria-label={o.title}>
+    {stats.map((s) => (
+      <li class="card stat" data-stat={s.key}>
+        <span class="stat-label">{s.label}</span>
+        <strong class="stat-value">{s.time ? <time datetime={s.time}>{s.value}</time> : s.value}</strong>
+        {s.sub && <span class="meta">{s.sub}</span>}
+      </li>
+    ))}
+  </ul>
+
+  <div class="dash">
+    <div class="dash-main">
+      {items.length === 0 ? (
+        <p class="empty card" data-empty>{withdrawn ? d.home.withdrawn : d.home.empty}</p>
+      ) : (
+        <>
+          {featured && (
+            <section class="card featured" aria-labelledby="featured-h" data-featured={featured.update_id}>
+              <div class="featured-body">
+                <p class="eyebrow" id="featured-h">{d.updates.featured}</p>
+                <p class="pill-row">
+                  <span class="pill pill-primary" data-pill="package">{featured.package}</span>
+                  <Badges lang={lang} reviewStatus={featured.review_status} dataOrigin={featured.data_origin} state={featured.state} />
+                </p>
+                <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
+                <p class="meta">
+                  {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : d.detail.unknownDate}
+                </p>
+                <p>{featured.summary[lang]}</p>
+                {bullets.length > 0 && (
+                  <ul class="checks">
+                    {bullets.map((b) => <li><Icon name="check" size={18} /><span>{b.text[lang]}</span></li>)}
+                  </ul>
+                )}
+                <p><a class="button" href={href(lang, `updates/${featured.update_id}/`)} data-featured-link>{o.readFull}</a></p>
+                <p class="meta" data-featured-rule>{d.updates.featuredRule}</p>
+              </div>
+              <svg class="illus" viewBox="0 0 160 140" aria-hidden="true" focusable="false">
+                <path class="il il-3" d="M80 74l60 30-60 30-60-30z" />
+                <path class="il il-2" d="M80 46l60 30-60 30-60-30z" />
+                <path class="il il-1" d="M80 18l60 30-60 30-60-30z" />
+                <path class="il-line" d="M80 18l60 30-60 30-60-30z" />
+              </svg>
+            </section>
+          )}
+
+          <section class="card" aria-labelledby="latest-h" id="latest">
+            <div class="card-head">
+              <h2 id="latest-h">{o.latest}</h2>
+              <a class="text-link" href={href(lang, "updates/")}>{o.viewAll}</a>
+            </div>
+            <ul class="updates" id="updates">
+              {latest.map((i, n) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} first={n === 0} />)}
+            </ul>
+          </section>
+
+          {counts && (
+            <section class="card" aria-labelledby="glance-h" data-section="glance">
+              <h2 id="glance-h">{o.glance}</h2>
+              <p class="meta">{o.glanceNote}</p>
+              <GlanceBar lang={lang} counts={counts} id="overview" />
+            </section>
+          )}
+        </>
+      )}
+    </div>
+
+    <div class="dash-side">
+      <section class="card" aria-labelledby="pkgs-h" id="packages">
+        <h2 id="pkgs-h">{o.packageStatus}</h2>
+        {registry.length === 0 ? <p class="meta">{d.ui.notAvailable}</p> : (
+          <ul class="rows">
+            {registry.map((p) => {
+              const st = packageStatus(items.filter((i) => i.package === p.id));
+              return (
+                <li>
+                  <a class="row-link" href={href(lang, `packages/${p.id}/`)} data-pkg-row={p.id}>
+                    <span class="dot" data-dot={dotIndex(p.id)} aria-hidden="true"></span>
+                    <span class="row-name mono">{p.displayName}</span>
+                    <span class={`pill ${pillClass[st.kind]}`}>{d.pkgStatus[st.kind]}</span>
+                    <Icon name="chevron" size={18} class="go" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section class="card" aria-labelledby="comm-h" data-section="community">
+        <h2 id="comm-h">{o.community}</h2>
+        <ul class="rows">
+          {discussions && (
+            <li>
+              <a class="row-link" href={discussions} rel="noopener noreferrer" target="_blank" data-discussions>
+                <Icon name="community" size={18} />
+                <span class="row-name">{o.discussionsLink}<span class="visually-hidden"> {d.shell.externalLink}</span></span>
+                <Icon name="external" size={16} />
+              </a>
+            </li>
+          )}
+          <li class="row-static" data-giscus-row={giscusOn ? "enabled" : "disabled"}>
+            <span class="row-name">{o.giscusRow}</span>
+            <span class={`pill ${giscusOn ? "pill-success" : "pill-muted"}`}>{giscusOn ? o.giscusOn : o.giscusOff}</span>
+          </li>
+        </ul>
+      </section>
+
+      {sourceRows.length > 0 && (
+        <section class="card" aria-labelledby="src-h" data-section="sources">
+          <h2 id="src-h">{o.sources}</h2>
+          <ul class="rows">
+            {sourceRows.map((r) => (
+              <li class="row-static stack">
+                <a href={href(lang, `packages/${r.p.id}/#sources`)} class="mono">{r.p.displayName}</a>
+                <span class="meta">{fmt(o.sourceCounts, { enabled: r.enabled, off: r.off, unconfirmed: r.unconfirmed })}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
 </Base>

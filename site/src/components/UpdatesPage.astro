@@ -1,0 +1,258 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import UpdateCard from "./UpdateCard.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { itemCategories, uniqueSorted } from "../lib/filters";
+import { PERIODS } from "../lib/updates";
+import { countBy, fmt, PAGE_SIZE } from "../lib/view";
+import { loadRegistry } from "../lib/packages";
+import type { AnalysisState, Lang } from "../lib/types";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const l = d.ui.list;
+const data = getSiteData();
+const items = data.items;
+const withdrawn = data.index.withdrawn_all === true;
+const registry = loadRegistry([...new Set(items.map((i) => i.package))]);
+const nameOf = (id: string) => registry.find((p) => p.id === id)?.displayName ?? id;
+const packages = uniqueSorted(items.map((i) => i.package));
+const categories = uniqueSorted(items.flatMap(itemCategories));
+const products = uniqueSorted(items.map((i) => data.details.get(i.update_id)?.record.product ?? ""));
+const types = uniqueSorted(items.map((i) => i.source_type));
+const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
+const byPackage = countBy(items.map((i) => i.package));
+const analyzed = items.filter((i) => i.state === "ANALYZED").length;
+const dates = items.map((i) => i.published_date?.value ?? "").filter(Boolean).sort();
+const paged = items.length > PAGE_SIZE;
+---
+<Base lang={lang} page="updates/" title={l.title} description={l.lead}>
+  <header class="page-head">
+    <h1>{l.title}</h1>
+    <p class="lead">{l.lead}</p>
+  </header>
+  {data.warnings.length > 0 && (
+    <div class="notice" role="status" data-notice="data-warnings">
+      <p>{d.home.dataWarnings}</p>
+      <ul>{data.warnings.map((w) => <li>{w}</li>)}</ul>
+    </div>
+  )}
+  {items.length === 0 ? (
+    <p class="empty card" data-empty>{withdrawn ? d.home.withdrawn : d.home.empty}</p>
+  ) : (
+    <div class="dash">
+      <div class="dash-main">
+        <form class="card filters" id="filters" hidden aria-label={d.home.filters}>
+          <label class="field field-search">{l.searchFor}
+            <input type="search" id="f-search" name="q" placeholder={d.updates.searchPlaceholder} autocomplete="off" />
+          </label>
+          <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+            <Icon name="filter" size={18} /> {l.filtersButton}
+          </button>
+          <div class="filter-panel" id="filter-panel" role="group" aria-label={l.filtersPanel}>
+            <label class="field">{d.home.package}
+              <select name="package" id="f-package">
+                <option value="">{l.all}</option>
+                {packages.map((p) => <option value={p}>{nameOf(p)}</option>)}
+              </select>
+            </label>
+            {products.length > 0 && (
+              <label class="field">{d.updates.productLabel}
+                <select name="product" id="f-product">
+                  <option value="">{l.all}</option>
+                  {products.map((p) => <option value={p}>{p}</option>)}
+                </select>
+              </label>
+            )}
+            {categories.length > 0 && (
+              <label class="field">{d.home.category}
+                <select name="category" id="f-category">
+                  <option value="">{l.all}</option>
+                  {categories.map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </label>
+            )}
+            {types.length > 0 && (
+              <label class="field">{d.updates.typeLabel}
+                <select name="type" id="f-type">
+                  <option value="">{l.all}</option>
+                  {types.map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </label>
+            )}
+            <label class="field">{d.updates.periodLabel}
+              <select name="period" id="f-period">
+                {PERIODS.map((p) => <option value={p}>{d.updates.period[p]}</option>)}
+              </select>
+            </label>
+            <label class="field">{d.agentic.filterState}
+              <select name="state" id="f-state">
+                <option value="">{l.all}</option>
+                {states.map((st) => <option value={st}>{d.agentic.state[st]}</option>)}
+              </select>
+            </label>
+          </div>
+          <div class="filter-bar">
+            <p class="count" id="result-count" aria-live="polite" data-one={l.resultCountOne} data-many={l.resultCount}>{fmt(items.length === 1 ? l.resultCountOne : l.resultCount, { n: items.length })}</p>
+            <label class="field field-inline">{l.sort}
+              <select name="sort" id="f-sort">
+                <option value="newest">{l.newest}</option>
+                <option value="oldest">{l.oldest}</option>
+              </select>
+            </label>
+            <button type="reset" class="button button-quiet" id="f-clear">{l.clear}</button>
+          </div>
+        </form>
+
+        <ul class="updates updates-list" id="updates">
+          {items.map((i, n) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} level={2} first={n === 0} filterable />)}
+        </ul>
+        <p class="empty card" id="no-match" hidden>{d.home.noMatch}</p>
+        {paged && (
+          <nav class="pager" id="pager" hidden aria-label={l.pageLabel} data-prev={l.prev} data-next={l.next} data-of={l.pageOf}></nav>
+        )}
+      </div>
+
+      <div class="dash-side">
+        <section class="card" aria-labelledby="glance-h" data-section="updates-glance">
+          <h2 id="glance-h">{l.atAGlance}</h2>
+          <dl class="kv">
+            <dt>{l.total}</dt><dd>{items.length}</dd>
+            <dt>{l.analyzedCount}</dt><dd>{analyzed}</dd>
+            {dates.length > 0 && (<><dt>{l.newestDate}</dt><dd><time datetime={dates.at(-1)}>{dates.at(-1)}</time></dd><dt>{l.oldestDate}</dt><dd><time datetime={dates[0]}>{dates[0]}</time></dd></>)}
+          </dl>
+        </section>
+        <section class="card" aria-labelledby="bypkg-h" data-section="by-package">
+          <h2 id="bypkg-h">{l.byPackage}</h2>
+          <ul class="rows">
+            {byPackage.map(([id, n]) => (
+              <li><a class="row-link" href={href(lang, `packages/${id}/`)} data-pkg-row={id}><span class="row-name mono">{nameOf(id)}</span><span class="pill pill-muted">{n}</span><Icon name="chevron" size={18} class="go" /></a></li>
+            ))}
+          </ul>
+        </section>
+        <section class="card" id="filter-summary" hidden aria-labelledby="fsum-h" data-section="filter-summary" data-none={l.noFilters} data-showing={l.showing}>
+          <h2 id="fsum-h">{l.filterSummary}</h2>
+          <ul class="rows" id="fsum-list"></ul>
+          <p class="meta" id="fsum-count"></p>
+        </section>
+      </div>
+    </div>
+  )}
+  <script>
+    import { filterItems } from "../lib/filters";
+    import { isPeriod, type Period } from "../lib/updates";
+    import { fmt, paginate, sortByDate, type SortDir } from "../lib/view";
+
+    const form = document.getElementById("filters") as HTMLFormElement | null;
+    if (form) {
+      form.hidden = false;
+      const list = document.getElementById("updates") as HTMLElement;
+      const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+      const label = (id: string) => {
+        const el = document.getElementById(id) as HTMLSelectElement | null;
+        return el ? el.selectedOptions[0]?.textContent ?? "" : "";
+      };
+      const model = Array.from(list.children).map((el) => {
+        const e = el as HTMLElement;
+        return {
+          el: e,
+          id: e.dataset.updateId ?? "",
+          package: e.dataset.package ?? "",
+          categories: (e.dataset.categories ?? "").split(",").filter(Boolean),
+          state: e.dataset.state ?? "",
+          type: e.dataset.type ?? "",
+          product: e.dataset.product ?? "",
+          date: e.dataset.date || null,
+          searchText: e.dataset.search ?? "",
+        };
+      });
+      const noMatch = document.getElementById("no-match") as HTMLElement;
+      const counter = document.getElementById("result-count") as HTMLElement;
+      const pager = document.getElementById("pager") as HTMLElement | null;
+      const summary = document.getElementById("filter-summary") as HTMLElement;
+      const sumList = document.getElementById("fsum-list") as HTMLElement;
+      const sumCount = document.getElementById("fsum-count") as HTMLElement;
+      const toggle = document.getElementById("filter-toggle") as HTMLButtonElement;
+      const panel = document.getElementById("filter-panel") as HTMLElement;
+      let page = 1;
+
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.toggleAttribute("data-open", open);
+      });
+
+      const apply = () => {
+        const periodValue = val("f-period");
+        const period: Period = isPeriod(periodValue) ? periodValue : "all";
+        const hits = filterItems(model, {
+          package: val("f-package"), category: val("f-category"), state: val("f-state"),
+          product: val("f-product"), type: val("f-type"), period, search: val("f-search"),
+        });
+        const dir: SortDir = val("f-sort") === "oldest" ? "oldest" : "newest";
+        const sorted = sortByDate(hits, dir);
+        const shown = paginate(sorted, page);
+        page = shown.page;
+        const visible = new Set(shown.rows);
+        for (const m of sortByDate(model, dir)) list.appendChild(m.el);
+        for (const m of model) m.el.hidden = !visible.has(m);
+        noMatch.hidden = hits.length > 0;
+        counter.textContent = fmt((hits.length === 1 ? counter.dataset.one : counter.dataset.many) ?? "", { n: hits.length });
+        if (pager) {
+          pager.hidden = hits.length <= shown.rows.length && shown.pages <= 1;
+          pager.replaceChildren();
+          if (shown.pages > 1) {
+            const mk = (text: string, target: number, opts: { current?: boolean; disabled?: boolean } = {}) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = text;
+              b.disabled = !!opts.disabled;
+              if (opts.current) b.setAttribute("aria-current", "page");
+              b.addEventListener("click", () => { page = target; apply(); list.scrollIntoView({ block: "start" }); });
+              pager.appendChild(b);
+            };
+            mk(pager.dataset.prev ?? "", page - 1, { disabled: page === 1 });
+            for (let n = 1; n <= shown.pages; n++) mk(String(n), n, { current: n === page });
+            mk(pager.dataset.next ?? "", page + 1, { disabled: page === shown.pages });
+            const status = document.createElement("span");
+            status.className = "visually-hidden";
+            status.textContent = fmt(pager.dataset.of ?? "", { page, pages: shown.pages });
+            pager.appendChild(status);
+          }
+        }
+        const active: string[] = [];
+        const add = (name: string, id: string) => { if (val(id)) active.push(`${name}: ${label(id) || val(id)}`); };
+        const q = val("f-search").trim();
+        if (q) active.push(`${form.querySelector<HTMLElement>("label.field-search")?.firstChild?.textContent?.trim() ?? ""}: ${q}`);
+        const labelOf = (id: string) => document.getElementById(id)?.closest("label")?.firstChild?.textContent?.trim() ?? "";
+        for (const id of ["f-package", "f-product", "f-category", "f-type", "f-state"]) add(labelOf(id), id);
+        if (period !== "all") add(labelOf("f-period"), "f-period");
+        sumList.replaceChildren();
+        if (active.length === 0) {
+          const li = document.createElement("li");
+          li.className = "row-static";
+          li.textContent = summary.dataset.none ?? "";
+          sumList.appendChild(li);
+        } else {
+          for (const a of active) {
+            const li = document.createElement("li");
+            li.className = "row-static";
+            li.textContent = a;
+            sumList.appendChild(li);
+          }
+        }
+        sumCount.textContent = fmt(summary.dataset.showing ?? "", { shown: shown.rows.length, total: model.length });
+        summary.hidden = false;
+      };
+      form.addEventListener("input", () => { page = 1; apply(); });
+      form.addEventListener("change", () => { page = 1; apply(); });
+      form.addEventListener("reset", () => setTimeout(() => { page = 1; apply(); }));
+      form.addEventListener("submit", (e) => e.preventDefault());
+      apply();
+    }
+  </script>
+</Base>
