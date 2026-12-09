@@ -68,3 +68,43 @@ Commands run in `site/` (Node v22.23.4, npm 11.4.2): `npm ci`, `npm audit --json
 | Fix | Separate task: astro 5 to 7 and vitest 3 to 5 with a full rebuild, `astro check`, vitest and the browser viewport check | Large. Breaking changes in both tools; the viewport test is NOT_EXECUTED so the visual result could not be checked here | A human-approved task and a machine with Chromium |
 
 Not done: no major version update, no `npm audit fix --force`, no lockfile change.
+
+## Operational readiness re-check and recommended conditional risk acceptance (WP5)
+
+Status: recommendation only. Formal risk acceptance is a human decision and is **not recorded** (HUMAN_APPROVED is not set).
+
+### Re-run (VERIFIED)
+
+`cd site && npm audit --json` (read only; no `fix`, no `--force`, no lockfile change): **8 findings, unchanged**: 1 low (esbuild), 1 moderate (@vitest/mocker), 3 high (sharp, zod, zod-to-ts), 3 critical (astro, vitest, tinypool). Direct: astro, vitest. Every `fixAvailable` is `isSemVerMajor: true` (astro 7.4.14, vitest 5.1.2). `npm audit --omit=dev` also lists all 8 because vitest sits in `dependencies`. The advisory text for astro now lists more titles than the earlier runs (for example view transitions, slot name, JSX/MDX rendering, image optimization, prerendered error page fetch); the package count and severities did not change. The titles were read from the audit output only, not from the advisories themselves.
+
+### What runs where (VERIFIED from `.github/workflows` and `site/package.json`)
+
+| Item | Fact |
+|---|---|
+| `build.yml` | Runs on `push` and `pull_request`. `permissions: contents: read`. Steps: `npm ci`, `npm run build`, `npx astro check`, `npm test`. **No `npm audit` step.** No `secrets.*`, no `pull_request_target` |
+| `deploy-pages.yml` | `workflow_dispatch` only, main only, off unless `ADP_PAGES_DEPLOY_ENABLED` is `true`. `publish-check`, then `npm ci`, `npm run build`, `npm test`; the Pages artifact is `site/dist` only. `pages: write` and `id-token: write` are held by the separate `deploy` job, which runs no npm command |
+| Untrusted input | `build.yml` executes the code of a pull request (tests, scripts, site sources) on a GitHub runner. The site renders `data/site-data` JSON (agent-drafted, human-reviewed) as escaped text |
+| Public site build output | Static HTML and CSS. A build into a temporary directory contains no `vitest` or `tinypool` string (grep, VERIFIED). So vitest in `dependencies` changes how `npm audit --omit=dev` labels it, not what visitors receive |
+| Code paths named by the astro and sharp advisories | `site/src` and `astro.config.mjs` have none of: `define:vars`, `server:defer`, `transition:` or a router, `set:html`, prop spread, `astro:assets`, `<Image>`, `<Picture>`, `client:` islands, named slots, `.mdx`, `.jsx`, `.tsx`. `output: "static"`, no adapter, no integrations (VERIFIED by grep on this date). Reading the advisories themselves was not done: INFERENCE that they do not apply |
+
+### Recommended acceptance conditions (a human adopts or changes them)
+
+1. No major upgrade of astro or vitest in this phase. Versions stay pinned exactly in `package.json` and the lockfile.
+2. `build.yml` keeps `permissions: contents: read`, no secrets and no `pull_request_target`. Adding any secret to a workflow that runs pull request code ends the acceptance.
+3. Repository setting (human, **current value UNKNOWN**): require approval before workflows run for first-time or fork contributors. Not changed here.
+4. The dev server (`astro dev`, `astro preview`) and `vitest` are not run on untrusted checkouts or on a machine holding secrets.
+5. The site stays static: no SSR adapter, no `@astrojs/node`, no server islands, no image optimization, no MDX or JSX, no `define:vars`, `set:html`, prop spread or view transitions. Before a release, re-run the grep in the table above. Using any of them ends the acceptance for the matching advisory and needs a fresh triage.
+6. Re-run `npm audit --json` at every release and about monthly. A change in count or severity, a new direct dependency, or a non-major `fixAvailable` triggers a new triage.
+7. Review date: before the Public Beta start (section 5 of `docs/design/phase-1/m1/requirements.md`) at the latest. The astro and vitest major upgrade is a separate task with a full rebuild, `astro check`, vitest and the browser check on a machine with Chromium.
+
+### Residual risks if accepted
+
+| Risk | Size | Note |
+|---|---|---|
+| A pull request author runs code on a CI runner through the vulnerable test runner or build tool | Low added risk | The author already runs code through the tests. Token is read only and no secrets are present. INFERENCE for fork behaviour (setting UNKNOWN, condition 3) |
+| A developer runs a dev tool on untrusted code | Low | Procedure only (condition 4) |
+| Visitors | None expected | Static output without the named features. INFERENCE until the advisories are read in full |
+| A later feature (images, MDX, SSR) silently brings an advisory into reach | Medium if unnoticed | Condition 5 and 6 are manual checks. No automated test enforces the grep |
+| Supply-chain risk of an upgrade deferred for longer | Grows with time | Condition 7 sets the date |
+
+Not done: no upgrade, no `npm audit fix`, no lockfile or `package.json` change, no workflow change.
