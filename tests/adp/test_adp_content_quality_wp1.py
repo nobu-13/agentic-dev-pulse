@@ -1,4 +1,4 @@
-"""Content quality WP1 (run 2): the regenerated prompt v3 AI-DLC analyses. Static checks of committed files, no network.
+"""Content quality WP1 (run 2) and run 3: the regenerated prompt v3 AI-DLC analyses. Static checks of committed files, no network.
 
 The bundles live outside git, so the output is not re-validated against a bundle here; the checks cover what the committed
 record and evidence files must show: pinning to each version's own commit, quote policy, UNKNOWN reasons, AWS-impact guard,
@@ -84,23 +84,44 @@ def test_aws_relevance_is_not_inflated():
     d5 = [c.get("classification") for c in record("aidlc-release-v2.11.5")["claims"]]
     d4 = [c.get("classification") for c in record("aidlc-release-v2.11.4")["claims"]]
     assert "DIRECT_IMPACT" not in d5 and d5.count("CONTEXTUAL_IMPACT") == 1
-    assert d4.count("DIRECT_IMPACT") == 1 and d4.count("CONTEXTUAL_IMPACT") == 1
-    direct = [c for c in record("aidlc-release-v2.11.4")["claims"] if c.get("classification") == "DIRECT_IMPACT"][0]
+    assert d4.count("DIRECT_IMPACT") == 2 and d4.count("CONTEXTUAL_IMPACT") == 2
     refs = {e["ref_id"]: e for e in record("aidlc-release-v2.11.4")["evidence_references"]}
-    assert any(Q.aws_terms(refs[r].get("excerpt")) or refs[r].get("aws_terms") for r in direct["evidence_refs"])
+    for direct in [c for c in record("aidlc-release-v2.11.4")["claims"] if c.get("classification") == "DIRECT_IMPACT"]:
+        assert any(Q.aws_terms(refs[r].get("excerpt")) or refs[r].get("aws_terms") or Q.aws_path(refs[r].get("path")) for r in direct["evidence_refs"])
 
 
-def test_unavailable_core_files_are_recorded_not_guessed():
+CORE = {"core/scopes/aidlc-infra.md": "26e15a743b11c50fb23f51017b9eb7d4ab6096ca",
+        "core/aidlc-common/stages/operation/environment-provisioning.md": "9bb970fb427c312a045b2784f05e4aab972a6216"}
+
+
+def test_core_files_are_read_through_the_exact_path_allowlist_and_pinned():
     rec = record("aidlc-release-v2.11.4")
-    sa = [c for c in rec["claims"] if c.get("unknown_reason") == "SOURCE_UNAVAILABLE"]
-    assert len(sa) == 2
-    blob = json.dumps([c["checked_sources"] for c in sa])
-    assert "unavailable:core/scopes/aidlc-infra.md" in blob and "unavailable:core/aidlc-common/stages/operation/environment-provisioning.md" in blob
+    assert not [c for c in rec["claims"] if c.get("unknown_reason") == "SOURCE_UNAVAILABLE"]
+    got = {e["path"]: e for e in rec["evidence_references"] if e["path"].startswith("core/")}
+    assert set(got) == set(CORE)
+    for path, blob in CORE.items():
+        assert got[path]["blob_sha"] == blob and got[path]["source_commit_sha"] == PINS["aidlc-release-v2.11.4"]
     man = read_json(str(CQ / "input-manifest.json"))
-    assert {f["path"] for f in man["files_not_read"]} == {"core/scopes/aidlc-infra.md", "core/aidlc-common/stages/operation/environment-provisioning.md"}
-    assert all(not s["path"].startswith("core/") for i in man["items"] for s in i["supplements"])
+    assert man["files_not_read"] == [] and set(man["supplement_allowlist"]["exact_paths"]) == set(CORE)
+    item = [i for i in man["items"] if i["update_id"] == "aidlc-release-v2.11.4"][0]
+    assert {s["path"]: s["blob_sha"] for s in item["supplements"] if s["path"].startswith("core/")} == CORE
+    assert all(not s["truncated"] for s in item["supplements"] if s["path"].startswith("core/"))
+    assert not [i for i in man["items"] if i["update_id"] == "aidlc-release-v2.11.5" and any(s["path"].startswith("core/") for s in i["supplements"])]
+    rep = read_json(str(CQ / "verify-refs.json"))
+    assert {r["path"] for r in rep["results"] if r["path"].startswith("core/")} == set(CORE)
     for c in rec["claims"]:
         assert not re.search(r"\b(verified by running|we ran|was run and|tested in an AWS)\b", c["text"]["en"], re.I)
+
+
+def test_run3_reduced_not_analyzed_units_and_kept_unknowns_honest():
+    cc5 = record("aidlc-release-v2.11.5")["source_metadata"]["change_coverage"]
+    cc4 = record("aidlc-release-v2.11.4")["source_metadata"]["change_coverage"]
+    assert (cc5["cited"], cc5["minor"], cc5["not_analyzed"]) == (57, 2, 5) and (cc4["cited"], cc4["minor"], cc4["not_analyzed"]) == (84, 2, 6)
+    # the two residuals that the core files cannot settle stay UNKNOWN with an accepted reason
+    unk4 = " ".join(c["text"]["en"] for c in record("aidlc-release-v2.11.4")["claims"] if c["kind"] == "UNKNOWN")
+    assert "unattended run does when it reaches the code plan approval" in unk4 and "Which AWS account, credentials or tool" in unk4
+    unk5 = " ".join(c["text"]["en"] for c in record("aidlc-release-v2.11.5")["claims"] if c["kind"] == "UNKNOWN")
+    assert "full set of values of the doctor JSON" in unk5 and "exit code of `aidlc config` is not stated" in unk5
 
 
 def test_ingest_gate_and_preview_flags():
@@ -133,11 +154,13 @@ def test_self_evaluation_is_honest_and_consistent():
     t = (CQ / "self-evaluation.md").read_text()
     assert "not an independent review" in t and "HUMAN_APPROVED` is not set" in t
     sec = t.split("## 1.")[1].split("Residual items")[0]
-    rows = [list(map(int, re.findall(r"\| (\d+) \| (\d+) \| (\d+) \|", ln)[0])) for ln in sec.splitlines()
-            if re.match(r"\| .* \| \d+ \| \d+ \| \d+ \| ", ln) and "合計" not in ln]
+    rows = [list(map(int, re.findall(r"\| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|", ln)[0])) for ln in sec.splitlines()
+            if re.match(r"\| .* \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \| ", ln) and "合計" not in ln]
     assert len(rows) == 7
     assert sum(r[0] for r in rows) == 100
-    assert sum(r[1] for r in rows) == 83 and sum(r[2] for r in rows) == 83
+    assert sum(r[1] for r in rows) == 85 and sum(r[2] for r in rows) == 89  # run 3, both below the target of 90
+    assert sum(r[3] for r in rows) == 83 and sum(r[4] for r in rows) == 83  # previous self-score (run 2) kept
+    assert "Target of 90 or more was not reached" in t and "**Total**" in t.replace("合計 / ", "")
     assert "Target of 90 or more was not reached" in t
 
 
