@@ -21,13 +21,15 @@ This regeneration supersedes `../../content-quality/aidlc-final/` for review. Th
 | Claims (FACT / INFERENCE / UNKNOWN), run 3 in brackets | 53 (45 / 3 / 5) [99] | 68 (56 / 8 / 4) [124] |
 | Quotes | 6, 205 characters [11, 795] | 10, 497 characters [21, 1,451] |
 | Reference links | 55 [56] | 100 [101] |
-| Item units: cited / MINOR / NOT_ANALYZED | 52 / 12 / 0 [57 / 2 / 5] | 86 / 6 / 0 [84 / 2 / 6] |
+| Item units: cited / MINOR / NOT_ANALYZED | 52 / 12 / 0 [57 / 2 / 5] | 86 / 8* / 0 [84 / 2 / 6] |
 | `quick_summary` items | 8 | 8 |
 | `scope` markers | CHANGED_IN_VERSION 22, EXISTING_CONTEXT 1 | CHANGED_IN_VERSION 27, EXISTING_CONTEXT 3 |
-| Analysis body, EN (ratio to the CHANGELOG section), run 3 in brackets | 22,127 chars (76.3%, ABOVE) [34,284, 118.3%] | 31,409 chars (83.3%, ABOVE) [45,573, 120.8%] |
-| Analysis body, JA | 14,479 chars (49.9%, BELOW) [21,448, 74.0%] | 20,974 chars (55.6%, WITHIN) [29,269, 77.6%] |
+| Analysis body, EN (ratio to the CHANGELOG section), run 3 in brackets | 22,276 chars (76.8%, ABOVE) [34,284, 118.3%] | 31,768 chars (84.2%, ABOVE) [45,573, 120.8%] |
+| Analysis body, JA | 14,578 chars (50.3%, WITHIN) [21,448, 74.0%] | 21,257 chars (56.4%, WITHIN) [29,269, 77.6%] |
 | Repeated sentences (EN / JA) | 0 / 0 [0 / 0] | 0 / 0 [0 / 9] |
 | `verify-refs` against the pinned commits | 61 of 61 MATCH | 110 of 110 MATCH |
+
+\* MINOR for v2.11.4 is 8 units: `change_coverage` lists u15, u16, u17, u18, u78, u80, u85 and u87 as MINOR (5 entries). Two of them are also cited by a claim, so the change-unit mapping in the ingest record, which counts each unit once, reads cited 86, minor 6 (86 + 6 = 92). An earlier version of this table gave 6; corrected after the final content check (WP1). v2.11.5 is 12 in both counts.
 
 `verify-refs.json`: 171 references and quotes, all `MATCH`, with each version's own-commit line numbers (read-only GET). The size figures are from `adp.cli analysis-size` (a metric, not a gate; the "before" reports are `size-report-before-*.json`, computed from the run 3 outputs against the same bundles). The ratio uses the English CHANGELOG characters for both languages, so Japanese is naturally lower.
 

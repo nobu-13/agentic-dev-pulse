@@ -13,7 +13,7 @@ Labels: VERIFIED (a command ran in this task), REPORTED, INFERENCE, UNKNOWN, NOT
 | 技術的考察の妥当性 / Soundness of the technical reasoning | 15 | 12 | 13 | 12 | 13 | v2.11.4: the unattended-run reasoning now states both outcomes (a human approval point, or the scope file's lowering for undirected work) and names what is unverified; the step order of the stage file is labeled document order. v2.11.5: the doctor reading is a code reading only; whether `status` and the exit code can disagree is not shown (R4). No change in score. |
 | AWS開発者への実用性 / Practicality for AWS developers | 15 | 12 | 14 | 12 | 14 | Unchanged. v2.11.5 names no AWS service (one CI/CD contextual item). v2.11.4 keeps the documented effect of `infra` on AWS environments (one DIRECT_IMPACT item, merged from three) and the checklist; account, credentials and the unattended apply stay UNKNOWN. |
 | 重要な変更の網羅性 / Coverage of important changes | 10 | 8 | 8 | 8 | 8 | Every important change of the run 3 analyses and of the CHANGELOG sections is present or deliberately MINOR (the checklists in `review-table.md`: 31 rows for v2.11.5, 34 for v2.11.4; nothing dropped without a reason). NOT_ANALYZED is 0 in both. Deduction: line-level details of several long lines are summarized or left to the CHANGELOG (R1), and v2.11.5 uses MINOR for 12 of 64 units, which a reviewer should check. Completeness against the Crew list is UNKNOWN. |
-| 日英対応と読みやすさ / ja-en parity and readability | 5 | 4 | 4 | 4 | 4 | `quality_flags` 0 for both (VERIFIED, heuristics only). Layer 1 (8 items) now comes first, and the body fell from 118 and 121 percent to 76 and 83 percent of the CHANGELOG (EN). Deduction: EN is still above the 50 to 70 percent indicator, and several items are dense (up to about 830 characters). |
+| 日英対応と読みやすさ / ja-en parity and readability | 5 | 4 | 4 | 4 | 4 | `quality_flags` 0 for both (VERIFIED, heuristics only). Layer 1 (8 items) now comes first, and the body fell from 118 and 121 percent to 76 and 84 percent of the CHANGELOG (EN). Deduction: EN is still above the 50 to 70 percent indicator, and several items are dense (up to about 830 characters). |
 | 引用の適切性 / Quote appropriateness | 5 | 5 | 5 | 4 | 4 | 6 and 10 quotes (205 and 497 of 1,500 characters), all verbatim, none unused or duplicate; claims rest on reference links. |
 | **合計 / Total** | 100 | **87** | **89** | **85** | **89** | **Target of 90 was not pursued and not reached** (previous 85 and 89 kept above). v2.11.4 is unchanged in total: its gain is in corrected statements, size and repetition, not in the score. |
 
@@ -26,7 +26,7 @@ Residual items behind the missing points (my own classification; P0 0, P1 0 by m
 | R3 | v2.11.4 | P2 | open (UNKNOWN) | Which AWS account, credentials or tool Environment Provisioning uses to apply the IaC. |
 | R4 | v2.11.5 | P2 | narrowed | doctor JSON: the value set (`failed`, `warning`, `ok`, `usage`), `ok`, `code` and the exit 2 for `invalid-config` are FACT as implemented. Open: `withWorkflowFindings` and `collectDoctorReport` lie outside the fetched slice, so that `status: failed` always goes with exit 1 is not shown by it (I read `withWorkflowFindings` separately; it only adds warning rows; not cited). What makes an update state `invalid-config` is not in the slice either (the `updateCheck` text at L222-L252, read separately, says to correct an invalid update setting; not cited). |
 | R5 | v2.11.5 | P2 | open (UNKNOWN) | The exit code of `aidlc config` after answering its update offer. |
-| R6 | both | P3 | open | The EN body is above the 50 to 70 percent indicator (76 and 83 percent); JA is below or within (50 and 56 percent). Important conditions were not cut to reach it. |
+| R6 | both | P3 | open | The EN body is above the 50 to 70 percent indicator (76 and 84 percent); JA is within the indicator (50 and 56 percent). Important conditions were not cut to reach it. |
 | R7 | both | P3 | open | N-3 and N-5 to N-9 of the Crew review are not in the repository (UNKNOWN); only what my own re-read found was changed. |
 | R8 | both | P3 | open | Same-agent reading, no human review, no independent model; aidlc not run; browser viewport check not run. |
 | R9 | v2.11.4, v2.11.5 | P2 | human decision | The exact-path allowlist is now three files (adds `core/tools/aidlc-doctor.ts`, a TypeScript source file outside the frozen eligibility text) and the supplement count is 5; both rest on explicit user instructions and are not approved by a human. |
@@ -39,15 +39,17 @@ Residual items behind the missing points (my own classification; P0 0, P1 0 by m
 | All claims (FACT / INFERENCE / UNKNOWN) | 99 (88 / 5 / 6) | 53 (45 / 3 / 5) | 124 (107 / 10 / 7) | 68 (56 / 8 / 4) |
 | Quotes (characters) | 11 (795) | 6 (205) | 21 (1,451) | 10 (497) |
 | Reference links | 56 | 55 | 101 | 100 |
-| Item units: cited / MINOR / NOT_ANALYZED (of 64 and 92) | 57 / 2 / 5 | 52 / 12 / 0 | 84 / 2 / 6 | 86 / 6 / 0 |
-| Body EN, chars (ratio) | 34,284 (118.3%) | 22,127 (76.3%) | 45,573 (120.8%) | 31,409 (83.3%) |
-| Body JA, chars (ratio) | 21,448 (74.0%) | 14,479 (49.9%) | 29,269 (77.6%) | 20,974 (55.6%) |
+| Item units: cited / MINOR / NOT_ANALYZED (of 64 and 92) | 57 / 2 / 5 | 52 / 12 / 0 | 84 / 2 / 6 | 86 / 8* / 0 |
+| Body EN, chars (ratio) | 34,284 (118.3%) | 22,276 (76.8%) | 45,573 (120.8%) | 31,768 (84.2%) |
+| Body JA, chars (ratio) | 21,448 (74.0%) | 14,578 (50.3%) | 29,269 (77.6%) | 21,257 (56.4%) |
 | Repeated sentences EN / JA | 0 / 0 | 0 / 0 | 0 / 9 | 0 / 0 |
 | `quick_summary` | none | 8 | none | 8 |
 | `scope` markers | none | 22 CHANGED, 1 EXISTING | none | 27 CHANGED, 3 EXISTING |
 | DIRECT / CONTEXTUAL impact | 0 / 1 | 0 / 1 | 2 / 2 | 1 / 1 |
 | UNKNOWN reasons | 4 NOT_DETERMINABLE, 2 OUT_OF_SCOPE | 4 NOT_DETERMINABLE, 1 OUT_OF_SCOPE | 5 NOT_DETERMINABLE, 2 OUT_OF_SCOPE | 3 NOT_DETERMINABLE, 1 OUT_OF_SCOPE |
 | `verify-refs` MATCH | 67 of 67 | 61 of 61 | 122 of 122 | 110 of 110 |
+
+\* MINOR for v2.11.4 is 8 units: `change_coverage` lists u15, u16, u17, u18, u78, u80, u85 and u87 as MINOR (5 entries). Two of them are also cited by a claim, so the change-unit mapping in the ingest record, which counts each unit once, reads cited 86, minor 6 (86 + 6 = 92). An earlier version of this table gave 6; corrected after the final content check (WP1). v2.11.5 is 12 in both counts.
 | Gate | REVIEW (`review.unknowns`) | same | same | same |
 | Self-score | 85 | **87** | 89 | **89** |
 

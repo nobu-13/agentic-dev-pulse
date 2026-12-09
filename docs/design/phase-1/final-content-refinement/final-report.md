@@ -38,9 +38,9 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 |---|---|---|---|---|
 | 主張(FACT / INFERENCE / UNKNOWN) | 99(88 / 5 / 6) | 53(45 / 3 / 5) | 124(107 / 10 / 7) | 68(56 / 8 / 4) |
 | 引用(文字数) / 参照リンク | 11(795) / 56 | 6(205) / 55 | 21(1,451) / 101 | 10(497) / 100 |
-| 項目単位: 引用 / MINOR / NOT_ANALYZED(64 と 92) | 57 / 2 / 5 | 52 / 12 / 0 | 84 / 2 / 6 | 86 / 6 / 0 |
-| 本文 EN(CHANGELOG 節に対する比) | 34,284(118.3%) | 22,127(76.3%、ABOVE) | 45,573(120.8%) | 31,409(83.3%、ABOVE) |
-| 本文 JA(同) | 21,448(74.0%) | 14,479(49.9%、BELOW) | 29,269(77.6%) | 20,974(55.6%、WITHIN) |
+| 項目単位: 引用 / MINOR / NOT_ANALYZED(64 と 92) | 57 / 2 / 5 | 52 / 12 / 0 | 84 / 2 / 6 | 86 / 8* / 0 |
+| 本文 EN(CHANGELOG 節に対する比) | 34,284(118.3%) | 22,276(76.8%、ABOVE) | 45,573(120.8%) | 31,768(84.2%、ABOVE) |
+| 本文 JA(同) | 21,448(74.0%) | 14,578(50.3%、WITHIN) | 29,269(77.6%) | 21,257(56.4%、WITHIN) |
 | 重複文 EN / JA | 0 / 0 | 0 / 0 | 0 / 9 | 0 / 0 |
 | 重要な変更の網羅 | - | チェックリスト 31 行すべて PRESENT または MINOR(理由付き) | - | チェックリスト 34 行すべて PRESENT または MINOR(理由付き) |
 | UNKNOWN の理由 | 4 NOT_DETERMINABLE、2 OUT_OF_SCOPE | 4 NOT_DETERMINABLE、1 OUT_OF_SCOPE | 5 NOT_DETERMINABLE、2 OUT_OF_SCOPE | 3 NOT_DETERMINABLE、1 OUT_OF_SCOPE |
@@ -48,6 +48,8 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 | `analyze-ingest` / Gate / `quality_flags` | ACCEPTED / REVIEW(`review.unknowns` のみ)/ 0 | 同左 | 同左 | 同左 |
 | `astro build` / `astro check` | 12 ページ / 0 errors(両版とも同じ site) | 同左(新しい preview data でも 12 ページ) | 同左 | 同左 |
 | 自己採点(100) | 85 | **87** | 89 | **89** |
+
+\* v2.11.4 の MINOR は **8 単位**(訂正。以前の版は 6 と記載)。`change_coverage` が MINOR として挙げる単位は u15、u16、u17、u18、u78、u80、u85、u87(5 項目)。そのうち 2 単位は claim にも引用されているため、各単位を 1 回だけ数える ingest の対応付けは cited 86、minor 6(86 + 6 = 92)になる。6 は後者の値で、依頼の 8 は前者に一致する(VERIFIED: `analysis-output/aidlc-release-v2.11.4.json` の `change_coverage` を数えた)。v2.11.5 は両方の数え方で 12。履歴: 「6」は run B の最初の報告と `README.md`、`self-evaluation.md`、`tasks.md` にあり、同時に訂正した。
 
 - 数値の出所: `ingest-summary.json`、`gate-result.json`、`verify-refs.json`(171 件すべて MATCH)、`size-report-*.json`(VERIFIED)。依頼文の旧数値(EN 32,717 と 42,947 文字)と上の「前」の数値は、数え方が違う(`analysis-size` は同じ bundle に対して run 3 の出力を測り直した値)。
 - **重要な変更の確認**: 前回の分析と CHANGELOG の節から重要な変更(breaking、移行・互換、インストール・更新、CI・無人実行、`infra`、ハーネス、AWS 関連)を挙げ、新しい分析での claim ID または MINOR にした理由を `review-table.md` の各版のチェックリストに記録した。**理由なく落とした項目はない**(INFERENCE: 同じ agent による照合)。細部が要約された長い行(例: v2.11.4 の 76-78、117、119、125、129、133 行)は、claim に要約があり、残りは CHANGELOG に任せている(自己評価 R1)。MINOR は v2.11.5 が 12 単位(表示の文言、プランの質問の周辺事例など)で、多めなので人間が確認する。
@@ -58,7 +60,7 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 - **Layer 1 クイックサマリー**: 各版 8 項目(`REQUIRED` / `RECOMMENDED` / `NONE`)。最重要の変更、影響を受ける利用者、更新時の注意事項、対応の必要性、AWS 関連、未確定事項の順。サイトは最初に表示し、各項目から Layer 2 の項目へ戻れる(VERIFIED: ビルドした英語・日本語の v2.11.4 詳細ページにクイックサマリーの見出しがある)。
 - **Layer 2 技術分析**: 既存の `fields` をそのまま使用。同じ事実を 1 つの項目に集約し、適用条件は `applicability`、例外は `constraints`、互換性は `compatibility` に置いた。低重要度の変更は理由付きで MINOR。
 - **Layer 3 根拠**: 短い引用(≤200 文字、レコード合計 ≤1,500 文字)と、固定コミットの permalink・行範囲・`range_sha256` を持つ参照リンク。引用は 6 件と 10 件に減った。
-- 既存の Schema と UI を再利用した(run A で追加した `quick_summary` と `scope` のみ。run B ではコード、Schema、サイトを変更していない)。分量は指標であり、重要な適用条件や例外を削って合わせていない。EN は指標の 70% を超える(76% と 83%)。JA は 50% 付近。
+- 既存の Schema と UI を再利用した(run A で追加した `quick_summary` と `scope` のみ。run B ではコード、Schema、サイトを変更していない)。分量は指標であり、重要な適用条件や例外を削って合わせていない。EN は指標の 70% を超える(76% と 84%)。JA は 50% 付近。
 
 ## 5. 今後の自動分析への反映内容 / Reflected into future analyses
 
@@ -105,7 +107,7 @@ Crew の N-1 から N-9 の一覧は repository にない。依頼文に内容�
 | R3 | P2 | v2.11.4: 適用に使う AWS アカウント、認証情報、ツール(UNKNOWN) |
 | R4 | P2 | v2.11.5: doctor の `status` と終了コードが常に対応するか(取得範囲の外。`invalid-config` の条件も範囲の外) |
 | R5 | P2 | v2.11.5: 更新の提案に答えた後の `aidlc config` の終了コード(UNKNOWN) |
-| R6 | P3 | EN の分量が指標の 50〜70% を超える(76%、83%)。条件を削ってまで合わせていない |
+| R6 | P3 | EN の分量が指標の 50〜70% を超える(76%、84%)。条件を削ってまで合わせていない |
 | R7 | P3 | N-3 と N-5〜N-9 の本文は repository になく UNKNOWN |
 | R8 | P3 | 同じ agent の確認、人間と独立モデルのレビューなし、aidlc 未実行、ブラウザ確認 NOT_EXECUTED |
 | R9 | P2(人間の判断) | 正確なパス 3 ファイルの許可と補足件数 5(section 6) |
