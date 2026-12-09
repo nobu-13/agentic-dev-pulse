@@ -92,3 +92,7 @@ Site and deploy: with `ADP_REQUIRE_PUBLISHED=1` the loader accepts zero items on
 - Python tests (`tests/adp/test_adp_publish_check.py`) and site tests (`site/tests/build.test.ts`): VERIFIED by local runs.
 - A real deployment, and the content of a future `data/site-data`: NOT_EXECUTED.
 - `data/site-data` does not exist yet, so `publish-check` fails on this repository by design.
+
+## Preview deployment is not publication
+
+The SYNTHETIC preview (`deploy-preview-pages.yml`, runbook `docs/ops/pages-preview-runbook.md`) can show invented data on GitHub Pages for design and function acceptance. It is not publication. It never uses real data, never runs through `publish-check`, never sets `ADP_REQUIRE_PUBLISHED`, and the build refuses `ADP_PREVIEW_DEPLOY=1` together with `ADP_REQUIRE_PUBLISHED=1`. Every rule above stays unchanged: a real publication still needs the reviewed `data/` on `main`, `publish-check` PASSED and `deploy-pages.yml`. Both workflows share the concurrency group `pages`, so they never run at the same time.

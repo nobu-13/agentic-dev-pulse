@@ -285,3 +285,18 @@ Run against the `many` fixture build (`ADP_SITE_DATA=tests/fixtures/many`) serve
 - Package pages: Kiro shows the Product Lineup (one row at 1440, 2 columns with a full-width odd tile on a phone); AI-DLC and a package without definition show no lineup. Information Sources rows are compact and expand to the details; a granted permission reads "Permitted" and the details say "Collection not confirmed".
 - Overflow: at 360, 375, 768, 1024 and 1440 (EN and JA) `document.documentElement.scrollWidth - innerWidth` must be 0 on Overview, Latest Updates, Article and Package pages.
 - Inline text links (headings, breadcrumbs, locators) are not enlarged to 44px; buttons, summaries, language switch and list rows are.
+
+## Preview run (SYNTHETIC preview under a Pages-like sub-path)
+
+Status: EXECUTED in the sandbox (Chromium headless shell only, 938 checks, 0 failed; log `docs/design/phase-1/pages-preview/browser-run-preview.txt`; the existing final/tmpl/many/zeta builds still pass 535 checks, `browser-run-existing-sites.txt`). Safari, real phones: NOT_EXECUTED.
+
+```
+cd site
+ADP_PREVIEW_DEPLOY=1 ADP_SITE_DATA=preview-data/synthetic-v1 ADP_BASE=/agentic-dev-pulse/preview/ ADP_SITE_URL=https://nobu-13.github.io \
+  ADP_OUT_DIR=/path/gh-artifact-root/agentic-dev-pulse/preview npm run build
+cd .. && python3 scripts/preview_artifact.py assemble --site-out /path/gh-artifact-root/agentic-dev-pulse/preview --out /path/gh-artifact-root/agentic-dev-pulse --base /agentic-dev-pulse/preview/
+cd site && python3 tests/browser/pages_like_server.py /path/gh-artifact-root 4511 &     # unknown paths return the root 404.html like GitHub Pages
+ADP_CHROMIUM=<chrome-headless-shell> ADP_SHOT_DIR=<dir> ADP_SITES='preview=http://localhost:4511/agentic-dev-pulse/preview/' node tests/browser/viewports.playwright.mjs
+```
+
+The `preview` key runs only the preview checks at 360, 375, 390, 430, 768, 1024 and 1440 in EN and JA (overflow, console errors, responses with status 400 or more, banner, noindex, internal anchors, deep links, reload, search, language switch, 404, artifact root notice).
