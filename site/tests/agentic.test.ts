@@ -112,7 +112,8 @@ describe("agentic pages", () => {
     const home = read(out.out, "updates/index.html");
     expect(home).toContain('data-badge="state"');
     expect(home).toContain("AWS impact: unknown");
-    expect(home).toContain('id="f-state"');
+    // The state filter appears only when the data has at least two analysis states.
+    expect(home.includes('id="f-state"')).toBe(new Set(loadSiteData(PREVIEW).items.map((i) => i.state)).size >= 2);
     const detail = read(out.out, `updates/${ID}/index.html`);
     expect(detail).toContain('data-section="related"');
     expect(detail).toContain("/updates/aidlc-release-v2.11.4/");

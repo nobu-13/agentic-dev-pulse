@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import path from "node:path";
-import { FIXTURES, build, read, type BuildResult } from "./helpers";
+import { ALL_FILTER_IDS, FIXTURES, build, expectedFilterIds, read, type BuildResult } from "./helpers";
+import { loadSiteData } from "../src/lib/load";
 import { fmt, paginate, sortByDate, PAGE_SIZE } from "../src/lib/view";
 import { changeCounts, matchesSearch, parseDateValue, pickFeatured, searchMatch, withinPeriod } from "../src/lib/updates";
 import { filterItems } from "../src/lib/filters";
@@ -99,10 +100,15 @@ describe("Latest Updates page output", () => {
     expect(ids[0]).toBe("kiro-sample-12");
     for (const a of ["data-package=", "data-categories=", "data-state=", "data-type=", "data-date=", "data-search="]) expect(html).toContain(a);
   });
-  it("offers filters built from real values only", () => {
+  it("offers filters built from real values only, and leaves out a filter with fewer than two options", () => {
     const html = read(out.out, "updates/index.html");
-    for (const id of ["f-search", "f-package", "f-product", "f-category", "f-type", "f-period", "f-state", "f-sort"]) expect(html).toContain(`id="${id}"`);
-    expect(html).toMatch(/<select name="type" id="f-type">\s*<option value="">All<\/option>\s*<option value="github_release">github_release<\/option>\s*<\/select>/);
+    const data = loadSiteData(path.join(FIXTURES, "many"));
+    const want = expectedFilterIds(data.items, data.items.map((i) => data.details.get(i.update_id)?.record.product ?? ""));
+    for (const id of ["f-search", "f-sort"]) expect(html).toContain(`id="${id}"`);
+    for (const id of ALL_FILTER_IDS) expect(html.includes(`id="${id}"`), id).toBe(want.includes(id));
+    // This data set has one source type, so the type filter must be absent while the package filter is present.
+    expect(want).toContain("f-package");
+    expect(html).not.toContain('id="f-type"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('id="no-match" hidden');
   });

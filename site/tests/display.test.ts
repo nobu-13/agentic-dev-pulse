@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { divisionDisplayName, packageDisplayName, prettifyId } from "../src/lib/display";
+import { divisionDisplayName, divisionIcon, lineupColumns, packageDescription, packageDisplayName, prettifyId, sourceDisplayName, sourceKind, typeDisplayName } from "../src/lib/display";
 import { buildRegistry, packageName } from "../src/lib/packages";
 import { dict } from "../src/lib/i18n";
 import { enUi, jaUi } from "../src/lib/i18n-ui";
@@ -54,5 +54,45 @@ describe("locale parity", () => {
       const v = k.split(".").reduce((a: any, p) => a[p], dict[l]);
       expect(typeof v === "string" ? v.length : 1, `${l}.${k}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("lineup columns", () => {
+  it("puts up to five products in one row and balances more rows", () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => lineupColumns(n))).toEqual([1, 1, 2, 3, 4, 5]);
+    expect(lineupColumns(6)).toBe(3);
+    expect(lineupColumns(7)).toBe(4);
+    expect(lineupColumns(8)).toBe(4);
+    expect(lineupColumns(10)).toBe(5);
+    expect(lineupColumns(11)).toBe(4);
+  });
+  it("respects a different maximum", () => expect(lineupColumns(5, 3)).toBe(3));
+});
+
+describe("source and division display helpers", () => {
+  it("names a source from its id without the package prefix", () => {
+    expect(sourceDisplayName("pkg-git-tags", "pkg", "en")).toBe("Git tags");
+    expect(sourceDisplayName("pkg-release-meta", "pkg", "ja")).toBe("リリースのメタデータ");
+    expect(sourceDisplayName("pkg-crew-git-tags", "pkg", "en")).toBe("Crew Git tags");
+  });
+  it("prettifies an id with no known words and never returns an empty name", () => {
+    expect(sourceDisplayName("pkg-weird-thing", "pkg", "en")).toBe("Weird Thing");
+    expect(sourceDisplayName("other", "pkg", "en")).toBe("Other");
+    expect(sourceDisplayName("pkg-", "pkg", "en")).not.toBe("");
+  });
+  it("derives the kind from the method", () => {
+    expect([sourceKind("GITHUB_API"), sourceKind("OFFICIAL_FEED"), sourceKind("PERMITTED_WEB"), sourceKind("X")]).toEqual(["github", "feed", "web", "other"]);
+  });
+  it("has an icon for any division and a generic fallback", () => {
+    expect(divisionIcon("ide")).toBe("code");
+    expect(divisionIcon("brand-new")).toBe("packages");
+  });
+  it("returns no description for an unknown package", () => {
+    expect(packageDescription("zeta", "en")).toBeNull();
+    expect(packageDescription("aidlc", "ja")).toMatch(/AWS/);
+  });
+  it("reads an update type", () => {
+    expect(typeDisplayName("github_release")).toBe("GitHub release");
+    expect(typeDisplayName("some_new_type")).toBe("Some New Type");
   });
 });

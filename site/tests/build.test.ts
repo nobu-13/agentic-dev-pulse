@@ -238,7 +238,7 @@ describe("latest updates page", () => {
   });
   it("renders the list without needing JS (all items present, filters hidden until script runs)", () => {
     const html = read(sub.out, "updates/index.html");
-    expect(html).toMatch(/<form class="card filters" id="filters" hidden/);
+    expect(html).toMatch(/<form id="filters" hidden/);
   });
 });
 

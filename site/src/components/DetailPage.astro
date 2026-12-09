@@ -8,7 +8,7 @@ import Chips from "./Chips.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { agenticSections, analysisState, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
@@ -51,11 +51,8 @@ const unknownCount = rec.claims.filter((c) => c.kind === "UNKNOWN").length;
 const review = reviewKind(rec.review_status);
 const reviewText = review === "pending" ? a.reviewPending : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
-const awsText = state !== "ANALYZED" ? d.ui.notAvailable
-  : counts && counts.direct > 0 ? a.awsDirect
-  : counts && counts.contextual > 0 ? a.awsContextual
-  : counts ? a.awsNone
-  : stated ? d.agentic.awsStated : d.agentic.awsUnknown;
+const awsKey = awsImpactKey(state, counts, stated);
+const awsText = { na: d.ui.notAvailable, direct: a.awsDirect, contextual: a.awsContextual, none: a.awsNone, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];
 // Sections that get their own card. The remaining ones are numbered groups of the Technical Analysis card.
 const OWN = ["aws_developer_impact", "compatibility", "constraints", "unknowns"];
 // Specific changes lead the Technical Analysis card. The other groups keep the schema order.

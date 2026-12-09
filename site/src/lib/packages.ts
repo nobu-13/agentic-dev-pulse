@@ -12,6 +12,17 @@ export interface SourceView {
   endpoint: string | null;
   /** ENABLED only when automation and publication are both GRANTED. NOT_GRANTED in either gives DISABLED. Otherwise UNCONFIRMED. */
   enabled: SourceEnabled;
+  /** Details for the expandable part of the Information Sources list. Display only; none of them changes the state above. */
+  provider: string;
+  /** Every endpoint of the source, as written in sources.json. */
+  endpoints: string[];
+  termsUrl: string | null;
+  /** Permission states as written in sources.json (GRANTED, NOT_GRANTED, UNCONFIRMED, or empty). */
+  automation: string;
+  publication: string;
+  eligibility: string;
+  /** Texts of the conditions that are not yet satisfied. */
+  openConditions: string[];
 }
 
 export interface DivisionView {
@@ -51,6 +62,17 @@ export function sourceEnabled(src: Json): SourceEnabled {
   return "UNCONFIRMED";
 }
 
+function permissionState(src: Json, key: string): string {
+  return isObj(src[key]) ? str((src[key] as Json).state) : "";
+}
+
+/** First https terms URL of the source, or null. A non-https value is never returned, so it can never become a link. */
+function termsUrl(src: Json): string | null {
+  const list = Array.isArray(src.terms_urls) ? src.terms_urls : [];
+  for (const t of list) if (isObj(t) && /^https:\/\//.test(str(t.url))) return str(t.url);
+  return null;
+}
+
 export function parseSources(raw: unknown): Map<string, SourceView[]> {
   const out = new Map<string, SourceView[]>();
   const list = isObj(raw) && Array.isArray(raw.sources) ? raw.sources : [];
@@ -63,6 +85,15 @@ export function parseSources(raw: unknown): Map<string, SourceView[]> {
       method: str(s.method),
       endpoint: endpoints[0] ?? null,
       enabled: sourceEnabled(s),
+      provider: str(s.provider),
+      endpoints,
+      termsUrl: termsUrl(s),
+      automation: permissionState(s, "automation_permission"),
+      publication: permissionState(s, "publication_permission"),
+      eligibility: str(s.eligibility_status),
+      openConditions: Array.isArray(s.conditions)
+        ? s.conditions.filter((c): c is Json => isObj(c) && c.satisfied !== true && str(c.text) !== "").map((c) => str(c.text))
+        : [],
     };
     const arr = out.get(str(s.package_id)) ?? [];
     arr.push(view);

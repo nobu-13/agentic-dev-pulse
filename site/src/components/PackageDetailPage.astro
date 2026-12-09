@@ -1,15 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
+import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { divisionDisplayName } from "../lib/display";
+import { divisionDisplayName, divisionIcon, lineupColumns, packageDescription, sourceDisplayName, sourceKind } from "../lib/display";
 import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
 import { itemCategories, uniqueSorted } from "../lib/filters";
-import { countsFor, fmt, githubRepoUrl, lastChecked } from "../lib/view";
+import { pickFeatured } from "../lib/updates";
+import { quickSummary } from "../lib/analysis";
+import { keyPoints, leadSentences } from "../lib/extract";
+import { countsFor, fmt, githubRepoUrl, lastChecked, sortByDate } from "../lib/view";
+import type { IconName } from "./Icon.astro";
 import type { Lang } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -28,102 +33,161 @@ const repoUrl = githubRepoUrl(pkg.repository);
 const divisions = pkg.divisions ?? [];
 const verifiedCount = divisions.filter((x) => x.verifiedInPhase1).length;
 const pendingReview = items.filter((i) => i.review_status === "REVIEW_REQUIRED").length;
-const timeline = items.filter((i) => i.published_date);
+// Release timeline: only real versions of this package's items. Nothing is generated for versions that are not in the data.
+const versioned = sortByDate(items.filter((i) => i.version).map((i) => ({ item: i, id: i.update_id, date: i.published_date?.value ?? null })), "newest");
 const focus = uniqueSorted(items.flatMap(itemCategories));
-const srcLabel = { ENABLED: p.sourceEnabled, DISABLED: p.sourceOff, UNCONFIRMED: p.sourceUnknown } as const;
+const srcLabel = { ENABLED: p.srcPermitted, DISABLED: p.srcOff, UNCONFIRMED: p.srcPending } as const;
 const srcHelp = { ENABLED: p.sourceEnabledHelp, DISABLED: p.sourceOffHelp, UNCONFIRMED: p.sourceUnknownHelp } as const;
-const srcClass = { ENABLED: "pill-success", DISABLED: "pill-muted", UNCONFIRMED: "pill-muted" } as const;
-const showCompleteness = pkg.defined;
+const srcClass = { ENABLED: "pill-success", DISABLED: "pill-muted", UNCONFIRMED: "pill-warning" } as const;
+const srcIcon = { github: "github", feed: "rss", web: "globe", other: "database" } as const;
+const srcTotals = {
+  permitted: pkg.sources.filter((s) => s.enabled === "ENABLED").length,
+  pending: pkg.sources.filter((s) => s.enabled === "UNCONFIRMED").length,
+  off: pkg.sources.filter((s) => s.enabled === "DISABLED").length,
+};
+const showCoverage = pkg.defined;
 const notes = divisions.filter((x) => x.note !== "");
+const inScope = divisions.filter((x) => x.verifiedInPhase1);
+const outScope = divisions.filter((x) => !x.verifiedInPhase1);
+const featured = pickFeatured(items);
+const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
+const bullets = featuredDetail ? keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130) : [];
+const lead = featured ? leadSentences(featured.summary[lang], { maxSentences: 2, maxChars: lang === "ja" ? 120 : 220 }) : null;
+const others = featured ? items.filter((i) => i.update_id !== featured.update_id) : [];
+const description = pkg.defined ? (packageDescription(id, lang) ?? fmt(p.description, { name: pkg.displayName })) : p.undefinedNote;
+const methodNames: Record<string, string> = p.srcMethodNames;
+const methodName = (m: string): string => methodNames[m] ?? m;
+const permNames: Record<string, string> = p.srcPermState;
+const permName = (v: string): string => permNames[v] ?? p.srcPermState.UNCONFIRMED;
+const isHttps = (u: string) => /^https:\/\//.test(u);
+const hostOf = (u: string) => { try { return new URL(u).hostname; } catch { return u; } };
 const crumbs = [
   { label: p.home, href: href(lang, "") },
   { label: p.packages, href: href(lang, "") + "#packages" },
   { label: pkg.displayName },
 ];
 ---
-<Base lang={lang} page={`packages/${id}/`} title={pkg.displayName} description={pkg.product} crumbs={crumbs}>
+<Base lang={lang} page={`packages/${id}/`} title={pkg.displayName} description={description} crumbs={crumbs}>
   <header class="pkg-head" data-package-page={pkg.id}>
     <span class="tile tile-lg" aria-hidden="true"><span class="dot" data-dot={dotIndex(pkg.id)}></span><Icon name="packages" size={26} /></span>
     <div>
       <h1>{pkg.displayName} <span class={`pill ${pillClass[st.kind]}`} data-package-status={st.kind}>{d.pkgStatus[st.kind]}</span></h1>
-      {pkg.defined && pkg.product && <p class="lead" data-product>{pkg.product}</p>}
-      {!pkg.defined && <p class="lead">{p.undefinedNote}</p>}
-      {repoUrl && <p class="meta">{p.repo}: <a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg.repository}<Icon name="external" size={14} /></a></p>}
+      <p class="lead" data-description>{description}</p>
+      <p class="meta pkg-links">
+        {repoUrl && <span>{p.repo}: <a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg.repository}<Icon name="external" size={14} /></a></span>}
+        {showCoverage && !pkg.wholeProductCoverage && <span data-source-limits>{p.sourceLimits}: <a href="#completeness">{p.seeCoverage}</a></span>}
+      </p>
     </div>
   </header>
 
-  <div class="dash">
+  <div class="dash dash-wide">
     <div class="dash-main">
       {divisions.length > 0 && (
         <section class="card" aria-labelledby="lineup-h" id="lineup" data-section="lineup">
-          <h2 id="lineup-h">{p.lineup}</h2>
-          <ul class="tiles">
+          <h2 id="lineup-h" class="card-title"><Icon name="layers" size={20} />{p.lineup}</h2>
+          <ul class="tiles lineup" style={`--lineup-cols: ${lineupColumns(divisions.length)}`}>
             {divisions.map((x) => (
               <li class="tile-card" data-division={x.key} data-verified={String(x.verifiedInPhase1)}>
+                <span class="tile tile-sm" aria-hidden="true"><Icon name={divisionIcon(x.key) as IconName} size={18} /></span>
                 <strong>{divisionDisplayName(x.key)}</strong>
-                <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>
+                <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.covered : p.notCoveredShort}</span>
+                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : x.sourceIds.length === 1 ? p.sourceOne : fmt(p.sourcesCount, { n: x.sourceIds.length })}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section class="card" aria-labelledby="latest-h" id="updates" data-section="updates">
-        <h2 id="latest-h">{p.latest}</h2>
-        {items.length === 0 ? (
+      {featured && (
+        <section class="card card-accent featured" aria-labelledby="pf-h" data-featured-package={featured.update_id}>
+          <div class="featured-body">
+            <div class="featured-top">
+              <p class="eyebrow" id="pf-h">{p.featuredLabel}</p>
+              <p class="pill-row"><Badges lang={lang} reviewStatus={featured.review_status} dataOrigin={featured.data_origin} state={featured.state} /></p>
+            </div>
+            <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
+            <p class="meta meta-row">
+              {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+              {featured.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{featured.version}</span></>}
+            </p>
+            {lead && <p class="featured-lead">{lead}</p>}
+            {bullets.length > 0 && (
+              <ul class="checks">{bullets.map((b) => <li><Icon name="check" size={18} /><span>{b}</span></li>)}</ul>
+            )}
+            <p class="featured-foot">
+              <a class="button" href={href(lang, `updates/${featured.update_id}/`)}>{d.ui.overview.readFull}<Icon name="chevron" size={16} class="go-inline" /></a>
+              {others.length === 0 && <a class="text-link" href={href(lang, "updates/")}>{d.ui.overview.viewAll}</a>}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {items.length === 0 ? (
+        <section class="card" aria-labelledby="latest-h" id="updates" data-section="updates">
+          <h2 id="latest-h" class="card-title"><Icon name="updates" size={20} />{p.latest}</h2>
           <div data-empty-package>
             <p>{p.noUpdates}</p>
             <p class="meta">{p.noUpdatesWhy}</p>
           </div>
-        ) : (
-          <>
-            <ul class="updates">
-              {items.map((i, n) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} first={n === 0} />)}
-            </ul>
-            <p><a class="text-link" href={href(lang, "updates/")}>{d.ui.overview.viewAll}</a></p>
-          </>
-        )}
-      </section>
+        </section>
+      ) : others.length > 0 && (
+        <section class="card" aria-labelledby="latest-h" id="updates" data-section="updates">
+          <h2 id="latest-h" class="card-title"><Icon name="updates" size={20} />{p.latest}</h2>
+          <ul class="updates">
+            {others.map((i) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} />)}
+          </ul>
+          <p><a class="text-link" href={href(lang, "updates/")}>{d.ui.overview.viewAll}</a></p>
+        </section>
+      )}
 
       {counts && (
         <section class="card" aria-labelledby="ana-h" data-section="analysis">
-          <h2 id="ana-h">{p.analysis}</h2>
+          <h2 id="ana-h" class="card-title"><Icon name="sparkle" size={20} />{p.analysis}</h2>
           <GlanceBar lang={lang} counts={counts} id="package" />
         </section>
       )}
 
-      {timeline.length >= 2 && (
-        <section class="card" aria-labelledby="tl-h" data-section="timeline">
-          <h2 id="tl-h">{p.timeline}</h2>
-          <ol class="timeline">
-            {timeline.map((i) => (
-              <li><time datetime={i.published_date!.value}>{i.published_date!.value}</time> <a href={href(lang, `updates/${i.update_id}/`)}>{i.title[lang]}</a></li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {focus.length > 0 && (
-        <section class="card" aria-labelledby="focus-h" data-section="focus">
-          <h2 id="focus-h">{p.focus}</h2>
-          <ul class="chips">{focus.map((c) => <li class="chip">{c}</li>)}</ul>
-        </section>
-      )}
-
-      {showCompleteness && (
+      {showCoverage && (
         <section class="card" aria-labelledby="comp-h" id="completeness" data-section="completeness" data-coverage={String(pkg.wholeProductCoverage)}>
-          <h2 id="comp-h">{p.completeness}</h2>
+          <h2 id="comp-h" class="card-title"><Icon name="shield" size={20} />{p.completeness}</h2>
+          <p class="card-sub">{p.scopeNote}</p>
           <p>{pkg.wholeProductCoverage ? p.wholeYes : p.notWhole}</p>
-          {pkg.repositoryNote && <p class="meta" data-repository-note>{pkg.repositoryNote}</p>}
+          <dl class="scope">
+            <dt>{p.inScope}</dt>
+            <dd>
+              {divisions.length === 0 ? (
+                <span class="chip">{pkg.repository || pkg.displayName}</span>
+              ) : inScope.length > 0 ? (
+                <ul class="chips">{inScope.map((x) => <li class="chip" data-scope="in">{divisionDisplayName(x.key)}</li>)}</ul>
+              ) : (
+                <span class="meta">{p.srcNone}</span>
+              )}
+            </dd>
+            {outScope.length > 0 && (
+              <>
+                <dt>{p.outOfScope}</dt>
+                <dd><ul class="chips">{outScope.map((x) => <li class="chip chip-muted" data-scope="out">{divisionDisplayName(x.key)}</li>)}</ul></dd>
+              </>
+            )}
+          </dl>
+          {pkg.repositoryNote && (
+            <details class="more">
+              <summary>{p.sourceLimits}</summary>
+              <p class="meta" data-repository-note>{pkg.repositoryNote}</p>
+            </details>
+          )}
           {notes.length > 0 && (
-            <ul class="rows">
-              {notes.map((x) => (
-                <li class="row-static stack" data-division-note={x.key}>
-                  <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
-                  <span class="meta">{x.note}</span>
-                </li>
-              ))}
-            </ul>
+            <details class="more">
+              <summary>{p.divisionNotes}</summary>
+              <ul class="rows">
+                {notes.map((x) => (
+                  <li class="row-static stack" data-division-note={x.key}>
+                    <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
+                    <span class="meta">{x.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </section>
       )}
@@ -131,37 +195,77 @@ const crumbs = [
 
     <div class="dash-side">
       <section class="card" aria-labelledby="st-h" data-section="package-status">
-        <h2 id="st-h">{p.status}</h2>
+        <h2 id="st-h" class="card-title"><Icon name="packages" size={20} />{p.status}</h2>
         <dl class="kv">
           <dt>{d.ui.article.package}</dt><dd>{pkg.displayName}</dd>
           <dt>{p.overall}</dt><dd><span class={`pill ${pillClass[st.kind]}`}>{d.pkgStatus[st.kind]}</span></dd>
           {divisions.length > 0 && (<><dt>{p.products}</dt><dd>{fmt(p.productsValue, { verified: verifiedCount, total: divisions.length })}</dd></>)}
-          {checked && (<><dt>{p.lastChecked}</dt><dd><time datetime={checked}>{checked}</time></dd></>)}
+          {checked && (<><dt>{p.lastChecked}</dt><dd><time datetime={checked}>{checked.slice(0, 10)}</time></dd></>)}
           {pendingReview > 0 && (<><dt>{p.nextAction}</dt><dd>{fmt(p.nextReview, { n: pendingReview })}</dd></>)}
         </dl>
       </section>
 
       {pkg.sources.length > 0 && (
         <section class="card" aria-labelledby="src-h" id="sources" data-section="sources">
-          <h2 id="src-h">{p.sources}</h2>
-          <ul class="rows">
+          <h2 id="src-h" class="card-title"><Icon name="database" size={20} />{p.sources}</h2>
+          <p class="card-sub" data-source-summary>{fmt(p.srcSummary, srcTotals)}</p>
+          <ul class="rows src-list">
             {pkg.sources.map((s) => (
-              <li class="row-static stack" data-source={s.id} data-source-state={s.enabled}>
-                <span class="source-line">
-                  <span class="mono">{s.id}</span>
-                  <span class={`pill ${srcClass[s.enabled]}`} title={srcHelp[s.enabled]}>{srcLabel[s.enabled]}</span>
-                </span>
-                <span class="meta">{srcHelp[s.enabled]}</span>
-                {s.endpoint && /^https:\/\//.test(s.endpoint) ? (
-                  <a class="locator" href={s.endpoint} rel="noopener noreferrer">{s.endpoint}<Icon name="external" size={14} /></a>
-                ) : s.endpoint ? (
-                  <code class="meta">{s.endpoint}</code>
-                ) : (
-                  <span class="meta">{p.sourceNoEndpoint}</span>
-                )}
+              <li data-source={s.id} data-source-state={s.enabled}>
+                <details class="src">
+                  <summary>
+                    <span class="tile tile-sm" aria-hidden="true"><Icon name={srcIcon[sourceKind(s.method)]} size={16} /></span>
+                    <span class="src-name">{sourceDisplayName(s.id, pkg.id, lang)}</span>
+                    <span class={`pill ${srcClass[s.enabled]}`} title={srcHelp[s.enabled]}>{srcLabel[s.enabled]}</span>
+                    <Icon name="chevron" size={16} class="src-chev" />
+                  </summary>
+                  <dl class="kv src-details">
+                    <dt>{p.srcId}</dt><dd><code class="mono">{s.id}</code></dd>
+                    {s.provider && (<><dt>{p.srcProvider}</dt><dd>{s.provider}</dd></>)}
+                    <dt>{p.srcMethod}</dt><dd>{methodName(s.method)}</dd>
+                    <dt>{p.srcTarget}</dt>
+                    <dd>
+                      {s.endpoints.length === 0 ? <span class="meta">{p.sourceNoEndpoint}</span> : (
+                        <ul class="plain">
+                          {s.endpoints.map((e) => isHttps(e)
+                            ? <li><a class="locator" href={e} rel="noopener noreferrer">{e}<Icon name="external" size={14} /></a></li>
+                            : <li><code class="mono">{e}</code></li>)}
+                        </ul>
+                      )}
+                    </dd>
+                    <dt>{p.srcTerms}</dt>
+                    <dd>{s.termsUrl ? <a class="locator" href={s.termsUrl} rel="noopener noreferrer">{hostOf(s.termsUrl)}<Icon name="external" size={14} /></a> : <span class="meta">{p.srcNone}</span>}</dd>
+                    <dt>{p.srcPermissions}</dt>
+                    <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
+                    <dt>{p.srcCollection}</dt><dd data-collection="unconfirmed">{p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
+                    <dt>{p.srcConstraints}</dt>
+                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => <li>{c}</li>)}</ul>}</dd>
+                  </dl>
+                </details>
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {versioned.length >= 2 && (
+        <section class="card" aria-labelledby="tl-h" data-section="timeline">
+          <h2 id="tl-h" class="card-title"><Icon name="clock" size={20} />{p.timeline}</h2>
+          <ol class="timeline">
+            {versioned.slice(0, 6).map(({ item }) => (
+              <li>
+                <a href={href(lang, `updates/${item.update_id}/`)}><span class="mono">{item.version}</span></a>
+                {item.published_date && <time datetime={item.published_date.value}>{item.published_date.value}</time>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {focus.length > 0 && (
+        <section class="card" aria-labelledby="focus-h" data-section="focus">
+          <h2 id="focus-h" class="card-title"><Icon name="list" size={20} />{p.focus}</h2>
+          <ul class="chips">{focus.map((c) => <li class="chip">{c}</li>)}</ul>
         </section>
       )}
     </div>

@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { FIXTURES, SITE_ROOT, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
+import { loadRegistry } from "../src/lib/packages";
+import { lineupColumns, sourceDisplayName } from "../src/lib/display";
 
 const AGENTIC = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aidlc-agentic/site-data");
 const BASE = "/agentic-dev-pulse/";
@@ -67,6 +69,62 @@ describe("package extensibility", () => {
     expect(html).toMatch(/data-source-state="ENABLED"/);
     expect(html).toContain("This does not mean data was collected.");
     expect(html).toMatch(/Not available/);
+  });
+});
+
+describe("package detail structure (derived from the package definitions)", () => {
+  const registry = loadRegistry([], path.resolve(SITE_ROOT, ".."));
+  const withDivisions = registry.filter((p) => (p.divisions?.length ?? 0) > 0);
+  const withoutDivisions = registry.filter((p) => (p.divisions?.length ?? 0) === 0 && p.sources.length > 0);
+
+  it("renders a Product Lineup tile per defined division, in a grid sized from the count, only for packages that define divisions", () => {
+    expect(withDivisions.length).toBeGreaterThan(0);
+    for (const p of withDivisions) {
+      const html = read(ag.out, `packages/${p.id}/index.html`);
+      const tiles = [...html.matchAll(/data-division="([^"]+)"/g)].map((m) => m[1]);
+      expect(tiles).toEqual(p.divisions!.map((x) => x.key));
+      expect(html).toContain(`--lineup-cols: ${lineupColumns(p.divisions!.length)}`);
+    }
+    for (const p of registry.filter((x) => !x.divisions?.length)) expect(read(ag.out, `packages/${p.id}/index.html`)).not.toContain('data-section="lineup"');
+  });
+  it("lists every source of the package in a compact row with a human name and the raw id only inside the details", () => {
+    for (const p of [...withDivisions, ...withoutDivisions]) {
+      for (const lang of ["", "ja/"]) {
+        const html = read(ag.out, `${lang}packages/${p.id}/index.html`);
+        const rows = [...html.matchAll(/<li data-source="([^"]+)" data-source-state="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+        expect(rows).toEqual(p.sources.map((s) => [s.id, s.enabled]));
+        for (const s of p.sources) {
+          const summary = new RegExp(`data-source="${s.id}"[\\s\\S]*?</summary>`).exec(html)![0];
+          expect(summary).toContain(sourceDisplayName(s.id, p.id, lang ? "ja" : "en"));
+          expect(summary).not.toContain(`>${s.id}<`);
+          expect(summary).not.toMatch(/mono/);
+        }
+      }
+    }
+  });
+  it("never presents a granted permission as a collected source", () => {
+    for (const p of [...withDivisions, ...withoutDivisions]) {
+      const html = read(ag.out, `packages/${p.id}/index.html`);
+      expect(html).toContain('data-collection="unconfirmed"');
+      expect(html).toContain("Collection not confirmed");
+      expect(html).toContain("This does not mean data was collected.");
+      expect(html).not.toMatch(/Collected|Collection succeeded/);
+    }
+  });
+  it("calls the section Source coverage in English and Japanese, keeping the section hook", () => {
+    for (const p of registry) {
+      expect(read(ag.out, `packages/${p.id}/index.html`)).toMatch(/<h2[^>]*>[^<]*<svg[\s\S]*?<\/svg>Source coverage<\/h2>/);
+      expect(read(ag.out, `ja/packages/${p.id}/index.html`)).toContain("情報源の対象範囲");
+    }
+    expect(read(ag.out, "packages/kiro/index.html")).not.toMatch(/>Completeness</);
+  });
+  it("shows no development-stage text as the introduction", () => {
+    for (const p of registry) {
+      const html = read(ag.out, `packages/${p.id}/index.html`);
+      const lead = /data-description>([^<]*)</.exec(html)![1];
+      expect(lead).not.toMatch(/foundation|phase|only in this/i);
+      expect(lead).not.toBe(p.product);
+    }
   });
 });
 

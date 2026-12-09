@@ -120,7 +120,7 @@ export const dict: Record<Lang, Dict> = {
       ctx: { notice: "INFERENCE: not stated by the official source and not verified in any AWS environment.", reasoning: "Reasoning",
              context: "Assumed AWS development context", conditions: "Conditions for this to apply", unverified: "Not verified",
              basisSources: "Basis in the official source" },
-      prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "AWS impact stated",
+      prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "Impact stated (not classified)",
       filterState: "Analysis", related: "Related updates", noRelated: "No related updates.", sections: "Analysis sections",
       layer: {
         quickTitle: "Quick summary", quickHelp: "The main points of this update. Each points at the detailed items below, which carry the evidence.",
@@ -247,7 +247,7 @@ export const dict: Record<Lang, Dict> = {
       ctx: { notice: "推論(INFERENCE): 公式情報には記載がなく、AWS 環境では検証していません。", reasoning: "推論の過程",
              context: "想定する AWS 開発の文脈", conditions: "適用される条件", unverified: "未検証の事項",
              basisSources: "根拠となる公式情報" },
-      prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "AWS への影響の記載あり",
+      prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "影響の記載あり(分類なし)",
       filterState: "分析", related: "関連する更新", noRelated: "関連する更新はありません。", sections: "分析の項目",
       layer: {
         quickTitle: "クイックサマリー", quickHelp: "この更新の要点です。各項目は、根拠をもつ下の詳細項目を指しています。",

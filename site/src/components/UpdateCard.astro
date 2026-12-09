@@ -6,7 +6,8 @@ import { packageName } from "../lib/packages";
 import { href } from "../lib/url";
 import { itemCategories } from "../lib/filters";
 import { changeCounts, searchText } from "../lib/updates";
-import { quickSummary } from "../lib/analysis";
+import { awsImpactKey, quickSummary } from "../lib/analysis";
+import { dotIndex } from "../lib/packages";
 import type { Detail, Lang, ViewItem } from "../lib/types";
 
 interface Props {
@@ -27,11 +28,14 @@ const counts = changeCounts(detail);
 const quick = detail ? quickSummary(detail)[0] : undefined;
 const line = quick ? quick.text[lang] : item.summary[lang];
 const product = detail?.record.product ?? "";
+const awsKey = awsImpactKey(item.state, counts, item.awsImpactStated);
+const awsText = { na: "", direct: d.ui.article.awsDirect, contextual: d.ui.article.awsContextual, none: d.ui.article.awsNone, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];
 const attrs = filterable
   ? {
       "data-package": item.package,
       "data-categories": itemCategories(item).join(","),
       "data-state": item.state,
+      "data-review": item.review_status,
       "data-type": item.source_type,
       "data-product": product,
       "data-date": item.published_date?.value ?? "",
@@ -40,17 +44,17 @@ const attrs = filterable
   : {};
 ---
 <li class:list={["update", { "update-first": first }]} data-update-id={item.update_id} {...attrs}>
-  <span class="tile" aria-hidden="true"><Icon name="updates" /></span>
+  <span class="tile" aria-hidden="true"><span class="dot" data-dot={dotIndex(item.package)}></span><Icon name="packages" /></span>
   <div class="update-body">
-    <Heading class="update-title"><a href={href(lang, `updates/${item.update_id}/`)}>{item.title[lang]}</a></Heading>
-    <p class="pill-row">
-      <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state} />
-      {item.state === "ANALYZED" && (
-        <span class={`badge ${item.awsImpactStated ? "badge-aws" : "badge-aws-unknown"}`} data-badge="aws">
-          {item.awsImpactStated ? d.agentic.awsStated : d.agentic.awsUnknown}
-        </span>
-      )}
-    </p>
+    <div class="update-head">
+      <Heading class="update-title"><a href={href(lang, `updates/${item.update_id}/`)}>{item.title[lang]}</a></Heading>
+      <span class="pill-row">
+        <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state} />
+        {awsText && (
+          <span class={`badge ${awsKey === "direct" || awsKey === "contextual" ? "badge-aws" : "badge-aws-unknown"}`} data-badge="aws" data-aws={awsKey} title={d.ui.article.impact}>{awsText}</span>
+        )}
+      </span>
+    </div>
     <p class="meta meta-row">
       {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
       <span class="sep" aria-hidden="true">|</span>

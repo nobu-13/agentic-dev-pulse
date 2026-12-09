@@ -76,3 +76,19 @@ export function resolveFile(out: string, base: string, p: string): string | null
   const file = path.join(out, rel);
   return fs.existsSync(file) ? file : null;
 }
+
+/**
+ * Which optional filters the Latest Updates page must render for a data set: one with fewer than two real options cannot
+ * narrow anything and is left out. Derived from the loaded data, not from a hard-coded list.
+ */
+export function expectedFilterIds(items: { package: string; source_type: string; state: string; primary_category: string | null; related_categories: string[] }[], products: string[]): string[] {
+  const n = (values: string[]) => new Set(values.filter((v) => v !== "")).size;
+  const ids = ["f-period"];
+  if (n(items.map((i) => i.package)) >= 2) ids.push("f-package");
+  if (n(products) >= 2) ids.push("f-product");
+  if (n(items.map((i) => i.source_type)) >= 2) ids.push("f-type");
+  if (n(items.flatMap((i) => [i.primary_category ?? "", ...i.related_categories])) >= 2) ids.push("f-category");
+  if (n(items.map((i) => i.state)) >= 2) ids.push("f-state");
+  return ids;
+}
+export const ALL_FILTER_IDS = ["f-package", "f-product", "f-type", "f-period", "f-category", "f-state"];

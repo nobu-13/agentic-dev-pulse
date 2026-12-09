@@ -61,3 +61,15 @@ export function relatedItems(items: ViewItem[], id: string, limit = 3): ViewItem
 }
 
 export const claimText = (c: Claim, lang: Lang): string => (c.text as Localized)[lang];
+
+export type AwsImpactKey = "na" | "direct" | "contextual" | "none" | "stated" | "unknown";
+
+/**
+ * Which AWS developer impact label an update gets. Direct impact beats contextual (inference only); a classified record
+ * with neither shows "none". An older record without classification can only say whether an impact was stated at all.
+ */
+export function awsImpactKey(state: string, counts: { direct: number; contextual: number } | null, stated: boolean): AwsImpactKey {
+  if (state !== "ANALYZED") return "na";
+  if (counts) return counts.direct > 0 ? "direct" : counts.contextual > 0 ? "contextual" : "none";
+  return stated ? "stated" : "unknown";
+}
