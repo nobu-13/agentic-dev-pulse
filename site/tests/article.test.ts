@@ -14,7 +14,7 @@ beforeAll(() => {
 describe("article structure", () => {
   it("orders the section cards and shows the breadcrumb", () => {
     const html = read(ag.out, `updates/${ID}/index.html`);
-    expect(html).toMatch(/class="breadcrumb"[^]*Home[^]*Packages[^]*AIDLC[^]*<span>AIDLC v2\.11\.5/);
+    expect(html).toMatch(/class="breadcrumb"[^]*Home[^]*Packages[^]*AI-DLC[^]*<span>AIDLC v2\.11\.5/);
     const order = ["id=\"ai-label\"", "id=\"technical\"", "id=\"impact\"", "id=\"compat\"", "id=\"evidence\"", "id=\"discussion\""].map((k) => html.indexOf(k));
     expect(order.every((n) => n > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

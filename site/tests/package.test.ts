@@ -71,11 +71,11 @@ describe("package extensibility", () => {
 });
 
 describe("no package-name branching", () => {
-  it("has no literal 'kiro' or 'aidlc' in site/src code (allowlist: community.ts, the default data path)", () => {
+  it("has no literal 'kiro' or 'aidlc' in site/src code (allowlist: community.ts, display-names.ts, the default data path)", () => {
     const src = path.join(SITE_ROOT, "src");
     const hits: string[] = [];
     for (const f of walk(src)) {
-      if (!/\.(astro|ts|css)$/.test(f) || f.endsWith(path.join("config", "community.ts"))) continue;
+      if (!/\.(astro|ts|css)$/.test(f) || f.endsWith(path.join("config", "community.ts")) || f.endsWith(path.join("config", "display-names.ts"))) continue;
       fs.readFileSync(f, "utf8").split("\n").forEach((line, n) => {
         if (/\b(kiro|aidlc)\b|["'`](kiro|aidlc)/.test(line) && !line.includes("DEFAULT_SITE_DATA") && !/^\s*(\/\/|\*|\/\*)/.test(line)) hits.push(`${path.relative(src, f)}:${n + 1}`);
       });

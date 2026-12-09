@@ -363,11 +363,11 @@ describe("application shell", () => {
     expect(read(sub.out, "index.html")).toContain('aria-current="page" data-nav="overview"');
     expect(read(sub.out, "about/index.html")).toContain('aria-current="page" data-nav="about"');
   });
-  it("shows only the nav items of the design: no Analysis, GitHub, Privacy or Corrections in the sidebar", () => {
+  it("shows the nav items of the design, with no Analysis item", () => {
     const html = read(sub.out, "index.html");
     const side = html.slice(html.indexOf('<aside'), html.indexOf("</aside>"));
-    expect(side).not.toMatch(/privacy|corrections/);
-    for (const n of ["overview", "updates", "packages", "community", "about"]) expect(side).toContain(`data-nav="${n}"`);
+    expect(side).not.toMatch(/data-nav="analysis"/);
+    for (const n of ["overview", "updates", "packages", "community", "github", "about", "privacy", "corrections"]) expect(side).toContain(`data-nav="${n}"`);
   });
   it("lists privacy and corrections in the footer", () => {
     const html = read(sub.out, "index.html");

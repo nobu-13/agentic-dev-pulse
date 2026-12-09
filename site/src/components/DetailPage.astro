@@ -62,16 +62,14 @@ toc.push(["ai-label", a.aiCard], ["technical", a.technical], ["impact", a.impact
 if (evidenceList.length > 0) toc.push(["evidence", a.evidence]);
 toc.push(["discussion", a.discussion]);
 const tocLabel = a.onThisPage;
+const crumbs = [
+  { label: a.home, href: href(lang, "") },
+  { label: a.packages, href: href(lang, "") + "#packages" },
+  { label: pkgName, href: href(lang, `packages/${rec.package}/`) },
+  { label: rec.title[lang] },
+];
 ---
-<Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]}>
-  <nav class="breadcrumb" aria-label={a.breadcrumb}>
-    <ol>
-      <li><a href={href(lang, "")}>{a.home}</a></li>
-      <li><a href={href(lang, "") + "#packages"}>{a.packages}</a></li>
-      <li><a href={href(lang, `packages/${rec.package}/`)}>{pkgName}</a></li>
-      <li aria-current="page"><span>{rec.title[lang]}</span></li>
-    </ol>
-  </nav>
+<Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]} crumbs={crumbs}>
   <header class="article-head">
     <h1>{rec.title[lang]}</h1>
     <p class="pill-row">
@@ -81,7 +79,7 @@ const tocLabel = a.onThisPage;
     </p>
     <dl class="facts-list">
       <dt>{d.detail.source}</dt>
-      <dd>{rec.source_type} ({rec.package})</dd>
+      <dd>{rec.source_type} ({pkgName})</dd>
       {rec.version && (<><dt>{d.detail.version}</dt><dd>{rec.version}</dd></>)}
       <dt>{d.detail.published}</dt>
       <dd>{rec.published_date ? <time datetime={rec.published_date.value}>{rec.published_date.value}</time> : d.detail.unknownDate}</dd>

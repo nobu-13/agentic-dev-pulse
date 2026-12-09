@@ -2,6 +2,7 @@
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import { t } from "../lib/i18n";
+import { packageName } from "../lib/packages";
 import { href } from "../lib/url";
 import { itemCategories } from "../lib/filters";
 import { changeCounts, searchText } from "../lib/updates";
@@ -53,7 +54,7 @@ const attrs = filterable
     <p class="meta meta-row">
       {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
       <span class="sep" aria-hidden="true">|</span>
-      <span class="pkg">{item.package}</span>
+      <span class="pkg">{packageName(item.package)}</span>
       {item.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{item.version}</span></>}
       {counts && (
         <>

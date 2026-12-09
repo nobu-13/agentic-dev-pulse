@@ -8,7 +8,7 @@ import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { repository, giscus } from "../config/community";
-import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import { dotIndex, loadRegistry, packageName, packageStatus } from "../lib/packages";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { countsFor, discussionsUrl, fmt, lastChecked } from "../lib/view";
@@ -18,7 +18,6 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
 const o = d.ui.overview;
-const other: Lang = lang === "en" ? "ja" : "en";
 const data = getSiteData();
 const items = data.items;
 const withdrawn = data.index.withdrawn_all === true;
@@ -52,7 +51,6 @@ const stats: { key: string; label: string; value: string; sub?: string; time?: s
   <header class="page-head">
     <h1>{o.title}</h1>
     <p class="lead">{o.subtitle}</p>
-    <p class="meta" lang={other}>{t(other).tagline}</p>
   </header>
   {data.warnings.length > 0 && (
     <div class="notice" role="status" data-notice="data-warnings">
@@ -82,7 +80,7 @@ const stats: { key: string; label: string; value: string; sub?: string; time?: s
               <div class="featured-body">
                 <p class="eyebrow" id="featured-h">{d.updates.featured}</p>
                 <p class="pill-row">
-                  <span class="pill pill-primary" data-pill="package">{featured.package}</span>
+                  <span class="pill pill-primary" data-pill="package">{packageName(featured.package)}</span>
                   <Badges lang={lang} reviewStatus={featured.review_status} dataOrigin={featured.data_origin} state={featured.state} />
                 </p>
                 <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
@@ -139,7 +137,7 @@ const stats: { key: string; label: string; value: string; sub?: string; time?: s
                 <li>
                   <a class="row-link" href={href(lang, `packages/${p.id}/`)} data-pkg-row={p.id}>
                     <span class="dot" data-dot={dotIndex(p.id)} aria-hidden="true"></span>
-                    <span class="row-name mono">{p.displayName}</span>
+                    <span class="row-name">{p.displayName}</span>
                     <span class={`pill ${pillClass[st.kind]}`}>{d.pkgStatus[st.kind]}</span>
                     <Icon name="chevron" size={18} class="go" />
                   </a>
@@ -175,7 +173,7 @@ const stats: { key: string; label: string; value: string; sub?: string; time?: s
           <ul class="rows">
             {sourceRows.map((r) => (
               <li class="row-static stack">
-                <a href={href(lang, `packages/${r.p.id}/#sources`)} class="mono">{r.p.displayName}</a>
+                <a href={href(lang, `packages/${r.p.id}/#sources`)}>{r.p.displayName}</a>
                 <span class="meta">{fmt(o.sourceCounts, { enabled: r.enabled, off: r.off, unconfirmed: r.unconfirmed })}</span>
               </li>
             ))}

@@ -38,7 +38,7 @@ describe("registry", () => {
   it("adds a minimal view for a package that only has items", () => {
     const r = buildRegistry([pkg], null, ["zeta", "p1"]);
     expect(r.map((p) => [p.id, p.defined])).toEqual([["p1", true], ["zeta", false]]);
-    expect(r[1]).toMatchObject({ displayName: "zeta", repository: "", sources: [] });
+    expect(r[1]).toMatchObject({ displayName: "Zeta", repository: "", sources: [] });
   });
   it("reads the real packages directory read-only", () => {
     const r = loadRegistry([], path.resolve(SITE_ROOT, ".."));

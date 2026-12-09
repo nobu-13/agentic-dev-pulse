@@ -20,8 +20,10 @@ interface Props {
   page: string;
   title: string;
   description?: string;
+  /** Breadcrumb trail shown in the top bar. The last entry is the current page and has no href. Omit on top-level pages. */
+  crumbs?: { label: string; href?: string }[];
 }
-const { lang, page, title, description } = Astro.props;
+const { lang, page, title, description, crumbs = [] } = Astro.props;
 const d = t(lang);
 const data = getSiteData();
 const origin = data.index.data_origin;
@@ -43,12 +45,19 @@ const pillClass = { none: "pill-muted", published: "pill-success", pending: "pil
 const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
 const currentPackage = page.startsWith("packages/") ? page.slice("packages/".length).replace(/\/$/, "") : "";
 const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
+const githubUrl = repository.slug ? `https://github.com/${repository.slug}` : "";
 const footerLinks: [string, string][] = [
   ["about/", d.nav.about],
   ["privacy/", d.nav.privacy],
   ["corrections/", d.nav.corrections],
 ];
+const infoLinks: [string, string, string, "about" | "privacy" | "corrections"][] = [
+  ["about/", d.nav.about, "about", "about"],
+  ["privacy/", d.nav.privacy, "privacy", "privacy"],
+  ["corrections/", d.nav.corrections, "corrections", "corrections"],
+];
 const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
+const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? "corrections" : current;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -86,8 +95,23 @@ const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
           <PulseLogo size={28} />
           <span class="brand-name">{d.siteName}</span>
         </a>
-        <p class="crumb"><strong>{title}</strong></p>
+        {crumbs.length > 0 && (
+          <nav class="breadcrumb" aria-label={d.shell.breadcrumbLabel}>
+            <ol>
+              {crumbs.map((c) => (c.href ? <li><a href={c.href}>{c.label}</a></li> : <li aria-current="page"><span>{c.label}</span></li>))}
+            </ol>
+          </nav>
+        )}
+        <form class="global-search" id="global-search" role="search" action={href(lang, "updates/")} method="get">
+          <label class="visually-hidden" for="gs-q">{d.shell.searchLabel}</label>
+          <Icon name="search" size={18} class="gs-icon" />
+          <input id="gs-q" type="search" name="q" placeholder={d.shell.searchPlaceholder} autocomplete="off" data-global-search />
+          <button type="submit" class="visually-hidden">{d.shell.searchSubmit}</button>
+        </form>
         <div class="topbar-end">
+          <button type="button" class="search-toggle" id="search-toggle" aria-expanded="false" aria-controls="global-search" aria-label={d.shell.searchOpen} data-label-open={d.shell.searchOpen} data-label-close={d.shell.searchClose} hidden>
+            <Icon name="search" />
+          </button>
           <div class="seg-group" role="group" aria-label={d.shell.language}>
             {lang === "en" ? <span aria-current="true" lang="en">EN</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>EN</a>}
             {lang === "ja" ? <span aria-current="true" lang="ja">JA</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>JA</a>}
@@ -111,7 +135,7 @@ const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
                     <li>
                       <a class="nav-child" href={href(lang, `packages/${p.id}/`)} data-package={p.id} aria-current={currentPackage === p.id ? "page" : undefined}>
                         <span class="dot" data-dot={p.dot} aria-hidden="true"></span>
-                        <span class="mono">{p.label}</span>
+                        <span class="nav-child-name">{p.label}</span>
                         <span class={`pill ${pillClass[p.status.kind]}`} data-package-status={p.status.kind}>{d.pkgStatus[p.status.kind]}</span>
                       </a>
                     </li>
@@ -122,7 +146,15 @@ const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
             {communityUrl && (
               <li><a class="nav-item" href={communityUrl} rel="noopener noreferrer" target="_blank" data-nav="community"><Icon name="community" /><span class="nav-label">{d.nav.community}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
             )}
-            <li><a class="nav-item" href={href(lang, "about/")} aria-current={isCurrentPage("about")} data-nav="about"><Icon name="about" /><span class="nav-label">{d.nav.about}</span></a></li>
+            {githubUrl && (
+              <li><a class="nav-item" href={githubUrl} rel="noopener noreferrer" target="_blank" data-nav="github"><Icon name="github" /><span class="nav-label">{d.nav.github}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
+            )}
+          </ul>
+          <hr class="nav-divider" />
+          <ul class="nav-list nav-info">
+            {infoLinks.map(([p, label, key, icon]) => (
+              <li><a class="nav-item" href={href(lang, p)} aria-current={infoCurrent === key ? "page" : undefined} data-nav={key}><Icon name={icon === "about" ? "about" : icon === "privacy" ? "shield" : "edit"} /><span class="nav-label">{label}</span></a></li>
+            ))}
           </ul>
         </nav>
         <div class="unofficial-box">
@@ -164,6 +196,24 @@ const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
         });
         sidebar.addEventListener("click", (e) => {
           if ((e.target as HTMLElement).closest("a")) set(false);
+        });
+      }
+      const searchToggle = document.getElementById("search-toggle") as HTMLButtonElement | null;
+      const searchForm = document.getElementById("global-search");
+      if (searchToggle && searchForm) {
+        searchToggle.hidden = false;
+        const setSearch = (open: boolean) => {
+          searchForm.toggleAttribute("data-open", open);
+          searchToggle.setAttribute("aria-expanded", String(open));
+          searchToggle.setAttribute("aria-label", (open ? searchToggle.dataset.labelClose : searchToggle.dataset.labelOpen) ?? "");
+          if (open) searchForm.querySelector<HTMLInputElement>("input")?.focus();
+        };
+        searchToggle.addEventListener("click", () => setSearch(searchToggle.getAttribute("aria-expanded") !== "true"));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && searchToggle.getAttribute("aria-expanded") === "true") {
+            setSearch(false);
+            searchToggle.focus();
+          }
         });
       }
     </script>

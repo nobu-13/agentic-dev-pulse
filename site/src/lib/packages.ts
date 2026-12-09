@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { packageDisplayName } from "./display";
 
 export type SourceEnabled = "ENABLED" | "DISABLED" | "UNCONFIRMED";
 
@@ -90,7 +91,7 @@ export function parsePackage(raw: unknown, sources: Map<string, SourceView[]>): 
   }
   const view: PackageView = {
     id,
-    displayName: str(raw.display_name, id),
+    displayName: packageDisplayName(id, str(raw.display_name)),
     product: str(raw.product, id),
     repository: str(raw.repository),
     repositoryNote: str(raw.repository_note),
@@ -106,7 +107,7 @@ export function parsePackage(raw: unknown, sources: Map<string, SourceView[]>): 
 /** Minimal view for a package that has items but no definition file. Nothing is invented. */
 export function minimalPackage(id: string, sources: Map<string, SourceView[]> = new Map()): PackageView {
   return {
-    id, displayName: id, product: id, repository: "", repositoryNote: "", sourceIds: [],
+    id, displayName: packageDisplayName(id), product: id, repository: "", repositoryNote: "", sourceIds: [],
     wholeProductCoverage: false, sources: sources.get(id) ?? [], defined: false,
   };
 }
@@ -179,4 +180,11 @@ export function packageStatus(items: { review_status: string; state: string }[])
   if (items.every((i) => i.review_status === "PUBLISHED")) return { kind: "published", count, analyzed };
   if (items.some((i) => i.review_status === "REVIEW_REQUIRED")) return { kind: "pending", count, analyzed };
   return { kind: "listed", count, analyzed };
+}
+
+let nameCache: Map<string, string> | null = null;
+/** Display name for any package id (cards, chips, filters). Memoized registry lookup with the same fallback rules. */
+export function packageName(id: string): string {
+  if (!nameCache) nameCache = new Map(loadRegistry([]).map((p) => [p.id, p.displayName]));
+  return nameCache.get(id) ?? packageDisplayName(id);
 }

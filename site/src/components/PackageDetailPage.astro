@@ -6,6 +6,7 @@ import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
+import { divisionDisplayName } from "../lib/display";
 import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
 import { itemCategories, uniqueSorted } from "../lib/filters";
 import { countsFor, fmt, githubRepoUrl, lastChecked } from "../lib/view";
@@ -34,15 +35,13 @@ const srcHelp = { ENABLED: p.sourceEnabledHelp, DISABLED: p.sourceOffHelp, UNCON
 const srcClass = { ENABLED: "pill-success", DISABLED: "pill-muted", UNCONFIRMED: "pill-muted" } as const;
 const showCompleteness = pkg.defined;
 const notes = divisions.filter((x) => x.note !== "");
+const crumbs = [
+  { label: p.home, href: href(lang, "") },
+  { label: p.packages, href: href(lang, "") + "#packages" },
+  { label: pkg.displayName },
+];
 ---
-<Base lang={lang} page={`packages/${id}/`} title={pkg.displayName} description={pkg.product}>
-  <nav class="breadcrumb" aria-label={p.breadcrumb}>
-    <ol>
-      <li><a href={href(lang, "")}>{p.home}</a></li>
-      <li><a href={href(lang, "") + "#packages"}>{p.packages}</a></li>
-      <li aria-current="page"><span>{pkg.displayName}</span></li>
-    </ol>
-  </nav>
+<Base lang={lang} page={`packages/${id}/`} title={pkg.displayName} description={pkg.product} crumbs={crumbs}>
   <header class="pkg-head" data-package-page={pkg.id}>
     <span class="tile tile-lg" aria-hidden="true"><span class="dot" data-dot={dotIndex(pkg.id)}></span><Icon name="packages" size={26} /></span>
     <div>
@@ -61,7 +60,7 @@ const notes = divisions.filter((x) => x.note !== "");
           <ul class="tiles">
             {divisions.map((x) => (
               <li class="tile-card" data-division={x.key} data-verified={String(x.verifiedInPhase1)}>
-                <strong class="mono">{x.key}</strong>
+                <strong>{divisionDisplayName(x.key)}</strong>
                 <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>
               </li>
             ))}
@@ -120,7 +119,7 @@ const notes = divisions.filter((x) => x.note !== "");
             <ul class="rows">
               {notes.map((x) => (
                 <li class="row-static stack" data-division-note={x.key}>
-                  <span><strong class="mono">{x.key}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
+                  <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
                   <span class="meta">{x.note}</span>
                 </li>
               ))}

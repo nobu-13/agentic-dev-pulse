@@ -4,10 +4,11 @@ import { enUi, jaUi, type Ui } from "./i18n-ui";
 export interface Dict {
   siteName: string;
   tagline: string;
-  nav: { overview: string; updates: string; packages: string; community: string; about: string; privacy: string; corrections: string };
+  nav: { overview: string; updates: string; packages: string; community: string; github: string; about: string; privacy: string; corrections: string };
   shell: {
     subtitle: string; navLabel: string; breadcrumbLabel: string; menuOpen: string; menuClose: string; language: string;
     unofficialPill: string; unofficialText: string; externalLink: string; footerNav: string;
+    searchLabel: string; searchPlaceholder: string; searchSubmit: string; searchOpen: string; searchClose: string;
   };
   pkgStatus: Record<"none" | "published" | "pending" | "listed", string>;
   updates: {
@@ -58,11 +59,12 @@ export const dict: Record<Lang, Dict> = {
   en: {
     siteName: "Agentic Dev Pulse",
     tagline: "An unofficial tracker of updates to agentic development tools",
-    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", about: "About", privacy: "Privacy", corrections: "Corrections" },
+    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections" },
     shell: {
       subtitle: "Kiro / AI-DLC / AWS Dev Tools", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
       unofficialPill: "Unofficial Project", unofficialText: "A personal, non-profit initiative for the developer community.",
       externalLink: "(opens in a new tab)", footerNav: "Site information",
+      searchLabel: "Search updates", searchPlaceholder: "Search updates, analysis, or packages…", searchSubmit: "Search", searchOpen: "Open search", searchClose: "Close search",
     },
     pkgStatus: { none: "Not available", published: "Published", pending: "Pending review", listed: "Listed" },
     updates: {
@@ -184,11 +186,12 @@ export const dict: Record<Lang, Dict> = {
   ja: {
     siteName: "Agentic Dev Pulse",
     tagline: "エージェント型開発ツールの更新を追う非公式トラッカー",
-    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
+    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
     shell: {
       subtitle: "Kiro / AI-DLC / AWS 開発ツール", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
       unofficialPill: "非公式プロジェクト", unofficialText: "開発者コミュニティのための、個人による非営利の取り組みです。",
       externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
+      searchLabel: "更新を検索", searchPlaceholder: "更新、分析、パッケージを検索…", searchSubmit: "検索", searchOpen: "検索を開く", searchClose: "検索を閉じる",
     },
     pkgStatus: { none: "利用不可", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
     updates: {
