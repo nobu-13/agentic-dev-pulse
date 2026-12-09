@@ -50,3 +50,32 @@ Evidence: headless Chromium 151.0.7922.10 (Linux), 335 checks passed (`browser-r
 ## Visual defects found and fixed
 
 None found in the inspected screenshots, so no `site/src` change was made in FEAT-004 (VERIFIED for the views listed above; UNKNOWN for views not individually inspected). Observation, not a defect: the first card in lists has a purple outline (leading item highlight) including on the synthetic package page.
+
+## Final polish update (UI/UX final polish, WP1 to WP9)
+
+Reference: the orchestrator's textual description of the approved mockups and the human Safari review findings. The approved mockup images and the Safari screenshots were NOT available to the implementing agent: any comparison with them is NOT_EXECUTED. Visual review below is against the textual description and the agent's own before/after screenshots (`screenshots/final-polish/{before,after}`, JPEG, top 2400 px).
+
+Evidence: 535 browser checks passed, 0 failed (`browser-run-final-polish.txt`), at 360, 375, 768, 1024, 1440 and at 1440x900, 1440x1080, 375x812, EN and JA, on four builds (final, tmpl, many, zeta). Text contrast ratios in `contrast-ratios.txt`.
+
+The "Deviations" table above is the state before the polish. Items changed by the polish: 1 (a donut chart for By package now exists on Latest Updates; no star, share, tabs or Analysis page), 14 (global search restored in the top bar), 15 (GitHub, Privacy and Corrections are in the sidebar; no Analysis item), 11 (on phones the Technical Analysis groups without UNKNOWN or security items are collapsed; the first group is open on desktop), 7 (the Overview shows one language per page).
+
+| Screen | Mockup description point | Result | Label |
+| --- | --- | --- | --- |
+| Overview | four stat cards, Featured 260 to 300 px, Latest updates directly below | Featured 282 px EN, 306 px JA at 1440; Latest updates heading bottom at 673 (EN) and 697 (JA), first row bottom at 761 and 772, inside 900 | VERIFIED |
+| Overview | right column Package status and Community | present, compact; Information source status also present | VERIFIED |
+| Latest Updates | one filter card, labelled selects, count and sort, right column glance, donut, filter summary | present; filters without real choices are hidden (sample data has one package, so only Period shows) | VERIFIED |
+| Article | breadcrumb in top bar, Quick Summary, numbered collapsible groups, sticky right column | present; Quick Summary top 676 (EN) and 602 (JA) on 375x812 | VERIFIED |
+| Package Kiro | Product lineup 5 tiles in one row, compact sources | one row at 1440 (tops equal); sources collapsed rows | VERIFIED |
+| Package AI-DLC | no lineup | none rendered | VERIFIED |
+| Mobile 375 | hamburger, logo, search icon, collapsed filters | search icon and EN/JA wrap to a second row under the logo row; filters collapsed behind a button | VERIFIED (wrap is a difference from the description) |
+
+Remaining differences (honest list): Featured card has a small isometric illustration, not the mockup artwork (UNKNOWN how close). Mobile top bar uses two rows. On a phone the Kiro lineup is two columns with a full-width fifth tile. Inline text links are under 44 px tall (documented limitation, buttons, summaries, rows are at least 44 px). JA Featured is 306 px against EN 282 px because the Japanese sentences are longer. Package status donut on Latest Updates is one full ring with the sample data (one package).
+
+## Visual defects found and fixed in the final polish review
+
+1. Sidebar package row wrapped "AI-DLC" to "AI-" and "DLC": nav row now keeps the name on one line (smaller pill, tighter gaps).
+2. White-ish text (#F5F5F7) on the solid primary fill measured 4.26:1 (below AA): `--on-primary` (#FFFFFF, 4.64:1) now colors text on buttons, current nav items, the language segment and the skip link.
+3. On Overview the "Why this update?" disclosure was moved out of its paragraph by the HTML parser and sat on its own row, adding 44 px to the Featured card: markup is now a div; Featured went from 326 to 282 px (EN).
+4. On phones the Analysis status card came before the Quick Summary (Quick Summary at y=970): the status card now follows the main column; the transparency facts (AI generated, review state, facts unverified, unknown count) stay in the article header.
+5. Latest Updates on phones: no space between the list and the "Updates at a glance" card: fixed.
+6. The browser script's focus check ignored the ring drawn on `::after` of stretched card links: the check now looks at it.

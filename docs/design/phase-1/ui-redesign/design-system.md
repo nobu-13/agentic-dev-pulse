@@ -56,3 +56,11 @@ Licenses were read from each package's `package.json` (`"license": "OFL-1.1"`). 
 - `site/src/lib/packages.ts`: package registry (read-only from `packages/` and `sources.json`), source enabled state derived only from the automation and publication permission fields, dot index, package status.
 - `site/src/lib/updates.ts`: list rows, change counts (only when claims carry a classification), Featured Update rule, period buckets, search match.
 - `site/src/lib/filters.ts`: existing exports unchanged; optional product, type, period and search predicates added.
+
+## Final polish additions
+
+- `--on-primary: #FFFFFF` is the text color on solid `--primary` fills (buttons, current nav item, language segment, pager current page). `--text` on `--primary` is 4.26:1, `--on-primary` is 4.64:1.
+- Text contrast (WCAG 2.x ratio, computed from the tokens by `site/tests/contrast.test.ts`, all at least 4.5:1): `--text` 17.43 / 16.07 / 14.51 on canvas / sidebar / surface; `--text-secondary` 7.41 / 6.83 / 6.17; `--accent` 7.29 / 6.72 / 6.07; success 9.87 / 9.10 / 8.22; warning 11.37 / 10.48 / 9.47; error 6.86 / 6.33 / 5.71; info 7.47 / 6.88 / 6.22. Tinted pills (`color-mix`) are NOT covered by this test (NOT_EXECUTED).
+- Card headings use outline icons in `--accent`; `.card-accent` is a subtle primary-to-surface gradient used for Featured and Quick Summary.
+- Cards on phones stack with a 24 px gap, including the side column. The article status card follows the main column below 80rem.
+- Package display names come from `site/src/config/display-names.ts` through `lib/display.ts`; the Product Lineup grid is `lineupColumns(count)` (no fixed 5).

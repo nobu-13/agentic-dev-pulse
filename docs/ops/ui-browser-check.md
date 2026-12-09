@@ -1,6 +1,8 @@
 # UI browser check (reproduction steps)
 
-Status: EXECUTED for the dashboard redesign (FEAT-004). A headless Chromium (chrome-headless-shell 151.0.7922.10, Linux sandbox) ran `site/tests/browser/viewports.playwright.mjs`: 335 checks passed, 0 failed (log: `docs/design/phase-1/ui-redesign/browser-run.txt`, screenshots: `docs/design/phase-1/ui-redesign/screenshots/`, JPEG, top 2400 px of each page). The older sections below this one are history from before a browser was available and keep their NOT_EXECUTED labels. Desktop Safari, Firefox, real devices and macOS were NOT_EXECUTED.
+Status: EXECUTED for the final polish (535 checks passed, 0 failed; log `docs/design/phase-1/ui-redesign/browser-run-final-polish.txt`; chrome-headless-shell 151.0.7922.10, Linux). The paragraph below describes the earlier redesign run and is kept as history. Safari, Firefox, real phones: NOT_EXECUTED.
+
+Earlier status: EXECUTED for the dashboard redesign (FEAT-004). A headless Chromium (chrome-headless-shell 151.0.7922.10, Linux sandbox) ran `site/tests/browser/viewports.playwright.mjs`: 335 checks passed, 0 failed (log: `docs/design/phase-1/ui-redesign/browser-run.txt`, screenshots: `docs/design/phase-1/ui-redesign/screenshots/`, JPEG, top 2400 px of each page). The older sections below this one are history from before a browser was available and keep their NOT_EXECUTED labels. Desktop Safari, Firefox, real devices and macOS were NOT_EXECUTED.
 
 ## What the script checks (node, `playwright` library, no `package.json` change)
 
@@ -10,6 +12,14 @@ Status: EXECUTED for the dashboard redesign (FEAT-004). A headless Chromium (chr
 - Keyboard: first Tab stop is the skip link; the next focused controls show an outline or ring (375 and 1440).
 - Language switch (EN to JA to EN) keeps the page for Overview, Latest Updates, Article Detail and Package Detail.
 - Latest Updates filters: search with no match empties the list and shows the notice, the analysis state filter narrows the list, clearing restores it, the filter panel opens at 375.
+
+## Final polish checks (added)
+
+The script also runs these on the `final` build at 1440x900, 1440x1080 and 375x812 in EN and JA: no heading in the top bar and one h1 in main; Featured height (at most 300 px EN, 320 px JA at 1440); Latest updates heading and first row above y=900 at 1440x900; four stat cards; Quick Summary before Technical Analysis, Technical Analysis heading above y=900 at 1440, Quick Summary within the first phone screen; article section order; accordion opens with Enter and closes with Space; first group open on desktop, collapsed except UNKNOWN or security groups on phones; FACT / INFERENCE / UNKNOWN labels carry text; Kiro lineup is one row of five at 1440 and wraps on phones; AI-DLC has no lineup; source rows collapsed and open by keyboard; 44 px tap targets for menu, search and filter buttons; phone search opens from the icon and lands on `/updates/?q=`; global search from Overview, package and article pages; query kept by the language switch. On the `many` build: package filter, sort, Clear filters, back and forward restore, deep link with `page=99` clamped, period select by keyboard, By package total equals the result count. On the `zeta` build (package without definition): readable name, no lineup, updates listed, no overflow or console error.
+
+Text contrast is a Vitest test: `cd site && npx vitest run tests/contrast.test.ts` (ratios in `docs/design/phase-1/ui-redesign/contrast-ratios.txt`).
+
+In the sandbox (no `playwright install`, no network) use `export ADP_CHROMIUM=<path to chrome-headless-shell>`. Build with `ADP_OUT_DIR` pointing to a persistent folder (not a tmpfs). Add `ADP_SHOT_DIR=<dir>` to write screenshots (the script writes about 190 JPEGs; commit only a representative set).
 
 ## Run it
 
