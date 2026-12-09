@@ -2,7 +2,7 @@
 
 You write `analysis-output/<update_id>.json` for one `analysis-input/<update_id>.json`. No script writes this text. The bundle lives in a temp directory outside git. Do not copy it into the repository and do not paste long upstream text anywhere.
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. v3 replaces v2 for new bundles. Committed outputs written under v1 or v2 stay valid under their own rules.
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. v3 replaces v2 for new bundles. Content quality run A added section H (three layers, size indicator), the optional `quick_summary` and `scope`, and checklist items 7 to 11 and 13 without changing `prompt_version`. Committed outputs written under v1 or v2 stay valid under their own rules.
 
 ## A. What the program checks and what only a reader can judge
 
@@ -53,11 +53,13 @@ The heuristics use word lists. They miss paraphrases and can flag harmless text.
   - Forbidden: wording that says you ran, tested, deployed or confirmed anything in an AWS environment. Name what is unverified in `unverified_items`.
 - **ja and en** are separate sentences of equal meaning. Same certainty (a hedge such as "may" or 可能性 in one language belongs in the other), same negations, same conditions (only/のみ, unless, when/場合, since/以降). Keep each text under 1000 characters. The check for this is a heuristic; the real check is you reading both.
 
+- **Scope of a statement (optional `scope` on an item)**: `CHANGED_IN_VERSION` for a change made in this version, `EXISTING_CONTEXT` for behavior that already existed and is given as background (for example `guard_policy: off` for infra exists since v2.11.0 and is not new in v2.11.4). Set `EXISTING_CONTEXT` whenever you mention pre-existing behavior; without the marker, write "(existing behavior since vX)" or the Japanese equivalent in the text. Leaving `scope` out is valid; the site marks only `EXISTING_CONTEXT` items. Nothing checks it mechanically. Whether a claim is really a change or a context is a semantic question (section F).
+
 ## E. Change coverage and supplementary sources
 
 - `coverage.chunks`: list every chunk as `ANALYZED` or `UNANALYZED` (reason required). With more than one analyzed chunk, analyze each chunk, then write one integration pass and set `coverage.integration` to `{performed: true, chunks: [...], note}`.
 - **Change coverage**: every CHANGELOG item unit (`unit_id` on the bundle lines; headings excluded) of an analyzed chunk must be cited by a claim (a quote on one of its lines, or a reference whose range includes one) or listed in `change_coverage: [{unit_ids: ["u7","u8"], disposition: "MINOR" | "NOT_ANALYZED", reason: {ja, en}}]`. Use MINOR only for a change that does not matter to a user (internal, typo, test only), and say why. Use NOT_ANALYZED for a change you did not analyze and say why. An unmapped unit rejects the output.
-- **Supplementary primary sources**: the CHANGELOG is the first source, not the only one. When a claim you need (a condition, an exception, a migration step, an AWS-relevant behavior) is not supported by the CHANGELOG lines, ask the person running `analyze-prepare` to add a bounded supplement, `--supplement PATH@release[:START-END]` (repeatable, at most 3 files, 20,000 characters each, 40,000 in total), for a file of the same repository under the allowed paths (the registry endpoints, the package's `supplement_path_prefixes` (for AI-DLC `docs/`) and the package's exact `supplement_paths` (section G)). The file is read at the release's own commit. Order of preference: CHANGELOG and Release metadata (Release Notes bodies are not used until the terms are cleared), official documentation in the repository, implementation documents of that version, then source code in the narrowest range that answers the question, then official issues or pull requests. Issues and pull requests are not eligible today (`aidlc-third-party` is EXCLUDED), so no slot reads them. Do not analyze the whole repository for every release.
+- **Supplementary primary sources**: the CHANGELOG is the first source, not the only one. When a claim you need (a condition, an exception, a migration step, an AWS-relevant behavior) is not supported by the CHANGELOG lines, ask the person running `analyze-prepare` to add a bounded supplement, `--supplement PATH@release[:START-END]` (repeatable; at most the package's `supplement_max_files`, default 3, hard ceiling 5, AI-DLC 5; 20,000 characters each, 40,000 in total; ask for only the files you need, not for the maximum), for a file of the same repository under the allowed paths (the registry endpoints, the package's `supplement_path_prefixes` (for AI-DLC `docs/`) and the package's exact `supplement_paths` (section G)). The file is read at the release's own commit. Order of preference: CHANGELOG and Release metadata (Release Notes bodies are not used until the terms are cleared), official documentation in the repository, implementation documents of that version, then source code in the narrowest range that answers the question, then official issues or pull requests. Issues and pull requests are not eligible today (`aidlc-third-party` is EXCLUDED), so no slot reads them. A large file (for example `core/tools/aidlc-doctor.ts`) is read with a range, `core/tools/aidlc-doctor.ts@release:START-END`: the 20,000 character cap applies to the slice, so choose the range that answers the question. A path repeats at most once per run. Do not analyze the whole repository for every release.
 - If validation rejects the file, fix the file. Do not change the validator or the bundle.
 
 ## F. Semantic checklist (for you before you finish, and for an optional reviewer)
@@ -70,7 +72,13 @@ Answer each item from the sources, not from the validator.
 4. For each DIRECT_IMPACT: does the official text itself describe an effect on AWS development? For each CONTEXTUAL_IMPACT: is the link reasonable, not a stretch, and are the assumptions stated?
 5. Do ja and en say the same thing, with the same certainty, negation and conditions?
 6. Do the URL, line range and quote agree (open the permalink)?
-7. Can an AWS developer tell what changed, who is affected, under which condition, what to check, what to do, and what the exceptions are? For breaking changes: is there a practical checklist?
+7. Did I put the important changes first and group the minor ones (MINOR with a reason), instead of giving every bullet equal weight?
+8. Is each change told together with its applicability condition, and is a new feature kept apart from pre-existing behavior (`scope`, or the wording rule in section D)?
+9. Is any fact repeated in several items? Say it once where it belongs and point to it. Run `adp.cli analysis-size` (section H) to see repeated sentences.
+10. Does the text give a reader the information needed for a concrete technical decision (what to check, what to do, what breaks), before background?
+11. Did I fetch extra primary sources only where the CHANGELOG could not support a needed claim?
+12. Can an AWS developer tell what changed, who is affected, under which condition, what to check, what to do, and what the exceptions are? For breaking changes: is there a practical checklist?
+13. If a `quick_summary` is present: does each point say the same as the items it points at, with a label (FACT, INFERENCE) no stronger than theirs, and are the points the ones a reader most needs?
 
 ### Optional review by Kiro Crew
 
@@ -78,10 +86,51 @@ Use it for the **initial quality evaluation** of a package and for **important c
 
 ## G. Exact-path supplements outside `docs/` (decision to confirm)
 
-Status: IMPLEMENTED, **human confirmation open** (`HUMAN_APPROVED` is not set).
+Status: IMPLEMENTED, VERIFIED by unit tests with fake clients, **human confirmation open** (`HUMAN_APPROVED` is not set, also for the doctor path and the count of 5).
 
-- `packages/aidlc/package.json` has `supplement_paths`, a list of **exact file paths** (no prefix semantics, relative, `.md` only; validated by `adp.package`). It currently lists two files: `core/scopes/aidlc-infra.md` and `core/aidlc-common/stages/operation/environment-provisioning.md`. `core/` as a whole is not allowlisted and any other `core/` path is still refused (tested in `tests/adp/test_adp_content_quality.py`).
-- Why: in the content quality mission the user explicitly directed that, for the `infra` plan of AI-DLC 2.11.4, the CHANGELOG is not enough and these two files must be read at the pinned commit `61fdb122428d86b56b7e8d598787095f2c97d3e1`, and that what a document defines must be told apart from what a run actually does. Run 2 refused them (outside `CHANGELOG.md`, `README.md`, `docs/`); run 3 read them in full (`docs/evidence/phase-1/content-quality/aidlc-final/`).
+- `packages/aidlc/package.json` has `supplement_paths`, a list of **exact file paths** (no prefix semantics, relative, `.md` only; validated by `adp.package`). It currently lists three files: `core/scopes/aidlc-infra.md`, `core/aidlc-common/stages/operation/environment-provisioning.md` and (added in content quality run A) `core/tools/aidlc-doctor.ts`. The validator accepts exact `.md` and `.ts` paths only. `core/` as a whole and the `core/tools/` directory are not allowlisted and any sibling or other `core/` path is still refused (tested in `tests/adp/test_adp_content_quality.py` and `tests/adp/test_adp_final_refinement.py`).
+- Why: in the content quality mission the user explicitly directed that, for the `infra` plan of AI-DLC 2.11.4, the CHANGELOG is not enough and these two files must be read at the pinned commit `61fdb122428d86b56b7e8d598787095f2c97d3e1`, and that what a document defines must be told apart from what a run actually does. The `core/tools/aidlc-doctor.ts` entry rests on the same kind of explicit user instruction (the doctor tool is named as a source for the `guard_policy` and scope behavior). It is a TypeScript source file of the same MIT-0 repository, not covered by the frozen M1 eligibility text (that text names `CHANGELOG.md`, `README.md`, `docs/`, `LICENSE`), so it is an extension on the same footing and is part of the open decision below. Run 2 refused the two documents (outside `CHANGELOG.md`, `README.md`, `docs/`); run 3 read them in full (`docs/evidence/phase-1/content-quality/aidlc-final/`).
 - Licensing basis (VERIFIED by reading the repository `LICENSE` at that commit, and by the frozen `docs/design/phase-1/m1/source-eligibility.md` A1 to A3 and AJ1): the repository is MIT-0 ("MIT No Attribution": software and associated documentation files), without a third-party notice list. The two files are markdown files of that repository, the same license as the AJ1 files. The frozen M1 document was **not edited**: its eligibility text names `CHANGELOG.md`, `README.md`, `docs/` and `LICENSE`, so the two `core/` files are an extension that rests on the user's instruction, not on that document.
-- Open human decision: confirm that the exact-path allowlist stays (and whether any further `core/` file may ever be added, one path at a time with a recorded instruction), or revert it. If it is reverted, the v2.11.4 analysis must be regenerated without these files.
-- Rules that stay: supplements are read only at the release's own commit, at most 3 files per bundle, 20,000 characters per file and 40,000 in total; Issues and pull requests remain not eligible.
+- Open human decision: confirm that the exact-path allowlist (now three files) stays (and whether any further `core/` file may ever be added, one path at a time with a recorded instruction), or revert it. If it is reverted, the v2.11.4 analysis must be regenerated without these files (and any analysis that used the doctor file).
+- Rules that stay: supplements are read only at the release's own commit, 20,000 characters per file and 40,000 in total; Issues and pull requests remain not eligible. The file count is per package: `supplement_max_files` in `packages/<id>/package.json` (validated to 1 to 5; absent means 3, so a new package such as a Kiro package needs no code change; 5 is a hard ceiling in `adp.pinning`). AI-DLC uses 5. The number is a ceiling, not a target. Earlier statements in committed evidence that say "at most 3 files" describe the state at that time.
+
+## H. Output format in three layers, size guideline, writing rules
+
+The aim of a record is to shorten the reader's catch-up, not to restate the CHANGELOG. The output uses the existing schema. Two optional additions exist (old outputs without them stay valid): `quick_summary` at the top level, and `scope` on an item.
+
+| Layer | Where | Content |
+|---|---|---|
+| 1 Quick Summary | optional `quick_summary` (5 to 8 items recommended; fewer is fine for a small release; more than 8 raises an informational record flag only) plus the `summary` line | The overall picture: the most important changes, who is affected, what to watch when updating, whether action is needed (`action_needed`: `REQUIRED`, `RECOMMENDED`, `NONE`) |
+| 2 Technical Analysis | `fields` (`specific_changes`, `applicability`, `constraints`, `compatibility`, `how_to_use`, ...) | What changed together with its condition, who is affected, technical impact, recommended action, limits and exceptions. Each fact once |
+| 3 Evidence | `evidence` (short quotes), `references` (permalinks, line ranges, `range_sha256`), pinned commit | Official source, commit-pinned link, line range, the minimum quote. The site shows it under each Layer 2 item |
+
+Skeleton (illustrative values; `claim_ids` use the ids the merge assigns: field name with `-`, then the item number from 1):
+
+```json
+{
+  "summary": {"ja": "...", "en": "..."},
+  "quick_summary": [
+    {"kind": "FACT", "text": {"ja": "...", "en": "..."}, "claim_ids": ["specific-changes-1", "applicability-1"], "action_needed": "RECOMMENDED"},
+    {"kind": "INFERENCE", "text": {"ja": "...", "en": "..."}, "claim_ids": ["compatibility-2"], "action_needed": "NONE"}
+  ],
+  "fields": {
+    "specific_changes": [{"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {"ja": "...", "en": "..."}, "evidence_refs": ["e3", "r1"]}],
+    "constraints": [{"kind": "FACT", "scope": "EXISTING_CONTEXT", "text": {"ja": "...", "en": "..."}, "evidence_refs": ["r2"]}]
+  }
+}
+```
+
+Rules for a `quick_summary` item (the validator checks the first three): it points at one or more existing items by id; its `kind` is not stronger than they are (a FACT item points at FACT items only, an UNKNOWN item at UNKNOWN items only); ja and en are both present and differ. It carries no evidence of its own: the evidence sits in the items it points at. Write it after Layer 2, as a restatement chosen by importance, not as new content. Its parity heuristics (hedging, negation, conditions) are REVIEW flags at the Gate like those of other items.
+
+Writing rules for every analysis (semantic; none is a mechanical BLOCK): put the important changes first; tell a change and its applicability condition in one place; keep a new feature apart from pre-existing behavior (`scope`); do not repeat the same fact in several items; prefer what a reader needs for a concrete technical decision; fetch additional primary sources only when the CHANGELOG cannot support a needed claim; group low-importance changes as MINOR (reason required) instead of one item each.
+
+Size guideline: the analysis body (summary, Layer 1, Layer 2 text, contextual reasoning; excluding quotes, reference notes, `basis`, coverage reasons and metadata) is about 50 to 70 percent of the analyzed CHANGELOG section, per language. **This is an indicator for the author and the reviewer, not a rule.** Do not cut an applicability condition or a technical consideration to reach it, and nothing refuses a record for its length (the Gate and the validator do not read the size). Measure with:
+
+```
+python3 -m adp.cli analysis-size --package aidlc --output analysis-output/<update_id>.json --bundle analysis-input/<update_id>.json
+# or --changelog-chars N instead of --bundle; --out report.json also writes the JSON report
+```
+
+It prints per language the body characters, the ratio to the CHANGELOG characters (sum of the bundle chunks' `char_count`), the position against the guideline (BELOW, WITHIN, ABOVE), characters per layer, and repetition counts (exact repeated sentences and near duplicates across Layer 2 items, a heuristic).
+
+Recap of the four kinds of statement (section C): a **quote** is a verbatim fragment in `evidence`; a **reference** is a verified permalink to pinned lines in `references`; a **summary** is your wording of what quote or reference states (FACT); a **consideration** is your reasoning beyond the source (INFERENCE with `basis`). Layer 1 restates summaries and considerations and never adds a fifth kind.
