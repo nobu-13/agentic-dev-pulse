@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import path from "node:path";
+import { FIXTURES, build, read, type BuildResult } from "./helpers";
+import { fmt, paginate, sortByDate, PAGE_SIZE } from "../src/lib/view";
 import { changeCounts, matchesSearch, parseDateValue, pickFeatured, searchMatch, withinPeriod } from "../src/lib/updates";
 import { filterItems } from "../src/lib/filters";
 
@@ -66,5 +69,51 @@ describe("extended filters", () => {
     expect(filterItems(items, { package: "", category: "", type: "RELEASE" })).toEqual([items[0]]);
     expect(filterItems(items, { package: "", category: "", period: "30d", now })).toEqual([items[0]]);
     expect(filterItems(items, { package: "", category: "", search: "BETA" })).toEqual([items[1]]);
+  });
+});
+
+describe("list model helpers", () => {
+  const rows = [{ id: "b", date: "2030-01-02" }, { id: "a", date: "2030-01-02" }, { id: "c", date: null }, { id: "d", date: "2030-02-01" }];
+  it("sorts by date both ways, undated last, ties by id", () => {
+    expect(sortByDate(rows, "newest").map((r) => r.id)).toEqual(["d", "a", "b", "c"]);
+    expect(sortByDate(rows, "oldest").map((r) => r.id)).toEqual(["a", "b", "d", "c"]);
+  });
+  it("paginates with clamping", () => {
+    const list = Array.from({ length: 23 }, (_, i) => i);
+    expect(PAGE_SIZE).toBe(10);
+    expect(paginate(list, 1).rows).toHaveLength(10);
+    expect(paginate(list, 3).rows).toHaveLength(3);
+    expect(paginate(list, 99).page).toBe(3);
+    expect(paginate([], 1)).toEqual({ rows: [], page: 1, pages: 1 });
+  });
+  it("fills placeholders", () => expect(fmt("{n} of {m}", { n: 1, m: 2 })).toBe("1 of 2"));
+});
+
+describe("Latest Updates page output", () => {
+  let out: BuildResult;
+  beforeAll(() => { out = build("upd-many", { data: path.join(FIXTURES, "many"), base: "/" }); });
+  it("renders every row with its filter data attributes, newest first", () => {
+    const html = read(out.out, "updates/index.html");
+    const ids = [...html.matchAll(/<li class="update[^"]*" data-update-id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toHaveLength(12);
+    expect(ids[0]).toBe("kiro-sample-12");
+    for (const a of ["data-package=", "data-categories=", "data-state=", "data-type=", "data-date=", "data-search="]) expect(html).toContain(a);
+  });
+  it("offers filters built from real values only", () => {
+    const html = read(out.out, "updates/index.html");
+    for (const id of ["f-search", "f-package", "f-product", "f-category", "f-type", "f-period", "f-state", "f-sort"]) expect(html).toContain(`id="${id}"`);
+    expect(html).toMatch(/<select name="type" id="f-type">\s*<option value="">All<\/option>\s*<option value="github_release">github_release<\/option>\s*<\/select>/);
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('id="no-match" hidden');
+  });
+  it("renders the mobile filter button, a pager for more than 10 items and no breaking pills", () => {
+    const html = read(out.out, "updates/index.html");
+    expect(html).toContain('id="filter-toggle"');
+    expect(html).toContain('aria-expanded="false" aria-controls="filter-panel"');
+    expect(html).toContain('id="pager"');
+    expect(html).not.toMatch(/breaking/i);
+  });
+  it("keeps the list in Japanese on the ja page", () => {
+    expect(read(out.out, "ja/updates/index.html")).toContain("サンプル kiro 更新 12");
   });
 });

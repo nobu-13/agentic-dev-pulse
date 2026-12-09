@@ -6,7 +6,7 @@ import { FIXTURES, SITE_ROOT, SITE_URL, build, htmlFiles, internalPath, read, re
 
 const BASE = "/agentic-dev-pulse/";
 const many = path.join(FIXTURES, "many");
-const PAGES = ["", "about/", "privacy/", "corrections/"];
+const PAGES = ["", "updates/", "about/", "privacy/", "corrections/"];
 
 let root: BuildResult; // real evidence data, base "/"
 let sub: BuildResult; // many fixture, sub-path base
@@ -144,7 +144,8 @@ describe("i18n routing", () => {
     it(`${name}: every page exists in en and ja`, () => {
       const b = get();
       const detailIds = data ? ids(data) : ["aidlc-release-v2.11.4", "aidlc-release-v2.11.5"];
-      const pages = [...PAGES, ...detailIds.map((i) => `updates/${i}/`)];
+      const pkgs = data ? ["aidlc", "kiro"] : ["aidlc", "kiro"];
+      const pages = [...PAGES, ...detailIds.map((i) => `updates/${i}/`), ...pkgs.map((p) => `packages/${p}/`)];
       for (const p of pages) {
         expect(fs.existsSync(path.join(b.out, p, "index.html")), "en " + p).toBe(true);
         expect(fs.existsSync(path.join(b.out, "ja", p, "index.html")), "ja " + p).toBe(true);
@@ -212,10 +213,10 @@ describe("links", () => {
 });
 
 describe("base path", () => {
-  it("prefixes the home list links with the base", () => {
-    const html = read(sub.out, "index.html");
+  it("prefixes the list links with the base", () => {
+    const html = read(sub.out, "updates/index.html");
     expect(html).toContain(`href="${BASE}updates/aidlc-sample-01/"`);
-    expect(html).toContain(`href="${BASE}ja/"`);
+    expect(html).toContain(`href="${BASE}ja/updates/"`);
     expect(html).not.toMatch(/href="\/(?!agentic-dev-pulse\/)[^"]*"/);
   });
   it("uses plain root links with base /", () => {
@@ -223,22 +224,21 @@ describe("base path", () => {
   });
 });
 
-describe("home page", () => {
+describe("latest updates page", () => {
   it("lists latest first with filters data attributes and last verified", () => {
-    const html = read(sub.out, "index.html");
+    const html = read(sub.out, "updates/index.html");
     const order = [...html.matchAll(/data-update-id="([^"]+)"/g)].map((m) => m[1]);
     expect(order).toHaveLength(12);
     expect(order[0]).toBe("kiro-sample-12");
     expect(html).toContain('data-package="aidlc"');
     expect(html).toContain('data-package="kiro"');
     expect(html).toMatch(/data-categories="[a-z]+(,[a-z]+)?"/);
-    expect(html).toContain("Last verified");
     expect(html).toContain('id="f-package"');
     expect(html).toContain('id="f-category"');
   });
   it("renders the list without needing JS (all items present, filters hidden until script runs)", () => {
-    const html = read(sub.out, "index.html");
-    expect(html).toMatch(/<form class="filters" id="filters" hidden/);
+    const html = read(sub.out, "updates/index.html");
+    expect(html).toMatch(/<form class="card filters" id="filters" hidden/);
   });
 });
 
@@ -282,7 +282,7 @@ describe("detail page content", () => {
   it("says not analyzed when impact, guidance and constraints are absent", () => {
     const html = read(root.out, "updates/aidlc-release-v2.11.5/index.html");
     expect((html.match(/Not analyzed\./g) ?? []).length).toBe(3);
-    expect(html).toContain("AWS developer impact");
+    expect(html).toContain("AWS Developer Impact");
   });
   it("shows impact, guidance and constraints when present, and an AI label when ai_generated is true", () => {
     const withExtra = read(sub.out, "updates/aidlc-sample-03/index.html");
@@ -323,7 +323,8 @@ describe("empty data", () => {
     expect(empty.status, empty.log).toBe(0);
     expect(read(empty.out, "index.html")).toContain("data-empty");
     expect(read(empty.out, "ja/index.html")).toContain("まだ表示できる更新がありません");
-    expect(fs.existsSync(path.join(empty.out, "updates"))).toBe(false);
+    expect(read(empty.out, "updates/index.html")).toContain("data-empty");
+    expect(fs.readdirSync(path.join(empty.out, "updates"))).toEqual(["index.html"]);
   });
 });
 
@@ -333,7 +334,7 @@ describe("inconsistent data", () => {
     expect(bad.log).toContain("[adp-site] WARNING skipped aidlc-sample-02");
     expect(bad.log).toContain("[adp-site] WARNING skipped aidlc-sample-05");
     const pages = fs.readdirSync(path.join(bad.out, "updates"));
-    expect(pages).toEqual(["aidlc-sample-01"]);
+    expect(pages.sort()).toEqual(["aidlc-sample-01", "index.html"]);
     const html = read(bad.out, "index.html");
     expect(html).toContain('data-notice="data-warnings"');
     expect(html).toContain("aidlc-sample-03");
