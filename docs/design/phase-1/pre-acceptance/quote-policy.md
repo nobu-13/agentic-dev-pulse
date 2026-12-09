@@ -37,3 +37,9 @@ A claim keeps its quote only when a short fragment (at most 200 characters, usua
 ## Not covered
 
 The records and site data also contain agent-written ja/en sentences (not quotes). Those follow the existing 1,000 character text limit and are not covered by this policy.
+
+## Standing statements (operational readiness check)
+
+1. The limits above (200 characters per quote, 1,500 per record) are a **project self-standard**. A character count does not show that a quotation is appropriate. Quote only what a claim needs, cite the source (`url`, `source_id`, `locator`), and do not reproduce or translate a source wholesale.
+2. Old inputs: option C (the three `analysis-input` bundles replaced by `docs/evidence/phase-1/quality-integration/input-retention-manifest.json`) is **kept as the project policy**. It is **not a formally approved decision**: no human approval record exists or is created by this document. The removed bundles remain in Git history and in earlier clones, and history is not rewritten.
+3. New bundles stay outside git (`analyze-prepare` writes them to a temp directory), so this situation does not repeat.
