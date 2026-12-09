@@ -47,7 +47,7 @@ def wf():
 
 
 def test_only_expected_workflows(wf):
-    assert sorted(wf) == ["build.yml", "deploy-pages.yml"]
+    assert sorted(wf) == ["build.yml", "deploy-pages.yml", "deploy-preview-pages.yml"]
 
 
 def test_no_schedule_trigger_anywhere(wf):
