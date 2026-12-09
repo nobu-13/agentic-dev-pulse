@@ -95,6 +95,31 @@ describe("publication boundary", () => {
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("no items");
   });
+  const withdrawal = (marker: Record<string, unknown> | null) => (idx: Record<string, any>, details: Record<string, any>) => {
+    const prev = idx.items.map((i: any) => i.update_id);
+    idx.items = [];
+    for (const k of Object.keys(details)) delete details[k];
+    idx.withdrawn_all = true;
+    idx.withdrawal = { reason: "test withdrawal", withdrawn_at: "2030-01-02T00:00:00Z", previous_published_ids: prev,
+      withdrawals: prev.map((u: string) => ({ update_id: u, reason: "test", withdrawn_at: "2030-01-02T00:00:00Z" })) };
+    if (marker) idx.withdrawal.human_review = marker;
+  };
+  const marker = { decision: "APPROVED", reviewed_by: "test-human", reviewed_at: "2030-01-02T00:00:00Z", reviewed_index_sha256: "a".repeat(64) };
+  it("accepts a reviewed withdrawal of every item and shows the withdrawn empty state", () => {
+    const dir = publishedVariant("withdrawn", withdrawal(marker));
+    for (const f of fs.readdirSync(path.join(dir, "updates"))) fs.rmSync(path.join(dir, "updates", f));
+    const r = build("pub-withdrawn", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status, r.log).toBe(0);
+    expect(read(r.out, "index.html")).toContain("data-empty");
+    expect(read(r.out, "index.html")).toContain("withdrawn after review");
+    expect(read(r.out, "ja/index.html")).toContain("取り下げました");
+  });
+  it("refuses a withdrawal without a human review marker", () => {
+    const dir = publishedVariant("withdrawn-nomarker", withdrawal(null));
+    const r = build("pub-withdrawn-nomarker", { data: dir, base: BASE, requirePublished: true });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("withdrawal has no human_review marker");
+  });
   it("refuses REVIEW_REQUIRED items", () => {
     const dir = publishedVariant("review", (idx) => { idx.items[0].review_status = "REVIEW_REQUIRED"; });
     const r = build("pub-review", { data: dir, base: BASE, requirePublished: true });

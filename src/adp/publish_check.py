@@ -15,6 +15,14 @@ Positive evidence required for every published item:
     prove that a human approved anything. main branch protection and the Human Gate are the authority.
   - every source of the record is registered, ELIGIBLE and has publication_permission GRANTED
   - when data/updates/<id>/<hash8>/data.json exists (the delivery PR writes it) it equals the detail record
+
+Three different states look like "nothing to show" and are kept apart:
+  1. NO_PUBLISHED_INDEX: data/site-data/index.json does not exist (before the first publication). Rejected (fail closed).
+  2. A reviewed withdrawal of every published item: `items` is empty AND the index carries `withdrawn_all: true` with a
+     `withdrawal` block (reason, the previous published ids, one record per withdrawn id, and a human_review marker bound to
+     the digest of this index). Accepted, so the deploy replaces the stale pages with the empty state. No detail files remain.
+  3. Anything else with zero items, or a malformed index or withdrawal: rejected (EMPTY_INDEX, WITHDRAWAL_*).
+The marker is a claim in a file like every other human_review marker: it proves binding, not who wrote it.
 """
 import json
 import os
@@ -48,8 +56,60 @@ def review_digest(rec):
     return sha256_text(canonical_json(rec))
 
 
-def check_published(data_dir, registry=None, allow_any_dir=False):
-    """Returns a list of (code, detail). Empty means the tree is publishable."""
+def withdrawal_digest(index):
+    """sha256 over the canonical JSON of the index without the digest field of its withdrawal marker. A reviewer records it in
+    index.withdrawal.human_review.reviewed_index_sha256 after the last edit, so any later change of the index is detected."""
+    doc = json.loads(json.dumps(index))
+    ((doc.get("withdrawal") or {}).get("human_review") or {}).pop("reviewed_index_sha256", None)
+    return sha256_text(canonical_json(doc))
+
+
+def prepare_withdrawal(previous_index, reason, now_iso, withdrawals=None):
+    """Draft of a withdrawal index from the previously published index (a helper for the reviewer, no marker is written).
+    withdrawals: {update_id: reason} overrides the per-item reason. The reviewer adds human_review and its digest by hand."""
+    ids = sorted(it["update_id"] for it in previous_index.get("items", []))
+    return {"schema_version": SCHEMA, "generated_at": now_iso, "published": True, "preview_not_published": False,
+            "local_dry_run": False, "registry_overrides": [], "data_origin": "REAL", "unofficial": True, "whole_product_coverage": False,
+            "items": [], "warnings": [], "withdrawn_all": True,
+            "withdrawal": {"reason": reason, "withdrawn_at": now_iso, "previous_published_ids": ids,
+                           "withdrawals": [{"update_id": i, "reason": (withdrawals or {}).get(i, reason), "withdrawn_at": now_iso} for i in ids]}}
+
+
+def _check_withdrawal(index, site, previous_index=None):
+    """Positive evidence that an empty index is a reviewed withdrawal of what was published, not a fresh or forged state."""
+    errs = []
+    w = index.get("withdrawal")
+    if not isinstance(w, dict):
+        return [("WITHDRAWAL_SHAPE", "withdrawn_all is true but the withdrawal block is missing")]
+    if not (isinstance(w.get("reason"), str) and w["reason"].strip()) or not (isinstance(w.get("withdrawn_at"), str) and w["withdrawn_at"].strip()):
+        errs.append(("WITHDRAWAL_REASON", "withdrawal needs a reason and withdrawn_at"))
+    prev = w.get("previous_published_ids")
+    ok_ids = isinstance(prev, list) and bool(prev) and all(isinstance(i, str) and i and "/" not in i and not i.startswith(".") for i in prev)
+    if not ok_ids or len(set(prev)) != len(prev):
+        errs.append(("WITHDRAWAL_PREVIOUS_IDS", "previous_published_ids must list the withdrawn update ids (non-empty, unique)"))
+        prev = []
+    recs = w.get("withdrawals")
+    if not isinstance(recs, list) or sorted(r.get("update_id") for r in recs if isinstance(r, dict)) != sorted(prev) or not all(
+            isinstance(r, dict) and isinstance(r.get("reason"), str) and r["reason"].strip() and r.get("withdrawn_at") for r in recs):
+        errs.append(("WITHDRAWAL_RECORDS", "withdrawals must hold one record (update_id, reason, withdrawn_at) per previous_published_id"))
+    m = w.get("human_review")
+    if not _human_marker_ok(m):
+        errs.append(("WITHDRAWAL_NO_HUMAN_REVIEW", "withdrawal lacks an APPROVED human_review marker"))
+    elif m.get("reviewed_index_sha256") != withdrawal_digest(index):
+        errs.append(("WITHDRAWAL_STALE_REVIEW", "reviewed_index_sha256 does not match this index (re-review needed)"))
+    if previous_index is not None:
+        before = sorted(it.get("update_id") for it in previous_index.get("items", []) if isinstance(it, dict))
+        if before != sorted(prev):
+            errs.append(("WITHDRAWAL_PREVIOUS_MISMATCH", "previous_published_ids differ from the items of the previous index"))
+    upd = os.path.join(site, "updates")
+    if os.path.isdir(upd) and any(n.endswith(".json") for n in os.listdir(upd)):
+        errs.append(("WITHDRAWN_DETAIL_PRESENT", "updates/*.json remain; a withdrawal publishes no detail pages"))
+    return errs
+
+
+def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None):
+    """Returns a list of (code, detail). Empty means the tree is publishable.
+    previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items."""
     errs = []
     real = os.path.realpath(data_dir)
     if _under_evidence(data_dir):
@@ -82,7 +142,12 @@ def check_published(data_dir, registry=None, allow_any_dir=False):
     if registry is None:
         registry = Registry.load()
     if not items:
-        errs.append(("EMPTY_INDEX", "index.items is empty; an empty site is never published"))
+        if index.get("withdrawn_all") is True:
+            errs.extend(_check_withdrawal(index, site, previous_index))
+        else:
+            errs.append(("EMPTY_INDEX", "index.items is empty and the index is not a reviewed withdrawal (withdrawn_all); an empty site is never published"))
+    elif index.get("withdrawn_all") or index.get("withdrawal"):
+        errs.append(("WITHDRAWAL_WITH_ITEMS", "withdrawn_all/withdrawal is set but items are listed"))
     seen = set()
     for pos, it in enumerate(items):
         errs.extend(_check_item(site, it, pos, registry, seen))

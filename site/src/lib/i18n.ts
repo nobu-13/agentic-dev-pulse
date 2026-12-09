@@ -11,7 +11,7 @@ export interface Dict {
   footer: { unofficial: string; noLogos: string };
   home: {
     title: string; lastVerified: string; filters: string; package: string; category: string; all: string;
-    empty: string; noMatch: string; count: string; dataWarnings: string; generated: string;
+    empty: string; withdrawn: string; noMatch: string; count: string; dataWarnings: string; generated: string;
   };
   badge: { pendingReview: string; sample: string };
   agentic: {
@@ -28,7 +28,7 @@ export interface Dict {
   };
   detail: {
     published: string; lastVerified: string; source: string; officialSource: string; version: string;
-    facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; excerpt: string;
+    facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; refLink: string; excerpt: string;
     impact: string; guidance: string; constraints: string; notAnalyzed: string; basis: string;
     aiTitle: string; aiYes: string; aiNo: string; aiUnknown: string; accuracy: string; accuracyNotMeasured: string;
     discussion: string; discussionKey: string; discussionOff: string; back: string; unknownDate: string; category: string;
@@ -59,7 +59,7 @@ export const dict: Record<Lang, Dict> = {
     },
     home: {
       title: "Latest updates", lastVerified: "Last verified", filters: "Filters", package: "Package", category: "Category", all: "All",
-      empty: "No updates are available yet.", noMatch: "No updates match the selected filters.", count: "updates shown",
+      empty: "No updates are available yet.", withdrawn: "All previously published updates were withdrawn after review (see Corrections).", noMatch: "No updates match the selected filters.", count: "updates shown",
       dataWarnings: "Some entries were skipped because their data was invalid:", generated: "Data generated",
     },
     badge: { pendingReview: "Pending human review", sample: "Sample" },
@@ -94,7 +94,7 @@ export const dict: Record<Lang, Dict> = {
     },
     detail: {
       published: "Published", lastVerified: "Last verified", source: "Source", officialSource: "Open the official source", version: "Version",
-      facts: "Facts", inferences: "Inferences", unknowns: "Unknown", noneInGroup: "None recorded.", evidence: "Evidence", excerpt: "Quoted excerpt",
+      facts: "Facts", inferences: "Inferences", unknowns: "Unknown", noneInGroup: "None recorded.", evidence: "Evidence", refLink: "Reference link (no quotation). Open the linked lines in the official source.", excerpt: "Quoted excerpt",
       impact: "AWS developer impact", guidance: "Usage guidance", constraints: "Constraints",
       notAnalyzed: "Not analyzed. This update has not been assessed for this topic.", basis: "Basis",
       aiTitle: "How this text was produced",
@@ -165,7 +165,7 @@ export const dict: Record<Lang, Dict> = {
     },
     home: {
       title: "最新の更新", lastVerified: "最終確認", filters: "絞り込み", package: "パッケージ", category: "カテゴリ", all: "すべて",
-      empty: "まだ表示できる更新がありません。", noMatch: "選択した条件に合う更新はありません。", count: "件を表示",
+      empty: "まだ表示できる更新がありません。", withdrawn: "これまでに公開した更新はすべて、レビューのうえ取り下げました(訂正ページを参照)。", noMatch: "選択した条件に合う更新はありません。", count: "件を表示",
       dataWarnings: "データが不正なため、次の項目を除外しました:", generated: "データ生成時刻",
     },
     badge: { pendingReview: "人間のレビュー待ち", sample: "サンプル" },
@@ -200,7 +200,7 @@ export const dict: Record<Lang, Dict> = {
     },
     detail: {
       published: "公開日", lastVerified: "最終確認", source: "情報源", officialSource: "公式の情報源を開く", version: "バージョン",
-      facts: "事実", inferences: "推論", unknowns: "不明", noneInGroup: "記録はありません。", evidence: "根拠", excerpt: "引用抜粋",
+      facts: "事実", inferences: "推論", unknowns: "不明", noneInGroup: "記録はありません。", evidence: "根拠", refLink: "参照リンク(引用なし)。リンク先の行を公式の情報源で確認してください。", excerpt: "引用抜粋",
       impact: "AWS 開発者への影響", guidance: "利用ガイダンス", constraints: "制約",
       notAnalyzed: "未分析です。この更新についてこの項目は評価していません。", basis: "根拠の説明",
       aiTitle: "このテキストの作成方法",

@@ -12,6 +12,7 @@ const { lang } = Astro.props;
 const d = t(lang);
 const data = getSiteData();
 const items = data.items;
+const withdrawn = data.index.withdrawn_all === true;
 const packages = uniqueSorted(items.map((i) => i.package));
 const categories = uniqueSorted(items.flatMap(itemCategories));
 const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
@@ -54,7 +55,7 @@ const verified = items.map((i) => i.last_verified_at).sort().at(-1);
     </form>
   )}
   {items.length === 0 ? (
-    <p class="empty" data-empty>{d.home.empty}</p>
+    <p class="empty" data-empty>{withdrawn ? d.home.withdrawn : d.home.empty}</p>
   ) : (
     <ul class="updates" id="updates">
       {items.map((i) => (

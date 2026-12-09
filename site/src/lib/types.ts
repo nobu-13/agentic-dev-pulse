@@ -49,6 +49,8 @@ export interface SiteIndex {
   whole_product_coverage: boolean;
   items: IndexItem[];
   warnings: IndexWarning[];
+  /** True only for a reviewed withdrawal of every published item (publish-check checks the review marker and digest). */
+  withdrawn_all?: boolean;
 }
 
 export interface Claim {
@@ -75,7 +77,11 @@ export interface Evidence {
   ref_id: string;
   url: string;
   locator: string;
-  excerpt: string;
+  /** Absent for a reference link (reference_type LINK): the page then links to the pinned lines without quoting them. */
+  excerpt?: string;
+  reference_type?: "QUOTE" | "LINK";
+  /** Commit the line numbers and the url (permalink) are relative to. Git-hosted sources only. */
+  source_commit_sha?: string;
 }
 
 export interface UsageGuidance {

@@ -62,6 +62,9 @@ def build_files(rec, main_index, now):
         items.sort(key=lambda i: i.get("update_id", ""))
         origins = sorted({i.get("data_origin") for i in items})
         merged = dict(main_index)
+        # A withdrawal index (reviewed, zero items) ends once a new item is added; the reviewer's marker is for the old state.
+        merged.pop("withdrawn_all", None)
+        merged.pop("withdrawal", None)
         merged.update(items=items, generated_at=idx["generated_at"],
                       data_origin=origins[0] if len(origins) == 1 else "MIXED")
     return {record_path(rec): _bytes(rec), "data/site-data/updates/%s.json" % uid: detail, SITE_INDEX_PATH: _bytes(merged)}

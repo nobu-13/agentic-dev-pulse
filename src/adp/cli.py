@@ -88,6 +88,7 @@ def main(argv=None):
     vr.add_argument("--out", default=None, help="write the JSON report here")
     pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
+    pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
@@ -108,7 +109,14 @@ def main(argv=None):
     if a.cmd == "publish-check":
         # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
         allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"
-        errs = PC.check_published(a.dir, allow_any_dir=allow)
+        prev = None
+        if a.previous_index:
+            try:
+                prev = read_json(a.previous_index)
+            except (OSError, ValueError) as e:
+                print("publish-check REJECTED PREVIOUS_INDEX_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
+                return 1
+        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev)
         for code, detail in errs:
             print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))

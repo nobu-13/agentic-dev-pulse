@@ -87,7 +87,15 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
   if (idx.published !== true) errs.push("index.published is not true");
   if (idx.preview_not_published !== false) errs.push("index.preview_not_published is not false");
   if (idx.data_origin !== "REAL") errs.push(`index.data_origin is ${JSON.stringify(idx.data_origin)}, not REAL`);
-  if (data.index.items.length === 0) errs.push("index has no items; an empty site is never published");
+  if (data.index.items.length === 0) {
+    // Zero items is publishable only as a reviewed withdrawal (positive evidence). publish-check re-verifies the digest binding.
+    const w = idx.withdrawal as Record<string, unknown> | undefined;
+    const m = w?.human_review as Record<string, unknown> | undefined;
+    const prev = w?.previous_published_ids;
+    if (idx.withdrawn_all !== true) errs.push("index has no items and is not a reviewed withdrawal; an empty site is never published");
+    else if (!w || typeof w.reason !== "string" || !w.reason.trim() || !Array.isArray(prev) || prev.length === 0) errs.push("withdrawal lacks a reason or the previous published ids");
+    else if (!m || m.decision !== "APPROVED" || !m.reviewed_by || !m.reviewed_at || !m.reviewed_index_sha256) errs.push("withdrawal has no human_review marker");
+  } else if (idx.withdrawn_all || idx.withdrawal) errs.push("withdrawn_all is set but items are listed");
   if (data.warnings.length) errs.push(`${data.warnings.length} item(s) failed validation`);
   for (const it of data.index.items as unknown as Array<Record<string, unknown>>) {
     const hr = it.human_review as Record<string, unknown> | undefined;

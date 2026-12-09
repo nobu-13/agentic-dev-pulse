@@ -101,8 +101,8 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
                     const e = evidence.get(r);
                     return e ? (
                       <blockquote class="evidence">
-                        <p><code>{e.excerpt}</code></p>
-                        <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a></footer>
+                        {e.excerpt ? <p><code>{e.excerpt}</code></p> : <p class="meta">{d.detail.refLink}</p>}
+                        <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a>{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</footer>
                       </blockquote>
                     ) : <p class="meta">{d.detail.evidence} {r}</p>;
                   })}
@@ -130,8 +130,8 @@ const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is 
                   const e = evidence.get(r);
                   return e ? (
                     <blockquote class="evidence">
-                      <p><code>{e.excerpt}</code></p>
-                      <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a></footer>
+                      {e.excerpt ? <p><code>{e.excerpt}</code></p> : <p class="meta">{d.detail.refLink}</p>}
+                      <footer>{d.detail.evidence} {e.ref_id}: <a href={e.url} rel="noopener noreferrer">{e.locator}</a>{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</footer>
                     </blockquote>
                   ) : <p class="meta">{d.detail.evidence} {r}</p>;
                 })}

@@ -179,3 +179,27 @@ describe("contextual AWS impact (CONTEXTUAL_IMPACT)", () => {
     expect(html).not.toContain("data-contextual");
   });
 });
+
+describe("evidence pinned to a commit", () => {
+  it("renders a reference link without a quotation and shows the short commit next to a pinned quote", () => {
+    const os = require("node:os") as typeof import("node:os");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-pinned-"));
+    fs.cpSync(PREVIEW, dir, { recursive: true });
+    const f = path.join(dir, "updates", ID + ".json");
+    const d = readJson(f);
+    const commit = "30d674ed196c7051222130ce344bf513c82eff2b";
+    const refs = d.record.evidence_references;
+    refs[0].source_commit_sha = commit;
+    refs[0].url = `https://github.com/awslabs/aidlc-workflows/blob/${commit}/CHANGELOG.md#L${refs[0].file_line}`;
+    refs[1].reference_type = "LINK";
+    delete refs[1].excerpt;
+    refs[1].source_commit_sha = commit;
+    fs.writeFileSync(f, JSON.stringify(d));
+    const r = build("pinned-evidence", { data: dir, base: "/" });
+    expect(r.status, r.log).toBe(0);
+    const html = read(r.out, `updates/${ID}/index.html`);
+    expect(html).toContain("@30d674e");
+    expect(html).toContain(`blob/${commit}/CHANGELOG.md#L`);
+    expect(html).toContain("Reference link (no quotation)");
+  });
+});
