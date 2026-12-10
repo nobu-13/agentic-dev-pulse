@@ -26,8 +26,9 @@ def test_confirm_input_required_and_gated():
         cond = re.search(r"^    if: (.*)$", job_block(job), re.M).group(1)
         assert "inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC'" in cond
         assert "vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true'" in cond
-        assert "github.ref != 'refs/heads/main'" in cond
-        assert "startsWith(github.ref, 'refs/heads/')" in cond
+        assert "github.ref == 'refs/heads/feat/phase1-autonomous-mvp'" in cond
+        assert "github.ref != " not in cond and "startsWith" not in cond
+    assert CODE.count("github.ref == 'refs/heads/feat/phase1-autonomous-mvp'") == 2
 
 
 def test_permissions_least_privilege():

@@ -13,7 +13,7 @@ Non-goals: publishing real Kiro or AI-DLC information, replacing the official `d
 | Item | Official publishing | Preview |
 |---|---|---|
 | Workflow file | `.github/workflows/deploy-pages.yml` (unchanged) | `.github/workflows/deploy-preview-pages.yml` |
-| Branch | `main` only | any branch except `main` (intended: `feat/phase1-autonomous-mvp`) |
+| Branch | `main` only | exactly `feat/phase1-autonomous-mvp` (`github.ref == 'refs/heads/feat/phase1-autonomous-mvp'` in both jobs; any other ref, including `main`, skips both jobs) |
 | Data | reviewed `data/site-data` (real) | `site/preview-data/synthetic-v1` (synthetic, checked against its generator) |
 | Base path | `/agentic-dev-pulse/` | `/agentic-dev-pulse/preview/` |
 | URL | https://nobu-13.github.io/agentic-dev-pulse/ | https://nobu-13.github.io/agentic-dev-pulse/preview/ (root shows a noindex notice that links to it) |
@@ -38,18 +38,44 @@ Alternatives considered: a separate preview repository (cleanest isolation, need
 - Environment branch policy default behaviour for `github-pages`: UNKNOWN until Pages is enabled.
 - PR #16 is an open Draft.
 
+## Dispatch prerequisite and the bootstrap stub
+
+GitHub documents that a `workflow_dispatch` workflow must exist on the default branch to be dispatched ([Manually running a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)). `main` has no `.github` directory, so the preview workflow in PR #16 cannot be dispatched until a file with the same path is on `main`.
+
+The Bootstrap PR (branch `chore/preview-workflow-bootstrap`, base `main`) adds one inert stub at `.github/workflows/deploy-preview-pages.yml`. It has the same name (`deploy-preview-pages`), `workflow_dispatch` and the same required `confirm` input. It has no checkout, no `pages: write`, no `id-token`, no deploy step, and its only job fails on purpose. Merging it publishes nothing and does not merge PR #16.
+
+How the two files relate:
+
+- The stub on `main` only registers the workflow name and path, so GitHub lists it and accepts a dispatch.
+- Official docs: for `workflow_dispatch`, `GITHUB_REF` is the "Branch or tag that received dispatch" and `GITHUB_SHA` is the last commit on that ref ([Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)). The CLI `--ref` flag and the REST `ref` parameter select the branch.
+- INFERENCE, to be verified on the first run: when dispatched with `--ref feat/phase1-autonomous-mvp`, the run uses the workflow file as it exists at that ref (the full preview workflow), not the stub on `main`. The pages above do not state this explicitly. Check the first run: the run page shows the branch, and the jobs `build` and `deploy` must appear, not the job `inert`.
+- The same page says that, once a workflow has run at least once, it can be dispatched against any branch or tag through the API or CLI. Whether a never-run, registered workflow can be dispatched with `--ref` is also verified on the first attempt (UNKNOWN until then).
+
+Dispatch commands (after the ordered steps below):
+
+```
+gh workflow run deploy-preview-pages.yml --ref feat/phase1-autonomous-mvp -f confirm=DEPLOY-PREVIEW-SYNTHETIC
+```
+
+Actions UI: repository > Actions > `deploy-preview-pages` (left sidebar) > Run workflow > Branch dropdown = `feat/phase1-autonomous-mvp` > `confirm` = `DEPLOY-PREVIEW-SYNTHETIC` > Run workflow.
+
+Branch limit: both jobs require `github.ref == 'refs/heads/feat/phase1-autonomous-mvp'`. A dispatch from `main` or any other branch skips them. The stub on `main` also fails by design, so nothing can deploy from `main`.
+
+Fallback if the `--ref` run does not pick up the branch file (the run shows only the `inert` job): this is an option that needs a human decision and is NOT built now. A self-contained workflow on `main` would carry the whole preview logic and check out `feat/phase1-autonomous-mvp`. It would put deploy permissions (`pages: write`, `id-token: write`) on the default branch and must go through the Publication Gate review process, so decide that deliberately. Other options: open a new PR that makes the preview workflow on `main` the real one, or stop and keep the preview local.
+
 ## Human procedure (every step is a human action; none was done)
 
-1. Settings > Pages > Build and deployment > Source = GitHub Actions.
+1. Review and merge the Bootstrap PR into `main` (stub only; nothing is published). Do not merge PR #16.
+2. Sync the PR #16 branch with `main`. Recommended: `git merge origin/main` into `feat/phase1-autonomous-mvp` (no rebase, no force push). The stub path is identical to the feature file, so expect an add/add conflict on `.github/workflows/deploy-preview-pages.yml`. Resolution: keep the feature-branch version (`git checkout --ours .github/workflows/deploy-preview-pages.yml` while on the feature branch, then `git add` and commit). Check that the file still has the `build` and `deploy` jobs and the exact-ref condition.
+3. Settings > Pages > Build and deployment > Source = GitHub Actions.
    Before: Pages not enabled (404). After: Pages enabled with Actions as source, which creates the `github-pages` environment. Why: the deploy job cannot run without it. Security impact: the repository can serve a public site, nothing is served until a deployment succeeds. Rollback: Settings > Pages > Unpublish site.
-2. Settings > Environments > github-pages > Deployment branches and tags > Selected branches and tags > add `feat/phase1-autonomous-mvp` (or a pattern such as `preview/*`).
-   Before: probably only the default branch is allowed (UNKNOWN until step 1). After: the preview branch may deploy. Why: otherwise the deploy job is rejected. Security impact: that branch can publish to the Pages site, so keep the pattern narrow and do not add `*`. Rollback: remove the entry.
-3. Optional: same screen > Required reviewers > add yourself. Why: a second confirmation before each deploy. Security impact: reduces accidental runs. Rollback: remove the reviewer.
-4. Settings > Secrets and variables > Actions > Variables > New repository variable `ADP_PREVIEW_DEPLOY_ENABLED` = `true`.
-   Before: absent (UNKNOWN, 403 for the API). After: `true`. Why: the workflow jobs are skipped unless it is `true`. Security impact: arms the workflow; it still needs a manual run and the confirm text. Rollback: set it to `false` or delete it.
-5. Confirm Settings > Actions > General allows the workflow (API shows Actions enabled and all actions allowed). If you restrict actions, allow `actions/checkout`, `setup-node`, `setup-python`, `upload-pages-artifact`, `deploy-pages`.
-6. Run: Actions > deploy-preview-pages > Run workflow > branch `feat/phase1-autonomous-mvp` > `confirm` = `DEPLOY-PREVIEW-SYNTHETIC` > Run workflow.
-7. Open https://nobu-13.github.io/agentic-dev-pulse/preview/ (the root https://nobu-13.github.io/agentic-dev-pulse/ shows a notice that links to it).
+4. Settings > Environments > github-pages > Deployment branches and tags > Selected branches and tags > add exactly `feat/phase1-autonomous-mvp`.
+   Before: probably only the default branch is allowed (UNKNOWN until step 3). After: the preview branch may deploy. Why: otherwise the deploy job is rejected. Security impact: that branch can publish to the Pages site, so do not add `*` or a wide pattern. Rollback: remove the entry. Optional: add yourself under Required reviewers for a second confirmation. Confirm Settings > Actions > General allows `actions/checkout`, `setup-node`, `setup-python`, `upload-pages-artifact`, `deploy-pages` (API shows all actions allowed).
+5. Settings > Secrets and variables > Actions > Variables > New repository variable `ADP_PREVIEW_DEPLOY_ENABLED` = `true`.
+   Before: absent (UNKNOWN, 403 for the API). After: `true`. Why: the workflow jobs are skipped unless it is `true`. Security impact: arms the workflow; it still needs a manual run, the confirm text and the exact branch. Rollback: set it to `false` or delete it.
+6. Dispatch with `--ref` as shown above (CLI or Actions UI).
+7. Verify: the run used the branch file (jobs `build` and `deploy`, not `inert`), the guard step passed, then open https://nobu-13.github.io/agentic-dev-pulse/preview/ (the root https://nobu-13.github.io/agentic-dev-pulse/ shows a notice that links to it).
+8. Stop and roll back: see "Stop and disable" below.
 
 Caveats:
 
@@ -66,7 +92,7 @@ Caveats:
 4. Actions > open the running run > Cancel workflow, if one is running.
 5. Verify https://nobu-13.github.io/agentic-dev-pulse/preview/ returns 404. Search engine and browser caches may keep copies for a while.
 
-Recovery: after a stop, repeat steps 4 to 6 of the procedure (and step 1 if you unpublished). To return to the official flow, follow `docs/ops/publication-boundary.md`; the official deploy replaces the preview.
+Recovery: after a stop, repeat steps 5 and 6 of the procedure (and step 3 if you unpublished). To return to the official flow, follow `docs/ops/publication-boundary.md`; the official deploy replaces the preview.
 
 ## Smartphone acceptance checklist
 

@@ -4,11 +4,11 @@ Status: PREPARED, NOT DEPLOYED. No workflow was run, no setting was changed, not
 
 ## 1. Preview method
 
-The SYNTHETIC data set (`site/preview-data/synthetic-v1`) is built with `ADP_PREVIEW_DEPLOY=1`, base `/agentic-dev-pulse/preview/`, and assembled by `scripts/preview_artifact.py` into a Pages artifact (`preview/`, noindex root notice, `robots.txt`, `404.html`, `.nojekyll`). The manual workflow `.github/workflows/deploy-preview-pages.yml` deploys it from the preview branch. Details: `docs/ops/pages-preview-runbook.md`.
+The SYNTHETIC data set (`site/preview-data/synthetic-v1`) is built with `ADP_PREVIEW_DEPLOY=1`, base `/agentic-dev-pulse/preview/`, and assembled by `scripts/preview_artifact.py` into a Pages artifact (`preview/`, noindex root notice, `robots.txt`, `404.html`, `.nojekyll`). The manual workflow `.github/workflows/deploy-preview-pages.yml` deploys it from the preview branch `feat/phase1-autonomous-mvp` only (exact-ref condition; it needs an inert stub on `main` to be dispatchable, see the runbook). Details: `docs/ops/pages-preview-runbook.md`.
 
 ## 2. Separation from official publishing
 
-Separate workflow file, branch (not `main`), data (synthetic only), base path, banner and variable (`ADP_PREVIEW_DEPLOY_ENABLED`). The build refuses `ADP_REQUIRE_PUBLISHED=1` together with preview mode and refuses non-SYNTHETIC data. `deploy-pages.yml`, `build.yml`, `src/adp/publish_check.py` and `publishedProblems` in `site/src/lib/load.ts` are unchanged (see `gate-regression.txt`). Both workflows use the concurrency group `pages` (cancel-in-progress false), so they never run at once. A pre-flight step refuses to overwrite a live official site.
+Separate workflow file, branch (exactly `feat/phase1-autonomous-mvp`), data (synthetic only), base path, banner and variable (`ADP_PREVIEW_DEPLOY_ENABLED`). The build refuses `ADP_REQUIRE_PUBLISHED=1` together with preview mode and refuses non-SYNTHETIC data. `deploy-pages.yml`, `build.yml`, `src/adp/publish_check.py` and `publishedProblems` in `site/src/lib/load.ts` are unchanged (see `gate-regression.txt`). Both workflows use the concurrency group `pages` (cancel-in-progress false), so they never run at once. A pre-flight step refuses to overwrite a live official site.
 
 ## 3. Changed files (`git diff --stat 81b7e25cc7ff4b8d3d2e529771da544e5f6c3925..HEAD`, taken before this report was committed)
 
@@ -93,7 +93,7 @@ The browser script first failed 6 checks, all defects in the new test code (a te
 
 ## 7. GitHub settings for the human
 
-See the numbered procedure in the runbook: Pages source = GitHub Actions; `github-pages` environment deployment branch `feat/phase1-autonomous-mvp`; variable `ADP_PREVIEW_DEPLOY_ENABLED=true`; optional required reviewers; confirm Actions permissions (API: enabled, all actions allowed). Repository is public; variables API returned 403 (UNKNOWN).
+See the ordered procedure in the runbook (Bootstrap PR merged first, then PR #16 branch synced with main, then): Pages source = GitHub Actions; `github-pages` environment deployment branch `feat/phase1-autonomous-mvp`; variable `ADP_PREVIEW_DEPLOY_ENABLED=true`; optional required reviewers; confirm Actions permissions (API: enabled, all actions allowed). Repository is public; variables API returned 403 (UNKNOWN).
 
 ## 8. Expected URL
 
@@ -116,6 +116,8 @@ noindex and robots.txt are not access control and robots.txt is ignored at the p
 - Official-site guard now fails closed (passes only on HTTP 404, or HTTP 200 with `data-adp-preview-root`) and runs again at the start of the deploy job before `actions/deploy-pages`.
 - `site/src/pages/404.astro` is not gated on preview mode. Adding `404.html` (noindex) to the official build output is an intentional change: a project Pages site needs a 404 page that works under the sub-path. The Publication Gate is unaffected.
 - `test_real_preview_build_passes_inspection` now has a subprocess timeout (300 s). It already writes its build output to an isolated `tmp_path` (`ADP_OUT_DIR`) and uses a temporary `HOME`. It still shares `site/.astro` and `node_modules` with vitest, because isolating the Astro cache needs a change to `site/astro.config.mjs`, which is out of scope here. Run it sequentially with `npm test`, not in parallel.
+
+- The branch condition is now the exact ref `github.ref == 'refs/heads/feat/phase1-autonomous-mvp'` in both jobs (was: any branch except `main`). Dispatch prerequisite and ordered steps are in the runbook.
 
 ## 12. Final HEAD SHA
 

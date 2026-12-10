@@ -1,6 +1,10 @@
 # Manual SYNTHETIC preview deploy. Inert by default. Never run automatically.
 # It runs only when a human starts it (workflow_dispatch), types DEPLOY-PREVIEW-SYNTHETIC, has set the repository
-# variable ADP_PREVIEW_DEPLOY_ENABLED to the string "true", and starts it from a branch other than main.
+# variable ADP_PREVIEW_DEPLOY_ENABLED to the string "true", and starts it from exactly the branch
+# feat/phase1-autonomous-mvp (github.ref == 'refs/heads/feat/phase1-autonomous-mvp'). Any other ref, including main, skips both jobs.
+# Dispatch with: gh workflow run deploy-preview-pages.yml --ref feat/phase1-autonomous-mvp -f confirm=DEPLOY-PREVIEW-SYNTHETIC
+# A workflow_dispatch workflow must also exist on the default branch to be dispatchable. A separate inert stub with the same
+# name, path and confirm input is registered on main (see docs/ops/pages-preview-runbook.md). The stub deploys nothing.
 # It publishes only the committed synthetic data set (site/preview-data/synthetic-v1) under /agentic-dev-pulse/preview/.
 # It does not use the Publication Gate (no publish-check, no ADP_REQUIRE_PUBLISHED) because it never publishes real data.
 # A pre-flight check fails closed: it passes only on HTTP 404 or on HTTP 200 with the preview notice marker.
@@ -25,7 +29,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref != 'refs/heads/main' && startsWith(github.ref, 'refs/heads/') }}
+    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feat/phase1-autonomous-mvp' }}
     runs-on: ubuntu-latest
     env:
       ADP_PREVIEW_DEPLOY: "1"
@@ -76,7 +80,7 @@ jobs:
           path: preview-build
   deploy:
     needs: build
-    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref != 'refs/heads/main' && startsWith(github.ref, 'refs/heads/') }}
+    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feat/phase1-autonomous-mvp' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
