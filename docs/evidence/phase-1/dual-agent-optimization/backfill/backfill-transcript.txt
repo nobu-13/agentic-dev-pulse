@@ -1,0 +1,63 @@
+## backfill-init
+backfill-init items=2 {"DETAILED": 1, "METADATA_ONLY": 0, "STANDARD": 1}
+## backfill-run batch 1
+backfill-run processed=1 duplicates_skipped=0 remaining=1
+states after batch 1: {'v2.10.0@': 'PREPARED', 'v2.12.0@': 'PENDING'}
+## backfill-run (resume of the simulated interruption, then the rest)
+backfill-run processed=2 duplicates_skipped=0 remaining=0
+states: {'v2.10.0@': ('PREPARED', 2), 'v2.12.0@': ('PREPARED', 1)}
+## backfill-complete
+backfill-complete version=v2.10.0 status=DONE
+backfill-complete version=v2.12.0 status=DONE
+## backfill-run again after DONE (duplicate prevention)
+backfill-run processed=0 duplicates_skipped=0 remaining=0
+## backfill-init over the existing state (must refuse)
+backfill-init failed: backfill-state.json already exists in /projects/sandbox/adp-work/pilot/backfill-final-091257: a backfill state is never overwritten (DONE items would be lost); use a new --work-dir
+exit=2
+## backfill-status
+{
+  "counts": {
+    "by_status": {
+      "DONE": 2,
+      "FAILED": 0,
+      "IN_PROGRESS": 0,
+      "PENDING": 0,
+      "PREPARED": 0,
+      "SKIPPED": 0
+    },
+    "by_tier": {
+      "DETAILED": 1,
+      "METADATA_ONLY": 0,
+      "STANDARD": 1
+    },
+    "total": 2
+  },
+  "estimate": {
+    "agent_runs": 6,
+    "analyzed_versions": 2,
+    "credits": {
+      "basis": "no platform-reported credits recorded",
+      "status": "NOT_MEASURED",
+      "total": null
+    },
+    "human_review_items": 2,
+    "label": "INFERENCE",
+    "metadata_only_versions_without_analysis": 0,
+    "versions_by_tier": {
+      "DETAILED": 1,
+      "METADATA_ONLY": 0,
+      "STANDARD": 1
+    },
+    "wall_seconds": {
+      "basis": "mean of 2 completed items (agent-reported seconds where given, else operator wall time)",
+      "mean_per_version": 453.5,
+      "status": "INFERENCE",
+      "total": 907.0
+    }
+  }
+}
+## deliver dry run (publication candidate, no remote write)
+deliver update_id=aidlc-release-v2.10.0 state=DRY_RUN_OK reason_code=None branch=adp/aidlc-release-v2.10.0/a4e24f0d pr=None
+package=aidlc mode=DRY_RUN delivery=DRY_RUN_OK gate=REVIEW results=1
+deliver update_id=aidlc-release-v2.12.0 state=DRY_RUN_OK reason_code=None branch=adp/aidlc-release-v2.12.0/0c2cd722 pr=None
+package=aidlc mode=DRY_RUN delivery=DRY_RUN_OK gate=REVIEW results=1

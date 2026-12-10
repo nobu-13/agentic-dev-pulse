@@ -1,0 +1,556 @@
+{
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "run `aidlc update`, then run `aidlc config --yes` in each project to refresh its harness runtime",
+      "ref_id": "e4"
+    },
+    {
+      "quote": "configuration keeps the current provider unless Amazon Bedrock is explicitly selected",
+      "ref_id": "e8"
+    },
+    {
+      "quote": "Retired `--init` and `--force` flags are consumed instead of becoming intent text, unknown intent-create positionals are rejected",
+      "ref_id": "e11"
+    },
+    {
+      "quote": "no longer requires a separate successful Full Suite evidence artifact for the tagged commit",
+      "ref_id": "e12"
+    }
+  ],
+  "fields": {
+    "applicability": [
+      {
+        "evidence_refs": [
+          "e4",
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The runtime refresh applies to every project that updates to this version. Manual-copy users need the separate step of replacing the complete runtime tree.",
+          "ja": "ランタイム更新はこのバージョンに更新するすべてのプロジェクトが対象です。手動コピー利用者には、ランタイムツリー全体を置き換える別の手順が必要です。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The coexistence support matters when several non-colliding harnesses are used in one project.",
+          "ja": "共存機能は、互いに衝突しない複数のハーネスを 1 つのプロジェクトで使う場合に関係します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "e8",
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The provider rule applies when a project is configured. The current provider changes to Bedrock only when Bedrock is explicitly selected. Unless it is selected, the current provider is kept.",
+          "ja": "プロバイダの扱いは、プロジェクトを設定するときに関係します。Bedrock は、明示的に選択した場合にのみ現在のプロバイダから切り替わります。選択しない限り現在のプロバイダが維持されます。"
+        }
+      },
+      {
+        "basis": "Follows from the CHANGELOG description of the new handling; which callers pass such arguments is not stated.",
+        "evidence_refs": [
+          "e11",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The retired-flag handling and the intent-create rejection affect you when you pass those flags or positionals.",
+          "ja": "廃止フラグの消費と intent-create の拒否は、該当するフラグや位置引数を渡す場合に影響します。"
+        }
+      },
+      {
+        "basis": "The entry lists publication checks only; it states neither a user-facing effect nor its absence.",
+        "evidence_refs": [
+          "e12",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The release-publication change reads as a change to the AI-DLC release process, and the CHANGELOG does not say it changes the runtime behavior of an installed AI-DLC. However, the CHANGELOG does not name who is affected.",
+          "ja": "リリース公開条件の変更は、AI-DLC のリリース工程に関するものと読め、インストール済みの AI-DLC の実行時の挙動を変えるとは書かれていません。ただし CHANGELOG は影響を受ける人を明記していません。"
+        }
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "classification": "DIRECT_IMPACT",
+        "evidence_refs": [
+          "e8",
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Configuration keeps the current provider unless Amazon Bedrock is explicitly selected. To use Bedrock, select it explicitly.",
+          "ja": "設定は Amazon Bedrock が明示的に選択されない限り現在のプロバイダを維持します。Bedrock を使うには、Bedrock を明示的に選択する必要があります。"
+        }
+      },
+      {
+        "basis": "The entry says each project must run the config command to refresh its harness runtime; whether an automated pipeline is affected depends on how a team installs AI-DLC.",
+        "classification": "CONTEXTUAL_IMPACT",
+        "contextual": {
+          "applicability_conditions": [
+            {
+              "en": "Applies only when the pipeline uses the AI-DLC runtime.",
+              "ja": "パイプラインが AI-DLC のランタイムを使う場合のみ該当します。"
+            }
+          ],
+          "assumed_aws_context": {
+            "en": "Projects whose builds on services such as AWS CodeBuild or CodePipeline depend on the AI-DLC runtime.",
+            "ja": "AWS CodeBuild や CodePipeline などのビルドが AI-DLC のランタイムに依存するプロジェクトを想定しています。"
+          },
+          "reasoning": {
+            "en": "The CHANGELOG asks for a runtime refresh in each project. If a pipeline commits or generates the project runtime, skipping the refresh may leave a stale runtime.",
+            "ja": "CHANGELOG はプロジェクトごとのランタイム更新を求めています。パイプラインがプロジェクトのランタイムをコミットまたは生成する場合、更新しないと古いランタイムが残る可能性があります。"
+          },
+          "unverified_items": [
+            {
+              "en": "Any pipeline impact depends on how the team installs the tool, which is an assumption.",
+              "ja": "パイプラインへの影響の有無は、利用側の構成に依存する想定です。"
+            },
+            {
+              "en": "How a pipeline distributes the runtime is not stated in the CHANGELOG.",
+              "ja": "ランタイムをパイプラインでどう配布するかは CHANGELOG からは分かりません。"
+            }
+          ]
+        },
+        "evidence_refs": [
+          "e4",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "perspectives": [
+          "CI_CD"
+        ],
+        "text": {
+          "en": "Teams whose CI/CD pipelines on AWS depend on AI-DLC may need to include the runtime refresh step in the pipeline whenever they move to this version.",
+          "ja": "AWS 上の CI/CD パイプラインが AI-DLC に依存するチームでは、バージョンを上げるたびにランタイム更新手順をパイプラインに含める必要がある可能性があります。"
+        }
+      }
+    ],
+    "compatibility": [
+      {
+        "basis": "The CHANGELOG states the new handling. Whether a given script is affected depends on how it calls the CLI, which is not in the sources.",
+        "evidence_refs": [
+          "e11",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Consuming retired flags and rejecting unknown positionals may change behavior for scripts that still use the old argument forms.",
+          "ja": "廃止フラグの消費と未知の位置引数の拒否により、旧形式の引数を使うスクリプトでは挙動が変わる可能性があります。"
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "evidence_refs": [
+          "e12",
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Only the requirement for a separate Full Suite evidence artifact for the tagged commit is removed. Tag/source validation, deterministic packaging, static checks, native smoke coverage, cross-platform builds, lifecycle installation tests, checksums, provenance attestation and release-candidate verification remain required.",
+          "ja": "取り除かれたのは、タグ付きコミットに対する別個の Full Suite 証跡アーティファクトの要件のみです。タグ/ソース検証、決定的パッケージング、静的チェック、ネイティブスモーク、クロスプラットフォームビルド、ライフサイクルインストールテスト、チェックサム、来歴証明、リリース候補検証は引き続き必須です。"
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Step 1: run `aidlc update`.",
+          "ja": "手順 1: `aidlc update` を実行します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Step 2: run `aidlc config --yes` in each project to refresh its harness runtime.",
+          "ja": "手順 2: 各プロジェクトで `aidlc config --yes` を実行し、ハーネスのランタイムを更新します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Step 3: if you install by manual copy, replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.10.0.tar.gz`.",
+          "ja": "手順 3: 手動コピーで導入している場合は、`aidlc-copy-runtime-2.10.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換えます。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG states the new handling of the flags; which user scripts pass them is not known from the sources.",
+        "evidence_refs": [
+          "e11",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Step 4: check whether automation scripts pass the retired `--init` or `--force` flags. They are now consumed and no longer become intent text, so results may change.",
+          "ja": "手順 4: 自動化スクリプトが廃止された `--init` や `--force` を渡していないか確認します。これらは意図テキストにならず消費されるため、結果が変わる可能性があります。"
+        }
+      },
+      {
+        "basis": "Derived from the CHANGELOG statement that unknown intent-create positionals are rejected.",
+        "evidence_refs": [
+          "e11",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Step 5: check intent-create calls for unknown positional arguments, because they are now rejected.",
+          "ja": "手順 5: intent-create の呼び出しに未知の位置引数がないか確認します。拒否されるようになったためです。"
+        }
+      },
+      {
+        "basis": "Derived from the statement that the current provider is kept unless Bedrock is explicitly selected.",
+        "evidence_refs": [
+          "e8",
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Step 6: if you use Bedrock, check after configuration that Bedrock is selected.",
+          "ja": "手順 6: Bedrock を使う場合は、設定後に Bedrock が選択されているか確認します。"
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The AIDA pull-request workflow gains security evidence and deterministic publication validation. The CHANGELOG gives no detail on the content of the security evidence.",
+          "ja": "AIDA プルリクエストワークフローにセキュリティ証跡と決定的な公開検証が加わりました。セキュリティ証跡の内容の詳細は CHANGELOG に書かれていません。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Human-held gates and agent execution boundaries are enforced more consistently (see the Construction change). The CHANGELOG does not state the concrete behavior.",
+          "ja": "人間が保持するゲートとエージェントの実行境界は、より一貫して強制されます(変更の内容は Construction の項目を参照)。具体的な挙動は CHANGELOG に書かれていません。"
+        }
+      }
+    ],
+    "specific_changes": [
+      {
+        "evidence_refs": [
+          "e4",
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "This release asks you to run `aidlc update`, then run `aidlc config --yes` in each project to refresh its harness runtime. Manual-copy users must replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.10.0.tar.gz`.",
+          "ja": "このリリースでは、`aidlc update` を実行し、続けて各プロジェクトで `aidlc config --yes` を実行してハーネスのランタイムを更新するよう求められています。手動コピー利用者は `aidlc-copy-runtime-2.10.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換える必要があります。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The AIDA pull-request workflow now supports conversation-aware multi-model review, security evidence, incremental lens scopes, a findings ledger, maintainer commands, severity-driven next actions and deterministic publication validation. Issue analysis gains intent and direction review with repository labels and operator-facing summaries.",
+          "ja": "AIDA プルリクエストワークフローは、会話対応のマルチモデルレビュー、セキュリティ証跡、増分レンズスコープ、指摘台帳、メンテナコマンド、重大度に応じた次アクション、決定的な公開検証に対応しました。Issue 分析には意図と方向性のレビュー、リポジトリラベル、運用者向け要約が加わりました。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Construction review now occurs at verified Unit and batch checkpoints. Human-held gates and agent execution boundaries are enforced more consistently, and recovery messages identify an executable next step across workflow states.",
+          "ja": "Construction のレビューは、検証済みの Unit とバッチのチェックポイントで行われます。人間が保持するゲートとエージェントの実行境界の強制がより一貫し、復旧メッセージはワークフロー状態を問わず実行可能な次の手順を示します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Multiple non-colliding harnesses can coexist in one project. Shared onboarding separates harness-neutral guidance from native setup.",
+          "ja": "互いに衝突しない複数のハーネスを 1 つのプロジェクトに共存させられます。共通オンボーディングは、ハーネス非依存のガイダンスとネイティブ設定を分離します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "e8",
+          "r1"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Configuration keeps the current provider unless Amazon Bedrock is explicitly selected.",
+          "ja": "設定は現在のプロバイダを維持し、Amazon Bedrock が明示的に選択された場合を除いて切り替えません。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "e11",
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Retired `--init` and `--force` flags are consumed instead of becoming intent text. Unknown intent-create positionals are rejected, and common refusal paths now name accepted values or a concrete recovery action.",
+          "ja": "廃止された `--init` と `--force` フラグは、意図テキストにならず消費されます。intent-create の未知の位置引数は拒否されます。一般的な拒否経路は、受け付ける値または具体的な復旧操作を示します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "e12",
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Stable release publication no longer requires a separate successful Full Suite evidence artifact for the tagged commit.",
+          "ja": "安定版リリースの公開では、タグ付きコミットに対する別個の成功した Full Suite 証跡アーティファクトが不要になりました。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Bolt branches, refs and worktrees are scoped by intent, parked attempts restore byte-exactly, and Construction and CodeKB resolve the correct project identity from linked Git worktrees.",
+          "ja": "Bolt のブランチ、ref、ワークツリーは intent 単位にスコープされ、保留した試行はバイト単位で正確に復元されます。Construction と CodeKB は、リンクされた Git ワークツリーから正しいプロジェクト識別を解決します。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Hooks and stage tooling correct native dispatch, Kiro IDE delegation and Windows path handling, reviewer-dispatch accounting, summary-question discovery, gate reply parsing, claim-source matching and persisted scope composition.",
+          "ja": "フックとステージツールでは、ネイティブディスパッチ、Kiro IDE の委任と Windows パス処理、レビュアーディスパッチの集計、要約質問の検出、ゲート返信の解析、主張ソースの照合、永続化スコープの合成が修正されました。"
+        }
+      },
+      {
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc version` reports `2.10.0` on Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode.",
+          "ja": "`aidlc version` は Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencode で `2.10.0` を報告します。"
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "How Bedrock selection was handled in earlier versions, and whether existing settings change on migration, is not stated in the CHANGELOG.",
+          "ja": "Bedrock の選択が以前のバージョンでどう扱われていたか、また既存設定が移行時に変わるかは CHANGELOG からは分かりません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Details of individual fixes (such as the hook corrections or the conditions of scope composition), the concrete behavior of the gates and execution boundaries enforced \"more consistently\", and the AIDA command names cannot be determined beyond the one-line CHANGELOG descriptions.",
+          "ja": "個々の修正の詳細(フックの修正内容、スコープ合成の条件、「より一貫して」強制されるゲートや実行境界の具体的な挙動、AIDA のコマンド名)は、CHANGELOG の 1 行説明を超えて確認できません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Which harness combinations count as non-colliding cannot be determined from the sources checked.",
+          "ja": "どのハーネスの組み合わせが「衝突しない」かは、確認した情報源からは判断できません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      }
+    ],
+    "use_cases": [
+      {
+        "basis": "The entry says non-colliding harnesses can coexist in one project and lists the harnesses `aidlc version` covers. Which combinations are non-colliding is not stated.",
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Teams that use several coding harnesses in the same repository, for example Kiro CLI and Claude Code, may be able to use the coexistence support and harness-neutral onboarding.",
+          "ja": "複数のコーディングハーネス(例: Kiro CLI と Claude Code)を同じリポジトリで併用するチームは、共存機能とハーネス非依存のオンボーディングを利用できる可能性があります。"
+        }
+      }
+    ]
+  },
+  "input_sha256": "b96b60e6dd0e08fdc8aa705c029c7fb6ba7acf0030005e2577bb73dc6f7b2f1e",
+  "model": {
+    "ai_generated": true,
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "quick_summary": [
+    {
+      "action_needed": "REQUIRED",
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "After updating, run `aidlc update` and `aidlc config --yes` in each project. Manual-copy users replace the complete runtime tree.",
+        "ja": "更新後は各プロジェクトで `aidlc update` と `aidlc config --yes` の実行が必要で、手動コピー利用者はランタイムツリー全体を置き換えます。"
+      }
+    },
+    {
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The AIDA pull-request workflow is extended substantially, and issue analysis gains intent and direction review.",
+        "ja": "AIDA プルリクエストワークフローが大きく拡張され、Issue 分析にも意図と方向性のレビューが加わりました。"
+      }
+    },
+    {
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-3",
+        "security-considerations-2"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Construction review moves to checkpoints, and enforcement of human gates and execution boundaries and the recovery messages improve.",
+        "ja": "Construction のレビューはチェックポイントで行われ、人間ゲートと実行境界の強制と復旧メッセージが改善されました。"
+      }
+    },
+    {
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-4",
+        "applicability-2"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Several non-colliding harnesses can coexist in one project.",
+        "ja": "互いに衝突しない複数のハーネスを 1 つのプロジェクトに共存させられます。"
+      }
+    },
+    {
+      "action_needed": "RECOMMENDED",
+      "claim_ids": [
+        "specific-changes-5",
+        "aws-developer-impact-1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Configuration keeps the current provider unless Amazon Bedrock is explicitly selected, so select Bedrock explicitly if you use it.",
+        "ja": "設定は Amazon Bedrock を明示的に選択しない限り現在のプロバイダを維持するため、Bedrock を使う場合は明示的に選択します。"
+      }
+    },
+    {
+      "action_needed": "RECOMMENDED",
+      "claim_ids": [
+        "specific-changes-6",
+        "compatibility-1"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Retired `--init` and `--force` are consumed and unknown intent-create positionals are rejected, so check scripts that use the old argument forms.",
+        "ja": "廃止された `--init` と `--force` は消費され、未知の intent-create の位置引数は拒否されるため、旧形式の引数を使うスクリプトを確認してください。"
+      }
+    },
+    {
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-7",
+        "constraints-1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Stable release publication drops only the separate Full Suite evidence artifact. The other pre-publication checks remain required.",
+        "ja": "安定版リリース公開で不要になったのは別個の Full Suite 証跡のみで、他の公開前チェックは必須のままです。"
+      }
+    },
+    {
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-8",
+        "specific-changes-9"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Fixes to Bolt worktree handling, hooks and stage tooling are included.",
+        "ja": "Bolt の worktree 関連、フック、ステージツールの修正が含まれます。"
+      }
+    }
+  ],
+  "references": [
+    {
+      "first_line": 6,
+      "last_line": 15,
+      "note": "Whole 2.10.0 entry body: upgrade note and all change bullets (units u2 to u10).",
+      "range_sha256": "47b328667ca1e84466169b852d43f1015a4dbbd180e898234de7b4ff95dbe7c7",
+      "ref_id": "r1",
+      "source": "changelog"
+    }
+  ],
+  "schema_version": "adp-agentic-analysis/v1",
+  "sources": [
+    "aidlc-release-meta",
+    "aidlc-git-files"
+  ],
+  "status": "ANALYZED",
+  "summary": {
+    "en": "AI-DLC 2.10.0 rolls up user-visible changes since 2.9.0. After updating, each project must refresh its harness runtime. Changes cover AIDA review, Construction checkpoints and human gates, coexistence of multiple harnesses, how Amazon Bedrock is selected, handling of retired flags, and stable-release publication requirements.",
+    "ja": "AI-DLC 2.10.0 は 2.9.0 以降の利用者向け変更をまとめたリリースです。更新後は各プロジェクトでハーネスのランタイムを更新する必要があります。AIDA レビュー、Construction のチェックポイントと人間ゲート、複数ハーネスの共存、Bedrock 選択の扱い、廃止フラグの処理、安定版リリース公開条件が変わりました。"
+  },
+  "update_id": "aidlc-release-v2.10.0"
+}
