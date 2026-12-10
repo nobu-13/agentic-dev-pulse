@@ -10,6 +10,15 @@
     "update_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
     "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "status": { "type": "string", "enum": ["ANALYZED", "INSUFFICIENT_SOURCES"] },
+    "run": {
+      "type": "object",
+      "description": "Optional. Dual-agent runs (docs/design/phase-1/dual-agent): the run id assigned by dual-prepare and the role. A run id is a label, not proof of independence.",
+      "required": ["run_id", "role"],
+      "properties": {
+        "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+        "role": { "enum": ["A", "B", "INTEGRATION"] }
+      }
+    },
     "model": {
       "type": "object",
       "required": ["name", "produced_by", "ai_generated", "prompt_version"],

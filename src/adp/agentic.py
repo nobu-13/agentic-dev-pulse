@@ -1019,9 +1019,11 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
 
 
 def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None,
-           published_origin="LOCAL_DATA_DIR"):
+           published_origin="LOCAL_DATA_DIR", output_subdir="analysis-output", decorate=None):
     """Validate analysis-output/<id>.json against analysis-input/<id>.json, build records, run the Gate, dry-run delivery,
-    export a site data preview. Rejected or missing outputs are recorded and produce no record."""
+    export a site data preview. Rejected or missing outputs are recorded and produce no record.
+    output_subdir and decorate are used by the dual-agent flow (adp.dual): the final analysis is read from another directory and
+    decorate(record, update_id) may add a block to source_metadata. The defaults keep the single-agent flow unchanged."""
     plan0 = read_json(os.path.join(out_dir, "plan.json"))
     in_dir = os.path.join(out_dir, "analysis-input")
     results, records, bundles = [], [], {}
@@ -1031,7 +1033,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
         uid = fn[:-5]
         bundle = read_json(os.path.join(in_dir, fn))
         bundles[uid] = bundle
-        op = os.path.join(out_dir, "analysis-output", fn)
+        op = os.path.join(out_dir, output_subdir, fn)
         if not os.path.isfile(op):
             results.append({"update_id": uid, "result": "MISSING_OUTPUT", "errors": []})
             continue
@@ -1045,6 +1047,8 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
             results.append({"update_id": uid, "result": "REJECTED", "errors": errs[:20]})
             continue
         rec = build_record_from_output(out, bundle, now)
+        if decorate is not None:
+            decorate(rec, uid)
         records.append(rec)
         res = {"update_id": uid, "result": "ACCEPTED", "errors": []}
         flags = (rec["source_metadata"].get("quality_flags") or [])

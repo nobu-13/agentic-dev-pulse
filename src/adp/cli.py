@@ -14,6 +14,7 @@ from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
+from . import dual as DU
 from . import pinning as PIN
 from . import pipeline as PL
 from . import publish_check as PC
@@ -71,6 +72,23 @@ def main(argv=None):
                      "Gate and the delivery dry run. Without --repo the local data/ directory is used (labelled in the summary)")
     ing.add_argument("--data-dir", default="data", help="published records directory, used only without --repo")
     ing.add_argument("--local-enable", action="store_true")
+    dp = sub.add_parser("dual-prepare", help="dual-agent: create the A/B/Integration directories and the run manifest for analysis-input/ (no model is called)")
+    dp.add_argument("--out", required=True, help="the --out directory of analyze-prepare")
+    dp.add_argument("--dual-run-id", default=None)
+    dr = sub.add_parser("dual-register-run", help="dual-agent: record that Agent A, Agent B or the Integration run finished or failed, and freeze its output hashes")
+    dr.add_argument("--out", required=True)
+    dr.add_argument("--role", required=True, choices=DU.ROLES)
+    dr.add_argument("--status", required=True, choices=("COMPLETED", "FAILED"))
+    dr.add_argument("--session-ref", default=None, help="opaque label of the separate run or session (an operator attestation, not verified by Python)")
+    dr.add_argument("--failure", default=None, help="required with --status FAILED")
+    di = sub.add_parser("dual-integration-prepare", help="dual-agent: build integration-input/<update_id>.json once A and B are complete and valid")
+    di.add_argument("--out", required=True)
+    dg = sub.add_parser("dual-ingest", help="dual-agent: verify A, B and the integration, then validate, Gate, dry run and preview the final analysis")
+    dg.add_argument("--package", required=True)
+    dg.add_argument("--out", required=True)
+    dg.add_argument("--repo", default=None)
+    dg.add_argument("--data-dir", default="data")
+    dg.add_argument("--local-enable", action="store_true")
     dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
                         "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
     dl.add_argument("--package", required=True)
@@ -131,7 +149,9 @@ def main(argv=None):
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
         return 1 if errs else 0
     now = utc_now()
-    if a.cmd in ("analyze-prepare", "analyze-ingest"):
+    if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
+        return _dual_local(a, now)
+    if a.cmd in ("analyze-prepare", "analyze-ingest", "dual-ingest"):
         return _agentic(a, now)
     if a.cmd == "deliver":
         return _deliver(a, now)
@@ -319,6 +339,28 @@ def _verify_refs(a):
     return 0 if set(summary) <= {"MATCH", "NON_GIT"} else 1
 
 
+def _dual_local(a, now):
+    """dual-prepare, dual-register-run, dual-integration-prepare: local files only, no network, no model. Exit 0 ok, 1 refused, 2 cannot run."""
+    try:
+        if a.cmd == "dual-prepare":
+            m = DU.dual_prepare(a.out, now, a.dual_run_id)
+            print("dual-prepare dual_run_id=%s updates=%d" % (m["dual_run_id"], len(m["updates"])))
+            return 0
+        if a.cmd == "dual-register-run":
+            m = DU.register_run(a.out, a.role, a.status, now, a.session_ref, a.failure)
+            print("dual-register-run run_id=%s status=%s" % (m["runs"][a.role]["run_id"], a.status))
+            return 0
+        s = DU.dual_integration_prepare(a.out, now)
+    except (DU.DualError, OSError, ValueError) as e:
+        print("%s failed: %s" % (a.cmd, e), file=sys.stderr)
+        return 2
+    for r in s["results"]:
+        print("dual-integration-prepare update_id=%s result=%s" % (r["update_id"], r["result"]))
+        for e in r["errors"]:
+            print("  - %s" % e, file=sys.stderr)
+    return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
+
+
 def _agentic(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -365,6 +407,19 @@ def _agentic(a, now):
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
     else:
         published = PL.load_published(a.data_dir)
+    if a.cmd == "dual-ingest":
+        try:
+            s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
+                               published_origin=origin)
+        except (DU.DualError, OSError, ValueError) as e:
+            print("dual-ingest failed: %s" % e, file=sys.stderr)
+            return 2
+        for r in s["dual"]["refused"]:
+            print("dual-ingest update_id=%s result=DUAL_REFUSED" % r["update_id"], file=sys.stderr)
+            for e in r["errors"]:
+                print("  - %s" % e, file=sys.stderr)
+        print("package=%s accepted=%d gate=%s dual_refused=%d" % (s["package"], len(s["accepted"]), s["gate_verdict"], len(s["dual"]["refused"])))
+        return 0 if s["accepted"] and s["gate_verdict"] in ("PASS", "REVIEW") and not s["failed_dual"] else 1
     s = AG.ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
                   published_origin=origin)
     print("package=%s accepted=%d gate=%s results=%s" % (

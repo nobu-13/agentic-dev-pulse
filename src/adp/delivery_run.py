@@ -107,7 +107,7 @@ def load_accepted(out_dir):
     return summ, out
 
 
-def record_problems(rec, uid, execute):
+def record_problems(rec, uid, execute, out_dir=None):
     if not isinstance(rec, dict):
         return ["RECORD_MISSING"]
     errs = list(Rec.validate_record(rec))[:3]
@@ -122,6 +122,9 @@ def record_problems(rec, uid, execute):
         errs.append("NOT_REVIEW_REQUIRED")  # the agent never delivers an approved or published record
     if execute and rec.get("synthetic"):
         errs.append("SYNTHETIC_RECORD")
+    if out_dir is not None:
+        from . import dual as DU  # a dual-agent run directory delivers only fully verified dual artifacts
+        errs += DU.delivery_problems(out_dir, uid, rec)
     return errs
 
 
@@ -156,7 +159,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         if failed:
             item.update(state="NOT_ATTEMPTED", reason_code="EARLIER_FAILURE")
             continue
-        probs = record_problems(rec, uid, execute)
+        probs = record_problems(rec, uid, execute, out_dir)
         if probs:
             item.update(state="REFUSED_RECORD", reason_code=probs[0])
             failed = True
