@@ -1,6 +1,6 @@
 # WP9 regression results
 
-Test target SHA (commit tested): `d8b7ff82cbd6156644051abda1561a0777b985e2` on branch `feat/phase1-autonomous-mvp`. The working tree was clean apart from the untracked, uncommitted `.agents/` task directory. This SHA is the code commit after the independent review fixes (attestation enforced at ingest and backfill-complete, evidence re-verification, `--expect-dual`, snapshot checks). The commits added after it contain only documents under `docs/` (this file and `docs/design/phase-1/dual-agent/final-report.md`). Site checks (rows 2 to 4) were last run before these fixes at `81bfe3c`; the fixes change no site code (NOT rerun).
+Test target SHA (commit tested): `d8b7ff82cbd6156644051abda1561a0777b985e2` on branch `feat/phase1-autonomous-mvp`. The working tree was clean apart from the untracked, uncommitted `.agents/` task directory. This SHA is the code commit after the independent review fixes (attestation enforced at ingest and backfill-complete, evidence re-verification, `--expect-dual`, snapshot checks). The commits added after it contain only documents under `docs/` (this file and `docs/design/phase-1/dual-agent/final-report.md`) and one comment-only change to `src/adp/dual.py` (no behavior change; the full suite was rerun after it with the same result). Site checks (rows 2 to 4) were last run before these fixes at `81bfe3c`; the fixes change no site code (NOT rerun).
 
 Label: VERIFIED means the command was run in this session and the output below is its result. Environment: Python 3, Node 22, `ASTRO_TELEMETRY_DISABLED=1`, `XDG_CONFIG_HOME=/tmp/xdg`. No browser test was rerun because WP9 touched no UI (NOT_EXECUTED by decision).
 
@@ -27,4 +27,4 @@ Notes:
 - Rows 5 to 14 are subsets of row 1 and were run separately to show per-group counts. They are unit tests with fakes. None of them calls an external service or a model.
 - Rows 5 and 6 test the validators on synthetic and committed data. They are not a check of the AI judgments in the real WP5 run (see the final report, section 4).
 - The Scheduled Task consistency test checks the two JSON definitions, the prompt and the README against each other. It does not show that a Kiro Web Scheduled Task can start sub-agents (UNVERIFIED, NOT_EXECUTED).
-- The independent Review Agent has not run yet. Its result is PENDING.
+- The independent Review Agent (v2) result: APPROVED, three non-blocking notes, 1192 tests.

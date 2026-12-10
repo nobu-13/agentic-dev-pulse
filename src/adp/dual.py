@@ -354,7 +354,7 @@ def _text_signature(out):
     return canonical_json(sig)
 
 
-HIGH_OVERLAP = 0.8  # a share of identical claim texts at or above this forces a human check of A/B independence
+HIGH_OVERLAP = 0.8  # a share of identical claim texts at or above this sets high_text_overlap_review; it only records the flag in the record for the reviewer and nothing downstream acts on it
 
 
 def text_overlap(a, b):

@@ -115,12 +115,16 @@ Full table in `docs/evidence/phase-1/dual-agent/regression-results.md` (VERIFIED
 First review: NEEDS_CHANGES (8 items). Handled in code commit `d8b7ff8`:
 
 - Attestation at ingest (fixed): `dual-ingest` refuses all updates of an unattested run. Backfill completion (fixed): DONE needs an ATTESTED record and a successful re-verification of the evidence files, not only the summary JSON, and the bundle `input_sha256` must equal the item's.
-- Paraphrased copy (partly fixed): a claim text overlap of 0.8 or more sets `high_text_overlap_review`. It is a flag, not a refusal; a paraphrase still passes (residual risk).
+- Paraphrased copy (partly fixed): a claim text overlap of 0.8 or more sets `high_text_overlap_review`. It is a flag, not a refusal; a paraphrase still passes. Nothing downstream reads the flag; it only records it for the reviewer. OPEN (residual risk, to be kept in the Human Gate instructions).
 - Dual-only delivery (fixed): `deliver --expect-dual` refuses records without verified dual evidence; both Scheduled Task definitions use it.
 - `backfill-run` (fixed): checks the snapshot sha256 and COMPLETE status.
 - Report wording (fixed in sections 2 and 4). PREPARED retry (not changed, intended): documented in `backfill.md`; complete the item as FAILED, then use `--retry-failed`.
 
-A second review has not run (PENDING).
+Second review (v2): APPROVED, with three non-blocking notes, on `python3 -m pytest -q` giving 1192 passed (789 subtests):
+
+1. `high_text_overlap_review` has no consumer. The misleading code comment ("forces a human check") is reworded in a comment-only commit to say the flag is only recorded for the reviewer. No behavior change.
+2. A paraphrased copy still passes. It stays OPEN as a documented residual risk.
+3. This section said the second review was PENDING. It is updated with this result.
 
 ## 14. Unverified items and residual risks
 
@@ -137,11 +141,11 @@ A second review has not run (PENDING).
 
 ## 15. Final test target SHA
 
-`d8b7ff82cbd6156644051abda1561a0777b985e2` (commit tested for section 12). `d8b7ff8` is the code commit made after the first review round. The later commits add only documents under `docs/`.
+`d8b7ff82cbd6156644051abda1561a0777b985e2` (commit tested for section 12). `d8b7ff8` is the code commit made after the first review round. The later commits add only documents under `docs/`, plus one comment-only change in `src/adp/dual.py` (no behavior change). The tested behavior remains `d8b7ff8`.
 
 ## 16. Final HEAD SHA
 
-See git log; the commit that adds this file is the last commit; the exact SHA is reported by the orchestrator. A commit cannot contain its own SHA.
+See git log; the commit that updates this section for the v2 review is the last commit; the exact SHA is reported by the orchestrator. The test target stays `d8b7ff8` (code behavior). A commit cannot contain its own SHA.
 
 ## 17. Self evaluation
 
