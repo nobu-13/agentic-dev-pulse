@@ -13,7 +13,7 @@ import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, 
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
-import { dedupeEvidence, fmt, githubRepoUrl, kindCounts, reviewKind } from "../lib/view";
+import { dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, reviewKind } from "../lib/view";
 import type { Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -23,6 +23,7 @@ const a = d.ui.article;
 const site = getSiteData();
 const detail = site.details.get(id)!;
 const rec = detail.record;
+const sourceUrl = httpsUrl(rec.source_url);
 const labels = detail.labels;
 const evidence = new Map(rec.evidence_references.map((e) => [e.ref_id, e]));
 const evidenceList = dedupeEvidence(rec.evidence_references);
@@ -104,7 +105,7 @@ const crumbs = [
     )}
     {!agentic && <p class="article-summary">{rec.summary[lang]}</p>}
     <p class="actions">
-      <a class="button" href={rec.source_url} rel="noopener noreferrer" data-official-source>{d.detail.officialSource}<Icon name="external" size={16} /></a>
+      {sourceUrl ? <a class="button" href={sourceUrl} rel="noopener noreferrer" data-official-source>{d.detail.officialSource}<Icon name="external" size={16} /></a> : <span class="button" data-official-source>{d.detail.officialSource}</span>}
       <a class="text-link" href={href(lang, "updates/")}>{d.detail.back}</a>
     </p>
   </header>
@@ -132,7 +133,7 @@ const crumbs = [
       </details>
       <section class="card aside-card aside-end" aria-labelledby="official-h" data-section="official-sources">
         <h2 id="official-h" class="card-title">{a.officialSources}</h2>
-        <a class="locator" href={rec.source_url} rel="noopener noreferrer">{d.detail.officialSource}<Icon name="external" size={14} /></a>
+        {sourceUrl ? <a class="locator" href={sourceUrl} rel="noopener noreferrer">{d.detail.officialSource}<Icon name="external" size={14} /></a> : <span class="locator">{d.detail.officialSource}</span>}
       </section>
       <section class="card aside-card aside-end" aria-labelledby="related-h" data-section="related">
         <h2 id="related-h" class="card-title">{d.agentic.related}</h2>
@@ -305,18 +306,23 @@ const crumbs = [
           </div>
           <p class="meta">{a.evidenceHelp}</p>
           <ul class="rows">
-            {evidenceList.map((e) => (
+            {evidenceList.map((e) => {
+              const evUrl = httpsUrl(e.url);
+              const Row = evUrl ? "a" : "div";
+              const rowAttrs = evUrl ? { href: evUrl, rel: "noopener noreferrer" } : {};
+              return (
               <li>
-                <a class="ev-row" href={e.url} rel="noopener noreferrer" data-evidence-row>
+                <Row class="ev-row" {...rowAttrs} data-evidence-row>
                   <Icon name="code" size={18} class="ev-icon" />
                   <span class="ev-main">
                     <span class="ev-label"><span class="mono">{e.ref_id}</span> {e.locator}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
                     <span class="ev-url">{e.url}</span>
                   </span>
-                  <Icon name="external" size={16} class="ev-ext" />
-                </a>
+                  {evUrl && <Icon name="external" size={16} class="ev-ext" />}
+                </Row>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       )}
