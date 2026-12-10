@@ -108,3 +108,13 @@ Status: recommendation only. Formal risk acceptance is a human decision and is *
 | Supply-chain risk of an upgrade deferred for longer | Grows with time | Condition 7 sets the date |
 
 Not done: no upgrade, no `npm audit fix`, no lockfile or `package.json` change, no workflow change.
+
+## Update 2026-12-10 (technical evidence audit, WP8)
+
+Append-only. Earlier sections are unchanged. Full table: `docs/design/phase-1/technical-evidence-audit/wp8-dependencies-workflows.md`.
+
+- Re-run (VERIFIED): `cd site && npm audit --json`, registry reachable. **11 findings**: 1 low, 4 moderate, 3 high, 3 critical. This replaces the count of 8 above. New since the 8-finding run: `svgo`, `css-select`, `css-what` (all moderate, via astro). 25 unique advisory IDs are listed. Every `fixAvailable` is `isSemVerMajor: true` (astro 7.4.14, vitest 5.1.2).
+- No upgrade, no `npm audit fix`, no change to `site/package.json` or `site/package-lock.json`. Astro 7 and Vitest 5 are not approved.
+- Reachability: unchanged conclusion (static output, no server, no image pipeline, no MDX or JSX). Correction: two components use attribute spread with literal keys (`DetailPage.astro` line 315, `UpdateCard.astro` line 46). The spread advisories concern attribute names from untrusted input, so they stay unreachable, but the earlier "no prop spread" wording was too broad. New acceptance condition 8: never spread record or request data into element attributes.
+- Recommendation (human decides; not recorded as approved): conditional acceptance of all 11 under conditions 1 to 8, review before the Public Beta start.
+- CI: `build.yml` runs 48474374431 (pull_request) and 48474370224 (push) on `1b63374`, both success, no Node 20 annotation. Details in the WP8 document.
