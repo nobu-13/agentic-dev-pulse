@@ -154,6 +154,7 @@ def main(argv=None):
     bc.add_argument("--out", required=True, help="the --out directory of dual-ingest")
     bc.add_argument("--credits", type=float, default=None, help="credits REPORTED by the platform for this version; omit for NOT_MEASURED")
     bc.add_argument("--credits-source", default=None)
+    bc.add_argument("--agent-seconds", type=int, default=None, help="sum of the run seconds the agents reported for this version (REPORTED); omit if unknown")
     dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
                         "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
     dl.add_argument("--package", required=True)
@@ -456,7 +457,7 @@ def _backfill(a, now):
             print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
             return 0
         cr = {"value": a.credits, "source": a.credits_source} if a.credits is not None and a.credits_source else None
-        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr)
+        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr, agent_seconds=a.agent_seconds)
         print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
         return 0 if it["status"] == "DONE" else 1
     except (BF.BackfillError, INV.InventoryError, OSError, ValueError) as e:

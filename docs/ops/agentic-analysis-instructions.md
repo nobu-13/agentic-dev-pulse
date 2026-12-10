@@ -225,8 +225,9 @@ Rules.
 4. **Never write NOT_ANALYZED because of quote room.** A `change_coverage` reason that blames the quote budget, quote length or "no room" is rejected. Use `QUOTE_BUDGET` nowhere.
 5. **MINOR and NOT_ANALYZED mean different things.** MINOR: you read the unit and it does not matter to a user (internal, typo, wording, test only). Say why. NOT_ANALYZED: you did not analyze it. Say what you did not do and why. Do not use MINOR to hide an unanalyzed unit, and do not use NOT_ANALYZED for a unit you judged unimportant.
 6. **Important changes first, none dropped.** `WORKSHEET.json` marks each unit HIGH or NORMAL by a keyword heuristic (breaking, removed, now fails, exit code, default change, security, migration, AWS terms, heading). Do the HIGH units first. A HIGH unit that ends up MINOR or NOT_ANALYZED raises a review flag (`IMPORTANT_UNIT_MARKED_MINOR`, `IMPORTANT_UNIT_NOT_ANALYZED`) that reaches the Quality Gate as REVIEW. The heuristic can be wrong in both directions; your reading decides.
-7. **Do not grow the text to raise coverage.** Group units that say one thing into one claim with one reference. Do not add claims to look complete. The size guideline of section H stays an indicator only.
-8. **Check before you finish.** `python3 -m adp.cli agent-check --workspace DIR` prints a short error list and the coverage numbers (units cited out of units total, MINOR, NOT_ANALYZED, quote characters used).
+7. **Write claims in your own words.** A claim that repeats more than 200 consecutive characters of the lines it cites carries upstream text past the quote cap. It raises the review flag `VERBATIM_RUN_OVER_QUOTE_LIMIT`. A reference is a pointer, not a licence to copy: summarize, keep the exact codes, numbers and negations, and shorten.
+8. **Do not grow the text to raise coverage.** Group units that say one thing into one claim with one reference. Do not add claims to look complete. The size guideline of section H stays an indicator only.
+9. **Check before you finish.** `python3 -m adp.cli agent-check --workspace DIR` prints a short error list and the coverage numbers (units cited out of units total, MINOR, NOT_ANALYZED, quote characters used).
 
 ## N. Integration agent: merging and judging (dual-agent optimization)
 

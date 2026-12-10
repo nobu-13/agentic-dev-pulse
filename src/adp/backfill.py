@@ -235,7 +235,7 @@ def bundle_link_problems(bundle, item):
     return out
 
 
-def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
+def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None):
     """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
     manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
     `credits` is {"value": n, "source": "..."} only when a platform reported it; otherwise NOT_MEASURED."""
@@ -289,6 +289,10 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
         it.update(status="DONE", error=None, candidate={"kind": "ANALYZED", "out_dir": os.path.abspath(out_dir), "publishable": False,
                                                         "publication_gate": "NOT_EXECUTED", "human_approval": "NOT_GRANTED"})
     it.update(finished_at=iso(t1), credits=cr)
+    if isinstance(agent_seconds, (int, float)) and not isinstance(agent_seconds, bool) and agent_seconds > 0:
+        # Sum of the run times the agents themselves reported (REPORTED). `elapsed_seconds` is only the span between the item's first
+        # start and this call: it is a replay artifact when deterministic stages are re-run, so estimates prefer the agent figure.
+        it["agent_seconds"] = {"status": "REPORTED", "value": int(agent_seconds), "source": "date -u stamps reported by the agent runs"}
     # elapsed since the item first started; the clock is the caller's wall time, not a platform measurement of agent time
     it["elapsed_seconds"] = int((t1 - parse_iso(it["started_at"])).total_seconds()) if it.get("started_at") else None
     save_state(work_dir, st)
@@ -311,7 +315,9 @@ def estimate(st):
     analyzed = t["DETAILED"] + t["STANDARD"]
     reported = [i["credits"]["value"] for i in st["items"].values()
                 if i["status"] == "DONE" and i["tier"] != "METADATA_ONLY" and i["credits"].get("status") == "REPORTED" and isinstance(i["credits"].get("value"), (int, float))]
-    secs = [i["elapsed_seconds"] for i in st["items"].values() if i["status"] == "DONE" and i["tier"] != "METADATA_ONLY" and isinstance(i.get("elapsed_seconds"), int)]
+    secs = [(i.get("agent_seconds") or {}).get("value") if i.get("agent_seconds") else i.get("elapsed_seconds")
+            for i in st["items"].values() if i["status"] == "DONE" and i["tier"] != "METADATA_ONLY"]
+    secs = [x for x in secs if isinstance(x, int)]
     est = {"label": "INFERENCE", "versions_by_tier": t, "analyzed_versions": analyzed,
            "agent_runs": analyzed * DUAL_RUNS_PER_ANALYZED_VERSION, "metadata_only_versions_without_analysis": t["METADATA_ONLY"],
            "human_review_items": analyzed + t["METADATA_ONLY"]}
@@ -322,7 +328,7 @@ def estimate(st):
         est["credits"] = {"status": "NOT_MEASURED", "total": None, "basis": "no platform-reported credits recorded"}
     if secs:
         m = sum(secs) / len(secs)
-        est["wall_seconds"] = {"status": "INFERENCE", "basis": "mean of %d completed items (operator wall time)" % len(secs), "mean_per_version": m, "total": m * analyzed}
+        est["wall_seconds"] = {"status": "INFERENCE", "basis": "mean of %d completed items (agent-reported seconds where given, else operator wall time)" % len(secs), "mean_per_version": m, "total": m * analyzed}
     else:
         est["wall_seconds"] = {"status": "NOT_MEASURED", "total": None, "basis": "no completed analyzed item yet"}
     return est

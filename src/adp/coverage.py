@@ -182,3 +182,34 @@ def important_unit_flags(out, bundle, cited=None):
                       "detail": "%d unit(s) are cited only through a reference range of more than %d units: check that the claims discuss them"
                                 % (len(broad), BROAD_REF_UNITS)})
     return flags
+
+
+def longest_verbatim_run(claim_text, source_text):
+    """Characters of the longest identical run between a claim text and the text of the lines it cites (case-insensitive)."""
+    import difflib
+    a, b = (claim_text or "").lower(), (source_text or "").lower()
+    if not a or not b:
+        return 0
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b)).size
+
+
+def verbatim_flags(out, bundle, claims_texts, refs_text, idx):
+    """One non-blocking flag listing FACT claims whose en text repeats more than quote_limit_chars consecutive characters of the lines
+    they cite. Decoupling coverage from the quote budget must not turn claims into long copies: the quote cap is a limit on how much
+    upstream text a record carries, and a long verbatim run in a claim carries it too. Heuristic; paraphrase and short runs pass."""
+    limit = bundle.get("quote_limit_chars", 200)
+    over = []
+    for cid, t in claims_texts.items():
+        if t["kind"] != "FACT":
+            continue
+        fld, i = cid.rsplit("-", 1)
+        refs = out["fields"][fld.replace("-", "_")][int(i) - 1].get("evidence_refs") or []
+        src = " ".join(refs_text.get(r) or (idx.get(r) or {}).get("text") or "" for r in refs)
+        n = longest_verbatim_run(t["en"], src)
+        if n > limit:
+            over.append((cid, n))
+    if not over:
+        return []
+    return [{"code": "VERBATIM_RUN_OVER_QUOTE_LIMIT", "where": "claims",
+             "detail": "%d FACT claim(s) repeat more than %d consecutive characters of their cited lines (longest %d): rewrite them in your own words: %s"
+                       % (len(over), limit, max(n for _, n in over), ",".join(c for c, _ in over[:8]))}]

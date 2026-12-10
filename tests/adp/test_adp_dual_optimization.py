@@ -339,3 +339,29 @@ def test_backfill_init_never_overwrites_an_existing_state(tmp_path):
     with pytest.raises(BF.BackfillError):
         BF.init_state(wd, snap, utc_now(), "x" * 64, ["v2.11.5"])
     assert BF.load_state(wd)["items"][k]["status"] == "DONE"
+
+
+def test_long_verbatim_claim_is_flagged_and_a_paraphrase_is_not(bundle):
+    final = copy.deepcopy(load("dual-final", UID + ".json"))
+    idx = AG.evidence_index(bundle)
+    _, txt, _ = AG._check_references(final, bundle, True)
+    claims = IC.claim_texts(final)
+    # take the first FACT claim with a reference and replace its en text by 260 characters copied from its cited text
+    cid = next(c for c, t in claims.items() if t["kind"] == "FACT" and final["fields"][c.rsplit("-", 1)[0].replace("-", "_")][int(c.rsplit("-", 1)[1]) - 1].get("evidence_refs"))
+    fld, n = cid.rsplit("-", 1)
+    item = final["fields"][fld.replace("-", "_")][int(n) - 1]
+    src = " ".join(txt.get(r) or (idx.get(r) or {}).get("text") or "" for r in item["evidence_refs"])
+    item["text"]["en"] = src[:260]
+    flags = COV.verbatim_flags(final, bundle, IC.claim_texts(final), txt, idx)
+    assert flags and flags[0]["code"] == "VERBATIM_RUN_OVER_QUOTE_LIMIT" and cid in flags[0]["detail"]
+    item["text"]["en"] = "A short paraphrase that shares no long run with the source line."
+    assert not any(cid in f["detail"] for f in COV.verbatim_flags(final, bundle, IC.claim_texts(final), txt, idx))
+    assert COV.longest_verbatim_run("abc def ghi", "xx def gh yy") == 7
+
+
+def test_estimate_prefers_reported_agent_seconds_over_replay_elapsed():
+    from adp import backfill as BF
+    it = {"status": "DONE", "tier": "STANDARD", "elapsed_seconds": 1, "credits": {"status": "NOT_MEASURED"}, "agent_seconds": {"status": "REPORTED", "value": 262}}
+    it2 = {"status": "DONE", "tier": "DETAILED", "elapsed_seconds": 2, "credits": {"status": "NOT_MEASURED"}, "agent_seconds": {"status": "REPORTED", "value": 645}}
+    est = BF.estimate({"items": {"a": it, "b": it2}})
+    assert est["wall_seconds"]["mean_per_version"] == (262 + 645) / 2

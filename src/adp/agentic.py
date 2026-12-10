@@ -665,6 +665,14 @@ def _check_change_coverage(out, bundle, idx, refmeta):
     return errs
 
 
+def _claim_texts_en(out):
+    res = {}
+    for f in FIELDS:
+        for i, it in enumerate(out["fields"].get(f) or [], 1):
+            res["%s-%d" % (f.replace("_", "-"), i)] = {"kind": it["kind"], "en": (it.get("text") or {}).get("en") or ""}
+    return res
+
+
 def quality_flags(out, bundle):
     """Non-blocking mechanical flags (heuristics): condition words without an applicability item, ja/en marker differences.
     They go into the record and the Quality Gate reports them as REVIEW. They are not errors and not a quality verdict."""
@@ -694,6 +702,7 @@ def quality_flags(out, bundle):
                     break
     if bundle.get("prompt_version") == PROMPT_VERSION and _units_of(bundle):
         flags += COV.important_unit_flags(out, bundle, covered_units(out, idx, refmeta))
+        flags += COV.verbatim_flags(out, bundle, _claim_texts_en(out), reftext, idx)
     qs = out.get("quick_summary") or []
     for i, q in enumerate(qs):
         for code, d in Q.parity_flags(q["text"], q["kind"]):
