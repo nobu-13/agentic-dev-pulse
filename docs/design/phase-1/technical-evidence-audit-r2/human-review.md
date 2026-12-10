@@ -878,7 +878,7 @@ Candidate `index.json` file sha256: `78e0341041e600e031906b4ba250f47914456836e64
 
 Checks (VERIFIED by `scripts/phase1_candidate_r2.py` and `tests/adp/test_adp_candidate_r2.py`): record schema, HTTPS URLs, analysis digest, evidence pinning, change coverage, ja/en pairs non-empty, 0 mechanical parity flags, Publication Gate refuses the candidate (codes: LOCAL_DRY_RUN, NOT_MARKED_PUBLISHED, NO_HUMAN_REVIEW, PREVIEW, REVIEW_STATUS) with no schema or HTTPS error.
 
-Full Quality Gate (`run_gate`) through the existing `analyze-prepare` and `analyze-ingest` mechanism: verdict **REVIEW**, reason codes ['review.unknowns'], 25 checks, only `review.unknowns` not passed (it asks a human to read the UNKNOWN items). It ran on records the engine built from the r2 analysis output (twins with equal claims, evidence references and analysis digest, different timestamps and input hash), not on the candidate file itself (`gate-run/twin-comparison.json`). 0 remote writes, `sources.json` unchanged.
+Full Quality Gate (`run_gate`) through the existing `analyze-prepare` and `analyze-ingest` mechanism: verdict **REVIEW**, reason codes ['review.unknowns'], 25 checks, only `review.unknowns` not passed (it asks a human to read the UNKNOWN items). It ran on records the engine built from the r2 analysis output (twins with equal claims, evidence references and analysis digest, different `retrieved_at` timestamps, input hash, and `source_references`; `twin-comparison.json` lists `retrieved_at`, `source_metadata` (its `analysis` key) and `source_references` as the top-level keys whose values differ. The twin's `source_references` are built by the engine, not copied from the candidate file, so they are not identical to the candidate's), not on the candidate file itself (`gate-run/twin-comparison.json`). 0 remote writes, `sources.json` unchanged.
 
 
 ---
@@ -923,4 +923,5 @@ Full Quality Gate (`run_gate`) through the existing `analyze-prepare` and `analy
 | 11 npm audit findings remain; recommendation (not approval) is conditional acceptance (`wp8-dependencies-workflows.md`). | REPORTED |
 | Newer upstream releases exist (v2.12.0 and a v2.11.6 preview tag were listed by the tags API on 2026-12-10). This candidate covers v2.11.5 and v2.11.4 only. | VERIFIED |
 | Actual-agent resistance to prompt injection was not tested. | NOT_EXECUTED |
+| An AI independent review (semantic reviewer, APPROVED for `6ea2974..55a515e`) spot-checked only 15 of the 28 rewritten or corrected claims; it is not human approval. It also noted that `_is_internal` rejects relative paths whose first segment contains a dot, such as `index.html`. This is the safe side and there are no current callers. | VERIFIED (scope), REPORTED |
 | The 50 earlier `AI_READ` claims not re-read here may contain errors that the earlier read missed. Past review items 1 to 3 on `untrusted-url.test.ts` (UI test, out of scope) stay open. | UNKNOWN |

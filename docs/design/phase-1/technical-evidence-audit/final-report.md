@@ -20,7 +20,7 @@ Detail documents: `README.md`, `wp1-https-validation.md` to `wp9-regression-resu
 | WP7 | Release candidate | Two candidate records, `REVIEW_REQUIRED`, not published | `c482bd5` |
 | WP8 | npm audit, Actions, CI | 11 findings, conditional acceptance recommended (not approved). CI on `1b63374` succeeded | `8a21562` |
 | WP9 | Limited regression | All pass, previous 35 Playwright checks now ran (938 passed) | WP9 commit |
-| WP10 | Report, PENDING supplement, review | This report. Independent review APPROVED (section 12; correction recorded in `../technical-evidence-audit-r2/pending-wording-supplement.md`) | WP9/WP10 commit |
+| WP10 | Report, PENDING supplement, review | This report. Independent review APPROVED, by an AI (agent) reviewer, not human approval (section 12; correction recorded in `../technical-evidence-audit-r2/pending-wording-supplement.md`) | WP9/WP10 commit |
 
 ## 2. HTTPS validation (WP1)
 
@@ -163,6 +163,6 @@ The SHA of the final reviewed commit of this branch is recorded below. HEAD befo
 ## 17. GO / NO-GO for formal publication preparation
 
 - **GO** to hand the candidate to a human for the review in section 15 (formal publication preparation). The candidate is consistent, verified at the depth stated, and not published.
-- **NO-GO** for publication or deployment now: there is no human approval, the terms of use are unconfirmed, CI has not run on the latest commits, and the independent review (section 12) is pending.
+- **NO-GO** for publication or deployment now: there is no human approval, the terms of use are unconfirmed, CI has not run on the latest commits, and the independent review (section 12) was an AI (agent) review, not human approval (APPROVED on reviewed commit `82ee9b7` for the first audit; the earlier review pending in the old report is recorded in `pending-resolution-supplement.md`).
 
 This work stops and waits for the human final approval.

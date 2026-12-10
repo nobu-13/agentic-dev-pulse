@@ -8,7 +8,7 @@ Past reviewed text is not rewritten. The one cell that still said PENDING after 
 |---|---|---|
 | `docs/design/phase-1/technical-evidence-audit/final-report.md`, section 1 table, WP10 row (line 23) | `Independent review PENDING (section 12)` | `Independent review APPROVED (section 12; correction recorded in ../technical-evidence-audit-r2/pending-wording-supplement.md)` |
 
-Nothing else in that report was edited. Section 12 of the same report already stated the review result; only the table row was stale (VERIFIED by reading both).
+Correction to an earlier version of this note, which said nothing else in that report was stale: a later independent review found that the NO-GO bullet in section 17 (about line 166) also still called the independent review pending. That bullet was edited too, to say the review is an AI (agent) review (APPROVED on reviewed commit `82ee9b7` for the first audit), not human approval. The WP10 row (line 23) now also states that it is an AI review. Section 12 of the same report already stated the review result (VERIFIED by reading both).
 
 ## What was reviewed
 
