@@ -115,7 +115,7 @@ Not run: Safari, Firefox, physical devices, live Preview URL (NOT_EXECUTED); loc
 
 ## 12. Independent review result
 
-**PENDING.** A separate review agent will review the final commit after this report is committed. This report does not claim a review took place. Reviewed commit: `<FINAL_HEAD_SHA, to be filled by the orchestrator>`. Review result: `<to be filled after the review>`.
+Independent semantic review v1 = APPROVED (reviewed commit `82ee9b7a2031c7f9ab539b6cb390f63b535f6957`; review file `.agents/tasks/task-phase1-technical-evidence-audit/2026-12-10-review-v1.md`).
 
 The review of the earlier final acceptance audit that the old report left PENDING is recorded in `pending-resolution-supplement.md` (verdict APPROVED, reviewed commit `1b63374` by INFERENCE).
 
@@ -140,7 +140,7 @@ The review of the earlier final acceptance audit that the old report left PENDIN
 
 ## 14. Final HEAD SHA
 
-**PENDING.** The SHA of the final commit of this branch will be filled by the orchestrator in a short follow-up commit. HEAD before the WP9/WP10 documentation commit was `8a21562d1aed18780142dc2856d2e696f728bd4b`. Final HEAD: `<FINAL_HEAD_SHA>`.
+The SHA of the final reviewed commit of this branch is recorded below. HEAD before the WP9/WP10 documentation commit was `8a21562d1aed18780142dc2856d2e696f728bd4b`. Final HEAD (reviewed commit): `82ee9b7a2031c7f9ab539b6cb390f63b535f6957`. This docs-only follow-up commit, which records the SHA and the review result, sits on top of the reviewed commit.
 
 ## 15. Human final approval procedure
 
