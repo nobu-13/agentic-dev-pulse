@@ -28,6 +28,7 @@ PRIORITY_PATTERNS = (
     ("MIGRATION", re.compile(r"\b(migrat\w*|upgrad\w*|re-?run|must|scripts? (are|is) affected|affects? scripts?)\b", re.I)),
 )
 HEADING_HIGH = re.compile(r"\b(breaking|security|compatib\w*|migration|upgrade)\b", re.I)
+BROAD_REF_UNITS = 6  # a reference range holding more CHANGELOG units than this credits units its claim may not discuss
 # A coverage reason that blames the quote budget or the quote length is not a reason. References carry coverage.
 BUDGET_EXCUSE_EN = re.compile(r"\b(quote|quotation|evidence)s?\b[^.]{0,60}\b(budget|limit|cap|room|space|length|too (long|many))\b"
                               r"|\b(budget|limit|cap|room|space)\b[^.]{0,40}\b(quotes?|quotation|evidence)\b"
@@ -116,11 +117,22 @@ def disposition_map(out):
 def coverage_report(out, bundle, cited=None):
     """Numerator and denominator of CHANGELOG unit coverage for one analysis output, with the quote budget shown beside it.
     `cited` is the set of unit ids cited by a claim; computed with adp.agentic when omitted."""
+    from . import agentic as AG
+    idx = AG.evidence_index(bundle)
+    _, _, refmeta = AG._check_references(out, bundle, True)
     if cited is None:
-        from . import agentic as AG
-        idx = AG.evidence_index(bundle)
-        _, _, refmeta = AG._check_references(out, bundle, True)
         cited = AG.covered_units(out, idx, refmeta)
+    # How each cited unit is supported: by a quote on its line, or by a reference range (with the number of units the range holds).
+    support = {}
+    for items in (out.get("fields") or {}).values():
+        for it in items:
+            for r in it.get("evidence_refs") or []:
+                if idx.get(r, {}).get("unit_id"):
+                    support.setdefault(idx[r]["unit_id"], set()).add(("quote", r, 1))
+                for u in (refmeta.get(r) or {}).get("unit_ids") or []:
+                    support.setdefault(u, set()).add(("ref", r, len(refmeta[r]["unit_ids"])))
+    broad_only = sorted(u for u, sup in support.items() if sup and all(k == "ref" and n > BROAD_REF_UNITS for k, _, n in sup))
+    ref_sizes = sorted({(r, len(m["unit_ids"])) for r, m in refmeta.items()}, key=lambda x: -x[1])
     rows = unit_table(bundle)
     disp = disposition_map(out)
     ids = [r["unit_id"] for r in rows]
@@ -143,6 +155,10 @@ def coverage_report(out, bundle, cited=None):
                           "unmapped": [u for u in c_none if u in high]},
         "not_analyzed_units": c_na, "minor_units": c_minor, "units_with_budget_excuse": excuse,
         "references": len(out.get("references") or []), "quotes": len(out.get("evidence") or []),
+        "reference_breadth": {"largest_reference_units": ref_sizes[0][1] if ref_sizes else 0, "broad_threshold_units": BROAD_REF_UNITS,
+                              "units_cited_only_via_broad_reference": broad_only,
+                              "note": "a reference credits every unit inside its range, also units its claim does not discuss: "
+                                      "the cited count is an upper bound of analysis coverage"},
         "quote_chars": quotes, "quote_budget_chars": 1500,
         "label": "mechanical; a cited unit is not proof that the claim about it is right",
     }
@@ -160,4 +176,9 @@ def important_unit_flags(out, bundle, cited=None):
     if hp["minor"]:
         flags.append({"code": "IMPORTANT_UNIT_MARKED_MINOR", "where": "change_coverage",
                       "detail": "%d high-priority CHANGELOG unit(s) are marked MINOR (check the reason): %s" % (len(hp["minor"]), ",".join(hp["minor"][:10]))})
+    broad = rep["reference_breadth"]["units_cited_only_via_broad_reference"]
+    if broad:
+        flags.append({"code": "BROAD_REFERENCE_COVERAGE", "where": "references",
+                      "detail": "%d unit(s) are cited only through a reference range of more than %d units: check that the claims discuss them"
+                                % (len(broad), BROAD_REF_UNITS)})
     return flags

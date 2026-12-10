@@ -631,7 +631,8 @@ def _backfill_for(f, tmp_path):
     u = f.manifest()["updates"][f.uid]
     wd = str(tmp_path / "bf")
     st = {"items": {"k": {
-        "version": u["target_version"], "commit_sha": u["fixed_commit"], "input_sha256": u["input_sha256"], "status": "PREPARED",
+        "version": u["target_version"], "commit_sha": u["fixed_commit"], "input_sha256": "5" * 64, "status": "PREPARED",
+        "section_sha256": BF.section_sha256_of_bundle(read_json(os.path.join(f.out, "analysis-input", f.uid + ".json"))),
         "tier": "STANDARD", "attempts": 1, "started_at": None}}}
     os.makedirs(wd)
     return BF, wd, st
@@ -646,11 +647,15 @@ def test_backfill_complete_reverifies_and_ignores_a_forged_summary(tmp_path, mon
     done = BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW, credits={"value": 4.5, "source": "platform usage page"})
     assert done["status"] == "DONE" and done["credits"] == {"status": "REPORTED", "value": 4.5, "source": "platform usage page"}
     assert done["candidate"]["publishable"] is False and done["candidate"]["human_approval"] == "NOT_GRANTED"
-    # the bundle hash of the item must match
+    # the CHANGELOG section of the bundle must be the one of the snapshot (the item's input_sha256 is a different hash and is not compared)
+    good = st["items"]["k"]["section_sha256"]
     st["items"]["k"]["status"] = "PREPARED"
-    st["items"]["k"]["input_sha256"] = "0" * 64
-    assert "input_sha256" in BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW)["error"]
-    st["items"]["k"]["input_sha256"] = f.manifest()["updates"][f.uid]["input_sha256"]
+    st["items"]["k"]["section_sha256"] = "0" * 64
+    assert "section_sha256" in BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW)["error"]
+    st["items"]["k"]["status"] = "PREPARED"
+    del st["items"]["k"]["section_sha256"]
+    assert "older backfill-init" in BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW)["error"]
+    st["items"]["k"]["section_sha256"] = good
     # a removed session label turns the evidence unattested even though the summary still says accepted
     man = f.manifest()
     man["runs"]["B"]["session_ref"] = ""

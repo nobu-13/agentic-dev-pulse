@@ -284,3 +284,44 @@ def test_brief_separates_enforced_from_instruction_only(run):
     assert "Enforced by the operator's tooling" in brief and "Instruction only" in brief
     assert "access_token" in brief and "/tmp" in brief
     assert "full isolation" not in brief.lower() or "not" in brief.lower()
+
+
+def test_broad_reference_is_reported_and_flagged(bundle):
+    plan = COV.reference_plan(bundle)
+    p = max(plan, key=lambda q: len(q["unit_ids"]))
+    assert len(p["unit_ids"]) > COV.BROAD_REF_UNITS
+    out = {"evidence": [], "references": [{"ref_id": "r1", "source": "changelog", "first_line": p["first_line"], "last_line": p["last_line"],
+                                           "range_sha256": p["range_sha256"]}],
+           "fields": {"specific_changes": [{"kind": "FACT", "text": {"ja": "x", "en": "x"}, "evidence_refs": ["r1"]}]}}
+    rep = COV.coverage_report(out, bundle)
+    assert rep["analysis_coverage"]["numerator"] == len(p["unit_ids"])
+    assert sorted(rep["reference_breadth"]["units_cited_only_via_broad_reference"]) == sorted(p["unit_ids"])
+    assert "BROAD_REFERENCE_COVERAGE" in {f["code"] for f in COV.important_unit_flags(out, bundle)}
+    narrow = COV.reference_plan(bundle, max_span=3)[0]
+    out["references"][0].update(first_line=narrow["first_line"], last_line=narrow["last_line"], range_sha256=narrow["range_sha256"])
+    assert COV.coverage_report(out, bundle)["reference_breadth"]["units_cited_only_via_broad_reference"] == []
+
+
+def test_backfill_section_link_uses_the_snapshot_hash_of_real_wp5_data():
+    """The pilot found that backfill-complete compared two unrelated hashes. The link is the fixed commit and the section hash."""
+    from adp import backfill as BF
+    snap = json.load(open(os.path.join(REPO, "docs", "evidence", "phase-1", "dual-agent", "inventory", "aidlc-inventory-snapshot.json")))
+    v = next(x for x in snap["versions"] if x["version"] == "v2.11.5")
+    bundle = load("analysis-input", UID + ".json")
+    item = {"commit_sha": v["commit_sha"], "section_sha256": v["section"]["section_sha256"]}
+    assert BF.section_sha256_of_bundle(bundle) == v["section"]["section_sha256"]
+    assert BF.bundle_link_problems(bundle, item) == []
+    assert BF.bundle_link_problems(bundle, dict(item, commit_sha="0" * 40))
+    assert BF.bundle_link_problems(bundle, dict(item, section_sha256="0" * 64))
+    assert BF.bundle_link_problems(bundle, {"commit_sha": v["commit_sha"]})
+
+
+def test_backfill_init_stores_the_section_hash():
+    from adp import backfill as BF
+    snap = json.load(open(os.path.join(REPO, "docs", "evidence", "phase-1", "dual-agent", "inventory", "aidlc-inventory-snapshot.json")))
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        st = BF.init_state(d, snap, utc_now(), "x" * 64, ["v2.11.5", "v0.1.0"])
+    by = {i["version"]: i for i in st["items"].values()}
+    assert by["v2.11.5"]["section_sha256"] == next(x for x in snap["versions"] if x["version"] == "v2.11.5")["section"]["section_sha256"]
+    assert by["v0.1.0"]["section_sha256"] is None

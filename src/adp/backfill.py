@@ -96,6 +96,7 @@ def init_state(work_dir, snapshot, now, snapshot_sha256, versions=None):
         ih = input_hash(v, snapshot)
         items[item_key(v["version"], v["commit_sha"], ih)] = {
             "version": v["version"], "commit_sha": v["commit_sha"], "input_sha256": ih, "tier": tier, "tier_reason": why,
+            "section_sha256": (v.get("section") or {}).get("section_sha256"),
             "status": "PENDING", "attempts": 0, "started_at": None, "finished_at": None, "elapsed_seconds": None,
             "credits": dict(NOT_MEASURED), "error": None, "candidate": None}
     if want and {i["version"] for i in items.values()} != want:
@@ -207,6 +208,28 @@ def default_prepare(item, v, item_dir):
         "tier_depth": "full dual analysis with Change Coverage" if item["tier"] == "DETAILED" else "dual analysis, concise sections"})
 
 
+def section_sha256_of_bundle(bundle):
+    """Hash of the CHANGELOG section as the inventory computes it: the non-blank lines after the version heading, stripped, joined by LF."""
+    lines = [ln["text"] for ch in (bundle.get("changelog_section") or {}).get("chunks") or [] for ln in ch["lines"]]
+    return sha256_text("\n".join(t.strip() for t in lines[1:] if t.strip())) if lines else None
+
+
+def bundle_link_problems(bundle, item):
+    """Problems linking an analysis bundle to a backfill item: the bundle was made at the item's fixed commit from the same section."""
+    sec = bundle.get("changelog_section") or {}
+    out = []
+    if sec.get("commit_sha") != item["commit_sha"]:
+        out.append("bundle CHANGELOG commit %s differs from the fixed commit" % str(sec.get("commit_sha"))[:12])
+    if sec.get("truncated") or sec.get("unanalyzed_ranges"):
+        out.append("bundle did not hold the whole CHANGELOG section")
+    want = item.get("section_sha256")
+    if want is None:
+        out.append("item has no section_sha256 (state from an older backfill-init): the section link cannot be verified")
+    elif section_sha256_of_bundle(bundle) != want:
+        out.append("bundle CHANGELOG section differs from the inventory snapshot (section_sha256)")
+    return out
+
+
 def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
     """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
     manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
@@ -229,8 +252,10 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
             if pins[0].get("fixed_commit") != it["commit_sha"]:
                 problems.append("bundle commit %s differs from the fixed commit" % pins[0].get("fixed_commit"))
             uid = next(u for u, x in man["updates"].items() if x is pins[0])
-            if pins[0].get("input_sha256") != it["input_sha256"]:
-                problems.append("bundle input_sha256 differs from the item")
+            # The item's input_sha256 hashes snapshot facts (repo, version, commit, section and file hashes). The bundle's input_sha256
+            # hashes the whole bundle. They are different hashes of different things and never equal. The link between the two is the
+            # fixed commit and the CHANGELOG section: recompute the section hash from the bundle lines and compare it with the snapshot's.
+            problems += bundle_link_problems(read_json(os.path.join(out_dir, "analysis-input", uid + ".json")), it)
             if uid not in summ.get("accepted", []):
                 problems.append("update %s not accepted by ingest" % uid)
             # do not trust the hand-editable summary: re-verify the evidence and the stored record

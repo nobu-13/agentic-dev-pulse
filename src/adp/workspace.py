@@ -161,7 +161,9 @@ def prepare_integration_workspace(out_dir, root, now):
         files[s] = _copy(os.path.join(root_dir, "schemas", s), os.path.join(d, s))
     os.makedirs(os.path.join(d, "output"), exist_ok=True)
     ws = {"schema_version": WS_SCHEMA, "role": "INTEGRATION", "run_id": man["runs"]["INTEGRATION"]["run_id"], "updates": uids,
-          "input_sha256": {u: man["updates"][u]["input_sha256"] for u in uids}, "files": files}
+          "input_sha256": {u: man["updates"][u]["input_sha256"] for u in uids},
+          "integration_input_sha256": {u: DU.integration_input_sha256(read_json(os.path.join(ip, u + ".json"))) for u in uids},
+          "files": files}
     write_json(os.path.join(d, WS_FILE), ws)
     ws["files"] = dict(files, **{BRIEF_FILE: "-", WS_FILE: "-"})
     with open(os.path.join(d, BRIEF_FILE), "w", encoding="utf-8") as f:
