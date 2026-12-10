@@ -14,6 +14,7 @@ from . import plan as P
 from . import quality as Q
 from . import record as Rec
 from . import registry as R
+from . import urlcheck as U
 from .util import branch_name, read_json
 
 GATE_VERSION = "adp-gate/2"
@@ -32,14 +33,14 @@ DEFAULT_SEVERITY = {
     "review.unknown_status": REVIEW, "review.unknowns": REVIEW,
     "policy.release_status": BLOCK, "analysis.agentic": BLOCK,
     # Prompt v3 records (mechanical checks only; they do not show that an analysis is right, see quality.py)
-    "evidence.pinning": BLOCK, "analysis.unknown_reason": BLOCK, "analysis.aws_impact": BLOCK,
+    "evidence.pinning": BLOCK, "evidence.https_url": BLOCK, "analysis.unknown_reason": BLOCK, "analysis.aws_impact": BLOCK,
     "quality.change_coverage": REVIEW, "quality.conditions": REVIEW, "quality.certainty_parity": REVIEW,
 }
 # Safety checks that configuration may not weaken.
 LOCKED_BLOCK = {k for k in DEFAULT_SEVERITY if k.split(".")[0] in ("schema", "raw_text", "permission", "path", "quote")} | {
     "completeness.failed", "completeness.claimed", "coverage.plan", "coverage.hash", "evidence.fact",
     "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash",
-    "policy.release_status", "analysis.agentic", "evidence.pinning", "analysis.unknown_reason", "analysis.aws_impact"}
+    "policy.release_status", "analysis.agentic", "evidence.https_url", "evidence.pinning", "analysis.unknown_reason", "analysis.aws_impact"}
 DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED"}
 
 HTML_RE = re.compile(r"<!doctype\s+html|<\s*(html|head|body|script|style|div|iframe|table)\b", re.I)
@@ -267,6 +268,11 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         for e in rec["evidence_references"]:
             if len(e.get("excerpt", "")) > pol_limit:
                 res.fail("quote.limit", "excerpt %s exceeds %d chars" % (e["ref_id"][:40], pol_limit), uid)
+        url_probs = U.external_url_problems(rec)
+        if url_probs:
+            res.fail("evidence.https_url", "; ".join(url_probs[:3]) + (" (+%d)" % (len(url_probs) - 3) if len(url_probs) > 3 else ""), uid)
+        else:
+            res.ok("evidence.https_url", uid)
         _analysis_origin(res, rec, uid)
         _strict_quality(res, rec, uid)
         # ja/en parity

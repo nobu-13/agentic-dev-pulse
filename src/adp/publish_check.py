@@ -28,6 +28,7 @@ import json
 import os
 
 from . import record as Rec
+from . import urlcheck as U
 from .registry import Registry
 from .util import REPO_ROOT, canonical_json, sha256_text
 
@@ -193,6 +194,8 @@ def _check_item(site, it, pos, registry, seen):
     if problems:
         bad("RECORD_SCHEMA", problems[0])
         return errs
+    for prob in U.external_url_problems(rec)[:3]:
+        bad("EXTERNAL_URL_NOT_HTTPS", prob)
     if rec.get("update_id") != uid:
         bad("ID_MISMATCH", "detail record update_id differs")
     if rec.get("synthetic"):
