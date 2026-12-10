@@ -1,0 +1,24 @@
+# Inert registration stub. It exists on the default branch only so GitHub registers the workflow name and path,
+# which is required before it can be dispatched. It deploys nothing: it has no repository access step and no Pages permissions.
+# The real preview workflow lives on feat/phase1-autonomous-mvp (PR #16) and is dispatched with:
+#   gh workflow run deploy-preview-pages.yml --ref feat/phase1-autonomous-mvp -f confirm=DEPLOY-PREVIEW-SYNTHETIC
+name: deploy-preview-pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY-PREVIEW-SYNTHETIC to deploy the synthetic preview
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  inert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to run on the default branch
+        run: |
+          echo "This is an inert registration stub on the default branch; run with --ref feat/phase1-autonomous-mvp"
+          exit 1
