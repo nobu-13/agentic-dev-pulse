@@ -318,10 +318,10 @@ def test_ingest_with_repo_reads_remote_state_not_local_data(tmp_path, monkeypatc
     assert not os.path.exists(os.path.join(out, "ingest-summary.json"))
 
 
-# ---------------------------------------------------------------- prompt, definitions and CLI agree on STEP 12
+# ---------------------------------------------------------------- prompt, definitions and CLI agree on STEP 14 (delivery)
 def _step12_texts():
     prompt = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
-    p12 = prompt[prompt.index("12. Delivery:"):prompt.index("13. Operations log")]
+    p12 = prompt[prompt.index("14. Delivery:"):prompt.index("15. Human Gate")]
     out = {"prompt": p12}
     for pkg in ("aidlc", "kiro"):
         d = json.loads((SCHED / (pkg + ".json")).read_text(encoding="utf-8"))

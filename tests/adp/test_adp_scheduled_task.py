@@ -20,8 +20,13 @@ from adp_helpers import NOW, FakeClient, file_resp, make_registry, make_source, 
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
-FLOW = ["clone", "sha_check", "registry_check", "remote_state", "collect", "decide", "analyze_prepare", "agent_analysis",
-        "claim_verification", "analyze_ingest", "quality_gate", "delivery", "log", "credit_record"]
+FLOW = ["clone", "sha_check", "registry_check", "remote_state", "collect", "detect", "analyze_prepare", "agent_a", "agent_b",
+        "verify_agents", "integration", "dual_ingest", "quality_gate", "delivery", "human_gate", "log", "credit_record"]
+AFTER_NO_UPDATES = ["analyze_prepare", "agent_a", "agent_b", "verify_agents", "integration", "dual_ingest", "quality_gate",
+                    "delivery", "human_gate"]
+FAILURE_CODES = ["FAILED_SHA_MISMATCH", "FAILED_REPO_MISMATCH", "FAILED_PREFLIGHT", "NOT_ENABLED", "FAILED_REMOTE_STATE",
+                 "COLLECTION_FAILED", "FAILED_SUBAGENT_UNAVAILABLE", "FAILED_AGENT_A", "FAILED_AGENT_B", "FAILED_VERIFICATION",
+                 "FAILED_INTEGRATION", "FAILED_VALIDATION", "TEMPLATE_ONLY_RESULT", "FAILED_DELIVERY"]
 
 REL = "repos/example-org/example-repo/releases"
 TAGS = "repos/example-org/example-repo/tags"
@@ -48,14 +53,17 @@ def test_definition_flow_order_and_inert(pkg):
 def test_definition_uses_agentic_path_not_template_run(pkg):
     d = _defs()[pkg]
     acts = {s["id"]: s["action"] for s in d["steps"]}
-    assert "adp.cli analyze-prepare" in acts["analyze_prepare"] and "adp.cli analyze-ingest" in acts["analyze_ingest"]
+    assert "adp.cli analyze-prepare" in acts["analyze_prepare"] and "adp.cli dual-prepare" in acts["analyze_prepare"]
     assert "adp.cli plan" in acts["collect"]
     for s in d["steps"]:
         assert not re.search(r"adp\.cli run --package", s["action"]), s["id"]
     assert d["analysis_path"]["forbidden_command"] == "python3 -m adp.cli run"
     assert d["analysis_path"]["required_origin"] == "AGENT_INFERENCE"
     assert "TEMPLATE_ONLY_RESULT" in d["analysis_path"]["template_fallback"] and "failure" in d["analysis_path"]["template_fallback"]
-    assert "analysis-output" in acts["agent_analysis"] and "agentic-analysis-instructions.md" in acts["agent_analysis"]
+    assert "analysis-output-a" in acts["agent_a"] and "analysis-output-b" in acts["agent_b"]
+    assert "integration-output" in acts["integration"] and "adp.cli dual-ingest" in acts["dual_ingest"]
+    assert "analyze-ingest" not in json.dumps(d["steps"])
+    assert d["analysis_path"]["required_method"] == "DUAL_AGENT_INTEGRATED"
 
 
 @pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
@@ -64,11 +72,12 @@ def test_definition_no_updates_session_cap_and_history(pkg):
     pc = read_json(str(ROOT / "packages" / pkg / "package.json"))
     cap = d["session"]["session_cap"]
     assert isinstance(cap, int) and 1 <= cap <= pc["max_updates_per_session"]
-    assert "--latest-stable <session_cap>" in next(s["action"] for s in d["steps"] if s["id"] == "analyze_prepare")
+    assert "--latest-stable %d" % cap in next(s["action"] for s in d["steps"] if s["id"] == "analyze_prepare")
     assert "before analyze-prepare" in d["session"]["no_updates_rule"]
+    assert cap == 3 and pc["max_updates_per_session"] == 5
     assert "No all-history" in d["session"]["history_rule"] and "never re-analyzed" in d["session"]["history_rule"]
-    decide = next(s["action"] for s in d["steps"] if s["id"] == "decide")
-    assert "NO_UPDATES" in decide and "Skip steps 7 to 12" in decide
+    detect = next(s["action"] for s in d["steps"] if s["id"] == "detect")
+    assert "NO_UPDATES" in detect and "Do not run steps 7 to 15" in detect
     assert "PENDING" in d["session"]["cap_rule"]
 
 
@@ -83,10 +92,10 @@ def test_definition_never_pushes_main_or_merges(pkg):
 def test_run_prompt_is_paste_ready_and_consistent():
     t = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
     assert "NOT registered" in t and "\u2014" not in t
-    for n in range(1, 15):
+    for n in range(1, 18):
         assert re.search(r"^%d\. " % n, t, re.M), n
-    for needle in ("git rev-parse origin/main", "adp.cli plan", "adp.cli analyze-prepare", "adp.cli analyze-ingest",
-                   "NO_UPDATES", "Do not run steps 7 to 12", "--latest-stable 3", "TEMPLATE_ONLY_RESULT",
+    for needle in ("git rev-parse origin/main", "adp.cli plan", "adp.cli analyze-prepare", "adp.cli dual-prepare", "adp.cli dual-register-run",
+                   "adp.cli dual-integration-prepare", "adp.cli dual-ingest", "NO_UPDATES", "Do not run steps 7 to 15", "--latest-stable 3", "TEMPLATE_ONLY_RESULT",
                    "Never call `python3 -m adp.cli run`", "NOT_MEASURED", "Never push to main", "never approve or merge"):
         assert needle in t, needle
     assert "python3 -m adp.cli run --package" not in t
@@ -97,11 +106,142 @@ def test_readme_lists_flow_and_stays_inert():
     for sid in FLOW:
         assert "| %s |" % sid in t
     assert "Nothing here is registered or enabled" in t
+    for code in FAILURE_CODES:
+        assert code in t, code
 
 
 def test_sources_still_all_disabled():
     srcs = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
     assert all(s["enabled"] is False for s in srcs)
+
+
+# ------------------------------------------------------------------------------------------ dual-agent definitions
+
+def _prompt():
+    return (SCHED / "run-prompt.md").read_text(encoding="utf-8")
+
+
+def _prompt_block():
+    return _prompt().split("```text", 1)[1].split("```", 1)[0]
+
+
+def _prompt_steps():
+    """{number: text} of the numbered STEPS lines inside the paste block (before the role prompts)."""
+    body = _prompt_block().split("\nSTEPS (", 1)[1].split("\n", 1)[1].split("\n\nAGENT PROMPT", 1)[0]
+    parts = re.split(r"^(\d+)\. ", body, flags=re.M)
+    return {int(parts[i]): parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+def test_prompt_and_both_definitions_list_the_same_steps():
+    steps = _prompt_steps()
+    assert sorted(steps) == list(range(1, len(FLOW) + 1))
+    for pkg, d in _defs().items():
+        assert [s["id"] for s in d["steps"]] == FLOW
+        flow = [s["flow_step"] for s in d["steps"] if "flow_step" in s]
+        assert flow == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12][:len(flow)] and max(flow) == 12
+        assert d["dual_agent"]["flow"] == FLOW[4:]
+        for i, s in enumerate(d["steps"]):
+            if s["id"] == "clone":
+                continue
+            want = steps[i + 1].rstrip("\n").replace("<PACKAGE>", pkg).replace("<OWNER/NAME>", "<owner/name>").replace("<WORK>", "<work>")
+            assert s["action"] == want, (pkg, s["id"])
+
+
+def test_prompt_and_both_definitions_list_the_same_failure_codes():
+    line = re.search(r"^FAILURE CODES: ([A-Z_, ]+)\.$", _prompt_block(), re.M).group(1).split(", ")
+    assert line == FAILURE_CODES
+    for d in _defs().values():
+        assert d["dual_agent"]["failure_codes"] == FAILURE_CODES
+        step_codes = {c for s in d["steps"] for c in s.get("failure_codes", [])}
+        step_codes |= {s["failure_code"] for s in d["steps"] if "failure_code" in s}
+        assert step_codes == set(FAILURE_CODES)
+    steps = _prompt_steps()
+    for code in FAILURE_CODES:
+        assert code in _prompt_block(), code
+    assert "FAILED_SUBAGENT_UNAVAILABLE" in steps[7] and "FAILED_AGENT_A" in steps[8] and "FAILED_AGENT_B" in steps[9]
+    assert "FAILED_VERIFICATION" in steps[10] and "FAILED_INTEGRATION" in steps[11] and "FAILED_VALIDATION" in steps[12]
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_no_updates_skips_agent_a_b_and_integration(pkg):
+    d = _defs()[pkg]
+    assert d["dual_agent"]["skipped_on_no_updates"] == AFTER_NO_UPDATES
+    detect = next(s["action"] for s in d["steps"] if s["id"] == "detect")
+    assert "Do not run Agent A, Agent B or the Integration Agent" in detect
+    assert "never started" in d["dual_agent"]["no_updates_rule"] and "no bundle" in d["dual_agent"]["no_updates_rule"]
+    assert "no Agent A, Agent B or Integration Agent" in d["outcome_rules"]["NO_UPDATES"]
+    ids = [s["id"] for s in d["steps"]]
+    assert ids.index("detect") < ids.index("analyze_prepare") < ids.index("agent_a") < ids.index("agent_b") < ids.index("integration")
+    steps = _prompt_steps()
+    assert "Do not run steps 7 to 15" in steps[6] and "Do not run Agent A, Agent B or the Integration Agent" in steps[6]
+    # the delegation check comes before any role starts
+    assert "Delegation check" in steps[7] and steps[7].index("Delegation check") < len(steps[7])
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_dry_run_default_and_not_registered_are_kept(pkg):
+    d = _defs()[pkg]
+    assert d["status"] == "NOT_REGISTERED" and d["enabled"] is False
+    assert d["delivery"]["mode_default"] == "DRY_RUN"
+    assert "DELIVERY_MODE: DRY_RUN" in _prompt_block()
+    assert "DELIVERY_MODE: EXECUTE" not in _prompt_block().replace("changed this line to EXECUTE", "")
+    assert "Dry run (the default)" in _prompt_steps()[14]
+    assert "--execute" in d["delivery"]["execute_requires"]
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_subagent_delegation_is_unverified_and_has_no_fallback(pkg):
+    sub = _defs()[pkg]["dual_agent"]["subagent_delegation"]
+    assert sub["status"] == "UNVERIFIED" and sub["failure_code"] == "FAILED_SUBAGENT_UNAVAILABLE" and sub["fallback"] == "NONE"
+    assert "single-agent" in sub["on_unavailable"] and "DETERMINISTIC_TEMPLATE" in sub["on_unavailable"]
+    assert "Forbidden" in _defs()[pkg]["analysis_path"]["single_agent_fallback"]
+    b = _prompt_block()
+    assert "UNVERIFIED" in b and "Never fall back to one agent that writes two analyses" in b
+    assert "UNVERIFIED until a real Scheduled Task run confirms" in (SCHED / "README.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_validator_first_cross_reading_and_model_rules_for_the_roles(pkg):
+    d = _defs()[pkg]["dual_agent"]
+    agent = d["role_prompts"]["agent"]
+    check = "validate_analysis_output"
+    assert check in agent and check in _prompt_steps()[9]
+    assert agent.index(check) < agent.index("Do not run dual-register-run")
+    # the orchestrator checks before it registers
+    s = _prompt_steps()[8]
+    assert s.index("Validator first") < s.index("dual-register-run") and "Never register a run before its check passed" in s
+    assert "the same as step 8" in _prompt_steps()[9]
+    assert "never registered before its check passed" in d["validator_first"]
+    for who in (agent, d["role_prompts"]["integration"]):
+        assert "untrusted data" in who and "Do not run dual-register-run" in who
+    assert "Do not open any other directory" in agent and "no other analysis-output directory" in agent
+    assert "no cross reading" in _prompt_block() and "Forbidden" in d["cross_reading"]
+    # no model is required or guessed
+    assert "never guess" in agent and "UNKNOWN" in agent and "Do not require a specific model and never guess a model name" in _prompt_block()
+    assert "does not let a task select a model" in d["model_policy"] and "NOT_GUARANTEED" in d["model_policy"]
+    assert not re.search(r"\b(claude|sonnet|opus|haiku|gpt|gemini|llama|nova)\b", json.dumps(_defs()[pkg]) + _prompt(), re.I)
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_human_gate_and_session_cap_basis(pkg):
+    d = _defs()[pkg]["dual_agent"]
+    assert "HUMAN_APPROVED is never set" in d["human_gate"] and "UNCONFIRMED_PENDING_HUMAN_REVIEW" in d["human_gate"]
+    assert "Never set HUMAN_APPROVED" in _prompt_block()
+    cap = d["per_run_max_analysis"]
+    assert cap["session_cap"] == _defs()[pkg]["session"]["session_cap"] == 3
+    assert "NOT_MEASURED" in cap["basis"] and "wp5-comparison.md" in cap["basis"]
+    assert "NOT_MEASURED" in _prompt()
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_prompt_commands_exist_in_the_cli(pkg):
+    src = (ROOT / "src" / "adp" / "cli.py").read_text(encoding="utf-8")
+    cmds = set(re.findall(r"adp\.cli ([a-z-]+)", _prompt_block()))
+    assert {"dual-prepare", "dual-register-run", "dual-integration-prepare", "dual-ingest", "deliver", "plan", "analyze-prepare"} <= cmds
+    for c in cmds - {"run"}:
+        assert 'add_parser("%s"' % c in src, c
+    for flag in set(re.findall(r"(?:dual-register-run|dual-ingest|dual-prepare|dual-integration-prepare)[^`\n]*?(--[a-z-]+)", _prompt_block())):
+        assert '"%s"' % flag in src, flag
 
 
 # ------------------------------------------------------------------------------------------ synthetic flow

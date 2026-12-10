@@ -142,7 +142,8 @@ def test_old_analysis_input_bundles_are_removed_and_manifest_records_them():
         assert len(f["sha256"]) == 64 and f["bytes"] > 0 and f["source_ids"] and f["analyzed_scope"]
         assert f["excerpt_lines"] >= 1 and f["removal_reason"]
     tracked = os.popen("git -C %s ls-files | grep analysis-input/ || true" % ROOT).read().split()
-    assert not [t for t in tracked if t.startswith("docs/evidence/")]
+    # the dual-agent WP5 evidence (added later) keeps its real bundles on purpose; only the older evidence must have none
+    assert not [t for t in tracked if t.startswith("docs/evidence/") and not t.startswith("docs/evidence/phase-1/dual-agent/")]
 
 
 def test_manifest_hash_matches_input_sha256_of_the_old_outputs():
