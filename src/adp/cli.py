@@ -11,6 +11,8 @@ import os
 import sys
 
 from . import adapters as A
+from . import backfill as BF
+from . import inventory as INV
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
@@ -22,7 +24,7 @@ from . import remote_state as RS
 from . import scheduled as SC
 from .package import load_package
 from .registry import Registry
-from .util import iso, read_json, utc_now, write_json
+from .util import iso, read_json, sha256_bytes, utc_now, write_json
 from .registry import REGISTRY_PATH
 
 
@@ -89,6 +91,27 @@ def main(argv=None):
     dg.add_argument("--repo", default=None)
     dg.add_argument("--data-dir", default="data")
     dg.add_argument("--local-enable", action="store_true")
+    iv = sub.add_parser("inventory", help="read-only: fetch all pages of Releases metadata and tags of the official repo plus CHANGELOG sections, write a snapshot and report (no analysis)")
+    iv.add_argument("--repo", default="awslabs/aidlc-workflows")
+    iv.add_argument("--out-dir", required=True)
+    iv.add_argument("--max-pages", type=int, default=INV.DEFAULT_MAX_PAGES)
+    bi = sub.add_parser("backfill-init", help="historical backfill: create the state file from a COMPLETE inventory snapshot (human-started mode)")
+    bs = sub.add_parser("backfill-run", help="historical backfill: prepare one batch of versions (human-started mode)")
+    bc = sub.add_parser("backfill-complete", help="historical backfill: record a version as DONE after dual-ingest and the Quality Gate accepted it")
+    bt = sub.add_parser("backfill-status", help="historical backfill: counts by status and tier, and the INFERENCE estimate of a full backfill")
+    for x in (bi, bs, bc, bt):
+        x.add_argument("--work-dir", required=True)
+    for x in (bi, bs, bc):
+        x.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required: a human explicitly starts a historical backfill")
+    for x in (bi, bs):
+        x.add_argument("--snapshot", required=True)
+    bi.add_argument("--version", action="append", default=None, help="limit targets to this version (repeatable)")
+    bs.add_argument("--batch-size", type=int, default=5)
+    bs.add_argument("--retry-failed", action="store_true")
+    bc.add_argument("--version", required=True)
+    bc.add_argument("--out", required=True, help="the --out directory of dual-ingest")
+    bc.add_argument("--credits", type=float, default=None, help="credits REPORTED by the platform for this version; omit for NOT_MEASURED")
+    bc.add_argument("--credits-source", default=None)
     dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
                         "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
     dl.add_argument("--package", required=True)
@@ -149,6 +172,8 @@ def main(argv=None):
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
         return 1 if errs else 0
     now = utc_now()
+    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-status"):
+        return _backfill(a, now)
     if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
         return _dual_local(a, now)
     if a.cmd in ("analyze-prepare", "analyze-ingest", "dual-ingest"):
@@ -337,6 +362,46 @@ def _verify_refs(a):
                                            " -> line %s" % r["correct_file_line"] if r.get("correct_file_line") not in (None, r.get("stored_file_line")) else ""))
     print("verify-refs summary %s" % json.dumps(summary, sort_keys=True))
     return 0 if set(summary) <= {"MATCH", "NON_GIT"} else 1
+
+
+def _backfill(a, now):
+    """inventory (network, read-only), backfill-* (local files). Exit 0 ok, 1 not fully successful, 2 refused or cannot run."""
+    try:
+        if a.cmd == "inventory":
+            snap = INV.build_snapshot(INV.UrllibFetch(), now, a.repo, a.max_pages)
+            os.makedirs(a.out_dir, exist_ok=True)
+            write_json(os.path.join(a.out_dir, "aidlc-inventory-snapshot.json"), snap)
+            with open(os.path.join(a.out_dir, "aidlc-inventory-report.md"), "w", encoding="utf-8") as f:
+                f.write(INV.render_report(snap))
+            print("inventory status=%s versions=%d %s" % (snap["status"], len(snap["versions"]), json.dumps(snap["counts"], sort_keys=True)))
+            return 0 if snap["status"] == "COMPLETE" else 1
+        if a.cmd == "backfill-status":
+            st = BF.load_state(a.work_dir)
+            if st is None:
+                print("backfill-status: no state in %s" % a.work_dir, file=sys.stderr)
+                return 2
+            print(json.dumps({"counts": BF.status_counts(st), "estimate": BF.estimate(st)}, indent=2, sort_keys=True))
+            return 0
+        if not a.human_start:
+            print("%s refused: a historical backfill runs only when a human starts it explicitly (%s)" % (a.cmd, BF.HUMAN_START_FLAG), file=sys.stderr)
+            return 2
+        if a.cmd == "backfill-init":
+            with open(a.snapshot, "rb") as f:
+                raw = f.read()
+            st = BF.init_state(a.work_dir, INV.load_snapshot(a.snapshot), now, sha256_bytes(raw), a.version)
+            print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
+            return 0
+        if a.cmd == "backfill-run":
+            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed)
+            print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
+            return 0
+        cr = {"value": a.credits, "source": a.credits_source} if a.credits is not None and a.credits_source else None
+        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr)
+        print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
+        return 0 if it["status"] == "DONE" else 1
+    except (BF.BackfillError, INV.InventoryError, OSError, ValueError) as e:
+        print("%s failed: %s" % (a.cmd, e), file=sys.stderr)
+        return 2
 
 
 def _dual_local(a, now):

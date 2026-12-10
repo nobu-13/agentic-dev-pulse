@@ -1,0 +1,285 @@
+"""Historical Backfill (WP7): an operating mode that a human starts explicitly, separate from routine scheduled collection.
+
+Python never calls a model and never writes analysis text. This module only manages WORK: it selects versions from an Inventory
+Snapshot, decides a tier from objective CHANGELOG facts, prepares per-version work items pinned to the snapshot commit, keeps a JSON
+state file (no database, no server), and records the result once the dual engine (adp.dual) and the Quality Gate have accepted
+the analysis. Publication is never decided here: every candidate carries publishable=false until the existing Publication Gate and
+a human approval (which this code never sets) say otherwise.
+
+Tiers (decided only from facts in the snapshot; no importance is guessed):
+  METADATA_ONLY  obtainable version whose official information is insufficient (no commit, no CHANGELOG section, or an empty one)
+  DETAILED       the CHANGELOG section contains a "breaking" marker, or at least FEATURE_BULLETS_DETAILED bullets under Added/Features
+  STANDARD       any other version with a non-empty CHANGELOG section
+A METADATA_ONLY candidate holds facts only (version, commit, date, permalink). No summary is generated for it.
+
+State of one item: PENDING, IN_PROGRESS (being prepared; an interruption leaves it here and it is resumed), PREPARED (work item
+ready, dual analysis not yet accepted), DONE, FAILED, SKIPPED.
+Duplicate-analysis key: version + commit + input hash. A DONE key is never prepared again; a DONE version seen again with another
+commit is FAILED with COMMIT_MISMATCH (reproducibility rule: a version is analyzed at one fixed commit).
+"""
+import os
+import re
+
+from . import dual as DU
+from . import inventory as INV
+from .util import canonical_json, iso, parse_iso, read_json, sha256_text, write_json
+
+STATE_SCHEMA = "adp-backfill-state/v1"
+STATE_FILE = "backfill-state.json"
+STATUSES = ("PENDING", "IN_PROGRESS", "PREPARED", "DONE", "FAILED", "SKIPPED")
+TIERS = ("DETAILED", "STANDARD", "METADATA_ONLY")
+FEATURE_BULLETS_DETAILED = 3
+DUAL_RUNS_PER_ANALYZED_VERSION = 3  # Agent A, Agent B, Integration
+HUMAN_START_FLAG = "--i-am-a-human-starting-a-historical-backfill"
+NOT_MEASURED = {"status": "NOT_MEASURED", "value": None, "source": None}
+
+
+class BackfillError(ValueError):
+    pass
+
+
+def classify_tier(v):
+    """(tier, reason) from snapshot facts only."""
+    if v["access"] != "OBTAINABLE":
+        return "METADATA_ONLY", "no obtainable commit"
+    if v["classification"] not in ("FORMAL_RELEASE", "TAG_ONLY_FORMAL_CANDIDATE"):
+        return "METADATA_ONLY", "not a formal version (%s): publication awaits human judgment" % v["classification"]
+    sec = v.get("section")
+    if v["changelog"]["state"] != "SECTION_FOUND" or not sec or sec["nonblank_lines"] < 1:
+        return "METADATA_ONLY", "CHANGELOG %s: official information insufficient for analysis" % v["changelog"]["state"]
+    if sec["breaking_marker"]:
+        return "DETAILED", "CHANGELOG section contains a breaking marker"
+    if sec["feature_bullets"] >= FEATURE_BULLETS_DETAILED:
+        return "DETAILED", "%d bullets under Added/Features (threshold %d)" % (sec["feature_bullets"], FEATURE_BULLETS_DETAILED)
+    return "STANDARD", "non-empty CHANGELOG section without breaking marker"
+
+
+def input_hash(v, snapshot):
+    """Hash of everything that fixes the analysis input: version, commit, section hash and tier rule version."""
+    sec = v.get("section") or {}
+    return sha256_text(canonical_json({"repo": snapshot["repo"], "version": v["version"], "commit": v["commit_sha"],
+                                       "section_sha256": sec.get("section_sha256"), "file_sha256": v["changelog"].get("file_sha256")}))
+
+
+def item_key(version, commit, ihash):
+    return "%s@%s@%s" % (version, commit or "NO_COMMIT", ihash[:16])
+
+
+def _safe(version):
+    if not re.match(r"^[A-Za-z0-9._-]{1,80}$", version) or ".." in version:
+        raise BackfillError("unsafe version name")
+    return version
+
+
+def load_state(work_dir):
+    p = os.path.join(work_dir, STATE_FILE)
+    if not os.path.isfile(p):
+        return None
+    s = read_json(p)
+    if s.get("schema_version") != STATE_SCHEMA:
+        raise BackfillError("not a backfill state file")
+    return s
+
+
+def init_state(work_dir, snapshot, now, snapshot_sha256, versions=None):
+    """Create the state from a COMPLETE snapshot. An INCOMPLETE snapshot is refused: the target list would be unreliable."""
+    if snapshot.get("status") != "COMPLETE":
+        raise BackfillError("snapshot status is %s: a historical backfill needs a COMPLETE inventory snapshot" % snapshot.get("status"))
+    want = set(versions) if versions else None
+    items = {}
+    for v in snapshot["versions"]:
+        if v["classification"] not in ("FORMAL_RELEASE", "TAG_ONLY_FORMAL_CANDIDATE") or v["access"] != "OBTAINABLE":
+            continue  # prereleases, drafts, unknown formality and unobtainable versions are never targets
+        if want is not None and v["version"] not in want:
+            continue
+        tier, why = classify_tier(v)
+        ih = input_hash(v, snapshot)
+        items[item_key(v["version"], v["commit_sha"], ih)] = {
+            "version": v["version"], "commit_sha": v["commit_sha"], "input_sha256": ih, "tier": tier, "tier_reason": why,
+            "status": "PENDING", "attempts": 0, "started_at": None, "finished_at": None, "elapsed_seconds": None,
+            "credits": dict(NOT_MEASURED), "error": None, "candidate": None}
+    if want and {i["version"] for i in items.values()} != want:
+        raise BackfillError("requested versions not eligible or not in the snapshot: %s" % sorted(want - {i["version"] for i in items.values()}))
+    os.makedirs(work_dir, exist_ok=True)
+    st = {"schema_version": STATE_SCHEMA, "repo": snapshot["repo"], "snapshot_fetched_at": snapshot["fetched_at"],
+          "snapshot_sha256": snapshot_sha256, "created_at": iso(now), "mode": "HISTORICAL_BACKFILL_HUMAN_STARTED", "items": items}
+    save_state(work_dir, st)
+    return st
+
+
+def save_state(work_dir, st):
+    tmp = os.path.join(work_dir, STATE_FILE + ".tmp")
+    write_json(tmp, st)
+    os.replace(tmp, os.path.join(work_dir, STATE_FILE))  # atomic: an interruption never leaves a half-written state
+
+
+def select_batch(st, batch_size, retry_failed=False):
+    """IN_PROGRESS items first (resume), then PENDING (and FAILED when asked), oldest snapshot order. DONE and SKIPPED never."""
+    if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
+        raise BackfillError("batch size must be a positive integer")
+    order = {"IN_PROGRESS": 0, "PENDING": 1, "FAILED": 2}
+    ok = {"IN_PROGRESS", "PENDING"} | ({"FAILED"} if retry_failed else set())
+    keys = [k for k, i in st["items"].items() if i["status"] in ok]
+    keys.sort(key=lambda k: (order[st["items"][k]["status"]], k))
+    return keys[:batch_size]
+
+
+def _done_commits(st):
+    return {i["version"]: i["commit_sha"] for i in st["items"].values() if i["status"] == "DONE"}
+
+
+def metadata_candidate(v, item, repo):
+    """Facts only. No summary, no importance, no generated prose. Publication needs the contract check and human approval."""
+    return {"schema_version": "adp-backfill-candidate/v1", "kind": "METADATA_ONLY", "version": v["version"], "commit_sha": v["commit_sha"],
+            "published_at": v["published_at"], "published_at_source": v["published_at_source"], "classification": v["classification"],
+            "release_url": v["release_url"], "permalink": "https://github.com/%s/commit/%s" % (repo, v["commit_sha"]) if v["commit_sha"] else None,
+            "tier_reason": item["tier_reason"], "summary": None,
+            "publishable": False, "publication_contract_check": "NOT_EXECUTED", "human_approval": "NOT_GRANTED",
+            "requires_before_publication": ["publication contract check for METADATA_ONLY entries", "human approval (not set by this tool)"]}
+
+
+def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=False, prepare=None):
+    """Prepare up to `batch_size` items. Returns {"processed": [...], "skipped_duplicates": [...], "remaining": n}.
+    `prepare(item, snapshot_version, item_dir)` is an injectable hook that writes the per-version work item for the dual engine
+    (default: write work-item.json). Items are saved after every version, so an interruption loses at most the current one.
+    DONE items are never touched (duplicate-analysis prevention)."""
+    st = load_state(work_dir)
+    if st is None:
+        raise BackfillError("no state: run backfill-init first")
+    by_ver = {v["version"]: v for v in snapshot["versions"]}
+    prepare = prepare or default_prepare
+    clock = clock or (lambda: now)
+    done, out = _done_commits(st), {"processed": [], "skipped_duplicates": []}
+    for k in select_batch(st, batch_size, retry_failed):
+        it = st["items"][k]
+        v = by_ver.get(it["version"])
+        if v is None or v["commit_sha"] != it["commit_sha"] or input_hash(v, snapshot) != it["input_sha256"]:
+            it.update(status="FAILED", error="SNAPSHOT_MISMATCH: the snapshot no longer matches this item")
+            save_state(work_dir, st)
+            continue
+        if it["version"] in done and done[it["version"]] != it["commit_sha"]:
+            it.update(status="FAILED", error="COMMIT_MISMATCH: version already DONE at another commit")
+            save_state(work_dir, st)
+            continue
+        if it["version"] in done:
+            it.update(status="SKIPPED", error="DUPLICATE: already DONE for this version and commit")
+            out["skipped_duplicates"].append(k)
+            save_state(work_dir, st)
+            continue
+        t0 = clock()
+        it.update(status="IN_PROGRESS", attempts=it["attempts"] + 1, started_at=it["started_at"] or iso(t0), error=None)
+        save_state(work_dir, st)
+        try:
+            item_dir = os.path.join(work_dir, "items", _safe(it["version"]))
+            os.makedirs(item_dir, exist_ok=True)
+            if it["tier"] == "METADATA_ONLY":
+                cand = metadata_candidate(v, it, snapshot["repo"])
+                os.makedirs(os.path.join(work_dir, "candidates"), exist_ok=True)
+                write_json(os.path.join(work_dir, "candidates", _safe(it["version"]) + ".json"), cand)
+                it.update(status="DONE", candidate={"kind": "METADATA_ONLY", "publishable": False, "human_approval": "NOT_GRANTED"})
+                done[it["version"]] = it["commit_sha"]
+            else:
+                prepare(it, v, item_dir)
+                it.update(status="PREPARED")
+        except (OSError, ValueError) as e:
+            it.update(status="FAILED", error=str(e)[:200])
+        t1 = clock()
+        if it["status"] in ("DONE", "FAILED"):
+            it.update(finished_at=iso(t1), elapsed_seconds=int((t1 - t0).total_seconds()))
+        save_state(work_dir, st)
+        out["processed"].append(k)
+    out["remaining"] = sum(1 for i in st["items"].values() if i["status"] in ("PENDING", "IN_PROGRESS"))
+    return out
+
+
+def default_prepare(item, v, item_dir):
+    """Write the work item the operator hands to the dual engine: fixed commit, tier and input hash. No model call."""
+    write_json(os.path.join(item_dir, "work-item.json"), {
+        "schema_version": "adp-backfill-work-item/v1", "version": item["version"], "fixed_commit": item["commit_sha"],
+        "input_sha256": item["input_sha256"], "tier": item["tier"], "tier_reason": item["tier_reason"],
+        "section": v.get("section"), "next_steps": [
+            "analyze-prepare for this version pinned to fixed_commit (writes analysis-input/)", "dual-prepare, Agent A, Agent B, Integration, dual-ingest",
+            "backfill-complete with the --out directory of dual-ingest"],
+        "tier_depth": "full dual analysis with Change Coverage" if item["tier"] == "DETAILED" else "dual analysis, concise sections"})
+
+
+def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
+    """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
+    manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
+    `credits` is {"value": n, "source": "..."} only when a platform reported it; otherwise NOT_MEASURED."""
+    st = load_state(work_dir)
+    if st is None:
+        raise BackfillError("no state")
+    keys = [k for k, i in st["items"].items() if i["version"] == version and i["status"] in ("PREPARED", "FAILED")]
+    if len(keys) != 1:
+        raise BackfillError("version %s has no single PREPARED or FAILED item" % version)
+    it = st["items"][keys[0]]
+    problems = []
+    try:
+        man = DU.load_manifest(out_dir)
+        summ = read_json(os.path.join(out_dir, "ingest-summary.json"))
+        pins = [u for u in man["updates"].values() if u.get("target_version") in (version, version.lstrip("vV"))]
+        if len(pins) != 1:
+            problems.append("dual manifest has no single update for %s" % version)
+        else:
+            if pins[0].get("fixed_commit") != it["commit_sha"]:
+                problems.append("bundle commit %s differs from the fixed commit" % pins[0].get("fixed_commit"))
+            uid = next(u for u, x in man["updates"].items() if x is pins[0])
+            if uid not in summ.get("accepted", []):
+                problems.append("update %s not accepted by ingest" % uid)
+        if summ.get("gate_verdict") not in ("PASS", "REVIEW"):
+            problems.append("Quality Gate verdict %s" % summ.get("gate_verdict"))
+        if summ.get("failed_dual") or (summ.get("dual") or {}).get("refused"):
+            problems.append("dual engine refused an update")
+        if (summ.get("dual") or {}).get("model_called_by_python") is not False:
+            problems.append("dual summary missing")
+    except (DU.DualError, OSError, ValueError, KeyError) as e:
+        problems.append("dual result unreadable: %s" % str(e)[:80])
+    clock = clock or (lambda: now)
+    t1 = clock()
+    cr = dict(NOT_MEASURED)
+    if credits and credits.get("source"):
+        cr = {"status": "REPORTED", "value": credits.get("value"), "source": credits["source"]}
+    if problems:
+        it.update(status="FAILED", error="; ".join(problems)[:300])
+    else:
+        it.update(status="DONE", error=None, candidate={"kind": "ANALYZED", "out_dir": os.path.abspath(out_dir), "publishable": False,
+                                                        "publication_gate": "NOT_EXECUTED", "human_approval": "NOT_GRANTED"})
+    it.update(finished_at=iso(t1), credits=cr)
+    # elapsed since the item first started; the clock is the caller's wall time, not a platform measurement of agent time
+    it["elapsed_seconds"] = int((t1 - parse_iso(it["started_at"])).total_seconds()) if it.get("started_at") else None
+    save_state(work_dir, st)
+    return it
+
+
+def status_counts(st):
+    c = {s: 0 for s in STATUSES}
+    t = {x: 0 for x in TIERS}
+    for i in st["items"].values():
+        c[i["status"]] += 1
+        t[i["tier"]] += 1
+    return {"by_status": c, "by_tier": t, "total": len(st["items"])}
+
+
+def estimate(st):
+    """Effort and cost of a FULL backfill from version counts. All derived numbers are INFERENCE. Credits stay NOT_MEASURED unless
+    at least one completed item has platform-reported credits; then the mean per analyzed version is used (INFERENCE)."""
+    t = status_counts(st)["by_tier"]
+    analyzed = t["DETAILED"] + t["STANDARD"]
+    reported = [i["credits"]["value"] for i in st["items"].values()
+                if i["status"] == "DONE" and i["tier"] != "METADATA_ONLY" and i["credits"].get("status") == "REPORTED" and isinstance(i["credits"].get("value"), (int, float))]
+    secs = [i["elapsed_seconds"] for i in st["items"].values() if i["status"] == "DONE" and i["tier"] != "METADATA_ONLY" and isinstance(i.get("elapsed_seconds"), int)]
+    est = {"label": "INFERENCE", "versions_by_tier": t, "analyzed_versions": analyzed,
+           "agent_runs": analyzed * DUAL_RUNS_PER_ANALYZED_VERSION, "metadata_only_versions_without_analysis": t["METADATA_ONLY"],
+           "human_review_items": analyzed + t["METADATA_ONLY"]}
+    if reported:
+        mean = sum(reported) / len(reported)
+        est["credits"] = {"status": "INFERENCE", "basis": "mean of %d reported items" % len(reported), "mean_per_version": mean, "total": mean * analyzed}
+    else:
+        est["credits"] = {"status": "NOT_MEASURED", "total": None, "basis": "no platform-reported credits recorded"}
+    if secs:
+        m = sum(secs) / len(secs)
+        est["wall_seconds"] = {"status": "INFERENCE", "basis": "mean of %d completed items (operator wall time)" % len(secs), "mean_per_version": m, "total": m * analyzed}
+    else:
+        est["wall_seconds"] = {"status": "NOT_MEASURED", "total": None, "basis": "no completed analyzed item yet"}
+    return est
