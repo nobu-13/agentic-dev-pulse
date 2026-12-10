@@ -17,6 +17,8 @@ from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
 from . import dual as DU
+from . import coverage as COV
+from . import workspace as WS
 from . import pinning as PIN
 from . import pipeline as PL
 from . import publish_check as PC
@@ -26,6 +28,44 @@ from .package import load_package
 from .registry import Registry
 from .util import iso, read_json, sha256_bytes, utc_now, write_json
 from .registry import REGISTRY_PATH
+
+
+def _workspace_cmds(a):
+    try:
+        if a.cmd == "agent-check":
+            res = WS.check_output(a.workspace)
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0 if res["ok"] else 1
+        if a.cmd == "coverage-report":
+            out, bundle = read_json(a.output), read_json(a.bundle)
+            if "final_output" in out:
+                out = out["final_output"]
+            rep = COV.coverage_report(out, bundle)
+            if a.out:
+                write_json(a.out, rep)
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+            return 0
+        now = utc_now()
+        if a.cmd == "dual-workspace":
+            f = WS.prepare_agent_workspaces if a.stage == "agents" else WS.prepare_integration_workspace
+            print(json.dumps(f(a.out, a.root, now), indent=2))
+            return 0
+        print(json.dumps(WS.collect_output(a.out, a.root, a.role, _other_markers(a.out, a.role)), indent=2))
+        return 0
+    except (WS.WorkspaceError, DU.DualError, OSError, ValueError, KeyError) as e:
+        print("%s FAILED: %s" % (a.cmd, str(e)[:240]), file=sys.stderr)
+        return 1
+
+
+def _other_markers(out_dir, role):
+    """Run ids of the other roles (and, once registered, their output hashes): none of them may appear in an agent's input files."""
+    man = DU.load_manifest(out_dir)
+    marks = []
+    for r in DU.ROLES:
+        if r != role:
+            marks.append(man["runs"][r]["run_id"])
+            marks += [o["output_sha256"] for o in man["runs"][r].get("outputs", {}).values()]
+    return marks
 
 
 def main(argv=None):
@@ -137,6 +177,20 @@ def main(argv=None):
     sz.add_argument("--bundle", default=None, help="the matching analysis-input/<update_id>.json (CHANGELOG characters are read from it)")
     sz.add_argument("--changelog-chars", type=int, default=None, help="characters of the analyzed CHANGELOG section (instead of --bundle)")
     sz.add_argument("--out", default=None, help="also write the JSON report here")
+    dw = sub.add_parser("dual-workspace", help="dual-agent: build a separate working directory per role (agent-A, agent-B, or integration) outside --out")
+    dw.add_argument("--out", required=True)
+    dw.add_argument("--root", required=True, help="parent directory of the role directories; must be outside --out")
+    dw.add_argument("--stage", choices=("agents", "integration"), required=True)
+    ac = sub.add_parser("agent-check", help="validate the output in one role directory and print a short, sanitized error list and the coverage numbers")
+    ac.add_argument("--workspace", required=True)
+    dco = sub.add_parser("dual-collect", help="dual-agent: audit one role directory and copy its output into --out (then run dual-register-run)")
+    dco.add_argument("--out", required=True)
+    dco.add_argument("--root", required=True)
+    dco.add_argument("--role", required=True, choices=DU.ROLES)
+    cr = sub.add_parser("coverage-report", help="metric only: CHANGELOG unit coverage (numerator and denominator), NOT_ANALYZED and quote budget of an analysis output")
+    cr.add_argument("--output", required=True)
+    cr.add_argument("--bundle", required=True)
+    cr.add_argument("--out", default=None)
     pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
@@ -159,6 +213,8 @@ def main(argv=None):
         return _verify_refs(a)
     if a.cmd == "analysis-size":
         return _analysis_size(a)
+    if a.cmd in ("agent-check", "coverage-report", "dual-workspace", "dual-collect"):
+        return _workspace_cmds(a)
     if a.cmd == "publish-check":
         # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
         allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"

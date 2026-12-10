@@ -210,3 +210,41 @@ count is shown in the final record; it is a validator-feedback revision, not an 
 ## L. What the program checks in dual mode and what it does not
 
 Python checks hashes, run ids, existence of A, B and the integration, schema, quote and reference grounding, allowed sources, URLs, claim coverage, re-verification entries, new FACT reasons, contradictions, the checklist, and the final analysis. It does **not** check that A and B were separate runs, that the models differ, that the comparison is right, or that a FACT is true. A dual record keeps `fact_accuracy: UNCONFIRMED_PENDING_HUMAN_REVIEW`, and dual mode does not replace human review.
+
+## M. Coverage, quote budget and priority (dual-agent optimization, applies to A, B and Integration)
+
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Design: `docs/design/phase-1/dual-agent-optimization/`. The prompt version stays `agentic-analysis-prompt/v3`; the validator rules of sections A to H are unchanged. Nothing here loosens a rule.
+
+Why. In the first real dual run, A and B wrote no reference links. They used the 1,500-character quote budget on short quotes and then listed 13 and 42 CHANGELOG units as NOT_ANALYZED. Analysis coverage never needed quote budget: a verified reference link (section C) supports a claim, carries no quoted text and does not use the budget.
+
+Rules.
+
+1. **Quotes and coverage are separate.** The quote cap stays: 200 characters per quote, 1,500 per record. It limits how much upstream text you copy. It does not limit how many changes you analyze.
+2. **Reference links carry coverage.** For each CHANGELOG unit that matters, cite it with a reference link (`references` entry with `source`, `first_line`, `last_line`, `range_sha256`). `WORKSHEET.json` (in your working directory) lists ready ranges with their hashes under `reference_plan`, each inside one heading and at most 60 file lines. Use a range as it is or a narrower one. A claim cites the range through `evidence_refs`.
+3. **Use a short quote only where the exact wording matters** (a number, a code, a negation, an exception) and a range is too broad to show it.
+4. **Never write NOT_ANALYZED because of quote room.** A `change_coverage` reason that blames the quote budget, quote length or "no room" is rejected. Use `QUOTE_BUDGET` nowhere.
+5. **MINOR and NOT_ANALYZED mean different things.** MINOR: you read the unit and it does not matter to a user (internal, typo, wording, test only). Say why. NOT_ANALYZED: you did not analyze it. Say what you did not do and why. Do not use MINOR to hide an unanalyzed unit, and do not use NOT_ANALYZED for a unit you judged unimportant.
+6. **Important changes first, none dropped.** `WORKSHEET.json` marks each unit HIGH or NORMAL by a keyword heuristic (breaking, removed, now fails, exit code, default change, security, migration, AWS terms, heading). Do the HIGH units first. A HIGH unit that ends up MINOR or NOT_ANALYZED raises a review flag (`IMPORTANT_UNIT_MARKED_MINOR`, `IMPORTANT_UNIT_NOT_ANALYZED`) that reaches the Quality Gate as REVIEW. The heuristic can be wrong in both directions; your reading decides.
+7. **Do not grow the text to raise coverage.** Group units that say one thing into one claim with one reference. Do not add claims to look complete. The size guideline of section H stays an indicator only.
+8. **Check before you finish.** `python3 -m adp.cli agent-check --workspace DIR` prints a short error list and the coverage numbers (units cited out of units total, MINOR, NOT_ANALYZED, quote characters used).
+
+## N. Integration agent: merging and judging (dual-agent optimization)
+
+Addition to section K. All of section K stays.
+
+1. **Merge claims that mean the same.** When A and B state the same thing in different words, write one final claim. Do not keep both. Do not merge claims that differ in scope, condition, number, code or negation: those are PARTIAL_AGREEMENT and the final claim carries both parts.
+2. **Keep conditions and exceptions.** The final claim keeps every `only`, `unless`, `when`, `since`, exception and applicability condition of both inputs and the exact code, number and negation of the source. After a merge, read the merged claim against both inputs for a lost condition. `CONDITION_DROPPED` flags a lost condition word; the flag is a heuristic and misses paraphrases.
+3. **Material contradiction or wording difference.** A CONTRADICTION is a difference in meaning: a different condition, scope, number, code, direction or negation. A wording difference with the same meaning is an AGREEMENT. Decide against the official source lines. Do not label a real difference as wording to make the run look clean, and do not label wording as a contradiction. Use severity SEVERE only when the two readings lead a reader to different actions.
+4. **Exclude unsupported claims.** A claim the official lines do not support is UNSUPPORTED and dropped. A claim you can support only in part is rewritten to the supported part, with the rest as INFERENCE or UNKNOWN. Do not keep a claim because both agents wrote it.
+5. **ja and en.** Write ja and en as equal statements. The same code spans and numbers appear in both languages (`JA_EN_TOKEN_MISMATCH` flags a difference). Hedges, negations and conditions match.
+6. **Human judgment.** Do not hide an unresolved issue to shorten the review list, and do not weaken a rule. The program builds a **review queue** (`dual_analysis.integration_checks.review_queue` in the record) from the comparison, the new facts, the flags, the INFERENCE and UNKNOWN items and the unanalyzed units. It is ordered P1 (facts and conditions), P2 (coverage), P3 (wording, inference), P4 (form). The queue lists every item. A short queue does not show quality, and the queue is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups. Answer `SC11` and `SC12` of the checklist with YES only after you checked them.
+
+## O. Agent working directories (dual-agent optimization)
+
+Applies to A, B and Integration. The operator builds one directory per role with `dual-workspace`. Your `ROLE_BRIEF.md` lists the files you may use.
+
+- **You receive** the input bundle (Integration: the integration input, which holds both outputs), this instruction file, the schema and a worksheet derived from the bundle. **You do not receive** the other agent's output (A and B), earlier analyses of the same version, r2 results, published data or evidence.
+- **Technically enforced** by the operator's tooling: separate directories, only those files, an audit before the output is copied to the shared directory, and a sanitized error list from `agent-check`.
+- **Instruction only** (the platform does not stop you): do not list `/tmp` or other directories; do not open sibling directories, the repository source, the validator or engine source; do not read environment variables or credentials; **never open a file that looks like a credential** (for example `access_token`), even to investigate; do not read another role's files. If you see such content by accident, stop, do not use it, and say so in your final reply.
+- The validator output of `agent-check` is all you need. Reading validator source is not needed and is not allowed.
+- Full isolation is not claimed. All roles share one machine, one file system and one OS user. Independence stays process-level and is attested by the operator.

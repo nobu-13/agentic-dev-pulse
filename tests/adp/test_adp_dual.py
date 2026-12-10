@@ -559,7 +559,7 @@ def test_final_output_with_ungrounded_evidence_rejected(tmp_path):
 
 def test_checklist_and_ja_en_consistency_enforced(tmp_path):
     f = Flow(tmp_path).agents().integrate(mutate=lambda i: i["semantic_checklist"].pop())
-    assert "SC10 is not answered" in errs_of(f)
+    assert "SC12 is not answered" in errs_of(f)
     f2 = Flow(tmp_path / "n").agents().integrate(mutate=lambda i: i["semantic_checklist"][0].update(answer="NO"))
     assert "SC1 answered NO" in errs_of(f2)
     f3 = Flow(tmp_path / "j").agents().integrate(

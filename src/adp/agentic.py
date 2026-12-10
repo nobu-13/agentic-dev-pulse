@@ -14,6 +14,7 @@ import re
 from . import adapters as A
 from . import analysis as AN
 from . import collection as C
+from . import coverage as COV
 from . import delivery as D
 from . import delivery_run as DR
 from . import division as DV
@@ -647,6 +648,9 @@ def _check_change_coverage(out, bundle, idx, refmeta):
         rs = e.get("reason") or {}
         if not ((rs.get("ja") or "").strip() and (rs.get("en") or "").strip()):
             errs.append("%s: reason (ja and en) is required" % where)
+        if COV.budget_excuse(rs):
+            errs.append("%s: the reason blames the quote budget or quote length. That is not a reason: cite the lines with a reference link "
+                        "(no quote needed) or say why the change does not matter (MINOR) or what was not read (NOT_ANALYZED)" % where)
         for u in e.get("unit_ids") or []:
             if u not in units:
                 errs.append("%s: unknown unit %s" % (where, str(u)[:20]))
@@ -688,6 +692,8 @@ def quality_flags(out, bundle):
                                   "detail": "cited source line has condition words (%s) but no applicability item cites the same unit" %
                                             ",".join(Q.condition_words(text)[:3])})
                     break
+    if bundle.get("prompt_version") == PROMPT_VERSION and _units_of(bundle):
+        flags += COV.important_unit_flags(out, bundle, covered_units(out, idx, refmeta))
     qs = out.get("quick_summary") or []
     for i, q in enumerate(qs):
         for code, d in Q.parity_flags(q["text"], q["kind"]):

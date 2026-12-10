@@ -1,0 +1,286 @@
+"""Dual-agent optimization: coverage helpers, integration checks, per-role workspaces. Uses the committed WP5 evidence as real data."""
+import copy
+import json
+import os
+import shutil
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+from adp import agentic as AG  # noqa: E402
+from adp import coverage as COV  # noqa: E402
+from adp import dual as DU  # noqa: E402
+from adp import integration_checks as IC  # noqa: E402
+from adp import workspace as WS  # noqa: E402
+from adp.util import utc_now  # noqa: E402
+
+REPO = os.path.join(os.path.dirname(__file__), "..", "..")
+WP5 = os.path.join(REPO, "docs", "evidence", "phase-1", "dual-agent", "wp5")
+UID = "aidlc-release-v2.11.5"
+
+
+def load(*parts):
+    with open(os.path.join(WP5, *parts), encoding="utf-8") as f:
+        return json.load(f)
+
+
+@pytest.fixture
+def bundle():
+    return load("analysis-input", UID + ".json")
+
+
+# ------------------------------------------------------------------------------------------------ WP1 coverage
+
+def test_unit_table_covers_every_item_unit_and_marks_priority(bundle):
+    rows = COV.unit_table(bundle)
+    assert len(rows) == 64 and {r["priority"] for r in rows} == {"HIGH", "NORMAL"}
+    assert all(r["priority_reasons"] for r in rows if r["priority"] == "HIGH")
+
+
+def test_priority_is_keyword_based_and_never_marks_plain_text_high():
+    assert COV.unit_priority("The doctor now fails with exit code 2 when the file is missing")[0] == "HIGH"
+    assert COV.unit_priority("Fixed a typo in the guide page")[0] == "NORMAL"
+    assert COV.unit_priority("Small wording change", heading="Breaking changes")[0] == "HIGH"
+
+
+def test_reference_plan_covers_all_units_and_hashes_match_the_validator(bundle):
+    plan = COV.reference_plan(bundle)
+    assert sorted(u for p in plan for u in p["unit_ids"]) == sorted(r["unit_id"] for r in COV.unit_table(bundle))
+    assert all(p["last_line"] - p["first_line"] + 1 <= 60 for p in plan)
+    # a reference built from the plan passes the validator's own reference check
+    p = plan[0]
+    out = {"evidence": [], "references": [{"ref_id": "r1", "source": "changelog", "first_line": p["first_line"], "last_line": p["last_line"],
+                           "range_sha256": p["range_sha256"]}], "fields": {"specific_changes": [{"evidence_refs": ["r1"]}]}}
+    errs, texts, meta = AG._check_references(out, bundle, True)
+    assert errs == [] and sorted(meta["r1"]["unit_ids"]) == sorted(p["unit_ids"])
+
+
+def test_reference_plan_respects_a_smaller_span(bundle):
+    plan = COV.reference_plan(bundle, max_span=5)
+    assert all(p["last_line"] - p["first_line"] + 1 <= 5 for p in plan)
+    assert sorted(u for p in plan for u in p["unit_ids"]) == sorted(r["unit_id"] for r in COV.unit_table(bundle))
+
+
+def test_coverage_report_reproduces_wp5_numbers(bundle):
+    final = load("dual-final", UID + ".json")
+    rep = COV.coverage_report(final, bundle)
+    assert rep["units_total"] == 64 and rep["analysis_coverage"] == {"numerator": 45, "denominator": 64}
+    assert rep["minor"] == 6 and rep["not_analyzed"] == 13 and rep["unmapped"] == 0
+    assert rep["disposition_coverage"]["numerator"] == 51
+    assert rep["quote_chars"] <= rep["quote_budget_chars"] == 1500
+
+
+def test_budget_excuse_in_a_coverage_reason_is_refused(bundle):
+    final = copy.deepcopy(load("dual-final", UID + ".json"))
+    final["change_coverage"][1]["reason"] = {"ja": "引用の上限のため分析していません。", "en": "Not analyzed because the quote budget is used up."}
+    errs = AG._check_change_coverage(final, bundle, AG.evidence_index(bundle), AG._check_references(final, bundle, True)[2])
+    assert any("blames the quote budget" in e for e in errs)
+
+
+@pytest.mark.parametrize("en", ["No room left in the quote budget.", "Evidence limit reached, so not analyzed.", "Skipped: not enough space for quotes."])
+def test_budget_excuse_variants(en):
+    assert COV.budget_excuse({"ja": "未分析", "en": en})
+
+
+def test_legitimate_reasons_are_not_budget_excuses():
+    assert not COV.budget_excuse({"ja": "文言のみの変更です。", "en": "Wording change only. No behavior changes."})
+    assert not COV.budget_excuse({"ja": "未読", "en": "The related document was not read."})
+
+
+def test_important_units_not_analyzed_raise_non_blocking_flags(bundle):
+    final = load("dual-final", UID + ".json")
+    codes = {f["code"] for f in COV.important_unit_flags(final, bundle)}
+    assert codes == {"IMPORTANT_UNIT_NOT_ANALYZED", "IMPORTANT_UNIT_MARKED_MINOR"}
+    flags = AG.quality_flags(final, bundle)
+    assert "IMPORTANT_UNIT_NOT_ANALYZED" in {f["code"] for f in flags}
+
+
+def test_quote_budget_cap_is_unchanged():
+    assert AG.RECORD_QUOTE_BUDGET == 1500
+
+
+# ------------------------------------------------------------------------------------------------ WP2 integration checks
+
+def _parts():
+    integ = load("integration-output", UID + ".json")
+    return integ, load("analysis-output-a", UID + ".json"), load("analysis-output-b", UID + ".json"), load("analysis-input", UID + ".json")
+
+
+def test_review_queue_lists_every_unresolved_item_and_hides_none():
+    integ, a, b, bundle = _parts()
+    res = IC.build_checks(integ, a, b, integ["final_output"], bundle)
+    q = res["review_queue"]
+    assert q["counts"]["total"] == len(q["items"]) and q["counts"]["entries_before_grouping"] >= len(q["items"])
+    refs = {i["ref"] for i in q["items"]}
+    tf = IC.claim_texts(integ["final_output"])
+    # every INFERENCE and UNKNOWN final item is in the queue
+    assert {c for c, t in tf.items() if t["kind"] in ("INFERENCE", "UNKNOWN")} <= refs
+    # P1 items are first
+    prios = [i["priority"] for i in q["items"]]
+    assert prios == sorted(prios)
+    assert any(i["code"] == "UNSUPPORTED_DROPPED" for i in [{"code": c} for it in q["items"] for c in it["codes"]])
+
+
+def test_queue_shows_unresolved_issue_even_when_minor():
+    integ, a, b, bundle = _parts()
+    integ = copy.deepcopy(integ)
+    e = integ["comparison"][0]
+    e.update(classification="CONTRADICTION", severity="MINOR")
+    res = IC.build_checks(integ, a, b, integ["final_output"], bundle)
+    assert any(e["comparison_id"] == i["ref"] and "CONTRADICTION_MINOR" in i["codes"] for i in res["review_queue"]["items"])
+
+
+def test_condition_dropped_flag_when_merge_loses_a_condition_word():
+    integ, a, b, bundle = _parts()
+    integ, a, b = copy.deepcopy(integ), copy.deepcopy(a), copy.deepcopy(b)
+    fin = integ["final_output"]
+    e = next(x for x in integ["comparison"] if x["a_claims"] and x["final_claim_ids"] and x["resolution"]["status"] == "RESOLVED")
+    f, n = e["final_claim_ids"][0].rsplit("-", 1)
+    fin["fields"][f.replace("-", "_")][int(n) - 1]["text"]["en"] = "The setting changes."
+    for c in e["a_claims"]:
+        fa, na = c.rsplit("-", 1)
+        a["fields"][fa.replace("-", "_")][int(na) - 1]["text"]["en"] = "The setting changes only when the flag is set unless disabled."
+    flags = IC.integration_flags(integ, a, b, fin)
+    assert any(x["code"] == "CONDITION_DROPPED" and x["where"] == e["comparison_id"] for x in flags)
+
+
+def test_agreement_with_different_code_tokens_is_flagged():
+    integ, a, b, bundle = _parts()
+    integ, a, b = copy.deepcopy(integ), copy.deepcopy(a), copy.deepcopy(b)
+    e = next(x for x in integ["comparison"] if x["classification"] == "AGREEMENT")
+    fa, na = e["a_claims"][0].rsplit("-", 1)
+    fb, nb = e["b_claims"][0].rsplit("-", 1)
+    a["fields"][fa.replace("-", "_")][int(na) - 1]["text"]["en"] = "The tool exits with code `2`."
+    b["fields"][fb.replace("-", "_")][int(nb) - 1]["text"]["en"] = "The tool exits with code `3`."
+    flags = IC.integration_flags(integ, a, b, integ["final_output"])
+    assert any(x["code"] == "AGREEMENT_DETAIL_MISMATCH" and x["where"] == e["comparison_id"] for x in flags)
+
+
+def test_duplicate_final_claims_flagged():
+    integ, a, b, bundle = _parts()
+    integ = copy.deepcopy(integ)
+    items = integ["final_output"]["fields"]["specific_changes"]
+    dup = copy.deepcopy(items[0])
+    items.append(dup)
+    flags = IC.integration_flags(integ, a, b, integ["final_output"])
+    assert any(x["code"] == "DUPLICATE_FINAL_CLAIMS" for x in flags)
+
+
+def test_ja_en_token_mismatch_flagged():
+    integ, a, b, bundle = _parts()
+    integ = copy.deepcopy(integ)
+    it = integ["final_output"]["fields"]["specific_changes"][0]
+    it["text"]["en"] += " See `aidlc doctor`."
+    flags = IC.integration_flags(integ, a, b, integ["final_output"])
+    assert any(x["code"] == "JA_EN_TOKEN_MISMATCH" and x["where"] == "specific-changes-1" for x in flags)
+
+
+def test_checklist_has_merge_and_contradiction_items():
+    ids = [c["item_id"] for c in DU.SEMANTIC_CHECKLIST]
+    assert ids[-2:] == ["SC11", "SC12"]
+    assert any("merged" in r or "Merge" in r for r in DU.REQUIREMENTS)
+
+
+def test_old_integration_input_with_ten_items_still_validates_its_checklist():
+    inp = {"semantic_checklist": DU.SEMANTIC_CHECKLIST[:10]}
+    integ = {"semantic_checklist": [{"item_id": c["item_id"], "answer": "YES"} for c in DU.SEMANTIC_CHECKLIST[:10]]}
+    assert DU._check_checklist(integ, inp) == []
+    assert DU._check_checklist(integ) != []
+
+
+# ------------------------------------------------------------------------------------------------ WP3 workspaces
+
+@pytest.fixture
+def run(tmp_path):
+    out = tmp_path / "out"
+    (out / "analysis-input").mkdir(parents=True)
+    shutil.copy(os.path.join(WP5, "analysis-input", UID + ".json"), out / "analysis-input" / (UID + ".json"))
+    DU.dual_prepare(str(out), utc_now(), "dual-test0001")
+    return str(out), str(tmp_path / "ws")
+
+
+def test_workspaces_hold_only_the_bundle_and_instructions(run):
+    out, root = run
+    s = WS.prepare_agent_workspaces(out, root, utc_now())
+    for role in ("A", "B"):
+        files = s["roles"][role]["files"]
+        assert set(files) == {"INSTRUCTIONS.md", "agentic-analysis.schema.json", "input/%s.json" % UID, "worksheet/%s.json" % UID}
+        assert WS.audit_workspace(os.path.join(root, WS.ROLE_DIRS[role])) == []
+    a_dir, b_dir = (os.path.join(root, WS.ROLE_DIRS[r]) for r in ("A", "B"))
+    assert a_dir != b_dir and not os.path.exists(os.path.join(a_dir, "analysis-output-b"))
+    man = DU.load_manifest(out)
+    assert man["runs"]["B"]["run_id"] not in open(os.path.join(a_dir, "ROLE_BRIEF.md")).read()
+
+
+def test_workspace_root_inside_out_is_refused(run):
+    out, _ = run
+    with pytest.raises(WS.WorkspaceError):
+        WS.prepare_agent_workspaces(out, os.path.join(out, "ws"), utc_now())
+
+
+def test_workspace_is_built_once(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    with pytest.raises(WS.WorkspaceError):
+        WS.prepare_agent_workspaces(out, root, utc_now())
+
+
+def test_audit_detects_foreign_file_changed_input_and_other_role_marker(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    man = DU.load_manifest(out)
+    marker = man["runs"]["B"]["run_id"]
+    assert WS.audit_workspace(a_dir, [marker]) == []
+    with open(os.path.join(a_dir, "notes-from-b.json"), "w") as f:
+        f.write("{}")
+    assert any("unknown file" in p for p in WS.audit_workspace(a_dir))
+    os.remove(os.path.join(a_dir, "notes-from-b.json"))
+    p = os.path.join(a_dir, "input", UID + ".json")
+    txt = open(p).read()
+    open(p, "w").write(txt.replace("AI-DLC", "AI-DLX", 1))
+    assert any("changed after" in x for x in WS.audit_workspace(a_dir))
+    open(p, "w").write(txt + " " + marker)
+    assert any("marker of another role" in x for x in WS.audit_workspace(a_dir, [marker]))
+
+
+def test_check_output_is_sanitized_and_bounded(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    res = WS.check_output(a_dir)
+    assert res["ok"] is False and "missing" in res["updates"][UID]["errors"][0]
+    bad = load("analysis-output-a", UID + ".json")
+    bad["fields"]["specific_changes"][0]["evidence_refs"] = ["nope"]
+    json.dump(bad, open(os.path.join(a_dir, "output", UID + ".json"), "w"))
+    res = WS.check_output(a_dir)
+    errs = res["updates"][UID]["errors"]
+    assert res["ok"] is False and 0 < len(errs) <= WS.MAX_ERRORS + 1
+    assert all(len(e) <= WS.MAX_ERROR_CHARS and "/projects" not in e and "src/adp" not in e for e in errs)
+    # the validator feedback for A never contains the other role's run id
+    assert DU.load_manifest(out)["runs"]["B"]["run_id"] not in json.dumps(res)
+
+
+def test_collect_copies_only_after_audit(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    with pytest.raises(WS.WorkspaceError):
+        WS.collect_output(out, root, "A")  # no output yet
+    shutil.copy(os.path.join(WP5, "analysis-output-a", UID + ".json"), os.path.join(a_dir, "output", UID + ".json"))
+    res = WS.collect_output(out, root, "A")
+    assert res["copied"] == [UID] and os.path.isfile(os.path.join(out, "analysis-output-a", UID + ".json"))
+    assert not os.listdir(os.path.join(out, "analysis-output-b"))
+    open(os.path.join(a_dir, "extra.txt"), "w").write("x")
+    with pytest.raises(WS.WorkspaceError):
+        WS.collect_output(out, root, "A")
+
+
+def test_brief_separates_enforced_from_instruction_only(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    brief = open(os.path.join(root, "agent-A", "ROLE_BRIEF.md")).read()
+    assert "Enforced by the operator's tooling" in brief and "Instruction only" in brief
+    assert "access_token" in brief and "/tmp" in brief
+    assert "full isolation" not in brief.lower() or "not" in brief.lower()
