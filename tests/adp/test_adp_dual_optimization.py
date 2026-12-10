@@ -325,3 +325,17 @@ def test_backfill_init_stores_the_section_hash():
     by = {i["version"]: i for i in st["items"].values()}
     assert by["v2.11.5"]["section_sha256"] == next(x for x in snap["versions"] if x["version"] == "v2.11.5")["section"]["section_sha256"]
     assert by["v0.1.0"]["section_sha256"] is None
+
+
+def test_backfill_init_never_overwrites_an_existing_state(tmp_path):
+    """Found in the pilot: a second backfill-init reset DONE items to PENDING (duplicate analysis)."""
+    from adp import backfill as BF
+    snap = json.load(open(os.path.join(REPO, "docs", "evidence", "phase-1", "dual-agent", "inventory", "aidlc-inventory-snapshot.json")))
+    wd = str(tmp_path / "bf")
+    st = BF.init_state(wd, snap, utc_now(), "x" * 64, ["v2.11.5"])
+    k = next(iter(st["items"]))
+    st["items"][k]["status"] = "DONE"
+    BF.save_state(wd, st)
+    with pytest.raises(BF.BackfillError):
+        BF.init_state(wd, snap, utc_now(), "x" * 64, ["v2.11.5"])
+    assert BF.load_state(wd)["items"][k]["status"] == "DONE"

@@ -85,6 +85,11 @@ def init_state(work_dir, snapshot, now, snapshot_sha256, versions=None):
     """Create the state from a COMPLETE snapshot. An INCOMPLETE snapshot is refused: the target list would be unreliable."""
     if snapshot.get("status") != "COMPLETE":
         raise BackfillError("snapshot status is %s: a historical backfill needs a COMPLETE inventory snapshot" % snapshot.get("status"))
+    if os.path.isfile(os.path.join(work_dir, STATE_FILE)):
+        # Found in the WP4 pilot: a second backfill-init over an existing state replaced every DONE item with PENDING, so the same
+        # versions would have been analyzed again. An existing state is never overwritten; use a new work directory.
+        raise BackfillError("%s already exists in %s: a backfill state is never overwritten (DONE items would be lost); use a new --work-dir"
+                            % (STATE_FILE, work_dir))
     want = set(versions) if versions else None
     items = {}
     for v in snapshot["versions"]:
