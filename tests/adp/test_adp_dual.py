@@ -323,6 +323,91 @@ def test_same_session_ref_is_not_two_runs(tmp_path):
     assert "share one session_ref" in errs_of(f)
 
 
+# ------------------------------------------------------------------------------------------------ validator-feedback revision
+
+def _revised_a(f, text="Revised after validator feedback, with other words."):
+    a = read_json(os.path.join(f.out, "analysis-output-a", f.uid + ".json"))
+    a["summary"]["en"] = text
+    _write(f.out, "A", f.uid, a)
+    return a
+
+
+def test_revision_is_accepted_and_history_is_appended(tmp_path):
+    f = Flow(tmp_path).agents()
+    old = f.manifest()["runs"]["A"]
+    old_hash = old["outputs"][f.uid]["output_sha256"]
+    _revised_a(f)
+    DU.register_run(f.out, "A", "COMPLETED", NOW, "session-a-rev", revision=True, reason="validator feedback")
+    run = f.manifest()["runs"]["A"]
+    assert run["session_ref"] == "session-a-rev"
+    assert run["outputs"][f.uid]["output_sha256"] != old_hash
+    assert len(run["revisions"]) == 1
+    rev = run["revisions"][0]
+    assert rev["previous"]["session_ref"] == "session-a" and rev["previous"]["outputs"][f.uid]["output_sha256"] == old_hash
+    assert rev["previous"]["registered_at"] == old["registered_at"] and rev["reason"] == "validator feedback"
+    _revised_a(f, "A second revision with yet other words in it.")
+    DU.register_run(f.out, "A", "COMPLETED", NOW, "session-a-rev2", revision=True, reason="again")
+    run = f.manifest()["runs"]["A"]
+    assert [r["previous"]["session_ref"] for r in run["revisions"]] == ["session-a", "session-a-rev"]
+    assert f.prepare_integration()["result"] == "READY"
+    f.a = read_json(os.path.join(f.out, "analysis-output-a", f.uid + ".json"))
+    f.integrate()
+    res, errs = f.verify()
+    assert not errs and res["dual"]["revisions"] == {"A": 2, "B": 0, "INTEGRATION": 0}
+
+
+def test_reregistration_without_revision_flag_is_refused(tmp_path):
+    f = Flow(tmp_path).agents()
+    with pytest.raises(DU.DualError, match="already registered"):
+        DU.register_run(f.out, "A", "COMPLETED", NOW, "session-a-rev")
+    _revised_a(f)
+    assert "changed after the run was registered" in errs_of(f)
+
+
+def test_revision_is_refused_after_integration_input_exists(tmp_path):
+    f = full(tmp_path)
+    _revised_a(f)
+    with pytest.raises(DU.DualError, match="integration input already exists"):
+        DU.register_run(f.out, "A", "COMPLETED", NOW, "session-a-rev", revision=True, reason="late")
+    assert "revisions" not in f.manifest()["runs"]["A"]
+
+
+def test_revision_needs_a_distinct_label_and_a_reason(tmp_path):
+    f = Flow(tmp_path).agents()
+    _revised_a(f)
+    for ref in ("session-a", "session-b", "", None):
+        with pytest.raises(DU.DualError, match="session.ref"):
+            DU.register_run(f.out, "A", "COMPLETED", NOW, ref, revision=True, reason="x")
+    with pytest.raises(DU.DualError, match="reason"):
+        DU.register_run(f.out, "A", "COMPLETED", NOW, "new-ref", revision=True, reason=" ")
+    assert "revisions" not in f.manifest()["runs"]["A"]
+
+
+def test_revision_must_keep_input_hash_and_run_block(tmp_path):
+    f = Flow(tmp_path).agents()
+    a = _revised_a(f)
+    a["input_sha256"] = "0" * 64
+    _write(f.out, "A", f.uid, a)
+    with pytest.raises(DU.DualError, match="input_sha256"):
+        DU.register_run(f.out, "A", "COMPLETED", NOW, "new-ref", revision=True, reason="x")
+    a["input_sha256"] = f.manifest()["updates"][f.uid]["input_sha256"]
+    a["run"] = {"run_id": "other", "role": "A"}
+    _write(f.out, "A", f.uid, a)
+    with pytest.raises(DU.DualError, match="output.run"):
+        DU.register_run(f.out, "A", "COMPLETED", NOW, "new-ref", revision=True, reason="x")
+
+
+def test_copy_of_b_is_still_rejected_after_a_revision(tmp_path):
+    f = Flow(tmp_path).agents()
+    b = read_json(os.path.join(f.out, "analysis-output-b", f.uid + ".json"))
+    a = copy.deepcopy(b)
+    a["run"] = {"run_id": f.man["runs"]["A"]["run_id"], "role": "A"}
+    _write(f.out, "A", f.uid, a)
+    DU.register_run(f.out, "A", "COMPLETED", NOW, "session-a-rev", revision=True, reason="x")
+    assert "identical" in errs_of(f)
+    assert f.prepare_integration()["result"] == "REFUSED"
+
+
 # ------------------------------------------------------------------------------------------------ abnormal cases: integration
 
 def test_integration_result_missing(tmp_path):

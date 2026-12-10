@@ -75,6 +75,20 @@ Commands (all local, no model, no network except `dual-ingest` reading the remot
 
 The vote wording check and the new-FACT detection are heuristics. The schema enums (method and basis values) are the structural rule.
 
+## Validator-feedback revision
+
+An agent output can fail a deterministic check (for example source labels or wording rules) after the run was registered. The same
+agent may then fix its own output and be re-registered with `dual-register-run --role A|B|INTEGRATION --status COMPLETED --revision
+--reason TEXT --session-ref REF`. Rules:
+
+- Only a COMPLETED run can be revised. Without `--revision`, re-registration is still refused.
+- A or B: refused once any `integration-input/*.json` exists. INTEGRATION: refused once the final output was ingested (`ingest-summary.json` or `dual-final/*.json` exists).
+- The previous registration (session_ref, registered_at, output hashes) is appended to `runs.<role>.revisions` and never overwritten.
+- The new session_ref must be non-empty and differ from every earlier label of that run and from the labels of the other roles.
+- The revised outputs must keep the update's `input_sha256` and the run block (role, run_id), and A and B outputs must pass `check_agent_output` again.
+- A copy of the other agent's output is still rejected at integration-prepare and ingest.
+- The final record's `dual_analysis.revisions` and the delivery guard summary carry the revision count per run. This is a validator-feedback revision by the same agent, not an independent re-analysis.
+
 ## What cannot be guaranteed
 
 | Item | Why | What the project does |

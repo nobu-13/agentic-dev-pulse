@@ -83,6 +83,8 @@ def main(argv=None):
     dr.add_argument("--status", required=True, choices=("COMPLETED", "FAILED"))
     dr.add_argument("--session-ref", default=None, help="opaque label of the separate run or session (an operator attestation, not verified by Python)")
     dr.add_argument("--failure", default=None, help="required with --status FAILED")
+    dr.add_argument("--revision", action="store_true", help="re-register a COMPLETED run after validator feedback on its own output (append-only audit trail; needs --reason and a new --session-ref)")
+    dr.add_argument("--reason", default=None, help="required with --revision")
     di = sub.add_parser("dual-integration-prepare", help="dual-agent: build integration-input/<update_id>.json once A and B are complete and valid")
     di.add_argument("--out", required=True)
     dg = sub.add_parser("dual-ingest", help="dual-agent: verify A, B and the integration, then validate, Gate, dry run and preview the final analysis")
@@ -412,7 +414,7 @@ def _dual_local(a, now):
             print("dual-prepare dual_run_id=%s updates=%d" % (m["dual_run_id"], len(m["updates"])))
             return 0
         if a.cmd == "dual-register-run":
-            m = DU.register_run(a.out, a.role, a.status, now, a.session_ref, a.failure)
+            m = DU.register_run(a.out, a.role, a.status, now, a.session_ref, a.failure, a.revision, a.reason)
             print("dual-register-run run_id=%s status=%s" % (m["runs"][a.role]["run_id"], a.status))
             return 0
         s = DU.dual_integration_prepare(a.out, now)

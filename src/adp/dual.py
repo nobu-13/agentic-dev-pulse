@@ -155,7 +155,81 @@ def dual_prepare(out_dir, now, dual_run_id=None):
     return man
 
 
-def register_run(out_dir, role, status, now, session_ref=None, failure=None):
+def _labels(man, role=None):
+    """Session labels in use: current and revised, for one role or for every role except the given one."""
+    out = set()
+    for r, run in man["runs"].items():
+        if role is not None and r != role:
+            continue
+        for x in [run.get("session_ref")] + [v.get("session_ref") for v in run.get("revisions", [])]:
+            if x:
+                out.add(x)
+    return out
+
+
+def _revise_run(out_dir, role, man, now, session_ref, reason):
+    """Re-register a COMPLETED run after a deterministic validator pass found errors in its own output (validator-feedback
+    revision, not an independent re-analysis). The previous registration is appended to run["revisions"] and never overwritten."""
+    run = man["runs"][role]
+    if run["status"] != "COMPLETED":
+        raise DualError("revision needs a COMPLETED run; run %s is %s" % (run["run_id"], run["status"]))
+    if not (reason or "").strip():
+        raise DualError("--revision needs a non-empty --reason")
+    ref = (session_ref or "").strip()
+    if not ref:
+        raise DualError("--revision needs a non-empty --session-ref")
+    if ref in _labels(man, role):
+        raise DualError("the revision session_ref must differ from every earlier label of run %s" % role)
+    if ref in _labels(man) - _labels(man, role) or any(ref == o.get("session_ref") for r, o in man["runs"].items() if r != role):
+        raise DualError("the revision session_ref must differ from the labels of the other roles")
+    if role == "INTEGRATION":
+        if os.path.isfile(os.path.join(out_dir, "ingest-summary.json")) or os.path.isdir(os.path.join(out_dir, FINAL_DIR)) and any(
+                f.endswith(".json") for f in os.listdir(os.path.join(out_dir, FINAL_DIR))):
+            raise DualError("the integration output was already ingested; revision is refused")
+    else:
+        d = os.path.join(out_dir, "integration-input")
+        if os.path.isdir(d) and any(f.endswith(".json") for f in os.listdir(d)):
+            raise DualError("integration input already exists; revision of %s is refused" % role)
+    outs = {}
+    for uid, upd in man["updates"].items():
+        p = os.path.join(_dir(out_dir, role), uid + ".json")
+        if not os.path.isfile(p):
+            if uid in run["outputs"]:
+                raise DualError("%s: output file of a registered run is missing" % uid)
+            continue
+        obj, err = _read(p)
+        if err:
+            raise DualError("%s: %s" % (uid, err))
+        top = obj.get("final_output") if role == "INTEGRATION" else obj
+        top = top if isinstance(top, dict) else {}
+        r = top.get("run")
+        if top.get("input_sha256") != upd["input_sha256"]:
+            raise DualError("%s: revised output does not carry the input_sha256 of the update" % uid)
+        if not isinstance(r, dict) or r.get("role") != role or r.get("run_id") != run["run_id"]:
+            raise DualError("%s: revised output.run must keep role %s and run_id %s" % (uid, role, run["run_id"]))
+        model = (top.get("model") or {}).get("name") if isinstance(top.get("model"), dict) else None
+        outs[uid] = {"output_sha256": output_sha256(obj), "model_name": model or "UNKNOWN"}
+    if set(outs) != set(run["outputs"]):
+        raise DualError("the revised run must cover the same updates as the registered run")
+    if role != "INTEGRATION":
+        trial = copy.deepcopy(man)
+        trial["runs"][role]["outputs"] = outs
+        bundles = _bundles(out_dir)
+        for uid in outs:
+            obj, _ = _read(os.path.join(_dir(out_dir, role), uid + ".json"))
+            errs = check_agent_output(obj, bundles[uid], role, trial, uid)
+            if errs:
+                raise DualError("revised output is still invalid: " + "; ".join(errs[:5]))
+    run.setdefault("revisions", []).append({"revision": len(run.get("revisions", [])) + 1, "reason": reason.strip()[:300],
+                                            "previous": {"session_ref": run["session_ref"], "registered_at": run["registered_at"],
+                                                         "outputs": copy.deepcopy(run["outputs"])},
+                                            "session_ref": ref, "revised_at": iso(now), "kind": "VALIDATOR_FEEDBACK_REVISION"})
+    run.update(session_ref=ref, registered_at=iso(now), outputs=outs)
+    write_json(os.path.join(out_dir, MANIFEST_FILE), man)
+    return man
+
+
+def register_run(out_dir, role, status, now, session_ref=None, failure=None, revision=False, reason=None):
     """Record that a run finished (COMPLETED) or failed (FAILED) and freeze the hashes of what it wrote.
     The session_ref is an opaque label from the operator (for example a platform run or session id). Python cannot check it.
     The model name is read from the output itself (UNKNOWN when the agent wrote UNKNOWN). Nothing is guessed."""
@@ -163,6 +237,10 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None):
         raise DualError("role must be one of %s and status COMPLETED or FAILED" % ", ".join(ROLES))
     man = load_manifest(out_dir)
     run = man["runs"][role]
+    if revision:
+        if status != "COMPLETED":
+            raise DualError("--revision is only valid with --status COMPLETED")
+        return _revise_run(out_dir, role, man, now, session_ref, reason)
     if run["status"] != "PLANNED":
         raise DualError("run %s is already registered as %s" % (run["run_id"], run["status"]))
     if role == "INTEGRATION" and not all(man["runs"][r]["status"] == "COMPLETED" for r in ("A", "B")):
@@ -607,6 +685,8 @@ def verify_dual(out_dir, uid, bundle, man):
             "agents": {r: {"run_id": man["runs"][r]["run_id"], "output_sha256": man["runs"][r]["outputs"][uid]["output_sha256"],
                            "model_name": man["runs"][r]["outputs"][uid]["model_name"]} for r in ROLES},
             "integration_input_sha256": integ["integration_input_sha256"], "comparison_counts": counts,
+            "revisions": {r: len(man["runs"][r].get("revisions", [])) for r in ROLES},
+            "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
             "unresolved_non_severe": pending, "new_fact_count": len(integ["new_facts"]), "claim_text_overlap_ab": text_overlap(a, b),
             "ja_en_issues_resolved": len(integ["ja_en_consistency"]["issues"]),
             "independence": copy.deepcopy(INDEPENDENCE), "fact_accuracy": AG.FACT_ACCURACY,

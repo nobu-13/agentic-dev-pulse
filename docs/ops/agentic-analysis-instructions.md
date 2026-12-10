@@ -200,6 +200,13 @@ Reads `integration-input/<update_id>.json`: the bundle, both outputs, `input_sha
 9. Nothing from A, B or the comparison is published. Only `final_output` becomes the record.
 10. `model.name` of `final_output`: platform-visible name or `UNKNOWN`. Do not guess.
 
+### Revising an output after validator feedback
+
+If `dual-integration-prepare` or the validator reports errors in your own A or B output, fix only that output file, then run
+`dual-register-run --out DIR --role A --status COMPLETED --revision --reason "what the validator reported" --session-ref NEW-LABEL`.
+The new label must be new and differ from the other roles' labels. This is refused once the integration input exists. The revision
+count is shown in the final record; it is a validator-feedback revision, not an independent re-analysis.
+
 ## L. What the program checks in dual mode and what it does not
 
 Python checks hashes, run ids, existence of A, B and the integration, schema, quote and reference grounding, allowed sources, URLs, claim coverage, re-verification entries, new FACT reasons, contradictions, the checklist, and the final analysis. It does **not** check that A and B were separate runs, that the models differ, that the comparison is right, or that a FACT is true. A dual record keeps `fact_accuracy: UNCONFIRMED_PENDING_HUMAN_REVIEW`, and dual mode does not replace human review.
