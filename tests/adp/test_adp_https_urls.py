@@ -104,6 +104,43 @@ def test_other_url_fields_are_checked_but_none_and_internal_values_pass():
         assert U.external_url_problems(r2) == [], ok
 
 
+AMBIGUOUS_SCHEMELESS = ["evil.example/x", "evil.example", "www.evil.example/a/b", "evil.example?x=1", "evil.example#frag",
+                        "index.html", "a.b/c", "javascript:alert(1)", "data:text/html,x", "evil.example:8080/x",
+                        "/\\evil.example/x", "/\tevil.example", "\\\\evil.example", "//evil.example/x", "/ /x", "/a\nb",
+                        "/a%0ab", "updates/x\ty", "/a b"]
+LEGITIMATE_INTERNAL = ["/updates/syn-release-v1-0-0", "/ja/updates/x#c1", "#claim-c1", "#", "?page=2", "./x", "./a/b.json", "../about",
+                       "../../a/b", "updates/x", "updates/aidlc-release-v2.11.5", "corrections", "a-b/c_d", "/", "/x?y=1", "x?y=a.b"]
+
+
+@pytest.mark.parametrize("value", AMBIGUOUS_SCHEMELESS)
+def test_ambiguous_schemeless_or_unsafe_strings_are_not_internal(value):
+    assert U._is_internal(value) is False, value
+    r = make_record()
+    r["discussion"]["url"] = value
+    assert any(p.startswith("$.discussion.url:") for p in U.external_url_problems(r)), value
+    r = make_record()
+    r["source_metadata"] = {"nested": [{"docs_url": value}]}
+    assert any("docs_url" in p for p in U.external_url_problems(r)), value
+
+
+@pytest.mark.parametrize("value", LEGITIMATE_INTERNAL)
+def test_legitimate_internal_references_still_pass(value):
+    assert U._is_internal(value) is True, value
+    r = make_record()
+    r["discussion"]["url"] = value
+    assert U.external_url_problems(r) == [], value
+
+
+def test_internal_check_does_not_accept_non_strings_or_empty():
+    for v in (None, "", 5, ["a"]):
+        assert U._is_internal(v) is False
+
+
+def test_internal_values_never_pass_where_an_external_url_is_required():
+    for v in LEGITIMATE_INTERNAL + AMBIGUOUS_SCHEMELESS:
+        assert U.external_url_problems(_with(make_record(), source_url=v)), v
+
+
 def test_required_source_url_cannot_be_relative_or_anchor():
     for v in ("/updates/x", "#c1", "relative/path", None):
         assert U.external_url_problems(_with(make_record(), source_url=v)), v

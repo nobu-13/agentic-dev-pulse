@@ -65,8 +65,22 @@ def https_url_problem(value):
 
 
 def _is_internal(value):
-    return isinstance(value, str) and (value.startswith("#") or (value.startswith("/") and not value.startswith("//"))
-                                       or (":" not in value.split("/")[0] and not value.startswith("//") and bool(value)))
+    """True only for a legitimate internal reference in an optional url field: an in-page anchor (`#c1`), a query-only
+    reference (`?x=1`), a site-absolute path (`/updates/x`, not `//host`), a dot-relative path (`./x`, `../x`) or a relative
+    path whose first segment cannot be read as a host name (`updates/x`). A schemeless string that could be a host
+    (`evil.example/x`, `evil.example`) is NOT internal: a browser or a consumer may resolve it to another site, so it
+    must pass `https_url_problem` and then fails (no scheme). Whitespace, control characters and backslashes are never
+    internal: browsers strip tabs and newlines and read `/\\host` as `//host`."""
+    if not isinstance(value, str) or not value:
+        return False
+    if _CONTROL_RAW.search(value) or _CONTROL_ENCODED.search(value):
+        return False
+    if value.startswith("//"):
+        return False
+    if value.startswith(("#", "?", "/", "./", "../")) or value in (".", ".."):
+        return True
+    first = re.split(r"[/?#]", value, maxsplit=1)[0]
+    return ":" not in first and "." not in first
 
 
 def external_url_problems(rec):

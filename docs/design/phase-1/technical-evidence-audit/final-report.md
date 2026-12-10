@@ -20,7 +20,7 @@ Detail documents: `README.md`, `wp1-https-validation.md` to `wp9-regression-resu
 | WP7 | Release candidate | Two candidate records, `REVIEW_REQUIRED`, not published | `c482bd5` |
 | WP8 | npm audit, Actions, CI | 11 findings, conditional acceptance recommended (not approved). CI on `1b63374` succeeded | `8a21562` |
 | WP9 | Limited regression | All pass, previous 35 Playwright checks now ran (938 passed) | WP9 commit |
-| WP10 | Report, PENDING supplement, review | This report. Independent review PENDING (section 12) | WP9/WP10 commit |
+| WP10 | Report, PENDING supplement, review | This report. Independent review APPROVED (section 12; correction recorded in `../technical-evidence-audit-r2/pending-wording-supplement.md`) | WP9/WP10 commit |
 
 ## 2. HTTPS validation (WP1)
 

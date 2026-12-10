@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import subprocess
+import warnings
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,8 @@ EV = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit"
 CAND = EV / "aidlc-candidate"
 BASE = ROOT / "docs" / "evidence" / "phase-1" / "final-refinement" / "aidlc-final"
 BASELINE_COMMIT = "1b6337484964e30044b762930d2f59ea1ee5e51b"
+MANIFEST_COMMIT = "6ea297476d3b7aad5c40212da124b3d25450ed58"
+EV_R2 = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit-r2"
 VERSIONS = ("11.5", "11.4")
 CLASSES = {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "INFERENCE", "UNKNOWN"}
 
@@ -174,21 +177,46 @@ def _git(*args):
     return subprocess.run(["git", "-C", str(ROOT)] + list(args), capture_output=True, text=True)
 
 
-def test_past_evidence_is_byte_identical_to_the_baseline_commit():
-    if _git("cat-file", "-e", BASELINE_COMMIT + "^{commit}").returncode != 0:
-        pytest.skip("baseline commit %s is not available in this clone" % BASELINE_COMMIT[:7])
-    listing = _git("ls-tree", "-r", BASELINE_COMMIT, "--", "docs/evidence")
+def _tree_blobs(commit):
+    listing = _git("ls-tree", "-r", commit, "--", "docs/evidence")
     assert listing.returncode == 0 and listing.stdout.strip()
-    n = 0
+    out = {}
     for line in listing.stdout.splitlines():
         meta, path = line.split("\t", 1)
-        blob = meta.split()[2]
+        out[path] = meta.split()[2]
+    return out
+
+
+def test_past_evidence_is_byte_identical_to_the_baseline_commit():
+    """Past Evidence (everything under docs/evidence at the baseline commit) must not change.
+
+    This used to skip silently in a shallow clone, which is exactly what CI checks out. It now compares the working tree with a manifest of
+    blob SHAs that is committed with the audit (past-evidence-manifest.json), so it never skips. When git history is available the manifest
+    is also compared with `git ls-tree`, so the manifest itself cannot drift without being noticed. If the history is missing, the manifest
+    check still runs and a warning says that the cross-check did not.
+    """
+    manifest = _load(EV_R2 / "past-evidence-manifest.json")
+    assert manifest["baseline_commit"] == MANIFEST_COMMIT and manifest["file_count"] == len(manifest["files"]) > 150
+    for path, blob in manifest["files"].items():
         f = ROOT / path
         assert f.is_file(), "past evidence file missing: %s" % path
         assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
-        n += 1
-    assert n > 50
-    # the new audit evidence lives only in its own directory
+    # new files under docs/evidence are allowed only in the technical-evidence-audit directories
+    for f in (ROOT / "docs" / "evidence").rglob("*"):
+        rel = f.relative_to(ROOT).as_posix()
+        if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
+            assert rel.startswith("docs/evidence/phase-1/technical-evidence-audit"), "unexpected new file under docs/evidence: %s" % rel
+    for commit in (MANIFEST_COMMIT, BASELINE_COMMIT):
+        if _git("cat-file", "-e", commit + "^{commit}").returncode != 0:
+            warnings.warn("git history for %s is not available in this clone: the manifest check ran, the git cross-check did not" % commit[:7])
+            continue
+        blobs = _tree_blobs(commit)
+        if commit == MANIFEST_COMMIT:
+            assert blobs == manifest["files"], "the manifest differs from git ls-tree at the baseline commit"
+        for path, blob in blobs.items():
+            f = ROOT / path
+            assert f.is_file(), "past evidence file missing: %s" % path
+            assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
     new = _git("status", "--porcelain", "--", "docs/evidence")
     for line in new.stdout.splitlines():
         assert "technical-evidence-audit" in line, "unexpected change under docs/evidence: %s" % line

@@ -78,7 +78,7 @@ def preview_md(v, detail, lang):
             links = " ".join("[%s](%s)" % (x, refs[x]["url"]) for x in c.get("evidence_refs", [])[:3] if x in refs)
             out.append("- `%s` **%s**%s %s %s" % (cid, lab, cls, c["text"][L], ("Evidence: " + links) if links else ""))
         out.append("")
-    return "\n".join(out)
+    return "\n".join(line.rstrip() for line in out)  # no trailing whitespace (git diff --check)
 
 
 def claim_evidence_md(v, detail, claim_rows):
