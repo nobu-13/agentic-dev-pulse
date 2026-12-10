@@ -83,7 +83,7 @@ HUMAN_DECISION, not proposed as a change here: a Gate or `publish-check` rule th
 
 ## 8. 回帰テスト結果
 
-| WP8 | Final regression | Section 4 | `regression-results.txt` |
+| WP8 | Final regression | this section | `regression-results.txt` |
 
 Raw output: `regression-results.txt`. All commands were run sequentially.
 
