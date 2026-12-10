@@ -1,17 +1,17 @@
 # WP9 regression results
 
-Test target SHA (commit tested): `81bfe3c51eae573ff7da17198bde97280b51444a` on branch `feat/phase1-autonomous-mvp`. The working tree was clean apart from the untracked, uncommitted `.agents/` task directory. The commits added after it contain only documents under `docs/` (this file and `docs/design/phase-1/dual-agent/final-report.md`); `python3 -m pytest -q` was rerun at the final commit and its result is given at the end.
+Test target SHA (commit tested): `d8b7ff82cbd6156644051abda1561a0777b985e2` on branch `feat/phase1-autonomous-mvp`. The working tree was clean apart from the untracked, uncommitted `.agents/` task directory. This SHA is the code commit after the independent review fixes (attestation enforced at ingest and backfill-complete, evidence re-verification, `--expect-dual`, snapshot checks). The commits added after it contain only documents under `docs/` (this file and `docs/design/phase-1/dual-agent/final-report.md`). Site checks (rows 2 to 4) were last run before these fixes at `81bfe3c`; the fixes change no site code (NOT rerun).
 
 Label: VERIFIED means the command was run in this session and the output below is its result. Environment: Python 3, Node 22, `ASTRO_TELEMETRY_DISABLED=1`, `XDG_CONFIG_HOME=/tmp/xdg`. No browser test was rerun because WP9 touched no UI (NOT_EXECUTED by decision).
 
 | # | Check | Command | Result | Status |
 |---|---|---|---|---|
-| 1 | Python full tests | `python3 -m pytest -q` | 1188 passed, 789 subtests passed, 0 failed | VERIFIED |
+| 1 | Python full tests | `python3 -m pytest -q` | 1192 passed, 789 subtests passed, 0 failed | VERIFIED |
 | 2 | Vitest full tests | `cd site && npm test` | 22 files, 305 tests passed | VERIFIED |
 | 3 | Astro Check | `cd site && npx astro check` | 74 files, 0 errors, 0 warnings, 0 hints | VERIFIED |
 | 4 | Astro Build | `cd site && npm run build` | 19 pages built, complete | VERIFIED |
-| 5 | Agent A/B output validation | `python3 -m pytest -q tests/adp/test_adp_dual.py` | 61 passed | VERIFIED |
-| 6 | Integration validation | same file as 5 (integration schema, comparison coverage, refusal cases) | included in the 61 | VERIFIED |
+| 5 | Agent A/B output validation | `python3 -m pytest -q tests/adp/test_adp_dual.py` | 65 passed | VERIFIED |
+| 6 | Integration validation | same file as 5 (integration schema, comparison coverage, refusal cases) | included in the 65 | VERIFIED |
 | 7 | Evidence validation | `python3 -m pytest -q tests/adp/test_adp_dual_wp5.py` (recomputes `metrics.json` from the committed WP5 evidence) | 3 passed | VERIFIED |
 | 8 | HTTPS validation | `python3 -m pytest -q tests/adp/test_adp_https_urls.py` | 118 passed | VERIFIED |
 | 9 | Prompt injection | `python3 -m pytest -q tests/adp/test_adp_prompt_injection.py` | 34 passed | VERIFIED |

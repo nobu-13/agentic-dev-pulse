@@ -23,7 +23,7 @@ Sources of numbers: `docs/design/phase-1/dual-agent/wp5-comparison.md`, `docs/ev
 
 Old (single agent, still supported): Collection, Bundle, Agent, Validation, Quality Gate, Delivery, Human Gate, Publication.
 
-New: Collection, immutable Bundle, then Agent A and Agent B in parallel and separate, then an Integration Agent that compares both outputs against the official sources, then deterministic Validation, Quality Gate, Delivery (DRY_RUN by default), Human Gate, Publication. Python performs only the deterministic steps (bundle, hash freeze of each output, validation, record build, gate). The agents are separate runs started by the orchestrator, not by Python. A manifest (`dual-run-manifest.json`) records per role the run id, status, session reference, output hash and model name as written by the agent. The Publication Gate and Quality Gate are unchanged (VERIFIED by their test groups). Source: `architecture.md` (VERIFIED against code by tests).
+New: Collection, immutable Bundle, then Agent A and Agent B as separate runs (in the WP5 run B started when A had ended, so they ran one after the other), then an Integration Agent that compares both outputs against the official sources, then deterministic Validation, Quality Gate, Delivery (DRY_RUN by default), Human Gate, Publication. Python performs only the deterministic steps (bundle, hash freeze of each output, validation, record build, gate). The agents are separate runs started by the orchestrator, not by Python. A manifest (`dual-run-manifest.json`) records per role the run id, status, session reference, output hash and model name as written by the agent. The Publication Gate and Quality Gate are unchanged (VERIFIED by their test groups). Source: `architecture.md` (VERIFIED against code by tests).
 
 ## 3. Independence between the agents and the real constraints
 
@@ -41,7 +41,7 @@ Only process independence is claimed, and it is attested by the operator, not te
 
 - Deterministic (VERIFIED): schema and structure validation of A, B and the integration output, hash freezing, evidence references resolving to entries, quote budget, label rules, comparison coverage (every A and B claim appears in a comparison item: A 57/57 and 54/54, B 53/53 and 50/50), final record build, Quality Gate. Evidence attachment is 100% everywhere, but the validator already enforces it so it carries little information.
 - Semantic (REPORTED): agreement classification, contradictions, drops and corrections come from one AI Integration run that also wrote the final text, with no second reader. 98 of 99 items are marked `OFFICIAL_SOURCE_REVERIFIED` by that run; the re-reading is not independently checked.
-- Spot check (INFERENCE): I (an AI agent) read 12 of 104 final FACT claims against the cited CHANGELOG lines. 12 of 12 were supported; 1 of 12 cited a quote that does not contain the support. The sample cannot detect an error rate below about 20%.
+- Spot check (INFERENCE): I (an AI agent) read 12 of 104 final FACT claims against the cited CHANGELOG lines. 12 of 12 were supported by the cited CHANGELOG line. For 1 of those 12 the quoted excerpt alone does not show the support, which sits in the same line (see `wp5-comparison.md` section 4). The sample cannot detect an error rate below about 20%.
 - Human fact checking: NOT_DONE.
 
 ## 5. v2.11.5 compared with v2.11.4
@@ -108,11 +108,19 @@ INFERENCE only, from `backfill-status` logic: 27 analyzed versions x 3 runs (A, 
 
 ## 12. Regression test results
 
-Full table in `docs/evidence/phase-1/dual-agent/regression-results.md` (VERIFIED, tested at `81bfe3c51eae573ff7da17198bde97280b51444a`): Python 1188 passed (789 subtests); Vitest 22 files, 305 tests passed; Astro Check 0 errors, 0 warnings, 0 hints; Astro Build 19 pages; dual 61 and WP5 evidence 3; HTTPS 118; prompt injection 34; inventory 16; pagination 36; backfill 20; Quality Gate 58; Publication Gate 37; Scheduled Task consistency 31; `git diff --check` clean. Browser tests were not rerun (no UI change).
+Full table in `docs/evidence/phase-1/dual-agent/regression-results.md` (VERIFIED, tested at `d8b7ff82cbd6156644051abda1561a0777b985e2`): Python 1192 passed (789 subtests); Vitest 22 files, 305 tests passed; Astro Check 0 errors, 0 warnings, 0 hints; Astro Build 19 pages (these three were run before the review fixes and not rerun, since no site code changed); dual 65 and WP5 evidence 3; HTTPS 118; prompt injection 34; inventory 16; pagination 36; backfill 20; Quality Gate 58; Publication Gate 37; Scheduled Task consistency 31; `git diff --check` clean. Browser tests were not rerun (no UI change).
 
 ## 13. Independent review result
 
-PENDING. The independent Review Agent runs after this report and its result is to be filled in by the orchestrator.
+First review: NEEDS_CHANGES (8 items). Handled in code commit `d8b7ff8`:
+
+- Attestation at ingest (fixed): `dual-ingest` refuses all updates of an unattested run. Backfill completion (fixed): DONE needs an ATTESTED record and a successful re-verification of the evidence files, not only the summary JSON, and the bundle `input_sha256` must equal the item's.
+- Paraphrased copy (partly fixed): a claim text overlap of 0.8 or more sets `high_text_overlap_review`. It is a flag, not a refusal; a paraphrase still passes (residual risk).
+- Dual-only delivery (fixed): `deliver --expect-dual` refuses records without verified dual evidence; both Scheduled Task definitions use it.
+- `backfill-run` (fixed): checks the snapshot sha256 and COMPLETE status.
+- Report wording (fixed in sections 2 and 4). PREPARED retry (not changed, intended): documented in `backfill.md`; complete the item as FAILED, then use `--retry-failed`.
+
+A second review has not run (PENDING).
 
 ## 14. Unverified items and residual risks
 
@@ -129,7 +137,7 @@ PENDING. The independent Review Agent runs after this report and its result is t
 
 ## 15. Final test target SHA
 
-`81bfe3c51eae573ff7da17198bde97280b51444a` (commit tested for section 12). The later commits add only documents under `docs/`.
+`d8b7ff82cbd6156644051abda1561a0777b985e2` (commit tested for section 12). `d8b7ff8` is the code commit made after the first review round. The later commits add only documents under `docs/`.
 
 ## 16. Final HEAD SHA
 
