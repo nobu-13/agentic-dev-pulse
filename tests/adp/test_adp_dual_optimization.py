@@ -418,4 +418,8 @@ def test_legitimate_reasons_are_not_refused_as_budget_excuses(en):
 
 
 def test_coverage_inflation_flags_are_in_the_second_review_priority():
-    assert IC.QUEUE_PRIORITY["BROAD_REFERENCE_COVERAGE"] == "P2" and IC.QUEUE_PRIORITY["VERBATIM_RUN_OVER_QUOTE_LIMIT"] == "P2"
+    integ, a, b, bundle = _parts()
+    flags = [{"code": "BROAD_REFERENCE_COVERAGE", "where": "references", "detail": "x"}, {"code": "VERBATIM_RUN_OVER_QUOTE_LIMIT", "where": "claims", "detail": "y"}]
+    q = IC.review_queue(integ, integ["final_output"], bundle, [], flags, None)
+    by_ref = {i["ref"]: i for i in q["items"]}
+    assert by_ref["references"]["priority"] == "P2" and by_ref["claims"]["priority"] == "P2"
