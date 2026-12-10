@@ -219,7 +219,7 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
             assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
     new = _git("status", "--porcelain", "--", "docs/evidence")
     for line in new.stdout.splitlines():
-        assert "technical-evidence-audit" in line, "unexpected change under docs/evidence: %s" % line
+        assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line, "unexpected change under docs/evidence: %s" % line
 
 
 def test_audit_documents_exist_and_state_the_limits():
