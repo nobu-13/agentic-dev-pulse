@@ -587,20 +587,77 @@ def test_verified_dual_artifact_passes_the_dry_run_delivery(tmp_path):
     assert res["results"][0]["state"] == "DRY_RUN_OK", res
 
 
-def test_delivery_refuses_when_process_independence_is_not_attested(tmp_path):
+def test_ingest_refuses_when_process_independence_is_not_attested(tmp_path):
     f = Flow(tmp_path).agents(register=False)
     DU.register_run(f.out, "A", "COMPLETED", NOW)  # no session_ref
     DU.register_run(f.out, "B", "COMPLETED", NOW)
     f.integrate()
     s = f.ingest()
-    assert s["accepted"] == [f.uid]  # structurally valid, so the preview and the Gate run
-    rec = read_json(os.path.join(f.out, "run", "updates", f.uid + ".json"))
-    assert rec["source_metadata"]["dual_analysis"]["process_independence_attestation"] == "NOT_ATTESTED"
+    assert s["accepted"] == [] and s["failed_dual"] is True
+    assert "not attested" in s["dual"]["refused"][0]["errors"][0]
+    assert not os.path.exists(os.path.join(f.out, "run", "updates", f.uid + ".json"))
+
+
+def test_delivery_refuses_a_hand_edited_record_when_independence_is_not_attested(tmp_path):
+    f = full(tmp_path)
+    assert f.ingest()["accepted"] == [f.uid]
+    man = f.manifest()
+    man["runs"]["B"]["session_ref"] = ""
+    write_json(os.path.join(f.out, DU.MANIFEST_FILE), man)
     res = _delivery(f)
     assert res["results"][0]["state"] == "REFUSED_RECORD" and res["results"][0]["reason_code"] == "DUAL_INDEPENDENCE_NOT_ATTESTED"
     assert res["overall"] == "REFUSED"
 
 
+def test_expect_dual_refuses_a_single_agent_run_without_manifest(tmp_path):
+    f = full(tmp_path)
+    assert f.ingest()["accepted"] == [f.uid]
+    rec = read_json(os.path.join(f.out, "run", "updates", f.uid + ".json"))
+    rec["source_metadata"].pop("dual_analysis")
+    os.remove(os.path.join(f.out, DU.MANIFEST_FILE))
+    assert DU.delivery_problems(f.out, f.uid, rec) == []
+    assert DU.delivery_problems(f.out, f.uid, rec, expect_dual=True) == ["DUAL_EVIDENCE_REQUIRED"]
+    assert "DUAL_EVIDENCE_REQUIRED" in DR.record_problems(rec, f.uid, False, f.out, expect_dual=True)
+
+
+def test_high_text_overlap_is_flagged_for_human_review(tmp_path):
+    f = full(tmp_path)
+    res, errs = f.verify()
+    assert errs == [] and res["dual"]["high_text_overlap_review"] == (res["dual"]["claim_text_overlap_ab"] >= DU.HIGH_OVERLAP)
+
+
+def _backfill_for(f, tmp_path):
+    from adp import backfill as BF
+    u = f.manifest()["updates"][f.uid]
+    wd = str(tmp_path / "bf")
+    st = {"items": {"k": {
+        "version": u["target_version"], "commit_sha": u["fixed_commit"], "input_sha256": u["input_sha256"], "status": "PREPARED",
+        "tier": "STANDARD", "attempts": 1, "started_at": None}}}
+    os.makedirs(wd)
+    return BF, wd, st
+
+
+def test_backfill_complete_reverifies_and_ignores_a_forged_summary(tmp_path, monkeypatch):
+    f = full(tmp_path)
+    assert f.ingest()["accepted"] == [f.uid]
+    BF, wd, st = _backfill_for(f, tmp_path)
+    monkeypatch.setattr(BF, "load_state", lambda _w: st)
+    monkeypatch.setattr(BF, "save_state", lambda _w, _s: None)
+    done = BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW, credits={"value": 4.5, "source": "platform usage page"})
+    assert done["status"] == "DONE" and done["credits"] == {"status": "REPORTED", "value": 4.5, "source": "platform usage page"}
+    assert done["candidate"]["publishable"] is False and done["candidate"]["human_approval"] == "NOT_GRANTED"
+    # the bundle hash of the item must match
+    st["items"]["k"]["status"] = "PREPARED"
+    st["items"]["k"]["input_sha256"] = "0" * 64
+    assert "input_sha256" in BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW)["error"]
+    st["items"]["k"]["input_sha256"] = f.manifest()["updates"][f.uid]["input_sha256"]
+    # a removed session label turns the evidence unattested even though the summary still says accepted
+    man = f.manifest()
+    man["runs"]["B"]["session_ref"] = ""
+    write_json(os.path.join(f.out, DU.MANIFEST_FILE), man)
+    st["items"]["k"]["status"] = "PREPARED"
+    it = BF.complete_item(wd, st["items"]["k"]["version"], f.out, NOW)
+    assert it["status"] == "FAILED" and "not attested" in it["error"]
 def test_delivery_refuses_when_evidence_changes_after_ingest(tmp_path):
     f = full(tmp_path)
     f.ingest()

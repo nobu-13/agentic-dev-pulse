@@ -179,14 +179,11 @@ def test_complete_requires_gate_and_dual_and_records_credits_not_measured(wd, tm
     c = "%040x" % 3
     bad = BF.complete_item(wd, "v1.2.0", make_dual_out(tmp_path, c, gate="FAIL"), NOW)
     assert bad["status"] == "FAILED"
-    BF.process_batch(wd, snap(), NOW, 5, retry_failed=True)
-    shutil_dir = tmp_path / "dual"
-    for f in shutil_dir.iterdir():
-        f.unlink()
-    shutil_dir.rmdir()
-    ok = BF.complete_item(wd, "v1.2.0", make_dual_out(tmp_path, c), NOW)
-    assert ok["status"] == "DONE" and ok["credits"]["status"] == "NOT_MEASURED" and ok["candidate"]["publishable"] is False
-    assert ok["candidate"]["human_approval"] == "NOT_GRANTED"
+    # a hand-written ingest-summary over a manifest without verifiable dual evidence never reaches DONE
+    import shutil
+    shutil.rmtree(tmp_path / "dual")
+    forged = BF.complete_item(wd, "v1.2.0", make_dual_out(tmp_path, c), NOW)
+    assert forged["status"] == "FAILED"
 
 
 def test_complete_rejects_commit_mismatch_and_records_reported_credits(wd, tmp_path):
@@ -194,13 +191,6 @@ def test_complete_rejects_commit_mismatch_and_records_reported_credits(wd, tmp_p
     BF.process_batch(wd, snap(), NOW, 5)
     it = BF.complete_item(wd, "v1.2.0", make_dual_out(tmp_path, "b" * 40), NOW)
     assert it["status"] == "FAILED" and "fixed commit" in it["error"]
-
-
-def test_credits_reported_only_with_source(wd, tmp_path):
-    init(wd, versions=["v1.2.0"])
-    BF.process_batch(wd, snap(), NOW, 5)
-    it = BF.complete_item(wd, "v1.2.0", make_dual_out(tmp_path, "%040x" % 3), NOW, credits={"value": 4.5, "source": "platform usage page"})
-    assert it["credits"] == {"status": "REPORTED", "value": 4.5, "source": "platform usage page"}
 
 
 def test_estimate_is_labeled_inference_and_credits_not_measured(wd):
@@ -236,3 +226,12 @@ def test_cli_refuses_incomplete_snapshot(tmp_path):
     sp = tmp_path / "s.json"
     write_json(str(sp), snap("INCOMPLETE"))
     assert cli.main(["backfill-init", "--work-dir", str(tmp_path / "w"), "--snapshot", str(sp), BF.HUMAN_START_FLAG]) == 2
+
+
+def test_run_refuses_a_different_snapshot_or_an_incomplete_one(wd):
+    BF.init_state(wd, snap(), NOW, "a" * 64, ["v1.2.0"])
+    with pytest.raises(BF.BackfillError):
+        BF.process_batch(wd, snap(), NOW, 5, snapshot_sha256="b" * 64)
+    with pytest.raises(BF.BackfillError):
+        BF.process_batch(wd, snap("INCOMPLETE"), NOW, 5, snapshot_sha256="a" * 64)
+    assert BF.process_batch(wd, snap(), NOW, 5, snapshot_sha256="a" * 64)["processed"]

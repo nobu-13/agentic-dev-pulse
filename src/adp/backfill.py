@@ -138,7 +138,7 @@ def metadata_candidate(v, item, repo):
             "requires_before_publication": ["publication contract check for METADATA_ONLY entries", "human approval (not set by this tool)"]}
 
 
-def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=False, prepare=None):
+def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=False, prepare=None, snapshot_sha256=None):
     """Prepare up to `batch_size` items. Returns {"processed": [...], "skipped_duplicates": [...], "remaining": n}.
     `prepare(item, snapshot_version, item_dir)` is an injectable hook that writes the per-version work item for the dual engine
     (default: write work-item.json). Items are saved after every version, so an interruption loses at most the current one.
@@ -146,6 +146,10 @@ def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=
     st = load_state(work_dir)
     if st is None:
         raise BackfillError("no state: run backfill-init first")
+    if snapshot.get("status") != "COMPLETE":
+        raise BackfillError("snapshot status is %s, not COMPLETE" % snapshot.get("status"))
+    if snapshot_sha256 is not None and snapshot_sha256 != st.get("snapshot_sha256"):
+        raise BackfillError("snapshot file differs from the one used by backfill-init (sha256 mismatch)")
     by_ver = {v["version"]: v for v in snapshot["versions"]}
     prepare = prepare or default_prepare
     clock = clock or (lambda: now)
@@ -225,8 +229,17 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None):
             if pins[0].get("fixed_commit") != it["commit_sha"]:
                 problems.append("bundle commit %s differs from the fixed commit" % pins[0].get("fixed_commit"))
             uid = next(u for u, x in man["updates"].items() if x is pins[0])
+            if pins[0].get("input_sha256") != it["input_sha256"]:
+                problems.append("bundle input_sha256 differs from the item")
             if uid not in summ.get("accepted", []):
                 problems.append("update %s not accepted by ingest" % uid)
+            # do not trust the hand-editable summary: re-verify the evidence and the stored record
+            rec = read_json(os.path.join(out_dir, "run", "updates", uid + ".json"))
+            problems += ["re-verification: " + p for p in DU.delivery_problems(out_dir, uid, rec, expect_dual=True)]
+            if DU.attestation_problems(man):
+                problems.append("process independence not attested")
+            if ((rec.get("source_metadata") or {}).get("dual_analysis") or {}).get("process_independence_attestation") != "ATTESTED":
+                problems.append("record is not ATTESTED")
         if summ.get("gate_verdict") not in ("PASS", "REVIEW"):
             problems.append("Quality Gate verdict %s" % summ.get("gate_verdict"))
         if summ.get("failed_dual") or (summ.get("dual") or {}).get("refused"):

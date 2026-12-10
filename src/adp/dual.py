@@ -354,6 +354,9 @@ def _text_signature(out):
     return canonical_json(sig)
 
 
+HIGH_OVERLAP = 0.8  # a share of identical claim texts at or above this forces a human check of A/B independence
+
+
 def text_overlap(a, b):
     """Share of claim texts (ja and en together) that A and B hold identically. Informational, recorded in the record."""
     ta = {(it["text"]["ja"].strip(), it["text"]["en"].strip()) for f in AG.FIELDS for it in a["fields"][f]}
@@ -687,7 +690,8 @@ def verify_dual(out_dir, uid, bundle, man):
             "integration_input_sha256": integ["integration_input_sha256"], "comparison_counts": counts,
             "revisions": {r: len(man["runs"][r].get("revisions", [])) for r in ROLES},
             "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
-            "unresolved_non_severe": pending, "new_fact_count": len(integ["new_facts"]), "claim_text_overlap_ab": text_overlap(a, b),
+            "unresolved_non_severe": pending, "high_text_overlap_review": text_overlap(a, b) >= HIGH_OVERLAP,
+            "new_fact_count": len(integ["new_facts"]), "claim_text_overlap_ab": text_overlap(a, b),
             "ja_en_issues_resolved": len(integ["ja_en_consistency"]["issues"]),
             "independence": copy.deepcopy(INDEPENDENCE), "fact_accuracy": AG.FACT_ACCURACY,
             "intermediates_published": False}
@@ -733,9 +737,14 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, **kw):
             continue
         write_json(os.path.join(final_dir, uid + ".json"), res["final_output"])
         infos[uid] = res["dual"]
+    if att:  # a record is built only for an attested dual run: unattested pairs never count as a success
+        for uid in sorted(infos):
+            refused.append({"update_id": uid, "result": "DUAL_REFUSED", "errors": ["process independence not attested: " + e for e in att[:5]]})
+            os.remove(os.path.join(final_dir, uid + ".json"))
+        infos = {}
     for i in infos.values():
-        i["process_independence_attestation"] = "ATTESTED" if not att else "NOT_ATTESTED"
-        i["attestation_problems"] = att[:5]
+        i["process_independence_attestation"] = "ATTESTED"
+        i["attestation_problems"] = []
 
     def decorate(rec, uid):
         rec["source_metadata"]["dual_analysis"] = copy.deepcopy(infos[uid])
@@ -751,13 +760,15 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, **kw):
 
 # ------------------------------------------------------------------------------------------------- delivery guard
 
-def delivery_problems(out_dir, uid, rec):
+def delivery_problems(out_dir, uid, rec, expect_dual=False):
     """Reason codes that keep a dual artifact from delivery. Empty means the dual evidence still holds. A directory with a dual
     manifest delivers only records that carry a fully verified dual block; such a block is also refused without its manifest."""
     dual = (rec.get("source_metadata") or {}).get("dual_analysis") if isinstance(rec, dict) else None
     has_man = os.path.isfile(os.path.join(out_dir, MANIFEST_FILE))
     if dual is None and not has_man:
-        return []
+        return ["DUAL_EVIDENCE_REQUIRED"] if expect_dual else []
+    if expect_dual and dual is None:
+        return ["DUAL_EVIDENCE_REQUIRED"]
     if not has_man:
         return ["DUAL_MANIFEST_MISSING"]
     if not isinstance(dual, dict) or dual.get("status") != DUAL_STATUS_OK:

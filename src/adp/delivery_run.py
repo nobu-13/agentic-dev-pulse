@@ -107,7 +107,7 @@ def load_accepted(out_dir):
     return summ, out
 
 
-def record_problems(rec, uid, execute, out_dir=None):
+def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     if not isinstance(rec, dict):
         return ["RECORD_MISSING"]
     errs = list(Rec.validate_record(rec))[:3]
@@ -124,11 +124,11 @@ def record_problems(rec, uid, execute, out_dir=None):
         errs.append("SYNTHETIC_RECORD")
     if out_dir is not None:
         from . import dual as DU  # a dual-agent run directory delivers only fully verified dual artifacts
-        errs += DU.delivery_problems(out_dir, uid, rec)
+        errs += DU.delivery_problems(out_dir, uid, rec, expect_dual)
     return errs
 
 
-def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None):
+def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False):
     """Returns the result dict (also the content of delivery-result.json). Never writes to a remote unless execute is True
     and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file."""
     summ, loaded = load_accepted(out_dir)
@@ -159,7 +159,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         if failed:
             item.update(state="NOT_ATTEMPTED", reason_code="EARLIER_FAILURE")
             continue
-        probs = record_problems(rec, uid, execute, out_dir)
+        probs = record_problems(rec, uid, execute, out_dir, expect_dual)
         if probs:
             item.update(state="REFUSED_RECORD", reason_code=probs[0])
             failed = True

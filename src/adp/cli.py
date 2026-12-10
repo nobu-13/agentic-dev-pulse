@@ -119,6 +119,7 @@ def main(argv=None):
     dl.add_argument("--package", required=True)
     dl.add_argument("--out", required=True, help="the --out directory of analyze-prepare and analyze-ingest")
     dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
+    dl.add_argument("--expect-dual", action="store_true", help="the run directory must come from dual-ingest: a record without verified dual evidence is refused")
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
     vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
@@ -274,7 +275,7 @@ def _deliver(a, now):
     remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {})
     try:
         base_tip = remote.main_tip()
-        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip)
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual)
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
@@ -394,7 +395,8 @@ def _backfill(a, now):
             print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
             return 0
         if a.cmd == "backfill-run":
-            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed)
+            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed,
+                             snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
             print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
             return 0
         cr = {"value": a.credits, "source": a.credits_source} if a.credits is not None and a.credits_source else None

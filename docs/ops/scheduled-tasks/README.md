@@ -27,7 +27,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | 11 | integration | 7 | Sub-agent run Integration writes `integration-output/<id>.json`, then `dual-register-run --role INTEGRATION` (`FAILED_INTEGRATION`). |
 | 12 | dual_ingest | 8 | `dual-ingest --package <id> --out <dir> --repo <owner/name>`: deterministic validation and record build. A refused update is a failure (`FAILED_VALIDATION`). |
 | 13 | quality_gate | 9 | Deliver only validated AGENT_INFERENCE records. BLOCK: no PR. |
-| 14 | delivery | 10 | `adp.cli deliver --package <id> --out <dir> --repo <owner/name>`. Dry run by default (`DELIVERY_MODE: DRY_RUN` in the prompt). A real PR needs `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and a human who set `DELIVERY_MODE: EXECUTE`. Never push to main. See "Delivery step" below. |
+| 14 | delivery | 10 | `adp.cli deliver --package <id> --out <dir> --repo <owner/name> --expect-dual` (dual-agent runs; refuses a record without verified dual evidence). Dry run by default (`DELIVERY_MODE: DRY_RUN` in the prompt). A real PR needs `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and a human who set `DELIVERY_MODE: EXECUTE`. Never push to main. See "Delivery step" below. |
 | 15 | human_gate | 11 | Nothing is approved by the run. Records stay unreviewed drafts; a human reviews the PR. |
 | 16 | log | 12 | `adp.oplog.render_run_log` or `render_failure_issue`. |
 | 17 | credit_record | 12 | `adp-credit-record/v1` line. |
