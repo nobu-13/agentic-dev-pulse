@@ -59,7 +59,7 @@ Method: `scripts/dual_pilot_metrics.py`, same functions for the pilot and for th
 | WP5 v2.11.5 (baseline) | 45 / 64 | 6 | 13 | 0 |
 | WP5 v2.11.4 (baseline) | 44 / 92 | 6 | 42 | 0 |
 | Pilot v2.12.0 | 87 / 87 | 0 | 0 | 0 |
-| Pilot v2.10.0 | 9 / 9 | 0 | 0 | 0 |
+| Pilot v2.10.0 | 9 / 9 (5 of the 9 only through one 9-unit reference range) | 0 | 0 | 0 |
 
 NOT_ANALYZED reasons: baseline, the generic "does not analyze item by item" (VERIFIED by file); pilot, none to give (0 units). Units whose coverage reason blames the quote budget: 0 in all four finals.
 
@@ -80,7 +80,7 @@ Recall is NOT_MEASURED: no ground-truth list of important changes exists. Proxy 
 | Pilot v2.12.0 | 68 / 3 / 3 | 454 | 62 | 44,301 | 0.822 |
 | Pilot v2.10.0 | 20 / 8 / 3 | 401 | 1 | 7,666 | 2.715 (the section has 2,456 characters) |
 
-The pilot final texts are longer relative to their source than the baseline (VERIFIED). Coverage rose and so did length, which the task asked not to inflate. This is a finding, not a goal reached: the coverage gain came with about 66% more ja+en characters for v2.12.0 than WP5 v2.11.5 had (different versions, so only indicative). The size guideline of section H of the instructions is an indicator and was not enforced.
+The pilot final texts are longer relative to their source than the baseline (VERIFIED). Per CHANGELOG unit the increase is smaller than the raw total: 44,301 / 87 = 509 characters per unit against 26,696 / 64 = 417 (+22%). Coverage rose and so did length, which the task asked not to inflate. This is a finding, not a goal reached: the coverage gain came with 66% more ja+en characters in total for v2.12.0 than WP5 v2.11.5 had, 22% more per unit (different versions, so only indicative). The size guideline of section H of the instructions is an indicator and was not enforced.
 
 Unsupported claims: 0 comparison items classified UNSUPPORTED in both pilot runs (baseline 1 in v2.11.5). The v2.10.0 Integration reported rewriting one A claim as unsupported ("still accepted") inside a merged item (REPORTED). Contradictions: 1 MINOR in v2.12.0 (A stated use cases from lines 8 and 20, B wrote UNKNOWN; the Integration kept A and recorded a new fact, REPORTED), 0 in v2.10.0.
 
@@ -96,21 +96,21 @@ Mechanical proxy (same code spans and same numbers in ja and en per claim, VERIF
 
 ### 4.6 Human review items
 
-| Run | WP5 definition (UNKNOWN + INFERENCE + NOT_ANALYZED groups) | Review queue entries (new definition, one per claim) | of which P1 / P2 / P3 | Gate quality flags in the record |
+| Run | WP5 definition (UNKNOWN + INFERENCE + NOT_ANALYZED groups) | Review queue entries (new definition, one per reference) | of which P1 / P2 / P3 | Gate quality flags in the record |
 |---|---|---|---|---|
-| WP5 v2.11.5 | 18 | 70 | 14 / 30 / 26 | 63 |
-| WP5 v2.11.4 | 27 | 61 | 19 / 22 / 20 | 45 |
-| Pilot v2.12.0 | 6 | 79 | 15 / 53 / 11 | 68 |
-| Pilot v2.10.0 | 11 | 20 | 1 / 0 / 19 | 9 |
+| WP5 v2.11.5 | 18 | 70 | 14 / 31 / 25 | 63 |
+| WP5 v2.11.4 | 27 | 61 | 19 / 23 / 19 | 45 |
+| Pilot v2.12.0 | 6 | 79 | 15 / 54 / 10 | 68 |
+| Pilot v2.10.0 | 11 | 20 | 1 / 2 / 17 | 9 |
 
-The baseline rows of the queue and of the flag column are computed now by the current functions over the WP5 final files, so they include the flag kinds added by this work; the WP5 documents counted 20 flags per version because the Gate summary shows at most 20. By the old definition the pilot needs fewer items, because there are no NOT_ANALYZED groups. By the new definition the queue is not smaller: v2.12.0 has 79 entries, driven by 54 `CONDITION_WITHOUT_APPLICABILITY` flags (the baselines had 30 and 25). A plausible reason (INFERENCE) is that wider coverage brings more source lines with condition words, and the heuristic wants an applicability item that cites the same unit. Nothing in the Gate was loosened, so the flags were not reduced. **The Integration Agent improvement is not shown by the pilot:** the integration flags (`AGREEMENT_DETAIL_MISMATCH` 13 and 1, `JA_EN_TOKEN_MISMATCH` 12 and 3, `CONDITION_DROPPED` 2 and 0) show that the issues the new checks look for still occur. Whether the new instructions changed that is NOT_MEASURED (no run with the old Integration instructions on the same input).
+The baseline rows of the queue and of the flag column are computed now by the current functions over the WP5 final files, so they include the flag kinds added by this work; the WP5 documents counted 20 flags per version because the Gate summary shows at most 20. By the old definition the pilot needs fewer items, because there are no NOT_ANALYZED groups. By the new definition the queue is not smaller: v2.12.0 has 79 entries, driven by 54 `CONDITION_WITHOUT_APPLICABILITY` flags (the baselines had 30 and 25). Each entry is one reference (a claim id, a comparison id or a section such as `change_coverage`). All codes of a reference are kept, but only the detail text of its highest-priority code is shown; the full flags stay in `integration_flags` and in the record's `quality_flags`. A plausible reason (INFERENCE) is that wider coverage brings more source lines with condition words, and the heuristic wants an applicability item that cites the same unit. Nothing in the Gate was loosened, so the flags were not reduced. **The Integration Agent improvement is not shown by the pilot:** the integration flags (`AGREEMENT_DETAIL_MISMATCH` 13 and 1, `JA_EN_TOKEN_MISMATCH` 12 and 3, `CONDITION_DROPPED` 2 and 0) show that the issues the new checks look for still occur. Whether the new instructions changed that is NOT_MEASURED (no run with the old Integration instructions on the same input).
 
 ### 4.7 Runs, time and credits
 
 | | v2.12.0 | v2.10.0 | Status |
 |---|---|---|---|
-| Agent invocations (A, B, Integration) | 3 | 3 | VERIFIED. Validator-feedback revisions: 0 (agents fixed their output before the first registration, using `agent-check`) |
-| Extra invocations outside the analysis | 2 capability probes of the sub-agent tool (no analysis content) | | VERIFIED |
+| Agent invocations (A, B, Integration) | 3 | 3 | REPORTED (the orchestrator started them; the platform gave no run record). Validator-feedback revisions: 0 (REPORTED: each agent fixed its output with `agent-check` before the first registration; `agent-check` calls are not logged) |
+| Extra invocations outside the analysis | 2 capability probes of the sub-agent tool (no analysis content) | | REPORTED |
 | Agent A | 200 s (08:57:52 to 09:01:12) | 75 s | REPORTED (agent `date -u`) |
 | Agent B | 228 s | 51 s | REPORTED |
 | Integration | 217 s | 136 s | REPORTED |
@@ -123,6 +123,7 @@ WP5 reference (REPORTED earlier): A 445 s, B 440 s, 2 revisions 68 s and 64 s, I
 
 ## 5. What this pilot does and does not show
 
-- It shows (VERIFIED): the real commands run end to end on real data; reference-based coverage works in practice; the agents did not blame quote room; two backfill defects existed and are fixed; processing state, resume and duplicate prevention behave as designed.
-- It does not show: that the analysis is more accurate, that review load fell, that the Integration instructions improved the merge, or that the result generalizes. One run each, two versions, AI-only judgment, unknown models.
+- It shows (VERIFIED): the real commands run end to end on real data; the agents wrote verified reference links (62 in the v2.12.0 final) and the validator accepted them as support, so mechanical citation of every unit works. Two backfill defects existed and are fixed; processing state, resume (simulated interruption) and duplicate prevention behave as designed.
+- It does not show: that the coverage is meaningful (NOT_MEASURED beyond a 16-claim spot check; cited counts are upper bounds), and it did not exercise the budget-excuse rule, because no unit ended NOT_ANALYZED, so there was nothing to refuse (NOT_EXERCISED by the pilot; covered by unit tests only).
+- It also does not show: that the analysis is more accurate, that review load fell, that the Integration instructions improved the merge, or that the result generalizes. One run each, two versions, AI-only judgment, unknown models.
 - New risks found: reference-based coverage can be inflated by broad ranges; claims copy long source runs; condition flags grew with coverage; ja/en token parity was lower.

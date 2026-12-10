@@ -365,3 +365,57 @@ def test_estimate_prefers_reported_agent_seconds_over_replay_elapsed():
     it2 = {"status": "DONE", "tier": "DETAILED", "elapsed_seconds": 2, "credits": {"status": "NOT_MEASURED"}, "agent_seconds": {"status": "REPORTED", "value": 645}}
     est = BF.estimate({"items": {"a": it, "b": it2}})
     assert est["wall_seconds"]["mean_per_version"] == (262 + 645) / 2
+
+
+# ------------------------------------------------------------------------------------------------ review round 1 fixes
+
+def test_record_ingested_before_integration_checks_still_passes_delivery_verification(tmp_path):
+    import test_adp_dual as T
+    f = T.full(tmp_path)
+    f.ingest()
+    rec = T.read_json(os.path.join(f.out, "run", "updates", f.uid + ".json"))
+    assert "integration_checks" in rec["source_metadata"]["dual_analysis"]
+    assert DU.delivery_problems(f.out, f.uid, rec, expect_dual=True) == []
+    old = copy.deepcopy(rec)
+    del old["source_metadata"]["dual_analysis"]["integration_checks"]
+    assert DU.delivery_problems(f.out, f.uid, old, expect_dual=True) == []          # an older record is still verified on everything else
+    forged = copy.deepcopy(old)
+    forged["source_metadata"]["dual_analysis"]["comparison_counts"]["AGREEMENT"] += 1
+    assert DU.delivery_problems(f.out, f.uid, forged) == ["DUAL_SUMMARY_MISMATCH"]
+    tampered = copy.deepcopy(rec)
+    tampered["source_metadata"]["dual_analysis"]["integration_checks"]["review_queue"]["items"] = []
+    assert DU.delivery_problems(f.out, f.uid, tampered) == ["DUAL_SUMMARY_MISMATCH"]  # a present block must match
+
+
+def test_collect_refuses_symlink_directory_and_extra_files_in_output(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    secret = os.path.join(root, "not-an-output.json")
+    open(secret, "w").write("{}")
+    os.symlink(secret, os.path.join(a_dir, "output", UID + ".json"))
+    with pytest.raises(WS.WorkspaceError):
+        WS.collect_output(out, root, "A")
+    assert not os.listdir(os.path.join(out, "analysis-output-a"))
+    os.remove(os.path.join(a_dir, "output", UID + ".json"))
+    shutil.copy(os.path.join(WP5, "analysis-output-a", UID + ".json"), os.path.join(a_dir, "output", UID + ".json"))
+    open(os.path.join(a_dir, "output", "scratch.txt"), "w").write("x")
+    with pytest.raises(WS.WorkspaceError):
+        WS.collect_output(out, root, "A")
+    os.remove(os.path.join(a_dir, "output", "scratch.txt"))
+    assert WS.collect_output(out, root, "A")["copied"] == [UID]
+
+
+@pytest.mark.parametrize("en", [
+    "Not analyzed: the related document was not read.",
+    "Wording change only. No behavior changes.",
+    "The change is limited to the documentation pages.",
+    "Internal refactoring with no user-visible effect; no evidence is needed.",
+    "Test-only change in the harness folder.",
+    "The release notes space is unchanged; this is a typo fix."])
+def test_legitimate_reasons_are_not_refused_as_budget_excuses(en):
+    assert not COV.budget_excuse({"ja": "対象外です。", "en": en})
+
+
+def test_coverage_inflation_flags_are_in_the_second_review_priority():
+    assert IC.QUEUE_PRIORITY["BROAD_REFERENCE_COVERAGE"] == "P2" and IC.QUEUE_PRIORITY["VERBATIM_RUN_OVER_QUOTE_LIMIT"] == "P2"

@@ -50,11 +50,11 @@ Changes:
 | Material contradiction against wording difference | Section N.3, requirement text, checklist item SC12; `AGREEMENT_DETAIL_MISMATCH` flags an AGREEMENT whose A and B claims differ in code spans, numbers or negation; `CONTRADICTION_POSSIBLY_WORDING_ONLY` flags a MINOR contradiction between near-identical wording | Flags (heuristic) |
 | Exclude unsupported claims | Unchanged rule (UNSUPPORTED is dropped). The queue lists every dropped claim so a human can check the drop | Existing validator |
 | ja/en consistency | `JA_EN_TOKEN_MISMATCH` flags code spans or numbers that differ between ja and en of one claim; existing parity flags stay | Flag (heuristic) |
-| Prioritize items for human judgment | `integration_checks.review_queue`: every item, grouped by claim, ordered P1 (facts, conditions, contradictions, new facts) to P4 (form). Stored in the record under `source_metadata.dual_analysis.integration_checks` and re-verified at delivery | Deterministic |
+| Prioritize items for human judgment | `integration_checks.review_queue`: every item, grouped by reference (claim id, comparison id or section), ordered P1 (facts, conditions, contradictions, new facts) to P4 (form). Stored in the record under `source_metadata.dual_analysis.integration_checks` and re-verified at delivery | Deterministic |
 
 Not done on purpose: no flag was turned into a blocker, no Gate threshold changed, no item is removed from review because it is minor. The queue length is the number of things to judge. It is **not comparable** with the WP5 count (18 and 27), which counted fewer kinds of item. On the WP5 outputs the new definition gives 70 and 61 entries (VERIFIED, `metrics.json`), the same files counted the old way give 18 and 27. Any claim that the Integration Agent now needs fewer review items must compare like with like; the pilot does not show that (see `pilot-report.md`).
 
-Old integration outputs stay valid: the checklist the Integration agent must answer is the one carried by its own integration input (SC1 to SC10 for old inputs, SC1 to SC12 for new ones; VERIFIED by a test).
+Records ingested before this change have no `integration_checks` block. Delivery verification still compares everything else for them (hashes, agents, comparison counts, attestation, revisions) and does not invent the block; a record that carries the block must match it (VERIFIED by a test). Old integration outputs stay valid: the checklist the Integration agent must answer is the one carried by its own integration input (SC1 to SC10 for old inputs, SC1 to SC12 for new ones; VERIFIED by a test).
 
 ## 3. WP3: agent workspaces
 
@@ -65,10 +65,10 @@ Module `src/adp/workspace.py`; CLI `dual-workspace`, `agent-check`, `dual-collec
 | Analysis agents get the input bundle and instructions only | Yes: the builder copies only the bundle, the instruction file, the schema and a worksheet derived from the bundle (VERIFIED by `test_workspaces_hold_only_the_bundle_and_instructions`) | Reading anything else the platform lets the agent read |
 | The other agent's output is not given | Yes for what is handed over: A and B directories never contain it; the audit rejects unknown files and any input file holding another role's run id or output hash. The Integration directory is built from the integration input only after both runs are registered | Not opening the sibling directory (it exists on the same file system) |
 | Separate working directory per agent | Yes: `agent-A`, `agent-B`, `integration` under a root outside the shared `--out`; the root inside `--out` is refused | The agent staying in it |
-| Outputs enter the shared directory only after an audit | Yes: `dual-collect` audits (unknown files, changed inputs, markers) and copies the single output file | That the agent wrote nowhere else |
+| Outputs enter the shared directory only after an audit | Yes: `dual-collect` audits (unknown files, changed inputs, markers; an `output/` entry that is a link, a directory or not named `<update_id>.json` is refused) and copies the single output file | That the agent wrote nowhere else |
 | Validator returns only necessary error info | Yes: `agent-check` prints at most 25 errors of at most 240 characters, replaces absolute paths, prints no source text, validator code, manifest or other role's run id | An agent can still read `src/adp` if it chooses |
 | Do not list `/tmp` | No | Yes (brief and prompt) |
-| Do not probe credentials or environment variables; never open a file that looks like a credential (for example `access_token`) | No | Yes. A file named `access_token` exists in the sandbox `/tmp` (VERIFIED by a directory listing of `/tmp` by the orchestrator, content not read). Nothing prevents an agent from opening it |
+| Do not probe credentials or environment variables; never open a file that looks like a credential (for example `access_token`) | No | Yes. A file named `access_token` exists in the sandbox `/tmp` (REPORTED by the orchestrator from one directory listing and one process list, not re-checkable by a reviewer; its content was not read). Nothing prevents an agent from opening it |
 | Do not view validator source unnecessarily | No (the source is in the repository the agents run from) | Yes. `agent-check` makes it unnecessary |
 | Independence of model, context, agent | No | Not claimed |
 

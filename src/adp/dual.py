@@ -793,6 +793,11 @@ def delivery_problems(out_dir, uid, rec, expect_dual=False):
     if errs:
         return ["DUAL_VERIFICATION_FAILED"]
     keep = {k: v for k, v in dual.items() if k not in ("process_independence_attestation", "attestation_problems")}
-    if keep != res["dual"]:
+    expect = res["dual"]
+    if "integration_checks" not in keep:
+        # A record ingested before the integration checks existed has no such block. Everything else (hashes, agents, comparison counts,
+        # attestation, revisions) is still compared; the derived checks are not invented for it. A record that has the block must match.
+        expect = {k: v for k, v in expect.items() if k != "integration_checks"}
+    if keep != expect:
         return ["DUAL_SUMMARY_MISMATCH"]
     return []

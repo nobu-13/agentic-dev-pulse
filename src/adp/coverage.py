@@ -30,8 +30,9 @@ PRIORITY_PATTERNS = (
 HEADING_HIGH = re.compile(r"\b(breaking|security|compatib\w*|migration|upgrade)\b", re.I)
 BROAD_REF_UNITS = 6  # a reference range holding more CHANGELOG units than this credits units its claim may not discuss
 # A coverage reason that blames the quote budget or the quote length is not a reason. References carry coverage.
-BUDGET_EXCUSE_EN = re.compile(r"\b(quote|quotation|evidence)s?\b[^.]{0,60}\b(budget|limit|cap|room|space|length|too (long|many))\b"
-                              r"|\b(budget|limit|cap|room|space)\b[^.]{0,40}\b(quotes?|quotation|evidence)\b"
+BUDGET_EXCUSE_EN = re.compile(r"\b(quote|quotation)s?\b[^.]{0,60}\b(budget|limit|cap|room|space|length|too (long|many))\b"
+                              r"|\bevidence\b[^.]{0,40}\b(budget|limit|cap)\b"
+                              r"|\b(budget|limit|cap|room|space)\b[^.]{0,40}\b(quotes?|quotation)\b"
                               r"|\b(no|not enough|out of) (room|space|budget)\b|\b(over|exceed\w*) the (record )?(quote )?budget\b", re.I)
 BUDGET_EXCUSE_JA = re.compile(r"引用[^。]{0,24}(上限|文字数|制限|予算|長|余裕)|予算[^。]{0,16}(不足|超|足りな)")
 

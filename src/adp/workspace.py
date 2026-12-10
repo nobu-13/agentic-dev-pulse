@@ -38,7 +38,7 @@ MAX_ERRORS = 25
 MAX_ERROR_CHARS = 240
 FORBIDDEN_READS = (
     "Do not list /tmp or any directory other than your own working directory.",
-    "Do not open sibling directories, the repository source, the validator or engine source, other roles' files or earlier evidence.",
+    "Do not open sibling directories, other roles' files or earlier evidence. You may run the commands named in this brief from the repository directory and import `adp.pinning.range_sha256`; do not open or read repository source files, in particular the validator and engine source.",
     "Do not read environment variables, credentials, tokens or any file whose name looks like a credential (for example access_token).",
     "If you see such a file or other output by accident, stop reading it, do not use it, and tell the operator.",
 )
@@ -181,6 +181,14 @@ def audit_workspace(ws_dir, other_markers=()):
     ws = read_json(os.path.join(ws_dir, WS_FILE))
     problems = []
     allowed = set(ws["files"]) | {WS_FILE, BRIEF_FILE}
+    expected_out = {u + ".json" for u in ws["updates"]}
+    od = os.path.join(ws_dir, "output")
+    for n in sorted(os.listdir(od)) if os.path.isdir(od) else []:
+        pth = os.path.join(od, n)
+        if os.path.islink(pth) or not os.path.isfile(pth):
+            problems.append("output/%s is not a regular file (a link or a directory is never copied)" % n[:60])
+        elif n not in expected_out:
+            problems.append("unexpected file in output/: %s" % n[:60])
     for base, _, names in os.walk(ws_dir):
         for n in names:
             rel = os.path.relpath(os.path.join(base, n), ws_dir).replace(os.sep, "/")
@@ -279,8 +287,8 @@ def collect_output(out_dir, root, role, other_markers=()):
     copied = []
     for uid in ws["updates"]:
         src = os.path.join(d, "output", uid + ".json")
-        if not os.path.isfile(src):
-            raise WorkspaceError("output for %s is missing" % uid)
+        if os.path.islink(src) or not os.path.isfile(src):
+            raise WorkspaceError("output for %s is missing or not a regular file" % uid)
         shutil.copyfile(src, os.path.join(dest, uid + ".json"))
         copied.append(uid)
     return {"role": role, "copied": copied, "audit": "no problems", "label": "technical audit of the directory; it does not prove that the agent read nothing else"}
