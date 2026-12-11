@@ -1,5 +1,7 @@
 # WP4 report: limited verification, AI-DLC v2.12.0 re-analysed with the final instructions
 
+Note: sections 1 to 7 are the first-pass evaluation and are kept unchanged. Section 8 records the Integration revision run and its re-evaluation; its verdict supersedes section 1.
+
 Labels: VERIFIED (code, test, command or file), REPORTED (stated by a sub-agent or the orchestrator, not platform-verified), INFERENCE, UNKNOWN, NOT_EXECUTED, NOT_MEASURED.
 
 Evidence: `docs/evidence/phase-1/backfill-readiness/wp4/`. `metrics.json` is recomputed by `scripts/backfill_wp4_metrics.py` from the files there (`tests/adp/test_adp_backfill_wp4_evidence.py`). The earlier pilot (`docs/evidence/phase-1/dual-agent-optimization/`) is read, never written.
@@ -80,3 +82,82 @@ Sample: 12 of 94 FACT claims (every 8th in field order: specific-changes-1, 9, 1
 ## 7. Not executed or not measured
 
 Human fact checking, Publication Gate, Human Gate, real delivery (NOT_EXECUTED). Credits, recall of important changes, semantic support of all claims (NOT_MEASURED). Repeatability of the result (one run). Model identity (UNKNOWN).
+
+## 8. Revision 1: Integration revision run and re-evaluation
+
+Evidence: `docs/evidence/phase-1/backfill-readiness/wp4-rev1/` (first-pass `wp4/` is unchanged). `metrics.json` is recomputed by `scripts/backfill_wp4_metrics.py` from the files there (`tests/adp/test_adp_backfill_wp4_evidence.py`). The deterministic claim check is `claim-check.py` with its output `claim-check.json`.
+
+### 8.1 Verdict
+
+**WP6: GO** (INFERENCE, based on the nine conditions below; all nine MET). The Quality Gate is still REVIEW (not BLOCK). Not done: human fact checking, Publication Gate, Human Gate, delivery. `HUMAN_APPROVED` is not set, `data/site-data/` was not written, no external LLM API was used, nothing was pushed. The candidate stays `fact_accuracy: UNCONFIRMED_PENDING_HUMAN_REVIEW`. GO means the instructions and flow are ready for the WP6 backfill planning, not that v2.12.0 content is approved.
+
+### 8.2 What was executed (VERIFIED unless marked)
+
+| Step | Result |
+|---|---|
+| Revision agent | One separate invocation (`subagent_coder`, model UNKNOWN). Agent-reported 2026-12-11T00:46:05Z to 00:46:54Z (49 s); orchestrator wall 00:45:49Z to 00:47:06Z (77 s). The agent reported: en text of the 21 listed claims rewritten (compatibility-16 twice), ja unchanged, the extra CI clause removed from ja of aws-developer-impact-2, no VERBATIM warning, 10 SEMANTIC_PARITY differences judged as wording or number formatting (REPORTED). It did not reopen the raw CHANGELOG lines for all 21 rewritten claims and wrote an empty stray file `/tmp/x.py` (REPORTED) |
+| `agent-check` on the revision workspace | `ok: true`, no verbatim warning; coverage 84 of 87, 3 MINOR, 0 NOT_ANALYZED |
+| `dual-collect` | audit "no problems" (technical audit only) |
+| `dual-register-run --revision` | session `subagent_coder-INTEGRATION-v2.12.0-rev1`, reason "validator feedback: 21 verbatim runs over 200 characters and one ja/en difference in aws-developer-impact-2" |
+| `dual-ingest --local-enable` | accepted=1, dual_refused=0, gate=REVIEW (same reason codes as the first pass: `quality.certainty_parity`, `quality.conditions`, `review.unknowns`); 0 BLOCK checks failed |
+| `backfill-complete --revision --agent-seconds 969` | DONE; `candidate.out_dir` is `work-rev1`; the first-pass candidate, finish time and 920 s are kept in `revisions[0]`; `publishable false`, `human_approval NOT_GRANTED`; credits NOT_MEASURED |
+| `backfill-status` | DONE 1, PENDING 33, FAILED 0; mean 969 s per version (INFERENCE as an estimate) |
+| `deliver --expect-dual --local-enable` dry run | `DRY_RUN_OK`, `pr=None`, no remote write |
+| Duplicate check | `backfill-run --version v2.12.0` after the revision: `processed=0`, state file unchanged |
+
+Agent seconds: 289 + 244 + 387 + 49 = 969 (all REPORTED by the agents). Credits NOT_MEASURED. Transcript: `stage5-transcript.txt`.
+
+### 8.3 Measurements (VERIFIED, `metrics.json`; first pass in brackets)
+
+| Measure | Revision 1 |
+|---|---|
+| FACT claims over 200 consecutive source characters | **0 of 94** [21 of 94]; longest run 194 [527] |
+| FACT claims with a run of 25 or more words | 20 [41]; longest word run 38 [94] |
+| Claims (FACT / INFERENCE / UNKNOWN), units cited, MINOR, NOT_ANALYZED | 102 (94 / 4 / 4), 84 of 87, 3, 0 (unchanged) |
+| Comparison classes | unchanged (75; 51 agreement, 13 partial, 5 A only, 4 B only, 2 contradiction) |
+| Changed fields in `final_output` | exactly 22: en of the 21 claims, ja of aws-developer-impact-2. Everything else, including A, B, the comparison and `new_facts`, is byte-identical (tested) |
+| Quality flags | 92 [91]; `VERBATIM_RUN_OVER_QUOTE_LIMIT` gone; `FACT_HEDGED` 4 [3], `HEDGE_PARITY` 3 [2] |
+| `JA_EN_TOKEN_MISMATCH` / `CONDITION_DROPPED` (Integration flags) | 4 / 3 [4 / 2] |
+| Review queue | P1 22, P2 62 [P1 21, P2 63] |
+| Gate | REVIEW, 0 BLOCK failures |
+
+The longest run of 194 is below the limit of 200 by 6 characters, so the margin is small. The measure is a heuristic over the cited lines (en only), not a copyright or originality judgement (INFERENCE).
+
+Flag changes: `FACT_HEDGED`/`HEDGE_PARITY` on specific-changes-38 disappeared (the en "may not read" became "has no permission to read"). New ones on compatibility-12 (the word "appears" in "a new file therefore appears", a false positive of the hedge word list) and compatibility-15 (en "may be", source "can read", ja "なりうる"; the Japanese hedge list does not contain that form). Both are Gate REVIEW items at P3, not changes in meaning (INFERENCE).
+
+### 8.4 Check of the 21 rewritten claims and the aws-developer-impact-2 ja
+
+Because the revision agent did not reread the raw lines, I checked every one against its cited lines and against the first-pass claim.
+
+Deterministic (VERIFIED, `claim-check.json`): for each of the 21 claims, the sets of numbers, code spans and `exit N` phrases of the first-pass en, the new en and the cited lines were compared, as were negation and condition words. Results: evidence refs, kind, scope and the cited line text are identical for all 21; ja is byte-identical; numbers and code spans: none lost or added relative to the first-pass en (the only differences are `exited 4` / `exited 1` becoming `exit 4` / `exit 1` in compatibility-5 and -15, and the code-span formatting of `/aidlc` in compatibility-8, which was already in the first-pass en as a code span). Negation and condition words changed in 19 claims (wording: "no longer" to "stops", "instead of" to "Before, ...", "when" to "if", and similar); they are word lists, so each was read (below). Between new en and ja the numbers and code spans agree (the only unmatched item is "1" in ja of compatibility-7 and -12, which is "1人" and "1行" for "one person" and "one more line").
+
+Own reading, each new en against the cited lines and the ja (INFERENCE, not human fact checking): all 21 keep the numbers, versions, commands, exit codes, negations and conditions of the cited lines, and the ja says the same as the new en. Drifts that I would call minor wording, not meaning changes:
+
+- compatibility-16: the new en groups the dropped names under labels ("Git and SSH:", "Bun and Node:", "Certificates and OpenSSL:", "Others:") that neither the source nor the ja has, and says "AI-DLC now drops these names" where the source and the ja say the names "include" these (a list that may not be complete). All names are present.
+- specific-changes-34: en "rerun the installer"; the source and the ja say "run the installer".
+- specific-changes-49: en "Esc ends the wait"; the source says "Esc still ends the wait" (the word "still" was dropped in the first pass of the ja too).
+- specific-changes-33 and compatibility-12: "AI-DLC-managed section" where the source says "AI-DLC's part" (the ja uses the same word as the new en).
+- specific-changes-38: "delete your own recorded files" where the source says "your own files it recorded" (who recorded them is less explicit; ja the same).
+- compatibility-7: "AI-DLC 2.11 cannot read State Version 9" where the source says it "does not read" (ja "読めない", unchanged).
+
+aws-developer-impact-2: the ja now reads "コピーインストールの AI-DLC を使うパイプラインでは、AWS 認証情報など、プロジェクトの `.env` だけに置いた変数が ... 届かなくなる可能性がある", which matches the en and the cited line r133 (the CI condition is gone). The example "AWS credentials" is not in r133; it is in en and ja alike and was in the first pass, so it is not a ja/en mismatch (INFERENCE; it is an inference about impact that a human reviewer should look at).
+
+Not rechecked: the other 73 FACT claims were not changed by the revision (byte-identical); their first-pass spot check (section 5, 12 claims) stands. The 21 reading check is a single reviewer pass by an AI agent.
+
+### 8.5 Transition conditions after revision 1
+
+| # | Condition | Status | Evidence |
+|---|---|---|---|
+| 1 | No serious unresolved contradictions | **MET** | Comparisons unchanged: 2 CONTRADICTION, both RESOLVED, 0 UNRESOLVED (REPORTED by Integration; validated by `dual-ingest`) |
+| 2 | Unsupported FACTs corrected, removed or turned into UNKNOWN | **MET** | 0 UNSUPPORTED; Gate `evidence.fact` PASSED; the 21 rewrites checked against their lines (section 8.4, INFERENCE); the rest is unchanged from the first pass |
+| 3 | No important change unanalyzed | **MET** | Unchanged: NOT_ANALYZED 0, HIGH 46 of 46 cited, 3 MINOR with ja and en reasons, 84 of 87 cited |
+| 4 | Verbatim reproduction beyond the standard fixed | **MET** | 0 of 94 FACT claims over 200 consecutive characters (longest 194), `agent-check` has no verbatim warning, the Gate flag is gone. Margin is small and 20 claims still have a run of 25 or more words |
+| 5 | Serious ja/en mismatches fixed | **MET** | aws-developer-impact-2 fixed; no new mismatch found in the 21 rewritten claims (section 8.4); the heuristic `JA_EN_TOKEN_MISMATCH` count is 4 as before; minor drifts above remain |
+| 6 | Quality Gate is not BLOCK | **MET** | REVIEW, 0 BLOCK checks failed |
+| 7 | Backfill state management and duplicate prevention work | **MET** | `backfill-complete --revision` replaced the DONE record, kept the earlier candidate in `revisions`, agent seconds 969, credits NOT_MEASURED, `publishable false`; `backfill-run` after the revision `processed=0` |
+| 8 | Required independent execution procedure satisfied | **MET (process level only)** | The revision ran as its own invocation in a fresh workspace built by `dual-workspace` from the current instructions; A and B outputs byte-identical to the first pass. Limits: same sub-agent type, model UNKNOWN; the agent did not reread all raw lines (compensated by section 8.4) and wrote a stray empty `/tmp/x.py` (REPORTED) |
+| 9 | Sources and processing within the existing scope | **MET** | Same pinned CHANGELOG only; no external LLM API; dry run only; no `HUMAN_APPROVED`; no `data/site-data/` |
+
+### 8.6 Still open for a human or later work
+
+Human fact checking of the candidate, Publication Gate and Human Gate (NOT_EXECUTED). Credits and recall of important changes (NOT_MEASURED). Repeatability (one first pass plus one revision). Model identity (UNKNOWN). Optional: the 4 `FACT_HEDGED` flags and the 66 `CONDITION_WITHOUT_APPLICABILITY` flags.

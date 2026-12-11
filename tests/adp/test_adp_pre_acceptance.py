@@ -143,9 +143,9 @@ def test_old_analysis_input_bundles_are_removed_and_manifest_records_them():
         assert f["excerpt_lines"] >= 1 and f["removal_reason"]
     tracked = os.popen("git -C %s ls-files | grep analysis-input/ || true" % ROOT).read().split()
     # the dual-agent WP5 evidence (added later) keeps its real bundles on purpose; only the older evidence must have none
-    # (the dual-agent optimization pilot evidence and the backfill readiness WP4 evidence do the same, for the same reason: their metrics
+    # (the dual-agent optimization pilot evidence and the backfill readiness WP4 and WP4 revision 1 evidence do the same, for the same reason: their metrics
     # and records are re-verified against the bundle)
-    assert not [t for t in tracked if t.startswith("docs/evidence/") and not t.startswith(("docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/wp4/"))]
+    assert not [t for t in tracked if t.startswith("docs/evidence/") and not t.startswith(("docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/wp4/", "docs/evidence/phase-1/backfill-readiness/wp4-rev1/"))]
 
 
 def test_manifest_hash_matches_input_sha256_of_the_old_outputs():
