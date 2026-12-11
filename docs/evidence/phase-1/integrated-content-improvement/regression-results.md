@@ -47,3 +47,20 @@ Notes:
 - The `DANGEROUS_RECOMMENDATION` total of `quality-gate-after.md` is now 10 (was 11): the v2.11.4 how-to-use-11 item no longer matches after the rollback wording fix.
 - The review package shows STALE for v2.11.2, v2.11.4 and v2.12.0 (edited after the independent re-review; see `final-report-draft.md` item 16). The other 31 show the review result.
 - Past evidence under `docs/evidence/phase-1/reproducible-recovery/` and earlier phases is unchanged (the byte identity test passed). No hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push.
+
+## Re-run after the second independent re-review integration (FEAT-006 follow-up 2)
+
+Evaluated tree: evidence commit `b9163df` (the evidence was committed before the suite ran, as `test_past_evidence_is_byte_identical_to_the_baseline_commit` requires). Labels as above.
+
+| # | Regression | Command | Result | Label |
+|---|---|---|---|---|
+| S1 | Full Python tests | `python3 -m pytest -q -p no:cacheprovider` | first run: 1 failed, 1673 passed, 2 skipped (`test_independent_re_review_results_file` still expected v2.11.2, v2.11.4 and v2.12.0 as STALE); after the expectation was changed to `{"v2.11.4"}`: 1674 passed, 2 skipped, 789 subtests passed, 29.0 s | VERIFIED |
+| S2 | `git diff --check` | `git diff --check 4fbc8ef HEAD` | exit 0, no output | VERIFIED |
+| S3 | Generators and checks | `fix_log_digest_sync.py.txt`, `quality_gate_after.py.txt` (BLOCK rows none, 34 REVIEW_REQUIRED), `integrated_wp7_verify.py` then `--check` (offline result unchanged, problems none), `integrated_review_package.py` then `--check` (stale files none, scan findings 0) | pass | VERIFIED |
+| S4 | `output_sha256` consistency | `adp.analysis.analysis_digest(record)` against `analysis.output_sha256` and `content_revision.revised_output_sha256` for v2.11.2, v2.11.4, v2.12.0 | equal for all three | VERIFIED |
+
+Notes:
+
+- The review package shows STALE for **v2.11.4 only** (edited after review v2; see `final-report-draft.md` item 16). v2.11.2 and v2.12.0 show the v2 result for their current digests; the other 31 show the v1 result.
+- `test_independent_re_review_results_file` was updated to expect the single STALE candidate; no hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push, past evidence unchanged.
+

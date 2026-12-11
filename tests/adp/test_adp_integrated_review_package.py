@@ -185,6 +185,6 @@ def test_independent_re_review_results_file():
         assert set(e) == {"result", "reviewer", "model", "notes", "reviewed_review_digest"}, v
         assert e["result"] in ("PASS", "PASS_WITH_NOTES", "FAIL") and e["model"] == "UNKNOWN"
         assert "different-model review" not in e["reviewer"].replace("not a different-model review", "")
-    # candidates edited after the review keep the digest the reviewer saw and are shown as STALE; all others match
+    # v2.11.4 was edited after review v2 (REVIEW-V2-01, -02); its entry keeps the digest the reviewer saw and is shown as STALE; all others match
     stale = {c["v"] for c in cands if P.re_review_state(c)[0] == "STALE"}
-    assert stale == {"v2.11.2", "v2.11.4", "v2.12.0"}
+    assert stale == {"v2.11.4"}
