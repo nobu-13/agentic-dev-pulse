@@ -29,6 +29,12 @@ def analysis_state(analysis):
     return "NOT_ANALYZED"
 
 
+def _release_classification(r):
+    """Release classification carried by a Tag-only record (source_metadata.release_classification); None for a formal Release."""
+    rc = (r.get("source_metadata") or {}).get("release_classification")
+    return rc.get("classification") if isinstance(rc, dict) else None
+
+
 def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False, local_dry_run=None):
     """records: v2 records. states: review_status values to export. preview=True marks the data as not published.
     local_dry_run: ids of sources enabled in memory for this run (--local-enable). Such data is a dry run and carries
@@ -57,9 +63,13 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False,
                       "source_url": r["source_url"], "source_type": r["source_type"], "review_status": r["review_status"],
                       "data_origin": _origin(r), "analysis_origin": analysis.get("origin"), "analysis_state": analysis_state(analysis),
                       "last_verified_at": r["retrieved_at"]})
-        details[uid] = {"schema_version": SCHEMA, "record": r, "labels": {
-            "unofficial": True, "data_origin": _origin(r), "analysis": analysis, "analysis_state": analysis_state(analysis),
-            "preview_not_published": bool(preview), "local_dry_run": bool(dry)}}
+        labels = {"unofficial": True, "data_origin": _origin(r), "analysis": analysis, "analysis_state": analysis_state(analysis),
+                  "preview_not_published": bool(preview), "local_dry_run": bool(dry)}
+        rcls = _release_classification(r)
+        if rcls:
+            items[-1]["release_classification"] = rcls
+            labels["release_classification"] = rcls
+        details[uid] = {"schema_version": SCHEMA, "record": r, "labels": labels}
     origins = sorted({i["data_origin"] for i in items})
     index = {"schema_version": SCHEMA, "generated_at": iso(now), "preview_not_published": bool(preview),
              "local_dry_run": bool(dry), "registry_overrides": dry,

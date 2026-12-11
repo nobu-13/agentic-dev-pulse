@@ -14,6 +14,9 @@ Subcommands (all idempotent; a repeated call continues where the last one stoppe
              validator-feedback revision of that agent output (REVISION_REQUEST.md with the errors only, a revision prompt) and the
              version goes back to PREPARED / AGENTS_READY (the FAILED reason stays in history). The next `integrate` re-collects and
              registers the revision with dual-register-run --revision. A DONE version is never reset.
+  reset-failed  --version V [--version W] --fixed TEXT: a version FAILED because of a code or helper defect that is now fixed goes back to
+             PENDING / SELECTED (the FAILED reason stays in failure_history); then run `prepare`. Refused for DONE versions and for
+             versions whose agent workspace holds output.
   Instructions: every workspace carries INSTRUCTIONS.md. The sha256 used by each role (A, B, Integration, revisions) is recorded in the
              manifest (`instructions`) and in PROGRESS.md. `prepare` rebuilds the workspaces of a version whose instructions are stale when no
              agent output exists yet (the old root is kept as workspace-stale-<sha12>); a workspace that has output is never touched.
@@ -116,8 +119,27 @@ class Ctx:
         return os.path.join(self.wp6, "batch-%d" % n, "manifest.json")
 
 
-def uid_of(version):
-    return "aidlc-release-%s" % version
+def uid_of(version, tag_only=False):
+    """Update id of the analysis candidate: a formal Release is aidlc-release-<v>, a Tag-only version is aidlc-tag-<v> (adapters._tags)."""
+    return "aidlc-%s-%s" % ("tag" if tag_only else "release", version)
+
+
+def uid_for(snapshot, version):
+    by = {v["version"]: v for v in snapshot["versions"]}
+    return uid_of(version, tag_only=MO.release_class(by[version]) == "TAG_ONLY")
+
+
+def collection_failure_label(r):
+    """Failure label of an analyze-prepare refusal. Only a collection state that is not COMPLETE, or a timeout, is attributed to access or
+    platform; a refusal of the selection or of the bundle build is a code path result and is labelled as such. Never nonexistence."""
+    msg = short(r)
+    if r.rc == 124:
+        return "PLATFORM_LIMIT (analyze-prepare timeout): %s" % msg
+    if "not a NEW/CONTENT_UPDATE candidate" in msg:
+        return "SELECTION_REFUSED (analyze-prepare did not accept the update id as a NEW/CONTENT_UPDATE candidate; not a source or access result): rc=%d %s" % (r.rc, msg)
+    if re.search(r"state=(COLLECTION_FAILED|COLLECTION_PARTIAL|NOT_ENABLED)|remote published state unreadable", r.out + r.err):
+        return "COLLECTION_FAILED (source terms, access or platform limit): rc=%d %s" % (r.rc, msg)
+    return "ANALYZE_PREPARE_REFUSED (cause not classified as source or access): rc=%d %s" % (r.rc, msg)
 
 
 def snapshot_sha(ctx):
@@ -355,7 +377,7 @@ def prepare_version(ctx, man, version):
         r = ctx.cli(["analyze-prepare", "--package", PACKAGE, "--out", work, "--local-enable", "--select", uid,
                      "--max-input-chars", str(MAX_INPUT_CHARS), "--data-dir", ctx.data_dir])
         if r.rc != 0 or "state=COMPLETE" not in r.out or not os.path.isfile(bundle_path):
-            fail_version(ctx, man, version, "COLLECTION_FAILED (source terms, access or platform limit): rc=%d %s" % (r.rc, short(r)))
+            fail_version(ctx, man, version, collection_failure_label(r))
             return False
     bundle = read_json(bundle_path)
     prov = bundle.get("provenance") or {}
@@ -409,7 +431,7 @@ def cmd_prepare(ctx, a):
             ctx.log("prepare: no analyzable target left")
             return 0
         man = {"schema_version": "adp-wp6-batch/v1", "batch": n, "snapshot_sha256": snapshot_sha(ctx), "created_at": iso(ctx.now()), "order": versions,
-               "versions": {v: {"status": "SELECTED", "uid": uid_of(v), "runs": []} for v in versions}}
+               "versions": {v: {"status": "SELECTED", "uid": uid_for(snapshot, v), "runs": []} for v in versions}}
         save_manifest(ctx, man)
     elif a.version and set(a.version) != set(man["versions"]):
         raise ValueError("batch %d exists with other versions: %s" % (n, ",".join(man["versions"])))
@@ -747,6 +769,52 @@ def prepare_agent_revision(ctx, man, version, role):
     return True, "prompt: %s" % pp
 
 
+def reset_failed(ctx, man, version, fixed):
+    """(ok, message). Put a FAILED version back to PENDING / SELECTED after its cause was fixed in code. The FAILED reason stays in
+    failure_history. A DONE version is never reset, and neither is a version whose agent workspace already holds output."""
+    entry = man["versions"][version]
+    st = BF.load_state(ctx.bf)
+    its = items_of(st, version)
+    if len(its) != 1:
+        return False, "%s has no single state item" % version
+    it = its[0][1]
+    if it["status"] == "DONE" or entry["status"] == "DONE":
+        return False, "%s is DONE and is never reset" % version
+    if it["status"] != "FAILED" or entry["status"] != "FAILED":
+        return False, "%s is not FAILED (state %s, manifest %s)" % (version, it["status"], entry["status"])
+    vd = ctx.vdir(version)
+    for sub in sorted(os.listdir(vd)) if os.path.isdir(vd) else []:
+        if sub.startswith("workspace"):
+            for role in ROLE_DIR.values():
+                if has_output(os.path.join(vd, sub, role)):
+                    return False, "%s has agent output in %s; a reset is refused" % (version, os.path.join(sub, role))
+    snapshot = INV.load_snapshot(ctx.snapshot)
+    stamp = {"reset_at": iso(ctx.now()), "fixed": fixed}
+    entry.setdefault("failure_history", []).append(dict(stamp, failure=entry.get("failure") or it.get("error")))
+    it.setdefault("failure_history", []).append(dict(stamp, error=it.get("error"), finished_at=it.get("finished_at")))
+    it.update(status="PENDING", error=None, finished_at=None)
+    entry.pop("failure", None)
+    entry.update(status="SELECTED", uid=uid_for(snapshot, version), runs=[])
+    BF.save_state(ctx.bf, st)
+    return True, "reset to PENDING / SELECTED (FAILED reason kept in failure_history); run prepare"
+
+
+def cmd_reset_failed(ctx, a):
+    check_system(ctx)
+    if not a.version or not a.fixed:
+        raise ValueError("reset-failed needs --version (one or more) and --fixed TEXT (what was fixed)")
+    worst = 0
+    for v in a.version:
+        man, e = find_entry(ctx, v)
+        if e is None:
+            raise ValueError("%s is in no batch" % v)
+        ok, msg = reset_failed(ctx, man, v, a.fixed)
+        save_manifest(ctx, man)
+        ctx.log("%s: %s" % (v, msg))
+        worst = worst or (0 if ok else 1)
+    return worst
+
+
 def cmd_prepare_agent_revision(ctx, a):
     check_system(ctx)
     if not a.version or len(a.version) != 1:
@@ -987,9 +1055,11 @@ def parser():
     p.add_argument("--repo-slug", default=TRACKER_REPO)
     p.add_argument("--session-prefix", default="subagent_coder", help="prefix of the session labels registered for the runs")
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("prepare", "integrate", "finish", "status", "metadata", "prepare-agent-revision"):
+    for name in ("prepare", "integrate", "finish", "status", "metadata", "prepare-agent-revision", "reset-failed"):
         s = sub.add_parser(name)
         s.add_argument("--version", action="append", default=None)
+        if name == "reset-failed":
+            s.add_argument("--fixed", default=None, help="what was fixed (recorded with the kept FAILED reason)")
         if name == "prepare-agent-revision":
             s.add_argument("--role", required=True, choices=("A", "B"))
         if name in ("prepare", "integrate", "finish"):
@@ -1017,7 +1087,7 @@ def main(argv=None, ctx=None):
     ctx = ctx or Ctx(a.work_root, repo_slug=a.repo_slug, session_prefix=a.session_prefix)
     try:
         return {"prepare": cmd_prepare, "integrate": cmd_integrate, "finish": cmd_finish, "status": cmd_status, "metadata": cmd_metadata,
-                "prepare-agent-revision": cmd_prepare_agent_revision}[a.cmd](ctx, a)
+                "prepare-agent-revision": cmd_prepare_agent_revision, "reset-failed": cmd_reset_failed}[a.cmd](ctx, a)
     except SystemInconsistency as e:
         print("STOP (system-wide inconsistency): %s" % e, file=sys.stderr)
         return 3

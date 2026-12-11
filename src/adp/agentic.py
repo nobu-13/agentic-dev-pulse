@@ -182,6 +182,20 @@ def _src_ref(reg, cand, now):
             "origin": cand.origin}
 
 
+CHANGELOG_DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
+
+
+def tag_only_classification(changelog_meta):
+    """Explicit classification of a Tag-only version (no GitHub Release exists, even when the CHANGELOG corroborates it).
+    published_date stays null: a tag has no Release date and a date is never guessed. The CHANGELOG heading date, when the heading has
+    one, is carried separately and labelled as a CHANGELOG date. It is not a release date."""
+    heading = next((ch.get("heading") for ch in changelog_meta.get("chunks") or [] if ch.get("heading")), None)
+    m = CHANGELOG_DATE_RE.search(heading or "")
+    return {"classification": "TAG_ONLY", "github_release_exists": False, "published_date": None, "published_date_state": "UNKNOWN",
+            "changelog_heading_date": m.group(1) if m else None,
+            "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date"}
+
+
 def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality, changelog_cand=None, synthetic=False,
                          max_input_chars=None, pin=None, supplements=None):
     """Structured input for the agent. Section text is kept only as quote-limited line excerpts (never the whole file).
@@ -256,7 +270,13 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
         constraints.append("No commit pin was supplied. The CHANGELOG is not used.")
     name = package_cfg.get("display_name", pid)
     labels_en = {"stable": "stable", "prerelease": "prerelease", "draft": "draft", "unknown": "unclassified"}
-    return {
+    labels_ja = dict(AN.STATUS_JA)
+    classification = None
+    if c.kind == "tag":
+        # A tag candidate is never a GitHub Release (the plan drops a tag whose version has a Release). Say so explicitly.
+        classification = tag_only_classification(meta)
+        labels_en["unknown"], labels_ja["unknown"] = "tag only", "タグのみ"
+    out = {
         "schema_version": INPUT_SCHEMA, "update_id": c.update_id, "package": pid, "product": package_cfg["product"],
         "repository": package_cfg.get("repository", pid), "prepared_at": iso(now), "prompt_version": PROMPT_VERSION,
         "quote_limit_chars": limit, "allowed_source_ids": allowed, "release_notes_body_used": False,
@@ -270,10 +290,13 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
         "source_catalog": catalog, "supplements": list(supplements or []),
         "changelog_section": meta, "evidence_candidates": ev,
         "record_seed": {"title": {"en": "%s %s (%s)" % (name, ver, labels_en[c.release_status]),
-                                  "ja": "%s %s(%s)" % (name, ver, AN.STATUS_JA[c.release_status])},
+                                  "ja": "%s %s(%s)" % (name, ver, labels_ja[c.release_status])},
                         "source_type": "github_release" if c.kind == "release" else "github_tag",
                         "source_references": srefs, "collection": collection.collection_block()},
     }
+    if classification is not None:
+        out["release_classification"] = classification
+    return out
 
 
 def evidence_index(bundle):
@@ -868,6 +891,8 @@ def build_record_from_output(out, bundle, now):
     }
     if bundle["plan_decision"].get("decision") == "CONTENT_UPDATE":
         rec["supersedes_content_sha256"] = bundle["plan_decision"]["previous_content_sha256"]
+    if bundle.get("release_classification"):
+        rec["source_metadata"]["release_classification"] = copy.deepcopy(bundle["release_classification"])
     if strict:
         md = rec["source_metadata"]
         md["provenance"] = {k: (bundle.get("provenance") or {}).get(k) for k in ("repository", "tag", "tag_commit_sha", "pin_status")}

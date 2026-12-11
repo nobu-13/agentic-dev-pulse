@@ -554,3 +554,61 @@ def test_record_keeps_coverage_ranges_without_changelog_text(tmp_path, monkeypat
     assert cov["split"] is True and cov["section_range"] and cov["integration_performed"] and cov["chunks"]
     assert "does NOT break anything" not in json.dumps(rec)
     assert all(len(e["excerpt"]) <= 200 for e in rec["evidence_references"])
+
+
+# ----------------------------------------------------------------------------------------------- Tag-only candidates
+TAG_CHANGELOG = ("# Changelog\n\n## [1.1.0] - 2026-12-01\n\nnew\n\n"
+                 "## [1.0.0] - 2026-11-01\n\nCompatibility: breaking for scripts\n\nUses the Amazon Bedrock runtime now\n")
+
+
+def _prepare_tag(tmp_path, select="syn-tag-v1.0.0"):
+    reg = _reg()
+    client = FakeClient({TAGS: tags_resp("v1.1.0", "v1.0.0"), REL: releases_resp(("v1.1.0", False, False)),
+                         FILE: file_resp("CHANGELOG.md", TAG_CHANGELOG)})
+    ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
+    out = str(tmp_path / "out")
+    summary = AG.prepare(reg, CFG, QUALITY, ad, NOW, out, select=[select], synthetic=True)
+    uid = summary["selected"][0]
+    return reg, out, uid, read_json(os.path.join(out, "analysis-input", uid + ".json"))
+
+
+def test_tag_only_bundle_is_pinned_and_classified_without_a_date(tmp_path):
+    _, _, uid, b = _prepare_tag(tmp_path)
+    assert uid == "syn-tag-v1.0.0" and b["candidate"]["kind"] == "tag" and b["candidate"]["published"] is None
+    assert b["provenance"]["pin_status"] == "PINNED" and b["provenance"]["tag_commit_sha"] == b["changelog_section"]["commit_sha"]
+    assert b["changelog_section"]["found"] is True
+    rc = b["release_classification"]
+    assert rc["classification"] == "TAG_ONLY" and rc["github_release_exists"] is False
+    assert rc["published_date"] is None and rc["published_date_state"] == "UNKNOWN"
+    assert rc["changelog_heading_date"] == "2026-11-01" and "not a Release" in rc["changelog_heading_date_note"]
+    assert b["record_seed"]["title"]["en"] == "SYN v1.0.0 (tag only)" and "タグのみ" in b["record_seed"]["title"]["ja"]
+    assert b["record_seed"]["source_type"] == "github_tag"
+
+
+def test_tag_only_classification_reaches_record_and_site_data(tmp_path):
+    reg, out, uid, b = _prepare_tag(tmp_path)
+    rec = AG.build_record_from_output(_out(b), b, NOW)
+    assert rec["published_date"] is None and rec["source_type"] == "github_tag"
+    assert rec["source_metadata"]["release_classification"] == b["release_classification"]
+    s = _ingest(tmp_path, reg, out, _out(b))
+    assert s["accepted"] == [uid] and s["exported_items"] == 1
+    index = read_json(os.path.join(out, "site-data", "index.json"))
+    assert index["items"][0]["release_classification"] == "TAG_ONLY" and index["items"][0]["published_date"] is None
+    detail = read_json(os.path.join(out, "site-data", "updates", uid + ".json"))
+    assert detail["labels"]["release_classification"] == "TAG_ONLY" and "record_kind" not in detail["labels"]
+
+
+def test_formal_release_bundle_and_record_carry_no_tag_only_classification(tmp_path):
+    reg, out, uid, b = _prepare(tmp_path)
+    assert uid == "syn-release-v1.1.0" and "release_classification" not in b
+    assert b["record_seed"]["title"]["en"] == "SYN v1.1.0 (stable)" and b["candidate"]["published"] == "2026-12-01"
+    rec = AG.build_record_from_output(_out(b), b, NOW)
+    assert "release_classification" not in rec["source_metadata"] and rec["published_date"]["value"] == "2026-12-01"
+    _ingest(tmp_path, reg, out, _out(b))
+    item = read_json(os.path.join(out, "site-data", "index.json"))["items"][0]
+    assert "release_classification" not in item
+
+
+def test_tag_with_a_release_is_still_not_a_candidate(tmp_path):
+    with pytest.raises(AG.AgenticError):
+        _prepare_tag(tmp_path, select="syn-tag-v1.1.0")

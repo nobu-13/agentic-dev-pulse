@@ -59,7 +59,7 @@ class FakeCli:
             return BB.Result(0, "backfill-run processed=%d" % len(r["processed"]))
         if cmd == "analyze-prepare":
             uid, out = arg("--select"), arg("--out")
-            v = uid[len("aidlc-release-"):]
+            v = uid.split("-", 2)[2]
             commit = self.by[v]["commit_sha"]
             b = {"provenance": {"pin_status": "PINNED", "tag_commit_sha": commit},
                  "changelog_section": {"commit_sha": commit, "truncated": False, "unanalyzed_ranges": [],
@@ -222,7 +222,7 @@ def test_prepare_fails_one_version_on_pinned_commit_mismatch_and_continues(env):
 
 def test_collection_failure_and_bundle_inconsistency_fail_the_version(env):
     ctx, cli, _ = env
-    cli.fail["analyze-prepare"] = BB.Result(2, "", "analyze-prepare failed: source terms")
+    cli.fail["analyze-prepare"] = BB.Result(2, "", "package=aidlc state=COLLECTION_FAILED reason_code=HTTP_403")
     assert run(ctx, "prepare", "--version", "v1.4.0") == 1
     assert "COLLECTION_FAILED" in item(ctx, "v1.4.0")["error"]
     cli.fail.clear()
@@ -654,3 +654,50 @@ def test_finish_refuses_a_mix_and_status_lists_the_shas(env):
     assert "| v2.12.0 | 43f0d17ef407 | 43f0d17ef407 | 43f0d17ef407 | INTEGRATION_REV1 `95de5d2281ba` | no |" in text
     assert run(ctx, "finish", "--accept-instruction-mix") == 0
     assert item(ctx, "v1.4.0")["status"] == "DONE"
+
+
+def test_failure_label_separates_code_refusal_from_source_access():
+    lab = BB.collection_failure_label
+    assert lab(BB.Result(2, "", "analyze-prepare failed: not a NEW/CONTENT_UPDATE candidate: aidlc-release-v2.6.18")).startswith("SELECTION_REFUSED")
+    assert "COLLECTION_FAILED" not in lab(BB.Result(2, "", "analyze-prepare failed: not a NEW/CONTENT_UPDATE candidate: x"))
+    assert lab(BB.Result(2, "", "analyze-prepare failed: boom")).startswith("ANALYZE_PREPARE_REFUSED")
+    assert lab(BB.Result(124, "", "timeout")).startswith("PLATFORM_LIMIT")
+    assert lab(BB.Result(2, "package=aidlc state=COLLECTION_PARTIAL", "")).startswith("COLLECTION_FAILED")
+
+
+def test_tag_only_version_uses_the_tag_update_id(env):
+    ctx, cli, _ = env
+    assert run(ctx, "prepare", "--version", "v0.9.1") == 0
+    e = read_json(ctx.manifest_path(1))["versions"]["v0.9.1"]
+    assert e["uid"] == "aidlc-tag-v0.9.1" and e["status"] == "AGENTS_READY"
+    assert [c for c in cli.calls if c[0] == "analyze-prepare"][0][c_idx(cli, "--select")] == "aidlc-tag-v0.9.1"
+    assert BB.uid_of("v1.4.0") == "aidlc-release-v1.4.0"
+
+
+def c_idx(cli, flag):
+    return [c for c in cli.calls if c[0] == "analyze-prepare"][0].index(flag) + 1
+
+
+def test_reset_failed_keeps_history_and_never_resets_done(env):
+    ctx, cli, _ = env
+    cli.fail["analyze-prepare"] = BB.Result(2, "", "analyze-prepare failed: not a NEW/CONTENT_UPDATE candidate: aidlc-release-v0.9.1")
+    assert run(ctx, "prepare", "--version", "v0.9.1") == 1
+    assert item(ctx, "v0.9.1")["status"] == "FAILED"
+    cli.fail.clear()
+    assert run(ctx, "reset-failed", "--version", "v0.9.1", "--fixed", "uid") == 0
+    it = item(ctx, "v0.9.1")
+    assert it["status"] == "PENDING" and it["error"] is None and "SELECTION_REFUSED" in it["failure_history"][0]["error"]
+    man = read_json(ctx.manifest_path(1))
+    assert man["versions"]["v0.9.1"]["status"] == "SELECTED" and man["versions"]["v0.9.1"]["uid"] == "aidlc-tag-v0.9.1"
+    assert "failure_history" in man["versions"]["v0.9.1"]
+    assert run(ctx, "prepare", "--batch", "1") == 0
+    assert read_json(ctx.manifest_path(1))["versions"]["v0.9.1"]["status"] == "AGENTS_READY"
+    # not FAILED: refused; DONE: refused
+    assert run(ctx, "reset-failed", "--version", "v0.9.1", "--fixed", "x") == 1
+    st = BF.load_state(ctx.bf)
+    for i in st["items"].values():
+        if i["version"] == "v0.9.1":
+            i["status"] = "DONE"
+    BF.save_state(ctx.bf, st)
+    assert run(ctx, "reset-failed", "--version", "v0.9.1", "--fixed", "x") == 1
+    assert item(ctx, "v0.9.1")["status"] == "DONE"
