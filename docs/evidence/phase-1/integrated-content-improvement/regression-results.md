@@ -28,3 +28,22 @@ Base for comparison: `4fbc8ef`. Evaluated tree: commit `6819256` (HEAD at the ti
 - **Whitespace issues.** `git diff --check 4fbc8ef HEAD` reported two issues from earlier features: a blank line at the end of `fix-log.md` and trailing whitespace on one line of `integrated-findings.md` (the "NOT_CONFIRMED: 1." line). Both were fixed in `6819256`. VERIFIED that neither file's sha256 appears in any other file under `docs`, `tests`, `scripts` (grep of the hash), so no recorded hash changed. Generator scripts `integrate_findings.py.txt` and `revise_candidates.py.txt` would reproduce the old whitespace if rerun; they were left unchanged (INFERENCE: harmless, as the outputs are not hash-bound).
 - **No hash-check bypass, no Publication Gate relaxation** in this feature: only two evidence text files were whitespace-trimmed (VERIFIED by `git diff` of the commit: 1 insertion, 2 deletions).
 - **Wall-clock of this feature's regression runs**: full suite 29 to 30 s; each subset under 6 s (VERIFIED, measured by pytest and `date`). Credits: NOT_MEASURED.
+
+## Re-run after the independent re-review integration (FEAT-006 follow-up)
+
+Evaluated tree: commit `6c7bcc2` (HEAD, clean working tree; the evidence was committed before the suite ran because `test_past_evidence_is_byte_identical_to_the_baseline_commit` requires a clean `git status` under `docs/evidence`). Labels as above.
+
+| # | Regression | Command | Result | Label |
+|---|---|---|---|---|
+| R1 | Full Python tests | `python3 -m pytest -q -p no:cacheprovider` | 1674 passed, 2 skipped, 789 subtests passed, 29.1 s (1673 before; +1 is `test_independent_re_review_results_file`) | VERIFIED |
+| R2 | Build | `python3 -m compileall -q src scripts` | exit 0 | VERIFIED |
+| R3 | `git diff --check` | `git diff --check 4fbc8ef HEAD` | exit 0, no output | VERIFIED |
+| R4 | Generators and checks | `python3 docs/evidence/phase-1/integrated-content-improvement/quality_gate_after.py.txt` (BLOCK rows none, 34 REVIEW_REQUIRED); `python3 scripts/integrated_wp7_verify.py` then `--check` (offline result unchanged, problems none); `python3 scripts/integrated_review_package.py` then `--check` (stale files none, scan findings 0) | pass | VERIFIED |
+| R5 | `site/` and `data/` unchanged versus `4fbc8ef` | `git diff --stat 4fbc8ef HEAD -- site data` | empty output | VERIFIED |
+| R6 | Live WP7 rebuild | `integrated_wp7_verify.py --live` | NOT_EXECUTED in this follow-up (needs network); `wp7/live-rebuild.json` is the FEAT-005 result for the same Input Bundles, which the wording edits do not touch (REPORTED) | NOT_EXECUTED |
+
+Notes:
+
+- The `DANGEROUS_RECOMMENDATION` total of `quality-gate-after.md` is now 10 (was 11): the v2.11.4 how-to-use-11 item no longer matches after the rollback wording fix.
+- The review package shows STALE for v2.11.2, v2.11.4 and v2.12.0 (edited after the independent re-review; see `final-report-draft.md` item 16). The other 31 show the review result.
+- Past evidence under `docs/evidence/phase-1/reproducible-recovery/` and earlier phases is unchanged (the byte identity test passed). No hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push.

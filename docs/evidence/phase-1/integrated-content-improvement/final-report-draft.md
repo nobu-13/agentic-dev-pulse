@@ -118,7 +118,7 @@ Eight non-blocking issues were raised. Six were fixed by minimal wording edits (
 
 ## 17. Regression test result
 
-Full pytest 1673 passed, 2 skipped, 789 subtests passed (29.2 s); all named subsets green; `git diff --check 4fbc8ef HEAD` clean; past evidence immutable; `site/` and `data/` unchanged. VERIFIED, details in `regression-results.md`. One earlier run failed only because of my uncommitted whitespace edit under `docs/evidence` (the audit test requires a clean `git status` there); resolved by committing. The final confirmation run after the FEAT-006 commit is stated in the FEAT-006 hand-over message (a result written here would dirty the tree again).
+Full pytest 1674 passed, 2 skipped, 789 subtests passed (29.1 s, rerun on commit `6c7bcc2` after the re-review integration; 1673 before it); all named subsets green; `git diff --check 4fbc8ef HEAD` clean; past evidence immutable; `site/` and `data/` unchanged. VERIFIED, details in `regression-results.md`. One earlier run failed only because of my uncommitted whitespace edit under `docs/evidence` (the audit test requires a clean `git status` there); resolved by committing. The final confirmation run after the FEAT-006 commit is stated in the FEAT-006 hand-over message (a result written here would dirty the tree again).
 
 ## 18. Execution time and credit consumption
 
@@ -143,7 +143,7 @@ Full pytest 1673 passed, 2 skipped, 789 subtests passed (29.2 s); all named subs
 
 ## 21. Final HEAD SHA
 
-**PLACEHOLDER: fill at finalization** (after the independent re-review and any merge). Recorded FEAT-006 commit SHA: see `state.json` (`wp8`). NOT_EXECUTED for the final value.
+Evidence commit `6c7bcc2` (the commit before the last docs commit, which only adds the regression results, this item and `state.json`). The architect fills the final HEAD SHA after that docs commit and any merge; it is not stated here because a commit cannot contain its own SHA. Recorded commits: see `state.json`.
 
 ## 22. GO / NO-GO for moving to human article approval
 
