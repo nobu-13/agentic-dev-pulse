@@ -8,7 +8,12 @@ committed record (one NEW candidate, COMPLETE state). Verdict and reason codes a
 registry has the collection sources disabled while the committed runs used a local enable. That difference is
 reported separately and is not counted as a mismatch.
 
-Usage: python3 scripts/backfill_gate_rerun.py [--json]   (exit 0 when all records match, 1 otherwise)
+With `--local-enable-in-memory` the registry is the formal one with the package's ELIGIBLE GitHub sources enabled in memory, as the original
+runs did (`adp.pipeline.local_enable`, who `adp-local-dry-run`). sources.json is never changed. This shows that the SOURCE_DISABLED difference
+comes from the formal registry (enabled false for every source) and not from the records. It is a verification setting, not a decision to
+enable a source.
+
+Usage: python3 scripts/backfill_gate_rerun.py [--json] [--local-enable-in-memory]   (exit 0 when all records match, 1 otherwise)
 """
 import json
 import os
@@ -97,9 +102,15 @@ def compare(committed, fresh):
             "match": committed["verdict"] == worst and old_reasons == new_reasons}
 
 
-def run_all(now=None):
+def run_all(now=None, local_enable=False):
     now = now or utc_now()
-    reg = Registry.load(now=now)
+    if local_enable:
+        from adp.pipeline import local_enable as _le
+        from adp.registry import REGISTRY_PATH
+        from adp.util import read_json
+        reg, _ = _le(read_json(REGISTRY_PATH), "aidlc", now)
+    else:
+        reg = Registry.load(now=now)
     rows = {}
     for v, rp, gp in candidates():
         rows[v] = compare(rj(gp), rerun(load_record(rp), reg, now))
@@ -107,7 +118,7 @@ def run_all(now=None):
 
 
 def main(argv):
-    rows = run_all()
+    rows = run_all(local_enable="--local-enable-in-memory" in argv)
     bad = [v for v, r in rows.items() if not r["match"]]
     dis = [v for v, r in rows.items() if r["source_disabled_checks"]]
     if "--json" in argv:

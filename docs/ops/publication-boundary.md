@@ -76,6 +76,28 @@ Draft helper (no marker is written): `PYTHONPATH=src python3 -c "import json,sys
 
 Site and deploy: with `ADP_REQUIRE_PUBLISHED=1` the loader accepts zero items only for `withdrawn_all` with a reason, previous ids and a marker (the digest is checked by `publish-check`, which runs first). The home page then shows the withdrawn notice (en and ja) and no detail pages are built. `deploy-pages.yml` uploads the whole `site/dist`, so the deployment replaces the stale pages; the workflow itself needed no change. A later delivery PR that adds a new item drops `withdrawn_all` and `withdrawal` from the merged index. The `data/updates/<id>/<hash8>/data.json` records stay as the dedupe store. Not executed: a real deployment (NOT_EXECUTED). Tests: `tests/adp/test_adp_withdrawal.py`, `site/tests/build.test.ts`.
 
+## Metadata-only items (facts only, no analysis)
+
+`publish-check` also accepts an item whose `record_kind` is `METADATA_ONLY` (`adp.metadata_only`). Such an item is judged by its own rules (`publish_check._check_metadata_only`), never by the analyzed-record rules, which are unchanged. An item or detail that looks like a Metadata-only record (the index `record_kind`, the detail label `record_kind`, or a `metadata_only_record` key) is always routed there, so it cannot be admitted through the analyzed path.
+
+| Condition | Where it is checked | Rejection code (prefix `MO_` when it comes from `metadata_only.publication_check`) |
+|---|---|---|
+| dedicated schema, no analysis content at any depth, `analysis_state: NOT_ANALYZED` | `metadata_only.validate_record` | `MO_SCHEMA`, `MO_ANALYSIS_CONTENT_PRESENT`, `MO_TREATED_AS_ANALYZED`, `MO_CONTENT_HASH` |
+| permitted source: registered, `ELIGIBLE`, `publication_permission` GRANTED, belongs to the record's package | `metadata_only.gate_check` | `MO_UNKNOWN_SOURCE`, `MO_SOURCE_NOT_ELIGIBLE`, `MO_PUBLICATION_NOT_GRANTED`, `MO_SOURCE_PACKAGE_MISMATCH` |
+| official source URL: https, host `github.com`, inside a repository of the registered source, naming this commit (`commit/<sha>`) or this version (`releases/tag/<version>`, `tree/<version>`) | `metadata_only.gate_check` | `MO_OFFICIAL_URL`, `MO_OFFICIAL_URL_VERSION_COMMIT` |
+| the reason the version cannot be analyzed (`reason_not_analyzable`, code and detail) | schema | `MO_SCHEMA` |
+| `review_status: PUBLISHED` | `metadata_only.publication_check` | `MO_REVIEW_STATUS`, index `REVIEW_STATUS` |
+| human approval: an APPROVED marker (`reviewed_by`, `reviewed_at`) on index item and detail, identical | `publish_check` | `NO_HUMAN_REVIEW`, `MO_NO_HUMAN_REVIEW`, `MARKER_MISMATCH` |
+| approval target hash: marker `reviewed_content_sha256` equals the record's publication hash (`metadata_only.content_hash`, which covers `review_status`) | `publication_check` | `MO_STALE_REVIEW` |
+| accurate version and commit: the marker carries `reviewed_version` and `reviewed_commit_sha`, equal to the record | `publication_check` | `MO_VERSION_NOT_ATTESTED`, `MO_COMMIT_NOT_ATTESTED` |
+| the index item, detail record and labels equal what the record produces (`site_item`, `site_detail`: fixed non-AI wording), no extra detail keys | `publish_check` | `MO_INDEX_DIFFERS_FROM_RECORD`, `MO_DETAIL_DIFFERS_FROM_RECORD`, `MO_DETAIL_EXTRA_KEYS`, `MO_RECORD_KIND`, `MO_NO_RECORD` |
+| one published item per package and version (also across analyzed and Metadata-only items) | `publish_check` | `DUPLICATE_VERSION` |
+| optional: `--inventory-snapshot PATH` cross-checks version, commit, classification, `github_release_exists` and the Release date against the inventory snapshot | `metadata_only.verify_against_snapshot` | `SNAPSHOT_*` |
+
+The detail file for publication is `metadata_only.publication_detail(record, retrieved_at, human_review)`: the site detail plus `metadata_only_record` and `human_review`. It builds a file and approves nothing. Without `--inventory-snapshot`, the truth of version and commit rests on the reviewer's marker (`reviewed_version`, `reviewed_commit_sha`), which is a claim in a file like every marker. The seven committed candidates (v0.1.0 to v0.1.6) are `REVIEW_REQUIRED` without a marker, so `publish-check` rejects them (`tests/adp/test_adp_metadata_only_publication.py`).
+
+Tag-only consistency (tightening only; nothing is relaxed): a Tag-only Metadata-only record must state `github_release_exists` false and an unknown date, and the site wording says that no GitHub Release exists. An analyzed Tag-only record must carry the same `release_classification` in the record, the index item and the detail labels, `github_release_exists` false, a null `published_date`, and must not be presented as a stable, prerelease or draft Release (`TAG_ONLY_INCONSISTENT`). Whether Tag-only items are shown at all remains a human decision.
+
 ## Commands
 
 - `python3 -m adp.cli publish-check` checks the repository `data/` directory. Exit 1 lists every rejection. `--dir` must still resolve to the repository `data/`. A hidden test-only flag allows other directories for fixtures, and only takes effect when `ADP_TEST_ALLOW_ANY_DIR=1` is also set. An empty `items` list is rejected unless the index is a reviewed withdrawal of every published item (section "Withdrawing every published item"). `--previous-index PATH` (optional) names the index that is currently deployed; a withdrawal must then list exactly its items. The site loader's `ADP_REQUIRE_PUBLISHED=1` check is a secondary gate (markers and labels only); `publish-check` is authoritative for the source registry, canonical directory and symlinks. Paths under `docs/evidence` are rejected even with that flag.
