@@ -31,7 +31,7 @@ PRIORITY_RANK = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 # Review queue codes with their priority. P1 needs a human decision on facts, P2 on coverage or conditions, P3 on wording and
 # inference, P4 on form. The order inside a priority follows the source order.
 QUEUE_PRIORITY = {
-    "UNRESOLVED_MINOR": "P1", "CONTRADICTION_MINOR": "P1", "NEW_FACT": "P1", "AGREEMENT_DETAIL_MISMATCH": "P1",
+    "CHECKLIST_NO": "P1", "UNRESOLVED_MINOR": "P1", "CONTRADICTION_MINOR": "P1", "NEW_FACT": "P1", "AGREEMENT_DETAIL_MISMATCH": "P1",
     "CONDITION_DROPPED": "P1", "IMPORTANT_UNIT_NOT_ANALYZED": "P2", "IMPORTANT_UNIT_MARKED_MINOR": "P2",
     "CONDITION_WITHOUT_APPLICABILITY": "P2", "UNSUPPORTED_DROPPED": "P2", "BROAD_REFERENCE_COVERAGE": "P2",
     "VERBATIM_RUN_OVER_QUOTE_LIMIT": "P2", "CONTRADICTION_POSSIBLY_WORDING_ONLY": "P3",
@@ -124,6 +124,9 @@ def review_queue(integ, final, bundle, iflags, quality_flags=None, cov=None):
             add("CONTRADICTION_MINOR", cid, "contradiction resolved against the official source (severity %s)" % e["severity"])
         if e["classification"] == "UNSUPPORTED":
             add("UNSUPPORTED_DROPPED", cid, "claim dropped as unsupported; check that dropping it is right")
+    for c in integ.get("semantic_checklist", []):
+        if c.get("answer") == "NO":  # accepted only where the checklist item allows NO with a note (SC10); a person decides
+            add("CHECKLIST_NO", c["item_id"], "Integration answered NO: " + str(c.get("note") or "")[:150])
     for n in integ["new_facts"]:
         add("NEW_FACT", n["final_claim_id"], "FACT that neither agent wrote: " + str(n.get("reason") or "")[:120])
     for f in iflags:

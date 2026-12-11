@@ -83,7 +83,13 @@ SEMANTIC_CHECKLIST = [
     {"item_id": "SC7", "text": "Was every claim of A and B compared by meaning, including claims that differ in wording only?"},
     {"item_id": "SC8", "text": "Were contradictions resolved against the official source and not by majority or preference?"},
     {"item_id": "SC9", "text": "Does each FACT that neither agent wrote have an official-source check and a recorded reason?"},
-    {"item_id": "SC10", "text": "Is anything stated as FACT that rests on code that was not executed or on an unverified AWS behavior?"},
+    {"item_id": "SC10",
+     "text": "Does every FACT that depends on how code behaves or how AWS behaves say only what the source states (the CHANGELOG text, or the code text at the pinned commit marked as not executed), without presenting unexecuted code or unverified AWS behavior as observed or verified?",
+     "answers": {
+         "YES": "You re-read each such FACT and none presents unexecuted code or unverified AWS behavior as observed or verified. Your wording says what the source states, or what the code text shows and that it was not executed.",
+         "NO": "At least one FACT still presents unexecuted code or unverified AWS behavior as verified. First try to fix it (reword to what the source states, or change it to INFERENCE or UNKNOWN). If it cannot be fixed, answer NO with a note naming the claim ids. A NO with a note is accepted and goes to the review queue as a P1 item. Never answer YES to finish.",
+         "NOT_APPLICABLE": "The final analysis has no FACT that depends on code behavior or AWS behavior. A note naming what you checked is required."},
+     "note_required": ["NO", "NOT_APPLICABLE"], "no_with_note_accepted": True},
     {"item_id": "SC11", "text": "Were claims of A and B that say the same thing merged into one final claim, with the applicability and exception conditions of both kept?"},
     {"item_id": "SC12", "text": "Was each CONTRADICTION a difference in meaning (a condition, scope, number, code or negation), and each wording-only difference treated as an agreement?"},
 ]
@@ -649,8 +655,13 @@ def _check_checklist(integ, inp=None):
         errs.append("semantic_checklist: %s is not answered" % w)
     for k in sorted(set(got) - want):
         errs.append("semantic_checklist: unknown item %s" % k[:10])
+    items = {c["item_id"]: c for c in ((inp or {}).get("semantic_checklist") or SEMANTIC_CHECKLIST)}
+    notes = {c["item_id"]: (c.get("note") or "").strip() for c in integ["semantic_checklist"]}
     for k, v in sorted(got.items()):
-        if v == "NO":
+        spec = items.get(k) or {}
+        if v in (spec.get("note_required") or []) and not notes.get(k):
+            errs.append("semantic_checklist: %s answered %s without the required note" % (k, v))
+        if v == "NO" and not (spec.get("no_with_note_accepted") and notes.get(k)):
             errs.append("semantic_checklist: %s answered NO (fix the final analysis, then answer again)" % k)
     return errs
 

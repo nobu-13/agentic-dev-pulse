@@ -195,7 +195,7 @@ Reads `integration-input/<update_id>.json`: the bundle, both outputs, `input_sha
 4. A FACT that neither agent stated, or that cites lines neither cited, or an INFERENCE you raise to FACT, needs a `new_facts` entry: `final_claim_id`, a `reason`, `reverified_refs`, `official_source_verified: true`. Otherwise write INFERENCE or UNKNOWN.
 5. Write `final_output`: a complete analysis output with the Summary, Quick Summary, Specific Changes, Applicability, Compatibility, Usage Guidance (`how_to_use`), Security Considerations, AWS Developer Impact, Constraints, Evidence, Unknowns and Change Coverage, with `input_sha256` of the bundle and the `run` block (`role` INTEGRATION). The final claim ids (`field-N`) are those of `final_output`.
 6. Check ja and en meaning, certainty, negation and conditions for every final claim. List problems in `ja_en_consistency.issues` and fix them (`resolved` true) before you finish.
-7. Answer every `semantic_checklist` item with YES, NO or NOT_APPLICABLE. A NO is rejected: fix the final analysis first. Section F still applies.
+7. Answer every `semantic_checklist` item with YES, NO or NOT_APPLICABLE. A NO is rejected: fix the final analysis first. Section F still applies. One item has its own handling: **SC10** (section P). For SC10 a NO with a note is accepted and goes to the human review queue, because SC10 must never force a YES when a problem remains.
 8. `rationale` explains the comparison in your own words (10 to 1000 characters). Do not paste long upstream text.
 9. Nothing from A, B or the comparison is published. Only `final_output` becomes the record.
 10. `model.name` of `final_output`: platform-visible name or `UNKNOWN`. Do not guess.
@@ -255,3 +255,31 @@ Applies to A, B and Integration. The operator builds one directory per role with
 - **Instruction only** (the platform does not stop you): do not list `/tmp` or other directories; do not open sibling directories, the repository source files, the validator or engine source (running the commands named in your brief from the repository directory, and importing `adp.pinning.range_sha256`, is allowed; reading source files is not); do not read environment variables or credentials; **never open a file that looks like a credential** (for example `access_token`), even to investigate; do not read another role's files. If you see such content by accident, stop, do not use it, and say so in your final reply.
 - The validator output of `agent-check` is all you need. Reading validator source is not needed and is not allowed.
 - Full isolation is not claimed. All roles share one machine, one file system and one OS user. Independence stays process-level and is attested by the operator.
+
+## P. SC10 and deviations in agent working directories (closure WP4)
+
+Applies to new integration inputs (the checklist text is carried in the input; earlier inputs keep the SC10 text and rules they were written under). Nothing here builds a sandbox or loosens a rule.
+
+### P.1 SC10 as a question
+
+SC10 asks: *Does every FACT that depends on how code behaves or how AWS behaves say only what the source states (the CHANGELOG text, or the code text at the pinned commit marked as not executed), without presenting unexecuted code or unverified AWS behavior as observed or verified?* YES is the good answer. The old wording ("Is anything stated as FACT that rests on ...") had NO as the good answer, and NO was rejected, so agents answered NOT_APPLICABLE or a YES that meant "checked". Those earlier answers are not comparable.
+
+| Answer | Meaning | Handling |
+|---|---|---|
+| YES | You re-read every FACT that depends on code or AWS behavior, and none presents unexecuted code or unverified AWS behavior as observed or verified. | No note needed. |
+| NO | At least one FACT still does. | First fix it: reword to what the source states, or change it to INFERENCE or UNKNOWN. If it cannot be fixed, answer NO with a `note` that names the claim ids. A NO with a note is accepted and appears in the review queue as `CHECKLIST_NO` at P1. A NO without a note is rejected. |
+| NOT_APPLICABLE | The final analysis has no FACT that depends on code behavior or AWS behavior. | A `note` naming what you checked is required (it is rejected without one). |
+
+Never answer YES in order to finish. An honest NO with a note is the correct answer when a problem remains. The answer shows what the Integration agent reports; it does not show that the analysis is correct. A human still checks the FACT claims.
+
+### P.2 Deviations in a working directory
+
+Your working directory is the only place you read from (besides the commands named in your brief) and write to. These rules are instruction-level: all roles share one machine, one file system and one OS user, so nothing stops a deviation and nothing detects one. Full isolation is NOT claimed.
+
+1. No exploration. Do not list parent, sibling or other directories (including `/tmp`) and do not search across a wider tree. Use paths inside your directory.
+2. No scratch files outside your directory. Keep scratch content in your reply.
+3. Credentials. Never open or print a file whose name looks like a credential (token, key, secret, password, `.env`), and never dump environment variables. A name seen by accident is not opened.
+4. **STOP and report** (write no more, do not use what you saw) if you opened or printed a credential-looking file or an environment dump, or read another role's file or a sibling work directory. The operator decides whether the run is discarded and records the event.
+5. **RECORD and continue** if you listed a directory outside your own, wrote a scratch file elsewhere, or ran a wider search without reading another role's content or a credential. Say so in your final reply.
+6. End the final reply with `DEVIATIONS:` and either `none known` or one line per deviation (what you did, whether you read content outside your directory, what you saw). Report only what you did or saw. Do not claim more than you know.
+7. The operator copies the `DEVIATIONS:` lines into the run notes (REPORTED, not platform-verified). A missing line or an unreported deviation cannot be detected by the tooling. Reports of leakage state only what was verified: an agent that says it read nothing outside its directory is REPORTED, not VERIFIED.
