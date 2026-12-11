@@ -1,0 +1,54 @@
+"""Build one reviewer input file per analyzed version (scratch only, never committed: holds the CHANGELOG section text)."""
+import json, os
+W = "/projects/sandbox/review-work"
+os.makedirs(f"{W}/inputs", exist_ok=True)
+I = json.load(open(f"{W}/integrity.json"))
+EC = json.load(open(f"{W}/evidence-check.json"))
+sizes = []
+for r in I:
+    if r["route"] == "METADATA_ONLY":
+        continue
+    v = r["version"]
+    rec = json.load(open(r["record_path"]))
+    lines = open(f"{W}/changelog/{v}.md", encoding="utf-8").read().split("\n")
+    sr = r["manifest_section_range"]
+    a = rec["source_metadata"]["analysis"]
+    refs = {e["ref_id"]: e for e in rec["evidence_references"]}
+    sec_of = {cid: s for s, ids in a["sections"].items() for cid in ids}
+    out = []
+    out.append(f"# Reviewer input {v}\n")
+    out.append(f"route={r['route']} display_class={r['display_class']} source_type={rec['source_type']} release_status={rec['release_status']} published_date={json.dumps(rec['published_date'])}")
+    out.append(f"pinned_commit={r['record_commit']} changelog_blob={r['manifest_changelog_blob']} section_range={sr['first_line']}-{sr['last_line']}")
+    out.append(f"permalink base: https://github.com/awslabs/aidlc-workflows/blob/{r['record_commit']}/CHANGELOG.md#L<line>")
+    out.append(f"record_hash={r['record_hash_actual']} review_digest={r['review_digest_actual']}")
+    lr = r["live_release"]
+    out.append(f"LIVE (reviewer fetched 2026-12-11): tag commit={r['live_tag_commit']} github_release={'YES ' + json.dumps(lr) if lr else 'NONE FOUND in full releases list (100 items, 2 pages)'}")
+    out.append("\n## Official CHANGELOG section at pinned commit (line-numbered; authoritative)\n")
+    for i in range(sr["first_line"], sr["last_line"] + 1):
+        out.append(f"L{i}: {lines[i-1]}")
+    out.append(f"\n(line after section) L{sr['last_line']+1}: {lines[sr['last_line']] if sr['last_line'] < len(lines) else ''}")
+    out.append("\n## Title / Summary\n")
+    out.append(f"title.en: {rec['title']['en']}\ntitle.ja: {rec['title']['ja']}\nsummary.en: {rec['summary']['en']}\nsummary.ja: {rec['summary']['ja']}")
+    out.append("\n## Quick Summary\n")
+    for n, q in enumerate(a["quick_summary"], 1):
+        out.append(f"QS{n} [{q['kind']}, action {q.get('action_needed')}] claims={q.get('claim_ids')}\n  en: {q['text']['en']}\n  ja: {q['text']['ja']}")
+    out.append("\n## Claims (section order)\n")
+    order = [cid for s in a["sections"] for cid in a["sections"][s]]
+    cl = {c["claim_id"]: c for c in rec["claims"]}
+    for cid in order + [c for c in cl if c not in order]:
+        c = cl[cid]
+        out.append(f"### {cid} [{c['kind']}] section={sec_of.get(cid,'?')} scope={c.get('scope')}")
+        out.append(f"en: {c['text']['en']}\nja: {c['text']['ja']}")
+        for rid in c.get("evidence_refs") or []:
+            e = refs.get(rid, {})
+            loc = f"L{e.get('line_start')}-{e.get('line_end')}" if e.get("line_start") else e.get("locator")
+            out.append(f"  evidence {rid} {e.get('source_kind')} {loc} excerpt: {e.get('excerpt')}")
+        out.append("")
+    out.append("\n## Deterministic check results (reviewer script)\n")
+    out.append(json.dumps(EC[v], ensure_ascii=False))
+    txt = "\n".join(out)
+    open(f"{W}/inputs/{v}.md", "w", encoding="utf-8").write(txt)
+    sizes.append((v, len(txt), r["claims"], r["facts"]))
+for s in sizes:
+    print(*s)
+print("total facts", sum(s[3] for s in sizes), "claims", sum(s[2] for s in sizes))

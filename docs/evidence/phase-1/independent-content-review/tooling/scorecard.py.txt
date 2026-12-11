@@ -1,0 +1,40 @@
+"""Render scorecard.md from review-results.json. Run from repo root."""
+import json
+OUT = "docs/evidence/phase-1/independent-content-review"
+d = json.load(open(f"{OUT}/review-results.json"))
+S = d["summary"]
+L = ["# Scorecard: 34 candidates\n",
+     "Scores are reviewer judgments (INFERENCE) on a verified evidence base. A score is not an approval. Publication is decided by the human approver.\n",
+     "[README](README.md) | [Executive summary](executive-summary.md)\n",
+     "## Analyzed articles (27), rubric: accuracy 30, evidence 25, coverage 15, usefulness 15, ja/en 10, readability 5\n",
+     "| Version | Class | Acc | Evid | Cov | Use | ja/en | Read | Total | Rating | Publication | FACT verdicts | Findings (C/H/M/L/S) | Mandatory |",
+     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+def sev(r):
+    s = r["findings_by_severity"]
+    return "/".join(str(s.get(k, 0)) for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "SUGGESTION"))
+for r in d["candidates"]:
+    if r["rubric"] != "ANALYZED":
+        continue
+    s = r["scores"]; fv = r["fact_verdicts"]
+    fvs = ", ".join(f"{k[:4]} {n}" for k, n in sorted(fv.items()))
+    cls = "Tag-only" if r["route"] == "NEW_ANALYSIS" else "Release"
+    L.append(f"| [{r['version']}](versions/{r['version']}.md) | {cls} | {s['technical_accuracy']} | {s['evidence_consistency']} | {s['coverage']} | {s['usefulness']} | {s['ja_en_consistency']} | {s['readability']} | **{r['total']}** | {r['rating']} | {r['publication']} | {fvs} | {sev(r)} | {r['mandatory_findings']} |")
+L.append(f"\nAverage of the 27 analyzed articles: **{S['analyzed_average']}**.\n")
+L.append("FACT verdict abbreviations: SUPP SUPPORTED, PART PARTIALLY_SUPPORTED, UNSU UNSUPPORTED, UNVE UNVERIFIABLE (CONTRADICTED: 0 in all versions).\n")
+L.append("## Metadata-only fact sheets (7), rubric: version/tag/commit 30, release class/date 25, official source 25, reason accuracy 15, display clarity 5\n")
+L.append("| Version | V/T/C | Class/date | Source | Reason | Display | Total | Rating | Publication | Findings (C/H/M/L/S) |\n|---|---|---|---|---|---|---|---|---|---|")
+for r in d["candidates"]:
+    if r["rubric"] != "METADATA_ONLY":
+        continue
+    s = r["scores"]
+    L.append(f"| [{r['version']}](versions/{r['version']}.md) | {s['version_tag_commit']} | {s['release_class_date']} | {s['official_source']} | {s['reason_accuracy']} | {s['display_clarity']} | **{r['total']}** | {r['rating']} | {r['publication']} | {sev(r)} |")
+L.append(f"\nAverage of the 7 Metadata-only fact sheets: **{S['metadata_only_average']}**.\n")
+L.append("## Totals\n")
+L.append(f"- Publication: RECOMMENDED {S['publication']['RECOMMENDED']}, REVISION_REQUIRED {S['publication']['REVISION_REQUIRED']}, NOT_RECOMMENDED {S['publication']['NOT_RECOMMENDED']} (analyzed: {S['publication_analyzed']}; Metadata-only: {S['publication_metadata_only']})")
+L.append(f"- Ratings (34): {S['rating']}")
+L.append(f"- Findings: {S['findings_total']} ({S['findings_by_severity']}), mandatory {S['mandatory_findings']}")
+L.append(f"- FACT verdicts ({S['facts_verified']}): {S['fact_verdicts']}")
+L.append(f"- INFERENCE/UNKNOWN verdicts ({S['inference_unknown_verified']}): {S['inference_unknown_verdicts']}")
+L.append("\nRule applied: a mandatory finding makes publication REVISION_REQUIRED even when the score is in the PASS or EXCELLENT band; a dangerous recommendation, a serious factual error or an evidence mismatch makes it NOT_RECOMMENDED regardless of the score.")
+open(f"{OUT}/scorecard.md", "w", encoding="utf-8").write("\n".join(L) + "\n")
+print("ok")

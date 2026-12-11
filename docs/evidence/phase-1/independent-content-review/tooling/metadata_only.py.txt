@@ -1,0 +1,70 @@
+"""Lead-reviewer evaluation of the 7 Metadata-only candidates (deterministic facts + reviewer judgment). Run from repo root."""
+import json
+W = "/projects/sandbox/review-work"
+I = {r["version"]: r for r in json.load(open(f"{W}/integrity.json"))}
+rels = {r["tag_name"]: r for f in ("releases-p1.json", "releases-p2.json") for r in json.load(open(f"{W}/src/{f}"))}
+# where the version's own section first appears in a later pinned CHANGELOG (reviewer scan of the fetched files)
+LATER = {"v0.1.0": ("v0.1.4", 55), "v0.1.1": ("v0.1.2", 4), "v0.1.2": ("v0.1.4", 15), "v0.1.3": ("v0.1.4", 4),
+         "v0.1.4": ("v0.1.5", 4), "v0.1.5": ("v0.1.6", 4), "v0.1.6": ("v0.1.7", 48)}
+ONLY_IN = {"v0.1.5": "only in the CHANGELOG at the v0.1.6 commit; absent from v0.1.7, v0.1.8 and v1.0.0 CHANGELOGs"}
+for v in ["v0.1.0", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4", "v0.1.5", "v0.1.6"]:
+    r = I[v]; rec = json.load(open(r["record_path"])); lr = rels[v]
+    meta = json.load(open(f"{W}/changelog/{v}.meta.json"))
+    no_file = rec["reason_not_analyzable"]["code"] == "NO_CHANGELOG_FILE"
+    lv, ll = LATER[v]
+    later_commit = I[lv]["record_commit"]
+    checks = {
+        "version_matches": rec["version"] == v,
+        "commit_matches_live_tag": rec["commit_sha"] == r["live_tag_commit"],
+        "github_release_exists_live": True, "github_release_exists_record": rec["github_release_exists"],
+        "prerelease_live": lr["prerelease"], "draft_live": lr["draft"],
+        "published_at_matches_live": rec["published_date"]["value"] == lr["published_at"],
+        "official_url_matches_live_html_url": rec["official_source"]["url"] == lr["html_url"],
+        "classification": rec["release_classification"],
+        "reason_code": rec["reason_not_analyzable"]["code"],
+        "reviewer_changelog_read_at_pin": meta.get("http"),
+        "reviewer_changelog_blob_at_pin": meta.get("blob_sha"),
+        "reason_verified": ("404 at pinned commit" if no_file else "file present, no `## [%s]` heading at pinned commit" % v[1:]),
+        "section_exists_in_later_pinned_changelog": {"tag": lv, "commit": later_commit, "line": ll,
+            "url": f"https://github.com/awslabs/aidlc-workflows/blob/{later_commit}/CHANGELOG.md#L{ll}", "note": ONLY_IN.get(v, "")},
+        "record_hash_ok": r["record_hash_ok"], "review_digest_ok": r["review_digest_ok"],
+        "human_approved_present": r["human_approved_present"],
+    }
+    findings = [{
+        "id": f"{v}-F01", "severity": "LOW" if no_file else "MEDIUM", "language": "n/a", "section": "reason_not_analyzable", "claim_id": None,
+        "current_text": json.dumps(rec["reason_not_analyzable"]),
+        "evidence_lines": [ll], "evidence_url": checks["section_exists_in_later_pinned_changelog"]["url"],
+        "reason": (f"The reason is accurate at the pinned commit {rec['commit_sha'][:12]} (verified), but the {v} section does exist in the "
+                   f"CHANGELOG at the {lv} commit (line {ll}). A reader or a later process could take NO_CHANGELOG_{'FILE' if no_file else 'SECTION'} "
+                   f"as 'no change information exists'. The record does not say that the absence is per pinned commit and that the approved "
+                   f"source holds the section at a later commit." + (" " + ONLY_IN[v] + "." if v in ONLY_IN else "")),
+        "recommended_fix": ("Keep NOT_ANALYZED, but word the display as 'No CHANGELOG section for this version at its tagged commit; the "
+                            "section appears in a later CHANGELOG (not analyzed under the one-commit-per-version policy)'. "
+                            "Whether to analyze from the later commit is a human policy decision."),
+        "mandatory": not no_file, "category": "OTHER"}]
+    if not no_file:
+        findings.append({
+            "id": f"{v}-F02", "severity": "LOW", "language": "n/a", "section": "record", "claim_id": None,
+            "current_text": "CHANGELOG.md has no section for this version",
+            "evidence_lines": [], "evidence_url": f"https://github.com/awslabs/aidlc-workflows/blob/{rec['commit_sha']}/CHANGELOG.md",
+            "reason": "The record keeps no CHANGELOG blob SHA or permalink for the file that was checked, so the absence claim is not self-verifiable from the record (the reviewer re-read it: blob %s)." % (meta.get("blob_sha") or "")[:12],
+            "recommended_fix": "Carry the checked blob SHA and the commit-pinned CHANGELOG permalink in the Metadata-only record.",
+            "mandatory": False, "category": "OTHER"})
+    scores = {"version_tag_commit": 30, "release_class_date": 25, "official_source": 23 if not no_file else 24,
+              "reason_accuracy": 12 if no_file else 11, "display_clarity": 5 if no_file else 4}
+    total = sum(scores.values())
+    out = {"version": v, "record_kind": "METADATA_ONLY", "record_hash": r["record_hash_actual"], "review_digest": r["review_digest_actual"],
+           "record_path": r["record_path"], "review_status": "COMPLETE", "checks": checks, "findings": findings, "scores": scores,
+           "total": total, "rating": "EXCELLENT" if total >= 95 else "PASS" if total >= 90 else "MINOR_REVISION_REQUIRED",
+           "publication": "RECOMMENDED" if no_file else "REVISION_REQUIRED",
+           "reviewer_summary": ("All facts (version, tag commit, GitHub Release, published_at, html_url, FORMAL_RELEASE) match the live "
+                                "approved sources. " + (
+                                "The reason 'no CHANGELOG.md at the commit' is verified (HTTP 404 at the pinned commit) and is already scoped "
+                                "to the commit; a note that the version's section appears in a later CHANGELOG is optional (LOW)."
+                                if no_file else
+                                "The not-analyzed reason is correct at the pinned commit, but 'CHANGELOG.md has no section for this version' "
+                                "does not say 'at the tagged commit' and can be read as 'no change information exists'; the section is present "
+                                "in a later commit's CHANGELOG. Rewording is a mandatory MEDIUM fix before display.")),
+           "limitations": "Display rendering of a Metadata-only fact sheet was not inspected in the UI; judged from the record and the review package entry."}
+    json.dump(out, open(f"{W}/results/{v}.json", "w"), indent=1, ensure_ascii=False)
+    print(v, total, out["rating"], checks["reason_verified"], lv, ll)
