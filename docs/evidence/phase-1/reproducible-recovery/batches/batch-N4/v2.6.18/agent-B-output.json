@@ -1,0 +1,302 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.6.18",
+  "input_sha256": "913da29228d94d5fcc86604faa149bfd5a7d6dd02d0f473edc8c3a671f7e7bcf",
+  "status": "ANALYZED",
+  "run": {"run_id": "dual-a734a97ff73b-b", "role": "B"},
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+  "summary": {
+    "ja": "v2.6.18 はタグのみ(GitHub Release なし)。暗黙のデフォルトスコープが Feature から Classic に変わる宣言済みの挙動変更があり、Express スコープの追加、プロトコルモジュールの条件付き読み込み、Kiro IDE ゲートの Windows 対応も含まれる。従来のデフォルトを保つには環境変数の設定が必要。",
+    "en": "v2.6.18 is a tag only (no GitHub Release). It carries a declared behavior change: the implicit default scope moves from Feature to Classic. It also adds the Express scope, loads protocol modules conditionally, and extends the Kiro IDE gate to Windows. Keeping the previous default requires setting an environment variable."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "スコープ未指定かつキーワード不一致の呼び出しは、これまでの Feature(全ライフサイクル)ではなく Classic で動く。従来動作を保つなら AWS_AIDLC_DEFAULT_SCOPE=feature を設定する。",
+        "en": "Invocations with no scope and no keyword match now run as Classic instead of the full-lifecycle Feature scope. To keep the old behavior, set AWS_AIDLC_DEFAULT_SCOPE=feature."
+      },
+      "claim_ids": ["specific-changes-1", "how-to-use-1"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "デフォルトは環境変数、次にフレームワーク内蔵の classic の順で決まり、他に決定要因はない。明示的な --scope やキーワード検出は影響を受けない。",
+        "en": "The default is resolved from the environment variable first and then the built-in classic fallback; nothing else decides it. Explicit --scope and keyword detection are unaffected."
+      },
+      "claim_ids": ["specific-changes-2", "constraints-1"],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "進行中のワークフローは保存済みスコープを保持し移行は不要。dist/<harness>/ のシェルを更新する必要がある。",
+        "en": "In-flight workflows keep their persisted scope and need no migration. The dist/<harness>/ shell must be refreshed."
+      },
+      "claim_ids": ["how-to-use-2", "compatibility-1"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "新しい --scope express は軽量な要件分析から条件付きデプロイ/可観測性までの経路を持ち、レビュアー、Unit DAG、スケルトン儀式、swarm ディスパッチは無効。",
+        "en": "The new --scope express offers a lightweight path from requirements to conditional deploy/observability, with reviewers, Unit DAGs, skeleton ceremony and swarm dispatch disabled."
+      },
+      "claim_ids": ["specific-changes-4", "constraints-2"],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro IDE の pre-merge ゲートが Windows でも動くようになった。macOS に加え、環境変数で実行ファイルやケースを制御できる。",
+        "en": "The Kiro IDE pre-merge gate now also runs on Windows in addition to macOS, with environment variables to control the binary and case."
+      },
+      "claim_ids": ["specific-changes-8"],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {"ref_id": "e4", "quote": "the implicit default scope is now Classic"},
+    {"ref_id": "e5", "quote": "nothing else controls the default"},
+    {"ref_id": "e11", "quote": "now runs on Windows"}
+  ],
+  "references": [
+    {"ref_id": "r1", "source": "changelog", "first_line": 6, "last_line": 6, "range_sha256": "22a421dcaa83be31d8e991a42759e2d01022f2814ad2452f95d0e8df7d11231c", "note": "Overview paragraph with the upgrade guidance"},
+    {"ref_id": "r2", "source": "changelog", "first_line": 8, "last_line": 8, "range_sha256": "4ee4c2c53d6a895e76d979be272363442fae73c856dd3a3558121a8c087b7f78", "note": "Behavior change entry for the default scope"},
+    {"ref_id": "r3", "source": "changelog", "first_line": 9, "last_line": 10, "range_sha256": "8be0043ba5ade208716d32af7e5f4151c7385734321aa1a648b63a4c039eff46", "note": "Workshop and Express scope entries"},
+    {"ref_id": "r4", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "e4b18adf48ee94f5bf1b2fabd323ad7ed10cd28ceeadc380f6ef098cd0c8ddb2", "note": "Express artifacts and Build and Test"},
+    {"ref_id": "r5", "source": "changelog", "first_line": 12, "last_line": 12, "range_sha256": "e1ec1edb4658ba8843d25f34d6194f85e1ada7ccc8f0753cd07aea6e461d8955", "note": "Protocol modules"},
+    {"ref_id": "r6", "source": "changelog", "first_line": 13, "last_line": 13, "range_sha256": "54949a92f7174dc96027fa3018dbba3cc5f6e08a3f8029f96e97fcbd14fd89b8", "note": "Harness manifest SKILL.md path"},
+    {"ref_id": "r7", "source": "changelog", "first_line": 14, "last_line": 14, "range_sha256": "4907c73680b50269d1e074c0698ed21deffb78930e008ff169676356b1e45035", "note": "Kiro IDE gate on Windows"}
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "暗黙のデフォルトスコープが Classic になった(宣言済みの挙動変更)。スコープ未指定でキーワードにも一致しない呼び出しは、Ideation を省いた v1 形式のライフサイクルで動き、これまでの全ライフサイクルの Feature スコープでは動かない。Classic と Express は新しいスコープ選択肢として追加された。",
+          "en": "The implicit default scope is now Classic, a declared behavior change. Invocations that name no scope and match no keyword run a v1-style lifecycle without Ideation, not the earlier full-lifecycle Feature scope. Classic and Express are added as new scope options."
+        },
+        "evidence_refs": ["e4", "r1"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "デフォルト解決の対象はエンジンのスコープ解決フォールバック、/aidlc-init、--scope なしで直接呼ぶ低レベルの intent-create(以前は poc)の三つで、いずれも AWS_AIDLC_DEFAULT_SCOPE を先に参照し、なければ classic に落ちる。",
+          "en": "The default resolution covers three paths: the engine's scope-resolution fallback, /aidlc-init, and a direct low-level intent-create without --scope (previously poc). Each reads AWS_AIDLC_DEFAULT_SCOPE first and otherwise falls back to classic."
+        },
+        "evidence_refs": ["e5", "r2"]
+      },
+      {
+        "kind": "FACT", "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "--scope workshop は引き続きサポートされ、workshop、lab、training のキーワード、互換のステージグリッド、Minimal テスト戦略オーバーライドも従来どおり。",
+          "en": "--scope workshop remains supported, keeping its workshop, lab and training keywords, its compatible stage grid and the Minimal test-strategy override."
+        },
+        "evidence_refs": ["r3"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "--scope express は、軽量な Requirements Analysis、単一反復の Code Generation、Build and Test、条件付きの deploy/observability という経路を追加する。",
+          "en": "--scope express adds a route of lightweight Requirements Analysis, single-iteration Code Generation, Build and Test, and conditional deploy/observability."
+        },
+        "evidence_refs": ["r3"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Express の Code Generation 成果物はステージレベルのパスを使う。Build and Test はステージレベルのテスト手順を実行し、最終カバレッジゲートで Unit ごとの成果物に加えてステージレベルのトレーサビリティも含める。",
+          "en": "Express Code Generation artifacts use stage-level paths. Build and Test runs the stage-level test instructions and, in its final coverage gate, includes stage-level traceability alongside the per-Unit artifacts."
+        },
+        "evidence_refs": ["r4"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "レビュアー、アンサンブル、Construction、swarm の契約は、メインのオーケストレーターと生成されるステージ/スコープランナーから、ディレクティブで選ばれるプロトコルモジュールとして読み込まれる。収束した swarm の決着は再開後にレビューを繰り返さず、モジュールは上限付きの古いレシート回復を保持する。",
+          "en": "Reviewer, ensemble, Construction and swarm contracts now load as directive-selected protocol modules from the main orchestrator and the generated stage/scope runners. Converged swarm settlement does not repeat reviews after resume, and the modules keep bounded stale-receipt recovery."
+        },
+        "evidence_refs": ["r5"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ハーネスマニフェストは、独自の skipRunnerGen/emit レイアウト向けに、出力されるオーケストレーター SKILL.md の非標準パスを宣言できる。標準のツリー内レイアウトはこのフィールドなしで互換のまま。",
+          "en": "Harness manifests may declare a nonstandard path for the emitted orchestrator SKILL.md, for custom skipRunnerGen/emit layouts. Standard in-tree layouts stay compatible without this field."
+        },
+        "evidence_refs": ["r6"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ハイブリッドのライブ Kiro IDE/core pre-merge ゲート(t-ide-kiro、AIDLC_KIRO_IDE_LIVE=1)が macOS に加えて Windows でも動く。AIDLC_KIRO_IDE_BIN による実行ファイル指定と、AIDLC_KIRO_IDE_CASE / AIDLC_KIRO_IDE_DIAGNOSTICS による制御が使える。",
+          "en": "The hybrid live Kiro IDE/core pre-merge gate (t-ide-kiro, AIDLC_KIRO_IDE_LIVE=1) now runs on Windows as well as macOS. The AIDLC_KIRO_IDE_BIN override and the AIDLC_KIRO_IDE_CASE / AIDLC_KIRO_IDE_DIAGNOSTICS controls are available."
+        },
+        "evidence_refs": ["e11", "r7"]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": ["CI_CD", "REPRODUCIBILITY", "DEVELOPER_EXPERIENCE"],
+        "text": {
+          "ja": "デフォルトが変わるため、スコープを明示せず AI-DLC を呼ぶ自動化(CI や共有設定)は、Ideation なしの軽い Classic で動き、デプロイや可観測性の扱いも変わる可能性がある。AWS 上の開発で結果の一貫性を保つには、スコープの固定が有効かもしれない。",
+          "en": "Because the default changes, automation that calls AI-DLC without naming a scope (CI or shared settings) now runs the lighter Classic flow without Ideation, and deploy or observability handling may differ. Pinning the scope may help keep results consistent in AWS development."
+        },
+        "evidence_refs": ["r1", "r3"],
+        "basis": "The CHANGELOG states the default change and the Express deploy/observability route; how this affects any AWS deployment is the author's reasoning, not stated in the source.",
+        "contextual": {
+          "reasoning": {
+            "ja": "暗黙デフォルトに依存する呼び出しは、アップグレード後に別のステージ構成になる。AWS へデプロイするチームでは、その差が成果物や手順の違いとして現れうる。",
+            "en": "Calls that rely on the implicit default get a different stage layout after upgrade. For teams deploying to AWS, that difference may show up as different artifacts or steps."
+          },
+          "assumed_aws_context": {
+            "ja": "AWS 環境へのインフラやアプリのデプロイに AI-DLC ワークフローを使い、スコープを明示せずに呼ぶ運用を想定する。",
+            "en": "A team uses AI-DLC workflows for infrastructure or application deployment to AWS and invokes them without naming a scope."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "スコープを指定せず、かつキーワードにも一致しない呼び出しがある場合のみ。",
+              "en": "Only when some invocations name no scope and match no keyword."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "Classic が実際にどのデプロイ関連ステージを含むかは CHANGELOG からは分からず、AWS 環境では確認していない。",
+              "en": "Which deploy-related stages Classic actually includes is not shown by the CHANGELOG, and nothing was verified in an AWS environment."
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN", "classification": "UNKNOWN",
+        "text": {
+          "ja": "特定の AWS サービス(CloudFormation、CDK など)への影響は、参照した CHANGELOG の範囲からは判断できない。",
+          "en": "Effects on specific AWS services (such as CloudFormation or CDK) cannot be determined from the CHANGELOG lines checked."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Express は要件から条件付きデプロイまでを軽量に進めたい小さな変更向けの選択肢になりうる。一方でレビュアーと Unit DAG が無効のため、統制が必要な作業には Classic や Feature の方が合う可能性がある。",
+          "en": "Express may suit small changes that need a light path from requirements to conditional deploy. But with reviewers and Unit DAGs disabled, Classic or Feature may fit work that needs more control."
+        },
+        "evidence_refs": ["r3"],
+        "basis": "Derived from the stated Express route and its disabled features; the intended use is not stated in the CHANGELOG lines."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "従来の全ライフサイクルのデフォルトを保つには AWS_AIDLC_DEFAULT_SCOPE=feature を設定する。Claude では .claude/settings.json の env ブロックに設定し、このブロックの出荷値は classic になった。",
+          "en": "To keep the previous full-lifecycle default, set AWS_AIDLC_DEFAULT_SCOPE=feature. For Claude this goes in the env block of .claude/settings.json, which now ships classic."
+        },
+        "evidence_refs": ["e4", "r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アップグレード時は dist/<harness>/ のシェルを更新する。",
+          "en": "When upgrading, refresh your dist/<harness>/ shell."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "更新前に、スコープ未指定で AI-DLC を呼ぶ箇所(スクリプト、CI、/aidlc-init、intent-create)を洗い出し、挙動が変わってよいか確認する。変えたくない箇所は --scope を明示するか環境変数を設定する。",
+          "en": "Before updating, list the places that call AI-DLC without a scope (scripts, CI, /aidlc-init, intent-create) and check whether the changed behavior is acceptable. Where it is not, name --scope explicitly or set the environment variable."
+        },
+        "evidence_refs": ["r2"],
+        "basis": "Practical checklist derived from the stated default resolution paths; the CHANGELOG does not list this procedure."
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "影響を受けるのは、スコープを指定せずキーワードにも一致しない呼び出し(/aidlc-init と --scope なしの intent-create を含む)のみ。明示的な --scope、キーワード検出、リッチな自由記述入力に対する compose の提案は変わらない。",
+          "en": "Only invocations that name no scope and match no keyword are affected, including /aidlc-init and intent-create without --scope. Explicit --scope, keyword detection and the compose offer for rich freeform input are unchanged."
+        },
+        "evidence_refs": ["e5", "r2"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "カスタムの skipRunnerGen/emit レイアウトを使うハーネスのみ、新しいマニフェストフィールドの検討が必要になる。",
+          "en": "Only harnesses with custom skipRunnerGen/emit layouts need to consider the new manifest field."
+        },
+        "evidence_refs": ["r6"]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "暗黙のデフォルトを決めるのは AWS_AIDLC_DEFAULT_SCOPE(優先)とフレームワーク内蔵の classic フォールバックの二つだけで、他に制御要因はない。",
+          "en": "Exactly two things set the implicit default: AWS_AIDLC_DEFAULT_SCOPE, which takes priority, and the framework's built-in classic fallback. Nothing else controls it."
+        },
+        "evidence_refs": ["e5", "r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Express ではレビュアー、Unit DAG、スケルトン儀式、swarm ディスパッチが無効になる。",
+          "en": "Express disables reviewers, Unit DAGs, skeleton ceremony and swarm dispatch."
+        },
+        "evidence_refs": ["r3"]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "進行中のワークフローは永続化されたスコープを保持するため移行は不要。標準のツリー内ハーネスレイアウトは新しいマニフェストフィールドなしで互換のまま。",
+          "en": "In-flight workflows keep their persisted scope and need no migration. Standard in-tree harness layouts remain compatible without the new manifest field."
+        },
+        "evidence_refs": ["r1", "r6"]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Classic デフォルトへの変更が、既存スクリプトや外部ツールで具体的にどう破綻しうるかは、CHANGELOG からは分からない。",
+          "en": "How the Classic default could concretely break existing scripts or external tools is not determinable from the CHANGELOG."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog"]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このバージョンのセキュリティ上の影響は、CHANGELOG に記載がなく判断できない。",
+          "en": "Security implications of this version are not stated in the CHANGELOG and cannot be determined."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "GitHub Release が存在しないタグのみの版であり、公開日は不明。CHANGELOG 見出しの日付は Release 日ではない。",
+          "en": "This is a tag only with no GitHub Release, so the publication date is unknown. The CHANGELOG heading date is not a Release date."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["release-metadata", "changelog"]
+      }
+    ]
+  },
+  "change_coverage": [],
+  "coverage": {"chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]},
+  "sources": ["aidlc-git-files", "aidlc-tags"]
+}
