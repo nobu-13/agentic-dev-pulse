@@ -31,42 +31,42 @@ EN described the first-run refresh after `aidlc update` (L127) while JA and the 
 
 | Version | Kind | Edits | Findings applied | Base Review Digest | Revised Review Digest | Gate subset (base to revised) |
 |---|---|---|---|---|---|---|
-| v0.1.0 | METADATA_ONLY | 1 | INT-001 | `cfcc2fe5a934` | `4cae160d9f77` | n/a to Metadata-only gate (no errors) |
-| v0.1.1 | METADATA_ONLY | 1 | INT-002 | `e073318f4c0d` | `086122bafb68` | n/a to Metadata-only gate (no errors) |
-| v0.1.2 | METADATA_ONLY | 1 | INT-003 | `d6fa41311136` | `5e3448cbeb68` | n/a to Metadata-only gate (no errors) |
-| v0.1.3 | METADATA_ONLY | 1 | INT-005 | `d75516bf4932` | `341db5784a45` | n/a to Metadata-only gate (no errors) |
-| v0.1.4 | METADATA_ONLY | 1 | INT-007 | `9f5f0c2b0eaf` | `32658376c7ed` | n/a to Metadata-only gate (no errors) |
-| v0.1.5 | METADATA_ONLY | 1 | INT-009 | `db3f298d7a06` | `d89b272327d9` | n/a to Metadata-only gate (no errors) |
-| v0.1.6 | METADATA_ONLY | 1 | INT-011 | `dcd747dab277` | `446eee9a4873` | n/a to Metadata-only gate (no errors) |
+| v0.1.0 | METADATA_ONLY | 1 | INT-001 | `cfcc2fe5a934` | `6694ee8c0136` | n/a to Metadata-only gate (no errors) |
+| v0.1.1 | METADATA_ONLY | 1 | INT-002 | `e073318f4c0d` | `9cac3216d462` | n/a to Metadata-only gate (no errors) |
+| v0.1.2 | METADATA_ONLY | 1 | INT-003 | `d6fa41311136` | `1b72754e0258` | n/a to Metadata-only gate (no errors) |
+| v0.1.3 | METADATA_ONLY | 1 | INT-005 | `d75516bf4932` | `b25d3ff5c419` | n/a to Metadata-only gate (no errors) |
+| v0.1.4 | METADATA_ONLY | 1 | INT-007 | `9f5f0c2b0eaf` | `264900d25ac1` | n/a to Metadata-only gate (no errors) |
+| v0.1.5 | METADATA_ONLY | 1 | INT-009 | `db3f298d7a06` | `85b6e5b37b37` | n/a to Metadata-only gate (no errors) |
+| v0.1.6 | METADATA_ONLY | 1 | INT-011 | `dcd747dab277` | `43e0d043847d` | n/a to Metadata-only gate (no errors) |
 | v0.1.7 | ANALYZED | 2 | INT-014 | `7885cbc5fc94` | `64cf5ed2e585` | REVIEW to REVIEW |
 | v0.1.8 | ANALYZED | 6 | INT-018, INT-019, INT-021 | `028d6a7ca6c9` | `68237148faab` | REVIEW to REVIEW |
 | v1.0.0 | ANALYZED | 19 | INT-022, INT-023, INT-024, INT-025, INT-026 | `ab36a7c9c0c5` | `66afc6882bf0` | REVIEW to REVIEW |
 | v1.0.1 | ANALYZED | 2 | INT-027 | `5932c36b0594` | `90d673b3ae1d` | REVIEW to REVIEW |
 | v2.1.1 | ANALYZED | 2 | INT-034 | `cb93edeb9666` | `1c74c4a14ea9` | REVIEW to REVIEW |
-| v2.1.2 | ANALYZED | 4 | INT-041, TAG-ONLY-EVIDENCE | `31e215658f3e` | `526d4fbd960e` | REVIEW to REVIEW |
-| v2.1.3 | ANALYZED | 2 | INT-044 | `6f5ccd7f7fac` | `3a97089787b1` | REVIEW to REVIEW |
-| v2.1.4 | ANALYZED | 16 | INT-047, INT-052, TAG-ONLY-EVIDENCE | `b4ed170ad7cf` | `343594afc287` | REVIEW to REVIEW |
+| v2.1.2 | ANALYZED | 4 | INT-041, TAG-ONLY-EVIDENCE | `31e215658f3e` | `9040444be67f` | REVIEW to REVIEW |
+| v2.1.3 | ANALYZED | 2 | INT-044 | `6f5ccd7f7fac` | `ad93cf183d7a` | REVIEW to REVIEW |
+| v2.1.4 | ANALYZED | 16 | INT-047, INT-052, TAG-ONLY-EVIDENCE | `b4ed170ad7cf` | `bccdfa7e5eb7` | REVIEW to REVIEW |
 | v2.1.5 | ANALYZED | 2 | INT-053 | `71b71192a580` | `c6facafc54a2` | REVIEW to REVIEW |
-| v2.1.6 | ANALYZED | 18 | INT-058, INT-059, INT-060, INT-062, INT-064, TAG-ONLY-EVIDENCE | `f94d94262ff9` | `a12b36379d28` | REVIEW to REVIEW |
-| v2.1.7 | ANALYZED | 6 | INT-065, INT-069, TAG-ONLY-EVIDENCE | `d7cd16892917` | `e5ffa0e15d74` | REVIEW to REVIEW |
-| v2.2.0 | ANALYZED | 4 | INT-070, TAG-ONLY-EVIDENCE | `304aa8d26b19` | `56ea8a1b8fa8` | REVIEW to REVIEW |
-| v2.3.0 | ANALYZED | 9 | INT-075, INT-076, TAG-ONLY-EVIDENCE | `4dfcec2dfdd0` | `4a7ebcecb59c` | REVIEW to REVIEW |
-| v2.6.18 | ANALYZED | 8 | INT-081, INT-082, TAG-ONLY-EVIDENCE | `f77cd5393616` | `9f5c046062f8` | REVIEW to REVIEW |
+| v2.1.6 | ANALYZED | 18 | INT-058, INT-059, INT-060, INT-062, INT-064, TAG-ONLY-EVIDENCE | `f94d94262ff9` | `08c4f7f486c0` | REVIEW to REVIEW |
+| v2.1.7 | ANALYZED | 6 | INT-065, INT-069, TAG-ONLY-EVIDENCE | `d7cd16892917` | `dd99eebd406c` | REVIEW to REVIEW |
+| v2.2.0 | ANALYZED | 4 | INT-070, TAG-ONLY-EVIDENCE | `304aa8d26b19` | `67f4ae66a187` | REVIEW to REVIEW |
+| v2.3.0 | ANALYZED | 9 | INT-075, INT-076, TAG-ONLY-EVIDENCE | `4dfcec2dfdd0` | `8299d1b74460` | REVIEW to REVIEW |
+| v2.6.18 | ANALYZED | 8 | INT-081, INT-082, TAG-ONLY-EVIDENCE | `f77cd5393616` | `63b694d3ad4d` | REVIEW to REVIEW |
 | v2.7.0 | ANALYZED | 10 | INT-087, INT-088, INT-091 | `6b4ff7f3e66c` | `d9e57391f803` | REVIEW to REVIEW |
 | v2.8.0 | ANALYZED | 2 | INT-094 | `256ce36e701e` | `488d63fb8766` | REVIEW to REVIEW |
 | v2.8.1 | ANALYZED | 4 | INT-098, INT-101 | `e03981f28777` | `879b8f11ec71` | REVIEW to REVIEW |
 | v2.8.2 | ANALYZED | 6 | INT-103, INT-106 | `9f32a2d6e889` | `15de75c713d1` | REVIEW to REVIEW |
 | v2.9.0 | ANALYZED | 4 | INT-109, INT-113 | `edea6a55135f` | `bacc26cf4dfe` | REVIEW to REVIEW |
-| v2.10.0 | ANALYZED | 10 | INT-115, INT-116, INT-120 | `cdf293fa30d8` | `8e97c157cb65` | REVIEW to REVIEW |
+| v2.10.0 | ANALYZED | 10 | INT-115, INT-116, INT-120 | `cdf293fa30d8` | `20bc38403f6f` | REVIEW to REVIEW |
 | v2.11.0 | ANALYZED | 6 | INT-121, INT-122, INT-123 | `4b7e14d20825` | `a687257fc7a9` | REVIEW to REVIEW |
 | v2.11.1 | ANALYZED | 17 | INT-130, INT-131, INT-132, INT-133, INT-134, INT-135, INT-138, INT-145 | `72ca094b70dd` | `9b498daf63a1` | REVIEW to REVIEW |
-| v2.11.2 | ANALYZED | 23 | INT-148, INT-149, INT-150, INT-151, INT-152, INT-155 | `7f7d1a981222` | `e55d9c12dfd7` | REVIEW to REVIEW |
+| v2.11.2 | ANALYZED | 23 | INT-148, INT-149, INT-150, INT-151, INT-152, INT-155 | `7f7d1a981222` | `dd7425cc4850` | REVIEW to REVIEW |
 | v2.11.3 | ANALYZED | 10 | INT-159, INT-160, INT-165, INT-168, INT-170 | `70164f043749` | `4b77d322e929` | REVIEW to REVIEW |
-| v2.11.4 | ANALYZED | 17 | INT-171, INT-172, INT-173, INT-174, INT-184 | `8fa8d385797a` | `c5c6242e4860` | REVIEW to REVIEW |
+| v2.11.4 | ANALYZED | 17 | INT-171, INT-172, INT-173, INT-174, INT-184 | `8fa8d385797a` | `f7f891418e11` | REVIEW to REVIEW |
 | v2.11.5 | ANALYZED | 28 | INT-185, INT-186, INT-187, INT-188, INT-189, INT-190, INT-191, INT-192, INT-193, INT-195, INT-196, INT-200 | `57ae1e33604b` | `a9579523cd9e` | REVIEW to REVIEW |
-| v2.12.0 | ANALYZED | 24 | INT-203, INT-204, INT-205, INT-206, INT-209, INT-211, INT-213 | `d12b7a11d228` | `ebc4cf0a236b` | REVIEW to REVIEW |
+| v2.12.0 | ANALYZED | 24 | INT-203, INT-204, INT-205, INT-206, INT-209, INT-211, INT-213 | `d12b7a11d228` | `5f73615dcdd5` | REVIEW to REVIEW |
 
-The Review Digest of Metadata-only rows is their `content_sha256` (the record's own publication hash).
+The Revised Review Digest column is `adp.publish_check.review_digest()` of the current candidate record (first 12 characters), for analyzed and Metadata-only rows alike; `review-package/` carries the same value and is the source to approve against. The Base column of Metadata-only rows is the `content_sha256` of the base record. The column was regenerated by `fix_log_digest_sync.py.txt` after the FEAT-005 triage edits and the independent re-review follow-up edits (`review_fix.py.txt`).
 
 ## Mandatory findings (54) and where they were applied
 

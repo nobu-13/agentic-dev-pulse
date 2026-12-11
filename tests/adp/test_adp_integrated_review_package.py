@@ -129,7 +129,7 @@ def test_entries_carry_every_required_part(built):
         if not n.startswith("v"):
             continue
         for part in ("Latest Record Hash", "Latest Review Digest", "Fix content (change log)", "Original finding ids", "Quality Gate after the fix",
-                     "Publication Gate without a human approval: refused **True**", "Independent re-review", "PENDING", "Human confirmation items",
+                     "Publication Gate without a human approval: refused **True**", "Independent re-review", "Human confirmation items",
                      "not valid for approval", "REVIEW_REQUIRED"):
             assert part in t, (n, part)
     t = by["v2.11.0.md"]
@@ -169,8 +169,22 @@ def test_every_safety_review_item_is_triaged_and_fixes_are_logged(built):
 def test_re_review_result_is_used_only_for_the_current_digest(built, monkeypatch):
     _, _, _, cands = P.load()
     c = dict(next(x for x in cands if x["v"] == "v2.1.1"))
+    c["rr"] = None
     assert P.re_review_state(c)[0] == "PENDING"
     c["rr"] = {"result": "PASS", "reviewed_review_digest": "0" * 64}
     assert P.re_review_state(c)[0] == "STALE"
     c["rr"] = {"result": "PASS", "reviewed_review_digest": review_digest(c["rec"]), "reviewer": "review agent"}
     assert P.re_review_state(c)[0] == "PASS"
+
+
+def test_independent_re_review_results_file():
+    rr = W.rj(P.RE_REVIEW)["versions"]
+    _, _, _, cands = P.load()
+    assert sorted(rr) == sorted(c["v"] for c in cands) and len(rr) == 34
+    for v, e in rr.items():
+        assert set(e) == {"result", "reviewer", "model", "notes", "reviewed_review_digest"}, v
+        assert e["result"] in ("PASS", "PASS_WITH_NOTES", "FAIL") and e["model"] == "UNKNOWN"
+        assert "different-model review" not in e["reviewer"].replace("not a different-model review", "")
+    # candidates edited after the review keep the digest the reviewer saw and are shown as STALE; all others match
+    stale = {c["v"] for c in cands if P.re_review_state(c)[0] == "STALE"}
+    assert stale == {"v2.11.2", "v2.11.4", "v2.12.0"}

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""FEAT-006 follow-up: minimal wording edits that answer the independent re-review (independent-re-review/review-v1.md, issues 1, 2, 4, 5, 6, 8).
+Run from the repository root:  python3 <this file>
+
+Same method as triage_edit.py.txt: only candidates of this task are written; each change is logged in change-log.json;
+analysis.output_sha256 and content_revision are recomputed with adp.analysis.analysis_digest; the Review Digest is recomputed with
+adp.publish_check.review_digest. Past evidence is not touched. Official CHANGELOG lines (v2.11.4 L137 and L141, v2.11.2 L50, v2.12.0 L28 and L121)
+were read from the local cache; no command described in a CHANGELOG was run. Not an analysis. Deterministic, no network, no model.
+Target forms: ("claim", claim_id) or ("qs", 1-based Quick Summary number).
+"""
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from adp import analysis as AN  # noqa: E402
+from adp.publish_check import review_digest  # noqa: E402
+
+CAND = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement", "candidates")
+EDITS = [
+    ("v2.11.4", ("claim", "how-to-use-11"), "REVIEW-01",
+     "independent re-review issue 1: before 2.11.4 the flag was ignored (L141), so the call already ran for real; removing the flag did not change that. "
+     "The text no longer says that removing `--dry-run` makes the call run for real",
+     "Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead.",
+     "以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。"),
+    ("v2.11.4", ("qs", 6), "REVIEW-02",
+     "independent re-review issue 2: the CHANGELOG does not say that the other fixes need no action once the points above are handled, and the plugin rebuild step comes later; the clause is dropped",
+     "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them.",
+     "上記の手順のほかに、リリースには全ハーネスにわたる多数の修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) が含まれる。変更履歴はそれらに別の手順を挙げていない。"),
+    ("v2.11.4", ("claim", "applicability-2"), "REVIEW-08",
+     "independent re-review issue 8: L137 also says a refresh handed over by a project tool from 2.11.3 or earlier with `--harness kiro` exits 2 without a terminal; the claim now says so",
+     "A refresh keeps the Kiro harness a project has, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. On the copy channel, a Kiro project whose own tool is from 2.11.3 or earlier still reads `kiro` as Kiro CLI (V2): a refresh handed over by that tool with `--harness kiro` now exits 2 without a terminal instead of switching the project, and the refresh is done with `--harness kiro-ide`.",
+     "リフレッシュはプロジェクトが持つ Kiro ハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。copy チャネルでは、専用ツールが 2.11.3 以前の Kiro プロジェクトは `kiro` を引き続き Kiro CLI (V2) と読む。そのツールが `--harness kiro` で渡したリフレッシュは、端末がない場合、プロジェクトを切り替えず終了コード 2 になるようになり、リフレッシュは `--harness kiro-ide` で行う。"),
+    ("v2.11.2", ("claim", "how-to-use-11"), "REVIEW-04",
+     "independent re-review issue 4: the CHANGELOG (L50) says a change cannot be undone when the file held your uncommitted changes; the git command discards uncommitted edits, so the claim now says so",
+     "To put back a file the build changed when git holds a copy, use the git command the approval question names. For a file the agent edited before Code Generation, the first step after your pick or the next approval names it with the way back, for example `git checkout HEAD -- src/app.js`. That command puts the file back as last committed and discards uncommitted edits in it; when the file held uncommitted changes of yours, the change cannot be undone and the step says so.",
+     "git にコピーがある場合に、ビルドが変更したファイルを戻すには、承認質問が示す git コマンドを使います。Code Generation より前にエージェントが編集したファイルは、選択後の最初のステップか次の承認で、戻し方とともに示されます(例: `git checkout HEAD -- src/app.js`)。このコマンドはファイルを最後にコミットした状態に戻し、そのファイルの未コミットの編集は破棄されます。ファイルにあなたの未コミットの変更があった場合、その変更は元に戻せず、ステップにもそう示されます。"),
+    ("v2.12.0", ("qs", 5), "REVIEW-05",
+     "independent re-review issue 5: compatibility-4 (L121) also says `aidlc update` exited 1 when the runtime folder was gone and that the repair removes a file you added inside `runtime`; both are added to the short form",
+     "Damaged or modified release files are put back on install, update, switch or pin, and those commands exit 0 where they exited 4, except when the active `aidlc` program itself is gone (these commands still exit 4 before they run, and only the installers put it back) or, on Windows, when a file is in use (nothing is changed and the exit code is 1). `aidlc update` used to exit 1 when the runtime folder was gone. The repair restores `runtime` as the release shipped it, so a file you added inside it is removed.",
+     "壊れた、または変更されたリリースのファイルは、インストール、更新、切り替え、pin のときに元に戻され、これらのコマンドは以前の終了コード 4 の代わりに 0 で終わる。ただし、有効な `aidlc` プログラム自体が無い場合は、これらのコマンドは実行前に引き続き終了コード 4 で停止し、元に戻せるのはインストーラーだけである。Windows でファイルが使用中の場合は、何も変更されず終了コードは 1 になる。ランタイムフォルダが無いときの `aidlc update` は以前は終了コード 1 だった。修復は `runtime` をリリースが出荷したとおりに戻すため、その中に自分で追加したファイルは削除される。"),
+    ("v2.12.0", ("claim", "specific-changes-8"), "REVIEW-06",
+     "independent re-review issue 6: L28 states only the `git checkout` route and work that git does not have as the example of a loss; the restoration condition for `unarchive` was an inference stored as FACT and is removed",
+     "`/aidlc intent delete <name>` removes work you set aside with `/aidlc intent archive <name>` in one step: its folder, its place in your list of work and the code its Bolts were building. It asks once (\"Delete it\" or \"Not now\") only when deleting would lose something for good, such as work git does not have. The result names what went and which commit still has it. `git checkout <commit> -- <folder>` brings the folder back, and `/aidlc intent unarchive <name>` restores the list entry with its own id. Work that git does not have is lost for good. Work not set aside is refused. A team build whose pull request is merged is deleted without a question about its Unit, while deleting a build whose Unit is still taken hands the Unit back to the team first. The deletion is in your copy only until you commit and push it.",
+     "`/aidlc intent delete <name>` は、`/aidlc intent archive <name>` で脇に置いた作業を一度の操作で削除する。対象は、そのフォルダ、作業一覧での位置、その Bolt が作っていたコードである。git に存在しない作業など、削除すると完全に失われる場合に限り、一度だけ確認が出る（「Delete it」または「Not now」）。結果には、何が消えたか、どのコミットに残っているかが表示される。`git checkout <commit> -- <folder>` でフォルダを戻せ、`/aidlc intent unarchive <name>` で作業一覧に元の id のまま戻せる。git にない作業は完全に失われる。脇に置いていない作業は拒否される。プルリクエストがマージ済みのチーム構築は、その Unit について尋ねられずに削除される。Unit がまだ引き受けられている構築を削除する場合は、先に Unit がチームに返される。削除は commit して push するまで自分のコピーにだけ反映される。"),
+    ("v2.12.0", ("qs", 7), "REVIEW-06",
+     "independent re-review issue 6: same as specific-changes-8; the restoration condition is dropped from the short form and the CHANGELOG's example of a loss is kept",
+     "`/aidlc intent delete <name>` removes work you set aside in one step. `git checkout <commit> -- <folder>` and `/aidlc intent unarchive <name>` bring it back; work that git does not have is lost for good, and the tool asks once before deleting such work.",
+     "`/aidlc intent delete <name>` は脇に置いた作業を1ステップで削除する。`git checkout <commit> -- <folder>` と `/aidlc intent unarchive <name>` で戻せる。git にない作業は完全に失われ、そのような作業を削除する前には、一度だけ確認が出る。"),
+]
+
+
+def dump(o):
+    return json.dumps(o, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def apply_version(ver, edits):
+    p, lp = os.path.join(CAND, ver, "record.json"), os.path.join(CAND, ver, "change-log.json")
+    rec = json.load(open(p, encoding="utf-8"))
+    log = json.load(open(lp, encoding="utf-8"))
+    done = False
+    for _, (kind, key), fid, why, en, ja in edits:
+        if any(fid in c["finding_ids"] and (c["target"].startswith("claims.%s." % key) or c["target"].startswith("quick_summary[%s]" % key)) for c in log["changes"]):
+            continue
+        if kind == "claim":
+            obj, tgt = next(c for c in rec["claims"] if c["claim_id"] == key), "claims.%s.text.%%s" % key
+        else:
+            obj, tgt = rec["source_metadata"]["analysis"]["quick_summary"][key - 1], "quick_summary[%d].text.%%s" % key
+        for lang, val in (("en", en), ("ja", ja)):
+            if obj["text"][lang] == val:
+                raise ValueError("%s %s %s: edit changes nothing" % (ver, key, lang))
+            log["changes"].append({"target": tgt % lang, "before": obj["text"][lang], "after": val, "finding_ids": [fid], "reason": why})
+            obj["text"][lang] = val
+        done = True
+        cr = rec["source_metadata"]["content_revision"]
+        cr["finding_ids"] = sorted(set(cr["finding_ids"]) | {fid})
+    if not done:
+        return "already applied"
+    new_out = AN.analysis_digest(rec)
+    rec["source_metadata"]["analysis"]["output_sha256"] = new_out
+    cr = rec["source_metadata"]["content_revision"]
+    assert cr["is_new_analysis"] is False and cr["review_status"] == "REVIEW_REQUIRED"
+    cr["revised_output_sha256"] = new_out
+    cr["edits"] = len(log["changes"])
+    text = dump(rec)
+    open(p, "w", encoding="utf-8", newline="\n").write(text)
+    log["finding_ids"] = cr["finding_ids"]
+    log["revised"].update(output_sha256=new_out, review_digest=review_digest(rec), record_file_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    open(lp, "w", encoding="utf-8", newline="\n").write(dump(log))
+    return "edited, review digest %s" % review_digest(rec)
+
+
+def main():
+    for ver in sorted({e[0] for e in EDITS}):
+        print(ver, apply_version(ver, [e for e in EDITS if e[0] == ver]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
