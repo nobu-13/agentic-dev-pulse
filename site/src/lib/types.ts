@@ -14,6 +14,14 @@ export interface DateInfo {
   source: string;
 }
 
+/** A fixed git commit of an official tag, shown to readers instead of an identifier URL that looks like a GitHub Release page. */
+export interface ReaderSource {
+  kind: string;
+  url: string;
+  tag: string;
+  commit_sha: string;
+}
+
 export interface IndexItem {
   update_id: string;
   package: string;
@@ -33,6 +41,8 @@ export interface IndexItem {
   record_kind?: string;
   /** FORMAL_RELEASE, TAG_ONLY, PRERELEASE, DRAFT or UNKNOWN. Absent for older data. */
   release_classification?: string;
+  /** Reader-facing official reference of a Tag-only record (display only; source_url stays the internal identifier). */
+  reader_source?: ReaderSource;
   last_verified_at: string;
 }
 
@@ -153,6 +163,7 @@ export interface DetailLabels {
   preview_not_published: boolean;
   record_kind?: string;
   release_classification?: string;
+  reader_source?: ReaderSource;
 }
 
 export interface Detail {

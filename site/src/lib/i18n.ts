@@ -43,7 +43,7 @@ export interface Dict {
     scope: { EXISTING_CONTEXT: string; CHANGED_IN_VERSION: string };
   };
   detail: {
-    published: string; lastVerified: string; source: string; officialSource: string; version: string;
+    published: string; lastVerified: string; source: string; officialSource: string; tagSource: string; version: string;
     facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; refLink: string; excerpt: string;
     impact: string; guidance: string; constraints: string; notAnalyzed: string; basis: string;
     aiTitle: string; aiYes: string; aiNo: string; aiUnknown: string; accuracy: string; accuracyNotMeasured: string;
@@ -132,7 +132,7 @@ export const dict: Record<Lang, Dict> = {
       scope: { EXISTING_CONTEXT: "Existing behavior (context, not new in this version)", CHANGED_IN_VERSION: "Changed in this version" },
     },
     detail: {
-      published: "Published", lastVerified: "Last verified", source: "Source", officialSource: "Open the official source", version: "Version",
+      published: "Published", lastVerified: "Last verified", source: "Source", officialSource: "Open the official source", tagSource: "Open the Git commit of tag {tag} (no GitHub Release exists)", version: "Version",
       facts: "Facts", inferences: "Inferences", unknowns: "Unknown", noneInGroup: "None recorded.", evidence: "Evidence", refLink: "Reference link (no quotation). Open the linked lines in the official source.", excerpt: "Quoted excerpt",
       impact: "AWS developer impact", guidance: "Usage guidance", constraints: "Constraints",
       notAnalyzed: "Not analyzed. This update has not been assessed for this topic.", basis: "Basis",
@@ -261,7 +261,7 @@ export const dict: Record<Lang, Dict> = {
       scope: { EXISTING_CONTEXT: "既存の仕様(背景であり、このバージョンの新規変更ではない)", CHANGED_IN_VERSION: "このバージョンでの変更" },
     },
     detail: {
-      published: "公開日", lastVerified: "最終確認", source: "情報源", officialSource: "公式の情報源を開く", version: "バージョン",
+      published: "公開日", lastVerified: "最終確認", source: "情報源", officialSource: "公式の情報源を開く", tagSource: "タグ {tag} の Git コミットを開く(GitHub Release はありません)", version: "バージョン",
       facts: "事実", inferences: "推論", unknowns: "不明", noneInGroup: "記録はありません。", evidence: "根拠", refLink: "参照リンク(引用なし)。リンク先の行を公式の情報源で確認してください。", excerpt: "引用抜粋",
       impact: "AWS 開発者への影響", guidance: "利用ガイダンス", constraints: "制約",
       notAnalyzed: "未分析です。この更新についてこの項目は評価していません。", basis: "根拠の説明",

@@ -331,6 +331,24 @@ def _check_tag_only(it, d, rec, bad):
             bad("TAG_ONLY_INCONSISTENT", "a Tag-only record has no Release date; published_date must be null")
         if rec.get("release_status") in ("stable", "prerelease", "draft") or rec.get("source_type") == "github_release":
             bad("TAG_ONLY_INCONSISTENT", "a Tag-only record must not be presented as a GitHub Release")
+        _check_reader_source(it, labels, rec, bad)
+
+
+def _check_reader_source(it, labels, rec, bad):
+    """The reader-facing link of a Tag-only record is a display field (reader_source), separate from the internal source_url
+    (releases/tag form). It must exist, be equal in the index item and the detail labels, be the value derived from the record's
+    provenance (fixed commit of the tag), be https, and never be a /releases/ URL."""
+    from .sitedata import reader_source  # local import: sitedata imports record, this module is imported by the CLI earlier
+    want = reader_source(rec)
+    if want is None:
+        bad("TAG_ONLY_SOURCE_INVALID", "a Tag-only record needs provenance repository, tag and tag_commit_sha to derive its reader-facing source")
+        return
+    for where, got in (("index item", it.get("reader_source")), ("detail labels", labels.get("reader_source"))):
+        if got != want:
+            bad("TAG_ONLY_SOURCE_INVALID", "%s reader_source is missing or differs from the fixed commit of the tag" % where)
+    prob = U.https_url_problem(want["url"])
+    if prob or "/releases/" in want["url"]:
+        bad("TAG_ONLY_SOURCE_INVALID", "reader_source url is not a plain https commit URL: %s" % (prob or "contains /releases/"))
 
 
 def _check_binding(it, d, rec, bad):

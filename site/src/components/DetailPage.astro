@@ -13,6 +13,7 @@ import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, 
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
+import { readerSource } from "../lib/release";
 import { dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, reviewKind } from "../lib/view";
 import type { Claim, Lang, Localized } from "../lib/types";
 
@@ -23,7 +24,11 @@ const a = d.ui.article;
 const site = getSiteData();
 const detail = site.details.get(id)!;
 const rec = detail.record;
-const sourceUrl = httpsUrl(rec.source_url);
+const reader = readerSource(detail.labels.reader_source);
+const readerUrl = reader ? httpsUrl(reader.url) : "";
+// A Tag-only record keeps a releases/tag identifier in source_url; readers get the fixed commit of the tag instead, named as such.
+const sourceUrl = readerUrl || httpsUrl(rec.source_url);
+const sourceLabel = readerUrl && reader ? fmt(d.detail.tagSource, { tag: reader.tag }) : d.detail.officialSource;
 const labels = detail.labels;
 const evidence = new Map(rec.evidence_references.map((e) => [e.ref_id, e]));
 const evidenceList = dedupeEvidence(rec.evidence_references);
@@ -105,7 +110,7 @@ const crumbs = [
     )}
     {!agentic && <p class="article-summary">{rec.summary[lang]}</p>}
     <p class="actions">
-      {sourceUrl ? <a class="button" href={sourceUrl} rel="noopener noreferrer" data-official-source>{d.detail.officialSource}<Icon name="external" size={16} /></a> : <span class="button" data-official-source>{d.detail.officialSource}</span>}
+      {sourceUrl ? <a class="button" href={sourceUrl} rel="noopener noreferrer" data-official-source>{sourceLabel}<Icon name="external" size={16} /></a> : <span class="button" data-official-source>{sourceLabel}</span>}
       <a class="text-link" href={href(lang, "updates/")}>{d.detail.back}</a>
     </p>
   </header>
@@ -133,7 +138,7 @@ const crumbs = [
       </details>
       <section class="card aside-card aside-end" aria-labelledby="official-h" data-section="official-sources">
         <h2 id="official-h" class="card-title">{a.officialSources}</h2>
-        {sourceUrl ? <a class="locator" href={sourceUrl} rel="noopener noreferrer">{d.detail.officialSource}<Icon name="external" size={14} /></a> : <span class="locator">{d.detail.officialSource}</span>}
+        {sourceUrl ? <a class="locator" href={sourceUrl} rel="noopener noreferrer">{sourceLabel}<Icon name="external" size={14} /></a> : <span class="locator">{sourceLabel}</span>}
       </section>
       <section class="card aside-card aside-end" aria-labelledby="related-h" data-section="related">
         <h2 id="related-h" class="card-title">{d.agentic.related}</h2>

@@ -4,6 +4,7 @@ Removed records are never exported. Records that share a canonical_key or an upd
 Nothing here carries source text: records hold identifiers, hashes, short excerpts and template text only.
 """
 import os
+import re
 
 from . import record as Rec
 from .util import iso, write_json
@@ -33,6 +34,28 @@ def _release_classification(r):
     """Release classification carried by a Tag-only record (source_metadata.release_classification); None for a formal Release."""
     rc = (r.get("source_metadata") or {}).get("release_classification")
     return rc.get("classification") if isinstance(rc, dict) else None
+
+
+_REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
+_SHA = re.compile(r"^[0-9a-f]{40}$")
+READER_SOURCE_KIND = "GIT_TAG_COMMIT"
+
+
+def reader_source(r):
+    """Reader-facing official reference of a Tag-only record, or None.
+
+    update_id, canonical_key and source_url stay internal identifiers (dedupe and the Input Manifest bind them); for a Tag-only
+    record source_url has the form releases/tag/<tag>, which reads like a GitHub Release. This derives, without changing the record
+    or its hash, the link a reader sees: the fixed commit the tag points to (https://github.com/<repo>/commit/<sha>), taken from
+    source_metadata.provenance (repository, tag, tag_commit_sha). Nothing here names a Release. Deterministic, no network."""
+    if _release_classification(r) != "TAG_ONLY":
+        return None
+    prov = (r.get("source_metadata") or {}).get("provenance") or {}
+    repo, tag, sha = prov.get("repository"), prov.get("tag"), prov.get("tag_commit_sha")
+    if not (isinstance(repo, str) and _REPO.match(repo) and isinstance(tag, str) and _TAG.match(tag) and isinstance(sha, str) and _SHA.match(sha)):
+        return None
+    return {"kind": READER_SOURCE_KIND, "url": "https://github.com/%s/commit/%s" % (repo, sha), "tag": tag, "commit_sha": sha}
 
 
 def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False, local_dry_run=None):
@@ -69,6 +92,10 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False,
         if rcls:
             items[-1]["release_classification"] = rcls
             labels["release_classification"] = rcls
+            rs = reader_source(r)
+            if rs:
+                items[-1]["reader_source"] = rs
+                labels["reader_source"] = rs
         details[uid] = {"schema_version": SCHEMA, "record": r, "labels": labels}
     origins = sorted({i["data_origin"] for i in items})
     index = {"schema_version": SCHEMA, "generated_at": iso(now), "preview_not_published": bool(preview),
