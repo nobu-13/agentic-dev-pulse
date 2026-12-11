@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   ALLOWED_PARAMS,
   CONSENT_KEY,
+  MEASUREMENT_ID_RE,
   EVENT,
   cookieDomains,
   decideAnalytics,
@@ -149,6 +150,23 @@ describe("consent and cookie helpers", () => {
   });
   it("encodes the ID in the loader URL", () => {
     expect(loaderUrl("G-AB&x=1")).toBe("https://www.googletagmanager.com/gtag/js?id=G-AB%26x%3D1");
+  });
+});
+
+describe("astro.config.mjs asset condition", () => {
+  const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
+  it("uses the same ID pattern and official-build conditions as decideAnalytics, so it cannot be looser", () => {
+    expect(cfg).toContain(MEASUREMENT_ID_RE.toString());
+    expect(cfg).toContain('process.env.ADP_REQUIRE_PUBLISHED === "1"');
+    expect(cfg).toContain('process.env.ADP_PREVIEW_DEPLOY !== "1"');
+  });
+  it("decideAnalytics refuses every case the asset condition refuses", () => {
+    const base = { id: "G-ABC123XYZ", dev: false, previewDeploy: false, requirePublished: true } as const;
+    const ix = { published: true, preview_not_published: false, data_origin: "REAL", items: [] } as never;
+    expect(decideAnalytics({ ...base, index: ix }).enabled).toBe(true);
+    expect(decideAnalytics({ ...base, id: "G-bad", index: ix }).enabled).toBe(false);
+    expect(decideAnalytics({ ...base, requirePublished: false, index: ix }).enabled).toBe(false);
+    expect(decideAnalytics({ ...base, previewDeploy: true, index: ix }).enabled).toBe(false);
   });
 });
 

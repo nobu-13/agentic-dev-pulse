@@ -62,7 +62,7 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 
 ### Step 7. Set the GitHub repository variable `PUBLIC_GA_MEASUREMENT_ID`
 
-- Precondition: step 6. You have permission to edit repository settings.
+- Precondition: step 6. You have permission to edit repository settings. Checked precondition: in GA Admin > Data streams > the stream > Enhanced measurement, Outbound clicks and Site search are OFF (and Page changes, File downloads, Scrolls, Video engagement unless you need them). The code cannot disable these automatic events, and Site search would read `?q=` and outbound clicks send full link URLs. Do not set the variable until this is confirmed; verify after the first deploy in DebugView (step 13).
 - Do: repository Settings > Secrets and variables > Actions > Variables > New repository variable. Name `PUBLIC_GA_MEASUREMENT_ID`, value the ID. Use a Variable, not a Secret.
 - Expected result: only the `npm run build` step of `.github/workflows/deploy-pages.yml` reads it (VERIFIED by `site/tests/analytics.test.ts`). CI (`build.yml`), the preview workflow and local builds do not pass it, so they stay off.
 - If it fails or is wrong: delete the variable or set it empty to keep analytics off. A malformed value also keeps it off. Nothing else needs a rollback. Analytics is enabled in a build only when the ID is valid, `ADP_REQUIRE_PUBLISHED=1`, the data is published and REAL, and it is not a preview. Visitors still have to click Accept.
@@ -107,7 +107,7 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 - Precondition: step 12; analytics armed (steps 4 to 7).
 - Do: follow `docs/ops/analytics.md`, "How to verify": fresh browser profile; no request to Google hosts before Accept; after Accept `gtag/js?id=G-...` loads, cookies `_ga` and `_ga_<id>` appear and one `page_view` goes out with a path-only `dl`; in GA4 Realtime or DebugView see `page_view` with `adp_*` parameters, then click an official-source link and a Discussions link and see `adp_external_source_click` and `adp_discussions_click`; withdraw on the Privacy page and confirm no new requests and the cookies are removed; search `?q=test` and confirm no `q` in any `dl` or `dr`. This is the first time real GA receives data from this site (test traffic counts; use an internal traffic filter or a data filter in GA).
 - Expected result: all five checks pass. Real gtag.js behavior is INFERENCE until now (browser checks are NOT_EXECUTED).
-- If it fails: no event arrives: check the ID in the variable, that the deploy ran after the variable was set, and that Accept was clicked. Events arrive without consent, or a `q` value leaks: stop. Delete `PUBLIC_GA_MEASUREMENT_ID` and redeploy, then fix by PR. Wrong Enhanced measurement events: fix in GA Admin (step 5).
+- If it fails: no event arrives: check the ID in the variable, that the deploy ran after the variable was set, and that Accept was clicked. Events arrive without consent, or a `q` value leaks: stop. Delete `PUBLIC_GA_MEASUREMENT_ID` and redeploy, then fix by PR. Wrong Enhanced measurement events (outbound click or site search events in DebugView): fix in GA Admin (step 5), the precondition of step 7.
 
 ### Step 14. Stop and tidy the Preview
 

@@ -14,6 +14,8 @@ Why: an artifact must be judged by the contract that was valid when it was gener
 
 Generation 1 requirements are `adp.dual.REQUIREMENTS` without the last 7 entries (added by FEAT-004); the derived list must reproduce the pinned fingerprint or the contract is refused (`CONTRACT_NOT_REPRODUCIBLE`). The old code is also reproducible from the fixed commit (`git archive 4fbc8ef`), which `scripts/integrated_wp7_verify.py --live` uses as a second check.
 
+`BUNDLE_GENERATIONS` is checked by tests and `scripts/final_publication_verify.py`, but not by `verify_bindings`; a bundle generator change is therefore caught by the tests only.
+
 A new generation is added by appending an entry and keeping all older ones; stored manifests and evidence are never edited. A test fails if the code computes a CURRENT fingerprint that the registry does not hold (`CONTRACT_REGISTRY_STALE`).
 
 ## Verification paths
