@@ -63,4 +63,3 @@ Notes:
 
 - The review package shows STALE for **v2.11.4 only** (edited after review v2; see `final-report-draft.md` item 16). v2.11.2 and v2.12.0 show the v2 result for their current digests; the other 31 show the v1 result.
 - `test_independent_re_review_results_file` was updated to expect the single STALE candidate; no hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push, past evidence unchanged.
-
