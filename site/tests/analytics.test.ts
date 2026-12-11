@@ -433,6 +433,45 @@ describe("client script behaviour", () => {
     expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
   });
 
+  it("never sends the query string, the hash or text typed in a search box", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    // the page URL carries ?q=alice#h; typing and input events have no listener in the client at all
+    const all = JSON.stringify(c.events());
+    expect(all).not.toContain("alice");
+    expect(all).not.toContain("q=");
+    expect(all).not.toContain("#h");
+    expect(c.events().filter((e: any[]) => e[0] === "event").map((e: any[]) => e[1])).toEqual(["page_view"]);
+    expect(c.events().filter((e: any[]) => e[0] === "event")[0][2].page_location).toBe("https://example.test/ja/updates/x/");
+  });
+
+  it("a stored acceptance sends exactly one page_view per load", async () => {
+    const c = setup({ stored: serializeConsent("granted") });
+    await load();
+    expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
+    expect(c.appended).toHaveLength(1);
+  });
+
+  it("a failed or blocked gtag.js load, or a throwing DOM insert, does not break the page", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    const el = c.appended[0];
+    expect(typeof el.onerror).toBe("function");
+    expect(() => el.onerror(new Error("blocked"))).not.toThrow();
+    expect(c.root.hidden).toBe(true);
+    // the dataLayer queue still works and later choices still work
+    expect(() => c.click({ adpConsent: "denied" })).not.toThrow();
+    expect(c.status.textContent).toBe("D");
+
+    const d = setup();
+    d.root.hidden = true;
+    (document as any).head.appendChild = () => { throw new Error("csp"); };
+    await load();
+    expect(() => d.click({ adpConsent: "granted" })).not.toThrow();
+  });
+
   it("survives blocked storage", async () => {
     const c = setup();
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } });

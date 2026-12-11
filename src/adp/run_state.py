@@ -356,10 +356,23 @@ def delivery_files(state_root, package, update_id, content_sha256):
     probs = verify_item(d)
     if probs:
         raise RunStateError("STATE_INCONSISTENT", probs[0])
+    # Only the files that state.json records (all of ARTIFACTS at INGESTED) plus state.json itself are delivered. The bytes that go into the
+    # PR are the bytes that were hashed here, so a file changed between verification and reading is refused. Temporary files (.tmp-) and
+    # any other file in the item directory are never read.
+    if set(st["artifacts"]) != set(ARTIFACTS):
+        raise RunStateError("STATE_INCONSISTENT", "ARTIFACT_SET")
     out = {}
     for name in [STATE_FILE] + [ARTIFACTS[a] for a in ARTIFACTS]:
-        with open(os.path.join(d, name), "rb") as f:
-            out["evidence/runs/%s/%s/%s/%s" % (package, update_id, content_sha256[:8], name)] = f.read()
+        fp = os.path.join(d, name)
+        if os.path.islink(fp) or not os.path.isfile(fp):
+            raise RunStateError("STATE_INCONSISTENT", "NOT_A_REGULAR_FILE:%s" % name)
+        with open(fp, "rb") as f:
+            data = f.read()
+        if name != STATE_FILE:
+            key = next(a for a in ARTIFACTS if ARTIFACTS[a] == name)
+            if sha256_bytes(data) != st["artifacts"][key]:
+                raise RunStateError("STATE_INCONSISTENT", "ARTIFACT_HASH_MISMATCH:%s" % key)
+        out["evidence/runs/%s/%s/%s/%s" % (package, update_id, content_sha256[:8], name)] = data
     return out
 
 

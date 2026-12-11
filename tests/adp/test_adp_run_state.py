@@ -480,3 +480,79 @@ def test_interrupted_persist_is_detected_and_completed_by_running_it_again(run, 
     assert persist(run, "agent_b")["stage"] == "AGENTS_DONE"  # the same persist again completes it
     assert RS.verify_item(d) == []
     assert not [n for n in os.listdir(d) if n.startswith(RS.TMP_PREFIX)]
+
+
+# ------------------------------------------------------------------------------------------------ delivery file set (final readiness WP7)
+
+def _complete(run):
+    persist(run, "manifest", "agent_a", "agent_b", "integration", "record", "gate_result")
+    return RS.item_dir(run.root, PKG, run.uid, run.h)
+
+
+def test_delivery_never_carries_tmp_files(run):
+    d = _complete(run)
+    with open(os.path.join(d, RS.TMP_PREFIX + "record.json.1234"), "w", encoding="utf-8") as f:
+        f.write('{"unfinished": true}')
+    files = RS.delivery_files(run.root, PKG, run.uid, run.h)
+    base = "evidence/runs/%s/%s/%s/" % (PKG, run.uid, run.h[:8])
+    assert set(files) == {base + n for n in ["state.json"] + list(RS.ARTIFACTS.values())}
+    assert not any(RS.TMP_PREFIX in k for k in files)
+    assert b"unfinished" not in b"".join(files.values())
+    D._check_files(files)
+
+
+def test_delivery_refuses_an_unlisted_file(run):
+    d = _complete(run)
+    with open(os.path.join(d, "notes.txt"), "w", encoding="utf-8") as f:
+        f.write("stray")
+    with pytest.raises(RS.RunStateError) as ei:
+        RS.delivery_files(run.root, PKG, run.uid, run.h)
+    assert ei.value.code == "STATE_MISSING_OR_CORRUPT" and "UNLISTED_FILE" in str(ei.value)
+
+
+def test_delivery_refuses_a_hash_mismatch(run):
+    d = _complete(run)
+    p = os.path.join(d, RS.ARTIFACTS["agent_a"])
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(" ")
+    with pytest.raises(RS.RunStateError) as ei:
+        RS.delivery_files(run.root, PKG, run.uid, run.h)
+    assert ei.value.code == "STATE_MISSING_OR_CORRUPT" and "ARTIFACT_HASH_MISMATCH" in str(ei.value)
+
+
+def test_delivery_refuses_when_a_file_changes_after_verification(run, monkeypatch):
+    d = _complete(run)
+    real = RS.verify_item
+
+    def verify_then_change(directory):
+        probs = real(directory)
+        with open(os.path.join(directory, RS.ARTIFACTS["agent_b"]), "a", encoding="utf-8") as f:
+            f.write(" ")
+        return probs
+
+    monkeypatch.setattr(RS, "verify_item", verify_then_change)
+    with pytest.raises(RS.RunStateError) as ei:
+        RS.delivery_files(run.root, PKG, run.uid, run.h)
+    assert ei.value.code == "STATE_INCONSISTENT" and "ARTIFACT_HASH_MISMATCH:agent_b" in str(ei.value)
+
+
+def test_delivery_refuses_a_symlinked_artifact(run, tmp_path):
+    d = _complete(run)
+    p = os.path.join(d, RS.ARTIFACTS["review_digest"])
+    data = open(p, "rb").read()
+    other = tmp_path / "elsewhere.json"
+    other.write_bytes(data)
+    os.remove(p)
+    os.symlink(str(other), p)
+    with pytest.raises(RS.RunStateError):
+        RS.delivery_files(run.root, PKG, run.uid, run.h)
+
+
+def test_run_delivery_with_tmp_file_has_no_tmp_path_in_the_pr_file_map(run):
+    d = _complete(run)
+    with open(os.path.join(d, RS.TMP_PREFIX + "x"), "w", encoding="utf-8") as f:
+        f.write("x")
+    res = DR.run_delivery(run.reg, QUALITY, run.out, NOW, D.SimulatedRemote(), {}, set(), execute=False, expect_dual=True,
+                          state_dir=run.root, package=PKG)
+    item = res["results"][0]
+    assert item["state"] == "DRY_RUN_OK" and not any(RS.TMP_PREFIX in p for p in item["files"])
