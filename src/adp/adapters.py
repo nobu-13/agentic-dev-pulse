@@ -7,6 +7,7 @@ import base64
 import json
 import re
 import subprocess
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import Optional
@@ -157,6 +158,7 @@ class EndpointGuard:
         self.allowed = {_path_only(e) for e in source["endpoints"]}
         self.requests = []
         self.max_requests = source["rate_limit"]["self_imposed"]["max_requests_per_run"]
+        self.min_interval_s = source["rate_limit"]["self_imposed"].get("min_interval_s", 0)
 
     def get(self, endpoint):
         if _path_only(endpoint) not in self.allowed:
@@ -164,6 +166,9 @@ class EndpointGuard:
         if len(self.requests) >= self.max_requests:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXCEEDED")
         self.requests.append(_path_only(endpoint))
+        pace = getattr(self.client, "pace", None)  # production clients wait here; synthetic test clients have no pace() and do not wait
+        if callable(pace):
+            pace(self.min_interval_s)
         resp = self.client.get(endpoint)
         if resp.status in (403, 429):
             raise AdapterError("ACCESS_RESTRICTED", "HTTP_%d" % resp.status, resp.status)
@@ -175,10 +180,19 @@ class EndpointGuard:
 class GhApiClient:
     """Production client: `gh api` REST only (GET). GraphQL is refused. The runner is injectable for tests."""
 
-    def __init__(self, runner=None, include_headers=False):
-        """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator."""
+    def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep):
+        """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator.
+        clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting."""
         self.runner = runner or self._run
         self.include_headers = include_headers
+        self.clock, self.sleep, self._last = clock, sleep, None
+
+    def pace(self, min_interval_s):
+        """Wait until at least `min_interval_s` seconds have passed since the previous request finished (serial requests only)."""
+        if self._last is not None and min_interval_s and min_interval_s > 0:
+            wait = min_interval_s - (self.clock() - self._last)
+            if wait > 0:
+                self.sleep(wait)
 
     @staticmethod
     def _run(args):
@@ -190,7 +204,10 @@ class GhApiClient:
         if "graphql" in ep.lower() or ep.startswith("http") or ".." in ep or not re.match(r"^[A-Za-z0-9._/%?=&-]+$", ep):
             raise AdapterError("CLIENT_REFUSED", "ONLY_REST_PATHS")
         args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + [ep]
-        code, out, err = self.runner(args)
+        try:
+            code, out, err = self.runner(args)
+        finally:
+            self._last = self.clock()
         status, headers, body = 200, {}, out
         if self.include_headers and out.startswith(b"HTTP/"):
             status, headers, body = self._split(out)

@@ -16,6 +16,7 @@ Access: OBTAINABLE (commit known) or UNOBTAINABLE (no tag/commit for the version
 """
 import json
 import re
+import time
 from urllib import error, request
 from urllib.parse import urlsplit
 
@@ -45,14 +46,22 @@ class UrllibFetch:
     """https GET only, to api.github.com and raw.githubusercontent.com. Returns adapters.Response (headers lower-cased).
     Network failures raise AdapterError("NETWORK", ...). HTTP error statuses are returned as responses."""
 
-    def __init__(self, timeout=30, user_agent="agentic-dev-pulse-inventory"):
+    def __init__(self, timeout=30, user_agent="agentic-dev-pulse-inventory", min_interval_s=1.0, clock=time.monotonic, sleep=time.sleep):
         self.timeout, self.ua = timeout, user_agent
+        self.min_interval_s, self.clock, self.sleep, self._last = min_interval_s, clock, sleep, None
+
+    def _pace(self):
+        if self._last is not None and self.min_interval_s > 0:
+            wait = self.min_interval_s - (self.clock() - self._last)
+            if wait > 0:
+                self.sleep(wait)
 
     def __call__(self, url):
         u = urlsplit(url)
         if u.scheme != "https" or (u.hostname or "").lower() not in ALLOWED_HOSTS:
             raise A.AdapterError("CLIENT_REFUSED", "HOST_NOT_ALLOWED")
         req = request.Request(url, headers={"User-Agent": self.ua, "Accept": "application/vnd.github+json"})
+        self._pace()
         try:
             with request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (scheme and host checked above)
                 return A.Response(r.status, r.read(), {k.lower(): v for k, v in r.headers.items()})
@@ -60,6 +69,8 @@ class UrllibFetch:
             return A.Response(e.code, b"", {k.lower(): v for k, v in (e.headers or {}).items()})
         except (error.URLError, OSError, TimeoutError):
             raise A.AdapterError("NETWORK", "FETCH_FAILED")
+        finally:
+            self._last = self.clock()
 
 
 def list_all(fetch, repo, name, max_pages=DEFAULT_MAX_PAGES):
