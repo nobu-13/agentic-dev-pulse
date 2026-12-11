@@ -68,3 +68,16 @@ Each file imports or exercises code that exists only because of this task, so re
 ## Package scan
 
 `python3 scripts/recovery_review_package.py` prints `scan findings: 0` (VERIFIED): no em dash, no credential pattern (`ghp_`, `github_pat_`, `AKIA`, private key block, bearer or authorization header, `access_token`), no evidence quote above 200 characters, no record whose quotes total more than the 1500 character record budget, and no FACT claim (ja or en) that repeats more than 200 consecutive characters of its own quote excerpts. The run is a lower bound: the raw CHANGELOG text is not in the repository, so the claim is compared with the stored excerpts only. The longer verbatim-run measure against the full cited lines was REPORTED by the batch agents (`agent-check`) and is not rerun here.
+
+## Review follow-up (after the first review, VERIFIED)
+
+Changes: run-state verification requires a fully bound manifest and the current Integration generator once an Integration output exists; the gate result is stored per update with a recomputed verdict (BLOCK refused); unlisted files are a problem; writes are temp-and-rename with `state.json` last and an interrupted persist is completed by running it again; the generator fingerprint docstring no longer overclaims; a `reuse-provenance.json` was added to each of the 17 reused versions and the review package and final report point to it.
+
+| Check | Command | Result |
+|---|---|---|
+| Full suite (after commit) | `PYTHONPATH=src python3 -m pytest -q` | VERIFIED: 1632 passed, 1 skipped, 789 subtests passed |
+| New tests against the previous `run_state.py` | `pytest -q tests/adp/test_adp_run_state.py` | VERIFIED: 6 of the new tests FAIL on the old code (restored afterwards) |
+| Reuse provenance is current | `python3 scripts/recovery_reuse_provenance.py --check` | VERIFIED: 17 files, none stale |
+| Review package is current | `python3 scripts/recovery_review_package.py --check` | VERIFIED: no stale files, 0 scan findings |
+
+Not fixed on purpose: review item 6 (scheduled-run assumptions) stays an open human item before registration. AGENTS_DONE is not required to be bound because the manifest can only be bound after the Integration run.
