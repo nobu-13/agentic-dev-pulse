@@ -749,3 +749,58 @@ def test_schema_accepts_optional_run_block_and_old_outputs(tmp_path):
     assert schema.validate(o, "agentic-analysis.schema.json") == []
     o["run"] = {"run_id": "dual-x-a", "role": "C"}
     assert schema.validate(o, "agentic-analysis.schema.json") != []
+
+
+# ------------------------------------------------------------------------------------------------ backfill-complete --revision
+
+def _revised_flow(f, tmp_path):
+    """A copy of an ingested dual directory without the ingest products, with the Integration run revised and ingested again."""
+    import shutil
+    from datetime import timedelta
+    out2 = str(tmp_path / "out-rev1")
+    shutil.copytree(f.out, out2)
+    for n in ("run", DU.FINAL_DIR, "ingest-summary.json", "dual-ingest-summary.json", "site-data"):
+        p = os.path.join(out2, n)
+        shutil.rmtree(p) if os.path.isdir(p) else (os.path.isfile(p) and os.remove(p))
+    integ = read_json(os.path.join(out2, "integration-output", f.uid + ".json"))
+    integ["final_output"]["summary"]["en"] = "Revised after validator feedback, with other words."
+    _write(out2, "INTEGRATION", f.uid, integ)
+    DU.register_run(out2, "INTEGRATION", "COMPLETED", NOW + timedelta(hours=1), "session-i-rev1", revision=True, reason="verbatim runs")
+    return out2
+
+
+def test_backfill_revision_replaces_a_done_item_only_with_a_later_revision_of_the_same_input(tmp_path, monkeypatch):
+    from datetime import timedelta
+    f = full(tmp_path)
+    assert f.ingest()["accepted"] == [f.uid]
+    BF, wd, st = _backfill_for(f, tmp_path)
+    monkeypatch.setattr(BF, "load_state", lambda _w: st)
+    monkeypatch.setattr(BF, "save_state", lambda _w, _s: None)
+    ver = st["items"]["k"]["version"]
+    assert BF.complete_item(wd, ver, f.out, NOW)["status"] == "DONE"
+    # without --revision a DONE item is never completed again
+    with pytest.raises(BF.BackfillError):
+        BF.complete_item(wd, ver, f.out, NOW)
+    # the recorded directory, or a copy that carries no registered revision, is refused and the item stays as it was
+    before = copy.deepcopy(st)
+    with pytest.raises(BF.BackfillError, match="own dual directory"):
+        BF.complete_item(wd, ver, f.out, NOW, revision=True)
+    import shutil
+    plain = str(tmp_path / "plain-copy")
+    shutil.copytree(f.out, plain)
+    with pytest.raises(BF.BackfillError, match="no registered revision"):
+        BF.complete_item(wd, ver, plain, NOW, revision=True)
+    assert st == before
+    out2 = _revised_flow(f, tmp_path)
+    # not ingested yet: the verification refuses
+    with pytest.raises(BF.BackfillError, match="unreadable"):
+        BF.complete_item(wd, ver, out2, NOW, revision=True)
+    assert DU.dual_ingest(f.reg, CFG, QUALITY, out2, NOW + timedelta(hours=1))["accepted"] == [f.uid]
+    it = BF.complete_item(wd, ver, out2, NOW + timedelta(hours=1), revision=True, agent_seconds=300)
+    assert it["status"] == "DONE" and it["candidate"]["out_dir"] == os.path.abspath(out2)
+    assert it["candidate"]["human_approval"] == "NOT_GRANTED" and it["candidate"]["publishable"] is False
+    assert len(it["revisions"]) == 1 and it["revisions"][0]["previous"]["candidate"]["out_dir"] == os.path.abspath(f.out)
+    assert it["agent_seconds"]["value"] == 300
+    # a second revision must come from a new directory with another revision and cannot reuse the same one
+    with pytest.raises(BF.BackfillError, match="own dual directory"):
+        BF.complete_item(wd, ver, out2, NOW, revision=True)

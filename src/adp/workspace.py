@@ -271,6 +271,9 @@ def check_output(ws_dir):
                                          "unit that matters" % (rep["not_analyzed"], len(hp["minor"])))
             for f in COV.correspondence_flags(fin, bundle) + COV.minor_reason_flags(fin) + COV.semantic_parity_warnings(fin):
                 entry["warnings"].append("%s: %s" % (f["code"], f["detail"]))
+            if bundle.get("prompt_version") == AG.PROMPT_VERSION:
+                _, reftext, _ = AG._check_references(fin, bundle, True)
+                entry["warnings"] += [_clean(w) for w in COV.verbatim_warnings(fin, bundle, AG._claim_texts_en(fin), reftext, AG.evidence_index(bundle))]
         if entry["errors"]:
             res["ok"] = False
     return res

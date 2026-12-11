@@ -240,17 +240,9 @@ def bundle_link_problems(bundle, item):
     return out
 
 
-def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None):
-    """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
-    manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
-    `credits` is {"value": n, "source": "..."} only when a platform reported it; otherwise NOT_MEASURED."""
-    st = load_state(work_dir)
-    if st is None:
-        raise BackfillError("no state")
-    keys = [k for k, i in st["items"].items() if i["version"] == version and i["status"] in ("PREPARED", "FAILED")]
-    if len(keys) != 1:
-        raise BackfillError("version %s has no single PREPARED or FAILED item" % version)
-    it = st["items"][keys[0]]
+def _dual_result_problems(it, version, out_dir):
+    """Problems (list of strings) of a dual-ingest result for the item's version: bundle at the fixed commit, manifest agreement,
+    accepted update, re-verified stored record, attestation and a Quality Gate verdict of PASS or REVIEW."""
     problems = []
     try:
         man = DU.load_manifest(out_dir)
@@ -283,6 +275,24 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, age
             problems.append("dual summary missing")
     except (DU.DualError, OSError, ValueError, KeyError) as e:
         problems.append("dual result unreadable: %s" % str(e)[:80])
+    return problems
+
+
+def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None, revision=False):
+    """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
+    manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
+    `credits` is {"value": n, "source": "..."} only when a platform reported it; otherwise NOT_MEASURED.
+    `revision=True` is the explicit re-complete path for a DONE item (see revise_item): it never changes a DONE item on failure."""
+    if revision:
+        return revise_item(work_dir, version, out_dir, now, clock, credits, agent_seconds)
+    st = load_state(work_dir)
+    if st is None:
+        raise BackfillError("no state")
+    keys = [k for k, i in st["items"].items() if i["version"] == version and i["status"] in ("PREPARED", "FAILED")]
+    if len(keys) != 1:
+        raise BackfillError("version %s has no single PREPARED or FAILED item" % version)
+    it = st["items"][keys[0]]
+    problems = _dual_result_problems(it, version, out_dir)
     clock = clock or (lambda: now)
     t1 = clock()
     cr = dict(NOT_MEASURED)
@@ -300,6 +310,64 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, age
         it["agent_seconds"] = {"status": "REPORTED", "value": int(agent_seconds), "source": "date -u stamps reported by the agent runs"}
     # elapsed since the item first started; the clock is the caller's wall time, not a platform measurement of agent time
     it["elapsed_seconds"] = int((t1 - parse_iso(it["started_at"])).total_seconds()) if it.get("started_at") else None
+    save_state(work_dir, st)
+    return it
+
+
+def _input_hashes(man):
+    return {u: x.get("input_sha256") for u, x in man["updates"].items()}
+
+
+def revise_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None):
+    """Explicit re-complete of a DONE item with a later REVISION of the same pinned input (backfill-complete --revision).
+    Accepted only when the item is DONE as ANALYZED, `out_dir` is another dual directory than the recorded candidate, its manifest pins
+    the same input hashes, its Integration run carries a registered validator-feedback revision made after the recorded run, and the
+    full verification of complete_item passes. The previous candidate is kept in item["revisions"]. On any problem the DONE item is
+    left untouched and BackfillError lists the problems. Duplicate prevention for the key (version, commit, input hash) is unchanged."""
+    st = load_state(work_dir)
+    if st is None:
+        raise BackfillError("no state")
+    keys = [k for k, i in st["items"].items() if i["version"] == version and i["status"] == "DONE"]
+    if len(keys) != 1:
+        raise BackfillError("version %s has no single DONE item to revise" % version)
+    it = st["items"][keys[0]]
+    cand = it.get("candidate") or {}
+    if cand.get("kind") != "ANALYZED" or not cand.get("out_dir"):
+        raise BackfillError("version %s is not DONE as ANALYZED: nothing to revise" % version)
+    problems = []
+    if os.path.abspath(out_dir) == os.path.abspath(cand["out_dir"]):
+        problems.append("--out is the directory of the recorded candidate: a revision needs its own dual directory")
+    else:
+        try:
+            old, new = DU.load_manifest(cand["out_dir"]), DU.load_manifest(out_dir)
+            if _input_hashes(old) != _input_hashes(new):
+                problems.append("the revised run does not pin the same input as the recorded one")
+            ri, oi = new["runs"]["INTEGRATION"], old["runs"]["INTEGRATION"]
+            if not ri.get("revisions"):
+                problems.append("the Integration run of --out has no registered revision")
+            elif ri.get("registered_at", "") <= oi.get("registered_at", "") or ri.get("session_ref") == oi.get("session_ref"):
+                problems.append("the Integration revision is not later than, or has the same session label as, the recorded run")
+            for r in ("A", "B"):
+                if new["runs"][r].get("outputs") != old["runs"][r].get("outputs"):
+                    problems.append("Agent %s output differs from the recorded run: only Integration may be revised" % r)
+        except (DU.DualError, OSError, ValueError, KeyError) as e:
+            problems.append("dual manifest unreadable: %s" % str(e)[:80])
+        problems += _dual_result_problems(it, version, out_dir)
+    if problems:
+        raise BackfillError("revision of %s refused, the DONE item is unchanged: %s" % (version, "; ".join(problems)[:400]))
+    clock = clock or (lambda: now)
+    t1 = clock()
+    prev = {k: it.get(k) for k in ("candidate", "finished_at", "credits", "agent_seconds", "elapsed_seconds")}
+    it.setdefault("revisions", []).append({"revision": len(it.get("revisions", [])) + 1, "revised_at": iso(t1),
+                                           "kind": "VALIDATOR_FEEDBACK_REVISION", "previous": prev})
+    it.update(candidate={"kind": "ANALYZED", "out_dir": os.path.abspath(out_dir), "publishable": False,
+                         "publication_gate": "NOT_EXECUTED", "human_approval": "NOT_GRANTED"}, finished_at=iso(t1), error=None)
+    cr = dict(NOT_MEASURED)
+    if credits and credits.get("source"):
+        cr = {"status": "REPORTED", "value": credits.get("value"), "source": credits["source"]}
+    it["credits"] = cr
+    if isinstance(agent_seconds, (int, float)) and not isinstance(agent_seconds, bool) and agent_seconds > 0:
+        it["agent_seconds"] = {"status": "REPORTED", "value": int(agent_seconds), "source": "date -u stamps reported by the agent runs (revision only)"}
     save_state(work_dir, st)
     return it
 

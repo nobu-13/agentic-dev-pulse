@@ -196,10 +196,9 @@ def longest_verbatim_run(claim_text, source_text):
     return difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b)).size
 
 
-def verbatim_flags(out, bundle, claims_texts, refs_text, idx):
-    """One non-blocking flag listing FACT claims whose en text repeats more than quote_limit_chars consecutive characters of the lines
-    they cite. Decoupling coverage from the quote budget must not turn claims into long copies: the quote cap is a limit on how much
-    upstream text a record carries, and a long verbatim run in a claim carries it too. Heuristic; paraphrase and short runs pass."""
+def verbatim_runs(out, bundle, claims_texts, refs_text, idx, lang="en"):
+    """(claim id, run length) of FACT claims whose `lang` text repeats more than quote_limit_chars consecutive characters of the
+    lines they cite. The one implementation behind the Gate flag and the agent-check warning, so both show the same numbers."""
     limit = bundle.get("quote_limit_chars", 200)
     over = []
     for cid, t in claims_texts.items():
@@ -208,9 +207,29 @@ def verbatim_flags(out, bundle, claims_texts, refs_text, idx):
         fld, i = cid.rsplit("-", 1)
         refs = out["fields"][fld.replace("-", "_")][int(i) - 1].get("evidence_refs") or []
         src = " ".join(refs_text.get(r) or (idx.get(r) or {}).get("text") or "" for r in refs)
-        n = longest_verbatim_run(t["en"], src)
+        n = longest_verbatim_run(t[lang], src)
         if n > limit:
             over.append((cid, n))
+    return over
+
+
+def verbatim_warnings(out, bundle, claims_texts, refs_text, idx):
+    """Short agent-check warnings: one per claim id and language whose text repeats more than the quote limit of its cited lines."""
+    limit = bundle.get("quote_limit_chars", 200)
+    res = []
+    for lang in ("en", "ja"):
+        for cid, n in verbatim_runs(out, bundle, claims_texts, refs_text, idx, lang):
+            res.append("VERBATIM_RUN_OVER_QUOTE_LIMIT: %s %s repeats %d consecutive source characters (limit %d): rewrite it in your own words"
+                       % (cid, lang, n, limit))
+    return res
+
+
+def verbatim_flags(out, bundle, claims_texts, refs_text, idx):
+    """One non-blocking flag listing FACT claims whose en text repeats more than quote_limit_chars consecutive characters of the lines
+    they cite. Decoupling coverage from the quote budget must not turn claims into long copies: the quote cap is a limit on how much
+    upstream text a record carries, and a long verbatim run in a claim carries it too. Heuristic; paraphrase and short runs pass."""
+    limit = bundle.get("quote_limit_chars", 200)
+    over = verbatim_runs(out, bundle, claims_texts, refs_text, idx, "en")
     if not over:
         return []
     return [{"code": "VERBATIM_RUN_OVER_QUOTE_LIMIT", "where": "claims",

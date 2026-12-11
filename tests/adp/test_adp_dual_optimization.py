@@ -359,6 +359,37 @@ def test_long_verbatim_claim_is_flagged_and_a_paraphrase_is_not(bundle):
     assert COV.longest_verbatim_run("abc def ghi", "xx def gh yy") == 7
 
 
+def test_agent_check_warns_about_long_verbatim_runs_without_blocking(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    obj = load("analysis-output-a", UID + ".json")
+    ws = json.load(open(os.path.join(a_dir, WS.WS_FILE)))
+    obj["run"] = {"run_id": ws["run_id"], "role": "A"}
+    obj["input_sha256"] = ws["input_sha256"][UID]
+    bundle = json.load(open(os.path.join(a_dir, "input", UID + ".json")))
+    idx = AG.evidence_index(bundle)
+    _, txt, _ = AG._check_references(obj, bundle, True)
+    claims = AG._claim_texts_en(obj)
+    cid = next(c for c, t in claims.items() if t["kind"] == "FACT" and obj["fields"][c.rsplit("-", 1)[0].replace("-", "_")][int(c.rsplit("-", 1)[1]) - 1].get("evidence_refs"))
+    fld, n = cid.rsplit("-", 1)
+    item = obj["fields"][fld.replace("-", "_")][int(n) - 1]
+    src = " ".join(txt.get(r) or (idx.get(r) or {}).get("text") or "" for r in item["evidence_refs"])
+    item["text"]["en"], item["text"]["ja"] = src[:260], "変更: " + src[:260]
+    expected = COV.longest_verbatim_run(src[:260], src)
+    json.dump(obj, open(os.path.join(a_dir, "output", UID + ".json"), "w"))
+    res = WS.check_output(a_dir)
+    hits = [w for w in res["updates"][UID]["warnings"] if w.startswith("VERBATIM_RUN_OVER_QUOTE_LIMIT")]
+    assert res["ok"] is True and expected > 200, res["updates"][UID]["errors"]
+    assert len(hits) == 2 and all(cid in w and str(expected) in w and len(w) < 200 for w in hits)
+    assert {" en " in w for w in hits} == {True, False}
+    # the same number as the Gate flag
+    assert str(expected) in COV.verbatim_flags(obj, bundle, AG._claim_texts_en(obj), txt, idx)[0]["detail"]
+    item["text"]["en"], item["text"]["ja"] = "A short paraphrase that shares no long run with the source line.", "出典の行と長く重ならない短い言い換え。"
+    json.dump(obj, open(os.path.join(a_dir, "output", UID + ".json"), "w"))
+    assert not [w for w in WS.check_output(a_dir)["updates"][UID]["warnings"] if w.startswith("VERBATIM")]
+
+
 def test_estimate_prefers_reported_agent_seconds_over_replay_elapsed():
     from adp import backfill as BF
     it = {"status": "DONE", "tier": "STANDARD", "elapsed_seconds": 1, "credits": {"status": "NOT_MEASURED"}, "agent_seconds": {"status": "REPORTED", "value": 262}}

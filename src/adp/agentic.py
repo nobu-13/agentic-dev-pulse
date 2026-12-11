@@ -669,7 +669,8 @@ def _claim_texts_en(out):
     res = {}
     for f in FIELDS:
         for i, it in enumerate(out["fields"].get(f) or [], 1):
-            res["%s-%d" % (f.replace("_", "-"), i)] = {"kind": it["kind"], "en": (it.get("text") or {}).get("en") or ""}
+            res["%s-%d" % (f.replace("_", "-"), i)] = {"kind": it["kind"], "en": (it.get("text") or {}).get("en") or "",
+                                                       "ja": (it.get("text") or {}).get("ja") or ""}
     return res
 
 
