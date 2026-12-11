@@ -10,6 +10,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from datetime import timezone
 from typing import Optional
 from urllib.parse import urlsplit
 
@@ -140,7 +141,10 @@ def resume_info(headers, now_epoch):
         except ValueError:
             try:
                 from email.utils import parsedate_to_datetime
-                return {"resume_at_epoch": int(parsedate_to_datetime(str(ra)).timestamp()), "source": "retry-after"}
+                dt = parsedate_to_datetime(str(ra))
+                if dt.tzinfo is None:  # '-0000' or no zone means UTC, never the local time zone
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return {"resume_at_epoch": int(dt.timestamp()), "source": "retry-after"}
             except (TypeError, ValueError):
                 pass
     rs = h.get("x-ratelimit-reset")

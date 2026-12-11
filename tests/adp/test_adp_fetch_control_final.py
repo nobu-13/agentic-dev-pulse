@@ -323,6 +323,21 @@ def test_resume_info_prefers_retry_after_then_reset_and_never_guesses():
     assert A.resume_info({}, 1000) == {"resume_at_epoch": None, "source": "UNKNOWN"}
 
 
+@pytest.mark.parametrize("tz", ["UTC", "Asia/Tokyo", "America/Los_Angeles"])
+@pytest.mark.parametrize("zone", ["GMT", "-0000", "+0000", "UTC"])
+def test_resume_info_http_date_is_utc_whatever_the_local_zone(monkeypatch, tz, zone):
+    """A '-0000' zone (RFC 5322: UTC, local zone unknown) is parsed by the stdlib as a naive datetime. It must be UTC, never local time."""
+    import time
+    monkeypatch.setenv("TZ", tz)
+    time.tzset()
+    try:
+        got = A.resume_info({"retry-after": "Wed, 21 Oct 2015 07:28:00 %s" % zone}, 1000)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert got == {"resume_at_epoch": 1445412480, "source": "retry-after"}
+
+
 def test_collection_with_a_403_is_failed_never_no_updates_and_exposes_resume():
     clk = Clock()
     rate = b"HTTP/2.0 403 Forbidden\r\nX-Ratelimit-Reset: 4102444800\r\nX-Ratelimit-Remaining: 0\r\n\r\n{}"

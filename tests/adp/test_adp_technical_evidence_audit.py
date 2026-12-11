@@ -205,7 +205,7 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
     for f in (ROOT / "docs" / "evidence").rglob("*"):
         rel = f.relative_to(ROOT).as_posix()
         if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
-            assert rel.startswith(("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/")), "unexpected new file under docs/evidence: %s" % rel
+            assert rel.startswith(("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/")), "unexpected new file under docs/evidence: %s" % rel
     for commit in (MANIFEST_COMMIT, BASELINE_COMMIT):
         if _git("cat-file", "-e", commit + "^{commit}").returncode != 0:
             warnings.warn("git history for %s is not available in this clone: the manifest check ran, the git cross-check did not" % commit[:7])

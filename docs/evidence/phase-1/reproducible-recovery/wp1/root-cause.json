@@ -1,0 +1,1072 @@
+{
+  "categories": {
+    "bundle_generator_change_v2_12_0": {
+      "detail": "v2.12.0 has its Input Bundle in the tree and it recomputes to the manifest hash (restore diff against the committed bundle is empty). Its Integration output is bound to an integration input built by the generator before e125e2c; the current generator builds a different integration input.",
+      "label": "VERIFIED",
+      "v2_12_0": {
+        "result": "MISMATCH",
+        "sha256": "5a29b1e3a46d7063fdd484e1e056b52dc2daf5eacee6b96b51da8b0f9f05a803"
+      },
+      "v2_12_0_pre_e125e2c": {
+        "result": "MATCH",
+        "sha256": "8ab24260aa4aa2b13b02a795fcda5f43681cf5e7f5a1340608ee6564dd86c3c3"
+      }
+    },
+    "integration_input_hash_mismatch": {
+      "consequence": "Restoring the bundle (MISSING_ARTIFACT) is possible for all 27, but dual-ingest under the current code still refuses every version on integration_input_sha256 until a new Integration run is produced on the current integration input. The hash check is not relaxed.",
+      "current_generator_matches": 0,
+      "detail": "The mismatch is not specific to v2.12.0. With a restored bundle every one of the 27 versions has an Integration output bound to an integration input from before e125e2c. The current generator gives a different hash for all 27; the generator of e125e2c^ gives the committed hash for all 27. Agent A and B outputs verify under the current validator for every version (agent_a_b_errors empty).",
+      "label": "VERIFIED (offline, restored bundles, committed A and B outputs)",
+      "pre_e125e2c_generator_matches": 27
+    },
+    "lost_artifacts": {
+      "cause": "INFERENCE: the work directory lived outside git and was removed with the sandbox; the bundles were never committed except for v2.12.0 (wp4, wp4-rev1)",
+      "items": [
+        "analysis-input bundle of 26 versions (the only one committed for the latest revision is v2.12.0)",
+        "integration-input/ files (derived, never committed)",
+        "plan.json of every backfill run",
+        "inventory snapshot of the backfill work directory",
+        "the work directory /projects/sandbox/adp-backfill-work as a whole (VERIFIED absent)"
+      ],
+      "label": "VERIFIED (reuse matrix, wp4 re-ingest, wp1 README of the source registry activation)",
+      "reuse_matrix_missing_artifact_versions": 26
+    },
+    "non_restorable_runtime_metadata": {
+      "bundle_hash_equals_manifest_with_live_values_only": 0,
+      "cause": "raw_sha256 of the release and tag list pages changes whenever any other release or tag changes",
+      "items": [
+        "the release and tag list page raw_sha256 and http_status as fetched at the time (a live fetch gives today's page; only the copy stored in the committed record is usable, so it is read from the record, never searched for)",
+        "original fetch wall-clock times other than the recorded prepared_at and retrieved_at",
+        "agent session transcripts and model identity (model_name is UNKNOWN in the manifests; session_ref values are kept as recorded)",
+        "raw API response bodies (not committed by policy)"
+      ],
+      "label": "VERIFIED that live values differ, INFERENCE for the cause"
+    },
+    "restorable_from_pinned_commits": {
+      "generator_needed": {
+        "current generator": 17,
+        "generator of bb8b9dd^ (before the Tag-only status line change)": 10
+      },
+      "items": [
+        "CHANGELOG.md at the pinned commit (blob SHA equal to the used-files audit and to the record for every version)",
+        "section range and section hash (equal to the reuse matrix where it records one)",
+        "the Input Bundle itself: rebuilt with the generator of its time and the runtime values stored in the committed record, its hash equals the manifest input_sha256 for every version",
+        "prepared_at (stored as retrieved_at in the record source_references)"
+      ],
+      "label": "VERIFIED (this run, GitHub Contents API through pinning.fetch_pinned_file, blob SHA checked)",
+      "restored_bundles_equal_manifest": 27
+    },
+    "stored_on_github": {
+      "items": [
+        "dual-run manifests (input_sha256, output_sha256, session_ref, created_at)",
+        "Agent A, Agent B and Integration outputs",
+        "candidate records with source_references (retrieved_at, raw_sha256, content_sha256, blob_sha, commit_sha)",
+        "gate results, review packages, evidence reference results",
+        "the v2.12.0 Input Bundle (wp4-rev1)",
+        "used-files and license audit (blob SHAs per commit, source-eligibility-final)"
+      ],
+      "label": "VERIFIED (hashes of all 27 recomputed in the reuse matrix)"
+    }
+  },
+  "generators": {
+    "bundle_before_wp2_status_line": "bb8b9dd^",
+    "integration_before_sc10": "e125e2c^"
+  },
+  "labels": "VERIFIED, REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED",
+  "method": "no hash search and no verification bypass: one deterministic rebuild per version and generator, MATCH or MISMATCH recorded",
+  "no_raw_source_text": true,
+  "schema_version": "adp-recovery-root-cause/v1",
+  "scope": "26 REINGEST_BLOCKED (MISSING_ARTIFACT) and v2.12.0 (BUNDLE_GENERATOR_CHANGE) of the source registry activation",
+  "summary": {
+    "analyzed_versions": 27,
+    "blob_sha_equals_record": 27,
+    "blob_sha_equals_used_files_audit": 27,
+    "bundle_hash_equals_manifest_live_values": 0,
+    "bundle_hash_equals_manifest_restored": 27,
+    "bundle_hash_equals_manifest_with_committed_runtime_current_generator": 17,
+    "integration_input_equals_committed_current_generator": 0,
+    "integration_input_equals_committed_pre_e125e2c_generator": 27,
+    "section_sha256_equals_reuse_matrix_or_unknown": {
+      "equal": 23,
+      "unknown": 4
+    },
+    "tag_commit_equals_fixed_commit": 27
+  },
+  "versions": [
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "a6e8fcb7a1fd8225bf5ee8fba412eeaa9d91402ed7815ca6002304dd4d5051c0",
+        "result": "MATCH",
+        "with_committed_runtime": "42bbb0fb84e13464bd42d781a1b45ddebfad3d8714513cedb2770e3e86406afc"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+      "committed_integration_input_sha256": "9bf11e4cfb8ea88346d392132fd2a12698ade69d417cf27aeeaeb6bf258b4258",
+      "fixed_commit": "2556c507641656290e66399d1b52e676e28c44c0",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "9ff311cf60f8022864d634aac5dc4f5e85a89552a427524c70df9fdec3a9dc4f"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "9bf11e4cfb8ea88346d392132fd2a12698ade69d417cf27aeeaeb6bf258b4258"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "42bbb0fb84e13464bd42d781a1b45ddebfad3d8714513cedb2770e3e86406afc",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 47
+      },
+      "section_sha256": "fcb41b7145907637ccbb004cce656957a83ccf82ae80237d7280421de92fadf2",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v0.1.7",
+      "used_files_audit_blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+      "version": "v0.1.7"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "3ed3d2be351c689f28bd32f02d079b8f0fa2a1a0ef5614ac505680510166ff08",
+        "result": "MATCH",
+        "with_committed_runtime": "0aa994b0af4b1a78cac7b66c797648a4071d9cee872d4dcfaa27ea686bc816ef"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "544b3975cbc26beb5da9b3308a130966f516d230",
+      "committed_integration_input_sha256": "a7b4e0aa5aa9191253f1c18691389439d0be3a920c886551edffaa01dd67a336",
+      "fixed_commit": "9491deae33e697036d5c44d574c10d405f62e5f4",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "936c03c4146b62bd194eafc48fd13d2eeb454d5964daed20c2ae3fe0b213f3ce"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "a7b4e0aa5aa9191253f1c18691389439d0be3a920c886551edffaa01dd67a336"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "0aa994b0af4b1a78cac7b66c797648a4071d9cee872d4dcfaa27ea686bc816ef",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 33
+      },
+      "section_sha256": "6729b4e5141180a7812d0b35d58042dcdccc0b89dc895d338f1b788032ba9f1b",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v0.1.8",
+      "used_files_audit_blob_sha": "544b3975cbc26beb5da9b3308a130966f516d230",
+      "version": "v0.1.8"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "31edb0c1ab565086ce90c32bcc7bf995f9bcbce4801b134f7f5d0530a0e5b075",
+        "result": "MATCH",
+        "with_committed_runtime": "d1b62c1c4d9d94de7a034bcd2f839c47bc06deec956ff7a3178dc3879867d2d0"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "1d4599def039089b014dccaafbd6833e45f65966",
+      "committed_integration_input_sha256": "021b2cb2990618c585caa84d7bdacfd4343dd6f27d91e092cc85c4c93ceecb14",
+      "fixed_commit": "31edd1622284dbcf6c75cd1460f831523b6f2972",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "0d7d02e7ef3f1f099108b007d23446daf59911aa8d11fdb13a3378a04eee5691"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "021b2cb2990618c585caa84d7bdacfd4343dd6f27d91e092cc85c4c93ceecb14"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "d1b62c1c4d9d94de7a034bcd2f839c47bc06deec956ff7a3178dc3879867d2d0",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 45
+      },
+      "section_sha256": "5997952c79fee2cc9a9b31313d14dbe53d2efeeaee680026abb164ec3a688f23",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v1.0.0",
+      "used_files_audit_blob_sha": "1d4599def039089b014dccaafbd6833e45f65966",
+      "version": "v1.0.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "2a4499a64ab67e16bab5103fbb657a4005d5319809da9037720d0a34d8501f65",
+        "result": "MATCH",
+        "with_committed_runtime": "0607c5c2263acb77851ea6c55c64303ae56e828b694a03dfed0f88064af5103b"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "6a7c6eb023a5a5bb16e5b99cf4f1c369dabb648d",
+      "committed_integration_input_sha256": "58cef7c6078387f3d4b81d8aa49602faff766492395de91449f42c99e9495168",
+      "fixed_commit": "e49341dbeb8af82758dd85e96ed7fe9bcf38a447",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "0873b93a64edfa2f9c0ed5a210e550b3a23ba0ecaf04fd1cde08fbf5a8d5194b"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "58cef7c6078387f3d4b81d8aa49602faff766492395de91449f42c99e9495168"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "0607c5c2263acb77851ea6c55c64303ae56e828b694a03dfed0f88064af5103b",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 14
+      },
+      "section_sha256": "840aa0367fc313fd31c5c92e1c531927706e6693fa82332914642d51e00ef31e",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v1.0.1",
+      "used_files_audit_blob_sha": "6a7c6eb023a5a5bb16e5b99cf4f1c369dabb648d",
+      "version": "v1.0.1"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "f9a8c461dad78315e09f68ac3f5dbfdcb264491327c0c9429938f4c31d4a5d6b",
+        "result": "MISMATCH",
+        "with_committed_runtime": "f9a8c461dad78315e09f68ac3f5dbfdcb264491327c0c9429938f4c31d4a5d6b"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "2e3c83338462a22f30d0d2804f7128c8ed5b8e507cb7ee3ff74a2e02235fa68d"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "committed_integration_input_sha256": "72bc96ef814070cd690c596597fc70837a549cfa02b56fefe3ade94cf5dcaaa6",
+      "fixed_commit": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "ec220bd051f937ed08b9b8d6b1c72adc82ef11299eed8d73e49a7ef936b23ee0"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "72bc96ef814070cd690c596597fc70837a549cfa02b56fefe3ade94cf5dcaaa6"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "2e3c83338462a22f30d0d2804f7128c8ed5b8e507cb7ee3ff74a2e02235fa68d",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 12
+      },
+      "section_sha256": "cd0ae3365e9e515b187aa678747590dead13a46e1291596ac96662b766e024a9",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.1.1",
+      "used_files_audit_blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "version": "v2.1.1"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "3176eb5938655cad4cfdacabb65f9c8af40c10c62750256a2b3312f86246af26",
+        "result": "MISMATCH",
+        "with_committed_runtime": "3176eb5938655cad4cfdacabb65f9c8af40c10c62750256a2b3312f86246af26"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "1fea1448c911348a4ecf80ab60ac878f0abe88dbf24fa6acb9ef2e7238a8c38b"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "committed_integration_input_sha256": "20c8d7d036e1c284c9a4259fb9ca4f3f6a8bc750f089f1db89ad50b96d173317",
+      "fixed_commit": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "1725af65a5d36dde394f0712f0083d7dd76b127ba60917cd73edc9ccf40e917e"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "20c8d7d036e1c284c9a4259fb9ca4f3f6a8bc750f089f1db89ad50b96d173317"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "1fea1448c911348a4ecf80ab60ac878f0abe88dbf24fa6acb9ef2e7238a8c38b",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 13
+      },
+      "section_sha256": "bcf770e264db846b8a4a9a0c02075e6a6c38ee4cfaebc2285c1f669b76c7f21c",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.1.2",
+      "used_files_audit_blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "version": "v2.1.2"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "47c863d14aef9923af367b755d8b21319d7f29f0759a13c082d41f2667ea5e31",
+        "result": "MISMATCH",
+        "with_committed_runtime": "47c863d14aef9923af367b755d8b21319d7f29f0759a13c082d41f2667ea5e31"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "c00b6674fef93307dbaa5a5601ec52b0937d136e62d9e103145bdf69ba297224"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "committed_integration_input_sha256": "2a81c5ece2ad267b699039f1c93ee6b406a1000dae0cd5911e67fc6c75ef11f3",
+      "fixed_commit": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "947254f3e1270e31921c9c2a8d902ba897217f158bdb1295bdfb3f0276a51f46"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "2a81c5ece2ad267b699039f1c93ee6b406a1000dae0cd5911e67fc6c75ef11f3"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "c00b6674fef93307dbaa5a5601ec52b0937d136e62d9e103145bdf69ba297224",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 14
+      },
+      "section_sha256": "fb8f2696a2b0de7027b3d4e984f4229a6f29601d5ffcfab1684c5ef9eb2a88b9",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.1.3",
+      "used_files_audit_blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "version": "v2.1.3"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "46dd46aac4418aaf8f8ae83009201135622b069cd32a5c971a07ff0e7b26d3d9",
+        "result": "MISMATCH",
+        "with_committed_runtime": "46dd46aac4418aaf8f8ae83009201135622b069cd32a5c971a07ff0e7b26d3d9"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "2da68814a6e449b48beb48b9faf797bb55a266d04b9fb413b72cd0b8a94f0175"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "committed_integration_input_sha256": "104a0c55d931980fc60c69935fcc140d57cf45e6341d59fb5af642465949bcfc",
+      "fixed_commit": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "214acffa8f4e96c13a6850eee0d8b7b99ccc7943c032434cb9915485a159a755"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "104a0c55d931980fc60c69935fcc140d57cf45e6341d59fb5af642465949bcfc"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "2da68814a6e449b48beb48b9faf797bb55a266d04b9fb413b72cd0b8a94f0175",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 14
+      },
+      "section_sha256": "0500610bb4dc0a72344b4daddcabde266082378ccfe6489b2f0817ddf85dea70",
+      "section_sha256_equals_reuse_matrix": "UNKNOWN",
+      "update_id": "aidlc-tag-v2.1.4",
+      "used_files_audit_blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "version": "v2.1.4"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "a1ca4cfe2340ab415c5c66d53c41836ab685fa1b2d2a2629371369de3d63994d",
+        "result": "MISMATCH",
+        "with_committed_runtime": "a1ca4cfe2340ab415c5c66d53c41836ab685fa1b2d2a2629371369de3d63994d"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "committed_integration_input_sha256": "0e1c5174ef7d5355d2526a8ab8fa4edd9bdf20a2a040574f48c385dfbfbf6ab2",
+      "fixed_commit": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "6c8eb0eadebe91763e896df37bbe1ed4ac1c1166dc546cc22aac77571762c9d9"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "0e1c5174ef7d5355d2526a8ab8fa4edd9bdf20a2a040574f48c385dfbfbf6ab2"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 10
+      },
+      "section_sha256": "e4b373f3354f6fdd0f6d02a3eb36ec4f1b70336c61c29a53b22e66c7d0b5b14a",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.1.5",
+      "used_files_audit_blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "version": "v2.1.5"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "214b5c384429a8e7ed29dfdbf8503ed8d983cf9f1b650279247a6d1f41fa4bfa",
+        "result": "MISMATCH",
+        "with_committed_runtime": "214b5c384429a8e7ed29dfdbf8503ed8d983cf9f1b650279247a6d1f41fa4bfa"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "9578b7b516a4eb600f35366ee6b14fc7d30013256a3953a44311bb07a7998667"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+      "committed_integration_input_sha256": "4de7b49c94598e09e7eec3121d82ba0ba17a1c62ef40a18846f9420314231443",
+      "fixed_commit": "d341522e1491db4884e9127004c3882365229218",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "d750deaf732c877d944b751f503622c5f905cf327d16e401e475864fa5d8e507"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "4de7b49c94598e09e7eec3121d82ba0ba17a1c62ef40a18846f9420314231443"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "9578b7b516a4eb600f35366ee6b14fc7d30013256a3953a44311bb07a7998667",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 14
+      },
+      "section_sha256": "71480aff7d0b2a05fbfc4f552464f0517558a04d38fd5daa93fb76152842d69a",
+      "section_sha256_equals_reuse_matrix": "UNKNOWN",
+      "update_id": "aidlc-tag-v2.1.6",
+      "used_files_audit_blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+      "version": "v2.1.6"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "667e586fb53c975824331a7c07cfd9309d8bc429a511330e295f2b4e550da4ca",
+        "result": "MISMATCH",
+        "with_committed_runtime": "667e586fb53c975824331a7c07cfd9309d8bc429a511330e295f2b4e550da4ca"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "a8dbb8bedccce4c7c161bfdfc1933b5fa8965e4842b65fcc72a2de443e5de012"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "committed_integration_input_sha256": "74b3a42e9f273e62d95752f6812eaea6aef3066f6e03b9f3979c2e4c94cbcfc7",
+      "fixed_commit": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "6d5a3325d4da5de16bbf1dcb0e451a30bac0423ce7f8bb53f66ca39f62d654e0"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "74b3a42e9f273e62d95752f6812eaea6aef3066f6e03b9f3979c2e4c94cbcfc7"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "a8dbb8bedccce4c7c161bfdfc1933b5fa8965e4842b65fcc72a2de443e5de012",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 14
+      },
+      "section_sha256": "d60a79641d9a5124b4384806e565a4ca4a237bdc360cd120ed4e5fc807edf268",
+      "section_sha256_equals_reuse_matrix": "UNKNOWN",
+      "update_id": "aidlc-tag-v2.1.7",
+      "used_files_audit_blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "version": "v2.1.7"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "ce104288269bd2831c5f34acedfd1660e7e068fde6e066245a793762dc2be6bd",
+        "result": "MISMATCH",
+        "with_committed_runtime": "ce104288269bd2831c5f34acedfd1660e7e068fde6e066245a793762dc2be6bd"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "8b8efd0e104e502ca8ac4f59207570a96c07b991d3c38aee32333cb4284e3c0d"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "committed_integration_input_sha256": "d6767573404d37f6ddf5af66c6797465ce7a0d6ce95e0eb7a9c61e84ccbfbdbd",
+      "fixed_commit": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "fd78c897e55306fdc5117a98ea0fae31a6e022df800be35c561abad81c97c7bc"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "d6767573404d37f6ddf5af66c6797465ce7a0d6ce95e0eb7a9c61e84ccbfbdbd"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "8b8efd0e104e502ca8ac4f59207570a96c07b991d3c38aee32333cb4284e3c0d",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 21
+      },
+      "section_sha256": "ae4db4cd8501a3b9ff797db4e222cdd32b6c2bb53c9c9bd69c3a3346e3fb09aa",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.2.0",
+      "used_files_audit_blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "version": "v2.2.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "201c57efa638987482847b60bc23a31122ad2342d3d3525bce33d9078b56705a",
+        "result": "MISMATCH",
+        "with_committed_runtime": "201c57efa638987482847b60bc23a31122ad2342d3d3525bce33d9078b56705a"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "5f07573ca2a05e69006a11475b5dfe61bc04cc311ac252cbfa93199e17172ae6"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+      "committed_integration_input_sha256": "6e65e6d138806451ab7220eea9909d18867bff80b76e70cc5741d7861ab702bc",
+      "fixed_commit": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "7cb070c38c23abbf203eb0cee5bafb773e4378a7b6aaad108c025fdc8e60f315"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "6e65e6d138806451ab7220eea9909d18867bff80b76e70cc5741d7861ab702bc"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "5f07573ca2a05e69006a11475b5dfe61bc04cc311ac252cbfa93199e17172ae6",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 5,
+        "last_line": 15
+      },
+      "section_sha256": "993c02f88fc4afb7e6370df7f60ab7ebaeb46cd395b40da8f80e943ad76d73b3",
+      "section_sha256_equals_reuse_matrix": "UNKNOWN",
+      "update_id": "aidlc-tag-v2.3.0",
+      "used_files_audit_blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+      "version": "v2.3.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "a6e4de717ba089c7cbced92ae6b66a19341c12aee9fd0185050ad50daffe7a5c",
+        "result": "MISMATCH",
+        "with_committed_runtime": "a6e4de717ba089c7cbced92ae6b66a19341c12aee9fd0185050ad50daffe7a5c"
+      },
+      "bundle_rebuild_pre_wp2_generator": {
+        "result": "MATCH",
+        "with_committed_runtime": "4b7860fcb6b39764d0114e00b0113c90bc84e3753e66af21b428fb49a7179b56"
+      },
+      "bundle_restored_by": "generator of bb8b9dd^",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "3c4953bf3c4653d2efa6b295bb258be8cf023838",
+      "committed_integration_input_sha256": "b9175c504fd31eb51ef5f6a8fe30a71c9614f5ad509216b56937d6681a3865ac",
+      "fixed_commit": "fbb1460c5225657dac7f5a025657785751b41634",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "63a13b7f5a5668f682b41f041eadc1191f986e8239d5f9ca77dfbdac3ff67550"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "b9175c504fd31eb51ef5f6a8fe30a71c9614f5ad509216b56937d6681a3865ac"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "4b7860fcb6b39764d0114e00b0113c90bc84e3753e66af21b428fb49a7179b56",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 15
+      },
+      "section_sha256": "73758960f3e030ddd3cc4a708f6f3f7441dd3ce6589f176d48379aefd543ccca",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-tag-v2.6.18",
+      "used_files_audit_blob_sha": "3c4953bf3c4653d2efa6b295bb258be8cf023838",
+      "version": "v2.6.18"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "46043d2723f9ff5f341a5d5dc7a7d443e5179f9485b71d46d0fe67d01ab902d8",
+        "result": "MATCH",
+        "with_committed_runtime": "778852c254f35db5b7699b768f6988f0927c59b8856aa56177a470b75a0921fe"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "143a039c6c9ed9e6eed35e7909fd47898d808612",
+      "committed_integration_input_sha256": "e1381c6476e946a26730ea368cc180fa01a06c215594255d9d8b608dcc5c6c75",
+      "fixed_commit": "96b11d39028955d4f92375e783525db5275cdfd8",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "fe896bc224984fdbe391ee58b188ca0e6ed31f0c4d94db70efcabb740f155db0"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "e1381c6476e946a26730ea368cc180fa01a06c215594255d9d8b608dcc5c6c75"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "778852c254f35db5b7699b768f6988f0927c59b8856aa56177a470b75a0921fe",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 17
+      },
+      "section_sha256": "20d2559286b3c910397e0c475f8285d989b7f1dd87eb5af5b49906ab120b4cf5",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.7.0",
+      "used_files_audit_blob_sha": "143a039c6c9ed9e6eed35e7909fd47898d808612",
+      "version": "v2.7.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "e0726dd72ffd297feb430cfa99ae20214c5748d4ab9d47ee686f00108686aae5",
+        "result": "MATCH",
+        "with_committed_runtime": "1c7b6973d1c92469cfb5d10a881f80267391991e14d483a6e53da28579f9e405"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "committed_integration_input_sha256": "e1c5e895bc13b044240498e4fde3e4833494b303db3ae4b44bc482861d6ff398",
+      "fixed_commit": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "ca982d4ae0859c04db9efd93aa39cacf5352ed584bf37fd350bcd2480cb1b027"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "e1c5e895bc13b044240498e4fde3e4833494b303db3ae4b44bc482861d6ff398"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "1c7b6973d1c92469cfb5d10a881f80267391991e14d483a6e53da28579f9e405",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 12
+      },
+      "section_sha256": "da42ccbd6bef1eb070581043a4d5f55a9899f346f4b49ebec934d451591c0cd8",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.8.0",
+      "used_files_audit_blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "version": "v2.8.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "2d2cee8e35b952b3323854b03cdd02bfa51c9f9da85d7494cdf8aa69261fb95d",
+        "result": "MATCH",
+        "with_committed_runtime": "501e02420b779a2cb32ae4f721adcc4855cfc0ec942d2f32f11e12472d1383a3"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "committed_integration_input_sha256": "58cc315aece54de56913e98da38276844264e71619a41d14ea2a2ae4948cbf76",
+      "fixed_commit": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "e5da341c732efa37682ca3c880ee9ce034bc9dd17258aa213ee817fd02a76204"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "58cc315aece54de56913e98da38276844264e71619a41d14ea2a2ae4948cbf76"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "501e02420b779a2cb32ae4f721adcc4855cfc0ec942d2f32f11e12472d1383a3",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 15
+      },
+      "section_sha256": "19f49178a8efe75736df6b9f2a603785dc8dfacd8875c657bfb3d404e59a1021",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.8.1",
+      "used_files_audit_blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "version": "v2.8.1"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "ef4d7aa8dc20ec8dbedce92ad50ccac476439593e0ee2dc46a28da8a7609efd8",
+        "result": "MATCH",
+        "with_committed_runtime": "6cce3caff947c0e5322c8df89021467b3725fae3e2b76501991b7956857037f8"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "committed_integration_input_sha256": "2fb078e1f2d38fcb4d13b346eb3ec518618cb2df4cd3c61d1690779a79732b1a",
+      "fixed_commit": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "a0ef83c1509d4f896e36d774935a13f5455d46ce055507fc5ec3b6ce59ba82e8"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "2fb078e1f2d38fcb4d13b346eb3ec518618cb2df4cd3c61d1690779a79732b1a"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "6cce3caff947c0e5322c8df89021467b3725fae3e2b76501991b7956857037f8",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 16
+      },
+      "section_sha256": "2717e354cefe2c5b8609619b358a2c254131169ba8efc86ec04baddb782308e5",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.8.2",
+      "used_files_audit_blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "version": "v2.8.2"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "588b7ec95434dffc39dca97c1043399805983d28c55f216a4c34f2da7698d9d8",
+        "result": "MATCH",
+        "with_committed_runtime": "6d3019eeccf288f86a57c654f487c92bb2a57b3cba04b7d179914debee70a58f"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "fff1de0a7dcf4b4dcc3c111a04f564f25be529c2",
+      "committed_integration_input_sha256": "2bd2731e65a216ae7de7e84b600ed8e2c6122b4a12e173985674c5d67d628acf",
+      "fixed_commit": "22f5d1b15a064c9ae80046e5b1761d5877e2f69f",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "51809ef7ea848bdcb98e6e266f238d752aac988cf1a3a0ae536145284e5c5d19"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "2bd2731e65a216ae7de7e84b600ed8e2c6122b4a12e173985674c5d67d628acf"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "6d3019eeccf288f86a57c654f487c92bb2a57b3cba04b7d179914debee70a58f",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 20
+      },
+      "section_sha256": "0a2a698b66982e4524d4ea3c1120a0c51905b3f054aac2eb6d8b5355412e3d39",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.9.0",
+      "used_files_audit_blob_sha": "fff1de0a7dcf4b4dcc3c111a04f564f25be529c2",
+      "version": "v2.9.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "4263318cd8c64e451de483c0cc3bb8ab29c2663165aa399e06d1fe70a1b23340",
+        "result": "MATCH",
+        "with_committed_runtime": "ae60b7c14efe8f04f73544d2949a78aeda2abacd88c1e5676236fb6941304536"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "eb798231af7703a53fee6afae6e3fcd01e870634",
+      "committed_integration_input_sha256": "cdcfa1e27248a1a3ec2335c55a4503296604bb1c2a671dac3c1df5fe81940485",
+      "fixed_commit": "2a883858f5483bce3b48f43b8f6d3ca2c042d6ae",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "40709820ac86b7f0a006db824bdf433c92d6afd585bc45adba281eaed141c335"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "cdcfa1e27248a1a3ec2335c55a4503296604bb1c2a671dac3c1df5fe81940485"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "ae60b7c14efe8f04f73544d2949a78aeda2abacd88c1e5676236fb6941304536",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 16
+      },
+      "section_sha256": "47b328667ca1e84466169b852d43f1015a4dbbd180e898234de7b4ff95dbe7c7",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.10.0",
+      "used_files_audit_blob_sha": "eb798231af7703a53fee6afae6e3fcd01e870634",
+      "version": "v2.10.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "22f93b5f05e2f1c23f2f2a70f8396b6ff441eb20316a97ee73a7af08e3b4f209",
+        "result": "MATCH",
+        "with_committed_runtime": "2ccdeb4f9cbfa6726e9bdd43eb785dbf49d8dc3dc45b9d4aa59ce18b0c09207b"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "ef2b7294c929f67013e899a442e7580b8441765c",
+      "committed_integration_input_sha256": "8519084b16ed26dbc41671d1b1bb33297005e91d9be22e050e48bcd0aacd917e",
+      "fixed_commit": "6a378b53c0a4fe0641ed7d8de8dfff94264d5b6a",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "f8e309c9d2f3d5f291b9c1d5f07776857a0bf48f592d546c366b73f26c01e88f"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "8519084b16ed26dbc41671d1b1bb33297005e91d9be22e050e48bcd0aacd917e"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "2ccdeb4f9cbfa6726e9bdd43eb785dbf49d8dc3dc45b9d4aa59ce18b0c09207b",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 29
+      },
+      "section_sha256": "19dd56212839426c5adcd2d194fba22edcc9baebf8f8c224fb8af99063d9bbc7",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.0",
+      "used_files_audit_blob_sha": "ef2b7294c929f67013e899a442e7580b8441765c",
+      "version": "v2.11.0"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "3013afb2a620a8b0a24a491dd519ab745005096de3f805836ca582235aa96ff8",
+        "result": "MATCH",
+        "with_committed_runtime": "24cd9f6c7e5509d7c78503dfd99c9e6217bab2637cfdc6a734506f6233fe3a39"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "e4554e7c9b4111b73360d7d0b885daad96b21cb2",
+      "committed_integration_input_sha256": "f66975637d6e55298faa42b5e7ad9d8baa6a8648fc74a622a849f6b5118ce9f0",
+      "fixed_commit": "895a35d86d20336d9b7bc4aedc9440e4a12c83ab",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "25f32673f3c11a2e86096b1b4adffc120b5e4b8a8926c30308ace7c04c6038bd"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "f66975637d6e55298faa42b5e7ad9d8baa6a8648fc74a622a849f6b5118ce9f0"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "24cd9f6c7e5509d7c78503dfd99c9e6217bab2637cfdc6a734506f6233fe3a39",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 46
+      },
+      "section_sha256": "7e8be5414c5f69b72bf852902b2312b396f8f37274502ab88ec3d2fb4c37870d",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.1",
+      "used_files_audit_blob_sha": "e4554e7c9b4111b73360d7d0b885daad96b21cb2",
+      "version": "v2.11.1"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "cb0256beb414c975b12922bfd487bd4f6eac922b9dfe9f84e89cc533037d3870",
+        "result": "MATCH",
+        "with_committed_runtime": "28b7536152f496529b6f396761bd8e43aa2e7d38861deb36709c58b704baa40e"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "e077eb343ba47a4f619153b4199c9b86a26f3403",
+      "committed_integration_input_sha256": "c10149198fb9f3c3ec4844289db4c62275a58808fa3710a1f7165ce249b6791a",
+      "fixed_commit": "10a9bc9d85395a601de2624cf5bdd35292c10db4",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "2766cd614d4e8a75a7006b2d9fb9357323f8f2018e8fb27fc0f5b10b95b35ac6"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "c10149198fb9f3c3ec4844289db4c62275a58808fa3710a1f7165ce249b6791a"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "28b7536152f496529b6f396761bd8e43aa2e7d38861deb36709c58b704baa40e",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 90
+      },
+      "section_sha256": "a1ba3d696dfda5808cb5bad9d3cbba02bf3a7ae6449ffd91b10f1193aefff8e9",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.2",
+      "used_files_audit_blob_sha": "e077eb343ba47a4f619153b4199c9b86a26f3403",
+      "version": "v2.11.2"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "70fe00fa4415962662e9754b33ca758826ee52dcb5d78b5e7531446041f26fc0",
+        "result": "MATCH",
+        "with_committed_runtime": "566ad0d85b81848d78b60cb9e0a08b3c23d7073c72488e83a202e9251e62c1f4"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+      "committed_integration_input_sha256": "4dd607d92249c678caafe341ddb565fd373728759ddf139b63a7d61185d9b1e3",
+      "fixed_commit": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "961be46e8cfc7a2f3609c57ae4966bb84e98d6f53551f4fa3b366bd0a668efd5"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "4dd607d92249c678caafe341ddb565fd373728759ddf139b63a7d61185d9b1e3"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "566ad0d85b81848d78b60cb9e0a08b3c23d7073c72488e83a202e9251e62c1f4",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 84
+      },
+      "section_sha256": "d89ebe732bac96ef4205c6b4f2faf32ba46e9a344b20127776dadc43558f386b",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.3",
+      "used_files_audit_blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+      "version": "v2.11.3"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "4e18cf2944bc1991f745916638e8b9b42e308008c12a474b5488f1e4673a35d5",
+        "result": "MATCH",
+        "with_committed_runtime": "af7fa2dcb2ac4699556daf856f6ab019b2c52fec948e91e838c0e01b3a332016"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "44dead06e5e437f87f14c7a416951693f61b78c4",
+      "committed_integration_input_sha256": "5ba340417020801ba133faa609677b53577729afd0cef01958f52930b7284b4e",
+      "fixed_commit": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "77096ee20eb6331e3bcb575c7c0b6f3222fee97a070b57607fcad70652a0997e"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "5ba340417020801ba133faa609677b53577729afd0cef01958f52930b7284b4e"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "af7fa2dcb2ac4699556daf856f6ab019b2c52fec948e91e838c0e01b3a332016",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 147
+      },
+      "section_sha256": "6cc6f6ee9cf78126954ff6bc5f3b3dbbb46905e7d26197c1095c8af49ec97557",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.4",
+      "used_files_audit_blob_sha": "44dead06e5e437f87f14c7a416951693f61b78c4",
+      "version": "v2.11.4"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "7792b5dac69676c296b976b18db01d014634a80454065414514a297bb19b467d",
+        "result": "MATCH",
+        "with_committed_runtime": "dddc007b98075cb8a45903a1bd5cd20292e89e7682483133c9ae4b9e3d99d1d6"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+      "committed_integration_input_sha256": "b20828edc3f2abf85ea02237a53e142db3ef4b700df350018e452d048b0045c9",
+      "fixed_commit": "30d674ed196c7051222130ce344bf513c82eff2b",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "6823b6ded761abecaee5b5b3ee6dcc545eb14785b5a8fb01d4f06fdf24f68d7c"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "b20828edc3f2abf85ea02237a53e142db3ef4b700df350018e452d048b0045c9"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "dddc007b98075cb8a45903a1bd5cd20292e89e7682483133c9ae4b9e3d99d1d6",
+      "reuse_matrix_status": "REINGEST_BLOCKED",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 103
+      },
+      "section_sha256": "bae715935713bbc72e5c5b3335c60d243f1cb2c67313ed289c79ad88d06b2b21",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.11.5",
+      "used_files_audit_blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+      "version": "v2.11.5"
+    },
+    {
+      "blob_sha_equals_record": true,
+      "blob_sha_equals_used_files_audit": true,
+      "bundle_rebuild_current_generator": {
+        "live": "3ea4221b0e7e5ce464cd98ea8ccccf98119626b5ae109d3069c55e213780a578",
+        "result": "MATCH",
+        "with_committed_runtime": "e04cfa853d0613014cd015e3582a344c45fd94a956c14b2fefcbb02ad8479407"
+      },
+      "bundle_rebuild_pre_wp2_generator": null,
+      "bundle_restored_by": "current generator",
+      "bundle_restored_equals_manifest": true,
+      "changelog_blob_sha": "e9ea979028968c34fe78ab23691932c4bd054835",
+      "committed_integration_input_sha256": "8ab24260aa4aa2b13b02a795fcda5f43681cf5e7f5a1340608ee6564dd86c3c3",
+      "fixed_commit": "a278ff752ef08068e491adaebd191767e4e203d9",
+      "integration_input_current_generator": {
+        "result": "MISMATCH",
+        "sha256": "5a29b1e3a46d7063fdd484e1e056b52dc2daf5eacee6b96b51da8b0f9f05a803"
+      },
+      "integration_input_pre_e125e2c_generator": {
+        "result": "MATCH",
+        "sha256": "8ab24260aa4aa2b13b02a795fcda5f43681cf5e7f5a1340608ee6564dd86c3c3"
+      },
+      "live_tag_commit_equals_fixed_commit": true,
+      "manifest_input_sha256": "e04cfa853d0613014cd015e3582a344c45fd94a956c14b2fefcbb02ad8479407",
+      "reuse_matrix_status": "BUNDLE_PRESENT_REUSABLE",
+      "section_range": {
+        "first_line": 4,
+        "last_line": 136
+      },
+      "section_sha256": "08a2a5723de4f8b5fd9113c9e55f3e0a7305408e773bccd6cc7fddda082e70bb",
+      "section_sha256_equals_reuse_matrix": true,
+      "update_id": "aidlc-release-v2.12.0",
+      "used_files_audit_blob_sha": "e9ea979028968c34fe78ab23691932c4bd054835",
+      "version": "v2.12.0"
+    }
+  ]
+}
