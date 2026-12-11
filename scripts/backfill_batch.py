@@ -10,6 +10,10 @@ Subcommands (all idempotent; a repeated call continues where the last one stoppe
   integrate  collect and register A and B, dual-integration-prepare, Integration workspace and prompt
   finish     collect and register Integration, dual-ingest (Quality Gate), verbatim check, deliver dry run, backfill-complete;
              with verbatim warnings: a revision workspace, REVISION_REQUEST.md and a revision prompt instead of completing
+  prepare-agent-revision  --version V --role A|B: for a version FAILED only because an agent output fails the validators, an in-place
+             validator-feedback revision of that agent output (REVISION_REQUEST.md with the errors only, a revision prompt) and the
+             version goes back to PREPARED / AGENTS_READY (the FAILED reason stays in history). The next `integrate` re-collects and
+             registers the revision with dual-register-run --revision. A DONE version is never reset.
   status     backfill-status plus PROGRESS.md (work copy and committed copy)
   metadata   Metadata-only candidates without AI, with their gate check, for review (never published)
 
@@ -375,8 +379,10 @@ def integrate_version(ctx, man, version):
     entry = man["versions"][version]
     work, root, uid = entry["work"], entry["workspace_root"], entry["uid"]
     runs = dual_manifest(work)["runs"]
+    pending = entry.get("agent_revision_pending") or {}
     for role in ("A", "B"):
-        if runs[role]["status"] == "COMPLETED" and (runs[role].get("outputs") or {}).get(uid):
+        rev = pending.get(role)
+        if runs[role]["status"] == "COMPLETED" and (runs[role].get("outputs") or {}).get(uid) and not rev:
             continue
         ws = os.path.join(root, ROLE_DIR[role])
         if not os.path.isfile(os.path.join(ws, "output", uid + ".json")):
@@ -391,11 +397,17 @@ def integrate_version(ctx, man, version):
         if r.rc != 0:
             fail_version(ctx, man, version, "COLLECT_REFUSED Agent %s (audit): %s" % (role, short(r)))
             return "FAILED"
-        r = ctx.cli(["dual-register-run", "--out", work, "--role", role, "--status", "COMPLETED", "--session-ref",
-                     "%s-%s-%s" % (ctx.session_prefix, role, version)])
+        reg = ["dual-register-run", "--out", work, "--role", role, "--status", "COMPLETED", "--session-ref",
+               "%s-%s-%s%s" % (ctx.session_prefix, role, version, "-rev%d" % rev["revision"] if rev else "")]
+        if rev:
+            reg += ["--revision", "--reason", rev["reason"]]
+        r = ctx.cli(reg)
         if r.rc != 0:
-            fail_version(ctx, man, version, "REGISTER_REFUSED Agent %s: %s" % (role, short(r)))
+            fail_version(ctx, man, version, "REGISTER_REFUSED Agent %s%s: %s" % (role, " (revision)" if rev else "", short(r)))
             return "FAILED"
+        if rev:
+            entry.setdefault("agent_revisions", []).append(pending.pop(role))
+            entry["agent_revision_pending"] = pending
     if not os.path.isfile(os.path.join(work, "integration-input", uid + ".json")):
         r = ctx.cli(["dual-integration-prepare", "--out", work])
         if r.rc != 0:
@@ -529,6 +541,107 @@ def prepare_revision(ctx, man, version, findings):
     entry.update(status="REVISION_READY", current_work=work, current_workspace_root=root)
     run_entry(entry, "INTEGRATION", ws, rid, pp)
     return True
+
+
+AGENT_REVISION_BLOCK = (
+    "## Revision (validator-feedback revision of your own earlier output)\n\n"
+    "This is not a new analysis. `output/{uid}.json` already holds your earlier output. `REVISION_REQUEST.md` lists the errors the "
+    "deterministic validators report for it. It holds no replacement text.\n"
+    "- Start from the existing output and edit it in place. Do not start over and do not re-read the source for a new analysis.\n"
+    "- Change only what the listed errors require. Keep `run`, `input_sha256`, every claim kind, number, command, condition and "
+    "negation, and the quote cap. Do not add claims.\n"
+    "- A URL rule error also covers scheme strings such as the plain http or https scheme written in a code span. Describe the "
+    "scheme in words instead.\n"
+    "- Rerun agent-check after each edit round until `\"ok\": true`.\n\n")
+
+
+def agent_revision_request(errors, n):
+    rows = "\n".join("- %s" % e for e in errors)
+    return ("# Revision request (deterministic validator errors only)\n\n"
+            "This is a validator-feedback revision of your own earlier output, not a new analysis. `output/<uid>.json` holds the "
+            "earlier output. Edit it in place. The errors below come from agent-check. They contain no replacement text. "
+            "This is revision %d.\n\n## Errors (%d)\n\n%s\n\n"
+            "Fix each error with the smallest change. Keep numbers, commands, conditions, claim kinds and `run` unchanged. Rerun "
+            "agent-check until `ok` is true.\n" % (n, len(errors), rows))
+
+
+def agent_revision_prompt(base, uid, role, version, k):
+    marks = (("# Task: write an analysis for one AI-DLC release (Agent %s)" % role,
+              "# Task: REVISION of your analysis for one AI-DLC release (Agent %s, %s), revision %d" % (role, version, k)),
+             ("ROLE_BRIEF.md, then ", "ROLE_BRIEF.md, REVISION_REQUEST.md, then "),
+             ("Validate your own output (the only way", AGENT_REVISION_BLOCK.replace("{uid}", uid) + "Validate your own output (the only way"))
+    for old, new in marks:
+        if base.count(old) != 1:
+            raise ValueError("agent prompt template changed: %r not found once" % old[:50])
+        base = base.replace(old, new)
+    return base
+
+
+def prepare_agent_revision(ctx, man, version, role):
+    """(ok, message). In-place validator-feedback revision of one agent output of a version FAILED before Integration."""
+    entry = man["versions"][version]
+    uid, work, root = entry["uid"], entry["work"], entry["workspace_root"]
+    st = BF.load_state(ctx.bf)
+    its = items_of(st, version)
+    if len(its) != 1:
+        return False, "%s has no single state item" % version
+    it = its[0][1]
+    if it["status"] == "DONE" or entry["status"] == "DONE":
+        return False, "%s is DONE and is never reset" % version
+    second = bool(entry.get("agent_revision_pending")) and it["status"] == "PREPARED" and entry["status"] == "AGENTS_READY"
+    if not second:  # a second role of a version that an earlier call already reset needs no new reset
+        if it["status"] != "FAILED" or entry["status"] != "FAILED":
+            return False, "%s is not FAILED (state %s, manifest %s)" % (version, it["status"], entry["status"])
+        if not str(it.get("error") or "").startswith(("INTEGRATION_PREPARE_REFUSED", "REGISTER_REFUSED", "COLLECT_REFUSED")):
+            return False, "%s failed for a reason an agent revision cannot fix: %s" % (version, str(it.get("error"))[:120])
+    man_d = dual_manifest(work)
+    if man_d["runs"]["INTEGRATION"]["status"] != "PLANNED" or os.path.isdir(os.path.join(work, "integration-input")) and any(
+            f.endswith(".json") for f in os.listdir(os.path.join(work, "integration-input"))):
+        return False, "%s already has an Integration input or run; an agent revision is refused" % version
+    if man_d["runs"][role]["status"] != "COMPLETED":
+        return False, "Agent %s of %s is not a COMPLETED run" % (role, version)
+    if (entry.get("agent_revision_pending") or {}).get(role):
+        return False, "a revision of Agent %s of %s is already prepared" % (role, version)
+    ws = os.path.join(root, ROLE_DIR[role])
+    if not os.path.isfile(os.path.join(ws, "output", uid + ".json")):
+        return False, "Agent %s output of %s is missing in its workspace" % (role, version)
+    chk = agent_check(ctx, ws)
+    errors = check_problems(chk, uid)
+    if chk.get("ok") or not errors:
+        return False, "agent-check reports Agent %s of %s ok: nothing for the agent to revise" % (role, version)
+    k = len([r for r in entry.get("agent_revisions", []) if r["role"] == role]) + 1
+    wsj = read_json(os.path.join(ws, "WORKSPACE.json"))
+    wsj["files"]["REVISION_REQUEST.md"] = write_text(os.path.join(ws, "REVISION_REQUEST.md"), agent_revision_request(errors, k))
+    write_json(os.path.join(ws, "WORKSPACE.json"), wsj)
+    rid = man_d["runs"][role]["run_id"]
+    pp = os.path.join(ctx.vdir(version), "prompts", "agent-%s-rev%d.md" % (role, k))
+    write_text(pp, agent_revision_prompt(render("agent-prompt.tmpl", role=role, ws=ws, uid=uid, run_id=rid, version=version), uid, role, version, k))
+    reason = "validator feedback: %d error(s) from agent-check, in-place revision of Agent %s" % (len(errors), role)
+    entry.setdefault("agent_revision_pending", {})[role] = {"role": role, "revision": k, "prompt": pp, "ws": ws, "errors": len(errors), "reason": reason}
+    run_entry(entry, role, ws, rid, pp)
+    if not second:
+        entry.setdefault("failure_history", []).append({"failure": entry.get("failure") or it.get("error"), "reset_for": "agent %s revision %d" % (role, k)})
+        entry.pop("failure", None)
+        entry.update(status="AGENTS_READY")
+        for _, i in its:
+            i.setdefault("failure_history", []).append({"error": i.get("error"), "finished_at": i.get("finished_at"),
+                                                        "reset_for": "agent %s revision %d" % (role, k)})
+            i.update(status="PREPARED", error=None, finished_at=None)
+    BF.save_state(ctx.bf, st)
+    return True, "prompt: %s" % pp
+
+
+def cmd_prepare_agent_revision(ctx, a):
+    check_system(ctx)
+    if not a.version or len(a.version) != 1:
+        raise ValueError("prepare-agent-revision needs exactly one --version")
+    man, e = find_entry(ctx, a.version[0])
+    if e is None:
+        raise ValueError("%s is in no batch" % a.version[0])
+    ok, msg = prepare_agent_revision(ctx, man, a.version[0], a.role)
+    save_manifest(ctx, man)
+    ctx.log("%s: %s" % (a.version[0], msg))
+    return 0 if ok else 1
 
 
 def finish_version(ctx, man, version, max_revisions, allow_no_timings):
@@ -715,9 +828,11 @@ def parser():
     p.add_argument("--repo-slug", default=TRACKER_REPO)
     p.add_argument("--session-prefix", default="subagent_coder", help="prefix of the session labels registered for the runs")
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("prepare", "integrate", "finish", "status", "metadata"):
+    for name in ("prepare", "integrate", "finish", "status", "metadata", "prepare-agent-revision"):
         s = sub.add_parser(name)
         s.add_argument("--version", action="append", default=None)
+        if name == "prepare-agent-revision":
+            s.add_argument("--role", required=True, choices=("A", "B"))
         if name in ("prepare", "integrate", "finish"):
             s.add_argument("--batch", type=int, default=None)
         if name in ("integrate", "finish"):
@@ -739,7 +854,8 @@ def main(argv=None, ctx=None):
     a = parser().parse_args(argv)
     ctx = ctx or Ctx(a.work_root, repo_slug=a.repo_slug, session_prefix=a.session_prefix)
     try:
-        return {"prepare": cmd_prepare, "integrate": cmd_integrate, "finish": cmd_finish, "status": cmd_status, "metadata": cmd_metadata}[a.cmd](ctx, a)
+        return {"prepare": cmd_prepare, "integrate": cmd_integrate, "finish": cmd_finish, "status": cmd_status, "metadata": cmd_metadata,
+                "prepare-agent-revision": cmd_prepare_agent_revision}[a.cmd](ctx, a)
     except SystemInconsistency as e:
         print("STOP (system-wide inconsistency): %s" % e, file=sys.stderr)
         return 3

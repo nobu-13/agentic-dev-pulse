@@ -262,6 +262,25 @@ def test_check_output_is_sanitized_and_bounded(run):
     assert DU.load_manifest(out)["runs"]["B"]["run_id"] not in json.dumps(res)
 
 
+def test_check_output_applies_the_url_rule_of_integration_prepare(run):
+    out, root = run
+    WS.prepare_agent_workspaces(out, root, utc_now())
+    a_dir = os.path.join(root, WS.ROLE_DIRS["A"])
+    ws = json.load(open(os.path.join(a_dir, WS.WS_FILE)))
+    obj = load("analysis-output-a", UID + ".json")
+    obj["run"] = {"run_id": ws["run_id"], "role": "A"}
+    obj["input_sha256"] = ws["input_sha256"][UID]
+    bundle = json.load(open(os.path.join(a_dir, "input", UID + ".json")))
+    path = os.path.join(a_dir, "output", UID + ".json")
+    json.dump(obj, open(path, "w"))
+    assert WS.check_output(a_dir)["ok"] is True
+    obj["fields"]["specific_changes"][0]["text"]["en"] += " Use the `http://` and `https://` schemes."
+    assert DU.url_problems(obj, bundle)  # what dual-integration-prepare would refuse
+    json.dump(obj, open(path, "w"))
+    res = WS.check_output(a_dir)
+    assert res["ok"] is False and any(e.startswith("url check:") for e in res["updates"][UID]["errors"])
+
+
 def test_collect_copies_only_after_audit(run):
     out, root = run
     WS.prepare_agent_workspaces(out, root, utc_now())

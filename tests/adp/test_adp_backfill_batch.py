@@ -490,3 +490,68 @@ def test_an_interrupted_prepare_is_resumed_in_the_same_batch(env):
     assert BB.next_batch_number(ctx) == 1
     assert run(ctx, "prepare") == 0 and BB.batch_numbers(ctx) == [1]
     assert read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]["status"] == "AGENTS_READY"
+
+
+def failed_at_integration_prepare(ctx, cli):
+    ready(ctx)
+    uid = "aidlc-release-v1.4.0"
+    root = os.path.join(ctx.vdir("v1.4.0"), "workspace")
+    put_output(os.path.join(root, "agent-A"), uid)
+    put_output(os.path.join(root, "agent-B"), uid)
+    cli.fail["dual-integration-prepare"] = BB.Result(1, "", "REFUSED A: url: http://` in $.x")
+    assert run(ctx, "integrate") == 1
+    assert item(ctx, "v1.4.0")["status"] == "FAILED"
+    del cli.fail["dual-integration-prepare"]
+    return uid, root
+
+
+def test_prepare_agent_revision_resets_a_failed_version_and_the_next_integrate_registers_the_revision(env):
+    ctx, cli, _ = env
+    uid, root = failed_at_integration_prepare(ctx, cli)
+    ws = os.path.join(root, "agent-A")
+    cli.check["agent-A"] = {"ok": True, "updates": {uid: {"errors": [], "warnings": []}}}
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1  # agent-check ok: nothing to revise
+    cli.check["agent-A"] = {"ok": False, "updates": {uid: {"errors": ["url check: url: http:// in $.quick_summary[0].text.ja (scheme http is not https)"], "warnings": []}}}
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 0
+    it = item(ctx, "v1.4.0")
+    assert it["status"] == "PREPARED" and it["error"] is None and "INTEGRATION_PREPARE_REFUSED" in it["failure_history"][0]["error"]
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert e["status"] == "AGENTS_READY" and "failure" not in e and "INTEGRATION_PREPARE_REFUSED" in e["failure_history"][0]["failure"]
+    req = open(os.path.join(ws, "REVISION_REQUEST.md"), encoding="utf-8").read()
+    assert "http://" in req and "not https" in req and "revision 1" in req
+    assert "REVISION_REQUEST.md" in read_json(os.path.join(ws, "WORKSPACE.json"))["files"]
+    pp = e["agent_revision_pending"]["A"]["prompt"]
+    assert pp.endswith("prompts/agent-A-rev1.md")
+    text = open(pp, encoding="utf-8").read()
+    assert "REVISION of your analysis" in text and "REVISION_REQUEST.md" in text and "edit it in place" in text and "{{" not in text and ws in text
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1  # already prepared
+    cli.check["agent-B"] = {"ok": False, "updates": {uid: {"errors": ["url check: x"], "warnings": []}}}
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "B") == 0  # second role, no second reset
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert sorted(e["agent_revision_pending"]) == ["A", "B"] and len(e["failure_history"]) == 1 and len(item(ctx, "v1.4.0")["failure_history"]) == 1
+    cli.check["agent-B"] = {"ok": True, "updates": {uid: {"errors": [], "warnings": []}}}
+    # the revision is only registered once agent-check is ok, with --revision and a new session label
+    assert run(ctx, "integrate") == 1 and "dual-register-run" not in [c[0] for c in cli.calls if "--revision" in c]
+    cli.check["agent-A"] = {"ok": True, "updates": {uid: {"errors": [], "warnings": []}}}
+    assert run(ctx, "integrate") == 0
+    regs = [c for c in cli.calls if c[0] == "dual-register-run" and "--revision" in c]
+    assert [c[c.index("--session-ref") + 1] for c in regs] == ["subagent_coder-A-v1.4.0-rev1", "subagent_coder-B-v1.4.0-rev1"] and "--reason" in regs[0]
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert e["status"] == "INTEGRATION_READY" and not e["agent_revision_pending"] and e["agent_revisions"][0]["revision"] == 1
+
+
+def test_prepare_agent_revision_refuses_done_and_unfixable_failures(env):
+    ctx, cli, _ = env
+    ready(ctx)
+    uid = "aidlc-release-v1.4.0"
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1  # not FAILED
+    man, _ = BB.find_entry(ctx, "v1.4.0")
+    BB.fail_version(ctx, man, "v1.4.0", "PINNED_COMMIT_MISMATCH: x")
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1
+    assert item(ctx, "v1.4.0")["status"] == "FAILED"
+    st = BF.load_state(ctx.bf)
+    for _, i in BB.items_of(st, "v1.4.0"):
+        i["status"] = "DONE"
+    BF.save_state(ctx.bf, st)
+    assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1
+    assert item(ctx, "v1.4.0")["status"] == "DONE"

@@ -256,6 +256,8 @@ def check_output(ws_dir):
                 errs = errs + ["output.run must be %s" % {"run_id": ws["run_id"], "role": ws["role"]}]
             if isinstance(out, dict) and out.get("input_sha256") != ws["input_sha256"][uid]:
                 errs = errs + ["input_sha256 must be %s" % ws["input_sha256"][uid]]
+            if isinstance(out, dict):  # the same URL rule as dual-integration-prepare (scheme strings in code spans count)
+                errs = errs + ["url check: " + e for e in DU.url_problems(out, bundle)]
             fin = out
         entry["errors"] = [_clean(e) for e in errs[:MAX_ERRORS]]
         if len(errs) > MAX_ERRORS:
