@@ -161,6 +161,8 @@ def coverage_report(out, bundle, cited=None):
                               "note": "a reference credits every unit inside its range, also units its claim does not discuss: "
                                       "the cited count is an upper bound of analysis coverage"},
         "quote_chars": quotes, "quote_budget_chars": 1500,
+        "review_first": {"high_not_analyzed": [u for u in c_na if u in high], "high_unmapped": [u for u in c_none if u in high],
+                         "high_minor": [u for u in c_minor if u in high]},
         "label": "mechanical; a cited unit is not proof that the claim about it is right",
     }
 
@@ -214,3 +216,107 @@ def verbatim_flags(out, bundle, claims_texts, refs_text, idx):
     return [{"code": "VERBATIM_RUN_OVER_QUOTE_LIMIT", "where": "claims",
              "detail": "%d FACT claim(s) repeat more than %d consecutive characters of their cited lines (longest %d): rewrite them in your own words: %s"
                        % (len(over), limit, max(n for _, n in over), ",".join(c for c, _ in over[:8]))}]
+
+
+# ------------------------------------------------------------------------------------- claim-to-item correspondence (WP3)
+_STOP = set("the a an and or of to in on for with that this is are was were be by as at it its from not no new now when if "
+            "only can will may also which has have had into than then more most all any each other".split())
+_ANCHOR = re.compile(r"`[^`\n]+`|\bv?\d+(?:\.\d+)+\b|\b\d+\b|\b[A-Za-z]+(?:[_/.-][A-Za-z0-9]+)+\b|\b[a-z]+[A-Z]\w*\b")
+_WORD = re.compile(r"[A-Za-z]{5,}")
+GENERIC_MINOR_EN = re.compile(r"^\W*(minor|not important|unimportant|trivial|n/?a|misc(ellaneous)?|other|skipped?|ok|none)\W*$", re.I)
+MIN_MINOR_REASON_CHARS = 15
+
+
+def _tokens(text):
+    anchors = {a.strip("`").lower() for a in _ANCHOR.findall(text or "")}
+    words = {w.lower() for w in _WORD.findall(text or "")} - _STOP
+    return anchors, words
+
+
+def corresponds(claim_text, unit_text):
+    """True if a claim text and a CHANGELOG unit text share a concrete anchor (number, version, code token, identifier) or at least
+    two content words. A lexical check: it finds units a claim cannot be about, it does not prove a claim is right."""
+    ca, cw = _tokens(claim_text)
+    ua, uw = _tokens(unit_text)
+    if ca & ua:
+        return True
+    return len((cw & uw) - ua) >= 2
+
+
+def _unit_texts(bundle):
+    return {ln["unit_id"]: ln["text"] for _, ln in _section_lines(bundle) if ln.get("unit_kind") == "item"}
+
+
+def reference_correspondence(out, bundle):
+    """{unit_id: bool}: for each unit credited only through a reference range, whether some claim citing that range corresponds to the
+    unit text. A unit inside a range is not treated as semantically analyzed unless a claim of that range corresponds to it. Units
+    cited by a quote of their own line are corresponding by construction and are not listed."""
+    from . import agentic as AG
+    idx = AG.evidence_index(bundle)
+    _, _, refmeta = AG._check_references(out, bundle, True)
+    texts = _unit_texts(bundle)
+    quoted, ranged = set(), {}
+    for items in (out.get("fields") or {}).values():
+        for it in items:
+            claim = (Q.loc(it.get("text"))[1] or "") + " " + (Q.loc(it.get("text"))[0] or "")
+            for r in it.get("evidence_refs") or []:
+                if idx.get(r, {}).get("unit_id"):
+                    quoted.add(idx[r]["unit_id"])
+                for u in (refmeta.get(r) or {}).get("unit_ids") or []:
+                    ranged.setdefault(u, []).append(claim)
+    return {u: any(corresponds(c, texts.get(u, "")) for c in cl) for u, cl in ranged.items() if u not in quoted}
+
+
+def correspondence_flags(out, bundle, cited=None):
+    """Non-blocking flag: units credited by a reference range whose citing claims do not correspond to the unit. HIGH units are named
+    first. The cited count stays an upper bound; this shows which part of it is not backed by a matching claim."""
+    corr = reference_correspondence(out, bundle)
+    bad = [u for u, ok in corr.items() if not ok]
+    if not bad:
+        return []
+    high = {r["unit_id"] for r in unit_table(bundle) if r["priority"] == "HIGH"}
+    bad.sort(key=lambda u: (u not in high, u))
+    return [{"code": "REFERENCE_UNIT_WITHOUT_CLAIM", "where": "references",
+             "detail": "%d unit(s) (%d high-priority) sit inside a cited reference range but no claim citing it discusses them, so they are not "
+                       "counted as semantically analyzed: %s" % (len(bad), len([u for u in bad if u in high]), ",".join(bad[:10]))}]
+
+
+def semantic_coverage(out, bundle):
+    """(numerator, denominator, high_unmatched): cited units minus those credited only by a range with no corresponding claim."""
+    rep = coverage_report(out, bundle)
+    corr = reference_correspondence(out, bundle)
+    bad = {u for u, ok in corr.items() if not ok}
+    high = {r["unit_id"] for r in unit_table(bundle) if r["priority"] == "HIGH"}
+    return rep["analyzed_cited"] - len(bad & {r["unit_id"] for r in unit_table(bundle)}), rep["units_total"], sorted(bad & high)
+
+
+def minor_reason_flags(out):
+    """Non-blocking flag: a MINOR entry whose reason is generic, too short, or the same text in ja and en. A reason is required by the
+    validator; this checks that it says why the change does not matter."""
+    weak = []
+    for i, e in enumerate(out.get("change_coverage") or []):
+        if e.get("disposition") != "MINOR":
+            continue
+        ja, en = Q.loc(e.get("reason"))
+        if len(en.strip()) < MIN_MINOR_REASON_CHARS or GENERIC_MINOR_EN.match(en.strip()) or ja.strip() == en.strip():
+            weak.append("change_coverage[%d]" % i)
+    if not weak:
+        return []
+    return [{"code": "MINOR_REASON_WEAK", "where": "change_coverage",
+             "detail": "%d MINOR entr(ies) give no concrete reason (generic, under %d characters, or identical in ja and en): %s"
+                       % (len(weak), MIN_MINOR_REASON_CHARS, ",".join(weak[:8]))}]
+
+
+def semantic_parity_warnings(out):
+    """Aggregated, non-blocking ja/en semantic parity flags (numbers, versions, commands, exit codes, exceptions) over all claims.
+    Not part of quality_flags, so recorded evidence and its hashes stay unchanged; agent-check shows them before collection."""
+    hits = []
+    for f, items in (out.get("fields") or {}).items():
+        for i, it in enumerate(items):
+            for code, d in Q.semantic_parity_flags(it.get("text"), it.get("kind")):
+                hits.append((code, "%s[%d]" % (f, i), d))
+    if not hits:
+        return []
+    return [{"code": "SEMANTIC_PARITY", "where": "claims",
+             "detail": "%d ja/en difference(s) in numbers, versions, commands, exit codes or exceptions (judge the meaning, do not edit to match a count): %s"
+                       % (len(hits), "; ".join("%s %s %s" % h for h in hits[:5]))}]

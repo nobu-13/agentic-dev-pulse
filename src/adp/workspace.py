@@ -269,6 +269,8 @@ def check_output(ws_dir):
             if rep["not_analyzed"] or hp["minor"]:
                 entry["warnings"].append("%d unit(s) NOT_ANALYZED and %d high-priority unit(s) marked MINOR: use a reference link for each "
                                          "unit that matters" % (rep["not_analyzed"], len(hp["minor"])))
+            for f in COV.correspondence_flags(fin, bundle) + COV.minor_reason_flags(fin) + COV.semantic_parity_warnings(fin):
+                entry["warnings"].append("%s: %s" % (f["code"], f["detail"]))
         if entry["errors"]:
             res["ok"] = False
     return res

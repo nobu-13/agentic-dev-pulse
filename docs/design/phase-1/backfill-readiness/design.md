@@ -103,3 +103,46 @@ Existing design system and components only; no AI-DLC-specific branch (VERIFIED:
 - Whether Metadata-only entries are published at all, and the wording of the fixed text.
 - Whether a dated CHANGELOG entry is enough to treat the ten tag-only versions as candidates for analysis (see `dual-agent-optimization/publication-targets.md`).
 - Whether and when to wire `publication_check` into `publish-check`.
+
+## 8. WP3: remaining analysis-quality issues (FEAT-003)
+
+Problem (REPORTED by the previous pilot): v2.12.0 had 9 of 68 FACT claims that reproduced more than 200 consecutive source characters. The 200 character figure is a project standard, not a legal safe standard.
+
+Changes. All are non-blocking review signals; no existing gate, validator rule or quote cap was weakened, and the Dual-Agent architecture and Integration findings are unchanged.
+
+| Issue | Change | Where |
+|---|---|---|
+| Long verbatim runs | Instructions require own-wording explanations and commit-pinned reference links, and forbid omitting an important change for lack of quote budget. The existing flag `VERBATIM_RUN_OVER_QUOTE_LIMIT` and the 200 and 1,500 character caps stay. | `docs/ops/agentic-analysis-instructions.md` item 10 |
+| Range counted as analysis | `reference_correspondence` checks, for each unit credited only by a reference range, whether a claim citing the range shares a number, version, code token, identifier or two content words with the unit. `correspondence_flags` raises `REFERENCE_UNIT_WITHOUT_CLAIM` (HIGH units named first). `semantic_coverage` returns cited units minus units without a matching claim. | `src/adp/coverage.py` |
+| Unanalyzed important changes | `coverage_report` gains `review_first` (HIGH not analyzed, HIGH unmapped, HIGH minor). Existing `IMPORTANT_UNIT_*` flags are unchanged. | `src/adp/coverage.py` |
+| MINOR without a reason | `minor_reason_flags` raises `MINOR_REASON_WEAK` for a generic, under 15 character or ja equals en reason. The validator already requires a reason. | `src/adp/coverage.py` |
+| ja/en meaning agreement | `semantic_parity_flags` compares versions, numbers, code or command tokens (placeholders normalized), exit codes and exception markers between ja and en. Negations, conditions, hedging and FACT/INFERENCE/UNKNOWN cues stay with `parity_flags`. It compares tokens, not length or similarity, so it does not optimize the 73.0 percent proxy. | `src/adp/quality.py`, `coverage.semantic_parity_warnings` |
+
+Surfacing. The new flags show as warnings in `agent-check` (`src/adp/workspace.py`). They are deliberately not added to `agentic.quality_flags`: that function is re-run over committed evidence, and adding flags would change the recorded results and hashes of past evidence, which must stay byte-identical (VERIFIED: doing so failed three existing evidence tests, so it was not done). Adding them to the recorded quality flags is an open decision for a later feature (NOT_EXECUTED).
+
+Limits (INFERENCE). Correspondence is lexical; a claim can match words and still be wrong, and a paraphrase with different vocabulary can be flagged. The checks reduce apparent coverage inflation. They do not prove that a claim is true or that ja and en mean the same. Measured effect on a real run: NOT_MEASURED.
+
+Tests: `tests/adp/test_adp_analysis_quality_wp3.py` (14 tests). `python3 -m pytest -q` passes (VERIFIED, see the task state).
+
+## 9. Historical Inventory refresh (FEAT-003)
+
+Command (VERIFIED, run from the repository root): `PYTHONPATH=src python3 -m adp.cli inventory --repo awslabs/aidlc-workflows --out-dir /projects/sandbox/adp-backfill-work/inventory`. Official source `awslabs/aidlc-workflows` only, existing terms and scope unchanged. Release Notes bodies are not read (`release_notes_body_used: false`, the Releases `body` field is never requested into the snapshot). Prereleases and drafts are excluded from the scope; the scope is all formal Releases, formal tag-only candidates (explicit class `TAG_ONLY_FORMAL_CANDIDATE`) and Metadata-only.
+
+Why the work dir. `/tmp` is cleared between commands in this sandbox, so the full snapshot is kept in `/projects/sandbox/adp-backfill-work/` (outside the git repository). Later features reuse it. Raw snapshot is not committed.
+
+Result (VERIFIED, snapshot status COMPLETE: every page of Releases and Tags read, no page cap hit, no failed request, `problems` empty):
+
+| Item | Count |
+|---|---|
+| Total distinct versions | 110 (100 Releases listed, 110 tags listed) |
+| Formal Releases | 24 |
+| Tag-only (formal candidate) | 10 (0 tag-only UNKNOWN) |
+| Analyzable (formal or tag-only with a CHANGELOG section) | 27 |
+| Metadata-only | 7 (v0.1.0 to v0.1.6, no usable CHANGELOG section) |
+| Prerelease (excluded) | 76 |
+| Draft | 0 (lower bound, the run was unauthenticated: NOT_MEASURED beyond that) |
+| Unretrievable | 0 (no version lacked a tag or commit; no fetch failure was treated as nonexistence) |
+
+The candidate set (34 = 24 + 10) and the analyzable and Metadata-only split (27 and 7) equal the previous pilot. Latest formal version v2.12.0 (a278ff752ef0). Dates exist only for versions with a Release; tag-only dates are UNKNOWN.
+
+Recorded: snapshot SHA-256 `4bb07d976a7f1cc4528866f8fbf90075d6294684a93aba0b76eac6341a4b283b`, fetched at `2026-12-11T00:18:42Z` (sandbox system clock, REPORTED as given). Minimal summary without source bodies: `docs/evidence/phase-1/backfill-readiness/inventory/inventory-summary.json` (counts, hash, timestamp, per-candidate version, class, commit, date, CHANGELOG state, analyzable flag).

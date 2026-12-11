@@ -92,6 +92,49 @@ def parity_flags(text, kind=None):
     return out
 
 
+SEM_NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)*(?![\w])")
+SEM_VERSION = re.compile(r"\bv?\d+\.\d+(?:\.\d+)+(?:-[\w.]+)?\b")
+SEM_CODE = re.compile(r"`([^`\n]{1,80})`")
+SEM_EXIT = re.compile(r"(?:exit(?:s|ed)?(?:\s+(?:with\s+)?codes?)?|終了コード|ステータス)\D{0,12}(\d{1,3})", re.I)
+EXC_EN = re.compile(r"\b(except|unless|other than|apart from|excluding)\b", re.I)
+EXC_JA = re.compile(r"(を除き|を除く|を除いて|以外|ただし|でない限り|場合を除)")
+
+
+def _norm(t):
+    import unicodedata
+    return unicodedata.normalize("NFKC", t or "")
+
+
+def semantic_parity_flags(text, kind=None):
+    """Heuristic flags where the ja and en of one item disagree on a checkable token: numbers, versions, commands (backtick
+    tokens), exit codes, and exception or restriction markers. It compares meaning-bearing tokens, never length or similarity,
+    so it does not reward text that merely looks alike. Negations, conditions, hedging and FACT/INFERENCE/UNKNOWN cues are
+    covered by parity_flags. Returns (code, detail). A reader still has to judge the meaning."""
+    ja, en = (_norm(x) for x in loc(text))
+    out = []
+    if not ja or not en:
+        return out
+    vj, ve = set(SEM_VERSION.findall(ja)), set(SEM_VERSION.findall(en))
+    vj, ve = {v.lstrip("v") for v in vj}, {v.lstrip("v") for v in ve}
+    if vj != ve:
+        out.append(("VERSION_PARITY", "versions differ: ja only %s, en only %s" % (sorted(vj - ve)[:3], sorted(ve - vj)[:3])))
+    ph = re.compile(r"<[^>`]*>")
+    strip = lambda t: SEM_VERSION.sub(" ", SEM_CODE.sub(" ", t))
+    cj0, ce0 = SEM_CODE.findall(ja), SEM_CODE.findall(en)
+    nj, ne = set(SEM_NUM.findall(strip(ja))), set(SEM_NUM.findall(strip(en)))
+    if nj != ne:
+        out.append(("NUMBER_PARITY", "numbers differ: ja only %s, en only %s" % (sorted(nj - ne)[:3], sorted(ne - nj)[:3])))
+    cj, ce = {ph.sub("<>", c) for c in cj0}, {ph.sub("<>", c) for c in ce0}
+    if cj != ce:
+        out.append(("COMMAND_PARITY", "code or command tokens differ: ja only %s, en only %s" % (sorted(cj - ce)[:3], sorted(ce - cj)[:3])))
+    xj, xe = set(SEM_EXIT.findall(ja)), set(SEM_EXIT.findall(en))
+    if xj != xe:
+        out.append(("EXIT_CODE_PARITY", "exit codes differ: ja %s, en %s" % (sorted(xj), sorted(xe))))
+    if bool(EXC_EN.search(en)) != bool(EXC_JA.search(ja)):
+        out.append(("EXCEPTION_PARITY", "an exception or restriction marker appears in %s only" % ("en" if EXC_EN.search(en) else "ja")))
+    return out
+
+
 # ----------------------------------------------------------------------------------------------- UNKNOWN reasons
 
 def unknown_errors(it, where, catalog_labels):
