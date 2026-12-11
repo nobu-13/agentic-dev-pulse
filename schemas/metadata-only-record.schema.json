@@ -47,7 +47,21 @@
         "detail": { "type": "string", "minLength": 1, "maxLength": 300 }
       }
     },
-    "review_status": { "type": "string", "enum": ["REVIEW_REQUIRED", "PUBLISHED"] },
+    "review_status": { "type": "string", "enum": ["REVIEW_REQUIRED", "APPROVED", "PUBLISHED"] },
+    "approval": {
+      "description": "Human approval of this exact record (publication contract v2). Required when review_status is APPROVED. Merge and deployment are not recorded in the record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approval_ref"],
+      "properties": {
+        "approved_by": { "type": "string", "minLength": 1 },
+        "approved_at": { "type": "string", "minLength": 1 },
+        "approval_ref": { "type": "string", "minLength": 1 }
+      }
+    },
     "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
-  }
+  },
+  "allOf": [
+    { "if": { "required": ["review_status"], "properties": { "review_status": { "const": "APPROVED" } } }, "then": { "required": ["approval"] } }
+  ]
 }

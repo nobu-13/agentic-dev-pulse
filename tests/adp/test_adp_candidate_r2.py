@@ -17,6 +17,7 @@ from adp import quality as Q
 from adp import record as Rec
 from adp import urlcheck as U
 from adp.registry import Registry
+from adp_helpers import registered_approval_only  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 EV1 = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit"
@@ -81,7 +82,7 @@ def test_nothing_in_r2_is_approved_and_no_site_data_exists():
     for p in EV.rglob("*"):
         if p.is_file() and "past-evidence-manifest" not in p.name:
             assert "HUMAN_APPROVED" not in p.read_text(encoding="utf-8"), p
-    assert not (ROOT / "data" / "site-data").exists()
+    assert not (ROOT / "data" / "site-data").exists() or registered_approval_only()
 
 
 def test_hashes_match_files_records_previews_and_outputs():

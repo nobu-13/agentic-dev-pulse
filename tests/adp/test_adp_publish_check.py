@@ -12,6 +12,7 @@ from adp import publish_check as PC
 from adp.registry import Registry
 from adp.util import write_json
 from adp_helpers import NOW, make_record, make_registry, make_source
+from adp_helpers import registered_approval_only  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 HUMAN = {"decision": "APPROVED", "reviewed_by": "test-human", "reviewed_at": "2030-01-01T00:00:00Z"}
@@ -123,7 +124,9 @@ def test_missing_detail_rejected(tmp_path):
 def test_cli_exit_codes(tmp_path, capsys, monkeypatch):
     assert cli.main(["publish-check", "--dir", str(tmp_path)]) == 1
     assert "NOT_CANONICAL_DIR" in capsys.readouterr().err
-    assert cli.main(["publish-check"]) == 1  # repo data/ has no published site data
+    # repo data/ has no published site data (fails closed), or exactly the approved registration (passes)
+    assert cli.main(["publish-check"]) == (0 if registered_approval_only() else 1)
+    capsys.readouterr()
     root = write_tree(tmp_path / "ok")
     assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1  # flag alone is ignored
     assert "NOT_CANONICAL_DIR" in capsys.readouterr().err

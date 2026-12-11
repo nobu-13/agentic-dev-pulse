@@ -6,8 +6,8 @@ published. Nothing in this module writes a human review marker: only a human set
 
 Positive evidence required for every published item:
   - the index carries `published: true`, `preview_not_published: false`, `data_origin: REAL`
-  - the index item and its detail carry `review_status: PUBLISHED` and a human review marker
-    (`human_review` with decision APPROVED, reviewed_by and reviewed_at)
+  - the index item and its detail carry a publishable `review_status` (APPROVED or PUBLISHED, see "Publishable states") and a
+    human review marker (`human_review` with decision APPROVED, reviewed_by and reviewed_at)
   - the detail record passes the v2 schema, is not synthetic, not removed, not corrected
   - the human_review marker of the index item and of the detail are identical and carry the digests of the reviewed
     record (`reviewed_content_sha256` = record.content_sha256, `reviewed_record_sha256` = review_digest(record)), so an
@@ -23,6 +23,18 @@ Three different states look like "nothing to show" and are kept apart:
      the digest of this index). Accepted, so the deploy replaces the stale pages with the empty state. No detail files remain.
   3. Anything else with zero items, or a malformed index or withdrawal: rejected (EMPTY_INDEX, WITHDRAWAL_*).
 The marker is a claim in a file like every other human_review marker: it proves binding, not who wrote it.
+
+Publishable states (publication contract v2). Human approval, registration in data/, merge and deployment are separate facts.
+  - APPROVED: a human approved this exact record; nothing is said about merge or deployment. On top of every PUBLISHED rule it
+    needs: record.approval (schema), no record.publication (APPROVED_WITH_PUBLICATION), a marker whose reviewed_by, reviewed_at and
+    approval_ref equal record.approval (APPROVAL_MARKER_MISMATCH), and a marker approved_review_digest equal to
+    approved_review_digest(record) (APPROVAL_TARGET_MISMATCH): the Review Digest of the record as the human reviewed it, i.e. the same
+    record with review_status REVIEW_REQUIRED and without approval and publication. So the article body and every other field are bound to the
+    reviewed package, and only the approval metadata may differ.
+  - PUBLISHED: the earlier contract, unchanged (record.publication required by the schema). approved_review_digest is optional there
+    and verified when present.
+  - Merge and deployment are never written into a record; they live in git, the Actions run and the GitHub deployment
+    (adp.deployment_record), so they do not change any approval digest.
 
 Metadata-only records (record_kind METADATA_ONLY, adp.metadata_only) are checked by their own rules (`_check_metadata_only`) and
 never by the analyzed-record rules, which are unchanged. Any item or detail that looks like a Metadata-only record is routed there
@@ -62,9 +74,42 @@ def _human_marker_ok(m):
             and bool(m["reviewed_by"].strip()) and isinstance(m.get("reviewed_at"), str) and bool(m["reviewed_at"].strip()))
 
 
+PUBLISHABLE_STATES = ("APPROVED", "PUBLISHED")
+
+
 def review_digest(rec):
     """sha256 over the canonical JSON of the whole record (existing canonical_json). A reviewer records it in the marker."""
     return sha256_text(canonical_json(rec))
+
+
+def approval_target(rec):
+    """The record as the human reviewed it: review_status REVIEW_REQUIRED, no approval and no publication (approval and publication
+    management metadata). Everything else, the article body and its evidence included, is unchanged."""
+    doc = json.loads(json.dumps(rec))
+    doc.pop("approval", None)
+    doc.pop("publication", None)
+    doc["review_status"] = "REVIEW_REQUIRED"
+    return doc
+
+
+def approved_review_digest(rec):
+    """Review Digest of approval_target(rec). Equals the Review Digest of the Human Review Package entry the human approved."""
+    return review_digest(approval_target(rec))
+
+
+def _check_approval_binding(m, rec, bad, label, required):
+    """APPROVED contract: the marker names the reviewed record (approved_review_digest) and the same approval as record.approval."""
+    if not _human_marker_ok(m):
+        return
+    got = m.get("approved_review_digest")
+    if got is None and not required:
+        return
+    if got != approved_review_digest(rec):
+        bad("APPROVAL_TARGET_MISMATCH", "%s marker approved_review_digest does not match the reviewed form of the record" % label)
+    if required:
+        ap = rec.get("approval") if isinstance(rec.get("approval"), dict) else {}
+        if (m.get("reviewed_by"), m.get("reviewed_at"), m.get("approval_ref")) != (ap.get("approved_by"), ap.get("approved_at"), ap.get("approval_ref")):
+            bad("APPROVAL_MARKER_MISMATCH", "%s marker reviewed_by, reviewed_at and approval_ref must equal record.approval" % label)
 
 
 def withdrawal_digest(index):
@@ -180,8 +225,8 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
     seen.add(uid)
     if os.sep in uid or uid.startswith(".") or "/" in uid:
         return errs + [("ITEM_ID", "unsafe update_id")]
-    if it.get("review_status") != "PUBLISHED":
-        bad("REVIEW_STATUS", "index review_status is %r, must be PUBLISHED" % (it.get("review_status"),))
+    if it.get("review_status") not in PUBLISHABLE_STATES:
+        bad("REVIEW_STATUS", "index review_status is %r, must be APPROVED or PUBLISHED" % (it.get("review_status"),))
     if it.get("data_origin") != "REAL":
         bad("DATA_ORIGIN", "item data_origin is %r" % (it.get("data_origin"),))
     if it.get("removed") or it.get("corrected"):
@@ -198,7 +243,7 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
     except ValueError:
         return errs + [("DETAIL_UNREADABLE", uid)]
     if _looks_metadata_only(it, d):
-        _check_metadata_only(it, d, registry, seen, bad, snapshot)
+        _check_metadata_only(it, d, registry, seen, bad, snapshot, site)
         return errs
     rec = d.get("record") if isinstance(d, dict) else None
     labels = d.get("labels") if isinstance(d, dict) else None
@@ -223,8 +268,10 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         bad("REMOVED", "record is removed")
     if rec.get("corrected") or rec.get("correction"):
         bad("CORRECTED", "record is marked corrected")
-    if rec.get("review_status") != "PUBLISHED":
-        bad("REVIEW_STATUS", "record review_status is %r, must be PUBLISHED" % (rec.get("review_status"),))
+    if rec.get("review_status") not in PUBLISHABLE_STATES:
+        bad("REVIEW_STATUS", "record review_status is %r, must be APPROVED or PUBLISHED" % (rec.get("review_status"),))
+    if rec.get("review_status") == "APPROVED" and "publication" in rec:
+        bad("APPROVED_WITH_PUBLICATION", "an APPROVED record must not carry publication facts; deployment is recorded outside the record")
     if labels.get("preview_not_published") is not False:
         bad("PREVIEW", "detail labels.preview_not_published must be false")
     if labels.get("data_origin") != "REAL":
@@ -261,7 +308,7 @@ def _looks_metadata_only(it, d):
             or "analysis_state" in it and it.get("analysis_state") == "NOT_ANALYZED" and "record_kind" in it)
 
 
-def _check_metadata_only(it, d, registry, seen, bad, snapshot=None):
+def _check_metadata_only(it, d, registry, seen, bad, snapshot=None, site=None):
     """Publication rules of a Metadata-only item. Everything here is positive evidence; a missing piece rejects."""
     uid = it["update_id"]
     labels = d.get("labels") if isinstance(d.get("labels"), dict) else {}
@@ -298,6 +345,8 @@ def _check_metadata_only(it, d, registry, seen, bad, snapshot=None):
     if snapshot is not None:
         for code, detail in MO.verify_against_snapshot(mo, snapshot):
             bad(code, detail)
+    if site is not None and isinstance(mo.get("update_id"), str) and mo["update_id"] == uid:
+        _check_record_store(site, mo, bad)
 
 
 def _check_record_store(site, rec, bad):
@@ -366,3 +415,4 @@ def _check_binding(it, d, rec, bad):
             bad("STALE_REVIEW", "%s marker reviewed_content_sha256 does not match record.content_sha256 (re-review needed)" % label)
         if m.get("reviewed_record_sha256") != review_digest(rec):
             bad("RECORD_CHANGED_AFTER_REVIEW", "%s marker reviewed_record_sha256 does not match the record (re-review needed)" % label)
+        _check_approval_binding(m, rec, bad, label, required=rec.get("review_status") == "APPROVED")

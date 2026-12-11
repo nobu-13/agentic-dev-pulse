@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import re
+from adp_helpers import registered_approval_only  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 EV = os.path.join(ROOT, "docs", "evidence", "phase-1", "backfill-readiness")
@@ -121,7 +122,7 @@ def test_nothing_is_approved_and_no_em_dash_and_no_site_data():
         assert "HUMAN_APPROVED" not in text.replace("`HUMAN_APPROVED` is set nowhere", ""), name
         if name != "index.md":
             assert "**REVIEW_REQUIRED**" in text and "NOT_GRANTED" in text, name
-    assert not os.path.exists(os.path.join(ROOT, "data", "site-data"))
+    assert not os.path.exists(os.path.join(ROOT, "data", "site-data")) or registered_approval_only()
 
 
 def test_links_resolve():

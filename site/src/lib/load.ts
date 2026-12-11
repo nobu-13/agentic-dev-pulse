@@ -100,7 +100,10 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
   if (data.warnings.length) errs.push(`${data.warnings.length} item(s) failed validation`);
   for (const it of data.index.items as unknown as Array<Record<string, unknown>>) {
     const hr = it.human_review as Record<string, unknown> | undefined;
-    if (it.review_status !== "PUBLISHED") errs.push(`${it.update_id}: review_status is not PUBLISHED`);
+    // Publishable states (publication contract v2): APPROVED (human approval, no deployment fact) or PUBLISHED (earlier contract).
+    // publish-check verifies every digest; this secondary check only requires the positive evidence to be present.
+    if (it.review_status !== "APPROVED" && it.review_status !== "PUBLISHED") errs.push(`${it.update_id}: review_status is not APPROVED or PUBLISHED`);
+    if (it.review_status === "APPROVED" && (!hr || !hr.approved_review_digest || !hr.approval_ref)) errs.push(`${it.update_id}: APPROVED item marker lacks approved_review_digest or approval_ref`);
     if (it.data_origin !== "REAL") errs.push(`${it.update_id}: data_origin is not REAL`);
     if (!hr || hr.decision !== "APPROVED" || !hr.reviewed_by || !hr.reviewed_at) errs.push(`${it.update_id}: no human_review marker`);
   }
@@ -111,6 +114,8 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
     if (rec.removed) errs.push(`${id}: removed record`);
     const dhr = (d as unknown as Record<string, unknown>).human_review as Record<string, unknown> | undefined;
     if (!dhr || dhr.decision !== "APPROVED" || !dhr.reviewed_by || !dhr.reviewed_at) errs.push(`${id}: detail has no human_review marker`);
+    if (rec.review_status !== "APPROVED" && rec.review_status !== "PUBLISHED") errs.push(`${id}: detail review_status is not APPROVED or PUBLISHED`);
+    if (rec.review_status === "APPROVED" && "publication" in rec) errs.push(`${id}: APPROVED record carries publication facts`);
     if (d.labels.data_origin !== "REAL") errs.push(`${id}: detail data_origin is not REAL`);
   }
   return errs;

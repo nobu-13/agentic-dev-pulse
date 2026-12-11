@@ -56,7 +56,7 @@ const repoUrl = pkg ? githubRepoUrl(pkg.repository) : "";
 const counts = changeCounts(detail);
 const unknownCount = rec.claims.filter((c) => c.kind === "UNKNOWN").length;
 const review = reviewKind(rec.review_status);
-const reviewText = review === "pending" ? a.reviewPending : review === "published" ? a.reviewPublished : rec.review_status;
+const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? a.reviewApproved : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
 const awsKey = awsImpactKey(state, counts, stated);
 const awsText = { na: d.ui.notAvailable, direct: a.awsDirect, contextual: a.awsContextual, none: a.awsNone, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];

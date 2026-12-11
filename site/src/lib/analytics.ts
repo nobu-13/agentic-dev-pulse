@@ -59,7 +59,7 @@ export interface EnableInput {
     published?: unknown;
     data_origin?: unknown;
     preview_not_published?: unknown;
-    items: ReadonlyArray<{ review_status?: unknown; data_origin?: unknown }>;
+    items: ReadonlyArray<{ review_status?: unknown; data_origin?: unknown; human_review?: unknown }>;
   };
 }
 
@@ -86,7 +86,10 @@ export function decideAnalytics(input: EnableInput): Decision {
   if (ix.preview_not_published !== false) return off("index is a preview");
   if (ix.data_origin !== "REAL") return off("data origin is not REAL");
   for (const it of ix.items) {
-    if (it.review_status !== "PUBLISHED") return off("an item is not PUBLISHED");
+    if (it.review_status !== "APPROVED" && it.review_status !== "PUBLISHED") return off("an item is not APPROVED or PUBLISHED");
+    // APPROVED (publication contract v2) also needs the approval marker here, in addition to the loader and publish-check.
+    const hr = it.human_review as { decision?: unknown; approved_review_digest?: unknown } | undefined;
+    if (it.review_status === "APPROVED" && (!hr || hr.decision !== "APPROVED" || !hr.approved_review_digest)) return off("an APPROVED item has no approval marker");
     if (it.data_origin !== "REAL") return off("an item is not REAL");
   }
   return { enabled: true, id, reason: "" };

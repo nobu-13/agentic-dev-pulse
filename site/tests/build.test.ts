@@ -27,10 +27,16 @@ beforeAll(() => {
 const ids = (dir: string) => fs.readdirSync(path.join(dir, "updates")).map((f) => f.replace(/\.json$/, ""));
 
 describe("deploy guard", () => {
+  // data/site-data now holds the approved registration, so the preview data and the missing directory are named explicitly.
   it("ADP_REQUIRE_PUBLISHED=1 refuses preview data", () => {
-    const r = build("require-published", { base: BASE, requirePublished: true });
+    const r = build("require-published", { base: BASE, requirePublished: true, data: path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data") });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("preview_not_published");
+  });
+  it("ADP_REQUIRE_PUBLISHED=1 refuses a directory without published site data", () => {
+    const r = build("require-published-missing", { base: BASE, requirePublished: true, data: fs.mkdtempSync(path.join(os.tmpdir(), "adp-none-")) });
+    expect(r.status).not.toBe(0);
+    expect(r.log).toContain("no published site data");
   });
 });
 

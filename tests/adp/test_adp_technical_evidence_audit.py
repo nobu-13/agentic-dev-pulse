@@ -20,6 +20,7 @@ from adp import quality as Q
 from adp import record as Rec
 from adp import urlcheck as U
 from adp.registry import Registry
+from adp_helpers import registered_approval_only  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit"
@@ -88,7 +89,7 @@ def test_nothing_is_approved_or_published():
         d = _cand(v)
         assert d["record"]["review_status"] == "REVIEW_REQUIRED"
         assert "human_review" not in d and d["labels"]["preview_not_published"] is True and d["labels"]["candidate_not_published"] is True
-    assert not (ROOT / "data" / "site-data").exists()
+    assert not (ROOT / "data" / "site-data").exists() or registered_approval_only()
     probe = _load(EV / "publication-gate-probe.json")
     assert probe["refused"] is True and "NO_HUMAN_REVIEW" in probe["codes"]
     assert not probe["https_error"] and not probe["schema_error"]

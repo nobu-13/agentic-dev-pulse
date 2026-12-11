@@ -15,6 +15,7 @@ from adp.registry import Registry
 from adp.util import parse_iso, read_json
 from adp_helpers import FakeClient, file_resp
 from test_adp_publish_check import write_tree, granted_registry, codes as pc_codes  # noqa: F401
+from adp_helpers import registered_approval_only  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 _spec = importlib.util.spec_from_file_location("source_registry_reingest", os.path.join(ROOT, "scripts", "source_registry_reingest.py"))
@@ -72,7 +73,7 @@ def test_original_and_reingest_timestamps_stay_apart():
 
 
 def test_nothing_was_written_to_site_data_and_no_human_approval():
-    assert not os.path.exists(os.path.join(ROOT, "data", "site-data"))
+    assert not os.path.exists(os.path.join(ROOT, "data", "site-data")) or registered_approval_only()
     wp6 = S.rj(os.path.join(OUT, "wp6", "wp6-completeness.json"))
     for h in wp6["hashes"]:
         p = os.path.join(ROOT, h["location"])

@@ -1,6 +1,6 @@
 # Publication boundary
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing is published. No Pages, Discussions or Scheduled Task is enabled.
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing is deployed. No Pages, Discussions or Scheduled Task is enabled. `data/` on the PR #16 branch holds 34 human-approved records (`APPROVED`), not merged.
 
 ## From collection to the published page (who does what)
 
@@ -26,6 +26,25 @@ Reviewer edits in the PR branch (edit the same record in both places, `publish-c
 
 Tests: `tests/adp/test_adp_delivery_run.py` (`test_pr_content_becomes_publishable_only_after_the_human_edits_it`, the payload has no marker, a later edit is refused). Known gaps: no helper command writes the reviewer edits (they are manual on purpose; a helper that takes the reviewer name from the human is a possible follow-up); two open delivery PRs both change `index.json` and the second one conflicts when the first is merged (re-run after the merge); the real GitHub PR path has only run against fake remotes (NOT_EXECUTED).
 
+## Publication contract v2: approval, registration, merge and deployment are separate facts
+
+Added by the approved content registration (`docs/evidence/phase-1/approved-content-registration/contract-change.md`). The earlier `PUBLISHED` contract below is unchanged and still accepted.
+
+| Fact | Where it is recorded | Changes an approval digest? |
+|---|---|---|
+| Human approval | `record.approval` {`approved_by`, `approved_at`, `approval_ref`} and the `human_review` marker on the index item and the detail | it is the approval |
+| Registration as official data | the record in `data/updates/<id>/<hash8>/data.json` and `data/site-data/` with `review_status: APPROVED`, `publish-check` PASSED | no |
+| Merge into `main` | git and the pull request | no |
+| Deployment | the `deploy-pages.yml` Actions run and its `github-pages` deployment; optionally a deployment record built by `adp.deployment_record` from that run (suggested `docs/ops/deployments/<run_id>.json`) | no: it is never written into `data/` |
+
+`review_status: APPROVED` is publishable (`publish-check`, `ADP_REQUIRE_PUBLISHED=1`, analytics enablement) only when every rule of the `PUBLISHED` path holds and, in addition:
+
+- the record has `approval` (schema; Metadata-only schema gained the same field and the `APPROVED` state) and no `publication` (`APPROVED_WITH_PUBLICATION`): an approved record never claims a deployment;
+- the marker carries `approval_ref`, and `reviewed_by`, `reviewed_at`, `approval_ref` equal `record.approval` (`APPROVAL_MARKER_MISMATCH`);
+- the marker carries `approved_review_digest`, equal to `publish_check.approved_review_digest(record)` (Metadata-only: `metadata_only.approved_review_digest`): the Review Digest of the record with `review_status: REVIEW_REQUIRED` and without `approval` and `publication`, i.e. exactly the Human Review Package entry the human approved (`APPROVAL_TARGET_MISMATCH`). Any change of the article body or its evidence is refused even when someone recomputes `reviewed_record_sha256`.
+
+`REVIEW_REQUIRED` is never publishable. For `PUBLISHED` items `approved_review_digest` is optional and verified when present. `index.published: true` keeps its existing meaning ("this data set is cleared for publication by the gate when it is on main"); it does not mean deployed. `ADP_REQUIRE_PUBLISHED=1` keeps its name and means "require officially publishable, human-approved data". The synthetic preview refuses `APPROVED` as it refuses `PUBLISHED`.
+
 ## Rule
 
 The repository `data/` directory on `main` is the only canonical published source. Its site data lives in `data/site-data/` (`adp-site-data/v1`). Validation output, run directories and everything under `docs/evidence/` are never published. The site build default (`docs/evidence/.../site-data`) is a preview for local work only.
@@ -41,11 +60,11 @@ Publishability is decided by evidence that something is published, never by the 
 | each `updates/<id>.json` | record passes the v2 schema, `review_status: PUBLISHED` (schema then requires `approval` and `publication`), not synthetic, not removed, not corrected, `labels.preview_not_published: false`, `human_review` marker |
 | sources of each record | registered, `ELIGIBLE`, `publication_permission.state` GRANTED |
 
-The exporter (`sitedata.export_site_data`) always writes `published: false` and never writes `human_review`. Only a human-reviewed change to `data/` sets them. This repository records no approval.
+The exporter (`sitedata.export_site_data`) always writes `published: false` and never writes `human_review`. Only a human-reviewed change to `data/` sets them. The only approval recorded so far is the PR #16 comment for 34 records (see the contract v2 section).
 
 ## What the human_review marker does and does not prove
 
-A `human_review` marker is a JSON object in a file. The marker does not prove that a human approved the content: anyone who can commit to `data/` can write the same fields, and `publish-check` cannot tell who wrote them. The check only proves that the marker is well formed and bound to this exact content. The authority stays with the existing mechanism: `main` is the canonical source, changes reach `main` only through a pull request that a human approves under branch protection, and the Human Gate decides publication. No Trusted Anchor (signed approval) is built or planned in Phase 1. This repository records no approval.
+A `human_review` marker is a JSON object in a file. The marker does not prove that a human approved the content: anyone who can commit to `data/` can write the same fields, and `publish-check` cannot tell who wrote them. The check only proves that the marker is well formed and bound to this exact content. The authority stays with the existing mechanism: `main` is the canonical source, changes reach `main` only through a pull request that a human approves under branch protection, and the Human Gate decides publication. No Trusted Anchor (signed approval) is built or planned in Phase 1. The PR #16 approval comment proves which GitHub account posted it and when, not which person used the account.
 
 ## Reviewed content equals published content
 
@@ -113,7 +132,7 @@ Tag-only consistency (tightening only; nothing is relaxed): a Tag-only Metadata-
 
 - Python tests (`tests/adp/test_adp_publish_check.py`) and site tests (`site/tests/build.test.ts`): VERIFIED by local runs.
 - A real deployment, and the content of a future `data/site-data`: NOT_EXECUTED.
-- `data/site-data` does not exist yet, so `publish-check` fails on this repository by design.
+- `data/site-data` holds the 34 records approved in the PR #16 comment (`review_status: APPROVED`, registered 2026-12-11, not merged, not deployed); `publish-check` passes on the PR branch. Before that registration it did not exist and `publish-check` failed by design.
 
 ## Preview deployment is not publication
 

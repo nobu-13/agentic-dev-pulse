@@ -98,9 +98,9 @@ export function paginate<T>(list: T[], page: number, size = PAGE_SIZE): Page<T> 
   return { rows: list.slice((p - 1) * size, p * size), page: p, pages };
 }
 
-export type ReviewKind = "pending" | "published" | "other";
+export type ReviewKind = "pending" | "approved" | "published" | "other";
 export function reviewKind(status: string): ReviewKind {
-  return status === "REVIEW_REQUIRED" ? "pending" : status === "PUBLISHED" ? "published" : "other";
+  return status === "REVIEW_REQUIRED" ? "pending" : status === "APPROVED" ? "approved" : status === "PUBLISHED" ? "published" : "other";
 }
 
 /** Percent widths of the three classification segments. Segments with a zero count are left out. */

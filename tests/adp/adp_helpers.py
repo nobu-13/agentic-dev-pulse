@@ -134,3 +134,29 @@ def write_run(root, plan, records, extra_files=None):
         with open(p, "w", encoding="utf-8") as f:
             f.write(content)
     return root
+
+
+# ------------------------------------------------------------------------------------------------ registered approval state
+# Earlier tasks asserted "data/site-data does not exist" (nothing approved). Since the approved content registration
+# (docs/evidence/phase-1/approved-content-registration/) data/ holds exactly the 34 records approved in the PR #16 comment.
+# The invariant is kept in its strict form: data/site-data either does not exist, or every item carries that approval and the
+# whole set equals the approval manifest. Any other content of data/ still fails these tests.
+
+def registered_approval_only():
+    """True when data/site-data is absent; True when it holds exactly the approved registration; AssertionError otherwise."""
+    import importlib.util
+    import json
+    import os
+    from adp.util import REPO_ROOT
+    site = os.path.join(str(REPO_ROOT), "data", "site-data")
+    if not os.path.exists(site):
+        return False
+    evd = os.path.join(str(REPO_ROOT), "docs/evidence/phase-1/approved-content-registration")
+    spec = importlib.util.spec_from_file_location("approved_content_gate_verify", os.path.join(str(REPO_ROOT), "scripts", "approved_content_gate_verify.py"))
+    gv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gv)
+    ref = json.load(open(os.path.join(evd, "approval-comment.json"), encoding="utf-8"))["html_url"]
+    idx = json.load(open(os.path.join(site, "index.json"), encoding="utf-8"))
+    assert all((i.get("human_review") or {}).get("approval_ref") == ref for i in idx["items"]), "data/site-data holds an item without the PR #16 approval"
+    assert gv.approval_set_problems() == [], "data/site-data differs from the approval manifest"
+    return True

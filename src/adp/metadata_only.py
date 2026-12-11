@@ -11,6 +11,8 @@ Release classification (objective, from the inventory snapshot only; unknown sta
   DRAFT           a draft Release
   UNKNOWN         anything else
 """
+import json
+
 from . import schema
 from . import urlcheck as U
 from .util import canonical_json, make_update_id, sha256_text
@@ -239,9 +241,35 @@ def publication_check(rec, human_review, registry):
             errs.append(("VERSION_NOT_ATTESTED", "the marker must carry reviewed_version equal to the record version"))
         if human_review.get("reviewed_commit_sha") != rec["commit_sha"]:
             errs.append(("COMMIT_NOT_ATTESTED", "the marker must carry reviewed_commit_sha equal to the record commit_sha"))
-    if rec["review_status"] != "PUBLISHED":
-        errs.append(("REVIEW_STATUS", "review_status must be PUBLISHED"))
+        # APPROVED (publication contract v2): the marker names the reviewed form of the record and the same approval as the record.
+        # Optional for PUBLISHED (earlier contract), verified when present.
+        if rec["review_status"] == "APPROVED" or "approved_review_digest" in human_review:
+            if human_review.get("approved_review_digest") != approved_review_digest(rec):
+                errs.append(("APPROVAL_TARGET_MISMATCH", "approved_review_digest does not match the reviewed form of the record"))
+        if rec["review_status"] == "APPROVED":
+            ap = rec.get("approval") or {}
+            if (human_review.get("reviewed_by"), human_review.get("reviewed_at"), human_review.get("approval_ref")) != (
+                    ap.get("approved_by"), ap.get("approved_at"), ap.get("approval_ref")):
+                errs.append(("APPROVAL_MARKER_MISMATCH", "marker reviewed_by, reviewed_at and approval_ref must equal record.approval"))
+    if rec["review_status"] not in PUBLISHABLE_STATES:
+        errs.append(("REVIEW_STATUS", "review_status must be APPROVED or PUBLISHED"))
     return errs
+
+
+PUBLISHABLE_STATES = ("APPROVED", "PUBLISHED")
+
+
+def approval_target(rec):
+    """The record as the human reviewed it: review_status REVIEW_REQUIRED, no approval, content_sha256 recomputed for that form."""
+    doc = {k: v for k, v in json.loads(json.dumps(rec)).items() if k != "approval"}
+    doc["review_status"] = "REVIEW_REQUIRED"
+    doc["content_sha256"] = content_hash(doc)
+    return doc
+
+
+def approved_review_digest(rec):
+    """Review Digest (sha256 of the canonical JSON of the whole record, as adp.publish_check.review_digest) of approval_target(rec)."""
+    return sha256_text(canonical_json(approval_target(rec)))
 
 
 DETAIL_KEYS = ("schema_version", "record", "labels", "human_review", "metadata_only_record")
