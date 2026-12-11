@@ -141,6 +141,7 @@ def write_run(root, plan, records, extra_files=None):
 # (docs/evidence/phase-1/approved-content-registration/) data/ holds exactly the 34 records approved in the PR #16 comment.
 # The invariant is kept in its strict form: data/site-data either does not exist, or every item carries that approval and the
 # whole set equals the approval manifest. Any other content of data/ still fails these tests.
+# Known coupling: a later registration with another approval must extend this helper (a list of approval manifests).
 
 def registered_approval_only():
     """True when data/site-data is absent; True when it holds exactly the approved registration; AssertionError otherwise."""

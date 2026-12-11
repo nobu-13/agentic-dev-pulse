@@ -1,6 +1,6 @@
 # Publication state proposal (decision needed before WP2)
 
-Status: STOPPED_FOR_HUMAN_DECISION. Nothing below is implemented. No schema, gate, site or data file was changed.
+Status: SUPERSEDED. Written at commit `a192142` while stopped for a human decision; at that time nothing below was implemented. The owner rejected Option 1 and chose Option 2 as the base (REPORTED, session chat). What was implemented: `contract-change.md`. The text below is kept as written.
 
 Labels: VERIFIED (read in code or schema at HEAD `cbbaa0a` plus this task's evidence commits), INFERENCE, UNKNOWN.
 

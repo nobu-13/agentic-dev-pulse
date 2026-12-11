@@ -116,6 +116,7 @@ export function publishedProblems(dir: string, data: SiteData): string[] {
     if (!dhr || dhr.decision !== "APPROVED" || !dhr.reviewed_by || !dhr.reviewed_at) errs.push(`${id}: detail has no human_review marker`);
     if (rec.review_status !== "APPROVED" && rec.review_status !== "PUBLISHED") errs.push(`${id}: detail review_status is not APPROVED or PUBLISHED`);
     if (rec.review_status === "APPROVED" && "publication" in rec) errs.push(`${id}: APPROVED record carries publication facts`);
+    if (rec.review_status === "APPROVED" && (!dhr || !dhr.approved_review_digest || !dhr.approval_ref)) errs.push(`${id}: APPROVED detail marker lacks approved_review_digest or approval_ref`);
     if (d.labels.data_origin !== "REAL") errs.push(`${id}: detail data_origin is not REAL`);
   }
   return errs;

@@ -29,8 +29,10 @@ Publishable states (publication contract v2). Human approval, registration in da
     needs: record.approval (schema), no record.publication (APPROVED_WITH_PUBLICATION), a marker whose reviewed_by, reviewed_at and
     approval_ref equal record.approval (APPROVAL_MARKER_MISMATCH), and a marker approved_review_digest equal to
     approved_review_digest(record) (APPROVAL_TARGET_MISMATCH): the Review Digest of the record as the human reviewed it, i.e. the same
-    record with review_status REVIEW_REQUIRED and without approval and publication. So the article body and every other field are bound to the
-    reviewed package, and only the approval metadata may differ.
+    record with review_status REVIEW_REQUIRED and without approval and publication. So only the approval metadata may differ from the
+    reviewed form. Like every marker field this is a claim in a file: a writer who edits the record and recomputes all marker digests
+    passes this check. Binding to the package the human approved is the approval manifest cross-check (tests/adp/
+    test_adp_approved_content_registration.py, run by CI on every PR) plus review of the PR under branch protection.
   - PUBLISHED: the earlier contract, unchanged (record.publication required by the schema). approved_review_digest is optional there
     and verified when present.
   - Merge and deployment are never written into a record; they live in git, the Actions run and the GitHub deployment

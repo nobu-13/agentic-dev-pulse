@@ -1,6 +1,6 @@
 # Human approval record
 
-Status: HUMAN_APPROVED (VERIFIED from the GitHub API). Not yet registered: no `human_review` marker, `approval` or `publication` field has been written, `data/` does not exist. Registration waits for the publication state decision (`publication-state-proposal.md`).
+Status: HUMAN_APPROVED (VERIFIED from the GitHub API) and REGISTERED (`data/`, `review_status: APPROVED`, 2026-12-11T23:13:20Z, `registration-results.json`). Not merged, not deployed. No `publication` field was written.
 
 Labels: VERIFIED, REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED, NOT_MEASURED.
 
@@ -26,7 +26,7 @@ Checks are made by `scripts/approved_content_approval.py` (GET only). The commen
 | `human_review.reviewed_by`, `record.approval.approved_by` | `nobu-13` |
 | `human_review.reviewed_at`, `record.approval.approved_at` | `2026-12-11T22:47:20Z` |
 | `record.approval.approval_ref` | the comment URL above |
-| `record.publication` | not decided: see `publication-state-proposal.md`; no publication time or deployment reference is invented |
+| `record.publication` | not written (contract v2, `contract-change.md`): no merge or deployment has happened |
 
 ## Limits
 

@@ -154,6 +154,17 @@ def test_extra_item_with_the_pr16_approval_is_reported(tree):
     assert ("NOT_IN_APPROVAL_SET", uid + "-copy") in GV.approval_set_problems(tree.root)
 
 
+def test_edit_with_every_marker_digest_recomputed_is_caught_by_the_manifest_check(tree):
+    """publish-check cannot tell a recomputed marker from a reviewed one (the marker is a claim); the manifest check can."""
+    uid = tree.pick("ANALYZED")
+    tree.edit_record(uid, lambda r: r["evidence_references"][0].update(excerpt="changed after approval"))
+    d = tree.detail(uid)
+    tree.edit_marker(uid, lambda m: m.update(reviewed_record_sha256=PC.review_digest(d["record"]),
+                                             approved_review_digest=PC.approved_review_digest(d["record"])))
+    assert codes(tree) == []  # documented limit of publish-check
+    assert ("APPROVED_DIGEST_NOT_IN_MANIFEST", uid) in GV.approval_set_problems(tree.root)
+
+
 def test_approval_comment_evidence_is_consistent():
     c = rj(os.path.join(EVD, "approval-comment.json"))
     assert c["result"] == "CONFIRMED" and all(c["checks"].values())
