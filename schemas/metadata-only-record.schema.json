@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-metadata-only-record-v1",
+  "title": "Agentic Dev Pulse - Metadata-only record v1",
+  "description": "A separate record kind for a version that is listed with facts only. It is never an AI-analyzed record: no summary, changes, claims, technical analysis or AWS impact exist in it, and additionalProperties is false so an analysis field cannot be added. Semantic rules (date and classification consistency, publication hash) are checked by adp.metadata_only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_kind", "package", "update_id", "version", "release_classification", "github_release_exists",
+    "published_date", "commit_sha", "official_source", "analysis_state", "reason_not_analyzable", "review_status", "content_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "adp-metadata-only-record/v1" },
+    "record_kind": { "const": "METADATA_ONLY" },
+    "package": { "type": "string", "minLength": 1 },
+    "update_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+    "version": { "type": "string", "minLength": 1 },
+    "release_classification": { "type": "string", "enum": ["FORMAL_RELEASE", "TAG_ONLY", "PRERELEASE", "DRAFT", "UNKNOWN"] },
+    "github_release_exists": { "type": ["boolean", "null"] },
+    "published_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "value", "source"],
+      "properties": {
+        "state": { "type": "string", "enum": ["CONFIRMED", "UNKNOWN"] },
+        "value": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$" },
+        "source": { "type": "string", "enum": ["RELEASE_METADATA", "CHANGELOG", "UNKNOWN"] }
+      }
+    },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "official_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "url"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "analysis_state": { "const": "NOT_ANALYZED" },
+    "reason_not_analyzable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "detail"],
+      "properties": {
+        "code": { "type": "string", "enum": ["NO_CHANGELOG_FILE", "NO_CHANGELOG_SECTION", "EMPTY_CHANGELOG_SECTION", "NOT_A_FORMAL_VERSION", "NO_COMMIT", "OTHER"] },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    },
+    "review_status": { "type": "string", "enum": ["REVIEW_REQUIRED", "PUBLISHED"] },
+    "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

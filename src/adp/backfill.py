@@ -10,7 +10,8 @@ Tiers (decided only from facts in the snapshot; no importance is guessed):
   METADATA_ONLY  obtainable version whose official information is insufficient (no commit, no CHANGELOG section, or an empty one)
   DETAILED       the CHANGELOG section contains a "breaking" marker, or at least FEATURE_BULLETS_DETAILED bullets under Added/Features
   STANDARD       any other version with a non-empty CHANGELOG section
-A METADATA_ONLY candidate holds facts only (version, commit, date, permalink). No summary is generated for it.
+A METADATA_ONLY candidate holds facts only (version, commit, date, permalink, release classification, reason not analyzable). No summary is generated
+for it, and it is never treated as AI-analyzed (see adp.metadata_only for the record contract and its separate gate rules).
 
 State of one item: PENDING, IN_PROGRESS (being prepared; an interruption leaves it here and it is resumed), PREPARED (work item
 ready, dual analysis not yet accepted), DONE, FAILED, SKIPPED.
@@ -22,6 +23,7 @@ import re
 
 from . import dual as DU
 from . import inventory as INV
+from . import metadata_only as MO
 from .util import canonical_json, iso, parse_iso, read_json, sha256_text, write_json
 
 STATE_SCHEMA = "adp-backfill-state/v1"
@@ -140,6 +142,9 @@ def metadata_candidate(v, item, repo):
             "published_at": v["published_at"], "published_at_source": v["published_at_source"], "classification": v["classification"],
             "release_url": v["release_url"], "permalink": "https://github.com/%s/commit/%s" % (repo, v["commit_sha"]) if v["commit_sha"] else None,
             "tier_reason": item["tier_reason"], "summary": None,
+            # Metadata-only contract (adp.metadata_only): a separate record kind, never an AI-analyzed one. No analysis is generated.
+            "record_kind": "METADATA_ONLY", "release_classification": MO.release_class(v), "analysis_state": "NOT_ANALYZED",
+            "github_release_exists": v["has_release"], "reason_not_analyzable": dict(zip(("code", "detail"), MO.reason_for(v))),
             "publishable": False, "publication_contract_check": "NOT_EXECUTED", "human_approval": "NOT_GRANTED",
             "requires_before_publication": ["publication contract check for METADATA_ONLY entries", "human approval (not set by this tool)"]}
 
