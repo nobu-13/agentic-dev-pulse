@@ -128,9 +128,12 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     return errs
 
 
-def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False):
+def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None):
     """Returns the result dict (also the content of delivery-result.json). Never writes to a remote unless execute is True
-    and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file."""
+    and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file.
+    state_dir (with package): committed run state root. The PR of an update then also carries its persisted state (adp.run_state.delivery_files);
+    an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior."""
+    from . import run_state as RUNS  # lazy: run_state imports dual and input_manifest, which import agentic, which imports this module
     summ, loaded = load_accepted(out_dir)
     res = {"schema_version": RESULT_SCHEMA, "package": summ.get("package"), "generated_at": iso(now),
            "mode": "EXECUTE" if execute else "DRY_RUN", "overall": None, "exit_code": None, "gate_verdict": None,
@@ -168,8 +171,14 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
             raw = remote.read_main_file(SITE_INDEX_PATH)
             main_index = json.loads(raw.decode("utf-8")) if raw is not None else None
             files = build_files(rec, main_index, now)
+            if state_dir:
+                files.update(RUNS.delivery_files(state_dir, package or summ.get("package"), uid, rec["content_sha256"]))
             out = D.deliver(remote, uid, rec["content_sha256"], files, gate, pr_title(rec), pr_body(rec, gate, files),
                             dry_run=not execute, enabled=execute, base_tip=base_tip)
+        except RUNS.RunStateError as e:
+            item.update(state="REFUSED_RECORD", reason_code="STATE_" + e.code)
+            failed = True
+            continue
         except (D.DeliveryError, ValueError) as e:
             code = getattr(e, "code", "BAD_INPUT")
             item.update(state="FAILED_REMOTE", reason_code=code, branch=branch_name(uid, rec["content_sha256"]),

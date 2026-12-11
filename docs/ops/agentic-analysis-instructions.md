@@ -283,3 +283,14 @@ Your working directory is the only place you read from (besides the commands nam
 5. **RECORD and continue** if you listed a directory outside your own, wrote a scratch file elsewhere, or ran a wider search without reading another role's content or a credential. Say so in your final reply.
 6. End the final reply with `DEVIATIONS:` and either `none known` or one line per deviation (what you did, whether you read content outside your directory, what you saw). Report only what you did or saw. Do not claim more than you know.
 7. The operator copies the `DEVIATIONS:` lines into the run notes (REPORTED, not platform-verified). A missing line or an unreported deviation cannot be detected by the tooling. Reports of leakage state only what was verified: an agent that says it read nothing outside its directory is REPORTED, not VERIFIED.
+
+## Q. Reproducible Input Manifest and run state (scheduled operation, additive)
+
+This section adds to sections I to P. It changes no rule above.
+
+1. **Your input is fixed by a manifest.** The bundle you read was built from a Reproducible Input Manifest (`adp-input-manifest/v1`) or is rebuilt from it (`manifest-rebuild`). It is the only input of the update. Do not fetch a newer CHANGELOG or release text to "improve" the analysis. The pinned commit and the bundle hash do not change during a run or between runs.
+2. **Your output is persisted and never rewritten.** After your run is registered, the operator stores your output under `evidence/runs/<package>/<update_id>/<content8>/`. A stored output is final: a later run does not run your role again for that update and cannot replace the file (a different byte sequence is refused). If your output needs a change, only the revision rule of section J applies, before the Integration input exists.
+3. **No state outside your directory.** You may not rely on files of an earlier run, a temp directory or another role. A resumed run gives you a freshly rebuilt bundle and nothing else.
+4. **Nothing new, no analysis.** If the plan shows no new or changed update (published content hash equal, open PR, deferred, or a complete committed state), no role is started. Never start an analysis for an update that was not handed to you.
+5. **No approval.** Persisted records stay `REVIEW_REQUIRED` with no `human_review` marker. State files say `human_approved: false`. Never write an approval, a review digest or a hash yourself: the code computes them.
+6. The Integration agent reads only the persisted or freshly registered A and B outputs bound to the same manifest. If the SC10 or checklist text changed since the stored outputs, a new Integration run is needed (the manifest binding fails closed).

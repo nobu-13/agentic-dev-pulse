@@ -24,6 +24,7 @@ from . import pinning as PIN
 from . import pipeline as PL
 from . import publish_check as PC
 from . import remote_state as RS
+from . import run_state as RUNS
 from . import scheduled as SC
 from .package import load_package
 from .registry import Registry
@@ -182,6 +183,7 @@ def main(argv=None):
     dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
     dl.add_argument("--expect-dual", action="store_true", help="the run directory must come from dual-ingest: a record without verified dual evidence is refused")
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
+    dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
     vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
                         "commits (line number, line hash, quote, blob); writes a report, changes nothing")
@@ -221,7 +223,32 @@ def main(argv=None):
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     sc.add_argument("--repo", required=True)
     sc.add_argument("--origin-url", default=None, help="output of `git remote get-url origin`")
+    rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
+    rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
+    rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rd.add_argument("--bundle-dir", default=None, help="the --out directory of analyze-prepare: stored manifest hashes are compared with the bundles built now")
+    rd.add_argument("--open-pr-branch", action="append", default=None, help="open PR branch name (repeatable, read only)")
+    rd.add_argument("--out", default=None, help="write run-decision.json here")
+    rp = sub.add_parser("run-state-persist", help="Scheduled Task: copy the manifest, outputs, record and gate result of one update into the committed run state (never overwrites different bytes)")
+    rp.add_argument("--package", required=True)
+    rp.add_argument("--update-id", required=True)
+    rp.add_argument("--plan", required=True, help="plan.json: the candidate content hash of the update names the state directory")
+    rp.add_argument("--out", required=True, help="the dual run --out directory")
+    rp.add_argument("--manifest-dir", default=None, help="directory of <update_id>.input-manifest.json")
+    rp.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rr = sub.add_parser("run-state-restore", help="Scheduled Task resume: rebuild the dual run directory from the committed state (bundle from manifest-rebuild first); registers the stored outputs, calls no model")
+    for x in (rr,):
+        x.add_argument("--package", required=True)
+        x.add_argument("--update-id", required=True)
+        x.add_argument("--plan", required=True)
+        x.add_argument("--out", required=True, help="the dual run --out directory holding analysis-input/<update_id>.json from manifest-rebuild")
+        x.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rv = sub.add_parser("run-state-verify", help="Scheduled Task: offline check of every persisted run state under --state-root")
+    rv.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rv.add_argument("--package", default=None)
     a = ap.parse_args(argv)
+    if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
+        return _run_state(a)
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_target_file(a.definition, a.repo, a.origin_url)
@@ -362,7 +389,7 @@ def _deliver(a, now):
     remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {})
     try:
         base_tip = remote.main_tip()
-        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual)
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package)
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
@@ -373,6 +400,56 @@ def _deliver(a, now):
             r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")))
     print("package=%s mode=%s delivery=%s gate=%s results=%d" % (a.package, res["mode"], res["overall"], res["gate_verdict"], len(res["results"])))
     return res["exit_code"]
+
+
+def _run_state(a):
+    """Exit 0: decision written or state consistent. Exit 1: a candidate is STOPPED (corrupt or stale state) or a state problem was found. Exit 2: could not start."""
+    try:
+        if a.cmd == "run-state-decide":
+            plan = read_json(a.plan)
+            bundles = {}
+            if a.bundle_dir:
+                for c in plan.get("candidates", []):
+                    bp = os.path.join(a.bundle_dir, "analysis-input", c["update_id"] + ".json")
+                    if os.path.isfile(bp):
+                        bundles[c["update_id"]] = AG.input_sha256(read_json(bp))
+            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or ())
+            if a.out:
+                write_json(a.out, res)
+            print("run-state package=%s outcome=%s counts=%s" % (res["package"], res["outcome"], json.dumps(res["counts"], sort_keys=True)))
+            return 1 if res["stopped"] else 0
+        if a.cmd == "run-state-restore":
+            cand = next((c for c in read_json(a.plan).get("candidates", []) if c["update_id"] == a.update_id), None)
+            if cand is None:
+                print("run-state-restore: %s is not in the plan" % a.update_id, file=sys.stderr)
+                return 2
+            na = RUNS.restore(a.state_root, a.package, a.update_id, cand["content_sha256"], a.out, utc_now())
+            print("run-state-restore update_id=%s next=%s" % (a.update_id, ",".join(na) or "NONE"))
+            return 0
+        if a.cmd == "run-state-persist":
+            plan = read_json(a.plan)
+            cand = next((c for c in plan.get("candidates", []) if c["update_id"] == a.update_id), None)
+            if cand is None:
+                print("run-state-persist: %s is not in the plan" % a.update_id, file=sys.stderr)
+                return 2
+            files = RUNS.files_from_dual_out(a.out, a.manifest_dir, a.update_id)
+            dm = DU.load_manifest(a.out) if os.path.isfile(os.path.join(a.out, DU.MANIFEST_FILE)) else None
+            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm)
+            print("run-state-persist update_id=%s stage=%s next=%s" % (a.update_id, st["stage"], ",".join(st["next_actions"]) or "NONE"))
+            return 0
+        bad = 0
+        base = os.path.join(a.state_root, a.package) if a.package else a.state_root
+        for root, dirs, files in os.walk(base):
+            dirs.sort()
+            if RUNS.STATE_FILE in files:
+                probs = RUNS.verify_item(root)
+                print("run-state-verify %s %s" % (os.path.relpath(root, a.state_root), "OK" if not probs else "FAILED " + ",".join(probs[:3])))
+                bad += bool(probs)
+        print("run-state-verify %s" % ("FAILED (%d item(s))" % bad if bad else "PASSED"))
+        return 1 if bad else 0
+    except (RUNS.RunStateError, OSError, ValueError, KeyError) as e:
+        print("%s failed: %s" % (a.cmd, str(e)[:160]), file=sys.stderr)
+        return 2
 
 
 def _analysis_size(a):

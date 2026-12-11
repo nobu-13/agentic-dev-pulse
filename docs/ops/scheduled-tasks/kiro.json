@@ -53,7 +53,7 @@
     },
     {
       "id": "remote_state",
-      "action": "Published data and remote state: run `git fetch origin`. Published records are under data/. The plan command reads open PRs and orphan branches (read only)."
+      "action": "Published data and remote state: run `git fetch origin`. Published records are under data/. The plan command reads open PRs and orphan branches (read only). The committed run state under `evidence/runs/` is part of the fresh clone; check it offline with `PYTHONPATH=src python3 -m adp.cli run-state-verify --state-root evidence/runs --package kiro` (a failure stops the run with FAILED_VALIDATION)."
     },
     {
       "id": "collect",
@@ -67,7 +67,7 @@
     {
       "id": "detect",
       "flow_step": 2,
-      "action": "Detect new or changed updates: read <work>/plan/plan-summary.json.\n   - outcome NO_UPDATES: write steps 16 and 17, then END. Do not run steps 7 to 15. Do not run Agent A, Agent B or the Integration Agent. Do not analyze anything.\n   - outcome COLLECTION_FAILED (also partial or not enabled): stop with COLLECTION_FAILED, open a failure Issue with adp.oplog.render_failure_issue, write steps 16 and 17, END. Never treat a REQUIRED source failure as NO_UPDATES. Do not retry HTTP 403 or 429.\n   - outcome UPDATES: continue.",
+      "action": "Detect new or changed updates: read <work>/plan/plan-summary.json.\n   - outcome NO_UPDATES: write steps 16 and 17, then END. Do not run steps 7 to 15. Do not run Agent A, Agent B or the Integration Agent. Do not analyze anything.\n   - outcome COLLECTION_FAILED (also partial or not enabled): stop with COLLECTION_FAILED, open a failure Issue with adp.oplog.render_failure_issue, write steps 16 and 17, END. Never treat a REQUIRED source failure as NO_UPDATES. Do not retry HTTP 403 or 429.\n   - outcome UPDATES: run `PYTHONPATH=src python3 -m adp.cli run-state-decide --plan <work>/plan/plan.json --state-root evidence/runs --out <work>/run-decision.json` (add `--open-pr-branch <branch>` for each open PR branch you read with `gh api` REST GET). It compares every candidate with the published data (content hash), open PRs, orphan branches and the committed run state. Outcome NO_AI_ANALYSIS (nothing new or changed, or every candidate is published, has an open PR or branch, is deferred or is already complete in committed state): write steps 16 and 17, then END. Do not run steps 7 to 13 and do not run Agent A, Agent B or the Integration Agent. Outcome STOPPED (exit 1: a committed state is corrupt or stale): stop with FAILED_VALIDATION, failure Issue, steps 16 and 17, END, and never analyze that update again. Outcome AI_ANALYSIS_NEEDED: continue with the ids in `analyze_or_resume` only.",
       "failure_codes": [
         "COLLECTION_FAILED"
       ]
@@ -75,7 +75,7 @@
     {
       "id": "analyze_prepare",
       "flow_step": 3,
-      "action": "Analysis Input Bundle: `PYTHONPATH=src python3 -m adp.cli analyze-prepare --package kiro --out <work>/agentic --latest-stable 3 --data-dir data --repo <owner/name>` (same `--repo` as step 5, so open PRs and orphan branches are skipped), then `PYTHONPATH=src python3 -m adp.cli dual-prepare --out <work>/agentic`. dual-prepare writes dual-run-manifest.json with one run id per role.\n   If analyze-prepare exits 2 with `remote published state unreadable`, stop with FAILED_REMOTE_STATE exactly as in step 5: failure Issue, steps 16 and 17, END. Never continue with the local data/ directory alone.\n   Session cap: at most 3 updates per run. The rest stay PENDING and are only reported. Never analyze the whole history and never re-analyze a published update. Backfill needs a human decision.\n   Delegation check: before starting any role, confirm that you can start a separate sub-agent run for each of Agent A, Agent B and the Integration Agent. If you cannot, stop now with FAILED_SUBAGENT_UNAVAILABLE: failure Issue, steps 16 and 17, END. Nothing is analyzed, no record exists, nothing is delivered.",
+      "action": "Analysis Input Bundle: `PYTHONPATH=src python3 -m adp.cli analyze-prepare --package kiro --out <work>/agentic --latest-stable 3 --data-dir data --repo <owner/name>` (same `--repo` as step 5, so open PRs and orphan branches are skipped), then `PYTHONPATH=src python3 -m adp.cli dual-prepare --out <work>/agentic`. dual-prepare writes dual-run-manifest.json with one run id per role.\n   If analyze-prepare exits 2 with `remote published state unreadable`, stop with FAILED_REMOTE_STATE exactly as in step 5: failure Issue, steps 16 and 17, END. Never continue with the local data/ directory alone.\n   Session cap: at most 3 updates per run. The rest stay PENDING and are only reported. Never analyze the whole history and never re-analyze a published update. Backfill needs a human decision.\n   Items of `run-decision.json` with action ANALYZE continue here. For each, build the manifest right after dual-prepare: `PYTHONPATH=src python3 -m adp.cli manifest-build --bundle <work>/agentic/analysis-input/<update_id>.json --out <work>/manifests/<update_id>.input-manifest.json`, then checkpoint it: `PYTHONPATH=src python3 -m adp.cli run-state-persist --package kiro --update-id <update_id> --plan <work>/plan/plan.json --out <work>/agentic --manifest-dir <work>/manifests --state-root evidence/runs`. Items with action RESUME are never prepared from scratch: run `analyze-prepare --select <update_id>` into `<work>/resume/<update_id>`, replace its analysis-input/<update_id>.json with the output of `PYTHONPATH=src python3 -m adp.cli manifest-rebuild --manifest evidence/runs/kiro/<update_id>/<content8>/input-manifest.json --out <bundle path>` (a mismatch is FAILED_VALIDATION), run `PYTHONPATH=src python3 -m adp.cli run-state-restore --package kiro --update-id <update_id> --plan <work>/plan/plan.json --out <work>/resume/<update_id> --state-root evidence/runs`, then run only the roles named in its `next_actions`, in that directory.\n   Delegation check: before starting any role, confirm that you can start a separate sub-agent run for each of Agent A, Agent B and the Integration Agent. If you cannot, stop now with FAILED_SUBAGENT_UNAVAILABLE: failure Issue, steps 16 and 17, END. Nothing is analyzed, no record exists, nothing is delivered.",
       "failure_codes": [
         "FAILED_REMOTE_STATE",
         "FAILED_SUBAGENT_UNAVAILABLE"
@@ -85,7 +85,7 @@
     {
       "id": "agent_a",
       "flow_step": 4,
-      "action": "Agent A: start a separate sub-agent run with the AGENT PROMPT below (ROLE=A, OUTDIR=analysis-output-a, RUN_ID=runs.A.run_id from dual-run-manifest.json). It writes <work>/agentic/analysis-output-a/<update_id>.json for every selected update. Validator first: you require its final answer to say that it ran the validator check (below) with no error for every file, and you run the check again yourself. Then `PYTHONPATH=src python3 -m adp.cli dual-register-run --out <work>/agentic --role A --status COMPLETED --session-ref <platform run or session id if shown, else a label such as scheduled-<run id>-a>`. Never register a run before its check passed. If the sub-agent fails or cannot fix a check error, register `--status FAILED --failure \"<short reason without source text>\"` and stop with FAILED_AGENT_A. A single-agent result is never used.",
+      "action": "Agent A: start a separate sub-agent run with the AGENT PROMPT below (ROLE=A, OUTDIR=analysis-output-a, RUN_ID=runs.A.run_id from dual-run-manifest.json). It writes <work>/agentic/analysis-output-a/<update_id>.json for every selected update. Validator first: you require its final answer to say that it ran the validator check (below) with no error for every file, and you run the check again yourself. Then `PYTHONPATH=src python3 -m adp.cli dual-register-run --out <work>/agentic --role A --status COMPLETED --session-ref <platform run or session id if shown, else a label such as scheduled-<run id>-a>`. Never register a run before its check passed. After registering, checkpoint it with `run-state-persist` (arguments as in step 7). If the sub-agent fails or cannot fix a check error, register `--status FAILED --failure \"<short reason without source text>\"` and stop with FAILED_AGENT_A. A single-agent result is never used.",
       "failure_codes": [
         "FAILED_AGENT_A"
       ]
@@ -93,7 +93,7 @@
     {
       "id": "agent_b",
       "flow_step": 5,
-      "action": "Agent B: the same as step 8 with ROLE=B, OUTDIR=analysis-output-b, RUN_ID=runs.B.run_id, as a different sub-agent run that gets neither the output of A nor any text about A. Failure: FAILED_AGENT_B.\n   The validator check, run on every output of a role before it is registered (exit 0 and no printed line mean it passed):\n   `PYTHONPATH=src python3 -c \"import json,sys; from adp import agentic as AG; b=json.load(open(sys.argv[1])); o=json.load(open(sys.argv[2])); e=AG.validate_analysis_output(o,b); print('\\n'.join(e)); sys.exit(1 if e else 0)\" <work>/agentic/analysis-input/<update_id>.json <work>/agentic/<OUTDIR>/<update_id>.json`",
+      "action": "Agent B: the same as step 8 with ROLE=B, OUTDIR=analysis-output-b, RUN_ID=runs.B.run_id, as a different sub-agent run that gets neither the output of A nor any text about A. Failure: FAILED_AGENT_B. Checkpoint it with `run-state-persist` after registering.\n   The validator check, run on every output of a role before it is registered (exit 0 and no printed line mean it passed):\n   `PYTHONPATH=src python3 -c \"import json,sys; from adp import agentic as AG; b=json.load(open(sys.argv[1])); o=json.load(open(sys.argv[2])); e=AG.validate_analysis_output(o,b); print('\\n'.join(e)); sys.exit(1 if e else 0)\" <work>/agentic/analysis-input/<update_id>.json <work>/agentic/<OUTDIR>/<update_id>.json`",
       "failure_codes": [
         "FAILED_AGENT_B"
       ]
@@ -109,7 +109,7 @@
     {
       "id": "integration",
       "flow_step": 7,
-      "action": "Integration Agent: start a separate sub-agent run with the INTEGRATION PROMPT below (RUN_ID=runs.INTEGRATION.run_id). It reads integration-input/<update_id>.json and writes <work>/agentic/integration-output/<update_id>.json. Then `PYTHONPATH=src python3 -m adp.cli dual-register-run --out <work>/agentic --role INTEGRATION --status COMPLETED --session-ref <id or label>`. Failure: register FAILED and stop with FAILED_INTEGRATION.",
+      "action": "Integration Agent: start a separate sub-agent run with the INTEGRATION PROMPT below (RUN_ID=runs.INTEGRATION.run_id). It reads integration-input/<update_id>.json and writes <work>/agentic/integration-output/<update_id>.json. Then `PYTHONPATH=src python3 -m adp.cli dual-register-run --out <work>/agentic --role INTEGRATION --status COMPLETED --session-ref <id or label>`. Failure: register FAILED and stop with FAILED_INTEGRATION. On success bind the manifest to the run: `PYTHONPATH=src python3 -m adp.cli manifest-bind --manifest <work>/manifests/<update_id>.input-manifest.json --dual-out <work>/agentic`, then checkpoint with `run-state-persist`.",
       "failure_codes": [
         "FAILED_INTEGRATION"
       ]
@@ -117,7 +117,7 @@
     {
       "id": "dual_ingest",
       "flow_step": 8,
-      "action": "Deterministic validation: `PYTHONPATH=src python3 -m adp.cli dual-ingest --package kiro --out <work>/agentic --repo <owner/name>`. It verifies A, B and the integration, validates the final analysis and builds the record. Exit 1 (an update refused) or a MISSING_OUTPUT or REJECTED result is a failure: stop with FAILED_VALIDATION, do not fall back to templates, do not deliver the refused update, open a failure Issue. Exit 2 because the remote state cannot be read (as in step 5): FAILED_REMOTE_STATE. The program checks structure, grounding and hashes. It does not check that the roles were separate runs, that the models differ, that the comparison is right or that a FACT is true.",
+      "action": "Deterministic validation: `PYTHONPATH=src python3 -m adp.cli dual-ingest --package kiro --out <work>/agentic --repo <owner/name> --input-manifest-dir <work>/manifests`. It verifies A, B and the integration, validates the final analysis and builds the record. Exit 1 (an update refused) or a MISSING_OUTPUT or REJECTED result is a failure: stop with FAILED_VALIDATION, do not fall back to templates, do not deliver the refused update, open a failure Issue. Exit 2 because the remote state cannot be read (as in step 5): FAILED_REMOTE_STATE. The manifest of every update must verify and be bound to the outputs. After success run `run-state-persist` for every accepted update (record, gate result and review digest join the state). The program checks structure, grounding and hashes. It does not check that the roles were separate runs, that the models differ, that the comparison is right or that a FACT is true.",
       "failure_codes": [
         "FAILED_VALIDATION",
         "FAILED_REMOTE_STATE"
@@ -134,7 +134,7 @@
     {
       "id": "delivery",
       "flow_step": 10,
-      "action": "Delivery: one PR per accepted update_id, only through `adp.cli deliver` (never write branches or PRs yourself). DELIVERY_MODE is DRY_RUN unless a human changed this line to EXECUTE after approval.\n   Dry run (the default): `PYTHONPATH=src python3 -m adp.cli deliver --package kiro --out <work>/agentic --repo <owner/name> --expect-dual`. It checks main, branches and PRs read only and writes nothing.\n   Only with DELIVERY_MODE EXECUTE: `ADP_ENABLE_REMOTE_WRITES=1 PYTHONPATH=src python3 -m adp.cli deliver --package kiro --out <work>/agentic --repo <owner/name> --expect-dual --execute`. The PR holds the record, the site-data detail and the merged site-data index as an unreviewed draft. A human adds the review marker in the PR.\n   Read <work>/agentic/delivery-result.json (also one line per update on stdout). Exit 0: report each state. Exit 1: FAILED_DELIVERY (failure Issue with adp.oplog.render_failure_issue, list the branch names where branch_may_exist is true, no retry, no branch deletion). Exit 2 with the remote-state message of step 5: FAILED_REMOTE_STATE. Any other exit 2: FAILED_DELIVERY.\n   Per-update states: DRY_RUN_OK (dry run only, nothing created), DELIVERED (PR created and read back), STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS, STOPPED_PR_EXISTS, STOPPED_BASE_MOVED (all four: report PENDING, create nothing, a human or the next run decides), REFUSED_GATE, REFUSED_INPUT, REFUSED_RECORD, FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED, FAILED_REMOTE, NOT_ATTEMPTED (failures: stop, report, never merge or approve).",
+      "action": "Delivery: one PR per accepted update_id, only through `adp.cli deliver` (never write branches or PRs yourself). DELIVERY_MODE is DRY_RUN unless a human changed this line to EXECUTE after approval.\n   Dry run (the default): `PYTHONPATH=src python3 -m adp.cli deliver --package kiro --out <work>/agentic --repo <owner/name> --expect-dual --state-dir evidence/runs`. It checks main, branches and PRs read only and writes nothing.\n   Only with DELIVERY_MODE EXECUTE: `ADP_ENABLE_REMOTE_WRITES=1 PYTHONPATH=src python3 -m adp.cli deliver --package kiro --out <work>/agentic --repo <owner/name> --expect-dual --state-dir evidence/runs --execute`. The PR holds the record, the site-data detail, the merged site-data index and the persisted run state of the update (manifest, outputs, gate result, review digest, state) as an unreviewed draft. A human adds the review marker in the PR.\n   Read <work>/agentic/delivery-result.json (also one line per update on stdout). Exit 0: report each state. Exit 1: FAILED_DELIVERY (failure Issue with adp.oplog.render_failure_issue, list the branch names where branch_may_exist is true, no retry, no branch deletion). Exit 2 with the remote-state message of step 5: FAILED_REMOTE_STATE. Any other exit 2: FAILED_DELIVERY.\n   Per-update states: DRY_RUN_OK (dry run only, nothing created), DELIVERED (PR created and read back), STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS, STOPPED_PR_EXISTS, STOPPED_BASE_MOVED (all four: report PENDING, create nothing, a human or the next run decides), REFUSED_GATE, REFUSED_INPUT, REFUSED_RECORD, FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED, FAILED_REMOTE, NOT_ATTEMPTED (failures: stop, report, never merge or approve).",
       "failure_codes": [
         "FAILED_DELIVERY",
         "FAILED_REMOTE_STATE"
@@ -277,5 +277,19 @@
       "session_cap": 3,
       "basis": "Kept. docs/design/phase-1/dual-agent/wp5-comparison.md section 6: about 34 minutes and 5 agent invocations for 2 updates, Kiro credits NOT_MEASURED, no quality gain confirmed. Each role handles all selected updates in one run. Re-evaluate after one real Scheduled Task run that reports credits and time."
     }
+  },
+  "run_state": {
+    "schema_version": "adp-run-state/v1",
+    "state_root": "evidence/runs",
+    "decision_command": "adp.cli run-state-decide",
+    "no_ai_outcome": "NO_AI_ANALYSIS",
+    "rules": [
+      "no temp workspace of an earlier run is used",
+      "persisted files are never rewritten",
+      "a published, open-PR or complete update is never analyzed again",
+      "a corrupt or stale state stops the update (FAILED_VALIDATION)",
+      "checkpoints are committed by a human through a reviewed PR after a failure; complete runs travel in the delivery PR (--state-dir)"
+    ],
+    "doc": "docs/ops/scheduled-run-state.md"
   }
 }

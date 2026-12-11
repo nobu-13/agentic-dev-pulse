@@ -130,3 +130,7 @@ Package-specific data lives in `sources.json`, `packages/<id>/` and `docs/ops/sc
 4. Add `docs/ops/scheduled-tasks/<id>.json` as `NOT_REGISTERED`, copied from an existing definition; update `scheduled-check` expectations only if the tracker repository changes.
 5. Add tests for the package; run `python3 -m pytest -q`. Check that the analysis contract (`aws_developer_impact`, AWS wording) fits the new package's audience.
 6. State in the PR what the package does not cover. Human review, then separately: enable sources (reviewed PR), Ruleset recheck, register the task.
+
+## Reproducible Input Manifest and run state (WP8)
+
+Every run starts from a fresh clone, so nothing in a temp directory of an earlier run is used. Step 6 runs `adp.cli run-state-decide`: with nothing new or changed (published content hash, open PR or orphan branch, deferred, or complete committed state) the outcome is NO_AI_ANALYSIS and no role starts. A new update gets a Reproducible Input Manifest right after `dual-prepare` and a checkpoint after each registered role (`run-state-persist`). A resumed update is rebuilt from its manifest (`manifest-rebuild`, `run-state-restore`) and runs only the roles still missing. `dual-ingest` runs with `--input-manifest-dir`. `deliver --state-dir evidence/runs` puts the persisted state into the delivery PR. No failure code was added: a corrupt or stale state stops with `FAILED_VALIDATION`. Nothing here registers a Scheduled Task. See `docs/ops/scheduled-run-state.md`.
