@@ -96,6 +96,10 @@ def approve_in_memory(doc, who=SYNTH):
                     s[p] = dict(s[p], state="GRANTED", basis=s[p]["basis"] + ["HUMAN_DECISION"])
             for c in s["conditions"]:
                 c["satisfied"] = True
+            if "final_eligibility" in s:  # synthetic stand-in for the human review record the registry requires once a source is enabled
+                s["final_eligibility"] = dict(s["final_eligibility"], proposal_status="HUMAN_REVIEWED", approval={
+                    "date": "2026-12-11", "approver_role": "synthetic", "channel": "CHAT_APPROVAL", "github_verified": False,
+                    "scope": "SOURCE_USE_POLICY_ONLY", "items": ["synthetic"]})
     return d
 
 

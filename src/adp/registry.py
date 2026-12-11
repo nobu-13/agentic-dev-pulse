@@ -46,6 +46,10 @@ def validate_registry(doc, now=None):
                 errs.append(("EMAIL_IN_EVIDENCE", "%s.%s" % (sid, p)))
             if s[p]["state"] == "GRANTED" and (not s[p]["basis"] or s[p]["basis"] == ["NONE"]):
                 errs.append(("GRANTED_WITHOUT_BASIS", "%s.%s" % (sid, p)))
+            # Finding no restriction is not a grant. Enforced for entries that carry a final_eligibility record; older entries keep
+            # their stored record (they are disabled and are re-evaluated before any use).
+            if "final_eligibility" in s and s[p]["state"] == "GRANTED" and s[p]["basis"] and set(s[p]["basis"]) == {"NO_RESTRICTION_FOUND"}:
+                errs.append(("GRANTED_ON_NO_RESTRICTION_ONLY", "%s.%s" % (sid, p)))
         if s["eligibility_status"] != "ELIGIBLE" and s["enabled"]:
             errs.append(("ENABLED_NOT_ELIGIBLE", sid))
         if s["enabled"]:
@@ -58,6 +62,18 @@ def validate_registry(doc, now=None):
                 errs.append(("ENABLED_UNVERIFIED", sid))
             if not s["enabled_by"] or not s["enabled_at"]:
                 errs.append(("ENABLED_WITHOUT_HUMAN_RECORD", sid))
+        fe = s.get("final_eligibility")
+        if fe is not None:
+            if s["enabled"] and fe["proposal_status"] != "HUMAN_REVIEWED":
+                errs.append(("FINAL_ELIGIBILITY_UNREVIEWED_ENABLED", sid))
+            if s["enabled"] and "approval" not in fe:
+                errs.append(("ENABLED_WITHOUT_APPROVAL_RECORD", sid))
+            paths = fe.get("use_scope_paths")
+            if paths is not None:  # every contents endpoint must lie inside the declared exact paths
+                for e in s["endpoints"]:
+                    m = re.match(r"^repos/[^/]+/[^/]+/contents/(.+)$", e.split("?", 1)[0])
+                    if m and m.group(1) not in paths:
+                        errs.append(("ENDPOINT_OUTSIDE_USE_SCOPE", "%s: %s" % (sid, e)))
         if s["method"] != "MANUAL" and not s["endpoints"]:
             errs.append(("NO_ENDPOINTS", sid))
     return errs

@@ -18,6 +18,7 @@ def base_source():
     global _BASE
     if _BASE is None:
         _BASE = copy.deepcopy(Registry.load().get("aidlc-tags"))
+        _BASE.pop("final_eligibility", None)  # synthetic sources carry no real use scope or approval record
     return copy.deepcopy(_BASE)
 
 
@@ -63,9 +64,11 @@ def releases_resp(*items):
                   for t, pre, dr in items])
 
 
-def file_resp(path, text):
-    return jresp({"path": path, "html_url": "https://github.com/example-org/example-repo/blob/main/" + path,
-                  "content": base64.b64encode(text.encode()).decode()})
+def file_resp(path, text, sha=None):
+    """GitHub contents API shape. `sha` defaults to the correct git blob SHA of `text` (the client verifies it)."""
+    from adp.pinning import git_blob_sha
+    return jresp({"path": path, "html_url": "https://github.com/example-org/example-repo/blob/main/" + path, "encoding": "base64",
+                  "sha": sha or git_blob_sha(text.encode()), "content": base64.b64encode(text.encode()).decode()})
 
 
 def make_record(uid="syn-release-v1-0-0", package="syn", text_hash=None, source_id="syn-tags", **over):

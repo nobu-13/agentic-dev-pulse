@@ -213,3 +213,148 @@ def test_remote_state_single_reads_are_paced():
     RS._get_json(c, TAGS, "a")
     RS._get_json(c, TAGS, "b")
     assert clk.slept == [1.0]
+
+
+# ---------------------------------------------------------------- source registry activation WP3: API-only path, scope, 403/429, spacing
+import base64  # noqa: E402
+
+from adp import pinning as PIN  # noqa: E402
+from adp.util import iso  # noqa: E402
+from adp_helpers import FakeClient, file_resp  # noqa: E402
+
+FILE_EP = "repos/awslabs/aidlc-workflows/contents/CHANGELOG.md"
+COMMIT = "c" * 40
+
+
+def real_files():
+    return Registry.load().get("aidlc-git-files")
+
+
+def test_no_raw_githubusercontent_path_remains_in_runtime_fetch_code():
+    for p in (ROOT / "src" / "adp").glob("*.py"):
+        assert "raw.githubusercontent.com" not in p.read_text(encoding="utf-8"), p.name
+    assert INV.ALLOWED_HOSTS == ("api.github.com",)
+
+
+def test_scope_allows_only_changelog_at_a_full_commit_through_contents_api():
+    client = FakeClient({FILE_EP: file_resp("CHANGELOG.md", "# c\n\n## [1.0.0]\n- x\n")})
+    pf = PIN.fetch_pinned_file(client, real_files(), "awslabs/aidlc-workflows", "CHANGELOG.md", COMMIT)
+    assert client.calls == [FILE_EP + "?ref=" + COMMIT] and pf.commit_sha == COMMIT
+
+
+@pytest.mark.parametrize("path", ["README.md", "docs/guide.md", "core/scopes/aidlc-infra.md", "LICENSE", "sub/CHANGELOG.md"])
+def test_out_of_scope_path_is_rejected_before_any_request_even_with_package_prefixes_and_supplements(path):
+    client = FakeClient({})
+    with pytest.raises(PIN.PinError):
+        PIN.fetch_pinned_file(client, real_files(), "awslabs/aidlc-workflows", path, COMMIT, ["docs/", "core/"],
+                              ["core/scopes/aidlc-infra.md", "README.md", "sub/CHANGELOG.md"])
+    assert client.calls == []
+
+
+def test_unpinned_ref_is_rejected():
+    for bad in ("main", "abc123", "", None):
+        with pytest.raises(PIN.PinError):
+            PIN.fetch_pinned_file(FakeClient({}), real_files(), "awslabs/aidlc-workflows", "CHANGELOG.md", bad)
+
+
+def test_blob_sha_mismatch_or_missing_sha_fails_closed():
+    for sha_resp in (file_resp("CHANGELOG.md", "text\n", sha="0" * 40),):
+        with pytest.raises(PIN.PinError):
+            PIN.fetch_pinned_file(FakeClient({FILE_EP: sha_resp}), real_files(), "awslabs/aidlc-workflows", "CHANGELOG.md", COMMIT)
+    body = json.loads(file_resp("CHANGELOG.md", "text\n").body)
+    del body["sha"]
+    with pytest.raises(PIN.PinError):
+        PIN.fetch_pinned_file(FakeClient({FILE_EP: A.Response(200, json.dumps(body).encode())}), real_files(), "awslabs/aidlc-workflows", "CHANGELOG.md", COMMIT)
+
+
+def test_no_readme_endpoint_is_registered_or_collected():
+    assert real_files()["endpoints"] == [FILE_EP]
+    client = FakeClient({FILE_EP: file_resp("CHANGELOG.md", "x\n")})
+    A.GitHubAdapter(client).fetch(real_files())
+    assert client.calls == [FILE_EP] and not any("README" in c for c in client.calls)
+
+
+def test_unlisted_or_disabled_source_cannot_be_collected():
+    reg = Registry.load()
+    from adp import registry as R
+    assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")
+    with pytest.raises(KeyError):
+        reg.get("aidlc-readme")
+    guard = A.EndpointGuard(FakeClient({}), real_files())
+    with pytest.raises(A.AdapterError) as e:
+        guard.get("repos/awslabs/aidlc-workflows/contents/README.md?ref=" + COMMIT)
+    assert e.value.message_code == "ENDPOINT_NOT_IN_REGISTRY"
+
+
+def test_release_meta_extracts_only_metadata_fields_and_never_the_body():
+    s = Registry.load().get("aidlc-release-meta")
+    item = {"tag_name": "v1.0.0", "name": "n", "published_at": "2026-12-01T00:00:00Z", "prerelease": False, "draft": False,
+            "html_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.0", "body": BODY, "author": {"login": "someone"},
+            "assets": [{"name": "a"}]}
+    res = A.GitHubAdapter(FakeClient({s["endpoints"][0]: A.Response(200, json.dumps([item]).encode())})).fetch(s)
+    dumped = json.dumps([c.__dict__ for c in res.candidates], default=str)
+    assert BODY not in dumped and "someone" not in dumped and "assets" not in dumped
+
+
+@pytest.mark.parametrize("status,headers,expect_source", [(403, {"Retry-After": "90"}, "retry-after"), (429, {"X-RateLimit-Reset": "5000"}, "x-ratelimit-reset")])
+def test_guard_stops_at_403_429_records_resume_and_makes_no_further_request(status, headers, expect_source):
+    s = real_files()
+
+    class C403(FakeClient):
+        def get(self, endpoint):
+            self.calls.append(endpoint)
+            return A.Response(status, b"", headers)
+    c = C403({})
+    g = A.EndpointGuard(c, s)
+    with pytest.raises(A.AdapterError) as e:
+        g.get(FILE_EP + "?ref=" + COMMIT)
+    assert e.value.kind == "ACCESS_RESTRICTED" and e.value.resume["source"] == expect_source and e.value.resume["status"] == status
+    with pytest.raises(A.AdapterError) as e2:
+        g.get(FILE_EP + "?ref=" + COMMIT)
+    assert e2.value.message_code == "STOPPED_AFTER_HTTP_%d" % status and len(c.calls) == 1
+
+
+def test_resume_info_prefers_retry_after_then_reset_and_never_guesses():
+    assert A.resume_info({"retry-after": "30"}, 1000) == {"resume_at_epoch": 1030, "source": "retry-after"}
+    assert A.resume_info({"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}, 1000)["resume_at_epoch"] == 1445412480
+    assert A.resume_info({"x-ratelimit-reset": "2000"}, 1000) == {"resume_at_epoch": 2000, "source": "x-ratelimit-reset"}
+    assert A.resume_info({"retry-after": "30", "x-ratelimit-reset": "2000"}, 1000)["source"] == "retry-after"
+    assert A.resume_info({"retry-after": "soon"}, 1000) == {"resume_at_epoch": None, "source": "UNKNOWN"}
+    assert A.resume_info({}, 1000) == {"resume_at_epoch": None, "source": "UNKNOWN"}
+
+
+def test_collection_with_a_403_is_failed_never_no_updates_and_exposes_resume():
+    clk = Clock()
+    rate = b"HTTP/2.0 403 Forbidden\r\nX-Ratelimit-Reset: 4102444800\r\nX-Ratelimit-Remaining: 0\r\n\r\n{}"
+
+    def runner(args, _c=[]):
+        _c.append(1)
+        return (0, page(["v1"], 2), b"") if len(_c) == 1 else (1, rate, b"gh: HTTP 403")
+    c = A.GhApiClient(runner, include_headers=True, clock=clk.now, sleep=clk.sleep)
+    col = C.collect_package(make_registry(src()), "syn", {"syn-tags": A.GitHubAdapter(c)}, NOW)
+    o = col.outcomes[0]
+    assert o.status == "FAILED" and o.scope == "INCOMPLETE" and col.state != "COMPLETE" and o.failure["http_status"] == 403
+    assert P.build_plan(col, "s", NOW, published={})["outcome"] != "NO_UPDATES"
+
+
+def test_mutating_requests_are_spaced_by_at_least_one_second():
+    clk = Clock()
+    pacer = A.MutatingPacer(clock=clk.now, sleep=clk.sleep)
+    pacer.wait()
+    assert clk.slept == []  # the first request does not wait
+    clk.t += 0.25
+    pacer.wait()
+    assert clk.slept == [0.75]
+    clk.t += 5
+    pacer.wait()
+    assert clk.slept == [0.75]  # already more than 1 s apart
+    assert A.MUTATING_MIN_INTERVAL_S >= 1
+    assert not any("MutatingPacer" in p.read_text(encoding="utf-8")
+                                                                   for p in (ROOT / "src" / "adp").glob("*.py") if p.name != "adapters.py")
+
+
+def test_conditional_get_is_recorded_false_for_the_three_activated_sources():
+    reg = Registry.load()
+    for sid in ("aidlc-git-files", "aidlc-release-meta", "aidlc-tags"):
+        assert reg.get(sid)["rate_limit"]["self_imposed"]["conditional_get"] is False
+    assert iso(NOW)  # keep the helper import used

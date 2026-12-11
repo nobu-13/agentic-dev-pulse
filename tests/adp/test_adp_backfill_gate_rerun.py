@@ -36,22 +36,26 @@ def test_compare_flags_a_changed_reason_code():
 
 def test_in_memory_local_enable_explains_the_difference_and_changes_nothing_on_disk():
     """The original runs used an in-memory enable. With it the re-run matches exactly and no SOURCE_DISABLED remains.
-    With the formal registry (every source enabled false) the raw verdict of every record is BLOCK (permission.collect)."""
+    Since the formal activation of 2026-12-11 the formal registry enables the three AI-DLC sources, so it gives the same result without any override
+    (before it, every record was BLOCK on permission.collect). The verdict stays REVIEW: nothing is HUMAN_APPROVED."""
     from adp.util import read_json
     before = open(os.path.join(ROOT, "sources.json"), "rb").read()
     local = GR.run_all(local_enable=True)
     assert all(r["match"] and not r["source_disabled_checks"] for r in local.values())
     formal = GR.run_all()
-    assert all(r["rerun_verdict_raw"] == "BLOCK" and r["source_disabled_checks"] == ["permission.collect"] for r in formal.values())
+    assert all(r["match"] and not r["source_disabled_checks"] and r["rerun_verdict_raw"] == "REVIEW" for r in formal.values())
     assert open(os.path.join(ROOT, "sources.json"), "rb").read() == before
-    assert not any(s["enabled"] for s in read_json(os.path.join(ROOT, "sources.json"))["sources"] if s["package_id"] == "aidlc")
+    on = {s["source_id"] for s in read_json(os.path.join(ROOT, "sources.json"))["sources"] if s["enabled"]}
+    assert on == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
 
 
-def test_formal_registry_grants_are_agent_proposed_and_unverified():
-    """Nothing in the repository registry is human-verified or enabled; this is the state the human decisions start from."""
+def test_formal_registry_grants_record_the_chat_approval_and_no_github_verified_identity():
+    """The three sources are enabled on a chat approval of the project lead (2026-12-11). No person is named and nothing claims written permission."""
     from adp.util import read_json
     reg = read_json(os.path.join(ROOT, "sources.json"))
     for s in reg["sources"]:
         if s["package_id"] == "aidlc" and s["source_id"] in ("aidlc-git-files", "aidlc-tags", "aidlc-release-meta"):
-            assert s["enabled"] is False and s["verified_by"] is None and s["enabled_by"] is None
-            assert "Not verified by a human" in s["publication_permission"]["evidence"]
+            assert s["enabled"] is True and s["verified_by"].startswith("ROLE:") and s["enabled_by"].startswith("ROLE:")
+            assert "WRITTEN_PERMISSION" not in str(s["automation_permission"]["basis"] + s["processing_permission"]["basis"] + s["publication_permission"]["basis"])
+            assert "No individual permission was requested from or received from GitHub or AWS" in s["publication_permission"]["evidence"]
+            assert "not a GitHub-verified" in s["publication_permission"]["evidence"]

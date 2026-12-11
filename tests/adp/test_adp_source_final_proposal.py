@@ -17,13 +17,38 @@ def by(doc):
     return {s["source_id"]: s for s in doc["sources"]}
 
 
-def test_sources_json_is_untouched_and_nothing_is_enabled():
+BASE_COMMIT = "52f4c81"  # the commit of the proposal: sources.json before the formal activation of 2026-12-11
+
+
+def base_sources_json():
+    import subprocess
+    r = subprocess.run(["git", "show", "%s:sources.json" % BASE_COMMIT], cwd=str(ROOT), capture_output=True)
+    return r.stdout.decode("utf-8") if r.returncode == 0 else None
+
+
+def test_only_the_three_sources_changed_since_the_proposal_and_they_are_formally_enabled():
+    base = base_sources_json()
+    if base is None:
+        return  # git history not available in this clone
+    old = by(json.loads(base))
     cur = by(CURRENT)
-    assert not any(s["enabled"] for s in CURRENT["sources"])
+    assert list(old) == list(cur)
+    for sid, s in cur.items():
+        if sid not in THREE:
+            assert s == old[sid], sid
+            assert s["enabled"] is False
     for sid in THREE:
         s = cur[sid]
-        assert s["enabled"] is False and s["verified_by"] is None and s["enabled_by"] is None and s["verified_at"] is None and s["enabled_at"] is None
-        assert "final_eligibility" not in s
+        assert s["enabled"] is True and s["eligibility_status"] == "ELIGIBLE" and s["reeval_due"] == "2027-03-11"
+        assert s["final_eligibility"]["proposal_status"] == "HUMAN_REVIEWED"
+        assert s["rate_limit"]["self_imposed"] == {"max_requests_per_run": 30, "min_interval_s": 1, "conditional_get": False}
+        for p in ("automation_permission", "processing_permission", "publication_permission"):
+            assert s[p]["state"] == "GRANTED" and set(s[p]["basis"]) != {"NO_RESTRICTION_FOUND"} and "WRITTEN_PERMISSION" not in s[p]["basis"]
+        assert "No individual permission was requested from or received from GitHub or AWS" in json.dumps(s)
+    assert cur["aidlc-git-files"]["endpoints"] == ["repos/awslabs/aidlc-workflows/contents/CHANGELOG.md"]
+    assert cur["aidlc-git-files"]["final_eligibility"]["use_scope_paths"] == ["CHANGELOG.md"]
+    for sid in ("aidlc-release-meta", "aidlc-tags"):
+        assert "HUMAN_DECISION" in cur[sid]["processing_permission"]["basis"] and cur[sid]["license"]["spdx"] == "UNKNOWN"
 
 
 def test_proposed_registry_is_valid_and_changes_only_the_three_entries():
@@ -86,7 +111,10 @@ def test_limits_are_split_and_conditional_get_is_not_claimed():
 
 def test_diff_file_matches_the_two_json_files():
     import difflib
-    a = (ROOT / "sources.json").read_text(encoding="utf-8").splitlines(True)
+    base = base_sources_json()
+    if base is None:
+        return
+    a = base.splitlines(True)
     b = (EV / "sources.proposed.json").read_text(encoding="utf-8").splitlines(True)
     want = "".join(difflib.unified_diff(a, b, "a/sources.json", "b/docs/evidence/phase-1/source-eligibility-final/sources.proposed.json", n=2))
     assert (EV / "sources.proposed.diff").read_text(encoding="utf-8") == want

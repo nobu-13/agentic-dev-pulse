@@ -1,7 +1,9 @@
 """Historical inventory of the AI-DLC versions (WP6): a read-only snapshot of Releases metadata, tags and CHANGELOG sections.
 
-Reads only the official repository given by the caller (owner/name): the Releases LIST (metadata fields only; the body field is never read
-or stored), the tags list (tag -> commit SHA) and CHANGELOG.md at each candidate commit. Python never calls a model here.
+Reads only the official repository given by the caller (owner/name), through the GitHub REST API on api.github.com only: the Releases LIST
+(metadata fields only; the body field is never read or stored), the tags list (tag -> commit SHA) and CHANGELOG.md at each candidate
+commit (GET /repos/<repo>/contents/CHANGELOG.md?ref=<commit>, the git blob SHA of the decoded content is verified). No README, no other
+path. The first 403 or 429 stops every later request of the run and records when requests may resume. Python never calls a model here.
 
 Completeness rule: a snapshot is COMPLETE only when every page of both lists was read, no page cap was hit, no request failed and
 every CHANGELOG read that was required returned either content or a definite 404. Anything else makes it INCOMPLETE with reasons.
@@ -14,9 +16,12 @@ Classification of one version (all from objective metadata):
   TAG_ONLY_UNKNOWN        tag without Release whose formality cannot be judged from its name: UNKNOWN, never guessed
 Access: OBTAINABLE (commit known) or UNOBTAINABLE (no tag/commit for the version).
 """
+import base64
+import binascii
 import json
 import re
 import time
+from datetime import datetime, timezone
 from urllib import error, request
 from urllib.parse import urlsplit
 
@@ -26,8 +31,8 @@ from .util import iso, sha256_text
 
 SCHEMA = "adp-inventory/v1"
 API = "https://api.github.com/"
-RAW = "https://raw.githubusercontent.com/"
-ALLOWED_HOSTS = ("api.github.com", "raw.githubusercontent.com")
+ALLOWED_HOSTS = ("api.github.com",)
+CHANGELOG_PATH = "CHANGELOG.md"  # the only repository file this module reads
 DEFAULT_MAX_PAGES = 50
 STABLE_RE = re.compile(r"^v?\d+\.\d+\.\d+$")
 BREAKING_RE = re.compile(r"breaking", re.I)
@@ -43,7 +48,7 @@ class InventoryError(ValueError):
 
 
 class UrllibFetch:
-    """https GET only, to api.github.com and raw.githubusercontent.com. Returns adapters.Response (headers lower-cased).
+    """https GET only, to api.github.com. Returns adapters.Response (headers lower-cased).
     Network failures raise AdapterError("NETWORK", ...). HTTP error statuses are returned as responses."""
 
     def __init__(self, timeout=30, user_agent="agentic-dev-pulse-inventory", min_interval_s=1.0, clock=time.monotonic, sleep=time.sleep):
@@ -71,6 +76,23 @@ class UrllibFetch:
             raise A.AdapterError("NETWORK", "FETCH_FAILED")
         finally:
             self._last = self.clock()
+
+
+class _StopOnRestriction:
+    """Wraps a fetch. After the first 403 or 429 no further request is made (it raises instead) and the resume time is recorded."""
+
+    def __init__(self, fetch, now):
+        self.fetch, self.now, self.stop = fetch, now, None
+
+    def __call__(self, url):
+        if self.stop:
+            raise A.AdapterError("ACCESS_RESTRICTED", "STOPPED_AFTER_HTTP_%d" % self.stop["status"], self.stop["status"])
+        resp = self.fetch(url)
+        if resp.status in (403, 429):
+            info = A.resume_info(resp.headers, self.now.timestamp())
+            self.stop = {"status": resp.status, "resume_at_epoch": info["resume_at_epoch"], "resume_source": info["source"],
+                         "resume_at": iso(datetime.fromtimestamp(info["resume_at_epoch"], timezone.utc)) if info["resume_at_epoch"] is not None else None}
+        return resp
 
 
 def list_all(fetch, repo, name, max_pages=DEFAULT_MAX_PAGES):
@@ -149,6 +171,7 @@ def build_snapshot(fetch, now, repo, max_pages=DEFAULT_MAX_PAGES):
     """Fetch everything and build the snapshot. `fetch(url) -> adapters.Response` is injectable. Never raises for fetch problems:
     they make the snapshot INCOMPLETE."""
     problems = []
+    fetch = _StopOnRestriction(fetch, now)
     releases, p = list_all(fetch, repo, "releases", max_pages)
     problems += p
     tags, p = list_all(fetch, repo, "tags", max_pages)
@@ -190,11 +213,14 @@ def build_snapshot(fetch, now, repo, max_pages=DEFAULT_MAX_PAGES):
         elif commit:
             e["changelog"] = {"state": "NOT_CHECKED", "reason": "prerelease/draft: adoption awaits human judgment, CHANGELOG not read"}
         versions.append(e)
+    if fetch.stop:
+        problems.append("HTTP %d: requests stopped for this run; resume at %s (%s)" % (
+            fetch.stop["status"], fetch.stop["resume_at"] or "UNKNOWN", fetch.stop["resume_source"]))
     status = "COMPLETE" if not problems else "INCOMPLETE"
     snap = {"schema_version": SCHEMA, "repo": repo, "fetched_at": iso(now), "status": status, "problems": problems[:50],
             "sources": {"releases": "GET /repos/%s/releases (metadata fields only, no body)" % repo, "tags": "GET /repos/%s/tags" % repo,
-                        "changelog": "raw CHANGELOG.md at the tag commit"},
-            "release_notes_body_used": False, "max_pages": max_pages,
+                        "changelog": "GET /repos/%s/contents/CHANGELOG.md?ref=<tag commit> (blob SHA verified)" % repo},
+            "release_notes_body_used": False, "readme_used": False, "rate_limit_stop": fetch.stop, "max_pages": max_pages,
             "raw_counts": {"releases_listed": len(releases), "tags_listed": len(tags)}, "duplicate_names": sorted(set(dup)),
             "versions": versions}
     snap["counts"] = counts(snap)
@@ -206,18 +232,25 @@ def _changelog(fetch, repo, name, commit, cache, problems):
         txt = cache[commit]
     else:
         try:
-            r = fetch("%s%s/%s/CHANGELOG.md" % (RAW, repo, commit))
+            r = fetch("%srepos/%s/contents/%s?ref=%s" % (API, repo, CHANGELOG_PATH, commit))
         except A.AdapterError as e:
             problems.append("CHANGELOG at %s: %s" % (commit[:12], e))
-            return {"state": "FETCH_FAILED", "reason": "network"}, None
+            return {"state": "FETCH_FAILED", "reason": "network" if e.kind == "NETWORK" else e.message_code}, None
         if r.status == 404:
             txt = None
         elif r.status == 200:
             try:
-                txt = r.body.decode("utf-8")
-            except UnicodeDecodeError:
-                problems.append("CHANGELOG at %s is not UTF-8" % commit[:12])
-                return {"state": "FETCH_FAILED", "reason": "not utf-8"}, None
+                d = r.json()
+                raw = base64.b64decode(d["content"], validate=False)
+                txt = raw.decode("utf-8")
+                if d.get("encoding") != "base64" or d.get("path") != CHANGELOG_PATH or not isinstance(d.get("sha"), str):
+                    raise ValueError("shape")
+            except (A.AdapterError, KeyError, TypeError, ValueError, binascii.Error):
+                problems.append("CHANGELOG at %s is not a readable base64 UTF-8 file response" % commit[:12])
+                return {"state": "FETCH_FAILED", "reason": "unreadable response"}, None
+            if PIN.git_blob_sha(raw) != d["sha"]:
+                problems.append("CHANGELOG at %s: git blob SHA of the content differs from the API sha" % commit[:12])
+                return {"state": "FETCH_FAILED", "reason": "blob sha mismatch"}, None
         else:
             problems.append("CHANGELOG at %s HTTP %d" % (commit[:12], r.status))
             return {"state": "FETCH_FAILED", "reason": "HTTP %d" % r.status}, None

@@ -109,7 +109,7 @@ def test_packages_load_and_aidlc_policy_is_exclude_mvp():
     assert cfg["whole_product_coverage"] is False
     kcfg, kgate = load_package("kiro", reg)
     assert kcfg["prerelease_policy"] == "UNDECIDED"
-    assert all(not s["enabled"] for s in reg.sources())
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
 
 
 def test_package_validation_rejects_bad_configs(tmp_path):
@@ -146,7 +146,7 @@ def test_local_enable_is_in_memory_and_only_github_eligible():
     reg, enabled = PL.local_enable(doc, "aidlc", NOW)
     assert sorted(enabled) == ["aidlc-git-files", "aidlc-release-meta", "aidlc-tags"]
     assert not reg.get("aidlc-release-notes")["enabled"] and not reg.get("aidlc-pages")["enabled"]
-    assert all(not s["enabled"] for s in read_json(REPO_ROOT / "sources.json")["sources"])
+    assert read_json(REPO_ROOT / "sources.json") == doc  # local_enable works on a copy
     _, none = PL.local_enable(doc, "kiro", NOW)
     assert "kiro-changelog-feed" not in none and "kiro-docs" not in none
 

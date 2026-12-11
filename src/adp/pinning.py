@@ -104,11 +104,20 @@ def supplement_file_limit(cfg):
     return n
 
 
+def source_path_scope(source):
+    """Exact repository paths the registry entry allows (final_eligibility.use_scope_paths), or None when the entry declares none."""
+    fe = source.get("final_eligibility")
+    return list(fe["use_scope_paths"]) if isinstance(fe, dict) and "use_scope_paths" in fe else None
+
+
 def allowed_path(source, repo, path, prefixes, exact_paths=()):
     """The registry decides: the path is an exact endpoint of the (eligible) source, or lies under a path prefix that the
     package configuration lists for it (scope of the eligibility decision, e.g. docs/), or is one of the package's
     `supplement_paths` (exact file paths, no prefix semantics; see packages/<id>/package.json supplement_path_note)."""
     safe_path(path)
+    scope = source_path_scope(source)
+    if scope is not None and path not in scope:  # the registry use scope is final: no prefix, no supplement path widens it
+        raise PinError("path %s is outside the use scope of source %s" % (path, source.get("source_id")))
     ep = "repos/%s/contents/%s" % (repo, path)
     if ep in {A._path_only(e) for e in source["endpoints"]}:
         return ep
@@ -133,8 +142,8 @@ def fetch_pinned_file(client, source, repo, path, commit_sha, prefixes=(), exact
     except (KeyError, TypeError, ValueError):
         raise A.AdapterError("PARSE_ERROR", "FILE_SHAPE", resp.status)
     blob = git_blob_sha(raw)
-    if d.get("sha") and d["sha"] != blob:
-        raise PinError("blob sha reported by the API differs from the content read")
+    if not isinstance(d.get("sha"), str) or d["sha"] != blob:
+        raise PinError("blob sha reported by the API is missing or differs from the content read")
     text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     return PinnedFile(repo, path, commit_sha, blob, hashlib.sha256(raw).hexdigest(), text, resp.status)
 

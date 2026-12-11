@@ -22,6 +22,7 @@ class AdapterError(Exception):
     def __init__(self, kind, message_code, http_status=None):
         super().__init__("%s/%s" % (kind, message_code))
         self.kind, self.message_code, self.http_status = kind, message_code, http_status
+        self.resume = None  # for 403/429: when requests may resume (Retry-After or x-ratelimit-reset), else None
 
 
 @dataclass
@@ -125,6 +126,43 @@ def _rate_remaining(headers):
 
 
 DEFAULT_MIN_INTERVAL_S = 1
+MUTATING_MIN_INTERVAL_S = 1  # GitHub best practice: wait at least one second between mutating requests (POST, PATCH, PUT, DELETE)
+
+
+def resume_info(headers, now_epoch):
+    """When a 403/429 allows requests again, from Retry-After (seconds or an HTTP date) or x-ratelimit-reset (epoch seconds).
+    Returns {"resume_at_epoch", "source"} or {"resume_at_epoch": None, "source": "UNKNOWN"}. Never guesses a time."""
+    h = {str(k).lower(): v for k, v in (headers or {}).items()}
+    ra = h.get("retry-after")
+    if ra is not None:
+        try:
+            return {"resume_at_epoch": int(now_epoch) + max(0, int(str(ra).strip())), "source": "retry-after"}
+        except ValueError:
+            try:
+                from email.utils import parsedate_to_datetime
+                return {"resume_at_epoch": int(parsedate_to_datetime(str(ra)).timestamp()), "source": "retry-after"}
+            except (TypeError, ValueError):
+                pass
+    rs = h.get("x-ratelimit-reset")
+    try:
+        return {"resume_at_epoch": int(str(rs).strip()), "source": "x-ratelimit-reset"}
+    except (TypeError, ValueError):
+        return {"resume_at_epoch": None, "source": "UNKNOWN"}
+
+
+class MutatingPacer:
+    """Spacing for mutating requests (create branch, commit, pull request). Test-only helper: nothing in this repository performs
+    a real delivery with it. wait() sleeps until min_interval_s has passed since the previous mutating request."""
+
+    def __init__(self, min_interval_s=MUTATING_MIN_INTERVAL_S, clock=time.monotonic, sleep=time.sleep):
+        self.min_interval_s, self.clock, self.sleep, self._last = min_interval_s, clock, sleep, None
+
+    def wait(self):
+        if self._last is not None:
+            gap = self.min_interval_s - (self.clock() - self._last)
+            if gap > 0:
+                self.sleep(gap)
+        self._last = self.clock()
 
 
 def pace_client(client, min_interval_s=DEFAULT_MIN_INTERVAL_S):
@@ -168,19 +206,27 @@ class EndpointGuard:
         self.client, self.source = client, source
         self.allowed = {_path_only(e) for e in source["endpoints"]}
         self.requests = []
+        self.restricted = None  # set by the first 403/429: {"status", "resume_at_epoch", "source"}; no request is made after it
         self.max_requests = source["rate_limit"]["self_imposed"]["max_requests_per_run"]
         self.min_interval_s = source["rate_limit"]["self_imposed"].get("min_interval_s", 0)
 
     def get(self, endpoint):
         if _path_only(endpoint) not in self.allowed:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "ENDPOINT_NOT_IN_REGISTRY")
+        if self.restricted:
+            err = AdapterError("ACCESS_RESTRICTED", "STOPPED_AFTER_HTTP_%d" % self.restricted["status"], self.restricted["status"])
+            err.resume = self.restricted
+            raise err
         if len(self.requests) >= self.max_requests:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXCEEDED")
         self.requests.append(_path_only(endpoint))
         pace_client(self.client, self.min_interval_s)  # production clients wait here; synthetic test clients have no pace() and do not wait
         resp = self.client.get(endpoint)
         if resp.status in (403, 429):
-            raise AdapterError("ACCESS_RESTRICTED", "HTTP_%d" % resp.status, resp.status)
+            self.restricted = {"status": resp.status, **resume_info(resp.headers, time.time())}
+            err = AdapterError("ACCESS_RESTRICTED", "HTTP_%d" % resp.status, resp.status)
+            err.resume = self.restricted
+            raise err
         if resp.status >= 400 or resp.status < 200:
             raise AdapterError("HTTP_ERROR", "HTTP_%d" % resp.status, resp.status)
         return resp

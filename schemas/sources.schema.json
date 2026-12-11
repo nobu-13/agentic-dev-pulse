@@ -26,6 +26,37 @@
         "label": { "type": "string", "enum": ["VERIFIED", "REPORTED", "INFERENCE", "UNKNOWN"] }
       }
     },
+    "final_eligibility": {
+      "type": "object",
+      "required": ["proposal_status", "checked_at", "layers", "use_scope", "exclusions", "limits", "human_actions_required"],
+      "properties": {
+        "proposal_status": { "type": "string", "enum": ["AGENT_PROPOSAL_NOT_APPROVED", "HUMAN_REVIEWED"] },
+        "checked_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "layers": { "type": "object", "required": ["license_grant", "service_terms", "project_decision"], "properties": { "license_grant": { "type": "string" }, "service_terms": { "type": "string" }, "project_decision": { "type": "string" } } },
+        "use_scope": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "use_scope_paths": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$" } },
+        "exclusions": { "type": "array", "items": { "type": "string" } },
+        "redistribution": { "type": "object", "required": ["license_scope", "project_policy"], "properties": { "license_scope": { "type": "string" }, "project_policy": { "type": "string" } } },
+        "limits": { "type": "object", "required": ["scheduled_run", "historical_backfill"], "properties": { "scheduled_run": { "type": "object" }, "historical_backfill": { "type": "object" } } },
+        "reeval_due": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "reeval_conditions": { "type": "array", "items": { "type": "string" } },
+        "human_actions_required": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "approval": {
+          "type": "object",
+          "required": ["date", "approver_role", "channel", "github_verified", "scope", "items"],
+          "properties": {
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "approver_role": { "type": "string", "minLength": 1 },
+            "channel": { "type": "string", "enum": ["CHAT_APPROVAL", "GITHUB_VERIFIED"] },
+            "github_verified": { "type": "boolean" },
+            "identity_recorded": { "type": "boolean" },
+            "scope": { "type": "string", "enum": ["SOURCE_USE_POLICY_ONLY"] },
+            "items": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "not_approved": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
     "source": {
       "type": "object",
       "required": ["source_id", "package_id", "role", "provider", "method", "endpoints", "content_types", "terms_urls",
@@ -80,7 +111,8 @@
         "enabled_at": { "type": ["string", "null"] },
         "enabled_by": { "type": ["string", "null"] },
         "fallback_source_id": { "type": ["string", "null"] },
-        "manual_registration": { "type": "object", "required": ["allowed"], "properties": { "allowed": { "type": "boolean" }, "fields": { "type": "array", "items": { "type": "string" } } } }
+        "manual_registration": { "type": "object", "required": ["allowed"], "properties": { "allowed": { "type": "boolean" }, "fields": { "type": "array", "items": { "type": "string" } } } },
+        "final_eligibility": { "$ref": "#/definitions/final_eligibility" }
       }
     }
   }

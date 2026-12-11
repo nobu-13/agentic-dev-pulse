@@ -254,8 +254,10 @@ def test_kiro_official_site_sources_stay_disabled_and_aidlc_sources_are_not_enab
     for s in sources:
         if s["source_id"] in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed", "kiro-docs"):
             assert s["enabled"] is False and s["eligibility_status"] in ("CONDITIONAL", "EXCLUDED"), s["source_id"]
-        if s["source_id"] in ("aidlc-git-files", "aidlc-tags", "aidlc-release-meta", "aidlc-release-notes"):
+        if s["source_id"] == "aidlc-release-notes":
             assert s["enabled"] is False, s["source_id"]
+        if s["source_id"] in ("aidlc-git-files", "aidlc-tags", "aidlc-release-meta"):
+            assert s["enabled"] is True, s["source_id"]  # formally enabled 2026-12-11 (source registry activation)
     notes = next(s for s in sources if s["source_id"] == "aidlc-release-notes")
     assert notes["eligibility_status"] == "CONDITIONAL"
     for v in VERSIONS:

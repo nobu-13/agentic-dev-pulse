@@ -14,11 +14,16 @@ def codes(d, now=NOW):
     return {c for c, _ in validate_registry(d, now)}
 
 
-def test_real_registry_loads_and_all_initial_sources_disabled():
+def test_real_registry_loads_and_only_the_three_activated_sources_are_enabled():
     reg = Registry.load()
     assert len(reg.sources()) == 17
-    assert all(s["enabled"] is False for s in reg.sources())
-    assert all(s["enabled_by"] is None and s["verified_by"] is None for s in reg.sources())
+    on = {s["source_id"] for s in reg.sources() if s["enabled"]}
+    assert on == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
+    assert all(s["enabled_by"] is None and s["verified_by"] is None for s in reg.sources() if s["source_id"] not in on)
+    for sid in on:  # a role label, never an invented person; the approval is a chat approval, not GitHub-verified
+        s = reg.get(sid)
+        assert s["enabled_by"].startswith("ROLE:project-lead") and s["verified_at"] == s["enabled_at"] == "2026-12-11"
+        assert s["final_eligibility"]["approval"]["github_verified"] is False and len(s["final_eligibility"]["approval"]["items"]) == 8
     assert reg.packages() == ["aidlc", "kiro"]
 
 
@@ -151,3 +156,71 @@ def test_manual_registration_flag():
     assert R.check_manual(s)[0] is True
     s["manual_registration"]["allowed"] = False
     assert R.check_manual(s) == (False, "MANUAL_NOT_ALLOWED")
+
+
+# ---------------------------------------------------------------- formal activation of the three AI-DLC sources (2026-12-11)
+THREE = ("aidlc-git-files", "aidlc-release-meta", "aidlc-tags")
+
+
+def test_granted_on_no_restriction_only_is_refused_for_entries_with_a_final_eligibility_record():
+    s = copy.deepcopy(Registry.load().get("aidlc-tags"))
+    s["publication_permission"]["basis"] = ["NO_RESTRICTION_FOUND"]
+    assert "GRANTED_ON_NO_RESTRICTION_ONLY" in codes(doc(s))
+    s["publication_permission"]["basis"] = ["NO_RESTRICTION_FOUND", "HUMAN_DECISION"]
+    assert "GRANTED_ON_NO_RESTRICTION_ONLY" not in codes(doc(s))
+
+
+def test_enabled_entry_needs_a_reviewed_final_eligibility_with_an_approval_record():
+    s = copy.deepcopy(Registry.load().get("aidlc-tags"))
+    s["final_eligibility"]["proposal_status"] = "AGENT_PROPOSAL_NOT_APPROVED"
+    assert "FINAL_ELIGIBILITY_UNREVIEWED_ENABLED" in codes(doc(s))
+    s = copy.deepcopy(Registry.load().get("aidlc-tags"))
+    del s["final_eligibility"]["approval"]
+    assert "ENABLED_WITHOUT_APPROVAL_RECORD" in codes(doc(s))
+
+
+def test_existing_invariants_still_apply_to_the_activated_entries():
+    s = copy.deepcopy(Registry.load().get("aidlc-git-files"))
+    s["verified_by"] = None
+    assert "ENABLED_UNVERIFIED" in codes(doc(s))
+    s = copy.deepcopy(Registry.load().get("aidlc-git-files"))
+    s["enabled_at"] = None
+    assert "ENABLED_WITHOUT_HUMAN_RECORD" in codes(doc(s))
+    s = copy.deepcopy(Registry.load().get("aidlc-git-files"))
+    s["eligibility_status"] = "CONDITIONAL"
+    assert "ENABLED_NOT_ELIGIBLE" in codes(doc(s))
+
+
+def test_a_readme_endpoint_is_outside_the_use_scope_of_aidlc_git_files():
+    s = copy.deepcopy(Registry.load().get("aidlc-git-files"))
+    s["endpoints"].append("repos/awslabs/aidlc-workflows/contents/README.md")
+    assert "ENDPOINT_OUTSIDE_USE_SCOPE" in codes(doc(s))
+
+
+def test_activated_entries_use_the_agreed_basis_and_never_claim_written_permission():
+    reg = Registry.load()
+    g = reg.get("aidlc-git-files")
+    assert g["automation_permission"]["basis"] == ["SERVICE_TERMS"] and g["processing_permission"]["basis"] == ["LICENSE"]
+    assert g["publication_permission"]["basis"] == ["LICENSE"] and g["license"]["spdx"] == "MIT-0"
+    for sid in ("aidlc-release-meta", "aidlc-tags"):
+        s = reg.get(sid)
+        assert s["license"]["spdx"] != "MIT-0"
+        for p in ("processing_permission", "publication_permission"):
+            assert s[p]["state"] == "GRANTED" and "HUMAN_DECISION" in s[p]["basis"] and "LICENSE" not in s[p]["basis"]
+    for sid in THREE:
+        s = reg.get(sid)
+        assert s["rate_limit"]["self_imposed"]["conditional_get"] is False
+        assert all("WRITTEN_PERMISSION" not in s[p]["basis"] for p in R.PERMISSIONS)
+        assert s["final_eligibility"]["approval"]["scope"] == "SOURCE_USE_POLICY_ONLY"
+        assert "HUMAN_APPROVED" not in str(s["final_eligibility"]["approval"]["items"])
+
+
+def test_other_sources_stay_disabled_and_release_notes_stay_out():
+    reg = Registry.load()
+    for s in reg.sources():
+        if s["source_id"] not in THREE:
+            assert s["enabled"] is False, s["source_id"]
+    assert reg.get("aidlc-release-notes")["eligibility_status"] == "CONDITIONAL"
+    assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")
+    for sid in THREE:
+        assert R.check_stage(reg.get(sid), "collect", NOW) == (True, None)

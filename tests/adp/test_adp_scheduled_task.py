@@ -112,7 +112,7 @@ def test_readme_lists_flow_and_stays_inert():
 
 def test_sources_still_all_disabled():
     srcs = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
-    assert all(s["enabled"] is False for s in srcs)
+    assert {s["source_id"] for s in srcs if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
 
 
 # ------------------------------------------------------------------------------------------ dual-agent definitions

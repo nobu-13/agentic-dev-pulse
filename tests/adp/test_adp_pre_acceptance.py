@@ -276,7 +276,7 @@ def test_no_scheduled_task_is_registered_and_no_source_is_enabled():
         dfn = json.loads((SCHED / (pkg + ".json")).read_text(encoding="utf-8"))
         assert dfn["status"] == "NOT_REGISTERED" and dfn["enabled"] is False
     reg = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
-    assert not [s["source_id"] for s in reg["sources"] if s.get("enabled")]
+    assert {s["source_id"] for s in reg["sources"] if s.get("enabled")} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}  # formal activation 2026-12-11; no scheduled task
 
 
 def test_aidlc_early_operation_is_not_mvp_or_public_beta_completion():
