@@ -63,3 +63,19 @@ Notes:
 
 - The review package shows STALE for **v2.11.4 only** (edited after review v2; see `final-report-draft.md` item 16). v2.11.2 and v2.12.0 show the v2 result for their current digests; the other 31 show the v1 result.
 - `test_independent_re_review_results_file` was updated to expect the single STALE candidate; no hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push, past evidence unchanged.
+
+## Re-run after the third independent re-review integration (FEAT-006 follow-up 3)
+
+Evaluated tree: evidence commit `acb8b7f` (committed before the suite ran). Labels as above.
+
+| # | Regression | Command | Result | Label |
+|---|---|---|---|---|
+| T1 | Full Python tests | `python3 -m pytest -q -p no:cacheprovider` | 1674 passed, 2 skipped, 789 subtests passed, 29.2 s (`test_independent_re_review_results_file` now expects no STALE candidate) | VERIFIED |
+| T2 | `git diff --check` | `git diff --check 4fbc8ef HEAD` | exit 0, no output | VERIFIED |
+| T3 | Generators and checks | `fix_log_digest_sync.py.txt`, `quality_gate_after.py.txt` (BLOCK rows none, 34 REVIEW_REQUIRED), `integrated_wp7_verify.py` then `--check` (offline result unchanged, problems none), `integrated_review_package.py` then `--check` (stale files none, scan findings 0) | pass | VERIFIED |
+
+Notes:
+
+- The review package shows no STALE candidate: v2.11.4 shows the v3 result PASS_WITH_NOTES for its current digest `5bb6283d...`; v2.11.2 and v2.12.0 show the v2 result; the other 31 show the v1 result.
+- The LOW dry-run advice note in v2.11.4 how-to-use-11 was kept unchanged (INFERENCE, safe direction) so the digest and the v3 result stay valid; it is recorded for the human approver in `independent-re-review/review-v3.md`.
+- No hash check relaxed, no Publication Gate change, no `HUMAN_APPROVED`, no push, past evidence unchanged.

@@ -124,7 +124,7 @@ Eight non-blocking issues were raised. Six were fixed by minimal wording edits (
 
 ## 17. Regression test result
 
-Full pytest 1674 passed, 2 skipped, 789 subtests passed (29.0 s, run on commit `b9163df` with the test expectation of `test_independent_re_review_results_file` updated to the single STALE candidate v2.11.4; the first run on `b9163df` alone gave 1 failed, 1673 passed, only because that test still expected three STALE candidates) (rerun on the committed evidence after the v2 re-review integration; 1674 after the v1 integration, 1673 before it); all named subsets green; `git diff --check 4fbc8ef HEAD` clean; past evidence immutable; `site/` and `data/` unchanged. VERIFIED, details in `regression-results.md`. One earlier run failed only because of my uncommitted whitespace edit under `docs/evidence` (the audit test requires a clean `git status` there); resolved by committing. The final confirmation run after the FEAT-006 commit is stated in the FEAT-006 hand-over message (a result written here would dirty the tree again).
+Full pytest 1674 passed, 2 skipped, 789 subtests passed (29.2 s, run on commit `acb8b7f`, the v3 re-review integration, with the test expecting no STALE candidate; 1674 after the v2 and v1 integrations, 1673 before); all named subsets green; `git diff --check 4fbc8ef HEAD` clean; past evidence immutable; `site/` and `data/` unchanged. VERIFIED, details in `regression-results.md`. One earlier run failed only because of my uncommitted whitespace edit under `docs/evidence` (the audit test requires a clean `git status` there); resolved by committing. The final confirmation run after the FEAT-006 commit is stated in the FEAT-006 hand-over message (a result written here would dirty the tree again).
 
 ## 18. Execution time and credit consumption
 
@@ -149,7 +149,7 @@ Full pytest 1674 passed, 2 skipped, 789 subtests passed (29.0 s, run on commit `
 
 ## 21. Final HEAD SHA
 
-Evidence commits `6c7bcc2` (v1 integration) and `b9163df` (v2 integration; the docs commit after it only records the regression results, items 17 and 21 and `state.json`). The architect fills the final HEAD SHA after that docs commit and any merge; it is not stated here because a commit cannot contain its own SHA. Recorded commits: see `state.json`.
+Evidence commits `6c7bcc2` (v1 integration), `b9163df` (v2 integration), and `acb8b7f` (v3 integration; the docs commit after it only records the regression results, items 17 and 21 and `state.json`). The architect fills the final HEAD SHA after that docs commit and any merge; it is not stated here because a commit cannot contain its own SHA. Recorded commits: see `state.json`.
 
 ## 22. GO / NO-GO for moving to human article approval
 
