@@ -131,7 +131,8 @@ def test_reason_is_required():
 
 
 def human(r, **kw):
-    m = {"decision": "APPROVED", "reviewed_by": "test-human", "reviewed_at": "2030-01-01T00:00:00Z", "reviewed_content_sha256": r["content_sha256"]}
+    m = {"decision": "APPROVED", "reviewed_by": "test-human", "reviewed_at": "2030-01-01T00:00:00Z", "reviewed_content_sha256": r["content_sha256"],
+         "reviewed_version": r["version"], "reviewed_commit_sha": r["commit_sha"]}
     m.update(kw)
     return m
 
@@ -155,6 +156,49 @@ def test_publication_requires_human_review_and_matching_hash():
     r3 = copy.deepcopy(r)
     r3["version"] = "v9.9.9"  # edited without rehash
     assert "CONTENT_HASH" in codes(MO.publication_check(r3, human(r), registry()))
+
+
+def test_publication_requires_version_and_commit_attestation():
+    r = published()
+    m = human(r)
+    for k, code in (("reviewed_version", "VERSION_NOT_ATTESTED"), ("reviewed_commit_sha", "COMMIT_NOT_ATTESTED")):
+        gone = {a: b for a, b in m.items() if a != k}
+        assert code in codes(MO.publication_check(r, gone, registry()))
+        assert code in codes(MO.publication_check(r, dict(m, **{k: "other"}), registry()))
+
+
+def test_official_url_must_be_inside_the_source_repository_and_name_version_or_commit():
+    r = published()
+    for url in ("https://github.com/other-org/other-repo/releases/tag/v0.1.2",
+                "https://github.com/example-org/example-repo/releases/tag/v9.9.9",
+                "https://github.com/example-org/example-repo",
+                "https://github.com/example-org/example-repo/commit/" + "b" * 40):
+        r2 = copy.deepcopy(r)
+        r2["official_source"]["url"] = url
+        r2["content_sha256"] = MO.content_hash(r2)
+        assert codes(MO.gate_check(r2, registry())) & {"OFFICIAL_URL", "OFFICIAL_URL_VERSION_COMMIT"}, url
+    r2 = copy.deepcopy(r)
+    r2["official_source"]["url"] = "https://github.com/example-org/example-repo/commit/" + C40
+    r2["content_sha256"] = MO.content_hash(r2)
+    assert MO.gate_check(r2, registry()) == []
+
+
+def test_source_must_belong_to_the_record_package():
+    r = published()
+    r2 = dict(r, package="other")
+    r2["content_sha256"] = MO.content_hash(r2)
+    assert "SOURCE_PACKAGE_MISMATCH" in codes(MO.gate_check(r2, registry()))
+
+
+def test_snapshot_cross_check_detects_wrong_version_commit_or_classification():
+    v = inv()
+    snap = {"versions": [v]}
+    r = published()
+    assert MO.verify_against_snapshot(r, snap) == []
+    assert "SNAPSHOT_COMMIT_MISMATCH" in codes(MO.verify_against_snapshot(dict(r, commit_sha="c" * 40), snap))
+    assert "SNAPSHOT_VERSION_MISSING" in codes(MO.verify_against_snapshot(dict(r, version="v7.7.7"), snap))
+    assert "SNAPSHOT_CLASSIFICATION_MISMATCH" in codes(MO.verify_against_snapshot(dict(r, release_classification="TAG_ONLY"), snap))
+    assert "SNAPSHOT_RELEASE_EXISTS_MISMATCH" in codes(MO.verify_against_snapshot(dict(r, github_release_exists=False), snap))
 
 
 def test_publication_requires_published_status_and_permission():

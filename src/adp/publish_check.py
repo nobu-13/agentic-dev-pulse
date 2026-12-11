@@ -23,10 +23,20 @@ Three different states look like "nothing to show" and are kept apart:
      the digest of this index). Accepted, so the deploy replaces the stale pages with the empty state. No detail files remain.
   3. Anything else with zero items, or a malformed index or withdrawal: rejected (EMPTY_INDEX, WITHDRAWAL_*).
 The marker is a claim in a file like every other human_review marker: it proves binding, not who wrote it.
+
+Metadata-only records (record_kind METADATA_ONLY, adp.metadata_only) are checked by their own rules (`_check_metadata_only`) and
+never by the analyzed-record rules, which are unchanged. Any item or detail that looks like a Metadata-only record is routed there
+and cannot be admitted through the analyzed path. A Metadata-only item is publishable only with: the dedicated contract (schema, no
+analysis content), a registered source that is ELIGIBLE with publication_permission GRANTED and belongs to the package, an https
+official URL inside the source's repository that names the commit or the version, the reason the version is not analyzable, an
+APPROVED human_review marker that carries the record's content hash, reviewed_version and reviewed_commit_sha, and a site index and
+detail equal to what the record produces. Whether the version and commit are true is attested by that marker; it is cross-checked
+against an inventory snapshot when one is given (`inventory_snapshot`, CLI `--inventory-snapshot`).
 """
 import json
 import os
 
+from . import metadata_only as MO
 from . import record as Rec
 from . import urlcheck as U
 from .registry import Registry
@@ -108,9 +118,10 @@ def _check_withdrawal(index, site, previous_index=None):
     return errs
 
 
-def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None):
+def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None):
     """Returns a list of (code, detail). Empty means the tree is publishable.
-    previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items."""
+    previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items.
+    inventory_snapshot: optional inventory snapshot dict; Metadata-only facts are cross-checked against it."""
     errs = []
     real = os.path.realpath(data_dir)
     if _under_evidence(data_dir):
@@ -151,11 +162,11 @@ def check_published(data_dir, registry=None, allow_any_dir=False, previous_index
         errs.append(("WITHDRAWAL_WITH_ITEMS", "withdrawn_all/withdrawal is set but items are listed"))
     seen = set()
     for pos, it in enumerate(items):
-        errs.extend(_check_item(site, it, pos, registry, seen))
+        errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot))
     return errs
 
 
-def _check_item(site, it, pos, registry, seen):
+def _check_item(site, it, pos, registry, seen, snapshot=None):
     if not isinstance(it, dict) or not isinstance(it.get("update_id"), str):
         return [("ITEM_SHAPE", "items[%d]" % pos)]
     uid = it["update_id"]
@@ -186,6 +197,9 @@ def _check_item(site, it, pos, registry, seen):
         d = _load(f)
     except ValueError:
         return errs + [("DETAIL_UNREADABLE", uid)]
+    if _looks_metadata_only(it, d):
+        _check_metadata_only(it, d, registry, seen, bad, snapshot)
+        return errs
     rec = d.get("record") if isinstance(d, dict) else None
     labels = d.get("labels") if isinstance(d, dict) else None
     if not isinstance(rec, dict) or not isinstance(labels, dict):
@@ -198,6 +212,11 @@ def _check_item(site, it, pos, registry, seen):
         bad("EXTERNAL_URL_NOT_HTTPS", prob)
     if rec.get("update_id") != uid:
         bad("ID_MISMATCH", "detail record update_id differs")
+    key = ("version", rec.get("package"), rec.get("version"))
+    if key in seen:
+        bad("DUPLICATE_VERSION", "another published item covers %s %s" % (rec.get("package"), rec.get("version")))
+    seen.add(key)
+    _check_tag_only(it, d, rec, bad)
     if rec.get("synthetic"):
         bad("SYNTHETIC", "synthetic record")
     if rec.get("removed"):
@@ -232,6 +251,55 @@ def _check_item(site, it, pos, registry, seen):
     return errs
 
 
+def _looks_metadata_only(it, d):
+    """True when the index item or the detail claims or carries the Metadata-only kind. Such an item is never judged by the
+    analyzed-record rules."""
+    if not isinstance(d, dict):
+        return False
+    labels = d.get("labels") if isinstance(d.get("labels"), dict) else {}
+    return (it.get("record_kind") == "METADATA_ONLY" or "metadata_only_record" in d or labels.get("record_kind") == "METADATA_ONLY"
+            or "analysis_state" in it and it.get("analysis_state") == "NOT_ANALYZED" and "record_kind" in it)
+
+
+def _check_metadata_only(it, d, registry, seen, bad, snapshot=None):
+    """Publication rules of a Metadata-only item. Everything here is positive evidence; a missing piece rejects."""
+    uid = it["update_id"]
+    labels = d.get("labels") if isinstance(d.get("labels"), dict) else {}
+    if it.get("record_kind") != "METADATA_ONLY" or labels.get("record_kind") != "METADATA_ONLY":
+        bad("MO_RECORD_KIND", "index item and detail labels must both say record_kind METADATA_ONLY")
+    extra = sorted(set(d) - set(MO.DETAIL_KEYS))
+    if extra:
+        bad("MO_DETAIL_EXTRA_KEYS", "unexpected detail keys: %s" % ", ".join(str(k)[:30] for k in extra[:5]))
+    mo = d.get("metadata_only_record")
+    if not isinstance(mo, dict):
+        bad("MO_NO_RECORD", "detail lacks metadata_only_record (the Metadata-only contract record)")
+        return
+    if mo.get("update_id") != uid:
+        bad("ID_MISMATCH", "metadata_only_record update_id differs")
+    hr = d.get("human_review")
+    for code, detail in MO.publication_check(mo, hr, registry):
+        bad("MO_" + code, detail)
+    if _human_marker_ok(it.get("human_review")) and it.get("human_review") != hr:
+        bad("MARKER_MISMATCH", "index and detail human_review markers differ")
+    if not MO.validate_record(mo):
+        lv = it.get("last_verified_at")
+        if not isinstance(lv, str) or not lv:
+            bad("MO_LAST_VERIFIED", "index item needs last_verified_at")
+        else:
+            if {k: v for k, v in it.items() if k != "human_review"} != MO.site_item(mo, lv):
+                bad("MO_INDEX_DIFFERS_FROM_RECORD", "the index item is not what the record produces (fixed wording only, no analysis)")
+            exp = MO.site_detail(mo, lv)
+            if d.get("record") != exp["record"] or d.get("labels") != exp["labels"]:
+                bad("MO_DETAIL_DIFFERS_FROM_RECORD", "the detail record or labels are not what the record produces")
+        key = ("version", mo.get("package"), mo.get("version"))
+        if key in seen:
+            bad("DUPLICATE_VERSION", "another published item covers %s %s" % (mo.get("package"), mo.get("version")))
+        seen.add(key)
+    if snapshot is not None:
+        for code, detail in MO.verify_against_snapshot(mo, snapshot):
+            bad(code, detail)
+
+
 def _check_record_store(site, rec, bad):
     """The delivery PR carries the record under data/updates/<id>/<hash8>/data.json too (the source of the next run's dedupe).
     When it exists it must equal the record the site shows, so the reviewer cannot publish an edit in only one of the two."""
@@ -245,6 +313,24 @@ def _check_record_store(site, rec, bad):
         return
     if stored != rec:
         bad("RECORD_STORE_MISMATCH", "data/updates/%s/%s/data.json differs from the record in site-data (edit both together)" % (rec["update_id"], str(rec.get("content_sha256", ""))[:8]))
+
+
+def _check_tag_only(it, d, rec, bad):
+    """Tag-only consistency of an analyzed record (tightening only). The classification lives in the record
+    (source_metadata.release_classification); the index item and the detail labels must carry the same value, and a Tag-only record
+    must say that no GitHub Release exists, has no release date and is not presented as a stable, prerelease or draft Release."""
+    rc = (rec.get("source_metadata") or {}).get("release_classification")
+    cls = rc.get("classification") if isinstance(rc, dict) else None
+    labels = d.get("labels") if isinstance(d.get("labels"), dict) else {}
+    if it.get("release_classification") != cls or labels.get("release_classification") != cls:
+        bad("TAG_ONLY_INCONSISTENT", "release_classification differs between the record, the index item and the detail labels")
+    if cls == "TAG_ONLY":
+        if rc.get("github_release_exists") is not False:
+            bad("TAG_ONLY_INCONSISTENT", "a Tag-only record must state github_release_exists false")
+        if rec.get("published_date") is not None:
+            bad("TAG_ONLY_INCONSISTENT", "a Tag-only record has no Release date; published_date must be null")
+        if rec.get("release_status") in ("stable", "prerelease", "draft") or rec.get("source_type") == "github_release":
+            bad("TAG_ONLY_INCONSISTENT", "a Tag-only record must not be presented as a GitHub Release")
 
 
 def _check_binding(it, d, rec, bad):

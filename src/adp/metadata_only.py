@@ -148,6 +148,8 @@ def gate_check(rec, registry):
             errs.append(("SOURCE_NOT_ELIGIBLE", sid))
         if s["publication_permission"]["state"] != "GRANTED":
             errs.append(("PUBLICATION_NOT_GRANTED", sid))
+        if s.get("package_id") != rec["package"]:
+            errs.append(("SOURCE_PACKAGE_MISMATCH", "source %s belongs to package %s, not %s" % (sid, s.get("package_id"), rec["package"])))
     url = rec["official_source"]["url"]
     problem = U.https_url_problem(url)
     if problem:
@@ -155,6 +157,57 @@ def gate_check(rec, registry):
     host = _host(url)
     if host not in OFFICIAL_HOSTS:
         errs.append(("OFFICIAL_URL", "host %r is not an official host" % host))
+    elif registry.has(sid):
+        errs.extend(_url_binding(rec, registry.get(sid)))
+    return errs
+
+
+def _repos_of(source):
+    """owner/name pairs named by the endpoints of a GitHub API source (`repos/<owner>/<name>/...`)."""
+    out = set()
+    for e in source.get("endpoints") or []:
+        parts = e.split("/")
+        if len(parts) >= 3 and parts[0] == "repos":
+            out.add("/".join(parts[1:3]).lower())
+    return out
+
+
+def _url_binding(rec, source):
+    """The official URL must point into the repository of the registered source and name this version or this commit."""
+    from urllib.parse import unquote, urlsplit
+    path = unquote(urlsplit(rec["official_source"]["url"]).path)
+    segs = [x for x in path.split("/") if x]
+    errs = []
+    if len(segs) < 4 or "/".join(segs[:2]).lower() not in _repos_of(source):
+        errs.append(("OFFICIAL_URL", "the URL is not inside a repository of the registered source"))
+        return errs
+    rest = segs[2:]
+    ok = ((rest[0] == "commit" and len(rest) == 2 and rest[1] == rec["commit_sha"])
+          or (rest[:2] == ["releases", "tag"] and len(rest) == 3 and rest[2] == rec["version"])
+          or (rest[0] == "tree" and len(rest) == 2 and rest[1] == rec["version"]))
+    if not ok:
+        errs.append(("OFFICIAL_URL_VERSION_COMMIT", "the URL names neither this commit (commit/<sha>) nor this version (releases/tag/<version> or tree/<version>)"))
+    return errs
+
+
+def verify_against_snapshot(rec, snapshot):
+    """Optional cross-check of the facts against an inventory snapshot (adp-inventory). Returns (code, detail) pairs.
+    The snapshot is a file the operator provides; a record that disagrees with it is not publishable."""
+    errs = []
+    inv = next((v for v in (snapshot or {}).get("versions", []) if v.get("version") == rec.get("version")), None)
+    if inv is None:
+        return [("SNAPSHOT_VERSION_MISSING", "version %s is not in the inventory snapshot" % rec.get("version"))]
+    if inv.get("commit_sha") != rec.get("commit_sha"):
+        errs.append(("SNAPSHOT_COMMIT_MISMATCH", "commit_sha differs from the snapshot"))
+    if release_class(inv) != rec.get("release_classification"):
+        errs.append(("SNAPSHOT_CLASSIFICATION_MISMATCH", "release classification differs from the snapshot"))
+    if inv.get("has_release") is not None and rec.get("release_classification") in ("FORMAL_RELEASE", "TAG_ONLY") \
+            and bool(inv.get("has_release")) != bool(rec.get("github_release_exists")):
+        errs.append(("SNAPSHOT_RELEASE_EXISTS_MISMATCH", "github_release_exists differs from the snapshot"))
+    pub = inv.get("published_at")
+    d = rec.get("published_date") or {}
+    if d.get("state") == "CONFIRMED" and d.get("source") == "RELEASE_METADATA" and d.get("value") != pub:
+        errs.append(("SNAPSHOT_DATE_MISMATCH", "published date differs from the snapshot"))
     return errs
 
 
@@ -177,11 +230,30 @@ def publication_check(rec, human_review, registry):
         return errs
     if not human_marker_ok(human_review):
         errs.append(("NO_HUMAN_REVIEW", "an APPROVED human_review marker is required"))
-    elif human_review.get("reviewed_content_sha256") != rec["content_sha256"]:
-        errs.append(("STALE_REVIEW", "reviewed_content_sha256 does not match the record publication hash"))
+    else:
+        if human_review.get("reviewed_content_sha256") != rec["content_sha256"]:
+            errs.append(("STALE_REVIEW", "reviewed_content_sha256 does not match the record publication hash"))
+        # The reviewer states which version and commit were checked against the official source. A marker that names other
+        # values, or none, does not approve this record.
+        if human_review.get("reviewed_version") != rec["version"]:
+            errs.append(("VERSION_NOT_ATTESTED", "the marker must carry reviewed_version equal to the record version"))
+        if human_review.get("reviewed_commit_sha") != rec["commit_sha"]:
+            errs.append(("COMMIT_NOT_ATTESTED", "the marker must carry reviewed_commit_sha equal to the record commit_sha"))
     if rec["review_status"] != "PUBLISHED":
         errs.append(("REVIEW_STATUS", "review_status must be PUBLISHED"))
     return errs
+
+
+DETAIL_KEYS = ("schema_version", "record", "labels", "human_review", "metadata_only_record")
+
+
+def publication_detail(rec, retrieved_at, human_review, data_origin="REAL"):
+    """Detail file as it must appear under data/site-data/updates/ for publication: the site detail plus the contract record
+    (so publish-check can validate the facts) and the human_review marker. Builds a file; approves nothing."""
+    d = site_detail(rec, retrieved_at, data_origin)
+    d["human_review"] = human_review
+    d["metadata_only_record"] = rec
+    return d
 
 
 def site_item(rec, retrieved_at, data_origin="REAL"):
