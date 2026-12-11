@@ -1,0 +1,88 @@
+# Edits for v2.12.0 (P0-03 compatibility-8, INT-203, INT-205, INT-206). Official source: CHANGELOG.md at a278ff752ef08068e491adaebd191767e4e203d9
+# (L12 teams, L24 repos.json, L28 intent delete, L80 catch-up, L121 repair, L125 claim flow, L127 catch-up refresh, L128 engine files).
+
+
+def _sub(text, old, new):
+    assert old in text, old
+    return text.replace(old, new, 1)
+
+
+def v2_12_0(x):
+    # P0-03 (INT-204): EN described the L127 catch-up refresh while JA and the cited evidence (r62, e93, L125) describe the claim flow.
+    # compatibility-10 (r64, L127) already carries the catch-up refresh in both languages, so compatibility-8 becomes the L125 claim-flow statement in EN.
+    # The JA text is kept: it already matches L125. The condition "new team work on a remote" and the exceptions (work begun before 2.12, work with no remote)
+    # stay in both languages, and the claim-management change is no longer mixed with the first-run-after-update behavior.
+    x.claim("compatibility-8",
+            en=("New team work on a remote keeps each Unit's record under `refs/aidlc/claims/<intent-id8>/<unit>` in the Unit's own code repository "
+                "(or under an `aidlc/claims/<intent-id8>/<unit>` branch where the host refuses such a ref) and the plan under `refs/aidlc/plans/<intent-id8>`, "
+                "not on `claim/<intent-id8>/<unit>` branches. `aidlc unit claim` in the lead's project exits 1 with \"Nothing is claimed here: others take a Unit of this work in their own clone, with /aidlc there.\", "
+                "and in a teammate's clone it takes the Unit the new way. Team work begun before 2.12, and work with no remote, keep the claim flow."),
+            ids=("INT-204",), why="EN replaced with the L125 claim-flow statement that the JA text and evidence r62/e93 already carry; the L127 catch-up text stays only in compatibility-10")
+
+    # INT-203 (P1): restoration conditions for the deletion, claim and Quick Summary item 7.
+    x.claim("specific-changes-8",
+            en=("`/aidlc intent delete <name>` removes work you set aside with `/aidlc intent archive <name>` in one step: its folder, its place in your list of work and the code its Bolts were building. "
+                "It asks once (\"Delete it\" or \"Not now\") only when deleting would lose something for good, such as work git does not have. The result names what went and which commit still has it. "
+                "`git checkout <commit> -- <folder>` brings the folder back, and `/aidlc intent unarchive <name>` restores the list entry with its own id; these restore the work only if a commit still holds it, "
+                "and work that git does not have is lost for good. Work not set aside is refused. A team build whose pull request is merged is deleted without a question about its Unit, "
+                "while deleting a build whose Unit is still taken hands the Unit back to the team first. The deletion is in your copy only until you commit and push it."),
+            ja=("`/aidlc intent delete <name>` は、`/aidlc intent archive <name>` で脇に置いた作業を一度の操作で削除する。対象は、そのフォルダ、作業一覧での位置、その Bolt が作っていたコードである。"
+                "git に存在しない作業など、削除すると完全に失われる場合に限り、一度だけ確認が出る（「Delete it」または「Not now」）。結果には、何が消えたか、どのコミットに残っているかが表示される。"
+                "`git checkout <commit> -- <folder>` でフォルダを戻せ、`/aidlc intent unarchive <name>` で作業一覧に元の id のまま戻せる。ただし戻せるのは、コミットにその作業が残っている場合だけで、git にない作業は完全に失われる。"
+                "脇に置いていない作業は拒否される。プルリクエストがマージ済みのチーム構築は、その Unit について尋ねられずに削除される。Unit がまだ引き受けられている構築を削除する場合は、先に Unit がチームに返される。"
+                "削除は commit して push するまで自分のコピーにだけ反映される。"),
+            ids=("INT-203",), why="restoration works only when a commit still holds the work; work git does not have is lost for good (L28)")
+    x.qs(7,
+         en=("`/aidlc intent delete <name>` removes work you set aside in one step. `git checkout <commit> -- <folder>` and `/aidlc intent unarchive <name>` bring it back only if a commit still holds the work; "
+             "work that git does not have is lost for good, and the tool asks once before deleting such work."),
+         ja=("`/aidlc intent delete <name>` は脇に置いた作業を1ステップで削除する。`git checkout <commit> -- <folder>` と `/aidlc intent unarchive <name>` で戻せるのは、コミットにその作業が残っている場合だけで、"
+             "git にない作業は完全に失われる。そのような作業を削除する前には、一度だけ確認が出る。"),
+         ids=("INT-203",), why="Quick Summary item 7 restoration conditions (L28)")
+
+    # INT-205: exceptions of the repair (L121).
+    x.qs(5,
+         en=("Damaged or modified release files are put back on install, update, switch or pin, and those commands exit 0 where they exited 4, except when the active `aidlc` program itself is gone "
+             "(these commands still exit 4 before they run, and only the installers put it back) or, on Windows, when a file is in use (nothing is changed and the exit code is 1)."),
+         ja=("壊れた、または変更されたリリースのファイルは、インストール、更新、切り替え、pin のときに元に戻され、これらのコマンドは以前の終了コード 4 の代わりに 0 で終わる。"
+             "ただし、有効な `aidlc` プログラム自体が無い場合は、これらのコマンドは実行前に引き続き終了コード 4 で停止し、元に戻せるのはインストーラーだけである。"
+             "Windows でファイルが使用中の場合は、何も変更されず終了コードは 1 になる。"),
+         ids=("INT-205",), why="restore the exceptions of the repair in Quick Summary item 5 (L121)")
+    s = x.rec["summary"]
+    x.summary(
+        en=_sub(s["en"], "puts damaged release files back with exit 0 where commands exited 4,",
+                "puts damaged release files back with exit 0 where commands exited 4 (except when the active `aidlc` program itself is gone, or on Windows when a file is in use),"),
+        ja=_sub(s["ja"], "壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ、",
+                "壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、"),
+        ids=("INT-205",), why="Summary carries the same exceptions as Quick Summary item 5")
+
+    # INT-206: conditions in how-to-use-1, -3, -8 and Quick Summary item 4 (L12, L24, L80, L124, L127, L128).
+    x.claim("how-to-use-1",
+            en=("Before it touches the work, update to AI-DLC 2.12 or newer every computer and CI job that takes a Unit of team work set up on 2.12 on a remote or across repos, "
+                "that opens such work, or that opens work whose approved Unit plan names its repos. Team work begun before 2.12 keeps its claim flow and `claim/` branches until it is done."),
+            ja=("次のコンピュータと CI ジョブは、その作業に触れる前に AI-DLC 2.12 以降へ更新する。2.12 で設定されたリモート上またはリポジトリをまたぐチーム作業の Unit を引き受けるもの、"
+                "そのような作業を開くもの、承認済みの Unit 計画がリポジトリを挙げている作業を開くものである。2.12 より前に始まったチーム作業は、終わるまで claim の流れと `claim/` ブランチのままである。"),
+            ids=("INT-206",), why="restore the conditions of the 2.12 requirement (L12, L124)")
+    x.claim("how-to-use-3",
+            en=("Change scripts that read `./repos.json` to read `aidlc/repos.json` (a `repos.json` at the workspace root is still read; the next refresh moves one that git does not track into `aidlc/`, "
+                "and one that git tracks moves only when you say yes to committing the update), and scripts that read AI-DLC's own files at the top of `aidlc/` to read `aidlc/.aidlc-engine/` "
+                "(a pinned project keeps them where they are)."),
+            ja=("`./repos.json` を読むスクリプトは `aidlc/repos.json` を読むように変更する（ワークスペース直下の `repos.json` は引き続き読まれる。次の更新で、git が追跡していないものは `aidlc/` に移され、"
+                "git が追跡しているものは更新のコミットに同意したときだけ移される）。`aidlc/` 直下の AI-DLC 自身のファイルを読むスクリプトは `aidlc/.aidlc-engine/` を読むように変更する（pin されたプロジェクトでは元の場所のまま）。"),
+            evidence_refs=["r60", "r65", "r6"],
+            ids=("INT-206",), why="restore the pinned and tracked repos.json conditions (L24, L128)")
+    x.claim("how-to-use-8",
+            en=("On a native install, expect AI-DLC's own files in a project that an earlier release set up to change at the first chat start after `aidlc update` (a pinned project is left as it is), "
+                "and answer the one-time question about committing them if git tracks the changed files."),
+            ja=("ネイティブインストールでは、以前のリリースが設定したプロジェクトの AI-DLC 自身のファイルが、`aidlc update` の後の最初のチャット開始時に変わることを前提にする（pin されたプロジェクトはそのまま）。"
+                "git が追跡しているファイルが変わった場合は、それらをコミットするかという一度限りの質問に答える。"),
+            evidence_refs=["r75", "r64"],
+            ids=("INT-206",), why="restore 'native install' and the pinned exception (L80, L127)")
+    x.qs(4,
+         en=("On a native install, after `aidlc update`, a project that an earlier release set up refreshes its own AI-DLC files at the first chat start, so files change without `aidlc config`; "
+             "a pinned project is left alone."),
+         ja=("ネイティブインストールで `aidlc update` を実行した後、以前のリリースが設定したプロジェクトは最初のチャット開始時に自身の AI-DLC ファイルを更新するため、`aidlc config` なしでもファイルが変わる。"
+             "pin されたプロジェクトはそのままにされる。"),
+         ids=("INT-206",), why="restore 'native install' and the earlier-release condition in Quick Summary item 4 (L80, L127)")
+
+
+EDITS = {"v2.12.0": v2_12_0}

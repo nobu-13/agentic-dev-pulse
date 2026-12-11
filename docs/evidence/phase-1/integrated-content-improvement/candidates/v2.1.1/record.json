@@ -1,0 +1,1086 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.1",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Per the CHANGELOG, the runtime resolves stages only from the compiled stage-graph.json. A stage .md placed under aidlc-common/stages/<phase>/ without a recompile was therefore silently never executed, and aidlc-graph compile rejected it until a {slug, number, name} row was added to the JSON by hand. v2.1.1 addresses this (issue #364): compile seeds the new stage itself, and doctor and session start warn about uncompiled stages.",
+        "ja": "CHANGELOG によれば、ランタイムはコンパイル済みの stage-graph.json だけからステージを解決する。そのため、再コンパイルせずに aidlc-common/stages/<phase>/ へ置いたステージ .md は無言のまま実行されず、aidlc-graph compile も、{slug, number, name} の行を JSON に手で追加するまでそのステージを拒否していた。v2.1.1 はこれに対処する(issue #364)。compile が新規ステージを自分で採番し、doctor とセッション開始が未コンパイルのステージを警告する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Per the CHANGELOG, aidlc-graph.ts compile now auto-seeds a stage .md that has no stage-graph.json row, instead of failing with \"Pre-seed new rows\". The number is the next free index in the stage's phase and the name defaults to the title-cased slug. Both are pinned into the regenerated JSON, which is byte-stable across recompiles and additive only. Existing stages are never renumbered.",
+        "ja": "CHANGELOG によれば、aidlc-graph.ts compile は、stage-graph.json に行がないステージ .md を \"Pre-seed new rows\" で失敗させず、自動採番して取り込むようになった。number はそのフェーズ内で次に空いているインデックス、name は slug をタイトルケースにした既定値で、どちらも再生成される JSON に固定される。この JSON は再コンパイルしてもバイト単位で安定し、追加のみである。既存ステージの番号は振り直されない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Per the CHANGELOG, /aidlc --doctor gains an advisory \"Uncompiled stage files\" row. It names stage files on disk that are missing from the compiled graph and gives the aidlc-graph.ts compile command that would include them. It does not change the exit code.",
+        "ja": "CHANGELOG によれば、/aidlc --doctor に助言用の「Uncompiled stage files」行が加わる。ディスク上にあるがコンパイル済みグラフにないステージファイルを挙げ、それらを含めるための aidlc-graph.ts compile コマンドを示す。終了コードは変わらない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r4",
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Per the CHANGELOG, session start now emits a non-blocking NOTE when a workflow is active and uncompiled stage files exist on disk. An in-flight workflow keeps its original stage set.",
+        "ja": "CHANGELOG によれば、ワークフローが有効で、未コンパイルのステージファイルがディスク上にあるとき、セッション開始がブロックしない NOTE を出すようになった。実行中のワークフローは元のステージ集合を保つ。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG lines checked name no AWS service or AWS-specific path, so a direct effect on AWS development cannot be determined.",
+        "ja": "確認した CHANGELOG の行は AWS サービスにも AWS 固有のパスにも触れていないため、AWS 開発への直接の影響は判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Reasoned from the described fix for custom stages. The example of an internal approval or verification step is an illustration, not stated in the CHANGELOG, and nothing was executed.",
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Teams that add their own stages, for example an internal approval or verification step, can likely drop in the stage .md and run compile to make it executable without hand-editing the JSON. Stages that would otherwise silently never run are now surfaced.",
+        "ja": "独自のステージ(例えば社内の承認や検証の手順)を追加するチームは、ステージ .md を置いて compile を実行すれば、JSON を手編集せずに実行対象にできる可能性が高い。これまで無言で実行されなかったはずのステージも、今は警告で表に出る。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "When updating, re-copy your dist/<harness>/ shell into the project (the Upgrade instruction in the CHANGELOG).",
+        "ja": "更新するときは、プロジェクト内の dist/<harness>/ シェルを再コピーする(CHANGELOG の Upgrade 指示)。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r2",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "After adding or changing a custom stage .md, run aidlc-graph.ts compile by hand. There is no auto-compile on session start.",
+        "ja": "カスタムステージの .md を追加または変更したら、aidlc-graph.ts compile を手動で実行する。セッション開始時の自動コンパイルはない。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Check the \"Uncompiled stage files\" row of /aidlc --doctor. If it lists files, run the compile command it shows to include them.",
+        "ja": "/aidlc --doctor の「Uncompiled stage files」行を確認する。ファイルが挙がっていれば、示された compile コマンドを実行して取り込む。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If the session-start NOTE appears while a workflow is active, recompile and then start a fresh workflow to pick up the new stages. The running workflow keeps its original stage set.",
+        "ja": "ワークフローが有効なときにセッション開始の NOTE が出た場合は、再コンパイルしてから新しいワークフローを開始すると新しいステージが反映される。実行中のワークフローは元のステージ集合のままである。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says the number and name of a seeded stage are assigned automatically. Reviewing the regenerated JSON afterwards is a reasonable precaution that the CHANGELOG does not state.",
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "After compile, it is probably worth reviewing the regenerated stage-graph.json, because the number and name of a newly seeded stage are assigned automatically.",
+        "ja": "新しくシードされたステージの number と name は自動で決まるため、compile の後に再生成された stage-graph.json を確認しておくのがよい可能性が高い。"
+      }
+    },
+    {
+      "basis": "Deduced from the stated unchanged exit code: a check that looks only at the doctor exit code cannot see an advisory row. The CHANGELOG does not mention CI use.",
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [
+        "e6"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A CI check that relies only on the doctor exit code would probably not detect the Uncompiled stage files row, because the row does not change the exit code.",
+        "ja": "doctor の終了コードだけに依存する CI の判定は、Uncompiled stage files 行が終了コードを変えないため、この行を検出できない可能性が高い。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1",
+        "r3",
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Affects projects that add their own stage .md files under aidlc-common/stages/<phase>/. A workflow already in progress does not gain the new stage. When every stage on disk is already in the compiled graph, the doctor row and the session-start NOTE have nothing to report.",
+        "ja": "aidlc-common/stages/<phase>/ に独自のステージ .md を追加するプロジェクトが対象である。すでに進行中のワークフローは新しいステージを取り込まない。ディスク上のステージがすべてコンパイル済みグラフに含まれている場合、doctor の行も セッション開始の NOTE も報告する対象がない。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r2",
+        "e5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Auto-seeding applies only to stages in canonical phase directories. A stage .md in a non-canonical phase directory still makes compile fail loudly.",
+        "ja": "自動採番が働くのは、正規のフェーズディレクトリにあるステージのみである。正規でないフェーズディレクトリのステージ .md は、引き続き compile を明示的に失敗させる。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "r3",
+        "r4",
+        "e4",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Compile stays a deliberate manual step, with no auto-compile on session start. The doctor row is advisory and leaves the exit code unchanged, and the session-start NOTE does not block.",
+        "ja": "compile は意図的な手動手順のままで、セッション開始時の自動コンパイルはない。doctor の行は助言用で終了コードを変えず、セッション開始の NOTE も作業をブロックしない。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e4",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG states there are no new commands or flags and no breaking changes. The compile change is additive only, and existing stages are never renumbered.",
+        "ja": "CHANGELOG は、新しいコマンドやフラグはなく、破壊的変更もないと述べている。compile の変更は追加のみで、既存ステージの番号は振り直されない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG lines checked say nothing about security. Any trust-boundary effect of automatically seeded stages cannot be determined from them.",
+        "ja": "確認した CHANGELOG の行はセキュリティに触れていない。自動採番されたステージに関する信頼境界への影響は、これらからは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG alone does not show how doctor decides that a stage is on disk but missing from the compiled graph, how compile auto-seeding is implemented, or the exact text of the doctor row. Actual behavior was not checked and source code was not fetched.",
+        "ja": "doctor が「ディスク上にあるがコンパイル済みグラフにない」ステージをどう判定するか、compile の自動採番がどう実装されているか、doctor 行の正確な文言は、CHANGELOG だけでは分からない。実際の挙動は確認しておらず、ソースコードも取得していない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "This tag has no GitHub Release, so no publication date can be determined. The date in the CHANGELOG heading is not a Release date.",
+        "ja": "このタグには GitHub Release がないため、公開日は判断できない。CHANGELOG 見出しの日付は Release 日ではない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "85d4aaefc2e67f8bcec269910affcb6946c40e41583d2f85e68b89255b3a6b32",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.1",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "only",
+        "until",
+        "when"
+      ],
+      "excerpt": "No new commands or flags, no breaking changes; compile stays a deliberate manual step (no auto-compile on session start).",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "c0f76100a2dff5e66920be15aa2991b27aab4540eced463a11fabab12e69315c",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "c49bb6c961eb5ba9f48c4f095b2b6b5b59b0a30e236dcc9afcf9320910ccc754",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "only"
+      ],
+      "excerpt": "A stage `.md` in a non-canonical phase directory still fails compile loudly.",
+      "file_line": 9,
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:section-line-4",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "4ff64574cc99c16f3ec0c6b723df96e647fc392294c9c5c1ef83e8618bcb35a5",
+      "ref_id": "e5",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "98967e7120e1a2cb6f9629aa7b823ceacfce381c5bb83c81a2331c018d89da04",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [],
+      "excerpt": "(does not change the exit code)",
+      "file_line": 10,
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "92ecf630e6493b32cd198c9a50a61cfd4910b1663a49c26314d3a912ea6d54f5",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "1450321f2be8f884f0f89ed52b7ba7639f07e2045c68bbe8ed207d7401afc7da",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "when"
+      ],
+      "excerpt": "non-blocking NOTE",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-6",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "cafb29e6cd47beb340bd004602c576e4eefac91cd61832c73b6420283cd4f382",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "d1718e233a3e5aca49c1c97a2fe9eab7b481aaef3469ada152d57cff48d6145d",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "only",
+        "until",
+        "when"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Overview paragraph: problem, fix, no breaking changes, upgrade step",
+      "path": "CHANGELOG.md",
+      "range_sha256": "c49bb6c961eb5ba9f48c4f095b2b6b5b59b0a30e236dcc9afcf9320910ccc754",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "only"
+      ],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "compile auto-seeding of a stage with no stage-graph.json row",
+      "path": "CHANGELOG.md",
+      "range_sha256": "98967e7120e1a2cb6f9629aa7b823ceacfce381c5bb83c81a2331c018d89da04",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "doctor advisory row for uncompiled stage files",
+      "path": "CHANGELOG.md",
+      "range_sha256": "1450321f2be8f884f0f89ed52b7ba7639f07e2045c68bbe8ed207d7401afc7da",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "session start NOTE for uncompiled stage files",
+      "path": "CHANGELOG.md",
+      "range_sha256": "d1718e233a3e5aca49c1c97a2fe9eab7b481aaef3469ada152d57cff48d6145d",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "source_content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md#L11"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T08:28:08Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "974a77773822eb8d6cbf2bcfef12247d1d0d3a64e5179f9b1aa6d401e7f63019",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "958dac534341d12c96d1c957a6517793a60c6b02c4aa7a89bf7d9ce8a802f8ba",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Custom stages dropped in without a recompile were silently never run. Compile now auto-seeds a stage that has no stage-graph.json row.",
+            "ja": "再コンパイルなしで置いたカスタムステージは無言で実行されなかった。compile は stage-graph.json に行のないステージを自動採番するようになった。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "specific-changes-4",
+            "constraints-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Doctor and session start now warn about uncompiled stage files. Neither blocks, the doctor exit code is unchanged, and compile stays manual.",
+            "ja": "doctor とセッション開始が未コンパイルのステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-1",
+            "compatibility-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "No breaking changes. Upgrade by re-copying the dist/<harness>/ shell. A workflow already running does not pick up new stages.",
+            "ja": "破壊的変更はない。更新は dist/<harness>/ シェルの再コピーで行う。すでに実行中のワークフローは新しいステージを取り込まない。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "A stage in a non-canonical phase directory still fails compile.",
+            "ja": "正規でないフェーズディレクトリのステージは、引き続き compile が失敗する。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 4,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 4,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1662,
+        "first_line": 5,
+        "last_line": 11,
+        "lines": 5
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1662,
+        "first_line": 5,
+        "last_line": 12,
+        "nonblank_lines": 5
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "content_revision": {
+      "base_output_sha256": "958dac534341d12c96d1c957a6517793a60c6b02c4aa7a89bf7d9ce8a802f8ba",
+      "base_record_file": "docs/evidence/phase-1/reproducible-recovery/batches/batch-N1/v2.1.1/record.json",
+      "base_record_file_sha256": "d55ec9c680219900a3b99ccc55e206a8dc1d25186d8de9e8e1bfa59ba6ae1b0d",
+      "base_review_digest": "cb93edeb96663653e3953ffc176a186e5abbf219353b8113a58537f811a50ebd",
+      "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.1.1/change-log.json",
+      "edits": 2,
+      "finding_ids": [
+        "INT-034"
+      ],
+      "human_approved": false,
+      "is_new_analysis": false,
+      "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
+      "reanalysis_run": false,
+      "review_status": "REVIEW_REQUIRED",
+      "revised_output_sha256": "958dac534341d12c96d1c957a6517793a60c6b02c4aa7a89bf7d9ce8a802f8ba",
+      "revision": "integrated-content-improvement/FEAT-003"
+    },
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "5e24806e49487e9633a5e639a3d8342129dd44e924b80c62258e9c0751af4962",
+          "run_id": "dual-54c3ed1c049f-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "12c9b71ba8d8d7bcdb91fd6adaf4fab405281c033dd6800c33bddfaa222ece53",
+          "run_id": "dual-54c3ed1c049f-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "c6815e8c2c1d9a3794641d90fb7b90e61d53840301aaf3a8c2d993a244680d0e",
+          "run_id": "dual-54c3ed1c049f-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 7,
+        "A_ONLY": 0,
+        "B_ONLY": 1,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 9,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-54c3ed1c049f",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "974a77773822eb8d6cbf2bcfef12247d1d0d3a64e5179f9b1aa6d401e7f63019",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 4,
+            "numerator": 4
+          },
+          "analyzed_cited": 4,
+          "disposition_coverage": {
+            "denominator": 4,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 4
+          },
+          "high_priority": {
+            "cited": 3,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 3,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 245,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 4,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 4,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.md`', '`aidlc-graph.ts compile`', '`stage-graph.json`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-2"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/aidlc --doctor`', '`aidlc-graph.ts compile`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.md`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-7"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['4'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-12"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-15"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 6,
+            "P2": 4,
+            "P3": 9,
+            "P4": 0,
+            "entries_before_grouping": 24,
+            "total": 19
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "classified AGREEMENT but code/number tokens ['`.md`', '`aidlc-graph.ts compile`', '`stage-graph.json`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED",
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "classified AGREEMENT but code/number tokens ['`.md`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "classified AGREEMENT but code/number tokens ['4'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-1",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-1",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "Teams that add their own stages, for example an internal approval or verification step, can likely drop in the stage .md"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "After compile, it is probably worth reviewing the regenerated stage-graph.json, because the number and name of a newly s"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-6",
+              "text": "A CI check that relies only on the doctor exit code would probably not detect the Uncompiled stage files row, because th"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The CHANGELOG alone does not show how doctor decides that a stage is on disk but missing from the compiled graph, how co"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "e64a2f800c5e34426b73077ad47a6eb552cc2cb48b23cdc460be7e0e60d63e41",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.1",
+      "tag_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138"
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-06-26",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "85d4aaefc2e67f8bcec269910affcb6946c40e41583d2f85e68b89255b3a6b32",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T08:19:27Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.1"
+    },
+    {
+      "blob_sha": "05505c6248e7059008181889062821e376a93148",
+      "commit_sha": "f54cfde52f84068c1f19b86a7231ab1d03f84138",
+      "content_sha256": "2ad7187e00fef2b36386b6f33271ca819b01eb5dc5d47ee93328f48c4d15ddec",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "6101568023f8a21fb93ba338357e17b2ab37fc015e8869a3cc2d80525b00fe60",
+      "retrieved_at": "2026-12-11T08:19:27Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/f54cfde52f84068c1f19b86a7231ab1d03f84138/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.1",
+  "summary": {
+    "en": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, compile now auto-seeds a new stage, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
+    "ja": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile が新規ステージを自動採番し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AI-DLC v2.1.1: Main technical changes",
+    "ja": "AI-DLC v2.1.1: 主な技術的変更"
+  },
+  "update_id": "aidlc-tag-v2.1.1",
+  "updated_date": null,
+  "version": "v2.1.1"
+}

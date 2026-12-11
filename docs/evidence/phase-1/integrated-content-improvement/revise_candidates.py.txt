@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""FEAT-003 (WP2 + WP6): limited candidate revision. Run from the repository root:  python3 <this file> [--batch NAME ...]
+
+Reads the LATEST formally ingested candidates (docs/evidence/phase-1/reproducible-recovery, read only), applies the explicit edits listed in
+edits/*.py.txt (each edit names its integrated finding ids), and writes NEW candidate revisions under
+docs/evidence/phase-1/integrated-content-improvement/candidates/<version>/ (record.json, change-log.json). Past evidence is never written.
+
+An edited record is NOT a new analysis. The edit is a limited wording/claim/evidence change of the existing agent output. The record keeps
+review_status REVIEW_REQUIRED and carries source_metadata.content_revision with the before/after hashes. analysis.output_sha256 is recomputed with
+adp.analysis.analysis_digest after the edit (the Gate recomputes the same digest); the digest of the unedited agent output is kept in
+content_revision.base_output_sha256 so the edit stays visible. Deterministic: no model, no network (the optional --verify-tags flag is the only
+network use and is read only), no clock beyond the fixed revision label. HUMAN_APPROVED is never written.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+from adp import analysis as AN  # noqa: E402
+from adp import gate as G  # noqa: E402
+from adp import metadata_only as MO  # noqa: E402
+from adp import record as Rec  # noqa: E402
+from adp import urlcheck as U  # noqa: E402
+from adp.publish_check import review_digest  # noqa: E402
+import recovery_review_package as RRP  # noqa: E402
+
+OUT = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement")
+CAND = os.path.join(OUT, "candidates")
+EDITS = os.path.join(OUT, "edits")
+EM_DASH = "\u2014"
+REPO = "awslabs/aidlc-workflows"
+REVISION = "integrated-content-improvement/FEAT-003"
+
+TITLE = {"en": "AI-DLC %s: Main technical changes", "ja": "AI-DLC %s: 主な技術的変更"}
+
+
+def sha_text(s):
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def get_path(rec, path):
+    cur = rec
+    for p in path:
+        cur = cur[p]
+    return cur
+
+
+class Ctx:
+    def __init__(self, version, rec):
+        self.version, self.rec, self.log = version, rec, []
+
+    def _claim(self, cid):
+        for c in self.rec["claims"]:
+            if c["claim_id"] == cid:
+                return c
+        raise KeyError("%s: no claim %s" % (self.version, cid))
+
+    def _note(self, target, before, after, ids, why):
+        if before == after:
+            raise ValueError("%s %s: edit changes nothing" % (self.version, target))
+        self.log.append({"target": target, "before": before, "after": after, "finding_ids": sorted(ids), "reason": why})
+
+    def claim(self, cid, en=None, ja=None, ids=(), why="", **fields):
+        """Replace the en and/or ja text of a claim; other fields (kind, basis, evidence_refs, ...) may be set by keyword."""
+        c = self._claim(cid)
+        for lang, val in (("en", en), ("ja", ja)):
+            if val is not None:
+                self._note("claims.%s.text.%s" % (cid, lang), c["text"][lang], val, ids, why)
+                c["text"][lang] = val
+        for k, v in fields.items():
+            self._note("claims.%s.%s" % (cid, k), c.get(k), v, ids, why)
+            c[k] = v
+
+    def claim_path(self, cid, path, value, ids=(), why=""):
+        """Set a nested value inside a claim, for example ('contextual', 'assumed_aws_context')."""
+        c = self._claim(cid)
+        cur = c
+        for p in path[:-1]:
+            cur = cur[p]
+        self._note("claims.%s.%s" % (cid, ".".join(str(p) for p in path)), cur.get(path[-1]) if isinstance(cur, dict) else cur[path[-1]], value, ids, why)
+        cur[path[-1]] = value
+
+    def qs(self, n, en=None, ja=None, ids=(), why="", **fields):
+        q = self.rec["source_metadata"]["analysis"]["quick_summary"][n - 1]
+        for lang, val in (("en", en), ("ja", ja)):
+            if val is not None:
+                self._note("quick_summary[%d].text.%s" % (n, lang), q["text"][lang], val, ids, why)
+                q["text"][lang] = val
+        for k, v in fields.items():
+            self._note("quick_summary[%d].%s" % (n, k), q.get(k), v, ids, why)
+            q[k] = v
+
+    def summary(self, en=None, ja=None, ids=(), why=""):
+        for lang, val in (("en", en), ("ja", ja)):
+            if val is not None:
+                self._note("summary.%s" % lang, self.rec["summary"][lang], val, ids, why)
+                self.rec["summary"][lang] = val
+
+    def add_claim(self, claim, ids=(), why=""):
+        sec = claim["claim_id"].rsplit("-", 1)[0].replace("-", "_")
+        secs = self.rec["source_metadata"]["analysis"]["sections"]
+        assert sec in secs, (sec, list(secs))
+        assert all(c["claim_id"] != claim["claim_id"] for c in self.rec["claims"]), claim["claim_id"]
+        self.rec["claims"].append(claim)
+        secs[sec].append(claim["claim_id"])
+        self.log.append({"target": "claims.%s (added)" % claim["claim_id"], "before": None, "after": claim, "finding_ids": sorted(ids), "reason": why})
+
+    def evidence(self, ref_id, ids=(), why="", **fields):
+        for e in self.rec["evidence_references"]:
+            if e["ref_id"] == ref_id:
+                for k, v in fields.items():
+                    self._note("evidence_references.%s.%s" % (ref_id, k), e.get(k), v, ids, why)
+                    e[k] = v
+                return
+        raise KeyError(ref_id)
+
+    def meta(self, key, value, ids=(), why=""):
+        """Set a top-level key of source_metadata."""
+        before = self.rec["source_metadata"].get(key)
+        self._note("source_metadata.%s" % key, before, value, ids, why)
+        self.rec["source_metadata"][key] = value
+
+
+def load_edit_modules(names):
+    mods = {}
+    for fn in sorted(os.listdir(EDITS)):
+        if not fn.endswith(".py.txt"):
+            continue
+        name = fn[:-7]
+        if names and name not in names:
+            continue
+        ns = {"__name__": name}
+        with open(os.path.join(EDITS, fn), encoding="utf-8") as f:
+            exec(compile(f.read(), fn, "exec"), ns)
+        mods[name] = ns
+    return mods
+
+
+def gate_subset(rec):
+    """The record-level checks of adp.gate.run_gate that need no run directory, run through the existing gate code. Returns {id: PASSED|FAILED}.
+    Not the full Gate (no plan, registry or run dir): the full Gate re-run is a separate step (see fix-log)."""
+    res = G._Result(G.resolve_severity(G.DEFAULT_CONFIG))
+    errs = Rec.validate_record(rec)
+    if errs:
+        res.fail("schema.record", "; ".join(errs[:3]), rec.get("update_id"))
+        return res.as_dict()
+    uid = rec["update_id"]
+    res.ok("schema.record", uid)
+    refs = {e["ref_id"]: e for e in rec["evidence_references"]}
+    bad_fact = bad_basis = False
+    seen = set()
+    for c in rec["claims"]:
+        if c["claim_id"] in seen:
+            res.fail("dedupe.claim_id", c["claim_id"], uid)
+        seen.add(c["claim_id"])
+        er = c.get("evidence_refs") or []
+        if c["kind"] == "FACT" and (not er or any(r not in refs for r in er)):
+            bad_fact = True
+        if c["kind"] == "INFERENCE" and not (c.get("basis") or "").strip():
+            bad_basis = True
+    (res.fail("evidence.fact", "FACT claim without resolvable evidence_refs", uid) if bad_fact else res.ok("evidence.fact", uid))
+    if bad_basis:
+        res.fail("evidence.inference_basis", "INFERENCE claim without basis", uid)
+    probs = U.external_url_problems(rec)
+    (res.fail("evidence.https_url", "; ".join(probs[:3]), uid) if probs else res.ok("evidence.https_url", uid))
+    if any(len(e.get("excerpt", "")) > 200 for e in rec["evidence_references"]):
+        res.fail("quote.limit", "excerpt over 200 chars", uid)
+    G._analysis_origin(res, rec, uid)
+    G._strict_quality(res, rec, uid)
+    G._parity(res, rec, uid)
+    if rec["flagged_claims"]:
+        res.fail("review.flagged_claims", "%d flagged claim(s)" % len(rec["flagged_claims"]), uid)
+    if rec["release_status"] == "unknown":
+        res.fail("review.unknown_status", "release_status unknown", uid)
+    if any(c["kind"] == "UNKNOWN" for c in rec["claims"]):
+        res.fail("review.unknowns", "UNKNOWN claims listed", uid)
+    return res.as_dict()
+
+
+def gate_summary(g):
+    return {c["id"] + ("" if c["result"] == "PASSED" else "!"): c["severity"] for c in g["checks"]}
+
+
+def scan_text(rec):
+    """Em dash and raw CHANGELOG-style checks over every string of the revised record."""
+    bad = []
+
+    def walk(o, p):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, p + "." + k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, "%s[%d]" % (p, i))
+        elif isinstance(o, str) and EM_DASH in o:
+            bad.append(p)
+    walk(rec, "$")
+    return bad
+
+
+def revise_analyzed(c, mods, tag_commits):
+    ver = c["version"]
+    base = RRP.rj(c["record_path"])
+    base_file_sha = RRP.sha_file(c["record_path"])
+    rec = copy.deepcopy(base)
+    ctx = Ctx(ver, rec)
+    a = rec["source_metadata"]["analysis"]
+    base_out = a["output_sha256"]
+    base_digest = review_digest(base)
+    base_gate = gate_subset(base)
+    # titles (all analyzed articles): FACT of the required form; no new claim is made
+    ids_title = TITLE_IDS.get(ver, [])
+    ctx._note("title.en", rec["title"]["en"], TITLE["en"] % ver, ids_title, "title form 'AI-DLC vX.Y.Z: Main technical changes'")
+    ctx._note("title.ja", rec["title"]["ja"], TITLE["ja"] % ver, ids_title, "title form, Japanese equivalent")
+    rec["title"] = {"en": TITLE["en"] % ver, "ja": TITLE["ja"] % ver}
+    for name, ns in mods.items():
+        fn = ns.get("EDITS", {}).get(ver)
+        if fn:
+            fn(ctx)
+    if RRP.is_tag_only(rec):
+        tag_evidence(ctx, tag_commits)
+    new_out = AN.analysis_digest(rec)
+    a["output_sha256"] = new_out
+    a["note"] = a["note"].rstrip() + " After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision."
+    fids = sorted({i for e in ctx.log for i in e["finding_ids"]})
+    rec["source_metadata"]["content_revision"] = {
+        "revision": REVISION, "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT", "is_new_analysis": False, "reanalysis_run": False,
+        "base_review_digest": base_digest, "base_output_sha256": base_out, "revised_output_sha256": new_out,
+        "base_record_file": RRP.rel(c["record_path"]), "base_record_file_sha256": base_file_sha,
+        "finding_ids": fids, "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/%s/change-log.json" % ver,
+        "edits": len(ctx.log), "review_status": "REVIEW_REQUIRED", "human_approved": False}
+    assert rec["review_status"] == "REVIEW_REQUIRED"
+    g = gate_subset(rec)
+    problems = []
+    for chk in g["checks"]:
+        if chk["result"] == "FAILED" and chk["severity"] == "BLOCK":
+            problems.append("BLOCK %s: %s" % (chk["id"], chk["detail"]))
+    for p in scan_text(rec):
+        problems.append("em dash at " + p)
+    new_review = [x for x in gate_summary(g) if x.endswith("!") and x not in gate_summary(base_gate)]
+    path = os.path.join(CAND, ver)
+    os.makedirs(path, exist_ok=True)
+    text = dump(rec)
+    with open(os.path.join(path, "record.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    log = {"schema": "integrated-content-improvement-change-log/v1", "version": ver, "update_id": rec["update_id"], "kind": "ANALYZED",
+           "route_of_base": c["route"], "is_new_analysis": False, "reanalysis_run": False, "reanalysis_reason": None,
+           "base": {"record_file": RRP.rel(c["record_path"]), "record_file_sha256": base_file_sha, "review_digest": base_digest,
+                    "output_sha256": base_out, "content_sha256": base["content_sha256"]},
+           "revised": {"record_file": "docs/evidence/phase-1/integrated-content-improvement/candidates/%s/record.json" % ver,
+                       "record_file_sha256": sha_text(text), "review_digest": review_digest(rec), "output_sha256": new_out,
+                       "content_sha256": rec["content_sha256"], "review_status": rec["review_status"]},
+           "finding_ids": fids, "changes": ctx.log,
+           "quality_gate_subset": {"verdict": g["verdict"], "base_verdict": base_gate["verdict"], "block_failures": [p for p in problems if p.startswith("BLOCK")],
+                                   "review_checks_failed": sorted(x[:-1] for x in gate_summary(g) if x.endswith("!") and gate_summary(g)[x] != "BLOCK"),
+                                   "new_review_failures_vs_base": new_review,
+                                   "note": "record-level checks of adp.gate.run_gate executed through the existing gate code (no run directory); the full Gate re-run is listed in fix-log.md"}}
+    with open(os.path.join(path, "change-log.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump(log))
+    return {"version": ver, "kind": "ANALYZED", "edits": len(ctx.log), "finding_ids": fids, "verdict": g["verdict"], "base_verdict": base_gate["verdict"],
+            "problems": problems, "new_review_failures": new_review, "review_digest": review_digest(rec), "record_file_sha256": sha_text(text)}
+
+
+def tag_evidence(ctx, tag_commits):
+    """Tag-only: the tag metadata reference points to the fixed commit of the tag, not to a releases/tag page."""
+    rec = ctx.rec
+    ver = ctx.version
+    sha = None
+    for s in rec["source_references"]:
+        if s.get("tag_commit_sha"):
+            sha = s["tag_commit_sha"]
+    assert sha, ver
+    if tag_commits is not None:
+        assert tag_commits.get(ver) == sha, (ver, tag_commits.get(ver), sha)
+    url = "https://github.com/%s/commit/%s" % (REPO, sha)
+    for e in rec["evidence_references"]:
+        if e.get("source_kind") == "TAG_META" and e["url"] != url:
+            ctx.evidence(e["ref_id"], ids=("TAG-ONLY-EVIDENCE",), why="Tag-only metadata evidence: use the fixed commit of the tag instead of a releases/tag URL that reads like a Release page",
+                         url=url, locator=e["locator"].replace("github-tag-metadata", "github-tag-commit-metadata"))
+
+
+def revise_metadata_only(c):
+    ver = c["version"]
+    base = RRP.rj(c["record_path"])
+    rec = copy.deepcopy(base)
+    ids = [i for i in META_IDS.get(ver, [])]
+    code = rec["reason_not_analyzable"]["code"]
+    if code == "NO_CHANGELOG_SECTION":
+        detail = ("No CHANGELOG section for this version at its tagged commit. The section appears in a later CHANGELOG, which is not analyzed "
+                  "under the one-commit-per-version policy; whether to analyze from the later commit is a human policy decision.")
+    elif code == "NO_CHANGELOG_FILE":
+        detail = ("No CHANGELOG.md at its tagged commit. A later CHANGELOG has a section for this version, which is not analyzed under the "
+                  "one-commit-per-version policy; whether to analyze from the later commit is a human policy decision.")
+    else:
+        raise ValueError(code)
+    log_changes = [{"target": "reason_not_analyzable.detail", "before": rec["reason_not_analyzable"]["detail"], "after": detail, "finding_ids": ids,
+                    "reason": "state why there is no analysis without implying that the version has no changes"}]
+    rec["reason_not_analyzable"]["detail"] = detail
+    rec["content_sha256"] = MO.content_hash(rec)
+    errs = MO.validate_record(rec)
+    problems = ["contract %s: %s" % e for e in errs] + ["em dash at " + p for p in scan_text(rec)]
+    path = os.path.join(CAND, ver)
+    os.makedirs(path, exist_ok=True)
+    text = dump(rec)
+    with open(os.path.join(path, "record.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    log = {"schema": "integrated-content-improvement-change-log/v1", "version": ver, "update_id": rec["update_id"], "kind": "METADATA_ONLY",
+           "is_new_analysis": False, "reanalysis_run": False, "reanalysis_reason": None,
+           "base": {"record_file": RRP.rel(c["record_path"]), "record_file_sha256": RRP.sha_file(c["record_path"]), "content_sha256": base["content_sha256"]},
+           "revised": {"record_file": "docs/evidence/phase-1/integrated-content-improvement/candidates/%s/record.json" % ver, "record_file_sha256": sha_text(text),
+                       "content_sha256": rec["content_sha256"], "review_status": rec["review_status"]},
+           "finding_ids": ids, "changes": log_changes,
+           "quality_gate_subset": {"verdict": "Metadata-only gate (no errors)" if not errs else "ERRORS", "contract_errors": [list(e) for e in errs]},
+           "note": "Metadata-only: no analysis exists or was run. Only the reason text changed; the Metadata-only contract (no analysis content) was re-validated with adp.metadata_only.validate_record."}
+    with open(os.path.join(path, "change-log.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump(log))
+    return {"version": ver, "kind": "METADATA_ONLY", "edits": 1, "finding_ids": ids, "verdict": log["quality_gate_subset"]["verdict"], "base_verdict": "n/a",
+            "problems": problems, "new_review_failures": [], "review_digest": rec["content_sha256"], "record_file_sha256": sha_text(text)}
+
+
+def fetch_tag_commits(versions):
+    """Optional read-only check against the GitHub API that each tag still resolves to the recorded commit."""
+    import urllib.request
+    out = {}
+    for v in versions:
+        def get(u):
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "adp-verify"}), timeout=20) as r:
+                return json.load(r)
+        ref = get("https://api.github.com/repos/%s/git/ref/tags/%s" % (REPO, v))["object"]
+        if ref["type"] == "tag":
+            ref = get(ref["url"])["object"]
+        out[v] = ref["sha"]
+    return out
+
+
+TITLE_IDS = {}
+META_IDS = {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--batch", nargs="*", default=None, help="edit module names to apply (default all)")
+    ap.add_argument("--verify-tags", action="store_true")
+    ap.add_argument("--only", nargs="*", default=None)
+    a = ap.parse_args()
+    ids = RRP.rj(os.path.join(OUT, "integrated-findings.json"))["integrated_findings"]
+    for f in ids:
+        if f["category"] == "TITLE":
+            TITLE_IDS.setdefault(f["version"], []).append(f["integrated_id"])
+        if f["section"] == "reason_not_analyzable":
+            META_IDS.setdefault(f["version"], []).append(f["integrated_id"])
+    mods = load_edit_modules(a.batch)
+    cands = RRP.load_candidates()
+    tag_versions = [c["version"] for c in cands if c["route"] != "METADATA_ONLY" and RRP.is_tag_only(RRP.rj(c["record_path"]))]
+    tag_commits = fetch_tag_commits(tag_versions) if a.verify_tags else None
+    results = []
+    for c in cands:
+        if a.only and c["version"] not in a.only:
+            continue
+        results.append(revise_metadata_only(c) if c["route"] == "METADATA_ONLY" else revise_analyzed(c, mods, tag_commits))
+    bad = 0
+    for r in results:
+        print("%-8s %-13s edits=%-3d verdict=%-7s base=%-7s problems=%s newREVIEW=%s" % (r["version"], r["kind"], r["edits"], r["verdict"], r["base_verdict"], r["problems"], r["new_review_failures"]))
+        bad += len(r["problems"])
+    with open(os.path.join(OUT, "revision-results.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump({"schema": "integrated-content-improvement-revision-results/v1", "tag_commits_verified": tag_commits, "results": results}))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
