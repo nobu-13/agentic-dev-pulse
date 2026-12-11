@@ -557,6 +557,12 @@ def render_index(rows, inv, idx, stats):
     a("- Review entries: %d files (one per version) plus this index. Checklist items across all entries: %d (VERIFIED count of generated items; the per-version integration review queues are included for analyzed versions)." % (len(rows), stats["review_items"]))
     a("- Prereleases (%d) and drafts are out of scope for this backfill." % c["prerelease"])
     a("")
+    a("## Explicit human check items")
+    a("")
+    unk = [r["v"] for r in rows if r["kind"] == "Tag-only" and "claim says only status unknown" in r["points"]]
+    a("1. **Tag-only records whose only release-status statement is \"release status unknown\": %s (INFERENCE keyword match, `backfill/tag-only-release-status.json`).** These articles never say that no GitHub Release exists. The bundle line `release_status=unknown` conflicts with `github_release_exists=false`. A human must open each article, confirm on GitHub that no Release exists for the tag, and decide the wording before any publication. The UI badge for these records already says \"no GitHub Release\"." % (", ".join(unk) or "none"))
+    a("2. **v2.12.0 NO-GO evidence (`wp4/`) is defect evidence, not a publication candidate.** It contains the first-pass output with over-limit verbatim runs (21 FACT claims over the limit) and is kept only to document the defect. The candidate for v2.12.0 is the revised record under `wp4-rev1/`. See `wp4/README.md`.")
+    a("")
     a("## Overall review list")
     a("")
     a("| Version | Kind | Analysis state | Release classification | Gate | FACT/INF/UNK | Review state | Important check points | Review items | Entry |")

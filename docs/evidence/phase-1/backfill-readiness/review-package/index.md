@@ -11,6 +11,11 @@ Labels: VERIFIED (computed from committed files), REPORTED (stated by the agents
 - Review entries: 34 files (one per version) plus this index. Checklist items across all entries: 2024 (VERIFIED count of generated items; the per-version integration review queues are included for analyzed versions).
 - Prereleases (76) and drafts are out of scope for this backfill.
 
+## Explicit human check items
+
+1. **Tag-only records whose only release-status statement is "release status unknown": v2.1.4, v2.1.6, v2.1.7, v2.3.0 (INFERENCE keyword match, `backfill/tag-only-release-status.json`).** These articles never say that no GitHub Release exists. The bundle line `release_status=unknown` conflicts with `github_release_exists=false`. A human must open each article, confirm on GitHub that no Release exists for the tag, and decide the wording before any publication. The UI badge for these records already says "no GitHub Release".
+2. **v2.12.0 NO-GO evidence (`wp4/`) is defect evidence, not a publication candidate.** It contains the first-pass output with over-limit verbatim runs (21 FACT claims over the limit) and is kept only to document the defect. The candidate for v2.12.0 is the revised record under `wp4-rev1/`. See `wp4/README.md`.
+
 ## Overall review list
 
 | Version | Kind | Analysis state | Release classification | Gate | FACT/INF/UNK | Review state | Important check points | Review items | Entry |

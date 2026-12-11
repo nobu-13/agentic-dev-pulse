@@ -122,9 +122,9 @@ NOT_MEASURED. The platform gave no credit report for any run. No credit number i
 
 Detail in `docs/evidence/phase-1/backfill-readiness/regression-results.md` (VERIFIED unless noted):
 
-- Python full suite 1370 passed, 789 subtests passed. Dual-Agent 130, Inventory 16, Backfill 79, Metadata-only 44, Tag-only 4, Gate 72, Publication Gate 37, past evidence immutability 63: all passed. `git diff --check` clean.
+- Python full suite 1375 passed, 789 subtests passed (after the review round; Backfill group now also includes the gate re-run tests). Dual-Agent 130, Inventory 16, Backfill 79 (plus 4 in `test_adp_backfill_gate_rerun.py`), Metadata-only 44, Tag-only 4, Gate 72, Publication Gate 37, past evidence immutability 63: all passed. `git diff --check` and `git diff --check 8fe8137 HEAD` clean.
 - `verify-refs` on the 27 candidate records: 638 references MATCH at their pinned commits, 0 other results.
-- Quality Gate re-executed on the 27 records: same verdict and reason codes as committed, apart from a `permission.collect` `SOURCE_DISABLED` difference caused by the current registry (INFERENCE: the sources were enabled during the runs).
+- Quality Gate re-executed on the 27 records with the committed script `scripts/backfill_gate_rerun.py` (tests: `tests/adp/test_adp_backfill_gate_rerun.py`): same verdict and reason codes as committed for 27 of 27, apart from a `permission.collect` `SOURCE_DISABLED` difference caused by the current registry, reported separately by the script (INFERENCE: the sources were enabled during the runs). The script rebuilds a minimal plan per record because the original `plan.json` is not committed.
 - Publication Gate: `publish-check` rejects the repository (no published index) and rejects a data directory built from the unapproved candidates. `data/` does not exist and was not written.
 - Past evidence: 529 added paths and 0 modified or deleted under `docs/evidence`, all under `backfill-readiness/`.
 - UI: Vitest 312 passed, Astro Check 0 errors, Astro Build ok, and a limited regression with an analyzed, a Tag-only and a Metadata-only candidate in a temp directory outside git: badges and wording correct in en and ja.
@@ -132,7 +132,22 @@ Detail in `docs/evidence/phase-1/backfill-readiness/regression-results.md` (VERI
 
 ## 17. Independent review results
 
-Pending. The orchestrator will run a separate review agent and fill in this section. Until then: NOT_EXECUTED for this round. (A previous independent evaluation of the earlier state scored 79/100, CONDITIONAL PASS, REPORTED by the orchestrator; it does not cover this work.)
+- Reviewer: a separate `semantic_reviewer` run, not one of the analysis (Agent A, Agent B, Integration) or implementation runs. Model: UNKNOWN. It is an AI review and is not human approval (VERIFIED from the review file).
+- Round v1 verdict: **APPROVED**, no blocker. Full text: `docs/evidence/phase-1/backfill-readiness/review/review-1.md` (copy of the review file in the task directory). Seven non-blocking issues, handled as follows:
+
+| # | Issue | Handling |
+|---|---|---|
+| 1 | Tag-only wording: v2.1.4, v2.1.6, v2.1.7, v2.3.0 say only "release status unknown". | Left for the human reviewer. Listed in `review-package/index.md` under "Explicit human check items" (item 1) and residual issue 8, and in the per-version files. Not fixed in the bundle line: analysis content is not edited in this round. |
+| 2 | Agent boundary violations (v2.11.1 `ls /tmp` and `/projects` listings, v1.0.1 cross-workspace grep). | Recorded as process deviations in item 12 (residual issue 6) and `backfill/AGENT-NOTES.md`; review package index residual issue 9. A stricter instruction wording or sandbox restriction before recurring runs is left open (NOT_EXECUTED). |
+| 3 | SC10 checklist wording is ambiguous. | Left for the human reviewer and a later instruction change. Review package index residual issue 1 and the SC10 items in each version file. |
+| 4 | 303 ja/en parity flags and 931 review-queue items unresolved. | Left for the human reviewer. Gate REVIEW is not read as passed; see item 12 and `review-package/index.md` (residual issue 3, per-version review items). |
+| 5 | v2.8.1 has one high-priority unit marked MINOR (`IMPORTANT_UNIT_MARKED_MINOR`). | Left for the human reviewer. Review package index residual issue 4 and `review-package/v2.8.1.md`. |
+| 6 | Browser check NOT_EXECUTED (no Chromium). | Left for a sandbox with a browser (`site/tests/browser/viewports.playwright.mjs`). Listed under "Not executed" below. |
+| 7 | Stale test count (1370) and the item 17 placeholder. | Addressed now: item 17 filled, counts updated to the real run (1375 passed), `git diff --check 8fe8137 HEAD` recorded clean. |
+
+Additional review points handled in this round: the Gate re-run comparison was not reproducible because its script was not committed. Addressed now with `scripts/backfill_gate_rerun.py` and tests. The review asked for a check of the long runs retained in `wp4/` (possible): `wp4/README.md` now labels that evidence as defect evidence with over-limit runs, not a publication candidate. The review also found that the Gate flag alone would not have caught the v2.12.0 verbatim problem (the first-pass Gate was REVIEW); that stays as the stated limit of the Gate.
+
+The earlier independent evaluation of the previous state (79/100, CONDITIONAL PASS, REPORTED by the orchestrator) does not cover this work.
 
 ## 18. Storage location of publication candidates
 
@@ -171,4 +186,4 @@ Forbidden for agents: setting `HUMAN_APPROVED`, writing `data/site-data/`, pushi
 - 14-day operation measurement and any Incremental Update figure: NOT_EXECUTED, NOT_MEASURED.
 - Browser check of the new badges: NOT_EXECUTED (no browser in the sandbox).
 - Credit measurement: NOT_MEASURED. Model identification: UNKNOWN.
-- Independent review of this round: pending (item 17).
+- Human review of this round: NOT_EXECUTED (the AI review in item 17 is not human approval).

@@ -6,7 +6,7 @@ Run on branch `feat/phase1-autonomous-mvp` after the WP7 commit `69fed37` (revie
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q` | 1370 passed, 789 subtests passed (28.5 s) |
+| Full suite | `python3 -m pytest -q` | 1375 passed, 789 subtests passed (about 29 s), run after the review-round commit (1371 before it, plus 4 gate re-run tests) |
 | Dual-Agent tests | `pytest -q tests/adp/test_adp_dual.py test_adp_dual_wp5.py test_adp_dual_optimization.py test_adp_dual_optimization_evidence.py test_adp_integration_evidence.py` | 130 passed |
 | Historical Inventory tests | `pytest -q tests/adp/test_adp_inventory.py` | 16 passed |
 | Backfill tests | `pytest -q tests/adp/test_adp_backfill.py test_adp_backfill_batch.py test_adp_backfill_wp4_evidence.py test_adp_backfill_wp6_evidence.py test_adp_backfill_review_package.py` | 79 passed |
@@ -15,7 +15,8 @@ Run on branch `feat/phase1-autonomous-mvp` after the WP7 commit `69fed37` (revie
 | Quality Gate tests (incl. WP3 analysis-quality checks) | `pytest -q tests/adp/test_adp_gate.py tests/adp/test_adp_analysis_quality_wp3.py` | 72 passed |
 | Publication Gate tests | `pytest -q tests/adp/test_adp_publish_check.py` | 37 passed |
 | Past evidence immutability tests | `pytest -q tests/adp/test_adp_technical_evidence_audit.py tests/adp/test_adp_pre_acceptance.py` | 63 passed |
-| Whitespace | `git diff --check` and `git diff --check 8fe8137 HEAD` (whole branch range against the start commit) | clean (no output, exit 0) |
+| Whitespace | `git diff --check` and `git diff --check 8fe8137 HEAD` (whole branch range against the start commit) | clean (no output, exit 0), re-run after the review round |
+| Gate re-run | `python3 scripts/backfill_gate_rerun.py` and `pytest -q tests/adp/test_adp_backfill_gate_rerun.py` | 27 of 27 match, 4 passed |
 
 ## Evidence verification
 
@@ -25,7 +26,7 @@ Run on branch `feat/phase1-autonomous-mvp` after the WP7 commit `69fed37` (revie
 
 ## Quality Gate re-execution
 
-`gate.run_gate` was run again for the 27 analyzed records (committed record plus the `plan.json` of the work tree, current registry). Verdict and reason codes equal the committed `gate-result.json` for 27 of 27 (REVIEW, 0 BLOCK from quality or evidence checks) with one environmental difference: the current registry has the collection sources disabled, so every run additionally reports `permission.collect` (`SOURCE_DISABLED`) as BLOCK. The committed results were produced when the sources were enabled for the run. This is INFERENCE from the failure detail; it was not changed or worked around in the repository. The comparison script lives in the work tree, not in git.
+`gate.run_gate` was run again for the 27 analyzed records (committed record plus the `plan.json` of the work tree, current registry). Verdict and reason codes equal the committed `gate-result.json` for 27 of 27 (REVIEW, 0 BLOCK from quality or evidence checks) with one environmental difference: the current registry has the collection sources disabled, so every run additionally reports `permission.collect` (`SOURCE_DISABLED`) as BLOCK. The committed results were produced when the sources were enabled for the run. This is INFERENCE from the failure detail; it was not changed or worked around in the repository. The comparison is now reproducible: `python3 scripts/backfill_gate_rerun.py` (committed, offline) rebuilds a minimal plan per record because the original `plan.json` is not committed, re-runs the Gate and compares verdict and reason codes with the committed `gate-result.json`. It reports the `SOURCE_DISABLED` registry difference separately (27 of 27 records show `permission.collect`) and counts it as no mismatch. Result: `records=27 match=27 mismatch=0`.
 
 ## Publication Gate
 
