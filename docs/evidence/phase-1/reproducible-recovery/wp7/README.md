@@ -80,4 +80,3 @@ Record hash is `content_sha256` of the latest record. Review Digest is `adp.publ
 ## Publication Gate output
 
 The existing `adp.publish_check.check_published` ran over a throw-away data tree holding each candidate as it stands (REVIEW_REQUIRED, no human_review). Codes per candidate are in `wp7-finalization.json` (`publication_gate_codes`). Every candidate is refused with NO_HUMAN_REVIEW. The repository `data/` and site-data were not written.
-

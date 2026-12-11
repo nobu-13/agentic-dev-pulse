@@ -411,7 +411,7 @@ def run(now, live, out):
     os.makedirs(out, exist_ok=True)
     write_json(os.path.join(out, "wp7-finalization.json"), res)
     with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
-        f.write(render(res) + "\n")
+        f.write(render(res).rstrip("\n") + "\n")
     return res
 
 
