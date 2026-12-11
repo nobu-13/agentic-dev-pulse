@@ -1,0 +1,421 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.8.0",
+  "input_sha256": "1c7b6973d1c92469cfb5d10a881f80267391991e14d483a6e53da28579f9e405",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-8fba5dc92250-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "AI-DLC 2.8.0は2.7.x系を新しいマイナー基準版にまとめたリリースで、実行時の挙動は2.7.2から変わらない。2.7.2を使っている場合、ワークフロー記録の移行は不要で、バージョンとアセット名の切り替えだけで済む。",
+    "en": "AI-DLC 2.8.0 rolls the 2.7.x cycle into a new minor baseline. Runtime behavior is unchanged from 2.7.2. For 2.7.2 users no workflow-record migration is needed, only the version and asset name change."
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "Existing 2.7.2 workflow records require no migration."
+    },
+    {
+      "ref_id": "e6",
+      "quote": "the Stop hook no longer invalidates approval authority at turn boundaries"
+    },
+    {
+      "ref_id": "e8",
+      "quote": "Breaking changes for CI/scripts: none beyond selecting the new `2.8.0` version and asset name."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.8.0は2.7.x系の変更を新しいマイナー基準版として統合したもので、2.7.2から実行時の挙動は変えていない。",
+          "en": "2.8.0 consolidates the 2.7.x changes into a new minor baseline and leaves runtime behavior as it was in 2.7.2."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc version`は、Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencodeのすべてで`2.8.0`を報告するようになった。",
+          "en": "`aidlc version` now reports `2.8.0` on Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Solo Code Generationに2.7.1のPlan Approvalデッドロック修正が含まれる。Stopフックはターン境界で承認権限を無効にしなくなった。",
+          "en": "Solo Code Generation carries the 2.7.1 Plan Approval deadlock fix. The Stop hook no longer invalidates approval authority at turn boundaries."
+        },
+        "evidence_refs": [
+          "r3",
+          "e6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ネイティブインストーラとリリースアーカイブに、2.7.2のタグ結合型の来歴(provenance)と検証の流れが含まれる。リリースアセット名は`aidlc-runtime-X.Y.Z.tar.gz`という命名規則に従う。",
+          "en": "Native installers and release archives include the 2.7.2 tag-bound provenance and verification flow. Release assets follow the `aidlc-runtime-X.Y.Z.tar.gz` naming contract."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "REPRODUCIBILITY"
+        ],
+        "text": {
+          "ja": "AWS上のCI/CD(例えばビルドジョブ)でAI-DLCのインストーラやアーカイブ名を固定している場合は、2.8.0へ上げる際にバージョンとアセット名の参照を更新する必要がある可能性がある。それ以外のCI/スクリプト変更は不要と記載されている。",
+          "en": "If an AWS-hosted CI/CD job (for example a build job) pins the AI-DLC installer or archive name, the version and asset-name references may need updating when moving to 2.8.0. The CHANGELOG lists no other CI or script change."
+        },
+        "evidence_refs": [
+          "r5",
+          "e8",
+          "r4"
+        ],
+        "basis": "The CHANGELOG states that the only breaking item for CI and scripts is the new version and asset name. Whether a given AWS pipeline pins either is not stated, so this is a reasoned consideration and not a source statement.",
+        "contextual": {
+          "reasoning": {
+            "ja": "CHANGELOGは、CI/スクリプトへの破壊的変更は新バージョンとアセット名の選択のみと述べている。バージョンやアーカイブ名を固定したパイプラインは、その2点を更新すれば足りると考えられる。",
+            "en": "The CHANGELOG says the only breaking item for CI and scripts is selecting the new version and asset name. A pipeline that pins the version or archive name would then need only those two updates."
+          },
+          "assumed_aws_context": {
+            "ja": "AWS上のビルドやデプロイのパイプラインが、インストーラまたはアーカイブを名前とバージョンで取得している。",
+            "en": "An AWS build or deployment pipeline fetches the installer or archive by name and version."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "パイプラインがバージョンまたは`aidlc-runtime-X.Y.Z.tar.gz`形式のアセット名を固定している場合のみ。",
+              "en": "Only when the pipeline pins the version or an asset name of the `aidlc-runtime-X.Y.Z.tar.gz` form."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "特定のAWSサービスや環境での動作は確認していない。",
+              "en": "Behavior in any specific AWS service or environment was not checked."
+            },
+            {
+              "ja": "パイプラインが実際に固定している箇所はソースからは分からない。",
+              "en": "Where a given pipeline actually pins the version is not visible from the sources."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "2.7.2を使うチームが、挙動を変えずに2.8.0の基準版へ揃えたいときに向く。",
+          "en": "This suits teams on 2.7.2 that want to align on the 2.8.0 baseline without a behavior change."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ],
+        "basis": "Runtime behavior is stated as unchanged from 2.7.2 and 2.7.2 records need no migration, so the move is a version alignment. Team preferences are not in the source."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "インストーラ利用時は`install.sh --version 2.8.0`を実行する。",
+          "en": "With the shell installer, run `install.sh --version 2.8.0`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "PowerShellのインストーラ利用時は`install.ps1 -Version 2.8.0`を実行する。",
+          "en": "With the PowerShell installer, run `install.ps1 -Version 2.8.0`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "手動コピーで導入している場合は、`aidlc-runtime-2.8.0.tar.gz`の`runtime/<harness>/`でコピーを置き換える。",
+          "en": "If you installed by manual copy, replace the copy with `runtime/<harness>/` from `aidlc-runtime-2.8.0.tar.gz`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CIやスクリプトでは、新しい`2.8.0`のバージョンとアセット名を指定するよう更新する。",
+          "en": "In CI and scripts, update the references to select the new `2.8.0` version and asset name."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.7.2から上げる場合、既存のワークフロー記録の移行は不要。",
+          "en": "When upgrading from 2.7.2, existing workflow records need no migration."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.7.2より前のリリースから上げる場合のみ、途中の各リリースの**Upgrade**、**Breaking**、移行の注記をすべて適用する必要がある。",
+          "en": "Only when upgrading from a release earlier than 2.7.2 must you apply every intervening Upgrade, Breaking and migration note."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "このセクションが述べる範囲は、バージョン報告、承認デッドロック修正、来歴検証、アセット名に限られる。CI/スクリプトに対する破壊的変更は、新バージョンとアセット名の選択以外にないと記載されている。",
+          "en": "The section covers version reporting, the approval deadlock fix, provenance verification and asset naming. For CI and scripts it lists no breaking change other than selecting the new version and asset name."
+        },
+        "evidence_refs": [
+          "r5",
+          "e8"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.7.2の実行時の挙動は維持される。2.7.2のワークフロー記録は、そのまま使える。",
+          "en": "Runtime behavior stays that of 2.7.2, and 2.7.2 workflow records stay usable as they are."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "アセット名は`aidlc-runtime-X.Y.Z.tar.gz`の形式で、2.8.0では`aidlc-runtime-2.8.0.tar.gz`になる。",
+          "en": "The asset name follows `aidlc-runtime-X.Y.Z.tar.gz`, so for 2.8.0 it is `aidlc-runtime-2.8.0.tar.gz`."
+        },
+        "evidence_refs": [
+          "r4",
+          "r1"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "インストーラとアーカイブに、タグに結び付いた来歴と検証の流れが含まれる。導入時に配布物の出所を確認できる仕組みが用意されていると読めるが、検証の具体的な手順は記載されていない。",
+          "en": "Installers and archives include a provenance and verification flow bound to the release tag. This reads as a way to check where a download came from, but the CHANGELOG does not describe the verification steps."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Plan Approvalのデッドロック修正により、Stopフックがターン境界で承認権限を無効にしなくなった。人による承認の扱いに関わる変更である。",
+          "en": "The Plan Approval deadlock fix means the Stop hook no longer invalidates approval authority at turn boundaries. It touches how a human approval is handled."
+        },
+        "evidence_refs": [
+          "r3",
+          "e6"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "来歴と検証の具体的な手順(使う署名方式、検証コマンド、失敗時の挙動)は、CHANGELOGの該当行からは分からない。",
+          "en": "The concrete provenance and verification steps (signature method, verification command, failure behavior) are not determinable from the CHANGELOG lines."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "2.7.0から2.7.2までの個別の変更内容は、このバンドルには含まれておらず、ここでは分からない。",
+          "en": "The individual changes from 2.7.0 to 2.7.2 are not in this bundle and cannot be determined here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "2.8.0は2.7.x系を統合した新しいマイナー基準版で、2.7.2から実行時の挙動は変わらない。",
+        "en": "2.8.0 is a new minor baseline that consolidates 2.7.x, with runtime behavior unchanged from 2.7.2."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "compatibility-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "2.7.2からの移行は不要。バージョンとアセット名を2.8.0に切り替えるだけでよい。",
+        "en": "No migration is needed from 2.7.2. Switch the version and asset name to 2.8.0."
+      },
+      "claim_ids": [
+        "applicability-1",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "導入は`install.sh --version 2.8.0`、`install.ps1 -Version 2.8.0`、または手動コピーの置き換えで行う。",
+        "en": "Install with `install.sh --version 2.8.0`, `install.ps1 -Version 2.8.0`, or by replacing a manual copy."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "how-to-use-2",
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "2.7.2より前から上げる場合のみ、途中のUpgrade、Breaking、移行の注記をすべて適用する。",
+        "en": "Only when upgrading from before 2.7.2, apply every intervening Upgrade, Breaking and migration note."
+      },
+      "claim_ids": [
+        "applicability-2"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Plan Approvalのデッドロック修正と、タグ結合型の来歴検証が取り込まれている。",
+        "en": "The Plan Approval deadlock fix and the tag-bound provenance verification are included."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "sources": [
+    "aidlc-release-meta",
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 6,
+      "last_line": 6,
+      "range_sha256": "bbef90098e81856d2600cdebeaef1bd35c0a39c3c5248619c315d69caf2a06e9",
+      "note": "Release overview and upgrade instructions"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 8,
+      "last_line": 8,
+      "range_sha256": "f1d5297af004065e0b131cdb5153392216bb6dc98045188a2c81d255e7c7948d",
+      "note": "Version reporting on seven harnesses"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "dd05f54bec4e3e0ad846a59c730c4f66ccc8cb4a2f928acbfa4a68650b06174f",
+      "note": "Plan Approval deadlock fix carried into this release"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "23367679d5677235ae6a047d7219baa671fcebdca4315f4d2274d144d4c4079c",
+      "note": "Provenance and asset naming"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "aac47a17aea6422c67175ea1d82ac7c03c43dfb1d2e14778d6f1cd3c2428df03",
+      "note": "Breaking-change statement for CI and scripts"
+    }
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

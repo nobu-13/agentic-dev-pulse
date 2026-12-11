@@ -1,0 +1,663 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.2.0",
+  "input_sha256": "8b8efd0e104e502ca8ac4f59207570a96c07b991d3c38aee32333cb4284e3c0d",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-97a1714cd34d-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.2.0は適応型ワークフローを導入する。`/aidlc` にコンポーザーエージェントが加わり、キーワード推論によるコールドスタートのルーティング、`compose`・`recompose`・`detect`・`validate-grid` の各サブコマンド、チャットによる途中再構成が追加された。従来の固定 feature 既定の確認は廃止された。Kiro IDEでは委任エージェントにツールが付与される。更新するにはシェルを再コピーする。",
+    "en": "v2.2.0 introduces adaptive workflows. A composer agent is added under `/aidlc`, with keyword-inference cold-start routing, the `compose`, `recompose`, `detect` and `validate-grid` subcommands, and chat-driven mid-workflow reshaping. The old fixed feature-default confirm is removed. In Kiro IDE delegated agents now receive their tools. To update, re-copy the shell."
+  },
+  "evidence": [
+    {
+      "ref_id": "e6",
+      "quote": "The old static feature-default confirm is gone."
+    },
+    {
+      "ref_id": "e14",
+      "quote": "Note the IDE grant is unscoped, wider than the CLI JSON sandbox."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`/aidlc` の下に、タスクに合わせて進め方の重さを調整するコンポーザーエージェントが加わった(Adaptive Workflows)。作業内容を書くとエンジンがキーワード推論でスコープを選ぶ。明確に一致すれば一致したスコープ名を示す1行の確認、リッチな文章や不一致ならコンポーザーの提案が出る。コンポーザーはタスクとワークスペース走査を読み、SKIPごとの理由付きでEXECUTE/SKIPのステージ表を提案し、承認後にスコープとして作成して同じターンでワークフローを開始する。",
+          "en": "Adaptive Workflows adds a composer agent under `/aidlc` that fits the ceremony to the task. The engine picks a scope by keyword inference from the described work: a clear match gets a one-line confirm naming the matched scope, while rich or unmatched prose gets a compose offer. The composer reads the task and the workspace scan, proposes an EXECUTE/SKIP stage grid with a reason for each SKIP, and after approval writes it as a scope and starts the workflow in the same turn."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コンポーザーが作るスコープは `keywords: []` で出荷されるため、一回限りの計画が今後のキーワードルーティングを変えることはない。スコープを推論対象にするかは、ゲートでの明示的な選択になる。ロードマップの割り当ては入れ替わり、v2.2.0 が適応型ワークフロー、reviewer-as-verifier と Full GA 宣言は v2.3.0 に移る。このリリースはGAを宣言しない。",
+          "en": "Scopes made by the composer ship with `keywords: []`, so a one-off plan never changes later keyword routing; making a scope inferable is an explicit choice at the gate. The roadmap assignments swap: 2.2.0 carries adaptive workflows, and reviewer-as-verifier plus the Full GA declaration move to 2.3.0. This release does not declare GA."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新コマンド `/aidlc compose \"<task>\"` とショートカットスキル `/aidlc-compose` で、標準スコープが一致する場合でもコンポーザーを強制できる。`--new-scope` はカスタムスコープの作成を強制し、`--report <path>` はスキャンレポートから構成する。compose は意図的にワークスペース動詞ではないため、Kiroの帯域外の動詞インターセプトに捕捉されない。",
+          "en": "The new `/aidlc compose \"<task>\"` command and the `/aidlc-compose` shortcut skill force the composer even when a stock scope matches. `--new-scope` forces a custom scope to be created and `--report <path>` composes from a scan report. Compose is deliberately not a workspace verb, so Kiro's off-band verb intercept does not capture it."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コールドスタートの自由記述ルーティングが変わった。`/aidlc \"<description>\"` はキーワード推論を実行する。明確なヒットなら一致したスコープ(例: feature ではなく bugfix)を示す1行確認、ヒットなしやリッチな文章ならコンポーザー提案になる。従来の固定 feature 既定の確認は廃止された。",
+          "en": "Cold-start freeform routing changed. `/aidlc \"<description>\"` now runs keyword inference. A clear keyword hit gets a one-line confirm naming the matched scope (for example bugfix rather than feature); no hit or rich prose gets the compose offer. The earlier fixed feature-default confirm no longer exists."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "読み取り専用の新サブコマンド `detect`(`--json` 対応)が、ワークスペース走査(プロジェクト種別、言語、フレームワーク、ビルドシステム)と、解決済みのスコープディレクトリおよびスコープグリッドのパスを出力する。ハーネスごとのスコープデータの場所をコンポーザーに伝える手段である。",
+          "en": "A new read-only `detect` utility subcommand (supports `--json`) prints the workspace scan (project type, languages, frameworks, build system) together with the resolved scopes directory and scope-grid path. It is how the composer learns where scope data lives for each harness."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc-graph.ts` に新サブコマンド `validate-grid --proposal <path> [--strict] [--project-type <t>] [--keywords <csv>]` が追加され、任意のEXECUTE/SKIPグリッドを検証する。通常モードは `validate-scope` と同じで、経路外の必須プロデューサーは助言扱い。`--strict`(再構成モード)は必須入力の枯渇を拒否し、`--keywords` は既存スコープが既に持つキーワードの付与を、既存側を名指しして拒否する。`validate-scope` の挙動は変わらない。",
+          "en": "`aidlc-graph.ts` gains a `validate-grid --proposal <path> [--strict] [--project-type <t>] [--keywords <csv>]` subcommand that validates an arbitrary EXECUTE/SKIP grid. Lenient mode mirrors `validate-scope`, treating an off-path required producer as advisory. `--strict` (the recompose mode) rejects a starved required input, and `--keywords` rejects any keyword grant that an existing scope already claims, naming the incumbent. `validate-scope` behavior is unchanged."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新サブコマンド `recompose --skip <slugs> --add <slugs>` は、稼働中の状態ファイルで、保留中かつカーソルより先のステージのEXECUTE/SKIP接尾辞を、監査ロック下で切り替える。新たな枯渇がないか厳格に検証し、導出状態を再構築して `RECOMPOSED` を監査記録に残す。完了済み・実行中・スキップ済みのステージ、カーソルより後ろのステージ、Constructionの最初のEXECUTEステージ(ウォーキングスケルトンのゲート起点)の切り替えは拒否される。skip と add を往復すると Stages-to-Skip 行はバイト単位で同一に戻る。",
+          "en": "The new `recompose --skip <slugs> --add <slugs>` subcommand flips the EXECUTE/SKIP suffixes of pending stages that are ahead of the cursor, on the live state file under the audit lock. It strictly validates against new starvation, rebuilds derived state and records `RECOMPOSED` in the audit log. It rejects flips of completed, in-progress or skipped stages, of stages behind the cursor, and of the first EXECUTE stage of Construction (the walking-skeleton gate anchor). A skip plus add round trip leaves the Stages-to-Skip row byte-identical."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ワークフロー途中の自然な会話(「市場調査をスキップできる?」など)で、実行中ワークフローのステージのスキップ・除外・追加を求めると、conductor が認識し、同じ承認/編集/却下ゲートと同じ `recompose` 動詞に回す。`compose` の文字通りの入力は不要である。具体的なステージを命令形で指定した場合は、コンポーザーを呼ばずにゲートを直接示すことがある。「何を削れる?」のような開かれた依頼は引き続きコンポーザーを呼ぶ。自律的なConstruction中は対象外である。KiroとCodexでは、文字通りの `/aidlc compose \"<request>\"` が引き続き文書化された確実な経路である。",
+          "en": "Mid-workflow, plain chat that asks to skip, drop or add stages of the running workflow (such as skipping market research) is recognized by the conductor and routed through the same approve/edit/reject gate and the same `recompose` verb, with no literal `compose` needed. When the request names specific stages imperatively, the conductor may show the gate directly without dispatching the composer; open-ended requests such as asking what can be cut still dispatch the composer. This never happens under autonomous Construction. On Kiro and Codex the literal `/aidlc compose \"<request>\"` verb remains the documented reliable path."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ジャンプ、finalize、lookup、`--status` が稼働中のプランを尊重するようになった。再構成済みプランのステージ別EXECUTE/SKIP接尾辞が、ジャンプ先検証、前方スキップ/後方リセットのループ、フェーズ指定、Next Stage の投影、ステータス集計で、静的なスコープグリッドより優先される。",
+          "en": "Jump, finalize, lookup and `--status` now honour the live plan. Per-stage EXECUTE/SKIP suffix overrides from a recomposed plan win over the static scope grid in jump target validation, the forward-skip and backward-reset loops, phase targeting, Next Stage projections and status counts."
+        },
+        "evidence_refs": [
+          "r8"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新しい監査イベント `RECOMPOSED` が追加され、監査イベントの分類は69 種になった。",
+          "en": "A new `RECOMPOSED` audit event is added, and the audit event taxonomy now has 69 events."
+        },
+        "evidence_refs": [
+          "r9"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新エージェント `aidlc-composer-agent` が追加され、エージェント数は14 になった。compose要求のときに conductor が呼び出す。Kiroでは手書きのエージェント設定が付属し、そのサンドボックスはスコープレジストリの2つの書き込みパスを許可する。conductor自身のサンドボックスは引き続きそれらに書き込めない。",
+          "en": "A new `aidlc-composer-agent` brings the agent count to 14. The conductor dispatches it for compose requests. On Kiro it ships a hand-authored agent config whose sandbox grants the two scope-registry write paths, while the conductor's own sandbox still cannot write them."
+        },
+        "evidence_refs": [
+          "r10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Kiro IDEの修正: 委任されたサブエージェントにツールが付与されるようになった。IDEは委任先のツール権限をエージェントの `.md` フロントマターから解決し、Kiro CLIが読む agent-v1 JSON は参照しないため、呼び出されたエージェント(最初はコンポーザー)がツールなしで動き、「terminal tool not available」となっていた。kiro-ide のパッケージングが、委任先の5つのエージェントファイル(レビュアーを含む)に `tools: [\"read\", \"write\", \"shell\"]` を挿入する。他のハーネスは変更されない。コンポーザーのペルソナには、決定的な手順を実行できない場合に、未検証のグリッドではなく構造化された失敗ステータスを返す縮退ルールも加わった。",
+          "en": "Kiro IDE fix: delegated subagents now receive their tools. The IDE resolves a delegate's tool grants from the agent `.md` frontmatter and not from the agent-v1 JSON that the Kiro CLI reads, so dispatched agents (the composer first) ran without tools and reported \"terminal tool not available\". The kiro-ide packaging now injects `tools: [\"read\", \"write\", \"shell\"]` into the five delegation-target agent files, reviewers included. Other harnesses are untouched. The composer persona also gains a degraded rule: if it cannot run its deterministic steps, it returns a structured failure status and never an unvalidated grid."
+        },
+        "evidence_refs": [
+          "r11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Stopフックが変更された。conductor の `aidlc/.aidlc-compose-pending` マーカーで示される、進行中のcompose提案が保留されている間は、承認/編集/却下ゲートでターンを終えられる。このフックは自律性ガード付きで、フェイルオープンである。",
+          "en": "The Stop hook changed: while an in-flight compose proposal is pending, shown by the conductor's `aidlc/.aidlc-compose-pending` marker, the turn may end at the approve/edit/reject gate. The hook is autonomy-guarded and fails open."
+        },
+        "evidence_refs": [
+          "r12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "スコープグリッドの「再生成のみ、手編集禁止」ルールに例外が1つ加わった。呼び出されたコンポーザーが、承認済みのコンポーズ済みスコープをランタイムのスコープレジストリに追記する。保守者が `aidlc-graph.ts compile` を実行すると、コンポーズ済みグリッドのエントリは依然として消える(ステージ別のフロントマタータグがないため)。コンポーザーには compile を実行しないよう指示されている。",
+          "en": "The \"regenerated, never hand-edited\" rule for the scope grid gains one carve-out: the dispatched composer appends approved composed scopes to the runtime scope registry. A maintainer run of `aidlc-graph.ts compile` still drops a composed grid entry, because composed scopes have no per-stage frontmatter tags, and the composer is instructed never to run compile."
+        },
+        "evidence_refs": [
+          "r13"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "DEVELOPER_EXPERIENCE"
+        ],
+        "text": {
+          "ja": "Kiro IDEでAWS向け開発にAI-DLCを使うチームは、委任エージェントのツール権限が範囲指定なしで読み取り・書き込み・シェルを含む点を、権限レビューの対象に含める価値がある。",
+          "en": "Teams that use AI-DLC in Kiro IDE for AWS development may want to include the unscoped read, write and shell tool grant of delegated agents in their permission review."
+        },
+        "evidence_refs": [
+          "r11",
+          "e14"
+        ],
+        "basis": "The changelog states the IDE grant is unscoped and wider than the CLI sandbox. How that matters for an AWS project depends on the project and credentials in the shell, which the changelog does not describe.",
+        "contextual": {
+          "reasoning": {
+            "ja": "委任エージェントにシェルツールが付くと、その環境で使える資格情報や権限の範囲で操作できる可能性がある。",
+            "en": "A delegated agent with a shell tool may be able to act within whatever credentials and permissions the environment offers."
+          },
+          "assumed_aws_context": {
+            "ja": "Kiro IDEのシェルがAWS資格情報を持つ開発環境で動くことを仮定している。",
+            "en": "Assumes the Kiro IDE shell runs in a development environment that holds AWS credentials."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "Kiro IDEでAI-DLCを使い、委任エージェントを呼び出す場合のみ。",
+              "en": "Only when AI-DLC is used in Kiro IDE and delegated agents are dispatched."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "AWS環境での動作や実際の権限範囲は確認していない。",
+              "en": "Behavior in an AWS environment and the real permission scope were not verified."
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "他の変更(コンポーザー、recompose、validate-grid、detect)についてAWS固有の記述はCHANGELOGにない。AWS開発への影響は判断できない。",
+          "en": "The CHANGELOG has no AWS-specific statement for the other changes (composer, recompose, validate-grid, detect), so their effect on AWS development cannot be determined."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "スキャンレポート(例: sonar.json)から検出事項を絞り込み、コンパクトな修正と出荷の実行にするには `/aidlc compose --report` を使える。",
+          "en": "`/aidlc compose --report` can triage findings from a scan report (for example sonar.json) into a compact fix-and-ship run."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "更新後、`dist/<harness>/` のシェルをプロジェクトに再コピーする。",
+          "en": "After updating, re-copy the `dist/<harness>/` shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "標準スコープが一致する場合でもコンポーザーを使いたいときは `/aidlc compose \"<task>\"`(または `/aidlc-compose`)を使う。カスタムスコープを強制するには `--new-scope`、スキャンレポートから構成するには `--report <path>` を付ける。",
+          "en": "To use the composer even when a stock scope matches, use `/aidlc compose \"<task>\"` (or `/aidlc-compose`). Add `--new-scope` to force a custom scope, or `--report <path>` to compose from a scan report."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "スコープデータの場所を確認するには、読み取り専用の `detect --json` を使う。",
+          "en": "To check where scope data lives, use the read-only `detect --json` subcommand."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コンポーザーの提案グリッドを書き込む前に確認するには `validate-grid --proposal <path>` を使い、再構成では `--strict` を、キーワード付与の衝突確認には `--keywords` を付ける。",
+          "en": "To check a proposed composer grid, use `validate-grid --proposal <path>`; add `--strict` for recompose checks and `--keywords` to catch keyword grants that an existing scope already claims."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ワークフロー途中で保留中のステージを組み替えるには、`/aidlc compose \"<request>\"` を実行するか、`recompose --skip <slugs> --add <slugs>` を使う。KiroとCodexでは文字通りの compose 動詞を使う。",
+          "en": "To reshape pending stages mid-workflow, run `/aidlc compose \"<request>\"` or use `recompose --skip <slugs> --add <slugs>`. On Kiro and Codex use the literal compose verb."
+        },
+        "evidence_refs": [
+          "r6",
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Kiro IDEでコンポーザーなどの委任エージェントがツールなしで動いていた場合は、再パッケージされた kiro-ide シェルをコピーし直す。",
+          "en": "If delegated agents such as the composer ran without tools in Kiro IDE, re-copy the repackaged kiro-ide shell."
+        },
+        "evidence_refs": [
+          "r11"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "全利用者の更新手順: `dist/<harness>/` のシェルをプロジェクトに再コピーする。",
+          "en": "Upgrade step for all users: re-copy the `dist/<harness>/` shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コールドスタートのルーティング変更は、`/aidlc \"<description>\"` で作業を始めるすべての利用者に影響する。ワークフロー途中のチャットによる再構成は、自律的なConstruction中には適用されない。",
+          "en": "The cold-start routing change affects everyone who starts work with `/aidlc \"<description>\"`. Chat-driven reshaping mid-workflow does not apply under autonomous Construction."
+        },
+        "evidence_refs": [
+          "r3",
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ツール権限の修正は Kiro IDE のみが対象で、委任先の5つのエージェントファイルが対象になる。",
+          "en": "The tool-grant fix applies only to Kiro IDE and covers the five delegation-target agent files."
+        },
+        "evidence_refs": [
+          "r11"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`recompose` は、完了済み・実行中・スキップ済みのステージ、カーソルより後ろのステージ、Constructionの最初のEXECUTEステージの切り替えを拒否し、新たな枯渇を厳格に検証する。",
+          "en": "`recompose` rejects flips of completed, in-progress or skipped stages, stages behind the cursor, and the first EXECUTE stage of Construction, and strictly validates against new starvation."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "チャット主導の途中再構成は自律的なConstruction中には行われない。KiroとCodexでは、文字通りの compose 動詞が文書化された確実な経路である。",
+          "en": "Chat-driven mid-workflow reshaping never happens under autonomous Construction. On Kiro and Codex the literal compose verb is the documented reliable path."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`/aidlc \"<description>\"` の挙動は破壊的に変わる。以前は固定の feature 既定の確認だったが、今はキーワード推論による確認またはコンポーザー提案になる。",
+          "en": "The behavior of `/aidlc \"<description>\"` changes in a way that can surprise existing users: the earlier fixed feature-default confirm is replaced by a keyword-inference confirm or a compose offer."
+        },
+        "evidence_refs": [
+          "r3",
+          "e6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`validate-scope` の挙動は変わらない。`validate-grid` は新しい別サブコマンドである。",
+          "en": "`validate-scope` behavior is unchanged; `validate-grid` is a separate new subcommand."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "保守者が `aidlc-graph.ts compile` を実行すると、コンポーズ済みグリッドのエントリは消える。",
+          "en": "A maintainer run of `aidlc-graph.ts compile` drops a composed grid entry."
+        },
+        "evidence_refs": [
+          "r13"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Kiro IDEが付与するツール権限は範囲指定されておらず、CLIのJSONサンドボックスより広い。",
+          "en": "The tool grant that Kiro IDE applies is unscoped and wider than the Kiro CLI JSON sandbox."
+        },
+        "evidence_refs": [
+          "r11",
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コンポーザーのKiro用エージェント設定だけがスコープレジストリへの2つの書き込みパスを持ち、conductor自身のサンドボックスは書き込めない。",
+          "en": "Only the composer's Kiro agent config holds the two scope-registry write paths; the conductor's own sandbox cannot write them."
+        },
+        "evidence_refs": [
+          "r10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コンポーザーが決定的な手順を実行できない場合は、未検証のグリッドを返さず構造化された失敗ステータスを返す。Stopフックは自律性ガード付きでフェイルオープンである。",
+          "en": "If the composer cannot run its deterministic steps it returns a structured failure status, not an unvalidated grid. The Stop hook is autonomy-guarded and fails open."
+        },
+        "evidence_refs": [
+          "r11",
+          "r12"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "キーワード推論が「明確な一致」と「リッチな文章」をどう区別するかの基準は、CHANGELOGに書かれていない。",
+          "en": "The criteria by which keyword inference separates a clear match from rich prose are not written in the CHANGELOG."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このタグにGitHub Releaseがあるか、公開日がいつかは、確認したソースからは分からない。CHANGELOGの見出し日付は2026-07-04である。",
+          "en": "Whether this tag has a GitHub Release and its publication date cannot be determined from the sources checked. The CHANGELOG heading date is 2026-07-04."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "release-metadata",
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/aidlc` にコンポーザーエージェントが加わり、タスクに合わせてEXECUTE/SKIPのステージ表を提案、承認後にスコープとして作成して開始する。",
+        "en": "A composer agent under `/aidlc` proposes an EXECUTE/SKIP stage grid fitted to the task and, after approval, writes it as a scope and starts the run."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/aidlc \"<description>\"` の挙動が変わった。固定 feature 既定の確認は廃止され、キーワード推論による確認かコンポーザー提案になる。",
+        "en": "`/aidlc \"<description>\"` behaves differently: the fixed feature-default confirm is gone, replaced by a keyword-inference confirm or a compose offer."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新するには `dist/<harness>/` のシェルをプロジェクトに再コピーする。",
+        "en": "To update, re-copy the `dist/<harness>/` shell into the project."
+      },
+      "claim_ids": [
+        "applicability-1",
+        "how-to-use-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`compose`、`recompose`、`detect`、`validate-grid` の各サブコマンドと、途中のチャット再構成が追加された。再構成は保留中のステージに限られ、自律的なConstruction中には行われない。",
+        "en": "New `compose`, `recompose`, `detect` and `validate-grid` subcommands and chat-driven mid-workflow reshaping were added. Reshaping is limited to pending stages and does not happen under autonomous Construction."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-7",
+        "specific-changes-8",
+        "constraints-1",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro IDEで委任エージェントがツールを得るようになった。付与は範囲指定がなく、CLIのサンドボックスより広い。",
+        "en": "Delegated agents in Kiro IDE now get their tools. The grant is unscoped and wider than the CLI sandbox."
+      },
+      "claim_ids": [
+        "specific-changes-12",
+        "security-considerations-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "AWS開発でKiro IDEを使うチームは、委任エージェントの広いツール権限を権限レビューに含める価値がある。",
+        "en": "Teams using Kiro IDE for AWS development may want to include the delegated agents' wide tool grant in their permission review."
+      },
+      "claim_ids": [
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "sources": [
+    "aidlc-tags",
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "bcbe5bab3102f9060866207ff6a7d39366a7558bf40d69c1a2caeffc63245117"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "751ab8a126aabc8d9efe130a1faae9d4fd0f4435d8d2938e1f7ea74b7be08fbe"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "910ebb03b87f5373cecb3f3581aa3bddd4e555525965ca05dfa9dd21096c62bc"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "73ec197f31e45a9ab649fff4f38bd4978371422594c954d16c6ba5a1c63ea416"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "7b0e198b72394b75648b333fc103af108f6c856e7d97cc5dd114032523d15629"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "f08b26c535b7ca13a39a6b0371fcba3e50018e2b5389112a10ad78631dee7905"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 14,
+      "last_line": 14,
+      "range_sha256": "28104b0983883a5143fab960c4b5037847877294644685aab534b5e3ab292f90"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 15,
+      "last_line": 15,
+      "range_sha256": "d3f7340d0355cdf2463c894dc5524fba1a80022c20237c78419c7b9b9626b7d9"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 16,
+      "last_line": 16,
+      "range_sha256": "cb8e17973f311a8ddd438ef8537df8ff9e85ecdb7a2291a487778a6efa33ef9f"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 17,
+      "range_sha256": "f200aab9857e18e8ea9199b9081765279c59749fd44f78a2790c5ac8b7a5631c"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 18,
+      "last_line": 18,
+      "range_sha256": "d846e93c28c7d3a375ecbc74b365f3d78d7f47eca425f4a5a084f70c6e9bc126"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 19,
+      "last_line": 19,
+      "range_sha256": "8bb0056b156bb85c2a7a2b8e764a5ab5ef580ba5f8615088ce41f305dd64e1ac"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 20,
+      "last_line": 20,
+      "range_sha256": "54f5b08e34749a98897f9fbdaa2d0f4b542f526b1e748112e2883b112f02e8f1"
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

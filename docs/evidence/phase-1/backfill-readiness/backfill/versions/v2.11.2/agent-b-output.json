@@ -1,0 +1,1356 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.11.2",
+  "input_sha256": "28b7536152f496529b6f396761bd8e43aa2e7d38861deb36709c58b704baa40e",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-b0019d875acc-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "en": "AI-DLC 2.11.2 rolls up user-visible changes since 2.11.1: replies are read in your own words, far fewer gates end in a dead-end question, plan switches, jumps and multi-repository work carry on, and Code Generation names your files it changed. Three changes break scripts: `config` without `--from` can exit 4, runs without `AIDLC_UNATTENDED=1` end when the agent stops, and Claude Code's Amazon Bedrock settings move to `.claude/settings.local.json`.",
+    "ja": "AI-DLC 2.11.2 は 2.11.1 以降のユーザーに見える変更をまとめたリリースです。返信はユーザー自身の言葉で読み取られ、行き止まりの質問で終わるゲートが大幅に減り、プランの切り替え・ジャンプ・多数リポジトリの作業は続行され、Code Generation は変更したユーザーのファイルを示します。スクリプトに影響する破壊的変更は3つで、`--from` なしの `config` は終了コード 4 になることがあり、`AIDLC_UNATTENDED=1` なしの実行はエージェントが止まると終わり、Claude Code の Amazon Bedrock 設定は `.claude/settings.local.json` に移ります。"
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Three changes are marked breaking for scripts: `config` without `--from` can exit 4, runs without `AIDLC_UNATTENDED=1` end the turn when the agent stops, and Claude Code's Bedrock answer moves to `.claude/settings.local.json`.",
+        "ja": "スクリプト向けの破壊的変更が3つあります。`--from` なしの `config` は終了コード 4 になることがあり、`AIDLC_UNATTENDED=1` なしの実行はエージェント停止でターンが終わり、Claude Code の Bedrock の回答は `.claude/settings.local.json` に移ります。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "specific-changes-3",
+        "compatibility-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Only scripts and CI jobs that match the described conditions are affected; interactive use of AI-DLC needs no change.",
+        "ja": "影響を受けるのは、記載された条件に当てはまるスクリプトと CI ジョブのみで、AI-DLC の対話的な利用は変更不要です。"
+      },
+      "claim_ids": [
+        "applicability-1",
+        "applicability-2",
+        "applicability-3"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Fixes: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, and read the profile with `aidlc config providers --show --json`.",
+        "ja": "対応: `--download` または `--from` を付け、`AIDLC_UNATTENDED=1` を設定し、`aidlc config providers --show --json` でプロファイルを読みます。"
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "how-to-use-3",
+        "how-to-use-5"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Replies are read in your own words from any chat, and the record keeps them whole.",
+        "ja": "返信はどのチャットからでもユーザー自身の言葉で読み取られ、記録にそのまま残ります。"
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "specific-changes-9"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Far fewer gates end in a question with no way on, also under Guard Policy strict.",
+        "ja": "先に進む方法のない質問で終わるゲートが、Guard Policy が strict の場合も含めて大幅に減ります。"
+      },
+      "claim_ids": [
+        "specific-changes-12",
+        "specific-changes-13"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Plan switches, jumps, single-stage runs and multi-repository workspaces carry on from where you are.",
+        "ja": "プランの切り替え、ジャンプ、単独ステージの実行、多数リポジトリのワークスペースは、現在の位置から続行されます。"
+      },
+      "claim_ids": [
+        "specific-changes-16",
+        "specific-changes-17",
+        "specific-changes-19",
+        "specific-changes-24"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Code Generation names any file you brought that it changed, with the way to put it back.",
+        "ja": "Code Generation は、ユーザーが持ち込んで変更したファイルを、元に戻す方法とともに示します。"
+      },
+      "claim_ids": [
+        "specific-changes-22"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "en": "AWS pipelines that run AI-DLC in CI should set `AIDLC_UNATTENDED=1` to avoid stalling at the first agent stop.",
+        "ja": "CI で AI-DLC を動かす AWS パイプラインは、最初のエージェント停止での停止を避けるため `AIDLC_UNATTENDED=1` を設定するのが望ましいです。"
+      },
+      "claim_ids": [
+        "aws-developer-impact-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e65",
+      "quote": "it now exits 4 with `refreshing .claude needs the <version> release files`, where 2.11.1 exited 0"
+    },
+    {
+      "ref_id": "e66",
+      "quote": "A script or CI job that drives AI-DLC sets `AIDLC_UNATTENDED=1`"
+    },
+    {
+      "ref_id": "e67",
+      "quote": "a script that read the profile from `harness.json` reads `aidlc config providers --show --json`"
+    },
+    {
+      "ref_id": "e48",
+      "quote": "so a teammate never inherits your AWS profile"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 87,
+      "last_line": 87,
+      "range_sha256": "0582c318c2e82b4b387ac6985a408bf79269f5ba8349ead97a36e9e73aa00d5e"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 88,
+      "last_line": 88,
+      "range_sha256": "4a445b3da7bfc3735b6808e73816ea5ad8f6fd278c6f201ceb176d89a787eaee"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 89,
+      "last_line": 89,
+      "range_sha256": "10050c206a525d59a1aaa952aaa576076d22b2861f847d713dc0a11bd067e6c1"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 64,
+      "last_line": 64,
+      "range_sha256": "88bb6b99ade3e20ab25fb399467586d71854c5bc238b2b82fe0f703f00be4fc5"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 6,
+      "last_line": 6,
+      "range_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 8,
+      "last_line": 8,
+      "range_sha256": "eda677a2a9e470b30f33d6598525413a87d50235cf96c7f54e0689a4d21d6f4d"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "c3af1d8e3021abc4d3f525ac5f10d1678d5e50eb6a4eebabf2c1fca8937e3f74"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 14,
+      "last_line": 14,
+      "range_sha256": "6d3c1eb1cdd7cbe1714a6a979b59aa75f1da7db4b36dec6d37f17a1543ea935e"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 15,
+      "last_line": 15,
+      "range_sha256": "57187e46034ba1db1bb5ee9dd55fc4658cfd4bd77590bae1fcbe68f7a50b2b99"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 16,
+      "last_line": 16,
+      "range_sha256": "e4ead431631ded582ec39538509aff000b86a4bea6da007484791adeba8c517a"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 17,
+      "range_sha256": "b205fb700498630fb7395990c132cc27e8aeac504bb3e09cc82d005eda4f1078"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 18,
+      "last_line": 18,
+      "range_sha256": "43cbdd552aede01c099f1f639352b2c1f5e07397ae341b4e9dcc24978ec74966"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 19,
+      "last_line": 19,
+      "range_sha256": "e3bb4b647cc0d5d393c6f720d61453feba1fc56dd89c16014a1503280f73f45b"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 20,
+      "last_line": 20,
+      "range_sha256": "5e430101b06a8d5b899026caa0394b9edbc25cbb9e165b3f02db1de2720ff465"
+    },
+    {
+      "ref_id": "r15",
+      "source": "changelog",
+      "first_line": 21,
+      "last_line": 21,
+      "range_sha256": "84041592d4733735333b9f3f24c19a1ea232ddf969aa1cada074fc10dde2c25c"
+    },
+    {
+      "ref_id": "r16",
+      "source": "changelog",
+      "first_line": 22,
+      "last_line": 22,
+      "range_sha256": "963edc63aee8539e9060e272475cf6bfd9e8b1ba30a83afd41d48cf4f6bf97b0"
+    },
+    {
+      "ref_id": "r17",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 23,
+      "range_sha256": "804077bc7356e142c70cd344f7f5e411df7825a60fba9d426c987a5081dcabd9"
+    },
+    {
+      "ref_id": "r18",
+      "source": "changelog",
+      "first_line": 24,
+      "last_line": 24,
+      "range_sha256": "6d15e4b01a4d3e2c5a99912b898d9ec4751902fe5334a32e7021a4f0969fcf23"
+    },
+    {
+      "ref_id": "r19",
+      "source": "changelog",
+      "first_line": 28,
+      "last_line": 28,
+      "range_sha256": "e6419b2d4541c1b3754db791f2ef8317761f831b7e1f38f1c2753d69343161d7"
+    },
+    {
+      "ref_id": "r20",
+      "source": "changelog",
+      "first_line": 29,
+      "last_line": 29,
+      "range_sha256": "3f4528f894badf48a913ccb6d86e33d430bc00ae940d03e10706289b5703a638"
+    },
+    {
+      "ref_id": "r21",
+      "source": "changelog",
+      "first_line": 30,
+      "last_line": 30,
+      "range_sha256": "3141542334bcc588ef9078c3ed0e63dc50e9d92c570a575a3862016ab61dea1a"
+    },
+    {
+      "ref_id": "r22",
+      "source": "changelog",
+      "first_line": 31,
+      "last_line": 31,
+      "range_sha256": "fb0cf16029ea9b6c01a579693d45ea0da7b5b0b74de7f182df737ece0da3aeb8"
+    },
+    {
+      "ref_id": "r23",
+      "source": "changelog",
+      "first_line": 32,
+      "last_line": 32,
+      "range_sha256": "86c5cf8195d72059d1fb7019ba08335f0cb61e36853863c68ae55b198ae17d75"
+    },
+    {
+      "ref_id": "r24",
+      "source": "changelog",
+      "first_line": 33,
+      "last_line": 33,
+      "range_sha256": "1202291f3a2c4227e47ea5a9c20cd162a445e86edb2d5054d9cac51e05cfb392"
+    },
+    {
+      "ref_id": "r25",
+      "source": "changelog",
+      "first_line": 37,
+      "last_line": 37,
+      "range_sha256": "e52d1a408aedc8b9a516d45fcdb0dc4b470109e5669cf3920a95f31be47f0e90"
+    },
+    {
+      "ref_id": "r26",
+      "source": "changelog",
+      "first_line": 38,
+      "last_line": 38,
+      "range_sha256": "fc504e3975317c47076203d8d33f3160970264b7f1195544d0bb0eb3e158509d"
+    },
+    {
+      "ref_id": "r27",
+      "source": "changelog",
+      "first_line": 39,
+      "last_line": 39,
+      "range_sha256": "3f2d3bd7a7c3eb7893e407b4633f19ffe5901df170d2b2d5c080cefdc1f0905a"
+    },
+    {
+      "ref_id": "r28",
+      "source": "changelog",
+      "first_line": 40,
+      "last_line": 40,
+      "range_sha256": "2a6e51bb8e76db464eaed7986e775c59645c58ede5a00d4a47dfe0d363651bfa"
+    },
+    {
+      "ref_id": "r29",
+      "source": "changelog",
+      "first_line": 41,
+      "last_line": 41,
+      "range_sha256": "22038901ea647ba73cbfb574fc2a4980498fb8406f22314320c788494b266c8f"
+    },
+    {
+      "ref_id": "r30",
+      "source": "changelog",
+      "first_line": 42,
+      "last_line": 42,
+      "range_sha256": "bb75b3a0a47fb09e39acce31841957dc40d86618c8217557a3a619fe070a4ebf"
+    },
+    {
+      "ref_id": "r31",
+      "source": "changelog",
+      "first_line": 46,
+      "last_line": 46,
+      "range_sha256": "6b02b3672d4201663b5f4ae7f66070bd87b20b4a5dfbe1d8e77f54b8b5f675f6"
+    },
+    {
+      "ref_id": "r32",
+      "source": "changelog",
+      "first_line": 47,
+      "last_line": 47,
+      "range_sha256": "98efcf76718d655afa7ea01ce0cbd432fef485c6ed9c1f831e8d76acdb3f1857"
+    },
+    {
+      "ref_id": "r33",
+      "source": "changelog",
+      "first_line": 48,
+      "last_line": 48,
+      "range_sha256": "e011a1adbce734596b271a4418772bb8aac85a656bc05351f36ff294f98240c5"
+    },
+    {
+      "ref_id": "r34",
+      "source": "changelog",
+      "first_line": 49,
+      "last_line": 49,
+      "range_sha256": "ec9555fa67fc844b6bd2d279733d6254284d115f29637f7cb8d6d0f8b0766f09"
+    },
+    {
+      "ref_id": "r35",
+      "source": "changelog",
+      "first_line": 50,
+      "last_line": 50,
+      "range_sha256": "eef94b86d75968dc90d88b99cdcee920655c718314b9dac4f98902bf35e24847"
+    },
+    {
+      "ref_id": "r36",
+      "source": "changelog",
+      "first_line": 51,
+      "last_line": 51,
+      "range_sha256": "c2342cbbe14ef989229ae89668dad497f648cf7a2d8243d27ffd6e43ed4d5fe5"
+    },
+    {
+      "ref_id": "r37",
+      "source": "changelog",
+      "first_line": 55,
+      "last_line": 55,
+      "range_sha256": "4beda0ab7534644bcf3b17394d208eebf04b59d589ac57139751ce9d040b029a"
+    },
+    {
+      "ref_id": "r38",
+      "source": "changelog",
+      "first_line": 56,
+      "last_line": 56,
+      "range_sha256": "0a63c50ecd52b17ec42ec9ef4ac0cf6bea4a3f1d10fb7068d019174ff5abaf9f"
+    },
+    {
+      "ref_id": "r39",
+      "source": "changelog",
+      "first_line": 57,
+      "last_line": 57,
+      "range_sha256": "3f39ee690b4f75ef57dd98c63eb0a12146a11004536f09e9aa960b218b684c36"
+    },
+    {
+      "ref_id": "r40",
+      "source": "changelog",
+      "first_line": 61,
+      "last_line": 61,
+      "range_sha256": "d6e2997b78a66a1365bf498d3e6572a0e81dfef896b448565db6fc1f7fe7af4c"
+    },
+    {
+      "ref_id": "r41",
+      "source": "changelog",
+      "first_line": 62,
+      "last_line": 62,
+      "range_sha256": "32121197a3da02827ecb3d874aacf55a17456c49bf291b2e18bd8dd064568b8f"
+    },
+    {
+      "ref_id": "r42",
+      "source": "changelog",
+      "first_line": 63,
+      "last_line": 63,
+      "range_sha256": "ce59e7d6070658b5b8a3f046b2f72682ffa65c50e6d0aea963d487a4f86ef973"
+    },
+    {
+      "ref_id": "r43",
+      "source": "changelog",
+      "first_line": 65,
+      "last_line": 65,
+      "range_sha256": "565e5f6b1d5ee2367ddc63d74f214c97cb791e0305f1b8f0b0f5df7557806d50"
+    },
+    {
+      "ref_id": "r44",
+      "source": "changelog",
+      "first_line": 66,
+      "last_line": 66,
+      "range_sha256": "b67615dbac864b5584ac27762cc57bfcf94f610f9593f2de91785e54727981c9"
+    },
+    {
+      "ref_id": "r45",
+      "source": "changelog",
+      "first_line": 71,
+      "last_line": 71,
+      "range_sha256": "c924123ce95af11b8caf23d20d6e4bc5a3782a34e76b6625d92edfb3306e2515"
+    },
+    {
+      "ref_id": "r46",
+      "source": "changelog",
+      "first_line": 72,
+      "last_line": 72,
+      "range_sha256": "326a5d92fe06fc6077c11d16bb39b477394eecea959edc116027e40fcbb0ebf3"
+    },
+    {
+      "ref_id": "r47",
+      "source": "changelog",
+      "first_line": 73,
+      "last_line": 73,
+      "range_sha256": "2ad9777e986ac6e1033e9bb98fec86e41fc69b6d0e446ce4122d3a552124acd3"
+    },
+    {
+      "ref_id": "r48",
+      "source": "changelog",
+      "first_line": 77,
+      "last_line": 77,
+      "range_sha256": "24a3c79a67fb5ef4cb76655264bb806720883bfcb3956ef6a0bc936ed5953928"
+    },
+    {
+      "ref_id": "r49",
+      "source": "changelog",
+      "first_line": 78,
+      "last_line": 78,
+      "range_sha256": "037c27e218f32c2909847deb8756884f4cb046b11a8cf79167f39a37cd1c0830"
+    },
+    {
+      "ref_id": "r50",
+      "source": "changelog",
+      "first_line": 79,
+      "last_line": 79,
+      "range_sha256": "53a27e9e4a109ddc1ff0192d6963fd4bdfb2dfc8e355d0536ba02846ff295508"
+    },
+    {
+      "ref_id": "r51",
+      "source": "changelog",
+      "first_line": 80,
+      "last_line": 80,
+      "range_sha256": "44ba41e3df59e8d693bb5257636b068c4656d020ede15dd50e12d6c7d03a35b1"
+    },
+    {
+      "ref_id": "r52",
+      "source": "changelog",
+      "first_line": 81,
+      "last_line": 81,
+      "range_sha256": "a670d43efde7991ad0e097ff0bd7b816b4bc8776ebdf1eb10606a04ed23aed8a"
+    },
+    {
+      "ref_id": "r53",
+      "source": "changelog",
+      "first_line": 82,
+      "last_line": 82,
+      "range_sha256": "e8c1882deb853716465d8653f9e1ab68d829c5fcb6783a724496be5c704c0d57"
+    },
+    {
+      "ref_id": "r54",
+      "source": "changelog",
+      "first_line": 83,
+      "last_line": 83,
+      "range_sha256": "c1757f78b54cb439974ed33535c126670d79d9202a4f8518460097856801d801"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コピーされたプロジェクト自身の `config` を `--from` なしで実行し、そのプロジェクトに `.aidlc-version` のピンがなく、ネイティブの `aidlc` も入っていて `AIDLC_RUNTIME_ROOT` が未設定の場合、ネイティブインストールのリリースからの更新は行われなくなりました。端末なしで実行すると、2.11.1 では終了コード 0 だったものが、終了コード 4 とメッセージ `refreshing .claude needs the <version> release files` になります。",
+          "en": "A copied project's own `config` run with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT`, no longer refreshes from the native install's release. Without a terminal it now exits 4 with the message `refreshing .claude needs the <version> release files`, where 2.11.1 exited 0."
+        },
+        "evidence_refs": [
+          "r1",
+          "e65"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`AIDLC_UNATTENDED=1` を設定せず、自律的な Construction でもない実行は、人が操作しているものとして扱われます。エージェントが止まるとターンはそこで終わり、AI-DLC の Stop フック(Stop hook)が作業を続行することはなくなりました。",
+          "en": "A run that does not set `AIDLC_UNATTENDED=1` and is not in autonomous Construction is now treated as a person driving the agent. When the agent stops, the turn ends and AI-DLC's Stop hook no longer carries the work on."
+        },
+        "evidence_refs": [
+          "r2",
+          "e66"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Claude Code では、`aidlc config` で答えた Amazon Bedrock の設定は git が無視する `.claude/settings.local.json` に書かれ、`.claude/tools/data/harness.json` は AWS プロファイルを保持しなくなりました。そのためチームメイトのクローンはあなたの AWS プロファイルを引き継がず、`aidlc config providers` を示す警告が1回表示されます。",
+          "en": "On Claude Code, an Amazon Bedrock answer given in `aidlc config` is now written to the git-ignored `.claude/settings.local.json`, and `.claude/tools/data/harness.json` no longer holds the AWS profile. A teammate's clone therefore does not inherit your AWS profile and gets one warning that names `aidlc config providers`."
+        },
+        "evidence_refs": [
+          "r3",
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "2.11.2 のエントリーは 2.11.1 以降にマージされたユーザーに見える変更をまとめたもので、見出しに「Compatibility: breaking for scripts」と記されています。破壊的変更の3項目は Script compatibility の節(本分析の u63 から u65)にあります。",
+          "en": "The 2.11.2 entry rolls up the user-visible changes merged since 2.11.1 and carries the header 'Compatibility: breaking for scripts'. The three breaking items are listed under Script compatibility (u63 to u65 in this analysis)."
+        },
+        "evidence_refs": [
+          "r5",
+          "r6",
+          "r7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "承認の質問や AI-DLC 自身の質問への返信は、ユーザー自身の言葉で読み取られ、記録には返信がそのまま残ります。たとえば入力した `3` や「ok I'm done」は表示された選択肢に照らして受理され、番号付きの質問に答えた1文字だけの返信は1度確認されます。返信は作業に対するどのチャットからでも有効です(たとえば2つ目のチャットでの `/aidlc postgres` は、最初のチャットで出た質問への回答になります)。",
+          "en": "Replies are now read in your own words at the approval question and at AI-DLC's own questions, and the record keeps the reply whole. For example a typed `3`, or 'ok I'm done', is accepted against the choices shown, and a lone letter at a numbered question is asked about once. Replies also count from any chat on the work (for example `/aidlc postgres` in a second chat answers a question asked in the first)."
+        },
+        "evidence_refs": [
+          "r8",
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "進行中の作業のそばで入力された新しい言葉は、どの作業に属するかを1度だけ尋ねられます。単独の「yes」は3つの選択肢のどれかを尋ね返し、単独で入力したプラン名(`/aidlc workshop`)も読み取られ、Other の回答には先にプランの再構成案が提示されます。自分で操作している実行では、エージェントが待つ場所でターンが終わり、「carrying on」の行は追加されなくなりました。質問がないままエージェントが途中で止まったときは「go on」と伝えます。",
+          "en": "New words typed beside work in progress now get one question about where they belong. A bare 'yes' asks which of the three options you meant, a plan name typed alone (`/aidlc workshop`) is read, and the Other answer gets a proposed plan reshape put to you first. In a run you drive yourself, the turn now ends where the agent waits, and the 'carrying on' line is no longer added; say 'go on' when the agent stops mid-stage with nothing to ask."
+        },
+        "evidence_refs": [
+          "r10",
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "「Use the recommended answer for every question and finish the stage now」という指示は、その作業について要約の確認と learnings ステップをオフにし、ステージの承認ゲートで止まります。要約の確認は、実際に表示された要約への返信でのみ有効となり、それより前の「approve」や同じターンで記録された「Looks correct」では確認済みにならなくなりました。learnings ステップは、そのステージでエージェントを訂正した場合にのみ、残す価値のある訂正ごとに1度尋ねます。",
+          "en": "The instruction 'Use the recommended answer for every question and finish the stage now' turns the summary confirmation and the learnings step off for that piece of work and stops at the stage's approval gate. A summary confirmation now counts only on a reply to a summary you were shown, so an earlier 'approve' or a 'Looks correct' recorded in the same turn no longer confirms it. The learnings step asks only when you corrected the agent in that stage, once per correction worth keeping."
+        },
+        "evidence_refs": [
+          "r12",
+          "r13",
+          "r14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "質問は各ツールに合わせて調整されます。Claude Code ではステージの質問ファイルが各質問に A から D と X(Other)の文字を振り、選択肢が1つの質問は番号付きでチャットに出され、ボックスに収まらない数の選択肢を持つ質問は番号付きリスト(`Reply with all numbers that apply (e.g. 1, 3).`)として1回で尋ねられます(Codex も同様)。Codex では、質問ボックスが未回答のまま閉じると、同じ質問が番号付きの文章で戻ります。",
+          "en": "Questions are adjusted to each tool. On Claude Code a stage's questions file letters each question A to D plus X (Other), a one-choice question is asked numbered in the chat, and a question with more options than the box takes is asked as a numbered list (`Reply with all numbers that apply (e.g. 1, 3).`), also on Codex. Codex also gets the same question back in numbered prose when its question box closes unanswered."
+        },
+        "evidence_refs": [
+          "r15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "記録には、各判断の根拠となった返信が残ります。開始した作業はユーザー自身の言葉と間隔のまま記録され、各回答・要約の確認・承認はそれぞれの返信を保持し、選択肢中の `$` は書かれたとおりに記録され、AI-DLC 自身のリカバリーでやり直された Unit はやり直しとして記録されます。ユーザーのメッセージだけがユーザーのものとして数えられ、Claude Code のヘルパーの引き渡し、Copilot による AI-DLC の Stop ノートのエコー、opencode のエディターで開いているファイルに関するノート、失敗した Kiro ワークフローは返信として数えられません。",
+          "en": "The record keeps the reply each decision was made on. Work you start is recorded in your own words and spacing, each answer, summary confirmation and approval keeps its reply, a `$` in a choice is recorded as written, and a Unit redone by AI-DLC's own recovery is recorded as a redo. Only your messages count as yours: a Claude Code helper's hand-back, Copilot's echo of AI-DLC's Stop note, opencode's note about the open editor file, and a failed Kiro workflow no longer count as a reply."
+        },
+        "evidence_refs": [
+          "r16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットに入力したキー・トークン・パスワードは、AI-DLC がコミットする記録の中でマスクされ(例: `password=[masked]`)、チャットには届いてしまっているため、発行元で変更するよう1度だけ案内されます。",
+          "en": "A key, token or password typed in the chat is masked in AI-DLC's committed record (for example `password=[masked]`), and AI-DLC says once to change it where it was issued, because the chat still received it."
+        },
+        "evidence_refs": [
+          "r17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェントは、フィールド名やステップ名など AI-DLC 自身の内部記録を読み上げなくなりました。聞く必要のある行はエージェントの最後のメッセージに入るため、`claude -p`、`copilot -p`、ヘッドレスの Kiro CLI でも表示され、最初の要約には作業が実際に動く depth と test strategy が示されます。Kiro では、単独の `4`(Other)の後にエージェントが希望を尋ねます。",
+          "en": "The agent no longer reads AI-DLC's own bookkeeping aloud such as field and step names. A line you need to hear now comes in the agent's last message, so `claude -p`, `copilot -p` and headless Kiro CLI show it, and the first summary names the depth and test strategy the work really runs at. On Kiro, after a lone `4` (Other), the agent asks what you want."
+        },
+        "evidence_refs": [
+          "r18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "「can't go ahead as things stand」という、先に進む方法のない質問で終わるステージが大幅に減りました。たとえば、要約確認がオンになった時点で開いていたゲートでの Approve は通り、再試行してもレビュー全体が書かれなかった場合は未完了として記録されて作業が進み、ビルダーが質問を飛ばした並列の Functional Design ではその質問が尋ねられます。Guard Policy が strict の場合、チェックポイントで差し戻された Unit や、ビルド済み Unit の Code Generation のやり直しは、毎回拒否される代わりに、変更されたコードがレビューされ再度確認されます。",
+          "en": "Far fewer stages end in the question \"can't go ahead as things stand\" with no way on. Examples: an Approve at a gate open when summary confirmation turned on goes through, a retried review that again wrote no whole review is recorded as not finished and the work moves on, and a parallel Functional Design whose builders skipped the questions now asks you them. Under Guard Policy strict, a Unit sent back at its checkpoint, or a redo of a built Unit's Code Generation, gets its changed code reviewed and asked about again instead of being refused every round."
+        },
+        "evidence_refs": [
+          "r19",
+          "r20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "承認前のレビュー要約は、レビューで見つかった内容を1度だけ述べるようになり、記録には誰が判断したかが残ります。修正のために変更された指摘は `Changed after review`、誰にも示されなかった指摘(「Continue automatically」で承認された Unit、または Unit の承認後に挙がった指摘)は `Accepted risk` ではなく `Approved autonomously` として未解決のまま残ります。「approve, but make sure R-03 gets handled」は `Fix requested` として記録されます。設定が変わるのは、それを求めたメッセージのときだけで、以前のフェーズへ戻っても、離れたフェーズが完了として記録されることはなくなりました。",
+          "en": "The review summary before an approval now says what the review found once, and the record says who decided: findings changed to fix them read `Changed after review`, and findings nobody showed you (Units approved under 'Continue automatically', or raised after a Unit's approval) read `Approved autonomously` and stay open, not `Accepted risk`. 'Approve, but make sure R-03 gets handled' records `Fix requested`. A setting changes only on a message that asked for it, and going back to an earlier phase no longer records the phase you left as completed."
+        },
+        "evidence_refs": [
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Code Generation のゲートでは、回答前にレビュー済みファイルが変わると、その変更が示されたうえでゲートが1度だけ戻ります。`/aidlc --status` は `Running` ではなく、コードプランの承認待ちであると表示し、同じ返信で変更付きでコードプランを承認すると、先にその変更がプランに反映されます。同じステージでの変更依頼が3回に達すると Accept as-is が提示され、`/aidlc --status` にはそのステージ固有の修正回数が表示されます。",
+          "en": "At the Code Generation gate, a reviewed file that changes before you answer brings the gate back once with the change said. `/aidlc --status` says the work waits for approval of the code plan, not `Running`, and approving the code plan with a change in the same reply puts the change into the plan first. Accept as-is is offered after three change requests on the same stage, and `/aidlc --status` shows that stage's own revision count."
+        },
+        "evidence_refs": [
+          "r22",
+          "r23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ゲートのチェックが変わりました。アドバイザリーチェックはレビューの前に完成した文書に対して実行され、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読むため、実際のギャップがないのにトレーサビリティの指摘が出るゲートが大幅に減ります。実行できなかったチェック(クラッシュしたスクリプト、または `tsconfig.json` のない type-check)は、合格ではなく実行不能として記録されます。ブロッキングチェックで Fix findings を選ぶと、エージェントが文書を直し、再びレビューを受けます。",
+          "en": "Gate checks changed: the advisory checks run on the finished documents before the review, the traceability check reads requirement IDs as Requirements Analysis wrote them so far fewer gates report traceability findings without a real gap, and a check that could not run (a crashed script, or a type-check with no `tsconfig.json`) is recorded as could not run, not as passed. Picking Fix findings at a blocking check has the agent fix the document and have it reviewed again."
+        },
+        "evidence_refs": [
+          "r24"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "プランの切り替えはその場で続行されます。ステージ実行中のスコープ切り替えは同じターンで続行され、「switch this to the express plan」は `--scope` と同様にその場で切り替わります。追加またはスキップしたばかりのステージを元に戻すと、プランは元の状態に戻り、スキップには取り消しがいつまで有効かが示され、「Continue automatically」では自分で行う `/aidlc --skip` や `--add` が即座に反映されます。",
+          "en": "Switching plans carries on in place: a scope switch while a stage runs carries on in the same turn, and 'switch this to the express plan' switches in place as `--scope` does. Undoing a stage you just added or skipped puts the plan back as it was, a skip says how long its undo holds, and under 'Continue automatically' your own `/aidlc --skip` or `--add` lands at once."
+        },
+        "evidence_refs": [
+          "r25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ジャンプ: Code Generation 以外で進行中の作業に対する `/aidlc --stage <stage>` または `--phase <phase>` は、ジャンプとステージの開始を1ステップで行い、`/aidlc --scope enterprise --stage code-generation` は先に切り替えてからジャンプします。「It's existing code, but skip the reverse engineering」は、コードを文書化する約束なしに Reverse Engineering をスキップして続行します。",
+          "en": "Jumps: `/aidlc --stage <stage>` or `--phase <phase>` on running work outside Code Generation makes the jump and starts the stage in one step, and `/aidlc --scope enterprise --stage code-generation` switches first, then jumps. 'It's existing code, but skip the reverse engineering' now skips Reverse Engineering and carries on without a promise to document the code."
+        },
+        "evidence_refs": [
+          "r26",
+          "r27"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既存コードでは、`/aidlc compose` のプランは、フォルダーにまだコードがない場合でも毎回 Reverse Engineering を残し、準備済みのコードマップが許す場合にのみ省略を提案します。承認された調整済みプランは、提示された全ステージ・depth・設定・Guard Policy のとおりに作成され、「Approve and save as scope」は常にプランを保存します。",
+          "en": "On existing code, a plan from `/aidlc compose` keeps Reverse Engineering on every run, also when the folder holds no code yet, and proposes leaving it out only when a ready code map allows it. An approved tailored plan is created with every stage, depth, setting and Guard Policy it showed, and 'Approve and save as scope' always saves the plan."
+        },
+        "evidence_refs": [
+          "r28"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`--single` で1つのステージだけを単独実行すると、作業は元の位置に残り、上書きする作業の文書のコピーが保持され、入力した `--depth` や `--test-strategy` はその実行だけに適用され、`--guard-policy` や `--guard.<fence>` は拒否されます。開始と再開については、作業のないプロジェクトでの素の `/aidlc` は「Tell me what to build and I'll start it.」と案内し、`/aidlc --resume` はクローン内の唯一の未完了の作業を、続行するかを尋ねずに再開します。",
+          "en": "Running one stage on its own with `--single` leaves your work where it was, keeps a copy of the work's documents it writes over, takes a typed `--depth` or `--test-strategy` for that run only, and refuses `--guard-policy` or `--guard.<fence>`. For starting and picking up: a bare `/aidlc` in a project with no work says 'Tell me what to build and I'll start it.', and `/aidlc --resume` picks up the only open work in a clone without asking whether to carry on."
+        },
+        "evidence_refs": [
+          "r29",
+          "r30"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ハーネスフォルダー内(`.claude/worktrees/<name>` など)またはプロジェクト外のワークツリーにあるコードは、Code Generation のレビューの対象になりました。エージェントは `/aidlc intent add-checkout <path>` でチェックアウトを記録し(`/aidlc intent remove-checkout <path>` で取り消し)ます。Unit のステップの Redo は、他の Unit の完成した作業を保ったままそのステップを最初からやり直し、作業に存在しない Unit を指すジャンプやリドゥは、どれかを尋ねます。",
+          "en": "Code kept in a worktree in a harness folder (such as `.claude/worktrees/<name>`) or outside the project is now covered by Code Generation's review: the agent records the checkout with `/aidlc intent add-checkout <path>` (undone with `/aidlc intent remove-checkout <path>`). A Redo of a Unit's step starts it again while the other Units keep their finished work, and a jump or redo naming a Unit the work does not have asks which one you meant."
+        },
+        "evidence_refs": [
+          "r31",
+          "r32"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "並列(side-by-side)ビルド: 自分のブランチからビルドすると、すべての Unit がそのブランチから開始されて各 Unit がそのブランチに戻り、各 Unit はコミット済みかどうかを問わずプロジェクトにあるとおりの設計記録で始まり、その編集は着地時に行単位でマージされて戻ります。同じ行の衝突は Unit の Code Generation フォルダーに保存されます。GitHub Copilot では、各ターンがサイズエラーで終わる代わりにウェーブが配布され、プロジェクト外のファイルへのコミット済みリンクや、Git が無視する `.env` やログファイルがあっても、ビルドの開始が止まらなくなりました。",
+          "en": "Side-by-side builds: building from your own branch starts every Unit and lands each back on that branch, each Unit starts with the design records as your project has them, committed or not, and its edits to them come home when it lands, merged line by line. A clash on the same lines is saved in the Unit's Code Generation folder. On GitHub Copilot the wave is handed out instead of each turn ending on a size error, and a committed link to a file outside the project, or a `.env` or log file Git ignores, no longer stops the build starting."
+        },
+        "evidence_refs": [
+          "r33"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ユーザーのファイルはユーザーのもののままです。README、LICENSE、docs、設定がすでにある新しいプロジェクトフォルダーでは、依頼があるかビルドに必要な場合を除き、それらをそのまま残すよう Code Generation に指示されます。ビルドの承認質問(または各 Unit のチェックポイント)は、作業前からあり、ビルドが変更または削除したファイルを、元に戻す git コマンドとともに示します。Code Generation の前にエージェントが編集したファイルも、戻し方(例: `git checkout HEAD -- src/app.js`)とともに1度だけ示され、何もブロックされません。",
+          "en": "Your files stay yours: in a new project folder that already holds your README, LICENSE, docs or config, Code Generation is told to leave them as they are unless you ask or the build needs it. The build's approval question (or each Unit's checkpoint) names any file you had before the work that the build changed or deleted, with the git command to put it back. Files the agent edits before Code Generation are also named once, with the way back (for example `git checkout HEAD -- src/app.js`), and nothing is blocked."
+        },
+        "evidence_refs": [
+          "r34",
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Build and Test は、プロジェクト全体のカバレッジの下限を、1つの Unit のテストではなく全テスト実行で判定し、ブラウザーチェックは実際のブラウザーで実行されるまで `Unverified` のままにします。毎回4つのファイルが必要で、integration、performance、security のテスト手順は、それを求める test strategy の場合にのみ必要です。",
+          "en": "Build and Test judges a project-wide coverage floor on the full test run, not on one Unit's tests, and keeps a browser check `Unverified` until it ran in a real browser. It owes four files every run, with the integration, performance and security test instructions only at the test strategies that call for them."
+        },
+        "evidence_refs": [
+          "r36"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "多数のリポジトリがあるワークスペースでは、Reverse Engineering がステップサイズのエラーで止まらずに開始されてゲートに到達します。ディスク上で見つかり、名前を指定していないリポジトリが10個以上ある場合は、読み込む前に1度だけ尋ねます(`Read all 190, or only the ones this work needs?`)。`/aidlc intent add-repo <name> [--url <address>]` はどの段階でもリポジトリを追加し、`/aidlc intent set-repos <name,...>` は対象を絞り込み、Guard Policy が relaxed または off では Request Changes が求めた部分だけを再実行します。",
+          "en": "In a workspace of many repositories, Reverse Engineering starts and reaches its gate instead of stopping on a step-size error. With ten or more repositories found on disk that you never named, it asks once before reading any (`Read all 190, or only the ones this work needs?`). `/aidlc intent add-repo <name> [--url <address>]` adds a repository at any stage, `/aidlc intent set-repos <name,...>` narrows the set, and under Guard Policy relaxed or off a Request Changes reruns only the part you asked for."
+        },
+        "evidence_refs": [
+          "r37",
+          "r38",
+          "r39"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc version` は7つすべてのハーネスで `2.11.2` を報告します。端末での `aidlc config --yes` は何も尋ねず、プロジェクトのセットアップまたは更新を行ってから、セットアップチェックとまだ対応が必要な事項を表示します(`aidlc config` 単独では従来どおりウォークスルーが提示されます)。ネイティブの `aidlc` もあるマシン上のコピーされたプロジェクト自身の config は、自身のリリースとフックを保ち、そのリリースのダウンロードを提案します。",
+          "en": "`aidlc version` reports `2.11.2` on all seven harnesses. `aidlc config --yes` at a terminal asks nothing: it sets up or refreshes the project, then shows the setup check and what still needs you (`aidlc config` alone still offers the walk). A copied project's own config on a machine that also has a native `aidlc` keeps its own release and hooks and offers to download its release."
+        },
+        "evidence_refs": [
+          "r40",
+          "r41"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットから自分の設定ファイルでチェックをオフ/オンにすると、スイッチ名・ファイル・コマンドを出さず、ユーザーの言葉で平易な1行が表示されます。別の設定ファイルがまだチェックをオフにしている場合は、どの方法でオンに戻しても、そのファイルと、そこで解除するコマンドが示されます。",
+          "en": "Turning a check off or back on from the chat, in your own settings file, now says one plain line in your words. When another settings file still keeps a check off, every way of turning it back on names that file and the command that clears it there."
+        },
+        "evidence_refs": [
+          "r42"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc doctor` は、クリーンなプロジェクトに doctor 自身の監査エントリーをコミットするよう促さなくなり、ネイティブの Claude Code インストールで、ファイルがプロジェクト内にしかない `aidlc engine hook <name>` として配線されたチームフックは、その行が失敗扱いになります。ロック取得中に強制終了されたフックが、以降の書き込みと doctor を5分間止めることはなくなり、手で編集された作業一覧(末尾のカンマやコメント)も読み込まれます。",
+          "en": "`aidlc doctor` no longer tells a clean project to commit doctor's own audit entries, and on a native Claude Code install a team hook wired as `aidlc engine hook <name>` whose file is only in the project now fails its row. A hook killed while it held a lock no longer stalls later writes and doctor for 5 minutes, and a list of work edited by hand (a trailing comma, a comment) is read."
+        },
+        "evidence_refs": [
+          "r43",
+          "r44"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "プラグイン: Kiro IDE と Kiro CLI v3 では、プラグインが追加するエージェントが AI-DLC 自身のエージェントと同じツール・MCP サーバー・ルールを持ちます。プラグインの Markdown では `{{INVOKE}}` と `{{TOOL_PREFIX}}` を使え、インストールチャネルに応じて展開され、リファレンスプラグインの2つのステージは `bun: command not found` で失敗する代わりに `aidlc engine ...` を実行します。独自のスコープにコアステージを追加したプラグインを削除すると、同梱のステージが元に戻り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。",
+          "en": "Plugins: on Kiro IDE and Kiro CLI v3, an agent a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents. Plugin Markdown can use `{{INVOKE}}` and `{{TOOL_PREFIX}}`, filled in per install channel, and the reference plugin's two stages now run `aidlc engine ...` instead of failing with `bun: command not found`. Removing a plugin that added a core stage to its own scope puts the shipped stage back, and `plugin select --harness-dir <dir>` changes the install you name."
+        },
+        "evidence_refs": [
+          "r45",
+          "r46",
+          "r47"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Claude Code: `.claude/settings.json` がない、または有効な JSON でない場合、hooks-off の行は修復方法(`aidlc config --harness claude`)を示して再起動を促し、`src/` のようなプロジェクト内のフォルダーで開始したチャットには、起動すべきフォルダーが案内されます。Codex CLI: 2つ目の質問ボックスを持つモデルでは、AI-DLC は開いたままのボックスで質問し、Windows では Trust all で信頼されたフックが信頼済みとして数えられ、読み取れない `config.toml` には専用の修復行が出ます。",
+          "en": "Claude Code: when `.claude/settings.json` is missing or not valid JSON, the hooks-off line names the repair (`aidlc config --harness claude`) and says to restart, and a chat started in a folder inside the project such as `src/` is told which folder to start in. Codex CLI: on models with the second question box, AI-DLC asks in the box that stays open, hooks trusted with Trust all count as trusted on Windows, and a `config.toml` that cannot be read gets its own repair line."
+        },
+        "evidence_refs": [
+          "r48",
+          "r49"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "GitHub Copilot: AI-DLC 自身のコマンドがステージ変更中に繰り返し拒否されることはなくなり、承認を2回行う必要もなくなり、Code Generation のやり直しは最初の依頼で通ります。作業が走っている Copilot CLI では、Copilot の質問ボックスではなくチャットで質問されるため、ユーザーの回答が数えられます。Cursor: Guard Policy が strict または relaxed の場合、Reverse Engineering のヘルパーは AI-DLC 自身のコマンドを実行してステージが承認に到達し、StrReplace として届く編集も記録・チェックされます。",
+          "en": "GitHub Copilot: AI-DLC's own commands are no longer refused repeatedly during stage changes, an approval no longer has to be given twice, and a redo of Code Generation goes through on the first ask. On Copilot CLI with work running, a question is asked in the chat instead of Copilot's question box, so your answer counts. Cursor: under Guard Policy strict or relaxed, Reverse Engineering's helper runs AI-DLC's own commands and the stage reaches its approval, and an edit that arrives as StrReplace is recorded and checked."
+        },
+        "evidence_refs": [
+          "r50",
+          "r51"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro CLI と Kiro IDE: Kiro IDE のインストールでは、Kiro CLI 自身の Workflows スイッチが確認されてオフになり(`aidlc config trust --kiro-cli-workflows off`)、失敗した Build and Test から Code Generation に差し戻された Unit はそこに留まります。opencode: ネイティブインストールの Windows では、フックは `aidlc.cmd` 経由で起動し、早期に終了したフックのために `opencode run` が broken-pipe エラーを出して終了コード 1 で終わることはなくなりました。",
+          "en": "Kiro CLI and Kiro IDE: on a Kiro IDE install, Kiro CLI's own Workflows switch is asked about and turned off (`aidlc config trust --kiro-cli-workflows off`), and a Unit sent back to Code Generation from a failed Build and Test stays there. opencode: on Windows with the native install, hooks start through `aidlc.cmd`, and a hook that ends early no longer makes `opencode run` print a broken-pipe error and exit 1."
+        },
+        "evidence_refs": [
+          "r52",
+          "r53"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Windows: AI が残した開発サーバーは AI によって停止され、ユーザーが残したものは、止め方を示す1行とともに各ステップを約10秒待たせます(数時間ではなく)。`aidlc config` と doctor は、プロジェクトフォルダーが AI-DLC の記録には深すぎる(75文字以上)場合に1度通知し、より短いフォルダーと、オフになっている方について Windows の長いパスまたは `git config --global core.longpaths true` を示します。エージェントがバイトオーダーマーク付きで書いたファイルは、書かれたとおりに読み込まれます。",
+          "en": "Windows: a dev server the AI left running is stopped by the AI, and one you left running makes each step wait about 10 seconds with one line to stop it. `aidlc config` and doctor say once when the project folder is too deep for AI-DLC's records (75 characters or more), naming a shorter folder and, for whichever is off, Windows long paths or `git config --global core.longpaths true`. Files the agent writes with a byte order mark are read as written."
+        },
+        "evidence_refs": [
+          "r54"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Claude Code では、`aidlc config` での Amazon Bedrock の回答は git が無視する `.claude/settings.local.json` に書かれるため、チームメイトがあなたの AWS プロファイルを引き継がず、`harness.json` も AWS プロファイルを保持しません。",
+          "en": "On Claude Code, an Amazon Bedrock answer in `aidlc config` now goes to the git-ignored `.claude/settings.local.json`, so a teammate does not inherit your AWS profile, and `harness.json` no longer holds the AWS profile."
+        },
+        "evidence_refs": [
+          "r4",
+          "r3"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "CI_CD"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コミット済みプロジェクトから Claude Code の Amazon Bedrock 設定を取り込んでいた CI ジョブは、その環境を共有の `settings.json` 自体に設定して keep current と答える必要があり、`harness.json` から AWS プロファイルを読んでいたスクリプトは `aidlc config providers --show --json` を読む必要があります。",
+          "en": "A CI job that took Claude Code's Amazon Bedrock settings from the committed project must set that environment in the shared `settings.json` itself and answer keep current, and a script that read the AWS profile from `harness.json` must read `aidlc config providers --show --json`."
+        },
+        "evidence_refs": [
+          "r7",
+          "r3"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "REPRODUCIBILITY"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "CI で AI-DLC を使って AWS インフラを構築するパイプラインは、`AIDLC_UNATTENDED=1` が設定されていないと、実行が人による操作として扱われるため、最初のエージェント停止で止まる可能性があります。",
+          "en": "A pipeline that builds AWS infrastructure through AI-DLC in CI may now stall at the first agent stop unless `AIDLC_UNATTENDED=1` is set, because the run is then treated as a person driving."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "basis": "The CHANGELOG says a run without AIDLC_UNATTENDED=1 ends the turn when the agent stops. Whether a given AWS pipeline is affected depends on how it invokes AI-DLC, which the source does not describe.",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION"
+        ],
+        "contextual": {
+          "reasoning": {
+            "en": "Unattended pipelines that provision AWS resources through AI-DLC depend on the Stop hook carrying the work on. Since 2.11.2 that happens only with `AIDLC_UNATTENDED=1` or autonomous Construction.",
+            "ja": "AI-DLC 経由で AWS リソースを作成する無人パイプラインは、Stop フックが作業を続行することに依存します。2.11.2 以降、それが起きるのは `AIDLC_UNATTENDED=1` が設定されているか、自律的な Construction の場合だけです。"
+          },
+          "assumed_aws_context": {
+            "en": "A CI job that runs AI-DLC to produce or change AWS infrastructure code.",
+            "ja": "AWS のインフラコードを作成または変更するために AI-DLC を実行する CI ジョブ。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "The job does not already set `AIDLC_UNATTENDED=1` and is not in autonomous Construction.",
+              "ja": "ジョブが `AIDLC_UNATTENDED=1` をまだ設定しておらず、自律的な Construction でもない。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "Not run in an AWS environment; how a specific pipeline behaves was not checked.",
+              "ja": "AWS 環境では実行しておらず、特定のパイプラインの挙動は確認していません。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CHANGELOG は、Claude Code 以外のハーネスでの Amazon Bedrock 設定が変わったかどうかを述べていません。",
+          "en": "The CHANGELOG does not say whether Amazon Bedrock settings on harnesses other than Claude Code changed."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "AWS プロジェクトで共有リポジトリと Claude Code を併用するチームは、Bedrock の回答が git に無視されるファイルに書かれるため、個人の AWS プロファイルをコミット済みプロジェクトから切り離せます。",
+          "en": "Teams that mix Claude Code on AWS projects with shared repositories can keep their personal AWS profile out of the committed project, because the Bedrock answer lands in a git-ignored file."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "basis": "Follows from the stated change that the answer goes to the git-ignored .claude/settings.local.json and that a teammate never inherits the profile."
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "多数のリポジトリを持つワークスペースでは、最初にすべてのリポジトリを指定する代わりに、Reverse Engineering を実行し、後から `/aidlc intent add-repo` でリポジトリを追加できます。",
+          "en": "Large multi-repository workspaces can run Reverse Engineering and add repositories later with `/aidlc intent add-repo`, instead of naming every repository up front."
+        },
+        "evidence_refs": [
+          "r37",
+          "r38"
+        ],
+        "basis": "Follows from the stated ability to add a repository at any stage and the single question for ten or more unnamed repositories."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スクリプトが、ネイティブの `aidlc` があるマシンでコピーされたプロジェクト自身の `config`(例: `bun .claude/tools/aidlc.ts config --force` または `--yes`)を `--from` なしで実行している場合は、`--download` を付けてプロジェクト自身のリリースを取得します。",
+          "en": "If a script runs a copied project's own `config` (for example `bun .claude/tools/aidlc.ts config --force` or `--yes`) with no `--from` on a machine with a native `aidlc`, add `--download` to fetch the project's own release."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "代わりにネイティブインストールのファイルを使い続けるには、`--from <install root>/versions/<version>/runtime` を渡します。",
+          "en": "To keep using the native install's files instead, pass `--from <install root>/versions/<version>/runtime`."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "AI-DLC を動かすすべてのスクリプトと CI ジョブに `AIDLC_UNATTENDED=1` を設定します。",
+          "en": "Set `AIDLC_UNATTENDED=1` in every script or CI job that drives AI-DLC."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CI ジョブがコミット済みの設定から Bedrock を取り込んでいた場合は、その環境を共有の `settings.json` 自体に設定し、keep current と答えます。",
+          "en": "If a CI job took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer keep current."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スクリプトが `harness.json` から AWS プロファイルを読んでいた場合は、代わりに `aidlc config providers --show --json` を読むようにします。",
+          "en": "If a script read the AWS profile from `harness.json`, make it read `aidlc config providers --show --json` instead."
+        },
+        "evidence_refs": [
+          "r3",
+          "e67"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "端末でプロンプトなしにプロジェクトをセットアップまたは更新するには `aidlc config --yes` を使い、表示されるセットアップチェックに従います。",
+          "en": "To set up or refresh a project without prompts at a terminal, use `aidlc config --yes`, then follow the setup check it shows."
+        },
+        "evidence_refs": [
+          "r41"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro のエージェント修正が必要なプラグイン作者は、このリリースでプラグインを再ビルドして、もう一度配置します。",
+          "en": "A plugin author who needs the Kiro agent fix rebuilds the plugin with this release and drops it in again."
+        },
+        "evidence_refs": [
+          "r45"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`config` の破壊的変更の影響を受けるのは、ネイティブの `aidlc` もあるマシンでコピーされたプロジェクトを更新し、`--from` も `.aidlc-version` のピンも `AIDLC_RUNTIME_ROOT` もないスクリプトと CI ジョブだけです。",
+          "en": "The breaking `config` change affects only scripts and CI jobs that refresh a copied project on a machine that also has a native `aidlc`, with no `--from`, no `.aidlc-version` pin and no `AIDLC_RUNTIME_ROOT`."
+        },
+        "evidence_refs": [
+          "r7",
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`AIDLC_UNATTENDED=1` の変更は、これを設定せずに AI-DLC を動かす、すべてのスクリプトと CI ジョブに影響します。ただし、自律的な Construction 内の実行は対象外です。",
+          "en": "The `AIDLC_UNATTENDED=1` change affects every script or CI job that drives AI-DLC without setting it, unless the run is in autonomous Construction."
+        },
+        "evidence_refs": [
+          "r7",
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Amazon Bedrock 設定の変更が適用されるのは Claude Code のみです。コミット済みプロジェクトから Claude Code の Amazon Bedrock 設定を取り込むジョブと、`.claude/tools/data/harness.json` から AWS プロファイルを読むスクリプトが影響を受けます。",
+          "en": "The Amazon Bedrock settings change applies on Claude Code only. It affects jobs that take Claude Code's Amazon Bedrock settings from the committed project, and scripts that read the AWS profile from `.claude/tools/data/harness.json`."
+        },
+        "evidence_refs": [
+          "r7",
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "多数リポジトリの質問が出るのは、ディスク上で見つかった10個以上のリポジトリを名前で指定しておらず、依頼にもどれを使うかが書かれていない場合のみです。プラグインのエージェントに関する変更は Kiro IDE と Kiro CLI v3 に適用され、作者がこのリリースで再ビルドしたプラグインに届きます。",
+          "en": "The many-repositories question applies only when ten or more repositories were found on disk and you never named them, and your request did not already say which. The plugin agent change applies on Kiro IDE and Kiro CLI v3 and reaches a plugin once its author rebuilds it with this release."
+        },
+        "evidence_refs": [
+          "r37",
+          "r45"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "シークレットのマスクは形状のみで判定されます。単なる「my password is hunter2」は入力されたまま残り、エージェントがメッセージから書いた文書はマスクされず、このリリースより前に書かれた記録は書き換えられません。",
+          "en": "Secret masking works by shape only: a plain 'my password is hunter2' is kept as typed, a document the agent writes from your message is not masked, and records written before this release are not rewritten."
+        },
+        "evidence_refs": [
+          "r17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "自分で `bun ...` と書いたプラグインは、引き続き Bun を必要とします。Kiro CLI V2 では、手書きのエージェントファイルと trust エントリーが引き続き必要で、これは今回ドキュメント化されました。",
+          "en": "A plugin that writes `bun ...` itself still needs Bun. Kiro CLI V2 still needs a hand-written agent file and trust entry, now documented."
+        },
+        "evidence_refs": [
+          "r45",
+          "r46"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チームが固定した strict の Guard Policy は、依頼した変更が記録済みのプラクティスと異なる場合でも維持されます。2.11.1 で設定されたプロジェクトは、Bedrock の値を `aidlc update` と更新を経ても共有の `.claude/settings.json` に保持し、設定した本人が `aidlc config providers` に再度答えたときにのみ、そこから外れます。",
+          "en": "A team's locked strict Guard Policy still holds even when a change you ask for differs from a recorded practice. A project set up on 2.11.1 keeps its Bedrock values in the shared `.claude/settings.json` through `aidlc update` and refreshes, and they leave it only when the person who set them answers `aidlc config providers` again."
+        },
+        "evidence_refs": [
+          "r12",
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "strict では、レビューが確定した文書へのエージェント自身による編集は行われず、変更しようとした内容が次のゲートで示されて判断を委ねられます。Code Generation の前にエージェントがユーザーのファイルを編集した場合は何もブロックされず、ファイルが戻し方とともに示されるだけです。",
+          "en": "Under strict, an edit the agent tries on its own to a document whose review was final is not made, and a gate shows what it meant to change for you to decide. Nothing is blocked when the agent edited your files before Code Generation; the files are only named, with the way back."
+        },
+        "evidence_refs": [
+          "r20",
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "2.11.2 の見出しは「Compatibility: breaking for scripts」です。「Breaking for scripts」と記された項目は3つあります。`config` 更新の変更(2.11.1 では終了コード 0 だったものが終了コード 4)、`AIDLC_UNATTENDED=1` の要求、Claude Code での Bedrock 設定の保存場所です。CHANGELOG は、影響を受けるのはこの3項目に記されたスクリプトとジョブだけだと述べています。",
+          "en": "The 2.11.2 header says 'Compatibility: breaking for scripts'. Three items are marked 'Breaking for scripts': the `config` refresh change (exit code 4 where 2.11.1 exited 0), the `AIDLC_UNATTENDED=1` requirement, and the Bedrock settings location on Claude Code. The CHANGELOG states that only the scripts and jobs described in these three items are affected."
+        },
+        "evidence_refs": [
+          "r5",
+          "r7",
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "2.11.1 で設定されたプロジェクトは、`aidlc update` と更新を経ても Bedrock の値を共有の `.claude/settings.json` に保持します(2.11.1 以降の既存の挙動)。",
+          "en": "A project set up on 2.11.1 keeps its Bedrock values in the shared `.claude/settings.json` through `aidlc update` and refreshes (existing behavior since 2.11.1)."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "EXISTING_CONTEXT"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットに入力したキー・トークン・パスワードはコミットされる記録ではマスクされますが、チャットには届いているため、本物のシークレットは発行元で変更するよう AI-DLC が1度案内します。",
+          "en": "Keys, tokens and passwords typed in the chat are masked in the committed record, but the chat still received them, so AI-DLC says once to change a real secret where it was issued."
+        },
+        "evidence_refs": [
+          "r17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新規のセットアップでは Amazon Bedrock の AWS プロファイルが共有のプロジェクト設定に保存されなくなり、チームメイトのクローンはそれを引き継がず、`aidlc config providers` を示す警告が1回表示されます。",
+          "en": "The Amazon Bedrock AWS profile is no longer stored in the shared project settings for new setups, so a teammate's clone does not inherit it and gets one warning naming `aidlc config providers`."
+        },
+        "evidence_refs": [
+          "r4",
+          "r3",
+          "e48"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "委任されたエージェントへの指示は、作業ツリーの stash・リセット・上書きチェックアウト・クリーンと、プランに載っていないもののインストールを禁じるようになりました。",
+          "en": "A delegated agent's brief now forbids stashing, resetting, checking out over or cleaning your working tree, and installing what the plan does not name."
+        },
+        "evidence_refs": [
+          "r34"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CHANGELOG は 2.11.1 より前に設定されたプロジェクトの移行手順を示していないため、Bedrock と `config` の変更がそれらのプロジェクトに与える影響は特定できません。",
+          "en": "The CHANGELOG does not give migration steps for projects set up before 2.11.1, so the effect of the Bedrock and `config` changes on those projects is not determined."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CHANGELOG は、`config` の拒否メッセージ中の `<version>` が個々のプロジェクトでどの値になるかを述べておらず、AWS 環境での検証にも触れていません。",
+          "en": "The CHANGELOG does not say what the `<version>` placeholder in the `config` refusal message resolves to for a given project, and it does not describe any test run in an AWS environment."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u49"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Documentation-only: the install guide gains removal instructions and the classic scope guide says where approvals are in Construction. No runtime behavior, flag or default changes.",
+        "ja": "ドキュメントのみの変更です。インストールガイドに削除手順が加わり、classic スコープのガイドが Construction での承認の場所を説明するだけで、実行時の挙動・フラグ・デフォルトは変わりません。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c4",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c5",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c6",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c7",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c8",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c9",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c10",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10"
+      ],
+      "note": {
+        "en": "Claims were written per heading group and then merged so that each breaking change and its condition appears once.",
+        "ja": "見出しごとに主張を書いたうえで統合し、各破壊的変更とその条件が1回ずつ現れるようにしました。"
+      }
+    }
+  },
+  "sources": [
+    "aidlc-git-files"
+  ]
+}

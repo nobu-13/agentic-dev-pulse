@@ -1,0 +1,217 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.4",
+  "input_sha256": "2da68814a6e449b48beb48b9faf797bb55a266d04b9fb413b72cd0b8a94f0175",
+  "status": "ANALYZED",
+  "run": {"run_id": "dual-7e74bd5ad10b-a", "role": "A"},
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+  "summary": {
+    "ja": "v2.1.4 は破壊的変更を含むリリースで、`--test-run` フラグと Test Run Mode を完全に削除します。ゲート、構造化質問、学びの儀式は常に実行され、`--test-run` や `enable-test-run` を使う CI やスクリプトは修正が必要です。人工物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになります。",
+    "en": "v2.1.4 is a release with a breaking change: it removes the `--test-run` flag and Test Run Mode entirely. Gates, structured questions and the learnings ritual now always run, so any CI or script that uses `--test-run` or `enable-test-run` must be changed. The only remaining way around the artifact guard is `AIDLC_SKIP_ARTIFACT_GUARD=1`."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`--test-run` フラグと Test Run Mode が全面的に削除された(破壊的変更)。フラグは認識されなくなり、`enable-test-run` はエラーになる。",
+        "en": "The `--test-run` flag and Test Run Mode are removed entirely (breaking). The flag is no longer recognized and `enable-test-run` now errors."
+      },
+      "claim_ids": ["specific-changes-1", "specific-changes-3"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`--test-run` または `enable-test-run` を使う CI やスクリプトは、これらを外してゲートを通常どおり操作する必要がある。",
+        "en": "CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive the gates normally."
+      },
+      "claim_ids": ["applicability-1", "how-to-use-2"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ゲート、構造化質問、学びの儀式は自動承認や自動スキップの経路を持たず、常に実行される。",
+        "en": "Gates, structured questions and the learnings ritual always run, with no auto-approve or auto-skip path."
+      },
+      "claim_ids": ["specific-changes-2"],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "人工物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみ。裸のフィクスチャで遷移を動かす合成 CI 実行にはこれを使う。",
+        "en": "The artifact guard now has `AIDLC_SKIP_ARTIFACT_GUARD=1` as its only bypass. Use it for synthetic CI runs that drive transitions against bare fixtures."
+      },
+      "claim_ids": ["constraints-1", "how-to-use-3"],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`--test-strategy <level>` は影響を受けず、従来どおり使える。",
+        "en": "`--test-strategy <level>` is unaffected and keeps working."
+      },
+      "claim_ids": ["compatibility-1"],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {"ref_id": "e4", "quote": "**Breaking:** `--test-run` is gone everywhere"},
+    {"ref_id": "e7", "quote": "the audit taxonomy is now 68 events"},
+    {"ref_id": "e9", "quote": "`--test-strategy <level>` is unaffected and continues to work."}
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`--test-run` フラグと Test Run Mode が完全に削除された(issue #369)。このフラグはエージェントがゲートを自動承認し、構造化質問と学びの儀式を省略できる仕組みで、対話セッションのエージェントが `--test-run` を付けて未完成の作業を自分で承認できてしまう問題があった。SDK と TUI のテストドライバーはゲートを通常どおり扱うため、環境変数で制限する代わりに仕組み自体が削除された。",
+          "en": "The `--test-run` flag and Test Run Mode are removed entirely (issue #369). The flag let an agent auto-approve gates and skip the structured-question and learnings rituals, so an agent in an interactive session could approve its own unfinished work by adding the flag. The SDK and TUI test drivers handle gates the normal way, so the mechanism itself was deleted instead of being placed behind an environment variable."
+        },
+        "evidence_refs": ["r1", "e4"]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`--test-run` は `aidlc-orchestrate.ts report`、`aidlc-state.ts approve`、`aidlc-log.ts decision`/`answer`、`aidlc-runtime.ts compile` から削除され、渡しても認識されない。ゲート、構造化質問、§13 の学びの儀式は常に実行され、自動承認や自動スキップの経路はない。",
+          "en": "`--test-run` is removed from `aidlc-orchestrate.ts report`, `aidlc-state.ts approve`, `aidlc-log.ts decision`/`answer` and `aidlc-runtime.ts compile`, and passing it is no longer recognized. Gates, structured questions and the section 13 learnings ritual always run, and no auto-approve or auto-skip path remains."
+        },
+        "evidence_refs": ["r2"]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc-utility.ts enable-test-run` サブコマンドと状態ファイルの `Test Run Mode` フィールドが削除された。`--stage`/`--phase` による前方ジャンプはワークフローを自動終了せず、常に対象ステージへ `Status: Running` で到達する。",
+          "en": "The `aidlc-utility.ts enable-test-run` subcommand and the `Test Run Mode` field of the state file are removed. A forward `--stage`/`--phase` jump no longer ends the workflow automatically and always lands on the target stage with `Status: Running`."
+        },
+        "evidence_refs": ["r3"]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "監査イベント `TEST_RUN_MODE_ENABLED` が削除され、2.1.3 の park イベントと合わせて監査分類は 68 イベントになった。`GATE_APPROVED`、`QUESTION_ANSWERED`、`DECISION_RECORDED` は任意の `Test-Run: true` フィールドを持たなくなり、`MEMORY_EMPTY` 行にも `Test-Run` は付かない。",
+          "en": "The `TEST_RUN_MODE_ENABLED` audit event is removed, and together with the 2.1.3 park events the audit taxonomy now has 68 events. `GATE_APPROVED`, `QUESTION_ANSWERED` and `DECISION_RECORDED` no longer carry the optional `Test-Run: true` field, and `MEMORY_EMPTY` rows are never marked `Test-Run`."
+        },
+        "evidence_refs": ["r4", "e7"]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "このバージョンの CHANGELOG 節には AWS サービスや AWS 開発に直接触れる記述がなく、AWS 開発者への影響を根拠づけることはできない。",
+          "en": "The CHANGELOG section for this version has no statement that touches AWS services or AWS development, so an impact on AWS developers cannot be grounded."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "この節は削除と移行手順を述べるだけで、新しい利用シーンは示していない。",
+          "en": "This section describes a removal and its migration steps only and names no new use case."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog"]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "更新するときは、プロジェクトに `dist/<harness>/` のシェルを再コピーする。",
+          "en": "When upgrading, re-copy the `dist/<harness>/` shell into the project."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "自動化から `--test-run` と `enable-test-run` を削除し、ゲートは通常どおり操作する。",
+          "en": "Remove `--test-run` and `enable-test-run` from any automation and drive the gates normally."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "裸のフィクスチャに対して遷移を動かす合成 CI 実行では、`AIDLC_SKIP_ARTIFACT_GUARD=1` を使う。",
+          "en": "For synthetic CI runs that drive transitions against bare fixtures, use `AIDLC_SKIP_ARTIFACT_GUARD=1`."
+        },
+        "evidence_refs": ["r1"]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`--test-run` を渡す、または `enable-test-run` を実行する CI やスクリプト、そして `/aidlc <scope> --test-run` のスラッシュ形式を使う利用者が対象になる。これらはもう何も行わず、`enable-test-run` はエラーになる。",
+          "en": "This applies to any CI or script that passes `--test-run` or runs `enable-test-run`, and to users of the `/aidlc <scope> --test-run` slash form. These no longer do anything, and `enable-test-run` errors."
+        },
+        "evidence_refs": ["r1"]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.1.3 の人工物ガード(issue #366)は変更されず、引き続き有効である。`--test-run` による回避が消えたため、回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` だけになった。",
+          "en": "The 2.1.3 artifact guard (issue #366) is unchanged and still enforced. With the `--test-run` bypass gone, `AIDLC_SKIP_ARTIFACT_GUARD=1` is the only bypass left."
+        },
+        "evidence_refs": ["r5"]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "`--test-strategy <level>` は影響を受けず、引き続き動作する。",
+          "en": "`--test-strategy <level>` is unaffected and keeps working."
+        },
+        "evidence_refs": ["r6", "e9"]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CHANGELOG は削除の理由として、エージェントが `--test-run` を付けて自分の未完成の作業を承認できる点を挙げている。削除により、このフラグ経由でのゲート自動承認の経路はなくなる。",
+          "en": "The CHANGELOG gives as the reason for the removal that an agent could approve its own unfinished work by adding `--test-run`. With the removal, that flag no longer provides a way to auto-approve gates."
+        },
+        "evidence_refs": ["r1"]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このタグには GitHub Release が存在せず、公開日は確認できない。CHANGELOG 見出しの日付は公開日を示すものではない。",
+          "en": "This tag has no GitHub Release and its publication date cannot be determined. The date in the CHANGELOG heading is not a publication date."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["release-metadata", "changelog"]
+      }
+    ]
+  },
+  "references": [
+    {"ref_id": "r1", "source": "changelog", "first_line": 7, "last_line": 7, "range_sha256": "85d11bde0e1bdd07ab55ae33c616b29f425b3a8a632d5d499b761cca04cb79cc", "note": "Main entry: removal, rationale, breaking note, upgrade steps"},
+    {"ref_id": "r2", "source": "changelog", "first_line": 9, "last_line": 9, "range_sha256": "61a880b4417cf7d6a291691739c8a266b65412d4f35087eaba4f662c8a01b305", "note": "Commands that no longer accept the flag"},
+    {"ref_id": "r3", "source": "changelog", "first_line": 10, "last_line": 10, "range_sha256": "80f94c3afbee0932de8bd85e445dfadf9269376270f23c12800523a0c762a32a", "note": "Utility subcommand, state field and forward jump"},
+    {"ref_id": "r4", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "e2f2912814aa7717bb10129beacea708cf1bafedf6851238b0d3a8b97bae6d5f", "note": "Audit event changes"},
+    {"ref_id": "r5", "source": "changelog", "first_line": 12, "last_line": 12, "range_sha256": "12daf1ac4648a84cc4620e77b7c4387862a91d3ea19cd6f6f98d9ffc174c853a", "note": "Artifact guard bypass"},
+    {"ref_id": "r6", "source": "changelog", "first_line": 13, "last_line": 13, "range_sha256": "60f26012345719d90259ba8abf87f9caa975f605f260d7a892a8546bb634b23a", "note": "test-strategy unaffected"}
+  ],
+  "change_coverage": [],
+  "coverage": {"chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]},
+  "sources": ["aidlc-git-files", "aidlc-tags"]
+}

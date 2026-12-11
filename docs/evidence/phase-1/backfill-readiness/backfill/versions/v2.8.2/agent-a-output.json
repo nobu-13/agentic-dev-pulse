@@ -1,0 +1,392 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.8.2",
+  "input_sha256": "6cce3caff947c0e5322c8df89021467b3725fae3e2b76501991b7956857037f8",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-8f3e1b97f7a2-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "AI-DLC 2.8.2 は、サマリー確認とレビュー指摘表の診断の修正、およびウェーブステージでのユニット操作の拒否を含む保守リリースである。移行は不要だが、一度だけサマリーの再確認が必要になる場合がある。",
+    "en": "AI-DLC 2.8.2 is a maintenance release that fixes summary confirmation handling, improves review-findings table diagnostics and refuses unit start, pause and resume on wave-routed stages. No migration is needed, though one summary re-confirmation may be requested."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "区切り線付きで `## Assumption Confirmation` を追記しても `SUMMARY_CONTENT_STALE` が発生しなくなった。",
+        "en": "Appending an Assumption Confirmation section behind a divider no longer raises `SUMMARY_CONTENT_STALE`."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "修正前のレシートは、一度だけ再確認が必要になる場合がある。他の移行は不要。",
+        "en": "A receipt recorded before the fix may need one fresh confirmation. No other migration is required."
+      },
+      "claim_ids": [
+        "applicability-1",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ウェーブとして扱われるステージでは `unit start|pause|resume` が拒否される。`unit complete --wave` を使う。",
+        "en": "On wave-routed stages `unit start|pause|resume` is refused. Use `unit complete --wave`."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "applicability-2"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "レビュー指摘表の不正な行では、列順と列数の診断が改善されたが、完了は引き続き拒否される。",
+        "en": "Review-findings diagnostics now report the expected columns and cell counts, but completion is still refused for malformed rows."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`set-construction-iteration unit-major` の後は、残りのユニットを直列で完了できる。",
+        "en": "After `set-construction-iteration unit-major`, remaining units can be completed serially."
+      },
+      "claim_ids": [
+        "specific-changes-4"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e8",
+      "quote": "no longer causes `SUMMARY_CONTENT_STALE` during stage completion"
+    },
+    {
+      "ref_id": "e10",
+      "quote": "directs callers to `unit complete --wave`"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 6,
+      "last_line": 6,
+      "range_sha256": "31b1d078957c79eb4a2b0303c022fb3e629dad9615e2cfa4495080047d290169",
+      "note": "Release intro: fixes, upgrade commands, migration note"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 8,
+      "last_line": 9,
+      "range_sha256": "586a1a1c4a65ed059cf45deb4fd23d95fc1b08e089b5ead47497e2f5fd67f24d",
+      "note": "Review-findings row diagnostics"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "1e7e69c245816f57f5a4dc80194d8536c7eb85bb60965de0e6b9aeb6dc1f4864",
+      "note": "Version reported"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "f05320ae34f1c45745296c80b208727716e223dd6dbf9727fff177088a345870",
+      "note": "Divider after Assumption Confirmation"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "688fc9646fdc2d02fa1b9f685264506db3e2c4a896e0a6ee3f8b15507fa4492c",
+      "note": "Blank line between appended sections"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 14,
+      "last_line": 14,
+      "range_sha256": "a11f2191ab1d880566750fed306576f8f178b6c6cb1a3abfd9a6cd5004fcebb9",
+      "note": "Unit lifecycle refusal for wave stages"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 15,
+      "last_line": 15,
+      "range_sha256": "b54f3ab5dd83e3680a2499ea75b69ff9cd189eb838c6aebc587e77ae96568fb1",
+      "note": "Construction iteration unit-major"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "確認済みサマリーの後に、空行で区切られた隣接する `---`、`***`、`___` の直後へ `## Assumption Confirmation` を追記しても、ステージ完了時に `SUMMARY_CONTENT_STALE` が発生しなくなった。",
+          "en": "Appending `## Assumption Confirmation` after a confirmed summary, directly after an adjacent blank-delimited `---`, `***` or `___`, no longer raises `SUMMARY_CONTENT_STALE` at stage completion."
+        },
+        "evidence_refs": [
+          "r4",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "レビュー指摘表の列が不足した行では、期待される列順が示され、該当する場合は前方のセルの値または `|` 区切りの欠落を確認するよう提案される。列数が過剰な行では余分な数が報告される。",
+          "en": "A review-findings row with too few cells now shows the expected column order and, where applicable, suggests checking earlier cells for a missing value or `|` separator. A row with surplus cells reports the extra count."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc-state.ts unit start|pause|resume` は、エンジンがそのステージをウェーブとして扱う間は実行を拒否し、状態と監査記録は変更されず、`unit complete --wave` の使用を案内する。",
+          "en": "`aidlc-state.ts unit start|pause|resume` now refuses while the engine treats the stage as a wave. State and audit stay unchanged, and the message points to `unit complete --wave`."
+        },
+        "evidence_refs": [
+          "r6",
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc-state.ts set-construction-iteration unit-major` の後は、改訂されたステージにウェーブ完了レシートが既にあっても、残りのユニットを通常の直列ライフサイクルで完了できる。",
+          "en": "After `aidlc-state.ts set-construction-iteration unit-major`, the remaining units can be completed through the serial lifecycle, even when the revised stage already has wave completion receipts."
+        },
+        "evidence_refs": [
+          "r7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`## ` 見出しの下に追記された内容と次の `## ` 見出しの間に空行が入るようになり、メソッドファイルの形式が保たれる。",
+          "en": "Content appended under a `## ` heading is now separated from the next `## ` heading by a blank line, which keeps method files well-formed."
+        },
+        "evidence_refs": [
+          "r5"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc version` は `2.8.2` を報告する。未公開の開発版 `2.8.6` はこのリリースに置き換えられた。",
+          "en": "`aidlc version` reports `2.8.2`. The unpublished development version `2.8.6` is superseded."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "取得した CHANGELOG の行には AWS サービスや AWS 開発に直接関わる記述がなく、AWS 開発者への影響は一次情報から判断できない。",
+          "en": "The fetched CHANGELOG lines contain no AWS service or AWS development reference, so the effect on AWS developers cannot be determined from the primary sources."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "確認済みサマリーに後から前提確認を追記するワークフローと、ウェーブ実行のステージで状態コマンドを使う自動化は、この修正の影響を受けると考えられる。",
+          "en": "Workflows that append an assumption confirmation to an already confirmed summary, and automation that drives unit state commands on wave-routed stages, are the ones this release most likely affects."
+        },
+        "evidence_refs": [
+          "r4",
+          "r6"
+        ],
+        "basis": "Reading of the CHANGELOG entries on the divider and on the unit start, pause and resume refusal; the CHANGELOG does not name use cases."
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アップグレードは `aidlc update`、または `install.sh --version 2.8.2` / `install.ps1 -Version 2.8.2` で行う。",
+          "en": "Upgrade with `aidlc update`, or with `install.sh --version 2.8.2` / `install.ps1 -Version 2.8.2`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ウェーブとして扱われるステージで `unit start|pause|resume` が拒否された場合は、`unit complete --wave` を使う。",
+          "en": "When `unit start|pause|resume` is refused for a stage routed as a wave, use `unit complete --wave` instead."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "レビュー指摘表の行が拒否された場合は、案内された列順と照らして、セル数と前方のセルの値または `|` 区切りの欠落を確認し、行を修正する。",
+          "en": "When a review-findings row is rejected, compare its cell count with the reported expected column order, check earlier cells for a missing value or `|` separator, and correct the row."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "アップグレード後にサマリー確認が再度求められた場合は、一度だけ再確認すれば足りると考えられる。",
+          "en": "If a summary confirmation is requested again after upgrading, a single fresh confirmation is likely sufficient."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "basis": "The CHANGELOG says a receipt recorded over a body that already had the excluded divider may need one fresh confirmation and that no other migration is required; this step is our reading of that statement for a practical checklist."
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正前に、すでに除外対象の区切り線を含む本文に対して記録されたサマリーレシートは、アップグレード後に一度だけ再確認が必要になる場合がある。",
+          "en": "A summary receipt recorded before this fix over a body that already contained the newly excluded divider may need one fresh confirmation after upgrading."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`unit start|pause|resume` の拒否は、エンジンがそのステージをウェーブとして扱う場合に限られる。",
+          "en": "The `unit start|pause|resume` refusal applies only while the engine routes the stage as a wave."
+        },
+        "evidence_refs": [
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "区切り線の対象外の変更は引き続き確認が必要である。assumption 見出しより前のコード例とフォローアップ回答はレシートの対象のままで、実質的な編集には確認が求められる。",
+          "en": "Substantive edits still require confirmation: code examples before the assumption heading and follow-up answers remain covered by the receipt."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "不正な行がある間、レビューの完了は引き続き拒否される。エスケープされたパイプや明示的な空セルを含む正しい形式の行の動作は変わらない。",
+          "en": "Review completion remains refused until a malformed row is corrected. Well-formed rows, including escaped pipes and explicit blank cells, keep their existing behavior."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "EXISTING_CONTEXT"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "他に必要な移行作業はない。",
+          "en": "No other migration is required beyond the possible one-time summary re-confirmation."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "取得した CHANGELOG の行にはセキュリティ上の影響の記述がなく、判断できない。",
+          "en": "The fetched CHANGELOG lines state no security implications, so none can be determined."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "エンジンがどのような条件でステージをウェーブとして扱うかは、取得した CHANGELOG の行からは判断できない。",
+          "en": "The conditions under which the engine routes a stage as a wave cannot be determined from the fetched CHANGELOG lines."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "aidlc-git-files"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "change_coverage": []
+}

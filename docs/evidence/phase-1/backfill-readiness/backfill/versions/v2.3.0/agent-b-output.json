@@ -1,0 +1,176 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.3.0",
+  "input_sha256": "5f07573ca2a05e69006a11475b5dfe61bc04cc311ac252cbfa93199e17172ae6",
+  "status": "ANALYZED",
+  "run": {"run_id": "dual-b81704b73bb2-b", "role": "B"},
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+  "summary": {
+    "ja": "v2.3.0 は AIDLC プラグイン機構を追加する。プラグインは任意で有効化する追加ステージと既存コアステージへの追加的な拡張点で構成され、プラグインを使わない限りコアは変わらない。既存の導入環境への影響はなく、更新時は dist/<harness>/ のシェルを再コピーする。",
+    "en": "v2.3.0 adds the AIDLC plugin mechanism: optional new stages plus an additive contribution seam onto existing core stages. Core is unchanged unless a plugin is active. Existing installs are unaffected; on upgrade, re-copy the dist/<harness>/ shell."
+  },
+  "evidence": [
+    {"ref_id": "e4", "quote": "Core stays byte-identical when no plugin is active."},
+    {"ref_id": "e7", "quote": "The hook skips gracefully (exit 0) when bun is absent"}
+  ],
+  "references": [
+    {"ref_id": "r1", "source": "changelog", "first_line": 7, "last_line": 7, "range_sha256": "f5f51aa9f23674fd3147338277a486e67d08a741a79b96a2969e1c1b0e2ea5ef", "note": "Plugin mechanism entry, distribution, trust, upgrade note"},
+    {"ref_id": "r2", "source": "changelog", "first_line": 9, "last_line": 9, "range_sha256": "9f1ff62d75849576781efa6d498090812ce13c43e95fc5269038a770199bba28", "note": "Stage schema fields"},
+    {"ref_id": "r3", "source": "changelog", "first_line": 10, "last_line": 10, "range_sha256": "b671bee5fd4c955a645b89043f836ae8b6591ab3fa1bf03d0befa9f8e07e0432", "note": "Packager projection and check"},
+    {"ref_id": "r4", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "e798365f83c9484eab524a11ec2802852a9397e024ca14f7675303ddddd4370a", "note": "Compose hook behavior"},
+    {"ref_id": "r5", "source": "changelog", "first_line": 12, "last_line": 12, "range_sha256": "6d51bf539532f9776e15cb59a9dcceda808bc7493825d671d1748cf161bb6897", "note": "New tests"},
+    {"ref_id": "r6", "source": "changelog", "first_line": 13, "last_line": 13, "range_sha256": "b9e4465215decd212f4bc48f9fc991c598df79fead8d9b3599fd6424b37fc82f", "note": "Design chapter and deferred surfaces"}
+  ],
+  "fields": {
+    "specific_changes": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "プラグイン機構を新設した。プラグインは plugins/<name>/ に書き、パッケージャがハーネスごと(claude、codex、kiro、kiro-ide)の実際のホストプラグインとして dist/plugins/<name>/ 以下に出力する。新ステージを持つほか、既存コアステージへ produces、consumes、sensors、required_sections を加え、本文に断片を差し込む拡張点を持つ。compose フックが導入先へ統合し、グラフを再コンパイルしてオーケストレータが新ステージを経路に含める。",
+        "en": "A plugin mechanism is new. A plugin is authored under plugins/<name>/ and the packager emits it as a real host plugin per harness (claude, codex, kiro, kiro-ide) under dist/plugins/<name>/. A plugin can bring new stages and can add produces, consumes, sensors and required_sections to existing core stages and splice prose fragments into their body. A compose hook merges the plugin into an install and recompiles the graph so the orchestrator routes the new stages."
+      }, "evidence_refs": ["r1"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "ステージスキーマ(aidlc-stage-schema.ts)が number、name、bundle、when、required_sections を任意項目として受け付け、形式を検証する。required_sections は parseStageFrontmatter でリストとしても解析される。コアステージはこれらを省略し、従来どおりバイト単位で同一にコンパイルされる。",
+        "en": "The stage schema (aidlc-stage-schema.ts) now accepts number, name, bundle, when and required_sections as optional, shape-validated fields, and parseStageFrontmatter also parses required_sections as a list. Core stages omit these fields and compile byte-identically to before."
+      }, "evidence_refs": ["r2"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "bun scripts/package.ts は plugins/<name>/ を検出し、各ハーネスのマニフェストから導出したホストプラグイン投影を出力する。このため新しいハーネスも自動的に対象になる。--check は dist/plugins/ のバイト一致によるずれ検出(最上位の孤立ファイル掃除を含む)も行い、dist/<harness>/ には触れない。新しい package.ts plugin build <plugin> <harness> <outDir> で 1 件の投影を任意のディレクトリへ生成できる。",
+        "en": "bun scripts/package.ts now discovers plugins/<name>/ and emits a per-harness host-plugin projection derived from each harness manifest, so a new harness is covered automatically. Its --check mode also guards dist/plugins/ against byte-level drift (including a top-level orphan sweep) and never touches dist/<harness>/. A new package.ts plugin build <plugin> <harness> <outDir> command builds one projection into any directory."
+      }, "evidence_refs": ["r3"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "compose フックは単一の可搬な compose.ts(bun 実行、GNU 固有シェル不使用)である。ステージのコピーは上書きしない。consumes は項目単位で統合し、required と conditional_on を保持する。断片の差し込みは内容ハッシュによる冪等処理で、更新に対応し、複数プラグイン間で順序が決定的になる。グラフは自己修復的に再コンパイルされる。取り込まれなかった項目の記録は導入先の hooks-health ディレクトリに書かれ、/aidlc --doctor で表示される。",
+        "en": "The compose hook is a single portable compose.ts run with bun and no GNU-specific shell. It copies stages without clobbering, merges consumes per entry (keeping required and conditional_on), splices fragments idempotently by content hash (upgrade-aware, with deterministic order across plugins), and recompiles the graph in a self-healing way. Records of dropped entries go to the installed hooks-health directory and are shown by /aidlc --doctor."
+      }, "evidence_refs": ["r4"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "テストを追加した。tests/integration/t188-plugin-compose.test.ts は compose の仕組みを検証し、一時ディレクトリにビルドするのでコミット済みツリーには触れない。各プラグイン自身の tests/ も統合テスト層が検出するようになった。",
+        "en": "Tests were added. tests/integration/t188-plugin-compose.test.ts guards the compose mechanism and builds into a temporary directory, never the committed trees. Each plugin's own tests/ directory is now discovered by the integration tier."
+      }, "evidence_refs": ["r5"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "設計は docs/reference/18-plugin-mechanism.md の 1 章に統合され、作成ガイドは docs/harness-engineering/10-authoring-a-plugin.md にある。この章の Status 一覧に未対応の項目が明示されている。",
+        "en": "The design is consolidated into one chapter, docs/reference/18-plugin-mechanism.md, with an authoring guide at docs/harness-engineering/10-authoring-a-plugin.md. The chapter's Status list names the surfaces that are still deferred."
+      }, "evidence_refs": ["r6"]}
+    ],
+    "aws_developer_impact": [
+      {"kind": "INFERENCE", "classification": "CONTEXTUAL_IMPACT", "perspectives": ["DEVELOPER_EXPERIENCE", "SECURITY"], "text": {
+        "ja": "kiro と kiro-ide のハーネス向けにもホストプラグイン投影が出力されるため、Kiro 上で AIDLC を使う開発者はこの機構で追加ステージを取り込める可能性がある。ただし Kiro では store 経由のインストールではなく、フォルダ配置と明示的な compose になる。",
+        "en": "Because host-plugin projections are also emitted for the kiro and kiro-ide harnesses, developers who run AIDLC on Kiro may be able to bring in extra stages through this mechanism. On Kiro this is a folder drop plus an explicit compose, not a store-based install."
+      }, "evidence_refs": ["r1"], "basis": "The CHANGELOG lists kiro and kiro-ide among the harness projections and describes folder-drop plus explicit compose for Kiro. It does not mention any AWS service, so the link to AWS development is an inference from the harness name only.",
+       "contextual": {
+         "reasoning": {
+           "ja": "更新内容は AIDLC のハーネス構成であり、AWS サービスに関する記述はない。Kiro 向けの投影が含まれることだけが AWS 周辺の開発環境との接点である。",
+           "en": "The change concerns the AIDLC harness structure and the text names no AWS service. The Kiro projections are the only point of contact with an AWS-adjacent development environment."
+         },
+         "assumed_aws_context": {
+           "ja": "Kiro 上で AIDLC を使って AWS 向けの開発を進めるチームを想定する。",
+           "en": "A team that uses AIDLC on Kiro to develop for AWS."
+         },
+         "applicability_conditions": [
+           {"ja": "プラグインを配置して compose を実行した場合に限り、追加ステージが経路に入る。", "en": "Extra stages enter the routing only when a plugin is placed and composed."}
+         ],
+         "unverified_items": [
+           {"ja": "Kiro での compose の実際の手順と動作は、この CHANGELOG 節だけでは確認できない。", "en": "The actual compose procedure and behavior on Kiro are not confirmed by this CHANGELOG section alone."},
+           {"ja": "AWS 環境での動作は確認していない。", "en": "Behavior in an AWS environment is not checked."}
+         ]
+       }}
+    ],
+    "use_cases": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "参照実装として test-pro プラグインが同梱され、4 つのハーネス投影すべてで検証されている。プラグイン作成者はこれを手本にできる。",
+        "en": "A test-pro reference plugin ships and is validated across all four harness projections. Plugin authors can use it as a model."
+      }, "evidence_refs": ["r1"]}
+    ],
+    "how_to_use": [
+      {"kind": "FACT", "text": {
+        "ja": "更新する場合は dist/<harness>/ のシェルを再コピーする。",
+        "en": "When upgrading, re-copy your dist/<harness>/ shell."
+      }, "evidence_refs": ["r1"]},
+      {"kind": "FACT", "text": {
+        "ja": "Claude と Codex では、store があるためホスト標準の /plugin インストールでプラグインを導入する。",
+        "en": "On Claude and Codex, where a store exists, install a plugin with the host-native /plugin install."
+      }, "evidence_refs": ["r1"]},
+      {"kind": "FACT", "text": {
+        "ja": "Kiro では、プラグインのフォルダを配置したうえで compose を明示的に実行する。",
+        "en": "On Kiro, drop the plugin folder in place and run compose explicitly."
+      }, "evidence_refs": ["r1"]},
+      {"kind": "FACT", "text": {
+        "ja": "プラグインを統合した後に取り込まれなかった項目がないかは、/aidlc --doctor で確認する。",
+        "en": "After composing a plugin, check /aidlc --doctor for records of entries that were dropped."
+      }, "evidence_refs": ["r4"]},
+      {"kind": "FACT", "text": {
+        "ja": "リポジトリでプラグインを管理する場合は、bun scripts/package.ts --check で dist/plugins/ のずれを検出できる。",
+        "en": "If you maintain plugins in a repository, bun scripts/package.ts --check detects drift in dist/plugins/."
+      }, "evidence_refs": ["r3"]}
+    ],
+    "applicability": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "プラグインは任意で有効化する。プラグインを有効にしない限りコアはバイト単位で同一のままで、既存の導入環境に影響はない。",
+        "en": "Plugins are opt-in. Unless a plugin is active, core stays byte-identical and existing installs are unaffected."
+      }, "evidence_refs": ["r1", "e4"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "配布は混成方式である。store があるホスト(Claude、Codex)ではホスト標準の /plugin インストール、Kiro ではフォルダ配置と明示的な compose を使う。",
+        "en": "Distribution is hybrid: the host-native /plugin install where a store exists (Claude, Codex), and a folder drop plus explicit compose for Kiro."
+      }, "evidence_refs": ["r1"]}
+    ],
+    "constraints": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "未対応の項目が明示されている。プラグインの agents、scopes、memory、knowledge の投影、adds.scopes と adds.requires_stage の統合、when: の評価、marketplace、managed-settings、lockfile、Kiro の .kiro.hook 自動起動と aidlc plugin compose CLI である。",
+        "en": "Deferred surfaces are listed explicitly: projection of plugin agents, scopes, memory and knowledge; merging of adds.scopes and adds.requires_stage; evaluation of when:; marketplace, managed-settings and lockfile; and the Kiro .kiro.hook auto-fire and the aidlc plugin compose CLI."
+      }, "evidence_refs": ["r6"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "compose フックは bun がない場合、エラーにせず正常終了(終了コード 0)でスキップする。そのため bun がない環境ではプラグインは統合されない。",
+        "en": "When bun is absent the compose hook skips and exits with code 0 instead of erroring, so in an environment without bun no plugin is composed."
+      }, "evidence_refs": ["r4", "e7"]}
+    ],
+    "compatibility": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "ベースのツリーは変わらず、コアステージは新しい任意項目を省略して従来どおりバイト単位で同一にコンパイルされる。パッケージャの --check は dist/<harness>/ に触れない。",
+        "en": "The base trees are unchanged, and core stages omit the new optional fields and compile byte-identically as before. The packager's --check never touches dist/<harness>/."
+      }, "evidence_refs": ["r1", "r2", "r3"]}
+    ],
+    "security_considerations": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION", "text": {
+        "ja": "信頼はホスト標準のものを使い、AIDLC 独自の信頼層はない。",
+        "en": "Trust is host-native; AIDLC adds no trust layer of its own."
+      }, "evidence_refs": ["r1"]},
+      {"kind": "INFERENCE", "text": {
+        "ja": "AIDLC 側に信頼層がないため、プラグインの内容の確認は利用者とホストの仕組みに委ねられると考えられる。特に Kiro のフォルダ配置では、配置前に内容を確認するのが妥当である。",
+        "en": "Because AIDLC has no trust layer, reviewing a plugin's contents likely falls to the user and the host. For the Kiro folder drop in particular, it is reasonable to review the contents before placing them."
+      }, "evidence_refs": ["r1"], "basis": "Reasoned from the statement that trust is host-native with no AIDLC trust layer, and from the Kiro folder-drop distribution. The CHANGELOG gives no review guidance."}
+    ],
+    "unknowns": [
+      {"kind": "UNKNOWN", "text": {
+        "ja": "Kiro で compose を明示的に実行する具体的なコマンドは、この CHANGELOG 節からは分からない。aidlc plugin compose CLI は未対応として挙げられている。",
+        "en": "The concrete command for running compose explicitly on Kiro is not determinable from this CHANGELOG section. The aidlc plugin compose CLI is listed as deferred."
+      }, "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["changelog"]},
+      {"kind": "UNKNOWN", "text": {
+        "ja": "このタグの公開日は、取得したタグのメタデータでは不明である。CHANGELOG の見出しの日付は公開日ではない。",
+        "en": "The publication date of this tag is unknown in the fetched tag metadata. The date in the CHANGELOG heading is not a publication date."
+      }, "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["release-metadata", "changelog"]}
+    ]
+  },
+  "quick_summary": [
+    {"kind": "FACT", "text": {
+      "ja": "AIDLC にプラグイン機構が加わった。任意で有効化し、使わなければコアは変わらず、既存の導入環境に影響はない。",
+      "en": "AIDLC gains a plugin mechanism. It is opt-in, core is unchanged if you do not use it, and existing installs are unaffected."
+    }, "claim_ids": ["specific-changes-1", "applicability-1"], "action_needed": "NONE"},
+    {"kind": "FACT", "text": {
+      "ja": "更新時は dist/<harness>/ のシェルを再コピーする。導入方法は Claude と Codex が /plugin、Kiro がフォルダ配置と明示的な compose である。",
+      "en": "On upgrade, re-copy the dist/<harness>/ shell. Install is /plugin on Claude and Codex, and a folder drop plus explicit compose on Kiro."
+    }, "claim_ids": ["how-to-use-1", "applicability-2"], "action_needed": "RECOMMENDED"},
+    {"kind": "FACT", "text": {
+      "ja": "compose フックは bun を使い、bun がなければ終了コード 0 でスキップする。取り込まれなかった項目は /aidlc --doctor に出る。",
+      "en": "The compose hook runs on bun and skips with exit code 0 when bun is absent. Dropped entries appear in /aidlc --doctor."
+    }, "claim_ids": ["constraints-2", "how-to-use-4"], "action_needed": "RECOMMENDED"},
+    {"kind": "FACT", "text": {
+      "ja": "未対応の項目(marketplace、lockfile、when: の評価、Kiro の自動起動と compose CLI など)が明示されている。",
+      "en": "Deferred items (marketplace, lockfile, when: evaluation, the Kiro auto-fire and compose CLI, and others) are listed explicitly."
+    }, "claim_ids": ["constraints-1"], "action_needed": "NONE"},
+    {"kind": "INFERENCE", "text": {
+      "ja": "信頼はホスト任せで AIDLC に信頼層はないため、プラグインは導入前に内容を確認するのが妥当である。",
+      "en": "Trust is left to the host and AIDLC has no trust layer, so it is reasonable to review a plugin before installing it."
+    }, "claim_ids": ["security-considerations-2"], "action_needed": "RECOMMENDED"}
+  ],
+  "sources": ["aidlc-tags", "aidlc-git-files"],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]
+  }
+}

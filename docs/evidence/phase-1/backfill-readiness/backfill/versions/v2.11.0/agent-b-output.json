@@ -1,0 +1,1039 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.11.0",
+  "input_sha256": "2ccdeb4f9cbfa6726e9bdd43eb785dbf49d8dc3dc45b9d4aa59ce18b0c09207b",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-b45a9f2604af-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "AI-DLC 2.11.0 は、更新手順(`aidlc update` と `aidlc config --yes`)、`enterprise` 以外の既定値の変更(Guard Policy `off`、`collaborators` `off`)、スクリプト向けの破壊的変更 3 件、エンジンによる Plan Approval、完了済み Unit を保持する Construction、各ハーネスの修正をまとめたリリースである。",
+    "en": "AI-DLC 2.11.0 bundles the upgrade steps (`aidlc update` and `aidlc config --yes`), changed defaults outside `enterprise` (Guard Policy `off`, `collaborators` `off`), three breaking changes for scripts, engine-managed Plan Approval, a Construction that keeps finished Units, and fixes on every harness."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "action_needed": "REQUIRED",
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1",
+        "how-to-use-1",
+        "how-to-use-2",
+        "how-to-use-3"
+      ],
+      "text": {
+        "ja": "2.11.0 への更新は `aidlc update` と各プロジェクトでの `aidlc config --yes` が必要で、手動コピー利用者は `runtime/<harness>/` を置き換え Bun 1.3.8 以上を用意する。進行中の作業は継続する。",
+        "en": "Moving to 2.11.0 takes `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace `runtime/<harness>/` and need Bun 1.3.8 or newer. Open work continues."
+      }
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "REQUIRED",
+      "claim_ids": [
+        "specific-changes-6",
+        "specific-changes-7",
+        "specific-changes-8",
+        "compatibility-1",
+        "compatibility-2",
+        "compatibility-3"
+      ],
+      "text": {
+        "ja": "スクリプト向けの破壊的変更が 3 件ある: `--reapprove` の廃止、合成プランがスコープファイルを書かないこと、Windows の `install.ps1` と `AIDLC_ALLOW_ADMIN_INSTALL` の変更。該当するスクリプトを更新前に確認する。",
+        "en": "Three changes are breaking for scripts: the `--reapprove` retirement, composed plans writing no scope file, and the Windows `install.ps1` and `AIDLC_ALLOW_ADMIN_INSTALL` change. Check affected scripts before updating."
+      }
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "RECOMMENDED",
+      "claim_ids": [
+        "specific-changes-2",
+        "specific-changes-3",
+        "specific-changes-4",
+        "applicability-1",
+        "applicability-2",
+        "security-considerations-1"
+      ],
+      "text": {
+        "ja": "`enterprise` 以外の既定値が変わった: Guard Policy は `off`、`collaborators` は `off`、`express` と `poc` の Plan Approval は off。必要なら `Mode: strict` や `/aidlc --collaborators on` で戻せる。",
+        "en": "Defaults changed outside `enterprise`: Guard Policy is `off`, `collaborators` is `off`, and Plan Approval is off on `express` and `poc`. `Mode: strict` and `/aidlc --collaborators on` bring the earlier behavior back."
+      }
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-5",
+        "specific-changes-9",
+        "specific-changes-10"
+      ],
+      "text": {
+        "ja": "Plan Approval はエンジンが管理し、合成プランは作業に属し、Construction は完了済みの Unit を保持する。",
+        "en": "The engine now manages Plan Approval, composed plans belong to their piece of work, and Construction keeps finished Units."
+      }
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "RECOMMENDED",
+      "claim_ids": [
+        "specific-changes-14",
+        "specific-changes-18",
+        "applicability-4"
+      ],
+      "text": {
+        "ja": "フックを実行しないツールではツール固有の 1 手順が示され、Kiro では `kiro-ide` が Kiro IDE 1.1.70 以上または Kiro CLI 2.24.1 以上を要求する。",
+        "en": "Tools that run no hooks get one tool-specific step, and on Kiro the `kiro-ide` install needs Kiro IDE 1.1.70 or newer or Kiro CLI 2.24.1 or newer."
+      }
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "NONE",
+      "claim_ids": [
+        "specific-changes-15",
+        "specific-changes-16",
+        "specific-changes-17"
+      ],
+      "text": {
+        "ja": "開いた作業中の `aidlc config` が実行されるようになり、更新はチームのファイルを保持し、`aidlc update` は古いリリースを入れない。",
+        "en": "`aidlc config` now runs while work is open, refreshes keep the team's files, and `aidlc update` never installs an older release."
+      }
+    },
+    {
+      "kind": "INFERENCE",
+      "action_needed": "RECOMMENDED",
+      "claim_ids": [
+        "aws-developer-impact-1",
+        "aws-developer-impact-2"
+      ],
+      "text": {
+        "ja": "AWS 開発での影響は推論であり、`infra` スコープの Guard Policy 既定値の変更と、スクリプト向けの破壊的変更の確認が対象になる。",
+        "en": "The effect on AWS development is an inference: it covers the change in Guard Policy default for the `infra` scope and a check of the script-breaking changes."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e21",
+      "quote": "`security-patch` and `infra` were `strict`, the others `relaxed`"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "`aidlc engine testing-posture fingerprint --reapprove` is retired and fails"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "a composed plan writes no scope file"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "`AIDLC_ALLOW_ADMIN_INSTALL` is no longer read"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 6,
+      "last_line": 6,
+      "range_sha256": "62682c2f7b947abe943997b08aea78710899b132a8b5e404607d2f2412259deb"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "8828ab77c571955faab15d52f5a43076ddd3237572736d72d72510794f5443cf"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "aa1a019e5eca3d71ef8529869fcb67f9879818c348d3a620c4789ec34beeb41d"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "6520f404982c611ea4d6b4c490fe20c8a2d4d38d86afbb33ee47f1e42a172ee4"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "9ad77b705926c35e722ec9dd2345362c5e272d89ca6f624aa455d183c771c062"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "348eb0ba8d5e063b56313ec8699417fdf56f47f3114818c06e32202b3768840f"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 14,
+      "last_line": 14,
+      "range_sha256": "a16f9578a208edc5c28881a31dc76c32850490dac1ed92e6a1513428bc6c9b6b"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 15,
+      "last_line": 15,
+      "range_sha256": "21e343bc1dfe71d9995682d184c93f082db3515fe9f02b216980c5cbd2ed793e"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 16,
+      "last_line": 16,
+      "range_sha256": "ee263d3a75674fa3d294498b86d6c78efa2d10e952ce5c8c66203923227cddf7"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 17,
+      "range_sha256": "4bfca3227097ef52238ca2df5fa221401fd205d5962f441eacc38ecde4826f48"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 18,
+      "last_line": 18,
+      "range_sha256": "6e4bb7cbcdb5bd8b2a453aecf96488919ca51e1174f1774faef76d3221e00725"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 19,
+      "last_line": 19,
+      "range_sha256": "ba809808af06ab70217a538790def18b7896219dbd67ead93dbe8329f3670f6c"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 20,
+      "last_line": 20,
+      "range_sha256": "cf1f4296a2bb988da86df2a780c2779e9d86f80ee5a20f55004ed1206554a386"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 21,
+      "last_line": 21,
+      "range_sha256": "aa6baa1644c73158d50afce703e30dd5f2e01f4ffb4cbd29346744773f399e4c"
+    },
+    {
+      "ref_id": "r15",
+      "source": "changelog",
+      "first_line": 22,
+      "last_line": 22,
+      "range_sha256": "3da04a607ffd17d185a67b4929b0b83e21cc92afa3f757d430e627b752a32283"
+    },
+    {
+      "ref_id": "r16",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 23,
+      "range_sha256": "2ebd84d4bfc06de82ce1e91fd04f99b0463ed37d325459d3852eb3a8ebd0caf5"
+    },
+    {
+      "ref_id": "r17",
+      "source": "changelog",
+      "first_line": 24,
+      "last_line": 24,
+      "range_sha256": "1380c547ff88fd4e009593eaeafdce38fe86e1e775a6420d82aba8ab85f7a3d7"
+    },
+    {
+      "ref_id": "r18",
+      "source": "changelog",
+      "first_line": 25,
+      "last_line": 25,
+      "range_sha256": "b9e00abe9f4d0200f5cce58c78e1180fb41125f7718b89389bdb37cc25291446"
+    },
+    {
+      "ref_id": "r19",
+      "source": "changelog",
+      "first_line": 26,
+      "last_line": 26,
+      "range_sha256": "a8cf231d22175cb213307015f67050f3ebf7538805c4b1a500c87ca665929932"
+    },
+    {
+      "ref_id": "r20",
+      "source": "changelog",
+      "first_line": 27,
+      "last_line": 27,
+      "range_sha256": "0eaff4705b0321fca379a441a9f45b1425799373ce4068f91231708f446a98b6"
+    },
+    {
+      "ref_id": "r21",
+      "source": "changelog",
+      "first_line": 28,
+      "last_line": 28,
+      "range_sha256": "b0e27d2cb1af468a18a965919cfd2750d429ba92260ad6db3fa0a70ccf6dc825"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.11.0 へのアップグレードは `aidlc update` を実行し、続けて各プロジェクトで `aidlc config --yes` を実行してハーネスのランタイムを更新する。ハーネスが複数ある場合は各ハーネスに `aidlc config --harness <name> --yes` を実行する。進行中の作業は更新後も継続する。手動コピー利用者は `aidlc-copy-runtime-2.11.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換える必要があり、このアーカイブは Bun 1.3.8 以上を要求する。",
+          "en": "To move to 2.11.0, run `aidlc update`, then run `aidlc config --yes` in each project to refresh the harness runtime. When a project has several harnesses, run `aidlc config --harness <name> --yes` for each one. Open work continues through the refresh. Manual-copy users must replace the whole `runtime/<harness>/` tree from `aidlc-copy-runtime-2.11.0.tar.gz`, and that archive now needs Bun 1.3.8 or newer."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Guard Policy の既定値が、`enterprise` 以外のすべての同梱スコープで `off` に変わった。従来は `security-patch` と `infra` が `strict`、その他が `relaxed` だった。チームメモリに `Mode: strict` があればそちらが優先される。",
+          "en": "The default Guard Policy is now `off` on every shipped scope except `enterprise`. Before this release `security-patch` and `infra` were `strict` and the others were `relaxed`. A team memory that holds `Mode: strict` still takes precedence."
+        },
+        "evidence_refs": [
+          "r17",
+          "e21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新しい `collaborators` 設定の既定値は、`enterprise` 以外のすべての同梱スコープで `off` である。各ステージはリードエージェントのみで動き、`/aidlc --collaborators on` を入力するとサポートエージェントが戻る。",
+          "en": "The new `collaborators` setting defaults to `off` on every shipped scope except `enterprise`. Each stage then runs with its lead agent only, and typing `/aidlc --collaborators on` brings the support agents back."
+        },
+        "evidence_refs": [
+          "r18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`enterprise` 以外の同梱スコープは、より軽い状態で始まる。承認後の変更は一度だけ伝えて作業を続ける。`/aidlc --plan-approval on|off` でコードプランの承認提示を切り替え(オフにできるのは本人のみ)、`express` と `poc` はオフで出荷される。`bugfix` は学習の質問とサマリー確認を行わなくなった。承認ゲートと人間ターンの確認は変わらない。",
+          "en": "Shipped scopes other than `enterprise` start leaner. A change made after an approval is stated once and the run continues. `/aidlc --plan-approval on|off` sets whether each code plan is shown for approval (only the person can turn it off), and `express` and `poc` ship with it off. `bugfix` no longer asks the learnings question or asks for a summary confirmation. Approval gates and human-turn checks are unchanged."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Plan Approval はエンジンが問い合わせ、プランのフィンガープリントもエンジンが保持する。承認済みプランは、チャットの圧縮、作業の一時停止、ステージルールの分割到着があっても一度だけ確認される。プラン待ちの間に止まるのはビルドのみで、レビュー、設定変更、コミット、小さな依頼は実行でき、質問は開いたままになる。承認済みプランまたはそのテスト手順がビルド前に変わると、変更内容が伝えられ、\"go back to the approved plan\" と答えられる。",
+          "en": "The engine now asks for Plan Approval and keeps the plan fingerprint itself. An approved plan is asked about once, even after chat compaction, a parked piece of work, or stage rules arriving in parts. While the plan waits, only the build waits: a review, a setting change, a commit or another small request still runs and the question stays open. If the approved plan or its test instructions change before the build, the person is told what changed and can answer \"go back to the approved plan\"."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "破壊的変更(スクリプト向け): `aidlc engine testing-posture fingerprint --reapprove` は廃止され、`next` の実行を促す行を出して失敗する。プランが変わった場合は、エンジンが Plan Approval を再度求める。",
+          "en": "Breaking for scripts: `aidlc engine testing-posture fingerprint --reapprove` is retired and now fails with a line telling the caller to run `next`. When the plan changed, the engine asks for Plan Approval again."
+        },
+        "evidence_refs": [
+          "r19",
+          "e23"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "破壊的変更(スクリプト向け): 合成されたプランはスコープファイルを書き出さなくなった。プランを残したい場合は、本人の依頼に応じて `aidlc engine scope save --name <name>` がスコープファイルを書き出す。",
+          "en": "Breaking for scripts: a composed plan no longer writes a scope file. `aidlc engine scope save --name <name>` writes one when the person asks to keep the plan."
+        },
+        "evidence_refs": [
+          "r20",
+          "e24"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "破壊的変更(スクリプト向け、Windows): UAC 配下の「管理者として実行」ウィンドウで `install.ps1` を実行すると、拒否せず警告して確認を求める。非対話実行では `-Yes` を渡さない限り停止する。フルトークンのセッション(組み込み Administrator、または UAC オフ)では警告なしでインストールされる。`AIDLC_ALLOW_ADMIN_INSTALL` はもう読まれない。",
+          "en": "Breaking for scripts, on Windows: `install.ps1` run from a \"Run as administrator\" window under UAC now warns and asks instead of refusing. A non-interactive run there stops unless it passes `-Yes`. A full-token session (the built-in Administrator, or UAC off) installs with no warning. `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read."
+        },
+        "evidence_refs": [
+          "r21",
+          "e25"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "合成プランはその作業に属するようになった。再利用できるスコープとして残すには、ゲートで **Approve and save as scope** を選ぶか、後から \"save this plan as quick-fix\" と言う。カスタムプランは `classic` の設定と Guard Policy `off` から始まる。`bugfix` または `security-patch` では、別のスコープを指定しない限りコード所見レポートが計画される。",
+          "en": "A composed plan now belongs to its piece of work. To keep it as a reusable scope, pick **Approve and save as scope** at the gate or say \"save this plan as quick-fix\" later. A custom plan starts from the settings of `classic` with Guard Policy `off`. On `bugfix` or `security-patch` a code-findings report is planned unless the person names another scope."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Construction は完了済みの作業を保持する。スコープ変更、1 Unit ずつとステージごとの切り替え、チェックポイントのオン/オフ、ジャンプ、1 Unit のステップのやり直しをまたいでも完了済み Unit は完了のままで、戻るジャンプは本人が指名した部分だけをやり直す。承認済み Unit は新規クローンでも承認済みで、中断したビルドは止まった所から再開する。レビューが完了しなかった場合も `Approved. The <Stage> review did not finish.` と答えて承認できるが、チームメモリが Guard Policy を strict に固定している場合は除く。",
+          "en": "Construction keeps finished work. Units that are done remain done after a scope change, a switch between building one Unit at a time and stage by stage, toggling checkpoints, a jump, or a redo of one Unit's step, and a jump back redoes only what the person named. An approved Unit is still approved on a fresh clone, and an interrupted build resumes where it stopped. The person can approve over an unfinished review by answering `Approved. The <Stage> review did not finish.`, except when team memory locks Guard Policy strict."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "質問への返答は本人の言葉で読まれる(ステージゲート、サマリー確認、Unit チェックポイント、ガード質問)。\"approved\"、番号、条件付きの返答はそれぞれ意図どおりに動作し、記録される回答には本人が書いた内容が残る。どのチャットからでも回答でき、Claude Code と Codex の質問ボックスの選択はそのまま保持され、保持済みの返答は再度尋ねられない。",
+          "en": "Replies are read in the person's own words at every question (stage gates, summary confirmations, Unit checkpoints, guard questions). \"approved\", a number, or a conditional reply each do what they say, and each recorded answer keeps what the person wrote. A question can be answered from any chat, picks from a Claude Code or Codex question box are kept as given, and a reply already kept is not asked for again."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新しいセッションでの `/aidlc` 単独入力は、Resume / Redo / Jump / Start Fresh のメニューなしで進行中の作業を続ける。`/aidlc --skip <stage>`、`--add <stage>`、スコープ変更、チャットでの Construction 設定は即時に実行され、元に戻す方法を示す 1 行が付く。依頼文中のフラグに見える語(例: \"add a --version flag\")は依頼の一部として扱われる。",
+          "en": "A bare `/aidlc` in a new session continues the work in progress with no Resume / Redo / Jump / Start Fresh menu. `/aidlc --skip <stage>`, `--add <stage>`, a scope change and a Construction setting said in chat are carried out at once, with one line naming the way back. A flag-shaped word inside a request (for example \"add a --version flag\") stays part of the request."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`/aidlc --project-type <greenfield|brownfield>` で新規プロジェクトか既存コードかを指定できる。ワークフロー途中で指定するか平易な言葉で伝えると再スキャンし、既存コードなら Reverse Engineering を実行する。本人が指名した PDF や Word ファイルは移動を求めずに取り込まれ、`/aidlc --status` はプロジェクト種別などを示す。Requirements Analysis は各コンポーネントをコーナーケースのチェックリストで確認し、Reverse Engineering は .NET の `bin/` と `obj/` を読まない。",
+          "en": "`/aidlc --project-type <greenfield|brownfield>` says whether the work is a new project or existing code. Typed mid-workflow or said in plain words, it rescans and runs Reverse Engineering for existing code. A PDF or Word file the person names is onboarded without moving it, and `/aidlc --status` names the project type and other state. Requirements Analysis checks each component against a corner-case checklist, and Reverse Engineering leaves .NET `bin/` and `obj/` output unread."
+        },
+        "evidence_refs": [
+          "r8"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "フックを実行しないツールでは、最初のメッセージがそのツール固有の 1 手順を示して止まる(Codex は `/hooks` で全て信頼、VS Code は Chat: Use Hooks を有効化、Kiro CLI は `/agent` で aidlc を選択、Kiro IDE はフォルダーを信頼してウィンドウを再読み込み)。AI-DLC 自身のワークフローコマンドは、Claude Code、Cursor、VS Code の GitHub Copilot、Kiro CLI、Kiro IDE で権限確認なしに実行され、マシン上の AI-DLC インストールを変えるコマンドは先に確認を求める。読み取り専用の `aidlc engine now`、`aidlc engine log answers --stage <slug>`、`aidlc engine audit history` が追加された。",
+          "en": "When a tool runs no AI-DLC hooks, the first message now stops with that tool's one step (Codex: `/hooks` and trust all; VS Code: turn on Chat: Use Hooks; Kiro CLI: `/agent` and pick aidlc; Kiro IDE: trust the folder and reload the window). AI-DLC's own workflow commands run without a permission prompt on Claude Code, Cursor, GitHub Copilot in VS Code, Kiro CLI and Kiro IDE, and commands that change the machine's AI-DLC install ask first. The read-only `aidlc engine now`, `aidlc engine log answers --stage <slug>` and `aidlc engine audit history` were added."
+        },
+        "evidence_refs": [
+          "r9"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "作業が開いている間の `aidlc config` は拒否されなくなり、実行されて変更内容と元に戻す方法が表示される。更新の最後には `Updated. Your open work (<name>) carries on.` と出る。`--download` は必要なリリースを取得し、チェックサムを検証し、`gh` があればアテステーションも検証する。`aidlc config --show` は何も変更せず全セクションを表示し、更新は削除したファイルを列挙する。別リリースのハーネスツリーは、揃えるコマンドとともに config と doctor が示す。",
+          "en": "An `aidlc config` run while work is open is now carried out instead of refused, and it prints what changed and its undo. A refresh ends with `Updated. Your open work (<name>) carries on.` `--download` fetches exactly the release a project needs, verifies its checksum, and verifies its attestation when `gh` is installed. `aidlc config --show` shows every section without changing anything, and a refresh lists the files it removed. Config and doctor name each harness tree on another release together with the command that brings it level."
+        },
+        "evidence_refs": [
+          "r10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "更新はチームのファイルを保持する。`.claude/settings.json` のフック、権限、`statusLine`、`.codex/config.toml` の AI-DLC 以外のキー、`opencode.json` の既存内容が残り、`.gitignore` の AI-DLC 部分はチームのルールの後ろにある 1 つの `# AI-DLC: local working files` ブロックになる。コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、Claude Code の `.mcp.json`、Copilot の `.vscode/settings.json`、チームのメモリファイル、`aidlc/active-space` を含まないため、新しいリリースをコピーしてもそれらは残る。",
+          "en": "Refreshes keep the team's own files. `.claude/settings.json` keeps the project's hooks, permissions and `statusLine`, a Codex refresh changes only AI-DLC's keys in `.codex/config.toml`, and `opencode.json` gets only AI-DLC's entries. AI-DLC's part of `.gitignore` becomes one `# AI-DLC: local working files` block after the team's rules. The copy archive leaves out `.gitignore`, `AGENTS.md`, `opencode.json`, Claude Code's `.mcp.json`, Copilot's `.vscode/settings.json`, the team's memory files and `aidlc/active-space`, so copying a newer release over a project keeps them."
+        },
+        "evidence_refs": [
+          "r11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "通常の `aidlc update` は、実行中より古いリリースを入れない。安定版のマシンで新しいプレビューが動いている場合は何も変えず、`aidlc update --channel stable` または `aidlc config --channel preview` を案内する。端末上の `aidlc uninstall` と `aidlc system versions prune` は削除対象を示して `[y/N]` なしで進み、端末がない場合は `--yes` が必要である。Windows では拡張子なしの `bin\\aidlc` ランチャーが追加され、2.10.0 に戻したマシンから再度進めるようになった。",
+          "en": "A plain `aidlc update` never installs a release older than the one running. On a stable machine running a newer preview it changes nothing and names both ways on, `aidlc update --channel stable` or `aidlc config --channel preview`. At a terminal, `aidlc uninstall` and `aidlc system versions prune` say what they remove and proceed with no `[y/N]` question, and without a terminal they still need `--yes`. On Windows an extensionless `bin\\aidlc` launcher was added, and a machine switched back to 2.10.0 can switch forward again."
+        },
+        "evidence_refs": [
+          "r12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Kiro では、`kiro-ide` インストールが 1 つの `.kiro/` ツリーで Kiro IDE 1.x と Kiro CLI の v3 エンジンに対応し、Kiro IDE 1.1.70 以上または Kiro CLI 2.24.1 以上が必要になる(`kiro` インストールは引き続き Kiro CLI 2.6 以上)。`aidlc config --harness kiro-ide`(または `--harness kiro`)で両インストールを切り替える。Kiro CLI のセットアップはセッションモデルを尋ねて保存し(`aidlc config models --session-model <id>` で質問なしに設定可能)、Kiro IDE の初回実行はフォルダー信頼、ウィンドウ再読み込み、aidlc エージェント選択を案内する。",
+          "en": "On Kiro, the `kiro-ide` install now serves Kiro IDE 1.x and the Kiro CLI v3 engine from one `.kiro/` tree and needs Kiro IDE 1.1.70 or newer, or Kiro CLI 2.24.1 or newer (the `kiro` install still needs Kiro CLI 2.6 or newer). `aidlc config --harness kiro-ide` (or `--harness kiro`) switches a Kiro project between the two installs. Kiro CLI setup asks for the session model and saves it (`aidlc config models --session-model <id>` sets it without prompts), and the first run on Kiro IDE walks through trusting the folder, reloading the window and choosing the aidlc agent."
+        },
+        "evidence_refs": [
+          "r13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Codex CLI は起動のたびに \"Under-development features enabled\" の警告を出さなくなり、セットアップと doctor は Codex 固有の信頼手順(`/hooks`、`t` で全て信頼、Esc)を案内する。返答は `/aidlc` ではなく `$aidlc` を示す。opencode ではセットアップと更新が `opencode.json` に AI-DLC のエントリだけを追加し、拒否されたコマンドはターンを終了し、引用符や改行を含む貼り付け依頼がどのシェルでも開始できる。",
+          "en": "Codex CLI no longer warns \"Under-development features enabled\" at every start, and setup and doctor name Codex's own trust step (`/hooks`, press `t` to trust all, then Esc). Replies name `$aidlc` instead of `/aidlc`. On opencode, setup and refreshes add only AI-DLC's entries to `opencode.json`, a rejected command ends the turn, and a pasted request with quotes or line breaks starts the work on every shell."
+        },
+        "evidence_refs": [
+          "r14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow クリックなしで動き、各ステップが VS Code の 20,000 文字のターミナル結果に収まる。Cursor は本人のプロンプトを破棄せず、バックグラウンドエージェントを前面のワークフローから外す。Claude Code では生成されたステージとスコープのランナーは入力したときだけ起動し、新しいチャットはセッション開始時に作業の状態と再参加の案内を受け取る。",
+          "en": "On GitHub Copilot, AI-DLC's own commands run without an Allow click in VS Code and every step fits VS Code's 20,000-character terminal result. Cursor never throws away the person's prompt and keeps background agents out of the foreground workflow. On Claude Code, the generated stage and scope runners start only when typed, and a new chat gets the state of the work and the offer to rejoin it at session start."
+        },
+        "evidence_refs": [
+          "r15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "長い実行の負荷が減る。Claude Code、Codex CLI、Kiro CLI、Kiro IDE、opencode では、チャットが既に持つルールを再送せずに名前で参照し、Code Generation は生成ファイルごとの助言的 linter と型チェックのセンサーを実行しなくなった(型チェックは Build and Test で引き続き実行される)。エンジンがステージごとの所見リストを保持するため、決定済みの所見は言い換えられたり再度尋ねられたりせず、空のプレースホルダー行や余分な `##` 見出しで 2 回目のレビューが必要になることもなく、トレーサビリティのセンサーは Unit のないプランで Unit ごとのステージを失敗させない。",
+          "en": "Long runs carry less. On Claude Code, Codex CLI, Kiro CLI, Kiro IDE and opencode, a step points to the rules the chat already holds rather than resending them, and Code Generation stops running the advisory linter and type-check sensors after each generated file (type-check still runs at Build and Test). Because the engine keeps each stage's findings list, a decided finding is not reworded or asked about again, an empty placeholder row or a stray `##` heading no longer forces a second review, and the traceability sensor no longer fails per-Unit stages when a plan has no Units."
+        },
+        "evidence_refs": [
+          "r16"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "HUMAN_GATE"
+        ],
+        "text": {
+          "ja": "`infra` スコープで Guard Policy の既定値が `strict` から `off` に変わったため、インフラコードを扱うチームは既定のガードに頼れなくなる。",
+          "en": "Because the Guard Policy default for the `infra` scope changed from `strict` to `off`, teams that use that scope for infrastructure code can no longer rely on the default guard."
+        },
+        "evidence_refs": [
+          "r17",
+          "e21"
+        ],
+        "basis": "The changelog names the infra scope and the default change. Treating infra work as AWS infrastructure work is an assumption, not a statement of the source.",
+        "contextual": {
+          "reasoning": {
+            "ja": "`infra` スコープを AWS のインフラ作業に使う場合、従来 `strict` だった既定の保護が `off` になるため、ガードに頼っていた手順の見直しが必要になる可能性がある。",
+            "en": "If the `infra` scope is used for AWS infrastructure work, the protection that was `strict` by default is now `off`, so procedures that relied on the guard may need review."
+          },
+          "assumed_aws_context": {
+            "ja": "`infra` スコープを AWS のインフラ変更に使うプロジェクトを想定する。",
+            "en": "A project that uses the `infra` scope for AWS infrastructure changes."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "`enterprise` 以外のスコープを使い、チームメモリに `Mode: strict` がない場合。",
+              "en": "The project uses a scope other than `enterprise` and its team memory has no `Mode: strict`."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "`infra` スコープが AWS のどの作業を対象とするか、またガードが具体的に何を止めるか。",
+              "en": "Which AWS tasks the `infra` scope covers and what exactly the guard blocks."
+            },
+            {
+              "ja": "AWS 環境での動作は確認していない。",
+              "en": "Behavior in an AWS environment was not checked."
+            }
+          ]
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION"
+        ],
+        "text": {
+          "ja": "`--reapprove` の廃止、スコープファイルの非書き出し、Windows の `install.ps1` の変更は、AWS 向けの CI/CD やセットアップのスクリプトが AI-DLC のこれらのコマンドを呼んでいる場合に影響し得る。",
+          "en": "The retirement of `--reapprove`, the missing scope file and the Windows `install.ps1` change can affect CI/CD or setup scripts for AWS work if those scripts call these AI-DLC commands."
+        },
+        "evidence_refs": [
+          "r19",
+          "r20",
+          "r21"
+        ],
+        "basis": "The changelog marks these three items as breaking for scripts. Whether AWS-oriented pipelines call them is an assumption.",
+        "contextual": {
+          "reasoning": {
+            "ja": "3 件はスクリプト向けの破壊的変更として記載されている。AWS 向けのパイプラインがこれらを呼ぶ場合は更新前に確認が必要になる。",
+            "en": "The three items are listed as breaking for scripts. If an AWS-oriented pipeline calls them, a check is needed before the upgrade."
+          },
+          "assumed_aws_context": {
+            "ja": "AI-DLC のコマンドを自動化スクリプトから呼ぶ、AWS 向けの開発パイプラインを想定する。",
+            "en": "A development pipeline for AWS work that calls AI-DLC commands from automation scripts."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "パイプラインが `aidlc engine testing-posture fingerprint --reapprove`、`aidlc engine scope save`、または `install.ps1` を使う場合。",
+              "en": "The pipeline uses `aidlc engine testing-posture fingerprint --reapprove`, `aidlc engine scope save` or `install.ps1`."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "個々のパイプラインが該当するコマンドを呼んでいるか。",
+              "en": "Whether any given pipeline calls the affected commands."
+            },
+            {
+              "ja": "AWS 環境での動作は確認していない。",
+              "en": "Behavior in an AWS environment was not checked."
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "text": {
+          "ja": "確認した CHANGELOG セクションには AWS サービスや AWS 固有の挙動への直接の言及がなく、このリリースが AWS 開発に与える直接の影響は判断できない。",
+          "en": "The CHANGELOG section that was checked has no direct mention of an AWS service or AWS-specific behavior, so a direct effect of this release on AWS development cannot be determined."
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "合成プランを再利用したい場合は、ゲートで **Approve and save as scope** を選ぶか、後から \"save this plan as quick-fix\" と言う。",
+          "en": "To reuse a composed plan, pick **Approve and save as scope** at the gate or say \"save this plan as quick-fix\" later."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc config --show` で設定の全セクションを変更せずに確認できる。",
+          "en": "`aidlc config --show` lets you inspect every config section without changing anything."
+        },
+        "evidence_refs": [
+          "r10"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc update` を実行する。",
+          "en": "Run `aidlc update`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "各プロジェクトで `aidlc config --yes` を実行してハーネスのランタイムを更新する。複数のハーネスがある場合は `aidlc config --harness <name> --yes` をハーネスごとに実行する。",
+          "en": "Run `aidlc config --yes` in each project to refresh its harness runtime, and for a project with more than one harness run `aidlc config --harness <name> --yes` for each harness."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "手動コピー利用者は `aidlc-copy-runtime-2.11.0.tar.gz` の `runtime/<harness>/` ツリー全体で置き換え、Bun 1.3.8 以上を用意する。",
+          "en": "If you copy files by hand, replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.11.0.tar.gz` and make sure Bun 1.3.8 or newer is available."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ツールがフックを実行しない場合は、最初のメッセージが示すそのツール固有の 1 手順に従う。",
+          "en": "If a tool runs no AI-DLC hooks, follow the one step for that tool that the first message shows."
+        },
+        "evidence_refs": [
+          "r9"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc engine testing-posture fingerprint --reapprove` を呼ぶスクリプトを、失敗時の行が示す `next` の実行に置き換える。",
+          "en": "Replace calls to `aidlc engine testing-posture fingerprint --reapprove` in scripts with the `next` run that the failure line names."
+        },
+        "evidence_refs": [
+          "r19"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "スコープファイルが必要なスクリプトは、プランを残す時点で `aidlc engine scope save --name <name>` を呼ぶ。",
+          "en": "Scripts that need a scope file should call `aidlc engine scope save --name <name>` at the point where the plan is kept."
+        },
+        "evidence_refs": [
+          "r20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Windows の非対話インストールでは `-Yes` を渡し、`AIDLC_ALLOW_ADMIN_INSTALL` に頼らない。",
+          "en": "For non-interactive installs on Windows, pass `-Yes` and do not rely on `AIDLC_ALLOW_ADMIN_INSTALL`."
+        },
+        "evidence_refs": [
+          "r21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "以前のように各ステージにサポートエージェントを使いたい場合は `/aidlc --collaborators on` を入力する。",
+          "en": "To bring the support agents back on a stage, type `/aidlc --collaborators on`."
+        },
+        "evidence_refs": [
+          "r18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Guard Policy を `strict` で固定したい場合は、チームメモリに `Mode: strict` を記録する。",
+          "en": "To keep Guard Policy `strict`, hold `Mode: strict` in the team memory."
+        },
+        "evidence_refs": [
+          "r17"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "既存の intent は記録済みの Guard Policy、センサー、学習、サマリー確認を保持する。記録していなかった Plan Approval と Collaborators はスコープの新しい既定値に従うため、`enterprise` 以外では、`/aidlc --collaborators on` を入力しない限り、進行中の intent は残りのステージをリードエージェントのみで実行する。",
+          "en": "Existing intents keep their recorded Guard Policy, sensors, learnings and summary confirmation. Plan Approval and Collaborators, which they never recorded, follow the scope's new defaults, so outside `enterprise` an in-flight intent runs its remaining stages with the lead agent only unless `/aidlc --collaborators on` is typed."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新しい Guard Policy の既定値 `off` は `enterprise` 以外のすべての同梱スコープに適用される。`enterprise` は対象外で、チームメモリに `Mode: strict` がある場合はそれが優先される。",
+          "en": "The new Guard Policy default `off` applies to every shipped scope except `enterprise`, and a team memory holding `Mode: strict` takes precedence."
+        },
+        "evidence_refs": [
+          "r17"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc update` の「古いリリースを入れない」動作は、安定版チャンネルのマシンが新しいプレビューを実行している場合に当てはまり、その場合は何も変更されず、2 つの進み方が案内される。",
+          "en": "The rule that `aidlc update` never installs an older release shows up when a stable machine is running a newer preview: nothing changes and both ways on are named."
+        },
+        "evidence_refs": [
+          "r12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Kiro の要件はインストールの種類で異なる。`kiro-ide` は Kiro IDE 1.1.70 以上または Kiro CLI 2.24.1 以上、`kiro` は Kiro CLI 2.6 以上を必要とする。",
+          "en": "Kiro requirements depend on the install type: `kiro-ide` needs Kiro IDE 1.1.70 or newer or Kiro CLI 2.24.1 or newer, and `kiro` needs Kiro CLI 2.6 or newer."
+        },
+        "evidence_refs": [
+          "r13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Windows の `install.ps1` の変更は、UAC 配下の「管理者として実行」ウィンドウと非対話実行に関係し、フルトークンのセッションでは警告なしでインストールされる。",
+          "en": "The `install.ps1` change on Windows concerns a \"Run as administrator\" window under UAC and non-interactive runs, while a full-token session installs with no warning."
+        },
+        "evidence_refs": [
+          "r21"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "レビューが完了しなかった Unit や段階への承認は、チームメモリが Guard Policy を strict に固定している場合はできない。",
+          "en": "Approving over a review that did not finish is not available when team memory locks Guard Policy strict."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "承認ゲートと人間ターンの確認は変わらず、Plan Approval をオフにできるのは本人だけである。",
+          "en": "Approval gates and human-turn checks are unchanged, and only the person can turn Plan Approval off."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "端末がない環境では、`aidlc uninstall` と `aidlc system versions prune` は引き続き `--yes` を必要とする。",
+          "en": "Without a terminal, `aidlc uninstall` and `aidlc system versions prune` still need `--yes`."
+        },
+        "evidence_refs": [
+          "r12"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`aidlc engine testing-posture fingerprint --reapprove` を呼ぶ既存のスクリプトは、廃止後は失敗する。",
+          "en": "Existing scripts that call `aidlc engine testing-posture fingerprint --reapprove` fail after the retirement."
+        },
+        "evidence_refs": [
+          "r19"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "合成プランがスコープファイルを書き出すことを前提にしたスクリプトは、書き出されなくなったことで影響を受ける。",
+          "en": "Scripts that assume a composed plan writes a scope file are affected, because none is written now."
+        },
+        "evidence_refs": [
+          "r20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Windows のスクリプト化したインストールは、`AIDLC_ALLOW_ADMIN_INSTALL` が読まれなくなったため、非対話実行では `-Yes` を渡す必要がある。",
+          "en": "Scripted installs on Windows can no longer rely on `AIDLC_ALLOW_ADMIN_INSTALL`, which is not read now, and a non-interactive run must pass `-Yes`."
+        },
+        "evidence_refs": [
+          "r21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、`.mcp.json` などを含まないため、新しいリリースをコピーしてもプロジェクト側のそれらのファイルは上書きされない。",
+          "en": "The copy archive leaves out `.gitignore`, `AGENTS.md`, `opencode.json`, `.mcp.json` and other team files, so copying a newer release over a project does not overwrite them."
+        },
+        "evidence_refs": [
+          "r11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.10.0 に戻したマシンは、再び先へ進める。",
+          "en": "A machine switched back to 2.10.0 can switch forward again."
+        },
+        "evidence_refs": [
+          "r12"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Guard Policy の既定値が、従来 `strict` だった `security-patch` と `infra` を含め `enterprise` 以外で `off` になった。",
+          "en": "The default Guard Policy is `off` outside `enterprise`, including `security-patch` and `infra`, which were `strict` before."
+        },
+        "evidence_refs": [
+          "r17",
+          "e21"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "`security-patch` や `infra` で従来の `strict` に頼っていたチームは、新しい既定値のままでは保護が弱まるため、チームメモリの `Mode: strict` で明示的に固定するかどうかを判断する必要がある。",
+          "en": "Teams that relied on the earlier `strict` default for `security-patch` or `infra` get weaker protection from the new default, so they need to decide whether to pin it explicitly with `Mode: strict` in team memory."
+        },
+        "evidence_refs": [
+          "r17"
+        ],
+        "basis": "Inference from the stated default change and from the statement that team memory with Mode: strict still wins; the CHANGELOG does not describe what the guard blocks."
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "AI-DLC 自身のワークフローコマンドは Claude Code、Cursor、VS Code の GitHub Copilot、Kiro CLI、Kiro IDE で権限確認なしに実行されるが、マシン上の AI-DLC インストールを変えるコマンドは先に確認を求める。",
+          "en": "AI-DLC's own workflow commands run without a permission prompt on Claude Code, Cursor, GitHub Copilot in VS Code, Kiro CLI and Kiro IDE, while commands that change the machine's AI-DLC install ask first."
+        },
+        "evidence_refs": [
+          "r9"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`--download` は取得したリリースのチェックサムを検証し、`gh` がインストールされていればアテステーションも検証する。",
+          "en": "`--download` verifies the checksum of the fetched release and also verifies its attestation when `gh` is installed."
+        },
+        "evidence_refs": [
+          "r10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "レビューが完了しなかった場合の承認は、チームメモリが Guard Policy を strict に固定していなければ可能である。",
+          "en": "Approval over a review that did not finish is possible unless team memory locks Guard Policy strict."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Windows の `install.ps1` は UAC 配下の管理者ウィンドウで警告して確認を求めるようになり、`AIDLC_ALLOW_ADMIN_INSTALL` は読まれない。",
+          "en": "On Windows, `install.ps1` in an administrator window under UAC now warns and asks, and `AIDLC_ALLOW_ADMIN_INSTALL` is not read."
+        },
+        "evidence_refs": [
+          "r21"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ],
+        "text": {
+          "ja": "`enterprise` 以外のスコープで、サポートエージェントを使わない場合にどのステージの出力品質がどう変わるかは、確認した CHANGELOG には書かれていない。",
+          "en": "The CHANGELOG that was checked does not say how stage output changes when the support agents are off on scopes other than `enterprise`."
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ],
+        "text": {
+          "ja": "Guard Policy `off` が具体的にどのガード動作を無効にするかは、確認した CHANGELOG には書かれていない。",
+          "en": "The CHANGELOG that was checked does not say which guard behaviors Guard Policy `off` turns off."
+        }
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u3"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "`aidlc version` が 7 つのハーネスで `2.11.0` を表示するという、バージョン文字列の表示確認だけの項目で、利用者の操作や設定に影響しない。",
+        "en": "This item only states that `aidlc version` prints `2.11.0` on seven harnesses, a version-string display check that changes no user action or setting."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "note": {
+        "ja": "3 つのチャンクを個別に分析した後、重複する事実を 1 か所にまとめて統合した。",
+        "en": "The three chunks were analyzed one by one, then merged in one pass so that each fact appears once."
+      }
+    }
+  },
+  "sources": [
+    "aidlc-release-meta",
+    "aidlc-git-files"
+  ]
+}

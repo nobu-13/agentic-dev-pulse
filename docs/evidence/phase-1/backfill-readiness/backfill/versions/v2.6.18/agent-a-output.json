@@ -1,0 +1,497 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.6.18",
+  "input_sha256": "4b7860fcb6b39764d0114e00b0113c90bc84e3753e66af21b428fb49a7179b56",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-fd9e0c912adf-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.6.18 は暗黙のデフォルトスコープを Classic に変える。スコープもキーワードも指定しない呼び出しは、以前の Feature スコープではなく Ideation なしのライフサイクルで動く。以前の既定は `AWS_AIDLC_DEFAULT_SCOPE=feature` で保てる。Express スコープの追加、プロトコルモジュール化、Windows 対応の Kiro IDE ゲートも含む。",
+    "en": "v2.6.18 changes the implicit default scope to Classic. A call that names no scope and matches no keyword runs the lifecycle without Ideation, not the earlier Feature scope. Set `AWS_AIDLC_DEFAULT_SCOPE=feature` to keep the previous default. The release also adds the Express scope, protocol modules and a Kiro IDE gate that runs on Windows."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "暗黙のデフォルトスコープが Feature から Classic に変わった。宣言済みの挙動変更である。",
+        "en": "The implicit default scope changed from Feature to Classic. The changelog declares it a behavior change."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新時は `dist/<harness>/` を更新する。進行中のワークフローは移行不要である。以前の既定を保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を設定する。",
+        "en": "On update, refresh `dist/<harness>/`. In-flight workflows need no migration. Set `AWS_AIDLC_DEFAULT_SCOPE=feature` to keep the previous default."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "how-to-use-2",
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "新しい Express スコープは、レビュアーなどを無効にした軽量な要件からデプロイまでの経路を提供する。",
+        "en": "The new Express scope gives a lightweight path from requirements to deploy with reviewers and similar machinery disabled."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "スコープを指定せずに AI-DLC を使う AWS 開発の手順は、成果物の期待を見直す必要がある可能性がある。",
+        "en": "AWS development procedures that run AI-DLC without a scope may need their expected artifacts reviewed."
+      },
+      "claim_ids": [
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "そのほかに、プロトコルモジュール化、マニフェストの新しい宣言、Windows での Kiro IDE ライブゲートがある。",
+        "en": "The release also covers protocol modules, a new manifest declaration and the Kiro IDE live gate on Windows."
+      },
+      "claim_ids": [
+        "specific-changes-6",
+        "specific-changes-7",
+        "specific-changes-8"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "暗黙のデフォルトスコープが Classic になった。スコープ名もキーワードも指定しない呼び出しは、Ideation を含まない v1 形式のライフサイクルで動く。以前は全ライフサイクルの Feature スコープだった。変更履歴はこれを宣言済みの挙動変更としている。Classic と Express は新しいスコープ選択肢である。",
+          "en": "The implicit default scope is now Classic. A call that names no scope and matches no keyword runs the v1-style lifecycle without Ideation, where it previously ran the full-lifecycle Feature scope. The changelog declares this a behavior change. Classic and Express are new scope options."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`AWS_AIDLC_DEFAULT_SCOPE` を最初に参照し、未設定なら `classic` にフォールバックする挙動は、エンジンのスコープ解決、`/aidlc-init`、`--scope` なしで直接呼ぶ低レベルの `intent-create` に共通する。`intent-create` の以前のデフォルトは `poc` だった。明示的な `--scope`、キーワード検出、自由記述入力に対する compose の提案は影響を受けない。",
+          "en": "The engine's scope resolution, `/aidlc-init`, and a direct low-level `intent-create` without `--scope` all read `AWS_AIDLC_DEFAULT_SCOPE` first and fall back to `classic`. The previous `intent-create` default was `poc`. An explicit `--scope`, keyword detection, and the compose offer for rich freeform input are unaffected."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`--scope workshop` は引き続き使える。`workshop`、`lab`、`training` のキーワード、互換のステージグリッド、Minimal テスト戦略の上書きも従来どおりである。",
+          "en": "`--scope workshop` remains supported, with its established `workshop`, `lab` and `training` keywords, its compatible stage grid and its Minimal test-strategy override."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`--scope express` は軽量な Requirements Analysis、単一反復の Code Generation、Build and Test、条件付きの deploy/observability というルートを追加する。このルートではレビュアー、Unit DAG、skeleton ceremony、swarm dispatch が無効になる。",
+          "en": "`--scope express` adds a lightweight route: Requirements Analysis, single-iteration Code Generation, Build and Test, and a conditional deploy/observability step. Reviewers, Unit DAGs, skeleton ceremony and swarm dispatch are disabled on this route."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Express の Code Generation 成果物はステージ単位のパスに置かれる。Build and Test はステージ単位のテスト手順を実行し、最終カバレッジゲートで Unit ごとの成果物に加えてステージ単位のトレーサビリティも確認する。",
+          "en": "Express Code Generation artifacts use stage-level paths. Build and Test runs the stage-level test instructions and, in its final coverage gate, checks stage-level traceability alongside the per-Unit artifacts."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "レビュアー、ensemble、Construction、swarm の各契約は、メインのオーケストレーターと生成されたステージ/スコープのランナーから、ディレクティブで選ばれるプロトコルモジュールとして読み込まれる。収束した swarm の決済は再開後にレビューを繰り返さず、モジュールは上限付きの stale-receipt 回復を保つ。",
+          "en": "Reviewer, ensemble, Construction and swarm contracts now load as directive-selected protocol modules from the main orchestrator and the generated stage/scope runners. Converged swarm settlement does not repeat reviews after a resume, and the modules keep bounded stale-receipt recovery."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ハーネスのマニフェストは、独自の `skipRunnerGen`/`emit` 構成向けに、出力されるオーケストレーターの `SKILL.md` の標準外パスを宣言できる。",
+          "en": "Harness manifests can declare a nonstandard path for the emitted orchestrator `SKILL.md`, for custom `skipRunnerGen`/`emit` layouts."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ハイブリッドのライブ Kiro IDE/core マージ前ゲート(`t-ide-kiro`、`AIDLC_KIRO_IDE_LIVE=1`)が、macOS に加えて Windows でも動く(`%LOCALAPPDATA%\\Programs\\Kiro\\Kiro.exe`)。`AIDLC_KIRO_IDE_BIN` による上書きと、`AIDLC_KIRO_IDE_CASE` / `AIDLC_KIRO_IDE_DIAGNOSTICS` による制御がある。",
+          "en": "The hybrid live Kiro IDE/core pre-merge gate (`t-ide-kiro`, `AIDLC_KIRO_IDE_LIVE=1`) now also runs on Windows (`%LOCALAPPDATA%\\Programs\\Kiro\\Kiro.exe`), in addition to macOS. It has an `AIDLC_KIRO_IDE_BIN` override and `AIDLC_KIRO_IDE_CASE` / `AIDLC_KIRO_IDE_DIAGNOSTICS` controls."
+        },
+        "evidence_refs": [
+          "r8"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE",
+          "REPRODUCIBILITY"
+        ],
+        "text": {
+          "ja": "AWS 開発で AI-DLC を使う場合、更新後はスコープ未指定の実行が Ideation なしの Classic ライフサイクルになるため、これまでの Feature スコープと同じ成果物を期待する手順では差が出る可能性がある。",
+          "en": "For AWS development with AI-DLC, after the update a run with no scope follows the Classic lifecycle without Ideation, so procedures that expect the same artifacts as the earlier Feature scope may see a difference."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ],
+        "basis": "The changelog states the default change and its two controls. Whether a given AWS project depends on the Ideation stage is not in the changelog, so the effect on AWS work is an inference.",
+        "contextual": {
+          "reasoning": {
+            "ja": "デフォルトスコープの変更は、スコープを明示しない自動化や手順の結果を変える。AWS 向けのインフラやアプリの作業でも同じ経路を通る場合に、この変更が当てはまる。",
+            "en": "A change of the default scope alters the result of automation or procedures that do not name a scope. It applies to AWS infrastructure or application work whenever that work goes through the same path."
+          },
+          "assumed_aws_context": {
+            "ja": "チームが AWS 上の開発に AI-DLC を使い、スコープを指定せずに起動している。",
+            "en": "The team uses AI-DLC for development on AWS and starts runs without naming a scope."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "スコープ名もキーワードも指定しない呼び出しがある場合だけ該当する。",
+              "en": "Applies only if some calls name no scope and match no keyword."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "AWS 環境での実行は確認していない。",
+              "en": "No run in an AWS environment was checked."
+            },
+            {
+              "ja": "Classic スコープが AWS 固有の作業に十分かどうかは確認していない。",
+              "en": "Whether Classic is sufficient for AWS-specific work was not checked."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Express スコープは、要件から条件付きデプロイまでを決定的に進める経路を求める場合に使える。",
+          "en": "The Express scope fits work that needs a deterministic path from requirements to a conditional deploy."
+        },
+        "evidence_refs": [
+          "r1",
+          "r4"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "まず `dist/<harness>/` のシェルを更新する。",
+          "en": "First, refresh your `dist/<harness>/` shell."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "進行中のワークフローは永続化されたスコープを保つので、移行は不要である。",
+          "en": "In-flight workflows keep their persisted scope, so no migration is needed."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "以前の全ライフサイクルのデフォルトを保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を設定する。Claude では `.claude/settings.json` の `env` ブロックに設定する。このブロックは今回から `classic` を同梱している。",
+          "en": "To keep the previous full-lifecycle default, set `AWS_AIDLC_DEFAULT_SCOPE=feature`. For Claude, set it in the `env` block of `.claude/settings.json`, which now ships `classic`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "以前 `--scope` なしの `intent-create` が `poc` に解決されることに頼っていた場合は、`--scope` を明示して呼ぶ。明示した値は影響を受けないからである。",
+          "en": "If you relied on `intent-create` without `--scope` resolving to `poc`, pass `--scope` explicitly, because an explicit value is unaffected."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "basis": "The changelog says an explicit scope is unaffected and that the previous no-scope default was poc. The advice to pass the scope explicitly is the author's reading of that."
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Windows で Kiro IDE のライブゲートを動かすときは、`AIDLC_KIRO_IDE_LIVE=1` を設定する。標準の場所以外にインストールした場合は `AIDLC_KIRO_IDE_BIN` で上書きする。",
+          "en": "To run the live Kiro IDE gate on Windows, set `AIDLC_KIRO_IDE_LIVE=1`. If Kiro is installed somewhere other than the standard location, override it with `AIDLC_KIRO_IDE_BIN`."
+        },
+        "evidence_refs": [
+          "r8"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "影響を受けるのは、スコープ名を指定せずキーワードにも一致しない呼び出しだけである。明示的な `--scope` やキーワード検出で決まる呼び出しは変わらない。",
+          "en": "Only calls that name no scope and match no keyword are affected. Calls resolved by an explicit `--scope` or by keyword detection do not change."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "進行中のワークフローは永続化されたスコープを保つ。",
+          "en": "In-flight workflows keep their persisted scope."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "マニフェストの新しい宣言が必要になるのは、独自の `skipRunnerGen`/`emit` 構成の場合だけである。標準のツリー内構成はこの宣言なしで互換のままである。",
+          "en": "The new manifest declaration is needed only for custom `skipRunnerGen`/`emit` layouts. Standard in-tree layouts stay compatible without it."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "暗黙のデフォルトを決めるのは、`AWS_AIDLC_DEFAULT_SCOPE` 環境変数(優先される)と、フレームワークに固定された `classic` のフォールバックの二つだけである。",
+          "en": "Exactly two things control the implicit default: the `AWS_AIDLC_DEFAULT_SCOPE` environment variable, which overrides, and the framework's hard-coded `classic` fallback."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Express ではレビュアー、Unit DAG、skeleton ceremony、swarm dispatch が無効である。",
+          "en": "Express disables reviewers, Unit DAGs, skeleton ceremony and swarm dispatch."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "`workshop` スコープは今回新しくなったものではなく、従来から使えるスコープである。",
+          "en": "The `workshop` scope is not new in this version. It is an established scope that remains available."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "デフォルトの変更は宣言済みの挙動変更であり、前のデフォルトは全ライフサイクルの Feature スコープだった。以前の挙動を保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を使う。",
+          "en": "The default change is a declared behavior change, and the previous default was the full-lifecycle Feature scope. Use `AWS_AIDLC_DEFAULT_SCOPE=feature` to keep the previous behavior."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "標準のツリー内ハーネス構成は、新しいマニフェストの宣言なしでも互換のままである。",
+          "en": "Standard in-tree harness layouts remain compatible without the new manifest field."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このバージョンのセキュリティ上の影響は、変更履歴の行からは分からない。セキュリティに触れる記述は見当たらない。",
+          "en": "The security impact of this version cannot be read from the changelog lines. No line mentions security."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "公開日は不明である。このバージョンはタグのみで GitHub Release がなく、変更履歴の見出しの日付は公開日とは限らない。",
+          "en": "The publication date is unknown. This version is tag only with no GitHub Release, and the date in the changelog heading is not necessarily a publication date."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "release-metadata",
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Classic スコープのステージ構成の詳細と、Ideation を省くことの影響は、変更履歴の行からは分からない。",
+          "en": "The detailed stage layout of the Classic scope and the effect of omitting Ideation cannot be read from the changelog lines."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "aidlc-tags",
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 6,
+      "last_line": 6,
+      "range_sha256": "22a421dcaa83be31d8e991a42759e2d01022f2814ad2452f95d0e8df7d11231c"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 8,
+      "last_line": 8,
+      "range_sha256": "4ee4c2c53d6a895e76d979be272363442fae73c856dd3a3558121a8c087b7f78"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "03f96a364a0eef6a2e1e5e75d92d8df9f8704b262209d07a24dcf6c507317012"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "71ca6998e7c400bd1ef70ee2a523182834dc9fea85f8a31f214aa93676232ef8"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "e4b18adf48ee94f5bf1b2fabd323ad7ed10cd28ceeadc380f6ef098cd0c8ddb2"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "e1ec1edb4658ba8843d25f34d6194f85e1ada7ccc8f0753cd07aea6e461d8955"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "54949a92f7174dc96027fa3018dbba3cc5f6e08a3f8029f96e97fcbd14fd89b8"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 14,
+      "last_line": 14,
+      "range_sha256": "4907c73680b50269d1e074c0698ed21deffb78930e008ff169676356b1e45035"
+    }
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

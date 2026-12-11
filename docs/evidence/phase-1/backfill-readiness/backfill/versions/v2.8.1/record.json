@@ -1,0 +1,1480 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.1",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "2.8.1 fixes three defects found in the 2.8.0 native install. Pressing Enter to accept a default made the guided aidlc config setup cancel. aidlc update on an already-current install failed its integrity check under a normal shell umask. The native GitHub Copilot and Cursor hooks did not work at all, because the 2.8.0 packager mapped those adapters to the one-argument core-hook route.",
+        "ja": "2.8.1は2.8.0のネイティブインストールで見つかった3つの不具合を修正します。既定値をEnterで受け入れるとガイド付きのaidlc configセットアップが中止されました。すでに最新のインストールでのaidlc updateは、通常のシェルのumaskで整合性検査に失敗しました。ネイティブのGitHub CopilotとCursorのフックは、2.8.0のパッケージャがこれらのアダプターを1引数のコアフック経路に割り当てたため、全く動作しませんでした。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In the first-run aidlc config wizard, pressing Enter at a bracketed default (harness picker, provider, region, preset, plugins, MCP, record layer, and the final Apply? [Y/n] gate) now accepts that default. Before, the wizard printed Nothing written. and exited with code 2.",
+        "ja": "初回のaidlc configウィザードで、括弧付きの既定値(ハーネス選択、プロバイダー、リージョン、プリセット、プラグイン、MCP、記録レイヤー、最後のApply? [Y/n])でEnterを押すと、その既定値が受け入れられます。以前はウィザードがNothing written.と表示して終了コード2で終了していました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "aidlc update on an install already at the latest release now reports that it is current, whatever the umask. Before, it failed with exit code 4 and a does-not-match-the-verified-release error unless the shell umask was 077. Same-release identity is now decided by path set and content, and aidlc update --dry-run on a current install also says it is current.",
+        "ja": "すでに最新リリースのインストールでaidlc updateを実行すると、umaskに関わらず最新である旨を報告します。以前は、シェルのumaskが077でない限り、検証済みリリースと一致しないというエラーで終了コード4で失敗していました。同一リリースかどうかはパス集合と内容で判定するようになり、現行のインストールでのaidlc update --dry-runも現行であると表示します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r1",
+        "r6",
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "GitHub Copilot hooks used to fail on every event with an error about input.length. In 2.8.1 the adapter's delegated audit, sensor, guard, state and Stop hooks run through aidlc engine hook <name> under the native binary.",
+        "ja": "GitHub Copilotのフックは、全てのイベントでinput.lengthに関するエラーで失敗していました。2.8.1では、アダプターが委譲する監査、センサー、ガード、状態、Stopの各フックが、ネイティブバイナリ上でaidlc engine hook <name>経由で動作します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r7",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Cursor IDE failClosed preToolUse hooks now emit an allow JSON for allowed tools. Before, they returned no output, which blocked every tool call.",
+        "ja": "Cursor IDEのfailClosedなpreToolUseフックは、許可されたツールに対して許可を示すJSONを出力するようになりました。以前は出力が無く、全てのツール呼び出しがブロックされていました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Native hook wiring now dispatches through aidlc engine adapter copilot <target> and aidlc engine adapter cursor <target>, and keeps each adapter's target and stdin payload. The change closes #1061 and #1058.",
+        "ja": "ネイティブのフック配線は、aidlc engine adapter copilot <target>とaidlc engine adapter cursor <target>経由で呼び出され、各アダプターのターゲットと標準入力のペイロードを保持します。この変更は#1061と#1058を閉じます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "aidlc doctor no longer tells you to copy the workspace shell from dist/<harness>/. The remediation it gives is aidlc config.",
+        "ja": "aidlc doctorは、ワークスペースシェルをdist/<harness>/からコピーするよう案内しなくなりました。案内される対処はaidlc configです。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG describes the umask-dependent exit 4 failure of aidlc update on a current install and its fix. It does not mention AWS, and whether any AWS-related automation runs aidlc update is an assumption made here.",
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "The install is already at the latest release.",
+            "ja": "インストールがすでに最新リリースであること。"
+          },
+          {
+            "en": "The 2.8.1 binary is the one that runs.",
+            "ja": "2.8.1のバイナリが実行されること。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "A team uses AI-DLC for application or infrastructure development on AWS and calls aidlc update from a CI or environment-setup script.",
+          "ja": "AWS上のアプリケーションやインフラの開発でAI-DLCを使うチームが、CIや環境セットアップのスクリプトからaidlc updateを呼ぶ場合を想定しています。"
+        },
+        "reasoning": {
+          "en": "The umask-dependent failure of the update command is fixed, so an automated update step is less likely to hit the same failure.",
+          "ja": "更新コマンドがumaskに依存して失敗する問題が直ったため、自動化された更新手順で同じ失敗が起きにくくなると考えられます。"
+        },
+        "unverified_items": [
+          {
+            "en": "Nothing was run or verified in an AWS environment.",
+            "ja": "AWS環境での実行や検証は行っていません。"
+          },
+          {
+            "en": "How the umask is set on any particular CI platform is unknown.",
+            "ja": "特定のCI基盤でumaskがどう設定されているかは不明です。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "CI_CD",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "If an AWS development pipeline or build environment runs aidlc update, a run against an already-current install may no longer stop with an integrity error (exit 4) in a shell whose umask is not 077.",
+        "ja": "AWS開発のパイプラインやビルド環境でaidlc updateを実行する場合、umaskが077でないシェルでも、すでに最新のインストールに対する実行が整合性エラー(終了コード4)で止まらなくなる可能性があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Apart from the update item above, which is an inference, this CHANGELOG section has no text that touches AWS services or AWS-specific development. Any AWS-specific impact of the other changes cannot be determined from the checked sources.",
+        "ja": "上のupdateの項目(推論)を除くと、このCHANGELOG節にはAWSサービスやAWS向け開発に触れる記述がありません。その他の変更によるAWS固有の影響は、確認した情報源からは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "The CHANGELOG lists only fixes and no new usage scenario. It says the native Copilot and Cursor hooks were dead in 2.8.0 and now run. That the hooks provide audit, sensor, guard and state controls is an inference from the hook names.",
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1",
+        "r6",
+        "r7"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "This section lists only bug fixes and describes no new usage scenario. Teams that rely on AI-DLC hooks (audit, sensor, guard, state, Stop) under GitHub Copilot or Cursor can expect to use in 2.8.1 hooks that were not working in 2.8.0.",
+        "ja": "この節は不具合修正のみで、新しい利用シナリオは述べていません。GitHub CopilotまたはCursorでAI-DLCのフック(audit、sensor、guard、state、Stop)に頼るチームは、2.8.0では動作していなかったフックを2.8.1で使えるようになると考えられます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Step 1: update the binary with aidlc update, or with install.sh --version 2.8.1 (install.ps1 -Version 2.8.1 on PowerShell).",
+        "ja": "手順1: aidlc updateでバイナリを更新するか、install.sh --version 2.8.1(PowerShellではinstall.ps1 -Version 2.8.1)を使います。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Step 2: in a Copilot or Cursor project configured by 2.8.0, run aidlc config in that project after updating the binary. It rewrites the wiring to the canonical aidlc engine adapter <harness> ... spelling and installs the current adapter.",
+        "ja": "手順2: 2.8.0で設定したCopilotまたはCursorのプロジェクトでは、バイナリ更新後にそのプロジェクトでaidlc configを実行します。配線が正規のaidlc engine adapter <harness> ...の表記に書き換わり、現行のアダプターがインストールされます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "After aidlc config, Cursor's merged .cursor/hooks.json collapses every earlier AI-DLC spelling of an entry (bun-era and 2.8.0) into the one shipped entry, so no duplicates keep executing. Copilot's .github/hooks/aidlc.json is regenerated.",
+        "ja": "aidlc config実行後、Cursorのマージ済み.cursor/hooks.jsonでは、bun時代と2.8.0を含む過去のAI-DLC表記のエントリが出荷版の1エントリにまとまり、実行され続ける重複は残りません。Copilotの.github/hooks/aidlc.jsonは再生成されます。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "This applies to users of the 2.8.0 native install. Users of GitHub Copilot or Cursor hooks are most affected, because the native hooks did not work in 2.8.0.",
+        "ja": "対象は2.8.0のネイティブインストールを使う利用者です。ネイティブのフックが2.8.0では動作しなかったため、GitHub CopilotまたはCursorのフックを使う利用者が特に影響を受けます。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The aidlc update fix applies to an install that is already at the latest release. This covers people whose aidlc update failed with exit 4 there because the shell umask was not 077.",
+        "ja": "aidlc updateの修正は、すでに最新リリースにあるインストールに適用されます。シェルのumaskが077でなかったためにそこでaidlc updateが終了コード4で失敗した人が対象です。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Copilot and Cursor projects configured by 2.8.0 work after the binary update alone. Running aidlc config afterwards rewrites their wiring to the canonical spelling and installs the current adapter.",
+        "ja": "2.8.0で設定したCopilotとCursorのプロジェクトは、バイナリ更新だけで動作します。その後にaidlc configを実行すると、配線が正規の表記に書き換わり、現行のアダプターがインストールされます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r2",
+        "e5"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "In the aidlc config wizard, closing stdin with Ctrl-D still cancels. This is existing behavior and did not change.",
+        "ja": "aidlc configウィザードでは、標準入力を閉じる(Ctrl-D)と、引き続き中止になります。これは既存の動作で、変更されていません。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "r7",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "For Cursor, deny decisions still emit Cursor's permission-deny JSON. The new allow JSON does not change deny behavior.",
+        "ja": "Cursorでは、拒否の判断は引き続きCursorのpermission-deny形式のJSONを出力します。許可JSONの追加で拒否の動作は変わりません。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Copilot and Cursor projects configured by 2.8.0 work as soon as the binary is updated. Their existing aidlc engine hook <harness>-adapter ... wiring is accepted, and so is the 2.8.0 Copilot adapter still installed in the project, whose core-hook calls are the bare aidlc hook <name>.",
+        "ja": "2.8.0で設定したCopilotとCursorのプロジェクトは、バイナリ更新後すぐに動作します。既存のaidlc engine hook <harness>-adapter ...の配線が受け入れられ、プロジェクトに残る2.8.0のCopilotアダプター(コアフック呼び出しは素のaidlc hook <name>)も受け入れられます。"
+      }
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Trees installed by 2.8.0 under any umask keep working, because the installed tree's modes are still enforced against its own recorded integrity baseline.",
+        "ja": "2.8.0がどのumaskでインストールしたツリーも引き続き動作します。インストール済みツリーのモードは、そのツリー自身に記録された整合性ベースラインに対して引き続き検証されるためです。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "r7",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Cursor failClosed preToolUse hooks blocked every tool call because they produced no output for allowed tools. 2.8.1 emits an allow JSON, so allowed calls go through. Deny decisions are unchanged.",
+        "ja": "CursorのfailClosedなpreToolUseフックは、許可ツールで出力が無かったため全てのツール呼び出しをブロックしていました。2.8.1は許可JSONを出力するので、許可された呼び出しは通ります。拒否の判断は変わりません。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says every native Copilot and Cursor hook was dead in 2.8.0 and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so this is an inference.",
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "r1",
+        "r6"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because the native hooks were all dead in 2.8.0, the guard hook on Copilot, where it is among the delegated hooks, may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0.",
+        "ja": "2.8.0ではネイティブフックが全て動作しなかったため、委譲フックに含まれるCopilotのguardフックは、期待した確認を行っていなかった可能性があります。2.8.0を使った期間の統制状況を確認する価値があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG does not say whether harnesses other than Copilot and Cursor were affected by the 2.8.0 packager. None of these fixes was run or confirmed here.",
+        "ja": "CopilotとCursor以外のハーネスが2.8.0のパッケージャの影響を受けたかは、CHANGELOGに書かれておらず判断できません。また、これらの修正は実行して確認していません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The content of issues #1061 and #1058 that the CHANGELOG cites, including reproduction conditions and the full scope of impact, cannot be determined from the sources checked.",
+        "ja": "CHANGELOGが参照する#1061と#1058の内容(再現条件や影響範囲の詳細)は、確認した情報源からは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Beyond the statement that existing wiring is accepted, the CHANGELOG does not say how older duplicated hook entries behave if aidlc config is not run after the update.",
+        "ja": "既存の配線が受け入れられるという記述を除くと、更新後にaidlc configを実行しなかった場合に古い重複エントリがどう振る舞うかは、CHANGELOGからは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "7a6da165d97542fff603dc88a10338676329ef98fab516cd699c2d8fe10e1550",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-release-v2.8.1",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "excerpt": "Closing stdin (Ctrl-D) still cancels.",
+      "file_line": 8,
+      "line_end": 8,
+      "line_start": 8,
+      "locator": "CHANGELOG.md:section-line-4",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "1cc317f50af39b1cc614c82fadfac5b10f97226b680db5b58fd88b14ef3d27c4",
+      "ref_id": "e5",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "7ef4f5f83ca80bb351802d0ea5b53667d70d51a94d8a80feacb73dd76936e51e",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L8"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [
+        "unless"
+      ],
+      "excerpt": "existing X.Y.Z runtime does not match the verified release` (exit 4) unless the shell umask was `077`",
+      "file_line": 9,
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "987fa95317f0bbdeb10f417cf962f0a6b75a504476f9ef8a3a19793f770dcd11",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "8d6b091f1e22a6c0cf4dd838a692a71f4df09df1704cb22dfab93ab2924e0816",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "excerpt": "aidlc: undefined is not an object (evaluating 'input.length')",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-8",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "7a84bec3f57fd31263f807fa0a2f49ec5addc8861c3c74641b11f927d0d2de7a",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "8882e9d6d2a9ff98f1585c3b272f0db5dc29821ad21654a2ed5f86ca2840ea1c",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "excerpt": "deny decisions continue to emit Cursor permission-deny JSON",
+      "file_line": 13,
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:section-line-9",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "9253ff43bcbc2bc4b746e3798ccb03661fa5600d516882048e581c0cb59c443b",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "42701e6fc0df1c7a12d00c3b23202414ff2b6ac3bb4cc5785090d08f9ea5e10b",
+      "unit_ids": [
+        "u8"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L13"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 6,
+      "line_start": 6,
+      "locator": "CHANGELOG.md:L6-L6",
+      "note": "Overview paragraph: causes, upgrade commands, 2.8.0 wiring acceptance, aidlc config rewrite.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "346d87fc83f86002c59428cabc1056be96bce5e368643280f941f1c41ec80a2c",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L6"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "line_end": 8,
+      "line_start": 8,
+      "locator": "CHANGELOG.md:L8-L8",
+      "note": "aidlc config wizard default acceptance.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "7ef4f5f83ca80bb351802d0ea5b53667d70d51a94d8a80feacb73dd76936e51e",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L8"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [
+        "unless"
+      ],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "aidlc update on a current install and umask.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "8d6b091f1e22a6c0cf4dd838a692a71f4df09df1704cb22dfab93ab2924e0816",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "aidlc doctor remediation text.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "375538424cffad721b85d9279cf54934b61a63a600bb7535a911fa2429c7b1e7",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "Copilot hooks fix.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "8882e9d6d2a9ff98f1585c3b272f0db5dc29821ad21654a2ed5f86ca2840ea1c",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:L13-L13",
+      "note": "Cursor preToolUse allow output.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "42701e6fc0df1c7a12d00c3b23202414ff2b6ac3bb4cc5785090d08f9ea5e10b",
+      "ref_id": "r7",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u8"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L13"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "condition_words": [],
+      "line_end": 14,
+      "line_start": 14,
+      "locator": "CHANGELOG.md:L14-L14",
+      "note": "Native hook wiring through engine adapter.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "48ef7791f5971c006fb444be52d5e6d94f3dcba3733c1f4358576bb553a1588a",
+      "ref_id": "r8",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "source_content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u9"
+      ],
+      "update_id": "aidlc-release-v2.8.1",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md#L14"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": {
+    "precision": "day",
+    "source": "github.published_at",
+    "value": "2026-09-09"
+  },
+  "related_categories": [],
+  "release_status": "stable",
+  "retrieved_at": "2026-12-11T02:04:01Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "501e02420b779a2cb32ae4f721adcc4855cfc0ec942d2f32f11e12472d1383a3",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "12844e25b8dc459543151d0dc15fe6ed31bf5ab09c6ff996a4bace6b420dee2f",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-4",
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Native GitHub Copilot and Cursor hooks did not work at all in 2.8.0. 2.8.1 fixes them, and Cursor failClosed preToolUse hooks now return an allow JSON for allowed tools.",
+            "ja": "ネイティブのGitHub CopilotとCursorのフックは、2.8.0では全く動作しませんでした。2.8.1で修正され、CursorのfailClosedなpreToolUseフックは許可ツールで許可JSONを返します。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-1",
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Update with aidlc update, or with install.sh or install.ps1 pinned to 2.8.1. Copilot and Cursor projects configured by 2.8.0 work after the binary update alone.",
+            "ja": "更新はaidlc update、またはバージョン2.8.1を指定したinstall.shかinstall.ps1で行います。2.8.0で設定したCopilotとCursorのプロジェクトは、バイナリ更新だけで動作します。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-2",
+            "how-to-use-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Running aidlc config in the project afterwards rewrites the wiring to the canonical spelling. For Cursor, older duplicate entries collapse into one.",
+            "ja": "その後プロジェクトでaidlc configを実行すると、配線が正規の表記に書き換わります。Cursorでは古い重複エントリが1つにまとまります。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-3",
+            "applicability-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "aidlc update on an install already at the latest release now reports that it is current whatever the umask. Before, it failed with exit 4 unless the umask was 077.",
+            "ja": "すでに最新リリースの環境でのaidlc updateは、umaskに関わらず最新である旨を報告します。以前はumaskが077でない限り終了コード4で失敗しました。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In the first-run aidlc config wizard, Enter now accepts the bracketed default. Ctrl-D still cancels.",
+            "ja": "初回のaidlc configウィザードで、Enterが括弧付きの既定値を受け入れるようになりました。Ctrl-Dによる中止は変わりません。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 7,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "README-only edit that deletes an outdated pre-2.8.0 note about installing from a source checkout until native assets shipped. It changes no command, behavior or exit code, so no user action or decision changes.",
+            "ja": "ネイティブ資産の提供前にソースチェックアウトからインストールするよう勧めていた2.8.0以前の古いREADMEの注記を削除しただけです。コマンド、動作、終了コードは変わらず、利用者の操作や判断も変わりません。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 1,
+      "not_analyzed": 0,
+      "units_total": 8,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 3083,
+        "first_line": 4,
+        "last_line": 14,
+        "lines": 9
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 3083,
+        "first_line": 4,
+        "last_line": 15,
+        "nonblank_lines": 9
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "58386ada86c1078033c02bd5f3f706c7300ef836544cfa0c358af804429087c3",
+          "run_id": "dual-7d91a3951b1a-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "67c6ed9dd61c12677288d640c36ac567804705dbaea5bc02411360b4ae46256b",
+          "run_id": "dual-7d91a3951b1a-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "d5f0955bf6bfbb42414fb1d71f01f95740e3bc37fb428c20fcb540e16a55ef02",
+          "run_id": "dual-7d91a3951b1a-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 11,
+        "A_ONLY": 1,
+        "B_ONLY": 6,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 5,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-7d91a3951b1a",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "501e02420b779a2cb32ae4f721adcc4855cfc0ec942d2f32f11e12472d1383a3",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 8,
+            "numerator": 7
+          },
+          "analyzed_cited": 7,
+          "disposition_coverage": {
+            "denominator": 8,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 8
+          },
+          "high_priority": {
+            "cited": 5,
+            "minor": [
+              "u6"
+            ],
+            "not_analyzed": [],
+            "total": 6,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 1,
+          "minor_units": [
+            "u6"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 258,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 7,
+          "review_first": {
+            "high_minor": [
+              "u6"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 8,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2.8.0'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2.8.0'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-4"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-10"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-12"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-13"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-14"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-15"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2.8.1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-16"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '2.8.1', '8']",
+            "where": "specific-changes-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2']",
+            "where": "specific-changes-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['077', '4']",
+            "where": "specific-changes-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.1']",
+            "where": "specific-changes-4"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1058', '1061']",
+            "where": "specific-changes-6"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['077', '4']",
+            "where": "aws-developer-impact-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '2.8.1', '8']",
+            "where": "use-cases-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "how-to-use-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2', '2.8', '2.8.0']",
+            "where": "how-to-use-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8.0', '8']",
+            "where": "how-to-use-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8.0', '8']",
+            "where": "applicability-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['077', '4']",
+            "where": "applicability-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0']",
+            "where": "applicability-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '8']",
+            "where": "compatibility-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0']",
+            "where": "compatibility-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.1']",
+            "where": "security-considerations-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8', '2.8.0']",
+            "where": "security-considerations-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.8.0', '8']",
+            "where": "unknowns-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1058', '1061']",
+            "where": "unknowns-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 8,
+            "P2": 1,
+            "P3": 24,
+            "P4": 0,
+            "entries_before_grouping": 44,
+            "total": 33
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['2.8.0'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "classified AGREEMENT but code/number tokens ['2.8.0'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-13",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-14",
+              "text": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-16",
+              "text": "classified AGREEMENT but code/number tokens ['2.8.1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '2.8.1', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-2",
+              "text": "code or number tokens differ between ja and en: ['2']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-3",
+              "text": "code or number tokens differ between ja and en: ['077', '4']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-4",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.1']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-6",
+              "text": "code or number tokens differ between ja and en: ['1058', '1061']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "code or number tokens differ between ja and en: ['077', '4']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '2.8.1', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-1",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "code or number tokens differ between ja and en: ['2', '2.8', '2.8.0']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "code or number tokens differ between ja and en: ['2.8.0', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "code or number tokens differ between ja and en: ['2.8.0', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "code or number tokens differ between ja and en: ['077', '4']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-3",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.1']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "code or number tokens differ between ja and en: ['2.8', '2.8.0']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "code or number tokens differ between ja and en: ['2.8.0', '8']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "code or number tokens differ between ja and en: ['1058', '1061']"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-7",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "Beyond the statement that existing wiring is accepted, the CHANGELOG does not say how older duplicated hook entries beha"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "58cc315aece54de56913e98da38276844264e71619a41d14ea2a2ae4948cbf76",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.8.1",
+      "tag_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4"
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "applicability[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "aws_developer_impact[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6",
+        "where": "change_coverage"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "7a6da165d97542fff603dc88a10338676329ef98fab516cd699c2d8fe10e1550",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a7a22021b5eee8d11fb1ac283aacc6bd40b77fd1aaecf9b6fe5b921d61d9784d",
+      "retrieved_at": "2026-12-11T01:52:25Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-release-meta",
+      "tag_commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.1"
+    },
+    {
+      "blob_sha": "ee240a876693ddfb8839942e4d76c1e4d80f9f14",
+      "commit_sha": "215afe1a61cb06e43002f5ace9ede10dfad80ed4",
+      "content_sha256": "47c8727031a73325526b2b79b0b2d7da1ab9d057a54171da870140ea3b8ee969",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "98c1d113e0f6f13788b61bf11770f323f283c62638aabbc341acbd875b25e5fb",
+      "retrieved_at": "2026-12-11T01:52:25Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/215afe1a61cb06e43002f5ace9ede10dfad80ed4/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_release",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.1",
+  "summary": {
+    "en": "2.8.1 is a fix release for defects found in the 2.8.0 native install. It repairs Enter-to-accept-default in the first-run aidlc config wizard, the umask-dependent exit 4 failure of aidlc update on a current install, and the dead native GitHub Copilot and Cursor hooks. Copilot and Cursor projects configured by 2.8.0 work once the binary is updated, and aidlc config then rewrites their wiring to the canonical form.",
+    "ja": "2.8.1は2.8.0のネイティブインストールで見つかった不具合の修正リリースです。初回のaidlc configウィザードでEnterが既定値を受け入れない問題、最新環境でのaidlc updateがumask依存で終了コード4になる問題、ネイティブのGitHub CopilotとCursorのフックが動かない問題が直りました。2.8.0で設定したCopilotとCursorのプロジェクトはバイナリ更新だけで動作し、その後aidlc configで配線が正規形に書き換わります。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.8.1 (stable)",
+    "ja": "AIDLC v2.8.1(安定版)"
+  },
+  "update_id": "aidlc-release-v2.8.1",
+  "updated_date": null,
+  "version": "v2.8.1"
+}

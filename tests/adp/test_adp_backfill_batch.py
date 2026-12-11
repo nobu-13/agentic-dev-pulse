@@ -467,6 +467,18 @@ def test_status_writes_progress_with_hash_resume_and_next_targets(env, tmp_path)
     assert "backfill-status" in cli.names()
 
 
+def test_progress_lists_the_history_of_failed_versions_and_says_when_nothing_is_left(env):
+    ctx, cli, _ = env
+    uid, root = to_integration_ready(ctx)
+    man = read_json(ctx.manifest_path(1))
+    man["versions"]["v1.4.0"]["failure_history"] = [{"failure": "COLLECTION_FAILED x", "fixed": "update id fixed"}]
+    BB.write_json(ctx.manifest_path(1), man)
+    assert run(ctx, "status") == 0
+    t = open(os.path.join(ctx.wp6, "PROGRESS.md"), encoding="utf-8").read()
+    assert "## History of failed or revised versions" in t and "v1.4.0 FAILED (batch 1): COLLECTION_FAILED x. Recovery: update id fixed" in t
+    assert "nothing is left to resume" not in t
+
+
 def test_metadata_builds_candidates_without_ai_and_never_publishes(env):
     ctx, cli, _ = env
     assert run(ctx, "metadata") in (0, 1)

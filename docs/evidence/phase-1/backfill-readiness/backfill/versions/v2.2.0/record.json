@@ -1,0 +1,1741 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.2.0",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Adaptive Workflows (roadmap Goal 3) adds a composer agent under `/aidlc` that fits the ceremony to the task. The composer reads the task and the workspace scan, proposes an EXECUTE/SKIP stage grid with a rationale for each SKIP, and, after the user approves, authors it as a scope and starts the workflow in the same turn.",
+        "ja": "適応型ワークフロー(ロードマップのGoal 3)として、`/aidlc` 配下にタスクに合わせて進め方の手間を調整するコンポーザーエージェントが加わった。コンポーザーはタスクとワークスペースのスキャン結果を読み、SKIPごとの理由を付けたEXECUTE/SKIPのステージ表を提案し、ユーザーの承認後にそれをスコープとして作成して、同じターンでワークフローを開始する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The roadmap assignments for 2.2.0 and 2.3.0 swap: adaptive workflows ships as 2.2.0, and reviewer-as-verifier plus the Full GA declaration move to 2.3.0. This release does NOT declare GA.",
+        "ja": "ロードマップの2.2.0 と 2.3.0の割り当てが入れ替わった。適応型ワークフローが2.2.0 で出荷され、reviewer-as-verifierとFull GA宣言は2.3.0 に移る。このリリースはGAを宣言しない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New `/aidlc compose \"<task>\"` and the `/aidlc-compose` shortcut skill force the composer even when a stock scope matches. `--new-scope` forces a custom scope to be synthesized, and `--report <path>` composes from a scan report. Compose is deliberately NOT a workspace verb, so the off-band verb intercept of Kiro never captures it.",
+        "ja": "新しい `/aidlc compose \"<task>\"` と、ショートカットスキル `/aidlc-compose` は、標準スコープが一致する場合でもコンポーザーを強制的に使う。`--new-scope` はカスタムスコープの生成を強制し、`--report <path>` はスキャンレポートからコンポーズする。composeは意図的にワークスペースのverbではないため、Kiroのバンド外verbインターセプトに捕捉されることはない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Cold-start freeform routing changed: `/aidlc \"<description>\"` now runs keyword inference. A clear keyword hit gets a one-line confirm that names the matched scope (for example bugfix, not feature); no hit, or rich prose, gets the compose offer. The old static feature-default confirm no longer exists.",
+        "ja": "コールドスタートの自由記述ルーティングが変わった。`/aidlc \"<description>\"` はキーワード推論を実行する。キーワードが明確に一致した場合は、一致したスコープ名(例: featureではなくbugfix)を示す一行の確認が出る。一致がない場合や記述が豊富な場合は、コンポーズの提案が出る。従来の静的なfeature既定の確認は廃止された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New read-only `detect` utility subcommand (with `--json`) prints the workspace scan (project type, languages, frameworks, build system) plus the resolved scopes directory and scope-grid path. This is how the composer is told where scope data lives for each harness.",
+        "ja": "読み取り専用の新しい `detect` ユーティリティサブコマンド(`--json` 対応)は、ワークスペースのスキャン結果(プロジェクト種別、言語、フレームワーク、ビルドシステム)に加え、解決済みのスコープディレクトリとスコープ表のパスを出力する。コンポーザーは、ハーネスごとにスコープデータの場所をこれで知る。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`aidlc-graph.ts` gains `validate-grid --proposal <path> [--strict] [--project-type <t>] [--keywords <csv>]`, which validates an arbitrary EXECUTE/SKIP grid. Lenient mode mirrors `validate-scope`, treating an off-path required producer as advisory. `--strict` (the recompose mode) hard-rejects a starved required input. `--keywords` hard-rejects any granted keyword that an existing scope already claims and names the incumbent; the composer runs this check before it writes gate-granted keywords.",
+        "ja": "`aidlc-graph.ts` に `validate-grid --proposal <path> [--strict] [--project-type <t>] [--keywords <csv>]` が加わり、任意のEXECUTE/SKIPのステージ表を検証する。寛容モードは `validate-scope` と同様で、パス外の必須プロデューサーは助言扱いにする。`--strict` (recomposeモード)は、必須入力が欠乏している場合に強く拒否する。`--keywords` は、既存スコープがすでに占有している付与キーワードを、既存側のスコープを示して強く拒否する。コンポーザーはゲートで付与されたキーワードを書き込む前にこの検査を実行する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New `recompose --skip <slugs> --add <slugs>` utility subcommand flips the plan suffixes of PENDING stages ahead of the cursor on the live state file, under the audit lock. It validates strictly against new starvation, rebuilds the derived state fields and audits `RECOMPOSED`. The rebuilt Stages-to-Skip row keeps the annotated entries of birth verbatim for stages whose skip membership did not change, so a skip plus add round trip leaves the row byte-identical.",
+        "ja": "新しい `recompose --skip <slugs> --add <slugs>` ユーティリティサブコマンドは、監査ロックの下で、稼働中の状態ファイルにある、カーソルより先のPENDINGステージのプラン接尾辞を反転する。新たな欠乏に対して厳密に検証し、派生する状態フィールドを再構築して、`RECOMPOSED` を監査に記録する。再構築されるStages-to-Skip行は、スキップ所属が変わらないステージについては生成時の注釈付きエントリをそのまま保持するため、skipとaddの往復で行はバイト単位で同一になる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "r7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In the middle of a workflow, plain chat that names skipping, dropping or adding stages of the running workflow (for example asking whether market research can be skipped) is recognized by the conductor and routed through the same approve/edit/reject gate and the same `recompose` verb, so no literal `compose` is needed. When the request names specific stages imperatively, the conductor may present the gate directly without dispatching the composer agent, and the validation of the verb guards both paths identically. Open-ended requests (for example asking what can be cut) still dispatch the composer.",
+        "ja": "ワークフローの途中で、実行中のワークフローのステージのスキップ、削除、追加に言及する通常のチャット(例: 市場調査を省略できるかという質問)は、コンダクターが認識し、同じ承認/編集/却下ゲートと同じ `recompose` verbを通して処理されるため、文字どおりの `compose` は不要である。依頼が具体的なステージを命令形で指定している場合、コンダクターはコンポーザーエージェントを起動せずにゲートを直接提示することがあり、verbの検証は両方の経路を同じように守る。自由な形の依頼(例: 何を削れるかという質問)では、引き続きコンポーザーが起動される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "r8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Jump, finalize, lookup and `--status` now honour the live plan: per-stage EXECUTE/SKIP suffix overrides (a recomposed plan) win over the static scope grid in jump target validation, the forward-skip and backward-reset loops, phase targeting, the Next Stage projections and the status counts.",
+        "ja": "jump、finalize、lookup、`--status` は稼働中のプランを尊重するようになった。ステージごとのEXECUTE/SKIP接尾辞の上書き(再構成されたプラン)が、ジャンプ先の検証、前方スキップと後方リセットのループ、フェーズ指定、Next Stageの投影、ステータスの集計のいずれでも、静的なスコープ表より優先される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "r9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A new `RECOMPOSED` audit event is added, and the audit event taxonomy now has 69 events.",
+        "ja": "新しい `RECOMPOSED` 監査イベントが追加され、監査イベントの分類は69 件になった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-11",
+      "evidence_refs": [
+        "r10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New `aidlc-composer-agent` brings the agent count to 14. The conductor dispatches it for compose requests. On Kiro it ships a hand-authored agent config whose sandbox grants the two scope-registry write paths, while the sandbox of the conductor itself still cannot write them.",
+        "ja": "新しい `aidlc-composer-agent` によりエージェント数は14 になった。コンダクターはcomposeの依頼でこれを起動する。Kiroでは手書きのエージェント設定が付属し、そのサンドボックスは二つのスコープレジストリ書き込みパスを許可する一方、コンダクター自身のサンドボックスは引き続きそれらに書き込めない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-12",
+      "evidence_refs": [
+        "r11",
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro IDE fix: delegated subagents now get their tools. The IDE resolves a delegate's tool grants from the agent `.md` frontmatter, not from the agent-v1 JSON that the Kiro CLI reads, so dispatched agents (the composer first) ran without tools and reported \"terminal tool not available\". The kiro-ide packaging now injects `tools: [\"read\", \"write\", \"shell\"]` into the five delegation-target agent files, reviewers included; the other harnesses are untouched. The composer persona also gains a degraded rule: if it cannot run its deterministic steps, it returns a structured failure status and never an unvalidated grid.",
+        "ja": "Kiro IDEの修正: 委任されたサブエージェントがツールを得るようになった。IDEは委任先のツール付与をエージェントの `.md` フロントマターから解決し、Kiro CLIが読むagent-v1のJSONからは解決しないため、起動されたエージェント(最初はコンポーザー)はツールなしで動き、\"terminal tool not available\" と報告していた。kiro-ideのパッケージングは、`tools: [\"read\", \"write\", \"shell\"]` を委任先の五つのエージェントファイル(レビュアーを含む)に注入するようになった。他のハーネスは変更されない。コンポーザーのペルソナにも縮退時の規則が加わり、決定的な手順を実行できない場合は、未検証のステージ表ではなく構造化された失敗ステータスを返す。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-13",
+      "evidence_refs": [
+        "r12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Stop hook: while an in-flight compose proposal is pending (the `aidlc/.aidlc-compose-pending` marker of the conductor), the turn may end at the approve/edit/reject gate. The hook is autonomy-guarded and fail-open.",
+        "ja": "Stopフック: 進行中のcompose提案が保留されている間(コンダクターの `aidlc/.aidlc-compose-pending` マーカー)は、ターンを承認/編集/却下ゲートで終えられる。このフックは自律性のガードがあり、フェイルオープンである。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-14",
+      "evidence_refs": [
+        "r13"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The scope-grid rule \"regenerated, never hand-edited\" gains one carve-out: the dispatched composer appends approved composed scopes to the runtime scope registry.",
+        "ja": "スコープ表の「再生成のみで手編集しない」という規則に例外が一つ加わった。起動されたコンポーザーは、承認された構成済みスコープをランタイムのスコープレジストリに追記する。"
+      }
+    },
+    {
+      "basis": "The changelog states that the IDE grant is unscoped and wider than the CLI sandbox. Whether a project targets AWS and what credentials a shell holds is not stated in the sources, so the link to AWS development is an inference.",
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Only when AI-DLC is used with the kiro-ide packaging and delegated agents are dispatched. The other harnesses are not changed.",
+            "ja": "kiro-ideのパッケージングでAI-DLCを使い、委任エージェントが起動される場合のみ。他のハーネスは変更されない。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "A project that develops applications or infrastructure for AWS, where developers use AI-DLC from the Kiro IDE in a shell that may hold AWS credentials.",
+          "ja": "AWS向けのアプリケーションやインフラを開発するプロジェクトで、開発者がAWS資格情報を持つ可能性のあるシェルでKiro IDEからAI-DLCを使う場合。"
+        },
+        "reasoning": {
+          "en": "In the Kiro IDE, delegated agents receive tools including shell, and the grant is wider than the CLI sandbox. A delegated agent with a shell tool may be able to act within whatever credentials and permissions the environment offers, so this breadth may matter for operating decisions.",
+          "ja": "Kiro IDEでは、委任エージェントにシェルを含むツールが渡り、その範囲はCLIのサンドボックスより広い。シェルツールを持つ委任エージェントは、環境が提供する資格情報や権限の範囲で操作できる可能性があるため、この広さが運用判断に関わる可能性がある。"
+        },
+        "unverified_items": [
+          {
+            "en": "Behavior in an AWS environment, the handling of credentials in the shell and how far the IDE grant actually reaches were not verified beyond the changelog statement.",
+            "ja": "AWS環境での動作、シェル上の資格情報の扱い、IDEの付与が実際にどこまで及ぶかは、変更履歴の記述以上には確認していない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r11",
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "SECURITY",
+        "HUMAN_GATE",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "Teams that use AI-DLC in the Kiro IDE for development that targets AWS may want to review the unscoped read, write and shell tool grant of delegated agents (composer and reviewers) and the approve/edit/reject gate as part of their permission review.",
+        "ja": "AWS向けの開発でAI-DLCをKiro IDEで使うチームは、委任エージェント(コンポーザーとレビュアー)に与えられる範囲指定のない読み取り、書き込み、シェルのツール権限と、承認/編集/却下ゲートを、権限レビューの対象に含める価値がある可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The changelog has no direct statement about AWS services, IaC or CI/CD, so whether the composer, recompose, validate-grid, detect or any other change targets a specific AWS feature cannot be determined from these sources.",
+        "ja": "変更履歴にはAWSサービス、IaC、CI/CDに関する直接の記述がなく、コンポーザー、recompose、validate-grid、detectなどの変更がAWSの特定機能を対象にするかどうかは、これらの情報源からは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Point the composer at a scan report (for example `/aidlc compose --report sonar.json`) to triage findings into a compact fix-and-ship run, or run `/aidlc compose` mid-workflow to re-shape the pending stages in place.",
+        "ja": "コンポーザーにスキャンレポートを指定すると(例: `/aidlc compose --report sonar.json`)、指摘事項を絞り込んだ修正と出荷の実行にトリアージできる。ワークフローの途中で `/aidlc compose` を実行すると、保留中のステージをその場で再構成できる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To upgrade, re-copy your `dist/<harness>/` shell into the project.",
+        "ja": "アップグレードするには、`dist/<harness>/` のシェルをプロジェクトに再コピーする。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To use the composer even when a stock scope matches, run `/aidlc compose \"<task>\"` (or the `/aidlc-compose` shortcut skill). Add `--new-scope` to force a custom scope, or `--report <path>` to compose from a scan report.",
+        "ja": "標準スコープが一致する場合でもコンポーザーを使うには、`/aidlc compose \"<task>\"`(またはショートカットスキル `/aidlc-compose`)を実行する。カスタムスコープを強制するには `--new-scope` を、スキャンレポートからコンポーズするには `--report <path>` を付ける。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To see where scope data lives for the harness, run the read-only `detect --json` subcommand and read the scan and the scopes directory and scope-grid paths.",
+        "ja": "ハーネスごとのスコープデータの場所を確認するには、読み取り専用の `detect --json` サブコマンドを実行し、スキャン結果とスコープディレクトリおよびスコープ表のパスを読む。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To check a proposed EXECUTE/SKIP grid, run `validate-grid --proposal <path>`. Add `--strict` for the recompose-level check, or `--keywords <csv>` to catch granted keywords that an existing scope already claims.",
+        "ja": "提案されたEXECUTE/SKIPのステージ表を検査するには、`validate-grid --proposal <path>` を実行する。recomposeレベルの検査には `--strict` を、既存スコープがすでに占有している付与キーワードを検出するには `--keywords <csv>` を付ける。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "r6",
+        "r7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To reshape the pending stages of a running workflow, use `recompose --skip <slugs> --add <slugs>` or let the conductor route plain chat through the same gate. On Kiro and Codex the literal `/aidlc compose \"<request>\"` verb remains the documented reliable path.",
+        "ja": "実行中のワークフローの保留ステージを再構成するには、`recompose --skip <slugs> --add <slugs>` を使うか、通常のチャットをコンダクターに同じゲートへ回してもらう。KiroとCodexでは、文字どおりの `/aidlc compose \"<request>\"` verbが、文書化された確実な経路であり続ける。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [
+        "r11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If delegated agents such as the composer ran without tools in Kiro IDE, the fix is part of the kiro-ide packaging, so use the updated kiro-ide shell.",
+        "ja": "Kiro IDEでコンポーザーなどの委任エージェントがツールなしで動いていた場合、その修正はkiro-ideのパッケージングに含まれるため、更新されたkiro-ideのシェルを使う。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The cold-start routing change applies to freeform input given as `/aidlc \"<description>\"`.",
+        "ja": "コールドスタートのルーティング変更は、`/aidlc \"<description>\"` として与えられた自由記述の入力に適用される。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The Kiro IDE tool-grant fix applies only to the kiro-ide packaging and its five delegation-target agent files. The other harnesses are untouched.",
+        "ja": "Kiro IDEのツール付与の修正は、kiro-ideのパッケージングと、その委任先の五つのエージェントファイルにのみ適用される。他のハーネスは変更されない。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Composed scopes ship with `keywords: []`, so a one-off plan never rewires future keyword routing. Making a scope inferable is an explicit choice at the gate.",
+        "ja": "構成済みスコープは `keywords: []` で出荷されるため、一回限りのプランが将来のキーワードルーティングを書き換えることはない。スコープを推論可能にするのは、ゲートでの明示的な選択である。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`recompose` rejects flips of completed, in-progress and skipped stages, of stages behind the cursor, and of the first EXECUTE stage of Construction (the walking-skeleton gate anchor).",
+        "ja": "`recompose` は、完了済み、進行中、スキップ済みのステージ、カーソルより後ろのステージ、およびConstructionの最初のEXECUTEステージ(ウォーキングスケルトンのゲートの基点)の反転を拒否する。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "r7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Chat-first reshaping applies only mid-workflow and never happens under autonomous Construction.",
+        "ja": "チャット主導の再構成はワークフローの途中でのみ適用され、自律的なConstruction中には行われない。"
+      }
+    },
+    {
+      "claim_id": "constraints-4",
+      "evidence_refs": [
+        "r13"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A maintainer run of `aidlc-graph.ts compile` still drops a composed grid entry, because composed scopes have no per-stage frontmatter tags. The composer is instructed never to run compile.",
+        "ja": "メンテナーが `aidlc-graph.ts compile` を実行すると、構成済みのステージ表エントリは引き続き除外される。構成済みスコープにはステージごとのフロントマタータグがないためである。コンポーザーはcompileを決して実行しないよう指示されている。"
+      }
+    },
+    {
+      "basis": "The changelog states that the old static feature-default confirm is gone and what replaces it. That any reader or procedure depends on the old confirm is an assumption of this analysis, not a statement of the source.",
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Procedures or notes that assume the old feature-default confirm may need to be revisited, because that confirm is gone and `/aidlc \"<description>\"` now shows a keyword-inference confirm or a compose offer.",
+        "ja": "旧来のfeature既定の確認を前提とする手順やメモは、その確認が廃止され、`/aidlc \"<description>\"` がキーワード推論による確認またはコンポーズの提案を示すようになったため、見直しが必要になる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`validate-scope` behavior is unchanged; `validate-grid` is a separate new subcommand.",
+        "ja": "`validate-scope` の動作は変わらない。`validate-grid` は別の新しいサブコマンドである。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "r11",
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The tool grant that the Kiro IDE packaging injects for delegates is unscoped and wider than the CLI JSON sandbox.",
+        "ja": "kiro-ideのパッケージングが委任先に注入するツール付与は範囲指定がなく、CLIのJSONサンドボックスより広い。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "r10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "On Kiro, the hand-authored agent config of the composer grants the two scope-registry write paths in its sandbox. The sandbox of the conductor itself still cannot write them.",
+        "ja": "Kiroでは、コンポーザーの手書きのエージェント設定がそのサンドボックスで二つのスコープレジストリ書き込みパスを許可する。コンダクター自身のサンドボックスは引き続きそれらに書き込めない。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-3",
+      "evidence_refs": [
+        "r11",
+        "r12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If the composer cannot run its deterministic steps, it returns a structured failure status, not an unvalidated grid. The Stop hook for a pending compose proposal is autonomy-guarded and fail-open.",
+        "ja": "コンポーザーが決定的な手順を実行できない場合は、未検証のステージ表ではなく構造化された失敗ステータスを返す。保留中のcompose提案に対するStopフックは、自律性のガードがあり、フェイルオープンである。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG does not state the criteria by which keyword inference separates a clear match from rich prose or from no match, nor the exact keyword rules.",
+        "ja": "CHANGELOGには、キーワード推論が明確な一致を、記述が豊富な場合や一致なしの場合と区別する基準も、正確なキーワード規則も書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The publication date of this tag cannot be determined from the sources checked: the release metadata records a tag only, with no GitHub Release and no published date. The date 2026-07-04 in the CHANGELOG heading is not a publication date.",
+        "ja": "このタグの公開日は、確認した情報源からは判断できない。リリースメタデータはタグのみを記録しており、GitHub Releaseも公開日もない。CHANGELOG見出しの日付2026-07-04 は公開日ではない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "5cc9b6cbeb3d8c05c03e16bbbcf4014f98d345820295b30b28aac8e54fde642b",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.2.0",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "after"
+      ],
+      "excerpt": "this cut does NOT declare GA",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "621cca6ccf2ca23ebe7d076ae489d5afd36a001a7af5638997ded3ce24b516eb",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "bcbe5bab3102f9060866207ff6a7d39366a7558bf40d69c1a2caeffc63245117",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "excerpt": "The old static feature-default confirm is gone.",
+      "file_line": 10,
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "e0020e5b586d2580e8064d8e7c5a7b307d485566f524df82b15dec52cb5e42fd",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "910ebb03b87f5373cecb3f3581aa3bddd4e555525965ca05dfa9dd21096c62bc",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "before",
+        "required"
+      ],
+      "excerpt": "`validate-scope` behavior is unchanged.",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "739bff46d36dc3dbcb599adf165bc718868786b5a372699c79e1f4db86a7cc32",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "7b0e198b72394b75648b333fc103af108f6c856e7d97cc5dd114032523d15629",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "if"
+      ],
+      "excerpt": "Note the IDE grant is unscoped, wider than the CLI JSON sandbox.",
+      "file_line": 18,
+      "line_end": 18,
+      "line_start": 18,
+      "locator": "CHANGELOG.md:section-line-13",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "e5ad08c301dd8d6415c1b207e4b13478e4256e0bc5e5e5699e5f42b0f65a1640",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "d846e93c28c7d3a375ecbc74b365f3d78d7f47eca425f4a5a084f70c6e9bc126",
+      "unit_ids": [
+        "u12"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L18"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "after"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "path": "CHANGELOG.md",
+      "range_sha256": "bcbe5bab3102f9060866207ff6a7d39366a7558bf40d69c1a2caeffc63245117",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "path": "CHANGELOG.md",
+      "range_sha256": "751ab8a126aabc8d9efe130a1faae9d4fd0f4435d8d2938e1f7ea74b7be08fbe",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "path": "CHANGELOG.md",
+      "range_sha256": "910ebb03b87f5373cecb3f3581aa3bddd4e555525965ca05dfa9dd21096c62bc",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "only"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "path": "CHANGELOG.md",
+      "range_sha256": "73ec197f31e45a9ab649fff4f38bd4978371422594c954d16c6ba5a1c63ea416",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "before",
+        "required"
+      ],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "path": "CHANGELOG.md",
+      "range_sha256": "7b0e198b72394b75648b333fc103af108f6c856e7d97cc5dd114032523d15629",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:L13-L13",
+      "path": "CHANGELOG.md",
+      "range_sha256": "f08b26c535b7ca13a39a6b0371fcba3e50018e2b5389112a10ad78631dee7905",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L13"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 14,
+      "line_start": 14,
+      "locator": "CHANGELOG.md:L14-L14",
+      "path": "CHANGELOG.md",
+      "range_sha256": "28104b0983883a5143fab960c4b5037847877294644685aab534b5e3ab292f90",
+      "ref_id": "r7",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u8"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L14"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 15,
+      "line_start": 15,
+      "locator": "CHANGELOG.md:L15-L15",
+      "path": "CHANGELOG.md",
+      "range_sha256": "d3f7340d0355cdf2463c894dc5524fba1a80022c20237c78419c7b9b9626b7d9",
+      "ref_id": "r8",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u9"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L15"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 16,
+      "line_start": 16,
+      "locator": "CHANGELOG.md:L16-L16",
+      "path": "CHANGELOG.md",
+      "range_sha256": "cb8e17973f311a8ddd438ef8537df8ff9e85ecdb7a2291a487778a6efa33ef9f",
+      "ref_id": "r9",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u10"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L16"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 17,
+      "line_start": 17,
+      "locator": "CHANGELOG.md:L17-L17",
+      "path": "CHANGELOG.md",
+      "range_sha256": "f200aab9857e18e8ea9199b9081765279c59749fd44f78a2790c5ac8b7a5631c",
+      "ref_id": "r10",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u11"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L17"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [
+        "if"
+      ],
+      "line_end": 18,
+      "line_start": 18,
+      "locator": "CHANGELOG.md:L18-L18",
+      "path": "CHANGELOG.md",
+      "range_sha256": "d846e93c28c7d3a375ecbc74b365f3d78d7f47eca425f4a5a084f70c6e9bc126",
+      "ref_id": "r11",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u12"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L18"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 19,
+      "line_start": 19,
+      "locator": "CHANGELOG.md:L19-L19",
+      "path": "CHANGELOG.md",
+      "range_sha256": "8bb0056b156bb85c2a7a2b8e764a5ab5ef580ba5f8615088ce41f305dd64e1ac",
+      "ref_id": "r12",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u13"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L19"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "condition_words": [],
+      "line_end": 20,
+      "line_start": 20,
+      "locator": "CHANGELOG.md:L20-L20",
+      "path": "CHANGELOG.md",
+      "range_sha256": "54f5b08e34749a98897f9fbdaa2d0f4b542f526b1e748112e2883b112f02e8f1",
+      "ref_id": "r13",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "source_content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u14"
+      ],
+      "update_id": "aidlc-tag-v2.2.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md#L20"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T02:25:41Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "8b8efd0e104e502ca8ac4f59207570a96c07b991d3c38aee32333cb4284e3c0d",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "ad3794b873036288a6848b982d7f0a5bf8f3f908e470030f5eb823d6d9e12fdf",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Adaptive Workflows adds a composer agent under `/aidlc` that proposes an EXECUTE/SKIP stage grid fitted to the task and authors it as a scope after approval. This release does NOT declare GA.",
+            "ja": "`/aidlc` 配下のコンポーザーエージェントが、タスクに合わせたEXECUTE/SKIPのステージ表を提案し、承認後にスコープとして作成する。このリリースはGAを宣言しない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`/aidlc \"<description>\"` is now routed by keyword inference, and the old static feature-default confirm is gone.",
+            "ja": "`/aidlc \"<description>\"` はキーワード推論でルーティングされ、従来の静的なfeature既定の確認は廃止された。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "To upgrade, re-copy the `dist/<harness>/` shell into the project.",
+            "ja": "アップグレードするには、`dist/<harness>/` のシェルをプロジェクトに再コピーする。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "specific-changes-5",
+            "specific-changes-6",
+            "specific-changes-7",
+            "specific-changes-8",
+            "constraints-2",
+            "constraints-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "New `/aidlc compose`, `detect`, `validate-grid` and `recompose` give the composer its tools. Reshaping a running workflow is limited to pending stages and never happens under autonomous Construction.",
+            "ja": "新しい `/aidlc compose`、`detect`、`validate-grid`、`recompose` がコンポーザーの道具になる。実行中のワークフローの再構成は保留ステージに限られ、自律的なConstruction中には行われない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-12",
+            "applicability-2",
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In the Kiro IDE, delegated agents now get their tools through the kiro-ide packaging. The grant is unscoped and wider than the CLI sandbox.",
+            "ja": "Kiro IDEでは、kiro-ideのパッケージングにより委任エージェントがツールを得るようになった。付与は範囲指定がなく、CLIのサンドボックスより広い。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Procedures that assume the old feature-default confirm may need to be revisited.",
+            "ja": "旧来のfeature既定の確認を前提とする手順は、見直しが必要になる可能性がある。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "aws-developer-impact-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Teams that use the Kiro IDE for AWS development may want to include the wide tool grant of delegated agents in their permission review.",
+            "ja": "AWS開発でKiro IDEを使うチームは、委任エージェントの広いツール権限を権限レビューに含める価値がある可能性がある。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3",
+          "constraints-4"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12",
+          "specific-changes-13",
+          "specific-changes-14"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 13,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 13,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 5714,
+        "first_line": 5,
+        "last_line": 20,
+        "lines": 14
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 5714,
+        "first_line": 5,
+        "last_line": 21,
+        "nonblank_lines": 14
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "32a2138180676a1552bb2c7d104a469c87fa130306b281d39a1142487cb5af8d",
+          "run_id": "dual-97a1714cd34d-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "8ed60cc49a569ce7c766901cd22bb2390f78b1fabf4948ca272d3f554b1a1df9",
+          "run_id": "dual-97a1714cd34d-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "3068980a35b500d52352b6a46f432131e03f3c79449e1d5ca0ec5f9420067017",
+          "run_id": "dual-97a1714cd34d-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 19,
+        "A_ONLY": 2,
+        "B_ONLY": 0,
+        "CONTRADICTION": 1,
+        "PARTIAL_AGREEMENT": 13,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-97a1714cd34d",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "8b8efd0e104e502ca8ac4f59207570a96c07b991d3c38aee32333cb4284e3c0d",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 13,
+            "numerator": 13
+          },
+          "analyzed_cited": 13,
+          "disposition_coverage": {
+            "denominator": 13,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 13
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 178,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 13,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 13,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-17"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`validate-grid`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-18"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/aidlc-compose`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-23"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`--keywords <csv>`', '`--keywords`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-25"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-29"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2.0', '2.2.0', '2.3', '2.3.0']",
+            "where": "specific-changes-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['` (recomposeモード)は、必須入力が欠乏している場合に強く拒否する。`', '` が加わり、任意のEXECUTE/SKIPのステージ表を検証する。寛容モードは `', '` と同様で、パス外の必須プロデューサーは助言扱いにする。`', '`--keywords`']",
+            "where": "specific-changes-6"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['69']",
+            "where": "specific-changes-10"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['14']",
+            "where": "specific-changes-11"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2026']",
+            "where": "unknowns-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 6,
+            "P2": 15,
+            "P3": 9,
+            "P4": 0,
+            "entries_before_grouping": 41,
+            "total": 30
+          },
+          "items": [
+            {
+              "codes": [
+                "CONTRADICTION_MINOR"
+              ],
+              "priority": "P1",
+              "ref": "cmp-35",
+              "text": "contradiction resolved against the official source (severity MINOR)"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-17",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-18",
+              "text": "classified AGREEMENT but code/number tokens ['`validate-grid`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-23",
+              "text": "classified AGREEMENT but code/number tokens ['`/aidlc-compose`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-25",
+              "text": "classified AGREEMENT but code/number tokens ['`--keywords <csv>`', '`--keywords`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-29",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (before,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-3",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-4",
+              "text": "cited source line has condition words (before,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-5",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-1",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-2",
+              "text": "cited source line has condition words (before,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-10",
+              "text": "code or number tokens differ between ja and en: ['69']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-11",
+              "text": "code or number tokens differ between ja and en: ['14']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "code or number tokens differ between ja and en: ['2026']"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-13",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-14",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "Teams that use AI-DLC in the Kiro IDE for development that targets AWS may want to review the unscoped read, write and s"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Procedures or notes that assume the old feature-default confirm may need to be revisited, because that confirm is gone a"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The CHANGELOG does not state the criteria by which keyword inference separates a clear match from rich prose or from no "
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "d6767573404d37f6ddf5af66c6797465ce7a0d6ce95e0eb7a9c61e84ccbfbdbd",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.2.0",
+      "tag_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4"
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,required) but no applicability item cites the same unit",
+        "where": "compatibility[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,required) but no applicability item cites the same unit",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,required) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[12]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[12]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[13]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-07-04",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "5cc9b6cbeb3d8c05c03e16bbbcf4014f98d345820295b30b28aac8e54fde642b",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T02:15:50Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.2.0"
+    },
+    {
+      "blob_sha": "d4647ee86bbaf8d412f171cf5d7606f3b1b000b5",
+      "commit_sha": "eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4",
+      "content_sha256": "c95dd86a1e8e9502cfb5434733012d809412c094a7eb376634cb07e4d2ef3548",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "2d19d5b27cb0466ce9dceac7045e0bbc3d7f452f967f88616420759f61547667",
+      "retrieved_at": "2026-12-11T02:15:50Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/eae912e09c42627fe51a0f1c26e0d2fc2d7e3bd4/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.2.0",
+  "summary": {
+    "en": "v2.2.0 adds Adaptive Workflows: a composer agent under `/aidlc`, keyword-inference routing for `/aidlc \"<description>\"` that replaces the old static feature-default confirm, the `compose`, `recompose`, `detect` and `validate-grid` subcommands, and chat-first reshaping of a running workflow. In the Kiro IDE, delegated agents now get their tools through an unscoped grant. To update, re-copy the `dist/<harness>/` shell. This release does NOT declare GA.",
+    "ja": "v2.2.0は適応型ワークフローを追加する。`/aidlc` 配下のコンポーザーエージェント、従来の静的なfeature既定の確認に代わる `/aidlc \"<description>\"` のキーワード推論ルーティング、`compose`・`recompose`・`detect`・`validate-grid` の各サブコマンド、実行中のワークフローのチャット主導の再構成が含まれる。Kiro IDEでは、委任エージェントが範囲指定のない付与でツールを得るようになった。更新するには `dist/<harness>/` のシェルを再コピーする。このリリースはGAを宣言しない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.2.0 (tag only)",
+    "ja": "AIDLC v2.2.0(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.2.0",
+  "updated_date": null,
+  "version": "v2.2.0"
+}

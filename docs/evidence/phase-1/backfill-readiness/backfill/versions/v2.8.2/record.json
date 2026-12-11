@@ -1,0 +1,1173 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.2",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e8",
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Appending `## Assumption Confirmation` after a confirmed summary, directly after an adjacent blank-delimited `---`, `***` or `___`, no longer raises `SUMMARY_CONTENT_STALE` at stage completion.",
+        "ja": "確認済みサマリーの後に、空行で区切られた隣接する `---`、`***`、`___` の直後へ `## Assumption Confirmation` を追記しても、ステージ完了時に `SUMMARY_CONTENT_STALE` が発生しなくなった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r2",
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A review-findings row with too few cells now reports its cell count and shows the expected column order, without guessing which column was omitted. Where applicable, it suggests checking earlier cells for a missing value or `|` separator.",
+        "ja": "レビュー指摘表でセルが少なすぎる行は、セル数と期待される列順が示されるようになった。どの列が欠落したかは推測されない。該当する場合は、前方のセルの値または `|` 区切りの欠落を確認するよう提案される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A review-findings row with surplus cells now reports the extra count.",
+        "ja": "レビュー指摘表でセルが過剰な行では、余分な数が報告されるようになった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r7",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`aidlc-state.ts unit start|pause|resume` now refuses while the engine routes the stage as a wave. State and audit stay unchanged, and the message points to `unit complete --wave`.",
+        "ja": "`aidlc-state.ts unit start|pause|resume` は、エンジンがそのステージをウェーブとして扱う間は実行を拒否する。状態と監査記録は変更されず、`unit complete --wave` の使用が案内される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "After `aidlc-state.ts set-construction-iteration unit-major`, the remaining units can be completed through the serial lifecycle, even when the revised stage already has wave completion receipts.",
+        "ja": "`aidlc-state.ts set-construction-iteration unit-major` の後は、改訂されたステージにウェーブ完了レシートが既にあっても、残りのユニットを直列のライフサイクルで完了できる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Content appended under a `## ` heading is now separated from the next `## ` heading by a blank line, which keeps method files well-formed.",
+        "ja": "`## ` 見出しの下に追記された内容と次の `## ` 見出しの間に空行が入るようになり、メソッドファイルの形式が保たれる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`aidlc version` reports `2.8.2`. The unpublished development version `2.8.6` is superseded.",
+        "ja": "`aidlc version` は `2.8.2` を報告する。未公開の開発版 `2.8.6` はこのリリースに置き換えられた。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The fetched CHANGELOG lines contain no AWS service or AWS development reference, so the effect on AWS developers cannot be determined from the primary sources.",
+        "ja": "取得した CHANGELOG の行には AWS サービスや AWS 開発に直接関わる記述がなく、AWS 開発者への影響は一次情報から判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Reading of the CHANGELOG entries on the divider and on the unit start, pause and resume refusal. The CHANGELOG names no usage scenario, so this is our consideration.",
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r5",
+        "r7"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Workflows that append an assumption confirmation to an already confirmed summary, and automation that drives unit state commands on wave-routed stages, are the ones this release most likely affects. The CHANGELOG itself names no usage scenario.",
+        "ja": "確認済みサマリーに後から前提確認を追記するワークフローと、ウェーブ実行のステージで状態コマンドを使う自動化は、この修正の影響を受けると考えられる。CHANGELOG 自体は利用シナリオを挙げていない。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Upgrade with `aidlc update`, or with `install.sh --version 2.8.2` / `install.ps1 -Version 2.8.2`.",
+        "ja": "アップグレードは `aidlc update`、または `install.sh --version 2.8.2` / `install.ps1 -Version 2.8.2` で行う。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r7",
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "When `unit start|pause|resume` is refused for a stage routed as a wave, use `unit complete --wave` instead.",
+        "ja": "ウェーブとして扱われるステージで `unit start|pause|resume` が拒否された場合は、代わりに `unit complete --wave` を使う。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "When a short review-findings row is refused, compare it with the expected column order shown, check earlier cells for a missing value or `|` separator, and correct the row.",
+        "ja": "セルが不足したレビュー指摘表の行が拒否された場合は、示された期待列順と照らし、前方のセルの値または `|` 区切りの欠落を確認して、行を修正する。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says a receipt recorded over a body that already had the excluded divider may need one fresh confirmation and that no other migration is required. The sufficiency of a single confirmation is our reading of that statement.",
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "If a summary confirmation is requested again after upgrading, a single fresh confirmation is likely sufficient.",
+        "ja": "アップグレード後にサマリー確認が再度求められた場合は、一度だけ再確認すれば足りると考えられる。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states that `aidlc version` reports `2.8.2`. Using that output as a check after upgrading is our reading, not a step the CHANGELOG gives.",
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "After upgrading, running `aidlc version` and seeing `2.8.2` is a reasonable way to confirm the new version is installed.",
+        "ja": "アップグレード後に `aidlc version` を実行して `2.8.2` と表示されることは、新しいバージョンが入っていることの確認方法として妥当と考えられる。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A summary receipt recorded before this fix over a body that already contained the newly excluded divider may need one fresh confirmation after upgrading.",
+        "ja": "修正前に、すでに除外対象の区切り線を含む本文に対して記録されたサマリーレシートは、アップグレード後に一度だけ再確認が必要になる場合がある。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `unit start|pause|resume` refusal applies only while the engine routes the stage as a wave.",
+        "ja": "`unit start|pause|resume` の拒否は、エンジンがそのステージをウェーブとして扱う間に限られる。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The suggestion to check earlier cells appears only when it is applicable.",
+        "ja": "前方のセルを確認する提案は、該当する場合にのみ表示される。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The divider exemption is stated for an adjacent, blank-delimited `---`, `***` or `___`. Code examples before the assumption heading and follow-up answers remain covered by the receipt, so substantive edits still require confirmation.",
+        "ja": "区切り線の除外は、空行で区切られた隣接する `---`、`***`、`___` について述べられている。assumption 見出しより前のコード例とフォローアップ回答はレシートの対象のままで、実質的な編集には引き続き確認が求められる。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Review completion remains refused for a short review-findings row until the row is corrected.",
+        "ja": "セルが不足したレビュー指摘表の行がある間、その行が修正されるまでレビューの完了は引き続き拒否される。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Well-formed review-findings rows, including escaped pipes and explicit blank cells, retain their existing behavior.",
+        "ja": "エスケープされたパイプや明示的な空セルを含む正しい形式のレビュー指摘表の行は、従来の動作を維持する。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Apart from the possible one-time summary re-confirmation, no other migration is required.",
+        "ja": "一度だけ必要になる場合があるサマリーの再確認を除き、他に必要な移行作業はない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The fetched CHANGELOG lines state no security implications, so none can be determined.",
+        "ja": "取得した CHANGELOG の行にはセキュリティ上の影響の記述がなく、判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The conditions under which the engine routes a stage as a wave cannot be determined from the fetched CHANGELOG lines.",
+        "ja": "エンジンがどのような条件でステージをウェーブとして扱うかは、取得した CHANGELOG の行からは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "How the described behavior is implemented in code cannot be confirmed from the CHANGELOG alone.",
+        "ja": "上記の動作がコード上でどう実装されているかは、CHANGELOG のみでは確認できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "8c1f39c54f48eedd09ff9494c3f8c24bfccfc3c9d75404757cb17a215dd570b2",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-release-v2.8.2",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [
+        "after",
+        "before",
+        "require"
+      ],
+      "excerpt": "no longer causes `SUMMARY_CONTENT_STALE` during stage completion",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "6235d7b89f947d9c90b0421519a0d4c8511b59cfdbfccc1419cf75c7edbd0b3b",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "f05320ae34f1c45745296c80b208727716e223dd6dbf9727fff177088a345870",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [],
+      "excerpt": "directs callers to `unit complete --wave`",
+      "file_line": 14,
+      "line_end": 14,
+      "line_start": 14,
+      "locator": "CHANGELOG.md:section-line-10",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "1e9879cbbfa4e214f74681cd96f1c112d298f5ec15264b1e191d12183ea7db8a",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "a11f2191ab1d880566750fed306576f8f178b6c6cb1a3abfd9a6cd5004fcebb9",
+      "unit_ids": [
+        "u8"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L14"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [
+        "after",
+        "before",
+        "required",
+        "when"
+      ],
+      "line_end": 6,
+      "line_start": 6,
+      "locator": "CHANGELOG.md:L6-L6",
+      "note": "Release intro: fixes, upgrade commands, migration note",
+      "path": "CHANGELOG.md",
+      "range_sha256": "31b1d078957c79eb4a2b0303c022fb3e629dad9615e2cfa4495080047d290169",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L6"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [
+        "until",
+        "when"
+      ],
+      "line_end": 8,
+      "line_start": 8,
+      "locator": "CHANGELOG.md:L8-L8",
+      "note": "Short review-findings rows",
+      "path": "CHANGELOG.md",
+      "range_sha256": "d239b5350f143e10fdc467ebee819de74279bfcb4f67ecb2ca91cf38bfac8806",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L8"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Review-findings rows with surplus cells",
+      "path": "CHANGELOG.md",
+      "range_sha256": "48683fd57db4f8cdd0f26d63d2ee4d88259aa6fb483409ec6eda0590a4baccc5",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "Version reported",
+      "path": "CHANGELOG.md",
+      "range_sha256": "1e7e69c245816f57f5a4dc80194d8536c7eb85bb60965de0e6b9aeb6dc1f4864",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [
+        "after",
+        "before",
+        "require"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "Divider after Assumption Confirmation",
+      "path": "CHANGELOG.md",
+      "range_sha256": "f05320ae34f1c45745296c80b208727716e223dd6dbf9727fff177088a345870",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "Blank line between appended sections",
+      "path": "CHANGELOG.md",
+      "range_sha256": "688fc9646fdc2d02fa1b9f685264506db3e2c4a896e0a6ee3f8b15507fa4492c",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [],
+      "line_end": 14,
+      "line_start": 14,
+      "locator": "CHANGELOG.md:L14-L14",
+      "note": "Unit lifecycle refusal for wave stages",
+      "path": "CHANGELOG.md",
+      "range_sha256": "a11f2191ab1d880566750fed306576f8f178b6c6cb1a3abfd9a6cd5004fcebb9",
+      "ref_id": "r7",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u8"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L14"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 15,
+      "line_start": 15,
+      "locator": "CHANGELOG.md:L15-L15",
+      "note": "Construction iteration unit-major",
+      "path": "CHANGELOG.md",
+      "range_sha256": "b54f3ab5dd83e3680a2499ea75b69ff9cd189eb838c6aebc587e77ae96568fb1",
+      "ref_id": "r8",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "source_content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u9"
+      ],
+      "update_id": "aidlc-release-v2.8.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md#L15"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": {
+    "precision": "day",
+    "source": "github.published_at",
+    "value": "2026-09-11"
+  },
+  "related_categories": [],
+  "release_status": "stable",
+  "retrieved_at": "2026-12-11T01:57:56Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "6cce3caff947c0e5322c8df89021467b3725fae3e2b76501991b7956857037f8",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "a90cf39df851ec762dce4d80279f9623474d633fb9ebf2f346387c563776a265",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1",
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Appending `## Assumption Confirmation` behind a divider no longer raises `SUMMARY_CONTENT_STALE`. A receipt recorded before the fix may need one fresh confirmation, and no other migration is required.",
+            "ja": "区切り線付きで `## Assumption Confirmation` を追記しても `SUMMARY_CONTENT_STALE` が発生しなくなった。修正前に記録されたレシートは一度だけ再確認が必要になる場合があり、他の移行は不要である。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4",
+            "applicability-2",
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`unit start|pause|resume` is refused while the engine routes the stage as a wave. Callers on such stages use `unit complete --wave`.",
+            "ja": "エンジンがステージをウェーブとして扱う間は `unit start|pause|resume` が拒否される。そのようなステージの呼び出し側は `unit complete --wave` を使う。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-3",
+            "constraints-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Review-findings rows with too few or too many cells now report the expected columns or the extra count. Review completion remains refused for a short row until it is corrected.",
+            "ja": "レビュー指摘表でセルが少なすぎる行、多すぎる行は、期待される列順や超過数が報告されるようになった。セルが不足した行は、修正されるまでレビュー完了が引き続き拒否される。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "After `set-construction-iteration unit-major`, the remaining units can be completed through the serial lifecycle.",
+            "ja": "`set-construction-iteration unit-major` の後は、残りのユニットを直列のライフサイクルで完了できる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-1",
+            "specific-changes-7"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Upgrade with `aidlc update`. Afterwards `aidlc version` reports `2.8.2`.",
+            "ja": "アップグレードは `aidlc update` で行う。その後 `aidlc version` は `2.8.2` を報告する。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 8,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 8,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1985,
+        "first_line": 4,
+        "last_line": 15,
+        "lines": 9
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1985,
+        "first_line": 4,
+        "last_line": 16,
+        "nonblank_lines": 9
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "941d50b7e35c042efd8e0c1a52e1ffab7eb22e9c68a93e5c05471bfd263111c6",
+          "run_id": "dual-8f3e1b97f7a2-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "82d081ff7e5585a6d17c0f86d0cd70eb543dbc34a3e6a56c8484d01595e47c95",
+          "run_id": "dual-8f3e1b97f7a2-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "528c22583e2f3dfa8cf22413dbdd456369fe2c51ca620c7d8ebf692117926c23",
+          "run_id": "dual-8f3e1b97f7a2-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 13,
+        "A_ONLY": 2,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 3,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-8f3e1b97f7a2",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "6cce3caff947c0e5322c8df89021467b3725fae3e2b76501991b7956857037f8",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 8,
+            "numerator": 8
+          },
+          "analyzed_cited": 8,
+          "disposition_coverage": {
+            "denominator": 8,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 8
+          },
+          "high_priority": {
+            "cited": 4,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 4,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 105,
+          "quotes": 2,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 8,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 8,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 3,
+            "P3": 11,
+            "P4": 0,
+            "entries_before_grouping": 28,
+            "total": 16
+          },
+          "items": [
+            {
+              "codes": [
+                "NEW_FACT",
+                "FACT_HEDGED"
+              ],
+              "priority": "P1",
+              "ref": "specific-changes-2",
+              "text": "FACT that neither agent wrote: The final claim adds the cell count and the statement that the omitted column is not guessed. Both come from line 6, whi"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (after,before,require) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-1",
+              "text": "cited source line has condition words (after,before,require) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "CONDITION_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-3",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "hedging appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "Workflows that append an assumption confirmation to an already confirmed summary, and automation that drives unit state "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "If a summary confirmation is requested again after upgrading, a single fresh confirmation is likely sufficient."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "2fb078e1f2d38fcb4d13b346eb3ec518618cb2df4cd3c61d1690779a79732b1a",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 1,
+      "new_fact_count": 1,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.8.2",
+      "tag_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f"
+    },
+    "quality_flags": [
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[2]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[2]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before,require) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "how_to_use[4]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before,require) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "quick_summary[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "quick_summary[0]"
+      }
+    ],
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "8c1f39c54f48eedd09ff9494c3f8c24bfccfc3c9d75404757cb17a215dd570b2",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "2049cdc4e9753986fd45bf456e18adf650b2e1bc636de4cb825d5d1e602120f0",
+      "retrieved_at": "2026-12-11T01:37:35Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-release-meta",
+      "tag_commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.2"
+    },
+    {
+      "blob_sha": "f823d3525f2e30c66882531672020cce2a62072d",
+      "commit_sha": "355903d6dc8eb07d3c77180be5d40ed679d6a40f",
+      "content_sha256": "b84752b7c35d37dfb97c50a6250de92dad8f10ce793975b1ac7eae777c94bef7",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "492c77e102175a8942d264f17fcabdaf66cfc7b2413b6879eb9fcfde8d93c777",
+      "retrieved_at": "2026-12-11T01:37:35Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/355903d6dc8eb07d3c77180be5d40ed679d6a40f/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_release",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.2",
+  "summary": {
+    "en": "AI-DLC 2.8.2 is a fix release. An Assumption Confirmation section appended behind a divider no longer invalidates a confirmed summary, malformed review-findings rows get better diagnostics, and `unit start|pause|resume` is refused for a stage the engine routes as a wave. No migration is needed, though one summary re-confirmation may be requested.",
+    "ja": "AI-DLC 2.8.2 は不具合修正リリースである。区切り線付きで `## Assumption Confirmation` を追記しても確認済みサマリーが失効しなくなり、レビュー指摘表の不正な行の診断が改善され、エンジンがウェーブとして扱うステージでは `unit start|pause|resume` が拒否される。移行は不要だが、一度だけサマリーの再確認が必要になる場合がある。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.8.2 (stable)",
+    "ja": "AIDLC v2.8.2(安定版)"
+  },
+  "update_id": "aidlc-release-v2.8.2",
+  "updated_date": null,
+  "version": "v2.8.2"
+}

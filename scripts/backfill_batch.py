@@ -76,7 +76,9 @@ ROLE_DIR = {"A": "agent-A", "B": "agent-B", "INTEGRATION": "integration"}
 INGEST_PRODUCTS = ("run", "dual-final", "site-data", "ingest-summary.json", "dual-ingest-summary.json", "gate-result.json")
 VERBATIM_RE = re.compile(r"^VERBATIM_RUN_OVER_QUOTE_LIMIT: (\S+) (en|ja) repeats (\d+) consecutive")
 NOTES = ("v2.10.0 pilot result: NOT_REUSED. It was written under older instructions (before the verbatim, own-wording and ja/en rules), "
-         "so the version is analyzed again in its turn.",)
+         "so the version is analyzed again in its turn.",
+         "Metadata-only versions (v0.1.0 to v0.1.6) get no AI analysis: facts candidates from `metadata --record-state`, gate_check PASS, publishable false, human approval NOT_GRANTED.",
+         "v2.12.0 was finished in WP4 (one Integration revision); its evidence is under docs/evidence/phase-1/backfill-readiness/wp4-rev1.")
 
 
 class SystemInconsistency(Exception):
@@ -962,11 +964,30 @@ def build_progress(ctx, st, snapshot):
              "In flight (prepared, not finished): %s" % (", ".join(sorted(open_)) or "none"),
              "Next targets (required order): %s" % (", ".join(nxt) or "none"), "",
              "Resume: `python3 scripts/backfill_batch.py prepare` starts the next batch of at most %d versions; `integrate` and `finish` "
-             "continue the latest batch (add `--batch N` or `--version V` to choose). Completed versions are never prepared again." % MAX_BATCH, "",
+             "continue the latest batch (add `--batch N` or `--version V` to choose). Completed versions are never prepared again.%s"
+             % (MAX_BATCH, "" if open_pending(st) else " Every target is DONE: nothing is left to resume."), "",
              "Notes:"] + ["- %s" % n for n in NOTES] + [
              "- Credits are NOT_MEASURED unless the platform reports them. No candidate is published and HUMAN_APPROVED is never set.", "",
-             "| version | classification | tier | status | batch | reason |", "|---|---|---|---|---|---|"] + rows + instruction_section(ctx)
+             "| version | classification | tier | status | batch | reason |", "|---|---|---|---|---|---|"] + rows + history_section(ctx) + instruction_section(ctx)
     return "\n".join(lines) + "\n"
+
+
+def open_pending(st):
+    return any(i["status"] in ("PENDING", "IN_PROGRESS", "PREPARED", "FAILED") for i in st["items"].values())
+
+
+def history_section(ctx):
+    """Versions that were FAILED or needed an agent revision on the way (failure_history and agent_revisions of the batch manifests)."""
+    lines = []
+    for n in batch_numbers(ctx):
+        for v, e in sorted(load_manifest(ctx, n)["versions"].items()):
+            for h in e.get("failure_history") or []:
+                lines.append("- %s FAILED (batch %d): %s. Recovery: %s (status now %s)." % (
+                    v, n, (h.get("failure") or "?")[:200].replace("|", "/"), h.get("fixed") or h.get("reset_for") or "reset", e.get("status")))
+            if e.get("agent_revisions"):
+                lines.append("- %s agent revisions (validator feedback, in place): %s." % (
+                    v, ", ".join("%s r%d" % (r["role"], r["revision"]) for r in e["agent_revisions"])))
+    return ["", "## History of failed or revised versions", ""] + (lines or ["- none"])
 
 
 def instruction_section(ctx):
