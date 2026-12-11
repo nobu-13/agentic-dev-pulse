@@ -1,6 +1,7 @@
 """scripts/backfill_batch.py (WP6 batch helper). SYNTHETIC snapshot and a fake CLI: no network, no model, no real analysis."""
 import json
 import os
+import shutil
 import sys
 
 import pytest
@@ -80,6 +81,7 @@ class FakeCli:
                 d = os.path.join(root, BB.ROLE_DIR[role])
                 os.makedirs(os.path.join(d, "output"))
                 write_json(os.path.join(d, "WORKSPACE.json"), {"role": role, "updates": [uid], "files": {"INSTRUCTIONS.md": "x"}})
+                shutil.copyfile(self.ctx.instructions_path, os.path.join(d, "INSTRUCTIONS.md"))
             return BB.Result(0, "ws")
         if cmd == "agent-check":
             key = os.path.basename(arg("--workspace"))
@@ -138,6 +140,9 @@ def env(tmp_path):
     BF.init_state(str(wr / "backfill"), snap, NOW, h)
     ctx = BB.Ctx(str(wr), now=lambda: NOW, log=lambda m: None)
     ctx.progress_committed = str(tmp_path / "docs" / "PROGRESS.md")
+    ctx.instructions_path = str(tmp_path / "instructions.md")
+    with open(ctx.instructions_path, "w") as f:
+        f.write("instructions v1\n")
     cli = FakeCli(ctx, snap)
     ctx.cli = cli
     return ctx, cli, snap
@@ -554,4 +559,98 @@ def test_prepare_agent_revision_refuses_done_and_unfixable_failures(env):
         i["status"] = "DONE"
     BF.save_state(ctx.bf, st)
     assert run(ctx, "prepare-agent-revision", "--version", "v1.4.0", "--role", "A") == 1
+    assert item(ctx, "v1.4.0")["status"] == "DONE"
+
+
+def set_instructions(ctx, text):
+    with open(ctx.instructions_path, "w") as f:
+        f.write(text)
+    return BB.file_sha(ctx.instructions_path)
+
+
+def test_prepare_records_the_instruction_sha_per_role(env):
+    ctx, _, _ = env
+    sha = BB.file_sha(ctx.instructions_path)
+    assert run(ctx, "prepare") == 0
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert e["instructions"]["roles"] == {"A": sha, "B": sha}
+
+
+def test_prepare_rebuilds_stale_workspaces_without_output_and_never_touches_one_with_output(env):
+    ctx, cli, _ = env
+    old = BB.file_sha(ctx.instructions_path)
+    assert run(ctx, "prepare") == 0
+    ws_a = os.path.join(ctx.vdir("v1.3.0"), "workspace", "agent-A")
+    put_output(os.path.join(ctx.vdir("v1.3.0"), "workspace", "agent-B"), "aidlc-release-v1.3.0")  # an agent already wrote
+    new = set_instructions(ctx, "instructions v2\n")
+    calls = len(cli.calls)
+    assert run(ctx, "prepare", "--batch", "1") == 0
+    man = read_json(ctx.manifest_path(1))["versions"]
+    for v in ("v1.4.0", "v1.2.0"):
+        assert man[v]["instructions"]["roles"] == {"A": new, "B": new}
+        assert man[v]["instruction_rebuilds"][0]["from_sha256"] == [old, old] and man[v]["instruction_rebuilds"][0]["to_sha256"] == new
+        assert os.path.isdir(man[v]["instruction_rebuilds"][0]["kept_as"])
+        assert BB.file_sha(os.path.join(ctx.vdir(v), "workspace", "agent-A", "INSTRUCTIONS.md")) == new
+    # untouched: output exists in B, so both workspaces keep the old instructions
+    assert "instruction_rebuilds" not in man["v1.3.0"] and man["v1.3.0"]["instructions"]["roles"] == {"A": old, "B": old}
+    assert BB.file_sha(os.path.join(ws_a, "INSTRUCTIONS.md")) == old
+    assert os.path.isfile(os.path.join(ctx.vdir("v1.3.0"), "workspace", "agent-B", "output", "aidlc-release-v1.3.0.json"))
+    assert [c[0] for c in cli.calls[calls:]].count("dual-workspace") == 2
+    # prompts are rendered again; a further prepare changes nothing
+    assert os.path.isfile(man["v1.4.0"]["runs"][0]["prompt"])
+    n = len(cli.calls)
+    assert run(ctx, "prepare", "--batch", "1") == 0
+    assert "dual-workspace" not in [c[0] for c in cli.calls[n:]]
+
+
+def test_integrate_refuses_to_mix_instruction_versions_unless_accepted(env):
+    ctx, cli, _ = env
+    assert run(ctx, "prepare", "--version", "v1.4.0") == 0
+    uid = "aidlc-release-v1.4.0"
+    for r in ("agent-A", "agent-B"):
+        put_output(os.path.join(ctx.vdir("v1.4.0"), "workspace", r), uid)
+    old = BB.file_sha(ctx.instructions_path)
+    new = set_instructions(ctx, "instructions v2\n")
+    assert run(ctx, "integrate") == 1
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert e["status"] == "AGENTS_READY" and "differ" in e["note"] and "dual-workspace" not in cli.names()[-1:]
+    assert not os.path.isdir(os.path.join(ctx.vdir("v1.4.0"), "workspace", "integration"))
+    assert "dual-integration-prepare" not in cli.names()
+    assert run(ctx, "integrate", "--accept-instruction-mix") == 0
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    assert e["instructions"]["roles"]["INTEGRATION"] == new and e["instructions"]["roles"]["A"] == old
+    assert e["instructions"]["mix_accepted"]["roles"]
+
+
+def test_integrate_with_one_instruction_version_records_it(env):
+    ctx, _, _ = env
+    assert run(ctx, "prepare", "--version", "v1.4.0") == 0
+    for r in ("agent-A", "agent-B"):
+        put_output(os.path.join(ctx.vdir("v1.4.0"), "workspace", r), "aidlc-release-v1.4.0")
+    assert run(ctx, "integrate") == 0
+    e = read_json(ctx.manifest_path(1))["versions"]["v1.4.0"]
+    sha = BB.file_sha(ctx.instructions_path)
+    assert e["instructions"] == {"roles": {"A": sha, "B": sha, "INTEGRATION": sha}, "version_sha256": sha}
+
+
+def test_finish_refuses_a_mix_and_status_lists_the_shas(env):
+    ctx, _, _ = env
+    assert run(ctx, "prepare", "--version", "v1.4.0") == 0
+    uid = "aidlc-release-v1.4.0"
+    for r in ("agent-A", "agent-B"):
+        put_output(os.path.join(ctx.vdir("v1.4.0"), "workspace", r), uid)
+    assert run(ctx, "integrate") == 0
+    put_output(os.path.join(ctx.vdir("v1.4.0"), "workspace", "integration"), uid)
+    with open(os.path.join(ctx.vdir("v1.4.0"), "timings.json"), "w") as f:
+        json.dump({"A": 10, "B": 10, "INTEGRATION": 10}, f)
+    # the Integration workspace holds other instructions than A and B
+    with open(os.path.join(ctx.vdir("v1.4.0"), "workspace", "integration", "INSTRUCTIONS.md"), "w") as f:
+        f.write("other\n")
+    assert run(ctx, "finish") == 1
+    assert item(ctx, "v1.4.0")["status"] == "PREPARED"
+    assert run(ctx, "status") == 0
+    text = open(ctx.progress_committed, encoding="utf-8").read()
+    assert "## Instructions sha256 used per role" in text and "| v1.4.0 |" in text and "DIFFERS" in text
+    assert "| v2.12.0 | 43f0d17ef407 | 43f0d17ef407 | 43f0d17ef407 | INTEGRATION_REV1 `95de5d2281ba` | no |" in text
+    assert run(ctx, "finish", "--accept-instruction-mix") == 0
     assert item(ctx, "v1.4.0")["status"] == "DONE"

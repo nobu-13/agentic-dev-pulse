@@ -146,3 +146,32 @@ Result (VERIFIED, snapshot status COMPLETE: every page of Releases and Tags read
 The candidate set (34 = 24 + 10) and the analyzable and Metadata-only split (27 and 7) equal the previous pilot. Latest formal version v2.12.0 (a278ff752ef0). Dates exist only for versions with a Release; tag-only dates are UNKNOWN.
 
 Recorded: snapshot SHA-256 `4bb07d976a7f1cc4528866f8fbf90075d6294684a93aba0b76eac6341a4b283b`, fetched at `2026-12-11T00:18:42Z` (sandbox system clock, REPORTED as given). Minimal summary without source bodies: `docs/evidence/phase-1/backfill-readiness/inventory/inventory-summary.json` (counts, hash, timestamp, per-candidate version, class, commit, date, CHANGELOG state, analyzable flag).
+
+## 10. WP6: instruction revisions during the backfill and the same-instructions rule
+
+The human instruction requires every analysis to use the final instructions. `docs/ops/agentic-analysis-instructions.md` changed three times after the baseline `8fe8137` (`git log -p 8fe8137..HEAD -- docs/ops/agentic-analysis-instructions.md`, VERIFIED):
+
+| sha256 prefix | commit | diff summary |
+|---|---|---|
+| `665828375454` | `8fe8137` | baseline |
+| `43f0d17ef407` | `981d5f5` | Adds section M rules 10 to 13 (own-wording explanations and commit-pinned reference links, reference range is not semantic coverage, MINOR needs a concrete reason, ja/en agree in meaning) and a note that the new flags are non-blocking. |
+| `95de5d2281ba` | `5c47282` | Rule 9 only: tells the agent that `agent-check` prints `VERBATIM_RUN_OVER_QUOTE_LIMIT` warnings and to rewrite those claims until none remain. |
+| `e77c86c9da5e` | `d42393c` | Rule 5 of the agent rules only: scheme strings such as `http://` inside code spans count as URLs and are rejected, so describe a scheme in words. |
+
+Tooling. `scripts/backfill_batch.py` now records the instruction sha256 of every role workspace (A, B, Integration, revisions) in the batch manifest (`instructions.roles`, full sha256) and in `PROGRESS.md` (work copy and `docs/evidence/phase-1/backfill-readiness/backfill/PROGRESS.md`, 12 character prefixes). `prepare` rebuilds the A and B workspaces of a version when their instructions are stale, only if neither workspace has output, no run is registered and no revision request exists. The old root stays next to the new one as `workspace-stale-<sha12>`, the rebuild goes through `dual-workspace`, so `WORKSPACE.json` hashes and the workspace audit stay valid. A workspace that has output is never touched. `integrate` and `finish` refuse a version whose A, B and Integration workspaces hold different instructions, unless `--accept-instruction-mix` is given; the accepted mix is recorded in the manifest. Batch 2 (v2.11.2, v2.11.1, v2.11.0) had `95de5d2281ba` workspaces and no agent output, and was rebuilt with `e77c86c9da5e` before any agent ran.
+
+Recorded use per version (VERIFIED from the workspace files):
+
+| version | A | B | Integration | revision |
+|---|---|---|---|---|
+| v2.12.0 (WP4) | `43f0d17ef407` | `43f0d17ef407` | `43f0d17ef407` | Integration rev 1: `95de5d2281ba` |
+| v2.11.5 | `95de5d2281ba` | `95de5d2281ba` | `95de5d2281ba` | none |
+| v2.11.4 | `95de5d2281ba` | `95de5d2281ba` | `95de5d2281ba` | none |
+| v2.11.3 | `95de5d2281ba` | `95de5d2281ba` | `e77c86c9da5e` (workspace built after `d42393c`) | in progress |
+
+Do earlier DONE versions conform to the final instructions (INFERENCE)? Yes, with the limits below.
+
+- Section M rules 10 to 13 (the quality rules) exist from `43f0d17ef407` on, so all DONE versions were written under them. The two later edits add a hint about what `agent-check` prints (rule 9) and a hint about a URL rule that the validators already enforced (rule 5, `url_problems` in `dual-integration-prepare`). Neither changes what an analysis must contain.
+- Mechanical check (VERIFIED, run with the current `agent-check`, which includes the URL rule): the final outputs of v2.12.0 (Integration revision 1), v2.11.5 and v2.11.4 report `ok: true`, no errors, no `VERBATIM_RUN_OVER_QUOTE_LIMIT` warning, only the non-blocking `SEMANTIC_PARITY` warning. Their A and B outputs also have `ok: true` with no URL error. The A, B and first Integration outputs of v2.12.0 do carry verbatim warnings, but they were superseded by the revision, which is what the rev 1 run under `95de5d2281ba` fixed.
+- No DONE version is found non-conforming, so none needs re-analysis.
+- Limit: this shows conformity to the checkable rules. Whether an agent would have written something different after reading the added hints is not measurable (NOT_MEASURED). v2.11.3 mixes A and B (`95de5d2281ba`) with an Integration run under `e77c86c9da5e`. By the same argument the mix is harmless, but `finish` refuses it until the orchestrator passes `--accept-instruction-mix`, which records it, or the version is re-analyzed.

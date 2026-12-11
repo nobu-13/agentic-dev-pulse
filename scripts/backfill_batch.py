@@ -14,6 +14,11 @@ Subcommands (all idempotent; a repeated call continues where the last one stoppe
              validator-feedback revision of that agent output (REVISION_REQUEST.md with the errors only, a revision prompt) and the
              version goes back to PREPARED / AGENTS_READY (the FAILED reason stays in history). The next `integrate` re-collects and
              registers the revision with dual-register-run --revision. A DONE version is never reset.
+  Instructions: every workspace carries INSTRUCTIONS.md. The sha256 used by each role (A, B, Integration, revisions) is recorded in the
+             manifest (`instructions`) and in PROGRESS.md. `prepare` rebuilds the workspaces of a version whose instructions are stale when no
+             agent output exists yet (the old root is kept as workspace-stale-<sha12>); a workspace that has output is never touched.
+             `integrate` and `finish` refuse to mix instruction versions within one version unless --accept-instruction-mix is given
+             (the mix is then recorded in the manifest).
   status     backfill-status plus PROGRESS.md (work copy and committed copy)
   metadata   Metadata-only candidates without AI, with their gate check, for review (never published)
 
@@ -53,6 +58,17 @@ TRACKER_REPO = "nobu-13/agentic-dev-pulse"
 MAX_INPUT_CHARS = 40000
 TEMPLATE_DIR = os.path.join(ROOT, "docs", "evidence", "phase-1", "dual-agent-optimization", "prompts")
 PROGRESS_COMMITTED = os.path.join(ROOT, "docs", "evidence", "phase-1", "backfill-readiness", "backfill", "PROGRESS.md")
+INSTRUCTIONS_PATH = os.path.join(ROOT, "docs", "ops", "agentic-analysis-instructions.md")
+# Instruction revisions of docs/ops/agentic-analysis-instructions.md since 8fe8137 (sha256 prefix -> commit and meaning).
+INSTRUCTION_REVISIONS = (("665828375454", "8fe8137", "baseline"),
+                         ("43f0d17ef407", "981d5f5", "WP3 rules 10 to 13 (own wording, reference units, MINOR reason, ja/en parity)"),
+                         ("95de5d2281ba", "5c47282", "rule 9: agent-check VERBATIM_RUN_OVER_QUOTE_LIMIT warning hint"),
+                         ("e77c86c9da5e", "d42393c", "rule 5: scheme strings in code spans count as URLs (hint for an existing check)"))
+# v2.12.0 was finished in WP4 before the batch helper existed: shas read from the WP4 workspaces (A, B, Integration, revision 1).
+HISTORICAL_INSTRUCTIONS = {"v2.12.0": {"A": "43f0d17ef407d36040581f13724704f4f96fe6db41819436abdd5f716bb92788",
+                                       "B": "43f0d17ef407d36040581f13724704f4f96fe6db41819436abdd5f716bb92788",
+                                       "INTEGRATION": "43f0d17ef407d36040581f13724704f4f96fe6db41819436abdd5f716bb92788",
+                                       "INTEGRATION_REV1": "95de5d2281ba3647b650c26d8ca2d0fd2154ec7704039e426440fa0cbb562beb"}}
 ROLE_DIR = {"A": "agent-A", "B": "agent-B", "INTEGRATION": "integration"}
 INGEST_PRODUCTS = ("run", "dual-final", "site-data", "ingest-summary.json", "dual-ingest-summary.json", "gate-result.json")
 VERBATIM_RE = re.compile(r"^VERBATIM_RUN_OVER_QUOTE_LIMIT: (\S+) (en|ja) repeats (\d+) consecutive")
@@ -91,6 +107,7 @@ class Ctx:
         self.log = log or (lambda m: print(m))
         self.data_dir = os.path.join(self.wp6, "empty-data")  # never created: no published items are excluded
         self.progress_committed = PROGRESS_COMMITTED
+        self.instructions_path = INSTRUCTIONS_PATH
 
     def vdir(self, version):
         return os.path.join(self.wp6, BF._safe(version))
@@ -216,6 +233,94 @@ def dual_manifest(work):
     return read_json(os.path.join(work, "dual-run-manifest.json"))
 
 
+# ------------------------------------------------------------------------------------------------------ instructions
+def file_sha(path):
+    try:
+        with open(path, "rb") as f:
+            return sha256_bytes(f.read())
+    except OSError:
+        return None
+
+
+def has_output(ws):
+    od = os.path.join(ws, "output")
+    return os.path.isdir(od) and bool(os.listdir(od))
+
+
+def record_instruction(entry, key, ws):
+    """Record the sha256 of the INSTRUCTIONS.md that a role workspace holds (the file on disk is the truth; a revision has its own key)."""
+    sha = file_sha(os.path.join(ws, "INSTRUCTIONS.md"))
+    entry.setdefault("instructions", {}).setdefault("roles", {})[key] = sha
+    return sha
+
+
+def refresh_stale_workspaces(ctx, entry, version, root, work):
+    """Agent workspaces built with older instructions are rebuilt only if neither has output and no run is registered.
+    The old root is kept next to the new one. Returns True when a rebuild is needed (the caller builds the workspaces)."""
+    cur = file_sha(ctx.instructions_path)
+    dirs = [os.path.join(root, ROLE_DIR[r]) for r in ("A", "B")]
+    if not all(os.path.isdir(d) for d in dirs):
+        return False
+    shas = [file_sha(os.path.join(d, "INSTRUCTIONS.md")) for d in dirs]
+    if all(x == cur for x in shas):
+        return False
+    if any(has_output(d) or os.path.isfile(os.path.join(d, "REVISION_REQUEST.md")) for d in dirs) or any(
+            r["status"] != "PLANNED" for r in (dual_manifest(work)["runs"][x] for x in ("A", "B"))):
+        ctx.log("%s: stale instructions but an agent already has output or a run: workspace NOT touched" % version)
+        return False
+    old = shas[0] or "none"
+    dest = "%s-stale-%s" % (root, old[:12])
+    n = 1
+    while os.path.exists(dest):
+        n += 1
+        dest = "%s-stale-%s-%d" % (root, old[:12], n)
+    os.rename(root, dest)
+    entry.setdefault("instruction_rebuilds", []).append({"at": iso(ctx.now()), "from_sha256": shas, "to_sha256": cur, "kept_as": dest,
+                                                         "reason": "instructions changed before any agent output existed"})
+    entry.get("instructions", {}).get("roles", {}).pop("A", None)
+    entry.get("instructions", {}).get("roles", {}).pop("B", None)
+    ctx.log("%s: instructions %s -> %s: agent workspaces rebuilt (old root kept as %s)" % (version, old[:12], (cur or "none")[:12], os.path.basename(dest)))
+    return True
+
+
+def mix_problem(ctx, entry, version, current_ws_by_role):
+    """None, or a description when the roles of this version do not share one instruction sha. `current_ws_by_role` maps a role key
+    to the workspace path that will be used or is in use now (Integration may not exist yet: its sha is the one the repo file would give)."""
+    shas = {}
+    for key, ws in current_ws_by_role.items():
+        shas[key] = file_sha(os.path.join(ws, "INSTRUCTIONS.md")) if ws else file_sha(ctx.instructions_path)
+    if len(set(shas.values())) == 1 and None not in shas.values():
+        entry.setdefault("instructions", {})["version_sha256"] = next(iter(shas.values()))
+        return None
+    return ", ".join("%s=%s" % (k, (v or "missing")[:12]) for k, v in sorted(shas.items()))
+
+
+def accept_mix(ctx, entry, version, problem, a):
+    if (entry.get("instructions", {}).get("mix_accepted") or {}).get("roles") == problem:
+        return True  # accepted explicitly before, same mix
+    if not getattr(a, "accept_instruction_mix", False):
+        ctx.log("%s: INSTRUCTION_MIX refused (%s); same instructions for A, B and Integration are required. "
+                "Use --accept-instruction-mix to record the mix and go on" % (version, problem))
+        entry["note"] = "instruction versions differ within the version: " + problem
+        return False
+    entry.setdefault("instructions", {})["mix_accepted"] = {"at": iso(ctx.now()), "roles": problem}
+    ctx.log("%s: instruction mix accepted explicitly and recorded (%s)" % (version, problem))
+    return True
+
+
+def observe_instructions(entry):
+    """Fill the `instructions.roles` of a manifest entry from the workspaces on disk (read only). Existing values are kept."""
+    root = entry.get("workspace_root")
+    if not root:
+        return
+    for key, d in (("A", "agent-A"), ("B", "agent-B"), ("INTEGRATION", "integration")):
+        if os.path.isfile(os.path.join(root, d, "INSTRUCTIONS.md")):
+            record_instruction(entry, key, os.path.join(root, d))
+    for r in entry.get("revisions", []):
+        if os.path.isfile(os.path.join(r["ws"], "INSTRUCTIONS.md")):
+            record_instruction(entry, "INTEGRATION_REV%d" % r["revision"], r["ws"])
+
+
 # ------------------------------------------------------------------------------------------------------------- prepare
 def select_versions(ctx, st, snapshot, explicit, size):
     if size > MAX_BATCH or size < 1:
@@ -267,6 +372,8 @@ def prepare_version(ctx, man, version):
         if r.rc != 0:
             fail_version(ctx, man, version, "DUAL_PREPARE_FAILED: " + short(r))
             return False
+    if os.path.isfile(os.path.join(work, "dual-run-manifest.json")):
+        refresh_stale_workspaces(ctx, entry, version, root, work)
     if not os.path.isdir(os.path.join(root, ROLE_DIR["A"])):
         r = ctx.cli(["dual-workspace", "--out", work, "--root", root, "--stage", "agents"])
         if r.rc != 0:
@@ -278,6 +385,7 @@ def prepare_version(ctx, man, version):
         pp = os.path.join(vd, "prompts", "agent-%s.md" % role)
         write_text(pp, render("agent-prompt.tmpl", role=role, ws=ws, uid=uid, run_id=runs[role]["run_id"], version=version))
         run_entry(entry, role, ws, runs[role]["run_id"], pp)
+        record_instruction(entry, role, ws)
     entry.update(status="AGENTS_READY", fixed_commit=item["commit_sha"], work=work, workspace_root=root, tier=item["tier"])
     return True
 
@@ -375,7 +483,7 @@ def inactive(entry):
 
 
 # ----------------------------------------------------------------------------------------------------------- integrate
-def integrate_version(ctx, man, version):
+def integrate_version(ctx, man, version, a=None):
     entry = man["versions"][version]
     work, root, uid = entry["work"], entry["workspace_root"], entry["uid"]
     runs = dual_manifest(work)["runs"]
@@ -408,6 +516,11 @@ def integrate_version(ctx, man, version):
         if rev:
             entry.setdefault("agent_revisions", []).append(pending.pop(role))
             entry["agent_revision_pending"] = pending
+    iws0 = os.path.join(root, ROLE_DIR["INTEGRATION"])
+    problem = mix_problem(ctx, entry, version, {"A": os.path.join(root, ROLE_DIR["A"]), "B": os.path.join(root, ROLE_DIR["B"]),
+                                                "INTEGRATION": iws0 if os.path.isdir(iws0) else None})
+    if problem and not accept_mix(ctx, entry, version, problem, a):
+        return "INSTRUCTION_MIX"
     if not os.path.isfile(os.path.join(work, "integration-input", uid + ".json")):
         r = ctx.cli(["dual-integration-prepare", "--out", work])
         if r.rc != 0:
@@ -419,6 +532,7 @@ def integrate_version(ctx, man, version):
         if r.rc != 0:
             fail_version(ctx, man, version, "WORKSPACE_FAILED (integration): " + short(r))
             return "FAILED"
+    record_instruction(entry, "INTEGRATION", iws)
     rid = dual_manifest(work)["runs"]["INTEGRATION"]["run_id"]
     pp = os.path.join(ctx.vdir(version), "prompts", "integration.md")
     write_text(pp, render("integration.tmpl", version=version, ws=iws, uid=uid, run_id=rid))
@@ -440,7 +554,7 @@ def cmd_integrate(ctx, a):
             ctx.log("%s: status %s, run prepare first" % (v, e["status"]))
             worst = 1
             continue
-        res = integrate_version(ctx, man, v)
+        res = integrate_version(ctx, man, v, a)
         save_manifest(ctx, man)
         worst = worst or (0 if res == "READY" else 1)
     return worst
@@ -533,6 +647,7 @@ def prepare_revision(ctx, man, version, findings):
         wsj = read_json(os.path.join(ws, "WORKSPACE.json"))
         wsj["files"]["REVISION_REQUEST.md"] = write_text(os.path.join(ws, "REVISION_REQUEST.md"), revision_request(findings, k))
         write_json(os.path.join(ws, "WORKSPACE.json"), wsj)
+    record_instruction(entry, "INTEGRATION_REV%d" % k, ws)
     rid = dual_manifest(work)["runs"]["INTEGRATION"]["run_id"]
     pp = os.path.join(vd, "prompts", "integration-rev%d.md" % k)
     write_text(pp, revision_prompt(render("integration.tmpl", version=version, ws=ws, uid=uid, run_id=rid), uid, version, k))
@@ -617,6 +732,7 @@ def prepare_agent_revision(ctx, man, version, role):
     pp = os.path.join(ctx.vdir(version), "prompts", "agent-%s-rev%d.md" % (role, k))
     write_text(pp, agent_revision_prompt(render("agent-prompt.tmpl", role=role, ws=ws, uid=uid, run_id=rid, version=version), uid, role, version, k))
     reason = "validator feedback: %d error(s) from agent-check, in-place revision of Agent %s" % (len(errors), role)
+    record_instruction(entry, "%s_REV%d" % (role, k), ws)
     entry.setdefault("agent_revision_pending", {})[role] = {"role": role, "revision": k, "prompt": pp, "ws": ws, "errors": len(errors), "reason": reason}
     run_entry(entry, role, ws, rid, pp)
     if not second:
@@ -644,7 +760,7 @@ def cmd_prepare_agent_revision(ctx, a):
     return 0 if ok else 1
 
 
-def finish_version(ctx, man, version, max_revisions, allow_no_timings):
+def finish_version(ctx, man, version, max_revisions, allow_no_timings, a=None):
     entry = man["versions"][version]
     uid = entry["uid"]
     work = entry.get("current_work", entry["work"])
@@ -654,6 +770,13 @@ def finish_version(ctx, man, version, max_revisions, allow_no_timings):
     if not os.path.isfile(os.path.join(ws, "output", uid + ".json")):
         ctx.log("%s: WAITING for the Integration output" % version)
         return "WAITING"
+    base = entry["workspace_root"]
+    roles = {"A": os.path.join(base, ROLE_DIR["A"]), "B": os.path.join(base, ROLE_DIR["B"]), "INTEGRATION": os.path.join(base, ROLE_DIR["INTEGRATION"])}
+    if ws != roles["INTEGRATION"]:
+        roles["INTEGRATION_REV%d" % rev["revision"]] = ws
+    problem = mix_problem(ctx, entry, version, roles)
+    if problem and not accept_mix(ctx, entry, version, problem, a):
+        return "INSTRUCTION_MIX"
     secs, credits = agent_seconds(ctx, version)
     if secs is None and not allow_no_timings:
         ctx.log("%s: WAITING for %s (write the agents' reported seconds first, or pass --allow-no-timings)" % (version, os.path.join(ctx.vdir(version), "timings.json")))
@@ -698,6 +821,10 @@ def finish_version(ctx, man, version, max_revisions, allow_no_timings):
             ctx.log("%s: %d verbatim findings remain after %d revision(s): decision needed (not completed)" % (version, len(findings), max_revisions))
             entry["note"] = "verbatim findings remain after the revision limit"
             return "NEEDS_DECISION"
+        roles["INTEGRATION_NEXT_REVISION"] = None  # the revision workspace is built from the repo file
+        problem = mix_problem(ctx, entry, version, roles)
+        if problem and not accept_mix(ctx, entry, version, problem, a):
+            return "INSTRUCTION_MIX"
         ctx.log("%s: %d verbatim findings: preparing revision %d instead of completing" % (version, len(findings), len(entry.get("revisions", [])) + 1))
         return "REVISION_READY" if prepare_revision(ctx, man, version, findings) else "FAILED"
     r = ctx.cli(["deliver", "--package", PACKAGE, "--out", work, "--repo", ctx.repo_slug, "--expect-dual", "--local-enable"])
@@ -738,7 +865,7 @@ def cmd_finish(ctx, a):
             ctx.log("%s: status %s, run integrate first" % (v, e["status"]))
             worst = 1
             continue
-        res = finish_version(ctx, man, v, a.max_revisions, a.allow_no_timings)
+        res = finish_version(ctx, man, v, a.max_revisions, a.allow_no_timings, a)
         save_manifest(ctx, man)
         worst = worst or (0 if res == "DONE" else 1)
     return worst
@@ -770,12 +897,44 @@ def build_progress(ctx, st, snapshot):
              "continue the latest batch (add `--batch N` or `--version V` to choose). Completed versions are never prepared again." % MAX_BATCH, "",
              "Notes:"] + ["- %s" % n for n in NOTES] + [
              "- Credits are NOT_MEASURED unless the platform reports them. No candidate is published and HUMAN_APPROVED is never set.", "",
-             "| version | classification | tier | status | batch | reason |", "|---|---|---|---|---|---|"] + rows
+             "| version | classification | tier | status | batch | reason |", "|---|---|---|---|---|---|"] + rows + instruction_section(ctx)
     return "\n".join(lines) + "\n"
+
+
+def instruction_section(ctx):
+    cur = file_sha(ctx.instructions_path) or ""
+    per = {}
+    for n in batch_numbers(ctx):
+        for v, e in load_manifest(ctx, n)["versions"].items():
+            roles = (e.get("instructions") or {}).get("roles") or {}
+            if roles:
+                per[v] = (roles, (e.get("instructions") or {}).get("mix_accepted"))
+    for v, roles in HISTORICAL_INSTRUCTIONS.items():
+        per.setdefault(v, (roles, None))
+    lines = ["", "## Instructions sha256 used per role", "",
+             "Current docs/ops/agentic-analysis-instructions.md: `%s`. The manifest holds the full sha256 values. Revisions in `-` = none. "
+             "A role not run yet shows `-`. A version must use one sha for A, B and Integration; a revision of a role is listed after the role." % cur[:12], "",
+             "| version | A | B | Integration | revisions | mix |", "|---|---|---|---|---|---|"]
+    for v in sorted(per):
+        roles, mix = per[v]
+        g = lambda k: (roles.get(k) or "-")[:12]  # noqa: E731
+        revs = ", ".join("%s `%s`" % (k, roles[k][:12]) for k in sorted(roles) if "_REV" in k and roles[k]) or "-"
+        base = {roles.get(k) for k in ("A", "B", "INTEGRATION") if roles.get(k)}
+        lines.append("| %s | %s | %s | %s | %s | %s |" % (v, g("A"), g("B"), g("INTEGRATION"), revs,
+                                                         "ACCEPTED" if mix else ("DIFFERS" if len(base) > 1 else "no")))
+    lines += ["", "Instruction revisions since 8fe8137: " + "; ".join("`%s` = %s (%s)" % r for r in INSTRUCTION_REVISIONS) + "."]
+    return lines
 
 
 def cmd_status(ctx, a):
     st = check_system(ctx)
+    for n in batch_numbers(ctx):  # read only: roles' instruction shas of the workspaces on disk
+        man = load_manifest(ctx, n)
+        before = json.dumps(man, sort_keys=True)
+        for e in man["versions"].values():
+            observe_instructions(e)
+        if json.dumps(man, sort_keys=True) != before:
+            save_manifest(ctx, man)
     r = ctx.cli(["backfill-status", "--work-dir", ctx.bf])
     ctx.log(r.out.strip())
     text = build_progress(ctx, st, INV.load_snapshot(ctx.snapshot))
@@ -840,6 +999,9 @@ def parser():
                            help="record a stop condition seen by the orchestrator (agent failure, platform limit, credit shortage)")
         if name == "prepare":
             s.add_argument("--batch-size", type=int, default=MAX_BATCH)
+        if name in ("integrate", "finish"):
+            s.add_argument("--accept-instruction-mix", action="store_true",
+                           help="go on although A, B and Integration of a version hold different INSTRUCTIONS.md; the mix is recorded")
         if name == "finish":
             s.add_argument("--max-revisions", type=int, default=1)
             s.add_argument("--allow-no-timings", action="store_true")
