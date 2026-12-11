@@ -14,6 +14,12 @@ Status: DRAFT for human review. Agentic Dev Pulse is an unofficial tracker. It i
 - Do not paste secrets, credentials or copied source text.
 - Comments are the opinions of their authors. Maintainers may hide or delete comments that break this policy.
 
+## Privacy and analytics
+
+- The project runs no server or database and does not itself collect personal information. Third parties process some data: GitHub Pages (hosting logs), GitHub and giscus (Discussions, when enabled) and Google Analytics.
+- Google Analytics 4 is used only in the official publication build, only when a maintainer has set a measurement ID, and only after a visitor accepts it. Rejecting has no effect on use of the site. See the Privacy Notice on the site and `docs/ops/analytics.md`.
+- This is a description of the current setup, not a statement that any law is satisfied. A maintainer reviews the Privacy Notice before analytics is turned on.
+
 ## Corrections and deletion
 
 - Use the "Correction or deletion request" Issue template.
