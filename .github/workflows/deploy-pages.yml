@@ -41,6 +41,9 @@ jobs:
         run: PYTHONPATH=src python3 -m adp.cli publish-check
       - run: npm ci
       - run: npm run build
+        env:
+          # Public measurement ID of the GA4 web data stream (a Repository Variable, not a secret). Unset means analytics stays off.
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
       - run: npm test
         env:
           ADP_REQUIRE_PUBLISHED: ""

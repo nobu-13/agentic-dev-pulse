@@ -1,6 +1,19 @@
 // Strings of the dashboard pages (Overview, Latest Updates, Article Detail, Package Detail). {name} marks a count or value.
 export const enUi = {
   notAvailable: "Not available",
+  consent: {
+    label: "Analytics choice",
+    text: "May we use Google Analytics to count visits? It sets analytics cookies only if you accept. The site works the same either way.",
+    privacyLink: "Privacy Notice",
+    accept: "Accept analytics",
+    reject: "Reject analytics",
+    settingsTitle: "Analytics settings",
+    settingsHelp: "You can change your choice at any time here. Withdrawing stops new measurement and removes the analytics cookies this browser allows the site to remove. It does not delete data that was already sent.",
+    statusLabel: "Current choice:",
+    granted: "Analytics accepted",
+    denied: "Analytics rejected",
+    unset: "Not chosen yet",
+  },
   overview: {
     title: "Overview",
     subtitle: "Updates to agentic development tools, with what each official source says.",
@@ -80,6 +93,19 @@ export type Ui = typeof enUi;
 
 export const jaUi: Ui = {
   notAvailable: "利用不可",
+  consent: {
+    label: "アクセス解析の選択",
+    text: "訪問数の把握に Google Analytics を使ってよろしいですか。同意した場合のみ、解析用の Cookie を設定します。どちらを選んでもサイトは同じように使えます。",
+    privacyLink: "プライバシーに関するお知らせ",
+    accept: "解析に同意する",
+    reject: "解析を拒否する",
+    settingsTitle: "アクセス解析の設定",
+    settingsHelp: "選択はここでいつでも変更できます。同意を撤回すると、新たな計測を止め、このブラウザで削除できる解析用 Cookie を削除します。すでに送信されたデータは削除されません。",
+    statusLabel: "現在の選択:",
+    granted: "解析に同意済み",
+    denied: "解析を拒否済み",
+    unset: "未選択",
+  },
   overview: {
     title: "概要",
     subtitle: "エージェント型開発ツールの更新と、各公式情報源の記載内容を一覧します。",

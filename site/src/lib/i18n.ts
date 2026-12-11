@@ -51,9 +51,15 @@ export interface Dict {
   };
   giscus: { title: string; disabled: string; key: string };
   about: { title: string; body: string[]; coverageNo: string; coverageYes: string; sources: string; sourcesBody: string; policy: string; policyBody: string[] };
-  privacy: { title: string; body: string[] };
+  privacy: {
+    title: string; body: string[];
+    thirdParty: PrivacySection; analyticsOff: PrivacySection; analytics: PrivacySection[]; contact: PrivacySection;
+    links: { intro: string; policy: string; partner: string; safeguarding: string; cookies: string; optout: string };
+  };
   corrections: { title: string; body: string[]; link: string; linkOff: string };
 }
+
+export interface PrivacySection { h: string; p: string[] }
 
 export const dict: Record<Lang, Dict> = {
   en: {
@@ -169,11 +175,64 @@ export const dict: Record<Lang, Dict> = {
     privacy: {
       title: "Privacy Notice",
       body: [
-        "This site is static. It has no accounts, no forms and no analytics, and it sets no cookies.",
-        "Pages do not request resources from other sites. Links to official sources open those sites, which have their own policies.",
-        "The comment area is disabled. If a maintainer enables it later, this notice will be updated first.",
-        "The hosting provider may keep ordinary access logs outside this project's control.",
+        "This site is a static site. It has no accounts and no forms. The project runs no server or database of its own and does not itself collect or store personal information about visitors.",
+        "That does not mean no data is processed when you visit. Third-party services that the site depends on process some data, as described below. This notice describes our current setup and is not a guarantee of compliance with any law.",
       ],
+      thirdParty: {
+        h: "Information processed by third parties",
+        p: [
+          "Hosting: the pages are served by GitHub Pages. GitHub may keep ordinary access logs, for example your IP address and the pages you request, under its own policies. The project does not control or see these logs.",
+          "Links: links to official sources and to GitHub open those sites, which have their own policies.",
+          "GitHub Discussions and giscus: the comment area on article pages is currently disabled and loads no giscus script. The article page only offers a link to GitHub Discussions, if one is configured. If a maintainer enables the giscus comment area later, it will load content from GitHub and giscus, comments will be posted with your GitHub account and are public, and this notice will be updated first. Do not post personal information in Discussions or issues.",
+        ],
+      },
+      analyticsOff: {
+        h: "Analytics",
+        p: [
+          "Analytics is not active on this version of the site. No Google Analytics script is loaded, no analytics cookies are set and no analytics data is sent. The site does not set any other cookies either.",
+        ],
+      },
+      analytics: [
+        {
+          h: "Analytics purpose and Google Analytics",
+          p: [
+            "The project wants to understand how many people reach and use the community: which languages, packages and articles are viewed, and whether links to official sources and to GitHub Discussions are used. The project uses Google Analytics 4, a service of Google, for this. It is used only if you accept it. The project does not use the data for advertising.",
+            "If you accept, the site loads the Google tag from Google and sends these items: the page address without any query string or fragment, the page title, the language of the page, the page type, the package and article identifier when the page has one, and for clicks on links to official sources or to GitHub Discussions, the host name of the target. Google also receives information that any browser request carries, such as your IP address and browser details. The site never sends text typed into the search box, names, email addresses or credentials. Google signals and ad personalization are turned off in the tag setup.",
+          ],
+        },
+        {
+          h: "Cookies and similar technologies",
+          p: [
+            "Before you choose, the site loads nothing from Google and sets no analytics cookies. If you accept, the Google tag sets the first-party cookies _ga (distinguishes users) and _ga_<container ID> (keeps session state). Google lists a default lifetime of 2 years for both. The site itself keeps your choice in this browser's local storage under the key adp-analytics-consent, and sets no cookie of its own.",
+          ],
+        },
+        {
+          h: "Data processing by Google",
+          p: [
+            "Google processes the data sent by the Google tag on behalf of the project, under Google's terms and policies. Processing may take place in other countries. Retention is set in the Google Analytics property by the maintainers. See the Google pages listed below for how Google handles this data.",
+          ],
+        },
+        {
+          h: "Your choices and withdrawing consent",
+          p: [
+            "Accepting and rejecting are equal choices, and the site works the same either way. You can change your choice at any time with the analytics settings control on this page. If you withdraw, the site stops new measurement and deletes the analytics cookies it is able to delete in this browser. Data that was already sent to Google is not deleted by withdrawing. You can also block or delete cookies in your browser settings, or install the Google Analytics opt-out browser add-on.",
+          ],
+        },
+      ],
+      contact: {
+        h: "Contact",
+        p: [
+          "For questions about this notice, or to ask for a correction or removal, open an issue in the project repository using one of its issue templates. Please do not include personal information in public issues.",
+        ],
+      },
+      links: {
+        intro: "Google pages (external):",
+        policy: "Google Privacy Policy",
+        partner: "How Google uses information from sites or apps that use its services",
+        safeguarding: "Safeguarding your data (Google Analytics)",
+        cookies: "Cookie usage on websites (Google Analytics 4)",
+        optout: "Google Analytics opt-out browser add-on",
+      },
     },
     corrections: {
       title: "Corrections and removal requests",
@@ -298,11 +357,64 @@ export const dict: Record<Lang, Dict> = {
     privacy: {
       title: "プライバシーに関するお知らせ",
       body: [
-        "このサイトは静的です。アカウント、フォーム、アクセス解析はなく、Cookie も設定しません。",
-        "ページは他のサイトのリソースを読み込みません。公式の情報源へのリンク先には、そのサイト独自の方針があります。",
-        "コメント欄は無効です。将来管理者が有効にする場合は、先にこのお知らせを更新します。",
-        "ホスティング事業者が通常のアクセスログを保持することがありますが、このプロジェクトでは制御できません。",
+        "このサイトは静的なサイトです。アカウントもフォームもありません。このプロジェクトは独自のサーバーやデータベースを運用しておらず、訪問者の個人情報を自らは収集も保存もしません。",
+        "ただし、訪問時にデータが一切処理されないという意味ではありません。サイトが依存する第三者のサービスが一部のデータを処理します。詳細は以下のとおりです。このお知らせは現在の構成の説明であり、特定の法令への適合を保証するものではありません。",
       ],
+      thirdParty: {
+        h: "第三者が処理する情報",
+        p: [
+          "ホスティング: ページは GitHub Pages から配信されます。GitHub は、IP アドレスや閲覧したページなどの通常のアクセスログを、GitHub 自身の方針に基づいて保持することがあります。プロジェクトはこのログを管理することも閲覧することもできません。",
+          "リンク: 公式の情報源や GitHub へのリンク先には、そのサイト独自の方針があります。",
+          "GitHub Discussions と giscus: 記事ページのコメント欄は現在無効で、giscus のスクリプトは読み込みません。記事ページには、設定されている場合に GitHub Discussions へのリンクを表示するだけです。将来、管理者が giscus のコメント欄を有効にする場合は、GitHub と giscus からコンテンツを読み込み、コメントはご自身の GitHub アカウントで公開投稿されます。その場合は先にこのお知らせを更新します。Discussions や issue に個人情報を書き込まないでください。",
+        ],
+      },
+      analyticsOff: {
+        h: "アクセス解析",
+        p: [
+          "このバージョンのサイトでは、アクセス解析は有効ではありません。Google Analytics のスクリプトは読み込まれず、解析用の Cookie も設定されず、解析データも送信されません。その他の Cookie も設定しません。",
+        ],
+      },
+      analytics: [
+        {
+          h: "解析の目的と Google Analytics",
+          p: [
+            "プロジェクトは、コミュニティがどれだけ訪問され利用されているかを把握したいと考えています。どの言語、パッケージ、記事が閲覧されているか、公式の情報源や GitHub Discussions へのリンクが使われているかを見るためです。このために Google 社のサービスである Google Analytics 4 を使います。ご同意いただいた場合にのみ使用します。取得したデータを広告には使いません。",
+            "同意すると、サイトは Google から Google タグを読み込み、次の項目を送信します。クエリ文字列とフラグメントを除いたページのアドレス、ページタイトル、ページの言語、ページの種類、ページに該当する場合はパッケージと記事の識別子、公式の情報源や GitHub Discussions へのリンクをクリックした場合はリンク先のホスト名です。ブラウザの通信に含まれる IP アドレスやブラウザ情報なども Google に届きます。検索ボックスに入力した文字列、氏名、メールアドレス、認証情報は送信しません。タグの設定では、Google シグナルと広告のパーソナライズを無効にしています。",
+          ],
+        },
+        {
+          h: "Cookie と類似の技術",
+          p: [
+            "選択する前は、サイトは Google からは何も読み込まず、解析用の Cookie も設定しません。同意した場合、Google タグがファーストパーティ Cookie の _ga (ユーザーの区別)と _ga_<コンテナ ID>(セッション状態の保持)を設定します。Google が示す既定の有効期間はどちらも 2 年です。サイト自身は、ご選択の内容をこのブラウザのローカルストレージの adp-analytics-consent というキーに保存し、独自の Cookie は設定しません。",
+          ],
+        },
+        {
+          h: "Google によるデータの処理",
+          p: [
+            "Google は、Google タグが送信したデータを、Google の規約と方針に従い、プロジェクトに代わって処理します。処理は他の国で行われることがあります。データの保持期間は、管理者が Google Analytics のプロパティで設定します。Google がこのデータをどう扱うかは、下に挙げる Google のページをご覧ください。",
+          ],
+        },
+        {
+          h: "選択と同意の撤回",
+          p: [
+            "同意と拒否は同じ重みの選択肢で、どちらを選んでもサイトは同じように使えます。選択は、このページのアクセス解析設定でいつでも変更できます。同意を撤回すると、サイトは新たな計測を止め、このブラウザで削除できる解析用 Cookie を削除します。すでに Google に送信されたデータは、撤回しても削除されません。ブラウザの設定で Cookie をブロックまたは削除することや、Google Analytics オプトアウト アドオンを導入することもできます。",
+          ],
+        },
+      ],
+      contact: {
+        h: "お問い合わせ",
+        p: [
+          "このお知らせに関するご質問や、訂正・削除のご依頼は、プロジェクトのリポジトリの issue テンプレートから issue を作成してください。公開の issue には個人情報を書かないでください。",
+        ],
+      },
+      links: {
+        intro: "Google のページ(外部サイト):",
+        policy: "Google プライバシー ポリシー",
+        partner: "Google のサービスを使用するサイトやアプリからの情報を Google が使用する方法",
+        safeguarding: "データの保護(Google Analytics)",
+        cookies: "ウェブサイトでの Cookie の使用(Google Analytics 4)",
+        optout: "Google Analytics オプトアウト アドオン",
+      },
     },
     corrections: {
       title: "訂正・削除の依頼",

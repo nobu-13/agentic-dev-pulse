@@ -32,6 +32,8 @@ export function build(name: string, opts: { data?: string; base: string; strict?
   delete env.ADP_REQUIRE_PUBLISHED;
   if (opts.requirePublished) env.ADP_REQUIRE_PUBLISHED = "1";
   delete env.ADP_PREVIEW_DEPLOY;
+  // A real measurement ID in the shell must never reach a test build. Tests pass a fake one through opts.env.
+  delete env.PUBLIC_GA_MEASUREMENT_ID;
   Object.assign(env, opts.env ?? {});
   const r = spawnSync(process.execPath, [path.join(SITE_ROOT, "node_modules/astro/astro.js"), "build"], {
     cwd: SITE_ROOT, env, encoding: "utf8",

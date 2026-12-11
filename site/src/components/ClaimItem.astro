@@ -45,7 +45,7 @@ const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evid
     )}
     {linked.length > 0 && (
       <p class="src-line">
-        {linked.map((e) => httpsUrl(e.url) ? <a class="src-link" href={e.url} rel="noopener noreferrer" title={e.locator}>{lineRange(e.url) || e.ref_id}<Icon name="external" size={13} /></a> : <span class="src-link" title={e.locator}>{e.ref_id}</span>)}
+        {linked.map((e) => httpsUrl(e.url) ? <a class="src-link" href={e.url} rel="noopener noreferrer" title={e.locator} data-adp-link-kind="source">{lineRange(e.url) || e.ref_id}<Icon name="external" size={13} /></a> : <span class="src-link" title={e.locator}>{e.ref_id}</span>)}
       </p>
     )}
     {c.evidence_refs.length > 0 && (
@@ -56,7 +56,7 @@ const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evid
           return e ? (
             <blockquote class="evidence">
               {e.excerpt ? <p><code>{e.excerpt}</code></p> : <p class="meta">{d.detail.refLink}</p>}
-              <footer>{d.detail.evidence} {e.ref_id}: {httpsUrl(e.url) ? <a class="locator" href={e.url} rel="noopener noreferrer">{e.locator}<Icon name="external" size={14} /></a> : <span class="locator">{e.locator}</span>}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</footer>
+              <footer>{d.detail.evidence} {e.ref_id}: {httpsUrl(e.url) ? <a class="locator" href={e.url} rel="noopener noreferrer" data-adp-link-kind="source">{e.locator}<Icon name="external" size={14} /></a> : <span class="locator">{e.locator}</span>}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</footer>
             </blockquote>
           ) : <p class="meta">{d.detail.evidence} {r}</p>;
         })}

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
+import { build as esbuild } from "esbuild";
 
 // Deployment settings come from the environment so GitHub Pages can use a repository sub-path.
 //   ADP_SITE_URL  origin, default http://localhost:4321
@@ -18,6 +19,30 @@ const previewRobots = {
     },
   },
 };
+// Google Analytics client script. Written next to the pages only for the official publication build with a valid
+// measurement ID (the same condition as lib/analytics.ts decideAnalytics, before the data checks, which refuse the build
+// itself when the data is not published). Every other build gets no analytics file at all.
+const analyticsAsset = {
+  name: "adp-analytics-asset",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const eligible =
+        /^G-[A-Z0-9]{6,12}$/.test((process.env.PUBLIC_GA_MEASUREMENT_ID || "").trim()) &&
+        process.env.ADP_REQUIRE_PUBLISHED === "1" &&
+        process.env.ADP_PREVIEW_DEPLOY !== "1";
+      if (!eligible) return;
+      await esbuild({
+        entryPoints: [fileURLToPath(new URL("./src/scripts/analytics-client.ts", import.meta.url))],
+        outfile: path.join(fileURLToPath(dir), "adp-analytics.js"),
+        bundle: true,
+        minify: true,
+        format: "iife",
+        target: "es2019",
+        legalComments: "none",
+      });
+    },
+  },
+};
 const base = process.env.ADP_BASE || "/";
 export default defineConfig({
   site: process.env.ADP_SITE_URL || "http://localhost:4321",
@@ -26,6 +51,6 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   build: { format: "directory" },
-  integrations: [previewRobots],
+  integrations: [previewRobots, analyticsAsset],
   devToolbar: { enabled: false },
 });

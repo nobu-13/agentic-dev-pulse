@@ -8,7 +8,9 @@ import PulseLogo from "../components/PulseLogo.astro";
 import Icon from "../components/Icon.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
-import { href } from "../lib/url";
+import { href, asset } from "../lib/url";
+import { pageTypeOf } from "../lib/analytics";
+import { siteAnalytics } from "../lib/analytics-site";
 import { isPreviewDeploy } from "../lib/preview";
 import { otherLang } from "../lib/paths";
 import { repository } from "../config/community";
@@ -62,6 +64,12 @@ const infoLinks: [string, string, string, "about" | "privacy" | "corrections"][]
 ];
 const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
 const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? "corrections" : current;
+
+// Google Analytics is on only for the official publication build with a valid measurement ID. See lib/analytics.ts.
+const analytics = siteAnalytics();
+const articleId = page.startsWith("updates/") && page !== "updates/" ? page.slice("updates/".length).replace(/\/$/, "") : "";
+const articleItem = articleId ? data.items.find((i) => i.update_id === articleId) : undefined;
+const consent = d.ui.consent;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -154,7 +162,7 @@ const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? 
               </details>
             </li>
             {communityUrl && (
-              <li><a class="nav-item" href={communityUrl} rel="noopener noreferrer" target="_blank" data-nav="community"><Icon name="community" /><span class="nav-label">{d.nav.community}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
+              <li><a class="nav-item" href={communityUrl} rel="noopener noreferrer" target="_blank" data-nav="community" data-adp-link-kind="discussions"><Icon name="community" /><span class="nav-label">{d.nav.community}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
             )}
             {githubUrl && (
               <li><a class="nav-item" href={githubUrl} rel="noopener noreferrer" target="_blank" data-nav="github"><Icon name="github" /><span class="nav-label">{d.nav.github}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
@@ -187,6 +195,18 @@ const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? 
     </footer>
       </div>
     </div>
+    {analytics.enabled && (
+      <>
+        <section id="adp-consent" class="consent-bar" hidden aria-label={consent.label} data-ga-id={analytics.id} data-lang={lang} data-page-type={pageTypeOf(page)} data-package={articleItem?.package ?? currentPackage} data-update-id={articleItem?.update_id ?? ""}>
+          <p>{consent.text} <a href={href(lang, "privacy/")}>{consent.privacyLink}</a></p>
+          <div class="consent-actions">
+            <button type="button" class="button button-quiet" data-adp-consent="denied">{consent.reject}</button>
+            <button type="button" class="button button-quiet" data-adp-consent="granted">{consent.accept}</button>
+          </div>
+        </section>
+        <script is:inline defer src={asset("adp-analytics.js")}></script>
+      </>
+    )}
     <script>
       const toggle = document.getElementById("menu-toggle") as HTMLButtonElement | null;
       const sidebar = document.getElementById("sidebar");
