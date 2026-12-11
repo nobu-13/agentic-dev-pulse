@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""FEAT-006 follow-up 2: two minimal wording edits of v2.11.4 that answer the second independent re-review (independent-re-review/review-v2.md, issues 1 and 2).
+Run from the repository root:  python3 <this file>
+
+Same method as review_fix.py.txt: only candidates of this task are written; each change is logged in change-log.json;
+analysis.output_sha256 and content_revision are recomputed with adp.analysis.analysis_digest; the Review Digest is recomputed with
+adp.publish_check.review_digest. Past evidence is not touched. Official CHANGELOG lines (v2.11.4 L137 and L141, v2.11.2 L50, v2.12.0 L28 and L121)
+were read from the local cache; no command described in a CHANGELOG was run. Not an analysis. Deterministic, no network, no model.
+Target forms: ("claim", claim_id) or ("qs", 1-based Quick Summary number).
+"""
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from adp import analysis as AN  # noqa: E402
+from adp.publish_check import review_digest  # noqa: E402
+
+CAND = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement", "candidates")
+EDITS = [
+    ("v2.11.4", ("claim", "how-to-use-11"), "REVIEW-V2-01",
+     "second re-review issue 1: REVIEW-01 replaced the whole claim with its second sentence; the first sentence (handle exit 2, use `--help` or `-h` only to read usage) is restored and the corrected second sentence is kept",
+     "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead.",
+     "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。"),
+    ("v2.11.4", ("claim", "applicability-2"), "REVIEW-V2-02",
+     "second re-review issue 2: the CHANGELOG wording of L137 is used (\"instead of switching it to Kiro CLI (V2)\")",
+     "A refresh keeps the Kiro harness a project has, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. On the copy channel, a Kiro project whose own tool is from 2.11.3 or earlier still reads `kiro` as Kiro CLI (V2): a refresh handed over by that tool with `--harness kiro` now exits 2 without a terminal instead of switching it to Kiro CLI (V2), and the refresh is done with `--harness kiro-ide`.",
+     "リフレッシュはプロジェクトが持つ Kiro ハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。copy チャネルでは、専用ツールが 2.11.3 以前の Kiro プロジェクトは `kiro` を引き続き Kiro CLI (V2) と読む。そのツールが `--harness kiro` で渡したリフレッシュは、端末がない場合、Kiro CLI (V2) に切り替えず終了コード 2 になるようになり、リフレッシュは `--harness kiro-ide` で行う。"),
+]
+
+
+def dump(o):
+    return json.dumps(o, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def apply_version(ver, edits):
+    p, lp = os.path.join(CAND, ver, "record.json"), os.path.join(CAND, ver, "change-log.json")
+    rec = json.load(open(p, encoding="utf-8"))
+    log = json.load(open(lp, encoding="utf-8"))
+    done = False
+    for _, (kind, key), fid, why, en, ja in edits:
+        if any(fid in c["finding_ids"] and (c["target"].startswith("claims.%s." % key) or c["target"].startswith("quick_summary[%s]" % key)) for c in log["changes"]):
+            continue
+        if kind == "claim":
+            obj, tgt = next(c for c in rec["claims"] if c["claim_id"] == key), "claims.%s.text.%%s" % key
+        else:
+            obj, tgt = rec["source_metadata"]["analysis"]["quick_summary"][key - 1], "quick_summary[%d].text.%%s" % key
+        for lang, val in (("en", en), ("ja", ja)):
+            if obj["text"][lang] == val:
+                raise ValueError("%s %s %s: edit changes nothing" % (ver, key, lang))
+            log["changes"].append({"target": tgt % lang, "before": obj["text"][lang], "after": val, "finding_ids": [fid], "reason": why})
+            obj["text"][lang] = val
+        done = True
+        cr = rec["source_metadata"]["content_revision"]
+        cr["finding_ids"] = sorted(set(cr["finding_ids"]) | {fid})
+    if not done:
+        return "already applied"
+    new_out = AN.analysis_digest(rec)
+    rec["source_metadata"]["analysis"]["output_sha256"] = new_out
+    cr = rec["source_metadata"]["content_revision"]
+    assert cr["is_new_analysis"] is False and cr["review_status"] == "REVIEW_REQUIRED"
+    cr["revised_output_sha256"] = new_out
+    cr["edits"] = len(log["changes"])
+    text = dump(rec)
+    open(p, "w", encoding="utf-8", newline="\n").write(text)
+    log["finding_ids"] = cr["finding_ids"]
+    log["revised"].update(output_sha256=new_out, review_digest=review_digest(rec), record_file_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    open(lp, "w", encoding="utf-8", newline="\n").write(dump(log))
+    return "edited, review digest %s" % review_digest(rec)
+
+
+def main():
+    for ver in sorted({e[0] for e in EDITS}):
+        print(ver, apply_version(ver, [e for e in EDITS if e[0] == ver]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
