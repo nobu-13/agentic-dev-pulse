@@ -15,7 +15,7 @@ Run on branch `feat/phase1-autonomous-mvp` after the WP7 commit `69fed37` (revie
 | Quality Gate tests (incl. WP3 analysis-quality checks) | `pytest -q tests/adp/test_adp_gate.py tests/adp/test_adp_analysis_quality_wp3.py` | 72 passed |
 | Publication Gate tests | `pytest -q tests/adp/test_adp_publish_check.py` | 37 passed |
 | Past evidence immutability tests | `pytest -q tests/adp/test_adp_technical_evidence_audit.py tests/adp/test_adp_pre_acceptance.py` | 63 passed |
-| Whitespace | `git diff --check` | clean (exit 0) |
+| Whitespace | `git diff --check` and `git diff --check 8fe8137 HEAD` (whole branch range against the start commit) | clean (no output, exit 0) |
 
 ## Evidence verification
 

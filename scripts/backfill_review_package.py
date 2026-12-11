@@ -43,6 +43,19 @@ def vkey(v):
     return tuple(int(x) for x in v[1:].split("."))
 
 
+def clip(s, n=600):
+    """Cut at a word boundary and mark the cut with an ellipsis so the reviewer knows text is missing."""
+    if len(s) <= n:
+        return s
+    cut = s[:n].rsplit(" ", 1)[0] if " " in s[:n] else s[:n]
+    return cut.rstrip() + " [...]"
+
+
+def normalize(text):
+    """No trailing whitespace on any line and exactly one newline at EOF (git diff --check clean)."""
+    return "\n".join(l.rstrip() for l in text.split("\n")).rstrip("\n") + "\n"
+
+
 def clean(s):
     """Em dashes are not used in this repository's written content; evidence text never contains them, this is a guard."""
     return str(s).replace("\u2014", "-")
@@ -387,9 +400,9 @@ def render_analyzed(x, notes, tag_row):
         item("A/B %s `%s` (severity %s, %s)" % (c["classification"], c["comparison_id"], c.get("severity"), c["resolution"]["status"]),
              "%s [final claims: %s]" % (c["rationale"], ", ".join(c.get("final_claim_ids", [])) or "none"))
     for nf in integ.get("new_facts", []):
-        item("New fact added by Integration", json.dumps(nf, ensure_ascii=False)[:600])
+        item("New fact added by Integration", clip(json.dumps(nf, ensure_ascii=False)))
     for i in integ.get("ja_en_consistency", {}).get("issues", []):
-        item("ja/en issue reported by Integration", json.dumps(i, ensure_ascii=False)[:600])
+        item("ja/en issue reported by Integration", clip(json.dumps(i, ensure_ascii=False)))
     for i in integ.get("semantic_checklist", []):
         if i["answer"] != "YES":
             item("Semantic checklist %s answered %s" % (i["item_id"], i["answer"]), "check the meaning of this item against the claims" + (" (SC10 wording is ambiguous, see index)" if i["item_id"] == "SC10" else ""))
@@ -520,7 +533,7 @@ def build(out_dir):
         stats["review_items"] += 5
     rows.sort(key=lambda r: vkey(r["v"]))
     files["index.md"] = render_index(rows, inv, idx, stats)
-    return files
+    return {k: normalize(t) for k, t in files.items()}
 
 
 def render_index(rows, inv, idx, stats):
@@ -588,7 +601,7 @@ def write(out_dir, files):
     os.makedirs(out_dir, exist_ok=True)
     for name, text in files.items():
         with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+            f.write(normalize(text))
 
 
 def main():

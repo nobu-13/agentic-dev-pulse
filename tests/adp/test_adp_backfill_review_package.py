@@ -106,3 +106,15 @@ def test_residual_issues_and_deviations_are_check_points():
 def test_script_does_not_write_site_data():
     src = open(os.path.join(ROOT, "scripts", "backfill_review_package.py"), encoding="utf-8").read()
     assert 'open(' in src and "data/site-data" not in src.replace("`data/site-data/` is not touched", "")
+
+
+def test_generated_files_have_no_trailing_whitespace_or_extra_eof_blank_line():
+    """git diff --check must stay clean: no trailing whitespace, exactly one newline at EOF."""
+    for name, text in files().items():
+        assert text == BRP.normalize(text), name
+    for name in sorted(os.listdir(PKG)):
+        with open(os.path.join(PKG, name), encoding="utf-8", newline="") as f:
+            text = f.read()
+        assert text.endswith("\n") and not text.endswith("\n\n"), name
+        for i, line in enumerate(text.split("\n"), 1):
+            assert line == line.rstrip(), "%s:%d trailing whitespace" % (name, i)

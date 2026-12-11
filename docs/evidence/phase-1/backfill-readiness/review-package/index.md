@@ -108,4 +108,3 @@ Labels: VERIFIED (computed from committed files), REPORTED (stated by the agents
 2. In each analyzed entry: read section 5 and 6 against the CHANGELOG section, then walk section 9 (FACT to Evidence) opening each pinned URL, then sections 10 and 11, then tick the section 12 items.
 3. For Metadata-only entries: confirm the facts on GitHub and decide on facts-only display.
 4. Record the human decision outside this package. This package never sets approval; generated entries stay REVIEW_REQUIRED.
-
