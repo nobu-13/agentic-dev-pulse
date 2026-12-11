@@ -105,9 +105,14 @@ VERIFIED at Vitest level (`site/tests/analytics.test.ts`, 42 tests, no request t
 
 ### ORCHESTRATOR SECTION (to be filled after the full-diff review)
 
-- full-diff review: pending
-- Scope: independent semantic review of the whole diff of WP1 to WP7.
-- Reviewer, date, verdict, findings and their resolution: (orchestrator to fill)
+- Full-diff review: VERIFIED as done. Reviewer: a separate review agent, model UNKNOWN. Version v1, date 2026-12-11 (result file `.agents/tasks/task-final-publication-readiness/2026-12-11-151543-review.md`, task workspace outside the repository). Verdict: APPROVED with 5 non-blocking issues. Scope: the whole diff of WP1 to WP7 (`git diff ca8cf5e`).
+- Checks the reviewer ran: reproduced Python (1715 passed, 1 skipped), `npm run build`, `astro check` (0 errors) and Vitest (368 passed); confirmed a default build has no `adp-analytics.js` and no `gtag` or `googletagmanager` string in `dist`; reviewed the generator registry and strict path, `reader_source` and `TAG_ONLY_SOURCE_INVALID`, the consent-gated GA4 client, environment separation (layout, asset integration, workflow), EN and JA privacy text, test coverage, and scope (no `HUMAN_APPROVED` written, `data/` unchanged).
+- Non-blocking issues and handling:
+  1. Enhanced measurement depends on GA admin: FIXED in documents. `docs/ops/publication-runbook.md` step 7 now has a checked precondition (Outbound clicks and Site search OFF before setting the variable), with DebugView verification in step 13; `docs/ops/analytics.md` is consistent. The human setup itself remains a human step.
+  2. Duplicated enablement rule: FIXED by tests in `site/tests/analytics.test.ts` ("astro.config.mjs asset condition"). They pin the ID pattern and the two environment conditions in `astro.config.mjs` to those of `decideAnalytics`. This is a source-text check, not a shared function, so a different kind of drift is still possible (residual, low; the asset condition is the looser one, so drift yields an unused file, not a leak).
+  3. Bundle generator registry is report-only: FIXED in `docs/ops/generator-contracts.md` (stated that `BUNDLE_GENERATIONS` is checked by tests and `scripts/final_publication_verify.py`, not by `verify_bindings`).
+  4. Earlier review notes replaced in `results.json`: NOT changed (past evidence is immutable). Residual risk: the earlier v2.1.4 and v2.1.6 notes survive in git history only (see commit `053c35f`).
+  5. Browser verification pending: NOT_EXECUTED, human step. Before the first official deploy, run `site/tests/browser/viewports.playwright.mjs` and the manual analytics browser checks where Chromium is available.
 
 ## 19. Latest Human Review Package
 
@@ -125,6 +130,7 @@ VERIFIED (document exists, cross-linked; steps not executed): `docs/ops/publicat
 - No real artifact exists under the CURRENT Integration generator generation; the new path is covered by tests and a deterministic rebuild only.
 - The route from the 34 evidence candidates to approved `data/` records is manual and untested for these records (known gap in `publication-boundary.md`).
 - 13 safety items remain for human confirmation; the v2.1.4 clause "not for normal CI runs" is the author's inference, not CHANGELOG text.
+- Review issues 4 and 5: earlier v2.1.4 and v2.1.6 re-review notes survive in git history only; the Playwright viewport script and analytics browser checks must be run where Chromium exists before the first official deploy.
 - GA Enhanced measurement can send automatic events unless a human turns them off; GA4 usage numbers understate use because declined visitors send nothing; Privacy Notice legal adequacy is UNKNOWN.
 - GitHub Actions Node deprecation and Pages specifics are covered in earlier audit documents, not re-checked here.
 - The skip count changed from 2 to 1 against baseline (not investigated).
