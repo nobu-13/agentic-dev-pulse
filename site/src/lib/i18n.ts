@@ -61,7 +61,7 @@ export const dict: Record<Lang, Dict> = {
     tagline: "An unofficial tracker of updates to agentic development tools",
     nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections" },
     shell: {
-      subtitle: "Kiro / AI-DLC / AWS Dev Tools", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
+      subtitle: "Independent insights on agentic development", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
       unofficialPill: "Unofficial Project", unofficialText: "A personal, non-profit initiative for the developer community.",
       externalLink: "(opens in a new tab)", footerNav: "Site information",
       searchLabel: "Search updates", searchPlaceholder: "Search updates, analysis, or packages…", searchSubmit: "Search", searchOpen: "Open search", searchClose: "Close search",
@@ -190,7 +190,7 @@ export const dict: Record<Lang, Dict> = {
     tagline: "エージェント型開発ツールの更新を追う非公式トラッカー",
     nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
     shell: {
-      subtitle: "Kiro / AI-DLC / AWS 開発ツール", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
+      subtitle: "Agentic開発のための独立した技術情報", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
       unofficialPill: "非公式プロジェクト", unofficialText: "開発者コミュニティのための、個人による非営利の取り組みです。",
       externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
       searchLabel: "更新を検索", searchPlaceholder: "更新、分析、パッケージを検索…", searchSubmit: "検索", searchOpen: "検索を開く", searchClose: "検索を閉じる",
