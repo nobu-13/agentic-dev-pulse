@@ -1,0 +1,829 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In dist/claude/.claude/settings.json the pins are now global.anthropic.claude-fable-5[1m] (ANTHROPIC_DEFAULT_FABLE_MODEL), global.anthropic.claude-opus-4-8[1m] (ANTHROPIC_DEFAULT_OPUS_MODEL) and global.anthropic.claude-sonnet-4-6[1m] (ANTHROPIC_DEFAULT_SONNET_MODEL). They were bare model IDs before.",
+        "ja": "dist/claude/.claude/settings.json の固定値は、global.anthropic.claude-fable-5[1m](ANTHROPIC_DEFAULT_FABLE_MODEL)、global.anthropic.claude-opus-4-8[1m](ANTHROPIC_DEFAULT_OPUS_MODEL)、global.anthropic.claude-sonnet-4-6[1m](ANTHROPIC_DEFAULT_SONNET_MODEL)になりました。従来は[1m]なしのモデルIDでした。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The aim is to extend the 1M context window from the orchestrator to tier-selected subagents, so every use of the Fable, Opus and Sonnet aliases gets it. According to the CHANGELOG, before this change only the orchestrator ran at opus[1m]. Subagents picked through the agent roster's opus/sonnet overrides, or any sonnet/fable use that bypasses the opus[1m] alias, ran at 200K.",
+        "ja": "目的は、1Mコンテキストをオーケストレーターだけでなく階層指定のサブエージェントにも広げ、Fable・Opus・Sonnetのエイリアスを使うすべての箇所で使えるようにすることです。CHANGELOGによれば、変更前に opus[1m] で動いていたのはオーケストレーターだけでした。エージェント一覧の opus/sonnet 上書きで選ばれるサブエージェントや、opus[1m] エイリアスを通らない sonnet/fable の利用は200Kで動いていました。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e4",
+        "r1"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The changed ANTHROPIC_DEFAULT_*_MODEL values are Bedrock model ID pins. The CHANGELOG states that the 1M context window requires Bedrock model access for those models.",
+        "ja": "変更された ANTHROPIC_DEFAULT_*_MODEL の値は Bedrock のモデルID固定です。CHANGELOGは、1Mコンテキストにはそれらのモデルに対するBedrockのモデルアクセスが必要だと述べています。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says the 1M window needs Bedrock model access and that the pins now carry [1m]. What happens to an account without that access, and any cost or quota effect, is not stated, so the consequence is an inference.",
+      "claim_id": "aws-developer-impact-2",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Relevant only when models are invoked through Bedrock with the shipped pins or with own pins that carry [1m].",
+            "ja": "Bedrock経由で、同梱の固定値または[1m]を付けた自前の固定値を使ってモデルを呼び出す場合のみ関係します。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "Claude Code used through Amazon Bedrock with the pins from the shipped settings.json, or with own pins that carry [1m].",
+          "ja": "Amazon Bedrock経由でClaude Codeを使い、同梱の settings.json の固定値、または[1m]を付けた自前の固定値を使っている環境を想定します。"
+        },
+        "reasoning": {
+          "en": "With the suffix on the pins, tier-selected subagents also request the 1M variant. Since the CHANGELOG says that window requires model access, calls may fail in accounts without it.",
+          "ja": "固定値にサフィックスが付くと、階層指定のサブエージェントも1M版を要求します。CHANGELOGがそのウィンドウにはモデルアクセスが必要と述べているため、アクセスのないアカウントでは呼び出しが失敗する可能性があります。"
+        },
+        "unverified_items": [
+          {
+            "en": "The actual error behavior without model access was not checked, and no behavior was verified in an AWS environment.",
+            "ja": "モデルアクセス未設定時の実際のエラー動作は確認しておらず、AWS環境での動作も確認していません。"
+          },
+          {
+            "en": "Pricing, quotas and regional availability for the 1M window are not in the source and were not checked.",
+            "ja": "1Mコンテキストの料金、クォータ、リージョンでの提供状況はソースに記載がなく、確認していません。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "OPS_AUTOMATION",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For teams that use these pins through Bedrock, more subagent calls may run with the 1M window after the update, and calls may fail where access to those models is not set up. Checking model access and usage limits beforehand is worthwhile.",
+        "ja": "これらの固定値をBedrock経由で使うチームでは、更新後に1Mコンテキストで動くサブエージェントの呼び出しが増える可能性があり、モデルアクセスが未設定の環境では呼び出しが失敗する可能性があります。モデルアクセスと利用上限を事前に確認する価値があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "use-cases-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG section describes no separate use cases, so recommended use cases cannot be determined.",
+        "ja": "CHANGELOGの該当節は利用シーンを個別に述べていないため、推奨される利用シーンは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Option A: re-copy the dist/claude/.claude/ shell into your project.",
+        "ja": "方法A: dist/claude/.claude/ のシェルをプロジェクトに再コピーします。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Option B (instead of option A): in your own settings.json or settings.local.json, append [1m] to the values of ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL and ANTHROPIC_DEFAULT_FABLE_MODEL.",
+        "ja": "方法B(方法Aの代わり): 自前の settings.json または settings.local.json で、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_FABLE_MODEL の値の末尾に [1m] を追加します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "After either option, confirm that Bedrock model access is enabled for those models, since the CHANGELOG says the 1M window requires it.",
+        "ja": "どちらの方法でも、対象モデルのBedrockモデルアクセスが有効か確認します。CHANGELOGは1Mコンテキストにそれが必要だと述べています。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Affected are users whose subagents are selected by tier (opus/sonnet/fable). A project whose own settings.json or settings.local.json carries these pins must update them itself, using one of the two upgrade routes in the how_to_use items.",
+        "ja": "影響を受けるのは、tier(opus/sonnet/fable)で選ばれるサブエージェントを使う利用者です。自前の settings.json や settings.local.json にこれらの固定値を持つプロジェクトは、how_to_use にある2つのアップグレード手段のいずれかで自分で更新する必要があります。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG names re-copying the shell or editing the pins by hand as the two upgrade routes. It does not say what happens to a project that does neither, so this is a reading of that note.",
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A project that already holds a copy and does neither most likely keeps its old pins, so tier-selected subagents there would keep running at 200K.",
+        "ja": "すでにコピーを持ち、どちらも行わないプロジェクトでは、従来の固定値が残り、階層指定のサブエージェントは200Kで動き続けると考えられます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e4",
+        "e5",
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Only the Fable, Opus and Sonnet pins are affected. Haiku stays without the suffix because, per the CHANGELOG, Haiku 4.5 is a 200K model with no 1M variant, and ANTHROPIC_DEFAULT_HAIKU_MODEL is unchanged. The CHANGELOG states that the 1M window requires Bedrock model access for those models.",
+        "ja": "対象はFable、Opus、Sonnetの固定のみです。CHANGELOGによれば、Haiku 4.5 は 200K のモデルで 1M 版がないため、Haiku はサフィックスなしのままで、ANTHROPIC_DEFAULT_HAIKU_MODEL は変更されていません。CHANGELOGは、1Mコンテキストにはそれらのモデルに対するBedrockのモデルアクセスが必要だと述べています。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "According to the CHANGELOG, Claude Code strips the [1m] suffix before the model ID reaches Bedrock, and the suffix is idempotent with the existing opus[1m] orchestrator pin.",
+        "ja": "CHANGELOGによれば、[1m]サフィックスはモデルIDがBedrockに届く前にClaude Codeが取り除き、既存の opus[1m] オーケストレーター固定とも冪等です。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The sources checked contain no security-related statement, so security effects cannot be determined.",
+        "ja": "確認したソースにセキュリティ上の記載がないため、セキュリティ上の影響は判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Pricing, quotas, supported regions and the exact failure when model access is missing for the 1M window are not stated in the sources checked.",
+        "ja": "1Mコンテキストの料金、クォータ、対応リージョン、モデルアクセス未設定時の具体的な失敗内容は、確認したソースに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "This tag has no GitHub Release and no known publication date. The date in the CHANGELOG heading is not a publication date.",
+        "ja": "このタグにはGitHub Releaseがなく、公開日は不明です。CHANGELOG見出しの日付は公開日ではありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "760294163be35e4c99d1490c5e67e942f81b452dce974eb9ce97db9e13ae6bb9",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.5",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [
+        "Bedrock"
+      ],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [
+        "before",
+        "requires"
+      ],
+      "excerpt": "The 1M-context window requires Bedrock model access for those models.",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "3591009905ca68d53adf316c271f6ecb65bda67f425ffd77a208af4d3fb05b9b",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [],
+      "excerpt": "`ANTHROPIC_DEFAULT_HAIKU_MODEL` is unchanged.",
+      "file_line": 9,
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:section-line-4",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "2447a47cdc2b26bd0010788116ecf7a11432258f9e778c3c4c1656ee9e2999f9",
+      "ref_id": "e5",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [
+        "Bedrock"
+      ],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [
+        "before",
+        "requires"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Rationale, upgrade routes and Bedrock access requirement.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Exact new values of the settings.json pins.",
+      "path": "CHANGELOG.md",
+      "range_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L9"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T08:38:46Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "233d4b6a1bd817adef89c110223ab4ace08e8ee0beb34dd804c159e296630964",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "9b37b278b81123511ad67992294355db803cbe2f62433dc70806e0bf0281b967",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The Fable, Opus and Sonnet pins gain [1m], so tier-selected subagents also get the 1M window. Haiku is excluded.",
+            "ja": "Fable・Opus・Sonnetの固定に[1m]が付き、階層指定のサブエージェントも1Mコンテキストになります。Haikuは対象外です。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "applicability-1",
+            "how-to-use-1",
+            "how-to-use-2",
+            "how-to-use-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "If you hold your own copy, either re-copy the .claude shell or append [1m] to the three variables yourself. The CHANGELOG says the 1M window requires Bedrock model access.",
+            "ja": "自前のコピーを持つ場合は、.claudeシェルを再コピーするか、3つの変数に[1m]を自分で追記します。CHANGELOGは、1MにはBedrockのモデルアクセスが必要だと述べています。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "aws-developer-impact-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "More calls may run at 1M after updating, so checking model access and usage limits beforehand is useful.",
+            "ja": "更新後は1Mで動く呼び出しが増える可能性があり、モデルアクセスと利用上限を事前に確認するのが有益です。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 2,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 2,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1407,
+        "first_line": 5,
+        "last_line": 9,
+        "lines": 3
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1407,
+        "first_line": 5,
+        "last_line": 10,
+        "nonblank_lines": 3
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "76abb892579e69ffb3f397fc999c38e82f907f845748c298889c53a47393d60b",
+          "run_id": "dual-ac6b1f916c78-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "bab48d4ccaddc1b507bd5b6e6ba33c65bec6c78286c7ff397e52d8915beb1a46",
+          "run_id": "dual-ac6b1f916c78-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "68dbb78a66ba1cf97ae0f43638f7564cac303063208141fd39f758e38d1fd633",
+          "run_id": "dual-ac6b1f916c78-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 11,
+        "A_ONLY": 0,
+        "B_ONLY": 0,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 3,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-ac6b1f916c78",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "233d4b6a1bd817adef89c110223ab4ace08e8ee0beb34dd804c159e296630964",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "analyzed_cited": 2,
+          "disposition_coverage": {
+            "denominator": 2,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 2
+          },
+          "high_priority": {
+            "cited": 1,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 1,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 114,
+          "quotes": 2,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 2,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 2,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-5"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-7"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2', '3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-10"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 0,
+            "P3": 8,
+            "P4": 0,
+            "entries_before_grouping": 15,
+            "total": 12
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-5",
+              "text": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "classified AGREEMENT but code/number tokens ['2', '3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "3 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "For teams that use these pins through Bedrock, more subagent calls may run with the 1M window after the update, and call"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "The CHANGELOG section describes no separate use cases, so recommended use cases cannot be determined."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "A project that already holds a copy and does neither most likely keeps its old pins, so tier-selected subagents there wo"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "39aded6095a2e05792e33bcf223dbbcce9e4b48dfbd283a415f1ae4a648736e0",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.5",
+      "tag_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1"
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "3 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-07-01",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "760294163be35e4c99d1490c5e67e942f81b452dce974eb9ce97db9e13ae6bb9",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T08:29:56Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5"
+    },
+    {
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "3f09ab4c5c4964c2141c724b0dcd1f9b0e69b2303dacdb0b5f9c3cfc42e54dd3",
+      "retrieved_at": "2026-12-11T08:29:56Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5",
+  "summary": {
+    "en": "v2.1.5 is a tag only, with no GitHub Release. The shipped .claude/settings.json now adds the [1m] suffix to the Bedrock model ID pins for Fable, Opus and Sonnet, so tier-selected subagents also get the 1M context window. Haiku is unchanged. Projects with their own copy must re-copy the shell or append the suffix by hand.",
+    "ja": "v2.1.5はタグのみでGitHub Releaseはありません。同梱の.claude/settings.jsonで、Fable・Opus・SonnetのBedrockモデルID固定に[1m]サフィックスが付き、階層指定のサブエージェントでも1Mコンテキストを使えるようになります。Haikuは変更なしです。すでに自前のコピーを持つプロジェクトは、シェルの再コピーか手動での追記が必要です。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.1.5 (tag only)",
+    "ja": "AIDLC v2.1.5(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.1.5",
+  "updated_date": null,
+  "version": "v2.1.5"
+}
