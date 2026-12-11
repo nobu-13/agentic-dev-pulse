@@ -27,7 +27,7 @@ export interface Dict {
     title: string; lastVerified: string; filters: string; package: string; category: string; all: string;
     empty: string; withdrawn: string; noMatch: string; count: string; dataWarnings: string; generated: string;
   };
-  badge: { pendingReview: string; sample: string };
+  badge: { pendingReview: string; sample: string; tagOnly: string; metadataOnly: string };
   agentic: {
     state: Record<"ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED", string>;
     stateDetail: Record<"ANALYZED" | "INSUFFICIENT_SOURCES" | "TEMPLATE" | "NOT_ANALYZED", string>;
@@ -95,7 +95,7 @@ export const dict: Record<Lang, Dict> = {
       empty: "No updates are available yet.", withdrawn: "All previously published updates were withdrawn after review (see Corrections).", noMatch: "No updates match the selected filters.", count: "updates shown",
       dataWarnings: "Some entries were skipped because their data was invalid:", generated: "Data generated",
     },
-    badge: { pendingReview: "Pending human review", sample: "Sample" },
+    badge: { pendingReview: "Pending human review", sample: "Sample", tagOnly: "Tag-only (no GitHub Release)", metadataOnly: "Metadata only" },
     agentic: {
       state: { ANALYZED: "Analyzed by AI", INSUFFICIENT_SOURCES: "Not analyzed (sources too thin)", TEMPLATE: "Template only", NOT_ANALYZED: "Not analyzed" },
       stateDetail: {
@@ -224,7 +224,7 @@ export const dict: Record<Lang, Dict> = {
       empty: "まだ表示できる更新がありません。", withdrawn: "これまでに公開した更新はすべて、レビューのうえ取り下げました(訂正ページを参照)。", noMatch: "選択した条件に合う更新はありません。", count: "件を表示",
       dataWarnings: "データが不正なため、次の項目を除外しました:", generated: "データ生成時刻",
     },
-    badge: { pendingReview: "人間のレビュー待ち", sample: "サンプル" },
+    badge: { pendingReview: "人間のレビュー待ち", sample: "サンプル", tagOnly: "タグのみ(GitHub Release なし)", metadataOnly: "メタデータのみ" },
     agentic: {
       state: { ANALYZED: "AI 分析済み", INSUFFICIENT_SOURCES: "未分析(情報源が不足)", TEMPLATE: "テンプレートのみ", NOT_ANALYZED: "未分析" },
       stateDetail: {

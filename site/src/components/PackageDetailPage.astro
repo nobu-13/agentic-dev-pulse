@@ -256,7 +256,8 @@ const crumbs = [
             {versioned.slice(0, 6).map(({ item }) => (
               <li>
                 <a href={href(lang, `updates/${item.update_id}/`)}><span class="mono">{item.version}</span></a>
-                {item.published_date && <time datetime={item.published_date.value}>{item.published_date.value}</time>}
+                {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <time data-date-unknown>{d.detail.unknownDate}</time>}
+                <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state === "NOT_ANALYZED" ? item.state : undefined} recordKind={item.record_kind} releaseClassification={item.release_classification} />
               </li>
             ))}
           </ol>

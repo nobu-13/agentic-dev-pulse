@@ -1,4 +1,5 @@
 import type { Detail, IndexItem, SiteIndex } from "./types";
+import { RECORD_KINDS, RELEASE_CLASSES } from "./release";
 
 export const SCHEMA_VERSION = "adp-site-data/v1";
 const ORIGINS = ["REAL", "SYNTHETIC", "MIXED", "NONE"];
@@ -35,6 +36,8 @@ export function validateIndexItem(item: unknown, pos: number): string[] {
   errs.push(...localizedErrors(item.title, `${p}.title`));
   errs.push(...localizedErrors(item.summary, `${p}.summary`));
   errs.push(...dateErrors(item.published_date ?? null, `${p}.published_date`));
+  if (item.record_kind !== undefined && !RECORD_KINDS.includes(item.record_kind as string)) errs.push(`${p}.record_kind: invalid`);
+  if (item.release_classification !== undefined && !RELEASE_CLASSES.includes(item.release_classification as string)) errs.push(`${p}.release_classification: invalid`);
   if (isStr(item.update_id) && !/^[a-z0-9][a-z0-9._-]*$/.test(item.update_id)) {
     errs.push(`${p}.update_id: unsafe characters`);
   }

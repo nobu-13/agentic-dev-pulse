@@ -29,6 +29,10 @@ export interface IndexItem {
   analysis_origin: string | null;
   /** ANALYZED, INSUFFICIENT_SOURCES, TEMPLATE or NOT_ANALYZED. Older data omits it; the reader derives it. */
   analysis_state?: string;
+  /** METADATA_ONLY: a facts-only entry with no analysis content. Absent for analyzed records. */
+  record_kind?: string;
+  /** FORMAL_RELEASE, TAG_ONLY, PRERELEASE, DRAFT or UNKNOWN. Absent for older data. */
+  release_classification?: string;
   last_verified_at: string;
 }
 
@@ -147,6 +151,8 @@ export interface DetailLabels {
   data_origin: string;
   analysis: AnalysisLabel;
   preview_not_published: boolean;
+  record_kind?: string;
+  release_classification?: string;
 }
 
 export interface Detail {
