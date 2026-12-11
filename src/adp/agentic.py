@@ -196,6 +196,16 @@ def tag_only_classification(changelog_meta):
             "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date"}
 
 
+def status_line(c):
+    """The release-metadata line of the bundle (evidence e2). A formal Release or prerelease keeps `release_status=...; published=...`.
+    A tag has no GitHub Release: its `release_status=unknown` only says the tag is not classified as a formal release, and the line
+    states `github_release_exists=false` next to it so the two are never read as one conflicting signal ("a Release of unknown status")."""
+    if c.kind == "tag":
+        return ("github_release_exists=false (tag only, no GitHub Release); release_status=%s (not a formal release classification); "
+                "published=%s" % (c.release_status, c.published or "none, a tag has no Release date"))
+    return "release_status=%s; published=%s" % (c.release_status, c.published or "unknown")
+
+
 def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality, changelog_cand=None, synthetic=False,
                          max_input_chars=None, pin=None, supplements=None):
     """Structured input for the agent. Section text is kept only as quote-limited line excerpts (never the whole file).
@@ -219,7 +229,7 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
     ev = [{"ref_id": "e1", "locator": "github-%s-metadata:name" % kind, "source_id": c.source_id, "url": c.url, "excerpt": ver[:limit],
            "source_kind": skind, "retrieved_at": iso(now), "content_sha256": c.content_sha256},
           {"ref_id": "e2", "locator": "github-%s-metadata:status-and-date" % kind, "source_id": c.source_id, "url": c.url,
-           "excerpt": ("release_status=%s; published=%s" % (c.release_status, c.published or "unknown"))[:limit],
+           "excerpt": status_line(c)[:limit],
            "source_kind": skind, "retrieved_at": iso(now), "content_sha256": c.content_sha256}]
     found = _section(changelog_cand.text, c.version) if changelog_cand is not None else None
     sec_start, sec = found if found else (0, None)
@@ -283,6 +293,7 @@ def build_analysis_input(m, decision, reg, collection, now, package_cfg, quality
         "synthetic": bool(synthetic), "output_schema": "schemas/agentic-analysis.schema.json",
         "candidate": {"kind": c.kind, "version": c.version, "title": c.title, "published": c.published,
                       "release_status": c.release_status, "url": c.url, "canonical_key": c.canonical_key,
+                      **({"github_release_exists": False} if c.kind == "tag" else {}),
                       "content_sha256": c.content_sha256, "source_ids": list(m.source_ids)},
         "plan_decision": {k: decision[k] for k in ("decision", "previous_content_sha256") if k in decision},
         "provenance": {"repository": package_cfg.get("repository", pid), "tag": c.version, "tag_commit_sha": tag_sha,

@@ -585,6 +585,23 @@ def test_tag_only_bundle_is_pinned_and_classified_without_a_date(tmp_path):
     assert b["record_seed"]["source_type"] == "github_tag"
 
 
+def test_tag_only_bundle_status_line_says_no_github_release_and_does_not_conflict(tmp_path):
+    """The old line `release_status=unknown; published=unknown` read as a Release of unknown status next to github_release_exists=false."""
+    _, _, _, b = _prepare_tag(tmp_path)
+    e2 = next(e for e in b["evidence_candidates"] if e["ref_id"] == "e2")
+    assert e2["locator"] == "github-tag-metadata:status-and-date"
+    assert "github_release_exists=false" in e2["excerpt"] and "no GitHub Release" in e2["excerpt"]
+    assert "release_status=unknown" in e2["excerpt"] and "not a formal release classification" in e2["excerpt"]
+    assert not e2["excerpt"].startswith("release_status=unknown; published=unknown")
+    assert b["candidate"]["github_release_exists"] is False and b["release_classification"]["github_release_exists"] is False
+
+
+def test_formal_release_status_line_is_unchanged(tmp_path):
+    _, _, _, b = _prepare(tmp_path)
+    e2 = next(e for e in b["evidence_candidates"] if e["ref_id"] == "e2")
+    assert e2["excerpt"] == "release_status=stable; published=2026-12-01" and "github_release_exists" not in b["candidate"]
+
+
 def test_tag_only_classification_reaches_record_and_site_data(tmp_path):
     reg, out, uid, b = _prepare_tag(tmp_path)
     rec = AG.build_record_from_output(_out(b), b, NOW)
