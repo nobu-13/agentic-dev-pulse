@@ -329,3 +329,11 @@ def test_backfill_completion_requires_the_manifest_only_when_asked(tmp_path):
     d.mkdir()
     write_json(IM.manifest_path(str(d), f.uid), bm)
     assert not any(p.startswith("input manifest:") for p in BF._dual_result_problems(item, "v1.1.0", f.out, str(d)))
+
+
+def test_generator_fingerprint_scope_is_documented_and_not_overclaimed():
+    from adp import inventory as INV
+    assert "could alter a bundle changes the fingerprint" not in (IM.generator_info.__doc__ or "")
+    assert "not covered" in IM.GENERATOR_FINGERPRINT_SCOPE and "rebuild" in IM.GENERATOR_FINGERPRINT_SCOPE
+    assert "_GEN_FUNCS" in IM.generator_info.__doc__ and "authoritative" in IM.generator_info.__doc__
+    assert INV.section_facts not in IM._GEN_FUNCS  # a helper the bundle depends on is outside the fingerprint, as documented

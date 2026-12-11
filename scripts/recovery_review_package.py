@@ -199,6 +199,14 @@ def render_candidate(c):
         a("| Dual run id | `%s` |" % rec["source_metadata"]["dual_analysis"]["dual_run_id"])
         a("| Integration session ref | `%s` (REPORTED; a fresh sub-agent session on the same machine, not a Kiro Web session) |" % s["integration_session_ref"])
         a("| Models | A, B, Integration: UNKNOWN (not reported by the platform) |")
+        if route == "REUSE_AB_NEW_INTEGRATION":
+            pp = os.path.join(ROOT, s["evidence_dir"], "reuse-provenance.json")
+            pv = rj(pp)
+            a("| **Reuse provenance** | [%s](%s) (file sha256 `%s`). Agent A and Agent B were **not run in this recovery**: their outputs come from the earlier dual run `%s` "
+              "(session labels `%s` and `%s`), listed in [ab-outputs-index.json](../batches/ab-outputs-index.json). The run ids and session labels in `record.json` and "
+              "`dual-run-manifest.json` are those of that earlier run, and their `registered_at` is the reuse registration time. The process attestation covers only the new "
+              "Integration run. |" % (rel(pp), os.path.relpath(pp, DEFAULT_OUT).replace(os.sep, "/"), sha_file(pp), pv["original_dual_run"]["dual_run_id"],
+                                      pv["reused"]["A"]["original_session_ref"], pv["reused"]["B"]["original_session_ref"]))
     else:
         a("| Input manifest | none (Metadata-only record; no analysis input) |")
     a("")

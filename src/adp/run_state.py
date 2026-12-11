@@ -9,25 +9,30 @@ skip, resume or deliver an update is therefore kept in files that are committed 
     agent-B-output.json     Agent B output
     integration-output.json Integration output
     record.json             the update record built by dual-ingest (REVIEW_REQUIRED, never approved)
-    gate-result.json        Quality Gate result
+    gate-result.json        Quality Gate result of THIS update (checks of the update and of the run, verdict recomputed from them)
     review-digest.json      record content hash and Review Digest (adp.publish_check.review_digest) of record.json
     state.json              stage, candidate content hash, input hashes and the sha256 of every file above
 
 `content8` is the first 8 hex digits of the candidate content hash, so a changed source content opens a new directory and an old
 state is never overwritten. A stored artifact is never replaced by different bytes (ARTIFACT_CONFLICT).
 
+Writes are atomic per file (temp file, then rename) and state.json is written last. A crash in between leaves files that state.json does not list
+(UNLISTED_FILE) or a replaced manifest with the old hash (ARTIFACT_HASH_MISMATCH:manifest). decide() then stops that candidate (fail closed); running
+the same persist again completes the write, because a leftover is accepted only when it is byte-identical to the artifact being persisted.
+
 decide() compares the plan (which already compares the candidates with the published data and with open PRs and orphan branches)
 with this committed state and answers, per candidate, what the run does: skip, deliver without AI, resume at a role, or analyze.
 A run in which no candidate needs a role has the outcome NO_AI_ANALYSIS: no Agent A, Agent B or Integration run is started.
 It fails closed: a corrupt or stale state stops that candidate instead of re-analyzing it.
 """
+import json
 import os
 import re
 
 from . import dual as DU
 from . import input_manifest as IM
 from . import publish_check as PC
-from .util import canonical_json, iso, read_json, sha256_bytes, write_json
+from .util import canonical_json, iso, read_json, sha256_bytes
 
 SCHEMA = "adp-run-state/v1"
 DECISION_SCHEMA = "adp-run-decision/v1"
@@ -42,6 +47,7 @@ REQUIRED_FOR = {"PREPARED": ("manifest",), "AGENTS_DONE": ("manifest", "agent_a"
 STAGES = ("NONE", "PREPARED", "AGENTS_DONE", "INTEGRATION_DONE", "INGESTED")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,119}$")
+TMP_PREFIX = ".tmp-"
 PKG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
 
 
@@ -85,6 +91,12 @@ def next_actions(present):
     return []
 
 
+def _unlisted(directory, listed):
+    """Files in the item directory that state.json does not list (leftover temp files of an interrupted write are ignored)."""
+    ok = {STATE_FILE} | {ARTIFACTS[n] for n in listed if n in ARTIFACTS}
+    return sorted(n for n in os.listdir(directory) if n not in ok and not n.startswith(TMP_PREFIX))
+
+
 def read_state(directory):
     """(state dict or None, problems). Recomputes the sha256 of every listed file; a missing, changed or unlisted file is a problem."""
     p = os.path.join(directory, STATE_FILE)
@@ -109,6 +121,7 @@ def read_state(directory):
     present = set(st["artifacts"])
     if st.get("stage") != stage_of(present):
         probs.append("STATE_STAGE_MISMATCH")
+    probs += ["UNLISTED_FILE:%s" % n for n in _unlisted(directory, present)]
     return st, probs
 
 
@@ -130,6 +143,12 @@ def verify_item(directory):
         if m["identity"]["update_id"] != st["update_id"] or m["input_bundle_sha256"] != st.get("input_bundle_sha256"):
             probs.append("MANIFEST_IDENTITY_MISMATCH")
         bound = m.get("outputs") or {}
+        if "integration" in present:
+            # an Integration output exists, so the manifest must be bound to all outputs and to the current Integration input definition
+            if any(bound.get(k) is None for k in IM.OUTPUT_KEYS):
+                probs.append("MANIFEST_OUTPUTS_NOT_BOUND")
+            elif bound.get("integration_generator") != IM.integration_generator_info():
+                probs.append("INTEGRATION_GENERATOR_MISMATCH")
         for name, key in (("agent_a", "agent_a_output_sha256"), ("agent_b", "agent_b_output_sha256"), ("integration", "integration_output_sha256")):
             if name in present and bound.get(key) is not None and DU.output_sha256(read_json(path(name))) != bound[key]:
                 probs.append("OUTPUT_NOT_BOUND_TO_MANIFEST:%s" % name)
@@ -139,6 +158,8 @@ def verify_item(directory):
             probs.append("RECORD_IDENTITY_MISMATCH")
         if rec.get("review_status") != "REVIEW_REQUIRED" or "human_review" in rec:
             probs.append("RECORD_NOT_REVIEW_REQUIRED")
+        if "gate_result" in present:
+            probs += gate_problems(read_json(path("gate_result")), st["update_id"])
         if "review_digest" in present:
             dg = read_json(path("review_digest"))
             if dg.get("review_digest") != PC.review_digest(rec) or dg.get("record_content_sha256") != rec.get("content_sha256"):
@@ -146,13 +167,60 @@ def verify_item(directory):
     return probs
 
 
+def update_gate_result(gate, update_id):
+    """The Quality Gate result of one update from a run-level gate-result.json: the checks of this update and the run-level checks (no update_id),
+    with the verdict recomputed from them. A result that is already per update is kept when it names this update."""
+    if gate.get("update_id") is not None:
+        if gate["update_id"] != update_id:
+            raise RunStateError("GATE_RESULT_FOREIGN", "the gate result belongs to another update")
+        return gate
+    checks = [c for c in gate.get("checks") or [] if c.get("update_id") in (None, update_id)]
+    failed = [c for c in checks if c.get("result") == "FAILED"]
+    verdict = "BLOCK" if any(c.get("severity") == "BLOCK" for c in failed) else ("REVIEW" if failed else "PASS")
+    return {"schema": gate.get("schema"), "gate_version": gate.get("gate_version"), "update_id": update_id, "scope": "UPDATE_AND_RUN_LEVEL_CHECKS",
+            "run_verdict": gate.get("verdict"), "verdict": verdict, "checks": checks, "reason_codes": sorted({c["id"] for c in failed})}
+
+
+def gate_problems(gate, update_id):
+    """Problems of a stored gate result: it must belong to this update, its verdict must follow from its checks and must not be BLOCK."""
+    if not isinstance(gate, dict) or gate.get("update_id") != update_id:
+        return ["GATE_RESULT_NOT_FOR_UPDATE"]
+    try:
+        if update_gate_result({k: v for k, v in gate.items() if k != "update_id"}, update_id)["verdict"] != gate.get("verdict"):
+            return ["GATE_VERDICT_MISMATCH"]
+    except (KeyError, TypeError):
+        return ["GATE_RESULT_MALFORMED"]
+    return ["GATE_VERDICT_BLOCK"] if gate.get("verdict") == "BLOCK" else []
+
+
 def _manifest_replaceable(old_bytes, new_bytes):
     """A manifest stored before the Integration run (outputs not bound) may be replaced by the same manifest with the outputs bound:
     the input part (input_manifest_sha256) must be identical and the stored one must not be bound yet."""
-    import json
     old, new = json.loads(old_bytes), json.loads(new_bytes)
     unbound = any((old.get("outputs") or {}).get(k) is None for k in IM.OUTPUT_KEYS)
     return unbound and old.get("input_manifest_sha256") == new.get("input_manifest_sha256") and old.get("input_bundle_sha256") == new.get("input_bundle_sha256")
+
+
+def _write_atomic(path, data):
+    """Write to a temp file in the same directory and rename, so a reader never sees a half-written file."""
+    tmp = os.path.join(os.path.dirname(path), TMP_PREFIX + os.path.basename(path))
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def _leftover_of(problem, directory, contents):
+    """True when `problem` is the trace of an interrupted persist that the artifact now being persisted completes."""
+    kind, _, arg = problem.partition(":")
+    if kind == "UNLISTED_FILE":
+        names = [n for n, f in ARTIFACTS.items() if f == arg]
+    elif kind == "ARTIFACT_HASH_MISMATCH":
+        names = [arg]
+    else:
+        return False
+    return bool(names) and names[0] in contents and _sha_file(os.path.join(directory, ARTIFACTS[names[0]])) == sha256_bytes(contents[names[0]])
 
 
 def persist(state_root, package, update_id, candidate_content_sha256, files, now, dual_manifest=None):
@@ -165,12 +233,23 @@ def persist(state_root, package, update_id, candidate_content_sha256, files, now
             raise RunStateError("UNKNOWN_ARTIFACT", name)
     d = item_dir(state_root, package, update_id, candidate_content_sha256)
     old, probs = read_state(d)
-    if probs:
-        raise RunStateError("STATE_CORRUPT", ",".join(probs[:3]))
     contents = {}
     for name, src in files.items():
         with open(src, "rb") as f:
             contents[name] = f.read()
+    if "gate_result" in contents:
+        try:
+            gate = update_gate_result(json.loads(contents["gate_result"]), update_id)
+        except ValueError:
+            raise RunStateError("GATE_RESULT_MALFORMED")
+        if gate.get("verdict") == "BLOCK":
+            raise RunStateError("GATE_VERDICT_BLOCK")
+        contents["gate_result"] = (canonical_json(gate) + "\n").encode("utf-8")
+    # A crash between the artifact writes and state.json leaves new files that state.json does not list yet (or a replaced manifest with the
+    # old hash). Running the same persist again completes it: such a leftover is accepted only when it equals what is being persisted now.
+    probs = [p for p in probs if not _leftover_of(p, d, contents)]
+    if probs:
+        raise RunStateError("STATE_CORRUPT", ",".join(probs[:3]))
     manifest = None
     if "manifest" in contents or (old and "manifest" in old["artifacts"]):
         manifest = read_json(src_or(files, "manifest", d))
@@ -196,13 +275,12 @@ def persist(state_root, package, update_id, candidate_content_sha256, files, now
         if name in artifacts and artifacts[name] != h:
             with open(os.path.join(d, ARTIFACTS[name]), "rb") as f:
                 stored = f.read()
-            if not (name == "manifest" and _manifest_replaceable(stored, data)):
+            if not (stored == data or (name == "manifest" and _manifest_replaceable(stored, data))):
                 raise RunStateError("ARTIFACT_CONFLICT", name)
         artifacts[name] = h
     os.makedirs(d, exist_ok=True)
     for name, data in contents.items():
-        with open(os.path.join(d, ARTIFACTS[name]), "wb") as f:
-            f.write(data)
+        _write_atomic(os.path.join(d, ARTIFACTS[name]), data)
     st = {"schema_version": SCHEMA, "package": package, "update_id": update_id, "candidate_content_sha256": candidate_content_sha256,
           "input_bundle_sha256": manifest["input_bundle_sha256"] if manifest else (old or {}).get("input_bundle_sha256"),
           "input_manifest_sha256": manifest["input_manifest_sha256"] if manifest else (old or {}).get("input_manifest_sha256"),
@@ -214,7 +292,7 @@ def persist(state_root, package, update_id, candidate_content_sha256, files, now
         st["dual_run_id"] = dual_manifest["dual_run_id"]
         st["session_refs"] = {r: run.get("session_ref") for r, run in dual_manifest["runs"].items() if run.get("status") == "COMPLETED"}
     st["next_actions"] = next_actions(set(artifacts))
-    write_json(os.path.join(d, STATE_FILE), st)
+    _write_atomic(os.path.join(d, STATE_FILE), (json.dumps(st, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
     return st
 
 

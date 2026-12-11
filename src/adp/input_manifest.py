@@ -56,6 +56,10 @@ _GEN_FUNCS = (AG.build_analysis_input, AG.build_chunks, AG._units, AG._section, 
               AG.pinned_changelog_candidate, AG.input_sha256, util.canonical_json, util.normalize_text, util.iso)
 
 
+GENERATOR_FINGERPRINT_SCOPE = ("source text of the functions in _GEN_FUNCS and the listed constants only; helpers outside that list are not covered "
+                               "and formatting or comment edits inside a listed function change it; the rebuild hash check is authoritative")
+
+
 class ManifestError(ValueError):
     """Fail-closed refusal. `code` is a stable reason code, the message carries no CHANGELOG text."""
 
@@ -67,8 +71,10 @@ class ManifestError(ValueError):
 # ------------------------------------------------------------------------------------------------- generator identity
 
 def generator_info():
-    """Identity of the bundle generator. The fingerprint hashes the source text of every function that shapes the bundle plus the constants it
-    uses, so a change that could alter a bundle changes the fingerprint and old manifests are refused (never silently rebuilt differently)."""
+    """Identity of the bundle generator. The fingerprint hashes the source text of the functions in _GEN_FUNCS plus the constants it lists
+    (GENERATOR_FINGERPRINT_SCOPE). It is a change detector for those functions, not a proof that nothing else can alter a bundle: helpers
+    outside _GEN_FUNCS are not covered, and a comment or whitespace edit inside a listed function changes it and refuses every stored manifest.
+    The authoritative check is the rebuild: the bundle hash must be reproduced from the pinned commit and blob."""
     src = "\n".join(inspect.getsource(f) for f in _GEN_FUNCS)
     consts = {"INPUT_SCHEMA": AG.INPUT_SCHEMA, "PROMPT_VERSION": AG.PROMPT_VERSION, "MAX_CHUNK_CHARS": AG.MAX_CHUNK_CHARS,
               "MAX_INPUT_CHARS": AG.MAX_INPUT_CHARS, "MAX_CHUNKS": AG.MAX_CHUNKS, "MAX_INPUT_CHARS_CEILING": AG.MAX_INPUT_CHARS_CEILING,

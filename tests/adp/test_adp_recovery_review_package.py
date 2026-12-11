@@ -163,3 +163,52 @@ def test_session_loss_with_a_changed_official_source_is_refused(tmp_path):
     changed.text = f.text + "\n- extra line that the original did not have\n"
     with pytest.raises(IM.ManifestError):
         f.rebuild(m, changed.client())
+
+
+# ------------------------------------------------------------------------------------------------ reuse provenance
+
+_rspec = importlib.util.spec_from_file_location("recovery_reuse_provenance", os.path.join(ROOT, "scripts", "recovery_reuse_provenance.py"))
+RP = importlib.util.module_from_spec(_rspec)
+_rspec.loader.exec_module(RP)
+
+
+def test_every_reused_version_has_a_committed_reuse_provenance_equal_to_a_fresh_build():
+    files, overall = RP.build()
+    assert len(files) == 17
+    for v, d in files.items():
+        p = RP.path_of(overall, v)
+        with open(p, encoding="utf-8") as f:
+            assert f.read() == RP.render(d), "%s is stale: rerun scripts/recovery_reuse_provenance.py" % p
+        assert d["original_integration_reused"] is False and "NOT run in this recovery" in d["statement"]
+        assert d["ab_outputs_index"].endswith("batches/ab-outputs-index.json") and os.path.isfile(os.path.join(ROOT, d["ab_outputs_index"]))
+        for role in ("A", "B"):
+            r = d["reused"][role]
+            assert r["output_hash_equal_in_both_runs"] is True
+            assert RP.sha_file(os.path.join(ROOT, r["output_path"])) == r["output_file_sha256"]
+        assert os.path.isfile(os.path.join(ROOT, d["original_dual_run"]["manifest_path"]))
+        assert RP.sha_file(os.path.join(ROOT, d["original_dual_run"]["manifest_path"])) == d["original_dual_run"]["manifest_file_sha256"]
+
+
+def test_review_package_and_final_report_point_to_the_reuse_provenance(built):
+    files, _ = built
+    reuse = [c for c in P.load_candidates() if c["route"] == "REUSE_AB_NEW_INTEGRATION"]
+    assert len(reuse) == 17
+    for c in reuse:
+        text = files["%s.md" % c["version"]]
+        assert "reuse-provenance.json" in text and "not run in this recovery" in text
+    for c in P.load_candidates():
+        if c["route"] != "REUSE_AB_NEW_INTEGRATION":
+            assert "reuse-provenance.json" not in files["%s.md" % c["version"]]
+    with open(os.path.join(P.REC, "final-report.md"), encoding="utf-8") as f:
+        report = f.read()
+    assert "reuse-provenance.json" in report and "NOT run in this recovery" in report
+
+
+def test_reuse_provenance_does_not_alter_the_reused_outputs_or_the_recovery_records():
+    files, overall = RP.build()
+    for v, d in files.items():
+        ev = os.path.dirname(RP.path_of(overall, v))
+        nm = read_json(os.path.join(ev, "dual-run-manifest.json"))
+        uid = d["update_id"]
+        for role in ("A", "B"):
+            assert nm["runs"][role]["outputs"][uid]["output_sha256"] == d["reused"][role]["output_canonical_sha256"]

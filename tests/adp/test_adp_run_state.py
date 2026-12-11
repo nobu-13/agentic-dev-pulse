@@ -371,3 +371,112 @@ def test_prompt_names_real_commands_and_flags_and_registers_nothing():
         d = json.loads((root / "docs" / "ops" / "scheduled-tasks" / (pkg + ".json")).read_text(encoding="utf-8"))
         assert d["status"] == "NOT_REGISTERED" and d["enabled"] is False
         assert d["run_state"]["state_root"] == "evidence/runs" and d["run_state"]["no_ai_outcome"] == "NO_AI_ANALYSIS"
+
+
+# ------------------------------------------------------------------------------------------------ review fixes (binding, gate, unlisted files, crash)
+
+def _persist_manifest_variant(run, tmp_path, manifest, name="variant.json"):
+    p = str(tmp_path / name)
+    write_json(p, manifest)
+    files = files_upto(run, "agent_a", "agent_b", "integration", "record", "gate_result")
+    files["manifest"] = p
+    return RS.persist(run.root, PKG, run.uid, run.h, files, NOW)
+
+
+def test_unbound_manifest_is_not_accepted_for_an_ingested_item(run, tmp_path):
+    st = _persist_manifest_variant(run, tmp_path, run.make_manifest())  # the unbound manifest of PREPARED, never replaced by the bound one
+    d = RS.item_dir(run.root, PKG, run.uid, run.h)
+    assert st["stage"] == "INGESTED"
+    assert "MANIFEST_OUTPUTS_NOT_BOUND" in RS.verify_item(d)
+    with pytest.raises(RS.RunStateError) as ei:
+        RS.delivery_files(run.root, PKG, run.uid, run.h)
+    assert ei.value.code == "STATE_INCONSISTENT"
+    plan = plan_of(cand(run.uid, run.h))
+    assert RS.decide(plan, run.root)["items"][0]["action"] == "STOP_STATE_CORRUPT"
+
+
+def test_stale_integration_generator_is_not_deliver_only(run, tmp_path):
+    m = copy.deepcopy(run.man_bound)
+    m["outputs"]["integration_generator"] = {"schema": "x", "fingerprint_sha256": "0" * 64}
+    _persist_manifest_variant(run, tmp_path, IM.seal(m))
+    d = RS.item_dir(run.root, PKG, run.uid, run.h)
+    assert "INTEGRATION_GENERATOR_MISMATCH" in RS.verify_item(d)
+    assert RS.decide(plan_of(cand(run.uid, run.h)), run.root)["items"][0]["action"] == "STOP_STATE_CORRUPT"
+
+
+def _run_gate(uid, other_failed=True, own_failed=False, own_sev="REVIEW"):
+    checks = [{"id": "c.other", "severity": "BLOCK", "result": "FAILED" if other_failed else "PASSED", "update_id": "syn-other-x", "detail": ""},
+              {"id": "c.own", "severity": own_sev, "result": "FAILED" if own_failed else "PASSED", "update_id": uid, "detail": ""},
+              {"id": "c.run", "severity": "REVIEW", "result": "PASSED", "update_id": None, "detail": ""}]
+    return {"schema": "adp-gate-result/v2", "gate_version": "t", "verdict": "BLOCK", "checks": checks, "reason_codes": ["c.other"]}
+
+
+def test_gate_result_is_stored_per_update_not_run_wide(run, tmp_path):
+    write_json(os.path.join(run.out, "gate-result.json"), _run_gate(run.uid))
+    persist(run, "manifest", "agent_a", "agent_b", "integration", "record", "gate_result")
+    d = RS.item_dir(run.root, PKG, run.uid, run.h)
+    g = read_json(os.path.join(d, "gate-result.json"))
+    assert g["update_id"] == run.uid and g["verdict"] == "PASS" and g["run_verdict"] == "BLOCK"
+    assert {c["update_id"] for c in g["checks"]} == {run.uid, None}  # the other update's failure is not in this update's result
+    assert RS.verify_item(d) == []
+    # the stored gate must belong to this update and its verdict must follow from its checks (state.json re-sealed over the edit)
+    for edit, code in ((lambda x: x.update(update_id="syn-other-x"), "GATE_RESULT_NOT_FOR_UPDATE"), (lambda x: x.update(verdict="BLOCK"), "GATE_VERDICT_MISMATCH"),
+                       (lambda x: x.update(verdict="REVIEW"), "GATE_VERDICT_MISMATCH")):
+        x = copy.deepcopy(g)
+        edit(x)
+        write_json(os.path.join(d, "gate-result.json"), x)
+        stt = read_json(os.path.join(d, "state.json"))
+        stt["artifacts"]["gate_result"] = RS._sha_file(os.path.join(d, "gate-result.json"))
+        write_json(os.path.join(d, "state.json"), stt)
+        assert code in RS.verify_item(d)
+
+
+def test_gate_result_that_blocks_this_update_is_refused(run):
+    write_json(os.path.join(run.out, "gate-result.json"), _run_gate(run.uid, other_failed=False, own_failed=True, own_sev="BLOCK"))
+    with pytest.raises(RS.RunStateError) as ei:
+        persist(run, "manifest", "agent_a", "agent_b", "integration", "record", "gate_result")
+    assert ei.value.code == "GATE_VERDICT_BLOCK"
+
+
+def test_unlisted_file_is_a_problem_and_stops_the_candidate(run):
+    persist(run, "manifest", "agent_a")
+    d = RS.item_dir(run.root, PKG, run.uid, run.h)
+    assert RS.verify_item(d) == []
+    for name in ("record.json", "notes.txt"):  # a known artifact name that state.json does not list, and a foreign file
+        with open(os.path.join(d, name), "w") as f:
+            f.write("{}")
+        assert "UNLISTED_FILE:%s" % name in RS.verify_item(d)
+        assert RS.decide(plan_of(cand(run.uid, run.h)), run.root)["items"][0]["action"] == "STOP_STATE_CORRUPT"
+        os.remove(os.path.join(d, name))
+    assert RS.verify_item(d) == []
+
+
+def test_interrupted_persist_is_detected_and_completed_by_running_it_again(run, monkeypatch):
+    persist(run, "manifest", "agent_a")
+    real = RS._write_atomic
+
+    def crash_on_state(path, data):
+        if os.path.basename(path) == RS.STATE_FILE:
+            raise OSError("crash before state.json")
+        real(path, data)
+
+    monkeypatch.setattr(RS, "_write_atomic", crash_on_state)
+    with pytest.raises(OSError):
+        persist(run, "agent_b")
+    monkeypatch.setattr(RS, "_write_atomic", real)
+    d = RS.item_dir(run.root, PKG, run.uid, run.h)
+    assert RS.read_state(d)[1] == ["UNLISTED_FILE:agent-B-output.json"]  # fail closed, no silent acceptance
+    assert RS.decide(plan_of(cand(run.uid, run.h)), run.root)["items"][0]["action"] == "STOP_STATE_CORRUPT"
+    with pytest.raises(RS.RunStateError):  # a different file under the leftover name is NOT accepted
+        other = read_json(files_upto(run, "agent_a")["agent_a"])
+        other["x"] = 1
+        write_json(os.path.join(d, "agent-B-output.json"), other)
+        persist(run, "agent_b")
+    os.remove(os.path.join(d, "agent-B-output.json"))
+    monkeypatch.setattr(RS, "_write_atomic", crash_on_state)
+    with pytest.raises(OSError):
+        persist(run, "agent_b")
+    monkeypatch.setattr(RS, "_write_atomic", real)
+    assert persist(run, "agent_b")["stage"] == "AGENTS_DONE"  # the same persist again completes it
+    assert RS.verify_item(d) == []
+    assert not [n for n in os.listdir(d) if n.startswith(RS.TMP_PREFIX)]
