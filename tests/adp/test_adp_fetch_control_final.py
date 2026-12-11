@@ -196,3 +196,20 @@ def test_inventory_never_stores_release_body():
             return A.Response(404)
     snap = INV.build_snapshot(Fake(), NOW, "o/r")
     assert BODY not in json.dumps(snap) and snap["release_notes_body_used"] is False
+
+
+# ---------------------------------------------------------------- tracker-repo reads (remote state) are paced too
+def test_remote_state_page_reads_are_paced():
+    clk = Clock()
+    c = gh_client(clk, [page(["v1"], 2), page(["v2"])])
+    out = A.get_all_pages(c, TAGS)
+    assert [t["name"] for t in out] == ["v1", "v2"] and clk.slept == [1.0]
+
+
+def test_remote_state_single_reads_are_paced():
+    from adp import remote_state as RS
+    clk = Clock()
+    c = gh_client(clk, [page(["v1"]), page(["v2"])])
+    RS._get_json(c, TAGS, "a")
+    RS._get_json(c, TAGS, "b")
+    assert clk.slept == [1.0]

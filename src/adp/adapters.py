@@ -124,11 +124,22 @@ def _rate_remaining(headers):
         return None
 
 
+DEFAULT_MIN_INTERVAL_S = 1
+
+
+def pace_client(client, min_interval_s=DEFAULT_MIN_INTERVAL_S):
+    """Wait before the next request when the client can pace itself (GhApiClient). Synthetic test clients cannot and never wait."""
+    pace = getattr(client, "pace", None)
+    if callable(pace):
+        pace(min_interval_s)
+
+
 def get_all_pages(client, endpoint, max_pages=20):
     """Read-only helper for lists (used by remote state). Returns the concatenated JSON lists.
     Any failure or a hit page cap raises AdapterError: callers must never treat a truncated list as complete."""
     out, nxt, pages = [], endpoint + ("&" if "?" in endpoint else "?") + "per_page=100", 0
     while nxt:
+        pace_client(client)
         resp = client.get(nxt)
         if resp.status != 200:
             raise AdapterError("HTTP_ERROR" if resp.status not in (403, 429) else "ACCESS_RESTRICTED",
@@ -166,9 +177,7 @@ class EndpointGuard:
         if len(self.requests) >= self.max_requests:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXCEEDED")
         self.requests.append(_path_only(endpoint))
-        pace = getattr(self.client, "pace", None)  # production clients wait here; synthetic test clients have no pace() and do not wait
-        if callable(pace):
-            pace(self.min_interval_s)
+        pace_client(self.client, self.min_interval_s)  # production clients wait here; synthetic test clients have no pace() and do not wait
         resp = self.client.get(endpoint)
         if resp.status in (403, 429):
             raise AdapterError("ACCESS_RESTRICTED", "HTTP_%d" % resp.status, resp.status)

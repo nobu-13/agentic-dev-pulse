@@ -9,7 +9,7 @@ import binascii
 import json
 import re
 
-from .adapters import AdapterError, get_all_pages
+from .adapters import AdapterError, get_all_pages, pace_client
 
 BRANCH_PREFIX = "adp/"
 MAX_RECORD_BLOBS = 5000
@@ -40,6 +40,7 @@ def select_heads(versions_by_uid):
 
 def _get_json(client, endpoint, what):
     try:
+        pace_client(client)
         resp = client.get(endpoint)
     except AdapterError as e:
         raise RemoteStateError("REMOTE_STATE_READ_FAILED", "%s: %s" % (what, e))
