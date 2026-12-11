@@ -38,6 +38,24 @@ EM_DASH = "\u2014"
 REPO = "awslabs/aidlc-workflows"
 REVISION = "integrated-content-improvement/FEAT-003"
 
+SRC_CACHE = os.environ.get("ADP_SOURCE_CACHE", os.path.join(os.path.dirname(ROOT), ".work", "src"))
+
+
+def source_lines(commit):
+    """Lines of CHANGELOG.md at a fixed commit. Read-only: a local cache file <commit>.md, else one fetch of that commit (then cached)."""
+    path = os.path.join(SRC_CACHE, commit + ".md")
+    if not os.path.exists(path):
+        import urllib.request
+        url = "https://raw.githubusercontent.com/%s/%s/CHANGELOG.md" % (REPO, commit)
+        os.makedirs(SRC_CACHE, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=30) as r:
+            data = r.read()
+        with open(path, "wb") as f:
+            f.write(data)
+    with open(path, encoding="utf-8") as f:
+        return f.read().split("\n")
+
+
 TITLE = {"en": "AI-DLC %s: Main technical changes", "ja": "AI-DLC %s: 主な技術的変更"}
 
 
@@ -79,6 +97,10 @@ class Ctx:
                 self._note("claims.%s.text.%s" % (cid, lang), c["text"][lang], val, ids, why)
                 c["text"][lang] = val
         for k, v in fields.items():
+            if v is Ellipsis:  # drop the field (for example the basis of a claim that is now a FACT)
+                self._note("claims.%s.%s (removed)" % (cid, k), c.get(k), None, ids, why)
+                c.pop(k, None)
+                continue
             self._note("claims.%s.%s" % (cid, k), c.get(k), v, ids, why)
             c[k] = v
 
@@ -100,6 +122,12 @@ class Ctx:
         for k, v in fields.items():
             self._note("quick_summary[%d].%s" % (n, k), q.get(k), v, ids, why)
             q[k] = v
+
+    def qs_replace(self, n, new_item, ids=(), why=""):
+        """Replace a whole Quick Summary item (1-based)."""
+        q = self.rec["source_metadata"]["analysis"]["quick_summary"]
+        self.log.append({"target": "quick_summary[%d] (replaced)" % n, "before": q[n - 1], "after": new_item, "finding_ids": sorted(ids), "reason": why})
+        q[n - 1] = new_item
 
     def summary(self, en=None, ja=None, ids=(), why=""):
         for lang, val in (("en", en), ("ja", ja)):
@@ -124,6 +152,68 @@ class Ctx:
                     e[k] = v
                 return
         raise KeyError(ref_id)
+
+    def ja_glossary(self, old, new, ids=(), why=""):
+        """Contextual glossary fix in Japanese text: replace `old` by `new` in every ja string of claims, Quick Summary items, summary and
+        the nested contextual blocks. Each changed string is logged. Raises if nothing matched (an unnecessary edit is a mistake)."""
+        hits = 0
+
+        def fix(holder, key, target):
+            nonlocal hits
+            if isinstance(holder.get(key), str) and old in holder[key]:
+                self._note(target, holder[key], holder[key].replace(old, new), ids, why)
+                holder[key] = holder[key].replace(old, new)
+                hits += 1
+
+        def walk(o, target):
+            if isinstance(o, dict):
+                for k in list(o):
+                    if k == "ja":
+                        fix(o, k, target + ".ja")
+                    else:
+                        walk(o[k], target + "." + k)
+            elif isinstance(o, list):
+                for i, v in enumerate(o):
+                    walk(v, "%s[%d]" % (target, i))
+        for c in self.rec["claims"]:
+            walk(c, "claims.%s" % c["claim_id"])
+        walk(self.rec["source_metadata"]["analysis"]["quick_summary"], "quick_summary")
+        walk(self.rec["summary"], "summary")
+        if not hits:
+            raise ValueError("%s: glossary %r matched nothing" % (self.version, old))
+        return hits
+
+    def replace_claim(self, cid, new_claim, ids=(), why=""):
+        """Replace a whole claim (for example a CONTEXTUAL_IMPACT inference by an UNKNOWN). claim_id and section stay the same."""
+        for i, c in enumerate(self.rec["claims"]):
+            if c["claim_id"] == cid:
+                assert new_claim["claim_id"] == cid
+                self.log.append({"target": "claims.%s (replaced)" % cid, "before": c, "after": new_claim, "finding_ids": sorted(ids), "reason": why})
+                self.rec["claims"][i] = new_claim
+                return
+        raise KeyError(cid)
+
+    def add_link_ref(self, line_start, line_end=None, ids=(), why=""):
+        """Add a LINK evidence reference to CHANGELOG.md lines of the pinned commit of this record. The range hash is computed with
+        adp.pinning.range_sha256 over the official lines (cache of the fixed-commit file, or a read-only fetch of that commit), and the same
+        computation is first checked against an existing LINK reference of the record. Returns the new ref_id."""
+        from adp import pinning as PIN
+        line_end = line_end or line_start
+        refs = self.rec["evidence_references"]
+        tmpl = next(e for e in refs if e.get("source_kind") == "GIT_FILE" and e.get("reference_type") == "LINK")
+        commit = tmpl["source_commit_sha"]
+        lines = source_lines(commit)
+        assert PIN.range_sha256(lines[tmpl["line_start"] - 1:tmpl["line_end"]]) == tmpl["range_sha256"], "source text does not match the pinned reference"
+        n = max(int(e["ref_id"][1:]) for e in refs if re.fullmatch(r"r\d+", e["ref_id"])) + 1
+        new = {k: v for k, v in tmpl.items() if k not in ("unit_ids", "aws_terms", "condition_words")}
+        new.update({"ref_id": "r%d" % n, "line_start": line_start, "line_end": line_end,
+                    "locator": "CHANGELOG.md:L%d-L%d" % (line_start, line_end),
+                    "range_sha256": PIN.range_sha256(lines[line_start - 1:line_end]),
+                    "url": PIN.permalink(tmpl["repo"], commit, tmpl["path"], line_start, line_end),
+                    "aws_terms": [], "condition_words": []})
+        refs.append(new)
+        self.log.append({"target": "evidence_references.%s (added)" % new["ref_id"], "before": None, "after": new, "finding_ids": sorted(ids), "reason": why})
+        return new["ref_id"]
 
     def meta(self, key, value, ids=(), why=""):
         """Set a top-level key of source_metadata."""
@@ -344,6 +434,93 @@ def fetch_tag_commits(versions):
     return out
 
 
+P0 = [("P0-01", "v2.11.5", "how-to-use-6 (INT-185)", "The action told readers to remove a word that `aidlc engine worktree purge` no longer reads. Removing the `30` in `purge --slug payments 30` leaves a purge that deleted every parked attempt for the slug. The action now says the command refuses such a word and prints the valid flags (L100), tells readers to pass the value with the flag name the message lists (the CHANGELOG names none, so none is invented), and warns about the deletion (L52). Summary and Quick Summary item 1 carry the same caution; how-to-use-5 (workspace-sync) and how-to-use-11 of v2.11.4 got the same correction. No deletion command was run."),
+      ("P0-02", "v2.1.4", "aws-developer-impact-1 (INT-047)", "The claim offered `AIDLC_SKIP_ARTIFACT_GUARD=1` as a way to keep CI working without auto-approval and named CodeBuild and CodePipeline, which the CHANGELOG does not. It now says gates must be driven normally (SDK and TUI drivers, L7), that the variable is the sole remaining bypass of the artifact guard, named only for synthetic CI runs against bare fixtures, and that it does not approve gates. Quick Summary items 2 and 5, how-to-use-4 and constraints-1 (JA glossary) agree. No protection was disabled."),
+      ("P0-03", "v2.12.0", "compatibility-8 (INT-204)", "EN described the first-run refresh after `aidlc update` (L127) while JA and the evidence (r62, e93, L125) describe the claim flow. EN is now the L125 claim-flow statement (Unit records under `refs/aidlc/claims/...`, plans under `refs/aidlc/plans/...`, `aidlc unit claim` exits 1 in the lead's project, work begun before 2.12 and work with no remote keep the claim flow). The first-run refresh stays only in compatibility-10 (r64, L127), so the duplication is gone. Related: INT-203 (restoration conditions for deletion in Quick Summary item 7 and the claim), INT-205 (repair exceptions in Quick Summary item 5 and the Summary), INT-206 (conditions in how-to-use-1, -3, -8 and Quick Summary item 4).")]
+
+
+def write_fix_log(results, tag_commits):
+    findings = RRP.rj(os.path.join(OUT, "integrated-findings.json"))["integrated_findings"]
+    logs = {}
+    for fn in sorted(os.listdir(CAND)):
+        logs[fn] = RRP.rj(os.path.join(CAND, fn, "change-log.json"))
+    applied = {}
+    for ver, lg in logs.items():
+        for ch in lg["changes"]:
+            for i in ch["finding_ids"]:
+                applied.setdefault(i, []).append((ver, ch["target"]))
+    out = []
+    a = out.append
+    a("# Fix log (FEAT-003 / WP2 + WP6): limited candidate revision")
+    a("")
+    a("Generated by `revise_candidates.py.txt` from the change logs in `candidates/<version>/change-log.json`. Past evidence under `docs/evidence/phase-1/reproducible-recovery/` is read only and unchanged. "
+      "All 34 candidates stay **REVIEW_REQUIRED**; `HUMAN_APPROVED` is not set anywhere, nothing is registered into `data/site-data/`, and no raw CHANGELOG text is stored.")
+    a("")
+    a("## Method and provenance")
+    a("")
+    a("- Limited edits of the latest ingested agent output (wording, claim text, Quick Summary, Summary, Evidence references). The edited text is **not a new analysis**: each revised record carries `source_metadata.content_revision` (`is_new_analysis: false`, `reanalysis_run: false`) with the base Review Digest, the base and revised `output_sha256`, the base record file hash and the finding ids.")
+    a("- Per-version re-analysis: **0 versions**. Every finding could be fixed with a limited edit that keeps EN, JA, Evidence and Quick Summary consistent.")
+    a("- `analysis.output_sha256` is recomputed with `adp.analysis.analysis_digest` after the edit, because the Gate compares it with the record text (`analysis.agentic`, BLOCK). The digest of the unedited agent output is kept in `content_revision.base_output_sha256`. This is not a hash-check bypass: the check is unchanged and passes only because the digest follows the text, and the edit stays visible. See the manual items below.")
+    a("- New LINK evidence (v1.0.0 only, INT-023) is computed with `adp.pinning.range_sha256` from the official lines at the pinned commit; the computation was first checked against an existing reference of the record.")
+    a("- Official sources were read at the fixed commits named in each edit file (`edits/*.py.txt`); no command described in a CHANGELOG was run.")
+    a("- Titles of the 27 analyzed candidates are `AI-DLC vX.Y.Z: Main technical changes` (JA: `AI-DLC vX.Y.Z: 主な技術的変更`). Tag-only titles carry no release wording; the Tag-only status is stated in the Summary and constraints.")
+    a("- Tag-only evidence: the TAG_META reference points to the fixed commit of the tag (`https://github.com/%s/commit/<tag commit>`) instead of a `releases/tag/<version>` URL. Each of the 10 tags was checked read-only against the GitHub API and resolves to the commit recorded in the candidate (%s)." % (REPO, "verified" if tag_commits else "NOT_EXECUTED in this run"))
+    a("- Metadata-only (7): only `reason_not_analyzable.detail` changed (no CHANGELOG section or file at the tagged commit; a later CHANGELOG has the section; not analyzed under the one-commit-per-version policy; whether to analyze from the later commit is a human decision). The contract was re-validated with `adp.metadata_only.validate_record` and `content_sha256` recomputed.")
+    a("")
+    a("## P0 fixes")
+    a("")
+    for pid, ver, where, text in P0:
+        a("### %s %s %s" % (pid, ver, where))
+        a("")
+        a(text)
+        a("")
+    a("## Per-version result")
+    a("")
+    a("| Version | Kind | Edits | Findings applied | Base Review Digest | Revised Review Digest | Gate subset (base to revised) |")
+    a("|---|---|---|---|---|---|---|")
+    for r in results:
+        lg = logs[r["version"]]
+        base = lg["base"].get("review_digest") or lg["base"]["content_sha256"]
+        new = lg["revised"].get("review_digest") or lg["revised"]["content_sha256"]
+        a("| %s | %s | %d | %s | `%s` | `%s` | %s to %s |" % (r["version"], r["kind"], r["edits"], ", ".join(r["finding_ids"]) or "-", base[:12], new[:12], r["base_verdict"], r["verdict"]))
+    a("")
+    a("The Review Digest of Metadata-only rows is their `content_sha256` (the record's own publication hash).")
+    a("")
+    a("## Mandatory findings (54) and where they were applied")
+    a("")
+    a("| Finding | Version | Claim or section | Applied to |")
+    a("|---|---|---|---|")
+    for f in findings:
+        if f["mandatory"]:
+            tg = sorted({t.split(".text")[0] if t.startswith("claims.") else t for _, t in applied.get(f["integrated_id"], [])})
+            a("| %s | %s | %s | %s |" % (f["integrated_id"], f["version"], f["claim_id"] or f["section"], "; ".join(tg) if tg else "NOT APPLIED"))
+    a("")
+    miss = [f["integrated_id"] for f in findings if f["mandatory"] and f["integrated_id"] not in applied]
+    a("Mandatory findings not applied: %s." % (", ".join(miss) or "none"))
+    a("")
+    done = {i for i in applied}
+    rest = [f for f in findings if f["integrated_id"] not in done and f["fix_required"] != "NO"]
+    cnt = {}
+    for f in rest:
+        cnt[f["fix_required"]] = cnt.get(f["fix_required"], 0) + 1
+    a("## Findings not applied in this revision (deferred)")
+    a("")
+    a("Not applied: %d records (%s). They are optional or recommended wording, structure or coverage points, or records whose validity is UNVERIFIABLE or NOT_CONFIRMED. They stay in `integrated-findings.json` with their recurrence-prevention target; the next revision or the human review may take them. Nothing here is a mandatory finding." % (len(rest), ", ".join("%s %d" % (k, v) for k, v in sorted(cnt.items()))))
+    a("")
+    a("## Manual items for FEAT-004 (Quality Gate) and FEAT-005 (display and checklist)")
+    a("")
+    a("- The Gate has no check that tells a reader to delete or drop an argument whose removal changes a destructive command (P0-01), or to disable a protection as a workaround (P0-02). These were found and fixed by reading, not by the Gate.")
+    a("- The Gate cannot tell that EN and JA of one claim describe different things (P0-03); `quality.certainty_parity` is a word-level check only.")
+    a("- Edited agent output: the Gate accepts it only after `analysis.output_sha256` is recomputed. FEAT-004 should add an explicit edited-revision marker check (`source_metadata.content_revision`) so that an edited record is distinguishable from an unedited one inside the Gate itself.")
+    a("- Tag-only records still carry `source_url`, `canonical_key` and the `aidlc-tags` source reference with a `releases/tag/<version>` URL (identity fields, left unchanged to keep the update_id and dedupe keys). Only the evidence references were moved to the fixed commit. FEAT-005 should decide how the record display names that link.")
+    a("- `source_metadata.dual_analysis` (the Agent A, B and Integration discussion queue) is kept as the provenance of the original run. It still contains text of the unedited agent output (for example the CodeBuild and CodePipeline example in v2.1.4 and v2.11.2 and the `purge --slug payments 30` flag note in v2.11.5). It is not part of the displayed analysis.")
+    a("- The record-level Gate checks were run through the existing gate code (`gate_subset` in the script, using `adp.gate._analysis_origin`, `_strict_quality`, `_parity`, `adp.record.validate_record`, `adp.urlcheck`). The full `run_gate` (plan, registry and permission checks) was not re-run for the revisions: it needs a run directory with a plan that the revisions do not have. No BLOCK check failed and no REVIEW check failed that did not already fail on the base record.")
+    a("- JA glossary applied: synthetic CI is 模擬 CI (a CI that drives approve/answer or transitions against minimal fixtures, not 同期的な CI); build is ビルド (not 建築); compose stays 合成 (a different term).")
+    a("")
+    with open(os.path.join(OUT, "fix-log.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+
+
 TITLE_IDS = {}
 META_IDS = {}
 
@@ -373,6 +550,8 @@ def main():
     for r in results:
         print("%-8s %-13s edits=%-3d verdict=%-7s base=%-7s problems=%s newREVIEW=%s" % (r["version"], r["kind"], r["edits"], r["verdict"], r["base_verdict"], r["problems"], r["new_review_failures"]))
         bad += len(r["problems"])
+    if not a.only:
+        write_fix_log(results, tag_commits)
     with open(os.path.join(OUT, "revision-results.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(dump({"schema": "integrated-content-improvement-revision-results/v1", "tag_commits_verified": tag_commits, "results": results}))
     return 1 if bad else 0

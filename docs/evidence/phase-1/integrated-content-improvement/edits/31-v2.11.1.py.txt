@@ -1,0 +1,48 @@
+# Edits for v2.11.1 (INT-130 to INT-135, INT-138). Official source: CHANGELOG.md at 895a35d86d20336d9b7bc4aedc9440e4a12c83ab (L8 upgrade note, L12, L15, L22, L26).
+
+
+def v2_11_1(x):
+    x.qs(1,
+         en=("Update with `aidlc update`, then run `aidlc config --yes` in each project (for a project with several harnesses, run `aidlc config --harness <name> --yes` for each); "
+             "manual-copy users replace the runtime tree. Open work carries on."),
+         ja=("更新は `aidlc update` の後に各プロジェクトで `aidlc config --yes` を実行する(複数のハーネスがあるプロジェクトでは、ハーネスごとに `aidlc config --harness <name> --yes` を実行する)。"
+             "手動コピーならランタイムのツリーを置き換える。作業中の内容は続行できる。"),
+         ids=("INT-131",), why="restore the several-harness condition in Quick Summary item 1 (L8)")
+    x.qs(3,
+         en=("People who use AI-DLC plugins in Claude Code or Codex add the new catalogue folder once (if you updated with 2.11.0's `aidlc update`, run `aidlc use 2.11.1` once first to create it). "
+             "For a plugin someone else built, once its author rebuilds it, reinstall it under the new name and remove the old `aidlc-<name>@aidlc-plugins` copy."),
+         ja=("Claude Code と Codex で AI-DLC のプラグインを使う人は、新しいカタログフォルダを一度追加する(2.11.0 の `aidlc update` で更新した場合は、フォルダを作るために先に `aidlc use 2.11.1` を一度実行する)。"
+             "他者が作ったプラグインは、作者が再ビルドしたら新しい名前で入れ直し、旧 `aidlc-<name>@aidlc-plugins` のコピーを削除する。"),
+         ids=("INT-130",), why="restore the originating-version condition (2.11.0's aidlc update) and the 'plugin someone else built' condition (L8)")
+    x.claim("constraints-2",
+            en=("On Codex a folder replaced in place makes `codex plugin list` print `marketplace root does not contain a supported manifest` until you add the `plugins` folder "
+                "(on a native install, the AI-DLC catalogue folder) once."),
+            ja=("Codex でフォルダを上書きした場合は、`plugins` フォルダ(ネイティブインストールでは AI-DLC のカタログフォルダ)を一度追加するまで、`codex plugin list` が `marketplace root does not contain a supported manifest` と表示する。"),
+            ids=("INT-133",), why="name what is added once (L22)")
+    x.claim("compatibility-2",
+            ja=("2.11.0 のフォルダから追加したプラグインは、後の更新でそのフォルダが削除されるまで動作し続ける。Kiro で以前に配置したプラグインも、その場所で動作を続ける。"),
+            ids=("INT-134",), why="JA said 2.11.0 AI-DLC plugin; EN and source say a plugin added from a 2.11.0 folder (L8)")
+    x.claim("applicability-6",
+            en=("The post-compaction carry-on applies where Guard Policy is off, which is the default on every shipped scope except `enterprise`."),
+            ja=("Guard Policy off での圧縮後の続行は、off が既定である範囲(`enterprise` 以外の同梱スコープ)に当てはまります。"),
+            ids=("INT-135",), why="remove the sentence that called the default existing behavior; the CHANGELOG line does not say when it began")
+    x.claim("aws-developer-impact-2",
+            en=("Root-only containers and CI jobs that were refused before can now opt in with `--allow-root` or `AIDLC_ALLOW_ROOT=1` for `install.sh` and `aidlc uninstall`; under `sudo` root is still refused. "
+                "If your build image runs as root as its only user (for example an image used for AWS builds), this opt-in may apply to you. The CHANGELOG names no AWS service."),
+            ja=("これまで拒否されていた、root が唯一のユーザーであるコンテナや CI ジョブは、`install.sh` と `aidlc uninstall` で `--allow-root` または `AIDLC_ALLOW_ROOT=1` により明示的に許可できるようになった。"
+                "`sudo` の下では root は引き続き拒否される。ビルドイメージが root を唯一のユーザーとして動く場合(例: AWS 向けのビルドで使うイメージ)は、この指定が当てはまる可能性がある。変更記録は AWS のサービスに言及していない。"),
+            ids=("INT-132",), why="state the CHANGELOG fact first; the AWS example is a premise, not a named service (L26)")
+    x.claim_path("aws-developer-impact-2", ("contextual", "assumed_aws_context"),
+                 {"en": "The team's build image runs as root as its only user, for example an image used for AWS builds.",
+                  "ja": "チームのビルドイメージが root を唯一のユーザーとして動く。例: AWS 向けのビルドで使うイメージ。"},
+                 ids=("INT-132",), why="premise instead of a named AWS service")
+    x.qs(7,
+         en=("Root-only containers and CI jobs that were refused before can now opt in with `--allow-root` or `AIDLC_ALLOW_ROOT=1`; under `sudo` root is still refused. "
+             "If your build image runs as root as its only user (for example an image used for AWS builds), this may apply; the CHANGELOG names no AWS service."),
+         ja=("これまで拒否されていた、root が唯一のユーザーであるコンテナや CI ジョブは、`--allow-root` または `AIDLC_ALLOW_ROOT=1` で明示的に許可できるようになった。`sudo` の下では root は引き続き拒否される。"
+             "ビルドイメージが root を唯一のユーザーとして動く場合(例: AWS 向けのビルドで使うイメージ)は当てはまる可能性がある。変更記録は AWS のサービスに言及していない。"),
+         ids=("INT-132",), why="Quick Summary item 7 follows the corrected claim")
+    x.ja_glossary("建築", "ビルド", ids=("INT-138",), why="JA mistranslation: build as 建築 (construction of a building) -> ビルド")
+
+
+EDITS = {"v2.11.1": v2_11_1}

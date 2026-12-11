@@ -1,0 +1,79 @@
+# Selected RECOMMENDED findings (CONFIRMED) that change a fact, a condition or a Summary and have an exact reviewer fix. Each edit names its finding id.
+# Findings not applied here are listed as deferred in fix-log.md.
+
+
+def _sub(text, old, new):
+    assert old in text, old
+    return text.replace(old, new, 1)
+
+
+def v0_1_8(x):
+    q = x.rec["source_metadata"]["analysis"]["quick_summary"][0]["text"]
+    x.qs(1,
+         en=_sub(q["en"], " These are the two entries that change what a user sees.", ""),
+         ja=_sub(q["ja"], "利用者に見える変更はこの2点です。", ""),
+         ids=("INT-019",), why="remove the sentence that ranked the entries by user visibility; the CHANGELOG does not say it (L13, L14, L22, L24)")
+
+
+def v1_0_0(x):
+    s = x.rec["summary"]
+    x.summary(
+        en=_sub(s["en"], "It also lists fixes to the Units Planning and Units Generation stages,",
+                "It also lists a fix that reconciles the Units Planning ghost stage with the canonical Units Generation stage,"),
+        ja=_sub(s["ja"], "あわせて Units Planning と Units Generation の整合、",
+                "あわせて Units Planning の「ゴーストステージ」を正規の Units Generation と整合させる修正、"),
+        ids=("INT-024",), why="name what the Units Planning fix is (L11)")
+    x.claim("unknowns-1",
+            ja=("セキュリティ関連の修正が具体的にどの問題を対象にしたか、解消されたアラート (#242) の内容、利用者に影響があるかは CHANGELOG からは分かりません。"),
+            ids=("INT-026",), why="align JA with EN: JA added 'details of severity' that EN does not state (L12)")
+
+
+def v2_10_0(x):
+    x.claim("compatibility-1",
+            en=("Intent creation now consumes `--init` and `--force` instead of adding them to the intent text, and rejects unknown positional arguments; scripts that pass them must be updated."),
+            ja=("intent の作成は `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。これらを渡すスクリプトは更新が必要である。"),
+            kind="FACT", basis=...,
+            ids=("INT-116",), why="the CHANGELOG states the consumption and the rejection (L14): a FACT, not an INFERENCE")
+    s = x.rec["summary"]
+    x.summary(
+        en=_sub(s["en"], "and new handling of retired flags.", "and intent creation that now consumes `--init` and `--force` and rejects unknown positional arguments."),
+        ja=_sub(s["ja"], "廃止フラグの新しい扱いです。", "intent の作成が `--init` と `--force` を消費し、未知の位置引数を拒否するようになったことです。"),
+        ids=("INT-116",), why="mention the rejection in the summary")
+
+
+def v2_11_3(x):
+    c18 = next(c for c in x.rec["claims"] if c["claim_id"] == "specific-changes-18")["text"]["ja"]
+    x.claim("specific-changes-18",
+            ja=_sub(c18, "最初のランディングは、承認済みのスケルトン（またはそれが削除したファイル）をチェックポイントでの「あなたの変更」と見なさなくなりました。",
+                    "チェックポイントで承認したスケルトン（またはそれが削除したファイル）を、最初のランディングが「あなたの変更」と見なさなくなりました。"),
+            ids=("INT-168",), why="JA wording matches the source: the skeleton approved at its checkpoint is no longer read as your change (L44)")
+    c40 = next(c for c in x.rec["claims"] if c["claim_id"] == "specific-changes-40")["text"]["en"]
+    x.claim("specific-changes-40",
+            en=_sub(c40, "Per the CHANGELOG: The welcome message's", "Per the CHANGELOG: Claude Code: the welcome message's"),
+            ids=("INT-170",), why="EN lacked the 'Claude Code' scope that JA states")
+
+
+def v2_11_5(x):
+    x.claim("unknowns-1",
+            ja=("この節は、各変更がどのリリースで入ったかを述べておらず、2.11.4 以降のまとめとしてのみ示しています。"),
+            ids=("INT-196",), why="remove the JA-only clause about 'the new AI-DLC'; JA now states what EN states")
+    x.claim("use-cases-1",
+            en=("Teams that develop Units in parallel can expect fewer late surprises from conflict detection at pin and the team board, since conflicts no longer show only after the merge approval."),
+            ja=("チームで Unit を並行開発する組織は、pin 時点の衝突検出とチームボードにより、マージ承認後に衝突が分かる手戻りを減らせる見込みです。"),
+            ids=("INT-195",), why="drop 'checkpoint findings' from the team use case (L20 is solo Unit work)")
+
+
+def v2_12_0(x):
+    s = x.rec["summary"]
+    x.summary(
+        en=_sub(s["en"], "stops a copy install from loading the project's `.env` and `bunfig.toml`", "stops a copy install's own AI-DLC commands from loading the project's `.env` and `bunfig.toml`"),
+        ja=_sub(s["ja"], "コピーインストールがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする", "コピーインストール自身の AI-DLC コマンドがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする"),
+        ids=("INT-209",), why="scope of the .env and bunfig change (L133)")
+    c47 = next(c for c in x.rec["claims"] if c["claim_id"] == "specific-changes-47")["text"]["en"]
+    x.claim("specific-changes-47",
+            en=_sub(c47, "a question box that closes by itself answers nothing, so no approval is recorded and no plan starts until you reply.",
+                    "a question box that closes by itself answers nothing, so no approval is recorded and no plan starts until you reply, where it was taken as your answer."),
+            ids=("INT-211",), why="EN lacked the before-state that JA states")
+
+
+EDITS = {"v0.1.8": v0_1_8, "v1.0.0": v1_0_0, "v2.10.0": v2_10_0, "v2.11.3": v2_11_3, "v2.11.5": v2_11_5, "v2.12.0": v2_12_0}

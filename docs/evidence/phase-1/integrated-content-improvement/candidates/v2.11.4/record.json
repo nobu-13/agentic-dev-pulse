@@ -773,8 +773,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Codex CLI: a questions file labels its questions A to C plus X (Other) so they fit Codex CLI's answer box, and a native install's onboarding mentions Codex CLI's own permissions. On Windows, a call that AI-DLC's checks refuse (a code change before plan approval, a change to a reviewed document, a write into AI-DLC's audit trail or hooks) is held with the Linux wording and is not run by Codex CLI anyway. When a project has `AGENTS.override.md`, doctor checks it (Codex CLI loads that file), reports what is read there, and offers to copy in AI-DLC's block while keeping your text; AI-DLC does not write to the file.",
-        "ja": "Codex CLI: questions ファイルは各質問に A から C と X(Other)の文字を振るため、Codex CLI の回答ボックスに収まり、ネイティブインストールのオンボーディングは Codex CLI 自身の権限を示す。Windows では、AI-DLC のチェックが拒否する呼び出し(計画承認前のコード変更、レビュー済みドキュメントの変更、AI-DLC 自身の監査証跡やフックへの書き込み)が、Codex CLI にそのまま実行されず、Linux と同じ文言で保留されるようになった。プロジェクトに `AGENTS.override.md` がある場合、doctor は Codex CLI が読み込むそのファイルを確認し、そこで何を読むかを伝え、利用者のテキストを保ったまま AI-DLC のブロックのコピーを提案する。AI-DLC がこのファイルに書き込むことはない。"
+        "en": "Codex CLI: a questions file labels its questions A to C plus X (Other) so they fit Codex CLI's answer box, and a native install's onboarding mentions Codex CLI's own permissions. On Windows, a call that AI-DLC's checks refuse (a code change before plan approval, a change to a reviewed document, a write into AI-DLC's audit trail or hooks) is now held with the same words as on Linux, instead of Codex CLI running it anyway. When a project has `AGENTS.override.md`, doctor checks it (Codex CLI loads that file), reports what is read there, and offers to copy in AI-DLC's block while keeping your text; AI-DLC does not write to the file.",
+        "ja": "Codex CLI: questions ファイルは各質問に A から C と X(Other)の文字を振るため、Codex CLI の回答ボックスに収まり、ネイティブインストールのオンボーディングは Codex CLI 自身の権限を示す。Windows では、AI-DLC のチェックが拒否する呼び出し(計画承認前のコード変更、レビュー済みドキュメントの変更、AI-DLC 自身の監査証跡やフックへの書き込み)が、以前は Codex CLI にそのまま実行されていたが、Linux と同じ文言で保留されるようになった。プロジェクトに `AGENTS.override.md` がある場合、doctor は Codex CLI が読み込むそのファイルを確認し、そこで何を読むかを伝え、利用者のテキストを保ったまま AI-DLC のブロックのコピーを提案する。AI-DLC がこのファイルに書き込むことはない。"
       }
     },
     {
@@ -1071,8 +1071,8 @@
       ],
       "kind": "FACT",
       "text": {
-        "en": "Remove words and flags a command does not take from `aidlc unit` and `aidlc system` calls (for example `rollback --dry-run`), and handle exit 2 where a script relied on them being ignored.",
-        "ja": "`aidlc unit` と `aidlc system` の呼び出しから、コマンドが受け付けない単語やフラグ (たとえば `rollback --dry-run`) を取り除き、それらが無視されることに依存していたスクリプトでは終了コード 2 を処理する。"
+        "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so deleting a flag like `--dry-run` from a `rollback` call makes it run for real; a script that meant a dry run should drop the call instead.",
+        "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`rollback` の呼び出しから `--dry-run` のようなフラグを取り除くと、実際に実行される。ドライランのつもりだったスクリプトは、フラグを外すのではなく呼び出し自体をやめる。"
       }
     },
     {
@@ -1152,8 +1152,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Scripts are affected only if they pass `--harness kiro` for Kiro CLI (V2), allow AI-DLC's commands by name in a `copilot -p` job, run `aidlc unit` commands with no agent, pass `--help` or an option a command does not take to `aidlc unit` or `aidlc system` commands, add a repository by name alone or onboard several knowledge documents in one command, read the `status` of `aidlc doctor --json`, or run unattended on the `infra` plan or with an agent that installs system packages on finished work.",
-        "ja": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドにそのコマンドが受け付けない `--help` やオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合に限る。"
+        "en": "Scripts are affected if they pass `--harness kiro` for Kiro CLI (V2), allow AI-DLC's commands by name in a `copilot -p` job, run `aidlc unit` commands with no agent, pass `--help` or an option a command does not take to `aidlc unit` or `aidlc system` commands, add a repository by name alone or onboard several knowledge documents in one command, read the `status` of `aidlc doctor --json`, or run unattended on the `infra` plan or with an agent that installs system packages on finished work. See Script compatibility for the full list.",
+        "ja": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドに `--help` や、そのコマンドが受け付けないオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合である。全体の一覧は Script compatibility を参照。"
       }
     },
     {
@@ -1489,8 +1489,8 @@
       ],
       "kind": "FACT",
       "text": {
-        "en": "On Windows, Codex CLI calls that AI-DLC's checks refuse (code before plan approval, a reviewed document, AI-DLC's own audit trail or hooks) are held with the same words as on Linux.",
-        "ja": "Windows の Codex CLI では、AI-DLC のチェックが拒否する呼び出し (計画承認前のコード、レビュー済みドキュメント、AI-DLC 自身の監査証跡やフック) が Linux と同じ文言で保留される。"
+        "en": "On Windows, Codex CLI calls that AI-DLC's checks refuse (code before plan approval, a reviewed document, AI-DLC's own audit trail or hooks) are held with the same words as on Linux; before 2.11.4, Codex CLI on Windows ran such calls anyway.",
+        "ja": "Windows の Codex CLI では、AI-DLC のチェックが拒否する呼び出し (計画承認前のコード、レビュー済みドキュメント、AI-DLC 自身の監査証跡やフック) が Linux と同じ文言で保留される。2.11.4 より前は、Windows の Codex CLI はそのような呼び出しをそのまま実行していた。"
       }
     },
     {
@@ -4099,7 +4099,7 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "f1c8fd3487a7ba2d6e30febba09ee21ca411f2f4a098bb9d878fb7c9010545c6",
+      "output_sha256": "38cf2b7966652e4e5be661f96c9de4959f20eab35271c025e81c740afc286818",
       "prompt_version": "agentic-analysis-prompt/v3",
       "quick_summary": [
         {
@@ -4127,8 +4127,8 @@
           ],
           "kind": "FACT",
           "text": {
-            "en": "The release is breaking for scripts: `aidlc unit` and `aidlc system` commands now reject unknown words and flags with exit 2, `add-repo` without `--url` clones nothing, batch `onboard` takes every path, and `aidlc doctor --json` can say `\"status\": \"warning\"`.",
-            "ja": "このリリースはスクリプトにとって破壊的である。`aidlc unit` と `aidlc system` のコマンドは未知の単語やフラグを終了コード 2 で拒否し、`--url` なしの `add-repo` は何もクローンせず、複数パスの `onboard` は全パスを受け付け、`aidlc doctor --json` は `\"status\": \"warning\"` を返すことがある。"
+            "en": "The release is breaking for scripts: `aidlc unit` commands and `aidlc system rollback`, `versions install` and `versions prune` print usage for `--help` or `-h` and reject unknown words and flags with exit 2, `add-repo` without `--url` clones nothing, batch `onboard` takes every path, and `aidlc doctor --json` can say `\"status\": \"warning\"`.",
+            "ja": "このリリースはスクリプトにとって破壊的である。`aidlc unit` コマンドと `aidlc system rollback`、`versions install`、`versions prune` は、`--help` や `-h` では使い方を表示し、未知の単語やフラグは終了コード 2 で拒否する。`--url` なしの `add-repo` は何もクローンせず、複数パスの `onboard` は全パスを受け付け、`aidlc doctor --json` は `\"status\": \"warning\"` を返すことがある。"
           }
         },
         {
@@ -4176,8 +4176,8 @@
           ],
           "kind": "FACT",
           "text": {
-            "en": "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them.",
-            "ja": "上記の手順のほかに、リリースには全ハーネスにわたる多数の修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) が含まれる。変更履歴はそれらに別の手順を挙げていない。"
+            "en": "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI) that need no action once the points above are handled. The changelog lists no separate step for them.",
+            "ja": "上記の手順のほかに、リリースには全ハーネスにわたる多数の修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) が含まれ、上記の点に対処すれば追加の操作は不要である。変更履歴はそれらに別の手順を挙げていない。"
           }
         },
         {
@@ -4192,15 +4192,15 @@
           }
         },
         {
-          "action_needed": "NONE",
+          "action_needed": "REQUIRED",
           "claim_ids": [
-            "specific-changes-3",
+            "how-to-use-8",
             "applicability-6"
           ],
           "kind": "FACT",
           "text": {
-            "en": "The rest of the release is fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI) that need no action once the points above are handled.",
-            "ja": "リリースの残りは全ハーネスにわたる修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) であり、上記の点に対処すれば追加の操作は不要である。"
+            "en": "The test-pro plugin, and a plugin that adds an output to Functional Design or Infrastructure Design or brings agents for Kiro, take this release's fixes only once built again with `aidlc plugin build <harness>` and installed again.",
+            "ja": "test-pro プラグイン、および Functional Design や Infrastructure Design に出力を追加する、または Kiro 向けのエージェントを持つプラグインは、`aidlc plugin build <harness>` で再ビルドして再インストールして初めて、このリリースの修正を受ける。"
           }
         }
       ],
@@ -4461,8 +4461,12 @@
       "base_record_file_sha256": "90bc4376a58dda131142306dbe1845c57dc8336ec42165669f4b2671c242f6bd",
       "base_review_digest": "8fa8d385797a6cfc6fe62996e79e27fbc00bdcc2190c20d8245c242d3460a2f2",
       "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.11.4/change-log.json",
-      "edits": 2,
+      "edits": 17,
       "finding_ids": [
+        "INT-171",
+        "INT-172",
+        "INT-173",
+        "INT-174",
         "INT-184"
       ],
       "human_approved": false,
@@ -4470,7 +4474,7 @@
       "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
       "reanalysis_run": false,
       "review_status": "REVIEW_REQUIRED",
-      "revised_output_sha256": "f1c8fd3487a7ba2d6e30febba09ee21ca411f2f4a098bb9d878fb7c9010545c6",
+      "revised_output_sha256": "38cf2b7966652e4e5be661f96c9de4959f20eab35271c025e81c740afc286818",
       "revision": "integrated-content-improvement/FEAT-003"
     },
     "data_origin": "REAL",
@@ -6370,8 +6374,8 @@
   "source_type": "github_release",
   "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.4",
   "summary": {
-    "en": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` and `aidlc system` reject unknown words and flags, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Action is required for the affected scripts and PCs listed in the analysis.",
-    "ja": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` と `aidlc system` は未知の単語とフラグを拒否し、Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。影響を受けるスクリプトと PC には、この分析が挙げる対応が必要である。"
+    "en": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usage for `--help` or `-h` and reject unknown words and flags with exit 2 instead of running, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Action is required for the affected scripts and PCs listed in the analysis.",
+    "ja": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。影響を受けるスクリプトと PC には、この分析が挙げる対応が必要である。"
   },
   "synthetic": false,
   "title": {

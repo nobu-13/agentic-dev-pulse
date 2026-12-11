@@ -220,8 +220,8 @@
       ],
       "kind": "INFERENCE",
       "text": {
-        "en": "A team that uses several agent tools keeps their harnesses side by side in one repository.",
-        "ja": "複数のエージェントツールを使うチームが、同じリポジトリにそれぞれのハーネスを並置します。"
+        "en": "A team that uses several agent tools can keep non-colliding harnesses side by side in one project.",
+        "ja": "複数のエージェントツールを使うチームは、衝突しないハーネスであれば同じプロジェクトに並置できます。"
       }
     },
     {
@@ -346,16 +346,15 @@
       }
     },
     {
-      "basis": "The rejection and the consumption of the flags are stated. How earlier versions treated these inputs and how many scripts are affected is not stated, so the compatibility impact is an inference.",
       "claim_id": "compatibility-1",
       "evidence_refs": [
         "e11",
         "r8"
       ],
-      "kind": "INFERENCE",
+      "kind": "FACT",
       "text": {
-        "en": "Existing scripts that pass `--init`, `--force` or unknown positional arguments may behave differently than before. The flags no longer enter intent text and unknown positionals are rejected.",
-        "ja": "`--init`、`--force`、未知の位置引数を渡す既存のスクリプトは、以前と挙動が異なる可能性があります。フラグは intent テキストに入らず、未知の位置引数は拒否されます。"
+        "en": "Intent creation now consumes `--init` and `--force` instead of adding them to the intent text, and rejects unknown positional arguments; scripts that pass them must be updated.",
+        "ja": "intent の作成は `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。これらを渡すスクリプトは更新が必要である。"
       }
     },
     {
@@ -813,7 +812,7 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "9dc9585165c669ddbf5dd5cd63ac474c726b4f37ef3e4ad8cc6d40c44a5e8af3",
+      "output_sha256": "18f6b8580cd40918d4b78693ba95d33047f6e58cb22f95effd736feef210658a",
       "prompt_version": "agentic-analysis-prompt/v3",
       "quick_summary": [
         {
@@ -986,8 +985,10 @@
       "base_record_file_sha256": "59fbe04f92085976b1e9a3e982b5f63d6d162f50c0388a3b89bac6f02dd25093",
       "base_review_digest": "cdf293fa30d804528430ad1e2c78913a69c0ff3bcf71b54c5f611807e63cc909",
       "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.10.0/change-log.json",
-      "edits": 2,
+      "edits": 10,
       "finding_ids": [
+        "INT-115",
+        "INT-116",
         "INT-120"
       ],
       "human_approved": false,
@@ -995,7 +996,7 @@
       "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
       "reanalysis_run": false,
       "review_status": "REVIEW_REQUIRED",
-      "revised_output_sha256": "9dc9585165c669ddbf5dd5cd63ac474c726b4f37ef3e4ad8cc6d40c44a5e8af3",
+      "revised_output_sha256": "18f6b8580cd40918d4b78693ba95d33047f6e58cb22f95effd736feef210658a",
       "revision": "integrated-content-improvement/FEAT-003"
     },
     "data_origin": "REAL",
@@ -1451,8 +1452,8 @@
   "source_type": "github_release",
   "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.10.0",
   "summary": {
-    "en": "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, extended AIDA review, stronger human gates and recovery in Construction, and new handling of retired flags.",
-    "ja": "AI-DLC 2.10.0 は 2.9.0 以降の変更をまとめたリリースです。更新には各プロジェクトでの `aidlc update` と `aidlc config --yes` が必要で、手動コピーの利用者はランタイムツリー全体を置き換えます。主な変更は、ハーネスの共存、AIDA レビューの拡張、Construction での人のゲートと復旧の強化、廃止フラグの新しい扱いです。"
+    "en": "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, extended AIDA review, stronger human gates and recovery in Construction, and intent creation that now consumes `--init` and `--force` and rejects unknown positional arguments.",
+    "ja": "AI-DLC 2.10.0 は 2.9.0 以降の変更をまとめたリリースです。更新には各プロジェクトでの `aidlc update` と `aidlc config --yes` が必要で、手動コピーの利用者はランタイムツリー全体を置き換えます。主な変更は、ハーネスの共存、AIDA レビューの拡張、Construction での人のゲートと復旧の強化、intent の作成が `--init` と `--force` を消費し、未知の位置引数を拒否するようになったことです。"
   },
   "synthetic": false,
   "title": {

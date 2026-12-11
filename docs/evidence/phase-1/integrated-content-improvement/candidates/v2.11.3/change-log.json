@@ -24,10 +24,86 @@
       ],
       "reason": "title form, Japanese equivalent",
       "target": "title.ja"
+    },
+    {
+      "after": "Breaking for scripts in three cases only: on Windows, once `aidlc.exe` exists, an earlier release's `install.ps1` stops with exit 4 and its `aidlc uninstall` leaves `aidlc.exe` behind; unattended runs whose agent installs system packages; and `aidlc config runtime --check` for opencode with opencode 1 older than 1.18.29.",
+      "before": "Breaking for scripts in three cases only: Windows scripts using an earlier release's `install.ps1` or `aidlc uninstall` once `aidlc.exe` exists (exit 4), unattended runs whose agent installs system packages, and `aidlc config runtime --check` for opencode with opencode 1 older than 1.18.29.",
+      "finding_ids": [
+        "INT-159"
+      ],
+      "reason": "exit 4 belongs to install.ps1 only; uninstall leaves aidlc.exe behind (L81)",
+      "target": "quick_summary[2].text.en"
+    },
+    {
+      "after": "スクリプトに対して破壊的なのは次の 3 つの場合のみです。Windows で `aidlc.exe` が存在する状態では、以前のリリースの `install.ps1` が終了コード 4 で止まり、その `aidlc uninstall` は `aidlc.exe` を残します。エージェントが system package をインストールする無人実行。1.18.29 より古い opencode 1 での opencode 用 `aidlc config runtime --check`。",
+      "before": "スクリプトに対して破壊的なのは次の 三つの場合のみです。`aidlc.exe` が存在する状態で以前のリリースの `install.ps1` や `aidlc uninstall` を使う Windows スクリプト（終了コード 4）、エージェントが system package をインストールする無人実行、1.18.29 より古い opencode 1 での opencode 用 `aidlc config runtime --check`。",
+      "finding_ids": [
+        "INT-159"
+      ],
+      "reason": "exit 4 belongs to install.ps1 only; uninstall leaves aidlc.exe behind (L81)",
+      "target": "quick_summary[2].text.ja"
+    },
+    {
+      "after": "Per the CHANGELOG: when the agent wants to install a system package nobody asked for, it tells you the command and what it is for and waits for your go-ahead, which runs it once, at any stage and under every Guard Policy. In an unattended run (`AIDLC_UNATTENDED=1`), an install that no approved plan names is not run and the command is named instead. An install you ask for in a message of its own, or one an approved plan names, runs as before.",
+      "before": "Per the CHANGELOG: A system package install nobody asked for now waits for your go-ahead at any stage and under every Guard Policy, unattended runs included. An install you ask for in a message of its own, or one an approved plan names, runs as before.",
+      "finding_ids": [
+        "INT-160"
+      ],
+      "reason": "split interactive (waits for go-ahead) from unattended (not run, command named) (L48, L82)",
+      "target": "claims.security-considerations-2.text.en"
+    },
+    {
+      "after": "CHANGELOG の記述: 誰も求めていない system package をエージェントがインストールしようとするとき、エージェントはコマンドとその目的を伝えて了承を待ち、了承があれば一度だけ実行します。これはどのステージでも、すべての Guard Policy で同じです。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
+      "before": "CHANGELOG の記述: 誰も求めていない system package のインストールは、どのステージでもすべての Guard Policy で、無人実行を含め、あなたの了承を待つようになりました。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
+      "finding_ids": [
+        "INT-160"
+      ],
+      "reason": "split interactive (waits for go-ahead) from unattended (not run, command named) (L48, L82)",
+      "target": "claims.security-considerations-2.text.ja"
+    },
+    {
+      "after": "A system package install nobody asked for waits for your go-ahead at any stage and under every Guard Policy; in an unattended run (`AIDLC_UNATTENDED=1`) an install that no approved plan names is not run and the command is named instead.",
+      "before": "A system package install nobody asked for now waits for your go-ahead at any stage and under every Guard Policy.",
+      "finding_ids": [
+        "INT-160"
+      ],
+      "reason": "Quick Summary item 3 carries the split",
+      "target": "quick_summary[3].text.en"
+    },
+    {
+      "after": "誰も求めていない system package のインストールは、どのステージでもすべての Guard Policy で、あなたの了承を待ちます。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。",
+      "before": "誰も求めていない system package のインストールは、どのステージでもすべての Guard Policy で、あなたの了承を待つようになりました。",
+      "finding_ids": [
+        "INT-160"
+      ],
+      "reason": "Quick Summary item 3 carries the split",
+      "target": "quick_summary[3].text.ja"
+    },
+    {
+      "after": "CHANGELOG の記述: ウォーキングスケルトンが有効で、他の Unit を並列ビルドしている場合、チェックポイントで承認したスケルトン（またはそれが削除したファイル）を、最初のランディングが「あなたの変更」と見なさなくなりました。スケルトンのチェックポイントとバッチのチェックポイントの後に Code Generation を承認すると、スケルトンを名指しする拒否ではなく Build and Test へ進みます（すでに止まっている作業は次の承認で通ります）。`.gitmodules` にエントリがない、Unit のソースを含むネストされたリポジトリは、どの Unit のフォルダーも作られる前に指摘され、Git サブモジュールとして登録する手順または Unit を直列でビルドする手順が示されます。再承認した計画が Unit の既存ビルドに届かない場合、再承認が必要という案内ではなく、そのビルドが独自に持つもの（未コミットの作業、またはメインコードの履歴にないコミット）が示されます。",
+      "before": "CHANGELOG の記述: ウォーキングスケルトンが有効で、他の Unit を並列ビルドしている場合、最初のランディングは、承認済みのスケルトン（またはそれが削除したファイル）をチェックポイントでの「あなたの変更」と見なさなくなりました。スケルトンのチェックポイントとバッチのチェックポイントの後に Code Generation を承認すると、スケルトンを名指しする拒否ではなく Build and Test へ進みます（すでに止まっている作業は次の承認で通ります）。`.gitmodules` にエントリがない、Unit のソースを含むネストされたリポジトリは、どの Unit のフォルダーも作られる前に指摘され、Git サブモジュールとして登録する手順または Unit を直列でビルドする手順が示されます。再承認した計画が Unit の既存ビルドに届かない場合、再承認が必要という案内ではなく、そのビルドが独自に持つもの（未コミットの作業、またはメインコードの履歴にないコミット）が示されます。",
+      "finding_ids": [
+        "INT-168"
+      ],
+      "reason": "JA wording matches the source: the skeleton approved at its checkpoint is no longer read as your change (L44)",
+      "target": "claims.specific-changes-18.text.ja"
+    },
+    {
+      "after": "Per the CHANGELOG: Claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table.",
+      "before": "Per the CHANGELOG: The welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table.",
+      "finding_ids": [
+        "INT-170"
+      ],
+      "reason": "EN lacked the 'Claude Code' scope that JA states",
+      "target": "claims.specific-changes-40.text.en"
     }
   ],
   "finding_ids": [
-    "INT-165"
+    "INT-159",
+    "INT-160",
+    "INT-165",
+    "INT-168",
+    "INT-170"
   ],
   "is_new_analysis": false,
   "kind": "ANALYZED",
@@ -47,10 +123,10 @@
   "reanalysis_run": false,
   "revised": {
     "content_sha256": "0ebdfa717f83cfe1aad68e2b54c7ed748366339dec52c8e0511195d6188204ee",
-    "output_sha256": "366cbc4924195ecc21252982b1a0b45b7c4bfa117c23f303d75a61c795b37ec7",
+    "output_sha256": "bdc6fc7d7792bab8dbbfc82e5c44ed624f024a6f0a25db5927f7e67cf47eaa58",
     "record_file": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.11.3/record.json",
-    "record_file_sha256": "9db559eaa5d2db5b403438e2e5660e62301bbf5c77cea5e1b6460fe5728384b4",
-    "review_digest": "fbeec5645aa3fb5958b488f0adf14ec4d1f7b4e1b295aba11454439caa548590",
+    "record_file_sha256": "ee6be2ae10a314c87b0460e2298ac943e694a7a81715a3cdf64d64dfec347443",
+    "review_digest": "4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820",
     "review_status": "REVIEW_REQUIRED"
   },
   "route_of_base": "REUSE_AB_NEW_INTEGRATION",
