@@ -118,7 +118,7 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 
 ## Scheduled Task pre-start checklist
 
-Do this after the publication, before registering anything. Registering a Scheduled Task is a human action (T6.6) described in `docs/ops/scheduled-tasks/README.md`, "Human runbook", row 1. This repository registers nothing. All 17 sources in `sources.json` are `enabled=false`, so a registered task would collect nothing until a human enables sources in a reviewed PR.
+Do this after the publication, before registering anything. Registering a Scheduled Task is a human action (T6.6) described in `docs/ops/scheduled-tasks/README.md`, "Human runbook", row 1. This repository registers nothing. `sources.json` has 17 sources. 3 are `enabled=true`, all of package `aidlc`: `aidlc-git-files` (AUXILIARY), `aidlc-tags` (REQUIRED) and `aidlc-release-meta` (REQUIRED). The other 14 (4 `aidlc`, 10 `kiro`) are `enabled=false`. A registered `aidlc.json` task would therefore collect from those 3 sources; `kiro.json` would collect nothing until a human enables Kiro sources in a reviewed PR.
 
 Not proven, and not tested now: the quality effect of Complexity-aware Analysis with real Agents is **UNPROVEN**. No additional large-scale real-Agent verification is run in this work. The first real run is the evidence.
 

@@ -1,6 +1,6 @@
 # Scheduled Task definitions and runbook (inert)
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. All 17 sources in `sources.json` are still `enabled=false`, so a registered task would collect nothing until a human enables sources through a reviewed PR.
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. Of the 17 sources in `sources.json`, 3 `aidlc` sources are `enabled=true` (`aidlc-git-files`, `aidlc-tags`, `aidlc-release-meta`) and 14 are `enabled=false`, so a registered `aidlc.json` task would collect from those 3 and `kiro.json` would collect nothing until a human enables Kiro sources through a reviewed PR.
 
 ## AI-DLC early operation (先行運用) and what it does not mean
 

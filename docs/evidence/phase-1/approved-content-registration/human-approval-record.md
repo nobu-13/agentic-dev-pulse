@@ -1,36 +1,34 @@
-# Human approval record (DRAFT, identity fields pending)
+# Human approval record
 
-Status: PENDING_APPROVER_IDENTITY. No `human_review` marker, `approval` or `publication` field has been written to any record. `data/` does not exist yet.
+Status: HUMAN_APPROVED (VERIFIED from the GitHub API). Not yet registered: no `human_review` marker, `approval` or `publication` field has been written, `data/` does not exist. Registration waits for the publication state decision (`publication-state-proposal.md`).
 
 Labels: VERIFIED, REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED, NOT_MEASURED.
 
-## What was stated (REPORTED)
+## The approval
 
-Source: the task instruction given to the agent in the Kiro Web session (chat message, not a GitHub artifact). The project owner ("プロジェクト責任者") states that on 2026-12-12 they explicitly approved:
-
-1. Accepting the 13 safety REVIEW items with their warnings kept.
-2. Publishing all 34 candidates, including Tag-only and Metadata-only.
-3. After reading the EN and JA articles of the latest Human Review Package, all 34 candidates as publication targets.
-4. Publishing AI-DLC first.
-5. Using GA4 and the Privacy Notice text.
-
-Scope stated by the owner: only the latest Human Review Package at HEAD `cbbaa0a01367e494cf1a5603d8486521b2f5565f` and its Record Hashes and Review Digests. The 34 bound records are listed in `approval-manifest.json` (VERIFIED: 34 of 34 bound, 0 mismatches).
-
-The agent did not approve anything. The agent records the owner's statement.
-
-## What the existing approval contract requires
-
-From `docs/ops/publication-boundary.md`, `docs/ops/publication-runbook.md` (step 3), `review-package/index.md` ("How a human records an approval") and `schemas/update-record-v2.schema.json`:
-
-| Field | Required content | Available now |
+| Item | Value | Label |
 |---|---|---|
-| `human_review.reviewed_by` | a named human | UNKNOWN: the instruction names a role, not a person |
-| `human_review.reviewed_at` | approval time | UNKNOWN: only the date 2026-12-12 is stated, no time and no time zone |
-| `record.approval.approved_by` | named approver | UNKNOWN |
-| `record.approval.approved_at` | approval time | UNKNOWN |
-| `record.approval.approval_ref` | reference to the approval | UNKNOWN: no PR comment, review or issue on PR #16 (VERIFIED: 0 comments, 0 reviews, 0 review comments at 2026-12-11T22:3xZ) |
-| `record.publication.published_at`, `deployment_ref` | schema-required once `review_status` is `PUBLISHED` | UNKNOWN: no deployment exists; the value to use before deployment is a human decision |
+| Approval reference | https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439 (issue comment id 7637558439) | VERIFIED |
+| Author | GitHub account `nobu-13` (id 297753529), type User, `author_association` OWNER, not posted via a GitHub App | VERIFIED |
+| Time | `2026-12-11T22:47:20Z` (2026-12-12 07:47 JST, matching the stated approval date 2026-12-12); `updated_at` equals `created_at`, so not edited | VERIFIED |
+| Body SHA-256 | in `approval-comment.json` (the full body is stored there) | VERIFIED |
+| Target commit | `cbbaa0a01367e494cf1a5603d8486521b2f5565f` named in the comment, equal to the approval target HEAD of `approval-manifest.json` | VERIFIED |
+| Counts | 17 analyzed formal releases, 10 analyzed Tag-only, 7 Metadata-only, 34 total, equal to `approval-manifest.json` | VERIFIED |
+| Five decisions | safety REVIEW 13 accepted with warnings kept; all 34 including Tag-only and Metadata-only; JA and EN content of the latest Human Review Package at the commit; AI-DLC first; GA4 and the current Privacy Notice | VERIFIED (text present, `approval-comment.json` checks) |
+| Restrictions | no other or modified content, no merge, no deployment, no scheduled task, no gate relaxation | VERIFIED (text present) |
 
-The owner instructed: identity and exact time follow the existing contract, and if they cannot be confirmed, ask; do not guess. They could not be confirmed, so registration (WP2) has not started.
+Checks are made by `scripts/approved_content_approval.py` (GET only). The comment names the 34 by commit and counts, not by version list; the version list is fixed by the package at that commit (`approval-manifest.json`).
 
-Observation (VERIFIED): the GitHub credential of this sandbox is the account `nobu-13`, the repository owner. That shows who owns the token the agent uses, not who approved. It is not used as approval identity.
+## Field values derived from the comment
+
+| Field | Value |
+|---|---|
+| `human_review.reviewed_by`, `record.approval.approved_by` | `nobu-13` |
+| `human_review.reviewed_at`, `record.approval.approved_at` | `2026-12-11T22:47:20Z` |
+| `record.approval.approval_ref` | the comment URL above |
+| `record.publication` | not decided: see `publication-state-proposal.md`; no publication time or deployment reference is invented |
+
+## Limits
+
+- The API proves which account posted the comment and when. It cannot prove which person used the account (UNKNOWN). The sandbox credential the agent uses is the same account. The agent sent no POST, PATCH or DELETE request to issue comments in this task (REPORTED by the agent; the session's command history is the record).
+- The agent did not approve anything. It records the approval made in the comment.
