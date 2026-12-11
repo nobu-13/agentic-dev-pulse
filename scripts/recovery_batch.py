@@ -63,6 +63,12 @@ def work_dir(a):
 
 
 def evid_dir(a):
+    """Evidence directory; --evidence-dir (a new revision directory, e.g. batches/batch-R1/<version>) keeps older evidence untouched."""
+    if getattr(a, "evidence_dir", None):
+        d = os.path.normpath(os.path.abspath(a.evidence_dir))
+        if not d.startswith(OUT_ROOT + os.sep):
+            raise SystemExit("refused: --evidence-dir must be below " + OUT_ROOT)
+        return d
     return os.path.join(OUT_ROOT, a.version)
 
 
@@ -235,6 +241,8 @@ def main(argv=None):
             p.add_argument("--max-input-chars", type=int, default=DEFAULT_MAX_INPUT_CHARS)
         if n == "diagnose":
             p.add_argument("--old-generator-src", default=None, help="src directory of the generator of e125e2c^ (git archive, with scripts/poc-04d, sources.json, packages, schemas beside it)")
+        if n in ("finish", "verify"):
+            p.add_argument("--evidence-dir", default=None)
         if n == "finish":
             p.add_argument("--session-ref", required=True)
     a = ap.parse_args(argv)
