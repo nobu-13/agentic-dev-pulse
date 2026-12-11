@@ -6,9 +6,12 @@
  "completed_wps": [
   "WP1",
   "WP2",
+  "WP3",
+  "WP4",
+  "WP5",
   "WP6"
  ],
- "current_wp": "WP3",
+ "current_wp": "WP7",
  "batches": [
   {
    "wp": "WP1",
@@ -142,6 +145,27 @@
     }
    ],
    "status": "revised candidates written; all REVIEW_REQUIRED; full Gate re-run NOT_EXECUTED (record-level checks only)"
+  },
+  {
+   "wp": "WP3+WP4+WP5",
+   "feature": "FEAT-004",
+   "outputs": [
+    "prompt-and-gate-changes.md",
+    "quality-gate-after.md",
+    "quality-gate-after.json",
+    "quality_gate_after.py.txt",
+    "quote_fix.py.txt",
+    "wp5-limited-validation.md"
+   ],
+   "code": [
+    "src/adp/quality.py",
+    "src/adp/gate.py",
+    "src/adp/agentic.py",
+    "src/adp/dual.py",
+    "src/adp/workspace.py",
+    "tests/adp/test_adp_content_review_wp4.py"
+   ],
+   "status": "content rules, prompt section R, complexity-aware analysis implemented; 7 Tag-only candidates fixed (QUOTE to LINK); quality gate pass BLOCK 0, 34 REVIEW_REQUIRED; wp5 agent-run comparison NOT_EXECUTED, credits NOT_MEASURED"
   }
  ],
  "candidates_total": 34,
@@ -151,9 +175,14 @@
   "skipped": 2,
   "note": "after allowlist fix in test_adp_technical_evidence_audit.py"
  },
- "notes": "Resumable state. Update after each batch. All new candidate revisions are REVIEW_REQUIRED. Regenerate candidates with: python3 docs/evidence/phase-1/integrated-content-improvement/revise_candidates.py.txt --verify-tags (deterministic; reads past evidence read only).",
+ "notes": "Resumable state. Update after each batch. All new candidate revisions are REVIEW_REQUIRED. Regenerate candidates with: python3 docs/evidence/phase-1/integrated-content-improvement/revise_candidates.py.txt --verify-tags (deterministic; reads past evidence read only). After revise_candidates.py.txt, run quote_fix.py.txt (FEAT-004) to reproduce the committed candidates, then quality_gate_after.py.txt.",
  "tests_after_wp1": {
   "passed": 1631,
+  "failed": 0,
+  "skipped": 2
+ },
+ "tests_after_wp3_5": {
+  "passed": 1660,
   "failed": 0,
   "skipped": 2
  }
