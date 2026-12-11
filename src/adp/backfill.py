@@ -121,13 +121,13 @@ def save_state(work_dir, st):
     os.replace(tmp, os.path.join(work_dir, STATE_FILE))  # atomic: an interruption never leaves a half-written state
 
 
-def select_batch(st, batch_size, retry_failed=False):
+def select_batch(st, batch_size, retry_failed=False, versions=None):
     """IN_PROGRESS items first (resume), then PENDING (and FAILED when asked), oldest snapshot order. DONE and SKIPPED never."""
     if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
         raise BackfillError("batch size must be a positive integer")
     order = {"IN_PROGRESS": 0, "PENDING": 1, "FAILED": 2}
     ok = {"IN_PROGRESS", "PENDING"} | ({"FAILED"} if retry_failed else set())
-    keys = [k for k, i in st["items"].items() if i["status"] in ok]
+    keys = [k for k, i in st["items"].items() if i["status"] in ok and (not versions or i["version"] in versions)]
     keys.sort(key=lambda k: (order[st["items"][k]["status"]], k))
     return keys[:batch_size]
 
@@ -149,7 +149,7 @@ def metadata_candidate(v, item, repo):
             "requires_before_publication": ["publication contract check for METADATA_ONLY entries", "human approval (not set by this tool)"]}
 
 
-def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=False, prepare=None, snapshot_sha256=None):
+def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=False, prepare=None, snapshot_sha256=None, versions=None):
     """Prepare up to `batch_size` items. Returns {"processed": [...], "skipped_duplicates": [...], "remaining": n}.
     `prepare(item, snapshot_version, item_dir)` is an injectable hook that writes the per-version work item for the dual engine
     (default: write work-item.json). Items are saved after every version, so an interruption loses at most the current one.
@@ -165,7 +165,7 @@ def process_batch(work_dir, snapshot, now, batch_size, clock=None, retry_failed=
     prepare = prepare or default_prepare
     clock = clock or (lambda: now)
     done, out = _done_commits(st), {"processed": [], "skipped_duplicates": []}
-    for k in select_batch(st, batch_size, retry_failed):
+    for k in select_batch(st, batch_size, retry_failed, set(versions) if versions else None):
         it = st["items"][k]
         v = by_ver.get(it["version"])
         if v is None or v["commit_sha"] != it["commit_sha"] or input_hash(v, snapshot) != it["input_sha256"]:

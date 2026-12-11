@@ -68,6 +68,14 @@ def test_batch_size_is_respected_and_validated(wd):
             BF.select_batch(BF.load_state(wd), bad)
 
 
+def test_run_can_be_limited_to_requested_versions(wd):
+    init(wd)
+    r = BF.process_batch(wd, snap(), NOW, 5, versions=["v1.1.0"])
+    st = BF.load_state(wd)
+    assert [st["items"][k]["version"] for k in r["processed"]] == ["v1.1.0"]
+    assert sorted(i["status"] for i in st["items"].values()).count("PENDING") == 4
+
+
 def test_metadata_only_gets_facts_candidate_without_summary_or_publication(wd):
     init(wd, versions=["v1.3.0"])
     BF.process_batch(wd, snap(), NOW, 5)

@@ -148,6 +148,7 @@ def main(argv=None):
     for x in (bi, bs):
         x.add_argument("--snapshot", required=True)
     bi.add_argument("--version", action="append", default=None, help="limit targets to this version (repeatable)")
+    bs.add_argument("--version", action="append", default=None, help="prepare only this version of the state (repeatable); other items stay untouched")
     bs.add_argument("--batch-size", type=int, default=5)
     bs.add_argument("--retry-failed", action="store_true")
     bc.add_argument("--version", required=True)
@@ -452,7 +453,7 @@ def _backfill(a, now):
             print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
             return 0
         if a.cmd == "backfill-run":
-            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed,
+            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed, versions=a.version,
                              snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
             print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
             return 0
