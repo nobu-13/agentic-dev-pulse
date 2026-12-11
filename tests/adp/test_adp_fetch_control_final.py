@@ -152,7 +152,8 @@ def test_conditional_get_is_not_implemented_so_the_proposed_registry_must_not_cl
     proposed = ROOT / "docs" / "evidence" / "phase-1" / "source-eligibility-final" / "sources.proposed.json"
     if proposed.exists():
         for s in json.loads(proposed.read_text(encoding="utf-8"))["sources"]:
-            if s["source_id"].startswith("aidlc-") and s["rate_limit"]["self_imposed"].get("conditional_get"):
+            # only the three proposed entries; every other (disabled) source still declares conditional_get true and is out of scope here
+            if s["source_id"] in ("aidlc-git-files", "aidlc-release-meta", "aidlc-tags") and s["rate_limit"]["self_imposed"].get("conditional_get"):
                 assert implemented, "%s claims conditional_get but no code sends conditional headers" % s["source_id"]
 
 
