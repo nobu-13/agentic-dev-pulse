@@ -116,8 +116,9 @@ def has_key(o, key):
 def earlier_hashes():
     """Every 64-hex token in committed evidence other than this task's directory: old Review Digests, Record Hashes, manifest hashes."""
     seen = set()
+    later = os.path.join(EVID, "final-publication-readiness")  # later task evidence repeats the revised digests; it is not "earlier"
     for base, dirs, files in os.walk(EVID):
-        if os.path.abspath(base).startswith(os.path.abspath(ICI)):
+        if os.path.abspath(base).startswith((os.path.abspath(ICI), os.path.abspath(later))):
             dirs[:] = []
             continue
         for fn in files:

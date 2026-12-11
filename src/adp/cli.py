@@ -143,6 +143,7 @@ def main(argv=None):
     mv = sub.add_parser("manifest-verify", help="Reproducible Input Manifest: offline checks of the manifest, optionally its bindings to a dual run directory")
     mv.add_argument("--manifest", required=True)
     mv.add_argument("--dual-out", default=None, help="dual run --out directory: also check the bundle and the A, B, Integration input and output hashes")
+    mv.add_argument("--generation-contract", action="store_true", help="verify the bindings under the registered generator generation the manifest names (an old artifact); default: the current generation only")
     mr = sub.add_parser("manifest-rebuild", help="Reproducible Input Manifest: rebuild the Input Bundle from the manifest and the official source at the pinned commit; the hash must equal the manifest")
     mr.add_argument("--manifest", required=True)
     mr.add_argument("--out", required=True, help="bundle file to write (keep it outside git: it holds CHANGELOG excerpts)")
@@ -579,7 +580,7 @@ def _manifest(a, now):
             m = read_json(a.manifest)
             errs = IM.verify_manifest(m)
             if not errs and a.dual_out:
-                errs = IM.verify_bindings(m, a.dual_out)
+                errs = IM.verify_bindings(m, a.dual_out, allow_legacy=a.generation_contract)
             for c, d in errs:
                 print("manifest-verify %s: %s" % (c, d), file=sys.stderr)
             print("manifest-verify %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))

@@ -26,6 +26,7 @@ from . import agentic as AG
 from . import analysis as AN
 from . import collection as C
 from . import dual as DU
+from . import generator_contracts as GC
 from . import inventory as INV
 from . import pinning as PIN
 from . import schema
@@ -340,9 +341,12 @@ def bind_outputs(manifest, out_dir):
     return seal(m)
 
 
-def verify_bindings(manifest, out_dir):
+def verify_bindings(manifest, out_dir, allow_legacy=False):
     """Offline check that the dual run directory still holds exactly what the manifest bound: the bundle, the A and B outputs, the
-    Integration input (recomputed from the bundle and the two outputs) and the Integration output. Returns [(code, detail)]."""
+    Integration input (recomputed from the bundle and the two outputs) and the Integration output. Returns [(code, detail)].
+    The Integration input is rebuilt under the contract of the registered generator generation the manifest names (adp.generator_contracts):
+    the CURRENT one by default (new analyses). With allow_legacy=True a registered LEGACY generation is also accepted, which verifies an old
+    artifact by its generation-time contract. An unregistered generator fingerprint is always refused; no hash comparison is relaxed."""
     errs = []
     uid, o = manifest["identity"]["update_id"], manifest["outputs"]
     if any(o.get(k) is None for k in OUTPUT_KEYS):
@@ -368,7 +372,11 @@ def verify_bindings(manifest, out_dir):
         if DU.output_sha256(files[role]) != o[key]:
             errs.append(("OUTPUT_HASH_MISMATCH", "%s output differs from the hash in the manifest (swapped or changed)" % role))
     if "A" in files and "B" in files and not errs:
-        inp, ierrs = DU.build_integration_input(out_dir, uid, bundle, man)
+        try:
+            params = GC.contract_params(GC.resolve_integration((o.get("integration_generator") or {}).get("fingerprint_sha256"), allow_legacy))
+        except GC.ContractError:
+            params = {}  # refused below; the hash is still compared with the current contract so that no problem is hidden
+        inp, ierrs = DU.build_integration_input(out_dir, uid, bundle, man, **params)
         if ierrs:
             errs.append(("INTEGRATION_INPUT_UNBUILDABLE", "; ".join(ierrs[:3])))
         elif DU.integration_input_sha256(inp) != o["integration_input_sha256"]:
@@ -376,12 +384,19 @@ def verify_bindings(manifest, out_dir):
         integ = files.get("INTEGRATION")
         if isinstance(integ, dict) and integ.get("integration_input_sha256") != o["integration_input_sha256"]:
             errs.append(("INTEGRATION_INPUT_HASH_MISMATCH", "the Integration output names another Integration input hash"))
-    if o["integration_generator"] != integration_generator_info():
-        errs.append(("INTEGRATION_GENERATOR_MISMATCH", "requirements or checklist changed since the Integration run: a new Integration run is needed"))
+    try:
+        entry = GC.resolve_integration((o.get("integration_generator") or {}).get("fingerprint_sha256"), allow_legacy)
+        if o["integration_generator"] != {"schema": entry["integration_input_schema"], "fingerprint_sha256": entry["integration_fingerprint_sha256"]}:
+            raise GC.ContractError("UNKNOWN_GENERATOR", "recorded generator identity differs from its registry entry")
+        GC.contract_params(entry)  # a LEGACY contract must be reproducible from this code, a CURRENT one must equal the code
+        if entry["status"] == GC.CURRENT and o["integration_generator"] != integration_generator_info():
+            raise GC.ContractError("CONTRACT_REGISTRY_STALE", "the current code does not compute the registered fingerprint")
+    except GC.ContractError as e:
+        errs.append(("INTEGRATION_GENERATOR_MISMATCH", "%s: a new Integration run is needed unless the generation is registered and verified by its own contract" % e))
     return errs
 
 
-def require_manifests_by_update(manifest_dir, out_dir):
+def require_manifests_by_update(manifest_dir, out_dir, allow_legacy=False):
     """{update_id: [problem, ...]} for every update of a dual run directory: a valid, bound, verified manifest must exist. Used by dual-ingest
     and backfill-complete for new analyses. It adds a requirement; every existing hash check stays as it is."""
     try:
@@ -398,7 +413,7 @@ def require_manifests_by_update(manifest_dir, out_dir):
             continue
         errs = verify_manifest(m)
         if not errs:
-            errs = verify_bindings(m, out_dir)
+            errs = verify_bindings(m, out_dir, allow_legacy)
         if not errs and m["identity"]["update_id"] != uid:
             errs = [("MANIFEST_IDENTITY", "manifest names another update")]
         if errs:

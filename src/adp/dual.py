@@ -475,8 +475,10 @@ def _both_ok(a, b):
 
 # ------------------------------------------------------------------------------------------------- integration input
 
-def build_integration_input(out_dir, uid, bundle, man):
-    """(input dict or None, errors). The input is built only when both A and B are COMPLETED and valid."""
+def build_integration_input(out_dir, uid, bundle, man, contract=None):
+    """(input dict or None, errors). The input is built only when both A and B are COMPLETED and valid. `contract` (requirements,
+    semantic_checklist, complexity_section) rebuilds the input of an older registered generation (adp.generator_contracts); None is the
+    current contract used for every new analysis."""
     a, b, errs = verify_agents(out_dir, uid, bundle, man)
     if errs:
         return None, errs
@@ -487,10 +489,11 @@ def build_integration_input(out_dir, uid, bundle, man):
            "agent_a": {"run_id": man["runs"]["A"]["run_id"], "output_sha256": output_sha256(a), "output": a},
            "agent_b": {"run_id": man["runs"]["B"]["run_id"], "output_sha256": output_sha256(b), "output": b},
            "claim_index": {"A": _claims(a), "B": _claims(b)},
-           "classes": list(CLASSES), "requirements": list(REQUIREMENTS), "semantic_checklist": copy.deepcopy(SEMANTIC_CHECKLIST),
+           "classes": list(CLASSES), "requirements": list((contract or {}).get("requirements", REQUIREMENTS)),
+           "semantic_checklist": copy.deepcopy((contract or {}).get("semantic_checklist", SEMANTIC_CHECKLIST)),
            "output_schema": "schemas/dual-integration.schema.json", "prompt_version": AG.PROMPT_VERSION}
     cx = AG.assess_complexity(bundle)
-    if cx["mode"] == "UNIT_SPLIT":  # a normal bundle keeps the unchanged integration input
+    if cx["mode"] == "UNIT_SPLIT" and (contract or {}).get("complexity_section", True):  # a normal bundle keeps the unchanged integration input
         inp["complexity"] = cx
         inp["change_units"] = AG.change_unit_worksheet(bundle)
     return inp, []
