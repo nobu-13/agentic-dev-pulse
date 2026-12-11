@@ -737,7 +737,7 @@ def attestation_problems(man):
 
 # ------------------------------------------------------------------------------------------------- ingest
 
-def dual_ingest(reg, cfg, gate_cfg, out_dir, now, **kw):
+def dual_ingest(reg, cfg, gate_cfg, out_dir, now, input_manifest_dir=None, **kw):
     """Verify every update, extract the final analyses into dual-final/ and hand them to the normal ingest (validation, record,
     Quality Gate, delivery dry run, site preview). Updates with any problem produce no record. Returns the ingest summary with
     a `dual` block. The caller treats any refused update as a failed run."""
@@ -750,8 +750,13 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, **kw):
             os.remove(os.path.join(final_dir, fn))
     infos, refused = {}, []
     att = attestation_problems(man)
+    mprobs = {}
+    if input_manifest_dir:  # new analyses: a bound Reproducible Input Manifest is required in addition to every existing check
+        from . import input_manifest as IM
+        mprobs = IM.require_manifests_by_update(input_manifest_dir, out_dir)
     for uid, bundle in bundles.items():
         res, errs = verify_dual(out_dir, uid, bundle, man)
+        errs = errs + mprobs.get(uid, []) if input_manifest_dir else errs
         if errs:
             refused.append({"update_id": uid, "result": "DUAL_REFUSED", "errors": errs[:20]})
             continue
@@ -772,6 +777,8 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, **kw):
     s = AG.ingest(reg, cfg, gate_cfg, out_dir, now, output_subdir=FINAL_DIR, decorate=decorate, **kw)
     s["dual"] = {"dual_run_id": man["dual_run_id"], "refused": refused, "verified": sorted(infos), "attestation_problems": att[:5],
                  "model_called_by_python": False}
+    if input_manifest_dir:
+        s["dual"]["input_manifest_required"] = True
     s["failed_dual"] = bool(refused)
     write_json(os.path.join(out_dir, "ingest-summary.json"), s)
     write_json(os.path.join(out_dir, "dual-ingest-summary.json"), s["dual"])

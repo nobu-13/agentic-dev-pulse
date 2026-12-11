@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-input-manifest-v1",
+  "title": "Agentic Dev Pulse - Reproducible Input Manifest v1",
+  "description": "Public, text-free record that is enough to rebuild an Input Bundle from the official source at a pinned commit. Holds hashes, SHAs, line ranges, public release or tag metadata and the original fetch metadata. It never holds CHANGELOG text, API responses or credentials. Consistency (self hashes, generator fingerprint) and the rebuild are checked by adp.input_manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "identity", "analysis_target", "generator", "serialization", "bundle_inputs", "original_fetch", "input_bundle_sha256", "outputs", "input_manifest_sha256", "manifest_sha256"],
+  "properties": {
+    "schema_version": { "const": "adp-input-manifest/v1" },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "update_id", "package", "source_id", "repository"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "update_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+        "package": { "type": "string", "minLength": 1 },
+        "source_id": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" }
+      }
+    },
+    "analysis_target": {
+      "type": "object", "additionalProperties": false, "required": ["changelog", "release_metadata"],
+      "properties": {
+        "changelog": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source_id", "repo", "path", "commit_sha", "blob_sha", "raw_file_sha256", "content_sha256", "origin", "original_http_status", "extraction"],
+          "properties": {
+            "source_id": { "type": "string" }, "repo": { "type": "string" }, "path": { "type": "string" },
+            "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "raw_file_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "origin": { "type": "string" }, "original_http_status": { "type": "integer" },
+            "extraction": {
+              "type": "object", "additionalProperties": false,
+              "required": ["section_range", "analyzed_range", "section_sha256", "analyzed_range_sha256", "inventory_section_sha256", "total_lines", "nonblank_lines"],
+              "properties": {
+                "section_range": { "type": "object", "required": ["first_line", "last_line"], "properties": { "first_line": { "type": "integer", "minimum": 1 }, "last_line": { "type": "integer", "minimum": 1 } } },
+                "analyzed_range": { "type": "object", "required": ["first_line", "last_line"], "properties": { "first_line": { "type": "integer", "minimum": 1 }, "last_line": { "type": "integer", "minimum": 1 } } },
+                "section_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "analyzed_range_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "inventory_section_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "total_lines": { "type": "integer" }, "nonblank_lines": { "type": "integer" }
+              }
+            }
+          }
+        },
+        "release_metadata": {
+          "type": "object", "additionalProperties": false, "required": ["source_ids", "kind", "content_sha256", "content_sha256_basis"],
+          "properties": {
+            "source_ids": { "type": "array", "items": { "type": "string" } },
+            "kind": { "enum": ["release", "tag"] },
+            "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "content_sha256_basis": { "type": "string" }
+          }
+        }
+      }
+    },
+    "generator": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "fingerprint_sha256", "input_schema", "prompt_version", "limits"],
+      "properties": {
+        "id": { "type": "string" }, "version": { "type": "string" },
+        "fingerprint_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "input_schema": { "type": "string" }, "prompt_version": { "type": "string" }, "limits": { "type": "object" }
+      }
+    },
+    "serialization": { "type": "object" },
+    "bundle_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate", "source_ids", "plan_decision", "collection", "max_input_chars", "allowed_source_ids", "quote_limit_chars", "transport"],
+      "properties": {
+        "candidate": { "type": "object" },
+        "source_ids": { "type": "array", "items": { "type": "string" } },
+        "plan_decision": { "type": "object" },
+        "collection": { "type": "object" },
+        "max_input_chars": { "type": ["integer", "null"] },
+        "allowed_source_ids": { "type": "array", "items": { "type": "string" } },
+        "quote_limit_chars": { "type": "integer" },
+        "transport": {
+          "type": "object", "additionalProperties": false, "required": ["http_status", "transport_response_sha256", "note"],
+          "properties": { "http_status": { "type": ["integer", "null"] }, "transport_response_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "note": { "type": "string" } }
+        }
+      }
+    },
+    "original_fetch": {
+      "type": "object", "additionalProperties": false, "required": ["fetched_at", "note"],
+      "properties": { "fetched_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" }, "note": { "type": "string" } }
+    },
+    "input_bundle_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "outputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dual_run_id", "agent_a_output_sha256", "agent_b_output_sha256", "integration_input_sha256", "integration_output_sha256", "integration_generator"],
+      "properties": {
+        "dual_run_id": { "type": ["string", "null"] },
+        "agent_a_output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "agent_b_output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "integration_input_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "integration_output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "integration_generator": { "type": ["object", "null"] }
+      }
+    },
+    "input_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

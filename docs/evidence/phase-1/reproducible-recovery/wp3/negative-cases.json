@@ -1,0 +1,156 @@
+{
+  "all_fail_closed": true,
+  "cases": [
+    {
+      "case": "1_commit_mismatch",
+      "detail": "BLOB_SHA_MISMATCH: blob SHA at the pinned commit differs from the manifest",
+      "expected": [
+        "BLOB_SHA_MISMATCH",
+        "EXTRACTION_RANGE_MISMATCH",
+        "SECTION_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "manifest commit replaced by the real tag commit of v0.1.8; the live Contents API read at that commit returns another file",
+      "resealed_manifest": true,
+      "result": "BLOB_SHA_MISMATCH"
+    },
+    {
+      "case": "1b_commit_unknown",
+      "detail": "HTTP_ERROR/HTTP_404",
+      "expected": [
+        "FETCH_REFUSED:HTTP_ERROR",
+        "FETCH_REFUSED:NOT_FOUND",
+        "FETCH_REFUSED:HTTP_404",
+        "FETCH_REFUSED:AdapterError"
+      ],
+      "fails_closed": true,
+      "note": "a commit SHA that does not exist at the official repository",
+      "resealed_manifest": true,
+      "result": "FETCH_REFUSED:HTTP_404"
+    },
+    {
+      "case": "2_blob_sha_mismatch",
+      "detail": "BLOB_SHA_MISMATCH: blob SHA at the pinned commit differs from the manifest",
+      "expected": [
+        "BLOB_SHA_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "BLOB_SHA_MISMATCH"
+    },
+    {
+      "case": "3_extraction_range_change",
+      "detail": "EXTRACTION_RANGE_MISMATCH: section range is 4-47, the manifest says 4-48",
+      "expected": [
+        "EXTRACTION_RANGE_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "EXTRACTION_RANGE_MISMATCH"
+    },
+    {
+      "case": "3b_section_hash_change",
+      "detail": "SECTION_HASH_MISMATCH: section hash differs from the manifest",
+      "expected": [
+        "SECTION_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "SECTION_HASH_MISMATCH"
+    },
+    {
+      "case": "4_generator_fingerprint_mismatch",
+      "detail": "GENERATOR_VERSION_MISMATCH: fingerprint_sha256 differs from the current generator",
+      "expected": [
+        "GENERATOR_VERSION_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "GENERATOR_VERSION_MISMATCH"
+    },
+    {
+      "case": "4b_generator_version_label_mismatch",
+      "detail": "GENERATOR_VERSION_MISMATCH: version differs from the current generator",
+      "expected": [
+        "GENERATOR_VERSION_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "GENERATOR_VERSION_MISMATCH"
+    },
+    {
+      "case": "5_manifest_tampering_not_resealed",
+      "detail": "MANIFEST_TAMPERED: input_manifest_sha256 does not match the input part; manifest_sha256 does not match the content",
+      "expected": [
+        "MANIFEST_TAMPERED"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": false,
+      "result": "MANIFEST_TAMPERED"
+    },
+    {
+      "case": "5b_manifest_tampering_resealed_fetch_time",
+      "detail": "INPUT_BUNDLE_HASH_MISMATCH: rebuilt e6fb8fda3b6a differs from the manifest 42bbb0fb84e1",
+      "expected": [
+        "INPUT_BUNDLE_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "",
+      "resealed_manifest": true,
+      "result": "INPUT_BUNDLE_HASH_MISMATCH"
+    },
+    {
+      "case": "0_control_untouched_run_binds",
+      "expected": [],
+      "fails_closed": true,
+      "note": "no error expected: the unchanged run must bind",
+      "result": []
+    },
+    {
+      "case": "6_swapped_agent_outputs",
+      "expected": [
+        "OUTPUT_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "A and B output files exchanged in the run directory",
+      "result": [
+        "OUTPUT_HASH_MISMATCH"
+      ]
+    },
+    {
+      "case": "7_integration_input_hash_mismatch",
+      "expected": [
+        "INTEGRATION_INPUT_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "manifest integration_input_sha256 replaced (resealed)",
+      "result": [
+        "INTEGRATION_INPUT_HASH_MISMATCH"
+      ]
+    },
+    {
+      "case": "6b_swapped_hashes_in_manifest",
+      "expected": [
+        "OUTPUT_HASH_MISMATCH"
+      ],
+      "fails_closed": true,
+      "note": "A and B output hashes exchanged in the manifest (resealed)",
+      "result": [
+        "OUTPUT_HASH_MISMATCH"
+      ]
+    }
+  ],
+  "manifest_sha256": "c0c3000c22895f88eaae7a5394836da0cc4e48b9135272ff5aaa4e719f12f48d",
+  "pilot": {
+    "update_id": "aidlc-release-v0.1.7",
+    "version": "v0.1.7"
+  },
+  "run_at": "2026-12-11T07:18:26Z",
+  "schema_version": "adp-input-manifest-negative-cases/v1"
+}

@@ -240,7 +240,7 @@ def bundle_link_problems(bundle, item):
     return out
 
 
-def _dual_result_problems(it, version, out_dir):
+def _dual_result_problems(it, version, out_dir, input_manifest_dir=None):
     """Problems (list of strings) of a dual-ingest result for the item's version: bundle at the fixed commit, manifest agreement,
     accepted update, re-verified stored record, attestation and a Quality Gate verdict of PASS or REVIEW."""
     problems = []
@@ -267,6 +267,9 @@ def _dual_result_problems(it, version, out_dir):
                 problems.append("process independence not attested")
             if ((rec.get("source_metadata") or {}).get("dual_analysis") or {}).get("process_independence_attestation") != "ATTESTED":
                 problems.append("record is not ATTESTED")
+        if input_manifest_dir:  # new analyses: a Reproducible Input Manifest bound to this run is required (added to, never replacing, the checks above)
+            from . import input_manifest as IM
+            problems += ["input manifest: " + p for p in IM.require_manifests(input_manifest_dir, out_dir)]
         if summ.get("gate_verdict") not in ("PASS", "REVIEW"):
             problems.append("Quality Gate verdict %s" % summ.get("gate_verdict"))
         if summ.get("failed_dual") or (summ.get("dual") or {}).get("refused"):
@@ -278,7 +281,7 @@ def _dual_result_problems(it, version, out_dir):
     return problems
 
 
-def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None, revision=False):
+def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, agent_seconds=None, revision=False, input_manifest_dir=None):
     """Mark a PREPARED item DONE after verifying the dual-ingest result: the version's bundle is at the fixed commit, the dual
     manifest agrees, the update is accepted and the Quality Gate verdict is PASS or REVIEW. Otherwise the item becomes FAILED.
     `credits` is {"value": n, "source": "..."} only when a platform reported it; otherwise NOT_MEASURED.
@@ -292,7 +295,7 @@ def complete_item(work_dir, version, out_dir, now, clock=None, credits=None, age
     if len(keys) != 1:
         raise BackfillError("version %s has no single PREPARED or FAILED item" % version)
     it = st["items"][keys[0]]
-    problems = _dual_result_problems(it, version, out_dir)
+    problems = _dual_result_problems(it, version, out_dir, input_manifest_dir)
     clock = clock or (lambda: now)
     t1 = clock()
     cr = dict(NOT_MEASURED)

@@ -12,6 +12,7 @@ import sys
 
 from . import adapters as A
 from . import backfill as BF
+from . import input_manifest as IM
 from . import inventory as INV
 from . import agentic as AG
 from . import delivery as D
@@ -133,6 +134,22 @@ def main(argv=None):
     dg.add_argument("--repo", default=None)
     dg.add_argument("--data-dir", default="data")
     dg.add_argument("--local-enable", action="store_true")
+    dg.add_argument("--input-manifest-dir", default=None, help="directory of <update_id>.input-manifest.json: a verified, output-bound Reproducible Input Manifest is required for every update (new analyses)")
+    mb = sub.add_parser("manifest-build", help="Reproducible Input Manifest: read the pinned CHANGELOG (Contents API) and write <update_id>.input-manifest.json for an existing bundle; refused unless the manifest alone reproduces the bundle hash")
+    mb.add_argument("--bundle", required=True)
+    mb.add_argument("--out", required=True, help="manifest file to write")
+    mb.add_argument("--max-input-chars", type=int, default=None, help="the --max-input-chars the bundle was built with (not recorded in the bundle); omit for the default budget")
+    mv = sub.add_parser("manifest-verify", help="Reproducible Input Manifest: offline checks of the manifest, optionally its bindings to a dual run directory")
+    mv.add_argument("--manifest", required=True)
+    mv.add_argument("--dual-out", default=None, help="dual run --out directory: also check the bundle and the A, B, Integration input and output hashes")
+    mr = sub.add_parser("manifest-rebuild", help="Reproducible Input Manifest: rebuild the Input Bundle from the manifest and the official source at the pinned commit; the hash must equal the manifest")
+    mr.add_argument("--manifest", required=True)
+    mr.add_argument("--out", required=True, help="bundle file to write (keep it outside git: it holds CHANGELOG excerpts)")
+    mr.add_argument("--report", default=None, help="rebuild report to write (rebuild metadata, separate from the original fetch metadata)")
+    mo = sub.add_parser("manifest-bind", help="Reproducible Input Manifest: record the Agent A/B, Integration input and Integration output hashes of a dual run directory in the manifest")
+    mo.add_argument("--manifest", required=True)
+    mo.add_argument("--dual-out", required=True)
+    mo.add_argument("--out", default=None, help="write here instead of replacing --manifest")
     iv = sub.add_parser("inventory", help="read-only: fetch all pages of Releases metadata and tags of the official repo plus CHANGELOG sections, write a snapshot and report (no analysis)")
     iv.add_argument("--repo", default="awslabs/aidlc-workflows")
     iv.add_argument("--out-dir", required=True)
@@ -157,6 +174,7 @@ def main(argv=None):
     bc.add_argument("--credits-source", default=None)
     bc.add_argument("--agent-seconds", type=int, default=None, help="sum of the run seconds the agents reported for this version (REPORTED); omit if unknown")
     bc.add_argument("--revision", action="store_true", help="re-complete a DONE version with a later registered Integration revision of the same pinned input (own --out directory); a DONE item is never changed otherwise")
+    bc.add_argument("--input-manifest-dir", default=None, help="directory of <update_id>.input-manifest.json: a verified, output-bound Reproducible Input Manifest is required (new analyses)")
     dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
                         "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
     dl.add_argument("--package", required=True)
@@ -242,6 +260,8 @@ def main(argv=None):
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
         return 1 if errs else 0
     now = utc_now()
+    if a.cmd in ("manifest-build", "manifest-verify", "manifest-rebuild", "manifest-bind"):
+        return _manifest(a, now)
     if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-status"):
         return _backfill(a, now)
     if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
@@ -467,12 +487,54 @@ def _backfill(a, now):
             print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
             return 0
         cr = {"value": a.credits, "source": a.credits_source} if a.credits is not None and a.credits_source else None
-        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr, agent_seconds=a.agent_seconds, revision=a.revision)
+        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr, agent_seconds=a.agent_seconds, revision=a.revision, input_manifest_dir=a.input_manifest_dir)
         print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
         return 0 if it["status"] == "DONE" else 1
     except (BF.BackfillError, INV.InventoryError, OSError, ValueError) as e:
         print("%s failed: %s" % (a.cmd, e), file=sys.stderr)
         return 2
+
+
+def _manifest(a, now):
+    """manifest-*: the only network use is the registry-scoped Contents API read of the pinned file (manifest-build, manifest-rebuild)."""
+    try:
+        if a.cmd == "manifest-verify":
+            m = read_json(a.manifest)
+            errs = IM.verify_manifest(m)
+            if not errs and a.dual_out:
+                errs = IM.verify_bindings(m, a.dual_out)
+            for c, d in errs:
+                print("manifest-verify %s: %s" % (c, d), file=sys.stderr)
+            print("manifest-verify %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
+            return 1 if errs else 0
+        if a.cmd == "manifest-bind":
+            m = IM.bind_outputs(read_json(a.manifest), a.dual_out)
+            write_json(a.out or a.manifest, m)
+            print("manifest-bind update_id=%s manifest_sha256=%s" % (m["identity"]["update_id"], m["manifest_sha256"]))
+            return 0
+        reg = Registry.load(now=now)
+        client = A.GhApiClient(include_headers=True)
+        if a.cmd == "manifest-build":
+            bundle = read_json(a.bundle)
+            cfg, gate_cfg = load_package(bundle["package"], reg)
+            sec = bundle["changelog_section"]
+            pf = PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
+                                       cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
+            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars)
+            write_json(a.out, m)
+            print("manifest-build update_id=%s input_bundle_sha256=%s" % (m["identity"]["update_id"], m["input_bundle_sha256"]))
+            return 0
+        m = read_json(a.manifest)
+        cfg, gate_cfg = load_package(m["identity"]["package"], reg)
+        bundle, rep = IM.rebuild_bundle(m, client, reg, cfg, gate_cfg, now)
+        write_json(a.out, bundle)
+        if a.report:
+            write_json(a.report, rep)
+        print("manifest-rebuild update_id=%s MATCH input_bundle_sha256=%s" % (rep["update_id"], rep["rebuilt_input_bundle_sha256"]))
+        return 0
+    except (IM.ManifestError, A.AdapterError, PIN.PinError, DU.DualError, OSError, ValueError, KeyError) as e:
+        print("%s FAILED: %s" % (a.cmd, str(e)[:240]), file=sys.stderr)
+        return 1
 
 
 def _dual_local(a, now):
@@ -545,7 +607,7 @@ def _agentic(a, now):
         published = PL.load_published(a.data_dir)
     if a.cmd == "dual-ingest":
         try:
-            s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
+            s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
                                published_origin=origin)
         except (DU.DualError, OSError, ValueError) as e:
             print("dual-ingest failed: %s" % e, file=sys.stderr)
