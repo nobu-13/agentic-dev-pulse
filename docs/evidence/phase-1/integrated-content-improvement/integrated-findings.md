@@ -273,7 +273,7 @@ Columns: integrated id, original ids, models, version, claim, severity (mandator
 
 ## Rejected or unconfirmed records
 
-NOT_CONFIRMED: 1. 
+NOT_CONFIRMED: 1.
 - INT-057 (ERGO-v2.1.6-F02): crude 3-word-prefix measure (not a readability proof): one opener in 1 of 26 en claims
 
 PARTIALLY_CONFIRMED (16) and UNVERIFIABLE (18):
