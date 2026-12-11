@@ -176,6 +176,135 @@ def build_chunks(lines, base=0, max_chunk=None, max_total=None, max_chunks=None)
     return out, cov
 
 
+# ----------------------------------------------------------------------------------------------- complexity-aware analysis (WP5)
+# A normal bundle keeps the existing flow (Agent A, Agent B, Integration, each over the whole bundle). A large or high-risk
+# section is analyzed per change unit: the same chunking as build_chunks (heading blocks, then bullets; a line is never cut and
+# nothing is dropped by character count) gives the units, each unit becomes a worksheet row that keeps the fixed commit, the
+# evidence refs and the fields below, and the Integration agent merges the rows at the end. There is no new orchestration code:
+# the operator runs the same three roles, and the worksheet is data in the integration input.
+# 20,000 characters is a provisional first threshold (a review of five sections above it found lower scores; causality is not
+# shown). It is a module constant, not a configuration item. The count and risk triggers exist because size alone does not
+# tell how hard a section is.
+LARGE_SECTION_CHARS = 20000
+LARGE_CHANGE_COUNT = 60
+RISK_MIN_CHARS = 10000
+RISK_MIN_CHANGES = 30
+HIGH_RISK_RE = re.compile(r"\b(breaking|purge|delete[sd]?|remov(e|es|ed|al)|drop(s|ped)?|destructive|irreversible|force[- ]push|reset --hard|"
+                          r"rollback|disable[sd]?|bypass|credential|secret|exit(s|ed)? \d|migrat\w+)\b|--force", re.I)
+UNIT_FIELDS = ("change", "applicability_conditions", "exception_conditions", "severity", "breaking_change", "required_action", "unconfirmed_items")
+UNIT_SEVERITIES = ("HIGH", "MEDIUM", "LOW", "MINOR")
+
+
+def _bundle_lines(bundle):
+    cs = (bundle or {}).get("changelog_section") or {}
+    return [ln for c in cs.get("chunks") or [] for ln in c.get("lines") or []], cs
+
+
+def assess_complexity(bundle):
+    """{mode STANDARD | UNIT_SPLIT, reasons, metrics} from the bundle alone. Triggers: SIZE (section characters >= 20,000),
+    COUNT (change units >= 60), RISK (a high-risk wording and at least 10,000 characters or 30 change units). Deterministic."""
+    lines, cs = _bundle_lines(bundle)
+    chars = ((cs.get("section_range") or {}).get("chars")) or sum(c.get("char_count", 0) for c in cs.get("chunks") or [])
+    changes = len({ln["unit_id"] for ln in lines if ln.get("unit_kind") == "item"})
+    risky = sorted({m.group(0).lower() for ln in lines for m in [HIGH_RISK_RE.search(ln.get("text", ""))] if m})
+    reasons = []
+    if chars >= LARGE_SECTION_CHARS:
+        reasons.append("SIZE")
+    if changes >= LARGE_CHANGE_COUNT:
+        reasons.append("COUNT")
+    if risky and (chars >= RISK_MIN_CHARS or changes >= RISK_MIN_CHANGES):
+        reasons.append("RISK")
+    return {"mode": "UNIT_SPLIT" if reasons else "STANDARD", "reasons": reasons, "provisional_threshold_chars": LARGE_SECTION_CHARS,
+            "metrics": {"section_chars": chars, "change_units": changes, "high_risk_terms": risky[:10]}}
+
+
+def change_unit_worksheet(bundle, max_unit_chars=None):
+    """One row per meaningful change unit: a CHANGELOG heading with its bullets, split only at bullet boundaries when the heading
+    block is larger than max_unit_chars (default MAX_CHUNK_CHARS). Each row carries the fixed commit and the evidence refs of its
+    lines and empty agent fields (UNIT_FIELDS). Lines are never cut; every bundle line lands in exactly one row."""
+    lines, cs = _bundle_lines(bundle)
+    limit = max_unit_chars or MAX_CHUNK_CHARS
+    blocks, cur = [], None
+    for ln in lines:
+        if ln.get("unit_kind") == "head" or cur is None:
+            cur = {"heading": ln["text"] if ln.get("unit_kind") == "head" else None, "items": []}
+            blocks.append(cur)
+        cur["items"].append(ln)
+    rows = []
+    for b in blocks:
+        parts, part, size = [], [], 0
+        for ln in b["items"]:
+            n = len(ln["text"]) + 1
+            if part and size + n > limit and ln.get("unit_kind") != "head":
+                parts.append(part)
+                part, size = [], 0
+            part.append(ln)
+            size += n
+        parts.append(part)
+        for part in parts:
+            row = {"unit_group_id": "g%d" % (len(rows) + 1), "heading": b["heading"], "first_line": part[0]["file_line"],
+                   "last_line": part[-1]["file_line"], "commit": cs.get("commit_sha"), "evidence_refs": [ln["ref_id"] for ln in part],
+                   "char_count": sum(len(ln["text"]) + 1 for ln in part), "high_risk": any(HIGH_RISK_RE.search(ln["text"]) for ln in part),
+                   "has_condition_words": any(Q.condition_words(ln["text"]) for ln in part)}
+            row.update({k: None for k in UNIT_FIELDS})
+            rows.append(row)
+    return rows
+
+
+def unit_worksheet_problems(bundle, filled):
+    """Errors for a filled worksheet (list of rows). Empty means: every unit of the bundle has exactly one row at the fixed commit,
+    all of its evidence refs, every field filled, and a unit whose lines carry condition words records an applicability or an
+    exception condition. The bundle itself must be complete (nothing outside the input budget). Deterministic; it does not judge
+    whether a recorded condition is the right one."""
+    errs = []
+    lines, cs = _bundle_lines(bundle)
+    if cs.get("unanalyzed_ranges") or cs.get("truncated"):
+        errs.append("the bundle leaves part of the section unanalyzed (input budget); a unit analysis needs the whole section")
+    want = {r["unit_group_id"]: r for r in change_unit_worksheet(bundle)}
+    got = {}
+    for r in filled or []:
+        if r.get("unit_group_id") in got:
+            errs.append("%s appears twice" % r.get("unit_group_id"))
+        got[r.get("unit_group_id")] = r
+    for gid in sorted(set(want) - set(got)):
+        errs.append("%s has no row" % gid)
+    for gid in sorted(set(got) - set(want)):
+        errs.append("%s is not a unit of the bundle" % gid)
+    for gid, w in want.items():
+        r = got.get(gid)
+        if not r:
+            continue
+        if r.get("commit") != w["commit"]:
+            errs.append("%s: commit differs from the fixed commit" % gid)
+        if sorted(r.get("evidence_refs") or []) != sorted(w["evidence_refs"]):
+            errs.append("%s: evidence_refs differ from the unit lines" % gid)
+        for k in UNIT_FIELDS:
+            if r.get(k) is None:
+                errs.append("%s: %s is not filled (use an empty list or false when there is none)" % (gid, k))
+        if r.get("severity") not in UNIT_SEVERITIES and r.get("severity") is not None:
+            errs.append("%s: severity must be one of %s" % (gid, ", ".join(UNIT_SEVERITIES)))
+        if w["has_condition_words"] and r.get("applicability_conditions") == [] and r.get("exception_conditions") == []:
+            errs.append("%s: the lines carry condition words but no applicability or exception condition is recorded" % gid)
+        if w["high_risk"] and r.get("severity") == "MINOR":
+            errs.append("%s: a unit with high-risk wording cannot be MINOR" % gid)
+    return errs
+
+
+def lost_condition_problems(filled, final_text):
+    """Conditions recorded per unit must survive the merge. A recorded condition that names code tokens or versions is lost when
+    none of them appears in the final analysis text (summary, claims and Quick Summary joined by the caller). Heuristic: a
+    condition without tokens cannot be checked here and stays with the semantic review."""
+    low = (final_text or "").lower()
+    out = []
+    for r in filled or []:
+        for k in ("applicability_conditions", "exception_conditions"):
+            for c in r.get(k) or []:
+                toks = [t.lower() for t in Q.SEM_CODE.findall(c)] + [v.lstrip("v") for v in Q.SEM_VERSION.findall(c)]
+                if toks and not any(t in low for t in toks):
+                    out.append("%s %s '%s' does not reach the final analysis" % (r.get("unit_group_id"), k, c[:60]))
+    return out
+
+
 def _src_ref(reg, cand, now):
     return {"source_id": cand.source_id, "role": reg.get(cand.source_id)["role"], "url": cand.url, "retrieved_at": iso(now),
             "http_status": cand.http_status, "raw_sha256": cand.raw_sha256, "content_sha256": cand.content_sha256,

@@ -36,12 +36,19 @@ DEFAULT_SEVERITY = {
     "evidence.pinning": BLOCK, "evidence.https_url": BLOCK, "analysis.unknown_reason": BLOCK, "analysis.aws_impact": BLOCK,
     "quality.change_coverage": REVIEW, "quality.conditions": REVIEW, "quality.certainty_parity": REVIEW,
 }
+# Content review rules (adp.quality.CONTENT_RULES). BLOCK only for mechanically certain items; semantic candidates are REVIEW;
+# style items are WARNING and never change the verdict. CONDITION_MISSING_CANDIDATE is reported as quality.conditions above.
+WARNING = "WARNING"
+DEFAULT_SEVERITY.update({Q.gate_check_id(code): sev for code, (sev, _cat) in Q.CONTENT_RULES.items() if code != "CONDITION_MISSING_CANDIDATE"})
 # Safety checks that configuration may not weaken.
 LOCKED_BLOCK = {k for k in DEFAULT_SEVERITY if k.split(".")[0] in ("schema", "raw_text", "permission", "path", "quote")} | {
     "completeness.failed", "completeness.claimed", "coverage.plan", "coverage.hash", "evidence.fact",
     "evidence.usage_guidance", "dedupe.published", "dedupe.in_run", "content_update.supersedes", "stability.hash",
-    "policy.release_status", "analysis.agentic", "evidence.https_url", "evidence.pinning", "analysis.unknown_reason", "analysis.aws_impact"}
-DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED"}
+    "policy.release_status", "analysis.agentic", "evidence.https_url", "evidence.pinning", "analysis.unknown_reason", "analysis.aws_impact"} | {
+    Q.gate_check_id(code) for code, (sev, _cat) in Q.CONTENT_RULES.items() if sev == BLOCK}
+# content_review: run the content rules of adp.quality.content_findings (default on). Only a reproduction of a gate run made before
+# these rules existed (scripts/backfill_gate_rerun.py) turns it off; it does not touch any other check.
+DEFAULT_CONFIG = {"severity": {}, "quote_limit_chars": 200, "max_string_chars": 1500, "prerelease_policy": "UNDECIDED", "content_review": True}
 
 HTML_RE = re.compile(r"<!doctype\s+html|<\s*(html|head|body|script|style|div|iframe|table)\b", re.I)
 PATH_RES = [re.compile(p) for p in (r"/tmp/", r"/var/folders/", r"/home/[A-Za-z0-9_.-]+", r"/Users/[A-Za-z0-9_.-]+",
@@ -81,7 +88,7 @@ class _Result:
         self.checks.append({"id": cid, "severity": self.sev[cid], "result": "PASSED", "update_id": uid, "detail": ""})
 
     def verdict(self):
-        failed = [c for c in self.checks if c["result"] == "FAILED"]
+        failed = [c for c in self.checks if c["result"] == "FAILED" and c["severity"] != WARNING]  # WARNING never changes the verdict
         if any(c["severity"] == BLOCK for c in failed):
             return "BLOCK"
         return "REVIEW" if failed else "PASS"
@@ -89,7 +96,7 @@ class _Result:
     def as_dict(self):
         failed = [c for c in self.checks if c["result"] == "FAILED"]
         return {"schema": "adp-gate-result/v2", "gate_version": GATE_VERSION, "verdict": self.verdict(),
-                "checks": self.checks, "reason_codes": sorted({c["id"] for c in failed})}
+                "checks": self.checks, "reason_codes": sorted({c["id"] for c in failed if c["severity"] != WARNING})}
 
 
 def _strings(obj, path="$"):
@@ -274,7 +281,7 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         else:
             res.ok("evidence.https_url", uid)
         _analysis_origin(res, rec, uid)
-        _strict_quality(res, rec, uid)
+        _strict_quality(res, rec, uid, config.get("content_review", True))
         # ja/en parity
         _parity(res, rec, uid)
         if rec["flagged_claims"]:
@@ -343,7 +350,7 @@ def _analysis_origin(res, rec, uid):
         res.ok("analysis.agentic", uid)
 
 
-def _strict_quality(res, rec, uid):
+def _strict_quality(res, rec, uid, content_review=True):
     """Mechanical checks of records analyzed under prompt v3 (rules_prompt_version stamped by the merge). Older records are not
     judged here. REVIEW checks only report; none of these checks says the analysis is correct or complete."""
     if not Q.is_strict_record(rec):
@@ -354,6 +361,26 @@ def _strict_quality(res, rec, uid):
                        ("quality.certainty_parity", Q.parity_record_flags(rec))):
         if probs:
             res.fail(cid, "; ".join(probs[:3]) + (" (+%d)" % (len(probs) - 3) if len(probs) > 3 else ""), uid)
+        else:
+            res.ok(cid, uid)
+    if content_review:
+        _content_review(res, rec, uid)
+
+
+def _content_review(res, rec, uid):
+    """Content rules of adp.quality.content_findings. Each rule is its own check id so a dangerous recommendation is never
+    buried among ordinary warnings: safety-critical findings start with DANGER and have their own ids. These checks do not
+    show that an analysis is correct; findings of semantic rules are candidates for the independent semantic review."""
+    by = {}
+    for f in Q.content_findings(rec, include_conditions=False):
+        by.setdefault(f["code"], []).append(f)
+    for code in Q.CONTENT_RULES:
+        if code == "CONDITION_MISSING_CANDIDATE":
+            continue
+        cid, fs = Q.gate_check_id(code), by.get(code)
+        if fs:
+            head = "DANGER " if code in Q.SAFETY_CRITICAL else ""
+            res.fail(cid, head + "; ".join("%s: %s" % (f["where"], f["detail"]) for f in fs[:2]) + (" (+%d)" % (len(fs) - 2) if len(fs) > 2 else ""), uid)
         else:
             res.ok(cid, uid)
 

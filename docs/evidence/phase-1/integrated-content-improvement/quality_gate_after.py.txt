@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""FEAT-004 (WP4): quality-gate pass over the 34 revised candidates. Run from the repository root:  python3 <this file>
+
+Writes quality-gate-after.json and quality-gate-after.md next to this file. Read only for everything else. Deterministic, no model.
+For analyzed candidates it runs the record-level checks of adp.gate (through revise_candidates.gate_subset, which now include the
+content rules of adp.quality) and, when the official CHANGELOG at the fixed commit is in the local cache, compares every QUOTE
+excerpt with its cited line. For Metadata-only candidates it runs the contract (adp.metadata_only.validate_record) and the dedicated
+title rule on the display title (the version). Edited-revision markers are checked in the record and against the change-log.
+
+A passing result does not show that the content is right. Items that need meaning stay with the independent semantic review.
+"""
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from adp import metadata_only as MO  # noqa: E402
+from adp import quality as Q  # noqa: E402
+
+OUT = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement")
+CAND = os.path.join(OUT, "candidates")
+CACHE = os.environ.get("ADP_SOURCE_CACHE", os.path.join(os.path.dirname(ROOT), ".work", "src"))
+
+
+def load_revise():
+    path = os.path.join(OUT, "revise_candidates.py.txt")
+    loader = importlib.machinery.SourceFileLoader("revise_candidates", path)
+    spec = importlib.util.spec_from_loader("revise_candidates", loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+def cached_lines(commit):
+    p = os.path.join(CACHE, commit + ".md")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        return f.read().split("\n")
+
+
+def source_lines(rec):
+    """{ref_id: text of the cited official lines} for QUOTE references whose CHANGELOG commit is cached. None means not compared."""
+    out, missing = {}, 0
+    for e in rec["evidence_references"]:
+        if e.get("reference_type") != "QUOTE" or e.get("source_kind") != "GIT_FILE":
+            continue
+        lines = cached_lines(e.get("source_commit_sha") or "")
+        if lines is None:
+            missing += 1
+            continue
+        a, b = e.get("line_start"), e.get("line_end")
+        out[e["ref_id"]] = "\n".join(lines[a - 1:b])
+    return out, missing
+
+
+def sha_file(p):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def main():
+    rv = load_revise()
+    rows = {}
+    for ver in sorted(os.listdir(CAND)):
+        rp = os.path.join(CAND, ver, "record.json")
+        rec = json.load(open(rp, encoding="utf-8"))
+        row = {"version": ver}
+        if rec.get("record_kind") == "METADATA_ONLY":
+            errs = MO.validate_record(rec)
+            cls = rec["release_classification"]
+            tf = [f for f in Q.metadata_only_title_findings({"en": rec["version"], "ja": rec["version"]}, rec["version"], cls)]
+            row.update(kind="METADATA_ONLY", release_class=cls, contract_errors=[list(e) for e in errs], title_findings=tf,
+                       findings=[], verdict="BLOCK" if (errs or tf) else "REVIEW_REQUIRED", compared_quotes=0, uncompared_quotes=0)
+            rows[ver] = row
+            continue
+        g = rv.gate_subset(rec)
+        lines, missing = source_lines(rec)
+        f = Q.content_findings(rec, source_lines=lines, include_conditions=False)
+        cl = json.load(open(os.path.join(CAND, ver, "change-log.json"), encoding="utf-8"))
+        cr = rec["source_metadata"].get("content_revision") or {}
+        marker = {"record_file_sha256_matches_change_log": cl["revised"]["record_file_sha256"] == sha_file(rp),
+                  "is_new_analysis": cr.get("is_new_analysis"), "base_output_sha256_present": bool(cr.get("base_output_sha256")),
+                  "revised_matches_analysis": cr.get("revised_output_sha256") == rec["source_metadata"]["analysis"]["output_sha256"],
+                  "review_status": rec["review_status"]}
+        gate_block = [c for c in g["checks"] if c["result"] == "FAILED" and c["severity"] == "BLOCK"]
+        by_sev = {s: sorted({x["code"] for x in f if x["severity"] == s}) for s in ("BLOCK", "REVIEW", "WARNING")}
+        verdict = "BLOCK" if (gate_block or by_sev["BLOCK"]) else ("REVIEW_REQUIRED")
+        row.update(kind="ANALYZED", source_type=rec["source_type"], gate_subset_verdict=g["verdict"],
+                   gate_block=[c["id"] for c in gate_block], content_verdict=Q.content_verdict(f)["verdict"], counts=Q.content_verdict(f)["counts"],
+                   codes=by_sev, safety_critical=[{"code": x["code"], "where": x["where"], "detail": x["detail"]} for x in f if x["safety_critical"]],
+                   findings=[{k: x[k] for k in ("code", "severity", "where")} for x in f],
+                   compared_quotes=len(lines), uncompared_quotes=missing, marker=marker, verdict=verdict)
+        rows[ver] = row
+    kinds = {}
+    for r in rows.values():
+        kinds[r["verdict"]] = kinds.get(r["verdict"], 0) + 1
+    code_totals = {}
+    for r in rows.values():
+        for x in r["findings"]:
+            code_totals[x["code"]] = code_totals.get(x["code"], 0) + 1
+    result = {"schema": "integrated-content-improvement-quality-gate-after/v1", "candidates": len(rows), "verdicts": kinds,
+              "finding_totals": dict(sorted(code_totals.items())), "rows": rows,
+              "note": "Record-level checks only (no run directory, plan or registry). REVIEW_REQUIRED means no BLOCK and at least one open candidate; all 34 stay REVIEW_REQUIRED and nothing is HUMAN_APPROVED. Deterministic checks do not guarantee semantic correctness."}
+    with open(os.path.join(OUT, "quality-gate-after.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    md = ["# Quality gate after FEAT-004 (34 revised candidates)", "",
+          "Generated by `quality_gate_after.py.txt`. Record-level checks of `adp.gate` (through `gate_subset`, including the content rules of `adp.quality`), "
+          "a comparison of QUOTE excerpts with the cited official CHANGELOG lines at the fixed commit (local cache, nothing stored), and the Metadata-only contract and title rule. "
+          "No run directory, plan or registry is involved, so this is not a full `run_gate`. Deterministic checks do not guarantee semantic correctness: "
+          "what they cannot see goes to the independent semantic review.", "",
+          "Verdicts: " + ", ".join("%s %d" % (k, v) for k, v in sorted(kinds.items())), "",
+          "Finding totals (all severities): " + ", ".join("%s %d" % (k, v) for k, v in sorted(code_totals.items())), "",
+          "| Version | Kind | BLOCK | REVIEW codes | WARNING codes | Quotes compared | Verdict |", "|---|---|---|---|---|---|---|"]
+    for v, r in rows.items():
+        if r["kind"] == "METADATA_ONLY":
+            md.append("| %s | Metadata-only (%s) | %s | contract and title rule only | | 0 | %s |" % (v, r["release_class"], "0" if r["verdict"] != "BLOCK" else "1", r["verdict"]))
+        else:
+            md.append("| %s | %s | %d | %s | %s | %d (not compared: %d) | %s |" % (
+                v, "Tag-only" if r["source_type"] == "github_tag" else "Release", len(r["gate_block"]) + len(r["codes"]["BLOCK"]),
+                ", ".join(r["codes"]["REVIEW"]) or "none", ", ".join(r["codes"]["WARNING"]) or "none", r["compared_quotes"], r["uncompared_quotes"], r["verdict"]))
+    md += ["", "## Safety-critical findings (dangerous or protection-disabling recommendation candidates)", ""]
+    any_s = False
+    for v, r in rows.items():
+        for s in r.get("safety_critical", []):
+            any_s = True
+            md.append("- %s `%s` %s: %s" % (v, s["code"], s["where"], s["detail"][:200]))
+    if not any_s:
+        md.append("none")
+    md.append("")
+    with open(os.path.join(OUT, "quality-gate-after.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(md))
+    print("verdicts", kinds)
+    print("BLOCK rows:", [v for v, r in rows.items() if r["verdict"] == "BLOCK"])
+
+
+if __name__ == "__main__":
+    main()

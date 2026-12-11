@@ -74,7 +74,8 @@ def rerun(rec, reg, now):
             json.dump(build_plan(rec), f)
         with open(os.path.join(d, "updates", rec["update_id"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(rec, f)
-        return G.run_gate(d, reg, now=now)
+        # These records were gated before the content rules existed; the re-run reproduces that gate (content_review off).
+        return G.run_gate(d, reg, config={"content_review": False}, now=now)
 
 
 def split_disabled(res):

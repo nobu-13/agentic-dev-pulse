@@ -294,3 +294,76 @@ This section adds to sections I to P. It changes no rule above.
 4. **Nothing new, no analysis.** If the plan shows no new or changed update (published content hash equal, open PR, deferred, or a complete committed state), no role is started. Never start an analysis for an update that was not handed to you.
 5. **No approval.** Persisted records stay `REVIEW_REQUIRED` with no `human_review` marker. State files say `human_approved: false`. Never write an approval, a review digest or a hash yourself: the code computes them.
 6. The Integration agent reads only the persisted or freshly registered A and B outputs bound to the same manifest. If the SC10 or checklist text changed since the stored outputs, a new Integration run is needed (the manifest binding fails closed).
+
+## R. Content rules: evidence-first order, statement classes, glossary, titles (content improvement, additive)
+
+This section adds to sections B to Q and keeps the Dual-Agent method. Where it is stricter than an earlier wording, follow this section. The Quality Gate (`adp.quality`, `adp.gate`) checks only a part of it mechanically (see R.9); the rest is yours and the independent semantic review's.
+
+### R.1 Order of work (evidence first)
+
+1. Confirm the official Evidence (the pinned CHANGELOG lines and the other sources of the bundle).
+2. Interpret the technical meaning of each change.
+3. Extract applicability conditions and exception conditions.
+4. Write the claims.
+5. Classify each claim as FACT, INFERENCE or UNKNOWN.
+6. Write English and Japanese.
+7. Reflect the result in the Summary and in the Recommended Actions.
+
+A quote that exists in the source does not make a FACT correct. Read the quote and ask whether it says what the claim says, under the same conditions and with the same exceptions.
+
+### R.2 INFERENCE stays, with five parts
+
+INFERENCE is the value of this product and is not banned. Every INFERENCE states its **basis** (which source lines it follows from), its **premises** (what is assumed), its **reasoning**, its **scope of applicability** and the **unverified items**. Never assert an effect nobody measured (a percentage, a speed-up, "always", "the same behavior everywhere"). Prefer "may", "can", "under condition X".
+
+### R.3 Recommended Actions
+
+Write each action as one of three kinds and say which:
+
+| Kind | Meaning | Wording |
+|---|---|---|
+| Official | The source states the action. | Say it and cite the line. |
+| Conditional | You recommend it from the Evidence under a condition. | State the condition and mark it INFERENCE. |
+| Method unconfirmed | The action is needed but the source does not say how. | Say that the method is not confirmed. Do not invent one. |
+
+Handle destructive operations, disabling a protection and forced execution strictly. Never recommend one that the official source does not support, and never recommend a workaround that removes an argument or a guard to make a refused call pass. When a source tells people not to do something, say that and why. Never write a command, a flag or a setting value that is not in the source. A bypass variable the source names for one purpose (for example synthetic CI runs) is described with that purpose and is never offered as a general workaround or as a substitute for approval. An artifact guard is not the approval gate.
+
+### R.4 AWS Developer Impact
+
+Keep `DIRECT_IMPACT`, `CONTEXTUAL_IMPACT` and `UNKNOWN`. Do not force an AWS link. A `CONTEXTUAL_IMPACT` is an INFERENCE with basis, premises (the assumed AWS context), reasoning, applicability conditions and unverified items. The absence of an AWS service name in the CHANGELOG does not by itself forbid a grounded conditional analysis; say that the CHANGELOG names no AWS service when that is the case. If you cannot support a concrete AWS link, write `UNKNOWN`.
+
+### R.5 English and Japanese
+
+Write both from the same technical meaning, evidence, conditions and exceptions. A literal translation is not required; natural Japanese is preferred. Before you finish, compare the two languages on: commands, flags, file paths, numbers, versions, exit codes, negation, certainty, conditions and exceptions. A code token that appears in one language must appear in the other (or be explained in plain words).
+
+### R.6 Small contextual glossary
+
+Use it as a guide, never as a mechanical replacement. Decide by context.
+
+| English | Japanese (preferred) | Note |
+|---|---|---|
+| synthetic CI | 模擬 CI / テスト用の CI | a CI that drives approve/answer or transitions against minimal fixtures; not 同期的な CI |
+| build | ビルド | not 建築 |
+| breaking change | 破壊的変更 / 互換性に影響する変更 | |
+| settlement / settle | depends on context | not 決済 unless it is about payment |
+| bare fixtures | 最小限の fixture | not 素の fixture |
+| compose | 合成 | a different term from build |
+| gate | ゲート | the AI-DLC approval gate; do not confuse it with the artifact guard |
+
+### R.7 Titles, Summary and Quick Summary
+
+- Analyzed article title: `AI-DLC vX.Y.Z: Main technical changes`; Japanese: `AI-DLC vX.Y.Z: 主な技術的変更` (an equivalent technical meaning is enough). A title that is only a version is refused.
+- A Metadata-only entry may use a version-centric title. It contains its version and does not read like an analysis. A Tag-only version never looks like a formal Release.
+- The Summary keeps the key conditions and exceptions. A major compatibility change, a security caution and a required migration also appear in the Quick Summary.
+- Do not show internal pipeline terms (bundle, schema, gate verdict, Agent A or B) to readers. The AI-DLC approval gate is a product term and stays.
+
+### R.8 Large or high-risk sections (complexity-aware analysis)
+
+A normal section keeps the existing Agent A, Agent B and Integration flow. When the integration input carries `complexity` with `mode` `UNIT_SPLIT` (a section of 20,000 characters or more, a high change count, or a high-risk wording in a section of 10,000 characters or more; the 20,000 value is a provisional first threshold), the section is analyzed per change unit:
+
+1. `change_units` lists one row per CHANGELOG heading block, split only at bullet boundaries (`adp.agentic.change_unit_worksheet`). Nothing is cut by character count; every line is in exactly one row.
+2. For each unit keep: the fixed commit, the evidence refs, the change, the applicability conditions, the exception conditions, the severity, the breaking-change flag, the required action and the unconfirmed items. Use an empty list or false when there is none.
+3. Agent A and Agent B each work through the units. The Integration agent merges the units at the end into the final analysis. A condition or exception of a unit must not be lost in the merge (`adp.agentic.unit_worksheet_problems` and `lost_condition_problems` check the structure and the code tokens, not the meaning).
+
+### R.9 What the Quality Gate does with these rules (and what it cannot)
+
+The Gate separates deterministic checks from candidates for semantic review. **BLOCK** only for mechanically certain items: an invalid Evidence reference, a QUOTE that does not match its stored hash or is a status line made by the pipeline, a swap of code tokens between the languages (both languages carry code tokens and none matches), a wrong release class, missing required information, a version-only title for an analyzed article, an invalid edited-revision marker. **REVIEW** for candidates: a dangerous recommendation, a recommendation to disable a protection, an artifact guard offered in place of approval, a possible missing exception, a weakly grounded AWS link, a mandatory action missing in the Summary, a possible Evidence or EN/JA mismatch, an over-claim. Dangerous items have their own check ids (`content.dangerous_recommendation`, `content.protection_disable_recommendation`, `content.approval_guard_conflation`) and a `DANGER` prefix. **WARNING** (never changes a verdict): unnatural translation, a difference in code notation, internal terms, repeated boilerplate. Deterministic checks do not guarantee that an analysis is right. A problem they cannot see goes to the independent semantic review (section F and the optional review above). A REVIEW finding is a prompt for a reader, not a verdict.

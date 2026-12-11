@@ -378,3 +378,594 @@ def analysis_size(out, changelog_chars=None):
         res["repetition"][lang] = {"exact_repeated_sentences": len(exact), "near_duplicate_sentences": len(near),
                                    "examples": (exact + near)[:5]}
     return res
+
+
+# ----------------------------------------------------------------------------------------------- content review rules (WP4)
+# Findings of three severities. The split is the point of this section:
+#   BLOCK    mechanically certain (a reference to nothing, a quote that is not in its source, a swapped code token, a wrong
+#            release class, missing required information, a version-only title, an edit disguised as a new analysis).
+#   REVIEW   a CANDIDATE for a semantic problem. A program cannot decide these. A REVIEW finding names a pattern that deserves a
+#            reader's judgement; it is never proof, and its absence is not proof that the analysis is right. Undetectable
+#            problems stay with the independent semantic review (docs/ops/agentic-analysis-instructions.md, "Semantic checklist").
+#   WARNING  style: it never changes a verdict.
+# High false-positive rules stay REVIEW or WARNING. Nothing here relaxes the Publication Gate (adp.publish_check).
+BLOCK, REVIEW, WARNING = "BLOCK", "REVIEW", "WARNING"
+CAT_DETERMINISTIC, CAT_SEMANTIC, CAT_STYLE = "DETERMINISTIC", "SEMANTIC_CANDIDATE", "STYLE"
+
+# code -> (severity, category). The Gate derives its check ids ("content.<code lower>") from this table.
+CONTENT_RULES = {
+    "EVIDENCE_REF_INVALID": (BLOCK, CAT_DETERMINISTIC),
+    "QUOTE_MISMATCH": (BLOCK, CAT_DETERMINISTIC),
+    "QUOTE_NOT_VERBATIM": (BLOCK, CAT_DETERMINISTIC),
+    "ENJA_CODE_TOKEN_SWAP": (BLOCK, CAT_DETERMINISTIC),
+    "RELEASE_CLASS_WRONG": (BLOCK, CAT_DETERMINISTIC),
+    "REQUIRED_INFO_MISSING": (BLOCK, CAT_DETERMINISTIC),
+    "TITLE_VERSION_ONLY": (BLOCK, CAT_DETERMINISTIC),
+    "EDIT_MARKER_INVALID": (BLOCK, CAT_DETERMINISTIC),
+    "DANGEROUS_RECOMMENDATION": (REVIEW, CAT_SEMANTIC),
+    "PROTECTION_DISABLE_RECOMMENDATION": (REVIEW, CAT_SEMANTIC),
+    "APPROVAL_GUARD_CONFLATION": (REVIEW, CAT_SEMANTIC),
+    "CONDITION_MISSING_CANDIDATE": (REVIEW, CAT_SEMANTIC),
+    "EXCEPTION_MISSING_CANDIDATE": (REVIEW, CAT_SEMANTIC),
+    "AWS_RELEVANCE_WEAK": (REVIEW, CAT_SEMANTIC),
+    "SUMMARY_MANDATORY_ACTION_MISSING": (REVIEW, CAT_SEMANTIC),
+    "EVIDENCE_SEMANTIC_CANDIDATE": (REVIEW, CAT_SEMANTIC),
+    "ENJA_SEMANTIC_CANDIDATE": (REVIEW, CAT_SEMANTIC),
+    "OVERCLAIM_CANDIDATE": (REVIEW, CAT_SEMANTIC),
+    "UNNATURAL_TRANSLATION": (WARNING, CAT_STYLE),
+    "CODE_NOTATION_DIFFERENCE": (WARNING, CAT_STYLE),
+    "PIPELINE_TERM_EXPOSED": (WARNING, CAT_STYLE),
+    "BOILERPLATE_REPETITION": (WARNING, CAT_STYLE),
+    "TITLE_FORM": (WARNING, CAT_STYLE),
+}
+# Findings a reader must not miss among ordinary REVIEW items. They carry safety_critical true and the Gate prefixes the detail.
+SAFETY_CRITICAL = ("DANGEROUS_RECOMMENDATION", "PROTECTION_DISABLE_RECOMMENDATION", "APPROVAL_GUARD_CONFLATION")
+
+
+def gate_check_id(code):
+    return "content." + code.lower()
+
+
+def _finding(code, where, detail):
+    sev, cat = CONTENT_RULES[code]
+    return {"code": code, "severity": sev, "category": cat, "where": where, "detail": str(detail)[:240],
+            "safety_critical": code in SAFETY_CRITICAL}
+
+
+def _lt(v):
+    """(ja, en) of a localized text, normalized with NFKC."""
+    ja, en = loc(v)
+    return _norm(ja), _norm(en)
+
+
+def _claim_sections(rec):
+    secs = ((rec.get("source_metadata") or {}).get("analysis") or {}).get("sections") or {}
+    return {cid: f for f, ids in secs.items() for cid in ids}
+
+
+def _all_texts(rec):
+    """(where, kind, localized text, claim or None) for the title-less reader-facing text: claims, Quick Summary, Summary."""
+    out = [("summary", "SUMMARY", rec.get("summary"), None)]
+    for c in rec.get("claims") or []:
+        out.append((c.get("claim_id", "?"), c.get("kind"), c.get("text"), c))
+    for i, q in enumerate(((rec.get("source_metadata") or {}).get("analysis") or {}).get("quick_summary") or []):
+        out.append(("quick_summary[%d]" % i, q.get("kind"), q.get("text"), q))
+    return out
+
+
+# --- deterministic checks -------------------------------------------------------------------------------------------------
+
+_VERSION_TOKEN = re.compile(r"\bv?\d+\.\d+(?:\.\d+)*(?:[-+][\w.]+)?\b")
+_STABILITY_WORDS = re.compile(r"stable|prerelease|pre-release|release|tag[- ]only|安定版|プレリリース|リリース|タグのみ|タグ", re.I)
+RELEASE_WORDING = re.compile(r"\b(stable|release[ds]?|prerelease|pre-release)\b|安定版|正式リリース|リリース版", re.I)
+HEX40 = re.compile(r"^[0-9a-f]{40}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+PIPELINE_GENERATED_LOCATORS = (":status-and-date",)
+
+
+def _sha(s):
+    import hashlib
+    return hashlib.sha256((s or "").encode("utf-8")).hexdigest()
+
+
+def evidence_ref_problems(rec):
+    """BLOCK: a reference id that points at nothing. Covers claims, usage guidance, Quick Summary and the section map."""
+    refs = {e.get("ref_id") for e in rec.get("evidence_references") or []}
+    ids = {c.get("claim_id") for c in rec.get("claims") or []}
+    out = []
+    for c in (rec.get("claims") or []) + (rec.get("flagged_claims") or []):
+        for r in c.get("evidence_refs") or []:
+            if r not in refs:
+                out.append(("%s" % c.get("claim_id"), "evidence ref %s does not exist" % r))
+    for g in rec.get("usage_guidance") or []:
+        for r in g.get("evidence_refs") or []:
+            if r not in refs:
+                out.append(("guidance:%s" % g.get("id"), "evidence ref %s does not exist" % r))
+    a = (rec.get("source_metadata") or {}).get("analysis") or {}
+    for i, q in enumerate(a.get("quick_summary") or []):
+        for cid in q.get("claim_ids") or []:
+            if cid not in ids:
+                out.append(("quick_summary[%d]" % i, "claim id %s does not exist" % cid))
+    for f, cids in (a.get("sections") or {}).items():
+        for cid in cids:
+            if cid not in ids:
+                out.append(("sections.%s" % f, "claim id %s does not exist" % cid))
+    return out
+
+
+def _squash(t):
+    return re.sub(r"\s+", " ", _norm(t)).strip()
+
+
+def quote_problems(rec, source_lines=None):
+    """BLOCK findings for QUOTE evidence. (1) the stored hash does not match the excerpt; (2) the excerpt is a status line made
+    by the pipeline and not a text of the source (TAG_META or RELEASE_META status-and-date); (3) when source_lines is given
+    ({ref_id: text of the cited official lines}), the excerpt is not contained in them. Without source_lines, (3) is not
+    judged: a hash match shows the excerpt was not altered after storage, not that it is in the source."""
+    out = []
+    for e in rec.get("evidence_references") or []:
+        if e.get("reference_type", "QUOTE") != "QUOTE":
+            continue
+        rid, ex = e.get("ref_id", "?"), e.get("excerpt")
+        if ex is None:
+            out.append(("QUOTE_MISMATCH", rid, "a QUOTE reference has no excerpt"))
+            continue
+        if e.get("quote_sha256") and e["quote_sha256"] != _sha(ex):
+            out.append(("QUOTE_MISMATCH", rid, "quote_sha256 does not match the excerpt"))
+        if e.get("source_kind") in ("TAG_META", "RELEASE_META") and any(str(e.get("locator", "")).endswith(s) for s in PIPELINE_GENERATED_LOCATORS):
+            out.append(("QUOTE_NOT_VERBATIM", rid, "excerpt is a status line made by the pipeline, not a text of the official source; cite it as a LINK reference"))
+        if source_lines is not None and rid in source_lines and _squash(ex) not in _squash(source_lines[rid]):
+            out.append(("QUOTE_MISMATCH", rid, "excerpt is not contained in the cited official lines"))
+    return out
+
+
+def _norm_code(t):
+    t = _norm(t).strip().strip(".,;:").lower()
+    return re.sub(r"<[^>]*>", "<>", t)
+
+
+def code_token_relation(text):
+    """For one localized item: (kind, ja_only, en_only). kind is SAME, PARTIAL (some tokens match, some do not), DISJOINT (both
+    sides have code tokens and none matches) or ONE_SIDED. A token counts as matched when the other language carries it in a
+    code span or in plain text (case-insensitive, placeholders like <release> compared as <>)."""
+    ja, en = _lt(text)
+    cj, ce = SEM_CODE.findall(ja), SEM_CODE.findall(en)
+    jl, el = ja.lower(), en.lower()
+    ja_only = [t for t in cj if _norm_code(t) not in {_norm_code(x) for x in ce} and _norm_code(t) not in el]
+    en_only = [t for t in ce if _norm_code(t) not in {_norm_code(x) for x in cj} and _norm_code(t) not in jl]
+    if not ja_only and not en_only:
+        return "SAME", [], []
+    matched = (len(cj) - len(ja_only)) + (len(ce) - len(en_only))
+    if ja_only and en_only and matched == 0:
+        return "DISJOINT", ja_only, en_only
+    return "PARTIAL", ja_only, en_only
+
+
+def release_class_problems(rec):
+    """BLOCK: the release class of an analyzed record contradicts itself. A Tag-only record (source_type github_tag) has
+    release_status unknown and no formal-release wording in its title; a formal Release record is not titled Tag-only."""
+    out = []
+    st, rs = rec.get("source_type"), rec.get("release_status")
+    ttl = " ".join(x for x in loc(rec.get("title")) if x)
+    if st == "github_tag":
+        if rs != "unknown":
+            out.append("a Tag-only record (github_tag) must have release_status unknown, not %s" % rs)
+        if RELEASE_WORDING.search(ttl):
+            out.append("a Tag-only record carries release wording in its title")
+    elif st == "github_release":
+        if rs == "unknown":
+            out.append("a record from a GitHub Release must not have release_status unknown")
+        if re.search(r"tag[- ]only|タグのみ", ttl, re.I):
+            out.append("a Release record carries Tag-only wording in its title")
+    return out
+
+
+def required_info_problems(rec):
+    out = []
+    for k in ("title", "summary"):
+        ja, en = loc(rec.get(k))
+        if not ja.strip() or not en.strip():
+            out.append("%s lacks ja or en" % k)
+    if not rec.get("claims"):
+        out.append("no claims")
+    if not rec.get("evidence_references"):
+        out.append("no evidence references")
+    for c in rec.get("claims") or []:
+        ja, en = loc(c.get("text"))
+        if not ja.strip() or not en.strip():
+            out.append("%s lacks ja or en" % c.get("claim_id"))
+        if c.get("kind") not in ("FACT", "INFERENCE", "UNKNOWN"):
+            out.append("%s has no valid kind" % c.get("claim_id"))
+    for k in ("version", "update_id"):
+        if not rec.get(k):
+            out.append("%s missing" % k)
+    return out
+
+
+def product_token(rec):
+    """First word of the record's product name, lower case without hyphens ('Some-Product Workflows (...)' -> 'someproduct')."""
+    m = re.match(r"[A-Za-z0-9][A-Za-z0-9-]*", (rec.get("product") or "").strip())
+    return m.group(0).lower().replace("-", "") if m else ""
+
+
+def _strip_product(t, token):
+    if not token:
+        return t
+    pat = r"[- ]?".join(re.escape(ch) for ch in token)
+    return re.sub(pat, " ", t, flags=re.I)
+
+
+def title_version_only(title, version=None, product=""):
+    """True when a title says nothing but a version, optionally with the product name and a stability word."""
+    t = _norm(title or "").strip()
+    if not t:
+        return False
+    rest = _VERSION_TOKEN.sub(" ", t)
+    if version:
+        rest = rest.replace(version, " ").replace(version.lstrip("v"), " ")
+    rest = _strip_product(rest, product)
+    rest = _STABILITY_WORDS.sub(" ", rest)
+    return not re.sub(r"[\W_]+", "", rest)
+
+
+def title_problems(rec):
+    """(code, detail): BLOCK TITLE_VERSION_ONLY for a version-only title of an analyzed article; WARNING TITLE_FORM when the
+    product name is missing."""
+    out = []
+    ver, tok = rec.get("version"), product_token(rec)
+    for lang, t in zip(("ja", "en"), loc(rec.get("title"))):
+        if title_version_only(t, ver, tok):
+            out.append(("TITLE_VERSION_ONLY", "%s title is only a version: %r" % (lang, t[:60])))
+        elif t and tok and tok not in re.sub(r"[-\s]", "", t.lower()):
+            out.append(("TITLE_FORM", "%s title does not name the product (expected '<product> vX.Y.Z: Main technical changes')" % lang))
+    return out
+
+
+METADATA_ONLY_ANALYSIS_WORDING = re.compile(r"main technical changes|technical changes|analysis|主な技術的変更|技術的変更|分析", re.I)
+
+
+def metadata_only_title_findings(title, version, release_class):
+    """Dedicated title rule of a Metadata-only entry. A version-centric title is allowed (and expected). It must contain the
+    version, must not read like an analyzed article, and for a TAG_ONLY version it must not read like a formal Release.
+    Returns a list of findings (BLOCK only)."""
+    out = []
+    for lang, t in zip(("ja", "en"), loc(title)):
+        t = _norm(t)
+        if version not in t and version.lstrip("v") not in t:
+            out.append(_finding("TITLE_VERSION_ONLY", "title.%s" % lang, "a Metadata-only title must contain its version %s" % version))
+        if METADATA_ONLY_ANALYSIS_WORDING.search(t):
+            out.append(_finding("RELEASE_CLASS_WRONG", "title.%s" % lang, "a Metadata-only title must not read like an analyzed article"))
+        if release_class == "TAG_ONLY" and RELEASE_WORDING.search(t):
+            out.append(_finding("RELEASE_CLASS_WRONG", "title.%s" % lang, "a Tag-only title must not look like a formal Release"))
+    return out
+
+
+def edit_marker_problems(rec):
+    """BLOCK: an edited revision must say so. source_metadata.content_revision carries the digest of the unedited output
+    (base_output_sha256), is_new_analysis false, no re-analysis, and the revised digest that the Gate recomputes. A record that
+    carries a base digest but calls itself a new analysis is an edit disguised as a new analysis. Returns [] without a marker."""
+    cr = (rec.get("source_metadata") or {}).get("content_revision")
+    if cr is None:
+        return []
+    out = []
+    if not isinstance(cr, dict):
+        return ["content_revision is not an object"]
+    if cr.get("is_new_analysis") is not False:
+        out.append("an edited revision must state is_new_analysis false")
+    if cr.get("reanalysis_run") not in (False, None):
+        out.append("reanalysis_run must be false for a limited edit")
+    if not HEX64.match(cr.get("base_output_sha256") or ""):
+        out.append("base_output_sha256 (digest of the unedited agent output) is missing or not a sha256")
+    a = (rec.get("source_metadata") or {}).get("analysis") or {}
+    if cr.get("revised_output_sha256") and cr.get("revised_output_sha256") != a.get("output_sha256"):
+        out.append("revised_output_sha256 differs from analysis.output_sha256")
+    if cr.get("human_approved") not in (False, None) or rec.get("review_status") == "HUMAN_APPROVED":
+        out.append("an edited revision is never HUMAN_APPROVED by the pipeline")
+    if not cr.get("kind") or not cr.get("finding_ids"):
+        out.append("content_revision needs kind and finding_ids")
+    return out
+
+
+# --- semantic candidates --------------------------------------------------------------------------------------------------
+
+_SENT = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])|\n+")
+NEGATED_EN = re.compile(r"\b(do not|don't|never|must not|should not|shouldn't|is not|are not|isn't|aren't|does not|doesn't|cannot|can't|avoid|not a|not an|not for)\b", re.I)
+NEGATED_JA = re.compile(r"(ないでください|ないこと|ないで|てはいけ|べきではあり|ないほうが|ません|禁止|避け|ではない|ではなく)")
+ADVICE_EN = re.compile(r"(^\W*(step \d+\W+)?(to \w+( \w+)?,\s*)?(remove|delete|drop|purge|use|set|pass|add|disable|force|skip|bypass|run|apply|clean|reset)\b)"
+                       r"|\b(should|must|need to|needs to|may need to|recommend\w*|try|please|you can|workaround|to fix|to pass|or use)\b", re.I)
+ADVICE_JA = re.compile(r"(してください|する必要|べき|ましょう|を使う|を使用|を使い|を使えば|を設定|を指定|取り除|削除します|削除する(?:と|ことで|か|方法)|で回避|で通|候補|必要があります|必要になります)")
+DANGER_EN = re.compile(r"(\b(delete|deleting|remove all|rm -rf|purge|drop|wipe|destroy|truncate|overwrite|force[- ]push|reset --hard|clean -f)\b|--force\b)", re.I)
+DANGER_JA = re.compile(r"(削除|消去|パージ|上書き|強制|全て消)")
+PROTECT_EN = re.compile(r"(\b[A-Z][A-Z0-9]*_SKIP_\w+|\w*SKIP_\w*GUARD\w*|--no-verify|\bdisabl\w+ (the |a |an )?(guard|check|protection|gate|hook|verification|approval|safety|lock)\w*|\bbypass\w*|\bskip(ping|s)? (the |a )?(guard|check|approval|gate|hook|verification)\w*|\bturn(ing)? off\b)", re.I)
+PROTECT_JA = re.compile(r"(\b[A-Z][A-Z0-9]*_SKIP_\w+|無効にする|無効化|ガードを(外|切)|回避用|回避する|チェックを(スキップ|省略))")
+GUARD_EN = re.compile(r"artifact[ _-]?guard", re.I)
+GUARD_JA = re.compile(r"(成果物ガード|ARTIFACT_GUARD)", re.I)
+APPROVAL_EN = re.compile(r"\b(approv\w+|gates?)\b", re.I)
+APPROVAL_JA = re.compile(r"(承認|ゲート)")
+SUBSTITUTE_EN = re.compile(r"\b(or use|instead of|in place of|rather than|as a substitute|substitute|replaces?|alternative to)\b", re.I)
+SUBSTITUTE_JA = re.compile(r"(代わり|代替|か[、\s]*`?\w*_?GUARD|か[、\s]*`[^`]*`\s*を使)")
+ACTION_SECTIONS = ("how_to_use", "aws_developer_impact", "use_cases", "constraints", "security_considerations", "compatibility", "applicability")
+
+
+def _action_texts(rec):
+    """Reader-facing text that can carry advice: Summary, Quick Summary and the claims of the action-bearing sections (all
+    claims when the record has no section map). Specific changes and unknowns describe; they do not advise."""
+    secs = _claim_sections(rec)
+    for where, kind, t, c in _all_texts(rec):
+        if kind == "UNKNOWN":
+            continue
+        if c is None or where.startswith("quick_summary") or not secs or secs.get(where) in ACTION_SECTIONS:
+            yield where, t
+
+
+def _sentences2(text):
+    return [s.strip() for s in _SENT.split(text or "") if s and s.strip()]
+
+
+def _scan(rec, rules):
+    """Run sentence-level rules over the action-bearing text. rules: [(code, en_check, ja_check)] where each check takes one
+    sentence and returns True for a hit. A negated sentence is never a hit. Returns [(code, where, sentence)]."""
+    out, seen = [], set()
+    for where, t in _action_texts(rec):
+        ja, en = _lt(t)
+        for lang, text, neg in (("en", en, NEGATED_EN), ("ja", ja, NEGATED_JA)):
+            for s in _sentences2(text):
+                if neg.search(s):
+                    continue
+                for code, ce, cj in rules:
+                    if (ce if lang == "en" else cj)(s) and (code, where, lang) not in seen:
+                        seen.add((code, where, lang))
+                        out.append((code, where, "%s: %s" % (lang, s[:160])))
+    return out
+
+
+def dangerous_findings(rec):
+    """REVIEW candidates: a recommendation (not a description) of a destructive step, of disabling a protection, or of using a
+    protection bypass in place of the approval gate. A sentence that forbids or warns ('do not', 'ではありません') is skipped.
+    A hit says 'a reader must check that the official source supports this advice', not that the advice is wrong."""
+    rules = [
+        ("DANGEROUS_RECOMMENDATION",
+         lambda s: bool(DANGER_EN.search(s) and ADVICE_EN.search(s)),
+         lambda s: bool((DANGER_JA.search(s) or DANGER_EN.search(s)) and ADVICE_JA.search(s))),
+        ("PROTECTION_DISABLE_RECOMMENDATION",
+         lambda s: bool(PROTECT_EN.search(s) and ADVICE_EN.search(s)), lambda s: bool(PROTECT_JA.search(s) and ADVICE_JA.search(s))),
+        ("APPROVAL_GUARD_CONFLATION",
+         lambda s: bool(GUARD_EN.search(s) and APPROVAL_EN.search(s) and SUBSTITUTE_EN.search(s)),
+         lambda s: bool(GUARD_JA.search(s) and APPROVAL_JA.search(s) and SUBSTITUTE_JA.search(s))),
+    ]
+    return [_finding(c, w, d) for c, w, d in _scan(rec, rules)]
+
+
+OVERCLAIM_EN = re.compile(r"\b(can rely on|rely on the same|guarantee[sd]?|identical|the same [\w\s]{0,40}across|fully equivalent|no difference|always works?|eliminates?|never fails?)\b", re.I)
+OVERCLAIM_JA = re.compile(r"(同じ[^。]{0,40}(期待できます|保証)|保証します|完全に同一|完全に同じ|常に動作)")
+UNMEASURED_EN = re.compile(r"(\b\d+(\.\d+)?\s?%|\b\d+x\b|\b(faster|slower|cheaper|saves? (time|cost))\b)", re.I)
+UNMEASURED_JA = re.compile(r"(\d+(\.\d+)?\s?[%％]|高速化|低コスト|コストが下が|時間を短縮)")
+
+
+def overclaim_findings(rec):
+    """REVIEW candidates: an INFERENCE (or use case) that asserts equivalence, a guarantee or an unmeasured effect."""
+    out = []
+    secs = _claim_sections(rec)
+    for c in rec.get("claims") or []:
+        if c.get("kind") != "INFERENCE" and secs.get(c.get("claim_id")) != "use_cases":
+            continue
+        ja, en = _lt(c.get("text"))
+        for lang, text, neg, over, unm in (("en", en, NEGATED_EN, OVERCLAIM_EN, UNMEASURED_EN), ("ja", ja, NEGATED_JA, OVERCLAIM_JA, UNMEASURED_JA)):
+            for s in _sentences2(text):
+                if neg.search(s):
+                    continue
+                if over.search(s):
+                    out.append(_finding("OVERCLAIM_CANDIDATE", c.get("claim_id"), "%s: asserts equivalence or a guarantee: %s" % (lang, s[:120])))
+                elif unm.search(s):
+                    out.append(_finding("OVERCLAIM_CANDIDATE", c.get("claim_id"), "%s: states an effect that nobody measured: %s" % (lang, s[:120])))
+    return out
+
+
+def aws_relevance_findings(rec):
+    """REVIEW: a CONTEXTUAL_IMPACT must be an INFERENCE with its basis, premises (assumed AWS context), reasoning and unverified
+    items. A missing AWS service name in the CHANGELOG is NOT a finding: a grounded conditional analysis is allowed. If the link
+    cannot be supported the claim should be UNKNOWN. (DIRECT_IMPACT without an AWS term stays a BLOCK in aws_record_problems.)"""
+    out = []
+    for c in rec.get("claims") or []:
+        if c.get("classification") != "CONTEXTUAL_IMPACT":
+            continue
+        miss = []
+        if c.get("kind") != "INFERENCE":
+            miss.append("kind is not INFERENCE")
+        if not (c.get("basis") or "").strip():
+            miss.append("basis")
+        ctx = c.get("contextual") or {}
+        for k, name in (("assumed_aws_context", "premises (assumed_aws_context)"), ("reasoning", "reasoning"),
+                        ("unverified_items", "unverified items"), ("applicability_conditions", "scope (applicability_conditions)")):
+            if not ctx.get(k):
+                miss.append(name)
+        if miss:
+            out.append(_finding("AWS_RELEVANCE_WEAK", c.get("claim_id"), "CONTEXTUAL_IMPACT lacks " + ", ".join(miss)))
+    return out
+
+
+_MUST_EN = re.compile(r"\b(do not|must not|never|must|required to)\b", re.I)
+_MUST_JA = re.compile(r"(してはいけ|しないでください|ないでください|必要があります|しなければ)")
+_BREAK_EN = re.compile(r"\bbreaking\b", re.I)
+_BREAK_JA = re.compile(r"破壊的|互換性に影響")
+
+
+def summary_action_findings(rec):
+    """REVIEW candidates: a mandatory action, a prohibition or a breaking-change flag stated in the analysis body is absent from
+    the Summary and the Quick Summary. A code token of the sentence found in either counts as carried."""
+    a = (rec.get("source_metadata") or {}).get("analysis") or {}
+    top = [rec.get("summary")] + [q.get("text") for q in a.get("quick_summary") or []]
+    topt = _norm(" ".join(x for t in top for x in loc(t))).lower()
+    secs = _claim_sections(rec)
+    out = []
+    breaking_in_body = False
+    for c in rec.get("claims") or []:
+        if c.get("kind") == "UNKNOWN" or secs.get(c.get("claim_id")) not in ("how_to_use", "security_considerations", "compatibility", "constraints", None):
+            continue
+        ja, en = _lt(c.get("text"))
+        if _BREAK_EN.search(en) or _BREAK_JA.search(ja):
+            breaking_in_body = True
+        for lang, text in (("en", en), ("ja", ja)):
+            for s in _sentences2(text):
+                if not (_MUST_EN.search(s) if lang == "en" else _MUST_JA.search(s)):
+                    continue
+                toks = [_norm_code(t) for t in SEM_CODE.findall(s)]
+                if toks and not any(t in topt for t in toks):
+                    out.append(_finding("SUMMARY_MANDATORY_ACTION_MISSING", c.get("claim_id"),
+                                        "%s: '%s' is not mentioned in the Summary or Quick Summary" % (lang, s[:100])))
+                    break
+    if breaking_in_body and not (_BREAK_EN.search(topt) or _BREAK_JA.search(topt)):
+        out.append(_finding("SUMMARY_MANDATORY_ACTION_MISSING", "summary", "a breaking change is stated in the body but not in the Summary or Quick Summary"))
+    return out
+
+
+_EXC_SRC = re.compile(r"\b(except|unless|other than|apart from|excluding)\b", re.I)
+
+
+def exception_condition_findings(rec):
+    """REVIEW candidates: a FACT cites a QUOTE whose text states an exception, and neither language of the claim shows an
+    exception marker. The evidence excerpt is the only source text a record carries; a missed exception in uncited lines is
+    undetectable here (independent semantic review)."""
+    refs = {e.get("ref_id"): e for e in rec.get("evidence_references") or []}
+    out = []
+    for c in rec.get("claims") or []:
+        if c.get("kind") != "FACT":
+            continue
+        ja, en = _lt(c.get("text"))
+        if _EXC_SRC.search(en) or EXC_JA.search(ja) or EXC_EN.search(en):
+            continue
+        for r in c.get("evidence_refs") or []:
+            ex = (refs.get(r) or {}).get("excerpt") or ""
+            if _EXC_SRC.search(ex):
+                out.append(_finding("EXCEPTION_MISSING_CANDIDATE", c.get("claim_id"), "cited quote %s states an exception that the claim does not show" % r))
+                break
+    return out
+
+
+GLOSSARY = (
+    # (EN trigger, bad JA rendering, preferred JA, severity code)
+    (re.compile(r"\bsynthetic CI\b", re.I), re.compile(r"同期的な\s*CI|同期\s*CI|合成\s*CI|人工的な\s*CI"), "模擬 CI(テスト用の CI)", "ENJA_SEMANTIC_CANDIDATE"),
+    (re.compile(r"\bbare fixtures?\b", re.I), re.compile(r"素の\s*fixture|裸の\s*fixture"), "最小限の fixture", "UNNATURAL_TRANSLATION"),
+    (re.compile(r"\bbuild(s)?\b", re.I), re.compile(r"建築"), "ビルド", "UNNATURAL_TRANSLATION"),
+    (re.compile(r"\bbreaking change", re.I), re.compile(r"壊れる変更|ブレーキ変更"), "破壊的変更", "UNNATURAL_TRANSLATION"),
+    (re.compile(r"\bsettle(s|d|ment)?\b", re.I), re.compile(r"和解|決済"), "文脈に応じた訳(落ち着く、確定する)", "UNNATURAL_TRANSLATION"),
+)
+
+
+def glossary_findings(texts):
+    """texts: [(where, localized text)]. A bad JA rendering of a glossary term is a REVIEW candidate (mistranslation) when the
+    English side carries the term, else a WARNING (unnatural translation). It is a small contextual glossary, not a replacement."""
+    out = []
+    for where, t in texts:
+        ja, en = _lt(t)
+        for trig, bad, good, code in GLOSSARY:
+            m = bad.search(ja)
+            if not m:
+                continue
+            if trig.search(en):
+                out.append(_finding(code, where, "ja '%s' renders the English term; prefer %s" % (m.group(0), good)))
+            else:
+                out.append(_finding("UNNATURAL_TRANSLATION", where, "ja '%s' reads unnaturally; prefer %s" % (m.group(0), good)))
+    return out
+
+
+def _number_mismatch(text):
+    """True when the numbers of ja and en disagree in a way a spelled-out number cannot explain: a number above 10 on either
+    side that the other side lacks, or both sides carry numbers and none is shared."""
+    ja, en = _lt(text)
+    strip = lambda t: SEM_VERSION.sub(" ", SEM_CODE.sub(" ", t))
+    nj, ne = set(SEM_NUM.findall(strip(ja))), set(SEM_NUM.findall(strip(en)))
+    diff = nj ^ ne
+    if any(float(x) > 10 for x in diff):
+        return True
+    return bool(nj and ne and not (nj & ne))
+
+
+def enja_findings(rec):
+    """EN/JA comparison of every reader-facing item. A swap (both sides carry code tokens and none matches) is BLOCK. A partial
+    difference in code notation is a WARNING (it can be a legitimate wording choice). A difference in number, version, exit
+    code or exception marker is a REVIEW candidate. Meaning, certainty and negation stay with parity_flags and a reader."""
+    out = []
+    for where, kind, t, c in _all_texts(rec):
+        rel, jo, eo = code_token_relation(t)
+        if rel == "DISJOINT":
+            out.append(_finding("ENJA_CODE_TOKEN_SWAP", where, "code tokens share nothing: ja %s, en %s" % (jo[:3], eo[:3])))
+        elif rel == "PARTIAL":
+            out.append(_finding("CODE_NOTATION_DIFFERENCE", where, "code notation differs: ja only %s, en only %s" % (jo[:3], eo[:3])))
+        for code, d in semantic_parity_flags(t, kind):
+            if code == "COMMAND_PARITY":
+                continue  # decided above (swap is BLOCK, a partial difference is a WARNING)
+            if code == "NUMBER_PARITY" and not _number_mismatch(t):
+                continue  # a one-sided small number is usually a spelled-out number or a counter word (1 つの / one)
+            if code == "EXCEPTION_PARITY" and "in en only" not in d:
+                continue  # Japanese often adds ただし for flow; only a dropped exception is a candidate
+            out.append(_finding("ENJA_SEMANTIC_CANDIDATE", where, "%s: %s" % (code, d)))
+    out += glossary_findings([(w, t) for w, _, t, _ in _all_texts(rec)])
+    return out
+
+
+PIPELINE_TERMS = re.compile(r"\b(bundle|json schema|quality gate|publication gate|gate verdict|change_coverage|analysis-input|agent [ab]\b|integration agent|dual-agent|REVIEW_REQUIRED)\b", re.I)
+
+
+def style_findings(rec):
+    """WARNING only: pipeline-internal terms shown to readers, and a sentence repeated across many items."""
+    out, count, first = [], {}, {}
+    for where, kind, t, c in _all_texts(rec):
+        ja, en = _lt(t)
+        m = PIPELINE_TERMS.search(en)
+        if m:
+            out.append(_finding("PIPELINE_TERM_EXPOSED", where, "reader-facing text names an internal term: %s" % m.group(0)))
+        if where == "summary" or where.startswith("quick_summary"):
+            continue
+        for s in _sentences2(en):
+            k = re.sub(r"[\W_]+", "", s.lower())
+            if len(k) >= 40:
+                count[k] = count.get(k, 0) + 1
+                first.setdefault(k, s)
+    for k, n in count.items():
+        if n >= 3:
+            out.append(_finding("BOILERPLATE_REPETITION", "claims", "the sentence '%s' appears in %d items" % (first[k][:80], n)))
+    return out
+
+
+def content_findings(rec, source_lines=None, include_conditions=True):
+    """All content findings of an analyzed record (list of dicts: code, severity, category, where, detail, safety_critical).
+    Deterministic rules decide BLOCK. Semantic rules only name candidates for review. source_lines: optional {ref_id: official
+    text} to compare QUOTE excerpts with the source. include_conditions: add condition_record_flags as CONDITION_MISSING_CANDIDATE
+    (the Gate already reports them as quality.conditions and passes False)."""
+    out = []
+    for w, d in evidence_ref_problems(rec):
+        out.append(_finding("EVIDENCE_REF_INVALID", w, d))
+    for code, w, d in quote_problems(rec, source_lines):
+        out.append(_finding(code, w, d))
+    for d in release_class_problems(rec):
+        out.append(_finding("RELEASE_CLASS_WRONG", "release", d))
+    for d in required_info_problems(rec):
+        out.append(_finding("REQUIRED_INFO_MISSING", "record", d))
+    for code, d in title_problems(rec):
+        out.append(_finding(code, "title", d))
+    for d in edit_marker_problems(rec):
+        out.append(_finding("EDIT_MARKER_INVALID", "content_revision", d))
+    out += enja_findings(rec)
+    out += dangerous_findings(rec)
+    out += overclaim_findings(rec)
+    out += aws_relevance_findings(rec)
+    out += summary_action_findings(rec)
+    out += exception_condition_findings(rec)
+    if include_conditions:
+        for p in condition_record_flags(rec):
+            out.append(_finding("CONDITION_MISSING_CANDIDATE", p.split(" ")[0], p))
+    out += style_findings(rec)
+    return out
+
+
+def content_verdict(findings):
+    """Summary of findings. BLOCK if any BLOCK; REVIEW_REQUIRED if any REVIEW; otherwise PASS_WITH_WARNINGS or PASS.
+    quality_clean is true only for PASS and PASS_WITH_WARNINGS, so an unresolved serious finding (BLOCK or REVIEW, and every
+    safety-critical finding) never yields a clean verdict. Clean never means correct: see the module docstring."""
+    sev = {f["severity"] for f in findings}
+    v = "BLOCK" if BLOCK in sev else ("REVIEW_REQUIRED" if REVIEW in sev else ("PASS_WITH_WARNINGS" if WARNING in sev else "PASS"))
+    return {"verdict": v, "quality_clean": v in ("PASS", "PASS_WITH_WARNINGS") and not any(f["safety_critical"] for f in findings),
+            "counts": {s: sum(1 for f in findings if f["severity"] == s) for s in (BLOCK, REVIEW, WARNING)},
+            "safety_critical": [f for f in findings if f["safety_critical"]],
+            "note": "Deterministic checks do not guarantee semantic correctness. Undetected problems go to the independent semantic review."}
