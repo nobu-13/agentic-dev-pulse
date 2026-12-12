@@ -36,6 +36,11 @@ ALLOWED_KIRO = {
     "kiro_run_state.py": "WP6: Kiro specific run state (package id, kiro- root prefix); separate from the AI-DLC run state",
     "kiro_view.py": "WP7: Kiro display view builder (adp-kiro-view/v1); separate from the AI-DLC site data",
     "kiro_backfill.py": "WP6: Kiro Backfill execution mechanism (module docstring, kiro_* imports)",
+    # Phase 2 WP7.1 (additive): Kiro specific hardening modules; synthetic fixtures only
+    "kiro_identity.py": "WP7.1-A: persistent Kiro record identity mapping (kiro- id namespace)",
+    "kiro_transport.py": "WP7.1-B: Kiro transport boundary (synthetic transports only until H-1)",
+    "kiro_approval.py": "WP7.1-D: gate-verifiable Kiro backfill budget approval records",
+    "kiro_dryrun.py": "WP7.1-E: synthetic-only Kiro dry-run runner (kiro_* imports, kiro- prefixes)",
 }
 
 
