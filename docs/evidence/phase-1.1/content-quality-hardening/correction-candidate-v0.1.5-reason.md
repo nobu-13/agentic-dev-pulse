@@ -21,6 +21,10 @@ So the recorded reason is true, but only for the CHANGELOG at the v0.1.6 tag com
 
 The renderer no longer asserts the statement. It says that the analysis pipeline recorded a reason for this update (a CHANGELOG at a later commit has a section for this version), that this later CHANGELOG was not analyzed, and that analyzing it needs a human policy decision. It does not say which commit, because the reason code does not carry one. This is accurate for all seven records (`site/src/lib/analysis.ts`, `site/tests/round4-review.test.ts`).
 
+## Round 5 update
+
+Round 5 (EN C1, HIGH) asked the page to make the statement reproducible. The page (official and candidate, renderer change) now adds one sentence for v0.1.5: the CHANGELOG at the tag commit of v0.1.6 (`4e3f7a0`) has `## [0.1.5] - 2026-02-24` on line 4, the v0.1.5 tag commit (`c86b663`) starts at `## [0.1.4]`, and the CHANGELOGs pinned at v0.1.7, v0.1.8, v1.0.0 and v1.0.1 have no such section, with a link to line 4 and the date of the check. The data is in `packages/aidlc/metadata-only-evidence.json` (shared content) and `v0.1.5-changelog-evidence.json` (the verification with file hashes, tag refs and a reproduction command). The record and its `detail` are still not edited; the revision below stays REVIEW_REQUIRED.
+
 ## Proposed correction (needs a person)
 
 New revision of the v0.1.5 record with `detail`: "No CHANGELOG section for this version at its tagged commit. The section first appears in the CHANGELOG at the tag commit of v0.1.6 (`4e3f7a0`) and is absent from the CHANGELOGs pinned at v0.1.7 and later. It is not analyzed under the one-commit-per-version policy; whether to analyze from the later commit is a human policy decision." The same change (naming the first commit that has the section) could be made for the other six records. It is not required for accuracy.

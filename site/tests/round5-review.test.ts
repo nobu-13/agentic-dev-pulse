@@ -161,6 +161,10 @@ describe("round 5: rendered candidate build", () => {
     const phase = ids().map((id) => page(`updates/${id}/index.html`)).filter((h) => h.includes('data-article-term="Phase"'));
     for (const h of phase) expect(text(h)).toContain("One of the 5 major divisions of the lifecycle");
   });
+  it("the terms box says that a number in a definition is a stage number, not a version (EN C8)", () => {
+    expect(text(page("updates/aidlc-release-v2.7.0/index.html"))).toContain("a number such as 2.7 inside a definition is a lifecycle stage number, not a version of AI-DLC");
+    expect(text(page("ja/updates/aidlc-release-v2.7.0/index.html"))).toContain("ライフサイクルのステージ番号で、AI-DLC のバージョンではありません");
+  });
   it("the home note does not call listed updates published (JA C-L8)", () => {
     expect(text(page("index.html"))).toContain("Claims in all updates in the list, by impact classification.");
     expect(text(page("ja/index.html"))).not.toContain("掲載中の更新に含まれる主張");

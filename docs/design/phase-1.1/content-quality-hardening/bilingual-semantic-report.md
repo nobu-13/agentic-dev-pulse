@@ -84,3 +84,14 @@ The reviewer scored the official build 37 and the candidate build 78 (CRITICAL 0
 - Not fixed: register (です・ます vs である), glossary rows with an official source for pin, park, land, publish and similar words, splitting FACT claims. See `independent-review-response-r4.md`.
 
 The Japanese text remains unreviewed by a person. No score is claimed.
+
+## Round 5 update (independent Japanese review, fifth round)
+
+The reviewer scored the official build 25 and the candidate build 66 (CRITICAL 0 and HIGH 0 in the candidate; MEDIUM 6, LOW 10). Details and per-finding status: `independent-review-response-r5.md`.
+
+- Shared content and renderer (official and candidate pages): the glossary no longer quotes the Phase definition as the definition of Construction (Construction is UNVERIFIED_DEFINITION, Phase has its own entry, Harness is the complete first sentence; JA C-M3); the key point "Details" links and the visible text no longer show internal claim ids, which also explains the unexplained "10" in v0.1.7 (JA C-L5); long claims of several sentences show one sentence per line (JA C-M4); the home note no longer says 掲載中 in a preview (JA C-L8).
+- Candidates (machine drafted, not verified): v2.11.0 summary, key point and Security state the removed `[y/N]` confirmation and the Windows administrator change (C-M1); v2.12.0 says what to do with repos.json (C-M2); 決定的 is 決定論的 in every text (C-M5); the v2.2.0 "NEW starvation" is quoted, read and marked as undefined by the CHANGELOG (C-M6); v2.8.1 names Copilot and Cursor (C-L1); v1.0.0 「選択式の質問の選択肢」 (C-L3); v2.2.0 「このタグのバージョン」 (C-L6); v2.7.0 has an UNKNOWN for `AIDLC_UNATTENDED=1` (C-L7); v2.6.18 express is a check, not "no action needed" (C-L10).
+- Verified, no change: v0.1.0 and v0.1.1 say that no CHANGELOG file exists (C-L4); the v2.9.0 and v2.10.0 AWS sections state the Bedrock and aws-mcp facts (C-L9).
+- Not fixed: register (です・ます vs である), splitting FACT claims into one change each. See `independent-review-response-r5.md`.
+
+The Japanese text remains unreviewed by a person. No score is claimed.

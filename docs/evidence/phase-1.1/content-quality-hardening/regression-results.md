@@ -151,3 +151,30 @@ Changed tests (all assertions kept or made stricter except where noted):
 Pre-existing failures: none found. The first full vitest run after the renderer change had the two expectation failures above and nothing else.
 
 Note on the order of runs: the pytest run and the browser acceptance of the candidate build were repeated after one late candidate edit (the Japanese text of the added v2.11.1 UNKNOWN claim, `identity` term). The numbers above are from the final tree.
+
+## Round 5 (independent review response)
+
+Run after the round 5 changes, same branch and environment (`HOME` and `XDG_CONFIG_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` | 1923 passed, 1 skipped, 789 subtests passed (`regression/pytest-full.log`) |
+| Vitest | `cd site && npx vitest run` | 34 files, 521 tests passed (32 new in `round5-review.test.ts`, which builds the candidate review site; 2 new in `glossary.test.ts`) |
+| Astro check | `cd site && npx astro check` | 93 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_URL=https://nobu-13.github.io ADP_OUT_DIR=<scratch> npm run build` | 83 pages; with a dummy measurement ID also 83 pages |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py --keep --out <scratch>` | review build ok, 83 pages, noindex, no canonical (never published) |
+| Real browser | `phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 5): 0 overflow, 0 console errors, 0 tap target hits |
+| Official data unchanged | `git diff --stat e2aea21 -- data docs/approvals` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed (18 with round 5 fixes), 120 Japanese basis drafts, 5 AWS class proposals; no evidence added to any evidence list |
+| Remediation matrix | `python3 scripts/phase1_1_remediation_matrix.py write` | RM-19 and RM-20 added; 530 findings, no VERIFIED_FIXED |
+| CHANGELOG check for v0.1.5 | `gh api repos/awslabs/aidlc-workflows/contents/CHANGELOG.md?ref=<commit>` at six commits | `## [0.1.5] - 2026-02-24` is at line 4 at the v0.1.6 tag commit `4e3f7a0`; absent at `c86b663` (v0.1.5 tag commit) and at the v0.1.7, v0.1.8, v1.0.0 and v1.0.1 pinned commits (`v0.1.5-changelog-evidence.json`) |
+
+Changed tests (all assertions kept or made stricter except where noted):
+
+- `site/tests/glossary.test.ts`: the shipped glossary must contain Phase instead of Construction (Construction has no official entry, so it is UNVERIFIED_DEFINITION and not rendered). Two assertions added.
+- `tests/adp/test_adp_phase11_glossary_reader.py`: the every-entry-verified check skips the unverified Construction row; one test added.
+- `tests/adp/test_wp9_candidates.py`: review round is `independent-review-round-5`; 13 round 5 tests added.
+
+Defects found by the work: a vitest run failed `package.test.ts` (no literal `aidlc` or `kiro` in site code) on two new lines (a command name in a regex and the repository URL in the loader); both were removed (the URL now comes from the shared content file). An early run also failed on a duplicate function name; renamed.
+
+Pre-existing failures: none found.

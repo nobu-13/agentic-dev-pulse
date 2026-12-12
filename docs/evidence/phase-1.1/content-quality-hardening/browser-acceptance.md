@@ -129,3 +129,24 @@ Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright
 The round 4 renderer changes (Source coverage line, "Terms used in this article" box, long items split into a list, metadata-only text, home card label, Kiro page wording) cause no overflow and no small tap target at any width. The terms box is a closed `details` element by default. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
 
 Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
+
+## Round 5 (after independent review round 5)
+
+Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright from `/projects/sandbox/_pw` (linked into `site/node_modules`), same script, 7 widths (360, 375, 390, 430, 768, 1024, 1440), EN and JA, 42 pages per language and width. Results: `ui/phase11-acceptance/candidate-review-build-r5.json`, `official-build-r5.json`, `official-data-banner-enabled-dummy-id-r5.json`.
+
+| Check | Candidate | Official | Banner on |
+|---|---|---|---|
+| Page loads | 581 | 581 | 581 |
+| HTTP status wrong | 0 | 0 | 0 |
+| Horizontal overflow | 0 | 0 | 0 |
+| Console errors and page errors | 0 | 0 | 0 |
+| `<html lang>` mismatch | 0 | 0 | 0 |
+| Consent banner present | 0 pages | 0 pages | 581 pages |
+| Banner covers a control in the first viewport | n/a | n/a | 456 pages (same as round 4; the banner design is unchanged and its handling is a human decision) |
+| Banner without reserved padding | n/a | n/a | 0 |
+| Tap targets under 44 px (pages / hits) | 0 / 0 | 0 / 0 | 0 / 0 |
+| JA pages with unmarked English prose | 7 | 7 | 7 |
+
+The round 5 renderer changes (claim sentences shown as a list, "Details" links with section names, the later-section sentence on v0.1.5, related update titles, the terms box note) cause no overflow and no small tap target at any width. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
+
+Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
