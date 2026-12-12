@@ -32,9 +32,9 @@ Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXEC
 | Division | Candidate source | Gap |
 |---|---|---|
 | crew | KiroCrew GitHub tags, releases, CHANGELOG.md | none for metadata; body CONDITIONAL |
-| ide | kiro.dev changelog (page or feed) | needs H-1 and per-entry product classification |
+| ide | kiro.dev changelog (page or feed) | needs a recorded rights basis (H-1 UNAPPROVED) and per-entry product classification |
 | cli | kiro.dev changelog | same |
 | web | kiro.dev changelog | same |
 | powers | kirodotdev/powers repo (EXCLUDED), changelog | needs a decision on repository license and scope |
 
-Until H-1 is decided, ide, cli, web and powers have no usable source, so the kiro package cannot be COMPLETE (existing audit, VERIFIED).
+While H-1 is UNAPPROVED, ide, cli, web and powers have no usable source, so the kiro package cannot be COMPLETE (existing audit, VERIFIED).

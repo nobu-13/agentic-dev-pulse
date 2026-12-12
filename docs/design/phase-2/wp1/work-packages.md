@@ -5,10 +5,10 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. WP1.1 proposes 
 ## WP2: Source gate and registry groundwork
 
 - Purpose: Block any kiro.dev request until the registry gate passes for that source.
-- Dependencies: WP1 approved; H-1 decision recorded.
+- Dependencies: WP1 approved. H-1 is UNAPPROVED; a rights basis (written confirmation or verified governing license text) is needed before any real-source use, not for the gate code itself.
 - Target files: sources.json (reviewed edit), schemas/sources schema, src/adp/sources*, tests/adp.
 - Reuse: registry loader, schema validation.
-- Scope: Permission gate code (enabled, H-1, robots), robots_status and endpoint_verified fields; no network.
+- Scope: Permission gate code (enabled, recorded rights basis per stage, robots), robots_status and endpoint_verified fields; no network.
 - Prohibitions: No fetch, no enabling any source, no adapter; no push to main; no em dashes in docs.
 - Test plan: Unit tests for gate with every permission state; schema tests; full pytest.
 - Quantitative acceptance: Gate refuses 100% of UNCONFIRMED, disabled and robots-disallowed cases in tests; existing 1794 tests still pass.
@@ -35,7 +35,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. WP1.1 proposes 
 - Purpose: Make non-Git sources pinnable and mapped to divisions so a package can be judged complete.
 - Dependencies: WP3.
 - Target files: src/adp/input_manifest, pinning, inventory, division, package, schemas/update-record-v2.schema.json if the unclassified division needs an enum value.
-- Reuse: Plan (unchanged, conditional on versionless handling). Extend: Division, Inventory, Input Manifest, Evidence pinning (per reuse-matrix EXTEND).
+- Reuse: Plan (UNKNOWN since WP2b: not confirmed reusable until a WP4 test with a versionless unknown entry confirms behavior). Extend: Division, Inventory, Input Manifest, Evidence pinning (per reuse-matrix EXTEND).
 - Scope: Content-hash pinning, manifest without CHANGELOG.md, unclassified division, division coverage report.
 - Prohibitions: No analysis, no publication; no push to main; no em dashes in docs.
 - Test plan: Fixture tests with synthetic Kiro entries; unclassified path test.
@@ -51,7 +51,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. WP1.1 proposes 
 - Target files: src/adp/agentic.py, dual.py, docs/ops/agentic-analysis-instructions.md.
 - Reuse: Gate checks, Integration schema and checks (unchanged). Extend: Agent A/B and Integration prompts in dual.py and agentic.py (EXTEND per reuse-matrix).
 - Scope: Replace kiro.dev marker block with permission check; data-driven title; fact/insight sections; Kiro axes.
-- Prohibitions: No AI on real kiro.dev text before H-1; no template fallback; no push to main; no em dashes in docs.
+- Prohibitions: No AI on real kiro.dev text while H-1 is UNAPPROVED; no template fallback; no push to main; no em dashes in docs.
 - Test plan: Synthetic bundle runs; injection tests; quote limit tests; fact without anchor fails.
 - Quantitative acceptance: Gate fails 100% of unanchored facts in tests; AI-DLC outputs unchanged.
 - Evidence: Test output, sample synthetic records.
@@ -89,7 +89,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. WP1.1 proposes 
 ## WP8: Limited live enablement and first backfill window
 
 - Purpose: Enable approved sources in a limited way and backfill the first window.
-- Dependencies: WP6, WP7, H-1 decided.
+- Dependencies: WP6, WP7, a recorded rights basis for the source (H-1 is UNAPPROVED).
 - Target files: sources.json enabled flags, backfill plan, a Kiro review-package script under scripts/ (EXTEND of the Phase 1 per-stage scripts).
 - Reuse: Publication Contract (unchanged). Extend: Backfill, Evidence, Human Review Package.
 - Scope: Enable one source at a time, one run, human review of output, bounded backfill window.

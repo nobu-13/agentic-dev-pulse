@@ -4,7 +4,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. Extended in WP1.1 by `../wp1-1/backfill-design
 
 ## Strategy by source type
 
-- GitHub (KiroCrew): list tags and releases via the API in bounded pages, oldest-first windows, using the existing backfill planner. Requires no H-1.
+- GitHub (KiroCrew): list tags and releases via the API in bounded pages, oldest-first windows, using the existing backfill planner. Does not depend on H-1 (kiro.dev).
 - kiro.dev pages: manual window only. A human supplies the list of entry URLs (manual_registration fields already in registry: url, title, published_date, version). No automated pagination or crawling of the site.
 - Feed: a feed shows only recent items. A feed alone is never a completeness proof. No claim "all history collected" is allowed from RSS only.
 

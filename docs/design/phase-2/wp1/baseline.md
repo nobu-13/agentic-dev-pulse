@@ -28,7 +28,7 @@ WP1 investigates the existing implementation and the official Kiro sources and t
 
 - Published data is 34 AI-DLC records under `data/site-data/updates/`. No Kiro record exists.
 - `packages/kiro/package.json` declares the divisions `ide`, `cli`, `web`, `crew`, `powers`. Only `crew` has sources, and its verification used synthetic data (`docs/design/phase-1/quality-integration/kiro-product-division.md`).
-- All 10 `kiro-*` sources in `sources.json` have `enabled: false`. The three `kiro.dev` sources are `CONDITIONAL` with automation, processing and publication permission `UNCONFIRMED` (H-1).
+- All 10 `kiro-*` sources in `sources.json` have `enabled: false`. The three `kiro.dev` sources are `CONDITIONAL` with automation, processing and publication permission `UNCONFIRMED` (H-1, UNAPPROVED).
 - `FeedAdapter` refuses any real host (`FEED_ADAPTER_SYNTHETIC_ONLY`) and a test pins this.
 - `docs/ops/scheduled-tasks/kiro.json` is `NOT_REGISTERED` and `enabled: false`.
 - `evidence/runs/` (scheduled run state) does not exist at the start SHA.

@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from adp import analysis as AN
+from adp import evidence_guard
 from adp import pinning as PIN
 from adp import publish_check as PC
 from adp import quality as Q
@@ -30,6 +31,7 @@ BASELINE_COMMIT = "1b6337484964e30044b762930d2f59ea1ee5e51b"
 MANIFEST_COMMIT = "6ea297476d3b7aad5c40212da124b3d25450ed58"
 EV_R2 = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit-r2"
 VERSIONS = ("11.5", "11.4")
+PHASE1_PREFIXES = ("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/")
 CLASSES = {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "INFERENCE", "UNKNOWN"}
 
 
@@ -206,7 +208,13 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
     for f in (ROOT / "docs" / "evidence").rglob("*"):
         rel = f.relative_to(ROOT).as_posix()
         if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
-            assert rel.startswith(("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/")), "unexpected new file under docs/evidence: %s" % rel
+            if rel.startswith("docs/evidence/phase-2/"):
+                continue  # governed by evidence_guard (ledger rules), checked once below
+            assert rel.startswith(PHASE1_PREFIXES), "unexpected new file under docs/evidence: %s" % rel
+    guard = evidence_guard.check_evidence(ROOT, manifest["files"], PHASE1_PREFIXES)
+    assert guard.violations == [], "evidence guard violations: %s" % guard.violations
+    for w in guard.warnings:
+        warnings.warn(w)
     for commit in (MANIFEST_COMMIT, BASELINE_COMMIT):
         if _git("cat-file", "-e", commit + "^{commit}").returncode != 0:
             warnings.warn("git history for %s is not available in this clone: the manifest check ran, the git cross-check did not" % commit[:7])
@@ -220,6 +228,8 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
             assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
     new = _git("status", "--porcelain", "--", "docs/evidence")
     for line in new.stdout.splitlines():
+        if line[3:].startswith("docs/evidence/phase-2/"):
+            continue  # the guard's porcelain rule governs phase-2 paths
         assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line or "docs/evidence/phase-1/dual-agent-optimization/" in line, "unexpected change under docs/evidence: %s" % line
 
 

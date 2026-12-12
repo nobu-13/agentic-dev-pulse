@@ -20,9 +20,10 @@ Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXEC
 
 ## 4. Reuse matrix
 Full detail: `reuse-matrix.json` (21 capabilities).
-- REUSE_AS_IS (4, corrected in WP1.1 from 6): Collection, Plan, Publication Contract, Run State.
+- REUSE_AS_IS (3, corrected in WP1.1 from 6 to 4 and in WP2b to 3): Collection, Publication Contract, Run State.
 - EXTEND (16, corrected in WP1.1 from 14): Source Registry, Schema, Division, Canonical Key, UI, Inventory, Update ID, Content Hash, Evidence, Input Manifest, Agent A/B, Human Review Package, Backfill, Scheduled Task, Integration, Quality Gate.
 - NEW_REQUIRED (1): Adapter.
+- UNKNOWN (1, WP2b): Plan. `plan.py` has no branch for a versionless entry with `release_status` unknown; behavior is NOT_EXECUTED and untested until a WP4 test.
 
 ## 5. Sources and terms list
 See `source-inventory.md`, `source-eligibility.md`, `fetch-log.md`. kiro.dev changelog feed, page and blog feed: CONDITIONAL, permissions UNCONFIRMED (H-1 open). Docs, Kiro issues, powers repo: EXCLUDED. KiroCrew tags, release metadata, files: ELIGIBLE (Apache-2.0). KiroCrew release notes: CONDITIONAL.
@@ -45,7 +46,7 @@ Phase 1 treated Kiro as Kiro Crew only with synthetic verification. Phase 2 desi
 See `work-packages.md` and `acceptance-criteria.md`. WP2 source gate, WP3 adapters and normalization, WP4 pinning and division mapping, WP5 analysis prompts, WP6 operations and run state, WP7 UI, WP8 limited live enablement. None started.
 
 ## 9. Open issues
-H-1 undecided. Feed URL and fields UNKNOWN. Per-product changelogs UNKNOWN. Terms text for kiro.dev not found or read (NOT_EXECUTED). Mapping of "Kiro Agent" to a division UNKNOWN. Dedup similarity threshold UNKNOWN. AI-DLC schedule offset UNKNOWN. Prerelease policy UNDECIDED.
+H-1 UNAPPROVED. Feed URL and fields UNKNOWN. Per-product changelogs UNKNOWN. Terms text for kiro.dev not found or read (NOT_EXECUTED). Mapping of "Kiro Agent" to a division UNKNOWN. Dedup similarity threshold UNKNOWN. AI-DLC schedule offset UNKNOWN. Prerelease policy UNDECIDED.
 
 ## 10. Test results
 `python3 -m pytest -q`: 1794 passed, 2 skipped, 789 subtests passed (65 s), equal to baseline (VERIFIED). A first run with a file under `docs/evidence/phase-2/` failed `test_past_evidence_is_byte_identical_to_the_baseline_commit`, which allows new files under `docs/evidence` only in listed phase-1 directories. The evidence log was moved to `docs/design/phase-2/wp1/fetch-log.md` and no `docs/evidence/phase-2` path exists. The site tests and Astro build were NOT_EXECUTED (no site change).
@@ -63,7 +64,7 @@ WP1 head before WP1.1: `622deefe5a3ba1759fbb6f3d0d9c63ea50302581`. The WP1.1 hea
 None. No source enabled, no data, schema, code, site, workflow or ops change, no push, no Scheduled Task registered.
 
 ## 15. Human decisions needed
-1. H-1 for kiro.dev changelog and blog sources (permission or documented decision).
+1. H-1 for kiro.dev changelog and blog sources (UNAPPROVED): record a rights basis (written confirmation from the rights holder, or a verified governing license text). Risk acceptance alone is not a basis.
 2. Supply or confirm the Kiro/AWS terms that govern automated access, and confirm official feed links in a browser.
 3. Approve lifting the FeedAdapter synthetic-only guard (WP3).
 4. Decide the division for "Kiro Agent" and the prerelease policy.
@@ -72,6 +73,6 @@ None. No source enabled, no data, schema, code, site, workflow or ops change, no
 
 ## Review follow-up (v1 review)
 
-- Fixed: stale acceptance criteria and baseline scope, Division, Canonical Key and UI reclassified to EXTEND, Schema row added (21 capabilities at that time: 6 REUSE_AS_IS, 14 EXTEND, 1 NEW_REQUIRED; now 4, 16, 1 after WP1.1), dedup rule and case 5 now keep per-entry identity, WP4, WP7 and WP3 targets updated, permission gate states four separate permissions with per-permission H-1 decisions, registry proposal for `robots_status` needs human approval, WP purposes rewritten, duplicate prohibition removed.
+- Fixed: stale acceptance criteria and baseline scope, Division, Canonical Key and UI reclassified to EXTEND, Schema row added (21 capabilities at that time: 6 REUSE_AS_IS, 14 EXTEND, 1 NEW_REQUIRED; now 3, 16, 1 and 1 UNKNOWN after WP1.1 and WP2b), dedup rule and case 5 now keep per-entry identity, WP4, WP7 and WP3 targets updated, permission gate states four separate permissions with per-permission H-1 decisions, registry proposal for `robots_status` needs human approval, WP purposes rewritten, duplicate prohibition removed.
 - Not changed, needs owner decision (issue 8): product names, version and layout notes in `source-inventory.md`, `product-taxonomy.md` and `risk-register.md` are short paraphrase of structure from one manual read, logged in `fetch-log.md`. They contain no raw page text. The owner should confirm they may stay or ask for structure-only wording.
 - Re-run after fixes: `python3 -m pytest -q`: 1794 passed, 2 skipped, 789 subtests passed (VERIFIED), equal to baseline.

@@ -8,7 +8,7 @@ The pipeline is product neutral in its core (collection, plan, hashes, gate, run
 
 1. No adapter can read `kiro.dev`. `FeedAdapter` is locked to reserved synthetic hosts and no HTML (`PERMITTED_WEB`) adapter exists.
 2. Evidence pinning, the Input Manifest and Backfill assume a Git commit and a `CHANGELOG.md` section. A web or feed entry has no commit.
-3. All `kiro.dev` permissions are `UNCONFIRMED` (H-1). No code or data change may enable them before a human decision.
+3. All `kiro.dev` permissions are `UNCONFIRMED` (H-1, UNAPPROVED). No code or data change may enable them before a rights basis is recorded as evidence.
 4. The Kiro package can never reach `COMPLETE` while four required divisions have no source, so the Quality Gate BLOCKs every Kiro record with `completeness.partial` or an equivalent state rule. Whether this is intended for the Phase 2 first target is a design decision (INFERENCE from `division.py` and `test_gate_still_blocks_records_while_package_not_complete`).
 
 ## 2. Files and modules audited
@@ -31,7 +31,7 @@ The pipeline is product neutral in its core (collection, plan, hashes, gate, run
 | kiro-crew-release-notes | GITHUB_API | `repos/kirodotdev/KiroCrew/releases` | CONDITIONAL | false | UNCONFIRMED |
 | kiro-github-other | GITHUB_API | `repos/kirodotdev/powers` | EXCLUDED | false | NOT_GRANTED |
 
-- `kiro-changelog-feed` records `robots_status: UNCHECKED`, terms URL `https://aws.amazon.com/terms/` (last_updated 2025-06-04, checked_at 2026-12-08 as written in the file), license `UNKNOWN` (scope Site Terms), condition "Written permission or documented human decision for machine access (H-1)" not satisfied, `reeval_due` 2027-03-08. The stored `checked_at` (2026-12-08) is quoted as written.
+- `kiro-changelog-feed` records `robots_status: UNCHECKED`, terms URL `https://aws.amazon.com/terms/` (last_updated 2025-06-04, checked_at 2026-12-08 as written in the file), license `UNKNOWN` (scope Site Terms), condition "Written permission or documented human decision for machine access (H-1)" not satisfied (quoted from the registry as stored; WP2b rule: a documented human decision is not a rights basis, see `../wp1-1/terms-and-rights.md` section 2), `reeval_due` 2027-03-08. The stored `checked_at` (2026-12-08) is quoted as written.
 - `schemas/sources.schema.json` has no package enum. Source methods `OFFICIAL_FEED`, `GITHUB_API`, `PERMITTED_WEB`, `MANUAL`. Permission states `GRANTED`, `NOT_GRANTED`, `CONDITIONAL`, `UNCONFIRMED`, `NOT_APPLICABLE`.
 - `src/adp/registry.py`: `validate_registry`, `Registry`, `check_stage`, `check_manual`.
 

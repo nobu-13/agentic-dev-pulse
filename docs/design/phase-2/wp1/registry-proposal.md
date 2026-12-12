@@ -8,7 +8,7 @@ Status: DESIGN_ONLY_NOT_APPROVED.
 |---|---|---|---|---|
 | kiro-changelog-page | robots_status | UNCHECKED | ALLOWED (evidence 2026-12-12, `/changelog/` not disallowed) | needs the same human approval as any `sources.json` edit; one path-level read on one date is evidence, not a basis to set ALLOWED alone |
 | kiro-changelog-feed | endpoints | feed.xml | keep; mark `endpoint_verified: false` until a human confirms an official link | needs human |
-| kiro-changelog-feed, kiro-changelog-page, kiro-blog-feed | permissions | UNCONFIRMED | unchanged until H-1 | H-1 |
+| kiro-changelog-feed, kiro-changelog-page, kiro-blog-feed | permissions | UNCONFIRMED | unchanged until a rights basis is recorded (H-1 UNAPPROVED) | H-1 |
 | (new) kiro-changelog-product-* | method PERMITTED_WEB | n/a | add only if per-product pages exist (UNKNOWN) | human confirms official links |
 | kiro-docs | status | EXCLUDED | unchanged; revisit only for linked reference from an update | H-1 |
 | all kiro sources | enabled | false | false; enabling is a separate approval per source | human |

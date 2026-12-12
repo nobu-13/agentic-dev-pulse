@@ -49,7 +49,7 @@ Pagination is an UNKNOWN mechanism (`endpoint-investigation.md`). The budget lis
 
 ## 9. KiroCrew GitHub
 
-Tags and releases use the existing planner with bounded API pages. The same checkpoint idea applies. H-1 is not needed for repository metadata under its license (as WP1 recorded); GitHub rate limits still apply.
+Tags and releases use the existing planner with bounded API pages. The same checkpoint idea applies. H-1 (kiro.dev, UNAPPROVED) is not involved for repository metadata under its license (as WP1 recorded); GitHub rate limits still apply.
 
 ## 10. Status
 

@@ -1,6 +1,6 @@
 # Terms and rights design (WP1.1)
 
-Status: DESIGN_ONLY_NOT_APPROVED. This is not legal advice. H-1 stays UNRESOLVED. No source is enabled by this document.
+Status: DESIGN_ONLY_NOT_APPROVED. This is not legal advice. H-1 is UNAPPROVED (no basis is recorded) and stays UNRESOLVED. No source is enabled by this document.
 
 ## 1. What was read
 
@@ -19,11 +19,12 @@ Labels: text of the Site Terms VERIFIED (Architect, paraphrased here). UNCONFIRM
 
 1. A robots.txt "Allow" is not a license. It tells crawlers what is technically welcome, not what the terms permit.
 2. Offering an RSS or Atom feed is not a general permission to reuse its content.
-3. A human approval inside this project does not replace permission from the rights holder. A human can record a risk decision (H-1). It cannot grant rights the project does not hold.
-4. H-1 remains unresolved. This document does not resolve it.
-5. An unapproved source is never enabled. `enabled` stays false until the gate conditions in section 5 hold.
-6. Mock-data development and real-source approval are separate tracks (section 6).
-7. Where the terms and the product design conflict (for example "robots or data gathering tools" and an automated adapter), the stricter reading applies until the rights holder says otherwise.
+3. A human approval inside this project does not replace permission from the rights holder. A human may only RECORD evidence of a rights basis. A human decision to accept risk never changes a value and cannot grant rights the project does not hold.
+4. H-1 is UNAPPROVED: no basis is recorded. Nothing in this document, or in any other document under `docs/design/phase-2`, resolves it.
+5. The only basis that moves a stage from UNCONFIRMED to PERMITTED is (a) written confirmation from the rights holder that covers that stage, or (b) a license text that is verified to govern that exact source and that covers that stage. If the basis is not confirmed, the value stays UNCONFIRMED and the source stays disabled.
+6. An unapproved source is never enabled. `enabled` stays false until the gate conditions in section 5 hold.
+7. Mock-data development and real-source approval are separate tracks (section 6).
+8. Where the terms and the product design conflict (for example "robots or data gathering tools" and an automated adapter), the stricter reading applies until the rights holder says otherwise.
 
 ## 3. Staged rights matrix
 
@@ -62,7 +63,7 @@ A request to the rights holder should ask for written confirmation (YES/NO per i
 ## 5. Gate conditions before any real kiro.dev request
 
 All must be true, each recorded and reviewable:
-1. The rights holder's written response covers stages Acquire and Process at least, or a documented legal decision by the project owner exists and names the risk accepted (an H-1 record that names the permission it covers).
+1. A basis per principle 5 is recorded for stages Acquire and Process at least: written confirmation from the rights holder, or a verified license text that governs that exact source. A decision to accept risk is not a basis. The record names the stage it covers.
 2. The registry entry for that source is changed through a reviewed `sources.json` edit with the specific permission fields set.
 3. `robots_status` verification is recorded for the exact path, as one input and not as a license.
 4. Publish is separately resolved before any record built from that source leaves the review stage.
@@ -74,7 +75,7 @@ All must be true, each recorded and reviewable:
 | Track | Allowed now | Needs terms resolved |
 |---|---|---|
 | A: mock-data development | Gate code, adapters against synthetic fixtures (`.invalid`, `.example`, `.test` hosts), normalization and dedupe, taxonomy, UI with synthetic data, dry-run and review package tooling | no |
-| B: real-source approval | Contact the rights holder, run the single-GET human procedure after investigation-only approval, record results, decide H-1 | yes (this track is the resolution) |
+| B: real-source approval | Contact the rights holder, run the single-GET human procedure after investigation-only approval, record results, record the rights basis evidence (H-1 stays UNAPPROVED until then) | yes (this track gathers the evidence that can resolve it) |
 | Join point | Real fetching, AI on real text, publishing real records, backfill | all of section 5 |
 
 Track A must not embed real kiro.dev text in fixtures or tests. Fixtures are invented and structurally modeled only after the standards. Track A produces no published Kiro data.

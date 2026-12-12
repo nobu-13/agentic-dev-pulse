@@ -16,7 +16,7 @@
     "NOT_APPLICABLE",
     "UNKNOWN"
   ],
-  "summary_note": "Phase 1 was built and exercised on AI-DLC (GitHub tags, Releases and CHANGELOG.md). The Kiro package exists but only as a disabled registry and a Kiro Crew division on synthetic data. kiro.dev sources are all enabled:false and their permissions are UNCONFIRMED (H-1). The generic layers (hashes, plan, gate, run state, publication contract) are product neutral. The Kiro-specific gaps are the web/feed collection path, per-entry content extraction for an HTML or feed changelog, and a few AI-DLC strings. WP1.1 correction: Integration and Quality Gate are EXTEND (counts: REUSE_AS_IS 4, EXTEND 16, NEW_REQUIRED 1).",
+  "summary_note": "Phase 1 was built and exercised on AI-DLC (GitHub tags, Releases and CHANGELOG.md). The Kiro package exists but only as a disabled registry and a Kiro Crew division on synthetic data. kiro.dev sources are all enabled:false and their permissions are UNCONFIRMED (H-1). The generic layers (hashes, plan, gate, run state, publication contract) are product neutral. The Kiro-specific gaps are the web/feed collection path, per-entry content extraction for an HTML or feed changelog, and a few AI-DLC strings. WP1.1 correction: Integration and Quality Gate are EXTEND. WP2b correction: Plan is UNKNOWN until a WP4 test with a versionless unknown entry confirms behavior (counts: REUSE_AS_IS 3, EXTEND 16, NEW_REQUIRED 1, UNKNOWN 1).",
   "capabilities": [
     {
       "capability": "Source Registry",
@@ -44,13 +44,13 @@
         },
         {
           "path": "docs/design/phase-1/source-eligibility-final/approval-package.md",
-          "claim": "Source approval flows through a human decision (H-1).",
+          "claim": "Source approval in phase 1 flowed through a human approval record. H-1 (kiro.dev) is UNAPPROVED: no rights basis is recorded.",
           "label": "VERIFIED"
         }
       ],
       "reuse": "Schema, validator and per-stage permission checks are reused unchanged.",
-      "gap": "Source entries for Kiro official sources need a reviewed change (terms, robots, permission basis, enabled) only after a human decision. Whether kiro.dev permits machine access is not decided by the repository.",
-      "decision_dependency": "H-1 human decision on kiro.dev terms (WP1 terms review, see terms-and-source-decision doc).",
+      "gap": "Source entries for Kiro official sources need a reviewed change (terms, robots, permission basis, enabled) only after a rights basis is recorded as evidence (see wp1-1/terms-and-rights.md section 2). Whether kiro.dev permits machine access is not decided by the repository.",
+      "decision_dependency": "H-1 (UNAPPROVED): a rights basis for kiro.dev must be recorded as evidence (written confirmation from the rights holder, or a verified license text that governs the exact source). A human decision to accept risk does not change any permission value.",
       "label": "VERIFIED"
     },
     {
@@ -100,7 +100,7 @@
       ],
       "reuse": "Candidate dataclass, EndpointGuard, DTD refusal and the RSS/Atom parser are reusable.",
       "gap": "A real-host feed adapter (lifting the synthetic-only guard behind an enabled, permitted source) and an HTML changelog adapter are new. Relaxing the guard must keep the registry permission check. GitHub adapter is reusable for the Kiro Crew repository only.",
-      "decision_dependency": "H-1 for any kiro.dev access. Which Kiro source is primary is decided in the source decision doc.",
+      "decision_dependency": "H-1 (UNAPPROVED, rights basis required) for any kiro.dev access. Which Kiro source is primary is decided in the source decision doc.",
       "label": "VERIFIED"
     },
     {
@@ -290,7 +290,7 @@
     },
     {
       "capability": "Plan",
-      "class": "REUSE_AS_IS",
+      "class": "UNKNOWN",
       "evidence": [
         {
           "path": "src/adp/plan.py:build_plan, verify_plan, derive_outcome",
@@ -316,6 +316,7 @@
       "reuse": "Plan logic and schema.",
       "gap": "Behavior for Kiro feed entries that carry no version and no release status (release_status unknown) is to be confirmed against policy.release_status in the gate; recorded as a design question.",
       "decision_dependency": "Prerelease/unknown release_status policy for Kiro (human).",
+      "wp2b_change": "REUSE_AS_IS -> UNKNOWN. Code reading (VERIFIED): src/adp/plan.py build_plan has no branch for release_status 'unknown' or for version None. A candidate with release_status 'unknown' (default set at src/adp/adapters.py:472) falls to the generic branch and becomes NEW (or CONTENT_UPDATE). The Gate blocks it only later, at src/adp/gate.py:289 (review.unknown_status); policy.release_status at gate.py:219 covers only draft and prerelease. No test in tests/adp/test_adp_plan.py covers a versionless entry with unknown status (grep, VERIFIED). Behavior is NOT_EXECUTED. Plan is not confirmed as REUSE_AS_IS until a WP4 test with a versionless unknown entry confirms the behavior.",
       "label": "VERIFIED"
     },
     {
@@ -349,8 +350,8 @@
         }
       ],
       "reuse": "Claim model, quote limits, reference checks, WEB source kind.",
-      "gap": "Pinning for a non-Git source (hash-addressed snapshot, retrieval timestamp) and removal of the kiro.dev marker only after a permitted source is enabled by human decision.",
-      "decision_dependency": "H-1. Whether any raw page text may be stored (project policy forbids raw HTML in the public repo).",
+      "gap": "Pinning for a non-Git source (hash-addressed snapshot, retrieval timestamp) and removal of the kiro.dev marker only after a permitted source is enabled with a recorded rights basis.",
+      "decision_dependency": "H-1 (UNAPPROVED). Whether any raw page text may be stored (project policy forbids raw HTML in the public repo).",
       "label": "VERIFIED"
     },
     {
@@ -566,13 +567,13 @@
         },
         {
           "path": "backfill of kiro.dev history",
-          "claim": "Not permitted before H-1 and not attempted. The size of the Kiro changelog history is not known.",
+          "claim": "Not permitted while H-1 is UNAPPROVED and not attempted. The size of the Kiro changelog history is not known.",
           "label": "NOT_EXECUTED"
         }
       ],
       "reuse": "Batch state machine, caps, human gate.",
       "gap": "Item key assumes (version, commit). Kiro entries need an item key built from entry id and content hash.",
-      "decision_dependency": "H-1 and a separate human backfill decision.",
+      "decision_dependency": "H-1 (UNAPPROVED, rights basis required) and a separate human backfill decision.",
       "label": "VERIFIED"
     },
     {

@@ -10,7 +10,8 @@ Status: DESIGN_ONLY_NOT_APPROVED (corrected in WP1.1, see `../wp1-1/reuse-consis
 | Agent A/B prompts | Kiro analysis axes below; `agentic.py` forbids sources containing kiro.dev, so the marker rule is replaced by a per-source permission check | EXTEND |
 | Integration | Title form is data-driven (dual.py:89 fixes "AI-DLC"); schema and checks unchanged. Reclassified from REUSE_AS_IS to EXTEND in WP1.1 | EXTEND |
 | Quality Gate | Existing checks unchanged; additive scoped-declaration mechanism (wp1-1/completeness-design.md). Reclassified to EXTEND in WP1.1 | EXTEND |
-| Collection, plan, publication contract, run state | unchanged | REUSE_AS_IS |
+| Collection, publication contract, run state | unchanged | REUSE_AS_IS |
+| Plan | No branch for `release_status` unknown or version None in `plan.py` (WP2b code reading); not confirmed as reusable until a WP4 test with a versionless unknown entry passes | UNKNOWN |
 | UI (division filter, coverage banner, fact/insight labels) | site changes in WP7 | EXTEND |
 | Source Registry, Schema | additive fields (robots_status, endpoint_verified, typed fact/insight, unclassified); reviewed edits | EXTEND |
 | Inventory | non-Git inventory; AI-DLC defaults parameterized | EXTEND |
@@ -41,4 +42,4 @@ Each output field is typed `OFFICIAL_FACT` (a statement traceable to the source 
 
 ## Permission gate (new)
 
-Before any fetch or AI input, a check reads the registry entry: `enabled`, robots ALLOWED, and all four permissions (automation, processing, publication, redistribution) each resolved separately for that source and stage. A recorded H-1 decision must name the permission it covers; it is never a blanket override and a decision on automation or processing does not imply publication or redistribution. Failure stops with a named code. The gate is code (WP2) so it cannot be skipped by prompt.
+Before any fetch or AI input, a check reads the registry entry: `enabled`, robots ALLOWED, and all four permissions (automation, processing, publication, redistribution) each resolved separately for that source and stage. A permission value changes from UNCONFIRMED to PERMITTED only with recorded evidence of a rights basis (written confirmation from the rights holder, or a verified license text that governs that exact source), and the basis must name the stage it covers. A human decision to accept risk never changes a value. H-1 is UNAPPROVED. A basis for one stage does not imply another stage. Failure stops with a named code. The gate is code (WP2) so it cannot be skipped by prompt.

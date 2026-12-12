@@ -4,7 +4,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. L likelihood, I impact (H/M/L), INFERENCE unle
 
 | # | Risk | L | I | Mitigation | Owner |
 |---|---|---|---|---|---|
-| R1 | H-1 not decided; kiro.dev sources stay blocked (VERIFIED state) | H | H | Use KiroCrew GitHub sources first; ask human to decide | Human |
+| R1 | H-1 UNAPPROVED (no rights basis recorded); kiro.dev sources stay blocked (VERIFIED state) | H | H | Use KiroCrew GitHub sources first; ask the rights holder for written confirmation. Risk acceptance does not unblock a source | Human |
 | R2 | Terms forbid automated access or AI use; Kiro terms URL is 404 (VERIFIED) | M | H | Read terms in a browser; stay disabled | Human |
 | R3 | Feed or page structure unknown (UNKNOWN) | H | M | WP1 human action to inspect; adapter fixtures | WP3 |
 | R4 | Changelog mixes products; misclassified division | M | M | unclassified bucket, source-declared rule | WP4 |
