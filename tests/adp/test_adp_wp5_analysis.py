@@ -72,7 +72,7 @@ def test_agents_a_and_b_differ_only_by_profile_data():
     for ax in K.AXIS_IDS:
         assert ax in K.agent_prompt("A", b)
     assert set(K.INTEGRATION_RULES) <= set(DU.CLASSES)
-    assert all(k in K.integration_prompt(b) for k in K.INTEGRATION_RULES)
+    assert all(k in K.integration_prompt(b, K.stub_agent("A", b), K.stub_agent("B", b)) for k in K.INTEGRATION_RULES)
 
 
 def test_unknown_when_source_says_nothing():

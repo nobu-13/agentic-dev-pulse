@@ -299,7 +299,10 @@ def report_matches_plan(plan, report, decl):
         if any(s in rep for s in d["sources"]):
             return "REPORT_SOURCE_IN_MULTIPLE_DIVISIONS"  # a source belongs to exactly one division (WP4 review v2 minor 1)
         rep.update({s: v["status"] for s, v in d["sources"].items()})
-    rep.update({s: v["status"] for s, v in report.get("package_wide_sources", {}).items()})
+    pkg = report.get("package_wide_sources", {})
+    if any(s in rep for s in pkg):
+        return "REPORT_SOURCE_IN_DIVISION_AND_PACKAGE_WIDE"  # a source is either in one division or package wide, never both
+    rep.update({s: v["status"] for s, v in pkg.items()})
     if set(req) != set(rep) or any(req[s]["status"] != rep[s] for s in req):
         return "REPORT_NOT_FOR_THIS_RUN"
     if report.get("package_state") != plan.get("package_state") or report.get("base_package_state") != "COMPLETE":
