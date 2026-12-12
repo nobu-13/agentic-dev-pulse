@@ -296,6 +296,8 @@ def report_matches_plan(plan, report, decl):
     req = {r["source_id"]: r for r in plan["source_completeness"]["required"]}
     rep = {}
     for d in report["divisions"].values():
+        if any(s in rep for s in d["sources"]):
+            return "REPORT_SOURCE_IN_MULTIPLE_DIVISIONS"  # a source belongs to exactly one division (WP4 review v2 minor 1)
         rep.update({s: v["status"] for s, v in d["sources"].items()})
     rep.update({s: v["status"] for s, v in report.get("package_wide_sources", {}).items()})
     if set(req) != set(rep) or any(req[s]["status"] != rep[s] for s in req):

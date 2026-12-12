@@ -30,6 +30,8 @@ ALLOWED_KIRO = {
     "kiro_pinning.py": "WP4: module docstring (non-Git pin and Kiro input manifest)",
     "kiro_division.py": "WP4: Kiro product item vocabulary and kiro- record ids",
     "kiro_scope.py": "WP4: module docstring and public statement sentence about Kiro changes",
+    # Phase 2 WP5 (additive): Kiro common analysis foundation; synthetic fixtures only
+    "kiro_analysis.py": "WP5: module docstring, stub agent labels and Kiro audit marker table",
 }
 
 
