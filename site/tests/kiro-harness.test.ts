@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FIXTURES, SITE_ROOT, build, type BuildResult } from "./helpers";
 import { decodeB64Utf8, makeRouter, resolveRequest, runAcceptance } from "./browser/kiro-acceptance.playwright.mjs";
-import { HARNESS_HOST, collectData, harnessSource, main, parseArgs } from "./browser/kiro-harness-build.mjs";
+import { HARNESS_HOST, collectData, expectations, harnessSource, main, parseArgs } from "./browser/kiro-harness-build.mjs";
 
 // WP7.1-F: the remote-browser harness generator. The real browser run happens outside Vitest (remote Playwright);
 // here the routing, decoding, generated source and the control flow (against a scripted fake page) are checked.
@@ -56,7 +56,20 @@ describe("resolveRequest (URL to embedded file)", () => {
       "https://example.test/agentic-dev-pulse/kiro/", "https://example.invalid/kiro/syn-kiro-0001", `http://ready.${HARNESS_HOST}${BASE}kiro/`,
       `https://unknown.${HARNESS_HOST}${BASE}kiro/`, `https://${HARNESS_HOST}${BASE}kiro/`, `https://ready.${HARNESS_HOST}.evil.example${BASE}kiro/`,
       "https://www.googletagmanager.com/gtag/js", "data:text/plain,x", "not a url",
+      `https://user@ready.${HARNESS_HOST}${BASE}kiro/`, `https://ready.${HARNESS_HOST}:8443${BASE}kiro/`,
     ]) expect(resolveRequest(u, data).kind, u).toBe("external");
+  });
+  it("does not depend on the URL global (the remote runner has none)", () => {
+    const saved = (globalThis as any).URL;
+    try {
+      (globalThis as any).URL = undefined;
+      expect(resolveRequest(url("ready", `${BASE}kiro/`), data)).toMatchObject({ kind: "file", path: "kiro/index.html" });
+      expect(resolveRequest(url("ready", `${BASE}kiro/?adp-nojs=1`), data)).toMatchObject({ kind: "file", nojs: true });
+      expect(resolveRequest(url("READY", `${BASE}kiro/`).replace("https", "HTTPS"), data)).toMatchObject({ kind: "file" });
+      expect(resolveRequest(url("ready", `${BASE}kiro/./index.html`), data).kind).toBe("missing");
+    } finally {
+      (globalThis as any).URL = saved;
+    }
   });
 });
 
@@ -114,6 +127,13 @@ describe("collectData", () => {
     expect(en.withoutItems).toBeTruthy();
     expect(en.noteFor[en.withoutItems]).toMatch(/^No published update for this division\. /);
     expect(data.sites[1].pages[0]).toMatchObject({ state: "empty", items: 0, emptyH: "Nothing has been published for Kiro" });
+  });
+  it("does not count the inline filter script or tag-joined text as long text (WP7.1-F real-browser finding)", () => {
+    for (const s of data.sites) for (const p of s.pages) expect(p.long, `${s.name} ${p.path}`).toBe(false);
+    const page = '<html><body><main><p>short</p><script>const x=[...document.querySelectorAll("button[data-division]")].map((b)=>b.dataset.division);</script>'
+      + '<span>' + "a".repeat(50) + '</span><span>' + "b".repeat(50) + "</span></main></body></html>";
+    expect(expectations(page, ["kiro/", "en", "ja/kiro/", "ja"]).long).toBe(false);
+    expect(expectations(`<main><p>${"x".repeat(81)}</p></main>`, ["kiro/", "en", "ja/kiro/", "ja"]).long).toBe(true);
   });
   it("deduplicates identical files across dists", () => {
     const css = (s: any) => Object.entries(s.files).filter(([k]) => k.endsWith(".css")).map(([, v]: any) => v.blob);

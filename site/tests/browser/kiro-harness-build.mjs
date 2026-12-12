@@ -53,12 +53,50 @@ export function expectations(html, [rel, lang, counterpart, counterpartLang]) {
     divisions, itemsIn, noteFor,
     withItems: divisions.find((d) => itemsIn[d]) ?? null,
     withoutItems: pick,
-    long: /[\x21-\x7e]{80,}/.test(textOf(main)), // an unbreakable ASCII run (CJK text wraps by itself)
+    // An unbreakable ASCII run in visible text (CJK text wraps by itself). Script and style bodies are not text, and tags
+    // separate text nodes (WP7.1-F real-browser run: the inline filter script made every page look like a long-text page).
+    long: /[\x21-\x7e]{80,}/.test(textOf(main.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " "))),
   };
 }
 
 /** Reads the Kiro pages and their CSS/JS from each named dist. pairs: [[name, distDir], ...]. */
-export function collectData(pairs, { base = "/agentic-dev-pulse/" } = {}) {
+/** Code points of a unicode-range descriptor intersect `cps` (a Set of numbers). No descriptor means the whole range. */
+export function rangeHits(descriptor, cps) {
+  if (!descriptor) return true;
+  for (const part of descriptor.split(",")) {
+    const m = /^\s*U\+([0-9A-F?]+)(?:-([0-9A-F]+))?\s*$/i.exec(part);
+    if (!m) continue;
+    const lo = parseInt(m[1].replace(/\?/g, "0"), 16);
+    const hi = m[2] ? parseInt(m[2], 16) : parseInt(m[1].replace(/\?/g, "F"), 16);
+    for (const c of cps) if (c >= lo && c <= hi) return true;
+  }
+  return false;
+}
+
+/**
+ * Optional (--fonts): inline into the CSS, as data: URLs, the woff2 subsets whose unicode-range covers a code point of the
+ * pages' visible text. The remote runner has no Buffer, so binary bodies cannot go through the router; data: URLs need no
+ * request. Added after the WP7.1-F run showed CJK glyphs as tofu without fonts (the remote browser has no CJK system font).
+ */
+export function inlineFonts(css, cssRel, dir, base, cps) {
+  const used = [];
+  const out = css.replace(/@font-face\s*{[^}]*}/g, (block) => {
+    const range = (/unicode-range\s*:\s*([^;}]+)/i.exec(block) ?? [])[1];
+    if (!rangeHits(range, cps)) return block;
+    return block.replace(/url\(\s*["']?([^"')]+\.woff2)["']?\s*\)/g, (whole, u) => {
+      const rel = u.startsWith(base) ? u.slice(base.length) : path.posix.join(path.posix.dirname(cssRel), u);
+      const abs = path.join(dir, rel.split(/[?#]/)[0]);
+      if (!fs.existsSync(abs)) return whole;
+      used.push(rel.split(/[?#]/)[0]);
+      return `url(data:font/woff2;base64,${fs.readFileSync(abs).toString("base64")})`;
+    });
+  });
+  return { css: out, used };
+}
+
+const visibleText = (html) => textOf(html.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " "));
+
+export function collectData(pairs, { base = "/agentic-dev-pulse/", fonts = false } = {}) {
   if (!base.startsWith("/") || !base.endsWith("/")) throw new Error(`--base must start and end with "/": ${base}`);
   const blobs = {};
   const put = (buf) => { const k = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 16); blobs[k] ??= buf.toString("base64"); return k; };
@@ -76,6 +114,11 @@ export function collectData(pairs, { base = "/agentic-dev-pulse/" } = {}) {
       files[rel] = { type: TYPES[path.extname(rel)] ?? "application/octet-stream", blob: put(fs.readFileSync(abs)) };
       return true;
     };
+    const cps = new Set();
+    for (const p of PAGES) {
+      const abs = path.join(dir, p[0], "index.html");
+      if (fs.existsSync(abs)) for (const ch of visibleText(fs.readFileSync(abs, "utf8"))) cps.add(ch.codePointAt(0));
+    }
     for (const p of PAGES) {
       if (!addFile(p[0] + "index.html")) continue;
       const html = fs.readFileSync(path.join(dir, p[0], "index.html"), "utf8");
@@ -84,7 +127,12 @@ export function collectData(pairs, { base = "/agentic-dev-pulse/" } = {}) {
         if (!m[1].startsWith(base)) continue;
         const rel = m[1].slice(base.length).split(/[?#]/)[0];
         if (ASSET_EXT.test(rel) && addFile(rel) && rel.endsWith(".css")) {
-          const css = fs.readFileSync(path.join(dir, rel), "utf8");
+          let css = fs.readFileSync(path.join(dir, rel), "utf8");
+          if (fonts) {
+            const r = inlineFonts(css, rel, dir, base, cps);
+            css = r.css;
+            files[rel] = { ...files[rel], blob: put(Buffer.from(css, "utf8")) };
+          }
           for (const u of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
             if (u[1].startsWith("data:")) continue;
             const target = u[1].startsWith(base) ? u[1].slice(base.length) : path.posix.join(path.posix.dirname(rel), u[1]);
@@ -135,7 +183,7 @@ return await navigateOnly(page, DATA, makeRouter(DATA, resolveRequest, decodeB64
 
 export function parseArgs(argv) {
   const [mode, ...rest] = argv;
-  const o = { mode, out: null, base: "/agentic-dev-pulse/", page: "kiro/", width: 1440, height: null, nojs: false, maxBytes: 2_000_000, sites: [] };
+  const o = { mode, out: null, base: "/agentic-dev-pulse/", page: "kiro/", width: 1440, height: null, nojs: false, fonts: false, maxBytes: 2_000_000, sites: [] };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     const val = () => { if (i + 1 >= rest.length) throw new Error(`${a} needs a value`); return rest[++i]; };
@@ -146,6 +194,7 @@ export function parseArgs(argv) {
     else if (a === "--height") o.height = Number(val());
     else if (a === "--max-bytes") o.maxBytes = Number(val());
     else if (a === "--nojs") o.nojs = true;
+    else if (a === "--fonts") o.fonts = true;
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else o.sites.push(a.split(/=(.*)/s).slice(0, 2));
   }
@@ -163,7 +212,7 @@ export function parseArgs(argv) {
 
 export function main(argv) {
   const o = parseArgs(argv);
-  const data = collectData(o.sites, { base: o.base });
+  const data = collectData(o.sites, { base: o.base, fonts: o.fonts === true });
   const target = o.mode === "navigate" ? { site: o.sites[0][0], path: o.page, width: o.width, height: o.height, nojs: o.nojs } : null;
   const src = harnessSource(data, o.mode, target);
   new Function(`return (${src});`); // throws on a syntax error before anything is written

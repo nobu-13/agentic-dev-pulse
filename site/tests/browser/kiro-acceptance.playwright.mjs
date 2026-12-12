@@ -15,27 +15,32 @@ import { pathToFileURL } from "node:url";
 
 /** Maps a request URL to an embedded file. Pure; also used by the harness inside the remote browser runner. */
 export function resolveRequest(url, data) {
-  let u;
-  try {
-    u = new URL(url);
-  } catch (e) {
-    return { kind: "external" };
-  }
+  // No WHATWG URL here: the remote runner (MCP browser_run_code_unsafe) is a VM context without the URL global (observed
+  // in WP7.1-F: every request was classified external). Strict hand parser: https only, no userinfo, no port.
+  const m = typeof url === "string" ? /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/.exec(url) : null;
+  if (!m) return { kind: "external" };
+  const protocol = m[1].toLowerCase();
+  const authority = m[2].toLowerCase();
   const suffix = "." + data.host;
-  if (u.protocol !== "https:" || !u.hostname.endsWith(suffix)) return { kind: "external" };
-  const name = u.hostname.slice(0, -suffix.length);
+  if (protocol !== "https" || authority.indexOf("@") >= 0 || authority.indexOf(":") >= 0 || !authority.endsWith(suffix)) return { kind: "external" };
+  const name = authority.slice(0, -suffix.length);
   const site = data.sites.find((s) => s.name === name);
   if (!site) return { kind: "external" };
+  const rawPath = m[3] === "" ? "/" : m[3];
+  const query = m[4] ? m[4].slice(1) : "";
+  const nojs = query.split("&").some((kv) => kv.split("=")[0] === "adp-nojs");
   let p;
   try {
-    p = decodeURIComponent(u.pathname);
+    p = decodeURIComponent(rawPath);
   } catch (e) {
-    return { kind: "missing", site: name, path: u.pathname };
+    return { kind: "missing", site: name, path: rawPath };
   }
+  // Dot segments are never resolved; a path that contains one is not an embedded file.
+  if (p.split("/").some((seg) => seg === ".." || seg === ".")) return { kind: "missing", site: name, path: p };
   if (!p.startsWith(data.base)) return { kind: "missing", site: name, path: p };
   let rel = p.slice(data.base.length);
   if (rel === "" || rel.endsWith("/")) rel += "index.html";
-  if (Object.prototype.hasOwnProperty.call(site.files, rel)) return { kind: "file", site: name, path: rel, file: site.files[rel], nojs: u.searchParams.has("adp-nojs") };
+  if (Object.prototype.hasOwnProperty.call(site.files, rel)) return { kind: "file", site: name, path: rel, file: site.files[rel], nojs };
   if (site.skipped.indexOf(rel) >= 0) return { kind: "skipped", site: name, path: rel };
   return { kind: "missing", site: name, path: rel };
 }
