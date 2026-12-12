@@ -205,7 +205,7 @@ def test_round1_candidates_keep_review_required_and_no_internal_process_words():
         assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
-            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-3"
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-4"
             assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
 
 
@@ -342,3 +342,96 @@ def test_r3_ja_titles_do_not_end_without_a_noun():
 def test_r3_candidate_fix_ids_are_recorded_in_the_revision_block():
     c = _cand("aidlc-release-v2.8.0")
     assert "R3 EN C1" in c["source_metadata"]["phase1_1_revision"]["round3_fixes"]
+
+
+# ---- Independent review round 4 (independent-review-response-r4.md) ----
+
+def _qs(c):
+    return c["source_metadata"]["analysis"]["quick_summary"]
+
+
+def test_r4_no_pipeline_agent_wording_in_reader_text():
+    for a, cand, _ in _cands():
+        blob = " ".join(_strings(cand))
+        assert not re.search(r"\bboth agents\b|\b[Ii]ntegration agent\b|\bintegration agent's", blob), a["update_id"]
+
+
+def test_r4_v270_security_states_the_autonomous_mode_gate_skip_with_its_evidence():
+    c = _cand("aidlc-release-v2.7.0")
+    sec = next(x for x in c["claims"] if x["claim_id"] == "security-considerations-1")
+    assert "In autonomous mode the remaining stage gates are skipped" in sec["text"]["en"]
+    assert "自律モードは、最終バッチ契約のもとで残りのステージゲートを省略する" in sec["text"]["ja"]
+    assert "r5" in sec["evidence_refs"] and any(e["ref_id"] == "r5" for e in c["evidence_references"])
+    # r5 is an existing reference of the approved record (cited by another claim): nothing was added to the evidence list
+    a_, _, approved = next(t for t in _cands() if t[0]["update_id"] == "aidlc-release-v2.7.0")
+    assert any(e["ref_id"] == "r5" for e in approved["evidence_references"])
+    assert [e["ref_id"] for e in c["evidence_references"]] == [e["ref_id"] for e in approved["evidence_references"]]
+
+
+def test_r4_v282_re_confirmation_keeps_its_condition_everywhere():
+    c = _cand("aidlc-release-v2.8.2")
+    cond = "over a body that already contained the newly excluded divider"
+    assert cond in c["summary"]["en"] and cond in _qs(c)[2]["text"]["en"]
+    assert any(cond in x["text"]["en"] for x in c["claims"] if x["claim_id"] == "compatibility-1")
+    assert "wave-stage" not in c["title"]["en"]
+    how = next(x for x in c["claims"] if x["claim_id"] == "how-to-use-2")
+    assert "needs to use" not in how["text"]["en"] and "Check any automation" not in _qs(c)[0]["text"]["en"]
+
+
+def test_r4_v2100_bedrock_fact_does_not_claim_updating_alone_is_safe():
+    c = _cand("aidlc-release-v2.10.0")
+    blob = _all_text(c)
+    assert "updating alone does not move a project to Bedrock" not in blob and "更新しただけでプロジェクトが Bedrock に移ることはありません" not in blob
+    comp = next(x for x in c["claims"] if x["claim_id"] == "compatibility-1")
+    assert "must be updated" not in comp["text"]["en"] and "更新が必要である" not in comp["text"]["ja"]
+
+
+def test_r4_action_labels_follow_what_the_item_asks():
+    q = {x["text"]["en"]: x["action_needed"] for x in _qs(_cand("aidlc-release-v2.8.0"))}
+    assert next(v for k, v in q.items() if k.startswith("2.7.2 workflow records need no migration.")) == "REQUIRED"
+    assert next(v for k, v in q.items() if k.startswith("When upgrading from before 2.7.2,")) == "RECOMMENDED"
+    item = next(x for x in _qs(_cand("aidlc-tag-v2.2.0")) if x["text"]["en"].startswith("A maintainer `compile` still drops"))
+    assert item["action_needed"] == "RECOMMENDED"
+
+
+def test_r4_v2115_newer_project_means_newer_than_this_computer_and_plugin_sync_has_its_condition():
+    c = _cand("aidlc-release-v2.11.5")
+    assert "このコンピューターより新しい AI-DLC で設定されたプロジェクトでの `aidlc config`(終了コード 5)" in _qs(c)[0]["text"]["ja"]
+    assert "プラグインが入っていないプロジェクトでの plugin sync(終了コード 0)" in _qs(c)[0]["text"]["ja"]
+    assert "新しい AI-DLC のプロジェクトを引き下げず" not in c["summary"]["ja"]
+    assert "set up by an AI-DLC newer than this computer's" in _qs(c)[0]["text"]["en"]
+
+
+def test_r4_v213_conversational_exception_has_its_condition():
+    c = _cand("aidlc-tag-v2.1.3")
+    en = _qs(c)[2]["text"]["en"]
+    ja = _qs(c)[2]["text"]["ja"]
+    assert "answered without calling the workflow engine" in en and "を呼ばずに応答された場合" in ja
+
+
+def test_r4_v216_separates_the_two_conditions_and_the_aws_section_names_the_human_turn_condition():
+    c = _cand("aidlc-tag-v2.1.6")
+    assert "so unattended runs do not deadlock. An empty ledger fails open" in _qs(c)[4]["text"]["en"]
+    assert "無人実行がデッドロックしないようになっている。空の台帳" in _qs(c)[4]["text"]["ja"]
+    aws = next(x for x in c["claims"] if x["claim_id"] == "aws-developer-impact-1")
+    assert "once a HUMAN_TURN has been recorded" in aws["text"]["en"] and "台帳に HUMAN_TURN が一度記録された後は拒否" in aws["text"]["ja"]
+
+
+def test_r4_v2120_repair_summary_says_added_runtime_files_are_removed():
+    c = _cand("aidlc-release-v2.12.0")
+    assert "a file you added inside the runtime folder is removed" in c["summary"]["en"]
+    assert "runtime フォルダー内に自分で追加したファイルは削除される" in c["summary"]["ja"]
+
+
+def test_r4_spelling_terms_and_references():
+    for a, cand, _ in _cands():
+        blob = " ".join(_strings(cand))
+        assert not re.search(r"\b(catalogues?|labelled|recognised?|recognises)\b|\bWe infer\b", blob), a["update_id"]
+        assert not re.search(r"フィクスチャ|あなた|三つ|AWS の identity|AWS identity ?[\u3040-\u30ff\u4e00-\u9fff]", blob), a["update_id"]
+    assert "このリポジトリ自身の" not in _all_text(_cand("aidlc-release-v0.1.7"))
+    assert "Conductor(コンダクター)" in _all_text(_cand("aidlc-tag-v2.1.6"))
+
+
+def test_r4_candidate_fix_ids_are_recorded_in_the_revision_block():
+    rev = _cand("aidlc-release-v2.7.0")["source_metadata"]["phase1_1_revision"]
+    assert "R4 EN S-1" in rev["round4_fixes"] and "R4 EN S-2" in rev["round4_fixes"]

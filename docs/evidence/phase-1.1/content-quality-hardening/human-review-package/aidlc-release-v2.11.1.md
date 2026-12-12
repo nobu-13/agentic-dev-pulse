@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.1 (REVIEW_REQUIRED)
 
 Old record hash: `477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150`
-New record hash: `ad697d91049b0145bf60040e4db21bcf7a66b895f40f928769522daa42592dea`
+New record hash: `e8af4129cc00c6fadc70b48c7b41d4923f38efbf2c4b68c1f1237c1fee5a52e0`
 Old approved review digest: `9b498daf63a1134072b4e710439c6d35dc8530945fbca601e52b270f0426db51`
-New review digest: `ad697d91049b0145bf60040e4db21bcf7a66b895f40f928769522daa42592dea`
+New review digest: `e8af4129cc00c6fadc70b48c7b41d4923f38efbf2c4b68c1f1237c1fee5a52e0`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -135,7 +135,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
 - `/claims/72/text/en`: add
   - new: "Whether the AWS identity check before deployment behaves as described in an AWS environment was not verified. The description of that check rests on the CHANGELOG text only."
 - `/claims/72/text/ja`: add
-  - new: "デプロイ前の AWS identity の確認が、AWS 環境で説明どおりに動作するかは確認していない。この確認の説明は CHANGELOG の記述だけに基づく。"
+  - new: "デプロイ前の AWS の認証情報の主体(identity)の確認が、AWS 環境で説明どおりに動作するかは確認していない。この確認の説明は CHANGELOG の記述だけに基づく。"
 - `/claims/72/unknown_reason`: add
   - new: "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
 - `/review_status`: change
