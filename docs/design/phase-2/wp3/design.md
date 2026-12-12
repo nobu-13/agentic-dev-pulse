@@ -20,7 +20,7 @@ Shared modules are not changed. `canonical_key`, `normalize_text`, `slug`, `sha2
 
 ## XML and HTML hardening
 
-Input must be UTF-8 (UTF-16, BOM and invalid UTF-8 are rejected), at most 1 MiB, at most 1000 entries. Any DOCTYPE, ENTITY, ELEMENT, ATTLIST or NOTATION declaration is rejected before parsing. Only http and https links are accepted. HTML script, style and template content and comments are ignored; nothing is loaded.
+Input must be UTF-8 (UTF-16 and invalid UTF-8 are rejected; a UTF-8 BOM is accepted and ignored), at most 1 MiB, at most 1000 entries. Any DOCTYPE, ENTITY, ELEMENT, ATTLIST or NOTATION declaration is rejected before parsing. Only http and https links are accepted. HTML script, style and template content and comments are ignored; nothing is loaded.
 
 ## Identity
 

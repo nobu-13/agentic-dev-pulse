@@ -289,10 +289,11 @@ class Resolution:
 def _make_record(members, aliases, flags):
     keys = sorted({entry_key(m) for m in members}, key=lambda k: (_KEY_RANK[k.split(":", 1)[0]], k))
     primary = keys[0]
+    first_seen = entry_key(members[0])  # the id comes from the first observation, so it does not change when a stronger key joins
     body = next((m for m in members if m.has_body), members[0])
     products = tuple(dict.fromkeys(p for m in members for p in (m.products or ())))
     prod = members[0].product if all(m.product == members[0].product for m in members) else (products[0] if products else UNCLASSIFIED)
-    rid = "kiro-%s-%s" % (slug(prod), sha256_text(primary)[:12])
+    rid = "kiro-%s-%s" % (slug(prod), sha256_text(first_seen)[:12])
     return Record(rid, primary, tuple(keys), list(members), tuple(sorted(set(aliases))), tuple(sorted(set(flags))), "ACTIVE",
                   prod, products, tuple(dict.fromkeys(i for m in members for i in m.related_items)),
                   body.content_sha256, all(m.kind == "github" and not m.has_body for m in members))
@@ -310,7 +311,7 @@ def resolve(entries, queue=None):
             i = parent[i]
         return i
 
-    verdicts, same_edges, related, pending = {}, [], [], []
+    verdicts, same_edges, related, reviewed = {}, [], [], set()
     for i, j in combinations(range(n), 2):
         v = decide(entries[i], entries[j])
         pid = pair_id(entries[i], entries[j])
@@ -320,11 +321,14 @@ def resolve(entries, queue=None):
             d = queue.decisions.get(pid)
             if d and d["outcome"] == SAME:
                 v = _v(SAME, "REVIEWED_SAME", *v.signals, flags=("REVIEWED",))
+                reviewed.add((i, j))
             elif d:
                 v = _v(DIFFERENT, "REVIEWED_DIFFERENT", *v.signals)
-        elif v.outcome == SAME and FLAG_SLUG_REVIEW in v.flags:
-            if d:  # reviewed
+        elif v.outcome == SAME and (FLAG_SLUG_REVIEW in v.flags or d):
+            if d:  # reviewed (slug collision, or a SAME edge that was queued as a CONFLICT inside a group)
                 v = v if d["outcome"] == SAME else _v(DIFFERENT, "REVIEWED_DIFFERENT", *v.signals)
+                if d["outcome"] == SAME:
+                    reviewed.add((i, j))
             else:
                 queue.add(entries[i], entries[j], _v(REVIEW, "SLUG_COLLISION", *v.signals), SAME)
         verdicts[(i, j)] = v
@@ -340,11 +344,30 @@ def resolve(entries, queue=None):
     final = []
     for idx in groups.values():
         bad = [(i, j) for i, j in combinations(idx, 2) if verdicts[(i, j)].outcome in (REVIEW, DIFFERENT)]
-        if bad:  # two signals disagree inside one group: merge nothing, ask a human
+        if bad:
+            # Two signals disagree inside one group: ask a human and merge nothing automatically. Precedence: an edge
+            # a reviewer decided SAME is honored (those members stay together) unless the disagreement is inside that
+            # reviewed component, in which case it is split too.
             for i, j in same_edges:
-                if i in idx and j in idx:
+                if i in idx and j in idx and (i, j) not in reviewed:
                     queue.add(entries[i], entries[j], _v(REVIEW, "CONFLICT", *verdicts[(i, j)].signals), SAME)
-            final += [[i] for i in idx]
+            sub = {i: i for i in idx}
+
+            def sfind(x):
+                while sub[x] != x:
+                    x = sub[x]
+                return x
+            for i, j in reviewed:
+                if i in sub and j in sub:
+                    sub[sfind(i)] = sfind(j)
+            comps = {}
+            for i in idx:
+                comps.setdefault(sfind(i), []).append(i)
+            for comp in comps.values():
+                if any(verdicts[(i, j)].outcome in (REVIEW, DIFFERENT) for i, j in combinations(comp, 2)):
+                    final += [[i] for i in comp]
+                else:
+                    final.append(comp)
         else:
             final.append(idx)
     index_rec, records = {}, []
@@ -359,6 +382,13 @@ def resolve(entries, queue=None):
         records.append(rec)
         for i in idx:
             index_rec[i] = rec
+    seen_ids = {}
+    for rec in records:
+        seen_ids.setdefault(rec.record_id, []).append(rec)
+    for rid, group in seen_ids.items():
+        if len(group) > 1:  # distinct records must never share an id: add the member refs to the hash
+            for rec in group:
+                rec.record_id = "%s-%s" % (rid, sha256_text("|".join(sorted(rec.refs)))[:6])
     links = sorted({tuple(sorted((index_rec[i].record_id, index_rec[j].record_id))) + (r,) for i, j, r in related
                     if index_rec[i] is not index_rec[j]})
     reuse = [i for i in queue.items.values() if i["detail"] == "URL_REUSE"]

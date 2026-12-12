@@ -7,7 +7,7 @@ Acquisition goes through the WP2 gate. Scripts, styles and comments are ignored;
 from html.parser import HTMLParser
 
 from .adapters import AdapterError, GitHubAdapter
-from .kiro_feed import MAX_BYTES, MAX_ENTRIES, Entry, acquire, check_input, day, endpoints_of, safe_url
+from .kiro_feed import MAX_BYTES, MAX_ENTRIES, Entry, acquire, check_input, day, endpoints_of, registry_source, safe_url
 from .util import normalize_text
 
 _SKIP = ("script", "style", "template")
@@ -69,7 +69,7 @@ def parse_html(data, source_id, page_url, max_bytes=MAX_BYTES):
     if not page:
         raise AdapterError("PARSE_ERROR", "PAGE_URL")
     p = _Page()
-    p.feed(data.decode("utf-8"))
+    p.feed(data.decode("utf-8-sig"))
     p.close()
     if len(p.entries) > MAX_ENTRIES:
         raise AdapterError("PARSE_ERROR", "TOO_MANY_ENTRIES")
@@ -99,9 +99,17 @@ class HtmlAdapter:
 
 
 def github_entries(source, client, registry=None, now=None, **kw):
-    """Reuse the existing GitHubAdapter (metadata only) and convert its candidates. The ACQUIRE gate runs first."""
-    acquire(source["source_id"], registry, now)
-    res = GitHubAdapter(client, **kw).fetch(source)
+    """Reuse the existing GitHubAdapter (metadata only) and convert its candidates. The ACQUIRE gate runs first.
+    The gate is decided for the registry record and the fetch uses that same record: endpoints in the caller's dict
+    are never used, and a dict whose endpoints differ from the registry's is refused."""
+    sid = source.get("source_id") if isinstance(source, dict) else None
+    if not isinstance(sid, str):
+        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_SOURCE_ID_REQUIRED")
+    acquire(sid, registry, now)
+    reg_source = registry_source(sid, registry, now)
+    if "endpoints" in source and list(source["endpoints"]) != list(reg_source["endpoints"]):
+        raise AdapterError("SOURCE_NOT_ALLOWED", "SOURCE_ENDPOINTS_MISMATCH")
+    res = GitHubAdapter(client, **kw).fetch(reg_source)
     return [Entry(c.source_id, "github", c.title, c.url, guid=None, url_scope="entry", date=c.published,
                   version=c.version or _tag_version(c.title), text="", has_body=False) for c in res.candidates]
 

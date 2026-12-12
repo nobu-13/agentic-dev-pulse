@@ -8,6 +8,7 @@ confirmed; real Kiro sources are denied by the gate and never reached.
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field, replace
+from html.parser import HTMLParser
 from email.utils import parsedate_to_datetime
 from typing import Optional, Tuple
 from urllib.parse import urljoin, urlsplit
@@ -48,16 +49,43 @@ class Entry:
 
     @property
     def ref(self):
-        """Stable reference for this exact entry observation (used by the review queue)."""
+        """Stable reference for this entry observation (used by the review queue). It excludes the content, so a
+        reviewer decision about identity survives an edit of the entry text (the edit is reported as CONTENT_UPDATE)."""
         return sha256_text(canonical_json([self.source_id, self.kind, self.guid, self.url, self.anchor, self.date,
-                                           self.version, self.title_slug, self.content_sha256]))[:12]
+                                           self.version, self.title_slug]))[:12]
 
     @property
     def content_sha256(self):
-        return sha256_text(canonical_json({"title": normalize_text(self.title), "text": normalize_text(self.text)}))
+        return sha256_text(canonical_json({"title": normalize_text(self.title), "text": plain_text(self.text)}))
 
     def with_(self, **kw):
         return replace(self, **kw)
+
+
+class _Plain(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.skip = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        self.skip += tag in ("script", "style")
+        self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        self.skip -= bool(self.skip and tag in ("script", "style"))
+        self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def plain_text(text):
+    """Entry text without markup, so the same entry in RSS (escaped HTML) and Atom or HTML (plain) hashes alike."""
+    p = _Plain()
+    p.feed(text or "")
+    p.close()
+    return " ".join("".join(p.parts).split())  # whitespace is not content either
 
 
 def acquire(source_id, registry=None, now=None):
@@ -111,6 +139,12 @@ def safe_url(base, link):
     return u if urlsplit(u).scheme.lower() in _SCHEMES and urlsplit(u).netloc else None
 
 
+def _split_anchor(url):
+    """(url, fragment or None). The fragment is kept as the entry anchor so entries on one page stay distinct."""
+    frag = urlsplit(url).fragment
+    return url, (frag or None)
+
+
 def _local(tag):
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
@@ -159,7 +193,8 @@ def _rss_entry(it, source_id, base):
     url = safe_url(base, f.get("link"))
     if not url or not f.get("title"):
         raise AdapterError("PARSE_ERROR", "ENTRY_SHAPE")
-    return Entry(source_id, "rss", f["title"], url, guid=f.get("guid") or None, date=day(f.get("pubDate")),
+    url, anchor = _split_anchor(url)
+    return Entry(source_id, "rss", f["title"], url, guid=f.get("guid") or None, anchor=anchor, date=day(f.get("pubDate")),
                  labels=tuple(c for c in cats if c), text=f.get("description", ""), has_body=False)
 
 
@@ -179,15 +214,21 @@ def _atom_entry(it, source_id, base):
     if not url or not f.get("title"):
         raise AdapterError("PARSE_ERROR", "ENTRY_SHAPE")
     body = f.get("content")
-    return Entry(source_id, "atom", f["title"], url, guid=f.get("id") or None,
+    url, anchor = _split_anchor(url)
+    return Entry(source_id, "atom", f["title"], url, guid=f.get("id") or None, anchor=anchor,
                  date=day(f.get("published") or f.get("updated")), labels=tuple(c for c in cats if c),
                  text=body or f.get("summary", ""), has_body=bool(body))
 
 
-def endpoints_of(source_id, registry, now=None):
+def registry_source(source_id, registry, now=None):
+    """The registry's own record for `source_id`. Endpoints are never taken from a caller supplied dict."""
     from .registry import Registry
     reg = registry if isinstance(registry, Registry) else (Registry(registry, now=now) if isinstance(registry, dict) else Registry.load(registry, now=now))
-    return list(reg.get(source_id)["endpoints"])
+    return reg.get(source_id)
+
+
+def endpoints_of(source_id, registry, now=None):
+    return list(registry_source(source_id, registry, now)["endpoints"])
 
 
 class FeedAdapter:
