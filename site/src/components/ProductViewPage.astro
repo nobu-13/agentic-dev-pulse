@@ -72,7 +72,8 @@ const statusClass = (s: string) => `pv-status pv-status-${s.toLowerCase().replac
           <h3 id="pv-filter-h">{d.filterH}</h3>
           <button type="button" class="button button-quiet" data-division="all" aria-pressed="true">{d.filterAll}</button>
           {load.view.products.map((p) => <button type="button" class="button button-quiet" data-division={p.id} aria-pressed="false">{label(p.id)}</button>)}
-          {load.view.products.map((p) => <p data-pv-filter-note={p.id} hidden role="status">{d.filterNone} {d.status[p.status]}.</p>)}
+          {load.view.products.map((p) => <p data-pv-filter-note={p.id} hidden>{d.filterNone} {d.status[p.status]}.</p>)}
+          <p class="pv-filter-live" role="status" data-pv-filter-live></p>
         </div>
         {items.map((it) => {
           const facts = it.statements.filter((s) => s.type === "SOURCE_FACT");
@@ -119,29 +120,39 @@ const statusClass = (s: string) => `pv-status pv-status-${s.toLowerCase().replac
       </section>
     </>
   )}
+  {/* Inside the layout so the script is part of the body (after </html> it would be invalid HTML). */}
+  <script>
+    const root = document.querySelector<HTMLElement>("[data-pv-filter]");
+    if (root) {
+      root.hidden = false;
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>("button[data-division]")];
+      const items = [...document.querySelectorAll<HTMLElement>("[data-pv-item]")];
+      const live = root.querySelector<HTMLElement>("[data-pv-filter-live]");
+      const apply = (div: string) => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.division === div)));
+        let shown = 0;
+        items.forEach((i) => { const on = div === "all" || i.dataset.division === div; i.hidden = !on; if (on) shown += 1; });
+        // One live region that is always in the tree, so the change is announced; the per-division notes are only its texts.
+        const note = [...root.querySelectorAll<HTMLElement>("[data-pv-filter-note]")].find((n) => n.dataset.pvFilterNote === div);
+        if (live) live.textContent = shown === 0 && note ? note.textContent : "";
+      };
+      buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.division ?? "all")));
+    }
+  </script>
 </Base>
 <style>
+  /* Mobile first (min-width queries only), colours only from tokens.css, no fixed widths. */
+  [data-pv], .pv-item, .pv-item q, .pv-problems code { overflow-wrap: anywhere; min-width: 0; }
   .pv-status { font-weight: 600; }
-  .pv-insight { border-left: 4px solid var(--border); padding-left: 0.75rem; }
+  .pv-insight { border-left: 4px dashed var(--warning); padding-left: 0.75rem; }
+  .pv-type-fact { border: 1px solid currentColor; color: var(--info); }
+  .pv-type-ai { border: 1px dashed currentColor; color: var(--warning); }
   .pv-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
-  .pv-filter h3 { flex-basis: 100%; margin: 0; }
-  .pv-filter [aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+  .pv-filter > * { min-width: 0; max-width: 100%; }
+  .pv-filter h3, .pv-filter p { flex-basis: 100%; margin: 0; }
+  .pv-filter button { flex: 1 1 40%; }
+  .pv-filter [aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .pv-filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pv-products { padding-left: 1.25rem; }
-  .pv-item q { overflow-wrap: anywhere; }
-  @media (max-width: 40rem) { .pv-filter button { flex: 1 1 40%; } }
+  @media (min-width: 40rem) { .pv-filter button { flex: 0 1 auto; } }
 </style>
-<script>
-  const root = document.querySelector<HTMLElement>("[data-pv-filter]");
-  if (root) {
-    root.hidden = false;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>("button[data-division]")];
-    const items = [...document.querySelectorAll<HTMLElement>("[data-pv-item]")];
-    const apply = (div: string) => {
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.division === div)));
-      let shown = 0;
-      items.forEach((i) => { const on = div === "all" || i.dataset.division === div; i.hidden = !on; if (on) shown += 1; });
-      root.querySelectorAll<HTMLElement>("[data-pv-filter-note]").forEach((n) => { n.hidden = !(shown === 0 && n.dataset.pvFilterNote === div); });
-    };
-    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.division ?? "all")));
-  }
-</script>
