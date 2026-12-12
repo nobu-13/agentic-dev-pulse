@@ -7,6 +7,8 @@ import {
   CONSENT_KEY,
   MEASUREMENT_ID_RE,
   EVENT,
+  LOADER_REFERRER_POLICY,
+  REFERRER_POLICY,
   cookieDomains,
   decideAnalytics,
   eventForLinkKind,
@@ -18,6 +20,7 @@ import {
   pageViewParams,
   parseConsent,
   parseMeasurementId,
+  sanitizeReferrer,
   sanitizeUrl,
   serializeConsent,
   type EnableInput,
@@ -79,6 +82,33 @@ describe("URL sanitizing", () => {
     expect(sanitizeUrl("not a url")).toBe("");
     expect(sanitizeUrl(undefined)).toBe("");
   });
+  it("keeps unicode paths encoded and drops unicode query and hash (boundary)", () => {
+    expect(sanitizeUrl("https://example.test/ja/updates/?q=%E5%90%88%E6%88%90&x=合成#断片")).toBe("https://example.test/ja/updates/");
+    expect(sanitizeUrl("https://example.test/ja/更新/?q=1")).toBe("https://example.test/ja/%E6%9B%B4%E6%96%B0/");
+    expect(sanitizeUrl("https://example.test?q=only-query")).toBe("https://example.test/");
+    expect(sanitizeUrl("https://example.test/#only-hash")).toBe("https://example.test/");
+    expect(sanitizeUrl("https://example.test/p?")).toBe("https://example.test/p");
+    expect(sanitizeUrl("https://user:pw@example.test:8443/p?q=1#h")).toBe("https://example.test:8443/p");
+    expect(sanitizeUrl("https://example.test/p;jsessionid=1?q=1")).not.toContain("q=1");
+    expect(sanitizeUrl("")).toBe("");
+    expect(sanitizeUrl(null)).toBe("");
+  });
+  it("referrer: same origin keeps the path, another site keeps the origin only, never query, hash or credentials", () => {
+    const here = "https://example.test/ja/updates/?q=alice#h";
+    expect(sanitizeReferrer("https://example.test/about/?ref=secret#frag", here)).toBe("https://example.test/about/");
+    expect(sanitizeReferrer("https://search.example/results/path?q=%E5%90%88%E6%88%90&utm=1#x", here)).toBe("https://search.example/");
+    expect(sanitizeReferrer("https://user:pw@other.example/a/b?token=1", here)).toBe("https://other.example/");
+    expect(sanitizeReferrer("https://example.test:8443/p?q=1", here)).toBe("https://example.test:8443/");
+    expect(sanitizeReferrer("", here)).toBe("");
+    expect(sanitizeReferrer("javascript:alert(1)", here)).toBe("");
+    expect(sanitizeReferrer("not a url", here)).toBe("");
+    expect(sanitizeReferrer(undefined, here)).toBe("");
+    expect(sanitizeReferrer("https://other.example/x?q=1", "")).toBe("https://other.example/");
+  });
+  it("referrer policy constants never send a Referer to other sites", () => {
+    expect(REFERRER_POLICY).toBe("same-origin");
+    expect(LOADER_REFERRER_POLICY).toBe("no-referrer");
+  });
   it("hostOnly never returns a path or query", () => {
     expect(hostOnly("https://github.com/o/r/releases/tag/v1?token=abc#x")).toBe("github.com");
     expect(hostOnly("ftp://x.test/")).toBe("");
@@ -94,6 +124,19 @@ describe("event payloads", () => {
       adp_lang: "ja", adp_page_type: "article", adp_package: "aidlc", adp_update_id: "aidlc-release-v2.11.5",
       page_location: "https://example.test/ja/updates/x/", page_referrer: "https://example.test/ja/updates/", page_title: "Title",
     });
+  });
+  it("page_view payload never contains query, hash, unicode search terms or external referrer paths (regression EN-001)", () => {
+    const p = pageViewParams(
+      ctx,
+      "https://example.test/updates/?q=%E5%90%88%E6%88%90SECRET&x=1#frag-SECRET",
+      "https://search.example/r/SECRET?q=SECRET#SECRET",
+      "Latest Updates",
+    );
+    const all = JSON.stringify(p);
+    expect(all).not.toContain("SECRET");
+    expect(all).not.toMatch(/[?#]/);
+    expect(p.page_location).toBe("https://example.test/updates/");
+    expect(p.page_referrer).toBe("https://search.example/");
   });
   it("EN and JA of the same article aggregate under one update_id", () => {
     const en = pageViewParams({ ...ctx, lang: "en" }, "https://example.test/updates/x/", "", "T");
@@ -302,6 +345,28 @@ describe("built site, official build with a test ID", () => {
     expect(en).toContain('data-adp-link-kind="source"');
     expect(en).toContain('data-adp-link-kind="discussions"');
   });
+  it("every page declares referrer policy same-origin before any script, in analytics and non-analytics builds", () => {
+    for (const b of [idPublished, noId]) {
+      for (const { f, html } of htmlOf(b)) {
+        if (/404\.html$/.test(f)) continue;
+        const metas = html.match(/<meta name="referrer" content="([^"]*)"/g) ?? [];
+        expect(metas, f).toEqual(['<meta name="referrer" content="same-origin"']);
+        expect(html.indexOf('name="referrer"'), f).toBeLessThan(html.indexOf("<script"));
+      }
+    }
+  });
+  it("Privacy Notice EN and JA state exactly what the implementation sends (no query or fragment, referrer, Referer)", () => {
+    const en = read(idPublished.out, "privacy/index.html");
+    const ja = read(idPublished.out, "ja/privacy/index.html");
+    expect(en).toContain("without any query string or fragment");
+    expect(en).toContain("only as the site name (origin) when that page is on another site");
+    expect(en).toContain("not to send a Referer header to other sites (referrer policy same-origin)");
+    expect(en).toContain("words typed into the search box do not reach Google through the page address");
+    expect(ja).toContain("クエリ文字列とフラグメントを除いた");
+    expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
+    expect(ja).toContain("Referer ヘッダを送らないよう指示している");
+    expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません");
+  });
   it("both Privacy pages offer the settings control and Google links", () => {
     for (const p of ["privacy/index.html", "ja/privacy/index.html"]) {
       const html = read(idPublished.out, p);
@@ -378,6 +443,7 @@ describe("client script behaviour", () => {
     expect(c.appended).toHaveLength(1);
     expect(c.appended[0].async).toBe(true);
     expect(c.appended[0].src).toBe(loaderUrl(FAKE_ID));
+    expect(c.appended[0].referrerPolicy).toBe("no-referrer");
     expect(() => c.appended[0].onerror()).not.toThrow();
     const ev = c.events();
     expect(ev[0]).toEqual(["consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" }]);
@@ -387,7 +453,7 @@ describe("client script behaviour", () => {
     const pv = ev.filter((e: any[]) => e[0] === "event" && e[1] === "page_view");
     expect(pv).toHaveLength(1);
     expect(pv[0][2].page_location).toBe("https://example.test/ja/updates/x/");
-    expect(pv[0][2].page_referrer).toBe("https://ref.test/p");
+    expect(pv[0][2].page_referrer).toBe("https://ref.test/");
     expect(pv[0][2].adp_update_id).toBe("aidlc-release-v2.11.5");
     expect(JSON.stringify(ev)).not.toContain("alice");
     expect(c.status.textContent).toBe("G");

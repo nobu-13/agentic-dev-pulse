@@ -30,6 +30,14 @@ export const ALLOWED_PARAMS = [
   "adp_link_host",
 ] as const;
 
+/**
+ * Referrer policy of every page (meta name="referrer"). "same-origin" means the browser sends no Referer header at all on
+ * cross-origin requests, which covers the Google tag script and its collect requests. It does not rely on the browser default.
+ */
+export const REFERRER_POLICY = "same-origin";
+/** Referrer policy set on the Google tag script element itself, as a second layer. */
+export const LOADER_REFERRER_POLICY = "no-referrer";
+
 /** Official Google pages linked from the Privacy Notice. */
 export const GOOGLE_LINKS = {
   policy: "https://policies.google.com/privacy",
@@ -108,6 +116,19 @@ export function sanitizeUrl(raw: unknown): string {
   return `${u.protocol}//${u.host}${u.pathname}`;
 }
 
+/**
+ * Referrer reduced for sending. A page of the same origin keeps origin plus path (query, hash and credentials dropped).
+ * A page of another site is reduced to its origin only, because its path can carry anything.
+ */
+export function sanitizeReferrer(raw: unknown, currentLocation: unknown): string {
+  const clean = sanitizeUrl(raw);
+  if (!clean) return "";
+  const here = sanitizeUrl(currentLocation);
+  const origin = (u: string) => new URL(u).origin;
+  if (here && origin(here) === origin(clean)) return clean;
+  return `${origin(clean)}/`;
+}
+
 /** Host name of an http(s) URL, nothing else. */
 export function hostOnly(raw: unknown): string {
   if (typeof raw !== "string") return "";
@@ -147,7 +168,7 @@ export function pageViewParams(ctx: PageContext, location: string, referrer: str
   const p = contextParams(ctx);
   const loc = sanitizeUrl(location);
   if (loc) p.page_location = loc;
-  const ref = sanitizeUrl(referrer);
+  const ref = sanitizeReferrer(referrer, location);
   if (ref) p.page_referrer = ref;
   if (title) p.page_title = title.slice(0, 200);
   return p;

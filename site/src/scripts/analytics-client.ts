@@ -4,10 +4,12 @@
 // Rules this file keeps:
 // - Before consent nothing is sent and no Google script is loaded. Not even a consent mode ping.
 // - The Google tag is loaded only after the visitor accepts, asynchronously, and a load failure is swallowed.
+// - The tag script is requested with referrerPolicy no-referrer, and the page declares referrer policy same-origin (Base.astro).
 // - The project sets no cookie. The choice is kept in localStorage (key adp-analytics-consent).
 import {
   CONSENT_KEY,
   EVENT,
+  LOADER_REFERRER_POLICY,
   cookieDomains,
   eventForLinkKind,
   gaCookieNames,
@@ -97,6 +99,7 @@ function init(root: HTMLElement): void {
     try {
       const s = document.createElement("script");
       s.async = true;
+      s.referrerPolicy = LOADER_REFERRER_POLICY;
       s.src = loaderUrl(id);
       s.onerror = () => {
         // A blocked or failed load must not affect the site.

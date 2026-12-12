@@ -197,7 +197,7 @@ export const dict: Record<Lang, Dict> = {
           h: "Analytics purpose and Google Analytics",
           p: [
             "The project wants to understand how many people reach and use the community: which languages, packages and articles are viewed, and whether links to official sources and to GitHub Discussions are used. The project uses Google Analytics 4, a service of Google, for this. It is used only if you accept it. The project does not use the data for advertising.",
-            "If you accept, the site loads the Google tag from Google and sends these items: the page address without any query string or fragment, the page title, the language of the page, the page type, the package and article identifier when the page has one, and for clicks on links to official sources or to GitHub Discussions, the host name of the target. Google also receives information that any browser request carries, such as your IP address and browser details. The site never sends text typed into the search box, names, email addresses or credentials. Google signals and ad personalization are turned off in the tag setup.",
+            "If you accept, the site loads the Google tag from Google and sends these items: the page address without any query string or fragment, the page title, the language of the page, the page type, the package and article identifier when the page has one, and for clicks on links to official sources or to GitHub Discussions, the host name of the target. Google also receives information that any browser request carries, such as your IP address and browser details. The site never sends text typed into the search box, names, email addresses or credentials. If your browser provides the address of the page you came from, it is sent without query string or fragment, and only as the site name (origin) when that page is on another site. Because the query string is never sent, words typed into the search box do not reach Google through the page address. The site also tells your browser not to send a Referer header to other sites (referrer policy same-origin), so Google does not receive one either. Google signals and ad personalization are turned off in the tag setup.",
           ],
         },
         {
@@ -379,7 +379,7 @@ export const dict: Record<Lang, Dict> = {
           h: "解析の目的と Google Analytics",
           p: [
             "プロジェクトは、コミュニティがどれだけ訪問され利用されているかを把握したいと考えています。どの言語、パッケージ、記事が閲覧されているか、公式の情報源や GitHub Discussions へのリンクが使われているかを見るためです。このために Google 社のサービスである Google Analytics 4 を使います。ご同意いただいた場合にのみ使用します。取得したデータを広告には使いません。",
-            "同意すると、サイトは Google から Google タグを読み込み、次の項目を送信します。クエリ文字列とフラグメントを除いたページのアドレス、ページタイトル、ページの言語、ページの種類、ページに該当する場合はパッケージと記事の識別子、公式の情報源や GitHub Discussions へのリンクをクリックした場合はリンク先のホスト名です。ブラウザの通信に含まれる IP アドレスやブラウザ情報なども Google に届きます。検索ボックスに入力した文字列、氏名、メールアドレス、認証情報は送信しません。タグの設定では、Google シグナルと広告のパーソナライズを無効にしています。",
+            "同意すると、サイトは Google から Google タグを読み込み、次の項目を送信します。クエリ文字列とフラグメントを除いたページのアドレス、ページタイトル、ページの言語、ページの種類、ページに該当する場合はパッケージと記事の識別子、公式の情報源や GitHub Discussions へのリンクをクリックした場合はリンク先のホスト名です。ブラウザの通信に含まれる IP アドレスやブラウザ情報なども Google に届きます。検索ボックスに入力した文字列、氏名、メールアドレス、認証情報は送信しません。ブラウザが移動元ページのアドレスを提供する場合は、そのアドレスもクエリ文字列とフラグメントを除いて送信します。移動元が別のサイトのときはサイト名(オリジン)のみを送信します。クエリ文字列は送信しないため、検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません。また、サイトはブラウザに対し、他のサイトへ Referer ヘッダを送らないよう指示しているため(リファラー ポリシー same-origin)、Google にも Referer は届きません。タグの設定では、Google シグナルと広告のパーソナライズを無効にしています。",
           ],
         },
         {
