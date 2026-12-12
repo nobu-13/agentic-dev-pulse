@@ -15,18 +15,26 @@ describe("pickLocalized", () => {
 
 describe("analysisNoteLines", () => {
   const note = "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision for the log.";
-  it("R: fixed methodology sentences are translated in ja", () => {
+  const INTERNAL = /input bundle|Python|FEAT-|source_metadata|integrated-content|入力バンドル/;
+  it("R: fixed methodology sentences are plain Japanese and name no internal record", () => {
     const l = analysisNoteLines(note, "ja");
     expect(l.length).toBe(3);
     expect(l.every((x) => x.lang === "ja" && !x.fallback)).toBe(true);
+    expect(l.map((x) => x.text).join("")).not.toMatch(INTERNAL);
   });
-  it("N: an unknown sentence stays English and is marked", () => {
-    const l = analysisNoteLines("Something new was added to the note.", "ja");
-    expect(l).toEqual([{ text: "Something new was added to the note.", lang: "en", fallback: true }]);
+  it("R: the English reader text names no internal record either (independent review round 2)", () => {
+    const l = analysisNoteLines(note, "en");
+    expect(l.length).toBe(3);
+    expect(l.every((x) => x.lang === "en" && !x.fallback)).toBe(true);
+    expect(l.map((x) => x.text).join(" ")).not.toMatch(INTERNAL);
   });
-  it("B: en keeps the note unchanged; empty note gives nothing", () => {
-    expect(analysisNoteLines(note, "en")).toEqual([{ text: note, lang: "en", fallback: false }]);
+  it("N: an unknown sentence stays English and is marked in ja, unmarked in en", () => {
+    expect(analysisNoteLines("Something new was added to the note.", "ja")).toEqual([{ text: "Something new was added to the note.", lang: "en", fallback: true }]);
+    expect(analysisNoteLines("Something new was added to the note.", "en")).toEqual([{ text: "Something new was added to the note.", lang: "en", fallback: false }]);
+  });
+  it("B: empty note gives nothing", () => {
     expect(analysisNoteLines("", "ja")).toEqual([]);
+    expect(analysisNoteLines("", "en")).toEqual([]);
   });
 });
 

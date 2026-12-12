@@ -105,10 +105,11 @@ def test_every_english_only_basis_has_a_marked_japanese_draft():
         for c, o in zip(cand.get("claims") or [], rec.get("claims") or []):
             if o.get("basis"):
                 n += 1
-                assert c["basis_i18n"]["en"] == o["basis"] and JA.search(c["basis_i18n"]["ja"])
-                # No new facts or evidence. The only text change allowed is a documented round 1 literal replacement (scripts/_wp9/round1.py).
-                expected = copy.deepcopy({"text": o["text"]})
+                # No new facts or evidence. The only text change allowed is a documented round 1 or round 2 literal replacement (scripts/_wp9/round1.py, round2.py),
+                # which applies to the English basis in the same way as to the claim text.
+                expected = copy.deepcopy({"text": o["text"], "basis": o["basis"]})
                 R1.apply_text_fixes(a["update_id"], expected, check=False)
+                assert c["basis_i18n"]["en"] == expected["basis"] and JA.search(c["basis_i18n"]["ja"])
                 assert c["text"] == expected["text"] and c["evidence_refs"] == o["evidence_refs"]
         if a["claims_ja_basis_added"]:
             rev = cand["source_metadata"]["phase1_1_revision"]
@@ -204,7 +205,7 @@ def test_round1_candidates_keep_review_required_and_no_internal_process_words():
         assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
-            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-1"
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-2"
             assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
 
 
@@ -213,3 +214,55 @@ def test_round1_v2110_summary_names_the_guard_policy_default_change():
     blob = json.dumps(cand, ensure_ascii=False)
     assert "This lowers the earlier `strict` default of `security-patch` and `infra`." in blob
     assert "Mode: strict" in blob
+
+
+def _cand(uid):
+    return next(c for a, c, _ in _cands() if a["update_id"] == uid)
+
+
+def _all_text(c):
+    return json.dumps({k: v for k, v in c.items() if k not in ("evidence_references",)}, ensure_ascii=False)
+
+
+def test_round2_intent_delete_key_point_asks_for_attention_not_no_action():
+    c = _cand("aidlc-release-v2.12.0")
+    qs = [q for q in c["source_metadata"]["analysis"]["quick_summary"] if q["text"]["en"].startswith("`/aidlc intent delete")]
+    assert len(qs) == 1 and qs[0]["action_needed"] == "RECOMMENDED"
+
+
+def test_round2_v2120_uses_missing_or_changed_not_damaged_or_broken():
+    c = _cand("aidlc-release-v2.12.0")
+    t = _all_text(c)
+    assert "壊れた" not in t and "Damaged or modified" not in t and "damaged release files" not in t
+    assert "欠けている、または変更された" in t and "Missing or changed release files" in t
+
+
+def test_round2_v281_separates_the_copilot_and_cursor_failures():
+    t = _all_text(_cand("aidlc-release-v2.8.1"))
+    assert "hooks were dead" not in t and "hook was dead" not in t and "the dead " not in t
+    assert "failClosed" in t and "a different failure" in t
+
+
+def test_round2_tag_article_jargon_is_explained():
+    t11, t13, t17 = (_all_text(_cand("aidlc-tag-v2.1.%d" % n)) for n in (1, 3, 7))
+    assert "Compile now auto-seeds" not in t11 and "stage-graph.json (the list of stages the runtime runs)" in t11
+    assert "Stop hook (the hook that nudges the agent to keep working)" in t13 and "Stop hook (which nudges the agent to keep working)" in t13
+    assert "宙に浮く" not in t17 and "consumes_absent" in t17 and "only if it exists" in t17
+
+
+def test_round2_v2113_names_the_http_collector_condition_and_has_no_verbless_list():
+    t = _all_text(_cand("aidlc-release-v2.11.3"))
+    assert "AIDLC_METRICS_ENDPOINT" in t and "CISA lists the bug as exploited in the wild" in t
+    assert "unattended runs whose agent installs system packages;" not in t
+
+
+def test_round2_titles_start_with_a_capital_and_stay_distinct():
+    titles = [c["title"]["en"] for a, c, _ in _cands() if c.get("claims")]
+    assert len(set(titles)) == 27
+    assert not [t for t in titles if t.split(": ", 1)[1][0].islower()]  # a title may start with a digit or a symbol, never a lowercase word
+
+
+def test_round2_candidate_records_stay_unapproved_and_unregistered():
+    for a, c, _ in _cands():
+        assert c["review_status"] == "REVIEW_REQUIRED" and "approval" not in c
+        assert a["human_approved"] is False and a["registered"] is False

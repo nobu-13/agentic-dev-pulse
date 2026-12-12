@@ -38,7 +38,7 @@ TITLES = {
     "aidlc-tag-v2.1.4": ("--test-run and Test Run Mode removed", "--test-run とテスト実行モードを削除"),
     "aidlc-tag-v2.1.5": ("[1m] suffix added to Bedrock model pins", "Bedrock モデル固定に [1m] を追加"),
     "aidlc-tag-v2.1.6": ("Approve and answer need a recorded human turn", "approve と answer に記録された人間の操作が必要"),
-    "aidlc-tag-v2.1.7": ("run-stage directive separates existing and missing inputs", "run-stage ディレクティブが存在する入力と欠落した入力を分ける"),
+    "aidlc-tag-v2.1.7": ("Run-stage directive separates existing and missing inputs", "run-stage ディレクティブが存在する入力と欠落した入力を分ける"),
     "aidlc-tag-v2.2.0": ("Adaptive Workflows composer added", "Adaptive Workflows のコンポーザーを追加"),
     "aidlc-tag-v2.3.0": ("Optional plugin mechanism added", "任意のプラグイン機構を追加"),
     "aidlc-tag-v2.6.18": ("Classic becomes the implicit default scope", "Classic が暗黙の既定スコープになる"),
@@ -141,6 +141,10 @@ def apply_text_fixes(uid, cand, check=True):
     mine = [f for f in TEXT_FIXES if f[0] == uid]
 
     def fn(s):
+        for old, new, fid in R2_GLOBAL:
+            if old in s:
+                s = s.replace(old, new)
+                hits[old] = fid
         for _, old, new, fid in mine:
             if old in s:
                 s = s.replace(old, new)
@@ -158,3 +162,25 @@ def apply_text_fixes(uid, cand, check=True):
     if missing and check:
         raise SystemExit("stale text fix for %s: %s" % (uid, missing))
     return sorted(set(hits.values()))
+
+
+# Round 2 (independent-review-response-r2.md): the fixes live in round2.py and are merged here so every user of TEXT_FIXES sees them.
+import round2 as _R2  # noqa: E402
+
+TEXT_FIXES.extend(_R2.TEXT_FIXES_R2)
+R2_GLOBAL = list(_R2.GLOBAL_FIXES_R2)
+ACTION_FIXES = list(_R2.ACTION_FIXES_R2)
+
+
+def apply_action_fixes(uid, cand):
+    """Sets action_needed of Quick Summary items (a judgment label, not a fact). Returns the finding ids applied. Raises when the item is gone."""
+    done = []
+    for u, prefix, action, fid in ACTION_FIXES:
+        if u != uid:
+            continue
+        items = [q for q in cand["source_metadata"]["analysis"]["quick_summary"] if q["text"]["en"].startswith(prefix)]
+        if len(items) != 1:
+            raise SystemExit("stale action fix for %s: %r matches %d items" % (uid, prefix, len(items)))
+        items[0]["action_needed"] = action
+        done.append(fid)
+    return done

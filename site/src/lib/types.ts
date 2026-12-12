@@ -176,6 +176,8 @@ export interface Detail {
   schema_version: string;
   record: DetailRecord;
   labels: DetailLabels;
+  /** Metadata-only records carry the recorded reason a version was not analyzed (adp.metadata_only.reason_for). */
+  metadata_only_record?: { reason_not_analyzable?: { code?: string } };
 }
 
 /** A list entry joined with the category data that only the detail file carries. */

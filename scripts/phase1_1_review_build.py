@@ -5,10 +5,12 @@ Everything happens in a temporary directory: the candidate records are exported 
 metadata-only records (unchanged, no candidate change) are copied from the official site data, and the Astro site is built from that directory
 with ADP_SITE_DATA pointing at it. The official data/site-data and site/dist are not touched. The output directory is deleted unless --keep is given.
 
-Usage: python3 scripts/phase1_1_review_build.py [--data-only] [--keep] [--out DIR]
+Usage: python3 scripts/phase1_1_review_build.py [--help] [--data-only] [--keep] [--out DIR]
+  --help       print the usage and exit (builds nothing)
   --data-only  export the review site data and stop (no npm build)
 The build output is for a reviewer's local inspection. Do not upload it as a Pages artifact.
 """
+import argparse
 import glob
 import json
 import os
@@ -53,17 +55,30 @@ def export_review_data(out_dir, now=None):
     return idx
 
 
+def parse_args(argv):
+    """--help prints the usage and exits before anything is built or written. Unknown options are an error, never a build."""
+    ap = argparse.ArgumentParser(
+        prog="phase1_1_review_build.py",
+        description="Isolated review build of the WP9 candidates (never published, never deployed, never written into the repository). "
+                    "The output is for a reviewer's local inspection. Do not upload it as a Pages artifact.")
+    ap.add_argument("--data-only", action="store_true", help="export the review site data and stop (no npm build)")
+    ap.add_argument("--keep", action="store_true", help="keep the output directory (default: delete it after the build)")
+    ap.add_argument("--out", metavar="DIR", help="output directory (default: a new temporary directory)")
+    return ap.parse_args(argv)
+
+
 def main(argv):
-    keep = "--keep" in argv
-    out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else Path(tempfile.mkdtemp(prefix="adp-review-build-"))
+    args = parse_args(argv)
+    keep = args.keep
+    out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="adp-review-build-"))
     data = out / "site-data"
     data.mkdir(parents=True, exist_ok=True)
     idx = export_review_data(data)
     print("review data: %d items in %s (review only, not published)" % (len(idx["items"]), data))
     rc = 0
-    if "--data-only" not in argv:
+    if not args.data_only:
         env = dict(os.environ, ADP_SITE_DATA=str(data), ADP_OUT_DIR=str(out / "dist"), ASTRO_TELEMETRY_DISABLED="1", XDG_CONFIG_HOME=str(out / "xdg"))
-        for k in ("ADP_REQUIRE_PUBLISHED", "ADP_PREVIEW_DEPLOY", "PUBLIC_GA_MEASUREMENT_ID"):
+        for k in ("ADP_REQUIRE_PUBLISHED", "ADP_PREVIEW_DEPLOY", "PUBLIC_GA_MEASUREMENT_ID", "ADP_SITE_URL"):
             env.pop(k, None)
         rc = subprocess.run(["npm", "run", "build"], cwd=str(ROOT / "site"), env=env).returncode
         print("review build %s: %s" % ("ok" if rc == 0 else "FAILED", out / "dist"))

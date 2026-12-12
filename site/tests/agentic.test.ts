@@ -94,7 +94,7 @@ describe("agentic pages", () => {
   it("shows the AI label, model UNKNOWN and not-human-verified notice", () => {
     const html = read(out.out, `updates/${ID}/index.html`);
     expect(html).toContain("AI generated analysis");
-    expect(html).toContain("UNKNOWN (not recorded)");
+    expect(html).toContain("Not recorded");
     expect(html).toContain("data-not-verified");
     // The preview record is REVIEW_REQUIRED: the page must not claim a person approved it (independent review round 1, C-02).
     expect(html).toContain("has not yet approved this revision");

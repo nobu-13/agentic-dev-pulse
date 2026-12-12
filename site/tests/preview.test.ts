@@ -114,14 +114,18 @@ describe("preview build output", () => {
 });
 
 describe("official build of the same data", () => {
-  it("has no preview banner, robots.txt or noindex meta", () => {
+  it("has no preview banner or robots.txt; data flagged as not published gets the plain noindex meta, never the preview-deploy one", () => {
     expect(official.status, official.log).toBe(0);
     expect(fs.existsSync(path.join(official.out, "robots.txt"))).toBe(false);
     for (const f of htmlFiles(official.out)) {
       const html = fs.readFileSync(f, "utf8");
       expect(html, f).not.toContain("pages-preview");
       if (f.endsWith("404.html")) expect(html).toContain('<meta name="robots" content="noindex"');
-      else expect(html, f).not.toContain('name="robots"');
+      else {
+        // Independent review round 2: pages built from data that is not marked published ask crawlers not to index them (plain noindex).
+        expect(html, f).toContain('<meta name="robots" content="noindex">');
+        expect(html, f).not.toContain("noindex, nofollow");
+      }
     }
   });
 });

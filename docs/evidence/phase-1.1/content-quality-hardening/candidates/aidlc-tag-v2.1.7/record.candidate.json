@@ -62,8 +62,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new dangling required consume therefore fails CI as a scope-authoring error and does not hide among the accepted advisories.",
-    "ja": "CHANGELOG によると、スコープごとの助言エッジ(意図的な生成ステージ省略の近道)の正確な集合がテストスイートに固定された。そのため、新たに必須の consume が宙に浮くと、承認済みの助言に紛れず、スコープ作成上のエラーとして CI が失敗する。"
+    "en": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new required consume with no producer (a dangling consume) therefore fails CI as a scope-authoring error and does not hide among the accepted advisories.",
+    "ja": "CHANGELOG によると、スコープごとの助言エッジ(意図的な生成ステージ省略の近道)の正確な集合がテストスイートに固定された。そのため、新たに必須の consume が生成元のないまま残ると、承認済みの助言に紛れず、スコープ作成上のエラーとして CI が失敗する。"
    }
   },
   {
@@ -195,8 +195,8 @@
    ],
    "kind": "INFERENCE",
    "text": {
-    "en": "If you author or edit scopes, expect CI to fail when you add a new dangling required consume, and decide whether the pinned advisory edge set should be updated deliberately.",
-    "ja": "スコープを作成・編集する場合、新たに必須の consume を宙に浮かせると CI が失敗する前提で、固定された助言エッジ集合を意図的に更新するかどうかを判断するとよい。"
+    "en": "If you author or edit scopes, expect CI to fail when you add a new required consume with no producer (a dangling consume), and decide whether the pinned advisory edge set should be updated deliberately.",
+    "ja": "スコープを作成・編集する場合、新たに必須の consume を生成元のないまま残すと CI が失敗する前提で、固定された助言エッジ集合を意図的に更新するかどうかを判断するとよい。"
    }
   },
   {
@@ -745,8 +745,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "The run-stage directive separates existing inputs from missing required ones. Expected absences proceed with the documented fallback and unexpected ones go to recovery.",
-      "ja": "run-stage ディレクティブは存在する入力と欠落した必須入力を分ける。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
+      "en": "The run-stage directive now lists the inputs that exist under `consumes` and the missing required ones under a new field, `consumes_absent`. Expected absences proceed with the documented fallback and unexpected ones go to recovery.",
+      "ja": "run-stage ディレクティブは、存在する入力を `consumes` に、欠落した必須入力を新しい `consumes_absent` フィールドに分けて並べる。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
      }
     },
     {
@@ -790,8 +790,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "9 stage bodies now read inputs `(if exists)` with a named fallback, and recovery gains a branch for a skipped producer.",
-      "ja": "9 つのステージ本文が入力を `(if exists)` と明示的なフォールバックで読み、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
+      "en": "9 stage instructions now read each input only if it exists (marked `(if exists)`) and name a fallback, and recovery gains a branch for a skipped producer.",
+      "ja": "9 つのステージ本文が、各入力を存在する場合にだけ(`(if exists)` と表記)読み、明示的なフォールバックを定め、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
      }
     },
     {
@@ -1267,11 +1267,14 @@
     "claims[].text"
    ],
    "reanalysis_run": false,
-   "review_round": "independent-review-round-1",
+   "review_round": "independent-review-round-2",
    "review_status": "REVIEW_REQUIRED",
    "revision": "phase-1.1/WP9",
    "round1_fixes": [
     "EN O-L1 title"
+   ],
+   "round2_fixes": [
+    "R2 JA F-M5"
    ]
   },
   "provenance": {
@@ -1416,12 +1419,12 @@
  "source_type": "github_tag",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7",
  "summary": {
-  "en": "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existing artifacts, and stage bodies read inputs `(if exists)` with fallbacks. `security-patch` gains `requirements-analysis`. The upgrade step is to re-copy the `dist/<harness>/` shell.",
-  "ja": "v2.1.7(タグのみ)は、上流の生成ステージを省略する軽量(増分)スコープで起きていた「宙に浮く consume」を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は入力を `(if exists)` とフォールバック付きで読む。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` シェルの再コピーである。"
+  "en": "v2.1.7 (tag only) fixes a gap in lean (incremental) scopes that skip an earlier stage: later stages still expected the skipped stage's output as an input (the CHANGELOG calls this a dangling consume). The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existing artifacts, and stage instructions read each input only if it exists (marked `(if exists)`) and name a fallback. `security-patch` gains `requirements-analysis`. The upgrade step is to re-copy the `dist/<harness>/` shell.",
+  "ja": "v2.1.7(タグのみ)は、上流の生成ステージを省略する軽量(増分)スコープで、後のステージが、省略されたステージの出力を入力として求め続けていた問題(CHANGELOG は dangling consume と呼ぶ)を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は各入力を、存在する場合にだけ(`(if exists)` と表記)読み、フォールバックを定める。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` シェルの再コピーである。"
  },
  "synthetic": false,
  "title": {
-  "en": "AI-DLC v2.1.7: run-stage directive separates existing and missing inputs",
+  "en": "AI-DLC v2.1.7: Run-stage directive separates existing and missing inputs",
   "ja": "AI-DLC v2.1.7: run-stage ディレクティブが存在する入力と欠落した入力を分ける"
  },
  "update_id": "aidlc-tag-v2.1.7",

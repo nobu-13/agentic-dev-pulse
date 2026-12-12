@@ -73,3 +73,30 @@ export function awsImpactKey(state: string, counts: { direct: number; contextual
   if (counts) return counts.direct > 0 ? "direct" : counts.contextual > 0 ? "contextual" : "none";
   return stated ? "stated" : "unknown";
 }
+
+/**
+ * Reader text of a metadata-only record, chosen by the recorded reason code. The stored summary is generic ("limited to its release metadata").
+ * For NO_CHANGELOG_SECTION the data records exactly this: the CHANGELOG pinned at the version's tag has no section for the version.
+ * Later CHANGELOGs may describe the version, but they were not analyzed. Other reason codes keep the stored text (undefined here).
+ */
+const METADATA_ONLY: Record<string, Record<Lang, { summary: string; detail: string }>> = {
+  NO_CHANGELOG_SECTION: {
+    en: {
+      summary: "No analysis. The CHANGELOG pinned at this version's tag has no section for this version. A later CHANGELOG may describe it, but later CHANGELOGs were not analyzed. This page shows only the release metadata (version, date, link).",
+      detail: "No analysis is recorded for this update. The analysis reads the official CHANGELOG pinned at the version's tag. That CHANGELOG has no section for this version, so there was no change description to analyze. A later CHANGELOG may describe this version, but later CHANGELOGs were not analyzed, and analyzing from a later commit needs a human policy decision. This page does not say the version has no changes.",
+    },
+    ja: {
+      summary: "分析なし。このバージョンのタグに固定した CHANGELOG には、このバージョンの節がありません。後の CHANGELOG に記載がある可能性はありますが、後の CHANGELOG は分析していません。このページが示すのは、リリースのメタデータ(バージョン、日付、リンク)だけです。",
+      detail: "この更新の分析は記録されていません。分析の対象は、そのバージョンのタグに固定した公式 CHANGELOG です。その CHANGELOG にはこのバージョンの節がなく、分析できる変更の説明がありませんでした。後の CHANGELOG に記載がある可能性はありますが、後の CHANGELOG は分析しておらず、後のコミットから分析するかどうかは人間による方針判断が必要です。このページは、このバージョンに変更がないと言っているわけではありません。",
+    },
+  },
+};
+
+export function metadataOnlyReason(detail: Pick<Detail, "metadata_only_record">): string | undefined {
+  return detail.metadata_only_record?.reason_not_analyzable?.code;
+}
+
+export function metadataOnlyTexts(detail: Pick<Detail, "metadata_only_record">, lang: Lang): { summary: string; detail: string } | undefined {
+  const code = metadataOnlyReason(detail);
+  return code ? METADATA_ONLY[code]?.[lang] : undefined;
+}

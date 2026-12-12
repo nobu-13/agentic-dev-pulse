@@ -127,6 +127,22 @@ export function lineRange(url: string): string {
   return m ? m[1] : "";
 }
 
+/**
+ * Name of an evidence location for readers. The stored locator can be a position inside the CHANGELOG section ("CHANGELOG.md:section-line-32"),
+ * which does not match the file line the link opens. When the link carries a line anchor, readers get the file and that anchor ("CHANGELOG.md:L36").
+ * Other locators are shown unchanged.
+ */
+export function readerLocator(e: { locator: string; url: string }): string {
+  const range = lineRange(e.url);
+  const m = /^(.*):section-line-\d+$/.exec(e.locator);
+  return m && range ? `${m[1]}:${range}` : e.locator;
+}
+
+/** True for a version that exists only as a Git tag. Its date is not recorded because there is no GitHub Release. */
+export function isTagOnly(x: { release_classification?: string; source_type?: string }): boolean {
+  return x.release_classification === "TAG_ONLY" || x.source_type === "git_tag" || x.source_type === "github_tag";
+}
+
 /** The value when it is a well-formed https URL, otherwise "". Used before a record URL becomes a link. */
 export function httpsUrl(value: string | null | undefined): string {
   if (!value) return "";

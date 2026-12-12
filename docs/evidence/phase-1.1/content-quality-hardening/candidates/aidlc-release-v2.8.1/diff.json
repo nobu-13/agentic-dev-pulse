@@ -39,23 +39,29 @@
   "path": "/claims/20/text/ja"
  },
  {
-  "new": "The CHANGELOG says every native Copilot and Cursor hook was dead and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so what was or was not checked in that period is an inference.",
+  "new": "The CHANGELOG says no native Copilot or Cursor hook worked and lists guard among the delegated Copilot hooks. For Cursor it says the failClosed hook blocked every tool call. For Copilot it does not say what happened to individual tool calls, so what was or was not checked in that period is an inference.",
+  "old": "The CHANGELOG says every native Copilot and Cursor hook was dead and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so what was or was not checked in that period is an inference.",
+  "op": "change",
+  "path": "/claims/21/basis"
+ },
+ {
+  "new": "The CHANGELOG says no native Copilot or Cursor hook worked and lists guard among the delegated Copilot hooks. For Cursor it says the failClosed hook blocked every tool call. For Copilot it does not say what happened to individual tool calls, so what was or was not checked in that period is an inference.",
   "op": "add",
   "path": "/claims/21/basis_i18n/en"
  },
  {
-  "new": "CHANGELOG は、ネイティブの Copilot と Cursor のフックがすべて動作しておらず、委任された Copilot フックに guard が含まれると述べている。個々のツール呼び出しがどうなったかは書かれていないため、その期間に何が確認され何が確認されなかったかは推論である。",
+  "new": "CHANGELOG は、ネイティブの Copilot と Cursor のフックがすべて動作しておらず、委任された Copilot フックに guard が含まれると述べている。Cursor については failClosed フックが全ツール呼び出しをブロックしたと書かれている。Copilot については個々のツール呼び出しがどうなったかは書かれていないため、その期間に何が確認され何が確認されなかったかは推論である。",
   "op": "add",
   "path": "/claims/21/basis_i18n/ja"
  },
  {
-  "new": "In 2.8.0 on Copilot and Cursor none of the hooks worked, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0.",
+  "new": "In 2.8.0 on Copilot, the hooks failed on every event, so the guard hook may not have performed the checks you expected. On Cursor, the `failClosed` `preToolUse` hook returned no output and so blocked every tool call, which is a different failure: tool calls were stopped rather than let through unchecked. It is worth reviewing the control state for the period in which you ran 2.8.0.",
   "old": "In 2.8.0 on Copilot and Cursor the hooks were all dead, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0.",
   "op": "change",
   "path": "/claims/21/text/en"
  },
  {
-  "new": "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。2.8.0 を使っていた期間の統制状況を確認する価値があります。",
+  "new": "2.8.0 のCopilotでは、フックが全イベントで失敗していたため、guardフックが期待した確認を行っていなかった可能性があります。Cursorでは、`failClosed` な `preToolUse` フックが何も出力せず、全ツール呼び出しをブロックしていました。これはCopilotとは別の不具合で、ツール呼び出しは確認なしに通ったのではなく、止められていました。2.8.0 を使っていた期間の統制状況を確認する価値があります。",
   "old": "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。 2.8.0 を使っていた期間の統制状況を確認する価値があります。",
   "op": "change",
   "path": "/claims/21/text/ja"
@@ -77,7 +83,13 @@
   "path": "/claims/7/basis_i18n/ja"
  },
  {
-  "new": "The CHANGELOG says the native Copilot and Cursor hooks were dead in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names.",
+  "new": "The CHANGELOG says the native Copilot and Cursor hooks did not work in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names.",
+  "old": "The CHANGELOG says the native Copilot and Cursor hooks were dead in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names.",
+  "op": "change",
+  "path": "/claims/9/basis"
+ },
+ {
+  "new": "The CHANGELOG says the native Copilot and Cursor hooks did not work in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names.",
   "op": "add",
   "path": "/claims/9/basis_i18n/en"
  },
@@ -115,6 +127,18 @@
   "old": "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。 2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+ },
+ {
+  "new": "If you used native GitHub Copilot hooks on 2.8.0, the guard hook may not have run, so consider reviewing the control state for that period. On Cursor the failure was different: the `failClosed` hook blocked every tool call.",
+  "old": "If you used native GitHub Copilot or Cursor hooks on 2.8.0, the guard hook may not have run; consider reviewing the control state for that period.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/5/text/en"
+ },
+ {
+  "new": "2.8.0 のネイティブ版で GitHub Copilot のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。Cursor では不具合の内容が異なり、`failClosed` フックが全ツール呼び出しをブロックしていました。",
+  "old": "2.8.0 のネイティブ版で GitHub Copilot または Cursor のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/5/text/ja"
  },
  {
   "new": "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc",
@@ -167,7 +191,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-1",
+  "new": "independent-review-round-2",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -195,6 +219,22 @@
   "new": "EN O-L1 title",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+ },
+ {
+  "new": "R2 EN 19",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round2_fixes/0"
+ },
+ {
+  "new": "R2 EN 32",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round2_fixes/1"
+ },
+ {
+  "new": "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Projects configured by 2.8.0 work once the binary is updated.",
+  "old": "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the dead GitHub Copilot and Cursor hooks. Projects configured by 2.8.0 work once the binary is updated.",
+  "op": "change",
+  "path": "/summary/en"
  },
  {
   "new": "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。",

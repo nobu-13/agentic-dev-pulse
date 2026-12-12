@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.5 (REVIEW_REQUIRED)
 
 Old record hash: `4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825`
-New record hash: `8cf7b3155b578eed50226a1fef9e35842657a55906cc060f0a284bf55c2667ad`
+New record hash: `fed25cbb855591871e2dae756338df3f9798b4eeab19ffd5a4ec315cf6990b48`
 Old approved review digest: `a9579523cd9ec1e4e50c4434a74a41a76963ac7aadf01c4ac7a1e41f3652d660`
-New review digest: `8cf7b3155b578eed50226a1fef9e35842657a55906cc060f0a284bf55c2667ad`
+New review digest: `fed25cbb855591871e2dae756338df3f9798b4eeab19ffd5a4ec315cf6990b48`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,17 +14,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 2 independent review text fixes (R2 JA C-L1): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (39 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
+## Diff (40 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -52,7 +53,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6
 - `/claims/67/basis_i18n/en`: add
   - new: "The cited lines describe team Unit behavior (pin conflict check, team board, claim file reading) and a Unit checkpoint for work done alone; the limit to team projects is a reading of those lines, not a sentence of the CHANGELOG."
 - `/claims/67/basis_i18n/ja`: add
-  - new: "引用された行は、チームの Unit の動作(pin 競合チェック、チームボード、claim ファイルの読み取り)と、単独で行った作業の Unit チェックポイントを説明している。チームプロジェクトに限定するのはそれらの行の解釈であり、CHANGELOG の文ではない。"
+  - new: "参照された行は、チームの Unit の動作(pin 競合チェック、チームボード、claim ファイルの読み取り)と、単独で行った作業の Unit チェックポイントを説明している。チームプロジェクトに限定するのはそれらの行の解釈であり、CHANGELOG の文ではない。"
 - `/claims/80/basis_i18n/en`: add
   - new: "Derived from the CHANGELOG statement that status can read warning where it read ok while ok and the exit code are unchanged; how any given CI job evaluates status is not in the source."
 - `/claims/80/basis_i18n/ja`: add
@@ -87,7 +88,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-1"
+  - new: "independent-review-round-2"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -96,6 +97,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6
   - new: "EN O-M6"
 - `/source_metadata/phase1_1_revision/round1_fixes/1`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round2_fixes/0`: add
+  - new: "R2 JA C-L1"
 - `/summary/en`: change
   - old: "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc docto
   - new: "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc docto

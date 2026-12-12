@@ -206,15 +206,23 @@
       },
       {
         "kind": "verify_refs",
-        "text": "v2.11.5 r1 MATCH; all 34 records: 660 MATCH, 7 NON_GIT (no git path)"
+        "text": "round 0: v2.11.5 r1 MATCH under the project definition; all 34 records: 660 MATCH, 7 NON_GIT (no git path)"
+      },
+      {
+        "kind": "recomputation_round_2",
+        "text": "range_sha256 drops blank lines. L6-L8 of the pinned CHANGELOG has a blank L7, so a plain LF join gives 8048f124... and the stored value 348f3469... is reproduced only by the project definition. Of 544 LINK range hashes, 543 reproduce either way and only v2.11.5 r1 differs. The definition is now written down (range-sha256-definition.md). Approved evidence is unchanged."
       }
     ],
-    "reproduction_result": "NOT_REPRODUCED",
-    "adjudication": "NOT_REPRODUCED",
+    "reproduction_result": "REPRODUCED_UNDER_PLAIN_LF_JOIN",
+    "adjudication": "CONFIRMED_REPRODUCIBILITY_DEFECT",
     "remediation_id": "RM-10",
-    "affected_files": [],
-    "regression_test": "verify-refs: docs/evidence/phase-1.1/content-quality-hardening/regression/verify-refs.log (660 MATCH, 7 NON_GIT)",
-    "final_status": "NOT_REPRODUCED"
+    "affected_files": [
+      "src/adp/pinning.py",
+      "docs/evidence/phase-1.1/content-quality-hardening/range-sha256-definition.md",
+      "docs/evidence/phase-1.1/content-quality-hardening/ja-013-reproduction-r2.json"
+    ],
+    "regression_test": "tests/adp/test_adp_phase11_range_hash_definition.py; ja-013-reproduction-r2.json; range-sha256-definition.md",
+    "final_status": "CONFIRMED_DEFINITION_DOCUMENTED_NO_CONTENT_ERROR"
   },
   {
     "original_id": "JA-014",

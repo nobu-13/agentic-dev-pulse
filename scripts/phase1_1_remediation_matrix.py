@@ -21,10 +21,11 @@ KNOWN = {
                    regression_test="tests/adp (analytics) and site/tests analytics tests; browser: docs/evidence/phase-1.1/content-quality-hardening/analytics/after-default.log",
                    affected_files=["site/src/layouts/Base.astro", "site/src/lib/analytics.ts", "site/src/scripts/analytics-client.ts"],
                    evidence=[{"kind": "browser_reproduction", "text": "payload dl/dr carried no query in before and after runs; Referer header gap fixed; see analytics-privacy-report.md"}]),
-    "JA-013": dict(reproduction_result="NOT_REPRODUCED", adjudication="NOT_REPRODUCED", remediation_id="RM-10", final_status="NOT_REPRODUCED",
-                   regression_test="verify-refs: docs/evidence/phase-1.1/content-quality-hardening/regression/verify-refs.log (660 MATCH, 7 NON_GIT)",
-                   affected_files=[],
-                   evidence=[{"kind": "verify_refs", "text": "v2.11.5 r1 MATCH; all 34 records: 660 MATCH, 7 NON_GIT (no git path)"}]),
+    "JA-013": dict(reproduction_result="REPRODUCED_UNDER_PLAIN_LF_JOIN", adjudication="CONFIRMED_REPRODUCIBILITY_DEFECT", remediation_id="RM-10", final_status="CONFIRMED_DEFINITION_DOCUMENTED_NO_CONTENT_ERROR",
+                   regression_test="tests/adp/test_adp_phase11_range_hash_definition.py; ja-013-reproduction-r2.json; range-sha256-definition.md",
+                   affected_files=["src/adp/pinning.py", "docs/evidence/phase-1.1/content-quality-hardening/range-sha256-definition.md", "docs/evidence/phase-1.1/content-quality-hardening/ja-013-reproduction-r2.json"],
+                   evidence=[{"kind": "verify_refs", "text": "round 0: v2.11.5 r1 MATCH under the project definition; all 34 records: 660 MATCH, 7 NON_GIT (no git path)"},
+                             {"kind": "recomputation_round_2", "text": "range_sha256 drops blank lines. L6-L8 of the pinned CHANGELOG has a blank L7, so a plain LF join gives 8048f124... and the stored value 348f3469... is reproduced only by the project definition. Of 544 LINK range hashes, 543 reproduce either way and only v2.11.5 r1 differs. The definition is now written down (range-sha256-definition.md). Approved evidence is unchanged."}]),
     "JA-245": dict(reproduction_result="NOT_EXECUTED", adjudication="UNVERIFIABLE", remediation_id="RM-02", final_status="PROPOSED_PENDING_HUMAN_REVIEW",
                    regression_test="tests/adp/test_adp_phase11_aws_impact.py, tests/adp/test_wp9_candidates.py",
                    affected_files=["src/adp/aws_impact.py", "schemas/aws-impact-taxonomy.schema.json", "docs/evidence/phase-1.1/content-quality-hardening/candidates/"],
@@ -43,7 +44,9 @@ REMEDIATIONS = [
     ("RM-09", "WP9", "34 remediation candidates, human review package, isolated review build", "all content themes", [], "CANDIDATES_REVIEW_REQUIRED", "27 records changed, 7 unchanged; re-analyzed 0, avoided 34; JA basis drafts, titles and text fixes are machine drafts"),
     ("RM-11", "R1", "Independent review round 1, renderer: badge and counts follow aws_impact_class, approval wording follows status, FACT legend, unknown count labels, metadata-only labels, glossary link, Privacy wording, package labels, git_tag type name", "R1-RENDERER", [], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "vitest site/tests/round1-review.test.ts renders the candidate build; official data unchanged"),
     ("RM-12", "R1", "Independent review round 1, candidates: reader titles for 27 articles, v2.11.4 NOT_STATED, v2.1.5 proposal withdrawn, 27 literal text fixes, JA draft voice and internal terms", "R1-CANDIDATES", [], "CANDIDATES_REVIEW_REQUIRED", "tests/adp/test_wp9_candidates.py round 1 tests; the remaining findings are justified in independent-review-response-r1.md"),
-    ("RM-10", "WP2", "JA-013 adjudication (verify-refs on the published record)", "RC-JA013-HASH", ["JA-013"], "NOT_REPRODUCED", "report detail UNVERIFIABLE"),
+    ("RM-10", "WP2+R2", "JA-013: round 0 verify-refs adjudication, round 2 recomputation and written definition of range_sha256 (blank lines dropped)", "RC-JA013-HASH", ["JA-013"], "CONFIRMED_DEFINITION_DOCUMENTED_NO_CONTENT_ERROR", "reproduced with a plain LF join; stored hash correct under the project definition; approved record not changed"),
+    ("RM-13", "R2", "Independent review round 2, renderer and shared content: plain methodology box, metadata-only reason text, one Kiro status vocabulary, privacy first paragraph, glossary Claim/Board/Fence/Lead's project, canonical and noindex rules, readable evidence locations, tag-only date reason, tap targets, --help for the review build", "R2-RENDERER", [], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "vitest site/tests/round2-review.test.ts renders the candidate build; official data unchanged; browser acceptance rerun (browser-acceptance.md, Round 2)"),
+    ("RM-14", "R2", "Independent review round 2, candidates: v2.1.1/v2.1.3/v2.1.7 jargon, v2.8.1 Copilot and Cursor, v2.9.0 reference, v2.11.3 collector condition, v2.12.0 missing-or-changed and intent delete action label, AIDA and State Version notes", "R2-CANDIDATES", [], "CANDIDATES_REVIEW_REQUIRED", "tests/adp/test_wp9_candidates.py round 2 tests; findings that need a human or approved-record change are justified in independent-review-response-r2.md"),
 ]
 
 

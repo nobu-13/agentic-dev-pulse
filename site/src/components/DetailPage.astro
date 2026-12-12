@@ -12,12 +12,12 @@ import { href } from "../lib/url";
 import { analysisNoteLines } from "../lib/localize";
 import { typeDisplayName } from "../lib/display";
 import { loadGlossary } from "../lib/glossary";
-import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { agenticSections, analysisState, awsImpactKey, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
 import { readerSource } from "../lib/release";
-import { dateLabel, displayTitle, dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, reviewKind } from "../lib/view";
+import { dateLabel, displayTitle, dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, isTagOnly, readerLocator, reviewKind } from "../lib/view";
 import type { Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
@@ -60,6 +60,10 @@ const repoUrl = pkg ? githubRepoUrl(pkg.repository) : "";
 const counts = changeCounts(detail);
 const unknownCount = rec.claims.filter((c) => c.kind === "UNKNOWN").length;
 const metaOnly = state === "NOT_ANALYZED";
+// Same form as the home page ("2026-12-11 22:39 UTC"); a value without a time of day is shown as written.
+const verifiedTime = /T(\d\d:\d\d)/.exec(rec.retrieved_at)?.[1];
+const verifiedLabel = verifiedTime ? `${rec.retrieved_at.slice(0, 10)} ${fmt(d.ui.overview.checkedAt, { time: verifiedTime })}` : rec.retrieved_at;
+const metaOnlyDetail = metaOnly ? metadataOnlyTexts(detail, lang)?.detail : undefined;
 const hasGlossary = loadGlossary(rec.package).length > 0;
 const review = reviewKind(rec.review_status);
 const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? (metaOnly ? a.reviewApprovedMetadata : a.reviewApproved) : review === "published" ? a.reviewPublished : rec.review_status;
@@ -102,7 +106,7 @@ const crumbs = [
     </p>
     <p class="meta meta-row head-meta">
       <Icon name="calendar" size={16} class="meta-icon" />
-      {rec.published_date ? <time datetime={rec.published_date.value}>{dateLabel(rec.published_date.value)}</time> : <span>{d.detail.unknownDate}</span>}
+      {rec.published_date ? <time datetime={rec.published_date.value}>{dateLabel(rec.published_date.value)}</time> : <span>{isTagOnly({ release_classification: labels.release_classification, source_type: rec.source_type }) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>}
       {rec.version && <><span class="sep" aria-hidden="true">|</span><span>{d.detail.version} {rec.version}</span></>}
     </p>
     {ai === true && (
@@ -165,7 +169,7 @@ const crumbs = [
           <summary>{a.sourceDetails}</summary>
           <dl class="kv">
             <dt>{d.detail.source}</dt><dd>{typeDisplayName(rec.source_type)} ({pkgName})</dd>
-            <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{rec.retrieved_at}</time></dd>
+            <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{verifiedLabel}</time></dd>
             {cats.length > 0 && (<><dt>{d.detail.category}</dt><dd>{cats.join(", ")}</dd></>)}
           </dl>
         </details>
@@ -244,7 +248,7 @@ const crumbs = [
                     <h3 id={`g-${kind}`}>{label}</h3>
                     <Icon name="chevron" size={18} class="chev" />
                   </summary>
-                  {list.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                  {list.length === 0 ? <p class="meta">{metaOnly ? d.detail.notAnalyzed : d.detail.noneInGroup}</p> : (
                     <ul class="claims">{list.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic={false} />)}</ul>
                   )}
                 </details>
@@ -328,7 +332,7 @@ const crumbs = [
                 <Row class="ev-row" {...rowAttrs} data-evidence-row>
                   <Icon name="code" size={18} class="ev-icon" />
                   <span class="ev-main">
-                    <span class="ev-label"><span class="mono">{e.ref_id}</span> {e.locator}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
+                    <span class="ev-label"><span class="mono">{e.ref_id}</span> {readerLocator(e)}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
                     <span class="ev-url">{e.url}</span>
                   </span>
                   {evUrl && <Icon name="external" size={16} class="ev-ext" />}
@@ -348,7 +352,7 @@ const crumbs = [
           {labels.analysis.note && analysisNoteLines(labels.analysis.note, lang).map((l) => (
             <p class="meta" lang={l.lang} data-analysis-note><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
           ))}
-          <p data-state-detail={state}>{d.agentic.stateDetail[state]}</p>
+          <p data-state-detail={state}>{metaOnlyDetail ?? d.agentic.stateDetail[state]}</p>
           {ai === true && (
             <>
               <p><strong>{d.agentic.aiLabel}</strong>. {d.agentic.model}: <span data-model>{modelName(detail) === "UNKNOWN" ? d.agentic.modelUnknown : modelName(detail)}</span>

@@ -39,6 +39,10 @@ const showPreview = data.index.preview_not_published;
 const other = otherLang(lang);
 const site = Astro.site!;
 const abs = (l: Lang) => new URL(href(l, page), site).href;
+// canonical and hreflang need a real public origin. Without ADP_SITE_URL (local and review builds) Astro falls back to localhost, which must never reach a page.
+const publicSite = (process.env.ADP_SITE_URL ?? "").trim() !== "" && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(process.env.ADP_SITE_URL ?? "");
+// Pages that are not the official publication (preview deploy, unpublished review data, or no public origin) ask crawlers not to index them.
+const robotsNoindex = pagesPreview || showPreview || !publicSite;
 
 // Sidebar model. Packages come from the package registry plus any package that has items.
 const registry = loadRegistry([...new Set(data.items.map((i) => i.package))]);
@@ -81,11 +85,11 @@ const consent = d.ui.consent;
     <meta name="referrer" content={REFERRER_POLICY} />
     <title>{title} | {d.siteName}</title>
     {description && <meta name="description" content={description.replace(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/g, "$1$2")} />}
-    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : noindex ? <meta name="robots" content="noindex" /> : null}
-    <link rel="canonical" href={abs(lang)} />
-    <link rel="alternate" hreflang="en" href={abs("en")} />
-    <link rel="alternate" hreflang="ja" href={abs("ja")} />
-    <link rel="alternate" hreflang="x-default" href={abs("en")} />
+    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : (noindex || robotsNoindex) ? <meta name="robots" content="noindex" /> : null}
+    {publicSite && <link rel="canonical" href={abs(lang)} />}
+    {publicSite && <link rel="alternate" hreflang="en" href={abs("en")} />}
+    {publicSite && <link rel="alternate" hreflang="ja" href={abs("ja")} />}
+    {publicSite && <link rel="alternate" hreflang="x-default" href={abs("en")} />}
     <script is:inline>document.documentElement.setAttribute("data-js", "");</script>
   </head>
   <body>

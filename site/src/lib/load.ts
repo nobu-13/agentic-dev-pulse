@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
-import { analysisState, awsImpactStated } from "./analysis";
+import { analysisState, awsImpactStated, metadataOnlyTexts } from "./analysis";
 import { isPreviewDeploy, previewProblems } from "./preview";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
@@ -39,7 +39,8 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
   const items: ViewItem[] = [];
   const seen = new Set<string>();
 
-  index.items.forEach((item, pos) => {
+  index.items.forEach((indexItem, pos) => {
+    let item = indexItem;
     const label = (item as { update_id?: string })?.update_id ?? `items[${pos}]`;
     const fail = (problems: string[]) => {
       for (const p of problems) {
@@ -63,10 +64,18 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
     if (errs.length) return fail(errs);
     const detail = asDetail(raw);
     seen.add(item.update_id);
+    // Metadata-only records: show the recorded reason instead of the generic stored summary (in memory only, the data files are not changed).
+    const state = analysisState(detail);
+    const en = state === "NOT_ANALYZED" ? metadataOnlyTexts(detail, "en") : undefined;
+    const ja = state === "NOT_ANALYZED" ? metadataOnlyTexts(detail, "ja") : undefined;
+    if (en && ja) {
+      detail.record.summary = { en: en.summary, ja: ja.summary };
+      item = { ...item, summary: { en: en.summary, ja: ja.summary } };
+    }
     details.set(item.update_id, detail);
     items.push({
       ...item,
-      state: analysisState(detail),
+      state,
       awsImpactStated: awsImpactStated(detail),
       primary_category: detail.record.primary_category,
       related_categories: detail.record.related_categories,

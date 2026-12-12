@@ -16,7 +16,7 @@ import { itemCategories, uniqueSorted } from "../lib/filters";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { keyPoints, leadSentences } from "../lib/extract";
-import { countsFor, dateLabel, fmt, githubRepoUrl, lastChecked, sortByDate } from "../lib/view";
+import { countsFor, dateLabel, fmt, githubRepoUrl, isTagOnly, lastChecked, sortByDate } from "../lib/view";
 import type { IconName } from "./Icon.astro";
 import type { Lang } from "../lib/types";
 
@@ -112,7 +112,7 @@ const crumbs = [
             </div>
             <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
             <p class="meta meta-row">
-              {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{d.detail.unknownDate}</span>}
+              {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{isTagOnly(featured) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>}
               {featured.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{featured.version}</span></>}
             </p>
             {lead && <p class="featured-lead"><Inline text={lead} /></p>}
@@ -174,7 +174,7 @@ const crumbs = [
           <h2 id="comp-h" class="card-title"><Icon name="shield" size={20} />{p.completeness}</h2>
           <p class="card-sub">{p.scopeNote}</p>
           <p class="meta" data-analysis-scope>{p.analysisScope}</p>
-          <p>{pkg.wholeProductCoverage ? p.wholeYes : p.notWhole}</p>
+          <p>{pkg.wholeProductCoverage ? p.wholeYes : divisions.length === 0 ? p.notWholeRepo : p.notWhole}</p>
           <dl class="scope">
             <dt>{p.inScope}</dt>
             <dd>
@@ -278,7 +278,7 @@ const crumbs = [
             {versioned.slice(0, 6).map(({ item }) => (
               <li>
                 <a href={href(lang, `updates/${item.update_id}/`)}><span class="mono">{item.version}</span></a>
-                {item.published_date ? <time datetime={item.published_date.value}>{dateLabel(item.published_date.value)}</time> : <time data-date-unknown>{d.detail.unknownDate}</time>}
+                {item.published_date ? <time datetime={item.published_date.value}>{dateLabel(item.published_date.value)}</time> : <time data-date-unknown>{isTagOnly(item) ? d.detail.unknownDateTag : d.detail.unknownDate}</time>}
                 <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state === "NOT_ANALYZED" ? item.state : undefined} recordKind={item.record_kind} releaseClassification={item.release_classification} />
               </li>
             ))}

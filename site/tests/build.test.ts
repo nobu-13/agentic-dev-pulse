@@ -412,7 +412,7 @@ describe("application shell", () => {
     expect(html).toContain('data-package="zeta"');
     expect(html).toContain('data-package="aidlc"');
     // kiro is defined in packages/, stays listed with no items, and reads "not available" instead of 0.
-    expect(html).toMatch(/data-package="kiro"[\s\S]*?data-package-status="none">Not available</);
+    expect(html).toMatch(/data-package="kiro"[\s\S]*?data-package-status="none">Not published yet</);
   });
 });
 

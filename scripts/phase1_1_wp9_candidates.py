@@ -126,20 +126,25 @@ def build_candidate(uid, rec, drafts):
             en, ja = R1.TITLES[uid]
             cand["title"] = {"en": "AI-DLC %s: %s" % (rec["version"], en), "ja": "AI-DLC %s: %s" % (rec["version"], ja)}
             n_title = 1
-        fixed = R1.apply_text_fixes(uid, cand)
+        fixed = sorted(set(R1.apply_text_fixes(uid, cand) + (R1.apply_action_fixes(uid, cand) if rec.get('schema_version') == 'adp-update-record/v2' else [])))
+        fixed_r1 = [f for f in fixed if not f.startswith('R2 ')]
+        fixed_r2 = [f for f in fixed if f.startswith('R2 ')]
         if n_title:
             classes.append("title_fix")
             fids.append("R1-TITLE")
             reasons.append("Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.")
         if fixed:
             classes.append("text_fix")
-            fids.extend("R1-" + f.replace(" ", "-") for f in fixed)
-            reasons.append("Round 1 independent review text fixes (%s): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed))
+            fids.extend(("R1-" if not f.startswith("R2 ") else "") + f.replace(" ", "-") for f in fixed)
+            if fixed_r1:
+                reasons.append("Round 1 independent review text fixes (%s): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed_r1))
+            if fixed_r2:
+                reasons.append("Round 2 independent review text fixes (%s): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed_r2))
         n_txt = len(fixed) + n_title
         cand.setdefault("source_metadata", {})["phase1_1_revision"] = {
             "revision": REVISION, "kind": "REMEDIATION_CANDIDATE", "review_status": STATUS, "human_approved": False,
             "is_new_analysis": False, "reanalysis_run": False, "base_record_review_digest": PC.review_digest(rec),
-            "review_round": "independent-review-round-1", "round1_fixes": fixed + (["EN O-L1 title"] if n_title else []),
+            "review_round": "independent-review-round-2", "round1_fixes": fixed_r1 + (["EN O-L1 title"] if n_title else []), "round2_fixes": fixed_r2,
             "machine_drafted_fields": (["claims[].basis_i18n.ja"] if n_ja else []) + (["title", "summary", "quick_summary", "claims[].text"] if n_txt else []),
             "heuristic_fields": ["claims[].aws_impact_class"] if n_cls else []}
     else:
@@ -190,7 +195,7 @@ def main():
         if n_ja:
             needs.append("Human review of %d machine-drafted Japanese basis translation(s) (not verified)." % n_ja)
         if n_txt:
-            needs.append("Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).")
+            needs.append("Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).")
         if n_cls:
             needs.append("Human semantic review of %d AWS impact class change(s) (heuristic, not verified)." % n_cls)
         needs.append("A new Approval Manifest entry and registry entry are needed before any publication. None is created here.")

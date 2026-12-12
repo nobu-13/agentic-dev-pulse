@@ -50,7 +50,7 @@ export interface Dict {
     facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; refLink: string; excerpt: string;
     impact: string; guidance: string; constraints: string; notAnalyzed: string; basis: string; englishOriginal: string;
     aiTitle: string; aiYes: string; aiNo: string; aiUnknown: string; accuracy: string; accuracyNotMeasured: string; accuracyNotApplicable: string;
-    discussion: string; discussionKey: string; discussionOff: string; back: string; unknownDate: string; category: string; backToTop: string;
+    discussion: string; discussionKey: string; discussionOff: string; back: string; unknownDate: string; unknownDateTag: string; category: string; backToTop: string;
   };
   giscus: { title: string; disabled: string; key: string };
   about: { title: string; body: string[]; coverageNo: string; coverageYes: string; sources: string; sourcesBody: string; policy: string; policyBody: string[] };
@@ -75,7 +75,7 @@ export const dict: Record<Lang, Dict> = {
       externalLink: "(opens in a new tab)", footerNav: "Site information",
       searchLabel: "Search updates", searchPlaceholder: "Search updates, analysis, or packages…", searchSubmit: "Search", searchOpen: "Open search", searchClose: "Close search",
     },
-    pkgStatus: { none: "Not available", published: "Published", pending: "Pending review", listed: "Listed" },
+    pkgStatus: { none: "Not published yet", published: "Published", pending: "Pending review", listed: "Listed" },
     updates: {
       featured: "Featured update", featuredRule: "Featured rule: the update with the newest published date. If dates tie, an analyzed update comes first, then the smaller update ID.",
       searchLabel: "Search", searchPlaceholder: "Title, summary, package or version", periodLabel: "Period",
@@ -92,7 +92,7 @@ export const dict: Record<Lang, Dict> = {
       sample: "Sample data",
       preview: "Preview, not published, pending human review",
       sampleDetail: "This site is showing sample or synthetic data. Do not rely on it.",
-      previewDetail: "These pages are a preview. They have not been published and are waiting for human review.",
+      previewDetail: "These pages are a preview. The analysis pages have not been published and are waiting for human review. A page marked Metadata only shows release metadata that was already approved for publication.",
       pagesPreview: "PREVIEW for design and function acceptance. SYNTHETIC data.",
       pagesPreviewDetail: "Every record here is invented (SYNTHETIC). This is not official and not published, and nothing here is real Kiro or AI-DLC information. The noindex setting only asks search engines to skip this site. It is not access control.",
     },
@@ -121,7 +121,7 @@ export const dict: Record<Lang, Dict> = {
         applicability: "Who this applies to", constraints: "Constraints", compatibility: "Compatibility", security_considerations: "Security",
         unknowns: "Unknowns",
       },
-      aiLabel: "AI generated analysis", model: "Model", modelUnknown: "UNKNOWN (not recorded)",
+      aiLabel: "AI generated analysis", model: "Model", modelUnknown: "Not recorded",
       notVerifiedPending: "A person has not yet approved this revision for publication. Facts are not individually verified. Check the official source before relying on this.",
       notVerified: "A person approved this entry for publication. That approval is not a check of each fact. Check the official source before relying on this.",
       impact: { DIRECT_IMPACT: "Direct impact", CONTEXTUAL_IMPACT: "Contextual impact (inference)", UNKNOWN: "Impact unknown" },
@@ -162,7 +162,7 @@ export const dict: Record<Lang, Dict> = {
       aiUnknown: "How this text was produced is not recorded.",
       accuracy: "Accuracy", accuracyNotApplicable: "Not applicable (no analysis)", accuracyNotMeasured: "NOT_MEASURED (accuracy has not been measured)",
       discussion: "Discussion", discussionKey: "Discussion key", discussionOff: "Discussion is not enabled yet.", back: "Back to updates",
-      unknownDate: "Unknown", category: "Category", backToTop: "Back to top",
+      unknownDate: "Unknown", unknownDateTag: "Not recorded (tag only, no release date)", category: "Category", backToTop: "Back to top",
     },
     giscus: {
       title: "Comments",
@@ -189,7 +189,7 @@ export const dict: Record<Lang, Dict> = {
     privacy: {
       title: "Privacy Notice",
       body: [
-        "This site is a static site. It has no accounts and no sign-up or contact forms. The only forms are the search and filter boxes, which run in your browser and send nothing to a server of this project. The project runs no server or database of its own and does not itself collect or store personal information about visitors.",
+        "This site is a static site. It has no accounts and no sign-up or contact forms. The only forms are the search and filter boxes, which run in your browser and send nothing to a server of this project. The project runs no server or database of its own and keeps no visitor data itself. Some data is still processed by third parties (below). If analytics is turned on and you accept it, Google collects usage data on the project's behalf.",
         "That does not mean no data is processed when you visit. Third-party services that the site depends on process some data, as described below. This notice describes our current setup and is not a guarantee of compliance with any law.",
       ],
       thirdParty: {
@@ -268,7 +268,7 @@ export const dict: Record<Lang, Dict> = {
       externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
       searchLabel: "更新を検索", searchPlaceholder: "更新、分析、パッケージを検索…", searchSubmit: "検索", searchOpen: "検索を開く", searchClose: "検索を閉じる",
     },
-    pkgStatus: { none: "利用不可", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
+    pkgStatus: { none: "未掲載", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
     updates: {
       featured: "注目の更新", featuredRule: "注目の基準: 公開日が最も新しい更新。同日の場合は分析済みの更新を優先し、次に更新 ID が小さいものを選びます。",
       searchLabel: "検索", searchPlaceholder: "タイトル、概要、パッケージ、バージョン", periodLabel: "期間",
@@ -285,7 +285,7 @@ export const dict: Record<Lang, Dict> = {
       sample: "サンプルデータ",
       preview: "プレビュー(未公開、人間によるレビュー待ち)",
       sampleDetail: "このサイトはサンプルまたは合成データを表示しています。信頼しないでください。",
-      previewDetail: "これらのページはプレビューです。公開されておらず、人間によるレビューを待っています。",
+      previewDetail: "これらのページはプレビューです。分析のページは公開されておらず、人間によるレビューを待っています。「メタデータのみ」と表示されたページは、公開承認済みのリリースのメタデータを示しています。",
       pagesPreview: "デザインと機能の受け入れ確認用のプレビューです。合成データです。",
       pagesPreviewDetail: "ここにある記録はすべて架空(合成、SYNTHETIC)です。公式のものではなく、公開もされていません。Kiro や AI-DLC の実際の情報は一切含まれません。noindex は検索エンジンに載せないよう依頼する設定にすぎず、アクセス制御ではありません。",
     },
@@ -314,7 +314,7 @@ export const dict: Record<Lang, Dict> = {
         applicability: "対象となる人", constraints: "制約", compatibility: "互換性", security_considerations: "セキュリティ",
         unknowns: "不明な点",
       },
-      aiLabel: "AI が生成した分析", model: "モデル", modelUnknown: "UNKNOWN(記録なし)",
+      aiLabel: "AI が生成した分析", model: "モデル", modelUnknown: "記録なし",
       notVerifiedPending: "この改訂は、人間による公開承認をまだ受けていません。事実 1 件ずつの検証も行っていません。利用前に公式の情報源を確認してください。",
       notVerified: "人間がこの記事の公開を承認しましたが、それは事実 1 件ずつの検証ではありません。利用前に公式の情報源を確認してください。",
       impact: { DIRECT_IMPACT: "直接の影響", CONTEXTUAL_IMPACT: "文脈上の影響(推論)", UNKNOWN: "影響は不明" },
@@ -355,7 +355,7 @@ export const dict: Record<Lang, Dict> = {
       aiUnknown: "このテキストの作成方法は記録されていません。",
       accuracy: "精度", accuracyNotApplicable: "該当なし(分析なし)", accuracyNotMeasured: "NOT_MEASURED(精度は測定していません)",
       discussion: "ディスカッション", discussionKey: "ディスカッションキー", discussionOff: "ディスカッションはまだ有効ではありません。", back: "更新一覧へ戻る",
-      unknownDate: "不明", category: "カテゴリ", backToTop: "ページの先頭へ戻る",
+      unknownDate: "不明", unknownDateTag: "記録なし(タグのみで、リリース日がない)", category: "カテゴリ", backToTop: "ページの先頭へ戻る",
     },
     giscus: {
       title: "コメント",
@@ -382,7 +382,7 @@ export const dict: Record<Lang, Dict> = {
     privacy: {
       title: "プライバシーに関するお知らせ",
       body: [
-        "このサイトは静的なサイトです。アカウントも、登録フォームや問い合わせフォームもありません。フォームは検索とフィルターだけで、ブラウザー内で動き、このプロジェクトのサーバーには何も送りません。このプロジェクトは独自のサーバーやデータベースを運用しておらず、訪問者の個人情報を自らは収集も保存もしません。",
+        "このサイトは静的なサイトです。アカウントも、登録フォームや問い合わせフォームもありません。フォームは検索とフィルターだけで、ブラウザー内で動き、このプロジェクトのサーバーには何も送りません。このプロジェクトは独自のサーバーやデータベースを運用しておらず、訪問者のデータを自ら保存することはありません。ただし、第三者がデータを処理する場合があります(下記)。解析を有効にしていて、あなたが同意した場合は、Google がプロジェクトに代わって利用状況のデータを収集します。",
         "ただし、訪問時にデータが一切処理されないという意味ではありません。サイトが依存する第三者のサービスが一部のデータを処理します。詳細は以下のとおりです。このお知らせは現在の構成の説明であり、特定の法令への適合を保証するものではありません。",
       ],
       thirdParty: {

@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.1 (REVIEW_REQUIRED)
 
 Old record hash: `c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc`
-New record hash: `501873a9875264b54e9ec27a9932f00ab359840b608a12a7335e90a9dd0bb4f2`
+New record hash: `bcf6522ac7a7d92fd68692cbda05aa13eea647ad44bd6341e5a31f681346717c`
 Old approved review digest: `879b8f11ec71364c6804bf4e8287ca870f08cabc6da7ef4556c4829bf3f03a50`
-New review digest: `501873a9875264b54e9ec27a9932f00ab359840b608a12a7335e90a9dd0bb4f2`
+New review digest: `bcf6522ac7a7d92fd68692cbda05aa13eea647ad44bd6341e5a31f681346717c`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,17 +14,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 2 independent review text fixes (R2 EN 19, R2 EN 32): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (40 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
+## Diff (47 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -41,16 +42,19 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
 - `/claims/20/text/ja`: change
   - old: "Cursorの `failClosed` フックは、許可されたツールでも出力が無いために全ツール呼び出しをブロックしていました。 2.8.1 では許可JSONを返すため、許可されたツールは通ります。"
   - new: "Cursorの `failClosed` フックは、許可されたツールでも出力が無いために全ツール呼び出しをブロックしていました。2.8.1 では許可JSONを返すため、許可されたツールは通ります。"
+- `/claims/21/basis`: change
+  - old: "The CHANGELOG says every native Copilot and Cursor hook was dead and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so what was or was not checked in that period is an inference."
+  - new: "The CHANGELOG says no native Copilot or Cursor hook worked and lists guard among the delegated Copilot hooks. For Cursor it says the failClosed hook blocked every tool call. For Copilot it does not say what happened to individual tool calls, so what was or was not checked in that period is an infer
 - `/claims/21/basis_i18n/en`: add
-  - new: "The CHANGELOG says every native Copilot and Cursor hook was dead and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so what was or was not checked in that period is an inference."
+  - new: "The CHANGELOG says no native Copilot or Cursor hook worked and lists guard among the delegated Copilot hooks. For Cursor it says the failClosed hook blocked every tool call. For Copilot it does not say what happened to individual tool calls, so what was or was not checked in that period is an infer
 - `/claims/21/basis_i18n/ja`: add
-  - new: "CHANGELOG は、ネイティブの Copilot と Cursor のフックがすべて動作しておらず、委任された Copilot フックに guard が含まれると述べている。個々のツール呼び出しがどうなったかは書かれていないため、その期間に何が確認され何が確認されなかったかは推論である。"
+  - new: "CHANGELOG は、ネイティブの Copilot と Cursor のフックがすべて動作しておらず、委任された Copilot フックに guard が含まれると述べている。Cursor については failClosed フックが全ツール呼び出しをブロックしたと書かれている。Copilot については個々のツール呼び出しがどうなったかは書かれていないため、その期間に何が確認され何が確認されなかったかは推論である。"
 - `/claims/21/text/en`: change
   - old: "In 2.8.0 on Copilot and Cursor the hooks were all dead, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0."
-  - new: "In 2.8.0 on Copilot and Cursor none of the hooks worked, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0."
+  - new: "In 2.8.0 on Copilot, the hooks failed on every event, so the guard hook may not have performed the checks you expected. On Cursor, the `failClosed` `preToolUse` hook returned no output and so blocked every tool call, which is a different failure: tool calls were stopped rather than let through unch
 - `/claims/21/text/ja`: change
   - old: "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。 2.8.0 を使っていた期間の統制状況を確認する価値があります。"
-  - new: "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。2.8.0 を使っていた期間の統制状況を確認する価値があります。"
+  - new: "2.8.0 のCopilotでは、フックが全イベントで失敗していたため、guardフックが期待した確認を行っていなかった可能性があります。Cursorでは、`failClosed` な `preToolUse` フックが何も出力せず、全ツール呼び出しをブロックしていました。これはCopilotとは別の不具合で、ツール呼び出しは確認なしに通ったのではなく、止められていました。2.8.0 を使っていた期間の統制状況を確認する価値があります。"
 - `/claims/6/text/ja`: change
   - old: "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、 2.8.0 以前の注記が削除されました。"
   - new: "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、2.8.0 以前の注記が削除されました。"
@@ -58,8 +62,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
   - new: "The CHANGELOG describes the umask-dependent exit 4 failure of aidlc update and its fix. It does not mention AWS or any pipeline. That a team runs aidlc update from AWS-related automation is an assumption made here."
 - `/claims/7/basis_i18n/ja`: add
   - new: "CHANGELOG は、umask に依存する aidlc update の exit 4 失敗とその修正を説明している。AWS やパイプラインには言及していない。チームが AWS 関連の自動化から aidlc update を実行しているというのは、ここでの仮定である。"
+- `/claims/9/basis`: change
+  - old: "The CHANGELOG says the native Copilot and Cursor hooks were dead in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
+  - new: "The CHANGELOG says the native Copilot and Cursor hooks did not work in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
 - `/claims/9/basis_i18n/en`: add
-  - new: "The CHANGELOG says the native Copilot and Cursor hooks were dead in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
+  - new: "The CHANGELOG says the native Copilot and Cursor hooks did not work in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
 - `/claims/9/basis_i18n/ja`: add
   - new: "CHANGELOG は、2.8.0 ではネイティブの Copilot と Cursor のフックが動作しておらず、現在は動作すると述べ、委任された Copilot フックを挙げている。これらのフックがチームの頼るコントロールを提供しているというのは、フック名からの推論である。"
 - `/claims/9/text/ja`: change
@@ -77,6 +84,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
 - `/source_metadata/analysis/quick_summary/1/text/ja`: change
   - old: "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。 2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
   - new: "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
+- `/source_metadata/analysis/quick_summary/5/text/en`: change
+  - old: "If you used native GitHub Copilot or Cursor hooks on 2.8.0, the guard hook may not have run; consider reviewing the control state for that period."
+  - new: "If you used native GitHub Copilot hooks on 2.8.0, the guard hook may not have run, so consider reviewing the control state for that period. On Cursor the failure was different: the `failClosed` hook blocked every tool call."
+- `/source_metadata/analysis/quick_summary/5/text/ja`: change
+  - old: "2.8.0 のネイティブ版で GitHub Copilot または Cursor のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。"
+  - new: "2.8.0 のネイティブ版で GitHub Copilot のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。Cursor では不具合の内容が異なり、`failClosed` フックが全ツール呼び出しをブロックしていました。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -98,7 +111,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-1"
+  - new: "independent-review-round-2"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -109,6 +122,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08
   - new: "JA P-08"
 - `/source_metadata/phase1_1_revision/round1_fixes/2`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round2_fixes/0`: add
+  - new: "R2 EN 19"
+- `/source_metadata/phase1_1_revision/round2_fixes/1`: add
+  - new: "R2 EN 32"
+- `/summary/en`: change
+  - old: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the dead GitHub Copilot and Cursor hooks. Projects configured by 2.8.0 work once the binar
+  - new: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Projects configured by 2.8.0 work o
 - `/summary/ja`: change
   - old: "2.8.1 は、 2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。 2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。"
   - new: "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。"

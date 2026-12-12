@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.0 (REVIEW_REQUIRED)
 
 Old record hash: `8985de878105e006c090ee7f77db177f81bd844718b7ec90027f55f8951d8e32`
-New record hash: `6529cdf8164837bdc252d9fdf17d93fcfd07b417cb1cd5e0b0eef3c21d53edd9`
+New record hash: `7da4acc42c7e1d0a5513aa7b7313e8bca0fd11ef4dd97552cef79194681c4b92`
 Old approved review digest: `488d63fb87661d4290e60691572af3890918f159125c120d9b60d90fde8c46c6`
-New review digest: `6529cdf8164837bdc252d9fdf17d93fcfd07b417cb1cd5e0b0eef3c21d53edd9`
+New review digest: `7da4acc42c7e1d0a5513aa7b7313e8bca0fd11ef4dd97552cef79194681c4b92`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -21,7 +21,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
 ## Diff (28 field changes; full list in candidates/aidlc-release-v2.8.0/diff.json)
@@ -68,7 +68,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-1"
+  - new: "independent-review-round-2"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add

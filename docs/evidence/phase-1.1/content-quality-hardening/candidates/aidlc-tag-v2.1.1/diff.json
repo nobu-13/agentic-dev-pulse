@@ -51,6 +51,30 @@
   "path": "/review_status"
  },
  {
+  "new": "Custom stages dropped in without a recompile were silently never run. The compile step now adds a stage automatically when its file has no row in stage-graph.json (the list of stages the runtime runs).",
+  "old": "Custom stages dropped in without a recompile were silently never run. Compile now auto-seeds a stage that has no stage-graph.json row.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/en"
+ },
+ {
+  "new": "再コンパイルなしで置いたカスタムステージは無言で実行されなかった。compile(ステージ一覧を作り直す手順)は、stage-graph.json(実行時が参照するステージの一覧)に行のないステージを、自動で追加するようになった。",
+  "old": "再コンパイルなしで置いたカスタムステージは無言で実行されなかった。compile は stage-graph.json に行のないステージを自動採番するようになった。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+ },
+ {
+  "new": "Doctor and session start now warn about stage files that are missing from the compiled stage list. Neither blocks, the doctor exit code is unchanged, and compile stays manual.",
+  "old": "Doctor and session start now warn about uncompiled stage files. Neither blocks, the doctor exit code is unchanged, and compile stays manual.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/1/text/en"
+ },
+ {
+  "new": "doctor とセッション開始が、コンパイル済みのステージ一覧にないステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。",
+  "old": "doctor とセッション開始が未コンパイルのステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+ },
+ {
   "new": "c8726fd220999bc0d3650ba05db15f7fa3d57e4bc72d96f8bb37abbb2b652802",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
@@ -101,7 +125,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-1",
+  "new": "independent-review-round-2",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -119,6 +143,23 @@
   "new": "EN O-L1 title",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+ },
+ {
+  "new": "R2 JA F-M5",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round2_fixes/0"
+ },
+ {
+  "new": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, the compile step (which rebuilds the stage list) now adds a new stage automatically, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
+  "old": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, compile now auto-seeds a new stage, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
+  "op": "change",
+  "path": "/summary/en"
+ },
+ {
+  "new": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile(ステージ一覧を作り直す手順)が新規ステージを自動で追加し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。",
+  "old": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile が新規ステージを自動採番し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。",
+  "op": "change",
+  "path": "/summary/ja"
  },
  {
   "new": "AI-DLC v2.1.1: Custom stages no longer silently skipped",

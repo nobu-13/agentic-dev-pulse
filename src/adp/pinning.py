@@ -42,7 +42,12 @@ def line_hash(text):
 
 def range_sha256(texts):
     """Hash of the non-blank lines of a range (stripped, joined by LF). A reference carries it so a validator can show
-    that the referenced content was fetched and read at analysis time."""
+    that the referenced content was fetched and read at analysis time.
+
+    Exact definition (also in docs/evidence/phase-1.1/content-quality-hardening/range-sha256-definition.md): take the lines of the
+    inclusive 1-based range, strip whitespace from each line, DROP the lines that are empty after stripping, join the rest with a single
+    LF (no trailing LF), encode as UTF-8, SHA-256, lowercase hex. A range that contains a blank line therefore does not hash the same as
+    the plain LF-joined text of the range."""
     return sha256_text("\n".join(t.strip() for t in texts if t.strip()))
 
 

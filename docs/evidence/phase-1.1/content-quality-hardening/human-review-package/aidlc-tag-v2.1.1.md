@@ -1,11 +1,11 @@
 # aidlc-tag-v2.1.1 (REVIEW_REQUIRED)
 
 Old record hash: `c8726fd220999bc0d3650ba05db15f7fa3d57e4bc72d96f8bb37abbb2b652802`
-New record hash: `1c884e0098b7c45b70bceab6baf733664936cbe5e7e79ac07b0b94dd6eca9583`
+New record hash: `93589bfdbdd5c5c5358a5791a6f7c46a54848e1e3bbd42a02e7ca2d6acc74542`
 Old approved review digest: `1c74c4a14ea979b981bac23053dbde300cca28186e55101c72ae83dc0bf6ff66`
-New review digest: `1c884e0098b7c45b70bceab6baf733664936cbe5e7e79ac07b0b94dd6eca9583`
+New review digest: `93589bfdbdd5c5c5358a5791a6f7c46a54848e1e3bbd42a02e7ca2d6acc74542`
 
-Classification: renderer_fix, common_content, language_field_fix, title_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
 ## Change reason
 
@@ -13,17 +13,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (26 field changes; full list in candidates/aidlc-tag-v2.1.1/diff.json)
+## Diff (33 field changes; full list in candidates/aidlc-tag-v2.1.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -43,6 +44,18 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/0/text/en`: change
+  - old: "Custom stages dropped in without a recompile were silently never run. Compile now auto-seeds a stage that has no stage-graph.json row."
+  - new: "Custom stages dropped in without a recompile were silently never run. The compile step now adds a stage automatically when its file has no row in stage-graph.json (the list of stages the runtime runs)."
+- `/source_metadata/analysis/quick_summary/0/text/ja`: change
+  - old: "再コンパイルなしで置いたカスタムステージは無言で実行されなかった。compile は stage-graph.json に行のないステージを自動採番するようになった。"
+  - new: "再コンパイルなしで置いたカスタムステージは無言で実行されなかった。compile(ステージ一覧を作り直す手順)は、stage-graph.json(実行時が参照するステージの一覧)に行のないステージを、自動で追加するようになった。"
+- `/source_metadata/analysis/quick_summary/1/text/en`: change
+  - old: "Doctor and session start now warn about uncompiled stage files. Neither blocks, the doctor exit code is unchanged, and compile stays manual."
+  - new: "Doctor and session start now warn about stage files that are missing from the compiled stage list. Neither blocks, the doctor exit code is unchanged, and compile stays manual."
+- `/source_metadata/analysis/quick_summary/1/text/ja`: change
+  - old: "doctor とセッション開始が未コンパイルのステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。"
+  - new: "doctor とセッション開始が、コンパイル済みのステージ一覧にないステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "c8726fd220999bc0d3650ba05db15f7fa3d57e4bc72d96f8bb37abbb2b652802"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -64,13 +77,21 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-1"
+  - new: "independent-review-round-2"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
 - `/source_metadata/phase1_1_revision/round1_fixes/0`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round2_fixes/0`: add
+  - new: "R2 JA F-M5"
+- `/summary/en`: change
+  - old: "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, compile now auto-seeds a new stage, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breakin
+  - new: "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, the compile step (which rebuilds the stage list) now adds a new stage automatically, and /aidlc --doctor and session start warn about stage files miss
+- `/summary/ja`: change
+  - old: "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile が新規ステージを自動採番し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。"
+  - new: "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile(ステージ一覧を作り直す手順)が新規ステージを自動で追加し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。"
 - `/title/en`: change
   - old: "AI-DLC v2.1.1: Main technical changes"
   - new: "AI-DLC v2.1.1: Custom stages no longer silently skipped"

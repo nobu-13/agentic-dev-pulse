@@ -61,7 +61,7 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs that drive transitions against bare fixtures with no human turn. It disables the approve/answer gate and the Kiro preToolUse floors alike. It mirrors the existing AIDLC_SKIP_ARTIFACT_GUARD=1.",
+    "en": "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs that drive transitions against bare fixtures with no human turn. It disables the approve/answer gate and the Kiro preToolUse enforcement alike. It mirrors the existing AIDLC_SKIP_ARTIFACT_GUARD=1.",
     "ja": "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限の fixture に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。"
    }
   },
@@ -88,8 +88,8 @@
    "contextual": {
     "applicability_conditions": [
      {
-      "en": "Enforced only once a HUMAN_TURN has been recorded; it fails open while the ledger is empty.",
-      "ja": "HUMAN_TURN が一度記録された後のみ強制され、台帳が空の間はフェイルオープンである。"
+      "en": "The check applies only after the first HUMAN_TURN is recorded. While the ledger is empty, nothing is refused (the check fails open).",
+      "ja": "最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン)。"
      },
      {
       "en": "Autonomous Construction (swarm / Bolt) is exempt.",
@@ -188,7 +188,7 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse floors, so do not set it where a person should approve.",
+    "en": "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse enforcement, so do not set it where a person should approve.",
     "ja": "手順 3: 人間の操作がなく最小限の fixture に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。"
    }
   },
@@ -218,8 +218,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The gate is enforced only once a HUMAN_TURN has been recorded. While the ledger is empty it fails open, so existing flows are unaffected until then.",
-    "ja": "ゲートは HUMAN_TURN が一度記録された後にのみ強制される。台帳が空の間はフェイルオープンになるため、それまで既存のフローは影響を受けない。"
+    "en": "The check applies only after the first HUMAN_TURN is recorded. While the ledger is empty, nothing is refused (the check fails open), so existing flows are unaffected until then.",
+    "ja": "この確認は、最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン)ため、それまで既存のフローは影響を受けない。"
    }
   },
   {
@@ -256,8 +256,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The CHANGELOG describes the bypass as disabling the approve/answer gate and the Kiro preToolUse floors alike, so no human-presence check happens where it is set.",
-    "ja": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制(enforcement floor)の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。"
+    "en": "The CHANGELOG describes the bypass as disabling the approve/answer gate and the Kiro preToolUse enforcement alike, so no human-presence check happens where it is set.",
+    "ja": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。"
    }
   },
   {
@@ -366,7 +366,7 @@
    "evidence_refs": [],
    "kind": "UNKNOWN",
    "text": {
-    "en": "It is not known whether HUMAN_TURN is recorded on harnesses other than those named in the CHANGELOG (Claude, Kiro IDE, Codex, Kiro CLI), or whether any other harness has an enforcement equivalent to the preToolUse floor.",
+    "en": "It is not known whether HUMAN_TURN is recorded on harnesses other than those named in the CHANGELOG (Claude, Kiro IDE, Codex, Kiro CLI), or whether any other harness has an enforcement equivalent to the preToolUse enforcement.",
     "ja": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
@@ -1332,13 +1332,17 @@
     "claims[].text"
    ],
    "reanalysis_run": false,
-   "review_round": "independent-review-round-1",
+   "review_round": "independent-review-round-2",
    "review_status": "REVIEW_REQUIRED",
    "revision": "phase-1.1/WP9",
    "round1_fixes": [
     "EN O-M5",
     "JA P-07",
     "EN O-L1 title"
+   ],
+   "round2_fixes": [
+    "R2 EN 22",
+    "R2 JA O-L3"
    ]
   },
   "provenance": {
@@ -1468,7 +1472,7 @@
  "source_type": "github_tag",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.6",
  "summary": {
-  "en": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. Per the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse floors, so it is not for runs where a person should approve.",
+  "en": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. Per the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse enforcement, so it is not for runs where a person should approve.",
   "ja": "v2.1.6(タグのみ、GitHub Releaseなし)は、承認とインタビュー回答のチェックポイントを、記録された人間の操作に依存させる。CHANGELOG によれば、approve と answer は、直近のゲート解決以降に監査台帳へ HUMAN_TURN が記録されていないと拒否される。Kiro CLI と Kiro IDE には preToolUse フックも加わる。自律的な Construction と空の台帳は対象外である。新しい回避用環境変数 `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は、人間の操作がなく最小限の fixture に対して実行する模擬 CI 向けとしてだけ挙げられており、approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき実行では使わない。"
  },
  "synthetic": false,
