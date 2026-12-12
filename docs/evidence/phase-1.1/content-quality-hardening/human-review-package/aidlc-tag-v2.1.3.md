@@ -1,0 +1,67 @@
+# aidlc-tag-v2.1.3 (REVIEW_REQUIRED)
+
+Old record hash: `7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce`
+New record hash: `ee7f8d54143f218155473b467247ca903391a8bf13cf95afc99900ae004229e1`
+Old approved review digest: `ad93cf183d7a1f925d764faffe901e98bcf4550832321e0c9ca6aff2e5b3e76c`
+New review digest: `ee7f8d54143f218155473b467247ca903391a8bf13cf95afc99900ae004229e1`
+
+Classification: renderer_fix, common_content, language_field_fix
+
+## Change reason
+
+- Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.
+- Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
+- 5 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
+
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
+
+## Approval needed
+
+- Template and renderer changes alter reader-visible content: human approval is required before they are released.
+- Human review of 5 machine-drafted Japanese basis translation(s) (not verified).
+- A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
+
+## Diff (22 field changes; full list in candidates/aidlc-tag-v2.1.3/diff.json)
+
+- `/approval/approval_ref`: remove (approval and publication management metadata)
+- `/approval/approved_at`: remove (approval and publication management metadata)
+- `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/21/basis_i18n/en`: add
+  - new: "The CHANGELOG states the cap drop from 8 to 2. That a given setup relied on the old cap is an assumption, not stated by the source."
+- `/claims/21/basis_i18n/ja`: add
+  - new: "CHANGELOG は、上限が 8 から 2 に下がったと述べている。特定の環境が古い上限に依存していたというのは仮定であり、ソースには書かれていない。"
+- `/claims/22/basis_i18n/en`: add
+  - new: "The source states only that the taxonomy grows from 67 to 69 events. The effect on downstream consumers is the author's reasoning."
+- `/claims/22/basis_i18n/ja`: add
+  - new: "ソースが述べているのは、分類体系が 67 から 69 のイベントに増えたことだけである。下流の利用側への影響は筆者の推論である。"
+- `/claims/23/basis_i18n/en`: add
+  - new: "The source says the variable bypasses the guard. The risk of broad use in shared CI is the author's reasoning, not stated by the source."
+- `/claims/23/basis_i18n/ja`: add
+  - new: "ソースは、その変数がガードを回避すると述べている。共有 CI で広く使うことのリスクは筆者の推論であり、ソースには書かれていない。"
+- `/claims/6/basis_i18n/en`: add
+  - new: "The CHANGELOG states the breaking change for CI and scripts. Whether any AWS pipeline runs these commands is an assumption."
+- `/claims/6/basis_i18n/ja`: add
+  - new: "CHANGELOG は、CI とスクリプトにとっての破壊的変更を述べている。AWS パイプラインがこれらのコマンドを実行しているかどうかは仮定である。"
+- `/claims/8/basis_i18n/en`: add
+  - new: "The CHANGELOG describes park as a pause and resume path for long workflows and names the enterprise-scope trap. Fit to a specific team's workflow is the author's reasoning."
+- `/claims/8/basis_i18n/ja`: add
+  - new: "CHANGELOG は、park を長いワークフローの一時停止と再開の経路として説明し、enterprise-scope の落とし穴を挙げている。特定のチームのワークフローへの適合は、筆者の推論である。"
+- `/review_status`: change
+  - old: "APPROVED"
+  - new: "REVIEW_REQUIRED"
+- `/source_metadata/phase1_1_revision/base_record_review_digest`: add
+  - new: "7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce"
+- `/source_metadata/phase1_1_revision/human_approved`: add
+  - new: false
+- `/source_metadata/phase1_1_revision/is_new_analysis`: add
+  - new: false
+- `/source_metadata/phase1_1_revision/kind`: add
+  - new: "REMEDIATION_CANDIDATE"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
+  - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/reanalysis_run`: add
+  - new: false
+- `/source_metadata/phase1_1_revision/review_status`: add
+  - new: "REVIEW_REQUIRED"
+- `/source_metadata/phase1_1_revision/revision`: add
+  - new: "phase-1.1/WP9"
