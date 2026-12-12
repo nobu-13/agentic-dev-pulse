@@ -22,6 +22,10 @@ ALLOWED_KIRO = {
     "division.py": "KNOWN_DIVISIONS vocabulary is Kiro product divisions (a new package with divisions needs it extended)",
     "gate.py": "'kiro-agent' agent identity",
     "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
+    # Phase 2 WP3 (additive): Kiro specific pipeline modules; synthetic fixtures only, new ids use the kiro- namespace
+    "kiro_dedupe.py": "WP3: kiro- record id namespace and Kiro product division tokens",
+    "kiro_feed.py": "WP3: module docstring (real Kiro sources denied by the gate)",
+    "kiro_html.py": "WP3: module docstring (synthetic page convention)",
 }
 
 
