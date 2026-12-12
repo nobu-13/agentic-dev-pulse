@@ -1,6 +1,6 @@
 # Source coverage report (WP4)
 
-Status: evidence from the repository only. No source was enabled. The audit reports are not on disk, so what the auditors used and what EN-004, EN-005, JA-015, JA-026 and JA-034 say is UNVERIFIABLE (all five are `OPEN_UNVERIFIED` in `docs/evidence/phase-1.1/content-quality-hardening/unified-findings.json`). Nothing below is inferred from them.
+Status: evidence from the repository only. No source was enabled. The audit reports are not on disk, so what the auditors used and what EN-004, EN-005, JA-015, JA-026 and JA-034 say is UNVERIFIABLE (all five are `UNVERIFIABLE` / `DEFERRED` in `docs/evidence/phase-1.1/content-quality-hardening/unified-findings.json`). Nothing below is inferred from them.
 
 ## Approved sources and what the published records used
 

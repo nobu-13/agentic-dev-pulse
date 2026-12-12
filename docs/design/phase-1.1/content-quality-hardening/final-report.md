@@ -39,20 +39,23 @@
 
 | 判定 | 件数 |
 |---|---|
-| UNVERIFIABLE | 528 (JA-245 を含む) |
-| NOT_REPRODUCED | 1 (EN-001) |
-| CONFIRMED_REPRODUCIBILITY_DEFECT | 1 (JA-013。第 2 回レビューで再現。内容の誤りではなく定義の未記載) |
-| VERIFIED_FIXED | 0 |
+| UNVERIFIABLE | 527 (ID のみ既知) |
+| PARTIALLY_CONFIRMED | 1 (JA-245。AWS クラス変更案あり、報告書の本文が無く特定の記事は未確認) |
+| CONFIRMED | 1 (JA-013。第 2 回レビューで再現。内容の誤りではなく定義の未記載) |
+| NOT_CONFIRMED | 1 (EN-001。payload にクエリ無し) |
+| DUPLICATE | 0 |
 
 最終状態 (final_status) の件数:
 
 | 最終状態 | 件数 |
 |---|---|
-| OPEN_UNVERIFIED (ID のみ既知) | 527 |
-| CONFIRMED_DEFINITION_DOCUMENTED_NO_CONTENT_ERROR (JA-013。空行を除く `range_sha256` の定義を文書化) | 1 |
-| NOT_REPRODUCED_REFERRER_GAP_FIXED (EN-001。payload にクエリ無し、Referer の隙間は修正) | 1 |
-| PROPOSED_PENDING_HUMAN_REVIEW (JA-245。AWS クラス変更案あり) | 1 |
+| DEFERRED (527 件。完全な監査本文が必要) | 527 |
+| FIXED (JA-013。空行を除く `range_sha256` の定義を文書化しただけで、内容は変更なし) | 1 |
+| HUMAN_DECISION_REQUIRED (JA-245。候補は未登録で人間が判断する) | 1 |
+| NOT_APPLICABLE (EN-001。Referer の隙間は別件として RM-01 で FIXED) | 1 |
 | VERIFIED_FIXED | 0 |
+
+値は上記の語彙だけを使う。細かい説明は `adjudication_detail` と `status_detail` に置く。
 
 詳細は `remediation-matrix.json` (全 530 件と RM-01 から RM-22 の対応。RM-21 と RM-22 が第 6 回)。
 
@@ -72,7 +75,7 @@
 | RC-SAFETY | RM-04 証跡収集、RM-07 ルール (未接続) | 意味判断待ち、未強制 |
 | RC-JARGON / RC-STATUS-LINE | RM-05 用語集と承認文言 | 実装済み、人間レビュー待ち |
 | RC-SOURCE-GAP | RM-08 提案のみ。情報源は有効化せず | 人間判断待ち |
-| RC-JA013-HASH | RM-10 再現せず | NOT_REPRODUCED |
+| RC-JA013-HASH | RM-10 第 2 回で再現 (定義の未記載、内容の誤りではない) | CONFIRMED / FIXED (文書のみ) |
 | UI | RM-06 | 一部修正、タップ領域 230 件が残る |
 | 全体 | RM-09 候補 34 件 | REVIEW_REQUIRED |
 

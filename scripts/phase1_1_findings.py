@@ -14,7 +14,11 @@ MANIFEST = EVID / "audit-input-manifest.json"
 FINDINGS = EVID / "unified-findings.json"
 JA_COUNT, EN_COUNT = 310, 220
 FIELDS = ["original_id", "language", "version", "claim_id", "severity", "confidence", "root_cause", "evidence",
-          "reproduction_result", "adjudication", "remediation_id", "affected_files", "regression_test", "final_status"]
+          "reproduction_result", "adjudication", "remediation_id", "affected_files", "regression_test", "final_status",
+          "adjudication_detail", "status_detail"]
+# Required vocabularies. Finer nuance goes in adjudication_detail and status_detail, never in these two fields.
+ADJUDICATIONS = ("CONFIRMED", "PARTIALLY_CONFIRMED", "NOT_CONFIRMED", "UNVERIFIABLE", "DUPLICATE")
+FINAL_STATUSES = ("FIXED", "VERIFIED_FIXED", "DEFERRED", "HUMAN_DECISION_REQUIRED", "NOT_APPLICABLE")
 KNOWN = {
     "EN-001": ("GA4 page_location carries ?q=", "RC-GA4-QUERY"),
     "JA-013": ("range_sha256 mismatch on v2.11.5 r1 (EN audit: 660/660 pass)", "RC-JA013-HASH"),
@@ -31,7 +35,9 @@ def build_findings():
     for fid in expected_ids():
         e = dict.fromkeys(FIELDS)
         e.update(original_id=fid, language="JA" if fid.startswith("JA") else "EN",
-                 reproduction_result="NOT_EXECUTED", adjudication="UNVERIFIABLE", final_status="OPEN_UNVERIFIED",
+                 reproduction_result="NOT_EXECUTED", adjudication="UNVERIFIABLE", final_status="DEFERRED",
+                 adjudication_detail="audit text not on disk; only the ID is known",
+                 status_detail="OPEN_UNVERIFIED: the full audit text is needed before this finding can be adjudicated",
                  affected_files=[], evidence=[])
         if fid in KNOWN:
             e["evidence"] = [{"kind": "orchestrator_briefing_headline", "text": KNOWN[fid][0]}]
@@ -70,9 +76,21 @@ def build_manifest():
     }
 
 
+def check_vocabulary(entries):
+    """Errors for adjudication or final_status values outside the required vocabularies."""
+    errs = []
+    for e in entries:
+        fid = e.get("original_id")
+        if e.get("adjudication") not in ADJUDICATIONS:
+            errs.append("%s: adjudication %r not in %s" % (fid, e.get("adjudication"), "/".join(ADJUDICATIONS)))
+        if e.get("final_status") not in FINAL_STATUSES:
+            errs.append("%s: final_status %r not in %s" % (fid, e.get("final_status"), "/".join(FINAL_STATUSES)))
+    return errs
+
+
 def validate(path=FINDINGS):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    errs = []
+    errs = check_vocabulary(data)
     got = [e.get("original_id") for e in data]
     if len(got) != len(set(got)):
         errs.append("duplicate IDs")
