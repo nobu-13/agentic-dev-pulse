@@ -220,5 +220,5 @@ Run after the round 7 changes, same branch and environment (`HOME`, `XDG_CONFIG_
 | Vitest | `cd site && npx vitest run` | 35 files, 540 tests passed |
 | Astro check | `cd site && npx astro check` | 94 files, 0 errors, 0 warnings, 0 hints |
 | Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
-| Python tests | `python3 -m pytest -q` (committed tree) | PYTEST_R7 |
-| Whitespace | `git diff --check e2aea21` | WS_R7 |
+| Python tests | `python3 -m pytest -q` (committed tree) | 1949 passed, 1 skipped, 789 subtests passed |
+| Whitespace | `git diff --check e2aea21` | clean, exit 0 |
