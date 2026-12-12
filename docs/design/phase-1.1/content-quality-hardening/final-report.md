@@ -40,15 +40,16 @@
 | 判定 | 件数 |
 |---|---|
 | UNVERIFIABLE | 528 (JA-245 を含む) |
-| NOT_REPRODUCED | 2 (JA-013、EN-001) |
-| CONFIRMED / VERIFIED_FIXED | 0 |
+| NOT_REPRODUCED | 1 (EN-001) |
+| CONFIRMED_REPRODUCIBILITY_DEFECT | 1 (JA-013。第 2 回レビューで再現。内容の誤りではなく定義の未記載) |
+| VERIFIED_FIXED | 0 |
 
 最終状態 (final_status) の件数:
 
 | 最終状態 | 件数 |
 |---|---|
 | OPEN_UNVERIFIED (ID のみ既知) | 527 |
-| NOT_REPRODUCED (JA-013。`verify-refs` 全 34 件で 660 MATCH、7 NON_GIT) | 1 |
+| CONFIRMED_DEFINITION_DOCUMENTED_NO_CONTENT_ERROR (JA-013。空行を除く `range_sha256` の定義を文書化) | 1 |
 | NOT_REPRODUCED_REFERRER_GAP_FIXED (EN-001。payload にクエリ無し、Referer の隙間は修正) | 1 |
 | PROPOSED_PENDING_HUMAN_REVIEW (JA-245。AWS クラス変更案あり) | 1 |
 | VERIFIED_FIXED | 0 |
@@ -145,3 +146,13 @@
 - 候補修正 (REVIEW_REQUIRED のまま): 27 記事の読者向けタイトル、v2.11.4 を NOT_STATED、v2.1.5 のクラス案を取り下げ、v2.11.0 の Guard Policy 既定変更、v2.1.6、v2.11.5 の注意、慣用句の言い換え、日本語ドラフトの文体と内部用語。
 - 修正しない項目: 745 件のリンクのみの FACT (引用追加はライセンス確認が先)、用語の定義 (公式根拠が必要)、長い主張の分割、文体の統一。理由は応答文書に記載した。
 - 検証: pytest 1877 passed / 1 skipped、Vitest 437、astro check 0 errors、公式ビルド 83 ページ、候補ビルドは実際にレンダリングして検査。実ブラウザでの再確認は未実施 (R26)。
+
+## 独立レビュー第 2 回への対応 (追記)
+
+英語版 (公開 18 / 候補 70) と日本語版 (公開 34 / 候補 71) の独立レビューは、どちらも NEEDS_CHANGES だった (目標は各 95)。全指摘への対応は `independent-review-response-r2.md` に記録した。スコアは再計算していない (新しい独立セッションが必要)。基準と承認済みデータは変更していない。今回の対応で 95 に達したとは主張しない。
+
+- JA-013: 確認済み (CONFIRMED)。`range_sha256` は空行を除いて計算する定義で、L6 から L8 は L7 が空行のため、単純に LF で連結した値とは一致しない。保存値は定義どおりで正しい。544 件の範囲ハッシュのうち、単純連結で一致しないのは v2.11.5 の r1 だけ。定義を `range-sha256-definition.md` に書き、テストで固定した。承認済みの記録と根拠は変更していない。
+- レンダラーと共有コンテンツ (コード、人間の承認待ち): 分析方法の欄から内部名を除去、メタデータのみの記事は「タグに固定した CHANGELOG に節がない」と明記、Kiro パッケージの状態語を統一 (未掲載、取得を検証済み)、プライバシーの冒頭の整合、用語集に Claim、Board、Fence、Lead's project、Space、Walking skeleton を追加、根拠の位置名と日付の書式、canonical と hreflang は公開 URL があるときだけ出力し、それ以外は noindex、`phase1_1_review_build.py --help`、タップ領域 (パンくずの Home と注目記事の題名)。
+- 候補修正 (REVIEW_REQUIRED のまま): v2.1.1、v2.1.3、v2.1.7 の専門用語、v2.8.1 の Copilot と Cursor の区別、v2.9.0 の参照、v2.11.3 のコレクター条件、v2.11.4 の deny の対処、v2.12.0 の「欠けている、または変更された」と `intent delete` の行動表示 (確認を推奨)、AIDA と State Version の注記。
+- 修正しない項目: 128 行の「CHANGELOG によると」の接頭辞、v2.11.4 のコード表記、AIDA の正式名 (情報源に無い)、文体の統一、公式用語集に行が無い用語。理由は応答文書に記載した。
+- 検証: pytest 1889 passed / 1 skipped、Vitest 453、astro check 0 errors、公式ビルド 83 ページ。実ブラウザ (Chrome 151、7 幅、3 ビルド): はみ出し 0、コンソールエラー 0、44 px 未満のタップ領域 0 (以前は 224 ページ)。

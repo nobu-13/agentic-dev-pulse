@@ -64,3 +64,26 @@ None in any measured value. The candidate JA `basis_i18n` text changes content, 
 ## Round 1 status
 
 NOT_EXECUTED in a real browser after the round 1 changes. The round 1 renderer changes (approval wording, count labels, sidebar rows, metadata-only labels, glossary hint, package labels) add text and one sidebar row to article pages. They were checked by rendered HTML tests (`site/tests/round1-review.test.ts`, a real `astro build`), not by Chrome. The measurements above (overflow, tap targets, console errors) describe the state before round 1. The extra sidebar row and longer legend text could change layout at 360 px. This is risk R26.
+
+## Round 2 (after independent review round 2)
+
+Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright from `/projects/sandbox/_pw` (linked into `site/node_modules`), same script, 7 widths (360, 375, 390, 430, 768, 1024, 1440), EN and JA, 42 pages per language and width, 581 page loads per build. Results: `ui/phase11-acceptance/candidate-review-build-r2.json` (candidate review build), `official-build-r2.json` (official data, `ADP_REQUIRE_PUBLISHED=1`, public site URL), `official-data-banner-enabled-dummy-id-r2.json` (banner on, dummy ID `G-TEST123456`, scratch output).
+
+| Check | Candidate | Official | Banner on |
+|---|---|---|---|
+| Page loads | 581 | 581 | 581 |
+| HTTP status wrong | 0 | 0 | 0 |
+| Horizontal overflow | 0 | 0 | 0 |
+| Console errors and page errors | 0 | 0 | 0 |
+| `<html lang>` mismatch | 0 | 0 | 0 |
+| Consent banner present | 0 pages | 0 pages | 581 pages |
+| Banner covers a control in the first viewport | n/a | n/a | 457 pages (unchanged, human decision) |
+| Banner without reserved padding | n/a | n/a | 0 |
+| Tap targets under 44 px (pages / hits) | 0 / 0 | 0 / 0 | 0 / 0 |
+| JA pages with unmarked English prose | 7 | 7 | 7 |
+
+Tap targets: the earlier 224 pages / 230 hits (breadcrumb `Home` link 36 px wide, featured title link 29 px high) are gone after two CSS changes in `site/src/styles/global.css` (`.breadcrumb a` gets `min-width: var(--tap)`, `.featured-title a` is padded to 44 px with negative margin so the layout does not move). The layout checks stayed at 0 overflow.
+
+JA residue: still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/` (7 widths). It is a quote from the source. Not changed.
+
+Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, and a human reading of the screenshots. This round did not save new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.

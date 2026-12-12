@@ -72,3 +72,28 @@ Run after the round 1 changes, branch `feat/phase1.1-content-quality-hardening`.
 | Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed, 120 Japanese basis drafts, 5 AWS class proposals (v2.1.5 withdrawn) |
 
 Changed tests: `site/tests/agentic.test.ts` asserted the old approval sentence on a REVIEW_REQUIRED preview record. It now asserts the pending wording. `tests/adp/test_wp9_candidates.py` still requires unchanged claim text and evidence, with the single allowance of the literal replacements listed in `scripts/_wp9/round1.py`.
+
+## Round 2 (independent review response)
+
+Run after the round 2 changes, same branch and environment (`HOME` and `XDG_CONFIG_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` (committed tree) | 1889 passed, 1 skipped, 789 subtests passed (`pytest-full.log`) |
+| Vitest | `cd site && npx vitest run` | 31 files, 453 tests passed (15 new in `round2-review.test.ts`, which builds the candidate review site twice: without and with a site URL) |
+| Astro check | `cd site && npx astro check` | 89 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_URL=https://nobu-13.github.io ADP_OUT_DIR=<scratch> npm run build` | 83 pages, canonical `https://nobu-13.github.io/`, no robots meta |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py --keep --out <scratch>` | review build ok, 83 pages, noindex, no canonical (never published) |
+| Review build help | `python3 scripts/phase1_1_review_build.py --help` | prints usage, exits 0, builds nothing; `--bogus` exits 2 |
+| Real browser | `phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 2): 0 overflow, 0 console errors, 0 tap target hits |
+| Official data unchanged | `git diff --stat c5490c7 -- data docs/approvals` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed, 120 Japanese basis drafts, 5 AWS class proposals |
+| JA-013 | `tests/adp/test_adp_phase11_range_hash_definition.py`, `range-sha256-definition.md` | 5 tests pass; 544 of 544 LINK range hashes reproduce under the documented definition, 543 also under a plain LF join |
+
+Changed tests (all assertions kept or made stricter except where noted):
+
+- `site/tests/localize.test.ts`: the note translation test now also forbids internal names in EN and JA reader text.
+- `site/tests/agentic.test.ts`: the model line is "Not recorded" (was "UNKNOWN (not recorded)").
+- `site/tests/build.test.ts`: Kiro package status is "Not published yet" (was "Not available").
+- `site/tests/preview.test.ts`: an official-mode build of unpublished synthetic data carries the plain `noindex` meta (was: no robots meta). The preview-deploy meta (`noindex, nofollow, noarchive`) must still be absent there. This adds a restriction; no check was relaxed.
+- `tests/adp/test_wp9_candidates.py`: the "no new facts" test allows the round 2 literal replacements in the English basis as well as the claim text (same mechanism as round 1); review round is `independent-review-round-2`.

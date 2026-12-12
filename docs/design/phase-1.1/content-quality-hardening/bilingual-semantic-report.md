@@ -53,3 +53,14 @@ The independent Japanese reviewer found 120 English basis strings on 27 official
 Fixed in the candidates (machine drafted, not verified): the voice of the drafts (筆者, 私たち, 分析者, AI の become この分析の), internal process words (両エージェント, 統合エージェント, 統合時の解釈), bare line numbers (now "CHANGELOG の"), 下限 for enforcement floor, このカット, and the v2.12.0 summary wording for damaged release files. Fixed in the renderer: "Github Tag", raw enum values, approval wording on REVIEW_REQUIRED pages, privacy text on forms.
 
 Not fixed and why: see `independent-review-response-r1.md` (register unification, Unit naming, undefined English labels, long claims). The Japanese text remains unreviewed by a person.
+
+## Round 2 update (independent Japanese review, second round)
+
+The reviewer found English basis lines only on the official pages (120, already covered by the candidates) and no unmarked English in the candidate build. New in this round:
+
+- Renderer: the methodology note is now plain Japanese (it leaked 入力バンドル and an internal revision name); metadata-only pages say precisely why there is no analysis (タグに固定した CHANGELOG にこのバージョンの節がない); the Kiro package says 未掲載 instead of 利用不可; the Privacy first paragraph no longer contradicts the analytics section; evidence names show the line the link opens; the "Last verified" format matches the home page.
+- Shared content: the glossary gains Claim, Board, Fence, Lead's project, Space and Walking skeleton (machine translated from the verbatim official text, labelled unreviewed), and the Guard Policy translation no longer says ガードがどこまで引くか or 柵.
+- Candidates (machine drafted, not verified): 壊れた to 欠けている、または変更された in the v2.12.0 key point; v2.1.1, v2.1.3, v2.1.7 jargon explained; v2.8.1 separates Copilot and Cursor; v2.11.3 states the collector condition; `intent delete` is labelled RECOMMENDED; 引用された行 becomes 参照された行.
+- Not fixed: register (です・ます vs である) and spacing between Japanese and Latin text (needs a Japanese reader), and terms without an official glossary row. See `independent-review-response-r2.md`.
+
+The Japanese text remains unreviewed by a person.
