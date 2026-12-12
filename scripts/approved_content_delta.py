@@ -8,7 +8,8 @@ Reads only the three registered and enabled AI-DLC sources, through their regist
 and compares them with the 34 bound candidates of approval-manifest.json. Nothing is analyzed, approved or added to data/.
 A failed request is recorded as FETCH_FAILED and the overall result is then FETCH_FAILED, never NO_UPDATES.
 Transport: the GitHub CLI (`gh api`, the sandbox credential). Output: pre-launch-delta.json.
-Usage: python3 scripts/approved_content_delta.py
+Usage: python3 scripts/approved_content_delta.py [--out PATH]
+Default output is the evidence file of the first run; pass --out for a later run so that file is not rewritten.
 """
 import base64
 import datetime
@@ -165,7 +166,8 @@ def main():
         "per_bound_item": sorted(per_item, key=lambda r: vkey(r["version"])),
         "handling": "Nothing was analyzed, approved or added to data/. Any new candidate waits for a human decision.",
     }
-    with open(os.path.join(EVD, "pre-launch-delta.json"), "w", encoding="utf-8") as f:
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(EVD, "pre-launch-delta.json")
+    with open(out, "w", encoding="utf-8") as f:
         f.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     print(result, json.dumps({k: len(doc[k]) for k in ("new_releases_not_in_bound_34", "new_tags_not_in_bound_34", "prereleases", "changes_to_bound_candidates")}),
           json.dumps(changelog))
