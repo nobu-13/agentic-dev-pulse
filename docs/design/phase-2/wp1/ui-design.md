@@ -1,6 +1,6 @@
 # Kiro UI design
 
-Status: DESIGN_ONLY_NOT_APPROVED. WP1 changes no `site/` file. The site is data-driven (REUSE_AS_IS per reuse matrix): it renders whatever packages and updates exist in `data/site-data`.
+Status: DESIGN_ONLY_NOT_APPROVED. WP1 changes no `site/` file. The site shell is data-driven and reused: it renders whatever packages and updates exist in `data/site-data`. The division filter with `unclassified`, the coverage banner and the fact/insight labels are EXTEND work per the reuse matrix.
 
 ## Required UI behavior (INFERENCE, verified later in WP7)
 

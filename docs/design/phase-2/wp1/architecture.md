@@ -9,7 +9,8 @@ Status: DESIGN_ONLY_NOT_APPROVED. Flow reuses Phase 1: collect, inventory, divid
 | Input manifest | Accept non-Git pins; no CHANGELOG.md assumption | EXTEND |
 | Agent A/B prompts | Kiro analysis axes below; `agentic.py` forbids sources containing kiro.dev, so the marker rule is replaced by a per-source permission check | EXTEND |
 | Integration | Title form is data-driven (dual.py:89 fixes "AI-DLC") | EXTEND |
-| Gate, plan, publication contract, UI, run state | unchanged | REUSE_AS_IS |
+| Gate, plan, publication contract, run state | unchanged | REUSE_AS_IS |
+| UI (division filter, coverage banner, fact/insight labels) | site changes in WP7 | EXTEND |
 
 ## Kiro analysis axes (INFERENCE, to be tuned in WP5)
 
