@@ -1,17 +1,17 @@
 # 最終報告: Phase 1.1 コンテンツ品質・本番化強化
 
-作成: FEAT-006 (WP10 から WP13)。独立レビュー第 6 回への対応後に更新した (本文の数値は第 6 回対応後の状態。第 1 回から第 5 回の追記は履歴として残す)。この報告は実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
+作成: FEAT-006 (WP10 から WP13)。コードレビュー v3 (APPROVED) までの状態に更新した。本文と検証結果の数値は HEAD `62ec729` とこのコミットを含む現在のツリーの値で、末尾の独立レビュー第 1 回から第 6 回の追記は、その回の時点の値を履歴として残す。この報告は実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
 
 ## 1. 基本情報
 
 | 項目 | 内容 |
 |---|---|
 | 開始 HEAD | `e2aea21` (main、PR #16 マージ時点) |
-| 最終 HEAD | この報告を含むコミット。第 6 回対応の開始点は `f6ba5b5` (その上に第 6 回レビュー 3 ファイルのコミット `5160377`)。報告自身のハッシュは報告に書けない (コミット後に orchestrator が確認する) |
+| 最終 HEAD | この報告の整合修正を含むコミット (直前は `62ec729`)。報告自身のハッシュは報告に書けない (コミット後に orchestrator が確認する)。第 6 回対応の開始点は `f6ba5b5` (その上に第 6 回レビュー 3 ファイルのコミット `5160377`) |
 | main の状態 | 変更なし。`origin/main` は `e2aea21` のまま。公開データ `data/site-data`、承認レジストリ、過去の証跡は未編集 |
 | Draft PR URL | (プレースホルダ: orchestrator が記入する) |
 | ブランチ | `feat/phase1.1-content-quality-hardening`。push していない |
-| 所要時間 | 最初のコミット 14:21 UTC から FEAT-006 完了 約 16:40 UTC まで約 2 時間 20 分 (コミット時刻からの概算。壁時計の正確な計測ではない) |
+| 所要時間 | 最初のコミット (`6d28276`、2026-12-12 14:21 UTC) から `62ec729` (22:24 UTC) まで約 8 時間 3 分。コードレビュー v3 のレビューファイルは 22:34 UTC に作成されており、そこまで含めると約 8 時間 15 分 (コミット時刻とファイル時刻からの概算で、壁時計の正確な計測ではない。このコミットはその後) |
 | クレジット | 不明 (計測していない) |
 
 ## 2. WP 結果
@@ -22,14 +22,14 @@
 | WP1 分析 (GA4) | 実装済み、人間レビュー待ち。EN-001 は再現せず。Referer 経路の隙間を修正 (Referrer-Policy meta、外部 referrer は origin のみ) |
 | WP2 指摘の統合 | 530 件の ID 表を作成。詳細は報告書が無いため大半が UNVERIFIABLE |
 | WP3 安全性 | 証跡収集のみ。170 行中 167 行が引用済み。意味判断は人間待ち |
-| WP4 AWS 影響分類 / 情報源 | 6 分類を実装。6 件のクラス変更案。`aidlc-release-notes` は有効化せず提案のみ |
+| WP4 AWS 影響分類 / 情報源 | 6 分類を実装。候補のクラス変更案は 5 件 (v2.1.5 の案は第 1 回で取り下げ)。`aidlc-release-notes` は有効化せず提案のみ |
 | WP5 言語残り | 実装済み。英語残り 192 件 (監査の主張は 276 件、計測方法は不明) から、印なしの英語 0 件へ。215 件は `lang="en"` と表示付きの意図した英語 |
-| WP6 用語集 / 承認文言 | 用語 12 件 (公式根拠あり)。reader view、承認状態の文言を実装 |
-| WP7 UI | 16 項目中 10 件を実ブラウザで再現し修正、6 件は再現せず。タップ領域は一部未達 (後述) |
-| WP8 品質ルール | `PHASE11_RULES` を実装。**Publication Gate には接続していない。公開時にこれらのルールで止まる検査は存在しない** (新しい generator contract 世代が必要で、承認済みレコードの判定が変わるため人間判断)。候補に対する報告のみの実行 (`test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking`) と `scripts/phase1_1_findings.py` がある |
+| WP6 用語集 / 承認文言 | 用語集 19 項目のうち 18 件が公式根拠あり (VERIFIED_OFFICIAL)、1 件 (Construction) は UNVERIFIED_DEFINITION で表示しない (第 2 回で 18 件に拡張、第 5 回で Construction を未検証にした)。reader view、承認状態の文言を実装 |
+| WP7 UI | 16 項目中 10 件を実ブラウザで再現し修正、6 件は再現せず。タップ領域 44 px 未満は、最初の実行で 230 件 (224 ページ) あり、第 2 回の CSS 修正で解消した。第 2 回から第 6 回の実ブラウザ受け入れで 0 件 |
+| WP8 品質ルール | `PHASE11_RULES` を実装。**Publication Gate には接続していない。公開時にこれらのルールで止まる検査は存在しない** (新しい generator contract 世代が必要で、承認済みレコードの判定が変わるため人間判断)。候補に対する報告のみの実行 (`test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking`) と `scripts/phase1_1_findings.py` がある。報告のみの結果 (`phase11-report-only-findings.json`) は、候補 34 件に BLOCK 7 件 (`MISSING_LANGUAGE_FIELD`) と REVIEW 1 件 (`AWS_IMPACT_CLASS_MISMATCH`)。承認前に人間が解消または受容する |
 | WP9 候補 | 34 件の候補 (REVIEW_REQUIRED、未登録)。27 件が変更、7 件 (metadata-only) は変更なし |
-| WP10 回帰 | 全て成功 (3 節。第 6 回対応後に再実行)。実ブラウザ受け入れを実行 (第 6 回対応後に再実行) |
-| WP11 独立レビュー | 第 1 回から第 6 回まで独立セッションが実施 (日本語、英語、第 6 回は言語間の比較を含む)。すべて NEEDS_CHANGES。目標 95 は未達。第 6 回の修正後は NOT_EXECUTED |
+| WP10 回帰 | 全て成功。最新: pytest 1949 passed / 1 skipped、Vitest 540、astro check 0 errors、公式ビルド 83 ページ、`git diff --check e2aea21` 問題なし (7 節)。実ブラウザ受け入れ (全ページ) は第 6 回が最後で、第 2 回から第 6 回は 0 件。コードレビュー v2 で検索履歴の実ブラウザ検査 16/16 を追加 |
+| WP11 独立レビュー | 第 1 回から第 6 回まで独立セッションが実施 (日本語、英語、第 6 回は言語間の比較を含む)。すべて NEEDS_CHANGES。目標 95 は未達。第 6 回の修正後は NOT_EXECUTED。別にコードレビュー (差分のコード審査) を 3 回受けた。v1 NEEDS_CHANGES (7 件)、v2 NEEDS_CHANGES (5 件)、v3 **APPROVED** (非ブロックの指摘 4 件)。これはコード審査の判定で、コンテンツのスコア (目標 95) を満たしたという意味ではない (6.3 節)。レビューファイルはリポジトリ外 |
 | WP12 互換性 | Phase 2 (PR #18) は**非互換**。Scheduled Task はコード上の衝突なし、古い記述を 1 件修正 |
 | WP13 最終成果物 | この報告、`remediation-matrix.json`、`artifact-hashes.json`、`state.json` ほか |
 
@@ -70,13 +70,13 @@
 | 根本原因 | 修正 | 状態 |
 |---|---|---|
 | RC-GA4-QUERY | RM-01 Referrer-Policy、外部 referrer は origin のみ | 実装済み、人間レビュー待ち |
-| RC-AWS-BADGE | RM-02 分類 6 種、候補 6 件 | 提案、人間レビュー待ち |
+| RC-AWS-BADGE | RM-02 分類 6 種、候補 5 件 | 提案、人間レビュー待ち |
 | RC-JA-ENGLISH | RM-03 残り検出と英語の明示表示 | 実装済み、未監査 |
 | RC-SAFETY | RM-04 証跡収集、RM-07 ルール (未接続) | 意味判断待ち、未強制 |
 | RC-JARGON / RC-STATUS-LINE | RM-05 用語集と承認文言 | 実装済み、人間レビュー待ち |
 | RC-SOURCE-GAP | RM-08 提案のみ。情報源は有効化せず | 人間判断待ち |
 | RC-JA013-HASH | RM-10 第 2 回で再現 (定義の未記載、内容の誤りではない) | CONFIRMED / FIXED (文書のみ) |
-| UI | RM-06 | 一部修正、タップ領域 230 件が残る |
+| UI | RM-06 | 16 項目中 10 件を修正、6 件は再現せず。タップ領域 230 件は第 2 回で解消 (第 2 回から第 6 回は 0 件) |
 | 全体 | RM-09 候補 34 件 | REVIEW_REQUIRED |
 
 ## 5. 記事の扱い
@@ -124,6 +124,16 @@
 | 第 6 回 候補ビルド (CRITICAL / HIGH / MEDIUM / LOW) | 0 / 0 / 4 / 10 | 0 / 0 / 4 / LOW は 4 から 5 項目 (同上。MEDIUM 4 件のうち 2 件は候補だけの指摘) |
 | 第 6 回の修正後 | NOT_EXECUTED | NOT_EXECUTED |
 
+### 6.3 コードレビュー (差分のコード審査)
+
+| 回 | 判定 | 指摘数 | 内容 |
+|---|---|---|---|
+| v1 | NEEDS_CHANGES | 7 | 新しい BLOCK ルールが未強制、`load.ts` による承認済み要約の書き換え、GA4 拡張計測、検索語のアドレス残り、回帰表の古い値、GO の表現、AWS 区分のヒューリスティック |
+| v2 | NEEDS_CHANGES | 5 | Back/Forward で検索状態が消える、`q` の検査がソース文字列のみ、プライバシー主張が未検証、報告専用テストは失敗できない、版順ソートが別機能 |
+| v3 | APPROVED | 4 (非ブロック) | ブラウザ検査が CI で動かない、Back 復元の検査が弱い、候補に未解消の指摘がある、テストがリポジトリ内に結果を書く |
+
+v1 と v2 の指摘への対応は `code-review-response-v1.md` と `code-review-response-v2.md`。v3 の 4 件はブロックではなく、v3 に対する応答文書は作成していない。レビューファイルは `.agents/tasks/` 配下にありリポジトリには含まれない。コードレビューの APPROVED は、コンテンツ品質の独立レビューの結果 (6.1 節、すべて NEEDS_CHANGES) を変えない。
+
 英語残り: 監査の主張 276 件、スキャン 192 件、印なし 0 件 (スキャンの形に限る)。第 6 回の日本語レビューは、公式ビルドで英語の説明文 120 行、候補ビルドで 0 行を確認した。
 
 ## 7. 検証結果
@@ -133,9 +143,10 @@
 | 安全性 | 証跡収集のみ。条件 (例外、保護への影響) は 11 バージョンで整理。意味判断は未実施。コマンドは推奨していない |
 | 分析通信 | EN-001 非再現。ブラウザ実測 29 チェック成功、否定対照は想定通り失敗。実 Google タグは NOT_EXECUTED |
 | 証跡 | `verify-refs` 660 MATCH、7 NON_GIT。承認チェック PASSED (コミット済みコメント。`--live` は NOT_EXECUTED) |
-| 回帰 | 第 7 回 (コードレビュー) 対応後: pytest 1949 passed, 1 skipped, 789 subtests passed、Vitest 540 (35 ファイル)、astro check 0 errors (94 ファイル)。以下は第 6 回時点の値: pytest 1931 passed / 1 skipped / 789 subtests、Vitest 538 (35 ファイル)、astro check 0 errors (94 ファイル)、公式ビルド 83 ページ、候補ビルド 83 ページ、publish-check PASSED、approval-check PASSED (`--live` は NOT_EXECUTED)、`verify-refs` 660 MATCH / 7 NON_GIT、`git diff --check e2aea21` (基準コミットとの範囲チェック) 問題なし (以前の記載は範囲指定なしの作業ツリー確認のみで、末尾空白と EOF 空行を見逃していた。修正済み)、`git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` は空 (詳細 `regression-results.md`) |
-| 実ブラウザ | headless Chrome 151。公式ビルド、候補ビルド、バナー有効ビルドの 3 回、各 581 ページ読み込み (7 幅、EN/JA、34 記事と共通ページ)。第 6 回対応後: 横スクロール 0、コンソールエラー 0、44 px 未満のタップ領域 0 (最初の版で 230 件、第 2 回で 0 に修正。第 6 回の途中で用語集の見出しの配置が 656 件を出し、同じ実行で検出して修正した)、日本語ページの英語残り 1 文字列 (引用 UI ラベル)。バナー有効時は下端の操作要素を最初のビューで 453 ページで覆う (設計は変更なし。人間の判断) |
-| 独立レビュー | 第 6 回まで実施。第 1 回は `independent-review-ja.md` と `independent-review-en.md`、第 2 回から第 6 回は `-r2.md` から `-r6.md`。言語間の比較は `cross-language-parity.md` (第 6 回、Session C)。すべて NEEDS_CHANGES。第 6 回の修正後のスコアは NOT_EXECUTED |
+| 回帰 | 最新 (コードレビュー v2 対応後、v3 APPROVED 時点): pytest 1949 passed / 1 skipped / 789 subtests passed、Vitest 540 (35 ファイル)、astro check 0 errors (94 ファイル)、公式ビルド 83 ページ、`git diff --check e2aea21` 問題なし。以下は最後に実行した第 6 回時点の値 (コードレビュー対応では再実行していない): 候補ビルド 83 ページ、publish-check PASSED、approval-check PASSED (`--live` は NOT_EXECUTED)、`verify-refs` 660 MATCH / 7 NON_GIT、`git diff --check e2aea21` (基準コミットとの範囲チェック) 問題なし (第 6 回時点。以前の記載は範囲指定なしの作業ツリー確認のみで、末尾空白と EOF 空行を見逃していた。修正済み)、`git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` は空 (詳細 `regression-results.md`) |
+| 実ブラウザ | headless Chrome 151。公式ビルド、候補ビルド、バナー有効ビルドの 3 回、各 581 ページ読み込み (7 幅、EN/JA、34 記事と共通ページ)。最後の全ページ実行は第 6 回対応後: 横スクロール 0、コンソールエラー 0、44 px 未満のタップ領域 0 (最初の版で 230 件、第 2 回で 0 に修正。第 6 回の途中で用語集の見出しの配置が 656 件を出し、同じ実行で検出して修正した)、日本語ページの英語残り 1 文字列 (引用 UI ラベル)。バナー有効時は下端の操作要素を最初のビューで 453 ページで覆う (設計は変更なし。人間の判断)。コードレビュー v2 対応で `search-history.playwright.mjs` を追加し、検索履歴 (Back/Forward) の検査は 16/16 合格、旧コードでの否定対照は 3 項目が失敗。すべての取得リクエストに合成検索語なし (外部リクエスト 2 件の狭い標本)。ストリップとタグ要求の順序は 1 回の実測で 1.1 ms (保証ではない)。このスクリプトは CI では動かない |
+| 報告のみの品質検査 | 候補 34 件に BLOCK 7 件 (`MISSING_LANGUAGE_FIELD`) と REVIEW 1 件 (`AWS_IMPACT_CLASS_MISMATCH`)。強制ではなく、Gate は未変更 |
+| 独立レビュー | 第 6 回まで実施。第 1 回は `independent-review-ja.md` と `independent-review-en.md`、第 2 回から第 6 回は `-r2.md` から `-r6.md`。言語間の比較は `cross-language-parity.md` (第 6 回、Session C)。すべて NEEDS_CHANGES。第 6 回の修正後のスコアは NOT_EXECUTED。コードレビューは v1 NEEDS_CHANGES、v2 NEEDS_CHANGES、v3 APPROVED (6.3 節) |
 
 ## 8. 影響
 
@@ -148,13 +159,13 @@
 
 ## 10. 残リスク
 
-`remaining-risks.md` の R1 から R45。主なもの: 報告書が無く 527 件が UNVERIFIABLE、修正後スコア未測定 (目標 95 は未達)、公開ビルドの指摘は候補の承認までそのまま残る (R45)、PR #18 非互換、同意バナーの扱い、`PHASE11_RULES` 未接続、機械下書きの日本語と候補テキストが未レビュー、レンダラー変更 (キーポイントの選び方を含む) は公開ページも変える (R6、R41)。タップ領域 230 件は第 2 回で解消済み。
+`remaining-risks.md` の R1 から R48 (R46 から R48 はコードレビュー対応で追加)。主なもの: 報告書が無く 527 件が UNVERIFIABLE、修正後スコア未測定 (目標 95 は未達)、公開ビルドの指摘は候補の承認までそのまま残る (R45)、PR #18 非互換、同意バナーの扱い、`PHASE11_RULES` 未接続、機械下書きの日本語と候補テキストが未レビュー、レンダラー変更 (キーポイントの選び方を含む) は公開ページも変える (R6、R41)。タップ領域 230 件は第 2 回で解消済み。
 
 ## 11. 人間の判断が必要な事項
 
 1. 同意バナーを外すか (検証できなければ維持)
 2. 日本語機械下書き 120 件のレビュー
-3. AWS 影響クラス 6 件のレビュー
+3. AWS 影響クラス 5 件のレビュー (候補の案。ヒューリスティックによる提案で R48)
 4. `PHASE11_RULES` を Gate に接続するか (新しい generator contract 世代の生成が必要)
 5. テンプレート変更 (WP5 から WP7) の承認
 6. `aidlc-release-notes` 情報源の有効化
@@ -164,16 +175,19 @@
 10. 第 6 回のレンダラー変更の承認 (キーポイント、リード、用語カードの選び方を英語基準・言語共通にし、行動ラベルの順に並べる。用語集の見出しを公式名にし、引用の途中切れに `[...]` を付ける。公開ページも変わる)
 11. 第 6 回の候補テキスト (14 記事。v2.11.5 の助言を INFERENCE にした 3 件を含む) と用語集の日本語の読み
 12. 日本語の文体 (です・ます / である) の統一と、CHANGELOG が定義せず公式用語集にもない語 (Record dir、Engine、swarm など) の扱い
+13. 候補に残る報告のみの指摘 (BLOCK 7 件 `MISSING_LANGUAGE_FIELD`、REVIEW 1 件 `AWS_IMPACT_CLASS_MISMATCH`) の解消または受容。承認前に必要
+14. GA4 拡張計測 (サイト内検索など) の設定確認。ID を有効にする前に GA 管理者が確認する
+15. 版順ソート (`version`、`version-asc`) と、メタデータのみのページの説明文を、テンプレート変更の承認に含めること
 
 ## 12. 自己採点と判定
 
-自己採点: 70 / 100 (変更なし。実装と回帰の完了度は高い。530 件の大半が未検証で、PR #18 と非互換で、独立レビューは 6 回とも NEEDS_CHANGES、目標 95 に届いていないため減点)。独立セッションの最新の候補スコアは日本語 74、英語 83 で、公開ビルドは日本語 39、英語 73。第 6 回の修正後のスコアは NOT_EXECUTED。
+自己採点: 70 / 100 (変更なし。実装と回帰の完了度は高い。530 件の大半が未検証で、PR #18 と非互換で、コンテンツの独立レビューは 6 回とも NEEDS_CHANGES、目標 95 に届いていないため減点。コードレビュー v3 の APPROVED は点数に反映していない)。独立セッションの最新の候補スコアは日本語 74、英語 83 で、公開ビルドは日本語 39、英語 73。第 6 回の修正後のスコアは NOT_EXECUTED。
 
 判定: **GO (人間による候補承認手続きを「開始してよい」という意味に限る。品質合格の判定ではない)**。独立レビューの判定は第 6 回まで NEEDS_CHANGES のままで、**スコア目標 95 は日本語・英語とも達成していない (達成とは主張しない)**。公開、マージ、本番反映の GO ではない。HUMAN_APPROVED は設定していない。条件: 上の 11 節の項目 8 を、PR #18 のマージ前に解決すること。公開ビルドは人間の承認なしには変えられない。
 
 ## 13. 成果物の整合
 
-`artifact-hashes.json` は `python3 scripts/phase1_1_artifact_hashes.py write` で再生成し、`check` で検証する。最終編集後に再生成すること (第 6 回対応の最後に再生成した。このファイル自身は含まない)。`remediation-matrix.json` は RM-22 まで、`state.json` は第 6 回の記録とスコア履歴を含む。
+`artifact-hashes.json` は `python3 scripts/phase1_1_artifact_hashes.py write` で再生成し、`check` で検証する。最終編集後に再生成すること (第 6 回対応の最後に再生成した。このファイル自身は含まない)。`remediation-matrix.json` は RM-22 まで (コードレビューの項目は含まない)、`state.json` は第 6 回までの記録とスコア履歴、コードレビュー v1 から v3 の記録を含む。
 
 ## 独立レビュー第 1 回への対応 (追記)
 
@@ -236,10 +250,14 @@
 - 修正しない項目: 日本語の文体の統一、CHANGELOG が定義せず公式用語集にもない語の定義、引用された一部の語句の言い換え。理由は応答文書に記載した。公開ビルドだけにある指摘 (日本語版 O-1 から O-6、英語版 1、2、7、8、9) は、候補では修正済みで、公開ページは承認まで変わらない (R45)。
 - 検証: pytest 1931 passed / 1 skipped、Vitest 538、astro check 0 errors、公式ビルド 83 ページ。実ブラウザ (Chrome 151、7 幅、3 ビルド): はみ出し 0、コンソールエラー 0、44 px 未満のタップ領域 0。途中で、用語集の見出し脇に注記を置いたため「公式の出典」リンクが 12 px 幅に潰れる不具合 (656 件) を実ブラウザで見つけ、注記を定義の下に移して修正した。
 
-## 第 7 回 (コードレビュー) 対応
+## コードレビュー v1 対応 (state.json では `code_review_round_7`)
 
 詳細は `code-review-response-v1.md`。要点: (1) `PHASE11_RULES` は Gate に未接続のまま、文書で明示。(2) `load.ts` による承認済み要約の書き換えを撤回。メタデータのみの説明文は詳細ページのテンプレート注記として残し、人間レビューパッケージで承認対象に挙げた。(3)(4) 分析 ID がある場合は検索語をアドレスバーに書かない。GA4 の拡張計測の設定は人間の GA 管理者の事前確認事項のまま。(5) 回帰表を更新。(6) GO の範囲を限定。(7) ヒューリスティックの否定テストを追加し、候補の AWS 区分は提案と明記。
 
-## 第 7 回 v2 (コードレビュー再レビュー) 対応
+## コードレビュー v2 対応 (state.json では `code_review_v2`)
 
 詳細は `code-review-response-v2.md`。要点: (1) 分析 ID がある場合、検索語を `history.state` に保持し Back/Forward で復元 (アドレスには出さない)。(2) 実ブラウザ (Chrome 151, Playwright) の検証 `search-history.playwright.mjs` を追加。16 項目すべて合格、旧コードでは 3 項目が失敗 (ネガティブコントロール)。(3) 取得した全リクエストに合成検索語なし。ストリップとタグ要求の順序は 1 回の実測で約 1 ms 先行。保証ではないため、プライバシー報告の文言を実測に合わせて修正。(4) 報告専用テストはマニフェストから件数を導き、結果を `phase11-report-only-findings.json` に書く。強制ではない (候補 34 件中 BLOCK 7、REVIEW 1 を記録)。(5) バージョン順の並べ替えは WP7 の要件に基づく。
+
+## コードレビュー v3 (APPROVED)
+
+v2 の 5 件は解消または妥当な根拠つきで許容と判断された。`search-history.playwright.mjs` をレビュー側で実行し 16/16 合格。`git diff e2aea21...HEAD` は `data/`、`.github/`、Gate、approval-check、過去の証跡の既存ファイルに触れていない。判定 **APPROVED**。非ブロックの指摘 4 件: (1) ブラウザ検査は Vitest と CI で動かない、(2) Back 復元の検査で合成語が 0 件に一致するため 0 と 0 の比較になる (検索ボックスの検査が主)、(3) 候補に BLOCK 7 件 (`MISSING_LANGUAGE_FIELD`) と REVIEW 1 件 (`AWS_IMPACT_CLASS_MISMATCH`) が残る (`phase11-report-only-findings.json`)、(4) 報告専用テストが pytest のたびにリポジトリ内のファイルを書き換える (出力は決定的で、ツリーはクリーンのまま)。この 4 件はこのコミットでは修正していない。
