@@ -8,8 +8,8 @@ temporary tree. It returns a `Result` with `violations` (list of (code, detail),
 
 Strict mode (WP2b.1). `strict=None` resolves through `strict_required()`: it is on when GITHUB_ACTIONS=true, CI=true or
 ADP_EVIDENCE_STRICT=1, and no variable turns it off. In strict mode every condition that prevents a complete check (git missing or
-disabled, HEAD missing, shallow repository, required base ref missing, no merge base, baseline commit of the extended manifest missing,
-extended manifest missing) is a violation with a STRICT_* or PHASE1_EXT_MISSING code. Outside strict mode the same conditions are warnings
+disabled, HEAD missing, shallow repository, required base ref missing, no merge base, extended manifest missing) is a violation with a
+STRICT_* or PHASE1_EXT_MISSING code. With a merge base, both manifests together must equal its phase-0/1 tree (PHASE1_COVERAGE_MISMATCH). Outside strict mode the same conditions are warnings
 and `Result.mode` is "LIMITED"; such a result never meets the CI acceptance (`Result.ci_acceptable`). Conditions that are defects rather
 than a missing environment (a failing git command, an invalid ledger anywhere in the history or at the base, an invalid manifest, a file
 system read error) are violations in both modes.
@@ -116,9 +116,22 @@ class Result:
 # ---------------------------------------------------------------- git helpers
 
 def _env():
-    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                        "GIT_REPLACE_REF_BASE", "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES")}
     env["GIT_OPTIONAL_LOCKS"] = "0"
+    # the real history only: no replace refs, no grafts file, no lazy fetch of missing objects (no network)
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    env["GIT_GRAFT_FILE"] = os.devnull
+    env["GIT_NO_LAZY_FETCH"] = "1"
     return env
+
+
+def full_ref(ref):
+    """Fully qualified ref name, so a tag or a local branch named "origin/main" cannot shadow the remote tracking ref."""
+    if ref.startswith("refs/"):
+        return ref
+    return "refs/remotes/" + ref if "/" in ref else "refs/heads/" + ref
 
 
 def _git(root, *args):
@@ -147,27 +160,37 @@ def _git_usable(root):
     return os.path.realpath(top) == os.path.realpath(str(root))
 
 
-def _blob_at(root, rev, path):
-    p = _git(root, "cat-file", "blob", "%s:%s" % (rev, path))
-    return p.stdout if _git_ok(p) else None
-
-
 def _ledger_blob_ids(root, commits):
-    """Map each commit to the blob id of the ledger in that commit (None when absent). Returns None when git fails."""
+    """Map each commit to the blob id of the ledger in that commit (None when the path is absent).
+
+    Returns (mapping, None) or (None, reason). `cat-file --batch-check` prints "missing" both for an absent path and for a missing object,
+    so every "missing" answer is resolved with `ls-tree`, which fails when a commit or tree object is missing and lists the entry when
+    only the blob is missing. A missing object is never read as "no ledger".
+    """
     if not commits:
-        return {}
+        return {}, None
     data = "".join("%s:%s\n" % (c, LEDGER_PATH) for c in commits).encode()
     p = _git_input(root, data, "cat-file", "--batch-check=%(objectname) %(objecttype)")
     if not _git_ok(p):
-        return None
+        return None, "cat-file --batch-check"
     lines = p.stdout.decode("utf-8", "replace").splitlines()
     if len(lines) != len(commits):
-        return None
+        return None, "cat-file --batch-check"
     out = {}
     for c, line in zip(commits, lines):
         parts = line.split()
-        out[c] = parts[0] if len(parts) == 2 and parts[1] == "blob" and SHA_RE.fullmatch(parts[0]) else None
-    return out
+        if len(parts) == 2 and parts[1] == "blob" and SHA_RE.fullmatch(parts[0]):
+            out[c] = parts[0]
+            continue
+        if len(parts) == 2 and parts[1] != "missing":
+            return None, "ledger path in %s is a %s, not a blob" % (c[:12], parts[1])
+        lt = _git(root, "ls-tree", "-z", c, "--", LEDGER_PATH)
+        if not _git_ok(lt):
+            return None, "ls-tree %s (missing commit or tree object)" % c[:12]
+        if lt.stdout.strip(b"\0").strip():
+            return None, "ledger blob of %s is missing from the object store" % c[:12]
+        out[c] = None
+    return out, None
 
 
 def _read(full, rel, res):
@@ -367,7 +390,7 @@ def _compare(old, new, label, res, removed_code="LEDGER_ENTRY_REMOVED"):
             res.add("LEDGER_ENTRY_CHANGED", "%s (%s)" % (p, label))
 
 
-def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
+def _history_checks(root, ledger_state, entries, base_refs, covered, res):
     """Ledger rules that need git: HEAD, merge base and base tip comparisons, the whole commit graph, the phase-0/1 diff.
 
     Guaranteed here: no ledger entry is removed or changed on any parent to child edge of the graph reachable from HEAD and the base
@@ -404,9 +427,9 @@ def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
         return cache[blob_id]
 
     # (1) HEAD
-    ids = _ledger_blob_ids(root, [head_sha])
+    ids, why = _ledger_blob_ids(root, [head_sha])
     if ids is None:
-        res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+        res.add("GIT_COMMAND_FAILED", why)
         return
     if ids[head_sha] is not None:
         if ledger_state != "ok":
@@ -416,16 +439,20 @@ def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
             _compare(old, work, "HEAD", res)
 
     # (2) base ref: the merge base and, directly, the base tip. Strict mode trusts only the first ref (the remote tracking ref).
+    # Refs are resolved by their full name: a tag or branch called "origin/main" would otherwise shadow refs/remotes/origin/main.
     refs = tuple(base_refs)[:1] if res.strict else tuple(base_refs)
     base_tip = base_name = None
     for ref in refs:
-        p = _git(root, "rev-parse", "--verify", "-q", ref + "^{commit}")
+        p = _git(root, "rev-parse", "--verify", "-q", full_ref(ref) + "^{commit}")
         if _git_ok(p) and p.stdout.strip():
             base_tip, base_name = p.stdout.decode().strip(), ref
             break
     if base_tip is None:
         res.incomplete("STRICT_BASE_REF_MISSING", "base ref not available", "none of %s resolves to a commit" % (list(refs),))
-    else:
+    elif refs and base_name != refs[0]:
+        # non-strict only (strict mode has a single ref): a fallback ref is not the trusted base, so the result is LIMITED
+        res.incomplete("STRICT_BASE_REF_MISSING", "required base ref %s not available, compared with %s instead" % (refs[0], base_name))
+    if base_tip is not None:
         merge_base = None
         mb = _git(root, "merge-base", "HEAD", base_tip)
         if _git_ok(mb) and mb.stdout.strip():
@@ -435,9 +462,9 @@ def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
         else:
             res.add("GIT_COMMAND_FAILED", "merge-base")
         want = [c for c in (merge_base, base_tip) if c]
-        bids = _ledger_blob_ids(root, want)
+        bids, why = _ledger_blob_ids(root, want)
         if bids is None:
-            res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+            res.add("GIT_COMMAND_FAILED", why)
         else:
             if merge_base and bids[merge_base] is not None:
                 old = load(bids[merge_base], "base ref")
@@ -456,13 +483,23 @@ def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
                 for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
                     res.add("FROZEN_CHANGED_VS_BASE", line)
 
-    # (3) the baseline commit of the extended manifest must be in this clone (the coverage cross-check needs it)
-    if ext_baseline is not None:
-        ok = isinstance(ext_baseline, str) and SHA_RE.fullmatch(ext_baseline) and \
-            _git_ok(_git(root, "cat-file", "-e", ext_baseline + "^{commit}"))
-        if not ok:
-            res.incomplete("STRICT_HISTORY_INCOMPLETE", "baseline commit of the phase-1 extended manifest is not in this clone",
-                           "extended manifest baseline %r is not available" % (ext_baseline,))
+    # (3) coverage: both manifests together must equal the phase-0/1 tree of the merge base (paths and blobs). This needs only the merge
+    # base, not the baseline commit named in the extended manifest, so a squash merge that drops that commit does not break the check.
+    if base_tip is not None and merge_base:
+        lt = _git(root, "ls-tree", "-r", "-z", merge_base, "--", *[r.rstrip("/") for r in FROZEN_ROOTS])
+        if not _git_ok(lt):
+            res.add("GIT_COMMAND_FAILED", "ls-tree")
+        else:
+            tree = {}
+            for rec in lt.stdout.decode("utf-8", "surrogateescape").split("\0"):
+                if rec:
+                    meta, _, path = rec.partition("\t")
+                    tree[path] = meta.split(" ")[2] if len(meta.split(" ")) == 3 else ""
+            for p in sorted(set(tree) ^ set(covered)):
+                res.add("PHASE1_COVERAGE_MISMATCH", "%s %s" % ("not in the manifests:" if p in tree else "not at the merge base:", p))
+            for p in sorted(set(tree) & set(covered)):
+                if tree[p] != covered[p]:
+                    res.add("PHASE1_COVERAGE_MISMATCH", "blob differs from the merge base: %s" % p)
 
     # (4) the whole commit graph reachable from HEAD and the base tip: every parent to child edge, every ledger version
     revs = _git(root, "rev-list", "--parents", "HEAD", *([base_tip] if base_tip else []))
@@ -471,9 +508,9 @@ def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
         return
     graph = [line.split() for line in revs.stdout.decode().splitlines() if line.strip()]
     commits = sorted({c for g in graph for c in g})
-    gids = _ledger_blob_ids(root, commits)
+    gids, why = _ledger_blob_ids(root, commits)
     if gids is None:
-        res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+        res.add("GIT_COMMAND_FAILED", why)
         return
     first_owner = {}
     for c in commits:
@@ -511,7 +548,7 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
     manifest = {p: s for p, s in manifest.items() if isinstance(p, str)} if isinstance(manifest, dict) else {}
     walked = _walk(root, res)
     manifest_paths = set(manifest)
-    extended, ext_baseline = {}, None
+    extended = {}
     ext_file = os.path.join(str(root), *EXTENDED_MANIFEST_PATH.split("/"))
     try:
         est = os.lstat(ext_file)
@@ -532,9 +569,6 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
                 for pr in probs:
                     res.add("PHASE1_EXT_INVALID", pr)
                 extended = ext or {}
-                if ext is not None:
-                    # an absent or empty baseline must not skip the check: "" is checked and fails like any other bad value
-                    ext_baseline = json.loads(raw.decode("utf-8")).get("baseline_commit") or ""
     for path, blob in extended.items():
         if path in manifest:
             continue
@@ -692,5 +726,6 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
     else:
         for code, detail in pv:
             res.add(code, detail)
-    _history_checks(root, ledger_state, entries if ledger_state == "ok" else None, base_refs, ext_baseline, res)
+    covered = {**extended, **manifest}
+    _history_checks(root, ledger_state, entries if ledger_state == "ok" else None, base_refs, covered, res)
     return res

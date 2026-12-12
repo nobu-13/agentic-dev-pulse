@@ -48,7 +48,7 @@ def write_ext(repo, listed, baseline):
     put(repo, EXT, json.dumps(data, indent=1, sort_keys=True) + "\n")
 
 
-def make_strict(tmp_path):
+def make_strict(tmp_path, baseline=None):
     """Full-history synthetic repo that passes strict mode: phase-0/1 baseline, extended manifest, phase-2 evidence, origin/main at HEAD."""
     repo = tmp_path / "repo"
     repo.mkdir(parents=True)
@@ -59,7 +59,7 @@ def make_strict(tmp_path):
     put(repo, P1B, '{"c": 3}\n')
     put(repo, P0, "zero\n")
     commit_all(repo, "phase-1 baseline")
-    baseline = head(repo)
+    baseline = head(repo) if baseline is None else baseline
     manifest = {r: blob(repo, r) for r in (P1, P1_OTHER, P0)}
     write_ext(repo, {P1B: blob(repo, P1B)}, baseline)
     put(repo, E, '{"e": 1}\n')
@@ -142,15 +142,32 @@ def test_S07_no_merge_base_is_a_violation(tmp_path):
     assert ("STRICT_HISTORY_INCOMPLETE", "no merge base between HEAD and origin/main") in res.violations
 
 
-@pytest.mark.parametrize("baseline", ["0" * 40, "x" * 40, None, 7])
-def test_S08_baseline_commit_of_the_extended_manifest_missing(tmp_path, baseline):
+@pytest.mark.parametrize("strict", [True, False])
+def test_S08_manifests_must_cover_the_phase01_tree_of_the_merge_base(tmp_path, strict):
+    """Review v1 finding 5: coverage is checked against the merge base, so it needs no branch-only baseline commit."""
     repo, manifest = make_strict(tmp_path)
-    write_ext(repo, {P1B: blob(repo, P1B)}, baseline)
-    cur = ledger_entries(repo)
-    cur[EXT] = blob(repo, EXT)
-    write_ledger(repo, cur)
-    res = scheck(repo, manifest)
-    assert "STRICT_HISTORY_INCOMPLETE" in codes(res), res.violations
+    # (a) a frozen file of the base that neither manifest lists, deleted from the working tree: no walk or manifest check sees it
+    hidden = "docs/evidence/phase-1/technical-evidence-audit/hidden.json"
+    put(repo, hidden, "{}\n")
+    commit_all(repo, "base has an unlisted frozen file")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    git(repo, "checkout", "-q", "-b", "drop")
+    git(repo, "rm", "-q", hidden)
+    commit_all(repo, "drop it")
+    res = scheck(repo, manifest, strict=strict)
+    assert ("PHASE1_COVERAGE_MISMATCH", "not in the manifests: " + hidden) in res.violations
+    # (b) a manifest path that the merge base does not have
+    res = scheck(repo, {**manifest, "docs/evidence/phase-0/ghost.txt": "a" * 40}, strict=strict)
+    assert ("PHASE1_COVERAGE_MISMATCH", "not at the merge base: docs/evidence/phase-0/ghost.txt") in res.violations
+    # (c) a manifest blob that differs from the merge base
+    res = scheck(repo, {**manifest, P0: "b" * 40}, strict=strict)
+    assert ("PHASE1_COVERAGE_MISMATCH", "blob differs from the merge base: " + P0) in res.violations
+
+
+def test_S08_baseline_commit_is_not_required(tmp_path):
+    """A squash merge drops the branch-only baseline commit; the check must not depend on it (make_strict asserts ci_acceptable)."""
+    repo, manifest = make_strict(tmp_path, baseline="0" * 40)
+    assert git(repo, "cat-file", "-e", "0" * 40, check=False).returncode != 0
 
 
 @pytest.mark.parametrize("bad", ["not json", '{"schema": "adp-evidence-ledger/v1", "entries": {}, "x": 1}',
@@ -470,6 +487,102 @@ def test_S31_ledger_missing_while_the_base_has_one(tmp_path):
     os.remove(repo / E)
     res = scheck(repo, manifest)
     assert {"LEDGER_BASE_ENTRY_MISSING", "LEDGER_MISSING", "LEDGER_ENTRY_REMOVED"} <= codes(res)
+
+
+def _stale_branch(tmp_path):
+    """Branch behind origin/main, which added an entry after the branch point (see S29)."""
+    repo, manifest = make_strict(tmp_path)
+    git(repo, "checkout", "-q", "-b", "stale")
+    git(repo, "checkout", "-q", "main")
+    add_phase2(repo, "docs/evidence/phase-2/wp3/base.json", "b\n")
+    commit_all(repo, "base evidence")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    git(repo, "checkout", "-q", "stale")
+    return repo, manifest
+
+
+@pytest.mark.parametrize("shadow", ["tag", "branch"])
+def test_S34_a_tag_or_branch_named_origin_main_does_not_replace_the_base(tmp_path, shadow):
+    """Review v1 finding 1: git resolves the short name origin/main to refs/tags/origin/main or refs/heads/origin/main first."""
+    repo, manifest = _stale_branch(tmp_path)
+    if shadow == "tag":
+        git(repo, "tag", "origin/main", "HEAD")
+    else:
+        git(repo, "branch", "origin/main", "HEAD")
+    assert git(repo, "rev-parse", "origin/main", check=False).stdout.strip() == head(repo) or shadow == "branch"
+    assert G.full_ref("origin/main") == "refs/remotes/origin/main" and G.full_ref("main") == "refs/heads/main"
+    res = scheck(repo, manifest)
+    assert "LEDGER_BASE_ENTRY_MISSING" in codes(res) and not res.ci_acceptable, res.violations
+
+
+@pytest.mark.parametrize("how", ["replace", "grafts"])
+def test_S35_replace_refs_and_grafts_do_not_hide_history(tmp_path, how):
+    """Review v1 finding 2: a graft can hide a tamper-and-restore commit from the graph walk."""
+    repo, manifest = make_strict(tmp_path)
+    base = head(repo)
+    orig = (repo / E).read_bytes()
+    put(repo, E, '{"e": "tampered"}\n')
+    cur = ledger_entries(repo)
+    cur[E] = blob(repo, E)
+    write_ledger(repo, cur)
+    commit_all(repo, "tamper")
+    (repo / E).write_bytes(orig)
+    cur[E] = blob(repo, E)
+    write_ledger(repo, cur)
+    commit_all(repo, "restore")
+    restore = head(repo)
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    if how == "replace":
+        git(repo, "replace", "--graft", restore, base)
+    else:
+        (repo / ".git" / "info").mkdir(exist_ok=True)
+        (repo / ".git" / "info" / "grafts").write_text("%s %s\n" % (restore, base))
+    assert base in git(repo, "rev-list", "--parents", "-n1", "HEAD").stdout  # plain git now skips the tamper commit
+    res = scheck(repo, manifest)
+    assert "LEDGER_ENTRY_CHANGED" in codes(res), res.violations
+
+
+def test_S36_missing_ledger_object_is_not_read_as_no_ledger(tmp_path):
+    """Review v1 finding 3: cat-file --batch-check says "missing" for an absent path and for a missing object alike."""
+    repo, manifest = make_strict(tmp_path)
+    old_ledger = git(repo, "rev-parse", "HEAD:" + LEDGER).stdout.strip()
+    add_phase2(repo, "docs/evidence/phase-2/wp3/n.json", "n\n")
+    commit_all(repo, "grow ledger")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    assert scheck(repo, manifest).violations == []
+    loose = repo / ".git" / "objects" / old_ledger[:2] / old_ledger[2:]
+    assert loose.is_file()
+    os.chmod(loose, 0o644)
+    loose.unlink()
+    res = scheck(repo, manifest)
+    assert any(c == "GIT_COMMAND_FAILED" and "missing from the object store" in d for c, d in res.violations), res.violations
+
+
+def test_S37_nothing_in_the_test_run_can_switch_strict_mode_off():
+    """Review v1 finding 4: strict mode reads os.environ inside pytest. No conftest.py may exist on the test paths or the repository
+    root, and no Python file may change GITHUB_ACTIONS, CI or ADP_EVIDENCE_STRICT except through monkeypatch in this file."""
+    for d in [ROOT] + [ROOT / p for p in ("tests", "tests/adp", "scripts", "scripts/poc-04d", "scripts/poc-04d/tests", "src")]:
+        assert not (d / "conftest.py").exists(), d
+    assert not list(ROOT.glob("tests/**/conftest.py")) and not list(ROOT.glob("scripts/**/conftest.py"))
+    mutate = re.compile(r"environ\.(clear|pop|update|setdefault)\(|del\s+os\.environ|os\.(putenv|unsetenv)\(|environ\[[^]]+\]\s*=|"
+                        r"patch\.dict\([^)]*environ")
+    keys = re.compile(r"GITHUB_ACTIONS|ADP_EVIDENCE_STRICT|STRICT_ENV|[\"']CI[\"']")
+    me = Path(__file__).resolve()
+    for f in sorted(list(ROOT.glob("src/**/*.py")) + list(ROOT.glob("tests/**/*.py")) + list(ROOT.glob("scripts/**/*.py"))):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        assert not mutate.search(text), "%s mutates os.environ directly" % f
+        if f.resolve() != me:
+            for line in text.splitlines():
+                if keys.search(line) and re.search(r"(setenv|delenv)\(", line):
+                    raise AssertionError("%s changes a strict-mode variable: %s" % (f, line.strip()))
+
+
+def test_S38_non_strict_fallback_to_a_second_ref_is_limited(tmp_path):
+    repo, manifest = make_strict(tmp_path)
+    git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+    res = scheck(repo, manifest, strict=False)
+    assert res.violations == [] and res.mode == "LIMITED" and not res.ci_acceptable
+    assert "required base ref origin/main not available, compared with main instead" in res.warnings
 
 
 def test_S33_limit_rewritten_history_needs_the_frozen_pin(tmp_path):
