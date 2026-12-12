@@ -234,6 +234,10 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         index = _load(os.path.join(site, "index.json"))
     except (OSError, ValueError):
         return errs + [("INDEX_UNREADABLE", "data/site-data/index.json")]
+    # Index-level claims the site renders (About page): never widened without a code change.
+    if index.get("whole_product_coverage") is not False or index.get("unofficial") is not True:
+        bad("INDEX_CLAIM", "index whole_product_coverage must be false and unofficial true")
+    now = datetime.now(timezone.utc)
     for it in index.get("items", []):
         uid = it.get("update_id")
         m = it.get("human_review") or {}
@@ -262,6 +266,16 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         ap = rec.get("approval") or {}
         if (ap.get("approved_by"), ap.get("approved_at"), ap.get("approval_ref")) != (e["approver_login"], e["approved_at"], e["approval_ref"]):
             bad("APPROVAL_IDENTITY_MISMATCH", "%s: record.approval differs from the registered approval" % uid)
+        # Metadata-only "last verified" is an input of the site rebuild, not a record field: it must be a real UTC timestamp and
+        # not in the future (an arbitrary past value remains possible; stated limit).
+        if mo:
+            lv = it.get("last_verified_at")
+            try:
+                ok = datetime.strptime(lv, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) <= now
+            except (TypeError, ValueError):
+                ok = False
+            if not ok:
+                bad("LAST_VERIFIED_INVALID", "%s: last_verified_at must be a UTC timestamp not in the future" % uid)
         # Everything a reader sees must come from the approved record: the index item and the detail labels must equal what the
         # exporter builds from it (Metadata-only items are already compared this way by publish-check, MO_*_DIFFERS_FROM_RECORD).
         if not mo:

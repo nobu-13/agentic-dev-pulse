@@ -326,8 +326,8 @@ def synth(tmp_path):
         for it in man["items"]:
             r, m = _approve(json.loads((repo / it["record_path"]).read_text()), ref, "owner", at)
             (site / "updates" / (it["update_id"] + ".json")).write_text(json.dumps({"metadata_only_record": r, "human_review": m}), encoding="utf-8")
-            index_items.append({"update_id": it["update_id"], "human_review": m})
-    (site / "index.json").write_text(json.dumps({"items": index_items}), encoding="utf-8")
+            index_items.append({"update_id": it["update_id"], "human_review": m, "last_verified_at": "2026-01-01T00:00:00Z"})
+    (site / "index.json").write_text(json.dumps({"whole_product_coverage": False, "unofficial": True, "items": index_items}), encoding="utf-8")
     (repo / "approvals" / "registry.json").write_text(json.dumps({"schema": AC.SCHEMA, "approvals": entries}), encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "registration")
@@ -349,7 +349,7 @@ def test_synthetic_unapproved_addition_is_refused(synth):
     r, m = _approve(_rec("z-1", "never approved"), "https://github.com/o/r/pull/1#issuecomment-1", "owner", "2030-01-01T00:00:00Z")
     write_json(os.path.join(site, "updates", "z-1.json"), {"metadata_only_record": r, "human_review": m})
     idx = rj(os.path.join(site, "index.json"))
-    idx["items"].append({"update_id": "z-1", "human_review": m})
+    idx["items"].append({"update_id": "z-1", "human_review": m, "last_verified_at": "2026-01-01T00:00:00Z"})
     write_json(os.path.join(site, "index.json"), idx)
     assert "NOT_IN_APPROVAL_MANIFEST" in codes(_synth_check(synth))
 
@@ -377,3 +377,75 @@ def test_synthetic_shallow_clone_without_origin_fails_closed(synth):
     _git(synth["tmp"], "clone", "-q", "--depth", "1", "file://" + synth["repo"], clone)
     _git(clone, "remote", "remove", "origin")
     assert "APPROVAL_TARGET_UNAVAILABLE" in codes(_synth_check(synth, root=clone))
+
+
+# second re-review: Metadata-only "last verified", index claims, and a synthetic analyzed future approval
+def _first_mo(data):
+    idx = rj(os.path.join(data, "site-data", "index.json"))
+    return next(i["update_id"] for i in idx["items"] if i.get("record_kind") == "METADATA_ONLY")
+
+
+@pytest.mark.parametrize("value", ["2099-12-31T00:00:00Z", "yesterday", None])
+def test_metadata_only_last_verified_must_be_a_past_timestamp(data, value):
+    uid = _first_mo(data)
+    site = os.path.join(data, "site-data")
+    ip = os.path.join(site, "index.json")
+    idx = rj(ip)
+    next(i for i in idx["items"] if i["update_id"] == uid)["last_verified_at"] = value
+    write_json(ip, idx)
+    p = os.path.join(site, "updates", uid + ".json")
+    d = rj(p)
+    d["record"]["retrieved_at"] = value
+    write_json(p, d)
+    assert "LAST_VERIFIED_INVALID" in codes(AC.check(data))
+
+
+@pytest.mark.parametrize("field,value", [("whole_product_coverage", True), ("unofficial", False)])
+def test_index_claims_are_pinned(data, field, value):
+    ip = os.path.join(data, "site-data", "index.json")
+    idx = rj(ip)
+    idx[field] = value
+    write_json(ip, idx)
+    assert "INDEX_CLAIM" in codes(AC.check(data))
+
+
+def test_synthetic_future_analyzed_approval(tmp_path):
+    """A later approval of an analyzed (v2) record passes through the registry, and its site fields are bound too."""
+    from adp import sitedata as SD
+    repo = tmp_path / "origin"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.email", "t@example.invalid")
+    _git(repo, "config", "user.name", "t")
+    base = rj(os.path.join(ROOT, "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.12.0/record.json"))
+    (repo / "cand").mkdir()
+    (repo / "cand" / "r.json").write_text(json.dumps(base), encoding="utf-8")
+    dig = PC.review_digest(base)
+    (repo / "cand" / "package.md").write_text(dig, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "package")
+    head = _git(repo, "rev-parse", "HEAD")
+    man = {"approval_target_head": head, "items": [{"update_id": base["update_id"], "record_path": "cand/r.json", "review_digest": dig}]}
+    (repo / "approvals").mkdir()
+    mtext = json.dumps(man)
+    (repo / "approvals" / "m.json").write_text(mtext, encoding="utf-8")
+    ref, at = "https://github.com/o/r/pull/9#issuecomment-9", "2030-02-01T00:00:00Z"
+    comment = {"id": 9, "html_url": ref, "body": "Approve. %s\nTotal: 1\n" % head, "created_at": at, "updated_at": at,
+               "author_association": "OWNER", "user": {"login": "owner", "type": "User"}, "performed_via_github_app": None}
+    entry = AC.registry_entry_for_comment(comment, "future", head, ["cand/package.md"], "approvals/m.json", mtext, None, ["Approve."])
+    (repo / "approvals" / "registry.json").write_text(json.dumps({"schema": AC.SCHEMA, "approvals": [entry]}), encoding="utf-8")
+    rec = dict(base, review_status="APPROVED", approval={"approved_by": "owner", "approved_at": at, "approval_ref": ref})
+    site = repo / "data" / "site-data"
+    idx = SD.export_site_data([rec], str(site), AC._EXPORT_NOW, states=("APPROVED",), preview=False)
+    m = {"decision": "APPROVED", "reviewed_by": "owner", "reviewed_at": at, "approval_ref": ref, "approved_review_digest": PC.approved_review_digest(rec)}
+    idx["items"][0]["human_review"] = m
+    write_json(str(site / "index.json"), idx)
+    dp = site / "updates" / (rec["update_id"] + ".json")
+    d = rj(str(dp))
+    d["human_review"] = m
+    write_json(str(dp), d)
+    run = lambda: AC.check(str(repo / "data"), str(repo / "approvals" / "registry.json"), comment_source=lambda e: comment, root=str(repo))
+    assert run() == []
+    d["labels"]["analysis"]["quick_summary"][0]["text"]["en"] = "Do nothing."
+    write_json(str(dp), d)
+    assert "SITE_DATA_NOT_FROM_RECORD" in codes(run())
