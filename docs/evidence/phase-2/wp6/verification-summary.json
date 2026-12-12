@@ -1,0 +1,78 @@
+{
+ "acceptance": {
+  "gate_per_request": "PASS (acquire_allowed call count equals request count; denial before transport)",
+  "http_403_and_429_stop": "2 of 2 (no retry, later pages untouched, Retry-After recorded, human decision required)",
+  "interrupt_and_resume": "PASS (KeyboardInterrupt and simulated Interrupted; page in flight requested again and counted again; no page requested twice)",
+  "kiro_run_writes_zero_ai_dlc_state_files": "PASS (only kiro-run-state.json is written; data/ and evidence/ file mtimes and git status unchanged)",
+  "no_socket": "PASS (socket functions replaced by failing stubs; new modules import no network library)",
+  "over_budget_request_refused": "PASS (total, per session, expiry, max sessions; transport call count equals the limit)",
+  "real_kiro_sources_refused": "PASS (every kiro source in sources.json gives BLOCKED_GATE, zero transport calls)",
+  "scheduled_task": "kiro.json NOT_REGISTERED and enabled false (tested); aidlc.json unchanged",
+  "script_audit": "docs/design/phase-2/wp6/script-audit.md (43 scripts, 42 with write constructs, 30 with a frozen Phase 1 destination or default)",
+  "timeout": "PASS (retried within max_retries, every attempt counted and gated; FAILED TIMEOUT after the limit)"
+ },
+ "approved": false,
+ "baseline_commit": "d81bc639b5014caa035bee200bdab278560f3bbc",
+ "implementation_commit": "the commit that adds this file (see git log)",
+ "modules": [
+  "src/adp/kiro_run_state.py",
+  "src/adp/kiro_backfill.py"
+ ],
+ "network_access": "none",
+ "not_executed": [
+  "independent review",
+  "any real request or model call",
+  "Scheduled Task registration",
+  "script migration"
+ ],
+ "phase_1_1_conflict_check": "No Phase 1.1 artifact or script touched; script migration deferred (see script-audit.md section 4).",
+ "residual_risks": [
+  "classification of scripts is static, not executed",
+  "the mission's count of 28 writers was not reconciled (30 candidates in classes A and B)",
+  "kiro.json run_state block still references the AI-DLC document (WP8 item)",
+  "HASH_MISMATCH detection covers entry content only, not page body drift",
+  "internal review pending"
+ ],
+ "review_result": "PENDING",
+ "schema": "adp-wp-verification-summary/v1",
+ "shared_files_touched": [
+  "tests/adp/test_adp_extensibility.py (two allow-list entries)",
+  "docs/design/phase-2/overnight/wp-progress.json"
+ ],
+ "status": "IMPLEMENTED_PENDING_REVIEW",
+ "strict_evidence_guard": {
+  "command": "ADP_EVIDENCE_STRICT=1 python3 -m pytest -q tests/adp/test_adp_evidence_guard.py tests/adp/test_adp_evidence_guard_strict.py",
+  "result": "177 passed"
+ },
+ "tests": {
+  "after": {
+   "failed": 0,
+   "passed": 2344,
+   "skipped": 2,
+   "subtests_passed": 789
+  },
+  "baseline": {
+   "passed": 2283,
+   "skipped": 2,
+   "subtests_passed": 789
+  },
+  "command": "python3 -m pytest -q",
+  "new_test_files": [
+   "tests/adp/test_adp_wp6_backfill.py",
+   "tests/adp/test_adp_wp6_audit.py"
+  ],
+  "new_tests": 61
+ },
+ "unchanged": [
+  "src/adp/run_state.py",
+  "src/adp/backfill.py",
+  "src/adp/scheduled.py",
+  "docs/ops/scheduled-tasks/*",
+  "existing docs/ops files",
+  "scripts/",
+  "data/",
+  "Phase 0 and Phase 1 evidence",
+  "existing ledger entries"
+ ],
+ "work_package": "WP6"
+}
