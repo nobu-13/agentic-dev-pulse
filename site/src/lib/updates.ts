@@ -151,14 +151,30 @@ export interface ChangeCounts {
   unknown: number;
 }
 
-/** Counts claims by impact classification. Null when no claim carries a classification, so the UI omits the counts. */
+/**
+ * The impact bucket of a claim for counts and badges. A claim's `aws_impact_class` (taxonomy, Phase 1.1) wins over the legacy
+ * `classification` when present. Upstream CI/CD, product dependency and "not stated" claims state no effect on the reader's AWS
+ * environment, so they count in no bucket. Records without `aws_impact_class` behave exactly as before.
+ */
+export function impactBucket(c: Pick<Claim, "classification" | "aws_impact_class">): "direct" | "contextual" | "unknown" | null {
+  if (c.aws_impact_class) {
+    switch (c.aws_impact_class) {
+      case "DIRECT_USER_AWS_IMPACT": return "direct";
+      case "AWS_DEVELOPER_CONTEXT": return "contextual";
+      case "UNDETERMINED": return "unknown";
+      default: return null;
+    }
+  }
+  return c.classification === "DIRECT_IMPACT" ? "direct" : c.classification === "CONTEXTUAL_IMPACT" ? "contextual" : c.classification === "UNKNOWN" ? "unknown" : null;
+}
+
+/** Counts claims by impact bucket. Null when no claim carries a classification, so the UI omits the counts. */
 export function changeCounts(detail: Pick<Detail, "record"> | undefined): ChangeCounts | null {
   if (!detail) return null;
   const claims: Claim[] = detail.record.claims;
-  const classified = claims.filter((c) => c.classification);
-  if (classified.length === 0) return null;
-  const n = (k: string) => classified.filter((c) => c.classification === k).length;
-  return { direct: n("DIRECT_IMPACT"), contextual: n("CONTEXTUAL_IMPACT"), unknown: n("UNKNOWN") };
+  if (claims.every((c) => !c.classification)) return null;
+  const n = (k: "direct" | "contextual" | "unknown") => claims.filter((c) => c.classification && impactBucket(c) === k).length;
+  return { direct: n("direct"), contextual: n("contextual"), unknown: n("unknown") };
 }
 
 export interface UpdateRow {

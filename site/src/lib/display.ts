@@ -77,7 +77,7 @@ export function lineupColumns(count: number, max = 5): number {
 }
 
 /** Readable name of an update source type such as "github_release". Known values read as written by people. */
-const TYPE_NAMES: Record<string, string> = { github_release: "GitHub release", git_tag: "Git tag", changelog: "Changelog" };
+const TYPE_NAMES: Record<string, string> = { github_release: "GitHub release", git_tag: "Git tag", github_tag: "Git tag", changelog: "Changelog" };
 export function typeDisplayName(type: string): string {
   return TYPE_NAMES[type] ?? (prettifyId(type.toLowerCase()) || type);
 }

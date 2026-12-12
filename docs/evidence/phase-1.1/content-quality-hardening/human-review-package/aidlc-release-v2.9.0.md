@@ -1,11 +1,11 @@
 # aidlc-release-v2.9.0 (REVIEW_REQUIRED)
 
 Old record hash: `33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698`
-New record hash: `4a7aa86c564a3be7500db7dc62998c051e079e4103e7e125fb2cd6a02840bf0b`
+New record hash: `7250b5b0fc577f5652e30cb7995ae067382900bae576752dea69ca6f1af8d07c`
 Old approved review digest: `bacc26cf4dfec7dbe92544aceb12ba6874523c0836359d279b3d74cb812233ef`
-New review digest: `4a7aa86c564a3be7500db7dc62998c051e079e4103e7e125fb2cd6a02840bf0b`
+New review digest: `7250b5b0fc577f5652e30cb7995ae067382900bae576752dea69ca6f1af8d07c`
 
-Classification: renderer_fix, common_content, language_field_fix, claim_fix
+Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix
 
 ## Change reason
 
@@ -13,17 +13,19 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 5 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
+- Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 5 machine-drafted Japanese basis translation(s) (not verified).
+- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (24 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
+## Diff (32 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -65,9 +67,27 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE
   - new: "REMEDIATION_CANDIDATE"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
   - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
+  - new: "title"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
+  - new: "summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
+  - new: "quick_summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
+  - new: "claims[].text"
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
+- `/source_metadata/phase1_1_revision/review_round`: add
+  - new: "independent-review-round-1"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
+- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
+  - new: "EN O-L1 title"
+- `/title/en`: change
+  - old: "AI-DLC v2.9.0: Main technical changes"
+  - new: "AI-DLC v2.9.0: 18-stage default for new Classic intents, change-control route removed"
+- `/title/ja`: change
+  - old: "AI-DLC v2.9.0: 主な技術的変更"
+  - new: "AI-DLC v2.9.0: 新しい Classic の既定は 18 ステージ、change-control ルートを削除"

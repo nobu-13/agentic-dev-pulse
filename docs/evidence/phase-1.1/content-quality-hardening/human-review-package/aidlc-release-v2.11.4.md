@@ -1,11 +1,11 @@
 # aidlc-release-v2.11.4 (REVIEW_REQUIRED)
 
 Old record hash: `9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b`
-New record hash: `dc912a68e038beaa3485ec709a4b2570eb4fa9e23469953eebb88784fb0da39b`
+New record hash: `22da0a4cfed5ea52a3d0c170eb4f6f5378927125423e967b9c9e033d4c715e72`
 Old approved review digest: `5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b`
-New review digest: `dc912a68e038beaa3485ec709a4b2570eb4fa9e23469953eebb88784fb0da39b`
+New review digest: `22da0a4cfed5ea52a3d0c170eb4f6f5378927125423e967b9c9e033d4c715e72`
 
-Classification: renderer_fix, common_content, language_field_fix, claim_fix
+Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix
 
 ## Change reason
 
@@ -13,27 +13,29 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 1 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
+- Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 1 machine-drafted Japanese basis translation(s) (not verified).
+- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (16 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
+## Diff (24 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
 - `/claims/68/aws_impact_class`: add
-  - new: "AWS_DEVELOPER_CONTEXT"
+  - new: "NOT_STATED"
 - `/claims/69/basis_i18n/en`: add
   - new: "The changelog states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference."
 - `/claims/69/basis_i18n/ja`: add
-  - new: "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのは分析者の推論である。"
+  - new: "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのはこの分析の推論である。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -49,9 +51,27 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE
   - new: "REMEDIATION_CANDIDATE"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
   - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
+  - new: "title"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
+  - new: "summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
+  - new: "quick_summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
+  - new: "claims[].text"
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
+- `/source_metadata/phase1_1_revision/review_round`: add
+  - new: "independent-review-round-1"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
+- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
+  - new: "EN O-L1 title"
+- `/title/en`: change
+  - old: "AI-DLC v2.11.4: Main technical changes"
+  - new: "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts"
+- `/title/ja`: change
+  - old: "AI-DLC v2.11.4: 主な技術的変更"
+  - new: "AI-DLC v2.11.4: Kiro を 1 つのハーネスに統合、スクリプトに破壊的"

@@ -1,27 +1,29 @@
 # aidlc-tag-v2.3.0 (REVIEW_REQUIRED)
 
 Old record hash: `8b39c00b7c1daad400e3a271484813f0c0d76643acefa87e8977e8a97b8ecfab`
-New record hash: `7dde71536ffc569c55353b3f2caf04d2f45e182d319f79ef5445c79b220320ec`
+New record hash: `764d28adb99f48b92d706bad18a521853b41b7511523b8b6e89a211250d88710`
 Old approved review digest: `8299d1b744603b0380b44a5238b4a31678440a2830d80afd360ee87d30725704`
-New review digest: `7dde71536ffc569c55353b3f2caf04d2f45e182d319f79ef5445c79b220320ec`
+New review digest: `764d28adb99f48b92d706bad18a521853b41b7511523b8b6e89a211250d88710`
 
-Classification: renderer_fix, common_content, language_field_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix
 
 ## Change reason
 
 - Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
+- Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
+- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (20 field changes; full list in candidates/aidlc-tag-v2.3.0/diff.json)
+## Diff (28 field changes; full list in candidates/aidlc-tag-v2.3.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -37,7 +39,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
 - `/claims/6/basis_i18n/en`: add
   - new: "The CHANGELOG lists kiro and kiro-ide among the emitted projections, says core stays byte-identical without an active plugin, and describes a byte-parity --check for dist/plugins/. It names no AWS service, so the link to AWS work is the analyst's inference."
 - `/claims/6/basis_i18n/ja`: add
-  - new: "CHANGELOG は、出力されるプロジェクションに kiro と kiro-ide が含まれること、アクティブなプラグインがなければ core はバイト単位で同一のままであること、dist/plugins/ に対するバイト一致の --check を述べている。AWS サービスは挙げていないため、AWS 作業との結び付きは分析者の推論である。"
+  - new: "CHANGELOG は、出力されるプロジェクションに kiro と kiro-ide が含まれること、アクティブなプラグインがなければ core はバイト単位で同一のままであること、dist/plugins/ に対するバイト一致の --check を述べている。AWS サービスは挙げていないため、AWS 作業との結び付きはこの分析の推論である。"
 - `/claims/7/basis_i18n/en`: add
   - new: "Inferred from the described seam (new stages plus additive contributions to core stages) and from the test-pro reference plugin. The CHANGELOG line does not state use cases or that test-pro is meant as an authoring example."
 - `/claims/7/basis_i18n/ja`: add
@@ -55,9 +57,27 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
   - new: "REMEDIATION_CANDIDATE"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
   - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
+  - new: "title"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
+  - new: "summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
+  - new: "quick_summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
+  - new: "claims[].text"
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
+- `/source_metadata/phase1_1_revision/review_round`: add
+  - new: "independent-review-round-1"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
+- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
+  - new: "EN O-L1 title"
+- `/title/en`: change
+  - old: "AI-DLC v2.3.0: Main technical changes"
+  - new: "AI-DLC v2.3.0: Optional plugin mechanism added"
+- `/title/ja`: change
+  - old: "AI-DLC v2.3.0: 主な技術的変更"
+  - new: "AI-DLC v2.3.0: 任意のプラグイン機構を追加"

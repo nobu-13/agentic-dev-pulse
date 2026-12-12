@@ -228,7 +228,7 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Units built side by side now carry on on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch is approved, on the recorded verdicts, when the written review is not on this machine. Under strict, an approved plan is not asked for again. Reviewed Units land when AI-DLC's note of how the project looked at the start of Code Generation is not on that computer. A batch sent back and built again no longer reports documents changed after a review you sent back, and files Git ignores no longer read as your project changing.",
+    "en": "Units built side by side now work on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch is approved, on the recorded verdicts, when the written review is not on this machine. Under strict, an approved plan is not asked for again. Reviewed Units land when AI-DLC's note of how the project looked at the start of Code Generation is not on that computer. A batch sent back and built again no longer reports documents changed after a review you sent back, and files Git ignores no longer read as your project changing.",
     "ja": "並行して構築される Unit は、同僚の clone や別のコンピュータでも続行できるようになった。別の場所で承認・landing 済みのバッチは、構築したマシンと同じように読まれる（git がレビュー済みコミットを prune した後、Windows、実行ビットを持たない git でも同様）。書面のレビューがこのマシンにない場合は、記録された判定に基づいて、すべてのバッチ承認後に Code Generation が完了する。strict では承認済みの計画が再度求められない。Code Generation 開始時のプロジェクト状態のメモがそのコンピュータにない場合でも、レビュー済みの Unit は landing される。差し戻されて再構築されたバッチは、差し戻したレビューの後にドキュメントが変わったとは報告されなくなり、Git の無視対象ファイルはプロジェクトの変更として扱われなくなった。"
    }
   },
@@ -732,7 +732,7 @@
    "basis": "Restates the described flow of lines 18 to 22 as a typical use. The CHANGELOG does not name a concrete team setup, so this is an inference.",
    "basis_i18n": {
     "en": "Restates the described flow of lines 18 to 22 as a typical use. The CHANGELOG does not name a concrete team setup, so this is an inference.",
-    "ja": "18 行目から 22 行目に書かれた流れを、典型的な使い方として言い直したものである。CHANGELOG は具体的なチーム構成を挙げていないため、これは推論である。"
+    "ja": "CHANGELOG の 18 行目から 22 行目に書かれた流れを、典型的な使い方として言い直したものである。CHANGELOG は具体的なチーム構成を挙げていないため、これは推論である。"
    },
    "claim_id": "use-cases-1",
    "evidence_refs": [
@@ -748,7 +748,7 @@
    "basis": "The Script compatibility section lists the changes by script-visible effect. Using it as a migration checklist is the analyst's reading, not a statement in the source.",
    "basis_i18n": {
     "en": "The Script compatibility section lists the changes by script-visible effect. Using it as a migration checklist is the analyst's reading, not a statement in the source.",
-    "ja": "Script compatibility セクションは、スクリプトから見える影響ごとに変更を列挙している。これを移行チェックリストとして使うのは分析者の解釈であり、ソースの記述ではない。"
+    "ja": "Script compatibility セクションは、スクリプトから見える影響ごとに変更を列挙している。これを移行チェックリストとして使うのはこの分析の解釈であり、ソースの記述ではない。"
    },
    "claim_id": "use-cases-2",
    "evidence_refs": [
@@ -5025,11 +5025,21 @@
    "is_new_analysis": false,
    "kind": "REMEDIATION_CANDIDATE",
    "machine_drafted_fields": [
-    "claims[].basis_i18n.ja"
+    "claims[].basis_i18n.ja",
+    "title",
+    "summary",
+    "quick_summary",
+    "claims[].text"
    ],
    "reanalysis_run": false,
+   "review_round": "independent-review-round-1",
    "review_status": "REVIEW_REQUIRED",
-   "revision": "phase-1.1/WP9"
+   "revision": "phase-1.1/WP9",
+   "round1_fixes": [
+    "EN O-M4",
+    "JA P-07",
+    "EN O-L1 title"
+   ]
   },
   "provenance": {
    "pin_status": "PINNED",
@@ -5516,12 +5526,12 @@
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.12.0",
  "summary": {
   "en": "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts damaged release files back with exit 0 where commands exited 4 (except when the active `aidlc` program itself is gone, or on Windows when a file is in use), stops cloning repos with no `url`, and stops a copy install's own AI-DLC commands from loading the project's `.env` and `bunfig.toml`. It also fixes many Unit landing, review, skip, plugin and harness problems.",
-  "ja": "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする。Unit の landing、レビュー、スキップ、プラグイン、各ハーネスの多くの問題も修正している。"
+  "ja": "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、欠けている、または変更されたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする。Unit の landing、レビュー、スキップ、プラグイン、各ハーネスの多くの問題も修正している。"
  },
  "synthetic": false,
  "title": {
-  "en": "AI-DLC v2.12.0: Main technical changes",
-  "ja": "AI-DLC v2.12.0: 主な技術的変更"
+  "en": "AI-DLC v2.12.0: Cross-repository team Units, breaking for scripts",
+  "ja": "AI-DLC v2.12.0: リポジトリをまたぐチームの Unit、スクリプトに破壊的"
  },
  "update_id": "aidlc-release-v2.12.0",
  "updated_date": null,

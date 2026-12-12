@@ -196,7 +196,7 @@
    "basis": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is our reasoning and is not stated by the source.",
    "basis_i18n": {
     "en": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is our reasoning and is not stated by the source.",
-    "ja": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのは私たちの推論であり、ソースには書かれていない。"
+    "ja": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのはこの分析の推論であり、ソースには書かれていない。"
    },
    "claim_id": "how-to-use-4",
    "evidence_refs": [
@@ -257,7 +257,7 @@
    "scope": "CHANGED_IN_VERSION",
    "text": {
     "en": "The CHANGELOG describes the bypass as disabling the approve/answer gate and the Kiro preToolUse floors alike, so no human-presence check happens where it is set.",
-    "ja": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse 下限の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。"
+    "ja": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制(enforcement floor)の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。"
    }
   },
   {
@@ -329,7 +329,7 @@
    "basis": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
    "basis_i18n": {
     "en": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
-    "ja": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言は私たちの判断であり、ソースには書かれていない。"
+    "ja": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言はこの分析の判断であり、ソースには書かれていない。"
    },
    "claim_id": "security-considerations-2",
    "evidence_refs": [
@@ -367,7 +367,7 @@
    "kind": "UNKNOWN",
    "text": {
     "en": "It is not known whether HUMAN_TURN is recorded on harnesses other than those named in the CHANGELOG (Claude, Kiro IDE, Codex, Kiro CLI), or whether any other harness has an enforcement equivalent to the preToolUse floor.",
-    "ja": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse 下限に相当する強制が他のハーネスにあるかは不明である。"
+    "ja": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
   },
@@ -799,8 +799,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "approve and answer are refused unless a HUMAN_TURN was recorded since the last gate resolution (non-zero exit, state untouched).",
-      "ja": "直近のゲート解決以降に HUMAN_TURN が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。"
+      "en": "approve and answer are refused unless a person's turn (a HUMAN_TURN entry in the audit ledger) was recorded since the last gate resolution (non-zero exit, state untouched). Autonomous Construction and an empty ledger are exempt, so the check does not apply there.",
+      "ja": "直近のゲート解決以降に、人間の操作(監査台帳の HUMAN_TURN)が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。自律的な Construction と空の台帳は対象外であり、その場合はこの確認が働かない。"
      }
     },
     {
@@ -1325,11 +1325,21 @@
    "is_new_analysis": false,
    "kind": "REMEDIATION_CANDIDATE",
    "machine_drafted_fields": [
-    "claims[].basis_i18n.ja"
+    "claims[].basis_i18n.ja",
+    "title",
+    "summary",
+    "quick_summary",
+    "claims[].text"
    ],
    "reanalysis_run": false,
+   "review_round": "independent-review-round-1",
    "review_status": "REVIEW_REQUIRED",
-   "revision": "phase-1.1/WP9"
+   "revision": "phase-1.1/WP9",
+   "round1_fixes": [
+    "EN O-M5",
+    "JA P-07",
+    "EN O-L1 title"
+   ]
   },
   "provenance": {
    "pin_status": "PINNED",
@@ -1463,8 +1473,8 @@
  },
  "synthetic": false,
  "title": {
-  "en": "AI-DLC v2.1.6: Main technical changes",
-  "ja": "AI-DLC v2.1.6: 主な技術的変更"
+  "en": "AI-DLC v2.1.6: Approve and answer need a recorded human turn",
+  "ja": "AI-DLC v2.1.6: approve と answer に記録された人間の操作が必要"
  },
  "update_id": "aidlc-tag-v2.1.6",
  "updated_date": null,

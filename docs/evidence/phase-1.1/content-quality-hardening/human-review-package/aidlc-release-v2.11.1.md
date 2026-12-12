@@ -1,27 +1,29 @@
 # aidlc-release-v2.11.1 (REVIEW_REQUIRED)
 
 Old record hash: `477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150`
-New record hash: `0060b630258c5be8a7eb23c065f3a197c5912f7fa2893eaa7b2c65191adb1dd1`
+New record hash: `3513513378687d471e3310bf67ca107c1258862d60b458d9c5bb587009d78bf6`
 Old approved review digest: `9b498daf63a1134072b4e710439c6d35dc8530945fbca601e52b270f0426db51`
-New review digest: `0060b630258c5be8a7eb23c065f3a197c5912f7fa2893eaa7b2c65191adb1dd1`
+New review digest: `3513513378687d471e3310bf67ca107c1258862d60b458d9c5bb587009d78bf6`
 
-Classification: renderer_fix, common_content, language_field_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix
 
 ## Change reason
 
 - Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
+- Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
+- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (26 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
+## Diff (34 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -37,7 +39,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
 - `/claims/36/basis_i18n/en`: add
   - new: "Line 11 lists worktrees among the places where the approval question now opens, and line 34 describes side-by-side Unit builds. That teams use this pattern is not stated in the source."
 - `/claims/36/basis_i18n/ja`: add
-  - new: "11 行目は、承認の質問が開くようになった場所に worktree を挙げており、34 行目は Unit の並行ビルドを説明している。チームがこのパターンを使っているかどうかは、ソースに書かれていない。"
+  - new: "CHANGELOG の 11 行目は、承認の質問が開くようになった場所に worktree を挙げており、CHANGELOG の 34 行目は Unit の並行ビルドを説明している。チームがこのパターンを使っているかどうかは、ソースに書かれていない。"
 - `/claims/37/basis_i18n/en`: add
   - new: "The line says two teams' plugins install side by side. The multi-team distribution setting is an assumption about how teams use the feature."
 - `/claims/37/basis_i18n/ja`: add
@@ -67,9 +69,27 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
   - new: "REMEDIATION_CANDIDATE"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
   - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
+  - new: "title"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
+  - new: "summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
+  - new: "quick_summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
+  - new: "claims[].text"
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
+- `/source_metadata/phase1_1_revision/review_round`: add
+  - new: "independent-review-round-1"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
+- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
+  - new: "EN O-L1 title"
+- `/title/en`: change
+  - old: "AI-DLC v2.11.1: Main technical changes"
+  - new: "AI-DLC v2.11.1: Breaking changes for plugin validate, build and install scripts"
+- `/title/ja`: change
+  - old: "AI-DLC v2.11.1: 主な技術的変更"
+  - new: "AI-DLC v2.11.1: プラグインの検証、ビルド、インストールのスクリプトに破壊的変更"

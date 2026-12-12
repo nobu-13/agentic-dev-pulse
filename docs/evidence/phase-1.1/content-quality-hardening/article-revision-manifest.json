@@ -57,6 +57,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.0"
   },
@@ -116,6 +117,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.1"
   },
@@ -175,6 +177,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.2"
   },
@@ -234,6 +237,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.3"
   },
@@ -293,6 +297,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.4"
   },
@@ -352,6 +357,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.5"
   },
@@ -411,6 +417,7 @@
    "reanalysis": "NOT_NEEDED",
    "record_changed": false,
    "registered": false,
+   "round1_text_fixes": 0,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-metadata-only-v0.1.6"
   },
@@ -418,6 +425,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 6 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
@@ -427,7 +435,8 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "6 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 1,
    "claims_ja_basis_added": 6,
@@ -435,7 +444,8 @@
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "claim_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -555,9 +565,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -568,6 +603,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v0.1.7: CodeBuild runs gated by label and rules paths",
+     "old": "AI-DLC v0.1.7: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v0.1.7: CodeBuild の実行をラベルとルールのパスで制限",
+     "old": "AI-DLC v0.1.7: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v0.1.7/diff.json",
@@ -589,16 +641,18 @@
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "RC-AWS-BADGE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "199b703b415e4b3573397fc726b639fb02dc97b9e0f8918339879489ef120418",
-   "new_review_digest": "199b703b415e4b3573397fc726b639fb02dc97b9e0f8918339879489ef120418",
+   "new_record_hash": "7b7535826fe6f92e8672ae2bfe98e2204c112134f761c6b13cc0e778f8642c7d",
+   "new_review_digest": "7b7535826fe6f92e8672ae2bfe98e2204c112134f761c6b13cc0e778f8642c7d",
    "old_approved_review_digest": "64cf5ed2e585f57b9c38a0998fe6a39bb8ea1abe80ccaf6cbc86378774381290",
    "old_record_hash": "e835f5def162f723771039415ecfe28c82e50bc2e54b623673366238cab842ba",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v0.1.7"
   },
@@ -606,6 +660,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
@@ -615,7 +670,8 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 1,
    "claims_ja_basis_added": 4,
@@ -623,7 +679,8 @@
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "claim_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -723,9 +780,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -736,6 +818,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v0.1.8: Agent-driven setup added",
+     "old": "AI-DLC v0.1.8: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v0.1.8: エージェント駆動のセットアップを追加",
+     "old": "AI-DLC v0.1.8: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v0.1.8/diff.json",
@@ -756,16 +855,18 @@
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "RC-AWS-BADGE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "00a397721fe7fd3d870f1fd27802d73cf1cf1bd058f24528a74db07a7e06275a",
-   "new_review_digest": "00a397721fe7fd3d870f1fd27802d73cf1cf1bd058f24528a74db07a7e06275a",
+   "new_record_hash": "50b73def6642cce3dcc61b9e1c01490f39e94e1739d45097027bbdfa664a0bc8",
+   "new_review_digest": "50b73def6642cce3dcc61b9e1c01490f39e94e1739d45097027bbdfa664a0bc8",
    "old_approved_review_digest": "68237148faab992dac11746fc2718ad26f5c3f65a3a0079c0af4fc65fd9e3b23",
    "old_record_hash": "5ecf481fcbe9f075b4e63dbed2f595212a2ff56ed6c2c58a94384c5c10b7686a",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v0.1.8"
   },
@@ -773,6 +874,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 7 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v1.0.0/2da679fb/data.json",
@@ -780,14 +882,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 7,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -907,9 +1011,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -920,6 +1049,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v1.0.0: AIDLC v2 alpha, Codex OpenAI support, new tools",
+     "old": "AI-DLC v1.0.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v1.0.0: AIDLC v2 alpha、Codex OpenAI 対応、新しいツール",
+     "old": "AI-DLC v1.0.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v1.0.0/diff.json",
@@ -927,16 +1073,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "0840ee7e92e73bfd71e8b1d2c696b07c8e868dbb239ba391a06c8c93c54a8a57",
-   "new_review_digest": "0840ee7e92e73bfd71e8b1d2c696b07c8e868dbb239ba391a06c8c93c54a8a57",
+   "new_record_hash": "7a4d36829ddabb71f3f41b5930e60b6e63744b72ab6f800afb8570c91daa10c1",
+   "new_review_digest": "7a4d36829ddabb71f3f41b5930e60b6e63744b72ab6f800afb8570c91daa10c1",
    "old_approved_review_digest": "66afc6882bf0ef89e861ec3798e14e1fd96a89242ecdbbb6334aa806ac9ea763",
    "old_record_hash": "28279caf6891e2a1f2d88d1ab0f2904d476b386caf7646f4200ec9aeb6183901",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v1.0.0"
   },
@@ -944,6 +1092,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 1 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v1.0.1/321390c2/data.json",
@@ -951,14 +1100,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "1 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "1 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 1,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1018,9 +1169,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1031,6 +1207,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v1.0.1: AIDLC Code Reviewer tool added",
+     "old": "AI-DLC v1.0.1: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v1.0.1: AIDLC Code Reviewer ツールを追加",
+     "old": "AI-DLC v1.0.1: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v1.0.1/diff.json",
@@ -1038,16 +1231,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "f03d4837328538279c3c14cd8686ffdc2c72c8be77397f003f1fa0ac4b5ca57f",
-   "new_review_digest": "f03d4837328538279c3c14cd8686ffdc2c72c8be77397f003f1fa0ac4b5ca57f",
+   "new_record_hash": "0a71c9371af84430e23bdd82c13eb919d835d1cd9a570c565b65c9c7bca622af",
+   "new_review_digest": "0a71c9371af84430e23bdd82c13eb919d835d1cd9a570c565b65c9c7bca622af",
    "old_approved_review_digest": "90d673b3ae1d75d0dc2174258bdb5096a9a7458295dd04586b03afe3d3251feb",
    "old_record_hash": "ab316680e02463f3d82f898c52243ffcded6d1ca49dc019653dda1de177382d6",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v1.0.1"
   },
@@ -1055,6 +1250,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 6 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
@@ -1064,7 +1260,8 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "6 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 1,
    "claims_ja_basis_added": 6,
@@ -1072,7 +1269,8 @@
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "claim_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1192,9 +1390,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1205,6 +1428,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.10.0: Harness coexistence, extended AIDA review, stronger Construction gates",
+     "old": "AI-DLC v2.10.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.10.0: ハーネスの共存、AIDA レビューの拡張、Construction のゲート強化",
+     "old": "AI-DLC v2.10.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.10.0/diff.json",
@@ -1223,16 +1463,18 @@
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "RC-AWS-BADGE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "91d6b462e26e80eca6da215f891890ac6178bf6aededb10eb56045580e4713d3",
-   "new_review_digest": "91d6b462e26e80eca6da215f891890ac6178bf6aededb10eb56045580e4713d3",
+   "new_record_hash": "a617c36905e56749f0f49bdc9a77b70f2d7b9e118da1f58c3e45ff48063212ff",
+   "new_review_digest": "a617c36905e56749f0f49bdc9a77b70f2d7b9e118da1f58c3e45ff48063212ff",
    "old_approved_review_digest": "20bc38403f6f3ec1aacddfad11095f8d0dcfcad0589bb1ecb5588d9a741973f5",
    "old_record_hash": "fa32982bb28ab01654882eb99be130e089e13e41613b962924774f02d7d2e4d0",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.10.0"
   },
@@ -1240,6 +1482,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 10 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.11.0/160dc98f/data.json",
@@ -1247,14 +1490,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L5, JA P-06, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 10,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -1271,6 +1518,12 @@
      "old": "nobu-13",
      "op": "remove",
      "path": "/approval/approved_by"
+    },
+    {
+     "new": "Kiro では、`kiro-ide` インストールがひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトをふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help` が動作し、別のエージェントに入力した返信は戻る方法として `/agent` と aidlc を示す。Kiro IDE では、初回の実行でフォルダーの信頼、ウィンドウの再読み込み、aidlc エージェントの選択を案内し、Kiro のメニューで専門エージェントに変えられた単独の `/aidlc` でも AI-DLC が始まり、AI-DLC 自身のコマンドは承認カードなしで実行され、フックのカードはツール呼び出しの前に 一枚、シェルコマンドの後に 一枚となり、読み取りには出ない。",
+     "old": "Kiro では、`kiro-ide` インストールが ひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを ふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help` が動作し、別のエージェントに入力した返信は戻る方法として `/agent` と aidlc を示す。Kiro IDE では、初回の実行でフォルダーの信頼、ウィンドウの再読み込み、aidlc エージェントの選択を案内し、Kiro のメニューで専門エージェントに変えられた単独の `/aidlc` でも AI-DLC が始まり、AI-DLC 自身のコマンドは承認カードなしで実行され、フックのカードはツール呼び出しの前に 一枚、シェルコマンドの後に 一枚となり、読み取りには出ない。",
+     "op": "change",
+     "path": "/claims/13/text/ja"
     },
     {
      "new": "The CHANGELOG states that infra was strict and the default is now off, and that a team memory with Mode: strict wins. Linking the infra scope to AWS infrastructure work is an assumption.",
@@ -1313,12 +1566,30 @@
      "path": "/claims/22/basis_i18n/ja"
     },
     {
+     "new": "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有のひとつの手順に従う。",
+     "old": "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有の ひとつの手順に従う。",
+     "op": "change",
+     "path": "/claims/28/text/ja"
+    },
+    {
+     "new": "`enterprise` 以外でサポートエージェントをひとつの作業に戻すには、`/aidlc --collaborators on` を入力する。",
+     "old": "`enterprise` 以外でサポートエージェントを ひとつの作業に戻すには、`/aidlc --collaborators on` を入力する。",
+     "op": "change",
+     "path": "/claims/29/text/ja"
+    },
+    {
+     "new": "Kiro プロジェクトをふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。",
+     "old": "Kiro プロジェクトを ふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。",
+     "op": "change",
+     "path": "/claims/30/text/ja"
+    },
+    {
      "new": "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is the integration agent's recommendation, and which scripts use the call is not stated.",
      "op": "add",
      "path": "/claims/34/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は廃止、失敗、next への案内を述べている。更新前にスクリプトを変更することは統合エージェントの推奨であり、どのスクリプトがその呼び出しを使っているかは書かれていない。",
+     "new": "CHANGELOG は廃止、失敗、next への案内を述べている。更新前にスクリプトを変更することはこの分析による推奨であり、どのスクリプトがその呼び出しを使っているかは書かれていない。",
      "op": "add",
      "path": "/claims/34/basis_i18n/ja"
     },
@@ -1363,6 +1634,24 @@
      "path": "/claims/38/basis_i18n/ja"
     },
     {
+     "new": "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、ひとつの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit をひとつずつ構築し Unit チェックポイントをオフにしている場合は、最後の Unit の後に必要な Unit ごとのステージ承認がひとつの質問でまとめて確認される。",
+     "old": "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、ひとつの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合は、最後の Unit の後に必要な Unit ごとのステージ承認が ひとつの質問でまとめて確認される。",
+     "op": "change",
+     "path": "/claims/4/text/ja"
+    },
+    {
+     "new": "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認をひとつの質問でまとめる動作は、Unit をひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。",
+     "old": "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を ひとつの質問でまとめる動作は、Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。",
+     "op": "change",
+     "path": "/claims/45/text/ja"
+    },
+    {
+     "new": "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有のひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業にファイルツールを使い、新しい読み取り専用の `aidlc engine now`、`aidlc engine log answers --stage <slug>`、`aidlc engine audit history` が `date -u` や手作業での監査ファイル参照に代わる。",
+     "old": "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の ひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業にファイルツールを使い、新しい読み取り専用の `aidlc engine now`、`aidlc engine log answers --stage <slug>`、`aidlc engine audit history` が `date -u` や手作業での監査ファイル参照に代わる。",
+     "op": "change",
+     "path": "/claims/5/text/ja"
+    },
+    {
      "new": "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not say what Guard Policy off skips in practice.",
      "op": "add",
      "path": "/claims/52/basis_i18n/en"
@@ -1373,10 +1662,46 @@
      "path": "/claims/52/basis_i18n/ja"
     },
     {
+     "new": "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれるひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config の競合が報告されなくなり、バイトオーダーマーク付きで保存された設定ファイルで `aidlc config` が止まらなくなった。コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、Claude Code の `.mcp.json`(コピー直後は MCP サーバーなし)、Copilot の `.vscode/settings.json`、チームのメモリファイル、`aidlc/active-space` を含まないため、新しいリリースをプロジェクトに上書きコピーしてもそれらは保たれる。",
+     "old": "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる ひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config の競合が報告されなくなり、バイトオーダーマーク付きで保存された設定ファイルで `aidlc config` が止まらなくなった。コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、Claude Code の `.mcp.json`(コピー直後は MCP サーバーなし)、Copilot の `.vscode/settings.json`、チームのメモリファイル、`aidlc/active-space` を含まないため、新しいリリースをプロジェクトに上書きコピーしてもそれらは保たれる。",
+     "op": "change",
+     "path": "/claims/7/text/ja"
+    },
+    {
      "new": "REVIEW_REQUIRED",
      "old": "APPROVED",
      "op": "change",
      "path": "/review_status"
+    },
+    {
+     "new": "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC now warns and asks, so a non-interactive run needs `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read.",
+     "old": "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC changed together with `-Yes` and `AIDLC_ALLOW_ADMIN_INSTALL`.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/1/text/en"
+    },
+    {
+     "new": "スクリプトを壊す変更がみっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` が警告して確認する方式に変わったこと(非対話実行には `-Yes` が必要で、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった)である。",
+     "old": "スクリプトを壊す変更が みっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` の変更(`-Yes` と `AIDLC_ALLOW_ADMIN_INSTALL` を含む)である。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+    },
+    {
+     "new": "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off. The earlier default for `security-patch` and `infra` was `strict`, so they now start with a weaker guard unless team memory holds `Mode: strict`, which still takes precedence.",
+     "old": "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/2/text/en"
+    },
+    {
+     "new": "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。以前の既定は `security-patch` と `infra` が `strict` だったため、これらはチームメモリに `Mode: strict` がない限り、弱いガードで始まる。`Mode: strict` がある場合は、引き続きそちらが優先される。",
+     "old": "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/2/text/ja"
+    },
+    {
+     "new": "AI-DLC のフックを実行していないツールは最初のメッセージでひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。",
+     "old": "AI-DLC のフックを実行していないツールは最初のメッセージで ひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/6/text/ja"
     },
     {
      "new": "e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743",
@@ -1404,9 +1729,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1417,6 +1767,50 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L5",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "JA P-06",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "JA P-08",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/3"
+    },
+    {
+     "new": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only. This lowers the earlier `strict` default of `security-patch` and `infra`.",
+     "old": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only.",
+     "op": "change",
+     "path": "/summary/en"
+    },
+    {
+     "new": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更がみっつある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。これは `security-patch` と `infra` の以前の既定 `strict` を下げる変更である。",
+     "old": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が みっつある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。",
+     "op": "change",
+     "path": "/summary/ja"
+    },
+    {
+     "new": "AI-DLC v2.11.0: Three script-breaking changes, Guard Policy off outside enterprise",
+     "old": "AI-DLC v2.11.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.0: スクリプトを壊す変更 3 件、enterprise 以外で Guard Policy は off",
+     "old": "AI-DLC v2.11.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.0/diff.json",
@@ -1424,16 +1818,21 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L5",
+    "R1-JA-P-06",
+    "R1-JA-P-08"
    ],
    "human_approved": false,
-   "new_record_hash": "8c28d48723fd15f076dbe5e569f8dfb826e1a12cc45b1ca4061641fe11263936",
-   "new_review_digest": "8c28d48723fd15f076dbe5e569f8dfb826e1a12cc45b1ca4061641fe11263936",
+   "new_record_hash": "a61d47c14bcc08e94d9ea7807af63fdd810daecaa1731fff40065159abc9b423",
+   "new_review_digest": "a61d47c14bcc08e94d9ea7807af63fdd810daecaa1731fff40065159abc9b423",
    "old_approved_review_digest": "a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8",
    "old_record_hash": "e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 4,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.0"
   },
@@ -1441,6 +1840,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 7 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.11.1/a6cb0d83/data.json",
@@ -1448,14 +1848,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 7,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1499,7 +1901,7 @@
      "path": "/claims/36/basis_i18n/en"
     },
     {
-     "new": "11 行目は、承認の質問が開くようになった場所に worktree を挙げており、34 行目は Unit の並行ビルドを説明している。チームがこのパターンを使っているかどうかは、ソースに書かれていない。",
+     "new": "CHANGELOG の 11 行目は、承認の質問が開くようになった場所に worktree を挙げており、CHANGELOG の 34 行目は Unit の並行ビルドを説明している。チームがこのパターンを使っているかどうかは、ソースに書かれていない。",
      "op": "add",
      "path": "/claims/36/basis_i18n/ja"
     },
@@ -1575,9 +1977,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1588,6 +2015,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.11.1: Breaking changes for plugin validate, build and install scripts",
+     "old": "AI-DLC v2.11.1: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.1: プラグインの検証、ビルド、インストールのスクリプトに破壊的変更",
+     "old": "AI-DLC v2.11.1: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.1/diff.json",
@@ -1595,16 +2039,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "0060b630258c5be8a7eb23c065f3a197c5912f7fa2893eaa7b2c65191adb1dd1",
-   "new_review_digest": "0060b630258c5be8a7eb23c065f3a197c5912f7fa2893eaa7b2c65191adb1dd1",
+   "new_record_hash": "3513513378687d471e3310bf67ca107c1258862d60b458d9c5bb587009d78bf6",
+   "new_review_digest": "3513513378687d471e3310bf67ca107c1258862d60b458d9c5bb587009d78bf6",
    "old_approved_review_digest": "9b498daf63a1134072b4e710439c6d35dc8530945fbca601e52b270f0426db51",
    "old_record_hash": "477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.1"
   },
@@ -1612,6 +2058,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.11.2/6a158b0b/data.json",
@@ -1619,14 +2066,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1660,7 +2109,7 @@
      "path": "/claims/56/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG はハーネスごとの修正を個別に列挙しており、承認の動作がツール間で同じになったとは述べていない。ツール間で同じとする読み方は筆者の推論であり、どのツールも実行していない。ツールごとの差異が残るという点は、修正がハーネスごとに列挙されていることから導かれる。",
+     "new": "CHANGELOG はハーネスごとの修正を個別に列挙しており、承認の動作がツール間で同じになったとは述べていない。ツール間で同じとする読み方はこの分析の推論であり、どのツールも実行していない。ツールごとの差異が残るという点は、修正がハーネスごとに列挙されていることから導かれる。",
      "op": "add",
      "path": "/claims/56/basis_i18n/ja"
     },
@@ -1680,7 +2129,7 @@
      "path": "/claims/58/basis_i18n/en"
     },
     {
-     "new": "Reverse Engineering が多数のリポジトリを持つワークスペースでもゲートに到達するようになった項目と、add-repo がどの段階でも動作する項目を組み合わせたものである。この組み合わせは統合時の解釈であり、ワークスペースは実行していない。",
+     "new": "Reverse Engineering が多数のリポジトリを持つワークスペースでもゲートに到達するようになった項目と、add-repo がどの段階でも動作する項目を組み合わせたものである。この組み合わせはこの分析の解釈であり、ワークスペースは実行していない。",
      "op": "add",
      "path": "/claims/58/basis_i18n/ja"
     },
@@ -1716,9 +2165,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1729,6 +2203,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.11.2: Script-breaking changes in config, unattended turns and Bedrock settings",
+     "old": "AI-DLC v2.11.2: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.2: config、無人実行のターン、Bedrock 設定でスクリプトを壊す変更",
+     "old": "AI-DLC v2.11.2: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.2/diff.json",
@@ -1736,16 +2227,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "c65348ebcbff2906ca1dc37597dd55ce8bf7aa2430b493747f8e6357854f2ad4",
-   "new_review_digest": "c65348ebcbff2906ca1dc37597dd55ce8bf7aa2430b493747f8e6357854f2ad4",
+   "new_record_hash": "4f54e0dbdecb4a842664b10083ecd3a0c20e7920958d29630685d825365e36e8",
+   "new_review_digest": "4f54e0dbdecb4a842664b10083ecd3a0c20e7920958d29630685d825365e36e8",
    "old_approved_review_digest": "dd7425cc4850bc74bee154ad43d94c2c81eec544fd16d53af408a73233424bd5",
    "old_record_hash": "1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.2"
   },
@@ -1753,6 +2246,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 2 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.11.3/0ebdfa71/data.json",
@@ -1760,14 +2254,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 2,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1837,9 +2333,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1850,6 +2371,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.11.3: Native aidlc rebuilt with Bun 1.4.4 for CVE-2026-111497",
+     "old": "AI-DLC v2.11.3: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.3: CVE-2026-111497 対応でネイティブ aidlc を Bun 1.4.4 で再ビルド",
+     "old": "AI-DLC v2.11.3: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.3/diff.json",
@@ -1857,16 +2395,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "468dc4cd35b1dbb605ef6f1fd3794d03c3a791770f8d9b4c00fd8502780745f8",
-   "new_review_digest": "468dc4cd35b1dbb605ef6f1fd3794d03c3a791770f8d9b4c00fd8502780745f8",
+   "new_record_hash": "10cdb297af52244a29777e7bea24328c6199e737daf78d92d8a07f678d5f4410",
+   "new_review_digest": "10cdb297af52244a29777e7bea24328c6199e737daf78d92d8a07f678d5f4410",
    "old_approved_review_digest": "4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820",
    "old_record_hash": "af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.3"
   },
@@ -1874,6 +2414,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 1 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
@@ -1883,7 +2424,8 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "1 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 1,
    "claims_ja_basis_added": 1,
@@ -1891,7 +2433,8 @@
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "claim_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -1910,7 +2453,7 @@
      "path": "/approval/approved_by"
     },
     {
-     "new": "AWS_DEVELOPER_CONTEXT",
+     "new": "NOT_STATED",
      "op": "add",
      "path": "/claims/68/aws_impact_class"
     },
@@ -1920,7 +2463,7 @@
      "path": "/claims/69/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのは分析者の推論である。",
+     "new": "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのはこの分析の推論である。",
      "op": "add",
      "path": "/claims/69/basis_i18n/ja"
     },
@@ -1961,9 +2504,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -1974,6 +2542,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts",
+     "old": "AI-DLC v2.11.4: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.4: Kiro を 1 つのハーネスに統合、スクリプトに破壊的",
+     "old": "AI-DLC v2.11.4: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.4/diff.json",
@@ -1991,16 +2576,18 @@
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "RC-AWS-BADGE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "dc912a68e038beaa3485ec709a4b2570eb4fa9e23469953eebb88784fb0da39b",
-   "new_review_digest": "dc912a68e038beaa3485ec709a4b2570eb4fa9e23469953eebb88784fb0da39b",
+   "new_record_hash": "22da0a4cfed5ea52a3d0c170eb4f6f5378927125423e967b9c9e033d4c715e72",
+   "new_review_digest": "22da0a4cfed5ea52a3d0c170eb4f6f5378927125423e967b9c9e033d4c715e72",
    "old_approved_review_digest": "5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b",
    "old_record_hash": "9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.4"
   },
@@ -2008,6 +2595,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 7 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.11.5/2c5a3774/data.json",
@@ -2015,14 +2603,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-M6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 7,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -2117,6 +2709,18 @@
      "path": "/review_status"
     },
     {
+     "new": "This release is breaking for scripts: `aidlc config` (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), plugin sync (exit 0) and the `aidlc doctor` `status` change. If `aidlc engine worktree purge` rejects a call, do not drop the extra word to make it run. Pass the value with the flag name that the error message lists. Before 2.11.5, a purge without its filter deleted every parked attempt for that slug.",
+     "old": "This release is breaking for scripts: `aidlc config` (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), plugin sync (exit 0) and the `aidlc doctor` `status` change. Do not fix a rejected `aidlc engine worktree purge` call by deleting the word: a purge without its filter deleted every parked attempt for the slug.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/en"
+    },
+    {
+     "new": "スクリプトにとって破壊的なリリースです。`aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。`aidlc engine worktree purge` の呼び出しが拒否されたときは、余分な語を削除して通さないでください。エラーメッセージが示すフラグ名を付けて値を渡してください。2.11.5 より前は、絞り込みのない purge が、その slug の保存された試行を全て削除していました。",
+     "old": "スクリプトにとって破壊的なリリースです。`aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。拒否された `aidlc engine worktree purge` の呼び出しは、語を削除して通さないでください。絞り込みのない purge は、その slug の保存された試行を全て削除していました。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+    },
+    {
      "new": "4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
@@ -2142,9 +2746,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2155,6 +2784,40 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-M6",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc doctor` change. If `aidlc engine worktree purge` rejects a call, do not drop the extra word to make it run. Pass the value with the flag name that the error message lists, because before 2.11.5 a purge without its filter deleted every parked attempt for that slug. It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. Each statement restates the CHANGELOG; this analysis did not run any of the described commands.",
+     "old": "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc doctor` change. A rejected `aidlc engine worktree purge` call must not be fixed by dropping the unread word, because a purge without its filter deleted every parked attempt for the slug. It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. Each statement restates the CHANGELOG; this analysis did not run any of the described commands.",
+     "op": "change",
+     "path": "/summary/en"
+    },
+    {
+     "new": "AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は新しい AI-DLC のプロジェクトを引き下げず終了コード 5 で止まり、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、plugin sync、`aidlc doctor` の終了コードや status が変わります。`aidlc engine worktree purge` の呼び出しが拒否されたときは、余分な語を削除して通してはいけません。エラーメッセージが示すフラグ名を付けて値を渡してください。2.11.5 より前は、絞り込みのない purge が、その slug の保存された試行を全て削除していたためです。あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。",
+     "old": "AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は新しい AI-DLC のプロジェクトを引き下げず終了コード 5 で止まり、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、plugin sync、`aidlc doctor` の終了コードや status が変わります。拒否された `aidlc engine worktree purge` の呼び出しは、解釈されない語を削除して通してはいけません。絞り込みのない purge は、その slug の保存された試行を全て削除していたためです。あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。",
+     "op": "change",
+     "path": "/summary/ja"
+    },
+    {
+     "new": "AI-DLC v2.11.5: Breaking for scripts: config, unit pin, worktree and doctor",
+     "old": "AI-DLC v2.11.5: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.11.5: スクリプトに破壊的: config、unit pin、worktree、doctor",
+     "old": "AI-DLC v2.11.5: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.11.5/diff.json",
@@ -2162,16 +2825,19 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-M6"
    ],
    "human_approved": false,
-   "new_record_hash": "92bbe86d15bdc091019c310f5e2a7730bb80eff591a1b1ef852916b74051c6c1",
-   "new_review_digest": "92bbe86d15bdc091019c310f5e2a7730bb80eff591a1b1ef852916b74051c6c1",
+   "new_record_hash": "8cf7b3155b578eed50226a1fef9e35842657a55906cc060f0a284bf55c2667ad",
+   "new_review_digest": "8cf7b3155b578eed50226a1fef9e35842657a55906cc060f0a284bf55c2667ad",
    "old_approved_review_digest": "a9579523cd9ec1e4e50c4434a74a41a76963ac7aadf01c4ac7a1e41f3652d660",
    "old_record_hash": "4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 2,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.11.5"
   },
@@ -2179,6 +2845,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.12.0/0c2cd722/data.json",
@@ -2186,14 +2853,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-M4, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -2210,6 +2881,12 @@
      "old": "nobu-13",
      "op": "remove",
      "path": "/approval/approved_by"
+    },
+    {
+     "new": "Units built side by side now work on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch is approved, on the recorded verdicts, when the written review is not on this machine. Under strict, an approved plan is not asked for again. Reviewed Units land when AI-DLC's note of how the project looked at the start of Code Generation is not on that computer. A batch sent back and built again no longer reports documents changed after a review you sent back, and files Git ignores no longer read as your project changing.",
+     "old": "Units built side by side now carry on on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch is approved, on the recorded verdicts, when the written review is not on this machine. Under strict, an approved plan is not asked for again. Reviewed Units land when AI-DLC's note of how the project looked at the start of Code Generation is not on that computer. A batch sent back and built again no longer reports documents changed after a review you sent back, and files Git ignores no longer read as your project changing.",
+     "op": "change",
+     "path": "/claims/18/text/en"
     },
     {
      "new": "The cited lines describe tool behavior for scripts and team work. They apply to AWS development only if AI-DLC runs in an AWS project's repositories or pipelines, which is an assumption.",
@@ -2237,7 +2914,7 @@
      "path": "/claims/54/basis_i18n/en"
     },
     {
-     "new": "18 行目から 22 行目に書かれた流れを、典型的な使い方として言い直したものである。CHANGELOG は具体的なチーム構成を挙げていないため、これは推論である。",
+     "new": "CHANGELOG の 18 行目から 22 行目に書かれた流れを、典型的な使い方として言い直したものである。CHANGELOG は具体的なチーム構成を挙げていないため、これは推論である。",
      "op": "add",
      "path": "/claims/54/basis_i18n/ja"
     },
@@ -2247,7 +2924,7 @@
      "path": "/claims/55/basis_i18n/en"
     },
     {
-     "new": "Script compatibility セクションは、スクリプトから見える影響ごとに変更を列挙している。これを移行チェックリストとして使うのは分析者の解釈であり、ソースの記述ではない。",
+     "new": "Script compatibility セクションは、スクリプトから見える影響ごとに変更を列挙している。これを移行チェックリストとして使うのはこの分析の解釈であり、ソースの記述ではない。",
      "op": "add",
      "path": "/claims/55/basis_i18n/ja"
     },
@@ -2283,9 +2960,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2296,6 +2998,39 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-M4",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "JA P-07",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+    },
+    {
+     "new": "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、欠けている、または変更されたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする。Unit の landing、レビュー、スキップ、プラグイン、各ハーネスの多くの問題も修正している。",
+     "old": "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `.env` と `bunfig.toml` を読み込まないようにする。Unit の landing、レビュー、スキップ、プラグイン、各ハーネスの多くの問題も修正している。",
+     "op": "change",
+     "path": "/summary/ja"
+    },
+    {
+     "new": "AI-DLC v2.12.0: Cross-repository team Units, breaking for scripts",
+     "old": "AI-DLC v2.12.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.12.0: リポジトリをまたぐチームの Unit、スクリプトに破壊的",
+     "old": "AI-DLC v2.12.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.12.0/diff.json",
@@ -2303,16 +3038,20 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-M4",
+    "R1-JA-P-07"
    ],
    "human_approved": false,
-   "new_record_hash": "5e31cea1c87192f0d8f54e7f6691b15f498b177b36831061c033880e3cf26d96",
-   "new_review_digest": "5e31cea1c87192f0d8f54e7f6691b15f498b177b36831061c033880e3cf26d96",
+   "new_record_hash": "8d8b969944dff2e0f1232817b1f18b59a9048798da68f66ba2210dd5fa0d798d",
+   "new_review_digest": "8d8b969944dff2e0f1232817b1f18b59a9048798da68f66ba2210dd5fa0d798d",
    "old_approved_review_digest": "5f73615dcdd57eb51713240b08a91a27d357eb850dfc5b139c3477cab263c07f",
    "old_record_hash": "60f446495d3960f0dd6b49b039c795fcef0834b0d77f55fbea218223b02392ff",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 3,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.12.0"
   },
@@ -2320,6 +3059,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 2 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.7.0/4eb94ad2/data.json",
@@ -2327,14 +3067,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L4): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 2,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -2358,7 +3102,7 @@
      "path": "/claims/10/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、無人ドライバーと exit 1 のルールを AI-DLC 全般について述べている。これを AWS アプリケーションの CI や定期ジョブに当てはめるのは、両エージェントの似た推論に基づく統合エージェントの推論であり、ソースの記述ではない。",
+     "new": "CHANGELOG は、無人ドライバーと exit 1 のルールを AI-DLC 全般について述べている。これを AWS アプリケーションの CI や定期ジョブに当てはめるのは、この分析による推論であり、ソースの記述ではない。",
      "op": "add",
      "path": "/claims/10/basis_i18n/ja"
     },
@@ -2368,7 +3112,7 @@
      "path": "/claims/12/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、チームが所有する Unit が、pin された人手ゲート付きのマージを通じて収束できると述べている。チームを分割するシナリオは、両エージェントが共有するこの記述の解釈である。",
+     "new": "CHANGELOG は、チームが所有する Unit が、pin された人手ゲート付きのマージを通じて収束できると述べている。チームを分割するシナリオは、この記述についてのこの分析の解釈である。",
      "op": "add",
      "path": "/claims/12/basis_i18n/ja"
     },
@@ -2377,6 +3121,18 @@
      "old": "APPROVED",
      "op": "change",
      "path": "/review_status"
+    },
+    {
+     "new": "2.7.0 is a roll-up of 2.6.x with no runtime change from 2.6.124. Updating means replacing the whole `dist/<harness>/` tree in one operation while nothing else is running, and running `/aidlc plugin sync` for each installed plugin.",
+     "old": "2.7.0 is a roll-up of 2.6.x with no runtime change from 2.6.124. Updating means replacing the whole `dist/<harness>/` tree and running `/aidlc plugin sync` for each installed plugin.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/en"
+    },
+    {
+     "new": "2.7.0 は 2.6.x 系のロールアップで、2.6.124 からランタイム動作は変わらない。更新は `dist/<harness>/` 全体を、他の操作が動いていない状態で一回の操作として入れ替えることと、導入済み各プラグインの `/aidlc plugin sync` で行う。",
+     "old": "2.7.0 は 2.6.x 系のロールアップで、2.6.124 からランタイム動作は変わらない。更新は `dist/<harness>/` 全体の入れ替えと、導入済み各プラグインの `/aidlc plugin sync` で行う。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/ja"
     },
     {
      "new": "2d6af02cd96e216c401f5fe71a4c9c453f5ed6908d51129d22959936ad0e85ee",
@@ -2404,9 +3160,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2417,6 +3198,28 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L4",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "AI-DLC v2.7.0: Roll-up of 2.6.x, no runtime change from 2.6.124",
+     "old": "AI-DLC v2.7.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.7.0: 2.6.x のロールアップ、2.6.124 からランタイム変更なし",
+     "old": "AI-DLC v2.7.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.7.0/diff.json",
@@ -2424,16 +3227,19 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L4"
    ],
    "human_approved": false,
-   "new_record_hash": "37c4788ac9e4943054d0a98c86ac635dbece61fb8adab09bba8ee26b7a840966",
-   "new_review_digest": "37c4788ac9e4943054d0a98c86ac635dbece61fb8adab09bba8ee26b7a840966",
+   "new_record_hash": "6ac5d7a83ce55d1ac7b2fa3bc53a6fdcd520852318952926c3e6e4b1659dd7c9",
+   "new_review_digest": "6ac5d7a83ce55d1ac7b2fa3bc53a6fdcd520852318952926c3e6e4b1659dd7c9",
    "old_approved_review_digest": "d9e57391f8038b8c3f3c87252434c63804a0dbe686eb1e38d3b6609c3f33b0a0",
    "old_record_hash": "2d6af02cd96e216c401f5fe71a4c9c453f5ed6908d51129d22959936ad0e85ee",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 2,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.7.0"
   },
@@ -2441,6 +3247,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 3 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.8.0/ece1f1f7/data.json",
@@ -2448,14 +3255,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 3,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -2482,6 +3293,12 @@
      "new": "CHANGELOG はフックの動作のみを述べている。この修正をセキュリティ変更と呼んでおらず、承認者が誰かも説明していないため、確認の推奨は推論に基づく検討事項であり、ソースの記述ではない。",
      "op": "add",
      "path": "/claims/17/basis_i18n/ja"
+    },
+    {
+     "new": "The details of the earlier 2.7.x releases, including 2.7.1 and 2.7.2, are not in the analyzed CHANGELOG, which holds only the 2.8.0 section, so they are not determined here.",
+     "old": "The details of the earlier 2.7.x releases, including 2.7.1 and 2.7.2, are not in this bundle, which holds only the 2.8.0 section, so they are not determined here.",
+     "op": "change",
+     "path": "/claims/18/text/en"
     },
     {
      "new": "The CHANGELOG lines name no AWS service. They state that the only breaking item for CI and scripts is the new version and asset name. Whether a given AWS pipeline pins either is not stated, so this is a reasoned consideration and not a source statement.",
@@ -2535,9 +3352,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2548,6 +3390,28 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L6",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "AI-DLC v2.8.0: New minor baseline consolidating 2.7.x",
+     "old": "AI-DLC v2.8.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.8.0: 2.7.x をまとめた新しいマイナーのベースライン",
+     "old": "AI-DLC v2.8.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.8.0/diff.json",
@@ -2555,16 +3419,19 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L6"
    ],
    "human_approved": false,
-   "new_record_hash": "d3e20bb6ff035832318ee55ab1e110a6a7275229c34d8cf0732d57104400b128",
-   "new_review_digest": "d3e20bb6ff035832318ee55ab1e110a6a7275229c34d8cf0732d57104400b128",
+   "new_record_hash": "6529cdf8164837bdc252d9fdf17d93fcfd07b417cb1cd5e0b0eef3c21d53edd9",
+   "new_review_digest": "6529cdf8164837bdc252d9fdf17d93fcfd07b417cb1cd5e0b0eef3c21d53edd9",
    "old_approved_review_digest": "488d63fb87661d4290e60691572af3890918f159125c120d9b60d90fde8c46c6",
    "old_record_hash": "8985de878105e006c090ee7f77db177f81bd844718b7ec90027f55f8951d8e32",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 2,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.8.0"
   },
@@ -2572,6 +3439,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 3 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.8.1/7a6da165/data.json",
@@ -2579,14 +3447,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L6, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 3,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -2605,6 +3477,30 @@
      "path": "/approval/approved_by"
     },
     {
+     "new": "According to the CHANGELOG, no native GitHub Copilot or Cursor hook worked in the 2.8.0 native install, because the 2.8.0 packager mapped those adapters onto the one-argument core-hook route. 2.8.1 fixes this.",
+     "old": "According to the CHANGELOG, every native GitHub Copilot and Cursor hook was dead in the 2.8.0 native install, because the 2.8.0 packager mapped those adapters onto the one-argument core-hook route. 2.8.1 fixes this.",
+     "op": "change",
+     "path": "/claims/0/text/en"
+    },
+    {
+     "new": "CHANGELOGによると、2.8.0 のネイティブインストールでは、2.8.0 のパッケージャがCopilotとCursorのアダプターを 単一引数のコアフック経路に割り当てたため、ネイティブのGitHub CopilotとCursorのフックが全て動作しませんでした。2.8.1 でこれを修正しています。",
+     "old": "CHANGELOGによると、 2.8.0 のネイティブインストールでは、 2.8.0 のパッケージャがCopilotとCursorのアダプターを 単一引数のコアフック経路に割り当てたため、ネイティブのGitHub CopilotとCursorのフックが全て動作しませんでした。 2.8.1 でこれを修正しています。",
+     "op": "change",
+     "path": "/claims/0/text/ja"
+    },
+    {
+     "new": "対象は 2.8.0 のネイティブインストールを使う利用者です。特にGitHub CopilotまたはCursorのフックを使う場合は、2.8.0 ではフックが動作しなかったため影響が大きくなります。また、最新版のインストールで `aidlc update` が失敗した場合も対象です。",
+     "old": "対象は 2.8.0 のネイティブインストールを使う利用者です。特にGitHub CopilotまたはCursorのフックを使う場合は、 2.8.0 ではフックが動作しなかったため影響が大きくなります。また、最新版のインストールで `aidlc update` が失敗した場合も対象です。",
+     "op": "change",
+     "path": "/claims/14/text/ja"
+    },
+    {
+     "new": "Cursorの `failClosed` フックは、許可されたツールでも出力が無いために全ツール呼び出しをブロックしていました。2.8.1 では許可JSONを返すため、許可されたツールは通ります。",
+     "old": "Cursorの `failClosed` フックは、許可されたツールでも出力が無いために全ツール呼び出しをブロックしていました。 2.8.1 では許可JSONを返すため、許可されたツールは通ります。",
+     "op": "change",
+     "path": "/claims/20/text/ja"
+    },
+    {
      "new": "The CHANGELOG says every native Copilot and Cursor hook was dead and lists guard among the delegated Copilot hooks. It does not say what happened to individual tool calls, so what was or was not checked in that period is an inference.",
      "op": "add",
      "path": "/claims/21/basis_i18n/en"
@@ -2613,6 +3509,24 @@
      "new": "CHANGELOG は、ネイティブの Copilot と Cursor のフックがすべて動作しておらず、委任された Copilot フックに guard が含まれると述べている。個々のツール呼び出しがどうなったかは書かれていないため、その期間に何が確認され何が確認されなかったかは推論である。",
      "op": "add",
      "path": "/claims/21/basis_i18n/ja"
+    },
+    {
+     "new": "In 2.8.0 on Copilot and Cursor none of the hooks worked, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0.",
+     "old": "In 2.8.0 on Copilot and Cursor the hooks were all dead, so the guard hook may not have performed the checks you expected. It is worth reviewing the control state for the period in which you ran 2.8.0.",
+     "op": "change",
+     "path": "/claims/21/text/en"
+    },
+    {
+     "new": "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。2.8.0 を使っていた期間の統制状況を確認する価値があります。",
+     "old": "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。 2.8.0 を使っていた期間の統制状況を確認する価値があります。",
+     "op": "change",
+     "path": "/claims/21/text/ja"
+    },
+    {
+     "new": "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、2.8.0 以前の注記が削除されました。",
+     "old": "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、 2.8.0 以前の注記が削除されました。",
+     "op": "change",
+     "path": "/claims/6/text/ja"
     },
     {
      "new": "The CHANGELOG describes the umask-dependent exit 4 failure of aidlc update and its fix. It does not mention AWS or any pipeline. That a team runs aidlc update from AWS-related automation is an assumption made here.",
@@ -2635,10 +3549,34 @@
      "path": "/claims/9/basis_i18n/ja"
     },
     {
+     "new": "GitHub CopilotまたはCursorでAI-DLCのフック(audit、sensor、guard、state、Stop)に頼るチームは、2.8.0 では機能していなかった統制を 2.8.1 で使えるようになると考えられます。",
+     "old": "GitHub CopilotまたはCursorでAI-DLCのフック(audit、sensor、guard、state、Stop)に頼るチームは、 2.8.0 では機能していなかった統制を 2.8.1 で使えるようになると考えられます。",
+     "op": "change",
+     "path": "/claims/9/text/ja"
+    },
+    {
      "new": "REVIEW_REQUIRED",
      "old": "APPROVED",
      "op": "change",
      "path": "/review_status"
+    },
+    {
+     "new": "According to the CHANGELOG, native GitHub Copilot and Cursor hooks did not work in 2.8.0. 2.8.1 fixes them, and Cursor now gets an allow JSON for allowed tools.",
+     "old": "According to the CHANGELOG, native GitHub Copilot and Cursor hooks were all dead in 2.8.0. 2.8.1 fixes them, and Cursor now gets an allow JSON for allowed tools.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/en"
+    },
+    {
+     "new": "CHANGELOGによると、ネイティブのGitHub CopilotとCursorのフックは 2.8.0 では全て動作しませんでした。2.8.1 で修正され、Cursorの許可ツールには許可JSONが返ります。",
+     "old": "CHANGELOGによると、ネイティブのGitHub CopilotとCursorのフックは 2.8.0 では全て動作しませんでした。 2.8.1 で修正され、Cursorの許可ツールには許可JSONが返ります。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+    },
+    {
+     "new": "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。",
+     "old": "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。 2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/1/text/ja"
     },
     {
      "new": "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc",
@@ -2666,9 +3604,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2679,6 +3642,39 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L6",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "JA P-08",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+    },
+    {
+     "new": "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。",
+     "old": "2.8.1 は、 2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。 2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。",
+     "op": "change",
+     "path": "/summary/ja"
+    },
+    {
+     "new": "AI-DLC v2.8.1: Fixes for Copilot and Cursor hooks and umask update failure",
+     "old": "AI-DLC v2.8.1: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.8.1: Copilot と Cursor のフックと umask 起因の update 失敗を修正",
+     "old": "AI-DLC v2.8.1: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.8.1/diff.json",
@@ -2686,16 +3682,20 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L6",
+    "R1-JA-P-08"
    ],
    "human_approved": false,
-   "new_record_hash": "e6b46a37f0311c58a38a2f914249807e9b747ecc7a8678d1ad027f7d6dc24186",
-   "new_review_digest": "e6b46a37f0311c58a38a2f914249807e9b747ecc7a8678d1ad027f7d6dc24186",
+   "new_record_hash": "501873a9875264b54e9ec27a9932f00ab359840b608a12a7335e90a9dd0bb4f2",
+   "new_review_digest": "501873a9875264b54e9ec27a9932f00ab359840b608a12a7335e90a9dd0bb4f2",
    "old_approved_review_digest": "879b8f11ec71364c6804bf4e8287ca870f08cabc6da7ef4556c4829bf3f03a50",
    "old_record_hash": "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 3,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.8.1"
   },
@@ -2703,6 +3703,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 3 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-release-v2.8.2/8c1f39c5/data.json",
@@ -2710,14 +3711,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 3,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -2741,7 +3744,7 @@
      "path": "/claims/12/basis_i18n/en"
     },
     {
-     "new": "6 行目は、アップグレード後に receipt が新たに 1 回の確認を必要とする場合があると述べている。これを期待すべき 1 つの手順として読むのは、私たちの解釈である。",
+     "new": "CHANGELOG の 6 行目は、アップグレード後に receipt が新たに 1 回の確認を必要とする場合があると述べている。これを期待すべき 1 つの手順として読むのは、この分析の解釈である。",
      "op": "add",
      "path": "/claims/12/basis_i18n/ja"
     },
@@ -2751,7 +3754,7 @@
      "path": "/claims/13/basis_i18n/en"
     },
     {
-     "new": "10 行目は、version コマンドが 2.8.2 を報告すると述べている。これをアップグレード後の確認に使うのは私たちの提案であり、CHANGELOG の手順ではない。",
+     "new": "CHANGELOG の 10 行目は、version コマンドが 2.8.2 を報告すると述べている。これをアップグレード後の確認に使うのはこの分析の提案であり、CHANGELOG の手順ではない。",
      "op": "add",
      "path": "/claims/13/basis_i18n/ja"
     },
@@ -2761,7 +3764,7 @@
      "path": "/claims/8/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG はユースケースを挙げていない。これは、divider の項目(11 行目)と unit refusal の項目(14 行目)の解釈である。",
+     "new": "CHANGELOG はユースケースを挙げていない。これは、divider の項目(CHANGELOG の 11 行目)と unit refusal の項目(CHANGELOG の 14 行目)の解釈である。",
      "op": "add",
      "path": "/claims/8/basis_i18n/ja"
     },
@@ -2797,9 +3800,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2810,6 +3838,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.8.2: Summary, review-findings and wave-stage fixes",
+     "old": "AI-DLC v2.8.2: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.8.2: 要約、レビュー所見、ウェーブステージの修正",
+     "old": "AI-DLC v2.8.2: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.8.2/diff.json",
@@ -2817,16 +3862,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "1dd880db5e87286c16b88a8fb305fa2235c5a0275b65fafef4d0e029e5f3a834",
-   "new_review_digest": "1dd880db5e87286c16b88a8fb305fa2235c5a0275b65fafef4d0e029e5f3a834",
+   "new_record_hash": "ae16f8046ed6206ddc7a2d9ee0c8f8c685933bb0a033ce40369d3e21e5a9cbac",
+   "new_review_digest": "ae16f8046ed6206ddc7a2d9ee0c8f8c685933bb0a033ce40369d3e21e5a9cbac",
    "old_approved_review_digest": "15de75c713d1fb958f07672419deb3e4e6be027a5357d5fd2070fe343172799f",
    "old_record_hash": "4c4f5ddb78b38946d42bf791154971b33a021ad4d596ea1647b4ddde511891fa",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.8.2"
   },
@@ -2834,6 +3881,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 5 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
@@ -2843,7 +3891,8 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "5 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 1,
    "claims_ja_basis_added": 5,
@@ -2851,7 +3900,8 @@
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "claim_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -2961,9 +4011,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -2974,6 +4049,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.9.0: 18-stage default for new Classic intents, change-control route removed",
+     "old": "AI-DLC v2.9.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.9.0: 新しい Classic の既定は 18 ステージ、change-control ルートを削除",
+     "old": "AI-DLC v2.9.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-release-v2.9.0/diff.json",
@@ -2991,16 +4083,18 @@
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "RC-AWS-BADGE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "4a7aa86c564a3be7500db7dc62998c051e079e4103e7e125fb2cd6a02840bf0b",
-   "new_review_digest": "4a7aa86c564a3be7500db7dc62998c051e079e4103e7e125fb2cd6a02840bf0b",
+   "new_record_hash": "7250b5b0fc577f5652e30cb7995ae067382900bae576752dea69ca6f1af8d07c",
+   "new_review_digest": "7250b5b0fc577f5652e30cb7995ae067382900bae576752dea69ca6f1af8d07c",
    "old_approved_review_digest": "bacc26cf4dfec7dbe92544aceb12ba6874523c0836359d279b3d74cb812233ef",
    "old_record_hash": "33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-release-v2.9.0"
   },
@@ -3008,6 +4102,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 3 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.1/85d4aaef/data.json",
@@ -3015,14 +4110,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 3,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -3102,9 +4199,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3115,6 +4237,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.1.1: Custom stages no longer silently skipped",
+     "old": "AI-DLC v2.1.1: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.1: カスタムステージが無言でスキップされなくなった",
+     "old": "AI-DLC v2.1.1: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.1/diff.json",
@@ -3122,16 +4261,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "e4d04aba4d8be795ab618afa48ced813bd743c55588ee768967d71f38e5ecf15",
-   "new_review_digest": "e4d04aba4d8be795ab618afa48ced813bd743c55588ee768967d71f38e5ecf15",
+   "new_record_hash": "1c884e0098b7c45b70bceab6baf733664936cbe5e7e79ac07b0b94dd6eca9583",
+   "new_review_digest": "1c884e0098b7c45b70bceab6baf733664936cbe5e7e79ac07b0b94dd6eca9583",
    "old_approved_review_digest": "1c74c4a14ea979b981bac23053dbde300cca28186e55101c72ae83dc0bf6ff66",
    "old_record_hash": "c8726fd220999bc0d3650ba05db15f7fa3d57e4bc72d96f8bb37abbb2b652802",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.1"
   },
@@ -3139,6 +4280,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 3 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.2/71582913/data.json",
@@ -3146,14 +4288,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 3,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -3233,9 +4377,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3246,6 +4415,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.1.2: Multi-unit Construction runs every unit through design stages",
+     "old": "AI-DLC v2.1.2: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.2: 複数ユニットの Construction で全ユニットが設計ステージを通る",
+     "old": "AI-DLC v2.1.2: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.2/diff.json",
@@ -3253,16 +4439,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "a12897968edf6d64fffee556b5d690eed2907639e21bea75c7bedf927474f6e3",
-   "new_review_digest": "a12897968edf6d64fffee556b5d690eed2907639e21bea75c7bedf927474f6e3",
+   "new_record_hash": "e7324fae65e8d7dea222271f611cb23727d25ed685ec22db8bb89c3c527ddf49",
+   "new_review_digest": "e7324fae65e8d7dea222271f611cb23727d25ed685ec22db8bb89c3c527ddf49",
    "old_approved_review_digest": "9040444be67fe9365f2ef45d9797ce6b21c9457570993534f3267279f433ed6a",
    "old_record_hash": "4b084cd7951142f75ced995746b2a961c7bdfaed9b1a81a00afa47f1e3e4629f",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.2"
   },
@@ -3270,6 +4458,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 5 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.3/9cb6cef0/data.json",
@@ -3277,14 +4466,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "5 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "5 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 5,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -3318,7 +4511,7 @@
      "path": "/claims/22/basis_i18n/en"
     },
     {
-     "new": "ソースが述べているのは、分類体系が 67 から 69 のイベントに増えたことだけである。下流の利用側への影響は筆者の推論である。",
+     "new": "ソースが述べているのは、分類体系が 67 から 69 のイベントに増えたことだけである。下流の利用側への影響はこの分析の推論である。",
      "op": "add",
      "path": "/claims/22/basis_i18n/ja"
     },
@@ -3328,7 +4521,7 @@
      "path": "/claims/23/basis_i18n/en"
     },
     {
-     "new": "ソースは、その変数がガードを回避すると述べている。共有 CI で広く使うことのリスクは筆者の推論であり、ソースには書かれていない。",
+     "new": "ソースは、その変数がガードを回避すると述べている。共有 CI で広く使うことのリスクはこの分析の推論であり、ソースには書かれていない。",
      "op": "add",
      "path": "/claims/23/basis_i18n/ja"
     },
@@ -3348,7 +4541,7 @@
      "path": "/claims/8/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、park を長いワークフローの一時停止と再開の経路として説明し、enterprise-scope の落とし穴を挙げている。特定のチームのワークフローへの適合は、筆者の推論である。",
+     "new": "CHANGELOG は、park を長いワークフローの一時停止と再開の経路として説明し、enterprise-scope の落とし穴を挙げている。特定のチームのワークフローへの適合は、この分析の推論である。",
      "op": "add",
      "path": "/claims/8/basis_i18n/ja"
     },
@@ -3384,9 +4577,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3397,6 +4615,34 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L6",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "Per the CHANGELOG, v2.1.3 (a tag with no GitHub Release) stops an agent from marking a stage complete when it produced no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a Stop hook carve-out and lower cap for chatting humans.",
+     "old": "Per the CHANGELOG, v2.1.3 (a tag with no GitHub Release) closes the trap where an agent marks stages complete with no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a Stop hook carve-out and lower cap for chatting humans.",
+     "op": "change",
+     "path": "/summary/en"
+    },
+    {
+     "new": "AI-DLC v2.1.3: Stages cannot complete without declared artifacts",
+     "old": "AI-DLC v2.1.3: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.3: 宣言された成果物がないとステージを完了できない",
+     "old": "AI-DLC v2.1.3: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.3/diff.json",
@@ -3404,16 +4650,19 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L6"
    ],
    "human_approved": false,
-   "new_record_hash": "ee7f8d54143f218155473b467247ca903391a8bf13cf95afc99900ae004229e1",
-   "new_review_digest": "ee7f8d54143f218155473b467247ca903391a8bf13cf95afc99900ae004229e1",
+   "new_record_hash": "e5464435e9428473dafb07fc750651dea7a20a0338d820018bc9cb5a2e934c1c",
+   "new_review_digest": "e5464435e9428473dafb07fc750651dea7a20a0338d820018bc9cb5a2e934c1c",
    "old_approved_review_digest": "ad93cf183d7a1f925d764faffe901e98bcf4550832321e0c9ca6aff2e5b3e76c",
    "old_record_hash": "7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 2,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.3"
   },
@@ -3421,6 +4670,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.4/857bac4d/data.json",
@@ -3428,14 +4678,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -3525,9 +4777,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3538,6 +4815,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.1.4: --test-run and Test Run Mode removed",
+     "old": "AI-DLC v2.1.4: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.4: --test-run とテスト実行モードを削除",
+     "old": "AI-DLC v2.1.4: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.4/diff.json",
@@ -3545,16 +4839,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "87db7c39a674d5d8c10afab8e51470039089522dbba37ca073a7e22c388a20fc",
-   "new_review_digest": "87db7c39a674d5d8c10afab8e51470039089522dbba37ca073a7e22c388a20fc",
+   "new_record_hash": "67c21c496c4f65e745bf5250fd9a9ed2cf85871a8aeb75f3028fdf80fc26e85b",
+   "new_review_digest": "67c21c496c4f65e745bf5250fd9a9ed2cf85871a8aeb75f3028fdf80fc26e85b",
    "old_approved_review_digest": "64f04aa980360164479901bb29a2aa2b6762b0d03dcbdaf0a1fde5c05831ed18",
    "old_record_hash": "be08c23b245d0ade1a044ee8bc7ebc4a2ecfd0cc66309ec7c1f246d4f7b4d4be",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.4"
   },
@@ -3562,7 +4858,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 2 machine-drafted Japanese basis translation(s) (not verified).",
-    "Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.5/76029416/data.json",
@@ -3571,15 +4867,15 @@
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
     "2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
-    "1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it."
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
-   "claims_aws_class_changed": 1,
+   "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 2,
    "classification": [
     "renderer_fix",
     "common_content",
     "language_field_fix",
-    "claim_fix"
+    "title_fix"
    ],
    "diff": [
     {
@@ -3596,11 +4892,6 @@
      "old": "nobu-13",
      "op": "remove",
      "path": "/approval/approved_by"
-    },
-    {
-     "new": "PRODUCT_AWS_DEPENDENCY",
-     "op": "add",
-     "path": "/claims/2/aws_impact_class"
     },
     {
      "new": "The CHANGELOG says the 1M window needs Bedrock model access and that the pins now carry [1m]. What happens to an account without that access, and any cost or quota effect, is not stated, so the consequence is an inference.",
@@ -3634,11 +4925,6 @@
      "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
     },
     {
-     "new": "claims[].aws_impact_class",
-     "op": "add",
-     "path": "/source_metadata/phase1_1_revision/heuristic_fields/0"
-    },
-    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/human_approved"
@@ -3659,9 +4945,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3672,6 +4983,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.1.5: [1m] suffix added to Bedrock model pins",
+     "old": "AI-DLC v2.1.5: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.5: Bedrock モデル固定に [1m] を追加",
+     "old": "AI-DLC v2.1.5: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.5/diff.json",
@@ -3683,23 +5011,25 @@
      ],
      "claim_id": "aws-developer-impact-1",
      "finding": "aws-developer-impact-1: declared DIRECT impact but the text reads as PRODUCT_AWS_DEPENDENCY (AWS term Bedrock as a provider or model dependency, with no stated effect on the user's AWS resources)",
-     "reason": "AWS term Bedrock as a provider or model dependency, with no stated effect on the user's AWS resources"
+     "reason": "AWS term Bedrock as a provider or model dependency, with no stated effect on the user's AWS resources",
+     "review_round_1": "proposal withdrawn: the approved classification stays (the claim text states a requirement on the reader's AWS account)"
     }
    ],
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
     "RC-STATUS-LINE",
-    "RC-AWS-BADGE"
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "a6331f0930bc90a9a2f20626f8385e28d1b636724c7f59784eb6475c631ed56c",
-   "new_review_digest": "a6331f0930bc90a9a2f20626f8385e28d1b636724c7f59784eb6475c631ed56c",
+   "new_record_hash": "019714f72fd840c1e728e6f24b88fcfa6212ff41fe7cb95568fd9dbe732c4b19",
+   "new_review_digest": "019714f72fd840c1e728e6f24b88fcfa6212ff41fe7cb95568fd9dbe732c4b19",
    "old_approved_review_digest": "c6facafc54a265500cbe494ce41a216a5db57eba74f835ea8889dff0e47ca4d3",
    "old_record_hash": "592fc7672c1e1aeeeb1c0484aab6e1198152897f1da2506dce73632f131ec5c7",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.5"
   },
@@ -3707,6 +5037,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.6/a99bcfe5/data.json",
@@ -3714,14 +5045,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-M5, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -3745,9 +5080,15 @@
      "path": "/claims/11/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのは私たちの推論であり、ソースには書かれていない。",
+     "new": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのはこの分析の推論であり、ソースには書かれていない。",
      "op": "add",
      "path": "/claims/11/basis_i18n/ja"
+    },
+    {
+     "new": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制(enforcement floor)の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。",
+     "old": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse 下限の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。",
+     "op": "change",
+     "path": "/claims/15/text/ja"
     },
     {
      "new": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
@@ -3755,9 +5096,15 @@
      "path": "/claims/21/basis_i18n/en"
     },
     {
-     "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言は私たちの判断であり、ソースには書かれていない。",
+     "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言はこの分析の判断であり、ソースには書かれていない。",
      "op": "add",
      "path": "/claims/21/basis_i18n/ja"
+    },
+    {
+     "new": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。",
+     "old": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse 下限に相当する強制が他のハーネスにあるかは不明である。",
+     "op": "change",
+     "path": "/claims/23/text/ja"
     },
     {
      "new": "The CHANGELOG lines describe the gate, the Kiro hooks and the CI bypass without naming an AWS service. The link to AWS development is an assumption about how AI-DLC is used.",
@@ -3786,6 +5133,18 @@
      "path": "/review_status"
     },
     {
+     "new": "approve and answer are refused unless a person's turn (a HUMAN_TURN entry in the audit ledger) was recorded since the last gate resolution (non-zero exit, state untouched). Autonomous Construction and an empty ledger are exempt, so the check does not apply there.",
+     "old": "approve and answer are refused unless a HUMAN_TURN was recorded since the last gate resolution (non-zero exit, state untouched).",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/en"
+    },
+    {
+     "new": "直近のゲート解決以降に、人間の操作(監査台帳の HUMAN_TURN)が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。自律的な Construction と空の台帳は対象外であり、その場合はこの確認が働かない。",
+     "old": "直近のゲート解決以降に HUMAN_TURN が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+    },
+    {
      "new": "fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
@@ -3811,9 +5170,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -3824,6 +5208,33 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-M5",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "JA P-07",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+    },
+    {
+     "new": "AI-DLC v2.1.6: Approve and answer need a recorded human turn",
+     "old": "AI-DLC v2.1.6: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.6: approve と answer に記録された人間の操作が必要",
+     "old": "AI-DLC v2.1.6: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.6/diff.json",
@@ -3831,16 +5242,20 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-M5",
+    "R1-JA-P-07"
    ],
    "human_approved": false,
-   "new_record_hash": "9508da658539d3cf1bbf0ecc4658d745c87d24ed6fbd924db801658448c9a8ac",
-   "new_review_digest": "9508da658539d3cf1bbf0ecc4658d745c87d24ed6fbd924db801658448c9a8ac",
+   "new_record_hash": "03edb5c24447c64d37c980d7cd5283199b5cc344847e2b5c9435e9b3c1b7749b",
+   "new_review_digest": "03edb5c24447c64d37c980d7cd5283199b5cc344847e2b5c9435e9b3c1b7749b",
    "old_approved_review_digest": "d76965700736b272b9179ae03a96ae7b7db393e2ba046539464b98cc24dfc303",
    "old_record_hash": "fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 3,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.6"
   },
@@ -3848,6 +5263,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 8 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.1.7/7492c1cf/data.json",
@@ -3855,14 +5271,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 8,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -3992,9 +5410,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -4005,6 +5448,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.1.7: run-stage directive separates existing and missing inputs",
+     "old": "AI-DLC v2.1.7: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.1.7: run-stage ディレクティブが存在する入力と欠落した入力を分ける",
+     "old": "AI-DLC v2.1.7: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.1.7/diff.json",
@@ -4012,16 +5472,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "fd84a04f9c3e968cbefd7f67907dce33c2d408f2f96ec4f0054cfd22c5597d0d",
-   "new_review_digest": "fd84a04f9c3e968cbefd7f67907dce33c2d408f2f96ec4f0054cfd22c5597d0d",
+   "new_record_hash": "3027f24ffb5477a47da3c63ab0d80756e517acec973db079eaeb98e0afa673a0",
+   "new_review_digest": "3027f24ffb5477a47da3c63ab0d80756e517acec973db079eaeb98e0afa673a0",
    "old_approved_review_digest": "dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d",
    "old_record_hash": "74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.1.7"
   },
@@ -4029,6 +5491,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 8 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.2.0/5cc9b6cb/data.json",
@@ -4036,14 +5499,18 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.",
+    "Round 1 independent review text fixes (EN O-L6, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 8,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix",
+    "text_fix"
    ],
    "diff": [
     {
@@ -4067,7 +5534,7 @@
      "path": "/claims/12/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。これを AWS ワークスペースに当てはめるのは AI の推論であり、ソースは AWS サービスを挙げていない。",
+     "new": "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。これを AWS ワークスペースに当てはめるのは この分析の推論であり、ソースは AWS サービスを挙げていない。",
      "op": "add",
      "path": "/claims/12/basis_i18n/ja"
     },
@@ -4077,7 +5544,7 @@
      "path": "/claims/13/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、composer、SKIP ごとの理由、承認ゲート、スキャンレポートのオプションを説明している。これらの行には AWS 固有の語はなく、AWS 作業との結び付きは AI の推論である。",
+     "new": "CHANGELOG は、composer、SKIP ごとの理由、承認ゲート、スキャンレポートのオプションを説明している。これらの行には AWS 固有の語はなく、AWS 作業との結び付きは この分析の推論である。",
      "op": "add",
      "path": "/claims/13/basis_i18n/ja"
     },
@@ -4107,9 +5574,21 @@
      "path": "/claims/23/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、メンテナーによるコンパイルが composed グリッドのエントリを引き続き削除すること、composer はそれを実行しないよう指示されていることを述べている。メンテナーへの助言は AI の解釈であり、ソースの記述ではない。",
+     "new": "CHANGELOG は、メンテナーによるコンパイルが composed グリッドのエントリを引き続き削除すること、composer はそれを実行しないよう指示されていることを述べている。メンテナーへの助言は この分析の解釈であり、ソースの記述ではない。",
      "op": "add",
      "path": "/claims/23/basis_i18n/ja"
+    },
+    {
+     "new": "This release does NOT declare general availability (GA). The roadmap's 2.2.0 and 2.3.0 assignments swap: adaptive workflows ships now as 2.2.0, while reviewer-as-verifier moves to 2.3.0 and carries the Full GA declaration.",
+     "old": "This cut does NOT declare GA. The roadmap's 2.2.0 and 2.3.0 assignments swap: adaptive workflows ships now as 2.2.0, while reviewer-as-verifier moves to 2.3.0 and carries the Full GA declaration.",
+     "op": "change",
+     "path": "/claims/30/text/en"
+    },
+    {
+     "new": "このリリースは GA(一般提供)を宣言しない。ロードマップの 2.2.0 と 2.3.0 の割り当ては入れ替わり、adaptive workflows が 2.2.0 として今回出荷され、reviewer-as-verifier は 2.3.0 に移って Full GA 宣言を伴う。",
+     "old": "このカットは GA を宣言しない。ロードマップの 2.2.0 と 2.3.0 の割り当ては入れ替わり、adaptive workflows が 2.2.0 として今回出荷され、reviewer-as-verifier は 2.3.0 に移って Full GA 宣言を伴う。",
+     "op": "change",
+     "path": "/claims/30/text/ja"
     },
     {
      "new": "The CHANGELOG states that the old default confirm is gone and that routing changed. Whether any user procedure depends on it is not stated, so the consequence is the AI's consideration.",
@@ -4117,7 +5596,7 @@
      "path": "/claims/33/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、以前のデフォルト確認がなくなり、ルーティングが変わったと述べている。ユーザーの手順がそれに依存しているかどうかは書かれていないため、その結果は AI の検討事項である。",
+     "new": "CHANGELOG は、以前のデフォルト確認がなくなり、ルーティングが変わったと述べている。ユーザーの手順がそれに依存しているかどうかは書かれていないため、その結果は この分析の検討事項である。",
      "op": "add",
      "path": "/claims/33/basis_i18n/ja"
     },
@@ -4127,7 +5606,7 @@
      "path": "/claims/35/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、新しいイベントとその数を述べている。その一覧をハードコードしている利用側があるかどうかはソースにないため、これは AI の検討事項である。",
+     "new": "CHANGELOG は、新しいイベントとその数を述べている。その一覧をハードコードしている利用側があるかどうかはソースにないため、これは この分析の検討事項である。",
      "op": "add",
      "path": "/claims/35/basis_i18n/ja"
     },
@@ -4137,7 +5616,7 @@
      "path": "/claims/39/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。確認を勧めることは AI の検討事項であり、ソースの記述ではない。",
+     "new": "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。確認を勧めることは この分析の検討事項であり、ソースの記述ではない。",
      "op": "add",
      "path": "/claims/39/basis_i18n/ja"
     },
@@ -4146,6 +5625,18 @@
      "old": "APPROVED",
      "op": "change",
      "path": "/review_status"
+    },
+    {
+     "new": "A maintainer `compile` still drops composed grid entries, and this release does NOT declare general availability (GA), which moves to 2.3.0.",
+     "old": "A maintainer `compile` still drops composed grid entries, and this cut does NOT declare GA, which moves to 2.3.0.",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/4/text/en"
+    },
+    {
+     "new": "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このリリースは GA(一般提供)を宣言しない。GA は 2.3.0 に移る。",
+     "old": "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このカットは GA を宣言しない。GA は 2.3.0 に移る。",
+     "op": "change",
+     "path": "/source_metadata/analysis/quick_summary/4/text/ja"
     },
     {
      "new": "fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e",
@@ -4173,9 +5664,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -4186,6 +5702,33 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L6",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "JA P-07",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+    },
+    {
+     "new": "AI-DLC v2.2.0: Adaptive Workflows composer added",
+     "old": "AI-DLC v2.2.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.2.0: Adaptive Workflows のコンポーザーを追加",
+     "old": "AI-DLC v2.2.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.2.0/diff.json",
@@ -4193,16 +5736,20 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE",
+    "R1-EN-O-L6",
+    "R1-JA-P-07"
    ],
    "human_approved": false,
-   "new_record_hash": "eec9f011e7ba1ebffac7adfb1bbacca60110bf44bafbd8e656ff644f34824a21",
-   "new_review_digest": "eec9f011e7ba1ebffac7adfb1bbacca60110bf44bafbd8e656ff644f34824a21",
+   "new_record_hash": "c1b53486b44c901a74fcbf456ce9a16e49dcb52101e20d21324f3bedd80873fe",
+   "new_review_digest": "c1b53486b44c901a74fcbf456ce9a16e49dcb52101e20d21324f3bedd80873fe",
    "old_approved_review_digest": "67f4ae66a187433f3c2f7162a4f7804a1246310e1011b4cdb02c6775b1bb2e51",
    "old_record_hash": "fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 3,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.2.0"
   },
@@ -4210,6 +5757,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.3.0/23ff349d/data.json",
@@ -4217,14 +5765,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -4268,7 +5818,7 @@
      "path": "/claims/6/basis_i18n/en"
     },
     {
-     "new": "CHANGELOG は、出力されるプロジェクションに kiro と kiro-ide が含まれること、アクティブなプラグインがなければ core はバイト単位で同一のままであること、dist/plugins/ に対するバイト一致の --check を述べている。AWS サービスは挙げていないため、AWS 作業との結び付きは分析者の推論である。",
+     "new": "CHANGELOG は、出力されるプロジェクションに kiro と kiro-ide が含まれること、アクティブなプラグインがなければ core はバイト単位で同一のままであること、dist/plugins/ に対するバイト一致の --check を述べている。AWS サービスは挙げていないため、AWS 作業との結び付きはこの分析の推論である。",
      "op": "add",
      "path": "/claims/6/basis_i18n/ja"
     },
@@ -4314,9 +5864,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -4327,6 +5902,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.3.0: Optional plugin mechanism added",
+     "old": "AI-DLC v2.3.0: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.3.0: 任意のプラグイン機構を追加",
+     "old": "AI-DLC v2.3.0: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.3.0/diff.json",
@@ -4334,16 +5926,18 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "7dde71536ffc569c55353b3f2caf04d2f45e182d319f79ef5445c79b220320ec",
-   "new_review_digest": "7dde71536ffc569c55353b3f2caf04d2f45e182d319f79ef5445c79b220320ec",
+   "new_record_hash": "764d28adb99f48b92d706bad18a521853b41b7511523b8b6e89a211250d88710",
+   "new_review_digest": "764d28adb99f48b92d706bad18a521853b41b7511523b8b6e89a211250d88710",
    "old_approved_review_digest": "8299d1b744603b0380b44a5238b4a31678440a2830d80afd360ee87d30725704",
    "old_record_hash": "8b39c00b7c1daad400e3a271484813f0c0d76643acefa87e8977e8a97b8ecfab",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.3.0"
   },
@@ -4351,6 +5945,7 @@
    "approval_needed": [
     "Template and renderer changes alter reader-visible content: human approval is required before they are released.",
     "Human review of 4 machine-drafted Japanese basis translation(s) (not verified).",
+    "Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).",
     "A new Approval Manifest entry and registry entry are needed before any publication. None is created here."
    ],
    "approved_record": "data/updates/aidlc-tag-v2.6.18/bf8f769b/data.json",
@@ -4358,14 +5953,16 @@
    "change_reason": [
     "Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.",
     "Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.",
-    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}."
+    "4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.",
+    "Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified."
    ],
    "claims_aws_class_changed": 0,
    "claims_ja_basis_added": 4,
    "classification": [
     "renderer_fix",
     "common_content",
-    "language_field_fix"
+    "language_field_fix",
+    "title_fix"
    ],
    "diff": [
     {
@@ -4455,9 +6052,34 @@
      "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
     },
     {
+     "new": "title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+    },
+    {
+     "new": "summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+    },
+    {
+     "new": "quick_summary",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+    },
+    {
+     "new": "claims[].text",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+    },
+    {
      "new": false,
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+    },
+    {
+     "new": "independent-review-round-1",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/review_round"
     },
     {
      "new": "REVIEW_REQUIRED",
@@ -4468,6 +6090,23 @@
      "new": "phase-1.1/WP9",
      "op": "add",
      "path": "/source_metadata/phase1_1_revision/revision"
+    },
+    {
+     "new": "EN O-L1 title",
+     "op": "add",
+     "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+    },
+    {
+     "new": "AI-DLC v2.6.18: Classic becomes the implicit default scope",
+     "old": "AI-DLC v2.6.18: Main technical changes",
+     "op": "change",
+     "path": "/title/en"
+    },
+    {
+     "new": "AI-DLC v2.6.18: Classic が暗黙の既定スコープになる",
+     "old": "AI-DLC v2.6.18: 主な技術的変更",
+     "op": "change",
+     "path": "/title/ja"
     }
    ],
    "diff_file": "candidates/aidlc-tag-v2.6.18/diff.json",
@@ -4475,23 +6114,25 @@
    "evidence_added": false,
    "finding_ids": [
     "RC-JA-ENGLISH",
-    "RC-STATUS-LINE"
+    "RC-STATUS-LINE",
+    "R1-TITLE"
    ],
    "human_approved": false,
-   "new_record_hash": "c5b95613ef4b3f48776e7c5a6f71466e190db66e70447c0c4ee458350b6687f9",
-   "new_review_digest": "c5b95613ef4b3f48776e7c5a6f71466e190db66e70447c0c4ee458350b6687f9",
+   "new_record_hash": "fb846d870d7ee6244dbee5c357b9f50d7741c87cf7981448628e437fb0f6db93",
+   "new_review_digest": "fb846d870d7ee6244dbee5c357b9f50d7741c87cf7981448628e437fb0f6db93",
    "old_approved_review_digest": "63b694d3ad4d093d665aa402d797a7234effe8438f69a664828f4f86147dfa0a",
    "old_record_hash": "62d62b960278206bd86749a987be4f82966b691c5f583416572afad1dc3d35f3",
    "reanalysis": "NOT_NEEDED",
    "record_changed": true,
    "registered": false,
+   "round1_text_fixes": 1,
    "status": "REVIEW_REQUIRED",
    "update_id": "aidlc-tag-v2.6.18"
   }
  ],
  "base_commit": "e2aea21",
  "counts": {
-  "aws_class_changes": 6,
+  "aws_class_changes": 5,
   "candidates": 34,
   "evidence_added": 0,
   "ja_basis_drafts": 120,

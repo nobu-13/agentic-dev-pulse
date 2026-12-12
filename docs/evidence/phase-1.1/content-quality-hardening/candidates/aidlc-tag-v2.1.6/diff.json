@@ -20,9 +20,15 @@
   "path": "/claims/11/basis_i18n/en"
  },
  {
-  "new": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのは私たちの推論であり、ソースには書かれていない。",
+  "new": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのはこの分析の推論であり、ソースには書かれていない。",
   "op": "add",
   "path": "/claims/11/basis_i18n/ja"
+ },
+ {
+  "new": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制(enforcement floor)の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。",
+  "old": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse 下限の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。",
+  "op": "change",
+  "path": "/claims/15/text/ja"
  },
  {
   "new": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
@@ -30,9 +36,15 @@
   "path": "/claims/21/basis_i18n/en"
  },
  {
-  "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言は私たちの判断であり、ソースには書かれていない。",
+  "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言はこの分析の判断であり、ソースには書かれていない。",
   "op": "add",
   "path": "/claims/21/basis_i18n/ja"
+ },
+ {
+  "new": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。",
+  "old": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse 下限に相当する強制が他のハーネスにあるかは不明である。",
+  "op": "change",
+  "path": "/claims/23/text/ja"
  },
  {
   "new": "The CHANGELOG lines describe the gate, the Kiro hooks and the CI bypass without naming an AWS service. The link to AWS development is an assumption about how AI-DLC is used.",
@@ -61,6 +73,18 @@
   "path": "/review_status"
  },
  {
+  "new": "approve and answer are refused unless a person's turn (a HUMAN_TURN entry in the audit ledger) was recorded since the last gate resolution (non-zero exit, state untouched). Autonomous Construction and an empty ledger are exempt, so the check does not apply there.",
+  "old": "approve and answer are refused unless a HUMAN_TURN was recorded since the last gate resolution (non-zero exit, state untouched).",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/en"
+ },
+ {
+  "new": "直近のゲート解決以降に、人間の操作(監査台帳の HUMAN_TURN)が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。自律的な Construction と空の台帳は対象外であり、その場合はこの確認が働かない。",
+  "old": "直近のゲート解決以降に HUMAN_TURN が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+ },
+ {
   "new": "fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
@@ -86,9 +110,34 @@
   "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/0"
  },
  {
+  "new": "title",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/1"
+ },
+ {
+  "new": "summary",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/2"
+ },
+ {
+  "new": "quick_summary",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/3"
+ },
+ {
+  "new": "claims[].text",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/machine_drafted_fields/4"
+ },
+ {
   "new": false,
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
+ },
+ {
+  "new": "independent-review-round-1",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/review_round"
  },
  {
   "new": "REVIEW_REQUIRED",
@@ -99,5 +148,32 @@
   "new": "phase-1.1/WP9",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/revision"
+ },
+ {
+  "new": "EN O-M5",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round1_fixes/0"
+ },
+ {
+  "new": "JA P-07",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round1_fixes/1"
+ },
+ {
+  "new": "EN O-L1 title",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round1_fixes/2"
+ },
+ {
+  "new": "AI-DLC v2.1.6: Approve and answer need a recorded human turn",
+  "old": "AI-DLC v2.1.6: Main technical changes",
+  "op": "change",
+  "path": "/title/en"
+ },
+ {
+  "new": "AI-DLC v2.1.6: approve と answer に記録された人間の操作が必要",
+  "old": "AI-DLC v2.1.6: 主な技術的変更",
+  "op": "change",
+  "path": "/title/ja"
  }
 ]

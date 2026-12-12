@@ -29,6 +29,7 @@ from adp import record as REC  # noqa: E402
 from adp.util import canonical_json, sha256_text  # noqa: E402
 from ja_part1 import JA1  # noqa: E402
 from ja_part2 import JA2  # noqa: E402
+import round1 as R1  # noqa: E402
 
 OUT = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
 BASE = "e2aea21"
@@ -92,7 +93,7 @@ def build_candidate(uid, rec, drafts):
     """Returns (candidate record, classifications, reasons, finding ids, evidence, counts)."""
     cand = copy.deepcopy(PC.approval_target(rec))
     classes, reasons, fids, evid = ["renderer_fix", "common_content"], [RENDERER_NOTE, COMMON_NOTE], ["RC-JA-ENGLISH", "RC-STATUS-LINE"], []
-    n_ja, n_cls = 0, 0
+    n_ja, n_cls, n_txt = 0, 0, 0
     if rec.get("claims"):
         refs = {e["ref_id"]: e for e in rec.get("evidence_references") or [] if e.get("ref_id")}
         for c in cand["claims"]:
@@ -105,6 +106,11 @@ def build_candidate(uid, rec, drafts):
                 got, why = AWS.suggest_class(c, refs)
                 evid.append({"claim_id": c["claim_id"], "finding": problem, "reason": why[0],
                              "cited_refs": list(c.get("evidence_refs") or [])})
+                if (uid, c["claim_id"]) in R1.AWS_OVERRIDES:
+                    got = R1.AWS_OVERRIDES[(uid, c["claim_id"])]
+                if got is None:
+                    evid[-1]["review_round_1"] = "proposal withdrawn: the approved classification stays (the claim text states a requirement on the reader's AWS account)"
+                    continue
                 c["aws_impact_class"] = got
                 n_cls += 1
         if n_ja:
@@ -115,14 +121,30 @@ def build_candidate(uid, rec, drafts):
             fids.append("RC-AWS-BADGE")
             reasons.append("%d claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). "
                            "The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it." % n_cls)
+        n_title = 0
+        if uid in R1.TITLES:
+            en, ja = R1.TITLES[uid]
+            cand["title"] = {"en": "AI-DLC %s: %s" % (rec["version"], en), "ja": "AI-DLC %s: %s" % (rec["version"], ja)}
+            n_title = 1
+        fixed = R1.apply_text_fixes(uid, cand)
+        if n_title:
+            classes.append("title_fix")
+            fids.append("R1-TITLE")
+            reasons.append("Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.")
+        if fixed:
+            classes.append("text_fix")
+            fids.extend("R1-" + f.replace(" ", "-") for f in fixed)
+            reasons.append("Round 1 independent review text fixes (%s): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed))
+        n_txt = len(fixed) + n_title
         cand.setdefault("source_metadata", {})["phase1_1_revision"] = {
             "revision": REVISION, "kind": "REMEDIATION_CANDIDATE", "review_status": STATUS, "human_approved": False,
             "is_new_analysis": False, "reanalysis_run": False, "base_record_review_digest": PC.review_digest(rec),
-            "machine_drafted_fields": ["claims[].basis_i18n.ja"] if n_ja else [],
+            "review_round": "independent-review-round-1", "round1_fixes": fixed + (["EN O-L1 title"] if n_title else []),
+            "machine_drafted_fields": (["claims[].basis_i18n.ja"] if n_ja else []) + (["title", "summary", "quick_summary", "claims[].text"] if n_txt else []),
             "heuristic_fields": ["claims[].aws_impact_class"] if n_cls else []}
     else:
         reasons.append("Metadata-only record: no claims, no English-only analysis text. The record body is unchanged; the candidate differs only in review status.")
-    return cand, classes, reasons, fids, evid, (n_ja, n_cls)
+    return cand, classes, reasons, fids, evid, (n_ja, n_cls, n_txt)
 
 
 def write(p, obj):
@@ -156,7 +178,7 @@ def main():
     drafts = basis_drafts(records)
     entries, tot_ja, tot_cls = [], 0, 0
     for uid, (path, rec) in records.items():
-        cand, classes, reasons, fids, evid, (n_ja, n_cls) = build_candidate(uid, rec, drafts)
+        cand, classes, reasons, fids, evid, (n_ja, n_cls, n_txt) = build_candidate(uid, rec, drafts)
         if rec.get("schema_version") == "adp-update-record/v2":
             errs = REC.validate_record(cand)
             if errs:
@@ -167,6 +189,8 @@ def main():
         needs = ["Template and renderer changes alter reader-visible content: human approval is required before they are released."]
         if n_ja:
             needs.append("Human review of %d machine-drafted Japanese basis translation(s) (not verified)." % n_ja)
+        if n_txt:
+            needs.append("Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).")
         if n_cls:
             needs.append("Human semantic review of %d AWS impact class change(s) (heuristic, not verified)." % n_cls)
         needs.append("A new Approval Manifest entry and registry entry are needed before any publication. None is created here.")
@@ -178,7 +202,7 @@ def main():
             "old_record_hash": PC.review_digest(rec), "old_approved_review_digest": PC.approved_review_digest(rec),
             "new_record_hash": sha256_text(canonical_json(cand)), "new_review_digest": PC.review_digest(cand),
             "classification": classes, "change_reason": reasons, "finding_ids": fids, "evidence": evid,
-            "record_changed": bool(n_ja or n_cls), "claims_ja_basis_added": n_ja, "claims_aws_class_changed": n_cls,
+            "record_changed": bool(n_ja or n_cls or n_txt), "round1_text_fixes": n_txt, "claims_ja_basis_added": n_ja, "claims_aws_class_changed": n_cls,
             "reanalysis": "NOT_NEEDED", "evidence_added": False, "approval_needed": needs, "human_approved": False,
             "registered": False, "diff": diff, "diff_file": "candidates/%s/diff.json" % uid})
         (OUT / "human-review-package").mkdir(parents=True, exist_ok=True)

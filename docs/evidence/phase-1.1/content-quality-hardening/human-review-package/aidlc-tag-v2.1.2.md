@@ -1,27 +1,29 @@
 # aidlc-tag-v2.1.2 (REVIEW_REQUIRED)
 
 Old record hash: `4b084cd7951142f75ced995746b2a961c7bdfaed9b1a81a00afa47f1e3e4629f`
-New record hash: `a12897968edf6d64fffee556b5d690eed2907639e21bea75c7bedf927474f6e3`
+New record hash: `e7324fae65e8d7dea222271f611cb23727d25ed685ec22db8bb89c3c527ddf49`
 Old approved review digest: `9040444be67fe9365f2ef45d9797ce6b21c9457570993534f3267279f433ed6a`
-New review digest: `a12897968edf6d64fffee556b5d690eed2907639e21bea75c7bedf927474f6e3`
+New review digest: `e7324fae65e8d7dea222271f611cb23727d25ed685ec22db8bb89c3c527ddf49`
 
-Classification: renderer_fix, common_content, language_field_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix
 
 ## Change reason
 
 - Renderer and UI fixes (WP5 marked English fallback, WP6 reader view and approval wording, WP7 UI hardening) apply to every article through the site code. They change no record. The rendered page text changes, so a reader must approve them as a template change.
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
+- Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
+- Human review of the round 1 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (18 field changes; full list in candidates/aidlc-tag-v2.1.2/diff.json)
+## Diff (26 field changes; full list in candidates/aidlc-tag-v2.1.2/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -51,9 +53,27 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE
   - new: "REMEDIATION_CANDIDATE"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
   - new: "claims[].basis_i18n.ja"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
+  - new: "title"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
+  - new: "summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
+  - new: "quick_summary"
+- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
+  - new: "claims[].text"
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
+- `/source_metadata/phase1_1_revision/review_round`: add
+  - new: "independent-review-round-1"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
+- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
+  - new: "EN O-L1 title"
+- `/title/en`: change
+  - old: "AI-DLC v2.1.2: Main technical changes"
+  - new: "AI-DLC v2.1.2: Multi-unit Construction runs every unit through design stages"
+- `/title/ja`: change
+  - old: "AI-DLC v2.1.2: 主な技術的変更"
+  - new: "AI-DLC v2.1.2: 複数ユニットの Construction で全ユニットが設計ステージを通る"

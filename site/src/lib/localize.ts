@@ -54,7 +54,10 @@ export const conditionLine = (text: string, lang: Lang): LocalizedLine =>
 
 /** Division notes written by the package definition when it has no `note_ja`. */
 const DIVISION_NOTE_JA: Record<string, string> = {
-  "No source mapped. NOT_COVERED.": "対応する情報源がありません。未対応 (NOT_COVERED) です。",
+  "No source mapped. NOT_COVERED.": "対応する情報源がありません。対象外です。",
 };
-export const divisionNoteLine = (note: string, noteJa: string | undefined, lang: Lang): LocalizedLine =>
-  pickLocalized(note, noteJa ?? DIVISION_NOTE_JA[note], lang);
+export const divisionNoteLine = (note: string, noteJa: string | undefined, lang: Lang): LocalizedLine => {
+  const line = pickLocalized(note, noteJa ?? DIVISION_NOTE_JA[note], lang);
+  // The raw status token NOT_COVERED is internal. Readers get plain words.
+  return { ...line, text: line.text.replace("NOT_COVERED", "Not covered") };
+};
