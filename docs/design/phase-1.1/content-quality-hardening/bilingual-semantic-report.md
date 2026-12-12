@@ -74,3 +74,13 @@ The reviewer scored the official build 13 and the candidate build 57 (CRITICAL 0
 - Not fixed: register (です・ます vs である), quoted input examples, glossary rows without an official source, the `content_revision` flag inside approved records. See `independent-review-response-r3.md`.
 
 The Japanese text remains unreviewed by a person. No score is claimed.
+
+## Round 4 update (independent Japanese review, fourth round)
+
+The reviewer scored the official build 37 and the candidate build 78 (CRITICAL 0 in both; candidate MEDIUM 4, LOW 6). Details and per-finding status: `independent-review-response-r4.md`.
+
+- Renderer (official and candidate pages): the metadata-only pages attribute the "a later CHANGELOG has a section" statement to the pipeline's recorded reason and explain who recorded it and what one commit per version means (JA C1, C10; the v0.1.5 reason is true only for the v0.1.6 tag commit); every analyzed article states the CHANGELOG lines that were read; a collapsed box lists the glossary terms the article uses with the official quote and the words the glossary does not define (JA C4); the home card repeats no sentence (JA LOW 2); the Kiro package note is full sentences (JA C8).
+- Candidates (machine drafted, not verified): v2.11.5 says "a project set up by an AI-DLC newer than this computer's" and gives plugin sync its condition (C2); v2.1.3 states the condition of the conversational exception (C3); v2.1.6 separates the two conditions joined by 「ため」 and states the HUMAN_TURN condition in the AWS section (C5); v2.12.0 says the repair removes files added in runtime (C6); コンダクター is written Conductor(コンダクター) at first use; フィクスチャ, あなた and 三つ are unified; `identity` and the repository named in v0.1.7 and v2.3.0 are explained (C7, C9).
+- Not fixed: register (です・ます vs である), glossary rows with an official source for pin, park, land, publish and similar words, splitting FACT claims. See `independent-review-response-r4.md`.
+
+The Japanese text remains unreviewed by a person. No score is claimed.

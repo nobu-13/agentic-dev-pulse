@@ -124,3 +124,30 @@ Changed tests (all assertions kept or made stricter except where noted):
 - `tests/adp/test_wp9_candidates.py`: review round is `independent-review-round-3`; eight round 3 tests added.
 
 Pre-existing failures: none found. The one failure seen during the work (`package.test.ts`, no literal package name in `site/src`) was caused by an example id in new text and was fixed by using a neutral example.
+
+## Round 4 (independent review response)
+
+Run after the round 4 changes, same branch and environment (`HOME` and `XDG_CONFIG_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` (committed tree) | 1909 passed, 1 skipped, 789 subtests passed (`pytest-full.log`) |
+| Vitest | `cd site && npx vitest run` | 33 files, 487 tests passed (17 new in `round4-review.test.ts`, which builds the candidate review site) |
+| Astro check | `cd site && npx astro check` | 91 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_URL=https://nobu-13.github.io ADP_OUT_DIR=<scratch> npm run build` | 83 pages; with a dummy measurement ID also 83 pages |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py --keep --out <scratch>` | review build ok, 83 pages, noindex, no canonical (never published) |
+| Real browser | `phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 4): 0 overflow, 0 console errors, 0 tap target hits |
+| Official data unchanged | `git diff --stat e2aea21 -- data docs/approvals` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed (17 with round 4 fixes), 120 Japanese basis drafts, 5 AWS class proposals; no evidence added to any evidence list |
+| Remediation matrix | `python3 scripts/phase1_1_remediation_matrix.py write` | RM-17 and RM-18 added; 530 findings, no VERIFIED_FIXED |
+| CHANGELOG check for v0.1.5 | fetched by commit SHA from raw.githubusercontent.com | `## [0.1.5]` is at line 4 of the CHANGELOG at the v0.1.6 tag commit `4e3f7a0`; absent at `c86b663` (v0.1.5), at v0.1.7 and later pinned commits, and on `main` (`correction-candidate-v0.1.5-reason.md`) |
+
+Changed tests (all assertions kept or made stricter except where noted):
+
+- `site/tests/agentic.test.ts`: the model line is "Not named in the record" (was "Not recorded"), because the methodology box now says the record does not name the model.
+- `site/tests/round2-review.test.ts`: the metadata-only text follows the new attributed wording (EN and JA). The check that the page names the recorded reason is stricter than before.
+- `tests/adp/test_wp9_candidates.py`: review round is `independent-review-round-4`; 11 round 4 tests added.
+
+Pre-existing failures: none found. The first full vitest run after the renderer change had the two expectation failures above and nothing else.
+
+Note on the order of runs: the pytest run and the browser acceptance of the candidate build were repeated after one late candidate edit (the Japanese text of the added v2.11.1 UNKNOWN claim, `identity` term). The numbers above are from the final tree.
