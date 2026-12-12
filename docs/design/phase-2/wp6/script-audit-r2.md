@@ -12,7 +12,7 @@ The first classification was a keyword search that nobody checked per script. Th
 |---|---|---|---|
 | `approved_content_build_verify` | D (no frozen write) | A | line 181 writes `production-build-results.json` into `docs/evidence/phase-1/approved-content-registration`, no option |
 | `backfill_batch` | C (caller chosen) | B | the `PROGRESS.md` step writes the committed copy `docs/evidence/phase-1/backfill-readiness/backfill/PROGRESS.md` unless `--no-commit-copy` is given |
-| `approved_content_delta` | B (overridable) | A | it has no command line options; the destination is fixed |
+| `approved_content_delta` | B (overridable) | B (overridable) | corrected after review v2: first revision 2 filed it as A ("no command line options"), but line 169 reads `--out` from `sys.argv`; the scan does not see `sys.argv` option lookups, so a test pins this by source check |
 | `recovery_batch` | B (overridable) | B2 | `--evidence-dir` is refused unless it is below Phase 1 `reproducible-recovery`, so it cannot leave frozen evidence |
 | `candidate_r2_gate` | C | A (indirect) | it writes only when `phase1_candidate_r2` calls `run(..., OUT_EV)` with a Phase 1 path |
 | `candidate_r2_review` | A | A (indirect) | same: `phase1_candidate_r2` calls `write(os.path.join(OUT_DOC, ...))` |
@@ -44,7 +44,7 @@ Counting rule, applied to the 43 files in `scripts/*.py` (the sub-directories `p
 | with a write construct | at least one write sink in the scan | 42 (only `candidate_r2_data` has none) |
 | frozen destination, direct | a sink whose path can contain a Phase 0 or Phase 1 evidence constant (A and B) | 31 |
 | frozen destination, indirect | library scripts that write only when a class A caller passes a frozen path | 2 |
-| frozen destination, total | direct plus indirect (A 19, B 13, B2 1) | 33 |
+| frozen destination, total | direct plus indirect (A 18, B 14, B2 1) | 33 |
 | no frozen destination | C 8, D 1, N 1 | 10 |
 
 "42" in the first version is the "with a write construct" row. "30" was the hand count of A and B in the first version, which contained the classification errors above. "28" came from the mission text; no rule behind it is recorded anywhere in the repository, so it cannot be reproduced and is not used. The numbers that count are the table above, and the test keeps them true.
@@ -57,8 +57,8 @@ The scan flags three scripts whose write paths can contain a `data/` constant: `
 
 | Class | Meaning | Count |
 |---|---|---|
-| A | a write sink with a fixed Phase 1 destination, no option changes it (two libraries are indirect) | 19 |
-| B | the destination is a Phase 1 default, an option or flag redirects or switches it off (`backfill_batch`: `--no-commit-copy`) | 13 |
+| A | a write sink with a fixed Phase 1 destination, no option changes it (two libraries are indirect) | 18 |
+| B | the destination is a Phase 1 default, an option or flag redirects or switches it off (`backfill_batch`: `--no-commit-copy`; `approved_content_delta`: `--out` read from `sys.argv`) | 14 |
 | B2 | the default is a Phase 1 directory and the option is confined to a sub-directory of Phase 1 (`recovery_batch`) | 1 |
 | C | the destination comes from a required or caller supplied option, or the work area is outside the repository | 8 |
 | D | writes only temp or git-ignored directories (`backfill_gate_rerun`) | 1 |
@@ -76,7 +76,6 @@ The test reads these two blocks.
   "approved_content_approval",
   "approved_content_bind",
   "approved_content_build_verify",
-  "approved_content_delta",
   "approved_content_gate_verify",
   "approved_content_register",
   "audit_docs",
@@ -94,6 +93,7 @@ The test reads these two blocks.
   "source_final_registry_proposal"
  ],
  "B_frozen_default_overridable": [
+  "approved_content_delta",
   "backfill_batch",
   "backfill_review_package",
   "backfill_wp6_collect",
@@ -134,6 +134,9 @@ The test reads these two blocks.
 {
  "flag_guarded": {
   "backfill_batch": "--no-commit-copy"
+ },
+ "argv_override": {
+  "approved_content_delta": "--out"
  },
  "indirect_via_caller": {
   "candidate_r2_gate": "phase1_candidate_r2",

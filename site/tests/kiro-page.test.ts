@@ -93,6 +93,25 @@ describe("kiro view validation", () => {
     c.review_status = "PUBLISHED";
     expect(kiroSyntheticProblems(c)).toEqual(expect.arrayContaining(["KIRO_SYNTHETIC_PUBLICATION_MARKER:review_status", "KIRO_SYNTHETIC_PUBLICATION_MARKER:syn-kiro-0002:human_review"]));
   });
+  it("publication markers are matched case-insensitively and at any depth (review v2 Minor)", () => {
+    const a = view();
+    a.Published = true;
+    a.items[0].source.Review_Status = "OK";
+    a.items[1].provenance = { deep: [{ Approved_By: "x" }] };
+    expect(kiroSyntheticProblems(a)).toEqual(expect.arrayContaining([
+      "KIRO_SYNTHETIC_PUBLICATION_MARKER:Published",
+      "KIRO_SYNTHETIC_PUBLICATION_MARKER:syn-kiro-0001:source.Review_Status",
+      "KIRO_SYNTHETIC_PUBLICATION_MARKER:syn-kiro-0002:provenance.deep[0].Approved_By",
+    ]));
+  });
+  it("refuses a symlink that points into a forbidden directory (review v2 Minor)", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-kiro-link-"));
+    const target = path.join(SITE_ROOT, "..", "data", "site-data");
+    if (!fs.existsSync(target)) return;
+    const link = path.join(dir, "view.json");
+    fs.symlinkSync(path.join(target, "index.json"), link);
+    expect(loadKiroView(link)).toEqual({ state: "error", problems: ["KIRO_VIEW_UNDER_PRODUCTION_DATA"] });
+  });
   it("a real-content view mislabelled SYNTHETIC is refused even in a preview build", () => {
     const keep = process.env.ADP_PREVIEW_DEPLOY;
     process.env.ADP_PREVIEW_DEPLOY = "1";

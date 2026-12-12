@@ -54,7 +54,8 @@ AVAILABILITY_MARKERS = {"GA": re.compile(r"(?i:\bgenerally available\b|\bgeneral
                         "PREVIEW": re.compile(r"\bpreview\b|プレビュー", re.I)}
 # A marker only counts as a positive assertion. A sentence with a negation or a future / planned cue is not support for GA or Preview
 # (fail closed: the status then stays UNKNOWN). Examples: "not generally available", "will be GA next year", "no longer in preview".
-NEGATION_RE = re.compile(r"\b(?:not|no longer|never|without|yet to|isn't|aren't|wasn't|weren't|cannot|can't|non)\b|n't\b|ではない|ではありません|"
+NEGATION_RE = re.compile(r"\b(?:not|no longer|never|without|yet to|isn't|aren't|wasn't|weren't|cannot|can't|non|pre-?ga|deprecated|removed|retired|"
+                         r"discontinued|sunset|unclear|whether)\b|[?？]|n't\b|ではない|ではありません|"
                          r"されていません|していません|未提供|未対応|ありません|なくな|終了", re.I)
 FUTURE_RE = re.compile(r"\b(?:will|would|shall|plans? to|planned|planning|upcoming|soon|expected|expects?|scheduled|future|eventually|"
                        r"later|going to|roadmap|next (?:year|month|quarter|release)|once|when it)\b|予定|今後|将来|来年|来月|まもなく|見込み|予告|ロードマップ", re.I)

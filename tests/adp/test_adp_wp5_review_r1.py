@@ -212,3 +212,17 @@ def test_conflicting_status_in_division_and_package_wide_is_rejected_not_overwri
 
 def test_consistent_report_still_matches():
     assert KS.report_matches_plan(_plan(), report(), declaration()) is None
+
+
+@pytest.mark.parametrize("sentence", [
+    "The feature is pre-GA.", "GA support was removed and is deprecated.", "The feature was generally available and has been retired.",
+    "Is the feature generally available?", "Whether it is generally available is unclear.", "Offices in Atlanta, GA is not stated.",
+])
+def test_availability_marks_ignore_more_unsupported_cues(sentence):
+    """Review v2 Minor: pre-GA, deprecated, removed, retired, questions and 'unclear whether' no longer count as GA."""
+    assert K.availability_marks(sentence) == set()
+
+
+def test_validator_rejects_handwritten_ga_over_pre_ga_anchor():
+    d, b = with_availability("The release is pre-GA.", "GA")
+    assert codes(d, b)

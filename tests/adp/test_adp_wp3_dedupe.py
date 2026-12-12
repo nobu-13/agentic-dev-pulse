@@ -329,3 +329,14 @@ def test_existing_canonical_key_and_id_derivation_reproduce_aidlc_records():
             assert make_update_id("aidlc", kind, uid.split("-", 2)[2]) == uid
     # new ids never collide with the AI-DLC namespace
     assert not any(r.record_id.startswith("aidlc-") for c in CASES for r in run(c).records)
+
+
+def test_mutation_gaps_found_in_xr1():
+    """Mutation testing (XR-1) found two surviving mutants: PRODUCT_DIFFERS returning SAME, and the cross-source GUID rule applying
+    to different GUIDs. Both are now pinned by outcome and reason."""
+    p = dict(url_scope="page")
+    r = v(E(**p), E(date="2026-05-05", product="cli", **p))
+    assert (r.outcome, r.reason) == (D.DIFFERENT, "PRODUCT_DIFFERS")
+    r = v(E(guid="g1"), E(guid="g2", source_id="s2"))  # same entry-level url, different GUIDs, different sources
+    assert r.reason != "GUID_CORROBORATED" and r.reason != "GUID_CROSS_SOURCE_COLLISION"
+    assert r.outcome == D.SAME and r.reason == "URL_SAME_ENTRY"

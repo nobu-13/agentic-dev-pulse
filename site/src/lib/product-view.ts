@@ -125,14 +125,31 @@ const PUBLICATION_MARKERS = ["human_review", "review_status", "published", "appr
  * Positive evidence that a view labelled SYNTHETIC really is synthetic (mirrors previewProblems for AI-DLC data):
  * every source URL is on example.invalid and no publication or review marker is present. Never relaxes kiroViewProblems.
  */
+/** Marker key paths at any depth, matched case-insensitively. Bounded so a hostile deep file cannot exhaust the stack. */
+function markerPaths(v: unknown, prefix = "", depth = 0): string[] {
+  if (depth > 12 || typeof v !== "object" || v === null) return [];
+  const out: string[] = [];
+  if (Array.isArray(v)) {
+    v.forEach((x, i) => out.push(...markerPaths(x, `${prefix}[${i}]`, depth + 1)));
+    return out;
+  }
+  for (const [k, x] of Object.entries(v)) {
+    const here = prefix ? `${prefix}.${k}` : k;
+    if (PUBLICATION_MARKERS.includes(k.toLowerCase())) out.push(here);
+    out.push(...markerPaths(x, here, depth + 1));
+  }
+  return out;
+}
+
 export function kiroSyntheticProblems(raw: unknown): string[] {
   const p: string[] = [];
   if (!isObj(raw)) return p;
-  for (const k of PUBLICATION_MARKERS) if (k in raw) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${k}`);
-  for (const it of Array.isArray(raw.items) ? raw.items : []) {
+  const { items, ...top } = raw;
+  for (const k of markerPaths(top)) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${k}`);
+  for (const it of Array.isArray(items) ? items : []) {
     if (!isObj(it)) continue;
     const id = String(it.update_id);
-    for (const k of PUBLICATION_MARKERS) if (k in it) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${id}:${k}`);
+    for (const k of markerPaths(it)) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${id}:${k}`);
     if (!isObj(it.source) || !syntheticHostOk(it.source.url)) p.push(`KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:${id}`);
   }
   return p;
@@ -155,7 +172,13 @@ export function requireKiroView(load: KiroLoad = loadKiroView()): KiroLoad {
 /** Production data never contains a Kiro view, so with no ADP_KIRO_VIEW the Kiro page is not built at all. */
 export function loadKiroView(file = process.env.ADP_KIRO_VIEW): KiroLoad {
   if (!file) return { state: "absent" };
-  const parts = path.resolve(file).split(path.sep);
+  let real = path.resolve(file);
+  try {
+    real = fs.realpathSync(real); // a symlink into a forbidden directory is judged by its target
+  } catch {
+    // unreadable or missing: the read below reports it; the lexical path is still checked
+  }
+  const parts = [...path.resolve(file).split(path.sep), ...real.split(path.sep)];
   if (parts.some((q, i) => FORBIDDEN_DIRS.some(([a, b]) => q === a && parts[i + 1] === b))) return { state: "error", problems: ["KIRO_VIEW_UNDER_PRODUCTION_DATA"] };
   let raw: unknown;
   try {

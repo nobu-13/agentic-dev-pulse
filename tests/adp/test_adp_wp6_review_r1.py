@@ -1,5 +1,6 @@
 """WP6 review round 1: pending analysis keys survive in state, Ctrl-C propagates, acknowledgement rules, and a static write scan
 that checks the script audit classification against the scripts themselves."""
+import ast
 import json
 import os
 import re
@@ -219,7 +220,7 @@ def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
         else:
             assert computed(scan[n]) == "A", (n, scan[n])
     for n in classes["B_frozen_default_overridable"]:
-        assert computed(scan[n]) == "B" or n in flag_guarded, (n, scan[n])
+        assert computed(scan[n]) == "B" or n in flag_guarded or n in meta.get("argv_override", {}), (n, scan[n])
     assert computed(scan["recovery_batch"]) == "B" and classes["B2_frozen_default_confined"] == ["recovery_batch"]
     for n in classes["C_caller_chosen_destination"]:
         assert computed(scan[n]) == "C", (n, scan[n])
@@ -239,7 +240,7 @@ def test_review_findings_are_classified_correctly(scan):
     assert scan["approved_content_build_verify"]["fixed"][0][1].startswith("docs/evidence/phase-1/approved-content-registration")
     assert "backfill_batch" in classes["B_frozen_default_overridable"] and "backfill_batch" in meta["flag_guarded"]
     assert computed(scan["backfill_batch"]) == "A"  # the scan sees the PROGRESS.md write that a flag can switch off
-    assert "approved_content_delta" in classes["A_fixed_frozen_destination"]
+    assert "approved_content_delta" in classes["B_frozen_default_overridable"] and "approved_content_delta" in meta["argv_override"]
     assert "recovery_batch" in classes["B2_frozen_default_confined"]
 
 
@@ -275,3 +276,24 @@ def test_audit_counts_follow_the_stated_rule(scan):
     assert sum(len(v) for k, v in classes.items() if k[0] in "AB") == 33
     text = AUDIT.read_text(encoding="utf-8")
     assert "\u2014" not in text and "Changed: nothing under `scripts/`." in text
+
+
+@pytest.mark.parametrize("header", ["99999999999999999999", "\u00b2", "\u0663", "-5"])
+def test_acknowledge_with_unparsable_retry_after_does_not_raise_non_backfill_errors(tmp_path, header):
+    """Review v2 Minor: huge or non ASCII digits raised OverflowError or ValueError. Now such a header is treated as unparsable."""
+    run(tmp_path, Sim({PAGES[0]: [B.Response(403, b"", {"Retry-After": header})]}))
+    B.acknowledge_block(tmp_path / "kiro-state", "synthetic-human", NOW + timedelta(days=1))
+
+
+def test_argv_option_lookups_are_filed_as_overridable():
+    """Review v2 Minor: the scan sees argparse only. A script that reads an option from sys.argv must not be filed as class A
+    unless it is listed in `argv_override` and named in the source."""
+    classes, meta = audit_blocks()
+    for n, opt in meta["argv_override"].items():
+        src = (REPO / "scripts" / (n + ".py")).read_text(encoding="utf-8")
+        assert '"%s"' % opt in src and "sys.argv" in src and n in classes["B_frozen_default_overridable"], n
+    for n in classes["A_fixed_frozen_destination"]:
+        tree = ast.parse((REPO / "scripts" / (n + ".py")).read_text(encoding="utf-8"))
+        uses = [x for x in ast.walk(tree) if isinstance(x, ast.Attribute) and x.attr == "argv"
+                and isinstance(x.value, ast.Name) and x.value.id == "sys"]
+        assert not uses or n in ("approved_content_approval", "integrated_wp7_verify"), n  # flag-only reads and an inline code string

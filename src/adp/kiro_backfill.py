@@ -118,11 +118,11 @@ def _retry_after_until(block):
         return None
     start = datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     raw = str(raw).strip()
-    if raw.isdigit():
-        return start + timedelta(seconds=int(raw))
     try:
+        if raw.isascii() and raw.isdigit():
+            return start + timedelta(seconds=int(raw))
         return _utc(parsedate_to_datetime(raw))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
