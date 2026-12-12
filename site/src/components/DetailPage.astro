@@ -245,10 +245,10 @@ const crumbs = [
                     <dl class="kv">
                       {termEntries.map((g) => { const x = glossaryText(g, lang); return (
                         <>
-                          <dt data-article-term={g.term}>{termHeading(g).official}{termHeading(g).articleName && <span class="meta"> ({fmt(d.ui.pkg.articleNameAs, { name: g.term })})</span>}</dt>
+                          <dt data-article-term={g.term}>{termHeading(g).official}</dt>
                           <dd><span lang={x.lang}><Inline text={x.text} /></span>{isPartialQuote(g) && <span data-quote-cut> {d.ui.pkg.quoteCut}</span>}{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
                             {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
-                            {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a></dd>
+                            {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a>{termHeading(g).articleName && <><br /><span class="meta" data-article-name>({fmt(d.ui.pkg.articleNameAs, { name: g.term })})</span></>}</dd>
                         </>
                       ); })}
                     </dl>

@@ -130,9 +130,11 @@ describe("round 3: rendered candidate build", () => {
   });
   it("derives the source collection status of a package from published data and reconciles the Crew count", () => {
     const aidlc = page("packages/aidlc/index.html");
-    expect(aidlc).toContain('data-collection="published"');
+    // Round 6: in the candidate review build the counted updates are drafts pending review, so the status is "pending" or "mixed", never "published".
+    expect(aidlc).toMatch(/data-collection="(pending|mixed)"/);
+    expect(aidlc).not.toContain('data-collection="published"');
     expect(aidlc).not.toContain("Collection not confirmed");
-    expect(aidlc).toMatch(/data-source="aidlc-release-meta"[\s\S]*?data-collection="published"/);
+    expect(aidlc).toMatch(/data-source="aidlc-release-meta"[\s\S]*?data-collection="(pending|mixed)"/);
     expect(aidlc).toMatch(/data-source="aidlc-pages"[\s\S]*?data-collection="none"/);
     const kiro = text(page("packages/kiro/index.html"));
     expect(kiro).toContain("4 sources, 3 permitted");
