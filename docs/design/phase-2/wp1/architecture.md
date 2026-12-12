@@ -34,4 +34,4 @@ Each output field is typed `OFFICIAL_FACT` (a statement traceable to the source 
 
 ## Permission gate (new)
 
-Before any fetch or AI input, a check reads the registry entry: `enabled`, automation and processing permission GRANTED or a recorded H-1 decision, robots ALLOWED. Failure stops with a named code. The gate is code (WP2) so it cannot be skipped by prompt.
+Before any fetch or AI input, a check reads the registry entry: `enabled`, robots ALLOWED, and all four permissions (automation, processing, publication, redistribution) each resolved separately for that source and stage. A recorded H-1 decision must name the permission it covers; it is never a blanket override and a decision on automation or processing does not imply publication or redistribution. Failure stops with a named code. The gate is code (WP2) so it cannot be skipped by prompt.

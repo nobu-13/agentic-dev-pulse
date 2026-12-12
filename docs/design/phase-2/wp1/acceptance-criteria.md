@@ -4,9 +4,9 @@ Status: DESIGN_ONLY_NOT_APPROVED.
 
 ## WP1 (this work)
 
-1. 13 design files and 3 earlier audit files exist in `docs/design/phase-2/wp1/`. Check: `ls`.
+1. 17 files exist in `docs/design/phase-2/wp1/` (16 markdown, one `reuse-matrix.json`). Check: `ls`.
 2. `final-report.md` has all 15 sections. Check: grep of headings.
-3. `git diff main --stat` shows only `docs/design/phase-2/wp1` and `docs/evidence/phase-2/wp1`.
+3. `git diff main --stat` shows only `docs/design/phase-2/wp1`. No `docs/evidence/phase-2` path is used.
 4. `python3 -m pytest -q` matches baseline: 1794 passed, 2 skipped.
 5. No change to sources.json, data, schemas, src, site, .github, docs/ops. No push. No em dashes.
 6. Every factual claim tagged VERIFIED, INFERENCE, UNKNOWN or NOT_EXECUTED.

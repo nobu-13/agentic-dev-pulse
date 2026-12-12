@@ -22,7 +22,7 @@ Not run in WP1: the site test suite (`site/`, vitest) and the Astro build. NOT_E
 
 ## Scope of WP1
 
-WP1 investigates the existing implementation and the official Kiro sources and terms, and writes design documents. It writes only under `docs/design/phase-2/wp1/` (and optionally `docs/evidence/phase-2/wp1/`). It does not change `sources.json`, `data/`, `schemas/`, `src/`, `site/`, `.github/` or `docs/ops/`. It does not push, merge, deploy, register a Scheduled Task, enable a source, or collect or backfill any Kiro data. WP2 and later are not started.
+WP1 investigates the existing implementation and the official Kiro sources and terms, and writes design documents. It writes only under `docs/design/phase-2/wp1/` (no `docs/evidence/phase-2` path, see final-report.md). It does not change `sources.json`, `data/`, `schemas/`, `src/`, `site/`, `.github/` or `docs/ops/`. It does not push, merge, deploy, register a Scheduled Task, enable a source, or collect or backfill any Kiro data. WP2 and later are not started.
 
 ## Phase 1 facts that bound Phase 2 (all VERIFIED unless noted)
 

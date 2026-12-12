@@ -4,7 +4,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP2: Source gate and registry groundwork
 
-- Purpose: Source gate and registry groundwork.
+- Purpose: Block any kiro.dev request until the registry gate passes for that source.
 - Dependencies: WP1 approved; H-1 decision recorded.
 - Target files: sources.json (reviewed edit), schemas/sources schema, src/adp/sources*, tests/adp.
 - Reuse: registry loader, schema validation.
@@ -18,9 +18,9 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP3: Adapters and normalization
 
-- Purpose: Adapters and normalization.
+- Purpose: Read Kiro feed and changelog pages into candidates and merge duplicates.
 - Dependencies: WP2.
-- Target files: src/adp/adapters, src/adp/canonical*, update id, tests/adp.
+- Target files: src/adp/adapters, src/adp/canonical* (per-entry identity not stripped of fragments), update id, tests/adp.
 - Reuse: Collection, Canonical Key, Update ID, Content Hash.
 - Scope: Real-host-capable feed adapter and PERMITTED_WEB HTML adapter behind the gate; non-Git pinning; date-slug key; dedup 13 cases using fixtures.
 - Prohibitions: No live request in tests, no enabled source, no change of AI-DLC ids; no push to main; no em dashes in docs.
@@ -32,9 +32,9 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP4: Pinning, input manifest, inventory and division mapping for non-Git sources
 
-- Purpose: Pinning, input manifest, inventory and division mapping for non-Git sources.
+- Purpose: Make non-Git sources pinnable and mapped to divisions so a package can be judged complete.
 - Dependencies: WP3.
-- Target files: src/adp/input_manifest, pinning, inventory, division, package.
+- Target files: src/adp/input_manifest, pinning, inventory, division, package, schemas/update-record-v2.schema.json if the unclassified division needs an enum value.
 - Reuse: Division, Inventory, Plan.
 - Scope: Content-hash pinning, manifest without CHANGELOG.md, unclassified division, division coverage report.
 - Prohibitions: No analysis, no publication; no push to main; no em dashes in docs.
@@ -46,7 +46,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP5: Kiro analysis axes and dual-agent prompts
 
-- Purpose: Kiro analysis axes and dual-agent prompts.
+- Purpose: Produce fact and insight analysis for Kiro entries with two independent agents.
 - Dependencies: WP4.
 - Target files: src/adp/agentic.py, dual.py, docs/ops/agentic-analysis-instructions.md.
 - Reuse: Agent A/B, Integration, Gate.
@@ -60,12 +60,12 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP6: Scheduled run, run state and operational readiness
 
-- Purpose: Scheduled run, run state and operational readiness.
+- Purpose: Run the pipeline on a schedule with recorded state and stop rules.
 - Dependencies: WP5.
 - Target files: docs/ops (approved edit), evidence/runs layout, run scripts.
 - Reuse: Run State, Scheduled Task, Backfill.
 - Scope: Per-package run state, concurrency and conflict checks, dry-run on synthetic data; 403/429 stop.
-- Prohibitions: No Scheduled Task registration by an agent, no push to main; no push to main; no em dashes in docs.
+- Prohibitions: No Scheduled Task registration by an agent, no push to main; no em dashes in docs.
 - Test plan: Dry-run with synthetic source; simulated 403 and 429 stop tests; conflict test.
 - Quantitative acceptance: 429 and 403 stop in 2/2 tests; Kiro run writes zero AI-DLC state files.
 - Evidence: Dry-run evidence under evidence/runs/kiro.
@@ -74,9 +74,9 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP7: UI and publication
 
-- Purpose: UI and publication.
+- Purpose: Show Kiro updates on the site and publish only after human review.
 - Dependencies: WP5.
-- Target files: site/src, site/tests, data/site-data (approved records only).
+- Target files: site/src, site/tests, schemas/update-record-v2.schema.json (typed fact/insight sections, unclassified division, additive only), data/site-data (approved records only).
 - Reuse: UI, Publication Contract.
 - Scope: Division filter, coverage banner, fact/insight labels, related links.
 - Prohibitions: No redesign, no AI-DLC URL change; no push to main; no em dashes in docs.
@@ -88,7 +88,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 ## WP8: Limited live enablement and first backfill window
 
-- Purpose: Limited live enablement and first backfill window.
+- Purpose: Enable approved sources in a limited way and backfill the first window.
 - Dependencies: WP6, WP7, H-1 decided.
 - Target files: sources.json enabled flags, backfill plan.
 - Reuse: Backfill, Evidence, Human Review Package.

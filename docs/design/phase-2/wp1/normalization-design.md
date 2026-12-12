@@ -12,7 +12,7 @@ Canonical key, update id and content hash functions are reused. The update-id de
 - related: different entries that describe the same release (feed entry plus GitHub release, blog plus changelog). Keep separate records only if the content differs materially; link with `related_to`.
 - different: distinct release, product or date.
 
-Decision rule: same requires matching canonical key; related requires same product and version string or same date plus title similarity at or above a threshold chosen in WP3 (INFERENCE, threshold UNKNOWN). Ambiguity resolves to related, never silent merge.
+Decision rule: same requires a matching entry identity (feed guid, else date plus slug) and a matching canonical key; fragment stripping never applies to the entry identity, so entries sharing one `/changelog/` page stay distinct; related requires same product and version string or same date plus title similarity at or above a threshold chosen in WP3 (INFERENCE, threshold UNKNOWN). Ambiguity resolves to related, never silent merge.
 
 ## The 13 dedup cases
 
@@ -20,7 +20,7 @@ Decision rule: same requires matching canonical key; related requires same produ
 2. Same entry, feed has summary, page has body: same, body wins for content hash, feed supplies metadata.
 3. Same entry, edited later (typo): same, CONTENT_UPDATE with new content hash, update id unchanged.
 4. Entry URL changes (slug rename), same guid: same via guid, alias recorded.
-5. Same URL with tracking query or trailing slash or fragment: same after normalization.
+5. Same URL with tracking query or trailing slash: same after normalization. A fragment alone is not noise when it identifies one entry on a shared page: different entries stay different.
 6. Kiro Crew GitHub release and kiro.dev changelog entry for the same version: related, linked; Crew division primary.
 7. Tag exists without release: same product version, tag-only record stays metadata-only.
 8. Two entries same date, different products: different.

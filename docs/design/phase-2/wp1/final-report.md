@@ -17,10 +17,10 @@ Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXEC
 - kiro.dev robots.txt allows `/` and does not disallow `/changelog/` or `/blog/` (VERIFIED). The changelog page is readable; its top entry is a Kiro Crew release (VERIFIED). Feed existence, fields and terms text are UNKNOWN or NOT_EXECUTED. `kiro.dev/terms/` is 404 (VERIFIED).
 
 ## 4. Reuse matrix
-Full detail: `reuse-matrix.json` (20 capabilities).
-- REUSE_AS_IS: Collection, Division, Canonical Key, Plan, Integration, Quality Gate, Publication Contract, Run State, UI.
-- EXTEND: Source Registry, Inventory, Update ID, Content Hash, Evidence, Input Manifest, Agent A/B, Human Review Package, Backfill, Scheduled Task.
-- NEW_REQUIRED: Adapter.
+Full detail: `reuse-matrix.json` (21 capabilities).
+- REUSE_AS_IS (6): Collection, Plan, Integration, Quality Gate, Publication Contract, Run State.
+- EXTEND (14): Source Registry, Schema, Division, Canonical Key, UI, Inventory, Update ID, Content Hash, Evidence, Input Manifest, Agent A/B, Human Review Package, Backfill, Scheduled Task.
+- NEW_REQUIRED (1): Adapter.
 
 ## 5. Sources and terms list
 See `source-inventory.md`, `source-eligibility.md`, `fetch-log.md`. kiro.dev changelog feed, page and blog feed: CONDITIONAL, permissions UNCONFIRMED (H-1 open). Docs, Kiro issues, powers repo: EXCLUDED. KiroCrew tags, release metadata, files: ELIGIBLE (Apache-2.0). KiroCrew release notes: CONDITIONAL.
@@ -67,3 +67,9 @@ None. No source enabled, no data, schema, code, site, workflow or ops change, no
 4. Decide the division for "Kiro Agent" and the prerelease policy.
 5. Approve WP2 start, credit budget and AI-DLC schedule offset.
 6. Decide whether `docs/evidence/phase-2/` should be allowed by the past-evidence test in a later WP.
+
+## Review follow-up (v1 review)
+
+- Fixed: stale acceptance criteria and baseline scope, Division, Canonical Key and UI reclassified to EXTEND, Schema row added (21 capabilities: 6 REUSE_AS_IS, 14 EXTEND, 1 NEW_REQUIRED), dedup rule and case 5 now keep per-entry identity, WP4, WP7 and WP3 targets updated, permission gate states four separate permissions with per-permission H-1 decisions, registry proposal for `robots_status` needs human approval, WP purposes rewritten, duplicate prohibition removed.
+- Not changed, needs owner decision (issue 8): product names, version and layout notes in `source-inventory.md`, `product-taxonomy.md` and `risk-register.md` are short paraphrase of structure from one manual read, logged in `fetch-log.md`. They contain no raw page text. The owner should confirm they may stay or ask for structure-only wording.
+- Re-run after fixes: `python3 -m pytest -q`: 1794 passed, 2 skipped, 789 subtests passed (VERIFIED), equal to baseline.
