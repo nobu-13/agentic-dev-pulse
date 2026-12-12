@@ -45,3 +45,11 @@ The existing approved records fail the new `MISSING_LANGUAGE_FIELD` rule for `ba
 ## Not covered (needs a reader)
 
 Mistranslation, lost negation or certainty, condition carry-over, and jargon definitions in the Japanese text. The glossary Japanese is labelled "TRANSLATION_OF_OFFICIAL_UNREVIEWED".
+
+## Round 1 update (independent Japanese review)
+
+The independent Japanese reviewer found 120 English basis strings on 27 official pages (P-01). The candidates carry the 120 Japanese drafts; a rendered test on the candidate review build now confirms the Japanese pages show them with no English-fallback marker. The official pages keep the marked English fallback because approved records cannot change.
+
+Fixed in the candidates (machine drafted, not verified): the voice of the drafts (筆者, 私たち, 分析者, AI の become この分析の), internal process words (両エージェント, 統合エージェント, 統合時の解釈), bare line numbers (now "CHANGELOG の"), 下限 for enforcement floor, このカット, and the v2.12.0 summary wording for damaged release files. Fixed in the renderer: "Github Tag", raw enum values, approval wording on REVIEW_REQUIRED pages, privacy text on forms.
+
+Not fixed and why: see `independent-review-response-r1.md` (register unification, Unit naming, undefined English labels, long claims). The Japanese text remains unreviewed by a person.

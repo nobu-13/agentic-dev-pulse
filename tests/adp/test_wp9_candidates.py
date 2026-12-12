@@ -201,7 +201,7 @@ def test_round1_aws_classes_withdraw_v215_and_use_not_stated_for_v2114():
 def test_round1_candidates_keep_review_required_and_no_internal_process_words():
     bad = re.compile(r"両エージェント|統合エージェント|統合時の解釈|筆者|私たち|分析者の")
     for a, cand, _ in _cands():
-        assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "—" not in json.dumps(cand, ensure_ascii=False)
+        assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
             assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-1"

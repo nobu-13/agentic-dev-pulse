@@ -56,3 +56,19 @@ The skipped test count dropped by one against the baseline. The cause was not in
 ## Phase 2 simulation
 
 Not part of this branch's regression. See `phase2-trial-merge.log` and `docs/design/phase-1.1/content-quality-hardening/phase2-compatibility.md`: merging PR #18 into this branch (simulated in a scratch clone) fails 3 tests.
+
+## Round 1 (independent review response)
+
+Run after the round 1 changes, branch `feat/phase1.1-content-quality-hardening`. Environment as above (`HOME` and `XDG_CONFIG_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` (committed tree) | 1877 passed, 1 skipped, 789 subtests passed (`pytest-full.log`) |
+| Vitest | `cd site && npx vitest run` | 30 files, 437 tests passed (13 new in `round1-review.test.ts`, which builds the candidate review site for real) |
+| Astro check | `cd site && npx astro check` | 88 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py` | review build ok (temp dir deleted, never published) |
+| Official data unchanged | `git diff --stat -- data docs/approvals` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed, 120 Japanese basis drafts, 5 AWS class proposals (v2.1.5 withdrawn) |
+
+Changed tests: `site/tests/agentic.test.ts` asserted the old approval sentence on a REVIEW_REQUIRED preview record. It now asserts the pending wording. `tests/adp/test_wp9_candidates.py` still requires unchanged claim text and evidence, with the single allowance of the literal replacements listed in `scripts/_wp9/round1.py`.

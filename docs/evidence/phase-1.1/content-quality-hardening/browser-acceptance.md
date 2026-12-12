@@ -60,3 +60,7 @@ Focus order, screen reader output, colour contrast, print layout, touch gestures
 ## Differences between A and B
 
 None in any measured value. The candidate JA `basis_i18n` text changes content, not layout, so these checks cannot show whether the candidate text is better. That needs the independent reviewers.
+
+## Round 1 status
+
+NOT_EXECUTED in a real browser after the round 1 changes. The round 1 renderer changes (approval wording, count labels, sidebar rows, metadata-only labels, glossary hint, package labels) add text and one sidebar row to article pages. They were checked by rendered HTML tests (`site/tests/round1-review.test.ts`, a real `astro build`), not by Chrome. The measurements above (overflow, tap targets, console errors) describe the state before round 1. The extra sidebar row and longer legend text could change layout at 360 px. This is risk R26.
