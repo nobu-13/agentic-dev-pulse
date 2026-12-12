@@ -307,8 +307,12 @@ const C = 2 * Math.PI * R;
 
         // Keep the address in step with the state, so reload, back/forward, sharing and the EN/JA switch all keep it.
         const qs = serializeQuery({ ...st, page }, { omitSearchText: noSearchInUrl });
+        // In analytics builds the search term is kept only in the in-memory history state of the entry (not in the address), so Back/Forward can restore it.
+        const entryState = noSearchInUrl ? { q: st.q } : null;
         if ((mode !== "none" || noSearchInUrl) && qs !== location.search) {
-          history[mode === "push" ? "pushState" : "replaceState"](null, "", `${location.pathname}${qs}${location.hash}`);
+          history[mode === "push" ? "pushState" : "replaceState"](entryState, "", `${location.pathname}${qs}${location.hash}`);
+        } else if (noSearchInUrl && mode === "replace") {
+          history.replaceState(entryState, "", `${location.pathname}${qs}${location.hash}`);
         }
         for (const a of langLinks) a.setAttribute("href", withQuery(a.dataset.base ?? "", qs));
       };
@@ -322,8 +326,10 @@ const C = 2 * Math.PI * R;
       form.addEventListener("change", (e) => { if ((e.target as HTMLElement).id !== "f-search") { page = 1; apply("push"); } });
       form.addEventListener("reset", () => setTimeout(() => { page = 1; apply("push"); }));
       form.addEventListener("submit", (e) => e.preventDefault());
-      window.addEventListener("popstate", () => {
+      window.addEventListener("popstate", (e) => {
         const s = parseQuery(location.search);
+        const kept = (e.state as { q?: unknown } | null)?.q;
+        if (noSearchInUrl && typeof kept === "string") s.q = kept;
         write(s);
         page = s.page;
         apply("none");

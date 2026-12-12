@@ -69,5 +69,9 @@ describe("search term kept out of the address in analytics builds", () => {
     expect(src).toContain("[data-ga-id]:not([data-ga-id=''])");
     expect(src).toContain("serializeQuery({ ...st, page }, { omitSearchText: noSearchInUrl })");
     expect(src).toContain('(mode !== "none" || noSearchInUrl) && qs !== location.search');
+    // Back/Forward restores the term from the in-memory history state, never from the address. Behavior is checked in a real browser:
+    // site/tests/browser/search-history.playwright.mjs.
+    expect(src).toContain("const entryState = noSearchInUrl ? { q: st.q } : null;");
+    expect(src).toContain('if (noSearchInUrl && typeof kept === "string") s.q = kept;');
   });
 });

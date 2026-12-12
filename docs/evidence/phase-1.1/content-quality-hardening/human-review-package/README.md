@@ -12,7 +12,8 @@ fixes of WP5 to WP7 (marked English fallback, reader view, approval wording, UI 
   The approved stored summary and index summary are shown unchanged (review r7). Approve or reject this note as a template change.
 - **AWS impact badge wording.** "none" is replaced by "not stated" or "undetermined" on approved pages that had no direct and no contextual claim.
 - **AWS impact class proposals.** `aws_impact_class` values in candidates come from a keyword heuristic (`suggest_class`). They are proposals; a person must read each claim.
-- **Search term not in the address (analytics builds only).** With an analytics ID the updates search term is not written to the address bar (review r7).
+- **Search term not in the address (analytics builds only).** With an analytics ID the updates search term is not written to the address bar (review r7). Back and Forward keep the term through in-memory history state (review r7 v2).
+- **Version sort option on the updates list.** `version` (newest first) and `version-asc` sort choices were added as an explicit version-order option, a WP7 requirement of the Phase 1.1 task ("必要に応じて明示的なVersion順の選択肢を追加する"). Approve or reject as a template change.
 
 ## Counts
 

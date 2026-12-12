@@ -178,20 +178,42 @@ def test_R_existing_parity_and_ref_checks_still_catch_swaps_and_bad_refs():
 
 
 def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking():
-    """Review r7 issue 1: PHASE11_RULES are not wired into the Publication Gate (human decision). This is a report-only check that runs them
-    over every unregistered candidate. It never changes a verdict: findings are collected and counted, and only a crash fails the test."""
-    import glob
+    """Report-only (code review v2 issue 4). PHASE11_RULES are not wired into the Publication Gate (human decision), so this is NOT enforcement.
+    It asserts that the reporter ran over every candidate listed in the article revision manifest (the count is read from the manifest, not
+    hard-coded), that each candidate yielded a result, and that the findings were written to a deterministic evidence file. Finding counts
+    are recorded, never asserted, so a finding cannot fail the test and the verdict of any record is not changed."""
     import json
     import os
     from adp.util import REPO_ROOT
-    pat = os.path.join(str(REPO_ROOT), "docs/evidence/phase-1.1/content-quality-hardening/candidates/*/record.candidate.json")
-    files = sorted(glob.glob(pat))
-    assert len(files) == 34
+    ev = os.path.join(str(REPO_ROOT), "docs/evidence/phase-1.1/content-quality-hardening")
+    with open(os.path.join(ev, "article-revision-manifest.json"), encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    expected = [os.path.join(str(REPO_ROOT), a["candidate_record"]) for a in manifest["articles"]]
+    assert len(expected) == manifest["article_count"] > 0
+    per_candidate = {}
     total = {"BLOCK": 0, "REVIEW": 0}
-    for f in files:
+    for a, f in zip(manifest["articles"], expected):
         with open(f, encoding="utf-8") as fh:
             rec = json.load(fh)
+        rows = []
         for x in Q.phase11_findings(rec):
             assert x["code"] in Q.PHASE11_RULES
-            total[x["severity"]] = total.get(x["severity"], 0) + 1
-    assert set(total) <= {"BLOCK", "REVIEW"}
+            assert x["severity"] in total
+            total[x["severity"]] += 1
+            rows.append({"code": x["code"], "severity": x["severity"]})
+        per_candidate[a["update_id"]] = sorted(rows, key=lambda r: (r["code"], r["severity"]))
+    assert len(per_candidate) == manifest["article_count"]
+    report = {
+        "mode": "report-only",
+        "enforced_by_gate": False,
+        "candidates_checked": len(per_candidate),
+        "manifest_article_count": manifest["article_count"],
+        "totals": total,
+        "findings": per_candidate,
+    }
+    out = os.path.join(ev, "phase11-report-only-findings.json")
+    text = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    with open(out, encoding="utf-8") as fh:
+        assert json.load(fh)["candidates_checked"] == manifest["article_count"]

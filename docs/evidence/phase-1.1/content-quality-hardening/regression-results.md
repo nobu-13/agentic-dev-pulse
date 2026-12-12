@@ -222,3 +222,16 @@ Run after the round 7 changes, same branch and environment (`HOME`, `XDG_CONFIG_
 | Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
 | Python tests | `python3 -m pytest -q` (committed tree) | 1949 passed, 1 skipped, 789 subtests passed |
 | Whitespace | `git diff --check e2aea21` | clean, exit 0 |
+
+## Round 7 v2 (code review v2 response)
+
+Same branch and environment as round 7. Details in `docs/design/phase-1.1/content-quality-hardening/code-review-response-v2.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Vitest | `cd site && npx vitest run` | 35 files, 540 tests passed |
+| Astro check | `cd site && npx astro check` | 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
+| Real browser | `site/tests/browser/search-history.playwright.mjs` | 16 passed, 0 failed; negative control 3 failed as expected |
+| Python tests | `python3 -m pytest -q` (committed tree) | see the line added after the run below |
+| Whitespace | `git diff --check e2aea21` | see the line added after the run below |

@@ -173,3 +173,12 @@ A first run of the candidate build, made before the glossary layout was correcte
 The round 6 renderer changes (key points chosen on the English text and ranked by action, glossary headings with official names and `[...]` marks, the draft-aware source line, the AWS tag legend on the article, About wording) cause no overflow and no small tap target at any width. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
 
 Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
+
+## Round 7 v2 (search state on history navigation)
+
+Script `site/tests/browser/search-history.playwright.mjs`, Chrome 151.0.7922.10 headless, official flags with the dummy ID `G-TEST000000`, consent granted, all external traffic intercepted, Google hosts stubbed, synthetic terms only. Result: 16 passed, 0 failed (`analytics/search-history.log`, `.json`). Negative control on the previous code: 13 passed, 3 failed (`analytics/search-history-negative-control.log`).
+
+- Incoming `?q=` fills the box and is removed from the address; typing writes no `q`; a sort change pushes an entry; Back restores the box and the filtered list (34 updates unfiltered, 0 with the synthetic term); Forward keeps the box; the address never has `q`.
+- No captured URL, `dl`, `dr` or Referer contains a synthetic term (2 external requests, a narrow sample).
+- Order: strip at 32.2 ms, tag script request at 33.3 ms in this run (1.1 ms margin, one run). Measurement only.
+- Not checked: real Google tag, Safari, Firefox, reload and bfcache behavior.
