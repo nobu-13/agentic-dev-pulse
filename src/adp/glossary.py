@@ -14,11 +14,11 @@ REQUIRED_TERMS = ("AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate"
                   "Native Install", "Copy Channel")
 SCHEMA = "adp-glossary/v1"
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
-GLOSSARY_PATH = REPO_ROOT / "packages" / "aidlc" / "glossary.json"
 
 
-def load(path=GLOSSARY_PATH):
-    return read_json(path)
+def load(package_id):
+    """packages/<package_id>/glossary.json"""
+    return read_json(REPO_ROOT / "packages" / package_id / "glossary.json")
 
 
 def validate(doc, required=REQUIRED_TERMS):

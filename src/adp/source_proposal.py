@@ -1,7 +1,7 @@
 """Disabled-by-default proposal for a currently disabled source (Phase 1.1 WP4). PROPOSAL ONLY: nothing here enables a source.
 
 Why it exists: the audit found that versions whose CHANGELOG is thin (v2.8.0, v2.8.1, v2.8.2, v2.10.0) could have more detail in the GitHub
-Release notes body. That source (`aidlc-release-notes`) is DEFER / CONDITIONAL in sources.json: permission UNCONFIRMED and the license scope
+Release notes body. That source (the package's release-notes source) is DEFER / CONDITIONAL in sources.json: permission UNCONFIRMED and the license scope
 unclear. Enabling it is a human decision (H-1) and a reviewed sources.json change. This module only (1) describes what would have to be decided,
 (2) refuses to read anything from a source that is not enabled, and (3) shows, on SYNTHETIC data, how a body would be reduced to a quote of
 at most the project limit with its hash, so that the idea can be reviewed without touching real data.

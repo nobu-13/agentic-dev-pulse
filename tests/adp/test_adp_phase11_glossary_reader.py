@@ -13,7 +13,7 @@ def _recs():
 
 
 def test_P_shipped_glossary_is_valid_and_every_entry_has_a_source():
-    d = G.load()
+    d = G.load("aidlc")
     assert G.validate(d) == []
     assert {e["term"] for e in d["entries"]} >= set(G.REQUIRED_TERMS)
     for e in d["entries"]:
@@ -22,16 +22,16 @@ def test_P_shipped_glossary_is_valid_and_every_entry_has_a_source():
 
 
 def test_N_verified_entry_without_source_or_with_wrong_hash_is_rejected():
-    d = copy.deepcopy(G.load())
+    d = copy.deepcopy(G.load("aidlc"))
     d["entries"][0]["source"] = {}
     assert any("needs source" in p for p in G.validate(d))
-    d = copy.deepcopy(G.load())
+    d = copy.deepcopy(G.load("aidlc"))
     d["entries"][1]["definition_en"] += " extra"
     assert any("sha256" in p for p in G.validate(d))
 
 
 def test_N_unverified_term_cannot_carry_a_definition_and_is_not_rendered():
-    d = copy.deepcopy(G.load())
+    d = copy.deepcopy(G.load("aidlc"))
     d["entries"].append({"term": "Plane", "status": G.UNVERIFIED})
     assert G.validate(d) == []
     assert "Plane" not in {e["term"] for e in G.renderable(d)}
@@ -40,10 +40,10 @@ def test_N_unverified_term_cannot_carry_a_definition_and_is_not_rendered():
 
 
 def test_B_required_term_missing_duplicate_and_bad_status():
-    d = copy.deepcopy(G.load())
+    d = copy.deepcopy(G.load("aidlc"))
     d["entries"] = [e for e in d["entries"] if e["term"] != "Bolt"]
     assert "Bolt: required term missing" in G.validate(d)
-    d = copy.deepcopy(G.load())
+    d = copy.deepcopy(G.load("aidlc"))
     d["entries"].append(copy.deepcopy(d["entries"][0]))
     assert any("duplicate" in p for p in G.validate(d))
     d["entries"][-1]["status"] = "MAYBE"
@@ -56,7 +56,7 @@ def test_R_unverified_with_hash_only_stays_hidden():
 
 
 def test_P_migration_every_stored_claim_is_placed_for_all_analyzed_records():
-    g = G.load()
+    g = G.load("aidlc")
     n = 0
     for name, rec in _recs():
         if not rec.get("claims"):
@@ -82,7 +82,7 @@ def test_N_metadata_only_has_no_claims_and_shows_the_reason_in_both_languages():
     recs = [r for n, r in _recs() if "metadata-only" in n]
     assert len(recs) == 7
     for r in recs:
-        v = R.build_view(r, G.load(), reason_code="NO_CHANGELOG_SECTION")
+        v = R.build_view(r, G.load("aidlc"), reason_code="NO_CHANGELOG_SECTION")
         assert all(not ids for k, ids in v["sections"].items())
         assert v["unanalysed"]["text"]["en"] and v["unanalysed"]["text"]["ja"] and "human policy decision" in v["unanalysed"]["policy_note"]["en"]
 
@@ -94,5 +94,5 @@ def test_B_unknown_reason_code_falls_back_to_other():
 def test_R_view_is_read_only():
     rec = next(r for _, r in _recs() if r.get("claims"))
     before = json.dumps(rec, sort_keys=True)
-    R.build_view(rec, G.load())
+    R.build_view(rec, G.load("aidlc"))
     assert json.dumps(rec, sort_keys=True) == before
