@@ -43,7 +43,16 @@ EXPECTED = {"RELEASE": 17, "TAG_ONLY": 10, "METADATA_ONLY": 7}
 HEX64 = re.compile(r"`([0-9a-f]{64})`")
 
 
+def _have_commit(head):
+    return subprocess.run(["git", "cat-file", "-e", head + "^{commit}"], cwd=ROOT, capture_output=True).returncode == 0
+
+
 def git_show(path):
+    """File content at the approval target HEAD. In a shallow clone without that commit (CI checkout) the working tree file is
+    used instead; the committed manifest pins its SHA-256 (record_git_blob_sha256, pointer_sha256, index_sha256), so --check still
+    fails when the file differs from the approved one."""
+    if not _have_commit(APPROVAL_TARGET_HEAD):
+        return read(path)
     return subprocess.run(["git", "show", "%s:%s" % (APPROVAL_TARGET_HEAD, path)], cwd=ROOT, check=True,
                           capture_output=True).stdout.decode("utf-8")
 

@@ -40,7 +40,7 @@ from adp import metadata_only as MO  # noqa: E402
 from adp import publish_check as PC  # noqa: E402
 from adp import quality as Q  # noqa: E402
 from adp import sitedata as SD  # noqa: E402
-from adp.util import write_json  # noqa: E402
+from adp.util import sha256_text, write_json  # noqa: E402
 
 EVD = os.path.join(ROOT, "docs/evidence/phase-1/approved-content-registration")
 MANIFEST = os.path.join(EVD, "approval-manifest.json")
@@ -59,6 +59,14 @@ def rj(p):
 
 
 def git_show(head, path):
+    """File at the approval target HEAD; in a shallow clone without it, the working tree file, which must then match the SHA-256
+    pinned in the committed approval manifest (record_git_blob_sha256)."""
+    if subprocess.run(["git", "cat-file", "-e", head + "^{commit}"], cwd=ROOT, capture_output=True).returncode != 0:
+        text = open(os.path.join(ROOT, path), encoding="utf-8").read()
+        pinned = {i["record_path"]: i["record_git_blob_sha256"] for i in rj(MANIFEST)["items"]}
+        if sha256_text(text) != pinned.get(path):
+            raise SystemExit("refusing: %s differs from the approved file pinned in the manifest" % path)
+        return text
     return subprocess.run(["git", "show", "%s:%s" % (head, path)], cwd=ROOT, check=True, capture_output=True).stdout.decode("utf-8")
 
 
