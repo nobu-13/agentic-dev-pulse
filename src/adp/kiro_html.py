@@ -3,11 +3,14 @@
 The HTML structure parsed here is a SYNTHETIC convention for tests (`<article id=...>` with a heading, `<time datetime>`
 and paragraphs). It is not a statement about any real page. Anchors are taken only when the page states an id.
 Acquisition goes through the WP2 gate. Scripts, styles and comments are ignored; no resource is ever loaded.
+WP7.1: every request goes through kiro_feed.plan_acquire / kiro_feed.request, so the gate is decided first, the transport (or the
+GitHub client) must be a kiro_transport.synthetic_transport(...), and only the endpoints captured with the decision are requested.
 """
 from html.parser import HTMLParser
 
+from . import kiro_transport as T
 from .adapters import AdapterError, GitHubAdapter
-from .kiro_feed import MAX_BYTES, MAX_ENTRIES, Entry, acquire, check_input, day, endpoints_of, registry_source, safe_url
+from .kiro_feed import (MAX_BYTES, MAX_ENTRIES, Entry, check_input, day, plan_acquire, request, response_body, safe_url)
 from .util import normalize_text
 
 _SKIP = ("script", "style", "template")
@@ -87,29 +90,45 @@ def parse_html(data, source_id, page_url, max_bytes=MAX_BYTES):
 
 
 class HtmlAdapter:
+    """Synthetic HTML adapter. The transport must be a kiro_transport.synthetic_transport(...); real transports do not exist and
+    cannot be passed until a human-approved mechanism exists (WP8 / H-1)."""
+
     def __init__(self, transport):
-        self.transport = transport
+        self.transport = T.require_synthetic(transport)
 
     def fetch(self, source_id, registry=None, now=None):
-        acquire(source_id, registry, now)
+        plan = plan_acquire(source_id, registry, now)  # gate first; nothing below runs when denied
+        T.require_synthetic(self.transport)
         out = []
-        for ep in endpoints_of(source_id, registry, now):
-            out += parse_html(self.transport(ep), source_id, ep)
+        for ep in plan.endpoints:
+            out += parse_html(response_body(request(plan, self.transport, ep, plan.registry, now)), source_id, ep)
         return out
+
+
+class _PlanClient:
+    """Client handed to GitHubAdapter: every get() goes through kiro_feed.request (plan, registry, endpoint and transport checks)."""
+    __slots__ = ("_plan", "_client", "_registry", "_now")
+
+    def __init__(self, plan, client, registry, now):
+        self._plan, self._client, self._registry, self._now = plan, client, registry, now
+
+    def get(self, endpoint):
+        return request(self._plan, self._client, endpoint, self._registry, self._now, via="get")
 
 
 def github_entries(source, client, registry=None, now=None, **kw):
     """Reuse the existing GitHubAdapter (metadata only) and convert its candidates. The ACQUIRE gate runs first.
     The gate is decided for the registry record and the fetch uses that same record: endpoints in the caller's dict
-    are never used, and a dict whose endpoints differ from the registry's is refused."""
+    are never used, and a dict whose endpoints differ from the registry's is refused. `client` must be a
+    kiro_transport.synthetic_transport(...) (GitHub API paths `repos/example*/...` as fixture keys)."""
     sid = source.get("source_id") if isinstance(source, dict) else None
     if not isinstance(sid, str):
         raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_SOURCE_ID_REQUIRED")
-    acquire(sid, registry, now)
-    reg_source = registry_source(sid, registry, now)
-    if "endpoints" in source and list(source["endpoints"]) != list(reg_source["endpoints"]):
+    plan = plan_acquire(sid, registry, now)
+    if "endpoints" in source and list(source["endpoints"]) != list(plan.endpoints):
         raise AdapterError("SOURCE_NOT_ALLOWED", "SOURCE_ENDPOINTS_MISMATCH")
-    res = GitHubAdapter(client, **kw).fetch(reg_source)
+    T.require_synthetic(client)
+    res = GitHubAdapter(_PlanClient(plan, client, plan.registry, now), **kw).fetch(plan.source)
     return [Entry(c.source_id, "github", c.title, c.url, guid=None, url_scope="entry", date=c.published,
                   version=c.version or _tag_version(c.title), text="", has_body=False) for c in res.candidates]
 

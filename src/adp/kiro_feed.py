@@ -1,18 +1,25 @@
 """Phase 2 WP3: entry model, permission-gated acquisition and the RSS 2.0 / Atom 1.0 parsers.
 
-Everything here works on injected bytes/text or an injected fake transport. There is no network code. Every acquisition
-path (`acquire`) calls the WP2 permission gate (ACQUIRE stage) before anything is read, and refuses unless PERMITTED.
+Everything here works on injected bytes/text or an injected synthetic transport (kiro_transport). There is no network code.
+Every acquisition path calls the WP2 permission gate (ACQUIRE stage) before anything is read, and refuses unless PERMITTED.
+WP7.1: `plan_acquire` decides ACQUIRE and captures the source's registry endpoints in the same step (an AcquirePlan). `request`
+is the only function that hands a URL to a transport: it requires an issued plan, the same registry object, a URL from the plan's
+endpoints, an unchanged registry record that is still PERMITTED, and a transport accepted by kiro_transport.require_synthetic.
 The parsers follow the RSS 2.0 and Atom 1.0 (RFC 4287) specifications. No Kiro specific feed format is assumed or
 confirmed; real Kiro sources are denied by the gate and never reached.
 """
+import copy
 import re
+import weakref
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from html.parser import HTMLParser
 from email.utils import parsedate_to_datetime
 from typing import Optional, Tuple
 from urllib.parse import urljoin, urlsplit
 
+from . import kiro_transport as T
 from . import permission_gate as gate
 from .adapters import AdapterError
 from .util import canonical_json, normalize_text, sha256_text, slug
@@ -86,14 +93,6 @@ def plain_text(text):
     p.feed(text or "")
     p.close()
     return " ".join("".join(p.parts).split())  # whitespace is not content either
-
-
-def acquire(source_id, registry=None, now=None):
-    """The single acquisition door. Raises AdapterError unless the WP2 gate says PERMITTED for ACQUIRE."""
-    d = gate.acquire_allowed(source_id, registry, now)
-    if not d:
-        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_" + d.code)
-    return d
 
 
 def _to_bytes(data):
@@ -220,26 +219,134 @@ def _atom_entry(it, source_id, base):
                  text=body or f.get("summary", ""), has_body=bool(body))
 
 
+def _resolve_registry(registry, now=None):
+    from .registry import Registry, RegistryError
+    try:
+        if isinstance(registry, Registry):
+            return registry
+        if isinstance(registry, dict):
+            return Registry(registry, now=now)
+        return Registry.load(registry, now=now)
+    except (RegistryError, OSError, ValueError, KeyError, TypeError):
+        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_REGISTRY_INVALID")
+
+
 def registry_source(source_id, registry, now=None):
     """The registry's own record for `source_id`. Endpoints are never taken from a caller supplied dict."""
-    from .registry import Registry
-    reg = registry if isinstance(registry, Registry) else (Registry(registry, now=now) if isinstance(registry, dict) else Registry.load(registry, now=now))
-    return reg.get(source_id)
+    return _resolve_registry(registry, now).get(source_id)
 
 
 def endpoints_of(source_id, registry, now=None):
     return list(registry_source(source_id, registry, now)["endpoints"])
 
 
+def _fingerprint(record):
+    return sha256_text(canonical_json(record))
+
+
+_PLAN_KEY = object()
+_PLANS = {}  # id(plan) -> weakref, plans issued by plan_acquire
+
+
+class AcquirePlan:
+    """An ACQUIRE decision and the endpoint set it was made for, captured together from one registry record snapshot.
+    Only `plan_acquire` issues plans; a plan built any other way is refused by `request`."""
+    __slots__ = ("_v", "__weakref__")
+
+    def __init__(self, key, **v):
+        if key is not _PLAN_KEY:
+            raise AdapterError("SOURCE_NOT_ALLOWED", "PLAN_NOT_ISSUED")
+        object.__setattr__(self, "_v", MappingProxyType(v))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("AcquirePlan is read only")
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError("an AcquirePlan cannot be copied")
+
+    source_id = property(lambda self: self._v["source_id"])
+    decision = property(lambda self: self._v["decision"])
+    endpoints = property(lambda self: self._v["endpoints"])
+    fingerprint = property(lambda self: self._v["fingerprint"])
+    source = property(lambda self: copy.deepcopy(self._v["source"]))  # a copy: the snapshot itself never changes
+    registry = property(lambda self: self._v["registry"])
+
+
+def acquire(source_id, registry=None, now=None):
+    """The single acquisition door. Raises AdapterError unless the WP2 gate says PERMITTED for ACQUIRE."""
+    d = gate.acquire_allowed(source_id, registry, now)
+    if not d:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_" + d.code)
+    return d
+
+
+def plan_acquire(source_id, registry=None, now=None):
+    """Gate ACQUIRE and capture the endpoints of the same record. Raises AdapterError(SOURCE_NOT_ALLOWED, GATE_<code>) when denied.
+    registry: a Registry, a registry document (dict), a path, or None (repository sources.json). The plan keeps the argument itself;
+    `request` must be given that same object and re-resolves it, so a mutated dict or Registry, or a changed file, is detected."""
+    reg = _resolve_registry(registry, now)
+    acquire(source_id, reg, now)
+    snap = copy.deepcopy(reg.get(source_id))
+    d = gate.evaluate(snap, gate.STAGE_ACQUIRE, now)  # decided again on the very snapshot whose endpoints are used
+    if not d:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_" + d.code)
+    eps = snap.get("endpoints")
+    if not isinstance(eps, list) or not all(isinstance(e, str) for e in eps):
+        raise AdapterError("SOURCE_NOT_ALLOWED", "GATE_EVIDENCE_MALFORMED")
+    plan = AcquirePlan(_PLAN_KEY, source_id=source_id, decision=d, endpoints=tuple(eps), fingerprint=_fingerprint(snap),
+                       source=snap, registry=registry)
+    pid = id(plan)
+    _PLANS[pid] = weakref.ref(plan, lambda r, pid=pid: _PLANS.pop(pid, None) if _PLANS.get(pid) is r else None)
+    return plan
+
+
+def _path_only(url):
+    return url.split("?", 1)[0] if "://" not in url else url
+
+
+def check_plan(plan, registry, now=None):
+    """Re-check before a request: an issued plan, the same registry object, still PERMITTED, record unchanged since the decision."""
+    ref = _PLANS.get(id(plan)) if type(plan) is AcquirePlan else None
+    if ref is None or ref() is not plan:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "PLAN_NOT_ISSUED")
+    if registry is not plan.registry:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "REGISTRY_REPLACED")
+    live = _resolve_registry(registry, now)
+    acquire(plan.source_id, live, now)
+    if _fingerprint(live.get(plan.source_id)) != plan.fingerprint:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "REGISTRY_CHANGED")
+    return plan
+
+
+def request(plan, transport, url, registry, now=None, via="call"):
+    """The only path from a Kiro adapter to a transport. Every refusal happens before the transport is touched."""
+    check_plan(plan, registry, now)
+    T.require_synthetic(transport)
+    if not isinstance(url, str) or _path_only(url) not in {_path_only(e) for e in plan.endpoints}:
+        raise AdapterError("SOURCE_NOT_ALLOWED", "TARGET_NOT_IN_ENDPOINTS")
+    return transport.get(url) if via == "get" else transport(url)
+
+
+def response_body(resp):
+    """Bytes of a 200 response. Any other status is an HTTP_ERROR (403/429 ACCESS_RESTRICTED); nothing is parsed."""
+    status = getattr(resp, "status", None)
+    if status != 200:
+        kind = "ACCESS_RESTRICTED" if status in (403, 429) else "HTTP_ERROR"
+        raise AdapterError(kind, "HTTP_%s" % status, status if isinstance(status, int) else None)
+    return resp.body
+
+
 class FeedAdapter:
-    """RSS/Atom adapter for Phase 2. `transport(endpoint) -> bytes` is injected (a fake in tests). No default transport."""
+    """RSS/Atom adapter for Phase 2. The transport must be a kiro_transport.synthetic_transport(...) (no default, no real network).
+    Real network transports do not exist and cannot be passed until a human-approved mechanism exists (WP8 / H-1)."""
 
     def __init__(self, transport):
-        self.transport = transport
+        self.transport = T.require_synthetic(transport)
 
     def fetch(self, source_id, registry=None, now=None):
-        acquire(source_id, registry, now)  # gate first; nothing below runs when denied
+        plan = plan_acquire(source_id, registry, now)  # gate first; nothing below runs when denied
+        T.require_synthetic(self.transport)
         out = []
-        for ep in endpoints_of(source_id, registry, now):
-            out += parse_feed(self.transport(ep), source_id, base_url=ep)
+        for ep in plan.endpoints:
+            out += parse_feed(response_body(request(plan, self.transport, ep, plan.registry, now)), source_id, base_url=ep)
         return out

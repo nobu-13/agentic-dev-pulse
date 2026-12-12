@@ -40,14 +40,16 @@ def permit_all(sid, stage):
 
 
 @pytest.fixture(autouse=True)
-def permit_all_hook(monkeypatch):
-    """The only way to replace the Permission Gate is this module private hook. It exists for tests and is not a public parameter."""
-    monkeypatch.setattr(KS, "_TEST_PERMIT_HOOK", permit_all)
+def permit_all_hook():
+    """The only way to replace the Permission Gate is this module private, pytest-only context manager. It is not a public parameter."""
+    with KS._testing_permit(permit_all):
+        yield
 
 
 @pytest.fixture
-def real_gate(monkeypatch):
-    monkeypatch.setattr(KS, "_TEST_PERMIT_HOOK", None)
+def real_gate():
+    with KS._testing_permit(None):  # None: the real gate, nested inside the autouse hook
+        yield
 
 
 def report(crew_status="OK", crew_scope="COMPLETE_HISTORY", base_ok=True, extra_wide=None):
@@ -434,13 +436,19 @@ def test_no_public_permit_parameter_replaces_the_gate(real_gate):
 
 
 def test_only_tests_assign_the_private_hook():
-    src_dir = os.path.join(str(REPO_ROOT), "src")
-    for root, _, files in os.walk(src_dir):
-        for f in files:
-            if f.endswith(".py"):
-                with open(os.path.join(root, f), encoding="utf8") as fh:
-                    text = fh.read()
-                if f != "kiro_scope.py":
+    # WP7.1: the hook is no longer a module global, so no assignment can enable it, and nothing outside tests/ references it
+    assert not hasattr(KS, "_TEST_PERMIT_HOOK")
+    for top in ("src", "scripts", "site"):
+        for root, dirs, files in os.walk(os.path.join(str(REPO_ROOT), top)):
+            dirs[:] = [d for d in dirs if d not in ("node_modules", "__pycache__", ".git", "dist")]
+            for f in files:
+                if f.endswith((".py", ".mjs", ".js", ".ts", ".sh")):
+                    with open(os.path.join(root, f), encoding="utf8", errors="replace") as fh:
+                        text = fh.read()
                     assert "_TEST_PERMIT_HOOK" not in text, f
-    with open(os.path.join(src_dir, "adp", "kiro_scope.py"), encoding="utf8") as fh:
-        assert fh.read().count("_TEST_PERMIT_HOOK =") == 1  # the single module level default; no production assignment
+                    if f != "kiro_scope.py":
+                        assert "_testing_permit" not in text and "_active_test_hook" not in text, f
+    with open(os.path.join(str(REPO_ROOT), "src", "adp", "kiro_scope.py"), encoding="utf8") as fh:
+        text = fh.read()
+    code = [ln.strip() for ln in text.splitlines() if "_testing_permit" in ln and not ln.strip().startswith("#")]
+    assert code == ["_testing_permit, _active_test_hook, _testing_permit_uses = _make_test_hook()"]  # defined once, never used in src

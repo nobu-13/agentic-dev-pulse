@@ -7,8 +7,9 @@ from adp import adapters as A
 from adp import kiro_dedupe as D
 from adp import kiro_feed as KF
 from adp import kiro_html as KH
+from adp import kiro_transport as KT
 from adp.kiro_feed import Entry
-from adp_helpers import FakeClient, NOW, tags_resp
+from adp_helpers import NOW, tags_resp
 from test_adp_permission_gate import reg_doc, synth
 
 
@@ -34,10 +35,10 @@ def feed(*items, kind="rss"):
 # 1. gate bypass in github_entries
 def test_github_entries_ignores_caller_endpoints_and_rejects_mismatch():
     ok = "repos/example-org/example-repo/tags"
-    other = "repos/other-org/other-repo/tags"
+    other = "repos/example-other-org/other-repo/tags"  # WP7.1: synthetic fixtures need a reserved owner
     s = synth("ACQUIRE", "GRANTED", "good", sid="syn-tags")
     reg = reg_doc(s)
-    client = FakeClient({ok: tags_resp("v1.0.0"), other: tags_resp("v9")})
+    client = KT.synthetic_transport({ok: tags_resp("v1.0.0"), other: tags_resp("v9")}, label="gh")
     forged = dict(s, endpoints=[other])
     with pytest.raises(A.AdapterError) as e:
         KH.github_entries(forged, client, reg, NOW)

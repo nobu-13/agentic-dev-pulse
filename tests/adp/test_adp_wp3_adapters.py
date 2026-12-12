@@ -6,9 +6,10 @@ import pytest
 from adp import adapters as A
 from adp import kiro_feed as KF
 from adp import kiro_html as KH
+from adp import kiro_transport as KT
 from adp import permission_gate as G
 from adp.registry import Registry
-from adp_helpers import FakeClient, NOW, make_source, tags_resp
+from adp_helpers import NOW, make_source, tags_resp
 from test_adp_permission_gate import reg_doc, synth
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "kiro_synthetic")
@@ -34,13 +35,9 @@ def granted_registry(endpoint=EP, source_id="syn-feed"):
     return reg_doc(s), source_id
 
 
-class Transport:
-    def __init__(self, routes):
-        self.routes, self.calls = routes, []
-
-    def __call__(self, endpoint):
-        self.calls.append(endpoint)
-        return self.routes[endpoint]
+def Transport(routes):
+    """WP7.1: the adapters accept only an issued synthetic transport (kiro_transport); same routes, same `calls` record."""
+    return KT.synthetic_transport(routes, label="wp3-adapters")
 
 
 def test_sockets_are_blocked_in_this_module():
@@ -191,7 +188,7 @@ def test_every_real_kiro_source_is_refused_by_every_adapter():
     for s in kiro:
         sid = s["source_id"]
         for call in (lambda: KF.FeedAdapter(t).fetch(sid, reg), lambda: KH.HtmlAdapter(t).fetch(sid, reg),
-                     lambda: KH.github_entries(s, FakeClient({}), reg), lambda: KF.acquire(sid, reg)):
+                     lambda: KH.github_entries(s, KT.synthetic_transport({}, label="gh"), reg), lambda: KF.acquire(sid, reg)):
             with pytest.raises(A.AdapterError) as e:
                 call()
             assert e.value.kind == "SOURCE_NOT_ALLOWED" and e.value.message_code.startswith("GATE_")
@@ -204,12 +201,12 @@ def test_github_adapter_reused_behind_gate():
     ep = "repos/example-org/example-repo/tags"
     s = synth("ACQUIRE", "GRANTED", "good", sid="syn-tags")
     reg = reg_doc(s)
-    client = FakeClient({ep: tags_resp("v1.0.0", "v1.1.0")})
+    client = KT.synthetic_transport({ep: tags_resp("v1.0.0", "v1.1.0")}, label="gh")
     es = KH.github_entries(s, client, reg, NOW)
     assert [e.version for e in es] == ["v1.0.0", "v1.1.0"] and all(e.kind == "github" and not e.has_body for e in es)
     assert client.calls == [ep]
     denied = synth("ACQUIRE", "UNCONFIRMED", "good", sid="syn-tags")
-    c2 = FakeClient({ep: tags_resp("v1")})
+    c2 = KT.synthetic_transport({ep: tags_resp("v1")}, label="gh")
     with pytest.raises(A.AdapterError):
         KH.github_entries(denied, c2, reg_doc(denied), NOW)
     assert c2.calls == []

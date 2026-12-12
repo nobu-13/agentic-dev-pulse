@@ -11,8 +11,10 @@ the approver, because `approved_by` is a free string and the digest is computed 
 must therefore be loaded only from a reviewed committed path (the approval workflow is an open human decision). Do not accept
 a declaration from a request, a plan or any caller controlled input.
 """
+import contextlib
 import os
 import re
+import sys
 from datetime import date
 
 from . import gate as G
@@ -77,13 +79,60 @@ def _report_shape_ok(report):
                and all(isinstance(v, dict) and "status" in v for v in d["sources"].values()) for d in report["divisions"].values())
 
 
-# Test seam only. It is module private and is not a parameter of any public function, so no caller can pass a replacement for the
-# Permission Gate. Tests set it with monkeypatch; production code never does (a test pins that nothing but tests assign it).
-_TEST_PERMIT_HOOK = None
+# Test seam only (WP7.1). There is no module global to assign: the replacement lives in a closure and is reachable only through the
+# context manager `_testing_permit(fn)`, which refuses (TestHookError TEST_HOOK_OUTSIDE_PYTEST) unless pytest is imported AND a pytest
+# test is running (PYTEST_CURRENT_TEST). The same condition is checked again each time the hook would be used, so a hook left active
+# outside a test fails closed instead of permitting. `_testing_permit(None)` pushes "use the real gate" (nested real-gate tests).
+# Residual risk: in-process Python can always monkeypatch this module (for example replace `_permit_fn` or PG.permit); this seam
+# only removes the accidental and single-assignment paths. A test pins that nothing outside tests/ references it.
+TEST_HOOK_OUTSIDE_PYTEST, TEST_HOOK_INVALID = "TEST_HOOK_OUTSIDE_PYTEST", "TEST_HOOK_INVALID"
+TEST_HOOK_CODES = (TEST_HOOK_OUTSIDE_PYTEST, TEST_HOOK_INVALID)
+
+
+class TestHookError(RuntimeError):
+    """Not a ValueError/KeyError/TypeError/OSError, so none of this module's fail-closed `except` blocks turns it into a result."""
+    __test__ = False  # not a pytest test class
+
+    def __init__(self, code, detail=""):
+        super().__init__("%s%s" % (code, ": " + detail if detail else ""))
+        self.code = code
+
+
+def _make_test_hook():
+    stack, uses = [], []
+
+    def in_pytest():
+        return "pytest" in sys.modules and bool(os.environ.get("PYTEST_CURRENT_TEST"))
+
+    @contextlib.contextmanager
+    def testing_permit(fn):
+        if not in_pytest():
+            raise TestHookError(TEST_HOOK_OUTSIDE_PYTEST, "the permit test hook is usable only inside a running pytest test")
+        if fn is not None and not callable(fn):
+            raise TestHookError(TEST_HOOK_INVALID, "hook must be callable or None")
+        stack.append(fn)
+        uses.append(os.environ.get("PYTEST_CURRENT_TEST", "")[:200])
+        try:
+            yield
+        finally:
+            stack.pop()
+
+    def active():
+        if not stack:
+            return None
+        if not in_pytest():
+            raise TestHookError(TEST_HOOK_OUTSIDE_PYTEST, "a permit test hook is active outside a running pytest test")
+        return stack[-1]
+
+    return testing_permit, active, lambda: len(uses)
+
+
+_testing_permit, _active_test_hook, _testing_permit_uses = _make_test_hook()
+del _make_test_hook
 
 
 def _permit_fn(reg, now):
-    hook = _TEST_PERMIT_HOOK
+    hook = _active_test_hook()
     if hook is not None:
         return hook
     return lambda sid, stage: PG.permit(sid, stage, reg, now)
