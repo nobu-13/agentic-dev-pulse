@@ -26,6 +26,10 @@ ALLOWED_KIRO = {
     "kiro_dedupe.py": "WP3: kiro- record id namespace and Kiro product division tokens",
     "kiro_feed.py": "WP3: module docstring (real Kiro sources denied by the gate)",
     "kiro_html.py": "WP3: module docstring (synthetic page convention)",
+    # Phase 2 WP4 (additive): Kiro specific pinning, taxonomy v2 and scope declaration; synthetic fixtures only
+    "kiro_pinning.py": "WP4: module docstring (non-Git pin and Kiro input manifest)",
+    "kiro_division.py": "WP4: Kiro product item vocabulary and kiro- record ids",
+    "kiro_scope.py": "WP4: module docstring and public statement sentence about Kiro changes",
 }
 
 
