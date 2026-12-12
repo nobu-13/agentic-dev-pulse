@@ -97,3 +97,30 @@ Changed tests (all assertions kept or made stricter except where noted):
 - `site/tests/build.test.ts`: Kiro package status is "Not published yet" (was "Not available").
 - `site/tests/preview.test.ts`: an official-mode build of unpublished synthetic data carries the plain `noindex` meta (was: no robots meta). The preview-deploy meta (`noindex, nofollow, noarchive`) must still be absent there. This adds a restriction; no check was relaxed.
 - `tests/adp/test_wp9_candidates.py`: the "no new facts" test allows the round 2 literal replacements in the English basis as well as the claim text (same mechanism as round 1); review round is `independent-review-round-2`.
+
+## Round 3 (independent review response)
+
+Run after the round 3 changes, same branch and environment (`HOME` and `XDG_CONFIG_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` (committed tree) | 1898 passed, 1 skipped, 789 subtests passed (`pytest-full.log`) |
+| Vitest | `cd site && npx vitest run` | 32 files, 470 tests passed (16 new in `round3-review.test.ts`, which builds the candidate review site; 1 new in `extract.test.ts`) |
+| Astro check | `cd site && npx astro check` | 90 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_URL=https://nobu-13.github.io ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py --keep --out <scratch>` | review build ok, 83 pages, noindex, no canonical (never published) |
+| Real browser | `phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 3): 0 overflow, 0 console errors, 0 tap target hits |
+| Official data unchanged | `git diff --stat e2aea21 -- data docs/approvals` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed, 120 Japanese basis drafts, 5 AWS class proposals; v2.11.1 gains one UNKNOWN claim |
+| Remediation matrix | `python3 scripts/phase1_1_remediation_matrix.py write` | RM-15 and RM-16 added; 530 findings, no VERIFIED_FIXED |
+
+Changed tests (all assertions kept or made stricter except where noted):
+
+- `site/tests/round1-review.test.ts`: a classified record with nothing in the three AWS buckets gives `notStated` (was `none`).
+- `site/tests/package.test.ts`: the collection row is `published` or `none`, derived from data; the old text "Collection not confirmed" is forbidden. The sentence "This does not mean data was collected." is kept.
+- `site/tests/round2-review.test.ts`: the metadata-only text and the privacy intro follow the new wording (the privacy intro no longer says Google collects data, which the analytics-off page contradicts).
+- `site/tests/build.test.ts`: the accuracy line is "Not measured" (was the raw code `NOT_MEASURED`).
+- `site/tests/overview.test.ts`: the glance total starts "1 claims counted in total" and carries the note about uncounted claims.
+- `tests/adp/test_wp9_candidates.py`: review round is `independent-review-round-3`; eight round 3 tests added.
+
+Pre-existing failures: none found. The one failure seen during the work (`package.test.ts`, no literal package name in `site/src`) was caused by an example id in new text and was fixed by using a neutral example.

@@ -87,3 +87,24 @@ Tap targets: the earlier 224 pages / 230 hits (breadcrumb `Home` link 36 px wide
 JA residue: still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/` (7 widths). It is a quote from the source. Not changed.
 
 Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, and a human reading of the screenshots. This round did not save new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
+
+## Round 3 (after independent review round 3)
+
+Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright from `/projects/sandbox/_pw` (linked into `site/node_modules`), same script, 7 widths (360, 375, 390, 430, 768, 1024, 1440), EN and JA, 42 pages per language and width. Results: `ui/phase11-acceptance/candidate-review-build-r3.json`, `official-build-r3.json`, `official-data-banner-enabled-dummy-id-r3.json`.
+
+| Check | Candidate | Official | Banner on |
+|---|---|---|---|
+| Page loads | 581 | 581 | 581 |
+| HTTP status wrong | 0 | 0 | 0 |
+| Horizontal overflow | 0 | 0 | 0 |
+| Console errors and page errors | 0 | 0 | 0 |
+| `<html lang>` mismatch | 0 | 0 | 0 |
+| Consent banner present | 0 pages | 0 pages | 581 pages |
+| Banner covers a control in the first viewport | n/a | n/a | 429 pages (457 in round 2; unchanged by design, human decision) |
+| Banner without reserved padding | n/a | n/a | 0 |
+| Tap targets under 44 px (pages / hits) | 0 / 0 | 0 / 0 | 0 / 0 |
+| JA pages with unmarked English prose | 7 | 7 | 7 |
+
+The round 3 renderer changes (related updates, collection rows, metadata-only analysis line, badge spacing, status labels, Discussions note) add or replace short text. They cause no overflow and no small tap target at any width. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
+
+Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.

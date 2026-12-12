@@ -64,3 +64,13 @@ The reviewer found English basis lines only on the official pages (120, already 
 - Not fixed: register (です・ます vs である) and spacing between Japanese and Latin text (needs a Japanese reader), and terms without an official glossary row. See `independent-review-response-r2.md`.
 
 The Japanese text remains unreviewed by a person.
+
+## Round 3 update (independent Japanese review, third round)
+
+The reviewer scored the official build 13 and the candidate build 57 (CRITICAL 0 in both). Two HIGH findings were common to both builds and are renderer defects: the v2.1.5 model IDs lost their `[1m]` suffix and variable names to Markdown link stripping, and "AWS への影響: なし" was shown where the text says it cannot be determined. Both are fixed in code (`independent-review-response-r3.md`) and tested.
+
+- Renderer: the status line says 一次情報から判断できない or 一次情報に記載なし, never なし; related updates come from the same package by version adjacency; the metadata-only analysis section is one line; the privacy intro no longer contradicts the analytics section; the change counts list 直接 / 文脈 / 不明; `NOT_MEASURED` is 未測定; kind chips read 事実(FACT) and so on; badges are separated; the authorship note no longer reads as an affiliation with Kiro.
+- Candidates (machine drafted, not verified): the CHANGELOG's "shell" is ハーネスファイル一式 in 12 records; フェイルオープン, fixture, 台帳, HUMAN_TURN, ウェーブ, センサー and AIDA are glossed at first use, with a statement when the CHANGELOG does not define them; `how_to_use` is 「使い方」; spaces between Japanese characters and hiragana counters are normalized; titles no longer end without a noun.
+- Not fixed: register (です・ます vs である), quoted input examples, glossary rows without an official source, the `content_revision` flag inside approved records. See `independent-review-response-r3.md`.
+
+The Japanese text remains unreviewed by a person. No score is claimed.
