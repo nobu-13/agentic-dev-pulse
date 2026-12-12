@@ -32,7 +32,7 @@ Run date 2026-12-12, branch `feat/phase1.1-content-quality-hardening`, start HEA
 | Scheduled definition | `adp.cli scheduled-check --definition docs/ops/scheduled-tasks/aidlc.json ...` | PASSED | `scheduled-check-aidlc.log` |
 | Gate and approval tests | gate, approval check, publish check tests | 136 passed | `pytest-gate-approval.log` |
 | Phase 1.1 tests | quality, AWS impact, glossary, WP9 candidates, findings | 61 passed | `pytest-phase11.log` |
-| Whitespace | `git diff --check` | clean, exit 0 | `git-diff-check.log` |
+| Whitespace | `git diff --check e2aea21` (range check against the base commit) | clean, exit 0 after the fix. The earlier claim of clean covered only the working tree (`git diff --check` without a range), which missed trailing whitespace and EOF blank lines in committed files | `git-diff-check.log` |
 | Browser acceptance | see `browser-acceptance.md` | executed in real headless Chrome 151 | `ui/phase11-acceptance/` |
 
 ## Not executed
@@ -197,7 +197,7 @@ Run after the round 6 changes, same branch and environment (`HOME`, `XDG_CONFIG_
 | Scheduled definition | `adp.cli scheduled-check ...` | PASSED |
 | Generator contract and Phase 1.1 tests | `pytest tests/adp/test_adp_generator_contracts.py`; `pytest tests/adp/test_adp_phase11_*.py tests/adp/test_wp9_candidates.py tests/adp/test_adp_content_review_wp4.py` | 14 passed; 162 passed |
 | Real browser | `site/tests/browser/phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 6): 0 overflow, 0 console errors, 0 tap target hits |
-| Whitespace | `git diff --check` | clean, exit 0 |
+| Whitespace | `git diff --check e2aea21` | clean, exit 0 after the fix (the earlier check was the working tree only, without the range; the generator now strips trailing spaces from truncated excerpts and two design documents lost their EOF blank line) |
 | Official data unchanged | `git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` | empty |
 | Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed (14 with round 6 fixes), 120 Japanese basis drafts, 5 AWS class proposals; no evidence added to any evidence list |
 

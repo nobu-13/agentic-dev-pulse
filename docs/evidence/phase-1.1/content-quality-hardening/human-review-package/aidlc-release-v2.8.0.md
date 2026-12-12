@@ -34,7 +34,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R3-EN-C1, R4-E
 - `/approval/approved_by`: remove (approval and publication management metadata)
 - `/claims/16/text/en`: change
   - old: "The CHANGELOG lines do not describe the concrete provenance and verification steps (signature method, verification command, failure behavior). The section also gives no security assessment of this release."
-  - new: "The 2.8.0 section does not describe the concrete provenance and verification steps. The 2.7.2 section of the same pinned CHANGELOG (lines 13 to 20) describes tag binding, rejection of a tag that does not match `AIDLC_VERSION`, and attestation verification with the optional GitHub CLI, but it names 
+  - new: "The 2.8.0 section does not describe the concrete provenance and verification steps. The 2.7.2 section of the same pinned CHANGELOG (lines 13 to 20) describes tag binding, rejection of a tag that does not match `AIDLC_VERSION`, and attestation verification with the optional GitHub CLI, but it names
 - `/claims/16/text/ja`: change
   - old: "来歴と検証の具体的な手順(署名方式、検証コマンド、失敗時の挙動)は、CHANGELOGの該当行に記載がない。このセクションにはこのリリースに対するセキュリティ上の評価もない。"
   - new: "2.8.0 のセクションには、来歴と検証の具体的な手順の記載がない。同じ固定 CHANGELOG の 2.7.2 のセクション(13〜20 行目)には、タグへの結び付け、`AIDLC_VERSION` と一致しないタグの拒否、任意の GitHub CLI によるアテステーション検証が書かれているが、検証コマンドや署名方式の名前はない。この分析はそのセクションを読んでおらず、このリリースに対するセキュリティ上の評価はどのセクションにもない。"

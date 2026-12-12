@@ -35,7 +35,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8, R4
 - `/claims/13/aws_impact_class`: add
   - new: "UPSTREAM_REPO_CI_CD"
 - `/claims/13/text/en`: change
-  - old: "The changes target this repository's own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). This concerns people who run or maintain that CodeBuild evaluation. 
+  - old: "The changes target this repository's own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). This concerns people who run or maintain that CodeBuild evaluation.
   - new: "The changes target the upstream repository's (awslabs/aidlc-workflows) own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). This concerns people who run or ma
 - `/claims/13/text/ja`: change
   - old: "変更の対象はこのリポジトリ自身の CodeBuild ワークフローである。実行はラベルとパスで制限され、リリース PR の aidlc-rules/VERSION 書き込みで起動され、成果物の設定(retention-days 上限と report-bundle)が変わった。この CodeBuild 評価を実行または保守する人に関係する。CHANGELOG はクラウド環境のアカウントやリソースへの影響を述べていない。"

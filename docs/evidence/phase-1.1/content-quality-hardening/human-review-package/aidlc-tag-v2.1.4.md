@@ -115,8 +115,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1, R4-JA-C7, R6-P
 - `/source_metadata/phase1_1_revision/round6_fixes/0`: add
   - new: "R6 PAR C-5"
 - `/summary/en`: change
-  - old: "v2.1.4 (tag only) removes the `--test-run` flag and Test Run Mode entirely, as a breaking change. Gates, structured questions and the learnings ritual now always run. CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. The only remaining way around the 
-  - new: "v2.1.4 (tag only) removes the `--test-run` flag and Test Run Mode entirely, as a breaking change. Gates, structured questions and the learnings ritual now always run. CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. The only remaining way around the 
+  - old: "v2.1.4 (tag only) removes the `--test-run` flag and Test Run Mode entirely, as a breaking change. Gates, structured questions and the learnings ritual now always run. CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. The only remaining way around the
+  - new: "v2.1.4 (tag only) removes the `--test-run` flag and Test Run Mode entirely, as a breaking change. Gates, structured questions and the learnings ritual now always run. CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. The only remaining way around the
 - `/summary/ja`: change
   - old: "v2.1.4(タグのみ)は破壊的変更として `--test-run` フラグとテスト実行モードを完全に削除します。ゲート、構造化質問、学習の手順は常に実行されます。CI やスクリプトで `--test-run` や `enable-test-run` を使っている場合は、それらを取り除き、ゲートを通常どおり駆動する必要があります。成果物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになります。変更記録はこれを、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げており、ゲートを承認するものではなく、通常の CI 実行で使うものでもあり
   - new: "v2.1.4(タグのみ)は破壊的変更として `--test-run` フラグとテスト実行モードを完全に削除します。ゲート、構造化質問、学習の手順は常に実行されます。CI やスクリプトで `--test-run` や `enable-test-run` を使っている場合は、それらを取り除き、ゲートを通常どおり駆動する必要があります。成果物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになります。変更記録はこれを、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げており、ゲートを承認するものではなく、通常の CI 実

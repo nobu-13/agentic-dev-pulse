@@ -46,7 +46,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3
   - old: "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、使うのはそのドライランに限り、実際の実行では使わない。"
   - new: "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、実際の実行には使わない。"
 - `/claims/15/text/en`: change
-  - old: "Per the CHANGELOG, the breaking change reaches CI and scripts that call the stage-completing subcommands (`approve`, `advance`, `finalize`, `complete-workflow`) for stages that declare `produces[]` artifacts. The extra source-work check applies only to stages with `workspace_requires`, which today 
+  - old: "Per the CHANGELOG, the breaking change reaches CI and scripts that call the stage-completing subcommands (`approve`, `advance`, `finalize`, `complete-workflow`) for stages that declare `produces[]` artifacts. The extra source-work check applies only to stages with `workspace_requires`, which today
   - new: "According to the CHANGELOG, the breaking change reaches CI and scripts that call the stage-completing subcommands (`approve`, `advance`, `finalize`, `complete-workflow`) for stages that declare `produces[]` artifacts. The extra source-work check applies only to stages with `workspace_requires`, whi
 - `/claims/16/text/en`: change
   - old: "Per the CHANGELOG, the transcript-based carve-out works only when the harness delivers a transcript (Claude and Codex). Kiro delivers none, so there only the lower cap of 2 applies. In an autonomous Construction run the carve-out is disabled and the cap stays at 8."

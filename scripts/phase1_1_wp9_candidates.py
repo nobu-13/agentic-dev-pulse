@@ -180,9 +180,9 @@ def md_for(entry):
     L += ["", "## Diff (%d field changes; full list in candidates/%s/diff.json)" % (len(entry["diff"]), entry["update_id"]), ""]
     for d in entry["diff"][:60]:
         if d["op"] == "change":
-            L.append("- `%s`: change\n  - old: %s\n  - new: %s" % (d["path"], json.dumps(d["old"], ensure_ascii=False)[:300], json.dumps(d["new"], ensure_ascii=False)[:300]))
+            L.append("- `%s`: change\n  - old: %s\n  - new: %s" % (d["path"], json.dumps(d["old"], ensure_ascii=False)[:300].rstrip(), json.dumps(d["new"], ensure_ascii=False)[:300].rstrip()))
         elif d["op"] == "add":
-            L.append("- `%s`: add\n  - new: %s" % (d["path"], json.dumps(d["new"], ensure_ascii=False)[:300]))
+            L.append("- `%s`: add\n  - new: %s" % (d["path"], json.dumps(d["new"], ensure_ascii=False)[:300].rstrip()))
         else:
             L.append("- `%s`: remove (approval and publication management metadata)" % d["path"])
     if len(entry["diff"]) > 60:

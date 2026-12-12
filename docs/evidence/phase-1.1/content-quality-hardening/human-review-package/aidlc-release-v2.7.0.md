@@ -78,7 +78,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-
   - new: "r5"
 - `/claims/41/text/en`: change
   - old: "Human gates, plan approval, review freezes and reviewer receipts use deterministic authority checks, and human-presence checks and delegated-agent attribution are stronger across the harnesses. Codex and Claude Code need explicit hook trust or approval steps."
-  - new: "Human gates, plan approval, review freezes and reviewer receipts use deterministic authority checks, and human-presence checks and delegated-agent attribution are stronger across the harnesses. Codex and Claude Code need explicit hook trust or approval steps. In autonomous mode the remaining stage 
+  - new: "Human gates, plan approval, review freezes and reviewer receipts use deterministic authority checks, and human-presence checks and delegated-agent attribution are stronger across the harnesses. Codex and Claude Code need explicit hook trust or approval steps. In autonomous mode the remaining stage
 - `/claims/41/text/ja`: change
   - old: "人手ゲート、計画承認、レビュー凍結、レビュアー受領証は決定的な権限チェックを使い、各ハーネスで人の在席チェックと委任エージェントの帰属が強化された。Codex と Claude Code では、明示的なフックの信頼または承認の手順が必要になる。"
   - new: "人手ゲート、計画承認、レビュー凍結、レビュアー受領証は決定論的な権限チェックを使い、各ハーネスで人の在席チェックと委任エージェントの帰属が強化された。Codex と Claude Code では、明示的なフックの信頼または承認の手順が必要になる。自律モードは、最終バッチ契約のもとで残りのステージゲートを省略する。"
