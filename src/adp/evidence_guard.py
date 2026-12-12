@@ -443,7 +443,10 @@ def _history_checks(root, ledger_state, entries, base_refs, covered, res):
     refs = tuple(base_refs)[:1] if res.strict else tuple(base_refs)
     base_tip = base_name = None
     for ref in refs:
-        p = _git(root, "rev-parse", "--verify", "-q", full_ref(ref) + "^{commit}")
+        # show-ref --verify matches the exact ref name only; rev-parse would still try refs/tags/<name> when the ref is missing
+        sr = _git(root, "show-ref", "--verify", "--hash", full_ref(ref))
+        sha = sr.stdout.decode().strip() if _git_ok(sr) else ""
+        p = _git(root, "rev-parse", "--verify", "-q", sha + "^{commit}") if SHA_RE.fullmatch(sha) else None
         if _git_ok(p) and p.stdout.strip():
             base_tip, base_name = p.stdout.decode().strip(), ref
             break

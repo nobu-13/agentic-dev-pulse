@@ -509,10 +509,25 @@ def test_S34_a_tag_or_branch_named_origin_main_does_not_replace_the_base(tmp_pat
         git(repo, "tag", "origin/main", "HEAD")
     else:
         git(repo, "branch", "origin/main", "HEAD")
-    assert git(repo, "rev-parse", "origin/main", check=False).stdout.strip() == head(repo) or shadow == "branch"
+    # precondition: plain git now resolves the short name to the shadowing ref at HEAD, not to the base
+    assert git(repo, "rev-parse", "origin/main", check=False).stdout.strip() == head(repo)
     assert G.full_ref("origin/main") == "refs/remotes/origin/main" and G.full_ref("main") == "refs/heads/main"
     res = scheck(repo, manifest)
     assert "LEDGER_BASE_ENTRY_MISSING" in codes(res) and not res.ci_acceptable, res.violations
+
+
+@pytest.mark.parametrize("shadow", ["tag", "branch"])
+def test_S34_full_name_lookalike_does_not_stand_in_for_a_missing_base(tmp_path, shadow):
+    """Review v2 finding 1: with refs/remotes/origin/main missing, rev-parse of the full name would find refs/tags/refs/remotes/origin/main."""
+    repo, manifest = _stale_branch(tmp_path)
+    git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+    if shadow == "tag":
+        git(repo, "tag", "refs/remotes/origin/main", "HEAD")
+    else:
+        git(repo, "branch", "refs/remotes/origin/main", "HEAD")
+    assert git(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/main", check=False).stdout.strip() == head(repo)
+    res = scheck(repo, manifest)
+    assert "STRICT_BASE_REF_MISSING" in codes(res) and not res.ci_acceptable, res.violations
 
 
 @pytest.mark.parametrize("how", ["replace", "grafts"])

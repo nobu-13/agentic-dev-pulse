@@ -24,15 +24,18 @@ Strict mode trusts only `base_refs[0]` (`origin/main`). A local `main` is not a 
 branch matches GitHub. In CI `origin/main` comes from GitHub at checkout time, so moving it needs a push to `main`, which the ruleset
 `main-human-gate` restricts (`governance.md`). VERIFIED for the ruleset content (read-only `gh api`), INFERENCE for the trust argument.
 
-Review v1 fixes to the trust in git itself (VERIFIED by S34 to S36):
+Review fixes to the trust in git itself:
 
-* Refs are resolved by full name (`refs/remotes/origin/main`). A tag or a branch called `origin/main` takes precedence over the remote
-  tracking ref for the short name, and `fetch-depth: 0` fetches every tag, so a pushed tag could otherwise replace the base.
+* The base is looked up with `git show-ref --verify` on the exact name `refs/remotes/origin/main`. For a short name, a tag or branch called
+  `origin/main` takes precedence over the remote tracking ref (VERIFIED, S34). For a missing full name, `rev-parse` would still try
+  `refs/tags/refs/remotes/origin/main` (VERIFIED, S34 lookalike case, review v2 finding 1). That `fetch-depth: 0` fetches tags, so a pushed
+  tag would reach CI, is INFERENCE from the documented checkout behaviour; it was not observed.
 * Every git call runs with `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null` and `GIT_NO_LAZY_FETCH=1`, and without inherited
-  `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_REPLACE_REF_BASE`, `GIT_NAMESPACE`. Replace refs and grafts can no
-  longer hide a commit from the graph walk, and a partial clone does not fetch over the network.
+  `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_REPLACE_REF_BASE`, `GIT_NAMESPACE`. Replace refs and grafts no longer
+  hide a commit from the graph walk (VERIFIED, S35). That a partial clone fetches nothing over the network is INFERENCE from
+  `GIT_NO_LAZY_FETCH`; review v2 observed `GIT_COMMAND_FAILED` on a `blob:none` clone, which S36 does not cover.
 * A missing object is not read as "no ledger": every `missing` answer of `cat-file --batch-check` is resolved with `ls-tree`, and a
-  missing commit, tree or ledger blob is `GIT_COMMAND_FAILED`.
+  missing commit, tree or ledger blob is `GIT_COMMAND_FAILED` (VERIFIED, S36 for a deleted loose blob).
 
 ## 2. Strict mode (fail closed)
 
@@ -62,10 +65,13 @@ The baseline commit named in the extended manifest (`c86e76ae`, branch only) is 
 instead checks that both manifests together equal the phase-0/1 tree of the merge base (S08). That needs only the merge base, so a squash
 or rebase merge of PR #18 does not break strict CI. The meta test that compares with `c86e76ae` itself still warns when that commit is gone.
 
-Strict mode reads `os.environ` inside the pytest process, so code in the same process could switch it off. S37 fails if a `conftest.py`
-exists on the test paths or if any Python file changes `GITHUB_ACTIONS`, `CI` or `ADP_EVIDENCE_STRICT` other than through monkeypatch in
-the strict test file. A separate workflow step that runs the guard outside pytest would remove the dependency on the test process; it is
-proposed, not implemented, because it is more than the minimal `build.yml` change of this WP.
+Strict mode reads `os.environ` inside the pytest process, so code in the same process could switch it off. S37 is a text scan: it fails
+if a `conftest.py` exists on the test paths, and it catches the direct forms (`os.environ.pop`, `del os.environ[...]`,
+`os.environ[...] =`, `putenv`, `unsetenv`, `patch.dict(os.environ ...)`, a literal strict variable in `setenv`/`delenv` outside the
+strict test file). It does not catch indirect forms (`from os import environ`, `__delitem__`, `|=`, a variable key, rebinding
+`strict_required`), as review v2 showed. Those remain a review matter. A separate workflow step that runs the guard outside pytest would
+remove the dependency on the test process; it is proposed, not implemented, because it is more than the minimal `build.yml` change of
+this WP.
 
 ## 3. Phase 0/1 freeze
 
@@ -102,7 +108,7 @@ WP2b test; INFERENCE that the audit test then fails, since it asserts no guard v
 | Base comparison only against the merge base | An entry added on the base after the branch point could be dropped by a merge resolution without a finding | Direct comparison with the base tip ledger, `LEDGER_BASE_ENTRY_MISSING` and `LEDGER_ENTRY_CHANGED (base tip ...)` (S28, S29, S30, S31) |
 | Unparseable ledger at HEAD, base or in history was a warning | A broken past ledger passed | `LEDGER_HISTORY_INVALID` in both modes (S09, S10) |
 | Shallow clone, missing base, missing HEAD were warnings | CI passed without history | Strict mode (section 2) |
-| `_blob_at` returned None both for "absent" and "git failed" | A failing `cat-file` looked like "no ledger" | `cat-file --batch-check` gives absent and failure apart; failure is `GIT_COMMAND_FAILED` (S11) |
+| `_blob_at` returned None both for "absent" and "git failed" | A failing `cat-file` or a missing object looked like "no ledger" | `cat-file --batch-check` failures are `GIT_COMMAND_FAILED` (S11). It prints `missing` for an absent path and for a missing object alike, so each `missing` is resolved with `ls-tree` (S36). `_blob_at` was removed |
 
 ### What the implementation guarantees and what it does not
 
@@ -119,7 +125,7 @@ WP2b test; INFERENCE that the audit test then fails, since it asserts no guard v
 | Guard, tests, pins, manifests and workflow edited together in one PR | Not detectable by the code it edits | Review, CODEOWNERS, required checks (`governance.md`) |
 | Manifests cover exactly the phase-0/1 tree of the merge base | Implementation, independent of the branch-only commit `c86e76ae` | S08 |
 | Git answers are not altered by replace refs, grafts, a shadowing tag or branch, or missing objects | Implementation | S34, S35, S36 |
-| No code in the pytest process switches strict mode off | Static test of the repository content (S37); a combined edit of S37 and that code is a review matter | S37, `governance.md` |
+| No code in the pytest process switches strict mode off | Partly: S37 catches direct forms only; indirect forms and a combined edit of S37 are a review matter | S37, `governance.md` |
 | A pull request re-run after `main` gained a ledger entry | Fails with `LEDGER_BASE_ENTRY_MISSING` until the merge ref is rebuilt (update the branch). An invalid ledger that reaches `main` fails every later run until an Architect decides a recovery. Both are fail-closed by design | INFERENCE (follows from S29 and S10) |
 
 ## 5. Tests
@@ -127,7 +133,7 @@ WP2b test; INFERENCE that the audit test then fails, since it asserts no guard v
 * WP2b tests kept: N1 to N24 (37 cases), bypass, positive and meta tests. Changes: `check()` pins `strict=False`; the shallow test passes
   `strict=False`; two expectations are reversed (implementation plan); one meta test (phase-0/1 diff against `origin/main`) fails instead
   of warning when strict mode is on.
-* New: `tests/adp/test_adp_evidence_guard_strict.py`, S01 to S38 negative and limit tests and P01 to P07 positive tests (93 cases).
+* New: `tests/adp/test_adp_evidence_guard_strict.py`, S01 to S38 negative and limit tests and P01 to P07 positive tests (95 cases after review v2).
 * Mutation probe (not committed, results in `docs/evidence/phase-2/wp2b-1/`): 16 mutants, each weakening one protection. 15 were killed.
   The survivor removes the strict-only restriction to `origin/main`; it survives because S06 and S05 now also fail through the
   non-strict fallback being LIMITED, which strict mode turns into the same `STRICT_BASE_REF_MISSING` code. The protection holds either
