@@ -1,9 +1,9 @@
 # aidlc-tag-v2.6.18 (REVIEW_REQUIRED)
 
 Old record hash: `62d62b960278206bd86749a987be4f82966b691c5f583416572afad1dc3d35f3`
-New record hash: `2298b97ccdf23c3cc5cf71b888e3c75a6ac138c91dc0ecc5ad0bbe186be064ca`
+New record hash: `9f4581fbc5e317ec2116f908b5c7924fe5204f458376defac5d85afc15adf4fc`
 Old approved review digest: `63b694d3ad4d093d665aa402d797a7234effe8438f69a664828f4f86147dfa0a`
-New review digest: `2298b97ccdf23c3cc5cf71b888e3c75a6ac138c91dc0ecc5ad0bbe186be064ca`
+New review digest: `9f4581fbc5e317ec2116f908b5c7924fe5204f458376defac5d85afc15adf4fc`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,18 +13,19 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C3): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1, R5-EN-C3
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (31 field changes; full list in candidates/aidlc-tag-v2.6.18/diff.json)
+## Diff (35 field changes; full list in candidates/aidlc-tag-v2.6.18/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -54,6 +55,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "実行中のワークフローは保存済みのスコープを保ち、移行は不要。更新時は `dist/<harness>/` のシェルを最新にする。"
   - new: "実行中のワークフローは保存済みのスコープを保ち、移行は不要。更新時は `dist/<harness>/` のハーネスファイル一式を最新にする。"
+- `/source_metadata/analysis/quick_summary/4/action_needed`: change
+  - old: "NONE"
+  - new: "RECOMMENDED"
+- `/source_metadata/analysis/quick_summary/4/text/en`: change
+  - old: "The new `express` scope is a lightweight route with reviewers, Unit DAGs, skeleton ceremony and swarm dispatch disabled, and it uses stage-level artifacts."
+  - new: "The new `express` scope is a lightweight route. In it, reviewers, Unit DAGs, skeleton ceremony and swarm dispatch are disabled, and it uses stage-level artifacts."
+- `/source_metadata/analysis/quick_summary/4/text/ja`: change
+  - old: "新しい `express` スコープは軽量な経路で、レビュアー、Unit DAG、skeleton ceremony、swarm dispatch は無効、成果物はステージ単位になる。"
+  - new: "新しい `express` スコープは軽量な経路である。この経路では、レビュアー、Unit DAG、skeleton ceremony、swarm dispatch は無効になり、成果物はステージ単位になる。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "62d62b960278206bd86749a987be4f82966b691c5f583416572afad1dc3d35f3"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -75,7 +85,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -84,6 +94,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 EN C3"
 - `/title/en`: change
   - old: "AI-DLC v2.6.18: Main technical changes"
   - new: "AI-DLC v2.6.18: Classic becomes the implicit default scope"

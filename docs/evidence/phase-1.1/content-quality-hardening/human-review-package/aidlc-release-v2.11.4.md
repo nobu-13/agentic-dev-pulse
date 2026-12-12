@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.4 (REVIEW_REQUIRED)
 
 Old record hash: `9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b`
-New record hash: `6cce8ab258ff7700e878a8ded4c730f3ea734d0f9b64893cc75adcf5853b04bc`
+New record hash: `cbeaf93f79ed6e40d8742d19084d967c21e035c5f9f5555795686e2c65e31b65`
 Old approved review digest: `5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b`
-New review digest: `6cce8ab258ff7700e878a8ded4c730f3ea734d0f9b64893cc75adcf5853b04bc`
+New review digest: `cbeaf93f79ed6e40d8742d19084d967c21e035c5f9f5555795686e2c65e31b65`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -23,7 +23,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 1 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
@@ -103,7 +103,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add

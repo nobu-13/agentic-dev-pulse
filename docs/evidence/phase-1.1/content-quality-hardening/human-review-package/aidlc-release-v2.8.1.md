@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.1 (REVIEW_REQUIRED)
 
 Old record hash: `c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc`
-New record hash: `285a626b7263d94d075ae1163fc735ea59b6aa11ee0eccbef12b42afa9330797`
+New record hash: `630854e5d557b4a69f4f7c0ad39ac920038f32cf3929504b4e65e2ca5d4d1d8b`
 Old approved review digest: `879b8f11ec71364c6804bf4e8287ca870f08cabc6da7ef4556c4829bf3f03a50`
-New review digest: `285a626b7263d94d075ae1163fc735ea59b6aa11ee0eccbef12b42afa9330797`
+New review digest: `630854e5d557b4a69f4f7c0ad39ac920038f32cf3929504b4e65e2ca5d4d1d8b`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,18 +15,19 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 19, R2 EN 32): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 JA C-L1): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1, R5-JA-C-L1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (50 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
+## Diff (51 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -115,7 +116,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -134,12 +135,14 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
   - new: "R3 JA S-L4"
 - `/source_metadata/phase1_1_revision/round3_fixes/1`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 JA C-L1"
 - `/summary/en`: change
   - old: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the dead GitHub Copilot and Cursor hooks. Projects configured by 2.8.0 work once the binar
-  - new: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Projects configured by 2.8.0 work o
+  - new: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Copilot and Cursor projects configu
 - `/summary/ja`: change
   - old: "2.8.1 は、 2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。 2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。"
-  - new: "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。"
+  - new: "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定した Copilot と Cursor のプロジェクトは、バイナリを更新すれば動作します。"
 - `/title/en`: change
   - old: "AI-DLC v2.8.1: Main technical changes"
   - new: "AI-DLC v2.8.1: Fixes for Copilot and Cursor hooks and umask update failure"

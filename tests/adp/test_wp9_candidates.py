@@ -205,7 +205,7 @@ def test_round1_candidates_keep_review_required_and_no_internal_process_words():
         assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
-            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-4"
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-5"
             assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
 
 
@@ -435,3 +435,115 @@ def test_r4_spelling_terms_and_references():
 def test_r4_candidate_fix_ids_are_recorded_in_the_revision_block():
     rev = _cand("aidlc-release-v2.7.0")["source_metadata"]["phase1_1_revision"]
     assert "R4 EN S-1" in rev["round4_fixes"] and "R4 EN S-2" in rev["round4_fixes"]
+
+
+# ---- Round 5 (independent-review-response-r5.md) ----
+
+def _claims(c):
+    return {x["claim_id"]: x for x in c["claims"]}
+
+
+def _sections(c):
+    return c["source_metadata"]["analysis"]["sections"]
+
+
+def test_r5_v2110_states_the_removed_confirmation_and_windows_change_in_summary_key_point_and_security():
+    c = _cand("aidlc-release-v2.11.0")
+    assert "no longer ask `[y/N]` before they remove anything" in c["summary"]["en"] and "install.ps1" in c["summary"]["en"]
+    assert "`[y/N]` の確認をしなくなり" in c["summary"]["ja"]
+    cl = _claims(c)
+    assert "proceed with no `[y/N]` question" in cl["security-considerations-5"]["text"]["en"] and cl["security-considerations-5"]["evidence_refs"] == ["r13"]
+    assert "warns and asks instead of refusing" in cl["security-considerations-6"]["text"]["en"] and "e25" in cl["security-considerations-6"]["evidence_refs"]
+    assert _sections(c)["security_considerations"][-2:] == ["security-considerations-5", "security-considerations-6"]
+    qs = _qs(c)[-1]
+    assert qs["claim_ids"] == ["security-considerations-5", "security-considerations-6"] and "Two confirmations changed." in qs["text"]["en"]
+    refs = {e["ref_id"] for e in c["evidence_references"]}
+    assert all(r in refs for x in ("security-considerations-5", "security-considerations-6") for r in cl[x]["evidence_refs"])
+
+
+def test_r5_added_claims_are_listed_in_their_section_so_the_page_renders_them():
+    """The round 3 claim of v2.11.1 was appended to the claims but not to the section list, so no page showed it."""
+    c = _cand("aidlc-release-v2.11.1")
+    assert "aws-developer-impact-4" in _sections(c)["aws_developer_impact"]
+    for a, cand, _ in _cands():
+        if cand.get("claims"):
+            listed = {i for ids in _sections(cand).values() for i in ids}
+            assert {x["claim_id"] for x in cand["claims"]} <= listed, a["update_id"]
+
+
+def test_r5_v2120_repos_json_key_point_says_what_to_do():
+    qs = _qs(_cand("aidlc-release-v2.12.0"))[5]["text"]
+    blob = " ".join(x["text"]["en"] + x["text"]["ja"] for x in _qs(_cand("aidlc-release-v2.12.0")))
+    assert "change scripts that read `./repos.json` to read `aidlc/repos.json`" in blob and "aidlc/repos.local.json" in blob
+    assert "`aidlc/repos.json` を読むこと。" not in blob
+    assert qs is not None
+
+
+def test_r5_v280_does_not_say_provenance_steps_are_absent_from_the_changelog():
+    blob = _all_text(_cand("aidlc-release-v2.8.0"))
+    assert "are not described in the CHANGELOG and cannot be determined here" not in blob
+    assert "2.7.2 section of the same pinned CHANGELOG (lines 13 to 20)" in blob and "13〜20 行目" in blob
+
+
+def test_r5_v1_0_1_absence_reading_is_an_inference_with_a_basis():
+    c = _claims(_cand("aidlc-release-v1.0.1"))["applicability-2"]
+    assert c["kind"] == "INFERENCE" and c["basis"] and c["basis_i18n"]["ja"] and "not a statement that nothing breaks" in c["text"]["en"]
+
+
+def test_r5_v2613_express_key_point_names_disabled_reviewers_and_is_not_no_action():
+    item = [q for q in _qs(_cand("aidlc-tag-v2.6.18")) if q["text"]["en"].startswith("The new `express` scope")][0]
+    assert "reviewers, Unit DAGs, skeleton ceremony and swarm dispatch are disabled" in item["text"]["en"] and item["action_needed"] == "RECOMMENDED"
+    assert "is a lightweight route with reviewers" not in _all_text(_cand("aidlc-tag-v2.6.18"))
+
+
+def test_r5_v213_keeps_the_not_for_a_real_run_warning_and_one_account_of_the_cap():
+    blob = _all_text(_cand("aidlc-tag-v2.1.3"))
+    assert blob.count("so they are not for a real run") >= 2 and "実際の実行には使わない" in blob
+    assert "allows at most 2 nudges" not in blob and "released after one nudge" in blob
+
+
+def test_r5_japanese_uses_deterministic_term_and_explains_new_starvation():
+    for a, cand, _ in _cands():
+        assert "決定的" not in _all_text(cand), a["update_id"]
+    ja = _all_text(_cand("aidlc-tag-v2.2.0"))
+    assert "NEW の入力不足" not in ja and "「NEW starvation」" in ja and "CHANGELOG はこの語句を定義していない" in ja
+    assert "このタグのバージョンは GA" in ja and "に対して Conductor(コンダクター)が" in ja
+
+
+def test_r5_no_internal_claim_ids_or_pipeline_words_in_candidate_text():
+    rx = re.compile(r"\b(?:specific[-_]changes|applicability|constraints|compatibility|security[-_]considerations|how[-_]to[-_]use|use[-_]cases|aws[-_]developer[-_]impact|unknowns)-\d+\b|\bspecific_changes\b|\bfrom the bundle\b|\bbundle text\b|\bsupplement file\b|\bbundles fixes\b")
+    for a, cand, _ in _cands():
+        if not cand.get("claims"):
+            continue
+        shown = [cand["title"], cand["summary"]] + [q["text"] for q in _qs(cand)]
+        for c in cand["claims"]:
+            shown += [c["text"], c.get("basis_i18n") or {}, c.get("contextual") or {}]
+        blob = json.dumps(shown, ensure_ascii=False)
+        assert not rx.search(blob), (a["update_id"], rx.search(blob))
+
+
+def test_r5_v270_unattended_variable_has_an_unknown_that_points_at_the_older_section():
+    c = _cand("aidlc-release-v2.7.0")
+    u = _claims(c)["unknowns-3"]
+    assert u["kind"] == "UNKNOWN" and "lines 167 to 170" in u["text"]["en"] and "unknowns-3" in _sections(c)["unknowns"]
+
+
+def test_r5_small_wording_fixes():
+    assert "Bolt branches, refs and worktrees are scoped by intent" in _all_text(_cand("aidlc-release-v2.10.0"))
+    assert "Copilot and Cursor projects configured by 2.8.0 work once the binary is updated" in _cand("aidlc-release-v2.8.1")["summary"]["en"]
+    assert "2.8.0 で設定した Copilot と Cursor のプロジェクト" in _cand("aidlc-release-v2.8.1")["summary"]["ja"]
+    assert "選択式の質問の選択肢" in _all_text(_cand("aidlc-release-v1.0.0")) and "複数選択式" not in _all_text(_cand("aidlc-release-v1.0.0"))
+    assert "includes fixes to gates" in _cand("aidlc-release-v2.11.3")["summary"]["en"]
+    assert "where noted below" in _all_text(_cand("aidlc-release-v2.9.0"))
+    assert "the restored detection of the PR head branch" in _cand("aidlc-release-v0.1.8")["summary"]["en"]
+
+
+def test_r5_long_japanese_applicability_list_is_separated_by_full_width_semicolons():
+    ja = _claims(_cand("aidlc-release-v2.12.0"))["applicability-1"]["text"]["ja"]
+    assert ja.count("；") == 11
+
+
+def test_r5_candidate_fix_ids_are_recorded_in_the_revision_block():
+    rev = _cand("aidlc-release-v2.11.0")["source_metadata"]["phase1_1_revision"]
+    assert "R5 JA C-M1" in rev["round5_fixes"] and rev["review_round"] == "independent-review-round-5"
+    assert "R5 EN C4" in _cand("aidlc-release-v1.0.1")["source_metadata"]["phase1_1_revision"]["round5_fixes"]

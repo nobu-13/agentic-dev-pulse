@@ -24,9 +24,9 @@ fixes of WP5 to WP7 (marked English fallback, reader view, approval wording, UI 
 - [aidlc-metadata-only-v0.1.5](aidlc-metadata-only-v0.1.5.md): renderer_fix, common_content (record unchanged)
 - [aidlc-metadata-only-v0.1.6](aidlc-metadata-only-v0.1.6.md): renderer_fix, common_content (record unchanged)
 - [aidlc-release-v0.1.7](aidlc-release-v0.1.7.md): renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
-- [aidlc-release-v0.1.8](aidlc-release-v0.1.8.md): renderer_fix, common_content, language_field_fix, claim_fix, title_fix
-- [aidlc-release-v1.0.0](aidlc-release-v1.0.0.md): renderer_fix, common_content, language_field_fix, title_fix
-- [aidlc-release-v1.0.1](aidlc-release-v1.0.1.md): renderer_fix, common_content, language_field_fix, title_fix
+- [aidlc-release-v0.1.8](aidlc-release-v0.1.8.md): renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
+- [aidlc-release-v1.0.0](aidlc-release-v1.0.0.md): renderer_fix, common_content, language_field_fix, title_fix, text_fix
+- [aidlc-release-v1.0.1](aidlc-release-v1.0.1.md): renderer_fix, common_content, language_field_fix, title_fix, text_fix
 - [aidlc-release-v2.10.0](aidlc-release-v2.10.0.md): renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 - [aidlc-release-v2.11.0](aidlc-release-v2.11.0.md): renderer_fix, common_content, language_field_fix, title_fix, text_fix
 - [aidlc-release-v2.11.1](aidlc-release-v2.11.1.md): renderer_fix, common_content, language_field_fix, title_fix, text_fix

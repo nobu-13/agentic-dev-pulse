@@ -90,6 +90,16 @@ export function relatedItems(items: ViewItem[], id: string, limit = 3): ViewItem
   return others.slice(0, limit);
 }
 
+/**
+ * Reader label of a claim id for a link: "Specific changes 10" instead of the internal id "specific-changes-10" (round 5: internal ids are not reader text).
+ * An id that does not follow "<section>-<number>" is returned unchanged.
+ */
+export function claimLabel(claimId: string, sectionLabels: Record<string, string>): string {
+  const m = /^([a-z][a-z-]*)-(\d+)$/.exec(claimId);
+  const label = m ? sectionLabels[m[1].replace(/-/g, "_")] : undefined;
+  return m && label ? `${label} ${m[2]}` : claimId;
+}
+
 export const claimText = (c: Claim, lang: Lang): string => (c.text as Localized)[lang];
 
 export type AwsImpactKey = "na" | "direct" | "contextual" | "undetermined" | "notStated" | "stated" | "unknown";
@@ -167,12 +177,31 @@ const UNDEFINED_TERMS: [string, RegExp][] = [
   ["Stop hook", /\bStop hook\b|Stop フック/i], ["preToolUse", /\bpreToolUse\b/], ["unit-major", /\bunit-major\b/],
 ];
 
-const COMMON_WORDS = new Set(["Unit", "Scope", "Gate", "Claim", "Space", "Board", "Intent", "Fence", "Construction"]);
+const COMMON_WORDS = new Set(["Unit", "Scope", "Gate", "Claim", "Space", "Board", "Intent", "Fence", "Phase"]);
+
+/**
+ * Words that are also ordinary English ("scope and details cannot be determined", "a phase of the project"). The glossary defines them as
+ * product terms, so a box entry needs evidence of the product sense in the text itself: a scope or phase name next to the word, or the flag/command form.
+ * Plain capitalization is not enough (round 5: the v0.1.8 sentence "Scope and details cannot be determined" attached the Scope definition).
+ */
+const SCOPE_NAMES = "enterprise|feature|mvp|poc|bugfix|refactor|infra|security-patch|classic|workshop|express";
+const PHASE_NAMES = "Initialization|Ideation|Inception|Construction|Operation";
+const TERM_CONTEXT: Record<string, RegExp> = {
+  Scope: new RegExp(
+    `\\b(?:${SCOPE_NAMES})[\`'"]*\\s+scopes?\\b|\\bscopes?\\s+(?:\\w+\\s+){0,2}[\`'"]+(?:${SCOPE_NAMES})\\b|--scope\\b|/[a-z]+-scope\\b|\\bscope (?:file|registr)|\\bdefault scope\\b|(?:${SCOPE_NAMES})[\`'"]*(?:の)?\\s*スコープ|スコープ[^。\\n]{0,12}[\`'"]*(?:${SCOPE_NAMES})\\b`,
+    "i",
+  ),
+  Phase: new RegExp(`\\b(?:${PHASE_NAMES})\\s+phase\\b|\\bphases?\\b[^.\\n]{0,40}\\b(?:${PHASE_NAMES})\\b|(?:${PHASE_NAMES})\\s*フェーズ`, "i"),
+};
 
 export function articleTerms(text: string, glossaryTerms: string[]): { defined: string[]; undefinedTerms: string[] } {
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  // Names (Harness, Bolt, Conductor, Guard Policy ...) match in any case with an optional plural s. Common words (Unit, Scope, Gate ...) only as written.
-  const defined = glossaryTerms.filter((t) => t !== "AI-DLC" && new RegExp(`(?<![A-Za-z0-9-])${esc(t)}${COMMON_WORDS.has(t) ? "" : "s?"}(?![A-Za-z0-9-])`, COMMON_WORDS.has(t) ? "" : "i").test(text));
+  // Names (Harness, Bolt, Conductor, Guard Policy ...) match in any case with an optional plural s. Common words (Unit, Gate ...) only as written.
+  // Words with an ordinary sense (Scope, Phase) need the product context above, in any case.
+  const defined = glossaryTerms.filter((t) =>
+    t === "AI-DLC" ? false
+      : TERM_CONTEXT[t] ? TERM_CONTEXT[t].test(text)
+        : new RegExp(`(?<![A-Za-z0-9-])${esc(t)}${COMMON_WORDS.has(t) ? "" : "s?"}(?![A-Za-z0-9-])`, COMMON_WORDS.has(t) ? "" : "i").test(text));
   const undefinedTerms = UNDEFINED_TERMS.filter(([, rx]) => rx.test(text)).map(([t]) => t);
   return { defined, undefinedTerms };
 }

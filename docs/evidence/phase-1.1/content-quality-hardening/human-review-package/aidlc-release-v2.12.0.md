@@ -1,9 +1,9 @@
 # aidlc-release-v2.12.0 (REVIEW_REQUIRED)
 
 Old record hash: `60f446495d3960f0dd6b49b039c795fcef0834b0d77f55fbea218223b02392ff`
-New record hash: `77895c4056d0980a55c3af62868dea03a25a9f822b31d48f7072e910e20d4bfd`
+New record hash: `c02b65e3bf1c3f8250f9c517ea5c521da58029c96415fd3c0dcd1f5cadccc149`
 Old approved review digest: `5f73615dcdd57eb51713240b08a91a27d357eb850dfc5b139c3477cab263c07f`
-New review digest: `77895c4056d0980a55c3af62868dea03a25a9f822b31d48f7072e910e20d4bfd`
+New review digest: `c02b65e3bf1c3f8250f9c517ea5c521da58029c96415fd3c0dcd1f5cadccc149`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,19 +15,20 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M4, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 24, R2 JA C-L1, R2 JA F-L3, R2 JA F-M2): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C10, R5 JA C-M2, R5 JA C-M4): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 JA C6, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2-EN-24, R2-JA-C-L1, R2-JA-F-L3, R2-JA-F-M2, R3-EN-C8, R4-JA-C6, R4-JA-C7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2-EN-24, R2-JA-C-L1, R2-JA-F-L3, R2-JA-F-M2, R3-EN-C8, R4-JA-C6, R4-JA-C7, R5-EN-C10, R5-JA-C-M2, R5-JA-C-M4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (55 field changes; full list in candidates/aidlc-release-v2.12.0/diff.json)
+## Diff (63 field changes; full list in candidates/aidlc-release-v2.12.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -67,6 +68,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
 - `/claims/52/contextual/unverified_items/1/en`: change
   - old: "The changelog does not say whether AWS-related variable names are among the dropped names."
   - new: "The CHANGELOG does not say whether AWS-related variable names are among the dropped names."
+- `/claims/53/text/en`: change
+  - old: "The bundle text does not describe an effect on a specific AWS service or AWS tooling."
+  - new: "The CHANGELOG text does not describe an effect on a specific AWS service or AWS tooling."
+- `/claims/53/text/ja`: change
+  - old: "バンドルのテキストには、特定の AWS サービスや AWS ツールへの影響の記述がない。"
+  - new: "CHANGELOG の本文には、特定の AWS サービスや AWS ツールへの影響の記述がない。"
 - `/claims/54/basis_i18n/en`: add
   - new: "Restates the described flow of lines 18 to 22 as a typical use. The CHANGELOG does not name a concrete team setup, so this is an inference."
 - `/claims/54/basis_i18n/ja`: add
@@ -78,6 +85,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
 - `/claims/6/text/ja`: change
   - old: "「Several teams or people」を選んだ後、各 Unit の最後の承認は、あなたが求めたときだけ記録される。チームのワークスペースでの `/aidlc --status` は、`aidlc/` がチェックイン済みか、直近の pull で他者から取り込んだ内容、未コミットまたは未 push の自分の変更を表示する。自分の clone で単独作業を開いた同僚には、作業全体をそこで続けるか、空いている Unit を引き受けるか、見守るかが尋ねられ、Unit を引き受けると作業は次のリードのステップでチーム作業に切り替わる。"
   - new: "「Several teams or people」を選んだ後、各 Unit の最後の承認は、利用者が求めたときだけ記録される。チームのワークスペースでの `/aidlc --status` は、`aidlc/` がチェックイン済みか、直近の pull で他者から取り込んだ内容、未コミットまたは未 push の自分の変更を表示する。自分の clone で単独作業を開いた同僚には、作業全体をそこで続けるか、空いている Unit を引き受けるか、見守るかが尋ねられ、Unit を引き受けると作業は次のリードのステップでチーム作業に切り替わる。"
+- `/claims/66/text/ja`: change
+  - old: "次のようなスクリプトは影響を受ける。2.11 のままのコンピュータや CI ジョブから 2.12 のチーム作業を開く、リモート上の新しいチーム作業で `aidlc unit claim` や `aidlc unit share` を実行する、または `claim/` ブランチを探す、プロジェクトの AI-DLC ファイルが `aidlc config` 実行時にだけ変わると想定する、プロジェクトルートの `repos.json` を読む、または `url` のないリポジトリを持つ `repos.json` を同期する、`aidlc/` 直下の AI-DLC 自身のファイルを読む、`aidlc
+  - new: "次のようなスクリプトは影響を受ける。2.11 のままのコンピュータや CI ジョブから 2.12 のチーム作業を開く；リモート上の新しいチーム作業で `aidlc unit claim` や `aidlc unit share` を実行する、または `claim/` ブランチを探す；プロジェクトの AI-DLC ファイルが `aidlc config` 実行時にだけ変わると想定する；プロジェクトルートの `repos.json` を読む、または `url` のないリポジトリを持つ `repos.json` を同期する；`aidlc/` 直下の AI-DLC 自身のファイルを読む；`aidlc
 - `/claims/98/text/en`: change
   - old: "The checked changelog does not say how the State Version 9 record differs from the one 2.11 reads."
   - new: "The checked CHANGELOG does not say how the State Version 9 record differs from the one 2.11 reads."
@@ -90,6 +100,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
 - `/source_metadata/analysis/quick_summary/0/text/ja`: change
   - old: "このリリースはスクリプトに対して破壊的である。終了コード、ファイルの場所、コマンドの形、State Version が変わった。CI を更新する前に、compatibility の項目に照らしてスクリプトを確認すること。"
   - new: "このリリースはスクリプトに対して破壊的である。終了コード、ファイルの場所、コマンドの形、State Version(作業の状態記録のバージョン番号)が変わった。CI を更新する前に、compatibility の項目に照らしてスクリプトを確認すること。"
+- `/source_metadata/analysis/quick_summary/2/text/en`: change
+  - old: "A repo in `repos.json` with no `url` is no longer cloned and `workspace-sync` exits 2; add a `url` and read `aidlc/repos.json`."
+  - new: "A repo in `repos.json` with no `url` is no longer cloned and `workspace-sync` exits 2; add a `url` to each repo that needs cloning (in `aidlc/repos.local.json` for your own copy), and change scripts that read `./repos.json` to read `aidlc/repos.json`."
+- `/source_metadata/analysis/quick_summary/2/text/ja`: change
+  - old: "`repos.json` で `url` のないリポジトリは clone されなくなり、`workspace-sync` は終了コード 2 で終わる。`url` を追加し、`aidlc/repos.json` を読むこと。"
+  - new: "`repos.json` で `url` のないリポジトリは clone されなくなり、`workspace-sync` は終了コード 2 で終わる。clone が必要な各リポジトリに `url` を追加し(自分のコピーだけなら `aidlc/repos.local.json`)、`./repos.json` を読むスクリプトは `aidlc/repos.json` を読むように変更すること。"
 - `/source_metadata/analysis/quick_summary/4/text/en`: change
   - old: "Damaged or modified release files are put back on install, update, switch or pin, and those commands exit 0 where they exited 4, except when the active `aidlc` program itself is gone (these commands still exit 4 before they run, and only the installers put it back) or, on Windows, when a file is in
   - new: "Missing or changed release files are put back on install, update, switch or pin, and those commands exit 0 where they exited 4, except when the active `aidlc` program itself is gone (these commands still exit 4 before they run, and only the installers put it back) or, on Windows, when a file is in 
@@ -120,7 +136,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -145,15 +161,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
   - new: "R4 JA C6"
 - `/source_metadata/phase1_1_revision/round4_fixes/1`: add
   - new: "R4 JA C7"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 EN C10"
+- `/source_metadata/phase1_1_revision/round5_fixes/1`: add
+  - new: "R5 JA C-M2"
+- `/source_metadata/phase1_1_revision/round5_fixes/2`: add
+  - new: "R5 JA C-M4"
 - `/summary/en`: change
   - old: "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts damaged release files back with exit 0 where commands exited 4 
   - new: "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts missing or changed release files back (a file you added inside 
-- `/summary/ja`: change
-  - old: "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `
-  - new: "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、欠けている、または変更されたリリースのファイルを元に戻し(runtime フォルダー内に自分で追加したファイルは削除される)、以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの
-- `/title/en`: change
-  - old: "AI-DLC v2.12.0: Main technical changes"
-  - new: "AI-DLC v2.12.0: Cross-repository team Units, breaking for scripts"
-- `/title/ja`: change
-  - old: "AI-DLC v2.12.0: 主な技術的変更"
-  - new: "AI-DLC v2.12.0: リポジトリをまたぐチームの Unit、スクリプトに破壊的な変更"
+- ... 3 more in diff.json

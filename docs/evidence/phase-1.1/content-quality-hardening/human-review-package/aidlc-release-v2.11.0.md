@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.0 (REVIEW_REQUIRED)
 
 Old record hash: `e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743`
-New record hash: `5f06301b2e06f844d7a5c994b70e25a8d9eb1b5c2e74f428f0092b282c0479a4`
+New record hash: `3b9f90f67a4cb755f109a9dc61a7873b11f67b309116feed572a1b03730dcffa`
 Old approved review digest: `a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8`
-New review digest: `5f06301b2e06f844d7a5c994b70e25a8d9eb1b5c2e74f428f0092b282c0479a4`
+New review digest: `3b9f90f67a4cb755f109a9dc61a7873b11f67b309116feed572a1b03730dcffa`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,19 +14,20 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L5, JA P-06): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 JA C-M1): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-1): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2, R4-EN-S-1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2, R4-EN-S-1, R5-JA-C-M1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 10 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (66 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
+## Diff (88 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -107,6 +108,32 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
   - new: "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not say what Guard Policy off skips in practice."
 - `/claims/52/basis_i18n/ja`: add
   - new: "strict から off へのデフォルト変更と、Mode: strict を持つチームメモリが引き続き優先されるという記述から推測したものである。Guard Policy off が実際に何を省略するかは CHANGELOG に書かれていない。"
+- `/claims/60/claim_id`: add
+  - new: "security-considerations-5"
+- `/claims/60/evidence_refs/0`: add
+  - new: "r13"
+- `/claims/60/kind`: add
+  - new: "FACT"
+- `/claims/60/scope`: add
+  - new: "CHANGED_IN_VERSION"
+- `/claims/60/text/en`: add
+  - new: "At a terminal, `aidlc uninstall` and `aidlc system versions prune` now say what they remove and proceed with no `[y/N]` question. Without a terminal they still need `--yes`."
+- `/claims/60/text/ja`: add
+  - new: "端末では、`aidlc uninstall` と `aidlc system versions prune` は、削除対象を示したうえで `[y/N]` の質問なしに進むようになった。端末がない場合は、引き続き `--yes` が必要である。"
+- `/claims/61/claim_id`: add
+  - new: "security-considerations-6"
+- `/claims/61/evidence_refs/0`: add
+  - new: "r22"
+- `/claims/61/evidence_refs/1`: add
+  - new: "e25"
+- `/claims/61/kind`: add
+  - new: "FACT"
+- `/claims/61/scope`: add
+  - new: "CHANGED_IN_VERSION"
+- `/claims/61/text/en`: add
+  - new: "On Windows, `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. A non-interactive run there stops unless it passes `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read."
+- `/claims/61/text/ja`: add
+  - new: "Windows では、UAC 下の「管理者として実行」ウィンドウでの `install.ps1` は、拒否する代わりに警告して確認するようになった。そこでの非対話実行は `-Yes` を渡さない限り停止し、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった。"
 - `/claims/7/text/ja`: change
   - old: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる ひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで confi
   - new: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる1つの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config 
@@ -131,38 +158,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/source_metadata/analysis/quick_summary/6/text/ja`: change
   - old: "AI-DLC のフックを実行していないツールは最初のメッセージで ひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
   - new: "AI-DLC のフックを実行していないツールは最初のメッセージで1つの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
-- `/source_metadata/phase1_1_revision/base_record_review_digest`: add
-  - new: "e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743"
-- `/source_metadata/phase1_1_revision/human_approved`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/is_new_analysis`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/kind`: add
-  - new: "REMEDIATION_CANDIDATE"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
-  - new: "claims[].basis_i18n.ja"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
-  - new: "title"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
-  - new: "summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
-  - new: "quick_summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
-  - new: "claims[].text"
-- `/source_metadata/phase1_1_revision/reanalysis_run`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
-- `/source_metadata/phase1_1_revision/review_status`: add
-  - new: "REVIEW_REQUIRED"
-- `/source_metadata/phase1_1_revision/revision`: add
-  - new: "phase-1.1/WP9"
-- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
-  - new: "EN O-L5"
-- `/source_metadata/phase1_1_revision/round1_fixes/1`: add
-  - new: "JA P-06"
-- `/source_metadata/phase1_1_revision/round1_fixes/2`: add
-  - new: "EN O-L1 title"
-- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
-  - new: "R3 JA S-L4"
-- ... 6 more in diff.json
+- `/source_metadata/analysis/quick_summary/8/action_needed`: add
+  - new: "RECOMMENDED"
+- `/source_metadata/analysis/quick_summary/8/claim_ids/0`: add
+  - new: "security-considerations-5"
+- `/source_metadata/analysis/quick_summary/8/claim_ids/1`: add
+  - new: "security-considerations-6"
+- `/source_metadata/analysis/quick_summary/8/kind`: add
+  - new: "FACT"
+- ... 28 more in diff.json

@@ -12,7 +12,8 @@ import { href } from "../lib/url";
 import { analysisNoteLines } from "../lib/localize";
 import { typeDisplayName } from "../lib/display";
 import { glossaryText, loadGlossary } from "../lib/glossary";
-import { agenticSections, analysisState, articleTerms, awsImpactKey, changelogCoverage, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { loadMetadataOnlyEvidence, joinList } from "../lib/metadata-evidence";
+import { agenticSections, analysisState, articleTerms, awsImpactKey, changelogCoverage, claimLabel, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences, withoutRepeats } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
@@ -67,6 +68,10 @@ const metaOnlyDetail = metaOnly ? metadataOnlyTexts(detail, lang)?.detail : unde
 const glossaryAll = loadGlossary(rec.package);
 const hasGlossary = glossaryAll.length > 0;
 const coverage = changelogCoverage(rec);
+const laterEvidence = metaOnly ? loadMetadataOnlyEvidence(rec.package).get(id) : undefined;
+const laterText = laterEvidence
+  ? fmt(a.laterSection, { tag: laterEvidence.laterTag, commit: laterEvidence.laterCommit.slice(0, 7), heading: laterEvidence.heading, line: laterEvidence.line, own: laterEvidence.ownCommit.slice(0, 7), first: laterEvidence.ownFirstHeading, absent: joinList(laterEvidence.absentAt, lang === "ja" ? "と" : "and"), date: laterEvidence.verifiedOn })
+  : "";
 const coverageText = coverage ? fmt(a.coverageLine, { first: coverage.first, last: coverage.last, commit: coverage.commit, version: rec.version ?? "", sFirst: coverage.sFirst, sLast: coverage.sLast }) + (coverage.gap ? a.coverageGap : "") : "";
 // Terms that this article uses: glossary entries (official quotes) and words the glossary does not define.
 const articleText = [rec.summary[lang], ...rec.claims.map((c) => c.text[lang]), ...quickSummary(detail).map((q) => q.text[lang])].join("\n");
@@ -161,7 +166,7 @@ const crumbs = [
       <section class="card aside-card aside-end" aria-labelledby="related-h" data-section="related">
         <h2 id="related-h" class="card-title">{d.agentic.related}</h2>
         {related.length === 0 ? <p class="meta">{d.agentic.noRelated}</p> : (
-          <ul class="rows">{related.map((r) => <li><a class="row-link" href={href(lang, `updates/${r.update_id}/`)}><span class="row-name">{r.title[lang]}</span><Icon name="chevron" size={18} class="go" /></a></li>)}</ul>
+          <ul class="rows">{related.map((r) => <li><a class="row-link" href={href(lang, `updates/${r.update_id}/`)}><span class="row-name">{displayTitle(r.title[lang], r.version, pkgName)}</span><Icon name="chevron" size={18} class="go" /></a></li>)}</ul>
         )}
       </section>
       <section class="card aside-card aside-end" aria-labelledby="pkginfo-h" data-section="package-info">
@@ -206,7 +211,7 @@ const crumbs = [
                 <li class={`claim claim-${q.kind.toLowerCase()}`} data-kind={q.kind}>
                   <p><span class={`kind kind-${q.kind.toLowerCase()}`}>{d.agentic.kind[q.kind]}</span> <Inline text={q.text[lang]} /></p>
                   {q.action_needed && <p class="meta" data-action={q.action_needed}>{d.agentic.layer.action[q.action_needed]}</p>}
-                  <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{cid}</a></>)}</p>
+                  <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{claimLabel(cid, d.agentic.section)}</a></>)}</p>
                 </li>
               ))}
             </ul>
@@ -383,6 +388,9 @@ const crumbs = [
             <p class="meta" lang={l.lang} data-analysis-note><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
           ))}
           <p data-state-detail={state}>{metaOnlyDetail ?? d.agentic.stateDetail[state]}</p>
+          {laterEvidence && (
+            <p data-later-section>{laterText} <a href={laterEvidence.url} rel="noopener noreferrer" data-adp-link-kind="source">{fmt(a.laterSectionLink, { commit: laterEvidence.laterCommit.slice(0, 7) })}<Icon name="external" size={14} /></a></p>
+          )}
           {ai === true && (
             <>
               <p><strong>{d.agentic.aiLabel}</strong>. {d.agentic.model}: <span data-model>{modelName(detail) === "UNKNOWN" ? d.agentic.modelUnknown : modelName(detail)}</span>

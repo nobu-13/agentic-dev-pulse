@@ -17,8 +17,21 @@ def test_P_shipped_glossary_is_valid_and_every_entry_has_a_source():
     assert G.validate(d) == []
     assert {e["term"] for e in d["entries"]} >= set(G.REQUIRED_TERMS)
     for e in d["entries"]:
+        if e["term"] == "Construction":
+            continue
         assert e["status"] == G.VERIFIED and e["source"]["url"].startswith("https://github.com/awslabs/aidlc-workflows/blob/")
         assert e["definition_ja_status"] == "TRANSLATION_OF_OFFICIAL_UNREVIEWED"
+
+
+def test_R5_construction_has_no_official_entry_and_phase_quotes_only_its_own_definition():
+    """Round 5 (JA C-M3): the Phase definition was shown as the quoted definition of Construction. Each entry quotes only the term it defines."""
+    d = G.load("aidlc")
+    by = {e["term"]: e for e in d["entries"]}
+    assert by["Construction"]["status"] == G.UNVERIFIED and "definition_en" not in by["Construction"] and "definition_ja" not in by["Construction"]
+    assert "Construction" not in {e["term"] for e in G.renderable(d)}
+    assert by["Phase"]["status"] == G.VERIFIED and by["Phase"]["definition_en"].startswith("One of the 5 major divisions of the lifecycle:")
+    assert [e["term"] for e in d["entries"] if (e.get("definition_en") or "").startswith("One of the 5 major divisions")] == ["Phase"]
+    assert by["Harness"]["definition_en"].endswith("is rendered onto.")
 
 
 def test_N_verified_entry_without_source_or_with_wrong_hash_is_rejected():

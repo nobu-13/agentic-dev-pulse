@@ -26,9 +26,19 @@ describe("glossaryText", () => {
 describe("shipped glossary", () => {
   it("R: aidlc glossary has the required terms and a source for each", () => {
     const g = loadGlossary("aidlc");
-    for (const term of ["AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Construction", "Conductor", "Native Install", "Copy Channel"])
+    for (const term of ["AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Phase", "Conductor", "Native Install", "Copy Channel"])
       expect(g.map((x) => x.term)).toContain(term);
     expect(g.every((x) => x.sourceUrl.startsWith("https://github.com/awslabs/aidlc-workflows/"))).toBe(true);
+  });
+  it("R: Construction has no official glossary entry, so it is not rendered; the Phase entry quotes only the Phase definition", () => {
+    const g = loadGlossary("aidlc");
+    expect(g.map((x) => x.term)).not.toContain("Construction");
+    const phase = g.find((x) => x.term === "Phase")!;
+    expect(phase.definitionEn.startsWith("One of the 5 major divisions of the lifecycle:")).toBe(true);
+    expect(g.filter((x) => x.definitionEn.startsWith("One of the 5 major divisions")).map((x) => x.term)).toEqual(["Phase"]);
+  });
+  it("R: Harness quotes the complete first sentence of the official entry", () => {
+    expect(loadGlossary("aidlc").find((x) => x.term === "Harness")!.definitionEn).toContain("rendered onto.");
   });
   it("N: a package id with path characters is refused", () => expect(loadGlossary("../x")).toEqual([]));
 });

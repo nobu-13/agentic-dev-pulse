@@ -1,11 +1,11 @@
 # aidlc-release-v1.0.0 (REVIEW_REQUIRED)
 
 Old record hash: `28279caf6891e2a1f2d88d1ab0f2904d476b386caf7646f4200ec9aeb6183901`
-New record hash: `7e9f830b0b481d88a48db228cd13752f3cab9dd695b6156726af3cd5eb37b7a6`
+New record hash: `8321609195ef108c093f469a885d822f2999f106b50cb5955325e3553894a1cd`
 Old approved review digest: `66afc6882bf0ef89e861ec3798e14e1fd96a89242ecdbbb6334aa806ac9ea763`
-New review digest: `7e9f830b0b481d88a48db228cd13752f3cab9dd695b6156726af3cd5eb37b7a6`
+New review digest: `8321609195ef108c093f469a885d822f2999f106b50cb5955325e3553894a1cd`
 
-Classification: renderer_fix, common_content, language_field_fix, title_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
 ## Change reason
 
@@ -13,17 +13,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 JA C-L3): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-JA-C-L3
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (34 field changes; full list in candidates/aidlc-release-v1.0.0/diff.json)
+## Diff (37 field changes; full list in candidates/aidlc-release-v1.0.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -44,6 +45,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
   - new: "A display format change can affect text-based consumers. The CHANGELOG does not say whether any consumer exists."
 - `/claims/17/basis_i18n/ja`: add
   - new: "表示形式の変更は、テキストベースの利用側に影響しうる。そのような利用側があるかどうかは CHANGELOG に書かれていない。"
+- `/claims/17/text/ja`: change
+  - old: "複数選択式の選択肢の表示に依存する自動処理がある場合は、空行区切りへの変更を確認してください。"
+  - new: "選択式の質問の選択肢の表示に依存する自動処理がある場合は、空行区切りへの変更を確認してください。"
 - `/claims/19/basis_i18n/en`: add
   - new: "The CHANGELOG lines name the features but do not state who is affected. The audience is read from the feature names."
 - `/claims/19/basis_i18n/ja`: add
@@ -56,6 +60,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
   - new: "Both lines describe workflow behavior changes, but the CHANGELOG does not state the effect on existing users."
 - `/claims/22/basis_i18n/ja`: add
   - new: "どちらの行もワークフローの動作変更を説明しているが、既存ユーザーへの影響は CHANGELOG に書かれていない。"
+- `/claims/7/text/ja`: change
+  - old: "CHANGELOG の修正項目に、複数選択式の選択肢を空行で区切るようにしたことが記載されています (#246, #278)。"
+  - new: "CHANGELOG の修正項目に、選択式の質問の選択肢を空行で区切るようにしたことが記載されています (#246, #278)。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -80,13 +87,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
 - `/source_metadata/phase1_1_revision/round1_fixes/0`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 JA C-L3"
 - `/title/en`: change
   - old: "AI-DLC v1.0.0: Main technical changes"
   - new: "AI-DLC v1.0.0: AIDLC v2 alpha, Codex OpenAI support, new tools"

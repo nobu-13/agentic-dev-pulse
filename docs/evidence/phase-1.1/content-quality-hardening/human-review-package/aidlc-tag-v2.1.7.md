@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84`
-New record hash: `94f028431c1890cb639fe5b68db07e65fe0a728578590825f4f1674ed3a4e49b`
+New record hash: `88d304e6755a2f2498303cd0b5d7ab6678792ef2bccb6bb14f625eb850e876f8`
 Old approved review digest: `dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d`
-New review digest: `94f028431c1890cb639fe5b68db07e65fe0a728578590825f4f1674ed3a4e49b`
+New review digest: `88d304e6755a2f2498303cd0b5d7ab6678792ef2bccb6bb14f625eb850e876f8`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,19 +14,20 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C7): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4-JA-C4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4-JA-C4, R5-EN-C7
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 8 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (53 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
+## Diff (55 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -59,10 +60,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
   - new: "Inferred from the narrowed meaning of `consumes`; the CHANGELOG does not say whether external tooling exists."
 - `/claims/14/basis_i18n/ja`: add
   - new: "`consumes` の意味が狭くなったことから推論したものである。外部のツールが存在するかどうかは、CHANGELOG に書かれていない。"
+- `/claims/20/basis`: change
+  - old: "Inferred from the narrowed meaning of `consumes` (see specific-changes-1); the CHANGELOG does not mention external parsers."
+  - new: "Inferred from the narrowed meaning of `consumes` (see the first item under \"Specific changes\"); the CHANGELOG does not mention external parsers."
 - `/claims/20/basis_i18n/en`: add
-  - new: "Inferred from the narrowed meaning of `consumes` (see specific-changes-1); the CHANGELOG does not mention external parsers."
+  - new: "Inferred from the narrowed meaning of `consumes` (see the first item under \"Specific changes\"); the CHANGELOG does not mention external parsers."
 - `/claims/20/basis_i18n/ja`: add
-  - new: "`consumes` の意味が狭くなったこと(specific-changes-1 を参照)から推論したものである。CHANGELOG は外部パーサーに言及していない。"
+  - new: "`consumes` の意味が狭くなったこと(「具体的な変更」の 1 件目を参照)から推論したものである。CHANGELOG は外部パーサーに言及していない。"
 - `/claims/21/basis_i18n/en`: add
   - new: "Inferred from the removal of false audit rows; the CHANGELOG does not describe downstream consumers of those rows."
 - `/claims/21/basis_i18n/ja`: add
@@ -123,7 +127,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -136,6 +140,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
   - new: "R3 JA S-M1"
 - `/source_metadata/phase1_1_revision/round4_fixes/0`: add
   - new: "R4 JA C4"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 EN C7"
 - `/summary/en`: change
   - old: "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existin
   - new: "v2.1.7 (tag only) fixes a gap in lean (incremental) scopes that skip an earlier stage: later stages still expected the skipped stage's output as an input (the CHANGELOG calls this a dangling consume). The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from mis

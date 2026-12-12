@@ -10,7 +10,7 @@ from .util import read_json, REPO_ROOT, sha256_text
 
 VERIFIED, UNVERIFIED = "VERIFIED_OFFICIAL", "UNVERIFIED_DEFINITION"
 STATUSES = (VERIFIED, UNVERIFIED)
-REQUIRED_TERMS = ("AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Construction", "Conductor",
+REQUIRED_TERMS = ("AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Phase", "Construction", "Conductor",
                   "Native Install", "Copy Channel")
 SCHEMA = "adp-glossary/v1"
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")

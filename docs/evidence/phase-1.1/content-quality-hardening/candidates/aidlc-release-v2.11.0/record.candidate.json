@@ -884,6 +884,31 @@
     "ja": "CHANGELOG は、`enterprise` 以外のスコープでサポートエージェントがオフのときにステージの出力がどう変わるかを述べていない。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "claim_id": "security-considerations-5",
+   "evidence_refs": [
+    "r13"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "At a terminal, `aidlc uninstall` and `aidlc system versions prune` now say what they remove and proceed with no `[y/N]` question. Without a terminal they still need `--yes`.",
+    "ja": "端末では、`aidlc uninstall` と `aidlc system versions prune` は、削除対象を示したうえで `[y/N]` の質問なしに進むようになった。端末がない場合は、引き続き `--yes` が必要である。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-6",
+   "evidence_refs": [
+    "r22",
+    "e25"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Windows, `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. A non-interactive run there stops unless it passes `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read.",
+    "ja": "Windows では、UAC 下の「管理者として実行」ウィンドウでの `install.ps1` は、拒否する代わりに警告して確認するようになった。そこでの非対話実行は `-Yes` を渡さない限り停止し、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった。"
+   }
   }
  ],
  "collection": {
@@ -1845,6 +1870,18 @@
       "en": "On Kiro, the `kiro-ide` install needs Kiro IDE 1.1.70 or newer, or Kiro CLI 2.24.1 or newer.",
       "ja": "Kiro では、`kiro-ide` インストールに Kiro IDE 1.1.70 以降、または Kiro CLI 2.24.1 以降が必要である。"
      }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "security-considerations-5",
+      "security-considerations-6"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Two confirmations changed. At a terminal, `aidlc uninstall` and `aidlc system versions prune` no longer ask `[y/N]` before removing, and on Windows `install.ps1` in a \"Run as administrator\" window under UAC warns and asks instead of refusing.",
+      "ja": "確認の仕組みが 2 つ変わった。端末では、`aidlc uninstall` と `aidlc system versions prune` は削除の前に `[y/N]` の確認をしなくなり、Windows の `install.ps1` は UAC 下の「管理者として実行」ウィンドウで、拒否する代わりに警告して確認するようになった。"
+     }
     }
    ],
    "rules_prompt_version": "agentic-analysis-prompt/v3",
@@ -1895,7 +1932,9 @@
      "security-considerations-1",
      "security-considerations-2",
      "security-considerations-3",
-     "security-considerations-4"
+     "security-considerations-4",
+     "security-considerations-5",
+     "security-considerations-6"
     ],
     "specific_changes": [
      "specific-changes-1",
@@ -2506,7 +2545,7 @@
     "claims[].text"
    ],
    "reanalysis_run": false,
-   "review_round": "independent-review-round-4",
+   "review_round": "independent-review-round-5",
    "review_status": "REVIEW_REQUIRED",
    "revision": "phase-1.1/WP9",
    "round1_fixes": [
@@ -2521,6 +2560,9 @@
    ],
    "round4_fixes": [
     "R4 EN S-1"
+   ],
+   "round5_fixes": [
+    "R5 JA C-M1"
    ]
   },
   "provenance": {
@@ -2712,8 +2754,8 @@
  "source_type": "github_release",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.0",
  "summary": {
-  "en": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only. This lowers the earlier `strict` default of `security-patch` and `infra`.",
-  "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が3つある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。これは `security-patch` と `infra` の以前の既定 `strict` を下げる変更である。"
+  "en": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. At a terminal, `aidlc uninstall` and `aidlc system versions prune` no longer ask `[y/N]` before they remove anything, and on Windows `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only. This lowers the earlier `strict` default of `security-patch` and `infra`.",
+  "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が3つある。端末では、`aidlc uninstall` と `aidlc system versions prune` は削除の前に `[y/N]` の確認をしなくなり、Windows の `install.ps1` は UAC 下の「管理者として実行」ウィンドウで、拒否する代わりに警告して確認するようになった。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。これは `security-patch` と `infra` の以前の既定 `strict` を下げる変更である。"
  },
  "synthetic": false,
  "title": {

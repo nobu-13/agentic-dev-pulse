@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.1 (REVIEW_REQUIRED)
 
 Old record hash: `477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150`
-New record hash: `e8af4129cc00c6fadc70b48c7b41d4923f38efbf2c4b68c1f1237c1fee5a52e0`
+New record hash: `3585c3a2f9b58320d42f7aad01174da30f5d78d6493cecef455f1b70419408b9`
 Old approved review digest: `9b498daf63a1134072b4e710439c6d35dc8530945fbca601e52b270f0426db51`
-New review digest: `e8af4129cc00c6fadc70b48c7b41d4923f38efbf2c4b68c1f1237c1fee5a52e0`
+New review digest: `3585c3a2f9b58320d42f7aad01174da30f5d78d6493cecef455f1b70419408b9`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,19 +13,20 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C7): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C7, R4 JA C9): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C18, R3 EN C8, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA-S-L4, R4-EN-S-11, R4-JA-C7, R4-JA-C9
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA-S-L4, R4-EN-S-11, R4-JA-C7, R4-JA-C9, R5-EN-C7
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (73 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
+## Diff (77 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -107,6 +108,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
 - `/claims/58/text/en`: change
   - old: "On Codex a folder replaced in place makes `codex plugin list` print `marketplace root does not contain a supported manifest` until you add the `plugins` folder (on a native install, the AI-DLC catalogue folder) once."
   - new: "On Codex a folder replaced in place makes `codex plugin list` print `marketplace root does not contain a supported manifest` until you add the `plugins` folder (on a native install, the AI-DLC catalog folder) once."
+- `/claims/59/text/en`: change
+  - old: "The release is classed breaking for scripts, and the affected scripts are those that validate, build or install plugins (the three changes are in specific_changes)."
+  - new: "The release is classed breaking for scripts, and the affected scripts are those that validate, build or install plugins (the three changes are listed under \"Specific changes\")."
+- `/claims/59/text/ja`: change
+  - old: "このリリースの互換性区分は「スクリプトに対して破壊的」で、影響するのはプラグインを検証・ビルド・インストールするスクリプトに限られる(個別の三件は specific_changes を参照)。"
+  - new: "このリリースの互換性区分は「スクリプトに対して破壊的」で、影響するのはプラグインを検証・ビルド・インストールするスクリプトに限られる(個別の3件は「具体的な変更」を参照)。"
 - `/claims/6/text/en`: change
   - old: "AI-DLC's own plugins share one `aidlc-plugins` catalogue that is added once. On a native install it lives in a folder that survives `aidlc update`, `aidlc use` and `aidlc rollback` (`~/.local/share/aidlc/plugins`, under `$XDG_DATA_HOME/aidlc/` when set, `%LOCALAPPDATA%\\aidlc\\plugins` on Windows),
   - new: "AI-DLC's own plugins share one `aidlc-plugins` catalog that is added once. On a native install it lives in a folder that survives `aidlc update`, `aidlc use` and `aidlc rollback` (`~/.local/share/aidlc/plugins`, under `$XDG_DATA_HOME/aidlc/` when set, `%LOCALAPPDATA%\\aidlc\\plugins` on Windows), s
@@ -150,6 +157,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
 - `/source_metadata/analysis/quick_summary/5/text/ja`: change
   - old: "AWS CLI がある場合、Deployment Execution はデプロイを尋ねる前に AWS の identity を確認し、通るまでデプロイしない。"
   - new: "AWS CLI がある場合、Deployment Execution はデプロイを尋ねる前に AWS の認証情報の主体(identity)を確認し、通るまでデプロイしない。"
+- `/source_metadata/analysis/sections/aws_developer_impact/3`: add
+  - new: "aws-developer-impact-4"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -164,10 +173,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
   - new: "title"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
   - new: "summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
-  - new: "quick_summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
-  - new: "claims[].text"
-- `/source_metadata/phase1_1_revision/reanalysis_run`: add
-  - new: false
-- ... 13 more in diff.json
+- ... 17 more in diff.json

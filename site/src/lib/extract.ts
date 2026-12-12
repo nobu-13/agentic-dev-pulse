@@ -108,6 +108,45 @@ export function splitClauses(text: string, minChars = 300): string[] {
   return text.length >= minChars && parts.length >= 3 ? parts : [text];
 }
 
+const ABBREVIATIONS = /(?:\be\.g|\bi\.e|\betc|\bvs|\bcf|\bno)\.$/i;
+
+/**
+ * Splits a long text of several sentences into its sentences, for display as a list when the text has no semicolon structure (round 5: a claim that
+ * joins four or five statements is easier to read, and each statement easier to check, one per line). Boundaries are ". " "! " "? " before a capital letter,
+ * a backtick, a quote or a parenthesis, and the Japanese full stop. Nothing inside `code`, "quotes" or (parentheses) splits, nor an abbreviation such as "e.g.".
+ * Wording is unchanged: the parts joined by a space (or by nothing, for Japanese) are the original text. Short texts and texts with fewer than minParts sentences stay whole.
+ */
+export function splitIntoSentences(text: string, minChars = 300, minParts = 3): string[] {
+  const parts: string[] = [];
+  let buf = "";
+  let tick = false;
+  let depth = 0;
+  let quote = false;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    buf += c;
+    if (c === "`") tick = !tick;
+    else if (!tick && (c === "(" || c === "\uFF08")) depth++;
+    else if (!tick && (c === ")" || c === "\uFF09")) depth = Math.max(0, depth - 1);
+    else if (!tick && c === '"') quote = !quote;
+    if (tick || depth > 0 || quote) continue;
+    const next = chars[i + 1];
+    const enFull = (c === "." || c === "!" || c === "?") && next === " " && /^[A-Z`"(*\[]$/.test(chars[i + 2] ?? "") && !ABBREVIATIONS.test(buf.trim());
+    const jaFull = c === "\u3002" && next !== undefined && next !== " ";
+    if (enFull) {
+      parts.push(buf.trim());
+      buf = "";
+      i++;
+    } else if (jaFull) {
+      parts.push(buf.trim());
+      buf = "";
+    }
+  }
+  if (buf.trim()) parts.push(buf.trim());
+  return text.length >= minChars && parts.length >= minParts ? parts : [text];
+}
+
 /** Drops points that say nearly the same as the lead sentence (character bigram overlap), so a card does not repeat itself. */
 export function withoutRepeats(lead: string | null, points: string[], threshold = 0.6): string[] {
   if (!lead) return points;

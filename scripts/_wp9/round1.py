@@ -211,16 +211,21 @@ def apply_claim_refs(uid, cand):
 
 
 def apply_added_claims(uid, cand):
-    """Appends the round 3 claims of this record. Returns the finding ids applied (none when the record has no added claim)."""
+    """Appends the claims added for this record (rounds 3 and 5), to the claims and to the section list that the page renders from.
+    Returns the finding ids applied (none when the record has no added claim). The claim id without its number names the section."""
     import copy
     done = []
-    for u, claim in ADD_CLAIMS:
+    for u, claim, *rest in ADD_CLAIMS:
         if u != uid:
             continue
         if any(c["claim_id"] == claim["claim_id"] for c in cand["claims"]):
             raise SystemExit("claim %s already in %s" % (claim["claim_id"], uid))
         cand["claims"].append(copy.deepcopy(claim))
-        done.append("R3 EN C18")
+        field = re.sub(r"-\d+$", "", claim["claim_id"]).replace("-", "_")
+        secs = cand["source_metadata"]["analysis"]["sections"]
+        if claim["claim_id"] not in secs.setdefault(field, []):
+            secs[field].append(claim["claim_id"])
+        done.append(rest[0] if rest else "R3 EN C18")
     return done
 
 
@@ -234,5 +239,45 @@ def apply_action_fixes(uid, cand):
         if len(items) != 1:
             raise SystemExit("stale action fix for %s: %r matches %d items" % (uid, prefix, len(items)))
         items[0]["action_needed"] = action
+        done.append(fid)
+    return done
+
+# Round 5 (independent-review-response-r5.md): literal fixes, regex fixes, action labels, claim edits, added claims and added key points live in round5.py.
+import round5 as _R5  # noqa: E402
+
+TEXT_FIXES.extend(_R5.TEXT_FIXES_R5)
+REGEX_FIXES.extend(_R5.REGEX_FIXES_R5)
+ACTION_FIXES.extend(_R5.ACTION_FIXES_R5)
+CLAIM_EDITS = list(_R5.CLAIM_EDITS_R5)
+ADD_CLAIMS.extend(_R5.ADD_CLAIMS_R5)
+ADD_QS = list(_R5.ADD_QS_R5)
+
+
+def apply_claim_edits(uid, cand):
+    """Replaces fields of a claim (kind, text, basis). Returns the finding ids applied. Raises when the claim is gone."""
+    done = []
+    for u, cid, fields, fid in CLAIM_EDITS:
+        if u != uid:
+            continue
+        claim = [c for c in cand["claims"] if c["claim_id"] == cid]
+        if len(claim) != 1:
+            raise SystemExit("stale claim edit for %s %s" % (uid, cid))
+        import copy
+        claim[0].update(copy.deepcopy(fields))
+        done.append(fid)
+    return done
+
+
+def apply_added_qs(uid, cand):
+    """Appends Quick Summary items (key points). Returns the finding ids applied. Raises when a claim id they name does not exist."""
+    import copy
+    done = []
+    known = {c["claim_id"] for c in cand["claims"]}
+    for u, item, fid in ADD_QS:
+        if u != uid:
+            continue
+        if any(cid not in known for cid in item["claim_ids"]):
+            raise SystemExit("key point of %s names a missing claim" % uid)
+        cand["source_metadata"]["analysis"]["quick_summary"].append(copy.deepcopy(item))
         done.append(fid)
     return done

@@ -1,9 +1,9 @@
 # aidlc-release-v2.10.0 (REVIEW_REQUIRED)
 
 Old record hash: `fa32982bb28ab01654882eb99be130e089e13e41613b962924774f02d7d2e4d0`
-New record hash: `800a4bc1e70f45302788b3c53c32970f635563e7c3bc831bf3abc64078142fcd`
+New record hash: `40856b286fbba92e29af8667443cdb02c42b8197a5111188120e57b160e476e7`
 Old approved review digest: `20bc38403f6f3ec1aacddfad11095f8d0dcfcad0589bb1ecb5588d9a741973f5`
-New review digest: `800a4bc1e70f45302788b3c53c32970f635563e7c3bc831bf3abc64078142fcd`
+New review digest: `40856b286fbba92e29af8667443cdb02c42b8197a5111188120e57b160e476e7`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,20 +15,21 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 23): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C13, R5 JA C-M5): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-14, R4 EN S-4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C19, R3 EN C6, R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3-EN-C19, R3-EN-C6, R3-EN-C8, R4-EN-S-14, R4-EN-S-4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3-EN-C19, R3-EN-C6, R3-EN-C8, R4-EN-S-14, R4-EN-S-4, R5-EN-C13, R5-JA-C-M5
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 6 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (57 field changes; full list in candidates/aidlc-release-v2.10.0/diff.json)
+## Diff (64 field changes; full list in candidates/aidlc-release-v2.10.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -84,12 +85,21 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
 - `/claims/23/text/ja`: change
   - old: "intent の作成は、廃止された `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。intent 作成に未知の位置引数を渡すスクリプトは更新が必要である。"
   - new: "intent の作成は、廃止された `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。"
+- `/claims/24/text/ja`: change
+  - old: "AIDA のプルリクエストレビューにセキュリティ証拠が含まれ、公開の検証は決定的になりました。"
+  - new: "AIDA のプルリクエストレビューにセキュリティ証拠が含まれ、公開の検証は決定論的になりました。"
 - `/claims/28/text/en`: change
   - old: "The changelog does not say what makes a checkpoint verified or which operations are enforced differently."
   - new: "The CHANGELOG does not say what makes a checkpoint verified or which operations are enforced differently."
 - `/claims/29/text/en`: change
   - old: "The changelog does not say which changes `aidlc config --yes` makes to an existing configuration."
   - new: "The CHANGELOG does not say which changes `aidlc config --yes` makes to an existing configuration."
+- `/claims/5/text/ja`: change
+  - old: "AIDA のプルリクエストワークフローに、会話対応のマルチモデルレビュー、セキュリティ証拠、増分のレンズ範囲、指摘台帳、メンテナーコマンド、重大度に応じた次アクション、決定的な公開検証が加わりました。Issue 分析には、リポジトリラベルと運用者向け要約を伴う意図と方向性のレビューが加わりました。"
+  - new: "AIDA のプルリクエストワークフローに、会話対応のマルチモデルレビュー、セキュリティ証拠、増分のレンズ範囲、指摘台帳、メンテナーコマンド、重大度に応じた次アクション、決定論的な公開検証が加わりました。Issue 分析には、リポジトリラベルと運用者向け要約を伴う意図と方向性のレビューが加わりました。"
+- `/claims/7/text/ja`: change
+  - old: "安定版リリースの公開では、タグ付けされたコミットに対する成功済みの別個の Full Suite 証拠アーティファクトが不要になりました。タグとソースの検証、決定的なパッケージング、静的チェック、ネイティブのスモークテスト、クロスプラットフォームビルド、ライフサイクルのインストールテスト、チェックサム、来歴証明、リリース候補の検証は引き続き必須です。"
+  - new: "安定版リリースの公開では、タグ付けされたコミットに対する成功済みの別個の Full Suite 証拠アーティファクトが不要になりました。タグとソースの検証、決定論的なパッケージング、静的チェック、ネイティブのスモークテスト、クロスプラットフォームビルド、ライフサイクルのインストールテスト、チェックサム、来歴証明、リリース候補の検証は引き続き必須です。"
 - `/claims/9/aws_impact_class`: add
   - new: "PRODUCT_AWS_DEPENDENCY"
 - `/claims/9/text/en`: change
@@ -101,6 +111,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/3/text/en`: change
+  - old: "Construction review happens at verified checkpoints and Bolts are scoped per intent."
+  - new: "Construction review happens at verified checkpoints and Bolt branches, refs and worktrees are scoped by intent."
+- `/source_metadata/analysis/quick_summary/3/text/ja`: change
+  - old: "Construction のレビューは検証済みチェックポイントで行われ、Bolt は intent 単位で分離されます。"
+  - new: "Construction のレビューは検証済みチェックポイントで行われ、Bolt のブランチ、ref、ワークツリーは intent 単位で分離されます。"
 - `/source_metadata/analysis/quick_summary/4/text/en`: change
   - old: "The AIDA pull-request and issue workflows were extended."
   - new: "The AIDA pull-request and issue workflows (the CHANGELOG does not say what AIDA stands for) were extended."
@@ -130,7 +146,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-4"
+  - new: "independent-review-round-5"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -149,15 +165,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
   - new: "R4 EN S-14"
 - `/source_metadata/phase1_1_revision/round4_fixes/1`: add
   - new: "R4 EN S-4"
-- `/summary/en`: change
-  - old: "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, extended AIDA review, stronger human gates and recovery in Construction, and i
-  - new: "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, an extended AIDA review (the CHANGELOG does not say what AIDA stands for), str
-- `/summary/ja`: change
-  - old: "AI-DLC 2.10.0 は 2.9.0 以降の変更をまとめたリリースです。更新には各プロジェクトでの `aidlc update` と `aidlc config --yes` が必要で、手動コピーの利用者はランタイムツリー全体を置き換えます。主な変更は、ハーネスの共存、AIDA レビューの拡張、Construction での人のゲートと復旧の強化、intent の作成が `--init` と `--force` を消費し、未知の位置引数を拒否するようになったことです。"
-  - new: "AI-DLC 2.10.0 は 2.9.0 以降の変更をまとめたリリースです。更新には各プロジェクトでの `aidlc update` と `aidlc config --yes` が必要で、手動コピーの利用者はランタイムツリー全体を置き換えます。主な変更は、ハーネスの共存、AIDA レビューの拡張(CHANGELOG は AIDA の正式名を示していない)、Construction での人のゲートと復旧の強化、intent の作成が `--init` と `--force` を消費し、未知の位置引数を拒否するようになったことです。"
-- `/title/en`: change
-  - old: "AI-DLC v2.10.0: Main technical changes"
-  - new: "AI-DLC v2.10.0: Harness coexistence, extended AIDA review, stronger Construction gates"
-- `/title/ja`: change
-  - old: "AI-DLC v2.10.0: 主な技術的変更"
-  - new: "AI-DLC v2.10.0: ハーネスの共存、AIDA レビューの拡張、Construction のゲート強化"
+- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
+  - new: "R5 EN C13"
+- `/source_metadata/phase1_1_revision/round5_fixes/1`: add
+  - new: "R5 JA C-M5"
+- ... 4 more in diff.json

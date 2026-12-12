@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.3 (REVIEW_REQUIRED)
 
 Old record hash: `af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2`
-New record hash: `86a9708a8c4ae3f43174dd26013e64032c712e6b6b1f683288969820fa3afe96`
+New record hash: `e33dd5f6bb39713b41b3bf0930392da85de9864e6a5f5833e1bc1a821a8ab72d`
 Old approved review digest: `4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820`
-New review digest: `86a9708a8c4ae3f43174dd26013e64032c712e6b6b1f683288969820fa3afe96`
+New review digest: `e33dd5f6bb39713b41b3bf0930392da85de9864e6a5f5833e1bc1a821a8ab72d`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,26 +14,27 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 29, R2 JA F-L7): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 5 independent review text fixes (R5 EN C10, R5 EN C12): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4, R3 JA S-L8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7, R5-EN-C10, R5-EN-C12
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 2 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (130 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
+## Diff (135 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
 - `/claims/0/text/en`: change
   - old: "Per the CHANGELOG: AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labelled breaking for scripts; the three affected groups are listed under applicability and compatibility."
-  - new: "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labeled breaking for scripts; the three affected groups are listed under applicability and compatibility."
+  - new: "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and includes the user-visible changes merged since 2.11.2. The release is labeled breaking for scripts; the three affected groups are listed under applicability and compatibility."
 - `/claims/0/text/ja`: change
   - old: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける 三つのグループは applicability と compatibility に記載します。"
   - new: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける3つのグループは applicability と compatibility に記載します。"
@@ -198,4 +199,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
 - `/claims/44/text/en`: change
   - old: "Per the CHANGELOG: Extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
   - new: "According to the CHANGELOG, extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
-- ... 70 more in diff.json
+- ... 75 more in diff.json

@@ -41,7 +41,13 @@
   "path": "/claims/13/basis_i18n/ja"
  },
  {
-  "new": "手順 1: `dist/<harness>/` のハーネスファイル一式をプロジェクトに再コピーしてアップグレードする(対象者は applicability-4 を参照)。",
+  "new": "Step 1: upgrade by re-copying your `dist/<harness>/` shell into the project (the \"Who this applies to\" section says who is affected).",
+  "old": "Step 1: upgrade by re-copying your `dist/<harness>/` shell into the project (see applicability-4 for who is affected).",
+  "op": "change",
+  "path": "/claims/17/text/en"
+ },
+ {
+  "new": "手順 1: `dist/<harness>/` のハーネスファイル一式をプロジェクトに再コピーしてアップグレードする(対象者は「対象となる人」の項を参照)。",
   "old": "手順 1: `dist/<harness>/` シェルをプロジェクトに再コピーしてアップグレードする(対象者は applicability-4 を参照)。",
   "op": "change",
   "path": "/claims/17/text/ja"
@@ -89,7 +95,7 @@
   "path": "/claims/30/text/en"
  },
  {
-  "new": "このリリースは GA(一般提供)を宣言しない。ロードマップの 2.2.0 と 2.3.0 の割り当ては入れ替わり、adaptive workflows が 2.2.0 として今回出荷され、reviewer-as-verifier は 2.3.0 に移って Full GA 宣言を伴う。",
+  "new": "このタグのバージョンは GA(一般提供)を宣言しない。ロードマップの 2.2.0 と 2.3.0 の割り当ては入れ替わり、adaptive workflows が 2.2.0 として今回出荷され、reviewer-as-verifier は 2.3.0 に移って Full GA 宣言を伴う。",
   "old": "このカットは GA を宣言しない。ロードマップの 2.2.0 と 2.3.0 の割り当ては入れ替わり、adaptive workflows が 2.2.0 として今回出荷され、reviewer-as-verifier は 2.3.0 に移って Full GA 宣言を伴う。",
   "op": "change",
   "path": "/claims/30/text/ja"
@@ -143,6 +149,24 @@
   "path": "/claims/39/basis_i18n/ja"
  },
  {
+  "new": "`aidlc-graph.ts` に `validate-grid` が加わり、任意の EXECUTE/SKIP グリッドを検証する。オプションは `--proposal <path>`、`--strict`、`--project-type <t>`、`--keywords <csv>` である。寛容モードは `validate-scope` と同様で、経路外の必須プロデューサーは助言扱いにとどまる。`--strict`(recompose モード)は、必須入力を作るステージがなくなった状態(starved)の必須入力を強く拒否する。`--keywords` は、既存のスコープがすでに占有している付与キーワードを強く拒否し、既存側を名指しする。コンポーザーはゲートで付与するキーワードを書く前にこれを実行する。",
+  "old": "`aidlc-graph.ts` に `validate-grid` が加わり、任意の EXECUTE/SKIP グリッドを検証する。オプションは `--proposal <path>`、`--strict`、`--project-type <t>`、`--keywords <csv>` である。寛容モードは `validate-scope` と同様で、経路外の必須プロデューサーは助言扱いにとどまる。`--strict`(recompose モード)は、入力が得られない必須入力を強く拒否する。`--keywords` は、既存のスコープがすでに占有している付与キーワードを強く拒否し、既存側を名指しする。コンポーザーはゲートで付与するキーワードを書く前にこれを実行する。",
+  "op": "change",
+  "path": "/claims/4/text/ja"
+ },
+ {
+  "new": "According to the CHANGELOG, a new `recompose --skip <slugs> --add <slugs>` utility subcommand flips the plan suffixes of PENDING stages ahead of the cursor in the live state file under the audit lock. It validates strictly against what the CHANGELOG calls \"NEW starvation\" (read here as a required input that the flip newly leaves with no stage that produces it; the CHANGELOG does not define the phrase), rebuilds the derived state fields and audits a `RECOMPOSED` event. The rebuilt Stages-to-Skip row keeps the annotated entries of stages whose skip membership did not change, so a skip plus add round trip leaves the row byte-identical. The rejected flips are listed under constraints.",
+  "old": "According to the CHANGELOG, a new `recompose --skip <slugs> --add <slugs>` utility subcommand flips the plan suffixes of PENDING stages ahead of the cursor in the live state file under the audit lock. It validates strictly against NEW starvation, rebuilds the derived state fields and audits a `RECOMPOSED` event. The rebuilt Stages-to-Skip row keeps the annotated entries of stages whose skip membership did not change, so a skip plus add round trip leaves the row byte-identical. The rejected flips are listed under constraints.",
+  "op": "change",
+  "path": "/claims/5/text/en"
+ },
+ {
+  "new": "CHANGELOG によれば、新しい `recompose --skip <slugs> --add <slugs>` ユーティリティサブコマンドは、監査ロックの下で稼働中の状態ファイルにある、カーソルより先の PENDING ステージのプランサフィックスを切り替える。CHANGELOG の言う「NEW starvation」(ここでは、切り替えによって、必須入力を作るステージが新たになくなる状態と読む。CHANGELOG はこの語句を定義していない)がないか厳格に検証し、派生状態フィールドを再構築し、`RECOMPOSED` イベントを監査に記録する。再構築された Stages-to-Skip 行は、スキップ所属が変わっていないステージの注釈付きエントリを保つため、skip と add の往復でも行はバイト単位で同一になる。拒否される切り替えは制約の項に記載する。",
+  "old": "CHANGELOG によれば、新しい `recompose --skip <slugs> --add <slugs>` ユーティリティサブコマンドは、監査ロックの下で稼働中の状態ファイルにある、カーソルより先の PENDING ステージのプランサフィックスを切り替える。NEW の入力不足に対して厳格に検証し、派生状態フィールドを再構築し、`RECOMPOSED` イベントを監査に記録する。再構築された Stages-to-Skip 行は、スキップ所属が変わっていないステージの注釈付きエントリを保つため、skip と add の往復でも行はバイト単位で同一になる。拒否される切り替えは制約の項に記載する。",
+  "op": "change",
+  "path": "/claims/5/text/ja"
+ },
+ {
   "new": "ワークフロー実行中に、実行中ワークフローのステージのスキップ、削除、追加に触れる通常のチャット(例: \"can we skip market research?\")は、Conductor(コンダクター)が認識し、同じ承認/編集/却下のゲートと同じ `recompose` 動詞を通る。そのため文字どおりの `compose` は不要である。依頼が具体的なステージを命令形で挙げている場合、コンダクターはコンポーザーを起動せずにゲートを直接提示することがあり、動詞の検証は両方の経路を同じように守る。範囲の広い依頼(例: \"what can we cut?\")は引き続きコンポーザーを起動する。",
   "old": "ワークフロー実行中に、実行中ワークフローのステージのスキップ、削除、追加に触れる通常のチャット(例: \"can we skip market research?\")は、コンダクターが認識し、同じ承認/編集/却下のゲートと同じ `recompose` 動詞を通る。そのため文字どおりの `compose` は不要である。依頼が具体的なステージを命令形で挙げている場合、コンダクターはコンポーザーを起動せずにゲートを直接提示することがあり、動詞の検証は両方の経路を同じように守る。範囲の広い依頼(例: \"what can we cut?\")は引き続きコンポーザーを起動する。",
   "op": "change",
@@ -161,10 +185,16 @@
   "path": "/claims/8/text/en"
  },
  {
-  "new": "新しい `RECOMPOSED` 監査イベントにより、監査イベントの分類は 69 件になった。新しい `aidlc-composer-agent`(エージェントは 14 件になった)は、compose の依頼に対してConductor(コンダクター)が起動する。その Kiro のサンドボックスについてはセキュリティの項に記載する。",
+  "new": "新しい `RECOMPOSED` 監査イベントにより、監査イベントの分類は 69 件になった。新しい `aidlc-composer-agent`(エージェントは 14 件になった)は、compose の依頼に対して Conductor(コンダクター)が起動する。その Kiro のサンドボックスについてはセキュリティの項に記載する。",
   "old": "新しい `RECOMPOSED` 監査イベントにより、監査イベントの分類は 69 件になった。新しい `aidlc-composer-agent`(エージェントは 14 件になった)は、compose の依頼に対してコンダクターが起動する。その Kiro のサンドボックスについてはセキュリティの項に記載する。",
   "op": "change",
   "path": "/claims/8/text/ja"
+ },
+ {
+  "new": "Kiro IDE: CHANGELOG によれば、委任されたサブエージェントがツールを得られるようになった。IDE は委任先のツール付与を、Kiro CLI が読む agent-v1 の JSON ではなくエージェントの `.md` フロントマターから解決するため、起動されたエージェント(とくに最初のコンポーザー)はツールなしで動作し、\"terminal tool not available\" と報告していた。kiro-ide のパッケージングは、委任先となる 5 つのエージェントファイル(レビュアーを含む)に `tools: [\"read\", \"write\", \"shell\"]` を注入するようになった。コンポーザーのペルソナにも縮退時の規則が加わり、決定論的な手順を実行できない場合は、未検証のグリッドを返さず、構造化された失敗ステータスを返す。",
+  "old": "Kiro IDE: CHANGELOG によれば、委任されたサブエージェントがツールを得られるようになった。IDE は委任先のツール付与を、Kiro CLI が読む agent-v1 の JSON ではなくエージェントの `.md` フロントマターから解決するため、起動されたエージェント(とくに最初のコンポーザー)はツールなしで動作し、\"terminal tool not available\" と報告していた。kiro-ide のパッケージングは、委任先となる 5 つのエージェントファイル(レビュアーを含む)に `tools: [\"read\", \"write\", \"shell\"]` を注入するようになった。コンポーザーのペルソナにも縮退時の規則が加わり、決定的な手順を実行できない場合は、未検証のグリッドを返さず、構造化された失敗ステータスを返す。",
+  "op": "change",
+  "path": "/claims/9/text/ja"
  },
  {
   "new": "REVIEW_REQUIRED",
@@ -197,7 +227,7 @@
   "path": "/source_metadata/analysis/quick_summary/4/text/en"
  },
  {
-  "new": "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このリリースは GA(一般提供)を宣言しない。GA は 2.3.0 に移る。",
+  "new": "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このタグのバージョンは GA(一般提供)を宣言しない。GA は 2.3.0 に移る。",
   "old": "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このカットは GA を宣言しない。GA は 2.3.0 に移る。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/4/text/ja"
@@ -253,7 +283,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-4",
+  "new": "independent-review-round-5",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -311,6 +341,31 @@
   "new": "R4 JA C4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round4_fixes/1"
+ },
+ {
+  "new": "R5 EN C7",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round5_fixes/0"
+ },
+ {
+  "new": "R5 JA C-L2",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round5_fixes/1"
+ },
+ {
+  "new": "R5 JA C-L6",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round5_fixes/2"
+ },
+ {
+  "new": "R5 JA C-M5",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round5_fixes/3"
+ },
+ {
+  "new": "R5 JA C-M6",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round5_fixes/4"
  },
  {
   "new": "AI-DLC v2.2.0: Adaptive Workflows composer added",
