@@ -252,7 +252,7 @@ export const dict: Record<Lang, Dict> = {
       title: "Corrections and removal requests",
       body: [
         "If an entry is wrong, out of date, or should be removed, open a correction request in the project repository.",
-        "Say which entry (its update id, the last part of the page address, for example aidlc-release-v2.11.5) and what should change. Link to the official source if you can.",
+        "Say which entry (its update id, the last part of the page address, for example example-release-v1.2.3) and what should change. Link to the official source if you can.",
         "Rights holders and the people named in entries can ask for removal in the same way.",
       ],
       link: "Open a correction request", linkOff: "The repository link is not configured.",
@@ -445,7 +445,7 @@ export const dict: Record<Lang, Dict> = {
       title: "訂正・削除の依頼",
       body: [
         "項目が誤っている、古い、または削除すべき場合は、プロジェクトのリポジトリで訂正依頼を作成してください。",
-        "対象の項目(update id。ページのアドレスの最後の部分で、たとえば aidlc-release-v2.11.5)と、何を変えるべきかを書いてください。可能であれば公式の情報源へのリンクも付けてください。",
+        "対象の項目(update id。ページのアドレスの最後の部分で、たとえば example-release-v1.2.3)と、何を変えるべきかを書いてください。可能であれば公式の情報源へのリンクも付けてください。",
         "権利者や項目に名前が出ている方も、同じ方法で削除を依頼できます。",
       ],
       link: "訂正依頼を作成する", linkOff: "リポジトリへのリンクは設定されていません。",
