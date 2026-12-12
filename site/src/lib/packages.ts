@@ -230,7 +230,7 @@ const SOURCE_BY_TYPE: Record<string, string> = { github_release: "release-meta",
 export function publishedBySource(
   packageId: string,
   items: { update_id: string; source_type: string }[],
-  details: Map<string, { record: { source_references?: { source_id?: string }[] } }>,
+  details: { get(id: string): { record: { source_references?: { source_id?: string }[] } } | undefined },
 ): Map<string, number> {
   const out = new Map<string, number>();
   for (const item of items) {

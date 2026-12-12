@@ -80,8 +80,9 @@ describe("round 2: reader pages", () => {
     const en = text(page(cand, "privacy/index.html"));
     expect(en).not.toContain("does not itself collect or store personal information");
     expect(en).toContain("keeps no visitor data itself");
-    expect(en).toContain("Google collects usage data on the project's behalf");
-    expect(text(page(cand, "ja/privacy/index.html"))).toContain("Google がプロジェクトに代わって利用状況のデータを収集します");
+    // Round 3 (JA S-L5): the intro no longer says Google collects data when the page below says analytics is off.
+    expect(en).toContain("The Analytics section below says whether analytics is active");
+    expect(text(page(cand, "ja/privacy/index.html"))).toContain("アクセス解析がこのバージョンのサイトで有効かどうか");
   });
   it("lists the Claim, Board, Fence and Lead's project terms with the official source", () => {
     const html = page(cand, "packages/aidlc/index.html");
