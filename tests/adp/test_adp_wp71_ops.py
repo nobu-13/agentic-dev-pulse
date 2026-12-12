@@ -5,6 +5,7 @@
 Task definition (it is never edited or registered here)."""
 import ast
 import copy
+import hashlib
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from adp import kiro_backfill as B
 from adp import kiro_division as KD
 from adp import kiro_pinning as KP
 from adp import kiro_run_state as RS
+from adp import kiro_transport as KT
 from adp import permission_gate as PG
 from adp import schema as SC
 from adp.registry import Registry
@@ -41,23 +43,13 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", boom)
 
 
-class FakeTransport:
-    """Local simulated transport (the integrator switches to kiro_transport later). outcomes: url -> list consumed in order."""
-    simulated = True
-
-    def __init__(self, outcomes=None):
-        self.outcomes = {k: list(v) for k, v in (outcomes or {}).items()}
-        self.calls = []
-
-    def __call__(self, url):
-        self.calls.append(url)
-        outs = self.outcomes.get(url)
-        if not outs:
-            return B.Response(200, rss(PAGES.index(url) + 1))
-        o = outs.pop(0) if len(outs) > 1 else outs[0]
-        if isinstance(o, BaseException):
-            raise o
-        return o
+def FakeTransport(outcomes=None):
+    """WP7.1-E: an issued kiro_transport.synthetic_transport (run_backfill now requires one). outcomes: url -> list consumed in
+    order (last repeats); a page without outcomes answers rss(<page number>) as before; `.calls` lists the requested URLs."""
+    outcomes = outcomes or {}
+    fixtures = {u: list(outcomes[u]) if outcomes.get(u) else [B.Response(200, rss(i + 1))] for i, u in enumerate(PAGES)}
+    fixtures.update({u: list(v) for u, v in outcomes.items() if u not in fixtures and v})
+    return KT.synthetic_transport(fixtures, label="wp71-ops")
 
 
 def root_of(tmp_path):
@@ -626,11 +618,19 @@ def _refs(o, p="$"):
     return out
 
 
+# sha256 of docs/ops/scheduled-tasks/kiro.json at the Phase 2 baseline bb2325c (unchanged since). Pinning the file's bytes is
+# stricter for kiro.json than the earlier `git status` check of the whole directory, and does not fail when another task
+# file in that directory changes (Phase 1.1 edits run-prompt.md; observed in the WP7.1 trial merge).
+KIRO_JSON_SHA256 = "e16d429ffbb098842ebe9c716147e38f6e12148fc4564c73f7be5a35ca100e2b"
+
+
 def test_kiro_task_stays_not_registered_disabled_and_unchanged():
-    d = json.loads(KIRO_JSON.read_text(encoding="utf-8"))
+    raw = KIRO_JSON.read_bytes()
+    d = json.loads(raw.decode("utf-8"))
     assert d["status"] == "NOT_REGISTERED" and d["enabled"] is False and d["package"] == "kiro"
-    diff = subprocess.run(["git", "status", "--porcelain", "--", "docs/ops/scheduled-tasks"], cwd=REPO, capture_output=True,
-                          text=True, check=True).stdout
+    assert hashlib.sha256(raw).hexdigest() == KIRO_JSON_SHA256
+    diff = subprocess.run(["git", "status", "--porcelain", "--", str(KIRO_JSON.relative_to(REPO))], cwd=REPO,
+                          capture_output=True, text=True, check=True).stdout
     assert diff.strip() == ""
 
 

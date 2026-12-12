@@ -13,6 +13,7 @@ from adp import kiro_approval as AP
 from adp import kiro_backfill as B
 from adp import kiro_feed as KF
 from adp import kiro_run_state as RS
+from adp import kiro_transport as KT
 from adp import permission_gate as G
 from adp.registry import Registry
 from adp_helpers import NOW
@@ -52,23 +53,14 @@ def budget(**over):
     return b
 
 
-class Sim:
-    """Simulated transport. script: url -> list of outcomes consumed in order (last repeats). Outcome: Response, exception."""
-    simulated = True
-
-    def __init__(self, script=None):
-        self.script = script or {}
-        self.calls = []
-
-    def __call__(self, url):
-        self.calls.append(url)
-        outs = self.script.get(url)
-        if outs is None:
-            return B.Response(200, rss(PAGES.index(url) + 1))
-        o = outs.pop(0) if len(outs) > 1 else outs[0]
-        if isinstance(o, BaseException):
-            raise o
-        return o
+def Sim(script=None):
+    """Simulated transport (WP7.1-E: an issued kiro_transport.synthetic_transport, which run_backfill now requires).
+    script: url -> list of outcomes consumed in order (last repeats). Outcome: Response, exception. A page without a script
+    answers rss(<page number>) as before; `.calls` lists the requested URLs in order."""
+    script = script or {}
+    fixtures = {u: list(script[u]) if u in script else [B.Response(200, rss(i + 1))] for i, u in enumerate(PAGES)}
+    fixtures.update({u: list(v) for u, v in script.items() if u not in fixtures})
+    return KT.synthetic_transport(fixtures, label="wp6-backfill")
 
 
 def approval(bud, reg, **over):

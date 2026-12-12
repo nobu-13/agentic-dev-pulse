@@ -1,7 +1,8 @@
 """Phase 2 WP6 Kiro Backfill execution mechanism (machinery only; it is never run against a real source here).
 
 Design: docs/design/phase-2/wp6/design.md. Every request passes the WP2 ACQUIRE gate first. The transport is injected,
-must be marked `simulated = True`, and there is no default transport and no network import in this module.
+must be accepted by kiro_transport.require_synthetic (an issued synthetic_transport; checked at session start and again right
+before each request), and there is no default transport and no network import in this module.
 HTTP 403 and 429 stop the whole backfill without a retry. State is Kiro specific (kiro_run_state) and is separate from
 the AI-DLC run state. No model call exists here: `analyze` is an injected callable that is skipped when nothing is new.
 WP7.1-D: a session needs a verified approval record (kiro_approval) bound to the exact budget, and Retry-After is parsed
@@ -15,6 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import kiro_approval as AP
 from . import kiro_run_state as RS
+from . import kiro_transport as KT
 from .adapters import AdapterError
 from .kiro_dedupe import entry_key
 from .kiro_feed import acquire, endpoints_of, parse_feed
@@ -264,8 +266,10 @@ def run_backfill(state_root, budget, registry, transport, now, run_id="kiro-run-
     registry evidence and the ACQUIRE gate before the lock is taken and before any request (APPROVAL_* codes)."""
     validate_budget(budget)
     root = RS.check_root(state_root)
-    if getattr(transport, "simulated", False) is not True:
-        raise BackfillError("TRANSPORT_NOT_SIMULATED", "only an injected simulated transport is accepted in Phase 2")
+    try:
+        KT.require_synthetic(transport)  # identity check of an issued synthetic transport, not an attribute
+    except KT.TransportError as e:
+        raise BackfillError("TRANSPORT_NOT_SIMULATED", e.code)
     clock = clock or (lambda: now)
     sleep = sleep or time.sleep
     parse = parse or (lambda body, source_id, url: parse_feed(body, source_id, base_url=url))
@@ -340,6 +344,10 @@ def _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse,
             return _stop(st, "BLOCKED_GATE", e.message_code or e.kind, {"url": url})
         if url not in endpoints_of(sid, registry, now):
             return _stop(st, "FAILED", "URL_NOT_IN_REGISTRY", {"url": url})
+        try:
+            KT.require_synthetic(transport)  # again right before the request; a refusal is a recorded stop, not a silent skip
+        except KT.TransportError as e:
+            return _stop(st, "FAILED", "TRANSPORT_NOT_SIMULATED", {"url": url, "error": e.code})
         if st["last_request"]:
             waited = (now - datetime.strptime(st["last_request"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).total_seconds()
             if waited < budget["min_delay_seconds"]:
