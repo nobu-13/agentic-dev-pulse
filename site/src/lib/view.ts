@@ -1,5 +1,5 @@
 import type { Claim, Detail, Evidence, ViewItem } from "./types";
-import { changeCounts, compareDates, type ChangeCounts } from "./updates";
+import { changeCounts, compareDates, compareVersions, type ChangeCounts } from "./updates";
 
 /** Replaces {name} placeholders. Used for strings that carry a count. */
 export function fmt(s: string, v: Record<string, string | number>): string {
@@ -77,6 +77,17 @@ export function countBy(values: string[]): [string, number][] {
 }
 
 export type SortDir = "newest" | "oldest";
+export type ListSort = SortDir | "version" | "version-asc";
+
+/** Sort by version only (highest first for "version", lowest first for "version-asc"). Items without a parseable version come last. Ties keep the update_id order. */
+export function sortByVersion<T extends { version: string | null; id: string }>(rows: T[], dir: "version" | "version-asc"): T[] {
+  return [...rows].sort((a, b) => compareVersions(a.version, b.version, dir === "version" ? "newest" : "oldest") || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Date order for "newest"/"oldest", version order for "version"/"version-asc". The two orders are never mixed. */
+export function sortRows<T extends { date: string | null; version: string | null; id: string }>(rows: T[], sort: ListSort): T[] {
+  return sort === "version" || sort === "version-asc" ? sortByVersion(rows, sort) : sortByDate(rows, sort);
+}
 
 /** Sort by published date with the documented rule of compareDates. Undated items come last in both directions. Ties keep the update_id order. */
 export function sortByDate<T extends { date: string | null; id: string }>(rows: T[], dir: SortDir): T[] {

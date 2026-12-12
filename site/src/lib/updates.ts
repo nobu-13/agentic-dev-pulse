@@ -77,6 +77,32 @@ export function compareDates(a: string | null | undefined, b: string | null | un
   return kb.precision - ka.precision;
 }
 
+/**
+ * Parses a release version such as "v2.11.0", "1.0.1" or "2.1.0-rc.1" into numeric parts and an optional pre-release text.
+ * Returns null when the text has no leading numeric dotted version (for example a commit hash or free text).
+ */
+export function parseVersion(v: string | null | undefined): { parts: number[]; pre: string } | null {
+  const m = /^v?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec((v ?? "").trim());
+  if (!m) return null;
+  return { parts: m[1].split(".").map(Number), pre: m[2] ?? "" };
+}
+
+/**
+ * Comparator by version only. It never looks at dates, so an item without a published date (Tag-only) is ordered by its tag
+ * and no date is invented for it. A parseable version comes before an unparseable or missing one in both directions.
+ * Numeric parts are compared left to right (missing parts count as 0); a pre-release is lower than the same release.
+ * "newest" puts the highest version first.
+ */
+export function compareVersions(a: string | null | undefined, b: string | null | undefined, dir: "newest" | "oldest" = "newest"): number {
+  const pa = parseVersion(a);
+  const pb = parseVersion(b);
+  if (!pa || !pb) return pa ? -1 : pb ? 1 : 0;
+  let o = 0;
+  for (let i = 0; i < Math.max(pa.parts.length, pb.parts.length) && o === 0; i++) o = Math.sign((pa.parts[i] ?? 0) - (pb.parts[i] ?? 0));
+  if (o === 0 && pa.pre !== pb.pre) o = pa.pre === "" ? 1 : pb.pre === "" ? -1 : pa.pre < pb.pre ? -1 : 1;
+  return o === 0 ? 0 : dir === "newest" ? -o : o;
+}
+
 /** True when the date is not older than the period before `now`. Future dates count as inside. Undated items match only "all". */
 export function withinPeriod(date: string | null | undefined, period: Period, now: Date): boolean {
   if (period === "all") return true;

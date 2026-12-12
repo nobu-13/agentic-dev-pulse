@@ -36,7 +36,7 @@ export const enUi = {
   glanceTotal: "{n} classified claims in total",
   list: {
     title: "Latest updates", lead: "Every update in the current data. Filters and search work on this page only.",
-    filtersButton: "Filters", filtersPanel: "Filter updates", resultCount: "{n} updates", resultCountOne: "{n} update", sort: "Sort", newest: "Newest first", oldest: "Oldest first",
+    filtersButton: "Filters", filtersPanel: "Filter updates", resultCount: "{n} updates", resultCountOne: "{n} update", sort: "Sort", newest: "Newest first", oldest: "Oldest first", versionDesc: "Version, highest first", versionAsc: "Version, lowest first",
     analyzed: "Analysis", all: "All", clear: "Clear filters", prev: "Previous", next: "Next", pageLabel: "Pages", pageOf: "Page {page} of {pages}",
     atAGlance: "Updates at a glance", byPackage: "By package", filterSummary: "Filter summary", noFilters: "No filters applied.",
     total: "Total updates", analyzedCount: "Analyzed by AI", newestDate: "Newest publication", oldestDate: "Oldest publication",
@@ -128,7 +128,7 @@ export const jaUi: Ui = {
   glanceTotal: "分類済みの主張は合計 {n} 件",
   list: {
     title: "最新の更新", lead: "現在のデータにあるすべての更新です。絞り込みと検索はこのページ内で動作します。",
-    filtersButton: "絞り込み", filtersPanel: "更新を絞り込む", resultCount: "{n} 件の更新", resultCountOne: "{n} 件の更新", sort: "並び順", newest: "新しい順", oldest: "古い順",
+    filtersButton: "絞り込み", filtersPanel: "更新を絞り込む", resultCount: "{n} 件の更新", resultCountOne: "{n} 件の更新", sort: "並び順", newest: "新しい順", oldest: "古い順", versionDesc: "バージョン(高い順)", versionAsc: "バージョン(低い順)",
     analyzed: "分析", all: "すべて", clear: "条件をクリア", prev: "前へ", next: "次へ", pageLabel: "ページ", pageOf: "{pages} ページ中 {page} ページ目",
     atAGlance: "更新の概要", byPackage: "パッケージ別", filterSummary: "絞り込みの内容", noFilters: "絞り込み条件はありません。",
     total: "更新の合計", analyzedCount: "AI 分析済み", newestDate: "最新の公開日", oldestDate: "最古の公開日",

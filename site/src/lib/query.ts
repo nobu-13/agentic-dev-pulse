@@ -4,7 +4,9 @@
 
 import { isPeriod, type Period } from "./updates";
 
-export type SortKey = "newest" | "oldest";
+export type SortKey = "newest" | "oldest" | "version" | "version-asc";
+const SORT_KEYS: readonly string[] = ["newest", "oldest", "version", "version-asc"];
+export const isSortKey = (v: string): v is SortKey => SORT_KEYS.includes(v);
 
 export interface ListState {
   q: string;
@@ -34,7 +36,8 @@ export function parseQuery(search: string): ListState {
   for (const k of TEXT_KEYS) out[k] = (p.get(k) ?? "").slice(0, MAX_VALUE);
   const period = p.get("period") ?? "";
   out.period = isPeriod(period) ? period : "all";
-  out.sort = p.get("sort") === "oldest" ? "oldest" : "newest";
+  const sort = p.get("sort") ?? "";
+  out.sort = isSortKey(sort) ? sort : "newest";
   const page = Number(p.get("page"));
   out.page = Number.isInteger(page) && page >= 1 ? page : 1;
   return out;
