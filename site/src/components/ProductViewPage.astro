@@ -1,0 +1,147 @@
+---
+import Base from "../layouts/Base.astro";
+import { PRODUCT_VIEW_ROUTE } from "../config/display-names";
+import { kt } from "../lib/product-view-i18n";
+import type { KiroLoad } from "../lib/product-view";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; load: KiroLoad }
+const { lang, load } = Astro.props;
+const d = kt(lang);
+const view = load.state === "ready" || load.state === "empty" ? load.view : null;
+const label = (id: string) => d.division[id] ?? id;
+const reason = (c: string) => d.reason[c] ?? c;
+const items = load.state === "ready" ? load.view.items : [];
+const statusClass = (s: string) => `pv-status pv-status-${s.toLowerCase().replaceAll("_", "-")}`;
+---
+<Base lang={lang} page={`${PRODUCT_VIEW_ROUTE}/`} title={d.title} noindex={true}>
+  <header class="page-head">
+    <h1>{d.title}</h1>
+    <p class="lead">{d.lead}</p>
+    <p>{d.unofficial}</p>
+  </header>
+  {view?.data_origin === "SYNTHETIC" && <p class="notice" role="note" data-pv="sample"><span class="badge badge-sample">{d.sample}</span></p>}
+
+  {load.state === "error" && (
+    <section class="card" role="alert" data-pv="error" aria-labelledby="pv-error-h">
+      <h2 id="pv-error-h">{d.errorH}</h2>
+      <p>{d.errorBody}</p>
+      <ul class="pv-problems">{load.problems.map((p) => <li><code>{p}</code></li>)}</ul>
+    </section>
+  )}
+
+  {load.state === "empty" && (
+    <section class="card" role="status" data-pv="empty" aria-labelledby="pv-empty-h">
+      <h2 id="pv-empty-h">{d.emptyH}</h2>
+      <p>{d.emptyBody}</p>
+      {load.view.scope && <p data-pv="not-complete">{d.notComplete}</p>}
+    </section>
+  )}
+
+  {load.state === "ready" && load.view.scope && (
+    <>
+      <section class="card" data-pv="scope" aria-labelledby="pv-scope-h">
+        <h2 id="pv-scope-h">{d.scopeH}</h2>
+        <p class="pv-not-complete" data-pv="not-complete"><strong>{d.notComplete}</strong></p>
+        <h3>{d.scopeApproved}</h3>
+        <ul>{load.view.scope.approved_scope.map((a) => (
+          <li data-scope-division={a.division}>{label(a.division)}: {d.scopeWindow} <time datetime={a.window.from}>{a.window.from}</time> / <time datetime={a.window.to}>{a.window.to}</time></li>
+        ))}</ul>
+        <h3>{d.scopeUnsupported}</h3>
+        <ul>{load.view.scope.declared_unsupported.map((u) => (
+          <li data-scope-unsupported={u.item}>{label(u.item)}. {d.scopeReason}: {reason(u.reason_code)}. {d.scopeReviewed}: <time datetime={u.review_date}>{u.review_date}</time></li>
+        ))}</ul>
+        <p>{d.scopeDeclaredAt}: <time datetime={load.view.scope.declared_at}>{load.view.scope.declared_at}</time>. {d.scopeValidUntil}: <time datetime={load.view.scope.valid_until}>{load.view.scope.valid_until}</time></p>
+      </section>
+
+      <section class="card" data-pv="coverage" aria-labelledby="pv-cov-h">
+        <h2 id="pv-cov-h">{d.coverageH}</h2>
+        <p data-whole-product-coverage="false">{d.coverageNote}</p>
+        <h3>{d.productsH}</h3>
+        <ul class="pv-products">{load.view.products.map((p) => (
+          <li data-product={p.id} data-status={p.status}>
+            <strong>{label(p.id)}</strong> <span class={statusClass(p.status)}>{d.status[p.status]}</span>
+            {p.reason_code && <span> ({reason(p.reason_code)})</span>}
+          </li>
+        ))}</ul>
+      </section>
+
+      <section aria-labelledby="pv-items-h" data-pv="items">
+        <h2 id="pv-items-h">{d.itemsH}</h2>
+        <div class="pv-filter" data-pv-filter hidden role="group" aria-labelledby="pv-filter-h">
+          <h3 id="pv-filter-h">{d.filterH}</h3>
+          <button type="button" class="button button-quiet" data-division="all" aria-pressed="true">{d.filterAll}</button>
+          {load.view.products.map((p) => <button type="button" class="button button-quiet" data-division={p.id} aria-pressed="false">{label(p.id)}</button>)}
+          {load.view.products.map((p) => <p data-pv-filter-note={p.id} hidden role="status">{d.filterNone} {d.status[p.status]}.</p>)}
+        </div>
+        {items.map((it) => {
+          const facts = it.statements.filter((s) => s.type === "SOURCE_FACT");
+          const ai = it.statements.filter((s) => s.type === "TECHNICAL_INTERPRETATION" || s.type === "ORIGINAL_INSIGHT");
+          const unknown = it.statements.filter((s) => s.type === "UNKNOWN");
+          return (
+            <article class="card pv-item" data-pv-item data-division={it.division} aria-labelledby={`h-${it.update_id}`}>
+              <h3 id={`h-${it.update_id}`}>{it.title[lang]}</h3>
+              <p>
+                <span class="badge" data-badge="division">{label(it.division)}</span>
+                <span class="badge" data-badge="availability">{d.availability[it.availability]}</span>
+                {" "}{d.published}: <time datetime={it.published_date}>{it.published_date}</time>
+              </p>
+              <p data-pv="source">{d.source}: <a href={it.source.url} rel="noopener noreferrer">{it.source.label}</a> <span class="pv-src-note">({d.sourceLink})</span></p>
+              <section data-pv="facts" aria-label={d.factsH}>
+                <h4>{d.factsH}</h4>
+                <ul>{facts.map((s) => (
+                  <li data-type={s.type}><span class="badge pv-type-fact">{d.type[s.type]}</span> {s.text[lang]} <span class="pv-axis">({s.axis_label[lang]})</span>
+                    {s.anchor_ids.map((a) => <> <a href={`#${it.update_id}-${a}`} class="pv-anchor-ref" data-anchor-ref>{d.anchorRef} {a}</a></>)}
+                  </li>
+                ))}</ul>
+              </section>
+              {ai.length > 0 && (
+                <section data-pv="insight" class="pv-insight" aria-label={d.insightH}>
+                  <h4>{d.insightH}</h4>
+                  <ul>{ai.map((s) => <li data-type={s.type}><span class="badge pv-type-ai">{d.type[s.type]}</span> {s.text[lang]} <span class="pv-axis">({s.axis_label[lang]})</span></li>)}</ul>
+                </section>
+              )}
+              {unknown.length > 0 && (
+                <section data-pv="unknown" aria-label={d.unknownH}>
+                  <h4>{d.unknownH}</h4>
+                  <ul>{unknown.map((s) => <li data-type={s.type}>{s.text[lang]}</li>)}</ul>
+                </section>
+              )}
+              {it.anchors.length > 0 && (
+                <section data-pv="anchors" aria-label={d.quotesH}>
+                  <h4>{d.quotesH}</h4>
+                  <ul>{it.anchors.map((a) => <li id={`${it.update_id}-${a.anchor_id}`}><span class="pv-anchor-id">{a.anchor_id}</span> <q lang="en">{a.quote}</q></li>)}</ul>
+                </section>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    </>
+  )}
+</Base>
+<style>
+  .pv-status { font-weight: 600; }
+  .pv-insight { border-left: 4px solid var(--border); padding-left: 0.75rem; }
+  .pv-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+  .pv-filter h3 { flex-basis: 100%; margin: 0; }
+  .pv-filter [aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+  .pv-products { padding-left: 1.25rem; }
+  .pv-item q { overflow-wrap: anywhere; }
+  @media (max-width: 40rem) { .pv-filter button { flex: 1 1 40%; } }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-pv-filter]");
+  if (root) {
+    root.hidden = false;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("button[data-division]")];
+    const items = [...document.querySelectorAll<HTMLElement>("[data-pv-item]")];
+    const apply = (div: string) => {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.division === div)));
+      let shown = 0;
+      items.forEach((i) => { const on = div === "all" || i.dataset.division === div; i.hidden = !on; if (on) shown += 1; });
+      root.querySelectorAll<HTMLElement>("[data-pv-filter-note]").forEach((n) => { n.hidden = !(shown === 0 && n.dataset.pvFilterNote === div); });
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.division ?? "all")));
+  }
+</script>

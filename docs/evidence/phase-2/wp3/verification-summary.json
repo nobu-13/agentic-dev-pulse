@@ -1,0 +1,29 @@
+{
+  "schema": "adp-wp-verification-summary/v1",
+  "work_package": "WP3",
+  "status": "IMPLEMENTED_PENDING_REVIEW",
+  "baseline_commit": "f4df8e6",
+  "implementation_commit": "the commit that adds this file (a file cannot record its own hash; see git log)",
+  "baseline_before_changes": {"command": "python3 -m pytest -q", "passed": 2010, "skipped": 2, "subtests_passed": 789},
+  "after_changes": {"command": "python3 -m pytest -q", "passed": 2079, "skipped": 2, "subtests_passed": 789, "failed": 0, "new_tests": 69, "regressions": 0},
+  "new_test_files": ["tests/adp/test_adp_wp3_adapters.py", "tests/adp/test_adp_wp3_dedupe.py"],
+  "new_modules": ["src/adp/kiro_feed.py", "src/adp/kiro_html.py", "src/adp/kiro_dedupe.py"],
+  "fixtures": "tests/adp/fixtures/kiro_synthetic/ (invented text only)",
+  "dedupe_fixtures": {"defined": 22, "passed": 22, "ids": "D1..D22"},
+  "aidlc_golden": {"records": 34, "ids_urls_canonical_keys_hashes_identical": true, "method": "sha256 over [update_id, source_url, canonical_key, content_sha256, reviewed_content_sha256] of data/site-data/updates/*.json, pinned in test"},
+  "gate": {"acquire_gate_called_before_any_read": true, "real_kiro_sources_denied": 10, "denied_by_all_adapters": true},
+  "network": "none; tests monkeypatch socket.socket and getaddrinfo to fail",
+  "coverage_new_code": {"line_percent": 99.2, "method": "stdlib sys.settrace line coverage over src/adp/kiro_feed.py, kiro_html.py, kiro_dedupe.py using code-object line tables; the coverage package is not installed and could not be installed (no network). Branch coverage not measured.", "uncovered_lines": {"kiro_dedupe.py": [164, 186, 286], "kiro_feed.py": [180]}},
+  "shared_modules_touched": ["tests/adp/test_adp_extensibility.py (allow-list gains 3 reviewed file names; no src shared module changed)"],
+  "review_result": "NOT EXECUTED in this work package run: independent review is performed by the orchestrator",
+  "residual_risks": [
+    "Real Kiro feed and page formats are unknown; parsers follow RSS 2.0 and Atom 1.0 only and the HTML structure is an invented convention",
+    "Related title similarity threshold 0.5 is PROVISIONAL (INFERENCE)",
+    "Version extraction from titles is INFERENCE and used only when the source states no version",
+    "Pairwise resolution is O(n^2), acceptable for the 1000 entry cap",
+    "Branch coverage was not measured"
+  ],
+  "not_executed": ["site build and vitest (no site change)", "independent semantic review", "Phase 1.1 merge conflict check against Phase 1.1 branches (status UNKNOWN)", "any real source access (forbidden)"],
+  "network_access": "none",
+  "phase_0_1_and_ai_dlc_data_changed": false
+}

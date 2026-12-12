@@ -22,6 +22,20 @@ ALLOWED_KIRO = {
     "division.py": "KNOWN_DIVISIONS vocabulary is Kiro product divisions (a new package with divisions needs it extended)",
     "gate.py": "'kiro-agent' agent identity",
     "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
+    # Phase 2 WP3 (additive): Kiro specific pipeline modules; synthetic fixtures only, new ids use the kiro- namespace
+    "kiro_dedupe.py": "WP3: kiro- record id namespace and Kiro product division tokens",
+    "kiro_feed.py": "WP3: module docstring (real Kiro sources denied by the gate)",
+    "kiro_html.py": "WP3: module docstring (synthetic page convention)",
+    # Phase 2 WP4 (additive): Kiro specific pinning, taxonomy v2 and scope declaration; synthetic fixtures only
+    "kiro_pinning.py": "WP4: module docstring (non-Git pin and Kiro input manifest)",
+    "kiro_division.py": "WP4: Kiro product item vocabulary and kiro- record ids",
+    "kiro_scope.py": "WP4: module docstring and public statement sentence about Kiro changes",
+    # Phase 2 WP5 (additive): Kiro common analysis foundation; synthetic fixtures only
+    "kiro_analysis.py": "WP5: module docstring, stub agent labels and Kiro audit marker table",
+    # Phase 2 WP6 (additive): Kiro run state and Backfill machinery; simulated transport only
+    "kiro_run_state.py": "WP6: Kiro specific run state (package id, kiro- root prefix); separate from the AI-DLC run state",
+    "kiro_view.py": "WP7: Kiro display view builder (adp-kiro-view/v1); separate from the AI-DLC site data",
+    "kiro_backfill.py": "WP6: Kiro Backfill execution mechanism (module docstring, kiro_* imports)",
 }
 
 

@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-kiro-analysis-v1",
+  "title": "Agentic Dev Pulse - Kiro common analysis v1",
+  "description": "Common analysis data for Kiro sources. One document holds both languages. SOURCE_FACT needs an Evidence Anchor. Semantic checks (quote limit, unsupported specifics, availability, consistency) are in adp.kiro_analysis.validate_analysis. Additive: the AI-DLC adp-agentic-analysis/v1 contract is unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "bundle_id", "bundle_sha256", "role", "synthetic", "model", "availability", "anchors", "statements"],
+  "properties": {
+    "schema_version": { "const": "adp-kiro-analysis/v1" },
+    "bundle_id": { "type": "string", "minLength": 1 },
+    "bundle_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "role": { "enum": ["A", "B", "INTEGRATION"] },
+    "synthetic": { "const": true },
+    "model": {
+      "type": "object", "additionalProperties": false, "required": ["name", "ai_generated"],
+      "properties": { "name": { "type": "string" }, "ai_generated": { "type": "boolean" } }
+    },
+    "availability": {
+      "type": "object", "additionalProperties": false, "required": ["status", "statement_id"],
+      "properties": { "status": { "enum": ["GA", "PREVIEW", "UNKNOWN"] }, "statement_id": { "type": ["string", "null"] } }
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["anchor_id", "source_id", "locator", "quote"],
+        "properties": {
+          "anchor_id": { "type": "string", "minLength": 1 },
+          "source_id": { "type": "string", "minLength": 1 },
+          "locator": { "type": "string" },
+          "quote": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "axis", "type", "text", "anchor_ids"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "axis": { "enum": ["feature_overview", "technical_change", "developer_experience", "agentic_engineering_impact", "aws_development_impact", "security", "ci_cd", "compatibility", "limitations", "availability_status", "conditions_of_use", "practical_usage"] },
+          "type": { "enum": ["SOURCE_FACT", "TECHNICAL_INTERPRETATION", "ORIGINAL_INSIGHT", "UNKNOWN"] },
+          "text": { "type": "object", "additionalProperties": false, "required": ["en", "ja"], "properties": { "en": { "type": "string", "minLength": 1 }, "ja": { "type": "string", "minLength": 1 } } },
+          "anchor_ids": { "type": "array", "items": { "type": "string" } },
+          "basis": { "type": "string" },
+          "unknown_reason": { "enum": ["NOT_STATED_IN_SOURCES", "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "CONFLICTING_SOURCES"] },
+          "terms": { "type": "array", "items": { "type": "string" } }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "SOURCE_FACT" } } }, "then": { "properties": { "anchor_ids": { "minItems": 1 } } } },
+          { "if": { "properties": { "type": { "const": "TECHNICAL_INTERPRETATION" } } }, "then": { "properties": { "anchor_ids": { "minItems": 1 } }, "required": ["basis"] } },
+          { "if": { "properties": { "type": { "const": "ORIGINAL_INSIGHT" } } }, "then": { "required": ["basis"] } },
+          { "if": { "properties": { "type": { "const": "UNKNOWN" } } }, "then": { "required": ["unknown_reason"] } }
+        ]
+      }
+    }
+  }
+}
