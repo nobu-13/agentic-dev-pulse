@@ -2,6 +2,7 @@
 import Icon from "./Icon.astro";
 import { t } from "../lib/i18n";
 import { contextualOf } from "../lib/analysis";
+import { pickLocalized } from "../lib/localize";
 import { httpsUrl, lineRange } from "../lib/view";
 import type { Claim, Evidence, Lang } from "../lib/types";
 
@@ -16,6 +17,7 @@ interface Props {
 }
 const { lang, claim: c, evidence, agentic, marker } = Astro.props;
 const d = t(lang);
+const basisLine = c.basis ? pickLocalized(c.basis, c.basis_i18n?.ja, lang) : null;
 const ctx = contextualOf(c);
 const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evidence => !!e);
 ---
@@ -28,10 +30,15 @@ const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evid
       <p>{c.text[lang]}</p>
     )}
     {agentic && c.scope === "EXISTING_CONTEXT" && <p class="meta" data-scope="EXISTING_CONTEXT">{d.agentic.scope.EXISTING_CONTEXT}</p>}
-    {agentic && c.classification && (
+    {agentic && c.aws_impact_class && (
+      <p class="impact-line" data-aws-impact-class={c.aws_impact_class}><span class={`impact impact-${c.aws_impact_class.toLowerCase()}`}>{d.agentic.awsClass[c.aws_impact_class]}</span> <span class="meta">{d.agentic.awsClassHelp[c.aws_impact_class]}</span></p>
+    )}
+    {agentic && !c.aws_impact_class && c.classification && (
       <p class="impact-line" data-impact={c.classification}><span class={`impact impact-${c.classification.toLowerCase()}`}>{d.agentic.impact[c.classification]}</span> <span class="meta">{d.agentic.impactHelp[c.classification]}</span></p>
     )}
-    {c.basis && <p class="meta">{d.detail.basis}: {c.basis}</p>}
+    {basisLine && basisLine.text !== "" && (
+      <p class="meta" data-basis>{d.detail.basis}: <span lang={basisLine.lang}>{basisLine.text}</span>{basisLine.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+    )}
     {agentic && ctx && (
       <div class="contextual" data-contextual>
         <p data-inference-notice><strong>{d.agentic.ctx.notice}</strong></p>

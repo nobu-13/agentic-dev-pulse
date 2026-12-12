@@ -31,6 +31,8 @@ export interface DivisionView {
   requiredForPackage: boolean;
   sourceIds: string[];
   note: string;
+  /** Optional Japanese note (package.json `note_ja`). */
+  noteJa?: string;
 }
 
 export interface PackageView {
@@ -39,6 +41,8 @@ export interface PackageView {
   product: string;
   repository: string;
   repositoryNote: string;
+  /** Optional Japanese text (package.json `repository_note_ja`). */
+  repositoryNoteJa?: string;
   sourceIds: string[];
   wholeProductCoverage: boolean;
   /** Present only when the package definition lists divisions. */
@@ -117,6 +121,7 @@ export function parsePackage(raw: unknown, sources: Map<string, SourceView[]>): 
           requiredForPackage: d.required_for_package === true,
           sourceIds: strs(d.source_ids),
           note: str(d.note),
+          ...(str(d.note_ja) ? { noteJa: str(d.note_ja) } : {}),
         };
       });
   }
@@ -126,6 +131,7 @@ export function parsePackage(raw: unknown, sources: Map<string, SourceView[]>): 
     product: str(raw.product, id),
     repository: str(raw.repository),
     repositoryNote: str(raw.repository_note),
+    ...(str(raw.repository_note_ja) ? { repositoryNoteJa: str(raw.repository_note_ja) } : {}),
     sourceIds: strs(raw.source_ids),
     wholeProductCoverage: raw.whole_product_coverage === true,
     sources: sources.get(id) ?? [],

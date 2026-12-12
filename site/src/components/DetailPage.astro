@@ -9,6 +9,7 @@ import Chips from "./Chips.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
+import { analysisNoteLines } from "../lib/localize";
 import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
 import { isWhole, keyPoints, leadSentences } from "../lib/extract";
@@ -337,7 +338,9 @@ const crumbs = [
           <summary><h2 id="ai-h" class="card-title"><Icon name="book" size={20} />{a.methodology}</h2><Icon name="chevron" size={18} class="chev" /></summary>
           <h3 class="visually-hidden">{d.detail.aiTitle}</h3>
           <p>{aiText}</p>
-          {labels.analysis.note && <p class="meta">{labels.analysis.note}</p>}
+          {labels.analysis.note && analysisNoteLines(labels.analysis.note, lang).map((l) => (
+            <p class="meta" lang={l.lang} data-analysis-note>{l.text}{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+          ))}
           <p data-state-detail={state}>{d.agentic.stateDetail[state]}</p>
           {ai === true && (
             <>

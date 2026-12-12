@@ -73,7 +73,10 @@ export interface Claim {
   text: Localized;
   evidence_refs: string[];
   basis?: string | null;
+  /** Optional Japanese and English pair for `basis` (schema: basis_i18n). Older records only have the English `basis`. */
+  basis_i18n?: Localized | null;
   classification?: ImpactClass;
+  aws_impact_class?: AwsImpactClass;
   perspectives?: string[];
   contextual?: ContextualImpact;
   /** Optional. EXISTING_CONTEXT marks pre-existing behavior given as context, not a change in this version. */
@@ -92,6 +95,9 @@ export interface QuickSummaryItem {
 }
 
 export type ImpactClass = "DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN";
+/** Phase 1.1 taxonomy (schemas/aws-impact-taxonomy.schema.json). Optional on a claim. */
+export type AwsImpactClass =
+  | "DIRECT_USER_AWS_IMPACT" | "PRODUCT_AWS_DEPENDENCY" | "UPSTREAM_REPO_CI_CD" | "AWS_DEVELOPER_CONTEXT" | "NOT_STATED" | "UNDETERMINED";
 
 export interface ContextualImpact {
   reasoning: Localized;

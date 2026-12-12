@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import Inline from "./Inline.astro";
+import { conditionLine, divisionNoteLine, pickLocalized } from "../lib/localize";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
@@ -47,6 +48,7 @@ const srcTotals = {
   off: pkg.sources.filter((s) => s.enabled === "DISABLED").length,
 };
 const showCoverage = pkg.defined;
+const repoNote = pickLocalized(pkg.repositoryNote, pkg.repositoryNoteJa, lang);
 const notes = divisions.filter((x) => x.note !== "");
 const inScope = divisions.filter((x) => x.verifiedInPhase1);
 const outScope = divisions.filter((x) => !x.verifiedInPhase1);
@@ -174,7 +176,7 @@ const crumbs = [
           {pkg.repositoryNote && (
             <details class="more">
               <summary>{p.sourceLimits}</summary>
-              <p class="meta" data-repository-note>{pkg.repositoryNote}</p>
+              <p class="meta" data-repository-note lang={repoNote.lang}>{repoNote.text}{repoNote.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
             </details>
           )}
           {notes.length > 0 && (
@@ -184,7 +186,7 @@ const crumbs = [
                 {notes.map((x) => (
                   <li class="row-static stack" data-division-note={x.key}>
                     <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
-                    <span class="meta">{x.note}</span>
+                    <span class="meta" lang={divisionNoteLine(x.note, x.noteJa, lang).lang}>{divisionNoteLine(x.note, x.noteJa, lang).text}{divisionNoteLine(x.note, x.noteJa, lang).fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</span>
                   </li>
                 ))}
               </ul>
@@ -240,7 +242,7 @@ const crumbs = [
                     <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
                     <dt>{p.srcCollection}</dt><dd data-collection="unconfirmed">{p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
                     <dt>{p.srcConstraints}</dt>
-                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => <li>{c}</li>)}</ul>}</dd>
+                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}>{l.text}{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>
                 </details>
               </li>
