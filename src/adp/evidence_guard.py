@@ -1,25 +1,34 @@
-"""Evidence protection for docs/evidence (phase-1 is frozen, phase-2 is append-only through a ledger).
+"""Evidence protection for docs/evidence (phase-0 and phase-1 are frozen, phase-2 is append-only through a ledger).
 
-Design: docs/design/phase-2/wp1-1/evidence-design-phase2.md. Plan and deviations: docs/design/phase-2/wp2b/implementation-plan.md.
+Design: docs/design/phase-2/wp1-1/evidence-design-phase2.md, docs/design/phase-2/wp2b-1/design.md (strict mode, freeze, history).
+Plans: docs/design/phase-2/wp2b/implementation-plan.md, docs/design/phase-2/wp2b-1/implementation-plan.md.
 
 Standard library only, no network. `check_evidence(root, manifest, phase1_prefixes, ...)` takes an explicit root so tests can run on a
 temporary tree. It returns a `Result` with `violations` (list of (code, detail), codes are stable) and `warnings` (strings).
-Git is optional: when git or the history is missing, the git based checks are skipped with a warning and every filesystem based check
-still runs (CI uses shallow clones).
 
-Two protections work without git history, because CI checks out a shallow clone:
+Strict mode (WP2b.1). `strict=None` resolves through `strict_required()`: it is on when GITHUB_ACTIONS=true, CI=true or
+ADP_EVIDENCE_STRICT=1, and no variable turns it off. In strict mode every condition that prevents a complete check (git missing or
+disabled, HEAD missing, shallow repository, required base ref missing, no merge base, baseline commit of the extended manifest missing,
+extended manifest missing) is a violation with a STRICT_* or PHASE1_EXT_MISSING code. Outside strict mode the same conditions are warnings
+and `Result.mode` is "LIMITED"; such a result never meets the CI acceptance (`Result.ci_acceptable`). Conditions that are defects rather
+than a missing environment (a failing git command, an invalid ledger anywhere in the history or at the base, an invalid manifest, a file
+system read error) are violations in both modes.
+
+Phase 0/1 freeze (WP2b.1). Every regular file under docs/evidence outside docs/evidence/phase-2/ must be listed in the past-evidence
+manifest or in the phase-1 extended manifest, and git must show no change of a phase-0/1 path against the merge base. The argument
+`phase1_prefixes` is accepted for compatibility and grants nothing any more.
+
+Two protections work without git history:
 * The phase-1 extended manifest (`docs/evidence/phase-2/wp2b/phase1-extended-manifest.json`) lists the blob sha of every tracked phase-0 and
-  phase-1 file that the original past-evidence manifest does not cover. When the file is present, each listed file must exist, be a regular
-  file and match. The extended manifest is itself a ledger entry, and its blob sha is pinned in the tests.
-* `frozen_entries` (path to sha, pinned in the tests) must appear unchanged in the ledger, which replaces the history comparison when no
-  history is available.
-In a shallow clone the guard also adds an explicit warning, so the missing history checks are never silent.
+  phase-1 file that the original past-evidence manifest does not cover. Each listed file must exist, be a regular file and match. The
+  extended manifest is itself a ledger entry, and its blob sha is pinned in the tests.
+* `frozen_entries` (path to sha, pinned in the tests) must appear unchanged in the ledger.
 
 Limits, stated honestly:
 * The 200 character quote limit of the WP1 content rules is a review gate. It is NOT enforced here. `content_problems` only checks
   that a phase-2 file is UTF-8 text without NUL bytes and without well known secret patterns.
-* The guard cannot stop someone who edits the guard, its tests and the pinned constants in one change. That shows up as a diff in
-  pinned files and in the ledger history, and human review of that diff is the final control.
+* The guard cannot stop someone who edits the guard, its tests and the pinned constants in one change, and it cannot see history that
+  was rewritten before it ran. Those are repository rules (docs/design/phase-2/wp2b-1/governance.md).
 """
 from __future__ import annotations
 
@@ -47,6 +56,11 @@ ALLOWED_EXT = (".json", ".md", ".txt", ".csv")
 MAX_FILE_BYTES = 1024 * 1024
 MAX_PATH_LEN = 200
 GIT_TIMEOUT = 60
+STRICT_ENV = "ADP_EVIDENCE_STRICT"
+# CPython bytecode cache. The Phase 1 audit test already ignores "__pycache__" under docs/evidence: running
+# scripts/approved_content_register.py loads docs/evidence/phase-1/integrated-content-improvement/revise_candidates.py.txt and writes one.
+# `__pycache__/` is git-ignored. Such a file is skipped by the freeze only while it is untracked; a tracked one is UNEXPECTED_FILE.
+BYTECODE_RE = re.compile(r"(?:.+/)?__pycache__/[A-Za-z0-9_.-]+\.cpython-[0-9]+(?:\.opt-[12])?\.pyc")
 SECRET_PATTERNS = (
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"\b(?:ghp|gho)_[A-Za-z0-9]{20,}"),
@@ -57,27 +71,66 @@ SECRET_PATTERNS = (
 )
 
 
+def strict_required(env=None):
+    """True when the check must be complete: GitHub Actions, any CI that sets CI=true, or ADP_EVIDENCE_STRICT=1. Nothing switches it off."""
+    env = os.environ if env is None else env
+    return (env.get("GITHUB_ACTIONS", "").lower() == "true" or env.get("CI", "").lower() in ("true", "1")
+            or env.get(STRICT_ENV, "") == "1")
+
+
 @dataclass
 class Result:
     violations: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
+    strict: bool = False
+    limited: list = field(default_factory=list)  # codes of the checks that could not run (non-strict mode only)
 
     @property
     def codes(self):
         return {c for c, _ in self.violations}
 
+    @property
+    def mode(self):
+        """FULL when every check ran, LIMITED when at least one was skipped for a missing environment (non-strict mode only)."""
+        return "LIMITED" if self.limited else "FULL"
+
+    @property
+    def ci_acceptable(self):
+        return self.strict and self.mode == "FULL" and not self.violations
+
     def add(self, code, detail=""):
         if (code, detail) not in self.violations:
             self.violations.append((code, detail))
 
+    def incomplete(self, code, warning, detail=""):
+        """A check could not run. Strict mode: violation `code`. Otherwise: the warning text and a LIMITED result."""
+        if self.strict:
+            self.add(code, detail or warning)
+        else:
+            if warning not in self.warnings:
+                self.warnings.append(warning)
+            if code not in self.limited:
+                self.limited.append(code)
+
 
 # ---------------------------------------------------------------- git helpers
 
-def _git(root, *args):
+def _env():
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
     env["GIT_OPTIONAL_LOCKS"] = "0"
+    return env
+
+
+def _git(root, *args):
     try:
-        return subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, timeout=GIT_TIMEOUT, env=env)
+        return subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, timeout=GIT_TIMEOUT, env=_env())
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _git_input(root, data, *args):
+    try:
+        return subprocess.run(["git", "-C", str(root)] + list(args), input=data, capture_output=True, timeout=GIT_TIMEOUT, env=_env())
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -97,6 +150,34 @@ def _git_usable(root):
 def _blob_at(root, rev, path):
     p = _git(root, "cat-file", "blob", "%s:%s" % (rev, path))
     return p.stdout if _git_ok(p) else None
+
+
+def _ledger_blob_ids(root, commits):
+    """Map each commit to the blob id of the ledger in that commit (None when absent). Returns None when git fails."""
+    if not commits:
+        return {}
+    data = "".join("%s:%s\n" % (c, LEDGER_PATH) for c in commits).encode()
+    p = _git_input(root, data, "cat-file", "--batch-check=%(objectname) %(objecttype)")
+    if not _git_ok(p):
+        return None
+    lines = p.stdout.decode("utf-8", "replace").splitlines()
+    if len(lines) != len(commits):
+        return None
+    out = {}
+    for c, line in zip(commits, lines):
+        parts = line.split()
+        out[c] = parts[0] if len(parts) == 2 and parts[1] == "blob" and SHA_RE.fullmatch(parts[0]) else None
+    return out
+
+
+def _read(full, rel, res):
+    """Bytes of a file, or None with FS_READ_ERROR. A read error is never a pass."""
+    try:
+        with open(full, "rb") as f:
+            return f.read()
+    except OSError as e:
+        res.add("FS_READ_ERROR", "%s: %s" % (rel, e.__class__.__name__))
+        return None
 
 
 # ---------------------------------------------------------------- pure rules
@@ -165,6 +246,11 @@ def parse_ledger(raw):
     return (None if problems else data["entries"]), problems
 
 
+def _frozen_path_ok(p):
+    parts = p.split("/") if isinstance(p, str) else []
+    return bool(parts) and p.startswith(FROZEN_ROOTS) and "\\" not in p and "\0" not in p and not any(c in ("", ".", "..") for c in parts)
+
+
 def parse_extended_manifest(raw):
     """Return (files dict or None, problems list) for the phase-1 extended manifest."""
     try:
@@ -175,8 +261,7 @@ def parse_extended_manifest(raw):
         return None, ["schema must be %s and files an object" % EXTENDED_SCHEMA]
     problems = []
     for p, sha in data["files"].items():
-        parts = p.split("/") if isinstance(p, str) else []
-        if (not parts or not p.startswith(FROZEN_ROOTS) or "\\" in p or any(c in ("", ".", "..") for c in parts)):
+        if not _frozen_path_ok(p):
             problems.append("bad path %r" % (p,))
         elif not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
             problems.append("bad sha for %r" % (p,))
@@ -185,12 +270,26 @@ def parse_extended_manifest(raw):
     return (None if problems else data["files"]), problems
 
 
+def manifest_problems(manifest):
+    """Problems of the past-evidence manifest passed by the caller (path to blob sha). An empty manifest protects nothing."""
+    if not isinstance(manifest, dict) or not manifest:
+        return ["manifest must be a non-empty object"]
+    problems = []
+    for p, sha in manifest.items():
+        if not _frozen_path_ok(p):
+            problems.append("bad path %r" % (p,))
+        elif not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+            problems.append("bad sha for %r" % (p,))
+    return problems
+
+
 def porcelain_violations(entries, manifest_paths, ledger_path=LEDGER_PATH):
     """entries: list of (xy, path, orig_path_or_None) from `git status --porcelain -z`. Returns [(code, detail)]."""
     out = []
     for xy, path, orig in entries:
         for p in (path, orig):
-            if p is not None and p in manifest_paths:
+            # WP2b.1 freeze: any status line for docs/evidence outside phase-2 (tracked or not) is a violation
+            if p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):
                 out.append(("PORCELAIN_PHASE1", "%s %s" % (xy, p)))
         for p in (path, orig):
             if p is None or not p.startswith(PHASE2_ROOT):
@@ -230,127 +329,230 @@ def git_porcelain_violations(root, manifest_paths):
 
 # ---------------------------------------------------------------- filesystem walk
 
-def _walk(root):
-    """Yield (rel, lstat_result) for every entry under docs/evidence without following links."""
+def _walk(root, res):
+    """Return [(rel, lstat_result)] for every entry under docs/evidence without following links. Unreadable entries are FS_READ_ERROR."""
+    out = []
     base = os.path.join(str(root), *EVIDENCE_DIR.split("/"))
     try:
         st = os.lstat(base)
-    except OSError:
-        return
+    except FileNotFoundError:
+        return out  # every manifest entry then reports PHASE1_MISSING
+    except OSError as e:
+        res.add("FS_READ_ERROR", "%s: %s" % (EVIDENCE_DIR, e.__class__.__name__))
+        return out
     if not stat.S_ISDIR(st.st_mode):
-        yield EVIDENCE_DIR, st
-        return
-    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        out.append((EVIDENCE_DIR, st))
+        return out
+
+    def onerror(e):
+        rel = os.path.relpath(getattr(e, "filename", None) or base, str(root)).replace(os.sep, "/")
+        res.add("FS_READ_ERROR", "%s: %s" % (rel, e.__class__.__name__))
+
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False, onerror=onerror):
         for name in sorted(dirnames) + sorted(filenames):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, str(root)).replace(os.sep, "/")
             try:
-                yield rel, os.lstat(full)
-            except OSError:
-                continue
+                out.append((rel, os.lstat(full)))
+            except OSError as e:
+                res.add("FS_READ_ERROR", "%s: %s" % (rel, e.__class__.__name__))
+    return out
 
 
-def _compare(old, new, label, res):
+def _compare(old, new, label, res, removed_code="LEDGER_ENTRY_REMOVED"):
     for p, sha in old.items():
         if p not in new:
-            res.add("LEDGER_ENTRY_REMOVED", "%s (%s)" % (p, label))
+            res.add(removed_code, "%s (%s)" % (p, label))
         elif new[p] != sha:
             res.add("LEDGER_ENTRY_CHANGED", "%s (%s)" % (p, label))
 
 
-def _history_checks(root, ledger_state, entries, base_refs, res):
+def _history_checks(root, ledger_state, entries, base_refs, ext_baseline, res):
+    """Ledger rules that need git: HEAD, merge base and base tip comparisons, the whole commit graph, the phase-0/1 diff.
+
+    Guaranteed here: no ledger entry is removed or changed on any parent to child edge of the graph reachable from HEAD and the base
+    tip, every ledger version in that graph parses, the working ledger keeps every entry of HEAD, of the merge base and of the base tip,
+    and no phase-0/1 path differs from the merge base. Not guaranteed here (repository rules): history that was rewritten or force pushed
+    before the check ran, and a base ref that is itself untrustworthy (in a local clone origin/main can point anywhere).
+    """
     head = _git(root, "rev-parse", "--verify", "-q", "HEAD^{commit}")
     if not _git_ok(head):
-        res.warnings.append("git HEAD not available: ledger history check skipped")
+        res.incomplete("STRICT_HEAD_UNAVAILABLE", "git HEAD not available: ledger history check skipped")
         return
+    head_sha = head.stdout.decode().strip()
     shallow = _git(root, "rev-parse", "--is-shallow-repository")
-    if _git_ok(shallow) and shallow.stdout.strip() == b"true":
-        res.warnings.append("shallow repository: ledger history rules (removed or changed entries, history rewrite) are not enforced; "
-                            "the pinned frozen entries and the phase-1 extended manifest still are. Fetch full history (fetch-depth: 0) to enforce them")
+    if not _git_ok(shallow):
+        res.add("GIT_COMMAND_FAILED", "rev-parse --is-shallow-repository")
+    elif shallow.stdout.strip() == b"true":
+        res.incomplete("STRICT_SHALLOW_REPOSITORY",
+                       "shallow repository: ledger history rules (removed or changed entries, history rewrite) are not enforced; "
+                       "the pinned frozen entries and the phase-1 extended manifest still are. Fetch full history (fetch-depth: 0) to enforce them")
     work = entries if entries is not None else {}
-    head_raw = _blob_at(root, "HEAD", LEDGER_PATH)
-    if head_raw is not None and ledger_state != "ok":
-        res.add("LEDGER_MISSING", "HEAD has %s but the working tree does not" % LEDGER_PATH)
-    if head_raw is not None:
-        old, probs = parse_ledger(head_raw)
-        if old is None:
-            res.warnings.append("ledger at HEAD is not parseable: %s" % "; ".join(probs))
-        else:
-            _compare(old, work, "HEAD", res)
-    base = None
-    for ref in base_refs:
-        if _git_ok(_git(root, "rev-parse", "--verify", "-q", ref + "^{commit}")):
-            mb = _git(root, "merge-base", "HEAD", ref)
-            base = mb.stdout.decode().strip() if _git_ok(mb) and mb.stdout.strip() else ref
-            break
-    if base is None:
-        res.warnings.append("base ref not available")
-    else:
-        raw = _blob_at(root, base, LEDGER_PATH)
-        if raw is not None:
-            old, probs = parse_ledger(raw)
-            if old is None:
-                res.warnings.append("ledger at base ref is not parseable: %s" % "; ".join(probs))
+    cache = {}
+
+    def load(blob_id, label):
+        if blob_id not in cache:
+            p = _git(root, "cat-file", "blob", blob_id)
+            if not _git_ok(p):
+                res.add("GIT_COMMAND_FAILED", "cat-file %s" % label)
+                cache[blob_id] = None
             else:
-                _compare(old, work, "base ref", res)
-    revs = _git(root, "rev-list", "--first-parent", "--reverse", "HEAD", "--", LEDGER_PATH)
+                cur, probs = parse_ledger(p.stdout)
+                if cur is None:
+                    res.add("LEDGER_HISTORY_INVALID", "%s: %s" % (label, "; ".join(probs)))
+                cache[blob_id] = cur
+        return cache[blob_id]
+
+    # (1) HEAD
+    ids = _ledger_blob_ids(root, [head_sha])
+    if ids is None:
+        res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+        return
+    if ids[head_sha] is not None:
+        if ledger_state != "ok":
+            res.add("LEDGER_MISSING", "HEAD has %s but the working tree does not" % LEDGER_PATH)
+        old = load(ids[head_sha], "HEAD")
+        if old is not None:
+            _compare(old, work, "HEAD", res)
+
+    # (2) base ref: the merge base and, directly, the base tip. Strict mode trusts only the first ref (the remote tracking ref).
+    refs = tuple(base_refs)[:1] if res.strict else tuple(base_refs)
+    base_tip = base_name = None
+    for ref in refs:
+        p = _git(root, "rev-parse", "--verify", "-q", ref + "^{commit}")
+        if _git_ok(p) and p.stdout.strip():
+            base_tip, base_name = p.stdout.decode().strip(), ref
+            break
+    if base_tip is None:
+        res.incomplete("STRICT_BASE_REF_MISSING", "base ref not available", "none of %s resolves to a commit" % (list(refs),))
+    else:
+        merge_base = None
+        mb = _git(root, "merge-base", "HEAD", base_tip)
+        if _git_ok(mb) and mb.stdout.strip():
+            merge_base = mb.stdout.decode().strip()
+        elif mb is not None and mb.returncode == 1:
+            res.incomplete("STRICT_HISTORY_INCOMPLETE", "no merge base between HEAD and %s" % base_name)
+        else:
+            res.add("GIT_COMMAND_FAILED", "merge-base")
+        want = [c for c in (merge_base, base_tip) if c]
+        bids = _ledger_blob_ids(root, want)
+        if bids is None:
+            res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+        else:
+            if merge_base and bids[merge_base] is not None:
+                old = load(bids[merge_base], "base ref")
+                if old is not None:
+                    _compare(old, work, "base ref", res)
+            if bids[base_tip] is not None:
+                old = load(bids[base_tip], "base tip %s" % base_name)
+                if old is not None:
+                    # an entry of the base tip that the working ledger lacks: lost in a merge, or the branch must take the base first
+                    _compare(old, work, "base tip %s" % base_name, res, removed_code="LEDGER_BASE_ENTRY_MISSING")
+        if merge_base:
+            d = _git(root, "diff", "--name-status", "--no-renames", merge_base, "--", *[r.rstrip("/") for r in FROZEN_ROOTS])
+            if not _git_ok(d):
+                res.add("GIT_COMMAND_FAILED", "diff")
+            else:
+                for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
+                    res.add("FROZEN_CHANGED_VS_BASE", line)
+
+    # (3) the baseline commit of the extended manifest must be in this clone (the coverage cross-check needs it)
+    if ext_baseline is not None:
+        ok = isinstance(ext_baseline, str) and SHA_RE.fullmatch(ext_baseline) and \
+            _git_ok(_git(root, "cat-file", "-e", ext_baseline + "^{commit}"))
+        if not ok:
+            res.incomplete("STRICT_HISTORY_INCOMPLETE", "baseline commit of the phase-1 extended manifest is not in this clone",
+                           "extended manifest baseline %r is not available" % (ext_baseline,))
+
+    # (4) the whole commit graph reachable from HEAD and the base tip: every parent to child edge, every ledger version
+    revs = _git(root, "rev-list", "--parents", "HEAD", *([base_tip] if base_tip else []))
     if not _git_ok(revs):
         res.add("GIT_COMMAND_FAILED", "rev-list")
         return
-    prev, existed = None, False
-    for rev in revs.stdout.decode().split():
-        raw = _blob_at(root, rev, LEDGER_PATH)
-        if raw is None:
-            if existed:
-                res.add("LEDGER_REMOVED_IN_HISTORY", rev[:12])
-            continue
-        cur, probs = parse_ledger(raw)
-        if cur is None:
-            res.warnings.append("ledger at %s is not parseable" % rev[:12])
-            continue
-        if prev is not None:
-            _compare(prev, cur, "history " + rev[:12], res)
-        prev, existed = cur, True
+    graph = [line.split() for line in revs.stdout.decode().splitlines() if line.strip()]
+    commits = sorted({c for g in graph for c in g})
+    gids = _ledger_blob_ids(root, commits)
+    if gids is None:
+        res.add("GIT_COMMAND_FAILED", "cat-file --batch-check")
+        return
+    first_owner = {}
+    for c in commits:
+        if gids[c] and gids[c] not in first_owner:
+            first_owner[gids[c]] = c
+    for blob_id, owner in sorted(first_owner.items()):
+        load(blob_id, "history " + owner[:12])
+    for g in graph:
+        child, parents = g[0], g[1:]
+        cid = gids.get(child)
+        for par in parents:
+            pid = gids.get(par)
+            if pid is None or pid == cid:
+                continue
+            if cid is None:
+                res.add("LEDGER_REMOVED_IN_HISTORY", child[:12])
+                continue
+            old, new = load(pid, "history " + par[:12]), load(cid, "history " + child[:12])
+            if old is not None and new is not None:
+                _compare(old, new, "history " + child[:12], res)
 
 
 # ---------------------------------------------------------------- main entry
 
-def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "main"), use_git=True, frozen_entries=None):
-    """Check docs/evidence under `root`. manifest maps phase-1 path to git blob sha.
+def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "main"), use_git=True, frozen_entries=None, strict=None):
+    """Check docs/evidence under `root`. manifest maps phase-0/1 path to git blob sha.
 
     frozen_entries (optional, path to sha): ledger entries that must be present and unchanged. Callers pin them in code, so the check
-    needs no git history.
+    needs no git history. strict: None means `strict_required()`. phase1_prefixes: accepted for compatibility, grants nothing (WP2b.1).
     """
-    res = Result()
-    prefixes = tuple(phase1_prefixes)
-    walked = list(_walk(root))
+    res = Result(strict=strict_required() if strict is None else bool(strict))
+    tuple(phase1_prefixes)
+    for pr in manifest_problems(manifest):
+        res.add("MANIFEST_INVALID", pr)
+    manifest = {p: s for p, s in manifest.items() if isinstance(p, str)} if isinstance(manifest, dict) else {}
+    walked = _walk(root, res)
     manifest_paths = set(manifest)
-    extended = {}
+    extended, ext_baseline = {}, None
     ext_file = os.path.join(str(root), *EXTENDED_MANIFEST_PATH.split("/"))
-    if os.path.lexists(ext_file):
-        if not stat.S_ISREG(os.lstat(ext_file).st_mode):
+    try:
+        est = os.lstat(ext_file)
+    except FileNotFoundError:
+        est = None
+        if res.strict:
+            res.add("PHASE1_EXT_MISSING", EXTENDED_MANIFEST_PATH)
+    except OSError as e:
+        est = None
+        res.add("FS_READ_ERROR", "%s: %s" % (EXTENDED_MANIFEST_PATH, e.__class__.__name__))
+    if est is not None:
+        if not stat.S_ISREG(est.st_mode):
             res.add("PHASE1_EXT_INVALID", "%s is not a regular file" % EXTENDED_MANIFEST_PATH)
         else:
-            with open(ext_file, "rb") as f:
-                ext, probs = parse_extended_manifest(f.read())
-            for pr in probs:
-                res.add("PHASE1_EXT_INVALID", pr)
-            extended = ext or {}
+            raw = _read(ext_file, EXTENDED_MANIFEST_PATH, res)
+            if raw is not None:
+                ext, probs = parse_extended_manifest(raw)
+                for pr in probs:
+                    res.add("PHASE1_EXT_INVALID", pr)
+                extended = ext or {}
+                if ext is not None:
+                    # an absent or empty baseline must not skip the check: "" is checked and fails like any other bad value
+                    ext_baseline = json.loads(raw.decode("utf-8")).get("baseline_commit") or ""
     for path, blob in extended.items():
         if path in manifest:
             continue
         full = os.path.join(str(root), *path.split("/"))
         try:
             ok = stat.S_ISREG(os.lstat(full).st_mode)
-        except OSError:
+        except FileNotFoundError:
             res.add("PHASE1_MISSING", path)
+            continue
+        except OSError as e:
+            res.add("FS_READ_ERROR", "%s: %s" % (path, e.__class__.__name__))
             continue
         if not ok:
             res.add("PHASE1_MISSING", "%s is not a regular file" % path)
             continue
-        with open(full, "rb") as f:
-            if git_blob_sha(f.read()) != blob:
-                res.add("PHASE1_MODIFIED", path)
+        raw = _read(full, path, res)
+        if raw is not None and git_blob_sha(raw) != blob:
+            res.add("PHASE1_MODIFIED", path)
     manifest_paths |= set(extended)
 
     # (a) symlinks, special files, mode bits; (c) collisions
@@ -365,22 +567,26 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
         if len(names) > 1:
             res.add("CASE_COLLISION", " | ".join(sorted(names)))
 
-    # (b) phase-1 manifest
+    # (b) phase-0/1 manifest
     for path, blob in manifest.items():
+        full = os.path.join(str(root), *path.split("/"))
         try:
-            st = os.lstat(os.path.join(str(root), *path.split("/")))
-        except OSError:
+            st = os.lstat(full)
+        except FileNotFoundError:
             res.add("PHASE1_MISSING", path)
+            continue
+        except OSError as e:
+            res.add("FS_READ_ERROR", "%s: %s" % (path, e.__class__.__name__))
             continue
         if not stat.S_ISREG(st.st_mode):
             res.add("PHASE1_MISSING", "%s is not a regular file" % path)
             continue
-        with open(os.path.join(str(root), *path.split("/")), "rb") as f:
-            if git_blob_sha(f.read()) != blob:
-                res.add("PHASE1_MODIFIED", path)
+        raw = _read(full, path, res)
+        if raw is not None and git_blob_sha(raw) != blob:
+            res.add("PHASE1_MODIFIED", path)
 
-    # (c) unexpected files and (d) phase-2 path rules
-    phase2_files = []
+    # (c) unexpected files and (d) phase-2 path rules. Outside phase-2 only manifest files may exist (WP2b.1 freeze).
+    phase2_files, bytecode = [], []
     for rel, st in walked:
         if not stat.S_ISREG(st.st_mode):
             continue
@@ -392,23 +598,30 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
                 res.add(code, rel)
             if st.st_size > MAX_FILE_BYTES:
                 res.add("TOO_LARGE", rel)
-        elif not rel.startswith(prefixes):
+        elif BYTECODE_RE.fullmatch(rel):
+            bytecode.append(rel)  # decided below: allowed only while untracked
+        else:
             res.add("UNEXPECTED_FILE", rel)
 
     # (e) ledger
     ledger_file = os.path.join(str(root), *LEDGER_PATH.split("/"))
     try:
-        lst = os.lstat(ledger_file)
-        ledger_regular = stat.S_ISREG(lst.st_mode)
-    except OSError:
+        ledger_regular = stat.S_ISREG(os.lstat(ledger_file).st_mode)
+    except FileNotFoundError:
         ledger_regular = False
+    except OSError as e:
+        ledger_regular = False
+        res.add("FS_READ_ERROR", "%s: %s" % (LEDGER_PATH, e.__class__.__name__))
     entries, ledger_state = None, "missing"
     if ledger_regular:
-        with open(ledger_file, "rb") as f:
-            entries, probs = parse_ledger(f.read())
-        ledger_state = "ok" if entries is not None else "invalid"
-        for pr in probs:
-            res.add("LEDGER_INVALID", pr)
+        raw = _read(ledger_file, LEDGER_PATH, res)
+        if raw is None:
+            ledger_state = "invalid"
+        else:
+            entries, probs = parse_ledger(raw)
+            ledger_state = "ok" if entries is not None else "invalid"
+            for pr in probs:
+                res.add("LEDGER_INVALID", pr)
     others = [(r, s) for r, s in phase2_files if r != LEDGER_PATH]
     if not ledger_regular and (others or any(r == LEDGER_PATH for r, _ in walked)):
         res.add("LEDGER_MISSING", LEDGER_PATH)
@@ -429,9 +642,8 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
             if rel not in entries:
                 res.add("UNLISTED_PHASE2_FILE", rel)
                 continue
-            with open(os.path.join(str(root), *rel.split("/")), "rb") as f:
-                raw = f.read()
-            if git_blob_sha(raw) != entries[rel]:
+            raw = _read(os.path.join(str(root), *rel.split("/")), rel, res)
+            if raw is not None and git_blob_sha(raw) != entries[rel]:
                 res.add("PHASE2_MODIFIED", rel)
         for p in entries:
             if p == LEDGER_PATH or p in by_path:
@@ -447,31 +659,38 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
     for rel, st in others:
         if st.st_size > MAX_FILE_BYTES:
             continue
-        with open(os.path.join(str(root), *rel.split("/")), "rb") as f:
-            for prob in content_problems(rel, f.read()):
+        raw = _read(os.path.join(str(root), *rel.split("/")), rel, res)
+        if raw is not None:
+            for prob in content_problems(rel, raw):
                 res.add("CONTENT_SCAN", prob)
 
     # git based checks
     if not use_git:
+        res.incomplete("STRICT_GIT_DISABLED", "git based checks disabled by the caller (use_git=False)")
         return res
     if not _git_usable(root):
-        res.warnings.append("git repository not available at root: git based checks skipped")
+        res.incomplete("STRICT_GIT_UNAVAILABLE", "git repository not available at root: git based checks skipped")
         return res
     ls = _git(root, "ls-files", "-s", "-z", "--", EVIDENCE_DIR)
     if not _git_ok(ls):
         res.add("GIT_COMMAND_FAILED", "ls-files")
     else:
+        tracked = set()
         for rec in ls.stdout.decode("utf-8", "surrogateescape").split("\0"):
             if not rec:
                 continue
             meta, _, path = rec.partition("\t")
+            tracked.add(path)
             if meta.split(" ")[0] != "100644":
                 res.add("MODE_CHANGED", "%s index mode %s" % (path, meta.split(" ")[0]))
+        for rel in bytecode:
+            if rel in tracked:
+                res.add("UNEXPECTED_FILE", rel + " (tracked bytecode)")
     pv = git_porcelain_violations(root, manifest_paths)
     if pv is None:
         res.add("GIT_COMMAND_FAILED", "status")
     else:
         for code, detail in pv:
             res.add(code, detail)
-    _history_checks(root, ledger_state, entries if ledger_state == "ok" else None, base_refs, res)
+    _history_checks(root, ledger_state, entries if ledger_state == "ok" else None, base_refs, ext_baseline, res)
     return res

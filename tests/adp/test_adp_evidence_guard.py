@@ -45,6 +45,9 @@ PINNED_FROZEN_LEDGER = {
     "docs/evidence/phase-2/wp2b/verification-summary-r2.md": "72dcb97bea6955afdacaae96a3bdd36014fa4dfd",
     "docs/evidence/phase-2/wp2b/verification-summary.json": "3a40820b7139694a5181ba25c4d2d0dfabedc6af",
     "docs/evidence/phase-2/wp2b/verification-summary.md": "f19f123147592dd8c1776dca20b887746d31f632",
+    # WP2b.1 (appended)
+    "docs/evidence/phase-2/wp2b-1/verification-summary.json": "a063c89715563590dfa1f0b21b9d17a3305d47bf",
+    "docs/evidence/phase-2/wp2b-1/verification-summary.md": "8c32130c4cfe42072fb0cc43e38eaa7bd07d777b",
 }
 PINNED_PREFIXES = (
     "docs/evidence/phase-1/technical-evidence-audit",
@@ -110,6 +113,9 @@ def manifest_of(repo):
 
 
 def check(repo, manifest=None, **kw):
+    # WP2b.1: these unit tests describe the non-strict behaviour, so they pin strict=False; CI turns strict mode on through the environment.
+    # Strict mode has its own tests in test_adp_evidence_guard_strict.py.
+    kw.setdefault("strict", False)
     return G.check_evidence(repo, manifest if manifest is not None else manifest_of(repo), PHASE1_PREFIXES, **kw)
 
 
@@ -442,12 +448,16 @@ def test_bypass_skip_worktree_and_assume_unchanged(tmp_path):
     assert {"PHASE2_MODIFIED", "PHASE1_MODIFIED"} <= c
 
 
-def test_bypass_phase1_allowed_prefixes_stay_allowed(tmp_path):
+def test_bypass_phase1_allowed_prefixes_no_longer_allow_additions(tmp_path):
+    """WP2b.1 section 4 reverses the WP2b expectation (no violation): the twelve legacy prefixes no longer allow new files."""
     repo = make(tmp_path)
+    added = []
     for i, prefix in enumerate(PHASE1_PREFIXES):
         rel = prefix + "new%d.json" % i if prefix.endswith("/") else prefix + "-extra/new%d.json" % i
         put(repo, rel, "{}")
-    assert check(repo).violations == []
+        added.append(rel)
+    res = check(repo)
+    assert sorted(d for c, d in res.violations if c == "UNEXPECTED_FILE") == sorted(added)
 
 
 def test_bypass_empty_ledger_and_no_phase2_files(tmp_path):
@@ -504,7 +514,9 @@ def test_bypass_porcelain_pure_rules():
         assert pv([(xy, LEDGER, None)], set()) == [], xy
     assert pv([(" D", LEDGER, None)], set())[0][0] == "PORCELAIN_PHASE2"
     assert pv([("R ", ph2, "docs/evidence/phase-2/wp2b/old.json")], set())[0][0] == "PORCELAIN_PHASE2"
-    assert pv([(" M", "docs/evidence/phase-1/final-refinement/q.json", None)], set()) == []  # legacy tolerance, policed elsewhere
+    # WP2b.1 reverses the WP2b expectation (legacy tolerance, []): any status line outside phase-2 is a violation
+    assert pv([(" M", "docs/evidence/phase-1/final-refinement/q.json", None)], set()) == [
+        ("PORCELAIN_PHASE1", " M docs/evidence/phase-1/final-refinement/q.json")]
     assert G.parse_porcelain_z(b"R  new.json\0old.json\0?? x\0 M y\0") == [("R ", "new.json", "old.json"), ("??", "x", None), (" M", "y", None)]
 
 
@@ -561,7 +573,9 @@ def test_positive_merge_shaped_history(tmp_path):
 # ------------------------------------------------------------------ review v1 fixes: shallow clones, extended manifest, git failures
 
 def add_ext_manifest(repo, listed, **over):
-    data = {"schema": G.EXTENDED_SCHEMA, "baseline_commit": "x" * 40, "file_count": len(listed), "files": listed}
+    # WP2b.1: the guard checks that the baseline commit exists, so the fixture names a real commit of the synthetic repo
+    head = git(repo, "rev-parse", "HEAD").stdout.strip()
+    data = {"schema": G.EXTENDED_SCHEMA, "baseline_commit": head, "file_count": len(listed), "files": listed}
     data.update(over)
     rel = G.EXTENDED_MANIFEST_PATH
     put(repo, rel, json.dumps(data, indent=1, sort_keys=True) + "\n")
@@ -665,12 +679,12 @@ def test_shallow_clone_warns_and_frozen_pin_still_protects(tmp_path):
     write_ledger(repo, {E: blob(repo, E)})
     commit_all(repo, "rewrite")
     clone = _shallow_clone(repo, tmp_path / "clone")
-    plain = G.check_evidence(clone, manifest, PHASE1_PREFIXES)
+    plain = G.check_evidence(clone, manifest, PHASE1_PREFIXES, strict=False)
     assert plain.violations == []  # history-free rules alone cannot see this, hence the warning
     assert any(w.startswith("shallow repository") for w in plain.warnings), plain.warnings
-    pinned = G.check_evidence(clone, manifest, PHASE1_PREFIXES, frozen_entries=frozen)
+    pinned = G.check_evidence(clone, manifest, PHASE1_PREFIXES, frozen_entries=frozen, strict=False)
     assert {"LEDGER_ENTRY_CHANGED", "LEDGER_ENTRY_REMOVED"} <= pinned.codes
-    full = G.check_evidence(repo, manifest, PHASE1_PREFIXES)
+    full = G.check_evidence(repo, manifest, PHASE1_PREFIXES, strict=False)
     assert not any(w.startswith("shallow repository") for w in full.warnings)
     assert {"LEDGER_ENTRY_CHANGED", "LEDGER_ENTRY_REMOVED"} <= full.codes  # a full clone sees it from the history chain too
 
@@ -824,6 +838,7 @@ def test_meta_extended_manifest_and_frozen_ledger_entries_are_pinned():
 def test_meta_extended_manifest_matches_git_history_when_available():
     """Complete coverage: original manifest plus extended manifest equal every phase-0/1 file at the baseline commit."""
     if git(ROOT, "cat-file", "-e", PINNED_EXT_BASELINE_COMMIT + "^{commit}", check=False).returncode != 0:
+        assert not G.strict_required(), "strict mode (CI): the baseline commit %s must be in the clone" % PINNED_EXT_BASELINE_COMMIT
         warnings.warn("git history for %s is not available: the extended manifest coverage cross-check did not run" % PINNED_EXT_BASELINE_COMMIT[:7])
         return
     out = git(ROOT, "ls-tree", "-r", "-z", PINNED_EXT_BASELINE_COMMIT, "--", "docs/evidence/phase-0", "docs/evidence/phase-1").stdout
@@ -841,10 +856,12 @@ def test_meta_no_phase0_or_phase1_file_changed_against_origin_main():
     """When history is available, no phase-0/1 file may be modified, deleted or renamed against the merge-base. A missing base is a
     warning (visible in the pytest summary), never a silent pass. The extended manifest protects the same files without history."""
     if git(ROOT, "rev-parse", "--verify", "-q", "origin/main^{commit}", check=False).returncode != 0:
+        assert not G.strict_required(), "strict mode (CI): origin/main must be available"
         warnings.warn("origin/main is not available: the phase-0/1 diff against the base was not checked")
         return
     mb = git(ROOT, "merge-base", "HEAD", "origin/main", check=False)
     if mb.returncode != 0:
+        assert not G.strict_required(), "strict mode (CI): HEAD and origin/main must have a merge base"
         warnings.warn("no merge-base with origin/main: the phase-0/1 diff against the base was not checked")
         return
     base = mb.stdout.strip()
