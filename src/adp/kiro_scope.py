@@ -5,6 +5,11 @@ Two measures are kept apart: completeness of the approved scope, and coverage of
 enables a source, never changes the Quality Gate (src/adp/gate.py is not edited, LOCKED_BLOCK is unchanged) and never
 turns a partial package into COMPLETE. `run_gate_scoped` runs the unchanged gate first and may only mark two package level
 completeness findings as WAIVED, under all the conditions below. Any doubt leaves the gate result as it is (fail closed).
+
+Approval provenance (known limit): `declaration_digest` and `approve()` detect edits after approval. They do not authenticate
+the approver, because `approved_by` is a free string and the digest is computed from the declaration itself. A declaration
+must therefore be loaded only from a reviewed committed path (the approval workflow is an open human decision). Do not accept
+a declaration from a request, a plan or any caller controlled input.
 """
 import os
 import re
@@ -63,6 +68,15 @@ def approve(decl, approved_by, approved_at):
     return out
 
 
+def _report_shape_ok(report):
+    if not isinstance(report, dict) or not isinstance(report.get("divisions"), dict) or not isinstance(report.get("base_package_state"), str):
+        return False
+    if not isinstance(report.get("package_wide_sources", {}), dict):
+        return False
+    return all(isinstance(d, dict) and isinstance(d.get("sources"), dict) and isinstance(d.get("collection_state"), str)
+               and all(isinstance(v, dict) and "status" in v for v in d["sources"].values()) for d in report["divisions"].values())
+
+
 def validate_declaration(decl, report, reg=None, now=None, permit=None):
     """Returns [(code, detail)] (empty means valid). `report` is the adp-division-report/v1 of the same package."""
     if not isinstance(decl, dict):
@@ -70,6 +84,8 @@ def validate_declaration(decl, report, reg=None, now=None, permit=None):
     errs = [("DECLARATION_SCHEMA", e) for e in schema.validate(decl, DECLARATION_SCHEMA_FILE)]
     if errs or report is None:
         return errs or [("REPORT_MISSING", "no division report")]
+    if not _report_shape_ok(report):
+        return [("REPORT_SHAPE", "division report is malformed")]
     permit = permit or (lambda sid, stage: PG.permit(sid, stage, reg, now))
     divs = report["divisions"]
     universe = set(KD.ITEMS) | set(divs)
@@ -152,6 +168,8 @@ def validate_declaration(decl, report, reg=None, now=None, permit=None):
 def evaluate_scope(decl, report, reg=None, now=None, permit=None):
     """Scope state and the separate scope completeness and product coverage measures."""
     errs = [] if decl is None else validate_declaration(decl, report, reg, now, permit)
+    if not _report_shape_ok(report):
+        report = None
     valid = decl is not None and not errs
     divs = (report or {}).get("divisions", {})
     universe = [i for i in KD.ITEMS] + sorted(set(divs) - set(KD.ITEMS))
@@ -214,24 +232,77 @@ def publication_contract(evaluation, decl):
     return {"schema_version": CONTRACT_SCHEMA, "allowed": ok, "package_state": evaluation["package_state"],
             "waivable_checks": ["completeness.partial", "completeness.failed (records present although COLLECTION_PARTIAL)"] if ok else [],
             "all_other_checks_apply": True, "locked_checks_unchanged": True,
-            "requires": ["valid approved declaration", "base package state COMPLETE (no source failure)", "every record division and date in approved scope",
+            "requires": ["valid approved declaration loaded from a reviewed committed path (approval is not authenticated by the code)", "base package state COMPLETE (no source failure)", "every record division and date in approved scope, derived from the records and plan on disk",
                          "public statement shown next to the data", "run through run_gate_scoped, never through a flag in plan.json"],
             "public_statement": public_statement(decl) if ok else None}
 
 
-def records_in_scope(record_scope, decl, update_ids):
-    """Every record needs a division and a published date inside one approved window. Returns [(code, update_id)]."""
+def records_in_scope(run_dir, plan, decl, report):
+    """Scope of every record, derived from the run on disk. Returns [(code, detail)].
+
+    A record's sources come from its own `source_references` and from its plan candidate `source_ids`; its division comes
+    from the division report (the owner of each source). Every one of those sources must be approved, and the record's
+    published date must be inside the window of each of them. Nothing is read from the caller. A record that cannot be read,
+    has no plan candidate or has no source is out of scope."""
     errs = []
-    for uid in sorted(update_ids):
-        r = (record_scope or {}).get(uid)
-        if not isinstance(r, dict) or r.get("division") not in {a["division"] for a in decl["approved_scope"]}:
-            errs.append(("RECORD_OUT_OF_SCOPE", uid))
+    approved = {}
+    for a in decl["approved_scope"]:
+        approved[a["source_id"]] = (a["division"], a["window"])
+    owner = {s: did for did, d in report["divisions"].items() for s in d["sources"]}
+    cands = {}
+    for c in plan["candidates"]:
+        if isinstance(c, dict) and isinstance(c.get("update_id"), str):
+            cands[c["update_id"]] = c
+
+    def sources_ok(sids, who):
+        if not isinstance(sids, list) or not sids:
+            return [("RECORD_OUT_OF_SCOPE", "%s: no source" % who)]
+        bad = [x for x in sids if not isinstance(x, str) or x not in approved or owner.get(x) != approved[x][0]]
+        return [("RECORD_OUT_OF_SCOPE", "%s: source not approved" % who)] if bad else []
+
+    for c in plan["candidates"]:  # a candidate with an unapproved source blocks even without a record file
+        errs += sources_ok(c.get("source_ids") if isinstance(c, dict) else None, "candidate")
+    upd = os.path.join(os.path.abspath(run_dir), "updates")
+    stems = [f[:-5] for f in sorted(os.listdir(upd)) if f.endswith(".json")] if os.path.isdir(upd) else []
+    for uid in stems:
+        try:
+            rec = read_json(os.path.join(upd, uid + ".json"))
+        except (OSError, ValueError):
+            errs.append(("RECORD_UNREADABLE", uid))
             continue
-        d = _d(r.get("published_date"))
-        if d is None or not any(a["division"] == r["division"] and _d(a["window"]["from"]) <= d <= _d(a["window"]["to"])
-                                for a in decl["approved_scope"]):
-            errs.append(("RECORD_OUT_OF_WINDOW", uid))
+        refs = rec.get("source_references") if isinstance(rec, dict) else None
+        sids = [r.get("source_id") if isinstance(r, dict) else None for r in refs] if isinstance(refs, list) else None
+        found = sources_ok(sids, uid)
+        if uid not in cands or rec.get("update_id") != uid:
+            found.append(("RECORD_OUT_OF_SCOPE", "%s: not in plan" % uid))
+        else:
+            found += sources_ok(cands[uid].get("source_ids"), uid)
+        if found:
+            errs += [(c, "%s" % d) for c, d in found]
+            continue
+        pd = rec.get("published_date")
+        d = _d(pd.get("value") if isinstance(pd, dict) else None)
+        for sid in set(sids) | set(cands[uid]["source_ids"]):
+            w = approved[sid][1]
+            if d is None or not _d(w["from"]) <= d <= _d(w["to"]):
+                errs.append(("RECORD_OUT_OF_WINDOW", uid))
+                break
     return errs
+
+
+def report_matches_plan(plan, report, decl):
+    """The report must describe the run on disk: same sources with the same status, and the same package state. Returns a
+    reason string or None."""
+    req = {r["source_id"]: r for r in plan["source_completeness"]["required"]}
+    rep = {}
+    for d in report["divisions"].values():
+        rep.update({s: v["status"] for s, v in d["sources"].items()})
+    rep.update({s: v["status"] for s, v in report.get("package_wide_sources", {}).items()})
+    if set(req) != set(rep) or any(req[s]["status"] != rep[s] for s in req):
+        return "REPORT_NOT_FOR_THIS_RUN"
+    if report.get("package_state") != plan.get("package_state") or report.get("base_package_state") != "COMPLETE":
+        return "REPORT_NOT_FOR_THIS_RUN"
+    return None
 
 
 # ------------------------------------------------------------------------------------------------ scoped gate
@@ -243,7 +314,7 @@ def _verdict(checks):
     return "REVIEW" if failed else "PASS"
 
 
-def run_gate_scoped(run_dir, reg, decl, report, record_scope=None, config=None, published=None, open_prs=None, now=None, permit=None):
+def run_gate_scoped(run_dir, reg, decl, report, config=None, published=None, open_prs=None, now=None, permit=None):
     """The unchanged gate, then at most two package level waivers. Without a declaration the gate result is returned as is."""
     res = G.run_gate(run_dir, reg, config, published, open_prs, now)
     if decl is None:
@@ -251,9 +322,10 @@ def run_gate_scoped(run_dir, reg, decl, report, record_scope=None, config=None, 
     ev = evaluate_scope(decl, report, reg, now, permit)
     info = {"scope_state": ev["scope_state"], "applied": False, "waived": [], "reason": None,
             "declaration_digest": decl.get("digest") if isinstance(decl, dict) else None, "scope_errors": ev["errors"]}
+    # Scope is derived from the run on disk and the report is bound to it: no caller supplied record scope.
     out = dict(res)
     out["scope_declaration"] = info
-    reason = _not_waivable(run_dir, ev, decl, report, record_scope)
+    reason = _not_waivable(run_dir, ev, decl, report)
     if reason:
         info["reason"] = reason
         return out
@@ -270,13 +342,24 @@ def run_gate_scoped(run_dir, reg, decl, report, record_scope=None, config=None, 
     return out
 
 
-def _not_waivable(run_dir, ev, decl, report, record_scope):
-    """Returns a reason string when the waiver must not apply, or None."""
+def _plan_shape_ok(plan):
+    if not isinstance(plan, dict) or not isinstance(plan.get("candidates"), list):
+        return False
+    sc = plan.get("source_completeness")
+    if not isinstance(sc, dict) or not isinstance(sc.get("required"), list):
+        return False
+    return all(isinstance(r, dict) and isinstance(r.get("source_id"), str) and "status" in r for r in sc["required"])
+
+
+def _not_waivable(run_dir, ev, decl, report):
+    """Returns a reason string when the waiver must not apply, or None. Never raises on a malformed plan."""
     if ev["scope_state"] != PARTIAL_SCOPE_DECLARED:
         return "DECLARATION_NOT_VALID"
     try:
         plan = read_json(os.path.join(os.path.abspath(run_dir), "plan.json"))
     except (OSError, ValueError):
+        return "PLAN_UNREADABLE"
+    if not _plan_shape_ok(plan):
         return "PLAN_UNREADABLE"
     if plan.get("package") != decl["package"]:
         return "PACKAGE_MISMATCH"
@@ -288,11 +371,15 @@ def _not_waivable(run_dir, ev, decl, report, record_scope):
     known = {s for d in report["divisions"].values() for s in d["sources"]} | set(report.get("package_wide_sources", {}))
     if any(r["source_id"] not in known for r in req):
         return "PLAN_SOURCE_UNKNOWN_TO_REPORT"
+    why = report_matches_plan(plan, report, decl)
+    if why:
+        return why
     ids = {r["source_id"] for r in req}
     if any(a["source_id"] not in ids for a in decl["approved_scope"]):
         return "APPROVED_SOURCE_NOT_IN_PLAN"
-    upd = os.path.join(os.path.abspath(run_dir), "updates")
-    stems = [f[:-5] for f in sorted(os.listdir(upd)) if f.endswith(".json")] if os.path.isdir(upd) else []
-    if records_in_scope(record_scope, decl, stems):
+    try:
+        if records_in_scope(run_dir, plan, decl, report):
+            return "RECORD_OUT_OF_SCOPE"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return "RECORD_OUT_OF_SCOPE"
     return None

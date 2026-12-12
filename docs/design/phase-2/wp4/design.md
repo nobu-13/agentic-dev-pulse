@@ -41,6 +41,14 @@ Validation (all required, codes are stable strings): every item in exactly one o
 
 `plan.build_plan` needs only `update_id`, `content_sha256`, `canonical_key`, `kind`, `version` (may be None). A versionless Kiro record maps to a `feed` candidate with `version=None`; `verify_plan` passes. Findings (tested): NEW, UNCHANGED and CONTENT_UPDATE work from the content hash. The WP3 slug key includes the title slug, so a title edit of a versionless entry without guid or entry URL yields a new record id (NEW with the old one unchanged) instead of CONTENT_UPDATE; only body edits are CONTENT_UPDATE. A guid or entry URL keeps the id across title edits. This is recorded as a residual risk.
 
+## 5a. Review round 1 changes
+
+`run_gate_scoped` no longer takes a `record_scope` argument. Scope is derived from the run on disk: each `updates/*.json` record must have a plan candidate with the same `update_id`, every source in its `source_references` and in the candidate `source_ids` must be an approved source owned by the approved division in the report, and its `published_date.value` must lie inside the window of each of those sources. A candidate with an unapproved source blocks the waiver even without a record file. The division report is bound to the plan: the report's sources and their statuses must equal the plan's required sources, the report `package_state` must equal the plan's, and the report base state must be COMPLETE (`REPORT_NOT_FOR_THIS_RUN` otherwise). A malformed plan or report yields the gate's own BLOCK result with reason `PLAN_UNREADABLE` or no waiver, never an exception. Pin URLs with a query string are rejected, because no planned Kiro source needs one and a token there would be written to manifests. `kiro_division.verify_inventory` checks an inventory for schema, record shape, order, counts, classification axes and `inventory_sha256`.
+
+Approval provenance: the digest and approval detect edits only. `approved_by` is not authenticated. A declaration must be loaded from a reviewed, committed path; this is part of the publication contract and stays tied to human decision 1 (approval workflow).
+
+`run_gate_scoped` has no production caller yet. Partial-scope publication is a data contract until WP7 wires it; existing consumers treat any result other than PASSED as failed, which is safe.
+
 ## 6. Out of scope
 
 Real sources, UI (WP7), analysis prompts (WP5), run state (WP6), declaration approval workflow and validity period (human decisions 1 and 2 of `completeness-design.md` section 7).

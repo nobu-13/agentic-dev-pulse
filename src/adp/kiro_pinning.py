@@ -39,8 +39,8 @@ def _validator(value, name):
 
 def _check_url(url):
     p = urlsplit(url) if isinstance(url, str) else None
-    if p is None or p.scheme != "https" or not p.hostname or p.username or p.password or p.fragment or _CTRL_RE.search(url):
-        raise KiroPinError("url must be https without credentials or fragment")
+    if p is None or p.scheme != "https" or not p.hostname or p.username or p.password or p.fragment or p.query or "?" in url or _CTRL_RE.search(url):
+        raise KiroPinError("url must be https without credentials, query string or fragment")
     return url
 
 

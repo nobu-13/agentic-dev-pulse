@@ -117,3 +117,42 @@ def build_inventory(package, entries, pins=(), rows=None, queue=None):
            "order_basis": "stable_order(source_id, kind, date, url, guid, anchor, title_slug)"}
     inv["inventory_sha256"] = sha256_text(canonical_json({k: v for k, v in inv.items()}))
     return inv, res
+
+
+def verify_inventory(inv):
+    """Returns [(code, detail)]; empty means the inventory is well formed, internally consistent and its hash matches."""
+    if not isinstance(inv, dict) or inv.get("schema_version") != INVENTORY_SCHEMA:
+        return [("INVENTORY_SCHEMA", "schema_version")]
+    errs = []
+    for k, t in (("package", str), ("records", list), ("counts", dict), ("pins", list), ("order_basis", str), ("inventory_sha256", str)):
+        if not isinstance(inv.get(k), t):
+            errs.append(("INVENTORY_FIELD", k))
+    if errs:
+        return errs
+    fields = ("record_id", "entry_key", "division", "divisions_mentioned", "related_items", "official_labels", "official_classification",
+              "functional_classification", "source_refs", "content_sha256", "metadata_only", "publishable")
+    ids, by_div = [], {}
+    for i, r in enumerate(inv["records"]):
+        if not isinstance(r, dict) or any(f not in r for f in fields) or not isinstance(r["record_id"], str) or not isinstance(r["division"], str):
+            errs.append(("INVENTORY_RECORD", "row %d" % i))
+            continue
+        ids.append(r["record_id"])
+        by_div[r["division"]] = by_div.get(r["division"], 0) + 1
+        if r["division"] not in PACKAGE_DIVISIONS and r["division"] != UNCLASSIFIED:
+            errs.append(("INVENTORY_DIVISION", "row %d" % i))
+        if r["functional_classification"] != UNKNOWN or r["official_classification"] not in ("SOURCE_DECLARED", UNKNOWN):
+            errs.append(("INVENTORY_CLASSIFICATION", "row %d" % i))
+        if not isinstance(r["content_sha256"], str) or not re.match(r"^[0-9a-f]{64}$", r["content_sha256"]):
+            errs.append(("INVENTORY_HASH", "row %d" % i))
+    if len(set(ids)) != len(ids):
+        errs.append(("INVENTORY_DUPLICATE_ID", "record ids repeat"))
+    if ids != sorted(ids):
+        errs.append(("INVENTORY_ORDER", "records are not sorted by record_id"))
+    if inv["counts"] != {"records": len(inv["records"]), "by_division": by_div}:
+        errs.append(("INVENTORY_COUNTS", "counts do not match records"))
+    pk = [(p.get("source_id"), p.get("url")) if isinstance(p, dict) else None for p in inv["pins"]]
+    if None in pk or pk != sorted(pk):
+        errs.append(("INVENTORY_PINS", "pins malformed or not sorted"))
+    if sha256_text(canonical_json({k: v for k, v in inv.items() if k != "inventory_sha256"})) != inv["inventory_sha256"]:
+        errs.append(("INVENTORY_SHA256", "hash does not match content"))
+    return errs

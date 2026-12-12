@@ -75,7 +75,7 @@ def test_t1_no_declaration_divisions_uncovered_blocks_as_today(tmp_path):
     r = make_record()
     d = write_run(str(tmp_path / "run"), make_plan([r], state="COLLECTION_PARTIAL"), [r])
     plain = G.run_gate(d, REG, None, None, None, NOW)
-    scoped = KS.run_gate_scoped(d, REG, None, rep, None, None, None, None, NOW)
+    scoped = KS.run_gate_scoped(d, REG, None, rep, None, None, None, NOW)
     assert scoped == plain and plain["verdict"] == "BLOCK"
     ev = KS.evaluate_scope(None, rep)
     assert ev["scope_state"] == KS.NO_DECLARATION and ev["package_state"] == "COLLECTION_PARTIAL"
@@ -88,12 +88,11 @@ def partial_record(**over):
     return r
 
 
-def scoped_run(tmp_path, decl, rep=None, rec=None, plan=None, scope=None, name="run"):
+def scoped_run(tmp_path, decl, rep=None, rec=None, plan=None, name="run"):
     r = rec or partial_record()
     p = plan or make_plan([r], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / name), p, [r])
-    scope = {r["update_id"]: {"division": "crew", "published_date": "2026-06-01"}} if scope is None else scope
-    return KS.run_gate_scoped(d, REG, decl, rep or report(), scope, None, None, None, NOW, permit_all), d
+    return KS.run_gate_scoped(d, REG, decl, rep or report(), None, None, None, NOW, permit_all), d
 
 
 def test_t2_valid_declaration_partial_scope_and_package_completeness_waived(tmp_path):
@@ -219,7 +218,7 @@ def test_t9b_aidlc_has_no_declaration_so_scoped_gate_equals_gate(tmp_path):
     for state in ("COMPLETE", "COLLECTION_PARTIAL"):
         r = make_record()
         d = write_run(str(tmp_path / state), make_plan([r], state=state), [r])
-        assert KS.run_gate_scoped(d, REG, None, None, None, None, None, None, NOW) == G.run_gate(d, REG, None, None, None, NOW)
+        assert KS.run_gate_scoped(d, REG, None, None, None, None, None, NOW) == G.run_gate(d, REG, None, None, None, NOW)
 
 
 def test_gate_is_not_edited_and_locked_checks_are_not_weakened():
@@ -328,20 +327,23 @@ def test_quote_limit_dedupe_and_schema_still_block(tmp_path):
     assert res["verdict"] == "BLOCK" and "quote.limit" in {c["id"] for c in res["checks"] if c["result"] == "FAILED"}
     r2 = partial_record()
     d = write_run(str(tmp_path / "dup"), make_plan([r2], state="COLLECTION_PARTIAL"), [r2])
-    out = KS.run_gate_scoped(d, REG, declaration(), report(), {r2["update_id"]: {"division": "crew", "published_date": "2026-06-01"}},
+    out = KS.run_gate_scoped(d, REG, declaration(), report(),
                              None, {r2["update_id"]: {"content_sha256": r2["content_sha256"], "canonical_key": "other"}}, None, NOW, permit_all)
     assert "dedupe.published" in {c["id"] for c in out["checks"] if c["result"] == "FAILED"} and out["verdict"] == "BLOCK"
 
 
-def test_record_outside_scope_or_window_or_unmapped_is_not_waived(tmp_path):
+def test_record_outside_scope_or_window_is_not_waived(tmp_path):
+    for i, (why, rec) in enumerate({
+        "RECORD_OUT_OF_SCOPE": partial_record(source_id="other-src"),
+        "RECORD_OUT_OF_WINDOW": partial_record(published_date={"value": "2027-01-01", "precision": "day", "source": "synthetic"}),
+    }.items()):
+        res, _ = scoped_run(tmp_path, declaration(), rec=rec, plan=make_plan([rec], state="COLLECTION_PARTIAL"), name="r%d" % i)
+        assert res["verdict"] == "BLOCK" and res["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE", why
     r = partial_record()
-    uid = r["update_id"]
-    for scope in ({}, {uid: {"division": "ide", "published_date": "2026-06-01"}}, {uid: {"division": "crew", "published_date": "2027-01-01"}},
-                  {uid: {"division": "crew", "published_date": "bad"}}, {uid: {"division": "unclassified", "published_date": "2026-06-01"}}):
-        res, _ = scoped_run(tmp_path, declaration(), rec=r, scope=scope, name="r%d" % list(map(id, [scope])).__len__() + str(abs(hash(json.dumps(scope, sort_keys=True)))))
-        assert res["verdict"] == "BLOCK" and res["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE", scope
-    assert KS.records_in_scope(None, declaration(), [uid]) == [("RECORD_OUT_OF_SCOPE", uid)]
-    assert KS.records_in_scope({uid: {"division": "crew", "published_date": "2027-01-01"}}, declaration(), [uid])[0][0] == "RECORD_OUT_OF_WINDOW"
+    p = make_plan([r], state="COLLECTION_PARTIAL")
+    d = write_run(str(tmp_path / "w"), p, [partial_record(published_date={"value": "2027-01-01", "precision": "day", "source": "synthetic"})])
+    errs = KS.records_in_scope(d, read_json(os.path.join(d, "plan.json")), declaration(), report())
+    assert errs[0][0] == "RECORD_OUT_OF_WINDOW"
 
 
 def test_plan_conditions_for_waiver(tmp_path):
@@ -380,7 +382,7 @@ def test_a_flag_inside_plan_json_cannot_bypass(tmp_path):
 def test_waiver_without_records_still_waives_only_the_partial_check(tmp_path):
     p = make_plan([], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / "empty"), p, [])
-    res = KS.run_gate_scoped(d, REG, declaration(), report(), {}, None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)
     assert res["verdict"] == "PASS" and res["scope_declaration"]["waived"] == ["completeness.partial"]
 
 
