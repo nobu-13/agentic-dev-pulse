@@ -1,0 +1,138 @@
+# 最終報告: Phase 1.1 コンテンツ品質・本番化強化
+
+作成: FEAT-006 (WP10 から WP13)。この報告は実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
+
+## 1. 基本情報
+
+| 項目 | 内容 |
+|---|---|
+| 開始 HEAD | `e2aea21` (main、PR #16 マージ時点) |
+| 最終 HEAD | この報告を含むコミット。親は `e729ebc`。ハッシュは同コミットのコミットメッセージ送付時に確定する (報告自身には書けない) |
+| main の状態 | 変更なし。`origin/main` は `e2aea21` のまま。公開データ `data/site-data`、承認レジストリ、過去の証跡は未編集 |
+| Draft PR URL | (プレースホルダ: orchestrator が記入する) |
+| ブランチ | `feat/phase1.1-content-quality-hardening`。push していない |
+| 所要時間 | 最初のコミット 14:21 UTC から FEAT-006 完了 約 16:40 UTC まで約 2 時間 20 分 (コミット時刻からの概算。壁時計の正確な計測ではない) |
+| クレジット | 不明 (計測していない) |
+
+## 2. WP 結果
+
+| WP | 結果 |
+|---|---|
+| WP0 基線 | 完了。pytest 1794 passed / 2 skipped、Vitest 381、astro check 0 errors、build 成功 |
+| WP1 分析 (GA4) | 実装済み、人間レビュー待ち。EN-001 は再現せず。Referer 経路の隙間を修正 (Referrer-Policy meta、外部 referrer は origin のみ) |
+| WP2 指摘の統合 | 530 件の ID 表を作成。詳細は報告書が無いため大半が UNVERIFIABLE |
+| WP3 安全性 | 証跡収集のみ。170 行中 167 行が引用済み。意味判断は人間待ち |
+| WP4 AWS 影響分類 / 情報源 | 6 分類を実装。6 件のクラス変更案。`aidlc-release-notes` は有効化せず提案のみ |
+| WP5 言語残り | 実装済み。英語残り 192 件 (監査の主張は 276 件、計測方法は不明) から、印なしの英語 0 件へ。215 件は `lang="en"` と表示付きの意図した英語 |
+| WP6 用語集 / 承認文言 | 用語 12 件 (公式根拠あり)。reader view、承認状態の文言を実装 |
+| WP7 UI | 16 項目中 10 件を実ブラウザで再現し修正、6 件は再現せず。タップ領域は一部未達 (後述) |
+| WP8 品質ルール | `PHASE11_RULES` を実装。Publication Gate には未接続 (新しい generator contract 世代が必要) |
+| WP9 候補 | 34 件の候補 (REVIEW_REQUIRED、未登録)。27 件が変更、7 件 (metadata-only) は変更なし |
+| WP10 回帰 | 全て成功 (3 節)。実ブラウザ受け入れを実行 |
+| WP11 独立レビュー | プレースホルダのみ。PENDING_INDEPENDENT_SESSION |
+| WP12 互換性 | Phase 2 (PR #18) は**非互換**。Scheduled Task はコード上の衝突なし、古い記述を 1 件修正 |
+| WP13 最終成果物 | この報告、`remediation-matrix.json`、`artifact-hashes.json`、`state.json` ほか |
+
+## 3. 530 件の判定
+
+判定 (adjudication) の件数:
+
+| 判定 | 件数 |
+|---|---|
+| UNVERIFIABLE | 528 (JA-245 を含む) |
+| NOT_REPRODUCED | 2 (JA-013、EN-001) |
+| CONFIRMED / VERIFIED_FIXED | 0 |
+
+最終状態 (final_status) の件数:
+
+| 最終状態 | 件数 |
+|---|---|
+| OPEN_UNVERIFIED (ID のみ既知) | 527 |
+| NOT_REPRODUCED (JA-013。`verify-refs` 全 34 件で 660 MATCH、7 NON_GIT) | 1 |
+| NOT_REPRODUCED_REFERRER_GAP_FIXED (EN-001。payload にクエリ無し、Referer の隙間は修正) | 1 |
+| PROPOSED_PENDING_HUMAN_REVIEW (JA-245。AWS クラス変更案あり) | 1 |
+| VERIFIED_FIXED | 0 |
+
+詳細は `remediation-matrix.json` (全 530 件と RM-01 から RM-10 の対応)。
+
+## 4. 根本原因ごとの修正
+
+| 根本原因 | 修正 | 状態 |
+|---|---|---|
+| RC-GA4-QUERY | RM-01 Referrer-Policy、外部 referrer は origin のみ | 実装済み、人間レビュー待ち |
+| RC-AWS-BADGE | RM-02 分類 6 種、候補 6 件 | 提案、人間レビュー待ち |
+| RC-JA-ENGLISH | RM-03 残り検出と英語の明示表示 | 実装済み、未監査 |
+| RC-SAFETY | RM-04 証跡収集、RM-07 ルール (未接続) | 意味判断待ち、未強制 |
+| RC-JARGON / RC-STATUS-LINE | RM-05 用語集と承認文言 | 実装済み、人間レビュー待ち |
+| RC-SOURCE-GAP | RM-08 提案のみ。情報源は有効化せず | 人間判断待ち |
+| RC-JA013-HASH | RM-10 再現せず | NOT_REPRODUCED |
+| UI | RM-06 | 一部修正、タップ領域 230 件が残る |
+| 全体 | RM-09 候補 34 件 | REVIEW_REQUIRED |
+
+## 5. 記事の扱い
+
+| 区分 | 件数 |
+|---|---|
+| 候補で変更 (公開データは未変更、未登録) | 27 |
+| 変更なし (metadata-only) | 7 |
+| 再分析 | 0 |
+| 再分析を回避 | 34 |
+| 追加した証跡 | 0 |
+| 機械下書きの日本語 `basis_i18n` | 120 (未検証) |
+
+## 6. スコアと重大度
+
+| | JA | EN |
+|---|---|---|
+| 修正前スコア | 74.6 | 82.1 |
+| 修正後スコア | NOT_EXECUTED (独立監査まで) | NOT_EXECUTED |
+| 重大度 前 (HIGH / MEDIUM / LOW / SUGGESTION) | 20 / 178 / 98 / 14 | 5 / 102 / 109 / 4 |
+| 重大度 後 | NOT_EXECUTED | NOT_EXECUTED |
+
+英語残り: 監査の主張 276 件、スキャン 192 件、印なし 0 件 (スキャンの形に限る)。
+
+## 7. 検証結果
+
+| 項目 | 結果 |
+|---|---|
+| 安全性 | 証跡収集のみ。条件 (例外、保護への影響) は 11 バージョンで整理。意味判断は未実施。コマンドは推奨していない |
+| 分析通信 | EN-001 非再現。ブラウザ実測 29 チェック成功、否定対照は想定通り失敗。実 Google タグは NOT_EXECUTED |
+| 証跡 | `verify-refs` 660 MATCH、7 NON_GIT。承認チェック PASSED (コミット済みコメント。`--live` は NOT_EXECUTED) |
+| 回帰 | pytest 1873 passed / 1 skipped、Vitest 424、astro check 0 errors、公式ビルド 83 ページ、publish-check PASSED、`git diff --check` 無し (詳細 `regression-results.md`) |
+| 実ブラウザ | headless Chrome 151。公式ビルド、候補ビルド、バナー有効ビルドの 3 回、各 581 ページ読み込み (7 幅、EN/JA、34 記事と共通ページ)。横スクロール 0、コンソールエラー 0、タップ領域 230 件未達、日本語ページの英語残り 1 文字列 (引用 UI ラベル)。バナー有効時は下端の操作要素を最初のビューで覆う |
+| 独立レビュー | PENDING_INDEPENDENT_SESSION (`independent-review-ja.md`、`independent-review-en.md`、`cross-language-parity.md`) |
+
+## 8. 影響
+
+- **Phase 2 (PR #18 `bb2325c`)**: 非互換。`evidence_guard` が `docs/evidence/phase-1.1/` の全ファイルを UNEXPECTED_FILE とし、scratch クローンでの試行マージで 3 テストが失敗 (2046 passed)。さらに `test_adp_technical_evidence_audit.py` が 1 箇所衝突。PR #18 は docs のみではなく `src/adp/evidence_guard.py` とテストを含む。解決は人間判断 (`phase2-compatibility.md`)。共有パイプライン変更 (`aws_impact_class`、`basis_i18n`、用語集、`PHASE11_RULES`、reader view) は PR #18 側にこれらを読むコードが無く、機械的な衝突はない。
+- **Scheduled Task**: Phase 1.1 は関連コードを変更していない。run-prompt.md の古い注記 (「17 個の情報源がすべて無効」) をリポジトリ内で修正。実 Scheduled Task は未変更・未確認。
+
+## 9. 未検証項目
+
+実 Google タグ、GitHub Actions の CI (Node 22)、`approval-check --live`、`deliver --execute`、実 Scheduled Task の実行、Safari、Firefox、実機、スクリーンリーダー、色コントラスト、日本語下書きの意味、AWS クラスの妥当性、pytest の skip 数 (2 から 1) の理由。
+
+## 10. 残リスク
+
+`remaining-risks.md` の R1 から R20。主なもの: 報告書が無く 527 件が UNVERIFIABLE、修正後スコア未測定、PR #18 非互換、タップ領域 230 件、同意バナーの扱い、`PHASE11_RULES` 未接続。
+
+## 11. 人間の判断が必要な事項
+
+1. 同意バナーを外すか (検証できなければ維持)
+2. 日本語機械下書き 120 件のレビュー
+3. AWS 影響クラス 6 件のレビュー
+4. `PHASE11_RULES` を Gate に接続するか (新しい generator contract 世代の生成が必要)
+5. テンプレート変更 (WP5 から WP7) の承認
+6. `aidlc-release-notes` 情報源の有効化
+7. GitHub Pages の sitemap
+8. PR #18 との非互換の解決方針 (A、B、C のどれか)
+9. 候補 34 件の承認手続き (新しい Approval Manifest とレジストリ登録。この作業では作っていない)
+
+## 12. 自己採点と判定
+
+自己採点: 70 / 100 (実装と回帰の完了度は高い。独立監査が無く、530 件の大半が未検証で、PR #18 と非互換で、タップ領域が未達のため減点)。
+
+判定: **GO (人間による候補承認手続きに進める状態のみ)**。公開、マージ、本番反映の GO ではない。HUMAN_APPROVED は設定していない。条件: 上の 11 節の項目 8 を、PR #18 のマージ前に解決すること。
+
+## 13. 成果物の整合
+
+`artifact-hashes.json` は `python3 scripts/phase1_1_artifact_hashes.py write` で再生成し、`check` で検証する。最終編集後に再生成すること。

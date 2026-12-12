@@ -1,0 +1,62 @@
+# Browser acceptance (WP10)
+
+Real browser: headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`, pre-installed) driven by Playwright. No jsdom or Vitest result is counted here. `npx playwright install chromium` was blocked in this sandbox (see `analytics-privacy-report.md`), so the installed Chrome was used. Safari, Firefox and real mobile devices are NOT_EXECUTED; "mobile" means Chrome with a narrow viewport (height 800), not a touch device.
+
+Script: `site/tests/browser/phase11-acceptance.playwright.mjs` (serves a built `dist` itself, no network). Results: `ui/phase11-acceptance/*.json` (one entry per page, language and width), screenshots `ui/phase11-acceptance/banner-*.png`.
+
+Scope per run: widths 360, 375, 390, 430, 768, 1024, 1440; EN and JA; 34 article pages; overview, updates, packages (aidlc, kiro), about, privacy, corrections; the 404 page (EN only, the site has one 404.html). 42 pages per language and width, 581 page loads per build.
+
+## Builds run
+
+| Run | Build | Result file |
+|---|---|---|
+| A. Production-equivalent | official approved data, `ADP_REQUIRE_PUBLISHED=1`, analytics off (no ID) | `official-build.json` |
+| B. Candidate review (isolated, never published) | 34 WP9 candidates via `scripts/phase1_1_review_build.py` | `candidate-review-build.json` |
+| C. Production-equivalent, analytics on with dummy ID `G-TEST123456` | official data, scratch output, not deployable | `official-data-banner-enabled-dummy-id.json` |
+
+Run C exists only because run A and B render no consent banner (analytics is off without an ID), so banner overlap can only be observed there.
+
+## Results (identical counts in A, B and C unless noted)
+
+| Check | A official | B candidate | C banner on |
+|---|---|---|---|
+| Page loads | 581 | 581 | 581 |
+| HTTP status wrong (200 expected, 404 for the 404 page) | 0 | 0 | 0 |
+| Horizontal overflow (scrollWidth over innerWidth by more than 1 px) | 0 | 0 | 0 |
+| Console errors and page errors | 0 | 0 | 0 |
+| `<html lang>` differs from page language | 0 | 0 | 0 |
+| Consent banner present | 0 pages | 0 pages | 581 pages |
+| Banner fixed without body padding reserved | n/a | n/a | 0 |
+| Banner tallest, share of viewport height | n/a | n/a | 24 % (170 px of 800 at 360 px wide, 93 px at 1440) |
+| Banner covers a control inside the first viewport | n/a | n/a | 459 pages (see note) |
+| Tap targets under 44 px (pages / hits) | 224 / 230 | 224 / 230 | 224 / 230 |
+| JA pages with unmarked English prose lines | 7 | 7 | 7 |
+
+Console note: Chrome logs "Failed to load resource: 404" for `/favicon.ico` (the site ships no favicon, on the 404 page and on the first page of each context). The script ignores that one message class; it is the only console message it filtered. A favicon is not part of this feature.
+
+### Banner
+
+The consent banner `#adp-consent` is `position: fixed` at the bottom. The body has `padding-bottom` of 224 px (360 px wide) or 144 px (1440 px wide), larger than the banner, so page content can be scrolled clear of it. In the first viewport the banner does cover controls that sit at the bottom edge (459 of 581 loads); that is how a fixed bottom bar behaves before the visitor chooses. This is recorded, not accepted as a pass. Removing the banner is a human decision (`remaining-risks.md`).
+
+### Tap targets (hits are real, not fixed here)
+
+Excluded by design in the script: the off-screen skip link (shown on focus) and the `visually-hidden` search submit button. Remaining hits:
+
+| Element | Size | Where |
+|---|---|---|
+| `Home` / `ホーム` link in the header navigation | 36 or 39 px wide, 44 px high | every page at 768, 1024 and 1440 px (72 loads per width) |
+| Featured title link `AI-DLC v2.12.0: Main technical changes` (JA title likewise) | 353 to 460 x 29 px | overview and aidlc package pages at 768 to 1440 px (and JA at 430) |
+
+At 360, 375 and 390 px the two groups do not appear in the data. 44 px height is met at all widths for the header link; the width of the short `Home` label is below 44 px on desktop widths, where a pointer is the usual input. WCAG 2.5.8 (24 px) is met. The project's own 44 px rule (WP7) is not met for these elements. Not changed in this feature (scope is verification).
+
+### Language residue
+
+The 7 hits are one string, `Approve and save as scope`, on `ja/updates/aidlc-release-v2.11.0/`, at all 7 widths. It is a quoted UI label from the source and was already known (state.json, WP5). The check treats a text node as residue if it has no Japanese characters, at least 4 English words, is not inside `pre`, `code` or an element marked `lang="en"`, and contains whitespace. English words spread inside Japanese text, short labels and URLs are not caught by this check, so 0 other hits means "none of this shape", not "no English anywhere".
+
+### Not checked by this script
+
+Focus order, screen reader output, colour contrast, print layout, touch gestures, keyboard operation of the banner, zoom to 200 percent, and visual review of the JA machine drafts. Screenshots of the banner were saved but not examined by a human reader.
+
+## Differences between A and B
+
+None in any measured value. The candidate JA `basis_i18n` text changes content, not layout, so these checks cannot show whether the candidate text is better. That needs the independent reviewers.
