@@ -1,0 +1,101 @@
+# Work packages WP2 to WP8
+
+Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package needs human approval before start.
+
+## WP2: Source gate and registry groundwork
+
+- Purpose: Source gate and registry groundwork.
+- Dependencies: WP1 approved; H-1 decision recorded.
+- Target files: sources.json (reviewed edit), schemas/sources schema, src/adp/sources*, tests/adp.
+- Reuse: registry loader, schema validation.
+- Scope: Permission gate code (enabled, H-1, robots), robots_status and endpoint_verified fields; no network.
+- Prohibitions: No fetch, no enabling any source, no adapter; no push to main; no em dashes in docs.
+- Test plan: Unit tests for gate with every permission state; schema tests; full pytest.
+- Quantitative acceptance: Gate refuses 100% of UNCONFIRMED, disabled and robots-disallowed cases in tests; existing 1794 tests still pass.
+- Evidence: Test output, schema diff.
+- Stop conditions: Schema change breaks AI-DLC validation; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human approves sources.json edit.
+
+## WP3: Adapters and normalization
+
+- Purpose: Adapters and normalization.
+- Dependencies: WP2.
+- Target files: src/adp/adapters, src/adp/canonical*, update id, tests/adp.
+- Reuse: Collection, Canonical Key, Update ID, Content Hash.
+- Scope: Real-host-capable feed adapter and PERMITTED_WEB HTML adapter behind the gate; non-Git pinning; date-slug key; dedup 13 cases using fixtures.
+- Prohibitions: No live request in tests, no enabled source, no change of AI-DLC ids; no push to main; no em dashes in docs.
+- Test plan: Fixture tests for the 13 dedup cases; golden test that the 34 AI-DLC ids and hashes are byte-identical.
+- Quantitative acceptance: 13/13 cases pass; 34/34 AI-DLC ids identical; coverage of new code at least 90%.
+- Evidence: Test report, golden hash list.
+- Stop conditions: Any AI-DLC id changes; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human approves lifting FeedAdapter synthetic-only guard.
+
+## WP4: Pinning, input manifest, inventory and division mapping for non-Git sources
+
+- Purpose: Pinning, input manifest, inventory and division mapping for non-Git sources.
+- Dependencies: WP3.
+- Target files: src/adp/input_manifest, pinning, inventory, division, package.
+- Reuse: Division, Inventory, Plan.
+- Scope: Content-hash pinning, manifest without CHANGELOG.md, unclassified division, division coverage report.
+- Prohibitions: No analysis, no publication; no push to main; no em dashes in docs.
+- Test plan: Fixture tests with synthetic Kiro entries; unclassified path test.
+- Quantitative acceptance: All five divisions plus unclassified exercised; package stays not COMPLETE while a division has no source.
+- Evidence: Test output.
+- Stop conditions: Plan behavior regresses for AI-DLC; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: None beyond WP3.
+
+## WP5: Kiro analysis axes and dual-agent prompts
+
+- Purpose: Kiro analysis axes and dual-agent prompts.
+- Dependencies: WP4.
+- Target files: src/adp/agentic.py, dual.py, docs/ops/agentic-analysis-instructions.md.
+- Reuse: Agent A/B, Integration, Gate.
+- Scope: Replace kiro.dev marker block with permission check; data-driven title; fact/insight sections; Kiro axes.
+- Prohibitions: No AI on real kiro.dev text before H-1; no template fallback; no push to main; no em dashes in docs.
+- Test plan: Synthetic bundle runs; injection tests; quote limit tests; fact without anchor fails.
+- Quantitative acceptance: Gate fails 100% of unanchored facts in tests; AI-DLC outputs unchanged.
+- Evidence: Test output, sample synthetic records.
+- Stop conditions: Prompt change alters AI-DLC output; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human approves prompt changes.
+
+## WP6: Scheduled run, run state and operational readiness
+
+- Purpose: Scheduled run, run state and operational readiness.
+- Dependencies: WP5.
+- Target files: docs/ops (approved edit), evidence/runs layout, run scripts.
+- Reuse: Run State, Scheduled Task, Backfill.
+- Scope: Per-package run state, concurrency and conflict checks, dry-run on synthetic data; 403/429 stop.
+- Prohibitions: No Scheduled Task registration by an agent, no push to main; no push to main; no em dashes in docs.
+- Test plan: Dry-run with synthetic source; simulated 403 and 429 stop tests; conflict test.
+- Quantitative acceptance: 429 and 403 stop in 2/2 tests; Kiro run writes zero AI-DLC state files.
+- Evidence: Dry-run evidence under evidence/runs/kiro.
+- Stop conditions: Race with AI-DLC run; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human registers the task after Ruleset recheck.
+
+## WP7: UI and publication
+
+- Purpose: UI and publication.
+- Dependencies: WP5.
+- Target files: site/src, site/tests, data/site-data (approved records only).
+- Reuse: UI, Publication Contract.
+- Scope: Division filter, coverage banner, fact/insight labels, related links.
+- Prohibitions: No redesign, no AI-DLC URL change; no push to main; no em dashes in docs.
+- Test plan: vitest plus Astro build; AI-DLC snapshot equality.
+- Quantitative acceptance: All site tests pass; AI-DLC pages unchanged; build succeeds.
+- Evidence: Test and build logs.
+- Stop conditions: UI shows an empty Kiro page; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human approves publishing the first Kiro record.
+
+## WP8: Limited live enablement and first backfill window
+
+- Purpose: Limited live enablement and first backfill window.
+- Dependencies: WP6, WP7, H-1 decided.
+- Target files: sources.json enabled flags, backfill plan.
+- Reuse: Backfill, Evidence, Human Review Package.
+- Scope: Enable one source at a time, one run, human review of output, bounded backfill window.
+- Prohibitions: No more than approved items, no crawling, stop on 403/429; no push to main; no em dashes in docs.
+- Test plan: Live single run reviewed by a human; completeness not asserted from RSS.
+- Quantitative acceptance: One run completes with 0 gate failures; human review recorded; item count equals approved cap.
+- Evidence: Run evidence, review package.
+- Stop conditions: Terms change or 403/429; any failing existing test; any request for an unconfirmed-terms source.
+- Human approval: Human approves each source enablement and window size.

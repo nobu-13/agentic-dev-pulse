@@ -1,0 +1,321 @@
+{
+  "schema": "adp-phase2-wp1-reuse-matrix/v1",
+  "status": "DESIGN_ONLY_NOT_APPROVED",
+  "base_sha": "e2aea21c420b76867e6718f86115508d95a11359",
+  "branch": "feat/phase2-kiro-information-pipeline",
+  "labels": {
+    "VERIFIED": "Read in this repository at base_sha (code, schema, test or document).",
+    "INFERENCE": "Derived from VERIFIED facts. Not executed against Kiro data.",
+    "UNKNOWN": "Cannot be decided from the repository alone.",
+    "NOT_EXECUTED": "Would need a command, network access or a human action that WP1 does not run."
+  },
+  "classes": ["REUSE_AS_IS", "EXTEND", "NEW_REQUIRED", "NOT_APPLICABLE", "UNKNOWN"],
+  "summary_note": "Phase 1 was built and exercised on AI-DLC (GitHub tags, Releases and CHANGELOG.md). The Kiro package exists but only as a disabled registry and a Kiro Crew division on synthetic data. kiro.dev sources are all enabled:false and their permissions are UNCONFIRMED (H-1). The generic layers (hashes, plan, gate, run state, publication contract) are product neutral. The Kiro-specific gaps are the web/feed collection path, per-entry content extraction for an HTML or feed changelog, and a few AI-DLC strings.",
+  "capabilities": [
+    {
+      "capability": "Source Registry",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "sources.json", "claim": "17 sources, schema adp-sources/v1. 10 belong to package kiro. Every kiro source has enabled:false. kiro-changelog-feed, kiro-changelog-page and kiro-blog-feed are CONDITIONAL with automation, processing and publication permission UNCONFIRMED and mvp_adoption DEFER. kiro-docs, kiro-github-issues and kiro-github-other are EXCLUDED. kiro-crew-git-tags, kiro-crew-release-meta and kiro-crew-git-files are ELIGIBLE/GRANTED but disabled.", "label": "VERIFIED"},
+        {"path": "schemas/sources.schema.json", "claim": "method enum OFFICIAL_FEED, GITHUB_API, PERMITTED_WEB, MANUAL. Permission states GRANTED, NOT_GRANTED, CONDITIONAL, UNCONFIRMED, NOT_APPLICABLE. No package enum, so Kiro needs no schema change.", "label": "VERIFIED"},
+        {"path": "src/adp/registry.py", "claim": "validate_registry, Registry, check_stage, check_manual enforce permission per stage.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_registry.py, tests/adp/test_adp_kiro.py", "claim": "test_kiro_loads_with_every_source_disabled_and_official_site_sources_not_eligible pins the current state.", "label": "VERIFIED"},
+        {"path": "docs/design/phase-1/source-eligibility-final/approval-package.md", "claim": "Source approval flows through a human decision (H-1).", "label": "VERIFIED"}
+      ],
+      "reuse": "Schema, validator and per-stage permission checks are reused unchanged.",
+      "gap": "Source entries for Kiro official sources need a reviewed change (terms, robots, permission basis, enabled) only after a human decision. Whether kiro.dev permits machine access is not decided by the repository.",
+      "decision_dependency": "H-1 human decision on kiro.dev terms (WP1 terms review, see terms-and-source-decision doc).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Adapter",
+      "class": "NEW_REQUIRED",
+      "evidence": [
+        {"path": "src/adp/adapters.py:GitHubAdapter, ManualAdapter, FeedAdapter", "claim": "GitHubAdapter reads releases, tags and contents, never bodies. FeedAdapter parses RSS 2.0 and Atom but its fetch() raises AdapterError FEED_ADAPTER_SYNTHETIC_ONLY unless every endpoint host ends with .invalid, .example or .test (SYNTHETIC_HOST_SUFFIXES, adapters.py:478).", "label": "VERIFIED"},
+        {"path": "src/adp/adapters.py:EndpointGuard", "claim": "Every request is checked against the source's declared endpoints and permission before it is sent.", "label": "VERIFIED"},
+        {"path": "src/adp/adapters.py", "claim": "No adapter exists for method PERMITTED_WEB (HTML page). kiro-changelog-page uses that method.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_adapters.py, tests/adp/test_adp_kiro.py:test_feed_adapter_refuses_the_real_kiro_feeds", "claim": "The refusal of real Kiro feeds is a tested guarantee.", "label": "VERIFIED"},
+        {"path": "src/adp/adapters.py:FeedAdapter._parse", "claim": "Candidate.version is always None for feed entries, and the content hash covers title plus the feed description text only.", "label": "VERIFIED"}
+      ],
+      "reuse": "Candidate dataclass, EndpointGuard, DTD refusal and the RSS/Atom parser are reusable.",
+      "gap": "A real-host feed adapter (lifting the synthetic-only guard behind an enabled, permitted source) and an HTML changelog adapter are new. Relaxing the guard must keep the registry permission check. GitHub adapter is reusable for the Kiro Crew repository only.",
+      "decision_dependency": "H-1 for any kiro.dev access. Which Kiro source is primary is decided in the source decision doc.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Collection",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/collection.py:collect_package, completeness, PrivateStore, MergedCandidate", "claim": "Source-agnostic. Iterates the package's source_ids, merges candidates by update_id, records per-source outcomes and scope, and computes COMPLETE, COLLECTION_PARTIAL, COLLECTION_FAILED or NOT_ENABLED. Disabled required sources yield NOT_ENABLED and never NO_UPDATES.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_collection.py, tests/adp/test_adp_kiro.py:test_kiro_collection_is_not_enabled_and_never_no_updates", "claim": "Both paths are tested, including the Kiro NOT_ENABLED path.", "label": "VERIFIED"},
+        {"path": "src/adp/pipeline.py:github_adapters", "claim": "The adapter wiring helper builds GitHub adapters only. A Kiro feed or web adapter needs its own wiring.", "label": "VERIFIED"}
+      ],
+      "reuse": "collect_package and the completeness rule need no change.",
+      "gap": "Adapter wiring in pipeline.py and cli.py for new adapters (a wiring change, tracked under Adapter).",
+      "decision_dependency": "None for collection logic.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Inventory",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "src/adp/inventory.py", "claim": "Module doc and report title say AI-DLC. Reads api.github.com only (ALLOWED_HOSTS), the Releases list, tags and CHANGELOG.md at each commit. Classification FORMAL_RELEASE, PRERELEASE, DRAFT, TAG_ONLY_FORMAL_CANDIDATE, TAG_ONLY_UNKNOWN is GitHub tag centric. build_snapshot takes repo as a parameter.", "label": "VERIFIED"},
+        {"path": "src/adp/cli.py:156,553-554", "claim": "inventory CLI default --repo is awslabs/aidlc-workflows and output files are named aidlc-inventory-snapshot.json and aidlc-inventory-report.md.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_inventory.py", "claim": "Inventory logic is tested with fixtures.", "label": "VERIFIED"},
+        {"path": "src/adp/inventory.py", "claim": "No inventory for a web changelog or feed (entries without tags or commits). A Kiro web inventory would need an entry list model with no commit pin.", "label": "INFERENCE"}
+      ],
+      "reuse": "Usable as is for the Kiro Crew GitHub repository by passing --repo kirodotdev/KiroCrew.",
+      "gap": "File naming and default repo are AI-DLC specific. A non-GitHub inventory (kiro.dev changelog entries) is a new snapshot type.",
+      "decision_dependency": "Choice of the primary Kiro source.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Division",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/division.py:validate_divisions, evaluate, apply, update_review", "claim": "KNOWN_DIVISIONS = ide, cli, web, crew, powers. Package state can be downgraded, never upgraded. A verified division may not contain an official-site source.", "label": "VERIFIED"},
+        {"path": "packages/kiro/package.json", "claim": "Declares the five divisions. Only crew has sources and verified_in_phase1 true. ide, cli, web, powers have no source and report NOT_COVERED.", "label": "VERIFIED"},
+        {"path": "src/adp/package.py:OFFICIAL_SITE_HOSTS", "claim": "('kiro.dev',) hardcoded Kiro host list used by the division check.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_division.py, docs/design/phase-1/quality-integration/kiro-product-division.md", "claim": "Behavior and decision documented and tested.", "label": "VERIFIED"},
+        {"path": "packages/aidlc/package.json", "claim": "AI-DLC declares no divisions, so division logic has only been exercised on the Kiro config and synthetic data.", "label": "INFERENCE"}
+      ],
+      "reuse": "Division model and downgrade rule are reused.",
+      "gap": "Division to source mapping for ide, cli, web, powers is empty. How kiro.dev changelog entries map to divisions is UNKNOWN until real entries are read.",
+      "decision_dependency": "Source decision and, for entry-to-division mapping, a human review of real entries (not read in WP1).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Canonical Key",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/util.py:canonical_key", "claim": "Lower-cases scheme and host, strips fragment, utm_* parameters and trailing slash. Pure URL function with no product logic.", "label": "VERIFIED"},
+        {"path": "schemas/update-record-v2.schema.json", "claim": "canonical_key is a required record field.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_record.py, tests/adp/test_adp_adapters.py", "claim": "Used in candidate construction tests.", "label": "INFERENCE"},
+        {"path": "kiro.dev changelog entry URLs", "claim": "Whether entry URLs are stable and unique per entry (for example one page with anchors vs one URL per entry) was not observed in this feature.", "label": "UNKNOWN"}
+      ],
+      "reuse": "Function is reused unchanged.",
+      "gap": "If entries share one page URL, fragments are stripped and keys would collide. The key policy for such entries is decided in the design (see canonical-key note in the design doc).",
+      "decision_dependency": "Observation of real entry URL shape (manual single read in WP1 terms review, if permitted).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Update ID",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "src/adp/util.py:make_update_id, UPDATE_ID_RE", "claim": "update_id = <package>-<kind>-<slug(key)>, regex ^[a-z0-9][a-z0-9._-]{2,119}$. kind is a free string (tag, release, file, manual, feed).", "label": "VERIFIED"},
+        {"path": "src/adp/adapters.py:FeedAdapter._parse", "claim": "Feed update_id uses the link URL path as key.", "label": "VERIFIED"},
+        {"path": "src/adp/util.py:branch_name", "claim": "Delivery branch is adp/<update_id>/<content8>.", "label": "VERIFIED"},
+        {"path": "data/site-data/updates/", "claim": "34 published ids follow aidlc-<kind>-<version> (for example aidlc-release-v2.12.0).", "label": "VERIFIED"}
+      ],
+      "reuse": "Function and regex reused unchanged for Kiro.",
+      "gap": "A Kiro entry key rule is new (for example date plus slug, or a feed guid). A path-derived key can exceed 120 chars or change if the site moves entries, so the key rule needs a stability decision.",
+      "decision_dependency": "Real entry identity (guid, URL, version) UNKNOWN until read.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Content Hash",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "src/adp/util.py:normalize_text, sha256_text, canonical_json", "claim": "NFC, LF, trailing spaces removed, at most one blank line in a row. Pure.", "label": "VERIFIED"},
+        {"path": "src/adp/adapters.py", "claim": "Hash inputs by kind: tag = sha256(canonical_json({name, commit})), release = metadata fields only, file = normalized file text, feed = {title, text}.", "label": "VERIFIED"},
+        {"path": "src/adp/run_state.py:item_dir", "claim": "State directory is keyed by content8, so changed content opens a new directory.", "label": "VERIFIED"},
+        {"path": "src/adp/plan.py:build_plan", "claim": "Same update_id with a different hash becomes CONTENT_UPDATE, same hash UNCHANGED.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_plan.py, tests/adp/test_adp_run_state.py", "claim": "Hash stability and CONTENT_UPDATE paths tested.", "label": "VERIFIED"}
+      ],
+      "reuse": "Normalization and hashing primitives and downstream hash semantics.",
+      "gap": "A hash input definition for a changelog entry (which extracted fields and which normalization of HTML-derived text) is new, and it must be stable against page chrome changes.",
+      "decision_dependency": "Extraction design (design doc).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Plan",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/plan.py:build_plan, verify_plan, derive_outcome", "claim": "Classifies candidates NEW, CONTENT_UPDATE, UNCHANGED, PENDING and EXCLUDED using published records, open PRs and orphan branches. Outcomes NO_UPDATES, UPDATES, COLLECTION_FAILED. NO_UPDATES is allowed only after an exhaustive scope.", "label": "VERIFIED"},
+        {"path": "src/adp/plan.py:7,47-63", "claim": "Prerelease policy EXCLUDE_MVP is described as AI-DLC H-3. Release/tag/file handling is kind-based: a tag whose version has a release is deduplicated, kind file is excluded. Kiro kinds feed and web are neither, so they fall to the generic path.", "label": "INFERENCE"},
+        {"path": "schemas/plan.schema.json", "claim": "Package neutral. package_state includes NOT_ENABLED.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_plan.py, tests/adp/test_adp_kiro.py:test_crew_shaped_synthetic_source_plans_rc_tags_as_pending_when_undecided", "claim": "Crew prerelease policy UNDECIDED yields PENDING.", "label": "VERIFIED"}
+      ],
+      "reuse": "Plan logic and schema.",
+      "gap": "Behavior for Kiro feed entries that carry no version and no release status (release_status unknown) is to be confirmed against policy.release_status in the gate; recorded as a design question.",
+      "decision_dependency": "Prerelease/unknown release_status policy for Kiro (human).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Evidence",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "schemas/update-record-v2.schema.json", "claim": "evidence source_kind enum GIT_FILE, TAG_META, RELEASE_META, WEB. reference_type QUOTE or LINK. Claim kinds FACT, INFERENCE, UNKNOWN. A WEB kind already exists.", "label": "VERIFIED"},
+        {"path": "src/adp/pinning.py", "claim": "Evidence references are verified against a commit-pinned CHANGELOG at path CHANGELOG.md (pinning.py:276) using version_section('## [version]'). Pinning is Git commit based.", "label": "VERIFIED"},
+        {"path": "src/adp/quality.py:evidence_ref_problems, quote_problems", "claim": "Quote limit 200 chars (sources.json project_policy) and reference checks against source lines.", "label": "VERIFIED"},
+        {"path": "src/adp/agentic.py:FORBIDDEN_SOURCE_MARKERS", "claim": "('release-notes', 'third-party', 'kiro.dev'): analysis input refuses sources whose id or URL contains kiro.dev.", "label": "VERIFIED"},
+        {"path": "pinning for non-Git source", "claim": "No pin mechanism exists for a web page that has no commit. A content-hash plus retrieval-time pin is a design option.", "label": "INFERENCE"}
+      ],
+      "reuse": "Claim model, quote limits, reference checks, WEB source kind.",
+      "gap": "Pinning for a non-Git source (hash-addressed snapshot, retrieval timestamp) and removal of the kiro.dev marker only after a permitted source is enabled by human decision.",
+      "decision_dependency": "H-1. Whether any raw page text may be stored (project policy forbids raw HTML in the public repo).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Input Manifest",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "schemas/adp-input-manifest.schema.json, src/adp/input_manifest.py", "claim": "build_manifest, verify_manifest, rebuild_bundle, bind_outputs. Stores hashes only: no CHANGELOG text, no API response. Rebuild uses fetch_pinned with the official source at the pinned commit.", "label": "VERIFIED"},
+        {"path": "src/adp/input_manifest.py:120-135,148-160", "claim": "Manifest requires a CHANGELOG section for the version (SECTION_NOT_FOUND) and builds a changelog-file candidate with cfg changelog_file. It is shaped around a Git CHANGELOG at a commit.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_input_manifest.py", "claim": "Manifest verification, tamper and rebuild tested.", "label": "VERIFIED"},
+        {"path": "reproducible rebuild of a web entry", "claim": "A web page can change or disappear, so a manifest of hashes alone may not rebuild the same input. Rebuild guarantees for web sources are not established.", "label": "INFERENCE"}
+      ],
+      "reuse": "Hash-only manifest concept, sealing, binding of outputs, tamper checks.",
+      "gap": "Manifest fields for a non-Git source (entry id, retrieved_at, extracted-text hash, extractor version) and a rebuild rule when the source no longer matches (STALE).",
+      "decision_dependency": "Storage/permission decision on retaining source excerpts.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Agent A/B",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "src/adp/dual.py", "claim": "Dual-agent runner with independent A and B roles and an Integration role. Prompt text hardcodes the title form 'AI-DLC vX.Y.Z: Main technical changes' (dual.py:89) and refers to the CHANGELOG and AWS behavior (dual.py:85,108).", "label": "VERIFIED"},
+        {"path": "src/adp/agentic.py", "claim": "build_analysis_input, validate_analysis_output, build_record_from_output. Output model produced_by is kiro-agent.", "label": "VERIFIED"},
+        {"path": "docs/ops/scheduled-tasks/kiro.json:analysis_path", "claim": "Required origin AGENT_INFERENCE and method DUAL_AGENT_INTEGRATED. Template-only and single-agent fallbacks are forbidden.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_dual.py, test_adp_dual_wp5.py, test_adp_dual_optimization.py", "claim": "Role separation and validation are tested.", "label": "VERIFIED"},
+        {"path": "dual agent output quality on real Kiro entries", "claim": "No Kiro analysis was ever run. Quality for the Kiro changelog style is not known.", "label": "NOT_EXECUTED"}
+      ],
+      "reuse": "Role structure, validation, scheduled-task analysis_path rules.",
+      "gap": "Prompt templates need a product-parameterized title and source wording. The change-unit coverage worksheet assumes CHANGELOG line units (coverage.py).",
+      "decision_dependency": "Extraction format of Kiro entries.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Integration",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "schemas/dual-integration.schema.json, src/adp/dual.py, src/adp/integration_checks.py", "claim": "Integration role output schema and checks. Source-agnostic apart from the shared prompt strings.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_integration_evidence.py, tests/adp/test_adp_dual_wp5.py", "claim": "Integration validation tested.", "label": "VERIFIED"}
+      ],
+      "reuse": "Integration role and checks.",
+      "gap": "Shares the prompt wording gap noted under Agent A/B.",
+      "decision_dependency": "None.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Quality Gate",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/gate.py:run_gate, DEFAULT_CONFIG", "claim": "Check ids include permission.source/collect/process/publish, completeness.*, quote.limit, evidence.*, raw_text.*, dedupe.*, policy.release_status, analysis.agentic. Severity BLOCK, REVIEW, WARNING. Config per package (packages/<id>/quality.json).", "label": "VERIFIED"},
+        {"path": "packages/kiro/quality.json", "claim": "Severity overrides completeness.partial, review.unknowns, review.unknown_status as REVIEW. prerelease_policy UNDECIDED.", "label": "VERIFIED"},
+        {"path": "src/adp/quality.py:product_token, title_problems", "claim": "TITLE_FORM derives the product token from the record's product, not a hardcode. For Kiro the product string must start with a word that appears in the title.", "label": "VERIFIED"},
+        {"path": "src/adp/quality.py:aws_terms, aws_path, condition_words", "claim": "AWS-oriented checks (AWS impact classification) written for AI-DLC. Their fit for Kiro changelog text is not tested.", "label": "INFERENCE"},
+        {"path": "tests/adp/test_adp_gate.py, test_adp_division.py:test_gate_still_blocks_records_while_package_not_complete", "claim": "Gate blocks records while the Kiro package state is not COMPLETE.", "label": "VERIFIED"}
+      ],
+      "reuse": "Gate and per-package config. Because packages/kiro/package.json lists divisions with no source, the package stays not COMPLETE and every Kiro record is BLOCKed by completeness until the design resolves package state (see design doc).",
+      "gap": "Package-level completeness policy for a package with divisions that have no source is a design decision, not a code gap.",
+      "decision_dependency": "Human decision on what COMPLETE means for kiro (division scope).",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Human Review Package",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "scripts/integrated_review_package.py, backfill_review_package.py, closure_review_package.py, recovery_review_package.py, source_registry_review_package.py", "claim": "One script per review package, each built for a Phase 1 stage. Not under src/adp.", "label": "VERIFIED"},
+        {"path": "src/adp/approval_check.py, src/adp/publish_check.py:review_digest, approved_review_digest", "claim": "Review digest binds the approval to the record content. Reviewer edits are manual by design.", "label": "VERIFIED"},
+        {"path": "docs/design/phase-1/source-eligibility-final/approval-package.md", "claim": "Example of a source approval package.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_integrated_review_package.py, test_adp_backfill_review_package.py, test_adp_closure_review_package.py", "claim": "Package scripts are tested.", "label": "VERIFIED"}
+      ],
+      "reuse": "Digest and approval mechanism, package format.",
+      "gap": "A Kiro review package script or parameterization of the integrated one. Scripts hardcode AI-DLC paths (for example scripts/approved_content_build_verify.py REPO = awslabs/aidlc-workflows).",
+      "decision_dependency": "None beyond design.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Publication Contract",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "docs/ops/publication-boundary.md", "claim": "Merge equals publication. Contract v2 separates approval, registration, merge and deployment. APPROVED is publishable only with human_review and digests.", "label": "VERIFIED"},
+        {"path": "src/adp/publish_check.py:check_published, src/adp/approval_check.py", "claim": "Fail-closed checks, package neutral. _check_binding and _check_reader_source validate per item.", "label": "VERIFIED"},
+        {"path": ".github/workflows/deploy-pages.yml, deploy-preview-pages.yml, build.yml", "claim": "Deploy is manual and guarded by ADP_PAGES_DEPLOY_ENABLED. build.yml runs on pull_request and push with contents:read. No workflow mentions kiro or aidlc.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_publish_check.py, test_adp_approval_check.py, test_adp_delivery_run.py", "claim": "Contract paths tested.", "label": "VERIFIED"},
+        {"path": "real GitHub PR delivery path", "claim": "Only run against fake remotes, per publication-boundary.md.", "label": "NOT_EXECUTED"}
+      ],
+      "reuse": "Contract and checks unchanged.",
+      "gap": "None for Kiro. The site default data path points at an AI-DLC evidence directory (site/src/lib/load.ts:9) but production uses ../data/site-data.",
+      "decision_dependency": "None.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Backfill",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "src/adp/backfill.py", "claim": "Batch processing driven by an inventory snapshot: classify_tier, input_hash, item_key(version, commit, ihash), process_batch, complete_item, revise_item. Keys on version and commit.", "label": "VERIFIED"},
+        {"path": "docs/design/phase-1/backfill-readiness/design.md", "claim": "Backfill requires a human decision. Scheduled task rule: no all-history analysis.", "label": "VERIFIED"},
+        {"path": "docs/ops/scheduled-tasks/kiro.json:session", "claim": "session_cap 3, max_updates_per_session 5 in packages/kiro/package.json.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_backfill*.py", "claim": "Backfill logic is tested on fixtures.", "label": "VERIFIED"},
+        {"path": "backfill of kiro.dev history", "claim": "Not permitted before H-1 and not attempted. The size of the Kiro changelog history is not known.", "label": "NOT_EXECUTED"}
+      ],
+      "reuse": "Batch state machine, caps, human gate.",
+      "gap": "Item key assumes (version, commit). Kiro entries need an item key built from entry id and content hash.",
+      "decision_dependency": "H-1 and a separate human backfill decision.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Run State",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "src/adp/run_state.py, docs/ops/scheduled-run-state.md", "claim": "Persists per (package, update_id, content8): input-manifest, agent outputs, integration output, record, gate result, review digest, state.json. Decisions SKIP_PUBLISHED, SKIP_OPEN_PR, DELIVER_ONLY, RESUME, ANALYZE, STOP_STATE_STALE. PKG_RE is package neutral.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_run_state.py", "claim": "Persist, restore, verify and decide are tested.", "label": "VERIFIED"},
+        {"path": "evidence/runs/", "claim": "Directory is absent at base_sha, so no run state has been written for any package.", "label": "VERIFIED"}
+      ],
+      "reuse": "Whole module.",
+      "gap": "STOP_STATE_STALE logic depends on the manifest rebuild guarantee (see Input Manifest).",
+      "decision_dependency": "None.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "UI",
+      "class": "REUSE_AS_IS",
+      "evidence": [
+        {"path": "site/src/config/display-names.ts", "claim": "PACKAGE_NAMES and PACKAGE_DESCRIPTIONS already contain kiro. DIVISION_NAMES and DIVISION_ICONS cover ide, cli, web, crew, powers. SOURCE_PHRASES already has changelog-feed, changelog-page, blog-feed, docs.", "label": "VERIFIED"},
+        {"path": "site/src/lib/packages.ts, site/src/components/PackageDetailPage.astro, site/tests/packages.test.ts, site/tests/package.test.ts", "claim": "Package and division pages are data driven.", "label": "VERIFIED"},
+        {"path": "site/src/lib/i18n.ts:93,275", "claim": "Preview text names Kiro and AI-DLC as synthetic placeholders only.", "label": "VERIFIED"},
+        {"path": "site/src/lib/load.ts:9", "claim": "DEFAULT_SITE_DATA points at docs/evidence/phase-1/m3/aidlc-real-run/site-data. Production deploy uses data/site-data.", "label": "VERIFIED"},
+        {"path": "site tests (vitest) and browser rendering of a real Kiro record", "claim": "Not run in WP1 and no Kiro record exists.", "label": "NOT_EXECUTED"}
+      ],
+      "reuse": "Site as is. Source id phrases for any new Kiro source id may need an entry.",
+      "gap": "A new source id suffix (for example a web page id) would fall back to a prettified name unless added to SOURCE_PHRASES (a site change, outside WP1).",
+      "decision_dependency": "None.",
+      "label": "VERIFIED"
+    },
+    {
+      "capability": "Scheduled Task",
+      "class": "EXTEND",
+      "evidence": [
+        {"path": "docs/ops/scheduled-tasks/kiro.json", "claim": "Definition adp-scheduled-task-definition/v2 for package kiro. status NOT_REGISTERED, enabled false, cron 0 21 * * *. upstream kirodotdev/KiroCrew. Steps include clone, SHA check, registry check (NOT_ENABLED when a required source is disabled), collect, plan, analyze.", "label": "VERIFIED"},
+        {"path": "docs/ops/scheduled-tasks/aidlc.json, README.md, run-prompt.md", "claim": "Parallel AI-DLC definition and shared prompt.", "label": "VERIFIED"},
+        {"path": "src/adp/scheduled.py:verify_target", "claim": "scheduled-check validates tracker repo and clone origin. Package neutral.", "label": "VERIFIED"},
+        {"path": "tests/adp/test_adp_scheduled_task.py", "claim": "Definition checks tested.", "label": "VERIFIED"},
+        {"path": "registration of the task", "claim": "A human action (T6.6). Agents never register. Not performed.", "label": "NOT_EXECUTED"}
+      ],
+      "reuse": "Definition format, target check, NOT_ENABLED stop.",
+      "gap": "kiro.json upstream and sources reflect the Crew repository only. It must change when the primary Kiro source is decided. WP1 does not edit it.",
+      "decision_dependency": "Source decision, human registration.",
+      "label": "VERIFIED"
+    }
+  ],
+  "ai_dlc_hardcoding": [
+    {"path": "src/adp/cli.py:156", "finding": "inventory --repo default awslabs/aidlc-workflows", "label": "VERIFIED"},
+    {"path": "src/adp/cli.py:553-554", "finding": "inventory output file names prefixed aidlc-", "label": "VERIFIED"},
+    {"path": "src/adp/inventory.py:1,310", "finding": "Module doc and report title say AI-DLC", "label": "VERIFIED"},
+    {"path": "src/adp/dual.py:89", "finding": "Agent prompt fixes the title form 'AI-DLC vX.Y.Z: Main technical changes'", "label": "VERIFIED"},
+    {"path": "src/adp/plan.py:7", "finding": "EXCLUDE_MVP comment refers to AI-DLC H-3", "label": "VERIFIED"},
+    {"path": "src/adp/delivery.py:146", "finding": "Comment only", "label": "VERIFIED"},
+    {"path": "src/adp/agentic.py:60", "finding": "FORBIDDEN_SOURCE_MARKERS includes kiro.dev (a deliberate Kiro guard, not AI-DLC)", "label": "VERIFIED"},
+    {"path": "src/adp/package.py:16", "finding": "OFFICIAL_SITE_HOSTS = ('kiro.dev',) (Kiro specific)", "label": "VERIFIED"},
+    {"path": "src/adp/adapters.py:478-491", "finding": "FeedAdapter synthetic-only guard (blocks real Kiro feeds)", "label": "VERIFIED"},
+    {"path": "src/adp/pinning.py:198,276 and input_manifest.py", "finding": "CHANGELOG.md path and '## [version]' heading assumed", "label": "VERIFIED"},
+    {"path": "site/src/config/display-names.ts:5", "finding": "Both aidlc and kiro listed (no AI-DLC-only assumption)", "label": "VERIFIED"},
+    {"path": "site/src/lib/load.ts:9", "finding": "Default site data path is an AI-DLC evidence directory", "label": "VERIFIED"},
+    {"path": "tests/adp/adp_helpers.py:20", "finding": "Test base registry entry copied from aidlc-tags", "label": "VERIFIED"},
+    {"path": "scripts/approved_content_*.py, scripts/audit_docs.py", "finding": "AI-DLC repo and ids hardcoded (one-off Phase 1 scripts)", "label": "VERIFIED"},
+    {"path": "schemas/*.json", "finding": "No package id enum. package is a free string.", "label": "VERIFIED"},
+    {"path": ".github/workflows/*.yml", "finding": "No product names", "label": "VERIFIED"}
+  ]
+}
