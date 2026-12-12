@@ -38,3 +38,12 @@ Round 2 adjudication (independent JA review r2, F-L1): **CONFIRMED** as a reprod
 | 527 others | UNVERIFIABLE | OPEN_UNVERIFIED | Only the ID is known. No remediation is mapped to them and none is claimed |
 
 `scripts/phase1_1_remediation_matrix.py write` applies these statuses and rebuilds the matrix; `check` fails if the matrix is stale or contains VERIFIED_FIXED.
+
+## Round 6 additions
+
+| Item | Adjudication | Basis |
+|---|---|---|
+| EN r5 HIGH: v0.1.5 "a CHANGELOG at a later commit has a section" | NOT_CONFIRMED | The orchestrator verified commit `4e3f7a0` (the v0.1.6 tag commit): its `CHANGELOG.md` has `## [0.1.5] - 2026-02-24` on line 4. The recorded reason is true for that commit and absent at `c86b663` (the v0.1.5 tag commit) and at the v0.1.7, v0.1.8, v1.0.0 and v1.0.1 pinned commits. The page names the commit and line with a link (round 5). Evidence: `v0.1.5-changelog-evidence.json`. The round 6 reviewers read the same commits and raised no finding on v0.1.5 except the check date (JA X-12, answered in round 6) |
+| JA-013 | CONFIRMED_REPRODUCIBILITY_DEFECT | Unchanged since round 2 (see Final status). Not a content error: the stored `range_sha256` is correct under the project definition (blank lines dropped); the definition was undocumented. Documented in `range-sha256-definition.md` and fixed by a test |
+| Round 6 findings (JA r6, EN r6, parity) | see `independent-review-response-r6.md` | Each finding has a status there: FIXED_RENDERER, CANDIDATE, JUSTIFIED or OFFICIAL_ONLY. None is marked VERIFIED_FIXED, because no independent session has re-run after the fixes |
+

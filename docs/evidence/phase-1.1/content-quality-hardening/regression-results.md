@@ -178,3 +178,35 @@ Changed tests (all assertions kept or made stricter except where noted):
 Defects found by the work: a vitest run failed `package.test.ts` (no literal `aidlc` or `kiro` in site code) on two new lines (a command name in a regex and the repository URL in the loader); both were removed (the URL now comes from the shared content file). An early run also failed on a duplicate function name; renamed.
 
 Pre-existing failures: none found.
+
+## Round 6 (independent review response)
+
+Run after the round 6 changes, same branch and environment (`HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`). The raw logs in `regression/` were rewritten from this run.
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `python3 -m pytest -q` (committed tree) | 1931 passed, 1 skipped, 789 subtests passed (`regression/pytest-full.log`, copied to `pytest-full.log`) |
+| Vitest | `cd site && npm test` | 35 files, 538 tests passed (13 new in `round6-review.test.ts`, which builds the official data and the candidate review data and compares English and Japanese for all 34 articles; 4 new in `extract.test.ts`) (`regression/vitest.log`) |
+| Astro check | `cd site && npx astro check` | 94 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_URL=https://nobu-13.github.io ADP_SITE_DATA=../data/site-data ADP_OUT_DIR=<scratch> npm run build` | 83 pages (`regression/build-official.log`); with a dummy measurement ID also 83 pages |
+| Candidate review build | `python3 scripts/phase1_1_review_build.py --keep --out <scratch>` | review build ok, 83 pages (never published) |
+| Publication Gate | `python3 -m adp.cli publish-check --dir data` | PASSED, exit 0 |
+| Approval check | `python3 -m adp.cli approval-check` | PASSED (committed comment evidence; `--live` NOT_EXECUTED) |
+| Evidence integrity | `python3 -m adp.cli verify-refs --package aidlc --site-data data/site-data` (reads the GitHub Contents API) | 660 MATCH, 7 NON_GIT, exit 0 |
+| Run state | `adp.cli run-state-verify --state-root evidence/runs --package aidlc` | PASSED |
+| Scheduled definition | `adp.cli scheduled-check ...` | PASSED |
+| Generator contract and Phase 1.1 tests | `pytest tests/adp/test_adp_generator_contracts.py`; `pytest tests/adp/test_adp_phase11_*.py tests/adp/test_wp9_candidates.py tests/adp/test_adp_content_review_wp4.py` | 14 passed; 162 passed |
+| Real browser | `site/tests/browser/phase11-acceptance.playwright.mjs`, 7 widths, 3 builds | see `browser-acceptance.md` (Round 6): 0 overflow, 0 console errors, 0 tap target hits |
+| Whitespace | `git diff --check` | clean, exit 0 |
+| Official data unchanged | `git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` | empty |
+| Candidates regenerated | `python3 scripts/phase1_1_wp9_candidates.py` | 34 candidates, 27 changed (14 with round 6 fixes), 120 Japanese basis drafts, 5 AWS class proposals; no evidence added to any evidence list |
+
+Changed tests:
+
+- `tests/adp/test_wp9_candidates.py`: review round is `independent-review-round-6`; the round 5 v2.11.0 summary check follows the new summary (the three scripts-breaking changes are named first, the `[y/N]` change is separate); 8 round 6 tests added (the first run caught a key-point sentence of 168 characters, over the 160-character limit; it was shortened to 140).
+- `site/tests/extract.test.ts`: key points are chosen on the English text, so the Japanese expectation of the first test changed from a Japanese-length decision to the English one.
+- `site/tests/round3-review.test.ts`: the candidate package page no longer says `data-collection="published"` (it is `pending` or `mixed`, because the counted updates are drafts).
+
+Defects found by the work: the first glossary layout squeezed the "Official source" link to 12 px (see `independent-review-response-r6.md`); the real-browser rerun caught it before the commit. A TypeScript string in `i18n.ts` with unescaped quotes failed `astro check` once and was fixed.
+
+Pre-existing failures: none found.

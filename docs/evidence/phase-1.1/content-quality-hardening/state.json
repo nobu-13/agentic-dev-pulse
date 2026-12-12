@@ -20,7 +20,9 @@
   "R1": "completed_independent_review_round_1_response_pending_human_review",
   "R2": "completed_independent_review_round_2_response_pending_human_review",
   "R3": "completed_independent_review_round_3_response_pending_human_review",
-  "R4": "completed_independent_review_round_4_response_pending_human_review"
+  "R4": "completed_independent_review_round_4_response_pending_human_review",
+  "R5": "completed_independent_review_round_5_response_pending_human_review",
+  "R6": "completed_independent_review_round_6_response_pending_human_review"
  },
  "baseline": {
   "pytest": "1794 passed, 2 skipped",
@@ -32,27 +34,28 @@
  "final": {
   "feature": "FEAT-006",
   "parent_commit": "e729ebc",
-  "pytest": "1873 passed, 1 skipped",
-  "vitest": "424 passed",
+  "pytest": "1931 passed, 1 skipped",
+  "vitest": "538 passed",
   "astro_check": "0 errors",
   "build_official": "83 pages",
-  "browser": "Chrome 151.0.7922.10 headless, 3 builds x 581 page loads, 0 overflow, 0 console errors; 230 tap target hits; 7 JA residue hits (1 string)",
+  "browser": "Chrome 151.0.7922.10 headless, 3 builds x 581 page loads (round 6), 0 overflow, 0 console errors, 0 tap target hits; 7 JA residue hits (1 string); banner covers a control in the first viewport on 453 pages with analytics on",
   "phase2": "INCOMPATIBLE with PR #18 bb2325c (evidence_guard UNEXPECTED_FILE for docs/evidence/phase-1.1, 3 failing tests in scratch trial)",
   "scheduled_task": "no code overlap; stale sources note fixed in repo run-prompt.md; real task not changed",
   "findings": {
    "total": 530,
    "VERIFIED_FIXED": 0,
-   "NOT_REPRODUCED": 2,
+   "NOT_REPRODUCED": 1,
+   "CONFIRMED_REPRODUCIBILITY_DEFECT": 1,
    "PROPOSED_PENDING_HUMAN_REVIEW": 1,
    "OPEN_UNVERIFIED": 527
   },
   "post_fix_score": "NOT_EXECUTED",
-  "independent_reviews": "PENDING_INDEPENDENT_SESSION",
+  "independent_reviews": "rounds 1 to 6 completed by independent sessions, all NEEDS_CHANGES (target 95 each, not met); post-r6 score NOT_EXECUTED",
   "human_approved": false,
   "registered": false,
   "pushed": false,
   "evidence_commit": "041398f",
-  "pytest_on_committed_tree": "1873 passed, 1 skipped"
+  "pytest_on_committed_tree": "1931 passed, 1 skipped (round 6)"
  },
  "independent_review_round_1": {
   "inputs": {
@@ -386,5 +389,118 @@
    "banner_covers_control_pages": 456,
    "ja_residue_hits": 7
   }
- }
+ },
+ "independent_review_round_6": {
+  "inputs": {
+   "ja": "independent-review-ja-r6.md (official 39, candidate 74, NEEDS_CHANGES; rubric CRITICAL -25, HIGH -10, MEDIUM -4, LOW -1)",
+   "en": "independent-review-en-r6.md (official 73, candidate 83, NEEDS_CHANGES; rubric CRITICAL -25, HIGH -8, MEDIUM -3, LOW -1)",
+   "parity": "cross-language-parity.md (Session C, NEEDS_CHANGES, no numeric score)"
+  },
+  "target": "95 each (not met, not claimed)",
+  "score_after": "NOT_EXECUTED",
+  "human_approved": false,
+  "registered": false,
+  "pushed": false,
+  "response": "docs/design/phase-1.1/content-quality-hardening/independent-review-response-r6.md",
+  "renderer_fixes": [
+   "key points, lead and term cards chosen on the English text for both languages, ranked by action (REQUIRED first, up to 100 more characters for a REQUIRED sentence)",
+   "glossary headings use the official term names, article name shown under the definition",
+   "glossary quote_scope (ENTRY or OPENING) and an ellipsis mark on opening-only quotes; validator requires the field",
+   "Japanese glossary text aligned with the verified quote (Gate) and restored identifiers (Intent, Scope, Copy Channel, Conductor, Unit, Walking skeleton)",
+   "package source line follows the review state (drafts pending human review, mixed, published)",
+   "AWS tag legend on the article",
+   "About page and later-section sentence wording"
+  ],
+  "candidate_fixes": {
+   "files": [
+    "scripts/_wp9/round6.py"
+   ],
+   "literal_text_fix_rules_added": 60,
+   "regex_rules_added": 2,
+   "claim_kind_changes": [
+    "aidlc-release-v2.11.5 how-to-use-4, how-to-use-5, how-to-use-6 FACT to INFERENCE"
+   ],
+   "key_points_added": [
+    "aidlc-release-v2.11.5 inferred advice",
+    "aidlc-release-v2.11.3 approval spoofing fix"
+   ],
+   "key_point_claim_ids_edited": [
+    "aidlc-release-v2.11.5 first key point"
+   ],
+   "records_with_round6_fixes": 14
+  },
+  "justified_not_fixed": [
+   "JA register (R25, R44)",
+   "definitions for Record dir, Engine, swarm, shard, sensor, CodeKB, Plan Approval (R22, R33, R44)",
+   "paraphrased v2.12.0 refusal message and two lower-cased quoted phrases",
+   "official-build findings answered by candidates (R5, R45)"
+  ],
+  "defects_found": [
+   "glossary heading note in the term cell squeezed the definition column to 12 px (caught by the real browser run; note moved under the definition)",
+   "round 3 test expected published on a candidate package page"
+  ],
+  "verified_against_source": {
+   "v0.1.5_reason": "NOT_CONFIRMED as an error (orchestrator verified 4e3f7a0 line 4: ## [0.1.5] - 2026-02-24)",
+   "glossary_quote_scope": "each quote compared with docs/guide/glossary.md at its source commit (1cab9fe, a278ff7): 7 ENTRY, 11 OPENING"
+  },
+  "tests": {
+   "pytest": "1931 passed, 1 skipped, 789 subtests passed",
+   "vitest": "538 passed (13 new in round6-review.test.ts, 4 new in extract.test.ts)",
+   "astro_check": "0 errors (94 files)",
+   "build_official": "83 pages"
+  },
+  "browser": {
+   "browser": "Chrome 151.0.7922.10 headless, Playwright from /projects/sandbox/_pw",
+   "builds": 3,
+   "page_loads_per_build": 581,
+   "overflow": 0,
+   "console_errors": 0,
+   "tap_target_hits": 0,
+   "banner_covers_control_pages": 453,
+   "ja_residue_hits": 7
+  }
+ },
+ "score_history": [
+  {
+   "round": "original audit",
+   "ja": "74.6",
+   "en": "82.1",
+   "note": "reports not on disk; rubric unknown; headline numbers only"
+  },
+  {
+   "round": "r1",
+   "ja": "58 official / 49 candidate",
+   "en": "48 official / 45 candidate"
+  },
+  {
+   "round": "r2",
+   "ja": "34 / 71",
+   "en": "18 / 70"
+  },
+  {
+   "round": "r3",
+   "ja": "13 / 57",
+   "en": "47 / 67"
+  },
+  {
+   "round": "r4",
+   "ja": "37 / 78",
+   "en": "27 / 67"
+  },
+  {
+   "round": "r5",
+   "ja": "25 / 66",
+   "en": "34 / 71"
+  },
+  {
+   "round": "r6",
+   "ja": "39 / 74",
+   "en": "73 / 83"
+  },
+  {
+   "round": "post-r6",
+   "ja": "NOT_EXECUTED",
+   "en": "NOT_EXECUTED"
+  }
+ ]
 }

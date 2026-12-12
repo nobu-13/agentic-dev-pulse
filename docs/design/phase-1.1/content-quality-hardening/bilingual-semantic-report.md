@@ -95,3 +95,17 @@ The reviewer scored the official build 25 and the candidate build 66 (CRITICAL 0
 - Not fixed: register (です・ます vs である), splitting FACT claims into one change each. See `independent-review-response-r5.md`.
 
 The Japanese text remains unreviewed by a person. No score is claimed.
+
+## Round 6 update (independent parity review, Session C, and the two language reviews)
+
+Session C compared all 34 pages in both languages in both builds: 1319 claims (official) and 1324 claims (candidate) are paired one to one, with 0 differences in section, FACT/INFERENCE/UNKNOWN kind, action level, evidence reference and line, chip count and impact count. The differences it found were in what the page selects and shows around the claims. Details and per-finding status: `independent-review-response-r6.md`.
+
+What changed:
+
+- Selection is shared. Which key points appear, whether a lead appears, and which term cards and "not defined" terms appear are decided on the English text and rendered in both languages (`site/src/lib/extract.ts`, `DetailPage.astro`). `round6-review.test.ts` checks all 34 articles in the official data build and the candidate build: same number of key points, same lead presence, same term cards, same note. Candidate key points are ranked by action (REQUIRED first).
+- Glossary: the Japanese text of Gate no longer adds a sentence that the verified quote lacks, and the identifiers and paths of Intent, Scope, Copy Channel, Conductor and Unit are in the Japanese text. Each entry marks a cut quote with `[...]`. Headings are the official term names.
+- Candidates: the `--channel` limit of the plain update rule (v2.11.0) and the "only for runs against bare fixtures" limit of the v2.1.6 bypass are in both languages, in the key point too. The glosses that only Japanese had (fails open, audit ledger, bare fixtures, synthetic CI) are in English at the same places. The v2.11.0 "three changes" list is the CHANGELOG's three in both languages. References to sections use the page's section labels in Japanese.
+
+What the numbers mean: 0 differences in the 1319 and 1324 claim pairs says that the claim lists agree. It does not say that a Japanese sentence says the same thing as its English sentence in every detail. The reviewer read v2.1.6, v2.2.0, v2.7.0 and v2.8.1 side by side in full and the others in part, and a mismatch of a command, flag, variable, version, exit code or action level was found only in v2.11.0 (`--channel`, fixed in the candidate). Source fidelity (whether either language matches the CHANGELOG) was outside Session C's scope.
+
+The Japanese text remains unreviewed by a person. No score is claimed.

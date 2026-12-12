@@ -150,3 +150,26 @@ Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright
 The round 5 renderer changes (claim sentences shown as a list, "Details" links with section names, the later-section sentence on v0.1.5, related update titles, the terms box note) cause no overflow and no small tap target at any width. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
 
 Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
+
+## Round 6 (after independent review round 6)
+
+Rerun in headless Chrome 151.0.7922.10 (`/usr/local/bin/chrome`) with Playwright from `/projects/sandbox/_pw` (linked into `site/node_modules`), same script, 7 widths (360, 375, 390, 430, 768, 1024, 1440), EN and JA, 42 pages per language and width. Chrome needs a writable `HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` (without them the crashpad handler fails and Chrome does not start). Results: `ui/phase11-acceptance/candidate-review-build-r6.json`, `official-build-r6.json`, `official-data-banner-enabled-dummy-id-r6.json`.
+
+| Check | Candidate | Official | Banner on |
+|---|---|---|---|
+| Page loads | 581 | 581 | 581 |
+| HTTP status wrong | 0 | 0 | 0 |
+| Horizontal overflow | 0 | 0 | 0 |
+| Console errors and page errors | 0 | 0 | 0 |
+| `<html lang>` mismatch | 0 | 0 | 0 |
+| Consent banner present | 0 pages | 0 pages | 581 pages |
+| Banner covers a control in the first viewport | n/a | n/a | 453 pages (456 in rounds 4 and 5; the banner design is unchanged and its handling is a human decision) |
+| Banner without reserved padding | n/a | n/a | 0 |
+| Tap targets under 44 px (pages / hits) | 0 / 0 | 0 / 0 | 0 / 0 |
+| JA pages with unmarked English prose | 7 | 7 | 7 |
+
+A first run of the candidate build, made before the glossary layout was corrected, reported 104 pages and 656 hits for the "Official source" / 公式の出典 link (12 px wide, 312 px high). The cause was the new "called ... in this site's articles" note placed in the term cell of the two-column list: the grid sized the term column to the note and squeezed the definition column. The note now sits under the definition, and the rerun above is the state of the committed code. This is the only layout defect that the round 6 renderer changes produced.
+
+The round 6 renderer changes (key points chosen on the English text and ranked by action, glossary headings with official names and `[...]` marks, the draft-aware source line, the AWS tag legend on the article, About wording) cause no overflow and no small tap target at any width. JA residue is still the one quoted UI label `Approve and save as scope` on `ja/updates/aidlc-release-v2.11.0/`.
+
+Not checked, as before: focus order, screen reader output, print, zoom to 200 percent, touch gestures, a human reading of screenshots. No new screenshots. Safari, Firefox and real mobile devices are NOT_EXECUTED.
