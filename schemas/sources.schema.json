@@ -18,6 +18,28 @@
         "evidence": { "type": "string" }
       }
     },
+    "evidence_record": {
+      "type": "object",
+      "required": ["basis", "scope", "confirmed_at", "expires_at", "revoked"],
+      "properties": {
+        "basis": { "type": "array", "items": { "type": "string", "enum": ["LICENSE", "SERVICE_TERMS", "WRITTEN_PERMISSION", "HUMAN_DECISION", "NO_RESTRICTION_FOUND", "NONE"] } },
+        "scope": { "type": "array", "items": { "type": "string", "enum": ["ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"] } },
+        "confirmed_at": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "expires_at": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "revoked": { "type": "boolean" },
+        "revoked_at": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "permission_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ACQUIRE": { "$ref": "#/definitions/evidence_record" },
+        "PROCESS": { "$ref": "#/definitions/evidence_record" },
+        "PUBLISH": { "$ref": "#/definitions/evidence_record" },
+        "REDISTRIBUTE": { "$ref": "#/definitions/evidence_record" }
+      }
+    },
     "evidence_item": {
       "type": "object",
       "required": ["url", "label"],
@@ -112,7 +134,9 @@
         "enabled_by": { "type": ["string", "null"] },
         "fallback_source_id": { "type": ["string", "null"] },
         "manual_registration": { "type": "object", "required": ["allowed"], "properties": { "allowed": { "type": "boolean" }, "fields": { "type": "array", "items": { "type": "string" } } } },
-        "final_eligibility": { "$ref": "#/definitions/final_eligibility" }
+        "final_eligibility": { "$ref": "#/definitions/final_eligibility" },
+        "permission_evidence": { "$ref": "#/definitions/permission_evidence" },
+        "endpoint_verified": { "type": "boolean" }
       }
     }
   }
