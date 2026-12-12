@@ -26,6 +26,10 @@ describe("Latest Updates URL state", () => {
     expect(serializeQuery({ page: 1, sort: "newest", period: "all" })).toBe("");
     expect(serializeQuery({ page: 3, q: "x", package: "kiro", period: "7d", sort: "oldest" })).toBe("?q=x&package=kiro&period=7d&sort=oldest&page=3");
   });
+  it("omits the search text on request and keeps the other filters", () => {
+    expect(serializeQuery({ q: "secret term", package: "kiro", page: 2 }, { omitSearchText: true })).toBe("?package=kiro&page=2");
+    expect(serializeQuery({ q: "x" }, { omitSearchText: true })).toBe("");
+  });
   it("round-trips, including characters that need escaping", () => {
     const state = { ...DEFAULT_LIST_STATE, q: "a&b=c d/日本語", package: "x y", page: 4 };
     expect(parseQuery(serializeQuery(state))).toEqual(state);
@@ -55,5 +59,15 @@ describe("Latest Updates aggregates", () => {
     expect(arcs[0]).toEqual({ length: 25, offset: -0 });
     expect(arcs[1]).toEqual({ length: 75, offset: -25 });
     expect(donutArcs([0, 0], 100).every((a) => a.length === 0)).toBe(true);
+  });
+});
+
+describe("search term kept out of the address in analytics builds", () => {
+  it("UpdatesPage passes omitSearchText when the consent bar carries a GA id, and rewrites an incoming address", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../src/components/UpdatesPage.astro", import.meta.url), "utf8");
+    expect(src).toContain("[data-ga-id]:not([data-ga-id=''])");
+    expect(src).toContain("serializeQuery({ ...st, page }, { omitSearchText: noSearchInUrl })");
+    expect(src).toContain('(mode !== "none" || noSearchInUrl) && qs !== location.search');
   });
 });

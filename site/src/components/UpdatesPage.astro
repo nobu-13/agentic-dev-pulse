@@ -215,6 +215,9 @@ const C = 2 * Math.PI * R;
           state: text("state"), period: isPeriod(period) ? period : "all", sort: isSortKey(text("sort")) ? (text("sort") as ListState["sort"]) : "newest", page,
         };
       };
+      // Analytics builds keep the search term out of the address bar. An incoming ?q= is read into the form and then removed from the address
+      // by the first apply() below, which runs synchronously at page load, before a consented tag script can finish loading.
+      const noSearchInUrl = !!document.querySelector("[data-ga-id]:not([data-ga-id=''])");
       const write = (s: ListState) => {
         const set = (k: string, v: string) => { const c = ctl(k); if (c) c.value = v; };
         set("q", s.q); set("package", s.package); set("product", s.product); set("category", s.category);
@@ -303,8 +306,8 @@ const C = 2 * Math.PI * R;
         toggleText.textContent = rows.length > 0 ? `${toggle.dataset.label} (${rows.length})` : toggle.dataset.label ?? "";
 
         // Keep the address in step with the state, so reload, back/forward, sharing and the EN/JA switch all keep it.
-        const qs = serializeQuery({ ...st, page });
-        if (mode !== "none" && qs !== location.search) {
+        const qs = serializeQuery({ ...st, page }, { omitSearchText: noSearchInUrl });
+        if ((mode !== "none" || noSearchInUrl) && qs !== location.search) {
           history[mode === "push" ? "pushState" : "replaceState"](null, "", `${location.pathname}${qs}${location.hash}`);
         }
         for (const a of langLinks) a.setAttribute("href", withQuery(a.dataset.base ?? "", qs));

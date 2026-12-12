@@ -5,6 +5,15 @@ All entries are REVIEW_REQUIRED candidates. Nothing here is approved, registered
 **Template changes that alter reader-visible content need explicit human approval.** This covers the renderer, UI and shared-content
 fixes of WP5 to WP7 (marked English fallback, reader view, approval wording, UI hardening). They change the page text of all 34 articles.
 
+## Template-level wording that needs approval (not a record field)
+
+- **Metadata-only note (7 pages: aidlc-metadata-only-v0.1.0 to v0.1.6).** The analysis-method card of the detail page shows a template text chosen by the recorded reason code
+  (`site/src/lib/analysis.ts`, `METADATA_ONLY[...].detail`). It says the pipeline recorded that a later CHANGELOG has a section. It is not written into any record.
+  The approved stored summary and index summary are shown unchanged (review r7). Approve or reject this note as a template change.
+- **AWS impact badge wording.** "none" is replaced by "not stated" or "undetermined" on approved pages that had no direct and no contextual claim.
+- **AWS impact class proposals.** `aws_impact_class` values in candidates come from a keyword heuristic (`suggest_class`). They are proposals; a person must read each claim.
+- **Search term not in the address (analytics builds only).** With an analytics ID the updates search term is not written to the address bar (review r7).
+
 ## Counts
 
 - Candidates: 34

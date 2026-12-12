@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
-import { analysisState, awsImpactStated, metadataOnlyTexts } from "./analysis";
+import { analysisState, awsImpactStated } from "./analysis";
 import { isPreviewDeploy, previewProblems } from "./preview";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
@@ -64,14 +64,8 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
     if (errs.length) return fail(errs);
     const detail = asDetail(raw);
     seen.add(item.update_id);
-    // Metadata-only records: show the recorded reason instead of the generic stored summary (in memory only, the data files are not changed).
+    // The approved summary is rendered as stored. Metadata-only explanatory wording is a template-level note on the detail page (analysis.ts METADATA_ONLY), never a replacement of record fields.
     const state = analysisState(detail);
-    const en = state === "NOT_ANALYZED" ? metadataOnlyTexts(detail, "en") : undefined;
-    const ja = state === "NOT_ANALYZED" ? metadataOnlyTexts(detail, "ja") : undefined;
-    if (en && ja) {
-      detail.record.summary = { en: en.summary, ja: ja.summary };
-      item = { ...item, summary: { en: en.summary, ja: ja.summary } };
-    }
     details.set(item.update_id, detail);
     items.push({
       ...item,

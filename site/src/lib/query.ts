@@ -44,10 +44,11 @@ export function parseQuery(search: string): ListState {
 }
 
 /** "?q=x&package=y" in a fixed key order, or "" when every value is its default. */
-export function serializeQuery(state: Partial<ListState>): string {
+export function serializeQuery(state: Partial<ListState>, opts: { omitSearchText?: boolean } = {}): string {
   const s = { ...DEFAULT_LIST_STATE, ...state };
   const p = new URLSearchParams();
-  for (const k of TEXT_KEYS) if (s[k].trim() !== "") p.set(k, s[k]);
+  // omitSearchText: the free-text search term is kept out of the address (analytics builds, so no tag feature can read it from the URL).
+  for (const k of TEXT_KEYS) if (s[k].trim() !== "" && !(opts.omitSearchText && k === "q")) p.set(k, s[k]);
   if (s.period !== "all") p.set("period", s.period);
   if (s.sort !== "newest") p.set("sort", s.sort);
   if (s.page > 1) p.set("page", String(s.page));

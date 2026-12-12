@@ -132,8 +132,8 @@ describe("round 5: rendered candidate build", () => {
   });
   it("the v0.1.0 and v0.1.1 pages say that no CHANGELOG file exists at the tag (JA C-L4)", () => {
     for (const v of ["v0.1.0", "v0.1.1"]) {
-      expect(text(page(`ja/updates/aidlc-metadata-only-${v}/index.html`))).toContain("このバージョンのタグ時点には CHANGELOG のファイルがありません");
-      expect(text(page(`updates/aidlc-metadata-only-${v}/index.html`))).toContain("There is no CHANGELOG file at this version's tag");
+      expect(text(page(`ja/updates/aidlc-metadata-only-${v}/index.html`))).toContain("このタグ時点のリポジトリには CHANGELOG のファイルがなく");
+      expect(text(page(`updates/aidlc-metadata-only-${v}/index.html`))).toContain("The repository has no CHANGELOG file at this tag");
     }
   });
   it("shows no internal claim id or field name as reader text on any page, in both languages (C7, JA C-L5)", () => {

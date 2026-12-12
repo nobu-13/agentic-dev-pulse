@@ -117,6 +117,8 @@ export function awsImpactKey(state: string, counts: { direct: number; contextual
 }
 
 /**
+ * TEMPLATE-LEVEL note (not a record field; review r7). Only `detail` is rendered, in the analysis-method card of the detail page. `summary` is NOT rendered: the approved
+ * stored summary is shown as stored everywhere, so approval-check keeps binding reader-visible fields to the approved record. This wording needs human approval as a template change.
  * Reader text of a metadata-only record, chosen by the recorded reason code. The stored summary is generic ("limited to its release metadata").
  * Each code is phrased as recorded: NO_CHANGELOG_SECTION (the CHANGELOG at the tag has no section for the version) and NO_CHANGELOG_FILE (no CHANGELOG file at the tag).
  * The recorded reason for both says a CHANGELOG at a later commit has a section. The page attributes that to the pipeline's record and does not assert it itself

@@ -112,10 +112,10 @@ describe("round 3: rendered candidate build", () => {
   it("says there is no CHANGELOG file for v0.1.0 and v0.1.1 and no section for v0.1.2", () => {
     for (const v of ["0.1.0", "0.1.1"]) {
       const t = text(page(`updates/aidlc-metadata-only-v${v}/index.html`));
-      expect(t).toContain("There is no CHANGELOG file at this version's tag");
+      expect(t).toContain("The repository has no CHANGELOG file at this tag");
       expect(t).not.toContain("If that commit has no section");
     }
-    expect(text(page("updates/aidlc-metadata-only-v0.1.2/index.html"))).toContain("has no section for this version");
+    expect(text(page("updates/aidlc-metadata-only-v0.1.2/index.html"))).toContain("That CHANGELOG has no section for this version");
   });
   it("shows one line, not three numbered groups, in the analysis section of a metadata-only page (S-L2)", () => {
     const html = page("ja/updates/aidlc-metadata-only-v0.1.2/index.html");

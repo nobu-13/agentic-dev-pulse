@@ -26,7 +26,7 @@
 | WP5 言語残り | 実装済み。英語残り 192 件 (監査の主張は 276 件、計測方法は不明) から、印なしの英語 0 件へ。215 件は `lang="en"` と表示付きの意図した英語 |
 | WP6 用語集 / 承認文言 | 用語 12 件 (公式根拠あり)。reader view、承認状態の文言を実装 |
 | WP7 UI | 16 項目中 10 件を実ブラウザで再現し修正、6 件は再現せず。タップ領域は一部未達 (後述) |
-| WP8 品質ルール | `PHASE11_RULES` を実装。Publication Gate には未接続 (新しい generator contract 世代が必要) |
+| WP8 品質ルール | `PHASE11_RULES` を実装。**Publication Gate には接続していない。公開時にこれらのルールで止まる検査は存在しない** (新しい generator contract 世代が必要で、承認済みレコードの判定が変わるため人間判断)。候補に対する報告のみの実行 (`test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking`) と `scripts/phase1_1_findings.py` がある |
 | WP9 候補 | 34 件の候補 (REVIEW_REQUIRED、未登録)。27 件が変更、7 件 (metadata-only) は変更なし |
 | WP10 回帰 | 全て成功 (3 節。第 6 回対応後に再実行)。実ブラウザ受け入れを実行 (第 6 回対応後に再実行) |
 | WP11 独立レビュー | 第 1 回から第 6 回まで独立セッションが実施 (日本語、英語、第 6 回は言語間の比較を含む)。すべて NEEDS_CHANGES。目標 95 は未達。第 6 回の修正後は NOT_EXECUTED |
@@ -133,7 +133,7 @@
 | 安全性 | 証跡収集のみ。条件 (例外、保護への影響) は 11 バージョンで整理。意味判断は未実施。コマンドは推奨していない |
 | 分析通信 | EN-001 非再現。ブラウザ実測 29 チェック成功、否定対照は想定通り失敗。実 Google タグは NOT_EXECUTED |
 | 証跡 | `verify-refs` 660 MATCH、7 NON_GIT。承認チェック PASSED (コミット済みコメント。`--live` は NOT_EXECUTED) |
-| 回帰 | 第 6 回対応後: pytest 1931 passed / 1 skipped / 789 subtests、Vitest 538 (35 ファイル)、astro check 0 errors (94 ファイル)、公式ビルド 83 ページ、候補ビルド 83 ページ、publish-check PASSED、approval-check PASSED (`--live` は NOT_EXECUTED)、`verify-refs` 660 MATCH / 7 NON_GIT、`git diff --check e2aea21` (基準コミットとの範囲チェック) 問題なし (以前の記載は範囲指定なしの作業ツリー確認のみで、末尾空白と EOF 空行を見逃していた。修正済み)、`git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` は空 (詳細 `regression-results.md`) |
+| 回帰 | 第 7 回 (コードレビュー) 対応後: pytest PYTEST_R7、Vitest 540 (35 ファイル)、astro check 0 errors (94 ファイル)。以下は第 6 回時点の値: pytest 1931 passed / 1 skipped / 789 subtests、Vitest 538 (35 ファイル)、astro check 0 errors (94 ファイル)、公式ビルド 83 ページ、候補ビルド 83 ページ、publish-check PASSED、approval-check PASSED (`--live` は NOT_EXECUTED)、`verify-refs` 660 MATCH / 7 NON_GIT、`git diff --check e2aea21` (基準コミットとの範囲チェック) 問題なし (以前の記載は範囲指定なしの作業ツリー確認のみで、末尾空白と EOF 空行を見逃していた。修正済み)、`git diff e2aea21 -- data docs/approvals docs/evidence/phase-0 docs/evidence/phase-1` は空 (詳細 `regression-results.md`) |
 | 実ブラウザ | headless Chrome 151。公式ビルド、候補ビルド、バナー有効ビルドの 3 回、各 581 ページ読み込み (7 幅、EN/JA、34 記事と共通ページ)。第 6 回対応後: 横スクロール 0、コンソールエラー 0、44 px 未満のタップ領域 0 (最初の版で 230 件、第 2 回で 0 に修正。第 6 回の途中で用語集の見出しの配置が 656 件を出し、同じ実行で検出して修正した)、日本語ページの英語残り 1 文字列 (引用 UI ラベル)。バナー有効時は下端の操作要素を最初のビューで 453 ページで覆う (設計は変更なし。人間の判断) |
 | 独立レビュー | 第 6 回まで実施。第 1 回は `independent-review-ja.md` と `independent-review-en.md`、第 2 回から第 6 回は `-r2.md` から `-r6.md`。言語間の比較は `cross-language-parity.md` (第 6 回、Session C)。すべて NEEDS_CHANGES。第 6 回の修正後のスコアは NOT_EXECUTED |
 
@@ -169,7 +169,7 @@
 
 自己採点: 70 / 100 (変更なし。実装と回帰の完了度は高い。530 件の大半が未検証で、PR #18 と非互換で、独立レビューは 6 回とも NEEDS_CHANGES、目標 95 に届いていないため減点)。独立セッションの最新の候補スコアは日本語 74、英語 83 で、公開ビルドは日本語 39、英語 73。第 6 回の修正後のスコアは NOT_EXECUTED。
 
-判定: **GO (人間による候補承認手続きに進める状態のみ)**。独立レビューの判定は第 6 回まで NEEDS_CHANGES のままで、**スコア目標 95 は日本語・英語とも達成していない (達成とは主張しない)**。公開、マージ、本番反映の GO ではない。HUMAN_APPROVED は設定していない。条件: 上の 11 節の項目 8 を、PR #18 のマージ前に解決すること。公開ビルドは人間の承認なしには変えられない。
+判定: **GO (人間による候補承認手続きを「開始してよい」という意味に限る。品質合格の判定ではない)**。独立レビューの判定は第 6 回まで NEEDS_CHANGES のままで、**スコア目標 95 は日本語・英語とも達成していない (達成とは主張しない)**。公開、マージ、本番反映の GO ではない。HUMAN_APPROVED は設定していない。条件: 上の 11 節の項目 8 を、PR #18 のマージ前に解決すること。公開ビルドは人間の承認なしには変えられない。
 
 ## 13. 成果物の整合
 
@@ -235,3 +235,7 @@
 - 候補修正 (REVIEW_REQUIRED のまま、機械作成で未検証。14 記事): v2.11.0 の「スクリプトを壊す 3 つの変更」を CHANGELOG の 3 つにそろえ、`--channel` の限定を日本語に戻した。v2.11.5 の助言 3 件を FACT から INFERENCE に変え、根拠を付けた。v2.11.4 の `copilot -p` の条件、v2.1.6 の回避用環境変数の限定 (キーポイントの 1 文目に入れた)、v2.11.3 の承認の偽装の修正、v0.1.8 の上流 CI、ghost stage と v1 flow が CHANGELOG の語であること、日本語だけにあった注記の英語版、v2.11.5 の所有格の復元、日本語本文の節名参照を実際の節名に変更。
 - 修正しない項目: 日本語の文体の統一、CHANGELOG が定義せず公式用語集にもない語の定義、引用された一部の語句の言い換え。理由は応答文書に記載した。公開ビルドだけにある指摘 (日本語版 O-1 から O-6、英語版 1、2、7、8、9) は、候補では修正済みで、公開ページは承認まで変わらない (R45)。
 - 検証: pytest 1931 passed / 1 skipped、Vitest 538、astro check 0 errors、公式ビルド 83 ページ。実ブラウザ (Chrome 151、7 幅、3 ビルド): はみ出し 0、コンソールエラー 0、44 px 未満のタップ領域 0。途中で、用語集の見出し脇に注記を置いたため「公式の出典」リンクが 12 px 幅に潰れる不具合 (656 件) を実ブラウザで見つけ、注記を定義の下に移して修正した。
+
+## 第 7 回 (コードレビュー) 対応
+
+詳細は `code-review-response-v1.md`。要点: (1) `PHASE11_RULES` は Gate に未接続のまま、文書で明示。(2) `load.ts` による承認済み要約の書き換えを撤回。メタデータのみの説明文は詳細ページのテンプレート注記として残し、人間レビューパッケージで承認対象に挙げた。(3)(4) 分析 ID がある場合は検索語をアドレスバーに書かない。GA4 の拡張計測の設定は人間の GA 管理者の事前確認事項のまま。(5) 回帰表を更新。(6) GO の範囲を限定。(7) ヒューリスティックの否定テストを追加し、候補の AWS 区分は提案と明記。

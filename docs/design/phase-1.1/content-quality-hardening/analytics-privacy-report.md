@@ -81,3 +81,11 @@ Removing the consent banner: HUMAN_DECISION_REQUIRED. Verification of the legal 
 - [IP masking in GA](https://support.google.com/analytics/answer/2763052)
 - [Data retention](https://support.google.com/analytics/answer/7667196)
 - [GA4 cookies](https://support.google.com/analytics/answer/11397207)
+
+## 6. Search term and enhanced measurement (review r7)
+
+- Change: when the build has a GA ID (the consent bar carries `data-ga-id`), `UpdatesPage.astro` no longer writes the search term `q` to the address bar. Other filters still are. An incoming `?q=` is read into the form and removed by the first `replaceState` at page load, which runs synchronously, before a consented tag script can finish loading from the network. Without an ID, behavior is unchanged.
+- Limit: `page_location` is overridden in the config call, but automatic events (enhanced measurement site search, outbound clicks) may read `document.location`. This was NOT verified against real gtag (no real Google traffic was sent). The change removes the term from the URL, which is the input of the site search event. The `q` parameter is not removed from any URL the visitor arrived with before the script runs (browser history, server logs of the host, Referer of a link click away, which the `same-origin` policy limits).
+- Human precondition (not done here, no GA admin change): before an ID is enabled, a GA admin checks the property's enhanced measurement settings (turn off site search and outbound clicks unless wanted) and confirms in DebugView that no `view_search_results` event appears for a search on `/updates/`.
+- Side effect: reload, sharing and the EN/JA switch do not keep the search term in analytics builds.
+- Test: `site/tests/query.test.ts` (`omitSearchText`, and a source check of the page wiring). No browser rehearsal of this change was run.

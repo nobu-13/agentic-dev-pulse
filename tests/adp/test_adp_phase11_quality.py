@@ -175,3 +175,23 @@ def test_R_existing_parity_and_ref_checks_still_catch_swaps_and_bad_refs():
     r["claims"][0]["evidence_refs"] = ["nope"]
     codes = _codes(Q.content_findings(r))
     assert "ENJA_CODE_TOKEN_SWAP" in codes and "EVIDENCE_REF_INVALID" in codes
+
+
+def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking():
+    """Review r7 issue 1: PHASE11_RULES are not wired into the Publication Gate (human decision). This is a report-only check that runs them
+    over every unregistered candidate. It never changes a verdict: findings are collected and counted, and only a crash fails the test."""
+    import glob
+    import json
+    import os
+    from adp.util import REPO_ROOT
+    pat = os.path.join(str(REPO_ROOT), "docs/evidence/phase-1.1/content-quality-hardening/candidates/*/record.candidate.json")
+    files = sorted(glob.glob(pat))
+    assert len(files) == 34
+    total = {"BLOCK": 0, "REVIEW": 0}
+    for f in files:
+        with open(f, encoding="utf-8") as fh:
+            rec = json.load(fh)
+        for x in Q.phase11_findings(rec):
+            assert x["code"] in Q.PHASE11_RULES
+            total[x["severity"]] = total.get(x["severity"], 0) + 1
+    assert set(total) <= {"BLOCK", "REVIEW"}

@@ -95,3 +95,28 @@ def test_P_migration_new_fields_validate_on_a_claim():
     assert schema.validate(rec, "update-record-v2.schema.json") == []
     rec["claims"][0]["aws_impact_class"] = "BOGUS"
     assert schema.validate(rec, "update-record-v2.schema.json") != []
+
+
+# Review r7 issue 7: suggest_class is a keyword heuristic. These sentences must NOT be classed by the broad words alone.
+@pytest.mark.parametrize("text", [
+    "The CLI selects the next item from the list.",
+    "A reviewer selected the default view for the report.",
+    "The provider of the document is listed in the header.",
+    "The stack of cards is sorted by date.",
+    "The profile page shows the author name.",
+    "Applies to every page in the guide.",
+])
+def test_broad_words_without_an_aws_term_do_not_set_a_class(text):
+    c = _claim(text, cls="CONTEXTUAL_IMPACT", refs=("r1",))
+    cls, _ = A.suggest_class(c, _refs("plain text", ()))
+    assert cls in (A.NOT_STATED, A.CONTEXT, A.UNDETERMINED)
+    assert cls not in (A.DIRECT, A.UPSTREAM)
+
+
+def test_upstream_pattern_does_not_match_a_users_own_pipeline():
+    assert not A._UPSTREAM.search("Your own CI workflow can call the CLI after the build.")
+    assert not A._UPSTREAM.search("The release notes mention a pull request template.")
+
+
+def test_effect_pattern_does_not_match_substrings():
+    assert not A._EFFECT.search("The reapplication of styles and the identical items are unchanged.")

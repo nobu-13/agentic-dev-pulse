@@ -12,7 +12,7 @@ Run date 2026-12-12, branch `feat/phase1.1-content-quality-hardening`, start HEA
 
 `site/dist` and `data/` were not written by the review build.
 
-## Suites
+## Suites (round 0, WP10 first run; the latest figures are in the last section, "Round 7")
 
 | Check | Command | Result | Log |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Run date 2026-12-12, branch `feat/phase1.1-content-quality-hardening`, start HEA
 
 ## Baseline comparison
 
-| | Baseline (WP0) | Now |
+| | Baseline (WP0) | Round 0 (WP10 first run) |
 |---|---|---|
 | pytest | 1794 passed, 2 skipped | 1873 passed, 1 skipped |
 | Vitest | 381 | 424 |
@@ -210,3 +210,15 @@ Changed tests:
 Defects found by the work: the first glossary layout squeezed the "Official source" link to 12 px (see `independent-review-response-r6.md`); the real-browser rerun caught it before the commit. A TypeScript string in `i18n.ts` with unescaped quotes failed `astro check` once and was fixed.
 
 Pre-existing failures: none found.
+
+## Round 7 (code review response)
+
+Run after the round 7 changes, same branch and environment (`HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` writable, `ASTRO_TELEMETRY_DISABLED=1`). This section supersedes the round 0 table above. Details in `docs/design/phase-1.1/content-quality-hardening/code-review-response-v1.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Vitest | `cd site && npx vitest run` | 35 files, 540 tests passed |
+| Astro check | `cd site && npx astro check` | 94 files, 0 errors, 0 warnings, 0 hints |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | 83 pages |
+| Python tests | `python3 -m pytest -q` (committed tree) | PYTEST_R7 |
+| Whitespace | `git diff --check e2aea21` | WS_R7 |
