@@ -1,0 +1,30 @@
+## ADP_REQUIRE_PUBLISHED=1 npm run build (ADP_OUT_DIR=/projects/sandbox/.adp-work/f4b/gate)
+12:53:26 [build] directory: /projects/sandbox/.adp-work/f4b/gate/
+12:53:28   └─ /404.htmlADP_REQUIRE_PUBLISHED=1 but there is no published site data at /projects/sandbox/agentic-dev-pulse/data/site-data (preview_not_published data is never accepted). Refusing to build.
+exit 1
+
+## ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=preview-data/synthetic-v1 npm run build (ADP_OUT_DIR=/projects/sandbox/.adp-work/f4b/gate)
+12:53:29 [build] directory: /projects/sandbox/.adp-work/f4b/gate/
+12:53:30   └─ /404.htmlADP_REQUIRE_PUBLISHED=1 but the site data is not positively published (preview_not_published alone is not accepted). Refusing to build:
+index.published is not true
+index.preview_not_published is not false
+index.data_origin is "SYNTHETIC", not REAL
+kiro-synthetic-0-1-0: review_status is not PUBLISHED
+exit 1
+
+## ADP_PREVIEW_DEPLOY=1 ADP_REQUIRE_PUBLISHED=1 npm run build (ADP_OUT_DIR=/projects/sandbox/.adp-work/f4b/gate)
+12:53:31 [build] directory: /projects/sandbox/.adp-work/f4b/gate/
+12:53:33   └─ /404.htmlADP_PREVIEW_DEPLOY=1 and ADP_REQUIRE_PUBLISHED=1 are mutually exclusive. Refusing to build the preview.
+exit 1
+
+## PYTHONPATH=src python3 -m adp.cli publish-check
+publish-check REJECTED NO_PUBLISHED_INDEX: site-data/index.json is missing (nothing is published)
+publish-check FAILED (1 problem(s))
+exit 1
+
+## git diff 81b7e25 -- publish_check.py deploy-pages.yml build.yml (empty means unchanged)
+(end)
+
+## git diff 81b7e25 -- site/src/lib/load.ts (removed lines excluding headers)
+(end of removed lines)
+15	0	site/src/lib/load.ts

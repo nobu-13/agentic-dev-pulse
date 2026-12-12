@@ -1,0 +1,326 @@
+{
+  "schema_version": "adp-dual-integration/v1",
+  "update_id": "aidlc-tag-v2.1.1",
+  "input_sha256": "2e3c83338462a22f30d0d2804f7128c8ed5b8e507cb7ee3ff74a2e02235fa68d",
+  "a_output_sha256": "b654d3ae03e5569be3c9c4b608873bcdbacfc2bfd778e3ff0767de80393d755c",
+  "b_output_sha256": "b4374e8eb74e12bac5470b2901136efa90c957ea6f14c95d672232d1a6bf7c70",
+  "integration_input_sha256": "72bc96ef814070cd690c596597fc70837a549cfa02b56fefe3ade94cf5dcaaa6",
+  "run": {"run_id": "dual-3a18c0486b6a-integration", "role": "INTEGRATION"},
+  "comparison": [
+    {
+      "comparison_id": "cmp-1", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["applicability-1"], "b_claims": ["applicability-1"],
+      "rationale": "Both say the change matters to users who add custom stage files under the stages directory, and that an in-flight workflow keeps its original stage set so a recompile plus a fresh workflow is needed. Line 7 and line 11 of the CHANGELOG state this. Only wording differs.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["applicability-1"], "reverified_refs": ["r1", "r4"]
+    },
+    {
+      "comparison_id": "cmp-2", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["aws-developer-impact-1"], "b_claims": ["aws-developer-impact-1"],
+      "rationale": "Both mark the AWS developer impact as UNKNOWN because no CHANGELOG line of the section names an AWS service or AWS-oriented behavior. I read lines 7 to 11 and found no AWS term.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["aws-developer-impact-1"], "reverified_refs": ["r1", "r2", "r3", "r4"]
+    },
+    {
+      "comparison_id": "cmp-3", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["compatibility-1"], "b_claims": ["compatibility-1"],
+      "rationale": "Both state no breaking changes and no new commands or flags. B adds that auto-seeding is additive only and never renumbers existing stages, which line 9 states. The final claim keeps both parts.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["compatibility-1"], "reverified_refs": ["e4", "r2"]
+    },
+    {
+      "comparison_id": "cmp-4", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["compatibility-2", "how-to-use-1"], "b_claims": ["how-to-use-1"],
+      "rationale": "A and B give the same upgrade step, re-copying the dist harness shell into the project, which line 7 states. A wrote it twice (compatibility and usage); the final analysis states it once in how_to_use.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["how-to-use-1"], "reverified_refs": ["r1"]
+    },
+    {
+      "comparison_id": "cmp-5", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["constraints-1"], "b_claims": ["constraints-2"],
+      "rationale": "Both say compile stays a manual step with no auto-compile at session start (line 7). B adds that the new doctor row is advisory only (line 10). A adds no new commands or flags, which sits in the compatibility claim. The final claim keeps the manual compile and the advisory row.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["constraints-1"], "reverified_refs": ["e4", "r1", "r3"]
+    },
+    {
+      "comparison_id": "cmp-6", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["constraints-2"], "b_claims": ["constraints-1"],
+      "rationale": "Both say a stage file in a non-canonical phase directory still fails compile loudly (line 9). A also says auto-seeding does not apply to it, which follows from the same sentence. Same meaning.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["constraints-2"], "reverified_refs": ["r2"]
+    },
+    {
+      "comparison_id": "cmp-7", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["constraints-3"], "b_claims": ["specific-changes-4"],
+      "rationale": "Both give the existing background: the runtime resolves stages only from the compiled graph file, so an uncompiled stage was silently never run. B adds that compile used to reject a new stage until the row was added by hand and names issue 364. A adds that the runtime resolution itself is unchanged, which the CHANGELOG implies but does not state. The final claim keeps the sourced parts and words the unchanged-runtime point as the absence of a described change.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["constraints-3"], "reverified_refs": ["r1"]
+    },
+    {
+      "comparison_id": "cmp-8", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["how-to-use-2"], "b_claims": ["how-to-use-2"],
+      "rationale": "Both say to run the compile command manually after adding a custom stage. A adds that a new slug now gets its row automatically (line 9). B adds that nothing auto-compiles at session start (line 7). The final claim carries both.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["how-to-use-2"], "reverified_refs": ["r1", "r2"]
+    },
+    {
+      "comparison_id": "cmp-9", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["how-to-use-3", "how-to-use-4"], "b_claims": ["how-to-use-3"],
+      "rationale": "A says to check the doctor row, which is advisory, and separately to recompile and start a fresh workflow for an in-flight one. B joins the doctor row or the session-start NOTE to the recompile and fresh workflow step. Lines 10 and 11 support both. The final analysis keeps the doctor check and a combined trigger and action step.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["how-to-use-3", "how-to-use-4"], "reverified_refs": ["r3", "r4", "e6"]
+    },
+    {
+      "comparison_id": "cmp-10", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["security-considerations-1"], "b_claims": ["security-considerations-1"],
+      "rationale": "Both mark security considerations as UNKNOWN because the section has no security statement. I read lines 7 to 11 and found none.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["security-considerations-1"], "reverified_refs": ["r1", "r2", "r3", "r4"]
+    },
+    {
+      "comparison_id": "cmp-11", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["specific-changes-1"], "b_claims": ["specific-changes-1"],
+      "rationale": "Both describe compile auto-seeding a stage file with no row: next free index in the phase, title-cased slug name, byte-stable, additive only, no renumbering. B adds the replaced failure message and that the name is a default. A says the name is the title-cased slug without the default wording. Line 9 says defaults, so the final claim uses it.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["specific-changes-1"], "reverified_refs": ["r2"]
+    },
+    {
+      "comparison_id": "cmp-12", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["specific-changes-2"], "b_claims": ["specific-changes-2", "compatibility-2"],
+      "rationale": "All three say the doctor gains an advisory Uncompiled stage files row that names missing stage files, shows the compile command, and leaves the exit code unchanged (line 10). B repeats the exit code point as a compatibility claim; the final analysis keeps it as its own compatibility item and in the change.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["specific-changes-2", "compatibility-2"], "reverified_refs": ["r3", "e6"]
+    },
+    {
+      "comparison_id": "cmp-13", "classification": "AGREEMENT", "method": "SEMANTIC_COMPARISON",  "severity": "NONE",
+      "a_claims": ["specific-changes-3"], "b_claims": ["specific-changes-3"],
+      "rationale": "Both say session start emits a non-blocking NOTE when a workflow is active and uncompiled stage files exist on disk (line 11). Wording differs only.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["specific-changes-3"], "reverified_refs": ["r4"]
+    },
+    {
+      "comparison_id": "cmp-14", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["unknowns-1"], "b_claims": ["unknowns-1"],
+      "rationale": "Both say behavior comes from the CHANGELOG wording only and was not run. A names numbering collisions within one phase as undetermined. B names the exact assigned values and the doctor row display text as undetermined. The final unknown joins both limits.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["unknowns-1"], "reverified_refs": ["r2", "r3"]
+    },
+    {
+      "comparison_id": "cmp-15", "classification": "PARTIAL_AGREEMENT", "method": "SEMANTIC_COMPARISON", "severity": "NONE",
+      "a_claims": ["use-cases-1"], "b_claims": ["use-cases-1"],
+      "rationale": "A says only adding custom stages is stated and nothing more is determinable. B states as a FACT that a user can now add a stage file and compile without hand-editing the graph JSON first. These do not conflict. Lines 7 and 9 support B, so the final claim is that FACT, with A's limit kept in the unknowns.",
+      "resolution": {"status": "RESOLVED", "basis": "OFFICIAL_SOURCE_REVERIFIED"},
+      "final_claim_ids": ["use-cases-1"], "reverified_refs": ["r1", "r2"]
+    }
+  ],
+  "new_facts": [],
+  "ja_en_consistency": {"checked": true, "issues": []},
+  "semantic_checklist": [
+    {"item_id": "SC1", "answer": "YES", "note": "All four CHANGELOG units u2 to u5 are cited by claims; none is MINOR."},
+    {"item_id": "SC2", "answer": "YES", "note": "Each kept FACT was read against lines 7, 9, 10 and 11."},
+    {"item_id": "SC3", "answer": "YES", "note": "AWS impact, security and the code-level details are not in the CHANGELOG lines."},
+    {"item_id": "SC4", "answer": "NOT_APPLICABLE", "note": "No DIRECT_IMPACT or CONTEXTUAL_IMPACT item; the AWS impact is UNKNOWN."},
+    {"item_id": "SC5", "answer": "YES", "note": "Compared ja and en per final claim for numbers, code spans, negations and conditions."},
+    {"item_id": "SC6", "answer": "YES", "note": "The no-change-to-runtime point is worded as an absence in the CHANGELOG, not as a stated fact."},
+    {"item_id": "SC7", "answer": "YES", "note": "17 A claims and 16 B claims, each in one comparison entry."},
+    {"item_id": "SC8", "answer": "YES", "note": "No contradiction was found; differences were resolved against the CHANGELOG lines."},
+    {"item_id": "SC9", "answer": "YES", "note": "No new FACT was added; new_facts is empty."},
+    {"item_id": "SC10", "answer": "YES", "note": "Checked: FACTs are stated as what the CHANGELOG says. Nothing was run, and unknowns-1 records that."},
+    {"item_id": "SC11", "answer": "YES", "note": "Same-meaning claims were merged and the conditions of both inputs were kept."},
+    {"item_id": "SC12", "answer": "YES", "note": "No CONTRADICTION was recorded; all differences are scope or detail."}
+  ],
+  "final_output": {
+    "schema_version": "adp-agentic-analysis/v1",
+    "update_id": "aidlc-tag-v2.1.1",
+    "input_sha256": "2e3c83338462a22f30d0d2804f7128c8ed5b8e507cb7ee3ff74a2e02235fa68d",
+    "status": "ANALYZED",
+    "run": {"run_id": "dual-3a18c0486b6a-integration", "role": "INTEGRATION"},
+    "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+    "summary": {
+      "en": "v2.1.1 fixes custom stage handling. `aidlc-graph.ts compile` now adds a row for a stage `.md` that has none instead of failing, and `/aidlc --doctor` and session start warn about stage files missing from the compiled graph. There are no breaking changes and no new commands or flags. To upgrade, re-copy `dist/<harness>/`.",
+      "ja": "v2.1.1 はカスタムステージの扱いを直す修正リリースである。`aidlc-graph.ts compile` は、行のないステージ `.md` を失敗させず自動で行を追加するようになり、`/aidlc --doctor` とセッション開始は、コンパイル済みグラフにないステージファイルを警告する。破壊的変更はなく、新しいコマンドやフラグもない。アップグレードでは `dist/<harness>/` を再コピーする。"
+    },
+    "evidence": [
+      {"ref_id": "e4", "quote": "No new commands or flags, no breaking changes; compile stays a deliberate manual step (no auto-compile on session start)."},
+      {"ref_id": "e6", "quote": "(does not change the exit code)"}
+    ],
+    "references": [
+      {"ref_id": "r1", "source": "changelog", "first_line": 7, "last_line": 7, "range_sha256": "c49bb6c961eb5ba9f48c4f095b2b6b5b59b0a30e236dcc9afcf9320910ccc754", "note": "Release overview, root cause, upgrade note"},
+      {"ref_id": "r2", "source": "changelog", "first_line": 9, "last_line": 9, "range_sha256": "98967e7120e1a2cb6f9629aa7b823ceacfce381c5bb83c81a2331c018d89da04", "note": "compile auto-seeding"},
+      {"ref_id": "r3", "source": "changelog", "first_line": 10, "last_line": 10, "range_sha256": "1450321f2be8f884f0f89ed52b7ba7639f07e2045c68bbe8ed207d7401afc7da", "note": "doctor advisory row"},
+      {"ref_id": "r4", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "d1718e233a3e5aca49c1c97a2fe9eab7b481aaef3469ada152d57cff48d6145d", "note": "session start NOTE"}
+    ],
+    "fields": {
+      "specific_changes": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r2"],
+          "text": {
+            "en": "`aidlc-graph.ts compile` now adds a row automatically for a stage `.md` that has no row in `stage-graph.json`, instead of failing with \"Pre-seed new rows\". The number is the next free index within the stage's phase and the name defaults to the title-cased slug. Both are written into the regenerated JSON, so recompiling gives the same bytes. The change is additive only and existing stages are never renumbered.",
+            "ja": "`aidlc-graph.ts compile` は、`stage-graph.json` に行がないステージ `.md` を、「Pre-seed new rows」で失敗させる代わりに自動で追加するようになった。番号はそのステージのフェーズ内で次に空いている番号、名前は既定でスラッグをタイトルケースにしたものである。どちらも再生成される JSON に書き込まれるため、再コンパイルしても内容は同じになる。追加のみで、既存ステージの番号は振り直されない。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r3", "e6"],
+          "text": {
+            "en": "`/aidlc --doctor` gains an advisory \"Uncompiled stage files\" row. It names stage files on disk that are missing from the compiled graph and shows the `aidlc-graph.ts compile` command that would include them. The row does not change the exit code.",
+            "ja": "`/aidlc --doctor` に助言の行「Uncompiled stage files」が加わった。ディスク上にあるがコンパイル済みグラフにないステージファイルを挙げ、それらを含めるための `aidlc-graph.ts compile` コマンドも示す。この行は終了コードを変えない。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r4"],
+          "text": {
+            "en": "Session start now emits a non-blocking NOTE when a workflow is active and uncompiled stage files exist on disk.",
+            "ja": "ワークフローが有効で、コンパイルされていないステージファイルがディスク上にある場合に限り、セッション開始時にブロックしない NOTE が出力されるようになった。"
+          }
+        }
+      ],
+      "aws_developer_impact": [
+        {
+          "kind": "UNKNOWN", "classification": "UNKNOWN", "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["changelog", "release-metadata"],
+          "text": {
+            "en": "The CHANGELOG lines of this section name no AWS service and no AWS-oriented behavior, so the effect on AWS development cannot be determined from the primary source.",
+            "ja": "このセクションの CHANGELOG 行には AWS サービスや AWS 向けの挙動の記述がなく、AWS 開発への影響は一次情報から判断できない。"
+          }
+        }
+      ],
+      "use_cases": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r1", "r2"],
+          "text": {
+            "en": "A user who adds a custom stage can now drop in the new `.md` and run compile, without first hand-editing the `{slug, number, name}` row into `stage-graph.json`.",
+            "ja": "カスタムステージを追加する利用者は、新しい `.md` を置いてコンパイルを実行するだけでよく、先に `stage-graph.json` へ `{slug, number, name}` の行を手で書き足す必要はなくなった。"
+          }
+        }
+      ],
+      "how_to_use": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r1"],
+          "text": {
+            "en": "Upgrade: re-copy your `dist/<harness>/` shell into the project.",
+            "ja": "アップグレード: `dist/<harness>/` のシェルをプロジェクトに再コピーする。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r1", "r2"],
+          "text": {
+            "en": "After adding a custom stage `.md`, run `aidlc-graph.ts compile` manually. A new slug now gets its row automatically. Nothing compiles automatically at session start.",
+            "ja": "カスタムステージの `.md` を追加したら、`aidlc-graph.ts compile` を手動で実行する。新しいスラッグには行が自動で追加される。セッション開始時に自動でコンパイルされることはない。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r3", "e6"],
+          "text": {
+            "en": "Check the \"Uncompiled stage files\" row of `/aidlc --doctor`. It is advisory and does not change the exit code.",
+            "ja": "`/aidlc --doctor` の「Uncompiled stage files」行を確認する。この行は助言であり、終了コードは変わらない。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r3", "r4"],
+          "text": {
+            "en": "When that doctor row or the session-start NOTE appears, uncompiled stage files exist. To make a new stage take effect, recompile and then start a fresh workflow, because an in-flight workflow keeps its original stage set.",
+            "ja": "その doctor の行、またはセッション開始時の NOTE が出たときは、コンパイルされていないステージファイルがある。新しいステージを反映するには、再コンパイルしてから新しいワークフローを開始する。進行中のワークフローは元のステージ集合を保つためである。"
+          }
+        }
+      ],
+      "applicability": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r1", "r4"],
+          "text": {
+            "en": "This affects users who add a custom stage `.md` under `aidlc-common/stages/<phase>/`. A workflow already in flight keeps the stage set it started with, so picking up a new stage requires recompiling and starting a fresh workflow.",
+            "ja": "影響を受けるのは、`aidlc-common/stages/<phase>/` にカスタムステージの `.md` を置く利用者である。進行中のワークフローは開始時のステージ集合を保つため、新しいステージを反映するには再コンパイルして新しいワークフローを開始する必要がある。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["e4", "r1", "r3"],
+          "text": {
+            "en": "Compile remains a deliberate manual step, with no auto-compile on session start. The new doctor row is advisory only.",
+            "ja": "コンパイルは引き続き意図的な手動操作であり、セッション開始時の自動コンパイルはない。doctor の新しい行は助言のみである。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["r2"],
+          "text": {
+            "en": "A stage `.md` in a non-canonical phase directory still fails compile loudly. The auto-seeding does not apply to it.",
+            "ja": "正規でないフェーズディレクトリにあるステージ `.md` は、これまでどおりコンパイル時に明示的に失敗する。自動追加の対象外である。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "EXISTING_CONTEXT", "evidence_refs": ["r1"],
+          "text": {
+            "en": "(existing behavior) The runtime resolves stages only from the compiled `stage-graph.json`. A stage `.md` placed under `aidlc-common/stages/<phase>/` without a recompile was therefore silently never executed, and compile used to reject a new stage until its `{slug, number, name}` row was added to the JSON by hand (issue #364). This release adds auto-seeding at compile time and warnings. The CHANGELOG describes no change to how the runtime resolves stages.",
+            "ja": "(既存の挙動)ランタイムはコンパイル済みの `stage-graph.json` だけからステージを解決する。そのため、再コンパイルせずに `aidlc-common/stages/<phase>/` に置いたステージ `.md` は黙って実行されず、コンパイルも、`{slug, number, name}` の行を JSON に手で足すまで新しいステージを拒否していた(issue #364)。今回のリリースで加わったのは、コンパイル時の自動追加と警告である。ランタイムのステージ解決方法を変える記述は CHANGELOG にない。"
+          }
+        }
+      ],
+      "compatibility": [
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["e4", "r2"],
+          "text": {
+            "en": "There are no breaking changes and no new commands or flags. Auto-seeding is additive only and existing stages are never renumbered.",
+            "ja": "破壊的変更はなく、新しいコマンドやフラグもない。自動追加は追加のみで、既存ステージの番号は振り直されない。"
+          }
+        },
+        {
+          "kind": "FACT", "scope": "CHANGED_IN_VERSION", "evidence_refs": ["e6"],
+          "text": {
+            "en": "The new `/aidlc --doctor` row does not change the exit code.",
+            "ja": "`/aidlc --doctor` の新しい行は終了コードを変えない。"
+          }
+        }
+      ],
+      "security_considerations": [
+        {
+          "kind": "UNKNOWN", "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["changelog", "release-metadata"],
+          "text": {
+            "en": "The CHANGELOG lines of this section make no security statement, so security considerations cannot be determined from the primary source.",
+            "ja": "このセクションの CHANGELOG 行にはセキュリティに関する記述がなく、セキュリティ上の考慮点は一次情報から判断できない。"
+          }
+        }
+      ],
+      "unknowns": [
+        {
+          "kind": "UNKNOWN", "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "checked_sources": ["changelog"],
+          "text": {
+            "en": "The behavior of `aidlc-graph.ts` and the doctor was taken from the CHANGELOG wording only. It was not checked in code and nothing was run. Finer numbering rules (for example collisions within one phase), the exact values assigned and the exact display text of the doctor row cannot be determined from the primary source.",
+            "ja": "`aidlc-graph.ts` と doctor の動作は CHANGELOG の記述のみを根拠としており、コードでの確認も実行もしていない。番号付けの細かな規則(例: 同一フェーズ内での衝突時)、実際に割り当てられる値、doctor 行の正確な表示文言は、一次情報から判断できない。"
+          }
+        }
+      ]
+    },
+    "quick_summary": [
+      {
+        "kind": "FACT", "action_needed": "NONE", "claim_ids": ["specific-changes-1"],
+        "text": {
+          "en": "`aidlc-graph.ts compile` now adds a row for a stage `.md` that lacks one instead of failing. It is additive only and never renumbers existing stages.",
+          "ja": "`aidlc-graph.ts compile` は、行のないステージ `.md` を失敗させず自動で追加する。追加のみで、既存ステージの番号は振り直さない。"
+        }
+      },
+      {
+        "kind": "FACT", "action_needed": "NONE", "claim_ids": ["specific-changes-2", "specific-changes-3"],
+        "text": {
+          "en": "`/aidlc --doctor` and session start report uncompiled stage files as an advisory row and a non-blocking NOTE. The doctor row does not change the exit code.",
+          "ja": "`/aidlc --doctor` とセッション開始が、コンパイルされていないステージファイルを助言行とブロックしない NOTE で知らせる。doctor の行は終了コードを変えない。"
+        }
+      },
+      {
+        "kind": "FACT", "action_needed": "REQUIRED", "claim_ids": ["compatibility-1", "how-to-use-1"],
+        "text": {
+          "en": "No breaking changes and no new commands or flags. To upgrade, re-copy `dist/<harness>/`.",
+          "ja": "破壊的変更も新しいコマンドやフラグもない。アップグレードでは `dist/<harness>/` を再コピーする。"
+        }
+      },
+      {
+        "kind": "FACT", "action_needed": "RECOMMENDED", "claim_ids": ["constraints-1", "applicability-1"],
+        "text": {
+          "en": "Compile stays manual. An in-flight workflow keeps its original stage set, so a new custom stage needs a recompile and a fresh workflow.",
+          "ja": "コンパイルは手動のままである。進行中のワークフローは元のステージ集合を保つため、新しいカスタムステージには再コンパイルと新しいワークフローが必要になる。"
+        }
+      }
+    ],
+    "sources": ["aidlc-tags", "aidlc-git-files"],
+    "change_coverage": [],
+    "coverage": {"chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]}
+  }
+}

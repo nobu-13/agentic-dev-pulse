@@ -1,0 +1,1061 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "aidlc-release-v2.12.0",
+ "input_sha256": "a02faa4192c73eb0ba92eb421577cbd8b7941742b740b594bc6961c5409d38c7",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-c3e8bca6c83e-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "summary": {
+  "ja": "AI-DLC 2.12.0 は複数リポジトリにまたがるチーム作業、プロジェクトの自動キャッチアップ、リリースファイルの自動 repair を追加し、スクリプト向けに終了コード、パス、`.env` の扱いなど多くの互換性を壊す変更を含む。2.11 の環境から 2.12 のチーム作業を開くと更新が必要になる。",
+  "en": "AI-DLC 2.12.0 adds team work across repositories, automatic project catch-up and automatic repair of release files, and includes many changes that break scripts, including exit codes, file paths and `.env` handling. A 2.11 environment that opens 2.12 team work needs to update."
+ },
+ "evidence": [
+  {
+   "ref_id": "e89",
+   "quote": "put them back and exit 0, where they stopped with exit 4"
+  },
+  {
+   "ref_id": "e91",
+   "quote": "exits 2, where it cloned from `git@github.com:<org>/<name>.git` and exited 0"
+  },
+  {
+   "ref_id": "e100",
+   "quote": "`ok` and the exit code are unchanged"
+  },
+  {
+   "ref_id": "e101",
+   "quote": "Set them in the environment instead."
+  },
+  {
+   "ref_id": "e102",
+   "quote": "new work or a new space can no longer be named `delete`"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "2.12.0 は 2.11.5 以降のユーザー向け変更をまとめたリリースで、スクリプトにとって互換性を壊す(Breaking)変更を含む。",
+     "en": "2.12.0 rolls up user-visible changes since 2.11.5 and is marked as breaking for scripts."
+    },
+    "evidence_refs": [
+     "r1",
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "複数リポジトリにまたがるチーム作業: Inception 終了後に「Several teams or people」を選ぶと、各 Unit は誰でも引き受けられる状態になる。リードは計画を1度共有し(`aidlc unit share --plan`)、担当者は `aidlc unit take` で Unit を引き受け、Unit 名のブランチへ `aidlc unit push` し、各リポジトリの通常の方法でマージする。AI-DLC がプルリクエストを開くことはない。リードのボードは各 Unit のマージ状況を示し、全 Unit のマージ後に Build and Test を実行する。",
+     "en": "Teams across repositories: when Inception ends, picking Several teams or people leaves every Unit open for anyone. The lead shares the plan once (`aidlc unit share --plan`), a teammate takes a Unit with `aidlc unit take`, pushes it with `aidlc unit push` on a branch named after the Unit, and merges it the way each repository normally merges. AI-DLC never opens a pull request. The lead's board shows each Unit's merge state, and Build and Test runs once every Unit is merged."
+    },
+    "evidence_refs": [
+     "r3",
+     "r4",
+     "r5"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`/aidlc intent delete <name>` は、退避(archive)済みの作業を1ステップで削除する。Git にない内容が失われる場合のみ確認し、結果にはコミットと復元方法が示される。退避していない作業は拒否される。削除はコミットとプッシュするまで手元のコピーだけに反映される。",
+     "en": "`/aidlc intent delete <name>` deletes work you already set aside (archived) in one step. It asks only when deleting would lose something Git does not have, and the result names the commit and how to restore. Work not set aside is refused. The deletion affects only your copy until you commit and push it."
+    },
+    "evidence_refs": [
+     "r6"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "インストール済みリリースのファイルが欠落または変更されている場合、install、update、switch、pin 時にそれらを元に戻す(repair)ようになり、従来の runtime 不一致による停止はなくなった。Windows でファイルが使用中の場合は何も変更せず終了コード 1 で停止する。`aidlc update`、`aidlc use`、インストーラの JSON 結果に `repaired: true` が付く。repair は `runtime` フォルダを出荷時の状態に戻すため、そこに追加したファイルは削除される。",
+     "en": "When an installed release's files are missing or changed, installing, updating to, switching to or pinning it now puts them back instead of stopping with a runtime-mismatch error. On Windows, when a program is using a file, everything is left as it was and the command stops with exit 1. The JSON result of `aidlc update`, `aidlc use` and the installers carries `repaired: true`. A repair restores the `runtime` folder exactly as the release shipped it, so a file you added inside it is removed."
+    },
+    "evidence_refs": [
+     "r7",
+     "r8",
+     "e89"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc update` 後、ネイティブインストールの各プロジェクトは次に開いたときに `aidlc config` 相当のリフレッシュを自動実行し、記録済みの回答は保持される。Git 管理下のファイルが変わった場合は、AI-DLC 自身のファイルだけを1コミットにまとめるか1度だけ尋ねる(プッシュはしない)。pin 済みプロジェクトは更新されない。無人実行も含め、誰も `aidlc config` を実行しなくてもプロジェクトの AI-DLC ファイルが変わる。",
+     "en": "After `aidlc update` on a native install, each project catches up the next time it is opened, running the refresh that `aidlc config` does and keeping recorded answers. When files git tracks changed, it asks once whether to commit only AI-DLC's own files as one commit (nothing is pushed). A pinned project is left as it is. Unattended runs included, a project's AI-DLC files change even though nobody ran `aidlc config`."
+    },
+    "evidence_refs": [
+     "r9",
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc system workspace-sync` は `repos.json` で `url` のないリポジトリをクローンしなくなり、`url` がない旨を出力して終了コード 2 で終わる(従来は `<org>/<name>` からクローンして終了コード 0)。`org` キーは読み込まれるが無視される。新しい一覧は `aidlc/repos.json` に置き、Git 管理外のルートの `repos.json` はリフレッシュで `aidlc/` に移される。2.12 より前のリリースはルートの `repos.json` のみを読む。",
+     "en": "`aidlc system workspace-sync` no longer clones a repo that `repos.json` gives no `url`. It prints that no url is given and exits 2, where it used to clone from `<org>/<name>` and exit 0. The `org` key is read and ignored. New lists go in `aidlc/repos.json`, and a root `repos.json` that git does not track is moved into `aidlc/` by the refresh. Releases before 2.12 read only the root `repos.json`."
+    },
+    "evidence_refs": [
+     "r11",
+     "r12",
+     "e91"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "2.12 で設定された、リモートを持つ、または独自のコードリポジトリを持つチーム作業(および承認済み Unit プランがリポジトリを名指す作業)は State Version 9 で記録され、2.11 は読めない。新しいチーム作業の Unit 記録は `claim/` ブランチではなく `refs/aidlc/claims/...`(ホストが拒否する場合は `aidlc/claims/...` ブランチ)に、計画は `refs/aidlc/plans/...` に保存される。リードのプロジェクトで `aidlc unit claim` は終了コード 1 で終わる。2.12 より前に始めた作業とリモートのない作業は従来の claim フローのまま。",
+     "en": "Team work set up on 2.12 with a remote or with code repositories of its own, and any work whose approved Unit plan names its repos, is recorded at State Version 9, which 2.11 does not read. New team work keeps Unit records under `refs/aidlc/claims/...` (or an `aidlc/claims/...` branch where the host refuses such a ref) and the plan under `refs/aidlc/plans/...`, not on `claim/` branches. `aidlc unit claim` in the lead's project exits 1. Team work begun before 2.12 and work with no remote keep the claim flow."
+    },
+    "evidence_refs": [
+     "r13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc unit share` は、共有先以外のブランチで実行すると AI-DLC のメモをそこにコミットし、`\"shared\": false` と `notice` を付けて終了コード 0 で終わる(従来は終了コード 1 でコミットなし)。ホスト側ルールが共有のみの直接プッシュを拒否する場合も 0 で終わる。2.12 のチーム作業では `--plan` なしの共有は AI-DLC の記録のみをコミットし、`committed_files` を出力せず、コミットメッセージは \"Share the plan\" になる。",
+     "en": "`aidlc unit share` run on a branch other than the one it shares to now commits AI-DLC's notes there and exits 0 with `\"shared\": false` and a `notice`, where it exited 1 and committed nothing. The same applies when the host's rule refuses a direct push of only the share. In team work set up on 2.12, a share without `--plan` commits only AI-DLC's record, prints no `committed_files`, and uses the commit message \"Share the plan\"."
+    },
+    "evidence_refs": [
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "git が無視する AI-DLC 自身のファイル(`.aidlc-sessions/`、`.aidlc-clone-id`、claim と Unit のファイル、`aidlc/active-memory/`)は、プロジェクトで AI-DLC が初めて動いたときに `aidlc/.aidlc-engine/` へ移動する。旧パスを読むスクリプトや `aidlc/active-memory/` を指す独自ルールは何も読まなくなる。pin 済みプロジェクトは移動しない。`aidlc config` は新しい `.gitattributes`(または既存ファイル先頭の AI-DLC 管理部分)を書き、`.gitignore` に `repos.local.json` が加わるため、ルートに新規ファイルと1行の差分が出る。",
+     "en": "AI-DLC's own git-ignored files at the top of `aidlc/` (`.aidlc-sessions/`, `.aidlc-clone-id`, the claim and Unit files, `aidlc/active-memory/`) move into `aidlc/.aidlc-engine/` the first time AI-DLC runs in the project. A script that reads the old paths, or an own rule that names `aidlc/active-memory/`, reads nothing. A pinned project keeps them in place. `aidlc config` also writes a new `.gitattributes` (or AI-DLC's marked part at the top of an existing one) and `.gitignore` gains `repos.local.json`, so a new root file and one more `.gitignore` line show after the refresh."
+    },
+    "evidence_refs": [
+     "r14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc engine space create`(チャットの `/aidlc space create`)は、残せる文字や数字がない名前では終了コード 1 で終わり(従来は終了コード 0 で `intent` という space を作成)、Windows ではデバイス名(`con`、`aux` など)でも終了コード 1 になる。macOS と Linux ではデバイス名の space が作られ、Windows の同僚はチェックアウトできないと表示される。`delete` は `/aidlc intent` の予約語となり、その名前の作業や space は拒否される。アクセント付き文字を含む名前のフォルダ名は各文字のベース文字を保つ(`calculo-de-dividendos`)。既存フォルダは改名されない。",
+     "en": "`aidlc engine space create` (`/aidlc space create` in a chat) exits 1 for a name with no letter or digit it can keep, where it exited 0 and made a space called `intent`, and on Windows exits 1 for a device name (`con`, `aux` and similar). On macOS and Linux a device name is made and the output says a teammate on Windows cannot check it out. `delete` is now a reserved word of `/aidlc intent`, so work or a space named `delete` is refused. A name with accented letters gets a folder name that keeps each letter's base (`calculo-de-dividendos`); folders already made are not renamed."
+    },
+    "evidence_refs": [
+     "r15",
+     "r16",
+     "e102"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc engine plugin sync` は AI-DLC プロジェクトではないフォルダでは何も書かず終了コード 0 で終わる(従来はそこで同期を実行しプラグインのファイルを書き込んだ)。プラグインは `memory/templates/<artifact>.md` を同梱でき、マニフェストの `core@<range>` が読まれるようになった。範囲外の AI-DLC のプロジェクトでは、そのプラグインだけを保留し、他は合成して終了コード 0 になる。同期中に別セッションが行った編集は保持される。",
+     "en": "`aidlc engine plugin sync` in a folder that is not an AI-DLC project now writes nothing and exits 0, where it ran the sync there and wrote plugin files into that folder. A plugin can ship `memory/templates/<artifact>.md`, and a manifest's `core@<range>` is now read: in a project whose AI-DLC is outside the range, sync holds only that plugin, composes the others and exits 0. An edit another session makes during a sync is kept."
+    },
+    "evidence_refs": [
+     "r17",
+     "r18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc doctor --json` と `--quiet` は、プロジェクトが持つルールファイルなしで動いているステージがある場合と、Kiro で `.kiro/aidlc-plugins` を読めない場合に警告数が1つ増え、`\"status\"` が `\"ok\"` ではなく `\"warning\"` になることがある。この警告では `ok` と終了コードは変わらない。別に、コピーチャネルのプロジェクトではネイティブコマンド信頼の行が失敗しなくなり、pin が実行中リリースを指す場合は pin 対象の行が失敗しなくなるため、従来は終了コード 1 だったものが 0 になることがある。",
+     "en": "`aidlc doctor --json` and `--quiet` count one more warning when stages work without a rules file the project holds, and on Kiro when `.kiro/aidlc-plugins` cannot be read, so `\"status\"` can read `\"warning\"` where it read `\"ok\"`. `ok` and the exit code are unchanged for that warning. Separately, on a copy-channel project the native command trust row no longer fails, and where a pin names the release the computer runs the pin target row no longer fails, so doctor can exit 0 where it exited 1."
+    },
+    "evidence_refs": [
+     "r19",
+     "e100"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "コピーインストールでは、AI-DLC が書き込み・登録・表示するコマンドが `bun --config=<harness folder>/tools/aidlc-bunfig.toml --no-env-file <harness folder>/tools/aidlc.ts ...` の形で実行され、プロジェクトの `bunfig.toml` の `preload` や `.env` を読み込まない。このため `.env` だけで設定した変数は AI-DLC と起動先のプログラムに届かない。Bun が `.env` を読み込む場合も、`GIT_*`、`SSH_ASKPASS`、`BUN_*`、`NODE_OPTIONS`、`NODE_TLS_REJECT_UNAUTHORIZED`、`NODE_EXTRA_CA_CERTS`、`SSL_CERT_FILE`、`NPM_CONFIG_*`、`LD_*` などの名前は捨てられる。これらは環境変数として設定する。",
+     "en": "On a copy install, the commands AI-DLC writes, registers and prints run as `bun --config=<harness folder>/tools/aidlc-bunfig.toml --no-env-file <harness folder>/tools/aidlc.ts ...` and do not load a project's `bunfig.toml` `preload` or `.env`. A variable set only in a project's `.env` therefore no longer reaches AI-DLC or the programs it starts. Where Bun still loads a `.env`, names such as `GIT_*`, `SSH_ASKPASS`, `BUN_*`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `NPM_CONFIG_*` and `LD_*` are dropped. Set them in the environment instead."
+    },
+    "evidence_refs": [
+     "r20",
+     "r21",
+     "e101"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "ハーネスごとの修正: Claude Code(質問タイムアウト有効時に自動で閉じた質問を回答として扱わない、`/aidlc team-board` の許可プロンプト不要)、Codex CLI 0.166.0 以降(別フォルダで実行したシェルコマンドが `aidlc/` を残さない)、opencode 2.3 以降(バックグラウンドのヘルパーの完了を待つ。Esc で待機を終了できる)、Kiro CLI の V2 エンジン(入力した行から依頼を読む、`@(` や `@{` を含む回答は回答ファイル経由で承認不要、リフレッシュが未変更の変換済みエージェントファイルを置き換える)。",
+     "en": "Per-harness fixes: Claude Code (a question box closed by the question timeout is no longer taken as an answer, and `/aidlc team-board` runs without an allow prompt), Codex CLI 0.166.0 and later (a shell command run in another folder leaves no `aidlc/` folder there), opencode 2.3 and later (AI-DLC waits for the background helper it sent, and Esc still ends the wait), and the Kiro CLI V2 engine (the request is read from the line typed, an answer holding `@(` or `@{` goes through the answer file so no approval prompt appears, and a refresh replaces an untouched converted agent file)."
+    },
+    "evidence_refs": [
+     "r22",
+     "r23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "承認と回答の扱い: ユーザーが自分で入力した設定(`/aidlc config set guard.state-transition off` や旧名称)はエージェントの最初の呼び出しで設定され、質問ファイルで答えた内容は再度尋ねられず、後続ステージで推奨回答を使う指示は一度だけ記録される。レビュー付き承認の選択肢の重複表示が解消し、strict でも Git が無視するファイルだけが変わった場合はレビューが記録される。チェックが最後まで走って不合格だったチェックポイントでも「そのまま承認」は、チームが Guard Policy を strict に固定していない限り通る。",
+     "en": "Approvals and answers: a setting you type yourself (such as `/aidlc config set guard.state-transition off`, or under its retired name) is set on the agent's first call, answers given in the questions file are not asked again, and telling the agent to use recommended answers for later stages is recorded once. A reviewed approval no longer lists duplicate choices, and under strict a review is recorded when only files Git ignores moved. At a checkpoint whose check ran to its end and did not pass, \"approve it as it is\" goes through unless the team locked Guard Policy to strict."
+    },
+    "evidence_refs": [
+     "r24",
+     "r25",
+     "r26",
+     "r27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "計画とスキップ: 後続ステージが使うドキュメントを持つステージをスキップするとその旨が表示され(スキップは実行される)、承認済みの調整プランをエージェントが別のステージ一覧で再入力しても、プランが示した深さ・レビューレベル・Guard Policy で始まる。Deployment Pipeline、Deployment Execution、Observability Setup は、デプロイ対象や観測対象が明らかにない場合に方法論を読む前にスキップする。ウォーキングスケルトン有効時の先行スキップは拒否されずに実行され、取り消し方が案内される。",
+     "en": "Plans and skips: skipping a stage whose documents later stages normally use now says so (the skip still goes through), and when the agent retypes an approved tailored plan with another stage list, the work starts with the depth, review level and Guard Policy the plan showed. Deployment Pipeline, Deployment Execution and Observability Setup skip before reading their methodology when the work plainly has nothing to deploy or observe. With the walking skeleton on, skipping ahead is carried out with a line saying how to undo it, not refused."
+    },
+    "evidence_refs": [
+     "r28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "Construction の修正: 並行ビルドした Unit の着地が同僚のクローンや別のコンピュータでも続行でき、自分でステージしたファイルは着地から除外されたままステージ状態を保つ。Git が無視するファイルは Unit のコミットに含まれない。Windows デバイス名のファイル(`aux.c` など)があっても macOS と Linux では並行ビルドが止まらず、サブモジュールの移動をビルドの変更と誤認しない。進行中の Unit に対する変更依頼、再試行したステップ、新しいチャットからの継続は、作業を止めずに進む。",
+     "en": "Construction fixes: Units built side by side carry on on a teammate's clone or a second computer, files you staged yourself stay out of every landing and stay staged, and files Git ignores are left out of a Unit's commit. A file named like a Windows device (`aux.c`) no longer stops side-by-side builds on macOS and Linux, and a teammate's submodule move is no longer read as the build's change. A change request, a retried step or a fresh chat for a Unit in progress carries on instead of stopping the work."
+    },
+    "evidence_refs": [
+     "r29",
+     "r30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "ルールと知識ベース: Intent Capture の仮定チェックが仮定リストの書式差(`[assumption]` タグや句点位置)を許容し、失敗した claim-sources / upstream-coverage チェックに修正方法が表示される。デフォルトのルールファイルが欠けている場合は一度確認して復元する。コピーインストールでは全ステージに `team.md` と `project.md` が渡される。UTF-8 でない `.csv`/`.txt`/`.md` は UTF-8 で保存し直すよう案内される。シェルまたは PowerShell のみのプロジェクトは既存コードとして開始する。",
+     "en": "Rules and knowledge base: Intent Capture's assumption check tolerates list formatting differences (the `[assumption]` tag or the full stop), and a failing claim-sources or upstream-coverage check says how to fix it. When a default rules file is missing the agent asks once and restores it. On a copy install every stage is handed `team.md` and `project.md`. A `.csv`, `.txt` or `.md` that is not UTF-8 is named as such with a re-save hint. A project whose code is only shell or PowerShell scripts starts as existing code."
+    },
+    "evidence_refs": [
+     "r31",
+     "r32"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "セットアップ関連: `aidlc version` は全7ハーネスで `2.12.0` を報告する。2.11 系へ `aidlc use` や `aidlc config --pin` で戻るとき、その版が見えなくなる内容と `repos.json` を保つ方法が表示される。pin は、実行中リリースを指す場合はそのまま機能し、プロジェクトの作業より古いリリースへの pin は指示どおり通って一度だけ警告される。コピーしたプロジェクトで、記録のみの config 行が `.claude/worktrees/` などのユーザーファイル削除を招かなくなった。Interactive Composer ページが追加され、README とガイドは Claude Opus 5.5 を推奨する。",
+     "en": "Setup: `aidlc version` reports `2.12.0` on all seven harnesses. Going back to a 2.11 release with `aidlc use` or `aidlc config --pin` says what that release will not see and how to keep the repo list. A pin naming the release the computer already runs works as it is, and a pin to a release older than the project's work goes through as asked and warns once. On a copied project, a config line that only records an answer no longer leads to deleting your own files such as `.claude/worktrees/`. The guide gains an Interactive Composer page, and the README and guides recommend Claude Opus 5.5."
+    },
+    "evidence_refs": [
+     "r33",
+     "r34",
+     "r35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "Google Drive for desktop がバックアップ中のフォルダのプロジェクトはランダムに拒否されなくなる(他のハードリンクファイルは引き続き拒否され、原因と対処が表示される)。設定ファイルの `__proto__` キーは無視される。`aidlc doctor --export` は古い pin 登録を件数で示し、アーカイブに OS のユーザーやグループ名を含めない。`aidlc update --check` などのエラーメッセージが平易になり、issue report は Bun のないネイティブインストールでも動く。",
+     "en": "A project in a folder that Google Drive for desktop backs up is no longer refused at random, while any other hard-linked file is still refused with what was found and how to fix it. A `__proto__` key in a settings file is ignored. `aidlc doctor --export` counts stale pin registrations and its archive names no OS user or group. Messages such as `aidlc update --check` failures are in plain words, and the issue report works on a native install with no Bun."
+    },
+    "evidence_refs": [
+     "r36",
+     "r37"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "classification": "CONTEXTUAL_IMPACT",
+    "perspectives": [
+     "CI_CD",
+     "OPS_AUTOMATION"
+    ],
+    "text": {
+     "ja": "AWS 上のインフラやアプリのデプロイを AI-DLC のコマンドで自動化している CI ジョブでは、終了コードと JSON 結果の変更(repair 時の終了コード 0、`workspace-sync` の終了コード 2、`unit share` の `shared: false` など)が分岐に影響する可能性がある。",
+     "en": "In CI jobs that automate infrastructure or application deployment on AWS through AI-DLC commands, the changed exit codes and JSON results (exit 0 on repair, exit 2 from `workspace-sync`, `shared: false` from `unit share`) may affect branching."
+    },
+    "evidence_refs": [
+     "r8",
+     "r12",
+     "r10"
+    ],
+    "basis": "CHANGELOG の変更はコマンドの終了コードと JSON 出力に関するもので、AWS 固有の記述はない。AWS 開発の CI で同じコマンドを使う場合の考察。/ The changelog lines describe exit codes and JSON output only and name no AWS service; this is a consideration for AWS-oriented CI that runs the same commands.",
+    "contextual": {
+     "reasoning": {
+      "ja": "終了コードに依存するパイプラインは、repair による 0、`workspace-sync` の 2、`unit share` の 0 と `shared: false` の組み合わせを失敗や成功と誤判定する場合がある。",
+      "en": "A pipeline that depends on exit codes may misjudge the repair exit 0, the `workspace-sync` exit 2, or exit 0 with `shared: false`."
+     },
+     "assumed_aws_context": {
+      "ja": "AWS 向けのコードやインフラ定義を扱うリポジトリの CI が AI-DLC の CLI を呼び出している。",
+      "en": "The CI of a repository holding AWS-oriented code or infrastructure definitions calls the AI-DLC CLI."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "CI が `aidlc` コマンドの終了コードまたは JSON 出力を判定に使っている。",
+       "en": "The CI uses the exit code or JSON output of `aidlc` commands for decisions."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "実際の AWS 環境や CI での動作は確認していない。",
+       "en": "Behavior in a real AWS environment or CI was not checked."
+      },
+      {
+       "ja": "該当パイプラインの分岐内容は不明。",
+       "en": "The branching of any affected pipeline is not known."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "classification": "CONTEXTUAL_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "CI_CD"
+    ],
+    "text": {
+     "ja": "コピーインストールのプロジェクトで `.env` に AWS 関連の設定(認証情報や CA バンドルなど)を置いている場合、`.env` だけで設定した変数が AI-DLC と起動先のプログラムに届かなくなる可能性がある。",
+     "en": "On a copy-install project that keeps AWS-related settings (credentials, CA bundle and similar) in its `.env`, a variable set only there may no longer reach AI-DLC or the programs it starts."
+    },
+    "evidence_refs": [
+     "r21",
+     "e101"
+    ],
+    "basis": "CHANGELOG は `.env` だけの変数が届かなくなると述べるが、AWS の変数名には触れていない。AWS 向けに `.env` を使う場合の考察。/ The changelog says variables set only in `.env` no longer arrive and names no AWS variable; this applies the statement to AWS-oriented use of `.env`.",
+    "contextual": {
+     "reasoning": {
+      "ja": "`--no-env-file` により `.env` が読まれないため、AWS CLI や SDK を AI-DLC 経由で呼ぶ場合に `.env` の値に頼っていると設定が欠ける可能性がある。",
+      "en": "Because `--no-env-file` stops `.env` from being read, a setup that calls the AWS CLI or an SDK through AI-DLC and relies on `.env` values may lack its settings."
+     },
+     "assumed_aws_context": {
+      "ja": "AWS の認証情報やリージョンなどを `.env` で管理するコピーインストールのプロジェクト。",
+      "en": "A copy-install project that manages AWS credentials or region settings in `.env`."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "コピーインストールであり、必要な値が `.env` にしかないこと。",
+       "en": "The install is a copy install and the needed value exists only in `.env`."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "AWS 関連の変数がこの変更の影響を受けるかは確認していない。",
+       "en": "Whether any AWS-related variable is affected was not checked."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "classification": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "text": {
+     "ja": "CHANGELOG のこのセクションには、AWS サービスやインフラ(CloudFormation、CDK など)に固有の変更の記述がなく、AWS 開発への直接の影響は確認できなかった。",
+     "en": "This changelog section holds no change specific to AWS services or infrastructure tooling (such as CloudFormation or CDK), so a direct effect on AWS development could not be determined."
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "複数のチームや担当者が複数のリポジトリにまたがる計画の Unit を分担し、各自のワークスペースと各リポジトリのルールで構築し、リードのプロジェクトがマージを追跡して全 Unit のマージ後に Build and Test を実行する使い方に対応する。",
+     "en": "Supports a plan whose Units span repositories being split between teams or people, each building in their own workspace under their repository's rules, while the lead's project tracks merges and runs Build and Test once every Unit is merged."
+    },
+    "evidence_refs": [
+     "r3"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "2.12 のチーム作業を開く可能性のあるコンピュータと CI ジョブを AI-DLC 2.12 以降に更新する。2.11 のままでは Unit を引き受けられず、State Version 9 の作業で停止する。",
+     "en": "Update every computer and CI job that may open 2.12 team work to AI-DLC 2.12 or newer. On 2.11 it takes no Unit and stops at work recorded at State Version 9."
+    },
+    "evidence_refs": [
+     "r2",
+     "r41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "クローンが必要なリポジトリの `repos.json` に `url` を追加し(自分用は `aidlc/repos.local.json`)、`aidlc system workspace-sync` の終了コード 2 の出力で未クローンのリポジトリを確認する。",
+     "en": "Add a `url` to each repo in `repos.json` that needs cloning (`aidlc/repos.local.json` for your own copy), and use the exit 2 output of `aidlc system workspace-sync` to see which repos were not cloned."
+    },
+    "evidence_refs": [
+     "r11",
+     "r12",
+     "e91"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`./repos.json` や `aidlc/` 直下の AI-DLC ファイル(`.aidlc-sessions/`、`.aidlc-clone-id`、`aidlc/active-memory/` など)のパスを読むスクリプトとインクルードを、`aidlc/repos.json` と `aidlc/.aidlc-engine/` に合わせて更新する。",
+     "en": "Update scripts and includes that read `./repos.json` or AI-DLC's own files at the top of `aidlc/` (`.aidlc-sessions/`, `.aidlc-clone-id`, `aidlc/active-memory/` and similar) to use `aidlc/repos.json` and `aidlc/.aidlc-engine/`."
+    },
+    "evidence_refs": [
+     "r12",
+     "r14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc update`、`aidlc use`、`aidlc config --pin`、インストーラ、`aidlc system versions install` の終了コード 4 や 1 を前提にした分岐を見直し、`repaired: true` を含む JSON 結果を扱えるようにする。",
+     "en": "Review branches that rely on exit 4 or exit 1 from `aidlc update`, `aidlc use`, `aidlc config --pin`, the installers and `aidlc system versions install`, and handle a JSON result that carries `repaired: true`."
+    },
+    "evidence_refs": [
+     "r8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "コピーインストールで `.env` にだけ設定していた変数(Git、SSH、Node、TLS、証明書、`NPM_CONFIG_*` など)を、環境変数として設定し直す。",
+     "en": "On a copy install, move variables that were set only in the project's `.env` (Git, SSH, Node, TLS, certificate, `NPM_CONFIG_*` and similar) into the environment."
+    },
+    "evidence_refs": [
+     "r21",
+     "e101"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`delete` という名前の作業や space、残せる文字や数字のない名前、Windows デバイス名を使う自動化は、別の名前に変える。",
+     "en": "Rename automation that creates work or spaces named `delete`, names with no letter or digit, or Windows device names."
+    },
+    "evidence_refs": [
+     "r15",
+     "r16",
+     "e102"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc doctor --json` や `--quiet` の `\"status\"` が `\"warning\"` になった場合、`ok` と終了コードは変わらないことを前提に警告数のしきい値を調整する。",
+     "en": "If `aidlc doctor --json` or `--quiet` now reads `\"warning\"` in `\"status\"`, adjust any warning-count threshold, keeping in mind that `ok` and the exit code are unchanged for that warning."
+    },
+    "evidence_refs": [
+     "r19",
+     "e100"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "チームは、2.12 で設定されたリモート上またはリポジトリをまたぐチーム作業を Unit 単位で引き受ける全員と、それを開くコンピュータや CI ジョブが AI-DLC 2.12 以降を必要とする。承認済み Unit プランがリポジトリを名指す作業も同様。2.12 より前に始めたチーム作業は完了まで従来の claim / publish / pin / gate / land フローと `claim/` ブランチを使う。",
+     "en": "Everyone who takes a Unit of team work set up on 2.12 on a remote or across repos, and any computer or CI job that opens such work, or work whose approved Unit plan names its repos, needs AI-DLC 2.12 or newer. Team work begun before 2.12 keeps the claim, publish, pin, gate and land flow and its `claim/` branches until it is done."
+    },
+    "evidence_refs": [
+     "r38"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "2.11 のままのチームメイトが 2.12 で設定されたチーム作業を開くと、2.12 以降が必要である旨と更新して続行するかの確認が表示され、更新するまで Unit を引き受けられない(コピーまたは pin のインストールと無人実行には手順を示す1行が出る)。チームメイトが 2.12 でリフレッシュ結果をコミットした後は、2.11 の `aidlc config` は何も変更せず更新を案内する。",
+     "en": "A teammate on 2.11 who opens team work set up on 2.12 on a remote or across repos, or work whose Unit plan names its repos, is asked whether to update AI-DLC and carry on, and takes no Unit until they update (a copy or pinned install, and an unattended run, get one line with their step instead). Once a teammate on 2.12 commits the AI-DLC files the catch-up refreshed, `aidlc config` on 2.11 changes nothing and points to the update."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`.gitattributes` の AI-DLC 管理部分は Claude Code、Codex CLI、Cursor、opencode、GitHub Copilot でのみ書かれ、`aidlc/spaces/*/intents/` 配下の作業記録を生成物として扱うため、プルリクエストやマージリクエストでは折りたたまれコードが開いた状態で表示される。",
+     "en": "AI-DLC's part of `.gitattributes` is written only on Claude Code, Codex CLI, Cursor, opencode and GitHub Copilot; it marks each piece of work's record under `aidlc/spaces/*/intents/` as generated, so pull and merge requests show it folded and the code open."
+    },
+    "evidence_refs": [
+     "r34"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "リポジトリ一覧: `repos.json` で `url` のないリポジトリはクローンされない。クローンが必要なリポジトリごとに `url` を追加する(自分用のコピーは `aidlc/repos.local.json`)。`aidlc system workspace-sync` はクローンしなかったリポジトリと `url` の追加方法を示す。",
+     "en": "Repo lists: a repo with no `url` in `repos.json` is not cloned. Add a `url` to each repo that needs cloning (in `aidlc/repos.local.json` for your own copy); `aidlc system workspace-sync` names each repo it did not clone and how to add its `url`."
+    },
+    "evidence_refs": [
+     "r11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "repair は AI-DLC 自身の `runtime` フォルダをリリース出荷時のとおりに戻すため、その中にユーザーが追加したファイルは削除される。アクティブ版の `aidlc` プログラム自体が失われている場合、`aidlc update`、`aidlc use`、`aidlc config --pin` は repair 前に終了コード 4 で停止し、戻せるのはインストーラのみ。",
+     "en": "A repair puts AI-DLC's own `runtime` folder back exactly as the release shipped it, so a file you added inside it is removed. When the `aidlc` program of the active version is itself gone, `aidlc update`, `aidlc use` and `aidlc config --pin` still stop with exit 4 before they can run, and only the installers put it back."
+    },
+    "evidence_refs": [
+     "r39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc unit share` が `\"shared\": false` と `notice` を伴う終了コード 0 を返す場合、共有は行われていない。終了コードだけで共有成功とみなすスクリプトは `shared` フィールドも確認する必要がある。",
+     "en": "When `aidlc unit share` exits 0 with `\"shared\": false` and a `notice`, the plan was not shared. A script that treats the exit code alone as success also has to read the `shared` field."
+    },
+    "evidence_refs": [
+     "r40"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "スクリプトに影響する変更の一覧は、2.12 のチーム作業を 2.11 のコンピュータや CI ジョブで開く場合、`aidlc unit claim` や `aidlc unit share` の利用、`claim/` ブランチの参照、`repos.json` の読み取り、`aidlc/` 直下の AI-DLC ファイルの読み取り、`aidlc config` 後のファイル確認、`delete` という名前の作業や space、プラグイン同期、`aidlc doctor` の警告数や終了コード、コピーインストールの `.env` への依存、repair 対象リリースの終了コード確認、アクセント付き名前のフォルダ名に依存するスクリプトである。",
+     "en": "Scripts are affected if they open 2.12 team work from a computer or CI job still on 2.11; run `aidlc unit claim` or `aidlc unit share`, or look for `claim/` branches, in new team work on a remote; read `repos.json` at the project root; read AI-DLC's own files at the top of `aidlc/`; check the project's files after `aidlc config`; create work or spaces named `delete`; check plugin sync outside an AI-DLC project; read `aidlc doctor`'s warning count or exit code; rely on a project `.env` on a copy install; check exit codes when a release's files are missing or changed; or work out the folder name of work named with accented letters."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "`aidlc update`、`aidlc use`、`aidlc config --pin`、両インストーラ、`aidlc system versions install` は、欠落・変更されたリリースファイルを元に戻して終了コード 0 で終わる(従来は終了コード 4)。`aidlc uninstall` は、アクティブリリースのファイルが欠落・変更されていても続行する(従来は終了コード 3)。",
+     "en": "`aidlc update`, `aidlc use`, `aidlc config --pin`, both installers and `aidlc system versions install` now put missing or changed release files back and exit 0, where they exited 4. `aidlc uninstall` goes on when the active release's files are missing or changed, where it exited 3."
+    },
+    "evidence_refs": [
+     "r8",
+     "e89"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "コピーインストールでは、プロジェクトの `bunfig.toml` の `preload` と `.env` が AI-DLC 自身のフック、ステータスライン、コマンド、issue report、プラグインのセッション開始で読み込まれなくなり、Bun が `.env` を読む場合も、Git、SSH、Bun、Node、証明書の設定を変える名前は捨てられる。doctor は古いフックがまだ preload を実行している場合に知らせる。",
+     "en": "On a copy install, AI-DLC's own hooks, status line and commands, the issue report and a plugin's session start no longer run a `preload` from the project's `bunfig.toml` or load its `.env`. Where Bun still loads a project's `.env`, names that would change Git, SSH, Bun, Node or certificate settings are dropped, and doctor says when older hooks still run the preload."
+    },
+    "evidence_refs": [
+     "r20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "ja": "設定ファイルの `__proto__` キーは無視され、スイッチが設定済みに見えることはなくなる。",
+     "en": "A `__proto__` key in a settings file is ignored, so it can no longer make a switch look set."
+    },
+    "evidence_refs": [
+     "r42"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "text": {
+     "ja": "CHANGELOG の記述のみを読み、実装コードや実際の動作は確認していない。各コマンドの終了コードや動作が記載どおりかは、この分析からは判断できない。",
+     "en": "Only the changelog text was read; the implementation and actual behavior were not checked, so whether each command's exit code and behavior match the description cannot be judged from this analysis."
+    }
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "2.12.0 はスクリプトにとって互換性を壊す変更を含む。2.11 のコンピュータや CI が 2.12 のチーム作業を開くと、更新するまで停止する。",
+    "en": "2.12.0 is breaking for scripts. A 2.11 computer or CI job that opens 2.12 team work stops until it updates."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-7",
+    "applicability-1",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "終了コードの変更: リリースファイルの欠落時の repair は 0、`workspace-sync` で `url` なしは 2、`unit share` は `shared: false` でも 0。",
+    "en": "Exit code changes: repair of missing release files exits 0, `workspace-sync` with no `url` exits 2, and `unit share` can exit 0 with `shared: false`."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-6",
+    "specific-changes-8",
+    "compatibility-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`repos.json` は `aidlc/` に移り、`url` のないリポジトリはクローンされない。AI-DLC の内部ファイルは `aidlc/.aidlc-engine/` に移る。",
+    "en": "`repos.json` moves into `aidlc/` and a repo with no `url` is not cloned. AI-DLC's internal files move into `aidlc/.aidlc-engine/`."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-9",
+    "constraints-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "コピーインストールでは `.env` と `bunfig.toml` の `preload` が読まれなくなり、`.env` だけの変数は届かない。環境変数として設定する。",
+    "en": "On a copy install, `.env` and the `bunfig.toml` `preload` are no longer loaded, and variables set only in `.env` do not arrive. Set them in the environment."
+   },
+   "claim_ids": [
+    "specific-changes-13",
+    "security-considerations-1",
+    "how-to-use-5"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "複数リポジトリのチーム作業で、Unit を誰でも引き受け、ブランチにプッシュし、リードがマージを追跡する流れが加わった。",
+    "en": "Team work across repositories gains open Units, a take and push flow on branches, and merge tracking by the lead."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "use-cases-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`aidlc update` 後は各プロジェクトが次回起動時に自動でリフレッシュされ、`aidlc config` を実行しなくても AI-DLC のファイルが変わる。",
+    "en": "After `aidlc update`, each project refreshes itself the next time it is opened, so AI-DLC's files change without anyone running `aidlc config`."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "AWS 向けの CI で AI-DLC の終了コードや `.env` に依存している場合は、上記の変更で動作が変わる可能性がある。",
+    "en": "AWS-oriented CI that depends on AI-DLC exit codes or on `.env` may behave differently because of the changes above."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "aws-developer-impact-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "aidlc-git-files"
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 6,
+   "last_line": 6,
+   "range_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 8,
+   "last_line": 10,
+   "range_sha256": "84aab479c3891119c245c389da51a731337ccc809999173beb6a73657b625401"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 18,
+   "last_line": 23,
+   "range_sha256": "92e94162dbdf7756f44bb71d306bdf9e54d5a127a274a91c166b9236095ef8b0"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 24,
+   "last_line": 27,
+   "range_sha256": "f65faf52198e2755484ddf30b0ffd3826a27a97f3a243a2776be9100145ca805"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 29,
+   "range_sha256": "e469eba9658bf49cc263d704e87cd9c492ebd902cc1091b597b68a5d7b76b261"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 28,
+   "last_line": 28,
+   "range_sha256": "05e7a3d70449ccc73f4308de48a713ed508e3f1472ee70f381adf9ba88dcb21a"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 82,
+   "last_line": 82,
+   "range_sha256": "ab4cb33c42e87a7cc9915bf8b930716c423254f8443f86037ebdf8fd1fde3222"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 121,
+   "last_line": 122,
+   "range_sha256": "02c08eea4686b737e95a9d1728c41db0773646fb33afa544988f1e8589a090e9"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 80,
+   "last_line": 80,
+   "range_sha256": "8d9c7b04abd7a711aa6c6c245a70ea1adc4ca988b8548b3e215e230b99ddb200"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 126,
+   "last_line": 127,
+   "range_sha256": "0cbb4e852a8725452cfaa2a6302670d41ca9e85a07da0553cbd2ee9b7bb65fc0"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 14,
+   "last_line": 14,
+   "range_sha256": "adc7b9d5a8dff7f3cf74e7fdb7aae16cdf7b0e312ceffa3220f710e8f3f7b2cc"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 123,
+   "last_line": 123,
+   "range_sha256": "59ee9e914b9008458432f9fea44b217e6c397d4c74ea3b59855a3a132e75e098"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 125,
+   "range_sha256": "8dea71b3aac626fcf26e3bb924d770ab44792c5fabee2e4cb67020385a2df51f"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 128,
+   "last_line": 129,
+   "range_sha256": "6d213cd2cc16ca1531ebcfecc5e96280e48b37ff7c4b0e95b9b48c2c37c39039"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 130,
+   "last_line": 130,
+   "range_sha256": "fabb65781187d63d2d7cdfc75899f78260a09fbb3d822e87dbb54309f32ff598"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 134,
+   "last_line": 135,
+   "range_sha256": "c8de0dd394a7dead7c19047a7f4cba57dae157e3492f82e1ee69fe447edefcb9"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 106,
+   "last_line": 110,
+   "range_sha256": "9444f19c82198fc231739fe18fb7ca5d5f34085543c02a827a720295aed6c891"
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 131,
+   "last_line": 131,
+   "range_sha256": "23239b95d4e0877ee36e525be9197c781f0d45f302563123fb4c1de4d1b1688d"
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 132,
+   "last_line": 132,
+   "range_sha256": "a98a1c941658e541ab3dfa2012760dc73ed235857c4fbb2e7ca607498947ba2e"
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 93,
+   "last_line": 93,
+   "range_sha256": "5a20ddec77d589c5aaeaba2e8c1514080a3dfd9a9a198e598f9efe2b8bb4e818"
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 133,
+   "last_line": 133,
+   "range_sha256": "4cff8d293eca96d81c045c7aef0a5a3b14389542527711e3e770640cbfc6ca3a"
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 114,
+   "last_line": 116,
+   "range_sha256": "4091fc0064ba70cc36dd07ddd7bfb27587e8150a7168a0bdc0fb5cea885db08e"
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 117,
+   "last_line": 117,
+   "range_sha256": "3fad224390b3484fe082dee6d46e921ed608aedd79e828fcd5949454cc414a5d"
+  },
+  {
+   "ref_id": "r24",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 36,
+   "range_sha256": "adad428e488b7a4e93f93f94ba321e1bad7c719f86c5d16cf960582e525047bb"
+  },
+  {
+   "ref_id": "r25",
+   "source": "changelog",
+   "first_line": 37,
+   "last_line": 39,
+   "range_sha256": "0c1e8e507687e1a505c31b200e654f81cdb8ccf13a472484eee5bbf69f78f319"
+  },
+  {
+   "ref_id": "r26",
+   "source": "changelog",
+   "first_line": 43,
+   "last_line": 44,
+   "range_sha256": "d2c2b40ce942793f8f17a480a489f4b3610a8c24446eb14beeb8e973a1979e19"
+  },
+  {
+   "ref_id": "r27",
+   "source": "changelog",
+   "first_line": 62,
+   "last_line": 62,
+   "range_sha256": "2d281669bdc8b380faff1ab9ddd5ea7cea31a0f113ca0911d082744cedda047a"
+  },
+  {
+   "ref_id": "r28",
+   "source": "changelog",
+   "first_line": 48,
+   "last_line": 51,
+   "range_sha256": "3c89712c453a6a8d8b685c8e60ffa0e5b704e51c80f70b14726a3a76fafa7e16"
+  },
+  {
+   "ref_id": "r29",
+   "source": "changelog",
+   "first_line": 55,
+   "last_line": 56,
+   "range_sha256": "b9007add3b01d06b8ce4e046f6e099935f405de91ba51d8451011e450ea06a68"
+  },
+  {
+   "ref_id": "r30",
+   "source": "changelog",
+   "first_line": 57,
+   "last_line": 62,
+   "range_sha256": "ae8bf69d3784ec1332b1ca2dcc85ad034c5724d842b324321a22641a50505864"
+  },
+  {
+   "ref_id": "r31",
+   "source": "changelog",
+   "first_line": 66,
+   "last_line": 69,
+   "range_sha256": "8c0c246272023f023e9813e4424c269ba00a2a4c7fc19af6ccc95e5ca7c6a51c"
+  },
+  {
+   "ref_id": "r32",
+   "source": "changelog",
+   "first_line": 73,
+   "last_line": 75,
+   "range_sha256": "53a091d2d06f04a517a5f41ca2bf77bc58d74ffe6143de4f0596448c3c3b7f79"
+  },
+  {
+   "ref_id": "r33",
+   "source": "changelog",
+   "first_line": 79,
+   "last_line": 79,
+   "range_sha256": "362f07a9f897dac273b6a12a01d04b1a22044ee33749bdca46b095ee28c9c7c0"
+  },
+  {
+   "ref_id": "r34",
+   "source": "changelog",
+   "first_line": 81,
+   "last_line": 81,
+   "range_sha256": "2267b59aa6d1ba44618b0310c99d7f7aa1a4e1464781c7c1112432e66cde3aee"
+  },
+  {
+   "ref_id": "r35",
+   "source": "changelog",
+   "first_line": 83,
+   "last_line": 89,
+   "range_sha256": "185cc045995a333186e7264475021c8c382d9cc60bc5113bf51b2cc3fb646fe8"
+  },
+  {
+   "ref_id": "r36",
+   "source": "changelog",
+   "first_line": 94,
+   "last_line": 95,
+   "range_sha256": "ad7789abbf55b45544bf2d6d91043efab9e8118c0a6911003cd8ef84c416b471"
+  },
+  {
+   "ref_id": "r37",
+   "source": "changelog",
+   "first_line": 99,
+   "last_line": 102,
+   "range_sha256": "3f521ab778d0db6bc0129877c9f69efb521c7db9e756d8ee8d744267a8929ebe"
+  },
+  {
+   "ref_id": "r38",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 12,
+   "range_sha256": "3ae4511ae929bf7ace2e8bef841ca2f870eb3c6d9a80c47d7bce237217949e26"
+  },
+  {
+   "ref_id": "r39",
+   "source": "changelog",
+   "first_line": 121,
+   "last_line": 121,
+   "range_sha256": "5105b5a98f759ae1454455b83b4dd25cfc619a89bb321a969d1114332828675e"
+  },
+  {
+   "ref_id": "r40",
+   "source": "changelog",
+   "first_line": 126,
+   "last_line": 126,
+   "range_sha256": "784dc8d9b3f0f56c575e50dc5753e865a23f05712ace739569a5357ec003b698"
+  },
+  {
+   "ref_id": "r41",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 124,
+   "range_sha256": "52b4869e9636cee94b23277ae18b923d9cc846f5a1ead8739a491f2421dee427"
+  },
+  {
+   "ref_id": "r42",
+   "source": "changelog",
+   "first_line": 95,
+   "last_line": 95,
+   "range_sha256": "0ea225e6915fcce73fff7828ab6edb08b4e282cb30ff16e2f25249fa615d88c2"
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c6",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c7",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c8",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8"
+   ],
+   "note": {
+    "ja": "全チャンクを個別に読み、互換性の変更を統合して整理した。",
+    "en": "All chunks were read one by one and the compatibility changes were merged into one view."
+   }
+  }
+ }
+}

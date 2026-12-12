@@ -1,0 +1,376 @@
+---
+import Base from "../layouts/Base.astro";
+import Badges from "./Badges.astro";
+import Giscus from "./Giscus.astro";
+import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
+import ClaimItem from "./ClaimItem.astro";
+import Chips from "./Chips.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { changeCounts } from "../lib/updates";
+import { isWhole, keyPoints, leadSentences } from "../lib/extract";
+import { loadRegistry } from "../lib/packages";
+import { readerSource } from "../lib/release";
+import { dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, reviewKind } from "../lib/view";
+import type { Claim, Lang, Localized } from "../lib/types";
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const d = t(lang);
+const a = d.ui.article;
+const site = getSiteData();
+const detail = site.details.get(id)!;
+const rec = detail.record;
+const reader = readerSource(detail.labels.reader_source);
+const readerUrl = reader ? httpsUrl(reader.url) : "";
+// A Tag-only record keeps a releases/tag identifier in source_url; readers get the fixed commit of the tag instead, named as such.
+const sourceUrl = readerUrl || httpsUrl(rec.source_url);
+const sourceLabel = readerUrl && reader ? fmt(d.detail.tagSource, { tag: reader.tag }) : d.detail.officialSource;
+const labels = detail.labels;
+const evidence = new Map(rec.evidence_references.map((e) => [e.ref_id, e]));
+const evidenceList = dedupeEvidence(rec.evidence_references);
+const groups: [string, Claim["kind"]][] = [
+  [d.detail.facts, "FACT"],
+  [d.detail.inferences, "INFERENCE"],
+  [d.detail.unknowns, "UNKNOWN"],
+];
+const isLoc = (v: unknown): v is Localized =>
+  typeof v === "object" && v !== null && typeof (v as Localized).en === "string" && typeof (v as Localized).ja === "string";
+const impact = isLoc(rec.localized?.aws_developer_impact) ? (rec.localized.aws_developer_impact as Localized) : null;
+const guidance = rec.usage_guidance;
+const ai = labels.analysis.ai_generated;
+const aiText = ai === true ? d.detail.aiYes : ai === false ? d.detail.aiNo : d.detail.aiUnknown;
+const state = analysisState(detail);
+const sections = agenticSections(detail);
+const agentic = sections.length > 0;
+const secOf = (f: string) => sections.find((s) => s.field === f);
+const quick = quickSummary(detail);
+const related = relatedItems(site.items, id);
+const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is string => !!c);
+const pkg = loadRegistry([...new Set(site.items.map((i) => i.package))]).find((p) => p.id === rec.package);
+const pkgName = pkg?.displayName ?? rec.package;
+const repoUrl = pkg ? githubRepoUrl(pkg.repository) : "";
+const counts = changeCounts(detail);
+const unknownCount = rec.claims.filter((c) => c.kind === "UNKNOWN").length;
+const review = reviewKind(rec.review_status);
+const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? a.reviewApproved : review === "published" ? a.reviewPublished : rec.review_status;
+const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
+const awsKey = awsImpactKey(state, counts, stated);
+const awsText = { na: d.ui.notAvailable, direct: a.awsDirect, contextual: a.awsContextual, none: a.awsNone, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];
+// Sections that get their own card. The remaining ones are numbered groups of the Technical Analysis card.
+const OWN = ["aws_developer_impact", "compatibility", "constraints", "unknowns"];
+// Specific changes lead the Technical Analysis card. The other groups keep the schema order.
+const hasUnknown = (cl: Claim[]) => cl.some((c) => c.kind === "UNKNOWN");
+const tech = sections.filter((s) => !OWN.includes(s.field)).sort((x, y) => Number(y.field === "specific_changes") - Number(x.field === "specific_changes"));
+const keepOpen = (sec: { field: string; claims: Claim[] }) => hasUnknown(sec.claims) || sec.field === "security_considerations";
+const quickKinds = kindCounts(quick);
+const claimKinds = kindCounts(rec.claims);
+const toc: [string, string][] = [];
+if (agentic && quick.length > 0) toc.push(["quick-summary", a.quickSummary]);
+toc.push(["technical", a.technical], ["impact", a.impact], ["compat", a.compat]);
+if (evidenceList.length > 0) toc.push(["evidence", a.evidence]);
+toc.push(["ai-label", a.methodology], ["discussion", a.discussion]);
+const lead = leadSentences(rec.summary[lang], { maxSentences: 2, maxChars: 220 });
+const points = keyPoints(quick, lang, 3);
+const summaryWhole = isWhole(rec.summary[lang], lead);
+const reviewLine = fmt(a.reviewState, { status: reviewText });
+const impactKinds = ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] as const;
+const tocLabel = a.onThisPage;
+const crumbs = [
+  { label: a.home, href: href(lang, "") },
+  { label: a.packages, href: href(lang, "") + "#packages" },
+  { label: pkgName, href: href(lang, `packages/${rec.package}/`) },
+  { label: rec.title[lang] },
+];
+---
+<Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]} crumbs={crumbs}>
+  <header class="article-head">
+    <h1>{rec.title[lang]}</h1>
+    <p class="pill-row">
+      <a class="pill pill-primary pill-link" href={href(lang, `packages/${rec.package}/`)} data-pill="package">{pkgName}</a>
+      <Badges lang={lang} reviewStatus={rec.review_status} dataOrigin={labels.data_origin} state={state} recordKind={labels.record_kind} releaseClassification={labels.release_classification} />
+      {labels.preview_not_published && <span class="pill pill-warning" data-preview-label>{a.preview}</span>}
+    </p>
+    <p class="meta meta-row head-meta">
+      <Icon name="calendar" size={16} class="meta-icon" />
+      {rec.published_date ? <time datetime={rec.published_date.value}>{rec.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+      {rec.version && <><span class="sep" aria-hidden="true">|</span><span>{d.detail.version} {rec.version}</span></>}
+    </p>
+    {ai === true && (
+      <p class="transparency" data-transparency>
+        <Icon name="sparkle" size={16} class="meta-icon" />
+        <span>{a.aiGenerated}</span><span class="sep" aria-hidden="true">|</span>
+        <span data-transparency-review>{reviewLine}</span><span class="sep" aria-hidden="true">|</span>
+        <span>{a.factsUnchecked}</span>
+        {rec.claims.length > 0 && <><span class="sep" aria-hidden="true">|</span><span data-transparency-unknown>{fmt(a.unknownItems, { n: unknownCount })}</span></>}
+      </p>
+    )}
+    {!agentic && <p class="article-summary">{rec.summary[lang]}</p>}
+    <p class="actions">
+      {sourceUrl ? <a class="button" href={sourceUrl} rel="noopener noreferrer" data-official-source data-adp-link-kind="source" data-adp-update-id={id}>{sourceLabel}<Icon name="external" size={16} /></a> : <span class="button" data-official-source>{sourceLabel}</span>}
+      <a class="text-link" href={href(lang, "updates/")}>{d.detail.back}</a>
+    </p>
+  </header>
+
+  <div class="article-layout">
+    <aside class="aside" aria-label={a.analysisStatus}>
+      <section class="card aside-card" aria-labelledby="status-h" data-section="analysis-status">
+        <h2 id="status-h" class="card-title">{a.analysisStatus}</h2>
+        <dl class="kv">
+          <dt>{a.analysisType}</dt><dd data-status="state">{d.agentic.state[state]}</dd>
+          <dt>{a.awsImpact}</dt><dd data-status="aws">{awsText}</dd>
+          <dt>{a.directCount}</dt><dd data-status="direct">{counts ? counts.direct : d.ui.notAvailable}</dd>
+          <dt>{a.contextualCount}</dt><dd data-status="contextual">{counts ? counts.contextual : d.ui.notAvailable}</dd>
+          <dt>{a.unknownCount}</dt><dd data-status="unknown">{rec.claims.length > 0 ? unknownCount : d.ui.notAvailable}</dd>
+          <dt>{a.humanReview}</dt><dd data-status="review" data-review={review}>{reviewText}</dd>
+        </dl>
+      </section>
+      <nav class="card aside-card toc toc-desktop" aria-label={tocLabel}>
+        <h2 class="card-title toc-title">{tocLabel}</h2>
+        <ul>{toc.map(([k, label]) => <li><a href={`#${k}`} data-toc={k}>{label}</a></li>)}</ul>
+      </nav>
+      <details class="card aside-card toc-mobile">
+        <summary>{tocLabel}</summary>
+        <ul>{toc.map(([k, label]) => <li><a href={`#${k}`}>{label}</a></li>)}</ul>
+      </details>
+      <section class="card aside-card aside-end" aria-labelledby="official-h" data-section="official-sources">
+        <h2 id="official-h" class="card-title">{a.officialSources}</h2>
+        {sourceUrl ? <a class="locator" href={sourceUrl} rel="noopener noreferrer" data-adp-link-kind="source">{sourceLabel}<Icon name="external" size={14} /></a> : <span class="locator">{sourceLabel}</span>}
+      </section>
+      <section class="card aside-card aside-end" aria-labelledby="related-h" data-section="related">
+        <h2 id="related-h" class="card-title">{d.agentic.related}</h2>
+        {related.length === 0 ? <p class="meta">{d.agentic.noRelated}</p> : (
+          <ul class="rows">{related.map((r) => <li><a class="row-link" href={href(lang, `updates/${r.update_id}/`)}><span class="row-name">{r.title[lang]}</span><Icon name="chevron" size={18} class="go" /></a></li>)}</ul>
+        )}
+      </section>
+      <section class="card aside-card aside-end" aria-labelledby="pkginfo-h" data-section="package-info">
+        <h2 id="pkginfo-h" class="card-title">{a.packageInfo}</h2>
+        <dl class="kv">
+          <dt>{a.package}</dt><dd><a href={href(lang, `packages/${rec.package}/`)}>{pkgName}</a></dd>
+          {repoUrl && (<><dt>{a.repository}</dt><dd><a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg!.repository}<Icon name="external" size={14} /></a></dd></>)}
+          {rec.version && (<><dt>{d.detail.version}</dt><dd>{rec.version}</dd></>)}
+          <dt>{a.updateType}</dt><dd>{rec.source_type}</dd>
+        </dl>
+        <details class="source-details">
+          <summary>{a.sourceDetails}</summary>
+          <dl class="kv">
+            <dt>{d.detail.source}</dt><dd>{rec.source_type} ({pkgName})</dd>
+            <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{rec.retrieved_at}</time></dd>
+            {cats.length > 0 && (<><dt>{d.detail.category}</dt><dd>{cats.join(", ")}</dd></>)}
+          </dl>
+        </details>
+        <p><a class="text-link" href={href(lang, `packages/${rec.package}/`)}>{a.viewPackage}</a></p>
+      </section>
+    </aside>
+
+    <div class="article-main">
+      {agentic && quick.length > 0 && (
+        <section class="card section-card card-accent" id="quick-summary" aria-labelledby="quick-h" data-layer="quick-summary">
+          <div class="card-head">
+            <h2 id="quick-h" class="card-title"><Icon name="sparkle" size={20} />{d.agentic.layer.quickTitle}</h2>
+            <Chips lang={lang} counts={quickKinds} />
+          </div>
+          {lead && <p class="qs-lead" data-qs-lead><Inline text={lead} /></p>}
+          {points.length > 0 && (
+            <ul class="checks qs-points" data-qs-points>
+              {points.map((p) => <li class="inset"><Icon name="check" size={18} /><span><Inline text={p} /></span></li>)}
+            </ul>
+          )}
+          <details class="more">
+            <summary>{a.fullSummary}</summary>
+            {!summaryWhole && <p class="qs-full">{rec.summary[lang]}</p>}
+            <p class="meta">{d.agentic.layer.quickHelp}</p>
+            <ul class="claims">
+              {quick.map((q) => (
+                <li class={`claim claim-${q.kind.toLowerCase()}`} data-kind={q.kind}>
+                  <p><span class={`kind kind-${q.kind.toLowerCase()}`}>{d.agentic.kind[q.kind]}</span> {q.text[lang]}</p>
+                  {q.action_needed && <p class="meta" data-action={q.action_needed}>{d.agentic.layer.action[q.action_needed]}</p>}
+                  <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{cid}</a></>)}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
+      <section class="card section-card" id="technical" aria-labelledby="tech-h">
+        <div class="card-head">
+          <h2 id="tech-h" class="card-title"><Icon name="list" size={20} />{a.technical}</h2>
+          <Chips lang={lang} counts={claimKinds} />
+        </div>
+        {agentic ? (
+          <>
+            <ul class="kind-legend" aria-label="FACT / INFERENCE / UNKNOWN">
+              {(["FACT", "INFERENCE", "UNKNOWN"] as const).map((k) => (
+                <li><span class={`kind kind-${k.toLowerCase()}`}>{d.agentic.kind[k]}</span> {d.agentic.kindHelp[k]}</li>
+              ))}
+            </ul>
+            <p class="meta" data-layer="detail-note">{d.agentic.layer.detailNote} {a.technicalNote}</p>
+            {tech.map((sec, n) => (
+              <details class="group" open={n === 0 || keepOpen(sec) ? true : undefined} data-collapsible data-keep-open={keepOpen(sec) ? "" : undefined} id={`sec-${sec.field}`} data-section={sec.field}>
+                <summary>
+                  <span class="num" aria-hidden="true">{n + 1}</span>
+                  <h3 id={`h-${sec.field}`}>{d.agentic.section[sec.field]}</h3>
+                  <span class="count">{fmt(sec.claims.length === 1 ? a.viewItemsOne : a.viewItems, { n: sec.claims.length })}</span>
+                  <Chips lang={lang} counts={kindCounts(sec.claims)} />
+                  <Icon name="chevron" size={18} class="chev" />
+                </summary>
+                {sec.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                  <ul class="claims">{sec.claims.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic />)}</ul>
+                )}
+              </details>
+            ))}
+          </>
+        ) : (
+          <>
+            <p class="meta" data-layer="detail-note">{a.legacyTech}</p>
+            {groups.map(([label, kind], n) => {
+              const list = rec.claims.filter((c) => c.kind === kind);
+              return (
+                <details class="group" open data-collapsible data-keep-open={kind === "UNKNOWN" || list.some((c) => c.kind === "UNKNOWN") ? "" : undefined} data-claims={kind}>
+                  <summary>
+                    <span class="num" aria-hidden="true">{n + 1}</span>
+                    <h3 id={`g-${kind}`}>{label}</h3>
+                    <Icon name="chevron" size={18} class="chev" />
+                  </summary>
+                  {list.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                    <ul class="claims">{list.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic={false} />)}</ul>
+                  )}
+                </details>
+              );
+            })}
+          </>
+        )}
+      </section>
+
+      <section class="card section-card" id="impact" aria-labelledby="impact-h" data-section={agentic ? "aws_developer_impact" : "impact"}>
+        <h2 id="impact-h" class="card-title"><Icon name="code" size={20} />{a.impact}</h2>
+        {agentic && (
+          <ul class="impact-legend" aria-label={a.impact} data-impact-legend>
+            {impactKinds.map((k) => <li><span class={`impact impact-${k.toLowerCase()}`}>{d.agentic.impact[k]}</span> <span class="meta">{d.agentic.impactHelp[k]}</span></li>)}
+          </ul>
+        )}
+        {agentic ? (
+          secOf("aws_developer_impact")!.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+            <ul class="claims">{secOf("aws_developer_impact")!.claims.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic />)}</ul>
+          )
+        ) : (
+          <>
+            {impact ? <p>{impact[lang]}</p> : <p class="meta">{d.detail.notAnalyzed}</p>}
+            <div data-section="guidance">
+              <h3 id="guidance-h">{d.detail.guidance}</h3>
+              {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
+                <ul class="claims">{guidance.map((g) => <li><p>{g.text[lang]}</p></li>)}</ul>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      <section class="card section-card" id="compat" aria-labelledby="compat-h">
+        <h2 id="compat-h" class="card-title"><Icon name="shield" size={20} />{a.compat}</h2>
+        <p class="meta">{a.unknownKept}</p>
+        {agentic ? (
+          <div class="two-col">
+            <div id="sec-compatibility" data-section="compatibility">
+              <h3>{a.compatibility}</h3>
+              {secOf("compatibility")!.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                <ul class="claims marks">{secOf("compatibility")!.claims.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic marker="check" />)}</ul>
+              )}
+            </div>
+            <div>
+              <h3>{a.limitations}</h3>
+              {(["constraints", "unknowns"] as const).map((f) => (
+                <div id={`sec-${f}`} data-section={f}>
+                  <h4>{d.agentic.section[f]}</h4>
+                  {secOf(f)!.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                    <ul class="claims marks">{secOf(f)!.claims.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic marker="warn" />)}</ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div data-section="constraints">
+            <h3>{a.limitations}</h3>
+            {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
+              <ul class="claims marks">{guidance.map((g) => <li class="marked marked-warn"><Icon name="warning" size={18} class="mark mark-warn" /><div class="claim-main"><p>{g.constraints[lang]}</p></div></li>)}</ul>
+            )}
+          </div>
+        )}
+      </section>
+
+      {evidenceList.length > 0 && (
+        <section class="card section-card" id="evidence" aria-labelledby="evidence-h" data-section="evidence">
+          <div class="card-head">
+            <h2 id="evidence-h" class="card-title"><Icon name="link" size={20} />{a.evidence}</h2>
+            <span class="count">{fmt(evidenceList.length === 1 ? a.viewItemsOne : a.viewItems, { n: evidenceList.length })}</span>
+          </div>
+          <p class="meta">{a.evidenceHelp}</p>
+          <ul class="rows">
+            {evidenceList.map((e) => {
+              const evUrl = httpsUrl(e.url);
+              const Row = evUrl ? "a" : "div";
+              const rowAttrs = evUrl ? { href: evUrl, rel: "noopener noreferrer" } : {};
+              return (
+              <li>
+                <Row class="ev-row" {...rowAttrs} data-evidence-row>
+                  <Icon name="code" size={18} class="ev-icon" />
+                  <span class="ev-main">
+                    <span class="ev-label"><span class="mono">{e.ref_id}</span> {e.locator}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
+                    <span class="ev-url">{e.url}</span>
+                  </span>
+                  {evUrl && <Icon name="external" size={16} class="ev-ext" />}
+                </Row>
+              </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section class="card section-card" id="ai-label" aria-labelledby="ai-h" data-ai-label={String(ai)}>
+        <details class="methodology" open={undefined}>
+          <summary><h2 id="ai-h" class="card-title"><Icon name="book" size={20} />{a.methodology}</h2><Icon name="chevron" size={18} class="chev" /></summary>
+          <h3 class="visually-hidden">{d.detail.aiTitle}</h3>
+          <p>{aiText}</p>
+          {labels.analysis.note && <p class="meta">{labels.analysis.note}</p>}
+          <p data-state-detail={state}>{d.agentic.stateDetail[state]}</p>
+          {ai === true && (
+            <>
+              <p><strong>{d.agentic.aiLabel}</strong>. {d.agentic.model}: <span data-model>{modelName(detail) === "UNKNOWN" ? d.agentic.modelUnknown : modelName(detail)}</span>
+                {labels.analysis.prompt_version && <span>. {d.agentic.prompt}: {labels.analysis.prompt_version}</span>}</p>
+              <p data-not-verified>{d.agentic.notVerified}</p>
+            </>
+          )}
+          <p class="meta">{d.detail.accuracy}: {labels.analysis.accuracy === "NOT_MEASURED" ? d.detail.accuracyNotMeasured : labels.analysis.accuracy}</p>
+        </details>
+      </section>
+
+      <Giscus lang={lang} discussionKey={rec.discussion.key} url={rec.discussion.url} />
+    </div>
+  </div>
+
+  <script>
+    // Small screens: groups without UNKNOWN items start collapsed. Everything stays as rendered without JS and on wide screens.
+    if (window.matchMedia("(max-width: 47.99rem)").matches) {
+      document.querySelectorAll<HTMLDetailsElement>("details[data-collapsible]:not([data-keep-open])").forEach((el) => { el.open = false; });
+    }
+    // On this page: mark the section that is in view.
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-toc]"));
+    if (links.length > 0 && "IntersectionObserver" in window) {
+      const byId = new Map(links.map((l) => [l.dataset.toc ?? "", l]));
+      const obs = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          for (const l of links) l.removeAttribute("aria-current");
+          byId.get((e.target as HTMLElement).id)?.setAttribute("aria-current", "location");
+        }
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      for (const id of byId.keys()) { const el = document.getElementById(id); if (el) obs.observe(el); }
+    }
+  </script>
+</Base>

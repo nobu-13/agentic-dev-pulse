@@ -1,0 +1,264 @@
+{
+  "schema_version": "adp-input-manifest/v1",
+  "note": "The analysis-input bundles are NOT in git (temp area outside the repository). input_sha256 equals the value inside analysis-output/<id>.json and covers prepared_at, so a regenerated bundle has another hash for identical text. The upstream text is pinned by commit SHA instead. Supplement text is not stored here: only path, commit, blob, line range and character count. Run 3 (this file) supersedes the run 2 manifest, which stays in git history.",
+  "run": "content quality improvement, run 3",
+  "prepared_with": [
+    "python3 -m adp.cli analyze-prepare --package aidlc --local-enable --select aidlc-release-v2.11.4 --max-input-chars 40000 --supplement core/scopes/aidlc-infra.md@release --supplement core/aidlc-common/stages/operation/environment-provisioning.md@release --supplement docs/guide/05-scopes-and-depth.md@release:69-230",
+    "python3 -m adp.cli analyze-prepare --package aidlc --local-enable --select aidlc-release-v2.11.5 --max-input-chars 40000 --supplement docs/guide/harnesses/kiro.md@release:640-680 --supplement docs/guide/12-cli-commands.md@release:958-975 --supplement docs/guide/18-install-and-lifecycle.md@release:1120-1152"
+  ],
+  "preparation_note": "Two prepare runs, one per release (at most 3 supplement files per bundle). The two analysis-input files and the merged run-2 plan.json (same 208 candidates, same content hashes) were placed in one out directory so that one analyze-ingest, one Gate run and one site-data export cover both. An operational step of this evidence, not an engine change.",
+  "supplement_allowlist": {
+    "package_config": "packages/aidlc/package.json supplement_paths",
+    "exact_paths": [
+      "core/scopes/aidlc-infra.md",
+      "core/aidlc-common/stages/operation/environment-provisioning.md"
+    ],
+    "basis": "The user explicitly directed reading exactly these two files at the pinned commit for the infra plan. Both are markdown files of the MIT-0 repository (LICENSE at 61fdb12: blob 09951d9f8743a65d034616e602995a40a56c5cbd, 947 bytes, 'MIT No Attribution', software and associated documentation files; source-eligibility.md A1 to A3, AJ1 cover CHANGELOG.md, README.md and docs/). core/ as a whole is NOT allowlisted.",
+    "human_decision": "Widening confirmation is open (HUMAN_APPROVED not set); see docs/ops/agentic-analysis-instructions.md section G."
+  },
+  "prompt_version": "agentic-analysis-prompt/v3",
+  "local_dry_run": true,
+  "bundles_in_git": false,
+  "pins": {
+    "repository": "awslabs/aidlc-workflows",
+    "retrieved": "2026-12-09",
+    "method": "gh api GET tags; git/trees/<commit>?recursive=1 (path existence); contents/<path>?ref=<commit SHA> (eligible sources aidlc-tags, aidlc-git-files)",
+    "v2.11.5": {
+      "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+      "changelog_blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b"
+    },
+    "v2.11.4": {
+      "commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+      "changelog_blob_sha": "44dead06e5e437f87f14c7a416951693f61b78c4"
+    }
+  },
+  "files_not_read": [],
+  "items": [
+    {
+      "update_id": "aidlc-release-v2.11.5",
+      "input_sha256": "437e3c04ec5a4c6c76aa794e21b75d400401ca77a84919841d38d97620ea51b4",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "tag_commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+      "pin_status": "PINNED",
+      "changelog": {
+        "path": "CHANGELOG.md",
+        "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+        "blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "section_range": {
+          "chars": 28988,
+          "first_line": 4,
+          "last_line": 103,
+          "nonblank_lines": 75
+        },
+        "analyzed_range": {
+          "chars": 28988,
+          "first_line": 4,
+          "last_line": 102,
+          "lines": 75
+        },
+        "unanalyzed_ranges": [],
+        "chunks": [
+          {
+            "chunk_id": "c1",
+            "first_line": 4,
+            "last_line": 23,
+            "char_count": 5444
+          },
+          {
+            "chunk_id": "c2",
+            "first_line": 25,
+            "last_line": 41,
+            "char_count": 4984
+          },
+          {
+            "chunk_id": "c3",
+            "first_line": 43,
+            "last_line": 52,
+            "char_count": 3726
+          },
+          {
+            "chunk_id": "c4",
+            "first_line": 54,
+            "last_line": 66,
+            "char_count": 3394
+          },
+          {
+            "chunk_id": "c5",
+            "first_line": 68,
+            "last_line": 84,
+            "char_count": 5582
+          },
+          {
+            "chunk_id": "c6",
+            "first_line": 86,
+            "last_line": 102,
+            "char_count": 5858
+          }
+        ]
+      },
+      "supplements": [
+        {
+          "label": "s1",
+          "path": "docs/guide/harnesses/kiro.md",
+          "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+          "blob_sha": "2ee00ced2f63f7a2d1ff0c0e928bc7a93cf0f586",
+          "first_line": 640,
+          "last_line": 680,
+          "total_lines": 1409,
+          "chars": 2412,
+          "truncated": false,
+          "raw_sha256": "b269b18a166e9227a99a9cfe9595a5516da3596bfefc61460aabf41b2e4f05ac"
+        },
+        {
+          "label": "s2",
+          "path": "docs/guide/12-cli-commands.md",
+          "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+          "blob_sha": "b32b727b05e2c7ae03733108168a1721b7f65f91",
+          "first_line": 958,
+          "last_line": 975,
+          "total_lines": 3513,
+          "chars": 1248,
+          "truncated": false,
+          "raw_sha256": "6f75627d807643d2f9dd6c652415c51222c8f3367974d294a725d6ba105ccb5b"
+        },
+        {
+          "label": "s3",
+          "path": "docs/guide/18-install-and-lifecycle.md",
+          "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+          "blob_sha": "21bb4afdb8619223126e2d8e925aa15156977f98",
+          "first_line": 1120,
+          "last_line": 1152,
+          "total_lines": 2288,
+          "chars": 1958,
+          "truncated": false,
+          "raw_sha256": "faba819b622549b527ca16a0965a2f7b9e388f993cae63df3122fdad1f682279"
+        }
+      ],
+      "item_units": 64
+    },
+    {
+      "update_id": "aidlc-release-v2.11.4",
+      "input_sha256": "04f31fc194384e4959414b556b2d128e13bed14444ac4cbeee4cf82a1e4cd46b",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "tag_commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+      "pin_status": "PINNED",
+      "changelog": {
+        "path": "CHANGELOG.md",
+        "commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+        "blob_sha": "44dead06e5e437f87f14c7a416951693f61b78c4",
+        "source_content_sha256": "6f330a96d21a682ac188519ac0703d7cdb92de66867056c7e60f90b451fccd82",
+        "section_range": {
+          "chars": 37717,
+          "first_line": 4,
+          "last_line": 147,
+          "nonblank_lines": 107
+        },
+        "analyzed_range": {
+          "chars": 37717,
+          "first_line": 4,
+          "last_line": 146,
+          "lines": 107
+        },
+        "unanalyzed_ranges": [],
+        "chunks": [
+          {
+            "chunk_id": "c1",
+            "first_line": 4,
+            "last_line": 20,
+            "char_count": 4481
+          },
+          {
+            "chunk_id": "c2",
+            "first_line": 22,
+            "last_line": 40,
+            "char_count": 5530
+          },
+          {
+            "chunk_id": "c3",
+            "first_line": 42,
+            "last_line": 58,
+            "char_count": 5295
+          },
+          {
+            "chunk_id": "c4",
+            "first_line": 60,
+            "last_line": 67,
+            "char_count": 2335
+          },
+          {
+            "chunk_id": "c5",
+            "first_line": 69,
+            "last_line": 80,
+            "char_count": 4896
+          },
+          {
+            "chunk_id": "c6",
+            "first_line": 82,
+            "last_line": 109,
+            "char_count": 4783
+          },
+          {
+            "chunk_id": "c7",
+            "first_line": 111,
+            "last_line": 125,
+            "char_count": 3402
+          },
+          {
+            "chunk_id": "c8",
+            "first_line": 127,
+            "last_line": 133,
+            "char_count": 2698
+          },
+          {
+            "chunk_id": "c9",
+            "first_line": 135,
+            "last_line": 146,
+            "char_count": 4297
+          }
+        ]
+      },
+      "supplements": [
+        {
+          "label": "s1",
+          "path": "core/scopes/aidlc-infra.md",
+          "commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+          "blob_sha": "26e15a743b11c50fb23f51017b9eb7d4ab6096ca",
+          "first_line": 1,
+          "last_line": 54,
+          "total_lines": 55,
+          "chars": 2271,
+          "truncated": false,
+          "raw_sha256": "450c89bbc5ec200e768d2e6035516de1c162f243aa16fff1a52c57361658bf8c",
+          "size_bytes": 2290
+        },
+        {
+          "label": "s2",
+          "path": "core/aidlc-common/stages/operation/environment-provisioning.md",
+          "commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+          "blob_sha": "9bb970fb427c312a045b2784f05e4aab972a6216",
+          "first_line": 1,
+          "last_line": 89,
+          "total_lines": 90,
+          "chars": 3093,
+          "truncated": false,
+          "raw_sha256": "dfce650575d077de16fa6914fdc3d8a412ed4ec8db00b57ac0bcec4202b97f47",
+          "size_bytes": 3152
+        },
+        {
+          "label": "s3",
+          "path": "docs/guide/05-scopes-and-depth.md",
+          "commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+          "blob_sha": "efef70176b3fa445587b39c9130d92a2c419d89f",
+          "first_line": 69,
+          "last_line": 230,
+          "total_lines": 572,
+          "chars": 11871,
+          "truncated": false,
+          "raw_sha256": "475df844fa988320557fa3ac9609435e1c4d318b4714625b19005e99b6f7c1f6"
+        }
+      ],
+      "item_units": 92
+    }
+  ]
+}

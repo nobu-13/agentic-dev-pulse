@@ -1,0 +1,1382 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439",
+    "approved_at": "2026-12-11T22:47:20Z",
+    "approved_by": "nobu-13"
+  },
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "According to the CHANGELOG, the run-stage directive now splits declared inputs by on-disk presence. `consumes` lists only inputs that exist. Missing REQUIRED inputs go into a new optional `consumes_absent` field, each tagged `expected: true` (the active scope skips the producer, so the absence is by design) or `expected: false` (the producer is on the path but the file is missing). The conductor is told to proceed with the stage's documented fallback for expected-absent inputs and to report unexpected gaps through the recovery protocol.",
+        "ja": "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。コンダクターは、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報告するよう指示される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r4",
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "According to the CHANGELOG, the upstream-coverage sensor now checks only consumed artifacts that exist on disk. This removes the false `SENSOR_FAILED` audit rows that lean scopes produced on every run of a stage whose upstream producer is skipped.",
+        "ja": "CHANGELOG によると、upstream-coverage センサーはディスク上に存在する消費成果物だけを検査するようになった。上流の生成ステージが省略されるステージを実行するたびに軽量スコープで出ていた偽の `SENSOR_FAILED` 監査行がなくなる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG lists 9 stage bodies that used to read inputs unconditionally: functional-design, nfr-requirements, nfr-design, infrastructure-design, ci-pipeline, deployment-pipeline, deployment-execution, refined-mockups and code-generation. They now read each input `(if exists)` with a named fallback: requirements, the reverse-engineered code knowledge base, or the workspace's existing configuration. The recovery protocol gains a branch for a skipped producer, where re-running the producer is not an option because the scope excludes it.",
+        "ja": "CHANGELOG は、入力を無条件に読んでいた 9 つのステージ本文を挙げている。functional-design、nfr-requirements、nfr-design、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution、refined-mockups、code-generation である。これらは各入力を `(if exists)` で読み、フォールバック(requirements、リバースエンジニアリングで得たコード知識ベース、またはワークスペース既存の設定)を明示する。リカバリプロトコルには生成ステージが SKIP の場合の分岐が加わり、スコープが除外しているため生成ステージの再実行は選択肢にならない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r2",
+        "e5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `security-patch` scope now includes `requirements-analysis` (10 of 32 stages, was 9). The `requirements` artifact that `nfr-requirements` and `code-generation` hard-require now has an in-scope producer. The scope stays at Minimal depth, so the requirements pass scales with the patch.",
+        "ja": "`security-patch` スコープに `requirements-analysis` が加わった(32 ステージ中 10 ステージ、従来は 9)。`nfr-requirements` と `code-generation` が必須とする `requirements` 成果物に、スコープ内の生成ステージができた。スコープは Minimal 深度のままで、要件分析はパッチの規模に合わせて縮む。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new dangling required consume therefore fails CI as a scope-authoring error and does not hide among the accepted advisories.",
+        "ja": "CHANGELOG によると、スコープごとの助言エッジ(意図的な生成ステージ省略の近道)の正確な集合がテストスイートに固定された。そのため、新たに必須の consume が宙に浮くと、承認済みの助言に紛れず、スコープ作成上のエラーとして CI が失敗する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Background (issue #461): lean scopes deliberately skip upstream producer stages, but 3 downstream consumers of the `consumes:` contracts did not follow that design. The directive pointed at inputs that can never exist, the sensor demanded references to artifacts never produced (a recurring `SENSOR_FAILED` in 6 scopes), and nothing separated a deliberate shortcut from an accidental new dangling edge.",
+        "ja": "背景(issue #461): 軽量スコープは上流の生成ステージを意図的に省略するが、`consumes:` 契約を使う下流 3 箇所がその設計に従っていなかった。ディレクティブは存在し得ない入力を指し、センサーは生成されない成果物への言及を求め(6 スコープで繰り返し `SENSOR_FAILED`)、意図的な近道と偶発的な新しい宙吊りの区別もなかった。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG names these stages and the fallback to existing workspace configuration but contains no AWS term. The AWS link is a reasoned application of the confirmed change, not a statement of the source.",
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Only when the active scope skips the upstream producer stage.",
+            "ja": "アクティブなスコープが上流の生成ステージを省略している場合に限る。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "A project that uses an AI-DLC lean (incremental) scope for infrastructure and CI/CD that target AWS.",
+          "ja": "AWS を対象とするインフラや CI/CD に、AI-DLC の軽量(増分)スコープを使うプロジェクト。"
+        },
+        "reasoning": {
+          "en": "The confirmed change (r5) shows these stages falling back to existing configuration when an input is missing. If the infrastructure and pipeline stages are used for AWS work, the same behavior may apply.",
+          "ja": "確認済みの変更(r5)は、これらのステージが入力欠落時に既存設定へフォールバックすることを示す。インフラ設計やパイプライン系ステージを AWS 向けに使う場合、同じ挙動が当てはまる可能性がある。"
+        },
+        "unverified_items": [
+          {
+            "en": "Execution in an AWS environment was not verified.",
+            "ja": "AWS 環境での実行は確認していない。"
+          },
+          {
+            "en": "How the fallback behaves for AWS-specific artifacts, and which AWS configuration a fallback would reach, are not stated in the CHANGELOG.",
+            "ja": "フォールバックが AWS 固有の成果物でどう動くか、またどの AWS 設定を指すかは、CHANGELOG に記載がない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "CI_CD",
+        "IAC",
+        "REPRODUCIBILITY"
+      ],
+      "text": {
+        "en": "If you use AI-DLC for AWS infrastructure or delivery pipelines, infrastructure-design, ci-pipeline, deployment-pipeline and deployment-execution may now proceed in a lean scope without upstream artifacts by falling back to the workspace's existing configuration or similar sources. This may reduce per-run improvisation and make runs easier to reproduce. The CHANGELOG contains no AWS-specific statement.",
+        "ja": "AWS 上のインフラや配信パイプラインを AI-DLC で進める場合、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution は、上流成果物のない軽量スコープでも、ワークスペース既存の設定などへのフォールバックで進められる可能性がある。実行ごとの場当たり的な対応が減り、再現しやすくなる可能性がある。CHANGELOG に AWS 固有の記述はない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Whether this version changes any AWS-service-specific behavior cannot be determined from the sources checked.",
+        "ja": "このバージョンが AWS サービス固有の挙動を変えるかどうかは、確認したソースからは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Combines the stated security-patch scope change (auditable statement for a CVE response) and the sensor fix; the use case is a reasoned restatement, not a source statement.",
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r2",
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A team that runs the `security-patch` scope for a CVE response, or uses a lean scope for other small work, may now get a requirements pass that records the vulnerability and its remediation criteria, and no longer sees false `SENSOR_FAILED` rows.",
+        "ja": "CVE 対応で `security-patch` スコープを使うチームや、小規模な作業で軽量スコープを使うチームは、脆弱性とその是正基準を記録する要件分析が含まれ、偽の `SENSOR_FAILED` 行も出なくなる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG gives the upgrade step: re-copy your `dist/<harness>/` shell into the project.",
+        "ja": "CHANGELOG は更新手順として、`dist/<harness>/` シェルをプロジェクトへ再コピーすることを挙げている。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For `consumes_absent` entries with `expected: true`, the conductor is instructed to continue with the stage's documented fallback. Entries with `expected: false` are unexpected gaps and are surfaced through the recovery protocol.",
+        "ja": "`consumes_absent` の `expected: true` の項目では、コンダクターはステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。"
+      }
+    },
+    {
+      "basis": "Derived from the statement that the advisory edge set is pinned in the test suite; the CHANGELOG does not describe how the set is updated.",
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "If you author or edit scopes, expect CI to fail when you add a new dangling required consume, and decide whether the pinned advisory edge set should be updated deliberately.",
+        "ja": "スコープを作成・編集する場合、新たに必須の consume を宙に浮かせると CI が失敗する前提で、固定された助言エッジ集合を意図的に更新するかどうかを判断するとよい。"
+      }
+    },
+    {
+      "basis": "Follows from the scope gaining the stage; the CHANGELOG does not give a verification procedure.",
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "If you run the `security-patch` scope, check after updating that a patch run includes `requirements-analysis` (10 stages, previously 9) and produces the `requirements` artifact.",
+        "ja": "`security-patch` スコープを使う場合は、更新後にパッチ実行へ `requirements-analysis` が含まれ(10 ステージ、従来は 9)、`requirements` 成果物が生成されることを確認するとよい。"
+      }
+    },
+    {
+      "basis": "Action derived from the meanings the CHANGELOG gives for the two `expected` values; it does not prescribe an investigation step.",
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "When `consumes_absent` entries appear in a lean scope, read `expected: true` as absence by design and investigate `expected: false` as a gap where the producer is on the path but the file is missing.",
+        "ja": "軽量スコープで `consumes_absent` の項目が現れたら、`expected: true` は設計どおりの欠落と読み、`expected: false` は生成ステージが経路上にあるのにファイルがないギャップとして調べるとよい。"
+      }
+    },
+    {
+      "basis": "Inferred from the narrowed meaning of `consumes`; the CHANGELOG does not say whether external tooling exists.",
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "After updating, check that any tooling you have that parses the directive still works with the narrowed `consumes` and the new `consumes_absent` field.",
+        "ja": "更新後は、ディレクティブを解析する自前のツールが、範囲の狭まった `consumes` と新しい `consumes_absent` フィールドで動くことを確認するとよい。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The directive, sensor and stage-body changes matter when you use lean (incremental) scopes that skip upstream producer stages. The sensor fix applies when a stage runs with its producer skipped, and `consumes_absent` appears only when a required input is missing. The 6 scopes with the recurring `SENSOR_FAILED` are not named.",
+        "ja": "ディレクティブ、センサー、ステージ本文の変更が関係するのは、上流の生成ステージを省略する軽量(増分)スコープを使う場合である。センサーの修正は生成ステージが省略されたステージを実行する場合に当てはまり、`consumes_absent` は必須入力が欠けている場合にのみ現れる。繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前は記載されていない。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `security-patch` change matters only to users of that scope, who get 1 additional stage in a patch run.",
+        "ja": "`security-patch` の変更は、そのスコープを使う場合にのみ関係し、パッチ実行にステージが 1 つ増える。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Scope authors who change which producers a scope excludes are affected by the pinned advisory edge set.",
+        "ja": "スコープが除外する生成ステージを変更するスコープ作成者は、固定された助言エッジ集合の影響を受ける。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "An absent optional (`required: false`) input is dropped silently, is not a gap, and does not appear in `consumes_absent`. An unexpected absence (`expected: false`) is not handled by the fallback and is surfaced through the recovery protocol.",
+        "ja": "存在しない任意(`required: false`)の入力は黙って除外され、ギャップではなく、`consumes_absent` にも現れない。想定外の欠落(`expected: false`)はフォールバックでは進まず、リカバリプロトコルで報告される。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e2"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "This version is a tag only with no GitHub Release; whether it is considered stable or pre-release is not stated. The date in the CHANGELOG heading is not a publication date.",
+        "ja": "このバージョンは GitHub Release のないタグのみで、安定版かプレリリースかは記載がない。CHANGELOG 見出しの日付は公開日ではない。"
+      }
+    },
+    {
+      "basis": "Inferred from the narrowed meaning of `consumes` (see specific-changes-1); the CHANGELOG does not mention external parsers.",
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Custom tooling or harness extensions that parse the directive and assume `consumes` lists every declared input may be affected, because missing required inputs now leave `consumes` and appear in `consumes_absent`.",
+        "ja": "ディレクティブを解析する独自ツールやハーネス拡張が、`consumes` に宣言済みの全入力が載ると仮定している場合は、欠落した必須入力が `consumes` から外れて `consumes_absent` に載るため、影響を受ける可能性がある。"
+      }
+    },
+    {
+      "basis": "Inferred from the removal of false audit rows; the CHANGELOG does not describe downstream consumers of those rows.",
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because the false `SENSOR_FAILED` rows disappear, operations that depend on audit row counts or alerts from lean-scope runs may see different counts after the update.",
+        "ja": "偽の `SENSOR_FAILED` 監査行がなくなるため、軽量スコープの実行結果の監査行数やアラートに依存する運用は、更新後に件数が変わる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "With `requirements-analysis` in `security-patch`, the CHANGELOG says a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
+        "ja": "`security-patch` に `requirements-analysis` が入ることで、CHANGELOG によると、CVE 対応で脆弱性とその是正基準の監査可能な記述が記録される。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The names of the 6 scopes with the recurring `SENSOR_FAILED`, the exact schema of `consumes_absent` and the sensor implementation cannot be determined from the CHANGELOG.",
+        "ja": "繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前、`consumes_absent` の正確なスキーマ、センサーの実装は、CHANGELOG からは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The publication date of this tag cannot be determined because no GitHub Release exists. The CHANGELOG heading date (2026-07-03) is not a Release or publication date.",
+        "ja": "GitHub Release が存在しないため、このタグの公開日は判断できない。CHANGELOG 見出しの日付(2026-07-03)は Release 日でも公開日でもない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The content of issue #461 behind this change was not checked, because issues are outside the sources in scope for this analysis.",
+        "ja": "この変更の発端である issue #461 の内容は、この分析の対象ソースに含まれないため確認していない。"
+      },
+      "unknown_reason": "OUT_OF_SCOPE"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-4",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The actual runtime behavior (directive output, sensor results) was not executed, and nothing beyond what the CHANGELOG states can be determined. Behavior in an AWS environment was not verified.",
+        "ja": "実際の動作(ディレクティブの出力やセンサーの結果)は実行しておらず、CHANGELOG の記述以上のことは判断できない。AWS 環境での動作も確認していない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.7",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "locator": "github-tag-commit-metadata:status-and-date",
+      "ref_id": "e2",
+      "reference_type": "LINK",
+      "retrieved_at": "2026-12-11T08:40:02Z",
+      "source_content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
+      "source_id": "aidlc-tags",
+      "source_kind": "TAG_META",
+      "source_label": "release-metadata",
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/commit/fde1e1af7aae16f4c4defc991abaa3877ee2ac26"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "require"
+      ],
+      "excerpt": "10 of 32 stages, was 9",
+      "file_line": 9,
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:section-line-4",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "0d9fd50a536a97b8c5a5b3f0f82d7d7cb5efbf11d8cf2611e96a412001055acc",
+      "ref_id": "e5",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "c5d66147975f0b69b10c76da8fe775ba6a4292652ec8f4168f0be8e9333285c2",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "only",
+        "required"
+      ],
+      "excerpt": "a new optional `consumes_absent` field lists the missing REQUIRED ones",
+      "file_line": 10,
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "f0b3c187c6af64b2756cb338fac9e0ccaac50a389a871cd74af1c9d4533fb64c",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "98ba3b888c7f3d04b6b981e7d4e5b83f311814db5e2573f611c6b21d1b7258fe",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "only"
+      ],
+      "excerpt": "eliminating the false `SENSOR_FAILED` audit rows",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-6",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "42983377dbbe47b8ec23b46762a5fd5821b3c2bbbd8da70a660ea5c8b1bce1fe",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "ce329c148558e659a1cac247b735765ef08e7af50ce80a4490bb225923648370",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "if",
+        "when"
+      ],
+      "excerpt": "now read each input \"(if exists)\" with an explicit fallback",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "072be6d33619ed5d05c735337b020b41525631df8803bf21dbe2b630b9f3caef",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "eaa5299aaebe7042a01bb6d07520c923a36ac518c2640d6c5018f961a7597069",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Overview, motivation and upgrade instruction",
+      "path": "CHANGELOG.md",
+      "range_sha256": "1bf8037efb50b6a21f70e1ddd04901364ad2b07329d44c9a6c1d293d428cad2f",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "require"
+      ],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "security-patch scope widened",
+      "path": "CHANGELOG.md",
+      "range_sha256": "c5d66147975f0b69b10c76da8fe775ba6a4292652ec8f4168f0be8e9333285c2",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "only",
+        "required"
+      ],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "run-stage directive: consumes and consumes_absent",
+      "path": "CHANGELOG.md",
+      "range_sha256": "98ba3b888c7f3d04b6b981e7d4e5b83f311814db5e2573f611c6b21d1b7258fe",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "only"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "upstream-coverage sensor",
+      "path": "CHANGELOG.md",
+      "range_sha256": "ce329c148558e659a1cac247b735765ef08e7af50ce80a4490bb225923648370",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "if",
+        "when"
+      ],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "stage bodies and recovery protocol",
+      "path": "CHANGELOG.md",
+      "range_sha256": "eaa5299aaebe7042a01bb6d07520c923a36ac518c2640d6c5018f961a7597069",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "condition_words": [
+        "required"
+      ],
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:L13-L13",
+      "note": "advisory edge set pinned in tests",
+      "path": "CHANGELOG.md",
+      "range_sha256": "f0230b4830d47bbfc19ed5f74853d9c93e6bb209140e5b3e304ba1fa688df124",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "source_content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-tag-v2.1.7",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md#L13"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T08:50:21Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "3eacce76527c6d438db3c4bd6d4b7202b6fefe1a89b1bebd330872723980c062",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "c6b28f6f71292aae3e5ac50459c91fc8f955b2e73a2912851f6377b5b7cef4c2",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-6"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The run-stage directive separates existing inputs from missing required ones. Expected absences proceed with the documented fallback and unexpected ones go to recovery.",
+            "ja": "run-stage ディレクティブは存在する入力と欠落した必須入力を分ける。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The upstream-coverage sensor checks only artifacts that exist, which removes the false `SENSOR_FAILED` rows in lean scopes.",
+            "ja": "upstream-coverage センサーは存在する成果物だけを検査し、軽量スコープで出ていた偽の `SENSOR_FAILED` 行がなくなる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4",
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9), so a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
+            "ja": "`security-patch` に `requirements-analysis` が加わり(32 ステージ中 10、従来は 9)、CVE 対応で脆弱性とその是正基準の監査可能な記述が残る。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The upgrade step given is to re-copy your `dist/<harness>/` shell into the project.",
+            "ja": "記載されている更新手順は、`dist/<harness>/` シェルをプロジェクトへ再コピーすることである。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "9 stage bodies now read inputs `(if exists)` with a named fallback, and recovery gains a branch for a skipped producer.",
+            "ja": "9 つのステージ本文が入力を `(if exists)` と明示的なフォールバックで読み、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-1",
+            "compatibility-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Custom tooling that parses `consumes`, or operations that depend on audit row counts, may be affected.",
+            "ja": "`consumes` を解析する独自ツールや、監査行の件数に依存する運用は影響を受ける可能性がある。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-2"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "Any effect on AWS-service-specific behavior cannot be determined from the sources checked.",
+            "ja": "AWS サービス固有の挙動への影響は、確認したソースからは判断できない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3",
+          "unknowns-4"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 6,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 2821,
+        "first_line": 5,
+        "last_line": 13,
+        "lines": 7
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 2821,
+        "first_line": 5,
+        "last_line": 14,
+        "nonblank_lines": 7
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "content_revision": {
+      "base_output_sha256": "fa282b0367af8edc2d0ff7de49eae131391c53dcb23ede46c0f2270c021d75c2",
+      "base_record_file": "docs/evidence/phase-1/reproducible-recovery/batches/batch-N3/v2.1.7/record.json",
+      "base_record_file_sha256": "5b658280876c06f7d337dc2a4a56925d165318757f5f688c76cadf414f9943cf",
+      "base_review_digest": "d7cd16892917fceb2575efe5ed3722bd7cd342667770545a280ec74effd8a6d3",
+      "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.1.7/change-log.json",
+      "edits": 9,
+      "finding_ids": [
+        "INT-065",
+        "INT-069",
+        "TAG-ONLY-EVIDENCE",
+        "WP4-QUOTE-NOT-VERBATIM"
+      ],
+      "human_approved": false,
+      "is_new_analysis": false,
+      "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
+      "reanalysis_run": false,
+      "review_status": "REVIEW_REQUIRED",
+      "revised_output_sha256": "c6b28f6f71292aae3e5ac50459c91fc8f955b2e73a2912851f6377b5b7cef4c2",
+      "revision": "integrated-content-improvement/FEAT-003"
+    },
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "247de722b3f4d9b79de562a5d737e053e5aa6b5e3ade2cddb064918f4cc30fb2",
+          "run_id": "dual-166484c163fd-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "dbdc2f21a826e466224b7880c1e1d39d56dfb825bc6357673b43f039f608da1b",
+          "run_id": "dual-166484c163fd-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "c1057cf7850c6e351d5168b0112ab33db6b08fc45ebede9eee4c9ba1464d3588",
+          "run_id": "dual-166484c163fd-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 10,
+        "A_ONLY": 0,
+        "B_ONLY": 4,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 10,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-166484c163fd",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "3eacce76527c6d438db3c4bd6d4b7202b6fefe1a89b1bebd330872723980c062",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 6
+          },
+          "analyzed_cited": 6,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 4,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 4,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 256,
+          "quotes": 5,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 6,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['10'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`requirements-analysis`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-16"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['03', '07', '2026'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-20"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 3,
+            "P2": 1,
+            "P3": 19,
+            "P4": 0,
+            "entries_before_grouping": 34,
+            "total": 23
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['10'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-16",
+              "text": "classified AGREEMENT but code/number tokens ['`requirements-analysis`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-20",
+              "text": "classified AGREEMENT but code/number tokens ['03', '07', '2026'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-4",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-5",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "CONDITION_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "constraints-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-4",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-7",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "If you use AI-DLC for AWS infrastructure or delivery pipelines, infrastructure-design, ci-pipeline, deployment-pipeline "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "If you run the `security-patch` scope, check after updating that a patch run includes `requirements-analysis` (10 stages"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-6",
+              "text": "After updating, check that any tooling you have that parses the directive still works with the narrowed `consumes` and t"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Custom tooling or harness extensions that parse the directive and assume `consumes` lists every declared input may be af"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "Because the false `SENSOR_FAILED` rows disappear, operations that depend on audit row counts or alerts from lean-scope r"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "The content of issue #461 behind this change was not checked, because issues are outside the sources in scope for this a"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "1e0da0f7e4975c4bbbc5363845b9559877dc08124156a8fe4d24ec116979684b",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.7",
+      "tag_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26"
+    },
+    "quality_flags": [
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[4]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[3]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "quick_summary[6]"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-07-03",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T08:40:02Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7"
+    },
+    {
+      "blob_sha": "c6c4d58a63ec39178d70433d1270ea9a458ccb5e",
+      "commit_sha": "fde1e1af7aae16f4c4defc991abaa3877ee2ac26",
+      "content_sha256": "501a7e66769341abaab6ff1ee72c7b1a95d28e33dd84e35f66bbd42ce72be217",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "2eaf6b3f877b5600656c11d75aaacfb3c3119b3d54856f171c4d6357a7c54eea",
+      "retrieved_at": "2026-12-11T08:40:02Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/fde1e1af7aae16f4c4defc991abaa3877ee2ac26/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7",
+  "summary": {
+    "en": "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existing artifacts, and stage bodies read inputs `(if exists)` with fallbacks. `security-patch` gains `requirements-analysis`. The upgrade step is to re-copy the `dist/<harness>/` shell.",
+    "ja": "v2.1.7(タグのみ)は、上流の生成ステージを省略する軽量(増分)スコープで起きていた「宙に浮く consume」を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は入力を `(if exists)` とフォールバック付きで読む。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` シェルの再コピーである。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AI-DLC v2.1.7: Main technical changes",
+    "ja": "AI-DLC v2.1.7: 主な技術的変更"
+  },
+  "update_id": "aidlc-tag-v2.1.7",
+  "updated_date": null,
+  "version": "v2.1.7"
+}

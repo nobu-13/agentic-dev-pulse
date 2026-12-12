@@ -1,0 +1,578 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v0.1.7",
+  "input_sha256": "42bbb0fb84e13464bd42d781a1b45ddebfad3d8714513cedb2770e3e86406afc",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-9093b7832db4-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v0.1.7 は CodeBuild 評価ワークフローの調整、評価・トレンドレポート機能の追加、ドキュメント追加、評価スクリプトの依存関係更新が中心のリリースである。",
+    "en": "v0.1.7 mainly adjusts the CodeBuild evaluation workflow, adds evaluation and trend reporting features and documentation, and bumps dependencies of the evaluator scripts."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "このリリースの中心は、CodeBuild 評価ワークフローの整備(evaluator CLI 対応、ラベルとパスによる実行制限、自動ラベル、成果物の変更)である。",
+        "en": "The release centers on the CodeBuild evaluation workflow: alignment with the evaluator CLI, label and path gating, automatic labeling, and artifact changes."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "specific-changes-3",
+        "specific-changes-5"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "report-bundle 二次成果物に依存する処理がある場合は、更新前に確認が必要になる可能性がある。",
+        "en": "If anything depends on the report-bundle secondary artifact, a check before updating may be needed."
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "評価フレームワークとトレンドレポート用パッケージが新規に追加された。",
+        "en": "An evaluation and reporting framework and a trend reporting package were newly added."
+      },
+      "claim_ids": [
+        "specific-changes-9",
+        "specific-changes-10"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "必須の GitHub トークンの追加とセキュリティ拡張の免責文の追加がある。トークンの詳細は不明である。",
+        "en": "A required GitHub token and a security extension disclaimer were added. Token details are unknown."
+      },
+      "claim_ids": [
+        "specific-changes-11",
+        "specific-changes-12"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e26",
+      "quote": "gate CodeBuild on 'codebuild' label + aidlc-rules paths"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild ワークフローを現行の evaluator CLI に合わせ、トレンドレポートのパイプラインを追加した(#147)。",
+          "en": "The CodeBuild workflow was aligned with the current evaluator CLI, and a trend report pipeline was added (#147)."
+        },
+        "evidence_refs": [
+          "r12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild の実行は 'codebuild' ラベルと aidlc-rules 配下のパスで制限される(#150)。",
+          "en": "CodeBuild runs are now gated on the 'codebuild' label together with aidlc-rules paths (#150)."
+        },
+        "evidence_refs": [
+          "r13",
+          "e26"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "aidlc-rules/ を変更する PR に codebuild ラベルが自動で付与される(#158)。",
+          "en": "Pull requests that touch aidlc-rules/ are labeled codebuild automatically (#158)."
+        },
+        "evidence_refs": [
+          "r14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild ワークフローの成果物から retention-days の上限指定を削除した(#149)。",
+          "en": "The retention-days limit was removed from the CodeBuild workflow artifacts (#149)."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild の report-bundle 二次成果物を削除し、--local-run-dir のサポートを追加した(#162)。",
+          "en": "The report-bundle secondary artifact of CodeBuild was removed, and --local-run-dir support was added (#162)."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "リリース PR で aidlc-rules/VERSION を書き込み、CodeBuild を起動させるようにした(#169)。",
+          "en": "The release PR now writes aidlc-rules/VERSION so that it triggers CodeBuild (#169)."
+        },
+        "evidence_refs": [
+          "r5"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "rules-ref にはマージ ref ではなく PR の head ブランチを使うようにした(#168)。",
+          "en": "The rules-ref now uses the PR head branch instead of the merge ref (#168)."
+        },
+        "evidence_refs": [
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "変更履歴を先に作るリリースフローになり、ドラフトリリースにビルド成果物が付く(#125)。",
+          "en": "The release flow now starts from the changelog, and build artifacts are attached to draft releases (#125)."
+        },
+        "evidence_refs": [
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "AIDLC Evaluation & Reporting Framework を追加した(#115)。",
+          "en": "An AIDLC Evaluation & Reporting Framework was added (#115)."
+        },
+        "evidence_refs": [
+          "r10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "リリース横断のトレンドレポート用パッケージを追加した(#136)。",
+          "en": "A cross-release trend reporting package was added (#136)."
+        },
+        "evidence_refs": [
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "必須の環境 GitHub トークンを追加した(#137)。目的と権限範囲は記載がない。",
+          "en": "A required environmental github token was added (#137). The purpose and scope are not described."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セキュリティ拡張に免責文を追加した(#134)。",
+          "en": "A disclaimer was added for the security extension (#134)."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild をローカルで実行する開発者ガイドを追加した(#94)。",
+          "en": "A developer's guide for running CodeBuild locally was added (#94)."
+        },
+        "evidence_refs": [
+          "r7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "working-with-aidlc の対話ガイドと writing-inputs の文書を追加し、ドキュメント全体の見直しと是正を行った(#121, #113)。",
+          "en": "A working-with-aidlc interaction guide and writing-inputs documents were added, along with a comprehensive documentation review and remediation (#121, #113)."
+        },
+        "evidence_refs": [
+          "r8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "/scripts/aidlc-evaluator の依存関係 pyjwt、pillow、requests、cryptography、pygments、aiohttp を更新した(#129, #130, #146, #148, #151, #163)。",
+          "en": "Dependencies in /scripts/aidlc-evaluator were bumped: pyjwt, pillow, requests, cryptography, pygments and aiohttp (#129, #130, #146, #148, #151, #163)."
+        },
+        "evidence_refs": [
+          "r15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild ワークフローの成果物の保持日数上限と report-bundle 二次成果物が削除された。リポジトリの CodeBuild 評価を使う開発者に関係する。",
+          "en": "The retention-days limit on CodeBuild workflow artifacts and the report-bundle secondary artifact were removed. This concerns developers who use the repository's CodeBuild evaluation."
+        },
+        "evidence_refs": [
+          "r3",
+          "r4"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "CI_CD"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild はラベルとパスで制限され、リリース PR の aidlc-rules/VERSION 書き込みで起動される。",
+          "en": "CodeBuild is gated by label and paths, and the release PR writes aidlc-rules/VERSION to trigger it."
+        },
+        "evidence_refs": [
+          "r13",
+          "r5",
+          "e26"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "これらの変更が、ルールを利用するだけの AWS 開発者に影響するかは CHANGELOG からは判断できない。",
+          "en": "The CHANGELOG does not show whether these changes affect AWS developers who only consume the rules."
+        },
+        "classification": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "利用シーンは CHANGELOG の項目名だけでは判断できない。",
+          "en": "Use cases cannot be determined from the CHANGELOG item titles alone."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "report-bundle 二次成果物を参照する処理がないか確認する。",
+          "en": "Check whether any process reads the report-bundle secondary artifact."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "basis": "Follows from the removal stated in the CHANGELOG line."
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "ローカルで評価を回す場合は --local-run-dir を確認する。",
+          "en": "If you run the evaluation locally, look at the --local-run-dir option."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "basis": "The option is named in the same line; its behavior is not described there."
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild をローカルで動かす手順は、追加された開発者ガイドを参照する。",
+          "en": "For running CodeBuild locally, see the developer's guide that was added."
+        },
+        "evidence_refs": [
+          "r7"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "aidlc-rules/ を変更する PR では、自動付与される codebuild ラベルを確認する。",
+          "en": "On a PR that changes aidlc-rules/, check the codebuild label that is applied automatically."
+        },
+        "evidence_refs": [
+          "r14"
+        ],
+        "basis": "Derived from the auto-label change; no run was observed."
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "CodeBuild のゲートは codebuild ラベルと aidlc-rules のパスを条件とするため、aidlc-rules/ を変更する PR の作成者とレビュー担当者に関係する。",
+          "en": "The CodeBuild gate depends on the codebuild label and aidlc-rules paths, so it concerns authors and reviewers of PRs that change aidlc-rules/."
+        },
+        "evidence_refs": [
+          "r13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "依存関係の更新は /scripts/aidlc-evaluator 配下のみが対象である。",
+          "en": "The dependency bumps cover only /scripts/aidlc-evaluator."
+        },
+        "evidence_refs": [
+          "r15"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "ゲートで両条件が必須か、どちらか一方で足りるかは CHANGELOG からは判断できない。",
+          "en": "The CHANGELOG does not show whether both gate conditions are required or either one is enough."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "report-bundle の CodeBuild 二次成果物を取得する仕組みがある場合、削除の影響を受ける可能性がある。",
+          "en": "Any tooling that fetches the report-bundle CodeBuild secondary artifact may be affected by its removal."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "basis": "The line states the artifact was removed; whether anything consumes it is not stated, so the effect is an inference."
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "依存関係の更新が脆弱性対応かどうかは CHANGELOG に記載がない。",
+          "en": "The CHANGELOG does not say whether the dependency bumps address vulnerabilities."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "環境 GitHub トークンの用途と権限、およびセキュリティ免責文の内容は CHANGELOG からは判断できない。",
+          "en": "The CHANGELOG does not show the purpose and permissions of the environmental github token or the wording of the security disclaimer."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "e5a6b36630fcd26ae2d9be3e1d8897ab5f78b9ed467c8ff94391395b56dff454"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "2899fdd0fa8b2dda49031282db9862e3f2ed59c032c04238075386b5f4e899db"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "f532f32a76125e8c00488babf8462aa58b61ea28fd9b77d941fc37072bbf08c7"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 16,
+      "last_line": 16,
+      "range_sha256": "7997e3c0c893fedab0d65105e3f7224b4123cd3d68d47834e1dedb1595ef0d5e"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 18,
+      "last_line": 18,
+      "range_sha256": "73fe65c618882aa42f26b8f0c20aead03983ae1fea1559cfb9e59f0a580ed210"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 17,
+      "range_sha256": "c51191326bdbaf76da1fa2aeb3e9cf879d2a5a7dc736248f3f9d7b83abc6ad42"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 23,
+      "range_sha256": "2d8db6c8f0e9669eb27b4e3ead5e5bcf9f451078ecaad60d546f8c6b5ab6459f"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 24,
+      "last_line": 25,
+      "range_sha256": "ed72b558a2a66f4534d61d1a43743d37fa55553bddce4706bc1fcfe2af9d8779"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 31,
+      "last_line": 31,
+      "range_sha256": "e59bff2739499c8d403a887566e238e651e2006eb2af546e4428dc926bdc4802"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 32,
+      "last_line": 32,
+      "range_sha256": "d5155260254c90d7a39f818f7faf53b03789099e70bc8e19da370614e8a3d9c1"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 34,
+      "last_line": 34,
+      "range_sha256": "78adf920ea14348707e9db0f02e64db14b807b463b2af9fd5273c068a6289ca3"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 35,
+      "last_line": 35,
+      "range_sha256": "58ede715b5d9d09bb01d22363cfcceda1a815a305bd21b778928abb24c0bb148"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 36,
+      "last_line": 36,
+      "range_sha256": "430a3214cdb7908a2fc9330b3816ce188c4b6d03785fc6967f424ffa079bdbbc"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 37,
+      "last_line": 37,
+      "range_sha256": "5484c7b3eda68b9c07b1c565451a8983adf9b87a02e1c9fa9fa6058d721afea7"
+    },
+    {
+      "ref_id": "r15",
+      "source": "changelog",
+      "first_line": 42,
+      "last_line": 47,
+      "range_sha256": "e7d469da5989c6be028a15d22e75daccc5d2154a849691580798b8ef844be195"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリースワークフロー内部のエラー処理整理とレビュー対応で、利用者が触れる挙動ではない。",
+        "en": "Internal error-handling refactor and review follow-up in the release workflow, not behavior a user touches."
+      }
+    },
+    {
+      "unit_ids": [
+        "u8",
+        "u9"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "フォーク PR でのコメント手順のスキップとラベル催促コメント削除の API パス修正で、リポジトリ運営の CI 内部に限られる。",
+        "en": "Skipping comment steps on fork PRs and fixing an API path for deleting a reminder comment, limited to the repository's own CI internals."
+      }
+    },
+    {
+      "unit_ids": [
+        "u18",
+        "u21"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "コードオーナー追加と PR リント条件の更新で、リポジトリのレビュー運用に限られ、利用者向けの挙動は変わらない。",
+        "en": "Adding code owners and updating PR lint conditions affect only repository review practice, with no change to user-facing behavior."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

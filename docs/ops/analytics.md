@@ -1,0 +1,82 @@
+# Google Analytics 4 (GA4) integration
+
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. No real measurement ID exists in the repository and no data has been sent to Google by this work (NOT_EXECUTED against real Google Analytics). Every statement about Google behavior below was read from Google's documentation on the date of writing and is REPORTED, not observed.
+
+## What it does
+
+- Measures reach and use of the community: page views by language, package and article, clicks to official sources, and clicks to GitHub Discussions.
+- Is off unless ALL of these hold (`site/src/lib/analytics.ts`, `decideAnalytics`): a valid `G-` measurement ID in `PUBLIC_GA_MEASUREMENT_ID`; not `astro dev`; not the Pages preview (`ADP_PREVIEW_DEPLOY`); `ADP_REQUIRE_PUBLISHED=1`; and the site data index is `published: true`, `preview_not_published: false`, `data_origin: REAL` with every item `PUBLISHED` and `REAL`. Otherwise the build contains no script, no banner, no settings control and no analytics file.
+- Never relaxes the Publication Gate. It only adds a further condition.
+- Is off for local development, synthetic Preview, CI verification builds (`build.yml`), browser tests and unapproved candidates. Only `deploy-pages.yml` passes the variable, and only to the `npm run build` step.
+
+## Environment separation matrix
+
+| Environment | ID set | Result |
+|---|---|---|
+| `astro dev` | any | off (dev mode) |
+| `build.yml` CI build (preview data, no `ADP_REQUIRE_PUBLISHED`) | not passed | off |
+| `deploy-preview-pages.yml` (`ADP_PREVIEW_DEPLOY=1`, synthetic) | not passed | off |
+| Any build with `ADP_REQUIRE_PUBLISHED` unset | any | off |
+| Official build, data not positively published/REAL | any | off (and the existing gate refuses the build) |
+| Official build, ID unset or invalid | no | off |
+| Official build (`deploy-pages.yml`), published REAL data, valid ID | yes | on, consent still required |
+
+## Consent design
+
+- Static HTML contains no Google URL, no `gtag` code and no `dataLayer`. It contains a hidden consent bar and `<script defer src="<base>/adp-analytics.js">` (own origin, written at build time from `site/src/scripts/analytics-client.ts` by the `adp-analytics-asset` integration in `site/astro.config.mjs`).
+- Initial state: nothing is loaded and nothing is sent. No Google request happens before consent, including Consent Mode pings. Consent Mode defaults are set only after the visitor accepts (`ad_storage`, `ad_user_data`, `ad_personalization` denied; `analytics_storage` granted), so this is not "advanced" cookieless measurement before consent.
+- All visitors are asked, no region detection. The bar is compact, non-modal and has equal Reject and Accept buttons. The Privacy page (EN and JA) has the same two buttons and the current state.
+- Storage: `localStorage` key `adp-analytics-consent`, value `{"v":1,"state":"granted"|"denied"}`. The project sets no cookie. An unknown version or malformed value means "not decided".
+- Accept: the Google tag is added as an async script. A load error is swallowed. Reject or withdraw: `window['ga-disable-<ID>']=true`, `gtag('consent','update',{analytics_storage:'denied'})` if the tag was loaded, and deletion of `_ga` and `_ga_<container>` on the host and each parent domain. Cookies the browser refuses to delete stay. Data already sent to Google is not deleted by withdrawal, and the Privacy Notice says so.
+
+## Tag configuration (in code)
+
+`gtag('config', ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location, page_referrer })`. Location and referrer are origin plus path only (query string, hash and credentials removed). One manual `page_view` is sent per page load (guarded, also after re-accepting on the same page). No `user_id`, no `url_passthrough`.
+
+## Events and parameters
+
+Custom parameters use an `adp_` prefix to avoid GA reserved names (for example `language`). Only these parameter names can be sent (`ALLOWED_PARAMS`, enforced by the builders and tested).
+
+| Event | When | Parameters |
+|---|---|---|
+| `page_view` | once per page load after consent | `page_location`, `page_referrer` (path only), `page_title`, `adp_lang` (en/ja), `adp_page_type` (overview, updates, article, package, about, privacy, corrections, other), `adp_package` (article and package pages), `adp_update_id` (article pages) |
+| `adp_external_source_click` | click on a link marked `data-adp-link-kind="source"` (official source button and evidence links) | `adp_lang`, `adp_page_type`, `adp_package`, `adp_update_id` (link or page), `adp_link_host` (host only) |
+| `adp_discussions_click` | click on a link marked `data-adp-link-kind="discussions"` (sidebar Community link, overview row, article Discussions button) | same as above |
+
+- Views per language: `page_view` by `adp_lang`. Views per package: by `adp_package`. Views per article: by `adp_update_id`, which is the persistent `update_id`, identical in `/updates/<id>/` and `/ja/updates/<id>/`, so EN and JA aggregate as one article. A separate `adp_article_view` event is not added because `page_view` with `adp_page_type=article` already carries it.
+- Never sent: search box text, query strings, hash, user names, email, credentials, Discussion bodies. The giscus frame is not read (it is not even enabled).
+- Markup contract: `data-adp-link-kind` and optional `data-adp-update-id` on links; page context in `data-*` on `#adp-consent` (set by `Base.astro`).
+
+## Human setup (not done by the agent)
+
+1. In Google Analytics create a property and a Web data stream for the production site URL. Copy the measurement ID (`G-...`).
+2. In the GitHub repository: Settings > Secrets and variables > Actions > Variables, add repository variable `PUBLIC_GA_MEASUREMENT_ID` (public value, not a secret). Unset or empty keeps analytics off.
+3. In GA Admin, data stream settings:
+   - Enhanced measurement: turn off Page changes based on browser history events, Outbound clicks, Site search, File downloads, Scrolls and Video engagement as far as you do not need them. Outbound clicks would duplicate `adp_external_source_click`, and the site search is `?q=`, which Site search would read from the URL query. REPORTED: the Google tag can send these automatic events on its own, independent of `send_page_view`; they can only be switched off in the admin screen (or per-tag automatic event detection settings). Turning off Outbound clicks and Site search is a checked precondition of step 7 in `publication-runbook.md` (set `PUBLIC_GA_MEASUREMENT_ID` only after it), and DebugView is used to verify it (step 13).
+   - Google tag settings: check "Automatic event detection" is off for those events.
+4. Property settings: Google signals data collection off (the tag also sets `allow_google_signals:false`); no Google Ads or Search Console links; Data retention: event data 2 months or 14 months, choose the shorter that serves reporting; consider turning "Reset user data on new activity" off. Data sharing settings: turn off all optional sharing.
+5. Optional: define internal traffic filter for maintainers' IPs, and unwanted referrals. Register `adp_lang`, `adp_package`, `adp_update_id`, `adp_page_type`, `adp_link_host` as event-scoped custom dimensions to use them in reports.
+6. Accept Google's Data Processing Terms in the account, and review the Privacy Notice (`site/src/lib/i18n.ts`, `privacy`) with whoever is responsible before the first official deploy.
+
+## How to verify (after the first official build, by a human)
+
+1. Open the deployed site in a fresh browser profile. In the network tab confirm there is no request to `google*` hosts before you click Accept.
+2. Click Accept. Confirm `gtag/js?id=G-...` loads, cookies `_ga` and `_ga_<id>` appear, and one `page_view` request goes out with a path-only `dl` value.
+3. In GA4 Admin > DebugView (add `debug_mode` through the Google Analytics Debugger extension) or Reports > Realtime, confirm `page_view` with the `adp_*` parameters, then click an official-source link and a Discussions link and confirm the two custom events.
+4. Withdraw on the Privacy page. Confirm the `_ga*` cookies disappear and later navigation sends no new requests.
+5. Search for something (`/updates/?q=test`) and confirm no `q` appears in any `dl` or `dr` value.
+
+NOT_EXECUTED here: all of the steps above, and any use of a real measurement ID.
+
+## Google documentation consulted
+
+- https://developers.google.com/tag-platform/security/guides/consent (Consent Mode, gtag default and update)
+- https://developers.google.com/analytics/devguides/collection/ga4/views (send_page_view, manual page_view, enhanced measurement history events)
+- https://developers.google.com/analytics/devguides/collection/ga4/reference/config (allow_google_signals, allow_ad_personalization_signals)
+- https://developers.google.com/analytics/devguides/collection/ga4/cookies-user-id and https://developers.google.com/tag-platform/security/guides/customize-cookies.md.txt
+- https://support.google.com/analytics/answer/11397207 (GA4 cookies `_ga`, `_ga_<container-id>`, 2 years)
+- https://support.google.com/analytics/answer/9216061 (enhanced measurement events, outbound clicks, site search)
+- https://support.google.com/analytics/answer/7667196 (data retention: 2 or 14 months)
+- https://support.google.com/analytics/answer/6004245 (safeguarding data, PII prohibition, processor role)
+- https://policies.google.com/technologies/partner-sites and https://policies.google.com/privacy
+- https://tools.google.com/dlpage/gaoptout (opt-out add-on)

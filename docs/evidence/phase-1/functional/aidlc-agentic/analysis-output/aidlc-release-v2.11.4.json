@@ -1,0 +1,103 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.11.4",
+  "input_sha256": "072d8a006bd950772579b2d07b4e6b9e74963b2ea6f3b9cdc5ac074b34c9c60d",
+  "status": "ANALYZED",
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v1"},
+  "summary": {
+    "en": "AI-DLC 2.11.4 is a stable release whose CHANGELOG section centers on Kiro: it merges the Kiro IDE and Kiro CLI v3 setups into one harness and renames the Kiro CLI V2 harness. The section also lists changes for GitHub Copilot, Windows, plugins and team-owned Units, and carries a compatibility line saying scripts may break.",
+    "ja": "AI-DLC 2.11.4 は安定版で、CHANGELOG の該当節は Kiro を中心にしています。Kiro IDE と Kiro CLI v3 の設定を 1 つのハーネスにまとめ、Kiro CLI V2 のハーネス名を変更します。GitHub Copilot、Windows、プラグイン、チーム所有の Unit に関する変更も挙げられ、スクリプトが壊れる可能性があるという互換性の行があります。"
+  },
+  "evidence": [
+    {"ref_id": "e4", "quote": "Compatibility: breaking for scripts"},
+    {"ref_id": "e5", "quote": "AI-DLC 2.11.4 makes Kiro one harness. `aidlc config --harness kiro` now sets up a single install that serves Kiro IDE and Kiro CLI on its v3 engine; Kiro CLI on its V2 engine is now `--harness kiro-v2"},
+    {"ref_id": "e6", "quote": "Scripts are affected if they: pass `--harness kiro` for Kiro CLI (V2)"},
+    {"ref_id": "e7", "quote": "AI-DLC has two Kiro harnesses, and a project holds one of them, in `.kiro`."},
+    {"ref_id": "e8", "quote": "no lead stays on 2.11.2 or earlier: it cannot merge a Unit published from 2.11.3 or later"},
+    {"ref_id": "e9", "quote": "on Copilot CLI, AI-DLC's commands now run through `.aidlc/bin/aidlc-engine` in the project"},
+    {"ref_id": "e10", "quote": "two kinds of Windows PC cannot take 2.11.4 with `aidlc update` and need the README's one-line installer"},
+    {"ref_id": "e11", "quote": "take this release's fixes once built again"},
+    {"ref_id": "e13", "quote": "use Kiro (`aidlc config --harness kiro`) if you work in Kiro IDE, in Kiro CLI on its v3 engine (Kiro CLI 2.24.1 or later)"},
+    {"ref_id": "e17", "quote": "so Kiro's 50,000-character limit on one resource file no longer cuts it"}
+  ],
+  "fields": {
+    "specific_changes": [
+      {"kind": "FACT", "evidence_refs": ["e5"], "text": {
+        "en": "The section opens by saying that AI-DLC 2.11.4 makes Kiro one harness.",
+        "ja": "節は、AI-DLC 2.11.4 が Kiro を 1 つのハーネスにすると述べて始まります。"}},
+      {"kind": "FACT", "evidence_refs": ["e13"], "text": {
+        "en": "The Kiro harness (`aidlc config --harness kiro`) is for work in Kiro IDE, in Kiro CLI on its v3 engine (Kiro CLI 2.24.1 or later), or both.",
+        "ja": "Kiro ハーネス(`aidlc config --harness kiro`)は、Kiro IDE、v3 エンジンの Kiro CLI(Kiro CLI 2.24.1 以降)、またはその両方での作業向けです。"}},
+      {"kind": "FACT", "evidence_refs": ["e7"], "text": {
+        "en": "AI-DLC has two Kiro harnesses, and a project holds one of them, in `.kiro`.",
+        "ja": "AI-DLC には 2 つの Kiro ハーネスがあり、プロジェクトは `.kiro` にそのうち 1 つを持ちます。"}},
+      {"kind": "FACT", "evidence_refs": ["e17"], "text": {
+        "en": "The aidlc agent's skill ships as two files so that Kiro's 50,000-character limit on one resource file no longer cuts it.",
+        "ja": "aidlc エージェントのスキルは 2 つのファイルで提供され、Kiro の 1 つのリソースファイルに対する 50,000 文字の上限で切れることがなくなりました。"}},
+      {"kind": "FACT", "evidence_refs": ["e9"], "text": {
+        "en": "On Copilot CLI, AI-DLC's commands now run through `.aidlc/bin/aidlc-engine` in the project.",
+        "ja": "Copilot CLI では、AI-DLC のコマンドはプロジェクト内の `.aidlc/bin/aidlc-engine` 経由で実行されるようになりました。"}}
+    ],
+    "aws_developer_impact": [
+      {"kind": "UNKNOWN", "text": {
+        "en": "The excerpts do not mention AWS or any AWS service, so no impact on AWS developers can be stated.",
+        "ja": "抜粋には AWS や AWS のサービスへの言及がないため、AWS 開発者への影響は述べられません。"}}
+    ],
+    "use_cases": [
+      {"kind": "INFERENCE", "evidence_refs": ["e13"], "basis": "The line says which Kiro setup to choose depending on the editor and engine in use. Concrete project types are not named.",
+       "text": {
+        "en": "Developers who use both Kiro IDE and Kiro CLI on one project are a direct audience for the single Kiro harness.",
+        "ja": "1 つのプロジェクトで Kiro IDE と Kiro CLI の両方を使う開発者が、単一の Kiro ハーネスの主な対象と考えられます。"}}
+    ],
+    "how_to_use": [
+      {"kind": "FACT", "evidence_refs": ["e13"], "text": {
+        "en": "Run `aidlc config --harness kiro` to use the Kiro harness with Kiro IDE or Kiro CLI on its v3 engine.",
+        "ja": "Kiro IDE または v3 エンジンの Kiro CLI で Kiro ハーネスを使うには、`aidlc config --harness kiro` を実行します。"}},
+      {"kind": "FACT", "evidence_refs": ["e10"], "text": {
+        "en": "Two kinds of Windows PC cannot take 2.11.4 with `aidlc update`, and the section points to the README's installer for them.",
+        "ja": "2 種類の Windows PC は `aidlc update` で 2.11.4 に更新できず、節はそれらについて README のインストーラーを案内しています。"}},
+      {"kind": "UNKNOWN", "text": {
+        "en": "The excerpts do not list the two kinds of Windows PC in full, nor a full upgrade procedure.",
+        "ja": "抜粋には、2 種類の Windows PC の全文も、アップグレード手順の全体も含まれていません。"}}
+    ],
+    "applicability": [
+      {"kind": "FACT", "evidence_refs": ["e6"], "text": {
+        "en": "The section says scripts are affected if they pass `--harness kiro` for Kiro CLI (V2), among other conditions.",
+        "ja": "節には、Kiro CLI (V2) のために `--harness kiro` を渡すスクリプトなどが影響を受けると書かれています。"}},
+      {"kind": "FACT", "evidence_refs": ["e11"], "text": {
+        "en": "Some plugins take this release's fixes only once they are built again.",
+        "ja": "一部のプラグインは、再ビルドして初めてこのリリースの修正を受けられます。"}}
+    ],
+    "constraints": [
+      {"kind": "FACT", "evidence_refs": ["e8"], "text": {
+        "en": "The section says no lead stays on 2.11.2 or earlier, because it cannot merge a Unit published from 2.11.3 or later.",
+        "ja": "節には、2.11.3 以降で公開された Unit を 2.11.2 以前ではマージできないため、リードは 2.11.2 以前にとどまれないと書かれています。"}}
+    ],
+    "compatibility": [
+      {"kind": "FACT", "evidence_refs": ["e4"], "text": {
+        "en": "The CHANGELOG section carries the compatibility line `Compatibility: breaking for scripts`.",
+        "ja": "CHANGELOG の節には、互換性の行 `Compatibility: breaking for scripts` があります。"}},
+      {"kind": "INFERENCE", "evidence_refs": ["e4", "e5", "e6"], "basis": "The compatibility line says breaking for scripts, the lead paragraph says the V2 engine harness is now kiro-v2, and the next line names `--harness kiro` for Kiro CLI (V2) as one affected case.",
+       "text": {
+        "en": "Scripts that set up Kiro CLI (V2) with `--harness kiro` should be reviewed before upgrading, since the V2 harness is renamed.",
+        "ja": "Kiro CLI (V2) のために `--harness kiro` を使って設定するスクリプトは、V2 ハーネスの名称が変わるため、アップグレード前に確認するのがよいと考えられます。"}}
+    ],
+    "security_considerations": [
+      {"kind": "UNKNOWN", "text": {
+        "en": "No statement about vulnerabilities or security fixes is visible in the excerpts.",
+        "ja": "抜粋には脆弱性やセキュリティ修正に関する記述は見当たりません。"}}
+    ],
+    "unknowns": [
+      {"kind": "UNKNOWN", "text": {
+        "en": "Only 60 of the 144 lines of the section were excerpted, and each line is cut at 200 characters, so many changes are not visible to this analysis.",
+        "ja": "節の 144 行のうち抜粋されたのは 60 行で、各行も 200 文字で切れているため、多くの変更はこの分析からは見えません。"}},
+      {"kind": "UNKNOWN", "text": {
+        "en": "Whether any statement above is correct against the upstream repository has not been checked by a human.",
+        "ja": "上記の記述が上流リポジトリと照らして正しいかどうかは、人間による確認がまだ行われていません。"}},
+      {"kind": "UNKNOWN", "text": {
+        "en": "The Release Notes body and the README were not used.",
+        "ja": "リリースノート本文と README は使用していません。"}}
+    ]
+  },
+  "sources": ["aidlc-release-meta", "aidlc-git-files"]
+}

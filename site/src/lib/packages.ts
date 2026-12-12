@@ -1,0 +1,221 @@
+import fs from "node:fs";
+import path from "node:path";
+import { packageDisplayName } from "./display";
+
+export type SourceEnabled = "ENABLED" | "DISABLED" | "UNCONFIRMED";
+
+export interface SourceView {
+  id: string;
+  role: string;
+  method: string;
+  /** First endpoint URL, or null when the source has none. */
+  endpoint: string | null;
+  /** ENABLED only when automation and publication are both GRANTED. NOT_GRANTED in either gives DISABLED. Otherwise UNCONFIRMED. */
+  enabled: SourceEnabled;
+  /** Details for the expandable part of the Information Sources list. Display only; none of them changes the state above. */
+  provider: string;
+  /** Every endpoint of the source, as written in sources.json. */
+  endpoints: string[];
+  termsUrl: string | null;
+  /** Permission states as written in sources.json (GRANTED, NOT_GRANTED, UNCONFIRMED, or empty). */
+  automation: string;
+  publication: string;
+  eligibility: string;
+  /** Texts of the conditions that are not yet satisfied. */
+  openConditions: string[];
+}
+
+export interface DivisionView {
+  key: string;
+  verifiedInPhase1: boolean;
+  requiredForPackage: boolean;
+  sourceIds: string[];
+  note: string;
+}
+
+export interface PackageView {
+  id: string;
+  displayName: string;
+  product: string;
+  repository: string;
+  repositoryNote: string;
+  sourceIds: string[];
+  wholeProductCoverage: boolean;
+  /** Present only when the package definition lists divisions. */
+  divisions?: DivisionView[];
+  sources: SourceView[];
+  /** False for a package seen only in the loaded items. It then has minimal fields. */
+  defined: boolean;
+}
+
+type Json = Record<string, unknown>;
+const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown, d = ""): string => (typeof v === "string" ? v : d);
+const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
+export function sourceEnabled(src: Json): SourceEnabled {
+  const state = (k: string) => (isObj(src[k]) ? str((src[k] as Json).state) : "");
+  const a = state("automation_permission");
+  const p = state("publication_permission");
+  if (a === "GRANTED" && p === "GRANTED") return "ENABLED";
+  if (a === "NOT_GRANTED" || p === "NOT_GRANTED") return "DISABLED";
+  return "UNCONFIRMED";
+}
+
+function permissionState(src: Json, key: string): string {
+  return isObj(src[key]) ? str((src[key] as Json).state) : "";
+}
+
+/** First https terms URL of the source, or null. A non-https value is never returned, so it can never become a link. */
+function termsUrl(src: Json): string | null {
+  const list = Array.isArray(src.terms_urls) ? src.terms_urls : [];
+  for (const t of list) if (isObj(t) && /^https:\/\//.test(str(t.url))) return str(t.url);
+  return null;
+}
+
+export function parseSources(raw: unknown): Map<string, SourceView[]> {
+  const out = new Map<string, SourceView[]>();
+  const list = isObj(raw) && Array.isArray(raw.sources) ? raw.sources : [];
+  for (const s of list) {
+    if (!isObj(s) || !str(s.source_id) || !str(s.package_id)) continue;
+    const endpoints = strs(s.endpoints);
+    const view: SourceView = {
+      id: str(s.source_id),
+      role: str(s.role),
+      method: str(s.method),
+      endpoint: endpoints[0] ?? null,
+      enabled: sourceEnabled(s),
+      provider: str(s.provider),
+      endpoints,
+      termsUrl: termsUrl(s),
+      automation: permissionState(s, "automation_permission"),
+      publication: permissionState(s, "publication_permission"),
+      eligibility: str(s.eligibility_status),
+      openConditions: Array.isArray(s.conditions)
+        ? s.conditions.filter((c): c is Json => isObj(c) && c.satisfied !== true && str(c.text) !== "").map((c) => str(c.text))
+        : [],
+    };
+    const arr = out.get(str(s.package_id)) ?? [];
+    arr.push(view);
+    out.set(str(s.package_id), arr);
+  }
+  return out;
+}
+
+export function parsePackage(raw: unknown, sources: Map<string, SourceView[]>): PackageView | null {
+  if (!isObj(raw) || !str(raw.id)) return null;
+  const id = str(raw.id);
+  let divisions: DivisionView[] | undefined;
+  if (isObj(raw.divisions)) {
+    divisions = Object.entries(raw.divisions)
+      .filter(([, v]) => isObj(v))
+      .map(([key, v]) => {
+        const d = v as Json;
+        return {
+          key,
+          verifiedInPhase1: d.verified_in_phase1 === true,
+          requiredForPackage: d.required_for_package === true,
+          sourceIds: strs(d.source_ids),
+          note: str(d.note),
+        };
+      });
+  }
+  const view: PackageView = {
+    id,
+    displayName: packageDisplayName(id, str(raw.display_name)),
+    product: str(raw.product, id),
+    repository: str(raw.repository),
+    repositoryNote: str(raw.repository_note),
+    sourceIds: strs(raw.source_ids),
+    wholeProductCoverage: raw.whole_product_coverage === true,
+    sources: sources.get(id) ?? [],
+    defined: true,
+  };
+  if (divisions) view.divisions = divisions;
+  return view;
+}
+
+/** Minimal view for a package that has items but no definition file. Nothing is invented. */
+export function minimalPackage(id: string, sources: Map<string, SourceView[]> = new Map()): PackageView {
+  return {
+    id, displayName: packageDisplayName(id), product: id, repository: "", repositoryNote: "", sourceIds: [],
+    wholeProductCoverage: false, sources: sources.get(id) ?? [], defined: false,
+  };
+}
+
+/** Defined packages first (sorted by id), then undefined packages that appear in the items (sorted by id). */
+export function buildRegistry(packageJsons: unknown[], sourcesJson: unknown, itemPackageIds: string[]): PackageView[] {
+  const sources = parseSources(sourcesJson);
+  const byId = new Map<string, PackageView>();
+  for (const raw of packageJsons) {
+    const p = parsePackage(raw, sources);
+    if (p && !byId.has(p.id)) byId.set(p.id, p);
+  }
+  for (const id of itemPackageIds) if (id && !byId.has(id)) byId.set(id, minimalPackage(id, sources));
+  return [...byId.values()].sort((a, b) => (a.defined !== b.defined ? (a.defined ? -1 : 1) : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** The repository root: the parent of the site directory (the build runs with site/ as the working directory). */
+export function repoRoot(cwd = process.cwd()): string | null {
+  for (const c of [path.resolve(cwd, ".."), cwd]) if (fs.existsSync(path.join(c, "packages"))) return c;
+  return null;
+}
+
+/** Reads packages/<id>/package.json and sources.json read-only. Missing files give an empty registry part, never an error. */
+export function loadRegistry(itemPackageIds: string[], root: string | null = repoRoot()): PackageView[] {
+  const pkgs: unknown[] = [];
+  let sourcesJson: unknown = null;
+  if (root) {
+    const dir = path.join(root, "packages");
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const raw = readJson(path.join(dir, e.name, "package.json"));
+      if (raw) pkgs.push(raw);
+    }
+    sourcesJson = readJson(path.join(root, "sources.json"));
+  }
+  return buildRegistry(pkgs, sourcesJson, itemPackageIds);
+}
+
+/** Deterministic dot colour slot (0 to 5) from the package id. FNV-1a hash. */
+export const DOT_SLOTS = 6;
+export function dotIndex(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h % DOT_SLOTS;
+}
+
+export type PackageStatusKind = "none" | "published" | "pending" | "listed";
+export interface PackageStatus {
+  kind: PackageStatusKind;
+  count: number;
+  analyzed: number;
+}
+
+/** Status from real items only. No items means "none" (shown as not available), never a zero or a guess. */
+export function packageStatus(items: { review_status: string; state: string }[]): PackageStatus {
+  const count = items.length;
+  const analyzed = items.filter((i) => i.state === "ANALYZED").length;
+  if (count === 0) return { kind: "none", count, analyzed };
+  if (items.every((i) => i.review_status === "PUBLISHED")) return { kind: "published", count, analyzed };
+  if (items.some((i) => i.review_status === "REVIEW_REQUIRED")) return { kind: "pending", count, analyzed };
+  return { kind: "listed", count, analyzed };
+}
+
+let nameCache: Map<string, string> | null = null;
+/** Display name for any package id (cards, chips, filters). Memoized registry lookup with the same fallback rules. */
+export function packageName(id: string): string {
+  if (!nameCache) nameCache = new Map(loadRegistry([]).map((p) => [p.id, p.displayName]));
+  return nameCache.get(id) ?? packageDisplayName(id);
+}

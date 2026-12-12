@@ -1,0 +1,734 @@
+{
+  "schema_version": "adp-dual-integration/v1",
+  "update_id": "aidlc-tag-v2.1.5",
+  "input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+  "a_output_sha256": "3b6ed6c576bb12ac82446a8045cea90b14e75417dcd342c861e40bc55ca93f23",
+  "b_output_sha256": "6965f28cdbad00b04bad37bd77fe71f7af3d01346d8f4e8e02ef2c485c3b0b9e",
+  "integration_input_sha256": "0e1c5174ef7d5355d2526a8ab8fa4edd9bdf20a2a040574f48c385dfbfbf6ab2",
+  "run": {
+    "run_id": "dual-af079532a5f9-integration",
+    "role": "INTEGRATION"
+  },
+  "comparison": [
+    {
+      "comparison_id": "cmp-1",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "specific-changes-1"
+      ],
+      "b_claims": [
+        "specific-changes-2"
+      ],
+      "rationale": "Both state the same three new pin values in dist/claude/.claude/settings.json and that they were bare IDs before. Line 9 of the CHANGELOG confirms the values.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "specific-changes-1"
+      ],
+      "reverified_refs": [
+        "r2"
+      ]
+    },
+    {
+      "comparison_id": "cmp-2",
+      "classification": "PARTIAL_AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "specific-changes-2"
+      ],
+      "b_claims": [
+        "specific-changes-1"
+      ],
+      "rationale": "Both say the 1M window now reaches tier-selected subagents that ran at 200K because the pins were bare. A also names sonnet or fable use outside the opus[1m] alias, B names the roster overrides only in this claim. Line 7 supports both, so the final claim carries both parts.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "specific-changes-2"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-3",
+      "classification": "PARTIAL_AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "specific-changes-3",
+        "constraints-1"
+      ],
+      "b_claims": [
+        "constraints-1",
+        "constraints-2"
+      ],
+      "rationale": "A joins the Bedrock access requirement and the Haiku exception in one constraint and repeats Haiku in a change claim. B splits them into two claims and adds that the HAIKU variable is unchanged. Same meaning, so the final analysis keeps the access requirement, the Haiku exception and the unchanged variable once each.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "specific-changes-3",
+        "constraints-1",
+        "constraints-2"
+      ],
+      "reverified_refs": [
+        "r1",
+        "r2",
+        "e4"
+      ]
+    },
+    {
+      "comparison_id": "cmp-4",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "specific-changes-4"
+      ],
+      "b_claims": [
+        "specific-changes-3"
+      ],
+      "rationale": "Both say Claude Code strips the suffix before the ID reaches Bedrock and that the suffix is idempotent with the opus[1m] orchestrator pin. Wording differs only.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "specific-changes-4"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-5",
+      "classification": "PARTIAL_AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "compatibility-1"
+      ],
+      "b_claims": [
+        "compatibility-1"
+      ],
+      "rationale": "Both state the overlap with the opus[1m] pin is harmless. B adds that the model ID sent to Bedrock does not change, which follows from the suffix being stripped before Bedrock (line 7). The final claim keeps both.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "compatibility-1"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-6",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "applicability-1",
+        "specific-changes-5"
+      ],
+      "b_claims": [
+        "applicability-1"
+      ],
+      "rationale": "Both say subagents selected by tier are affected and that the orchestrator already ran at opus[1m]. A states the existing orchestrator behavior as a separate existing-context claim, B inside the applicability claim. The final analysis keeps both items with the existing-context scope.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "applicability-1",
+        "specific-changes-5"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-7",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "aws-developer-impact-1"
+      ],
+      "b_claims": [
+        "aws-developer-impact-1"
+      ],
+      "rationale": "Both say that through Bedrock the Fable, Opus and Sonnet subagents get the 1M window and that it needs Bedrock model access. Line 7 names Bedrock, so DIRECT_IMPACT holds.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "aws-developer-impact-1"
+      ],
+      "reverified_refs": [
+        "r1",
+        "e4"
+      ]
+    },
+    {
+      "comparison_id": "cmp-8",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "how-to-use-1"
+      ],
+      "b_claims": [
+        "how-to-use-1"
+      ],
+      "rationale": "Both give the step to re-copy the dist/claude/.claude/ shell into the project, as line 7 states.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "how-to-use-1"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-9",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "how-to-use-2"
+      ],
+      "b_claims": [
+        "how-to-use-2"
+      ],
+      "rationale": "Both give the alternative of appending [1m] to the three ANTHROPIC_DEFAULT variables in the user's own settings.json or settings.local.json when not re-copying. Same variables, same condition.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "how-to-use-2"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-10",
+      "classification": "A_ONLY",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "how-to-use-3"
+      ],
+      "b_claims": [],
+      "rationale": "A wrote a step to confirm Bedrock model access as a FACT. The CHANGELOG only says the 1M window requires that access and gives no such step, so the step is a consideration. It is kept as INFERENCE, not FACT.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "how-to-use-3"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-11",
+      "classification": "A_ONLY",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "compatibility-2"
+      ],
+      "b_claims": [],
+      "rationale": "A wrote an inference that longer context may raise model usage. The source does not discuss usage. It stays INFERENCE with a stated basis and is not raised to FACT.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "compatibility-2"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-12",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "security-considerations-1"
+      ],
+      "b_claims": [
+        "security-considerations-1"
+      ],
+      "rationale": "Both say the sources state no security considerations. The CHANGELOG lines and tag metadata of the bundle contain none.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "security-considerations-1"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-13",
+      "classification": "AGREEMENT",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "use-cases-1"
+      ],
+      "b_claims": [
+        "use-cases-1"
+      ],
+      "rationale": "Both say the sources describe no use cases. The entry only states the change, the upgrade and the access requirement.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "use-cases-1"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-14",
+      "classification": "A_ONLY",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [
+        "unknowns-1"
+      ],
+      "b_claims": [],
+      "rationale": "Only A noted that the minimum Claude Code version that strips the suffix is not stated. The bundle lines give no version, so the UNKNOWN stands.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "unknowns-1"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    },
+    {
+      "comparison_id": "cmp-15",
+      "classification": "B_ONLY",
+      "method": "SEMANTIC_COMPARISON",
+      "severity": "NONE",
+      "a_claims": [],
+      "b_claims": [
+        "unknowns-1"
+      ],
+      "rationale": "Only B noted that a change in Bedrock pricing or quota with the 1M window is not stated. The bundle lines say nothing on pricing or quota, so the UNKNOWN stands.",
+      "resolution": {
+        "status": "RESOLVED",
+        "basis": "OFFICIAL_SOURCE_REVERIFIED"
+      },
+      "final_claim_ids": [
+        "unknowns-2"
+      ],
+      "reverified_refs": [
+        "r1"
+      ]
+    }
+  ],
+  "new_facts": [],
+  "ja_en_consistency": {
+    "checked": true,
+    "issues": []
+  },
+  "semantic_checklist": [
+    {
+      "item_id": "SC1",
+      "answer": "YES",
+      "note": "The one important unit u2 and unit u3 are both cited. Nothing is MINOR."
+    },
+    {
+      "item_id": "SC2",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC3",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC4",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC5",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC6",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC7",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC8",
+      "answer": "YES",
+      "note": "No contradiction found."
+    },
+    {
+      "item_id": "SC9",
+      "answer": "NOT_APPLICABLE",
+      "note": "No new FACT."
+    },
+    {
+      "item_id": "SC10",
+      "answer": "YES",
+      "note": "No FACT rests on executed code or on an unverified AWS behavior."
+    },
+    {
+      "item_id": "SC11",
+      "answer": "YES"
+    },
+    {
+      "item_id": "SC12",
+      "answer": "YES"
+    }
+  ],
+  "final_output": {
+    "schema_version": "adp-agentic-analysis/v1",
+    "update_id": "aidlc-tag-v2.1.5",
+    "input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+    "status": "ANALYZED",
+    "run": {
+      "run_id": "dual-af079532a5f9-integration",
+      "role": "INTEGRATION"
+    },
+    "model": {
+      "name": "UNKNOWN",
+      "produced_by": "kiro-agent",
+      "ai_generated": true,
+      "prompt_version": "agentic-analysis-prompt/v3"
+    },
+    "summary": {
+      "en": "v2.1.5 adds the `[1m]` suffix to the Fable, Opus and Sonnet Bedrock model pins in the shipped Claude settings, so subagents selected by tier also get the 1M context window. Haiku is unchanged.",
+      "ja": "v2.1.5 は、同梱の Claude 用設定で Fable、Opus、Sonnet の Bedrock モデル指定に `[1m]` サフィックスを付け、ティア指定のサブエージェントでも 1M コンテキストが使われるようにします。Haiku は変更ありません。"
+    },
+    "evidence": [
+      {
+        "ref_id": "e4",
+        "quote": "Haiku 4.5 is a 200K model with no 1M variant"
+      }
+    ],
+    "references": [
+      {
+        "ref_id": "r1",
+        "source": "changelog",
+        "first_line": 7,
+        "last_line": 7,
+        "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+        "note": "Rationale, upgrade steps, Haiku exception and Bedrock access requirement"
+      },
+      {
+        "ref_id": "r2",
+        "source": "changelog",
+        "first_line": 9,
+        "last_line": 9,
+        "range_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+        "note": "New pin values in dist/claude/.claude/settings.json"
+      }
+    ],
+    "quick_summary": [
+      {
+        "kind": "FACT",
+        "action_needed": "RECOMMENDED",
+        "claim_ids": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3"
+        ],
+        "text": {
+          "en": "The Fable, Opus and Sonnet pins in `dist/claude/.claude/settings.json` now carry `[1m]`, so subagents selected by tier get 1M instead of 200K. Haiku stays as before.",
+          "ja": "`dist/claude/.claude/settings.json` の Fable、Opus、Sonnet のモデル指定が `[1m]` 付きになり、ティア指定のサブエージェントは 200K ではなく 1M で動きます。Haiku は従来どおりです。"
+        }
+      },
+      {
+        "kind": "FACT",
+        "action_needed": "RECOMMENDED",
+        "claim_ids": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "text": {
+          "en": "Existing projects re-copy the `dist/claude/.claude/` shell, or append `[1m]` to the three `ANTHROPIC_DEFAULT_*_MODEL` variables in their own settings.",
+          "ja": "既存プロジェクトでは、`dist/claude/.claude/` シェルを再コピーするか、自前の設定にある 3 つの `ANTHROPIC_DEFAULT_*_MODEL` 変数に `[1m]` を追記します。"
+        }
+      },
+      {
+        "kind": "FACT",
+        "action_needed": "REQUIRED",
+        "claim_ids": [
+          "constraints-1"
+        ],
+        "text": {
+          "en": "The 1M window requires Bedrock model access for those models.",
+          "ja": "1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+        }
+      }
+    ],
+    "fields": {
+      "specific_changes": [
+        {
+          "kind": "FACT",
+          "scope": "CHANGED_IN_VERSION",
+          "evidence_refs": [
+            "r2"
+          ],
+          "text": {
+            "en": "In `dist/claude/.claude/settings.json`, `ANTHROPIC_DEFAULT_FABLE_MODEL` is now `global.anthropic.claude-fable-5[1m]`, `ANTHROPIC_DEFAULT_OPUS_MODEL` is `global.anthropic.claude-opus-4-8[1m]` and `ANTHROPIC_DEFAULT_SONNET_MODEL` is `global.anthropic.claude-sonnet-4-6[1m]`. They were bare model IDs before.",
+            "ja": "`dist/claude/.claude/settings.json` で、`ANTHROPIC_DEFAULT_FABLE_MODEL` は `global.anthropic.claude-fable-5[1m]`、`ANTHROPIC_DEFAULT_OPUS_MODEL` は `global.anthropic.claude-opus-4-8[1m]`、`ANTHROPIC_DEFAULT_SONNET_MODEL` は `global.anthropic.claude-sonnet-4-6[1m]` になりました。以前はサフィックスのないモデル ID でした。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "scope": "CHANGED_IN_VERSION",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "The 1M context window now extends from the orchestrator to subagents selected by tier. Before, the `ANTHROPIC_DEFAULT_*_MODEL` Bedrock pins held bare model IDs, so a subagent chosen through the agent roster's `opus` or `sonnet` overrides, or through any `sonnet` or `fable` use that does not go through the `opus[1m]` alias, ran at 200K.",
+            "ja": "1M コンテキストが、オーケストレーターだけでなくティア指定のサブエージェントにも広がりました。以前は `ANTHROPIC_DEFAULT_*_MODEL` の Bedrock 指定がサフィックスのないモデル ID だったため、エージェント一覧の `opus` または `sonnet` の上書き、あるいは `opus[1m]` エイリアスを経由しない `sonnet` や `fable` の利用で選ばれたサブエージェントは 200K で動いていました。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "scope": "CHANGED_IN_VERSION",
+          "evidence_refs": [
+            "e4",
+            "r2"
+          ],
+          "text": {
+            "en": "Haiku stays without `[1m]`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL` is unchanged. Haiku 4.5 is a 200K model with no 1M variant.",
+            "ja": "Haiku は `[1m]` なしのままで、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は変更されません。Haiku 4.5 は 1M のバリアントがない 200K モデルだからです。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "scope": "CHANGED_IN_VERSION",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "Claude Code strips the `[1m]` suffix before the model ID reaches Bedrock. The suffix is idempotent with the existing `opus[1m]` orchestrator pin.",
+            "ja": "Claude Code は、モデル ID が Bedrock に渡る前に `[1m]` サフィックスを取り除きます。このサフィックスは、既存の `opus[1m]` オーケストレーター指定と重複しても問題ありません(冪等)。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "scope": "EXISTING_CONTEXT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "As existing behavior, the shipped `.claude/settings.json` already ran the orchestrator at `opus[1m]`. What is new in this version is the subagent side.",
+            "ja": "既存の動作として、同梱の `.claude/settings.json` はオーケストレーターをすでに `opus[1m]` で動かしていました。今回の版で新しくなったのはサブエージェント側です。"
+          }
+        }
+      ],
+      "aws_developer_impact": [
+        {
+          "kind": "FACT",
+          "classification": "DIRECT_IMPACT",
+          "perspectives": [
+            "DEVELOPER_EXPERIENCE"
+          ],
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "When Claude Code is used through Bedrock, every use of the Fable, Opus and Sonnet aliases, including tier-selected subagents, gets the 1M window. The 1M window requires Bedrock model access for those models.",
+            "ja": "Bedrock 経由で Claude Code を使う場合、ティア指定のサブエージェントを含め、Fable、Opus、Sonnet のエイリアスを使うすべての箇所が 1M コンテキストになります。1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+          }
+        }
+      ],
+      "use_cases": [
+        {
+          "kind": "UNKNOWN",
+          "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+          "checked_sources": [
+            "changelog",
+            "release-metadata"
+          ],
+          "text": {
+            "en": "The sources checked describe no specific use cases.",
+            "ja": "確認したソースには、具体的なユースケースの記述がありません。"
+          }
+        }
+      ],
+      "how_to_use": [
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "Step 1: in an existing project, re-copy the `dist/claude/.claude/` shell into the project.",
+            "ja": "手順 1: 既存プロジェクトでは、`dist/claude/.claude/` シェルをプロジェクトへ再コピーします。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "Step 2: if you do not re-copy, append `[1m]` to `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and `ANTHROPIC_DEFAULT_FABLE_MODEL` in your own `settings.json` or `settings.local.json`.",
+            "ja": "手順 2: 再コピーしない場合は、自分の `settings.json` または `settings.local.json` で、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値に `[1m]` を追記します。"
+          }
+        },
+        {
+          "kind": "INFERENCE",
+          "evidence_refs": [
+            "r1"
+          ],
+          "basis": "The CHANGELOG states that the 1M window requires Bedrock model access for those models. It gives no checking step, so confirming access is a consideration drawn from that requirement.",
+          "text": {
+            "en": "Step 3 (consideration): confirm that Bedrock model access is enabled for the Fable, Opus and Sonnet models, because the 1M window requires it.",
+            "ja": "手順 3(考察): 1M コンテキストにはモデルアクセスが必要なため、Fable、Opus、Sonnet のモデルについて Bedrock のモデルアクセスが有効であることを確認します。"
+          }
+        }
+      ],
+      "applicability": [
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "This applies to users of the shipped Claude `.claude/` settings whose subagents are selected by tier: the agent roster's `opus` or `sonnet` overrides, or `sonnet` or `fable` use that does not go through the `opus[1m]` alias. The orchestrator already ran at `opus[1m]`.",
+            "ja": "対象は、同梱の Claude 用 `.claude/` 設定を使い、サブエージェントがティアで選ばれる利用者です。具体的には、エージェント一覧の `opus` または `sonnet` の上書き、あるいは `opus[1m]` エイリアスを経由しない `sonnet` や `fable` の利用です。オーケストレーターは以前から `opus[1m]` でした。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "The 1M context window requires Bedrock model access for those models.",
+            "ja": "1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+          }
+        },
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1",
+            "e4"
+          ],
+          "text": {
+            "en": "Exception: Haiku stays without `[1m]` because Haiku 4.5 is a 200K model with no 1M variant.",
+            "ja": "例外: Haiku 4.5 は 1M のバリアントがない 200K モデルなので、Haiku は `[1m]` なしのままです。"
+          }
+        }
+      ],
+      "compatibility": [
+        {
+          "kind": "FACT",
+          "evidence_refs": [
+            "r1"
+          ],
+          "text": {
+            "en": "Claude Code removes the suffix before the call to Bedrock, so the model ID sent to Bedrock does not change. The suffix is also idempotent with the existing `opus[1m]` orchestrator pin, so the two do not conflict.",
+            "ja": "Claude Code は Bedrock への呼び出し前にサフィックスを取り除くため、Bedrock に送られるモデル ID は変わりません。サフィックスは既存の `opus[1m]` オーケストレーター指定とも冪等なので、競合しません。"
+          }
+        },
+        {
+          "kind": "INFERENCE",
+          "evidence_refs": [
+            "r1"
+          ],
+          "basis": "Reasoning from the stated change of window size. The CHANGELOG does not discuss usage or cost.",
+          "text": {
+            "en": "Because subagent context grows from 200K to 1M, long tasks may use more model capacity.",
+            "ja": "サブエージェントのコンテキストが 200K から 1M に広がるため、長い作業ではモデルの利用量が増える可能性があります。"
+          }
+        }
+      ],
+      "security_considerations": [
+        {
+          "kind": "UNKNOWN",
+          "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+          "checked_sources": [
+            "changelog",
+            "release-metadata"
+          ],
+          "text": {
+            "en": "The sources checked state no security considerations.",
+            "ja": "確認したソースには、セキュリティ上の考慮事項の記載がありません。"
+          }
+        }
+      ],
+      "unknowns": [
+        {
+          "kind": "UNKNOWN",
+          "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+          "checked_sources": [
+            "changelog"
+          ],
+          "text": {
+            "en": "The minimum Claude Code version that strips the suffix cannot be determined from this CHANGELOG entry.",
+            "ja": "サフィックスを取り除く Claude Code の最小バージョンは、CHANGELOG のこの項目からは判断できません。"
+          }
+        },
+        {
+          "kind": "UNKNOWN",
+          "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+          "checked_sources": [
+            "changelog",
+            "release-metadata"
+          ],
+          "text": {
+            "en": "Any change in Bedrock pricing or quota that comes with the 1M window for Fable, Opus and Sonnet cannot be determined from the sources checked.",
+            "ja": "Fable、Opus、Sonnet の 1M コンテキストに伴う Bedrock の料金やクォータの変化は、確認したソースからは分かりません。"
+          }
+        }
+      ]
+    },
+    "sources": [
+      "aidlc-git-files",
+      "aidlc-tags"
+    ],
+    "change_coverage": [],
+    "coverage": {
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ]
+    }
+  }
+}

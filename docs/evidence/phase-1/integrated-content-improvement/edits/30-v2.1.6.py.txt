@@ -1,0 +1,45 @@
+# Edits for v2.1.6 (INT-058, INT-059, INT-060, INT-062). Official source: CHANGELOG.md at d341522e1491db4884e9127004c3882365229218 (L7 to L13).
+# Glossary (JA): "synthetic CI" is a CI that drives approve/answer against bare fixtures with no human turn. It was rendered 同期的な CI (synchronous CI),
+# which is wrong. It is written 模擬 CI and defined once as a test CI with minimal fixtures; "bare fixtures" is 最小限の fixture.
+
+
+def v2_1_6(x):
+    x.claim("specific-changes-5",
+            ja=("新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限の fixture に対して遷移を実行する模擬 CI(テスト用の CI)向けである。"
+                "approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。"),
+            ids=("INT-058", "INT-062"), why="JA mistranslation 同期的な CI -> 模擬 CI; bare fixtures -> 最小限の fixture; name the preToolUse block instead of 'floor'")
+    x.claim("how-to-use-3",
+            ja=("手順 3: 人間の操作がなく最小限の fixture に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。"),
+            ids=("INT-058",), why="JA mistranslation 同期的な CI -> 模擬 CI")
+    x.qs(4,
+         ja=("人間の操作がない模擬 CI(テスト用の CI)では AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 が必要で、これはゲートと Kiro の preToolUse によるブロックの両方を無効にする。"),
+         ids=("INT-058", "INT-062"), why="JA mistranslation and wording")
+    x.qs(4, en=("Synthetic CI with no human turn needs AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1, which disables the gate and the Kiro preToolUse blocking together. It is documented only for runs against bare fixtures."),
+         ids=("INT-058",), why="keep the CHANGELOG scope of the bypass visible in the action item")
+    x.ja_glossary("同期的な CI", "模擬 CI", ids=("INT-058",), why="JA mistranslation of synthetic CI in the remaining places (summary, aws claim)")
+    x.claim("security-considerations-1",
+            en=("The gate now additionally requires a HUMAN_TURN record in the ledger; the `--user-input` text supplied by the conductor alone is no longer enough."),
+            ja=("ゲートは、コンダクターが渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"),
+            ids=("INT-059",), why="'now rests on HUMAN_TURN and not on --user-input' over-stated the CHANGELOG: the gate still records --user-input but also requires HUMAN_TURN")
+    x.claim("aws-developer-impact-1",
+            en=("The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt "
+                "(except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. "
+                "CI that drives approve or answer with no human turn is refused. The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures and disables the gate and the Kiro blocking together, so it is not a general workaround."),
+            ja=("変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました"
+                "(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。"
+                "人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限の fixture に対する模擬 CI 実行向けとしてだけ記載されており、"
+                "ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。"),
+            ids=("INT-060",), why="state that the CHANGELOG has no AWS-specific content and give the conditions; do not suggest the bypass as a general workaround")
+    x.claim_path("aws-developer-impact-1", ("contextual", "reasoning"),
+                 {"en": "The CHANGELOG states the refusal condition, the Kiro blocking hook and the CI bypass. We infer the same conditions apply when AI-DLC is used for AWS projects; the bypass is not offered as a workaround.",
+                  "ja": "CHANGELOG は拒否条件、Kiro のブロック、CI 向けの回避を述べている。AWS プロジェクトで AI-DLC を使う場合にも同じ条件が当てはまると推論する。回避用環境変数は対処法として勧めていない。"},
+                 ids=("INT-060",), why="keep the bypass out of the recommendations")
+    x.qs(6,
+         en=("The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints now need a real human prompt (except under autonomous Construction), "
+             "and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open. The AWS link is an inference."),
+         ja=("変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、承認チェックポイントには実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。"
+             "Kiro CLI と Kiro IDE では、ゲートが開いている間ツール呼び出しもブロックされます。AWS との関連は推論である。"),
+         ids=("INT-060",), why="Quick Summary item 6 follows the corrected AWS claim")
+
+
+EDITS = {"v2.1.6": v2_1_6}

@@ -1,0 +1,39 @@
+"""Reviewer's deterministic ja/en cross-check: code spans and numbers per claim, QS, title, summary. Run from repo root."""
+import json, re
+W = "/projects/sandbox/review-work"
+I = json.load(open(f"{W}/integrity.json"))
+CODE = re.compile(r"`([^`]+)`")
+NUM = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)*)(?![\w])")
+
+def toks(s):
+    code = set(CODE.findall(s or ""))
+    rest = CODE.sub(" ", s or "")
+    nums = set(n.replace(",", "") for n in NUM.findall(rest))
+    return code, nums
+
+out = {}
+for r in I:
+    if r["route"] == "METADATA_ONLY":
+        continue
+    rec = json.load(open(r["record_path"]))
+    a = rec["source_metadata"]["analysis"]
+    items = [(c["claim_id"], c["text"]) for c in rec["claims"]]
+    items += [(f"QS{i}", q["text"]) for i, q in enumerate(a["quick_summary"], 1)]
+    items += [("title", rec["title"]), ("summary", rec["summary"])]
+    rows = []
+    for cid, t in items:
+        ce, ne = toks(t.get("en")); cj, nj = toks(t.get("ja"))
+        oc_en, oc_ja = sorted(ce - cj), sorted(cj - ce)
+        on_en, on_ja = sorted(ne - nj), sorted(nj - ne)
+        if oc_en or oc_ja or on_en or on_ja:
+            score = len(oc_en) + len(oc_ja) + 0.5 * (len(on_en) + len(on_ja))
+            union = len(ce | cj) or 1
+            rows.append({"id": cid, "code_only_en": oc_en, "code_only_ja": oc_ja, "num_only_en": on_en, "num_only_ja": on_ja,
+                         "code_jaccard": round(len(ce & cj) / union, 2), "score": score})
+    out[r["version"]] = rows
+json.dump(out, open(f"{W}/jaen-tokens.json", "w"), indent=1, ensure_ascii=False)
+strong = [(v, x) for v, rows in out.items() for x in rows if x["code_jaccard"] <= 0.34 and (len(x["code_only_en"]) + len(x["code_only_ja"])) >= 2]
+print("claims/items with any token difference:", sum(len(x) for x in out.values()))
+print("strong divergence (code jaccard <= 0.34 and >= 2 differing code spans):", len(strong))
+for v, x in strong:
+    print(v, x["id"], "en-only:", x["code_only_en"][:4], "ja-only:", x["code_only_ja"][:4])

@@ -1,0 +1,76 @@
+"""Lead calibration + aggregation into review-results.json and findings.json. Run from repo root. Idempotent."""
+import json, os
+W = "/projects/sandbox/review-work"
+OUT = "docs/evidence/phase-1/independent-content-review"
+I = {r["version"]: r for r in json.load(open(f"{W}/integrity.json"))}
+ORDER = list(I)
+
+CAL = {
+    "v2.1.4": {"publication": "NOT_RECOMMENDED",
+               "note": "Lead calibration: v2.1.4-F01 recommends AIDLC_SKIP_ARTIFACT_GUARD=1 (a safety-guard bypass) as a CI workaround for the removed --test-run; per L9 and L12 it does not restore auto-approval and only disables the artifact guard. Treated as a dangerous technical recommendation, so publication is NOT_RECOMMENDED until fixed, regardless of the score (rule in section WP9). Verified by the lead reviewer against L7, L9, L12."},
+    "v2.11.5": {"note": "Lead verification: v2.11.5-F01 confirmed against L52 and L100 (removing the day count leaves the purge that deletes every parked attempt for the slug). Behavior NOT_EXECUTED; judged from the CHANGELOG wording."},
+    "v2.12.0": {"note": "Lead verification: v2.12.0-F01 confirmed. compatibility-8 en restates L127 (duplicate of compatibility-10) while ja and the cited L125 describe the refs/aidlc/claims move; a deterministic code-span comparison of ja and en found this as the only strong divergence among all 1,147 claims. Publication NOT_RECOMMENDED because the en text does not match its evidence."},
+}
+allres, allfind = [], []
+for v in ORDER:
+    d = json.load(open(f"{W}/results/{v}.json"))
+    c = CAL.get(v)
+    if c:
+        if "publication" in c:
+            d["publication_reviewer"] = d["publication"]
+            d["publication"] = c["publication"]
+        d["lead_calibration"] = c["note"]
+        json.dump(d, open(f"{W}/results/{v}.json", "w"), indent=1, ensure_ascii=False)
+    meta = d.get("record_kind") == "METADATA_ONLY"
+    fc = {}
+    for x in d.get("fact_results") or []:
+        fc[x["verdict"]] = fc.get(x["verdict"], 0) + 1
+    iu = {}
+    for x in d.get("inference_unknown_results") or []:
+        iu[x["verdict"]] = iu.get(x["verdict"], 0) + 1
+    sev = {}
+    for f in d["findings"]:
+        sev[f["severity"]] = sev.get(f["severity"], 0) + 1
+        g = dict(f); g["version"] = v; g["pinned_commit"] = I[v]["record_commit"]
+        if not g.get("evidence_url"):
+            ls = g.get("evidence_lines") or []
+            g["evidence_url"] = [f"https://github.com/awslabs/aidlc-workflows/blob/{I[v]['record_commit']}/CHANGELOG.md#L{n}" for n in ls]
+        allfind.append(g)
+    allres.append({"version": v, "route": I[v]["route"], "display_class": I[v]["display_class"],
+                   "record_path": I[v]["record_path"], "record_hash": I[v]["record_hash_actual"], "review_digest": I[v]["review_digest_actual"],
+                   "pinned_commit": I[v]["record_commit"], "changelog_blob": I[v]["manifest_changelog_blob"],
+                   "review_status": d["review_status"], "rubric": "METADATA_ONLY" if meta else "ANALYZED",
+                   "scores": d["scores"], "total": d["total"], "rating": d["rating"], "publication": d["publication"],
+                   "claims": None if meta else d["claims_total"], "facts": None if meta else d["facts_total"],
+                   "inference": None if meta else d["inference_total"], "unknown": None if meta else d["unknown_total"],
+                   "fact_verdicts": fc, "inference_unknown_verdicts": iu, "findings_by_severity": sev,
+                   "mandatory_findings": sum(1 for f in d["findings"] if f.get("mandatory")),
+                   "title_suggestion": d.get("title_suggestion"), "lead_calibration": d.get("lead_calibration"),
+                   "artifact": f"versions/{v}.md"})
+an = [r for r in allres if r["rubric"] == "ANALYZED"]; mo = [r for r in allres if r["rubric"] == "METADATA_ONLY"]
+tot = lambda k: {kk: sum(r[k].get(kk, 0) for r in allres) for kk in sorted({x for r in allres for x in r[k]})}
+summary = {
+    "candidates": 34, "completed": sum(1 for r in allres if r["review_status"] == "COMPLETE"),
+    "not_fully_reviewed": sum(1 for r in allres if r["review_status"] != "COMPLETE"),
+    "analyzed_average": round(sum(r["total"] for r in an) / len(an), 2), "metadata_only_average": round(sum(r["total"] for r in mo) / len(mo), 2),
+    "facts_verified": sum(r["facts"] for r in an), "claims_verified": sum(r["claims"] for r in an),
+    "inference_unknown_verified": sum(r["inference"] + r["unknown"] for r in an),
+    "fact_verdicts": tot("fact_verdicts"), "inference_unknown_verdicts": tot("inference_unknown_verdicts"),
+    "findings_by_severity": tot("findings_by_severity"), "findings_total": len(allfind),
+    "mandatory_findings": sum(1 for f in allfind if f.get("mandatory")),
+    "publication": {k: sum(1 for r in allres if r["publication"] == k) for k in ("RECOMMENDED", "REVISION_REQUIRED", "NOT_RECOMMENDED")},
+    "rating": {k: sum(1 for r in allres if r["rating"] == k) for k in ("EXCELLENT", "PASS", "MINOR_REVISION_REQUIRED", "MAJOR_REVISION_REQUIRED", "FAIL")},
+    "rating_analyzed": {k: sum(1 for r in an if r["rating"] == k) for k in ("EXCELLENT", "PASS", "MINOR_REVISION_REQUIRED", "MAJOR_REVISION_REQUIRED", "FAIL")},
+    "publication_analyzed": {k: sum(1 for r in an if r["publication"] == k) for k in ("RECOMMENDED", "REVISION_REQUIRED", "NOT_RECOMMENDED")},
+    "publication_metadata_only": {k: sum(1 for r in mo if r["publication"] == k) for k in ("RECOMMENDED", "REVISION_REQUIRED", "NOT_RECOMMENDED")},
+    "categories": {}, "ja_en_findings": [],
+}
+for f in allfind:
+    summary["categories"][f.get("category", "OTHER")] = summary["categories"].get(f.get("category", "OTHER"), 0) + 1
+summary["ja_en_findings"] = [{"id": f["id"], "severity": f["severity"], "section": f.get("section"), "claim_id": f.get("claim_id")}
+                             for f in allfind if f.get("category") == "JA_EN_CONSISTENCY"]
+json.dump({"schema_version": "adp-independent-content-review-results/v1", "summary": summary, "candidates": allres},
+          open(f"{OUT}/review-results.json", "w"), indent=1, ensure_ascii=False)
+json.dump({"schema_version": "adp-independent-content-review-findings/v1", "count": len(allfind), "findings": allfind},
+          open(f"{OUT}/findings.json", "w"), indent=1, ensure_ascii=False)
+print(json.dumps(summary, indent=1, ensure_ascii=False))

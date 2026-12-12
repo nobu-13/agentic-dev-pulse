@@ -1,0 +1,760 @@
+{
+  "labels": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "8b4b28585bf239ccfe629ccef6846b3140d6a06ef8c36bfb78f034c244bff596",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "0f09ce5ebc906f50774afac240ba9dc8f9954afe185b2e0ebf7c3d4d8a697335",
+      "prompt_version": "agentic-analysis-prompt/v2",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2",
+          "aws-developer-impact-3"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2",
+          "compatibility-3",
+          "compatibility-4",
+          "compatibility-5",
+          "compatibility-6"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3",
+          "unknowns-4"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "analysis_state": "ANALYZED",
+    "data_origin": "REAL",
+    "local_dry_run": true,
+    "preview_not_published": true,
+    "unofficial": true
+  },
+  "record": {
+    "analysis_level": 3,
+    "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.4",
+    "claims": [
+      {
+        "claim_id": "specific-changes-1",
+        "evidence_refs": [
+          "e100"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config --harness kiro` now sets up or refreshes one Kiro harness for Kiro IDE and Kiro CLI on its v3 engine; Kiro CLI (V2) is now `--harness kiro-v2`.",
+          "ja": "`aidlc config --harness kiro` は、Kiro IDE と v3 エンジンの Kiro CLI を1つのハーネスとして設定・更新します。Kiro CLI (V2) は `--harness kiro-v2` になりました。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-2",
+        "evidence_refs": [
+          "e39",
+          "e108"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The `infra` plan now runs Code Generation and Build and Test (15 stages instead of 13). Code Generation writes Terraform or CDK under the code plan approval, Build and Test runs static checks without applying anything, and Environment Provisioning applies what you approved.",
+          "ja": "`infra` プランは Code Generation と Build and Test を実行するようになりました(13 段階から 15 段階)。Code Generation はコード計画の承認の下で Terraform または CDK を書き、Build and Test は何も適用せず静的チェックだけを行い、Environment Provisioning は承認した内容を適用します。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-3",
+        "evidence_refs": [
+          "e67"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "A system package install nobody asked for now waits for your go-ahead on finished and archived work too.",
+          "ja": "誰も依頼していないシステムパッケージのインストールは、完了済みやアーカイブ済みの作業でも、承認を待つようになりました。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-4",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Plugins listed in the notes take this release's fixes once they are built again with `aidlc plugin build <harness>` and installed again.",
+          "ja": "リリースノートに挙げられたプラグインは、`aidlc plugin build <harness>` で再ビルドして再インストールすると、このリリースの修正を取り込みます。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the infra plan now writes Terraform or CDK under a code plan approval, checks it without applying in Build and Test, and applies what you approved in Environment Provisioning. AWS CDK and Terraform are commonly used on AWS, but the text does not say AWS, so the link is reasoning.",
+        "claim_id": "aws-developer-impact-1",
+        "classification": "CONTEXTUAL_IMPACT",
+        "contextual": {
+          "applicability_conditions": [
+            {
+              "en": "The team runs the `infra` plan.",
+              "ja": "チームが `infra` プランを実行している。"
+            },
+            {
+              "en": "Automation that depends on the number of stages is updated from 13 to 15.",
+              "ja": "段階数に依存する自動化があれば、13 から 15 に更新する。"
+            }
+          ],
+          "assumed_aws_context": {
+            "en": "The infrastructure is defined with the AWS CDK (or Terraform with an AWS provider) for an AWS account.",
+            "ja": "インフラは AWS アカウント向けに AWS CDK(または AWS プロバイダを使う Terraform)で定義されている。"
+          },
+          "reasoning": {
+            "en": "The infra plan used to reach the Deployment Pipeline gate with no infrastructure code written; now Code Generation writes it under approval, Build and Test applies nothing, and Environment Provisioning applies what you approved. Teams that count stages (13) in automation need to expect 15.",
+            "ja": "以前の `infra` プランはIaCが書かれないままデプロイパイプラインのゲートへ進みましたが、今は Code Generation が承認の下で書き、Build and Test は何も適用せず、Environment Provisioning が承認した内容を適用します。段階数(13)を前提にした自動化は 15 に合わせる必要があります。"
+          },
+          "unverified_items": [
+            {
+              "en": "No CDK or Terraform code was generated, deployed or run in an AWS account.",
+              "ja": "CDK や Terraform のコードの生成、デプロイ、AWS アカウントでの実行はしていない。"
+            },
+            {
+              "en": "Whether the generated code is correct or safe for AWS is unknown.",
+              "ja": "生成されるコードが AWS に対して正しく安全かどうかは不明である。"
+            },
+            {
+              "en": "The text does not say whether an unattended (CI) run of the `infra` plan stops at the code plan approval. The CHANGELOG lists unattended runs on the `infra` plan among the scripts that are affected.",
+              "ja": "無人(CI)での `infra` プラン実行がコード計画の承認で止まるかどうかは、テキストに記載がない。CHANGELOG は、`infra` プランの無人実行を影響を受けるスクリプトとして挙げている。"
+            },
+            {
+              "en": "Whether Environment Provisioning applies to an AWS account is not stated.",
+              "ja": "Environment Provisioning が AWS アカウントに適用するかどうかは記載がない。"
+            }
+          ]
+        },
+        "evidence_refs": [
+          "e39",
+          "e108"
+        ],
+        "kind": "INFERENCE",
+        "perspectives": [
+          "IAC",
+          "CLOUDFORMATION_CDK",
+          "HUMAN_GATE"
+        ],
+        "text": {
+          "en": "A team that uses the `infra` plan to write CDK or Terraform for an AWS workload gets generated infrastructure code behind a code plan approval. Build and Test only runs static checks; the Environment Provisioning stage applies what the team approved.",
+          "ja": "`infra` プランで AWS ワークロード向けの CDK や Terraform を書くチームには、コード計画の承認の下で生成されたインフラコードが提供されます。Build and Test は静的チェックだけを行い、承認した内容は Environment Provisioning の段階が適用します。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG changes what `--harness kiro` means, and says that only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. Using Kiro for AWS work is an assumption.",
+        "claim_id": "aws-developer-impact-2",
+        "classification": "CONTEXTUAL_IMPACT",
+        "contextual": {
+          "applicability_conditions": [
+            {
+              "en": "A script passes `--harness kiro` to AI-DLC.",
+              "ja": "スクリプトが `--harness kiro` を AI-DLC に渡している。"
+            }
+          ],
+          "assumed_aws_context": {
+            "en": "The team uses Kiro for development of an AWS workload and sets up AI-DLC from a script.",
+            "ja": "チームが AWS ワークロードの開発に Kiro を使い、スクリプトから AI-DLC をセットアップしている。"
+          },
+          "reasoning": {
+            "en": "The text says `kiro` used to mean Kiro CLI (V2) and now means the shared harness. Scripts that pass `--harness kiro` for Kiro CLI (V2) change what they type.",
+            "ja": "テキストによると、`kiro` は以前 Kiro CLI (V2) を指していましたが、現在は共有ハーネスを指します。Kiro CLI (V2) のために `--harness kiro` を渡すスクリプトは、渡す値を変える必要があります。"
+          },
+          "unverified_items": [
+            {
+              "en": "No Kiro setup or script was run.",
+              "ja": "Kiro のセットアップやスクリプトは実行していない。"
+            },
+            {
+              "en": "The CHANGELOG also describes a switch of a Kiro CLI (V2) project with `--harness kiro --yes` and an exit 2 without a terminal; that is not quoted here.",
+              "ja": "CHANGELOG には、Kiro CLI (V2) プロジェクトを `--harness kiro --yes` で切り替える動作や、端末がない場合の終了コード 2 も記載されていますが、ここでは引用していません。"
+            }
+          ]
+        },
+        "evidence_refs": [
+          "e100",
+          "e5"
+        ],
+        "kind": "INFERENCE",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE",
+          "OPS_AUTOMATION"
+        ],
+        "text": {
+          "en": "A team that scripts AI-DLC setup for Kiro should check whether the script passes `--harness kiro` for Kiro CLI (V2): `kiro` now means Kiro IDE and Kiro CLI v3, and `kiro-v2` means Kiro CLI (V2).",
+          "ja": "Kiro 向けの AI-DLC セットアップをスクリプト化しているチームは、スクリプトが Kiro CLI (V2) のために `--harness kiro` を渡していないか確認する必要があります。`kiro` は今は Kiro IDE と Kiro CLI v3 を、`kiro-v2` は Kiro CLI (V2) を指します"
+        }
+      },
+      {
+        "claim_id": "aws-developer-impact-3",
+        "classification": "UNKNOWN",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The CHANGELOG names no AWS service, so a direct effect on a specific AWS service cannot be stated.",
+          "ja": "CHANGELOG は AWS のサービス名を挙げていないため、特定の AWS サービスへの直接の影響は述べられません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG describes the approval, the static-only checks and the apply step; the drafting-for-review use case is my reading.",
+        "claim_id": "use-cases-1",
+        "evidence_refs": [
+          "e39"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The `infra` plan can be used to have AI-DLC draft infrastructure code for review, with the code plan approval as the human checkpoint. Build and Test only runs static checks, and Environment Provisioning applies what you approved.",
+          "ja": "`infra` プランは、AI-DLC にインフラコードを下書きさせてレビューする用途に使えます。コード計画の承認が人間のチェックポイントになります。Build and Test は静的チェックだけを行い、承認した内容は Environment Provisioning が適用します。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-1",
+        "evidence_refs": [
+          "e100"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Pass `--harness kiro-v2` to set up Kiro CLI (V2); `--harness kiro` sets up Kiro IDE and Kiro CLI on its v3 engine.",
+          "ja": "Kiro CLI (V2) をセットアップするには `--harness kiro-v2` を渡します。`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を設定します。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-2",
+        "evidence_refs": [
+          "e107"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "In unattended runs, install system tools in the job before AI-DLC starts.",
+          "ja": "無人実行では、AI-DLC を開始する前にジョブ内でシステムツールをインストールしておきます。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-3",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Rebuild and reinstall affected plugins with `aidlc plugin build <harness>` to take this release's fixes.",
+          "ja": "対象のプラグインは `aidlc plugin build <harness>` で再ビルドして再インストールすると、このリリースの修正を取り込みます。"
+        }
+      },
+      {
+        "basis": "The release is marked breaking for scripts and these are the situations that the notes list as affected.",
+        "claim_id": "applicability-1",
+        "evidence_refs": [
+          "e4",
+          "e100",
+          "e102",
+          "e109",
+          "e101",
+          "e108"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Scripts that pass `--harness kiro` for Kiro CLI (V2), run `aidlc unit` commands without an agent, read `aidlc doctor --json`, allow AI-DLC's commands by name in a `copilot -p` job, or run unattended on the `infra` plan need review before they move to 2.11.4.",
+          "ja": "Kiro CLI (V2) のために `--harness kiro` を渡すスクリプト、エージェントなしで `aidlc unit` コマンドを実行するスクリプト、`aidlc doctor --json` を読むスクリプト、`copilot -p` のジョブで AI-DLC のコマンドを名前で許可しているもの、`infra` プランを無人で実行するものは、2.11.4 へ移行する前に確認が必要です。"
+        }
+      },
+      {
+        "claim_id": "constraints-1",
+        "evidence_refs": [
+          "e102"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "While a team project's file has Way of Working words but no `Integration branch` line (every team project from an earlier release), `aidlc unit share` pushes nothing and `aidlc unit claim`, `status`, `publish`, `pin`, `gate`, `land` and `release` exit 1.",
+          "ja": "チームプロジェクトのファイルに Way of Working の記述があるのに `Integration branch` 行がない間(以前のリリースのチームプロジェクトはすべて該当)は、`aidlc unit share` は何もプッシュせず、`aidlc unit claim`、`status`、`publish`、`pin`、`gate`、`land`、`release` は終了コード 1 で終わります。"
+        }
+      },
+      {
+        "claim_id": "compatibility-1",
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The release is marked as breaking for scripts.",
+          "ja": "このリリースはスクリプト向けの破壊的変更とされています。"
+        }
+      },
+      {
+        "claim_id": "compatibility-2",
+        "evidence_refs": [
+          "e103"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Every `aidlc unit` command prints its usage and exits 0 for `--help` or `-h`, and exits 2 for a word or option it does not take, where both were ignored before.",
+          "ja": "`aidlc unit` の各コマンドは、`--help` または `-h` で使い方を表示して終了コード 0 で終わり、受け付けない語やオプションには終了コード 2 を返します。以前はどちらも無視されていました。"
+        }
+      },
+      {
+        "claim_id": "compatibility-3",
+        "evidence_refs": [
+          "e109"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "When the workflow has warnings the plain report shows, `aidlc doctor --json` lists each in `data.checks` and `--quiet` counts them; the CHANGELOG says `ok` and the exit code are unchanged.",
+          "ja": "プレーンなレポートが示すワークフローの警告がある場合、`aidlc doctor --json` は各警告を `data.checks` に列挙し、`--quiet` はそれらを数えます。CHANGELOG は、`ok` と終了コードは変わらないとしています。"
+        }
+      },
+      {
+        "claim_id": "compatibility-4",
+        "evidence_refs": [
+          "e108"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The `infra` plan runs 15 stages instead of 13.",
+          "ja": "`infra` プランは13段階ではなく15段階を実行します。"
+        }
+      },
+      {
+        "claim_id": "compatibility-5",
+        "evidence_refs": [
+          "e100"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "`aidlc config --harness kiro` now targets Kiro IDE and Kiro CLI v3; Kiro CLI (V2) uses `--harness kiro-v2`.",
+          "ja": "`aidlc config --harness kiro` は Kiro IDE と Kiro CLI v3 を対象とし、Kiro CLI (V2) は `--harness kiro-v2` を使います。"
+        }
+      },
+      {
+        "claim_id": "compatibility-6",
+        "evidence_refs": [
+          "e101"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "On Copilot CLI, a `copilot -p` job that allows exactly `shell(bun)` or `shell(aidlc)` adds `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, or Copilot CLI refuses AI-DLC's commands. A `--deny-tool` of `shell(bun)` or `shell(aidlc)` no longer stops them; deny `shell(.aidlc/bin/aidlc-engine)` instead.",
+          "ja": "Copilot CLI で `shell(bun)` または `shell(aidlc)` だけを許可している `copilot -p` のジョブは、`--allow-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する必要があります。追加しないと、Copilot CLI は AI-DLC のコマンドを拒否します。`shell(bun)` や `shell(aidlc)` への `--deny-tool` はもう AI-DLC のコマンドを止めないため、代わりに `shell(.aidlc/bin/aidlc-engine)` を拒否してください。"
+        }
+      },
+      {
+        "claim_id": "security-considerations-1",
+        "evidence_refs": [
+          "e67",
+          "e107"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "A system package install nobody asked for waits for your go-ahead on finished and archived work as well, as on running work since 2.11.3. In unattended runs (`AIDLC_UNATTENDED=1`) it is held too.",
+          "ja": "誰も依頼していないシステムパッケージのインストールは、実行中の作業と同様に、完了済み・アーカイブ済みの作業でも承認待ちになります(2.11.3 以降、実行中の作業ではすでにそうでした)。無人実行(`AIDLC_UNATTENDED=1`)でも保留されます。"
+        }
+      },
+      {
+        "claim_id": "unknowns-1",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Effects on any specific AWS service or AWS-hosted pipeline are not described in the CHANGELOG.",
+          "ja": "特定の AWS サービスや AWS 上のパイプラインへの影響は、CHANGELOG に記載がありません。"
+        }
+      },
+      {
+        "claim_id": "unknowns-2",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Whether the generated Terraform or CDK code targets AWS is not stated in the CHANGELOG.",
+          "ja": "生成される Terraform や CDK のコードが AWS を対象とするかどうかは、CHANGELOG に記載がありません。"
+        }
+      },
+      {
+        "claim_id": "unknowns-3",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Other script-breaking items in the section (`aidlc system rollback` and `versions` flags, `aidlc engine intent add-repo` without `--url`, `aidlc engine knowledge onboard` with several paths, the Windows execution-policy installer step, the team Unit rule that no lead stays on 2.11.2 or earlier) are not analyzed here.",
+          "ja": "同じ節にある他のスクリプト互換性の項目(`aidlc system rollback` と `versions` のフラグ、`--url` なしの `aidlc engine intent add-repo`、複数パスの `aidlc engine knowledge onboard`、Windows 実行ポリシー向けインストーラーの手順、チーム Unit で 2.11.2 以前のリードが残れない規則)は、ここでは分析していません。"
+        }
+      },
+      {
+        "claim_id": "unknowns-4",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Whether the facts are read correctly has not been checked by a human.",
+          "ja": "ここに書いた事実が正しく読み取れているかは、人間による確認を受けていません。"
+        }
+      }
+    ],
+    "collection": {
+      "auxiliary_failures": [],
+      "disabled_sources": [
+        "aidlc-github-atom",
+        "aidlc-pages",
+        "aidlc-release-notes",
+        "aidlc-third-party"
+      ],
+      "failures": [],
+      "status": "COMPLETE"
+    },
+    "content_sha256": "d9f9242a6a25dadafbe3ecf22c65633e200152104c92e1ea12ec390c67f94f13",
+    "discussion": {
+      "discussion_id": null,
+      "key": "aidlc-release-v2.11.4",
+      "url": null
+    },
+    "evidence_references": [
+      {
+        "excerpt": "Compatibility: breaking for scripts",
+        "file_line": 106,
+        "locator": "CHANGELOG.md:section-line-2",
+        "quote_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b",
+        "ref_id": "e4",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "`aidlc config --harness kiro` now sets up or refreshes Kiro (Kiro IDE, and Kiro CLI on its v3 engine); pass `--harness kiro-v2` for Kiro CLI (V2)",
+        "file_line": 237,
+        "locator": "CHANGELOG.md:section-line-133",
+        "quote_sha256": "ed7c8a5aafbed96279d0c0cda6690147da32cfa59d6134f0463caa96dcef5915",
+        "ref_id": "e100",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "300f7d3b5be9a8ab779670cb841a5819b563c34e26ba914348cba535ac09a4e9",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "Code Generation writes the Terraform or CDK under your code plan approval, Build and Test runs its static checks without applying anything, and Environment Provisioning applies what you approved",
+        "file_line": 156,
+        "locator": "CHANGELOG.md:section-line-52",
+        "quote_sha256": "181bc7a3ad28a6cffdb52170de4e5d91522b2a86e313dde07bde624deedc33b5",
+        "ref_id": "e39",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "111dc5af53dfbe621146d274437b02438e5281983c815206670f88d9c0b9ff37",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "the `infra` plan runs 15 stages instead of 13, adding Code Generation",
+        "file_line": 245,
+        "locator": "CHANGELOG.md:section-line-141",
+        "quote_sha256": "becef3586c83d3071f8fe98a1aa6a89170b68e8396913a486d8ae97668cf4d1d",
+        "ref_id": "e108",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "2eefac4df07b0e97e3afd11e66485270e97455d9689430191071bbe4afcb238d",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "install those tools in the job before AI-DLC starts",
+        "file_line": 244,
+        "locator": "CHANGELOG.md:section-line-140",
+        "quote_sha256": "f698d35148f95573df8eaeac937a44766502b257c6c73afad467d1f482d0e04c",
+        "ref_id": "e107",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "8723df0079552bf952ca1c4109e6efc2bd994e901ba522b41795070d8fb6716d",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "no line (every team project from an earlier release, its `org.md` included), `aidlc unit share` pushes nothing and `aidlc unit claim`, `status`, `publish`, `pin`, `gate`, `land` and `release` exit 1",
+        "file_line": 239,
+        "locator": "CHANGELOG.md:section-line-135",
+        "quote_sha256": "0c439f4dcb4a760751fce11cb07bc8dfe18b6453caf3d2fc280e4e2c84568550",
+        "ref_id": "e102",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "3bbeae5289792b4bdb17eaac9c560d70149d4e71369eb470d7e23baf7f1ccb7d",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "every `aidlc unit` command prints its usage and exits 0 for `--help` or `-h`, and exits 2 with `{\"error\":\"unit <verb> does not take <word>\"",
+        "file_line": 240,
+        "locator": "CHANGELOG.md:section-line-136",
+        "quote_sha256": "4d18606e1d1ebda45aaeb524a3df70e4773af7b0c012817407119c842fb09a92",
+        "ref_id": "e103",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "9fabceb4c01a2e10ce4d23a209dc2b877d0d584a6cb984f134fd7b7be87f0601",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "when the workflow has warnings the plain report shows (such as hooks that have not run for a day), and lists each in `data.checks`; `--quiet` counts them; `ok` and the exit code are unchanged",
+        "file_line": 246,
+        "locator": "CHANGELOG.md:section-line-142",
+        "quote_sha256": "f3a3b14c9a4b167552d70f5b4729885400ca5d8be40870af0da7e98f38eefed1",
+        "ref_id": "e109",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "e070a89efce76fc203fd38a7c869fda007356c98f36941f807038eb35ee5bf77",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "once built again with `aidlc plugin build <harness>` and installed again",
+        "file_line": 120,
+        "locator": "CHANGELOG.md:section-line-16",
+        "quote_sha256": "94d05e943b7e7b2ac97d756b21d4df014eda3e21fd557f926b744a87bbf72af7",
+        "ref_id": "e11",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "e9be6aeec6a61015da3d9a768b67faf4cb80a67bf7d2ee966db5277a5e305bca",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "A system package install nobody asked for now waits for your go-ahead on finished and archived work too",
+        "file_line": 192,
+        "locator": "CHANGELOG.md:section-line-88",
+        "quote_sha256": "26ddcdb04feb155342121f14babb43b4b32546fe04d56affc061056f76f2d4eb",
+        "ref_id": "e67",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "70a75ef6892115fe6041264f9d536d24e7da6d5a510ac8eaeafa5b4c5d2f5b6f",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type",
+        "file_line": 108,
+        "locator": "CHANGELOG.md:section-line-4",
+        "quote_sha256": "3b3b424542949e76d783fc4bb35112cbb39ed29875313c0bee7c371a05d2ab47",
+        "ref_id": "e5",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "00538e7a873832de8c9f88149c567d28daa8d5c4c0c8ee232f7fccf4c8019660",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      },
+      {
+        "excerpt": "adds `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, or Copilot CLI refuses AI-DLC's commands; a `--deny-tool` of `shell(bun)` or `shell(aidlc)` no longer stops them",
+        "file_line": 238,
+        "locator": "CHANGELOG.md:section-line-134",
+        "quote_sha256": "0b5346711430c7ae73b52a04ae6e67d4885989751f36268d75fb05915b53d3cd",
+        "ref_id": "e101",
+        "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "source_id": "aidlc-git-files",
+        "source_line_sha256": "be381f3b9ceccfc36e6364682bea3c59af2c78a17d839dddbdda31adea2b1b16",
+        "update_id": "aidlc-release-v2.11.4",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      }
+    ],
+    "flagged_claims": [],
+    "model_claim": "UNKNOWN",
+    "package": "aidlc",
+    "pipeline_stage": "ANALYZED",
+    "primary_category": null,
+    "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+    "published_date": {
+      "precision": "day",
+      "source": "github.published_at",
+      "value": "2026-11-13"
+    },
+    "related_categories": [],
+    "release_status": "stable",
+    "retrieved_at": "2026-12-08T23:51:47Z",
+    "review_status": "REVIEW_REQUIRED",
+    "schema_version": "adp-update-record/v2",
+    "source_metadata": {
+      "analysis": {
+        "accuracy": "NOT_MEASURED",
+        "ai_generated": true,
+        "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+        "input_sha256": "8b4b28585bf239ccfe629ccef6846b3140d6a06ef8c36bfb78f034c244bff596",
+        "model": {
+          "name": "UNKNOWN",
+          "produced_by": "kiro-agent"
+        },
+        "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+        "origin": "AGENT_INFERENCE",
+        "output_sha256": "0f09ce5ebc906f50774afac240ba9dc8f9954afe185b2e0ebf7c3d4d8a697335",
+        "prompt_version": "agentic-analysis-prompt/v2",
+        "sections": {
+          "applicability": [
+            "applicability-1"
+          ],
+          "aws_developer_impact": [
+            "aws-developer-impact-1",
+            "aws-developer-impact-2",
+            "aws-developer-impact-3"
+          ],
+          "compatibility": [
+            "compatibility-1",
+            "compatibility-2",
+            "compatibility-3",
+            "compatibility-4",
+            "compatibility-5",
+            "compatibility-6"
+          ],
+          "constraints": [
+            "constraints-1"
+          ],
+          "how_to_use": [
+            "how-to-use-1",
+            "how-to-use-2",
+            "how-to-use-3"
+          ],
+          "security_considerations": [
+            "security-considerations-1"
+          ],
+          "specific_changes": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "specific-changes-3",
+            "specific-changes-4"
+          ],
+          "unknowns": [
+            "unknowns-1",
+            "unknowns-2",
+            "unknowns-3",
+            "unknowns-4"
+          ],
+          "use_cases": [
+            "use-cases-1"
+          ]
+        },
+        "status": "ANALYZED",
+        "validated": true
+      },
+      "changelog_coverage": {
+        "analyzed_range": {
+          "chars": 37717,
+          "first_line": 104,
+          "last_line": 246,
+          "lines": 107
+        },
+        "chunks": [
+          {
+            "chunk_id": "c1",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c2",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c3",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c4",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c5",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c6",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c7",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c8",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c9",
+            "status": "ANALYZED"
+          }
+        ],
+        "constraints": [
+          "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+          "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle.",
+          "The section was split at heading and bullet boundaries. Findings must be merged across chunks."
+        ],
+        "integration_performed": true,
+        "section_range": {
+          "chars": 37717,
+          "first_line": 104,
+          "last_line": 247,
+          "nonblank_lines": 107
+        },
+        "split": true,
+        "unanalyzed_ranges": []
+      },
+      "changelog_section_found": true,
+      "data_origin": "REAL",
+      "repository": "awslabs/aidlc-workflows",
+      "unofficial": true
+    },
+    "source_references": [
+      {
+        "content_sha256": "d9f9242a6a25dadafbe3ecf22c65633e200152104c92e1ea12ec390c67f94f13",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "154b5b857daa3e48060e87ffa017199d0932277d717a2e2275b3289f526d4661",
+        "retrieved_at": "2026-12-08T23:47:11Z",
+        "role": "REQUIRED",
+        "source_id": "aidlc-release-meta",
+        "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.4"
+      },
+      {
+        "content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "338615031dd2beee6b1f3baf714923ec576771fd6416d4de830cc00b43c2366d",
+        "retrieved_at": "2026-12-08T23:47:11Z",
+        "role": "AUXILIARY",
+        "source_id": "aidlc-git-files",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/main/CHANGELOG.md"
+      }
+    ],
+    "source_type": "github_release",
+    "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.4",
+    "summary": {
+      "en": "AI-DLC 2.11.4 is marked breaking for scripts. It makes Kiro one harness (`kiro-v2` for Kiro CLI V2), lets the `infra` plan write Terraform or CDK under a code plan approval, and changes several `aidlc unit` and `doctor --json` behaviors.",
+      "ja": "AI-DLC 2.11.4 はスクリプト向けの破壊的変更を含むとされています。Kiro を1つのハーネスにまとめ(Kiro CLI V2 は `kiro-v2`)、`infra` プランがコード計画の承認の下で Terraform や CDK を書くようになり、`aidlc unit` と `doctor --json` の挙動がいくつか変わります。"
+    },
+    "synthetic": false,
+    "title": {
+      "en": "AIDLC v2.11.4 (stable)",
+      "ja": "AIDLC v2.11.4(安定版)"
+    },
+    "update_id": "aidlc-release-v2.11.4",
+    "updated_date": null,
+    "version": "v2.11.4"
+  },
+  "schema_version": "adp-site-data/v1"
+}

@@ -1,0 +1,105 @@
+# Edits for v2.11.5 (P0-01 how-to-use-6 plus the other mandatory findings). Official source: CHANGELOG.md at 30d674ed196c7051222130ce344bf513c82eff2b.
+# L52 and L100 (worktree words), L99 (workspace-sync), L71/L72/L97 (config protection), L91 (Kiro), L101 (plugin sync), L102 (doctor), L41 (in-flight work).
+# No command described here was run.
+
+
+def v2_11_5(x):
+    # P0-01 (INT-185): the old action told people to REMOVE the unread word, which turns `purge --slug payments 30` into `purge --slug payments`,
+    # the call that deleted every parked attempt for the slug. The official text names no flag for the word, so none is invented here.
+    x.claim("how-to-use-6",
+            en=("`aidlc engine worktree purge`, `restore`, `list` and `info` now exit 1 and print the valid flags for a word that is not a flag's value "
+                "(`worktree <verb> does not take \"<word>\". Valid flags: ...`), where they used to pass the word over and run. "
+                "Do not make a failing call pass by deleting the word: a `purge` without the filter you meant deleted every parked attempt for that slug, "
+                "the only copies kept. Give the value with its own flag name as the printed message lists it, and check the call before you run it."),
+            ja=("`aidlc engine worktree purge`、`restore`、`list`、`info` は、フラグの値ではない語に対して、終了コード 1 と有効なフラグの一覧"
+                "(`worktree <verb> does not take \"<word>\". Valid flags: ...`)を返すようになりました。以前はその語が読み飛ばされてコマンドが実行されました。"
+                "失敗する呼び出しを、語を削除して通そうとしないでください。意図した絞り込みのない `purge` は、その slug の保存された試行を、"
+                "唯一のコピーごと全て削除していました。値には、表示されたメッセージが示すフラグ名を付けて渡し、実行する前に呼び出しの内容を確認してください。"),
+            ids=("INT-185",), why="remove the dangerous 'remove the word' recommendation; state the refusal, the valid-flags message and the deletion risk (L52, L100); no flag name is guessed")
+    x.summary(
+        en=("AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, "
+            "and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc doctor` change. "
+            "A rejected `aidlc engine worktree purge` call must not be fixed by dropping the unread word, because a purge without its filter deleted every parked attempt for the slug. "
+            "It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. "
+            "Each statement restates the CHANGELOG; this analysis did not run any of the described commands."),
+        ja=("AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は新しい AI-DLC のプロジェクトを引き下げず終了コード 5 で止まり、"
+            "`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、plugin sync、`aidlc doctor` の終了コードや status が変わります。"
+            "拒否された `aidlc engine worktree purge` の呼び出しは、解釈されない語を削除して通してはいけません。絞り込みのない purge は、その slug の保存された試行を全て削除していたためです。"
+            "あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。"
+            "各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。"),
+        ids=("INT-185",), why="Summary must carry the same caution as how-to-use-6")
+    x.qs(1,
+         en=("This release is breaking for scripts: `aidlc config` (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), "
+             "plugin sync (exit 0) and the `aidlc doctor` `status` change. Do not fix a rejected `aidlc engine worktree purge` call by deleting the word: a purge without its filter deleted every parked attempt for the slug."),
+         ja=("スクリプトにとって破壊的なリリースです。`aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、"
+             "plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。拒否された `aidlc engine worktree purge` の呼び出しは、語を削除して通さないでください。絞り込みのない purge は、その slug の保存された試行を全て削除していました。"),
+         claim_ids=["applicability-1", "compatibility-1", "compatibility-2", "compatibility-3", "compatibility-4", "compatibility-5", "compatibility-6", "how-to-use-6"],
+         ids=("INT-185",), why="Quick Summary (recommended action) carries the same caution as how-to-use-6")
+
+    # INT-186 how-to-use-5: workspace-sync has no dry-run or status mode.
+    x.claim("how-to-use-5",
+            en=("`aidlc system workspace-sync` has no dry-run or status mode: a flag or word it does not take (such as `--dry-run` or `status`) now exits 1 with nothing changed. "
+                "Removing that word makes the call run a real sync, so a script that meant to change nothing should drop the call instead. Use `--help` to read its usage."),
+            ja=("`aidlc system workspace-sync` には dry-run や status のモードがありません。対応しないフラグや語(`--dry-run`、`status` など)は、何も変更せず終了コード 1 になります。"
+                "その語を外すと呼び出しは実際の同期を行うため、何も変更したくないスクリプトは、語を外すのではなく呼び出し自体をやめてください。使い方を見るだけなら `--help` を使えます。"),
+            ids=("INT-186",), why="state that removing the word performs a real sync (L99)")
+
+    # INT-187 applicability-3: two statements, L71 and L72, keep the L97 exceptions.
+    x.claim("applicability-3",
+            en=("Two cases apply when the project was set up with a newer AI-DLC than this computer has. (1) `aidlc config` changes nothing and prints one line naming both ways on: update the computer to the project's release, or pin the project. "
+                "At a terminal on a native install it asks once whether to update this computer and then carries on with the same command. "
+                "(2) For work whose record a newer AI-DLC wrote, a native install is asked once whether to update, while a copied install, a pinned project, a package manager install and an unattended run get one line with their own step. "
+                "`--pin`, `--unpin`, `--from`, a pinned project, the copy channel and the sections that write only records (`models`, `flags`, `runtime`, `providers`, `trust`) are unchanged."),
+            ja=("プロジェクトがこのコンピューターより新しい AI-DLC で設定されている場合、次の 2 つが当てはまります。(1) `aidlc config` は何も変更せず、2 つの進め方(コンピューターをプロジェクトのリリースに更新する、またはプロジェクトを pin する)を示す 1 行を表示します。"
+                "ネイティブインストールの端末では、このコンピューターを更新するかを一度だけ尋ね、同じコマンドで続行します。"
+                "(2) 新しい AI-DLC が記録を書いた作業では、ネイティブインストールは更新するかを一度だけ尋ね、コピーインストール、pin 済みプロジェクト、パッケージマネージャー経由のインストール、無人実行はそれぞれの手順を示す 1 行を表示します。"
+                "`--pin`、`--unpin`、`--from`、pin 済みプロジェクト、コピーチャネル、記録だけを書くセクション(`models`、`flags`、`runtime`、`providers`、`trust`)は変わりません。"),
+            evidence_refs=["r51", "r52"],
+            ids=("INT-187",), why="split the config behavior (L71) from the work-record behavior (L72) and keep the L97 exceptions")
+
+    # INT-188 QS6: Enter at the harness question, conditions and rebuild.
+    x.qs(6,
+         en=("At a terminal where Kiro CLI 2.24.1 or later is found, pressing Enter at the harness question of `aidlc config` now picks Kiro; `--yes`, `--harness` and projects already set up are unchanged, "
+             "and `aidlc config --harness kiro-v2` selects Kiro CLI (V2). Plugins that bring their own Kiro agents must be rebuilt and installed again to get the shorter start."),
+         ja=("Kiro CLI 2.24.1 以降が見つかる端末では、`aidlc config` のハーネス質問での Enter が Kiro を選ぶようになりました。`--yes`、`--harness`、設定済みプロジェクトは変わらず、"
+             "Kiro CLI (V2) には `aidlc config --harness kiro-v2` を使います。独自の Kiro エージェントを持つプラグインは、短い起動を得るために再ビルドと再インストールが必要です。"),
+         ids=("INT-188",), why="restore the terminal and version condition and the unchanged cases (L91)")
+
+    # INT-189 / INT-190 AWS linkage: the CHANGELOG names no AWS service; Kiro-is-an-AWS-product was JA-only and external to the evidence.
+    x.claim("aws-developer-impact-1",
+            ja=("Kiro を使う開発者に関係する変更が複数あります(Kiro CLI 2.24.1 以降での既定のハーネス選択、モデル一覧にないエージェントモデルの警告、ヘルパーの起動サイズ縮小、ACP クライアント経由のチャットでの保存の扱い)。"
+                "AWS 上で開発するチームが AI-DLC を Kiro とともに使う場合にだけ、AWS 開発に影響します。"),
+            ids=("INT-190",), why="remove the JA-only clause 'Kiro is an AWS product'; EN and JA now state the same conditional (the CHANGELOG names no AWS service)")
+    x.qs(7,
+         en=("Any CI that reads `aidlc doctor` status should accept `\"warning\"` or decide on `ok` or the exit code, which are unchanged; on Kiro, an agent model missing from the Kiro CLI model list adds a warning. "
+             "The CHANGELOG names no AWS service."),
+         ja=("`aidlc doctor` の status を読む CI は、`\"warning\"` を許容するか、変わっていない `ok` または終了コードで判断してください。Kiro では、Kiro CLI のモデル一覧にないエージェントモデルが警告を 1 つ増やします。"
+             "CHANGELOG は AWS サービスに言及していません。"),
+         ids=("INT-189",), why="drop the AWS framing; state the CI condition for any team (L102)")
+
+    # INT-191 compatibility-7: name the scope.
+    x.claim("compatibility-7",
+            en=("Work already under way is not asked about the Refined Mockups and Units Generation changes: a Refined Mockups or Units Generation that already finished stands as it is, "
+                "the work record notes once that AI-DLC now does the stage differently, and `/aidlc --stage refined-mockups` runs a Refined Mockups that was skipped."),
+            ja=("進行中の作業では、Refined Mockups と Units Generation の変更について確認は求められません。すでに完了した Refined Mockups や Units Generation はそのまま有効で、"
+                "作業記録に AI-DLC がこのステージを別の方法で行うと一度だけ注記され、スキップ済みの Refined Mockups は `/aidlc --stage refined-mockups` で実行できます。"),
+            ids=("INT-191",), why="name the scope of the in-flight statement in both languages (L41)")
+
+    # INT-192 specific-changes-3: previously could be dropped, fixed.
+    x.claim("specific-changes-3",
+            en=("A setting typed among your words (`/aidlc express: add a --review advisory option`) now applies however the agent passes the request on. "
+                "Previously, on GitHub Copilot, Cursor, Kiro and opencode, the review setting could be dropped; that is fixed, and a `--skip` or `--project-type` typed this way now also reaches new work."),
+            ja=("言葉の途中に入力した設定(`/aidlc express: add a --review advisory option`)は、エージェントが依頼をどう渡しても適用されます。"
+                "以前は GitHub Copilot、Cursor、Kiro、opencode でレビュー設定が落ちることがありましたが、修正されました。この方法で入力した `--skip` と `--project-type` も新しい作業に届くようになりました。"),
+            ids=("INT-192",), why="JA said the problem exists now; EN and JA now say it could be dropped before and is fixed (L17)")
+
+    # INT-193 how-to-use-7: condition and command name.
+    x.claim("how-to-use-7",
+            en=("In a Claude Code or Codex CLI project with no plugin installed and nothing composed, update checks of `aidlc engine plugin sync` to expect exit 0 and `no installed plugins; nothing to sync`, "
+                "not exit 1 with `host inventory unavailable; ...`."),
+            ja=("Claude Code または Codex CLI のプロジェクトで、プラグインが入っておらず何も合成されていない場合の `aidlc engine plugin sync` について、`no installed plugins; nothing to sync` と終了コード 0 を想定するように確認処理を直します。"
+                "以前の終了コード 1 と `host inventory unavailable; ...` を前提にした確認は直す必要があります。"),
+            ids=("INT-193",), why="add the harness and no-plugin condition and the command name (L101)")
+
+
+EDITS = {"v2.11.5": v2_11_5}

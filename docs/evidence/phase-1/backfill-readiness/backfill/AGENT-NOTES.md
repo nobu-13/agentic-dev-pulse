@@ -1,0 +1,22 @@
+# Agent self-reported deviations (REPORTED by the agents, not platform-verified)
+- v2.12.0 (WP4): A read a platform spill file of its own output; B ran stray `mkdir -p /tmp/x`; Integration wrote and deleted a scratch file in /tmp; Integration rev1 wrote empty /tmp/x.py.
+- v2.11.5: A attempted a scratch write /tmp/x.txt; B ran stray `mkdir -p /tmp/x`, read own spill file.
+- v2.11.4: B mkdir/rmdir /tmp/_x, read own spill files, inspect.signature on adp.pinning.range_sha256.
+- v2.11.3: none beyond spill file read by Integration; A/B revisions used file-wide replacement of scheme strings; B revision did not re-read INSTRUCTIONS/bundle.
+- v2.11.2: A malformed heredoc may have created empty /tmp/x, mkdir -p on /dev/shm; Integration read own spill files.
+- v2.11.1: Integration ran `ls /tmp` (showed a file named access_token, NOT opened), `ls /projects/.kiro`, `ls -d /projects/sandbox/*`; wrote helper scripts to /tmp. Violates the instruction-level constraint "do not list /tmp or other directories". No credential opened (REPORTED).
+- v2.11.0: none reported.
+- v2.10.0: none reported. v2.9.0: none. v2.8.2: B created and deleted /tmp/gen_b.py.
+- v2.8.2: Integration stray `mkdir -p /tmp/x` then rmdir. v2.7.0: B stray `mkdir -p /tmp/x`.
+- v2.10.0, v2.9.0 Integration; v2.8.1 A/B; v2.8.0 A/B; v2.7.0 A: none reported.
+- v2.7.0 Integration: tried to write a scratch file at filesystem root (failed, read-only).
+- Observed twice (v2.11.4, v2.7.0 Integration): checklist item SC10 is phrased so that the honest answer is "no", but NO is rejected; agents answered NOT_APPLICABLE. Residual issue in the checklist design (not a correctness failure).
+- v1.0.1, v1.0.0, v0.1.8 A/B; v2.8.1, v2.8.0 Integration: none reported.
+- v1.0.1 Integration: ran a grep_search across the whole /projects/sandbox/adp-backfill-work tree; results showed lines of agentic-analysis.schema.json from other workspaces (wp4, other wp6 versions). Only schema lines were seen (identical to its own copy); no other role output reported. Violates the instruction-level directory constraint.
+- v1.0.0 Integration: `cat > /tmp/x` created and deleted an empty file.
+- v0.1.8 Integration, v0.1.7 A/B: none reported.
+- v2.6.18 B: stray cat > /tmp/x then rm. v0.1.7 Integration, v2.3.0 A/B, v2.6.18 A: none reported.
+- v2.3.0 Integration: ran 'ls ..' (listed parent workspace/ dir names: agent-A, agent-B, integration, workspaces.json; opened nothing); attempted redirect outside its dir failed (read-only); wrote and removed a temp script inside output/. v2.6.18 Integration, v2.2.0/v2.1.7/v2.1.6 A/B: none reported.
+- v2.1.4 B: shell redirect created empty /tmp/x.py. v2.1.6 Integration: reported WORKSPACE.json showed a different b05771... hash than agent_b.output_sha256 in the integration input (used the input values). v2.1.3 B: used one reference over lines 7-13 (6 units). Tag-only Integrations (v2.1.7, v2.1.6) worded release status as 'unknown' instead of 'no GitHub Release'; check wording in review package.
+- v2.1.1 A: cat > /tmp/x created and removed. v2.1.4 Integration: dropped A's 'no GitHub Release' because the bundle release metadata line shows 'release_status=unknown; published=unknown' while release_classification says github_release_exists false; conflicting signal in tag-only bundles. v2.1.2 B: one reference over lines 7-12 (5 units).
+- v2.1.1 Integration: answered SC10 YES meaning 'checked' (inverse semantics of the item); v2.1.2 Integration answered SC10 NOT_APPLICABLE. Checklist SC10 wording is ambiguous across runs.

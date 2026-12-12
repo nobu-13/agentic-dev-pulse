@@ -1,0 +1,824 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In `dist/claude/.claude/settings.json`, `ANTHROPIC_DEFAULT_FABLE_MODEL` is now `global.anthropic.claude-fable-5[1m]`, `ANTHROPIC_DEFAULT_OPUS_MODEL` is `global.anthropic.claude-opus-4-8[1m]` and `ANTHROPIC_DEFAULT_SONNET_MODEL` is `global.anthropic.claude-sonnet-4-6[1m]`. They were bare model IDs before.",
+        "ja": "`dist/claude/.claude/settings.json` で、`ANTHROPIC_DEFAULT_FABLE_MODEL` は `global.anthropic.claude-fable-5[1m]`、`ANTHROPIC_DEFAULT_OPUS_MODEL` は `global.anthropic.claude-opus-4-8[1m]`、`ANTHROPIC_DEFAULT_SONNET_MODEL` は `global.anthropic.claude-sonnet-4-6[1m]` になりました。以前はサフィックスのないモデル ID でした。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The 1M context window now extends from the orchestrator to subagents selected by tier. Before, the `ANTHROPIC_DEFAULT_*_MODEL` Bedrock pins held bare model IDs, so a subagent chosen through the agent roster's `opus` or `sonnet` overrides, or through any `sonnet` or `fable` use that does not go through the `opus[1m]` alias, ran at 200K.",
+        "ja": "1M コンテキストが、オーケストレーターだけでなくティア指定のサブエージェントにも広がりました。以前は `ANTHROPIC_DEFAULT_*_MODEL` の Bedrock 指定がサフィックスのないモデル ID だったため、エージェント一覧の `opus` または `sonnet` の上書き、あるいは `opus[1m]` エイリアスを経由しない `sonnet` や `fable` の利用で選ばれたサブエージェントは 200K で動いていました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e4",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Haiku stays without `[1m]`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL` is unchanged. Haiku 4.5 is a 200K model with no 1M variant.",
+        "ja": "Haiku は `[1m]` なしのままで、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は変更されません。Haiku 4.5 は 1M のバリアントがない 200K モデルだからです。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Claude Code strips the `[1m]` suffix before the model ID reaches Bedrock. The suffix is idempotent with the existing `opus[1m]` orchestrator pin.",
+        "ja": "Claude Code は、モデル ID が Bedrock に渡る前に `[1m]` サフィックスを取り除きます。このサフィックスは、既存の `opus[1m]` オーケストレーター指定と重複しても問題ありません(冪等)。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "As existing behavior, the shipped `.claude/settings.json` already ran the orchestrator at `opus[1m]`. What is new in this version is the subagent side.",
+        "ja": "既存の動作として、同梱の `.claude/settings.json` はオーケストレーターをすでに `opus[1m]` で動かしていました。今回の版で新しくなったのはサブエージェント側です。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "When Claude Code is used through Bedrock, every use of the Fable, Opus and Sonnet aliases, including tier-selected subagents, gets the 1M window. The 1M window requires Bedrock model access for those models.",
+        "ja": "Bedrock 経由で Claude Code を使う場合、ティア指定のサブエージェントを含め、Fable、Opus、Sonnet のエイリアスを使うすべての箇所が 1M コンテキストになります。1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "use-cases-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The sources checked describe no specific use cases.",
+        "ja": "確認したソースには、具体的なユースケースの記述がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Step 1: in an existing project, re-copy the `dist/claude/.claude/` shell into the project.",
+        "ja": "手順 1: 既存プロジェクトでは、`dist/claude/.claude/` シェルをプロジェクトへ再コピーします。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Step 2: if you do not re-copy, append `[1m]` to `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and `ANTHROPIC_DEFAULT_FABLE_MODEL` in your own `settings.json` or `settings.local.json`.",
+        "ja": "手順 2: 再コピーしない場合は、自分の `settings.json` または `settings.local.json` で、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値に `[1m]` を追記します。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states that the 1M window requires Bedrock model access for those models. It gives no checking step, so confirming access is a consideration drawn from that requirement.",
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Step 3 (consideration): confirm that Bedrock model access is enabled for the Fable, Opus and Sonnet models, because the 1M window requires it.",
+        "ja": "手順 3(考察): 1M コンテキストにはモデルアクセスが必要なため、Fable、Opus、Sonnet のモデルについて Bedrock のモデルアクセスが有効であることを確認します。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "This applies to users of the shipped Claude `.claude/` settings whose subagents are selected by tier: the agent roster's `opus` or `sonnet` overrides, or `sonnet` or `fable` use that does not go through the `opus[1m]` alias. The orchestrator already ran at `opus[1m]`.",
+        "ja": "対象は、同梱の Claude 用 `.claude/` 設定を使い、サブエージェントがティアで選ばれる利用者です。具体的には、エージェント一覧の `opus` または `sonnet` の上書き、あるいは `opus[1m]` エイリアスを経由しない `sonnet` や `fable` の利用です。オーケストレーターは以前から `opus[1m]` でした。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The 1M context window requires Bedrock model access for those models.",
+        "ja": "1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Exception: Haiku stays without `[1m]` because Haiku 4.5 is a 200K model with no 1M variant.",
+        "ja": "例外: Haiku 4.5 は 1M のバリアントがない 200K モデルなので、Haiku は `[1m]` なしのままです。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Claude Code removes the suffix before the call to Bedrock, so the model ID sent to Bedrock does not change. The suffix is also idempotent with the existing `opus[1m]` orchestrator pin, so the two do not conflict.",
+        "ja": "Claude Code は Bedrock への呼び出し前にサフィックスを取り除くため、Bedrock に送られるモデル ID は変わりません。サフィックスは既存の `opus[1m]` オーケストレーター指定とも冪等なので、競合しません。"
+      }
+    },
+    {
+      "basis": "Reasoning from the stated change of window size. The CHANGELOG does not discuss usage or cost.",
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because subagent context grows from 200K to 1M, long tasks may use more model capacity.",
+        "ja": "サブエージェントのコンテキストが 200K から 1M に広がるため、長い作業ではモデルの利用量が増える可能性があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The sources checked state no security considerations.",
+        "ja": "確認したソースには、セキュリティ上の考慮事項の記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The minimum Claude Code version that strips the suffix cannot be determined from this CHANGELOG entry.",
+        "ja": "サフィックスを取り除く Claude Code の最小バージョンは、CHANGELOG のこの項目からは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Any change in Bedrock pricing or quota that comes with the 1M window for Fable, Opus and Sonnet cannot be determined from the sources checked.",
+        "ja": "Fable、Opus、Sonnet の 1M コンテキストに伴う Bedrock の料金やクォータの変化は、確認したソースからは分かりません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "760294163be35e4c99d1490c5e67e942f81b452dce974eb9ce97db9e13ae6bb9",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.5",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [
+        "Bedrock"
+      ],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [
+        "before",
+        "requires"
+      ],
+      "excerpt": "Haiku 4.5 is a 200K model with no 1M variant",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "9502a88eb76da421cb259a64e01a935dc5914c200f55c25ac49a204ab6826c6e",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [
+        "Bedrock"
+      ],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [
+        "before",
+        "requires"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Rationale, upgrade steps, Haiku exception and Bedrock access requirement",
+      "path": "CHANGELOG.md",
+      "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "New pin values in dist/claude/.claude/settings.json",
+      "path": "CHANGELOG.md",
+      "range_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "source_content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.5",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md#L9"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T02:31:30Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "c32c9fa110d1b5cdec1037f30fd345ec8b61715f0a378feaab5bad32a2f1346f",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The Fable, Opus and Sonnet pins in `dist/claude/.claude/settings.json` now carry `[1m]`, so subagents selected by tier get 1M instead of 200K. Haiku stays as before.",
+            "ja": "`dist/claude/.claude/settings.json` の Fable、Opus、Sonnet のモデル指定が `[1m]` 付きになり、ティア指定のサブエージェントは 200K ではなく 1M で動きます。Haiku は従来どおりです。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-1",
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Existing projects re-copy the `dist/claude/.claude/` shell, or append `[1m]` to the three `ANTHROPIC_DEFAULT_*_MODEL` variables in their own settings.",
+            "ja": "既存プロジェクトでは、`dist/claude/.claude/` シェルを再コピーするか、自前の設定にある 3 つの `ANTHROPIC_DEFAULT_*_MODEL` 変数に `[1m]` を追記します。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The 1M window requires Bedrock model access for those models.",
+            "ja": "1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 2,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 2,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1407,
+        "first_line": 5,
+        "last_line": 9,
+        "lines": 3
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1407,
+        "first_line": 5,
+        "last_line": 10,
+        "nonblank_lines": 3
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "3b6ed6c576bb12ac82446a8045cea90b14e75417dcd342c861e40bc55ca93f23",
+          "run_id": "dual-af079532a5f9-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "6965f28cdbad00b04bad37bd77fe71f7af3d01346d8f4e8e02ef2c485c3b0b9e",
+          "run_id": "dual-af079532a5f9-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b0a259dbd6d6c06269a7955617c16f9b636579a7050a307a015b5efe97f2a2ec",
+          "run_id": "dual-af079532a5f9-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 3,
+        "B_ONLY": 1,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 3,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-af079532a5f9",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "analyzed_cited": 2,
+          "disposition_coverage": {
+            "denominator": 2,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 2
+          },
+          "high_priority": {
+            "cited": 1,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 1,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 44,
+          "quotes": 1,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 2,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 2,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['4', '5', '6', '8'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`opus[1m]`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.claude/`', '`.claude/settings.json`', '`fable`', '`opus[1m]`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-6"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`dist/claude/.claude/`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`ANTHROPIC_DEFAULT_FABLE_MODEL`', '`ANTHROPIC_DEFAULT_OPUS_MODEL`', '`ANTHROPIC_DEFAULT_SONNET_MODEL`', '`[1m]`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 5,
+            "P2": 0,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 16,
+            "total": 15
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but code/number tokens ['4', '5', '6', '8'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "classified AGREEMENT but code/number tokens ['`opus[1m]`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-6",
+              "text": "classified AGREEMENT but code/number tokens ['`.claude/`', '`.claude/settings.json`', '`fable`', '`opus[1m]`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEM"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "classified AGREEMENT but code/number tokens ['`dist/claude/.claude/`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['`ANTHROPIC_DEFAULT_FABLE_MODEL`', '`ANTHROPIC_DEFAULT_OPUS_MODEL`', '`ANTHROPIC_DEFAULT_SONNET_MODEL`', '`[1m]`'] negation differ between A and B: confirm"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-4",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "3 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "The sources checked describe no specific use cases."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "Step 3 (consideration): confirm that Bedrock model access is enabled for the Fable, Opus and Sonnet models, because the "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "Because subagent context grows from 200K to 1M, long tasks may use more model capacity."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "The sources checked state no security considerations."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "Any change in Bedrock pricing or quota that comes with the 1M window for Fable, Opus and Sonnet cannot be determined fro"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "0e1c5174ef7d5355d2526a8ab8fa4edd9bdf20a2a040574f48c385dfbfbf6ab2",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.5",
+      "tag_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1"
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "3 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-07-01",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "760294163be35e4c99d1490c5e67e942f81b452dce974eb9ce97db9e13ae6bb9",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T02:20:55Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5"
+    },
+    {
+      "blob_sha": "647d98bd47209ccfddc25e8a55d7051f5d5a2219",
+      "commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+      "content_sha256": "5b3f7a4f6825dac9a7bbeb3357ec87b3de58ca4485f36509c4b79cd5eee748f1",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "3f09ab4c5c4964c2141c724b0dcd1f9b0e69b2303dacdb0b5f9c3cfc42e54dd3",
+      "retrieved_at": "2026-12-11T02:20:55Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/9b77786216ffe5b56561db1dd248ae1eaa7894b1/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.5",
+  "summary": {
+    "en": "v2.1.5 adds the `[1m]` suffix to the Fable, Opus and Sonnet Bedrock model pins in the shipped Claude settings, so subagents selected by tier also get the 1M context window. Haiku is unchanged.",
+    "ja": "v2.1.5 は、同梱の Claude 用設定で Fable、Opus、Sonnet の Bedrock モデル指定に `[1m]` サフィックスを付け、ティア指定のサブエージェントでも 1M コンテキストが使われるようにします。Haiku は変更ありません。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.1.5 (tag only)",
+    "ja": "AIDLC v2.1.5(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.1.5",
+  "updated_date": null,
+  "version": "v2.1.5"
+}

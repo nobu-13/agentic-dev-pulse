@@ -1,0 +1,895 @@
+{
+  "allowed_source_ids": [
+    "aidlc-git-files",
+    "aidlc-release-meta",
+    "aidlc-tags"
+  ],
+  "candidate": {
+    "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5",
+    "content_sha256": "2c5a37741c95d3e05ab25b5fcececd0f5815a7b499822cab722cd55db53e62ac",
+    "kind": "release",
+    "published": "2026-11-25",
+    "release_status": "stable",
+    "source_ids": [
+      "aidlc-release-meta"
+    ],
+    "title": "AI-DLC 2.11.5",
+    "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5",
+    "version": "v2.11.5"
+  },
+  "changelog_section": {
+    "analyzed_range": {
+      "chars": 28988,
+      "first_line": 4,
+      "last_line": 102,
+      "lines": 75
+    },
+    "blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+    "chunks": [
+      {
+        "char_count": 5444,
+        "chunk_id": "c1",
+        "first_line": 4,
+        "heading": "## [2.11.5] - 2026-11-25",
+        "last_line": 23,
+        "line_count": 14,
+        "lines": [
+          {
+            "file_line": 4,
+            "line_sha256": "e6a24cf51c0160680351cdaf09f619846c96a8582eca43ee4bcd5519d9a244a6",
+            "locator": "CHANGELOG.md:section-heading",
+            "ref_id": "e3",
+            "text": "## [2.11.5] - 2026-11-25",
+            "unit_id": "u1",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 6,
+            "line_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b",
+            "locator": "CHANGELOG.md:section-line-2",
+            "ref_id": "e4",
+            "text": "Compatibility: breaking for scripts",
+            "unit_id": "u2",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 8,
+            "line_sha256": "9ac91bf8001ea7e30a6d8548b10a9060988bb4f9e294532d3f1314d7cda3cb1b",
+            "locator": "CHANGELOG.md:section-line-4",
+            "ref_id": "e5",
+            "text": "AI-DLC 2.11.5 rolls up the user-visible changes merged since 2.11.4: an answer to the plan question, whether its own choice, a plan's name or \"go ahead\" in your own words, from any chat, starts the request it asked about with the settings you typed with it; an approval is taken once, also when you ask for a fix and to go on in one reply, and one question for several stages shows every stage's open findings before you answer; `aidlc config` run by an older AI-DLC no longer takes down a project a newer one set up, and work a newer AI-DLC set up offers the update instead of a dead end; the first setup in a git repository says which files to commit for the team; a team Unit that conflicts with main is stopped before the merge question, not after your approval; Units Generation reads the mockups, and its checks name a story no Unit exposes; the developer builds from the whole code plan you approved; after a `git pull`, a teammate's files are no longer read as the build's change; the commands AI-DLC prints run as printed on a copy install, on Codex CLI and on Windows; HTML pages in the knowledge base are read as their text; Claude Code asks you to allow fewer commands you cannot judge; and corrections on every harness, Windows included.",
+            "unit_id": "u3",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 10,
+            "line_sha256": "593bdeba19a8e87d4e7cb243e4df94d480bec24b24426646dc20702353d0cd27",
+            "locator": "CHANGELOG.md:section-line-6",
+            "ref_id": "e6",
+            "text": "Scripts are affected if they: run `aidlc config` in a project set up with a newer AI-DLC than the computer has; run `aidlc unit pin` on a Unit whose code conflicts with main; pass `--help`, or a flag or word the command does not take, to `aidlc system workspace-sync`, or a stray word to an `aidlc engine worktree` command; check the exit code of plugin sync in a project with no plugin installed; or read the `status` or the warning count of `aidlc doctor --json` and `--quiet`, or the `--quiet` lines of `aidlc config models` on Kiro. See Script compatibility below. Authors of plugins that bring their own agents for Kiro have one step below.",
+            "unit_id": "u4",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 12,
+            "line_sha256": "ca59ba55aeb2176eb9908c246a16acf703a080fa115786ff21c0469c6f83d570",
+            "locator": "CHANGELOG.md:section-line-8",
+            "ref_id": "e7",
+            "text": "**Plugins:** a plugin that brings its own agents for Kiro gives them this release's shorter start (see Kiro under Harness by harness) once it is built again with `aidlc plugin build kiro` and installed again.",
+            "unit_id": "u5",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 14,
+            "line_sha256": "68ceae84c50d45db1de4137b715591b096885bca0c0572d5476db1f7ef018a41",
+            "locator": "CHANGELOG.md:section-line-10",
+            "ref_id": "e8",
+            "text": "### Your words and your answers",
+            "unit_id": "u6",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 16,
+            "line_sha256": "a36b1764fba7c4fb5c57ea51216008ce78ce13ec47c7506922b93ba45f14ebfd",
+            "locator": "CHANGELOG.md:section-line-12",
+            "ref_id": "e9",
+            "text": "* The plan question starts the request it asked about, however you answer it. On Claude Code, a plan's name typed alone as the reply (`bugfix`, also from a new chat) starts that request on that plan, instead of \"What should I work on?\" for a request already on record. On every harness, a reply in your own words (`/aidlc go ahead`, or \"go ahead\" in a new chat) starts the work with the depth, review level and Guard Policy you typed with the request, where it started at the plan's own with nothing said; and a review level typed with a request (`/aidlc --depth minimal --review none Fix the login crash when the session expires`) reaches the work whichever answer you pick.",
+            "unit_id": "u7",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 17,
+            "line_sha256": "b61bb9191cd454d218d7e482f11e7c6f51a5a895fc9ca02f39167458a39d0e25",
+            "locator": "CHANGELOG.md:section-line-13",
+            "ref_id": "e10",
+            "text": "* A setting typed among your words (`/aidlc express: add a --review advisory option`) applies however the agent passes your request on; on GitHub Copilot, Cursor, Kiro and opencode the review setting could be dropped, and a `--skip` or `--project-type` typed that way reaches new work too.",
+            "unit_id": "u8",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 18,
+            "line_sha256": "fad7f5072ca53617048d012f4ac63bb42970b1e78850a69ce21dd1899f8312fe",
+            "locator": "CHANGELOG.md:section-line-14",
+            "ref_id": "e11",
+            "text": "* With work in progress and the plan question for a separate request still waiting, a plan's name typed alone (`express`, in a new chat) no longer switches the work in progress to that plan, with its checks changed, while the request you were answering never started: the waiting request starts on that plan, or the agent asks you once which you meant. Asking in words to switch the work in progress (\"switch the greeter work to the express plan\") still switches it with no question.",
+            "unit_id": "u9",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 19,
+            "line_sha256": "7430f5deac5b358ff457940f2b80d5422b2753eb591b0af25c689f5707be23fe",
+            "locator": "CHANGELOG.md:section-line-15",
+            "ref_id": "e12",
+            "text": "* A plan question you left behind, by wording the request again or by starting another one, no longer counts as still waiting once the newer request has started work: a plan's name typed in a new chat starts your latest request, instead of bringing the approval question of the work in hand or \"What should I work on?\", and a reply in a new chat or your next request is no longer handed the dropped request's plan question.",
+            "unit_id": "u10",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 20,
+            "line_sha256": "ce91921be47bb981a48a28a8828c9ade8e8726574ad331a28ce84de13b7b51e1",
+            "locator": "CHANGELOG.md:section-line-16",
+            "ref_id": "e13",
+            "text": "* The question about where your words belong no longer offers work that is finished or archived, and does not come back once your words went on as a new request (in the same chat, in a new chat, or after `/clear`).",
+            "unit_id": "u11",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 21,
+            "line_sha256": "92539880f8b84f490b1f1e484a33ae966e68318c0fc28cd27e10b83e437b4c0d",
+            "locator": "CHANGELOG.md:section-line-17",
+            "ref_id": "e14",
+            "text": "* Under a Guard Policy your team locked at strict, a request typed with a lower setting (`/aidlc --guard-policy relaxed <request>`, or `--plan-approval off`) starts at the team's strict with the other settings you typed, and the first step says once where the team set it and that changing that line changes it; before, nothing started on any of the plan question's answers.",
+            "unit_id": "u12",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 22,
+            "line_sha256": "2c25a51039bd7a368ea8d2890a23d2b8e07f3bc73356fa64f3a5aee29d89fdd0",
+            "locator": "CHANGELOG.md:section-line-18",
+            "ref_id": "e15",
+            "text": "* A choice the agent records as left to it now needs a reply of yours since that question was asked, so the record no longer says you answered a question you were never shown (on opencode, an Approve at Reverse Engineering could run on into Requirements Analysis and record \"Guide me\" and a requirements answer in your name). \"Up to you\" after the question, or \"pick the defaults\" in your first request, still counts and is not asked again.",
+            "unit_id": "u13",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 23,
+            "line_sha256": "4e4c99059ebf604be652350175ef6b4f5f18ab31e76b20a671677c4b7e68f016",
+            "locator": "CHANGELOG.md:section-line-19",
+            "ref_id": "e16",
+            "text": "* On Claude Code, Codex CLI and Kiro (Kiro IDE, and Kiro CLI on its v3 engine), AI-DLC reads your request from the line you typed, not from the agent's retyping of it, on Claude Code's shortcuts too (`/aidlc-bugfix`, `/aidlc-compose`, `/aidlc-init` and the others); on Claude Code and Codex CLI the plan question quotes it as you typed it.",
+            "unit_id": "u14",
+            "unit_kind": "item"
+          }
+        ]
+      },
+      {
+        "char_count": 4984,
+        "chunk_id": "c2",
+        "first_line": 25,
+        "heading": "### Gates, reviews, and plan approval",
+        "last_line": 41,
+        "line_count": 14,
+        "lines": [
+          {
+            "file_line": 25,
+            "line_sha256": "6ed23faf545bfc3d77137c56a8d1cd874f9b98b4b162526dc06c7cd6760b0db1",
+            "locator": "CHANGELOG.md:section-line-21",
+            "ref_id": "e17",
+            "text": "### Gates, reviews, and plan approval",
+            "unit_id": "u15",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 27,
+            "line_sha256": "2879a24b7023ddd3456712e95aee96e1842f0705e873f48375a5dceeed36f824",
+            "locator": "CHANGELOG.md:section-line-23",
+            "ref_id": "e18",
+            "text": "* An approval is taken once. \"Fix R-01 and R-02 as suggested, then go on\" at a reviewed gate approves it after the agent makes the fix, instead of the gate being shown again for a second approval; under Guard Policy strict, an approval you give after the changed document was reviewed goes through (after a change you asked for mid-stage was revised and reviewed, or, with the review freeze off, after a recovery review brought a new finding), where the record gained a Request Changes you did not give and you were asked again; and an Approve at a team Unit's gate is no longer stopped with `report --result approved for unit ... requires --user-input with the human's reply.` and asked again.",
+            "unit_id": "u16",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 28,
+            "line_sha256": "f44933e1a4b221d91d481dc97889a1681632b7317e8c8d3f3c410247243c1bef",
+            "locator": "CHANGELOG.md:section-line-24",
+            "ref_id": "e19",
+            "text": "* One question for several stages (Construction Unit by Unit, with Unit checkpoints off) shows every listed stage's open findings before you answer, where it showed the first stage's and said none were open; \"Approve, and fix the rate limit point in NFR Requirements\" approves every listed stage and records that fix with its stage, instead of refusing the whole approval; and a stage whose review is recorded after your answer and raises a finding shows its own gate first, instead of being approved with the finding recorded as a risk you accepted and never saw.",
+            "unit_id": "u17",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 29,
+            "line_sha256": "0cc81de7e0d7079adbf5fe3377efed531c0bc44d36f5d0a513a3fb63b77ab87e",
+            "locator": "CHANGELOG.md:section-line-25",
+            "ref_id": "e20",
+            "text": "* The code plan question: in work with several repositories it names the repositories the plan names files in, in one line that is never cut (`Names files in api and web.`); an answer you write after `[Answer]:` in `code-generation-questions.md` stays when AI-DLC writes the file again (after you save a source file, a resume or a new chat, or on a copy with Windows line endings), instead of coming back blank; and an approved plan stays approved when a Testing Posture section of `org.md`, `team.md` or `project.md` gains a blank line, trailing spaces or a comment, where under strict the next write was refused and the same plan asked again.",
+            "unit_id": "u18",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 30,
+            "line_sha256": "c57233b1244616d6c74a60232f6d2749cf5efcabdea3f7d551422d0feb53cf6a",
+            "locator": "CHANGELOG.md:section-line-26",
+            "ref_id": "e21",
+            "text": "* While a code plan waits for your approval, a read command that starts another program or writes a file through an option (`rg --pre <program>`, `sort --compress-program <program>`, `git grep -O<program>`, `sort --o=<file>`) waits for the plan, like any command AI-DLC cannot read; a plain read, and a program run directly, are as before.",
+            "unit_id": "u19",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 31,
+            "line_sha256": "e5e26c2cd82249eff377d9c4106e99a6935a69dcbb92c2751bb7286b84e3667b",
+            "locator": "CHANGELOG.md:section-line-27",
+            "ref_id": "e22",
+            "text": "* A stage's gate is no longer refused over a tool cache your `.gitignore` keeps out of git (`.hypothesis/`, a test run's reports) once every Unit is reviewed, where the one recovery review was spent on the same list and the only way on was to redo the stage; an edit to a file git tracks is still named and still refuses.",
+            "unit_id": "u20",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 32,
+            "line_sha256": "1497c67e4c95f0e004490cf41e1a359413babba9f9fb0d89417f0254495a770a",
+            "locator": "CHANGELOG.md:section-line-28",
+            "ref_id": "e23",
+            "text": "* The lint check reports a file's lint errors however many there are, instead of `The linter check could not run on <file>.` once ESLint's result passed about 1 MiB (a file with about 4,000 errors).",
+            "unit_id": "u21",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 33,
+            "line_sha256": "033abaca3ef9322ef732ea1b8bcff4103b11ebb9b63c1873c756a47ac9fe2e9f",
+            "locator": "CHANGELOG.md:section-line-29",
+            "ref_id": "e24",
+            "text": "* On Claude Code you are asked less often to allow a command you cannot judge at a gate or a review: a gate that opens with a check still failing tells the agent which file holds the findings, so it no longer searches for it with a shell line; and the reviewer is told its review folder already exists, so its own `mkdir -p` came up in 2 of 24 measured runs instead of 7 of 16.",
+            "unit_id": "u22",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 35,
+            "line_sha256": "68bab2ea836d2aff6738fe5d17779e55c0bc3830b567443579ae31975eb351bb",
+            "locator": "CHANGELOG.md:section-line-31",
+            "ref_id": "e25",
+            "text": "### Mockups, Units Generation, and traceability",
+            "unit_id": "u23",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 37,
+            "line_sha256": "b042eecb61bbf546bc90b9661f344b75a30971daa47e59f697e6bfd32cf4ea59",
+            "locator": "CHANGELOG.md:section-line-33",
+            "ref_id": "e26",
+            "text": "* Refined Mockups runs for a project with a user interface on the classic and workshop plans, designed from the user stories and requirements; before, its condition asked for rough mockups from Ideation, which those plans do not run, so the agent could report the stage as skipped.",
+            "unit_id": "u24",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 38,
+            "line_sha256": "7acde196436b0ded131333879b03cb7e4216a2736cf0d287b8b9587d43ceec91",
+            "locator": "CHANGELOG.md:section-line-34",
+            "ref_id": "e27",
+            "text": "* Units Generation reads the refined mockups when there are any, and its review reports a story no Unit exposes, or a mockup screen no Unit builds, as a Major finding, instead of saying the plan is ready while a story's screen has no Unit.",
+            "unit_id": "u25",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 39,
+            "line_sha256": "21565c829909938366ddb962ec34e9dec534f0bcad13a291d53db1a1856beba4",
+            "locator": "CHANGELOG.md:section-line-35",
+            "ref_id": "e28",
+            "text": "* The traceability check at Units Generation: a story whose row names only `library`, `spec` or `packaging` Units is named until the row adds the `ui` or `service` Unit that exposes it or says how it is reached in a column headed `Reached through` (`existing: <where>` or `interface`); when the Unit plan is made again after Units finished, a story whose Units are all finished and never built one of its criteria is named, with the step to add a Unit that is not finished; and a story your team keeps out of every Unit (handled in Operation, say) settles with `none` in its Units cell and a `Deferred` row giving the reason, also at Build and Test.",
+            "unit_id": "u26",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 40,
+            "line_sha256": "c3b82aac14b9d4b795e9d07e5affb48ff2a34f5f2defe6a9ded5d7eb6d501a80",
+            "locator": "CHANGELOG.md:section-line-36",
+            "ref_id": "e29",
+            "text": "* A criterion one Unit hands to another (an `N/A` row whose target is that Unit) counts as built only when that Unit builds it: the Unit's own check names a hand-off to a Unit that is not on the story's row, and Build and Test lists a criterion no Unit built as uncovered, where it read as covered.",
+            "unit_id": "u27",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 41,
+            "line_sha256": "7364c5aaada556b1ffe904e94ccd74f85bab872a2b39af1bd73f13d0e228a61b",
+            "locator": "CHANGELOG.md:section-line-37",
+            "ref_id": "e30",
+            "text": "* Work under way is asked nothing about these changes: a Refined Mockups or Units Generation that already finished stands as it is, the work's record notes once that AI-DLC now does the stage differently, and `/aidlc --stage refined-mockups` runs a Refined Mockups that was skipped.",
+            "unit_id": "u28",
+            "unit_kind": "item"
+          }
+        ]
+      },
+      {
+        "char_count": 3726,
+        "chunk_id": "c3",
+        "first_line": 43,
+        "heading": "### Construction",
+        "last_line": 52,
+        "line_count": 9,
+        "lines": [
+          {
+            "file_line": 43,
+            "line_sha256": "ee36b076a52196adb1d0eae9ebb8d838d3e6a6e212367a068162c78f07b47552",
+            "locator": "CHANGELOG.md:section-line-39",
+            "ref_id": "e31",
+            "text": "### Construction",
+            "unit_id": "u29",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 45,
+            "line_sha256": "0b4dc314e08d715619c5eb56bf87bad966e85b66c0f905d8f9d22136f3d9e50e",
+            "locator": "CHANGELOG.md:section-line-41",
+            "ref_id": "e32",
+            "text": "* The developer builds from the whole code plan you approved. On Claude Code, GitHub Copilot and opencode, AI-DLC hands the developer the plan and its test instructions as it starts, instead of whatever the agent retyped into its start message; on the other harnesses the agent is given the exact command whose output it passes on. In measured Claude Code runs the developer read both files whole before its first write in 6 of 6, where no start had carried them whole, and its own shell lines on the plan asked you 2 times instead of 8.",
+            "unit_id": "u30",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 46,
+            "line_sha256": "6382532917f93745219bba6d23a5527b171ea9cd476c61f4eaebd32d48d16772",
+            "locator": "CHANGELOG.md:section-line-42",
+            "ref_id": "e33",
+            "text": "* Working alone, a Unit's checkpoint lists the open findings of the Unit's earlier stages (Functional Design, NFR Requirements, NFR Design, Infrastructure Design) ahead of Code Generation's review, and Approve records exactly the findings it showed; before, it said no findings were open and the record said you had accepted them.",
+            "unit_id": "u31",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 47,
+            "line_sha256": "b86bb5dd7eb31e1d83fa2c1c6a58402dc7f90cb1d8fc7a895d87fdfcf9cc7f4c",
+            "locator": "CHANGELOG.md:section-line-43",
+            "ref_id": "e34",
+            "text": "* \"Approve it as it is\" at a Unit's checkpoint approves a Unit whose check did not pass (every test green under a coverage threshold, say) in one step, recorded with your words and the failed run, and you hear \"Approved. core's check, `bun test --coverage test/`, did not pass.\"; before, the approval was refused and the same check ran again. Under a strict Guard Policy your team locked the check stays required, said once with where it is set; a check that timed out, was interrupted or could not run is not gone over.",
+            "unit_id": "u32",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 48,
+            "line_sha256": "76bed71a014dcc2de901088f337cd9385dee24818ccf9da565cd2c279e6b24a4",
+            "locator": "CHANGELOG.md:section-line-44",
+            "ref_id": "e35",
+            "text": "* A change you ask for to one Unit is made: Request Changes, or a change, for the Unit on a step that is written and reviewed reopens that step for that Unit, with its revised plan back for your approval, instead of a refusal or an order to record its completion first; and a change asked of a Unit paused at its step is made (\"Making your change in Code Generation for unit beta.\") instead of the pause question again. Every other Unit keeps its files, reviews and approvals.",
+            "unit_id": "u33",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 49,
+            "line_sha256": "79a3c20397de842d34bbd25caff4afd6c04cd9259910fdab55a849dae6dbeea7",
+            "locator": "CHANGELOG.md:section-line-45",
+            "ref_id": "e36",
+            "text": "* After a plain `git pull` during Code Generation, the files a teammate's commit brought are no longer read as the build's change: the build's approval no longer names them with a `git checkout` line that would undo the teammate's commit in your folder, the code plan question no longer lists them under \"Already changed before you approved\", and with Units under Guard Policy strict the close of Code Generation is no longer refused over them. A file the build itself changed is still named, and its way back puts back the teammate's copy; a change the build made is left out the same way once it is pushed and merged here, and one that is only on this machine is named as before.",
+            "unit_id": "u34",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 50,
+            "line_sha256": "f1d6084d333f4a19b070e8eacda24bae617ba104b617704f363264d083982734",
+            "locator": "CHANGELOG.md:section-line-46",
+            "ref_id": "e37",
+            "text": "* Code kept in a repository beside the project and recorded for the work (`/aidlc intent add-checkout ../shop-web`): under Guard Policy strict or relaxed the Unit's review reads, searches and tests it by its path from the project, instead of each read being refused with `This review cannot open \"../shop-web/app.js\" because it belongs to another unit`; and a traceability row that points at a file there is followed to the file, instead of the gate reporting `target escapes the project directory` for files that exist and Build and Test reading those requirements as not built.",
+            "unit_id": "u35",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 51,
+            "line_sha256": "ac57bb1b6d931597439e02ac25a1e767793199f5b6918a23c4871ecd524c63c2",
+            "locator": "CHANGELOG.md:section-line-47",
+            "ref_id": "e38",
+            "text": "* Each Unit's test command is recorded so it runs as written from the project root, with any folder it needs inside the command, so the Unit's review and Build and Test run the same command instead of each working one out from a note such as \"run these from web/\".",
+            "unit_id": "u36",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 52,
+            "line_sha256": "0a16cc5c50c7fd3a40d8c56d53e15d797731c37beeee9454863362aa78826008",
+            "locator": "CHANGELOG.md:section-line-48",
+            "ref_id": "e39",
+            "text": "* `aidlc engine worktree purge` and `restore` refuse a word they do not read, such as a stamp or a day count typed without its flag name (`purge --slug payments 30`), where purge deleted every parked attempt for that slug, the only copies kept, and restore checked out the newest; `list` and `info` refuse one too.",
+            "unit_id": "u37",
+            "unit_kind": "item"
+          }
+        ]
+      },
+      {
+        "char_count": 3394,
+        "chunk_id": "c4",
+        "first_line": 54,
+        "heading": "### Team work and Units",
+        "last_line": 66,
+        "line_count": 10,
+        "lines": [
+          {
+            "file_line": 54,
+            "line_sha256": "28f7d4e6ce4771ac502cd924d8b55ecfa12576117529ab93068dd4df9f35328d",
+            "locator": "CHANGELOG.md:section-line-50",
+            "ref_id": "e40",
+            "text": "### Team work and Units",
+            "unit_id": "u38",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 56,
+            "line_sha256": "de303570e3505969b9a2638d726c5417b8ebb5734d51d5613e4810a4f2cef399",
+            "locator": "CHANGELOG.md:section-line-52",
+            "ref_id": "e41",
+            "text": "* `/aidlc unit pin` tries the Unit's merge with main before the merge question. A Unit whose code conflicts with one that landed since it published is refused there, with the files and the owner's next step (`Unit \"alpha\" source conflicts: src/shared.ts. Nothing was pinned.`, then where to merge main, resolve and publish again), and \"push main first\" when main here holds a landing not pushed yet; before, the conflict showed only at land, after you had approved the merge.",
+            "unit_id": "u39",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 57,
+            "line_sha256": "bd067c3082ac53d05cdda91099c48cf3b65590c379f3f2b215f3f40955889e3b",
+            "locator": "CHANGELOG.md:section-line-53",
+            "ref_id": "e42",
+            "text": "* The team board says where the Units stand in plain words: which Units are claimed and by whom, when this checkout last saw a team's branch move, which merges wait and what is next for each, and whether the main checkout can go on.",
+            "unit_id": "u40",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 58,
+            "line_sha256": "86465bd618ee9de010e4600f89ebffd86a3473e5e37a668f8a984f2b3dbe08e6",
+            "locator": "CHANGELOG.md:section-line-54",
+            "ref_id": "e43",
+            "text": "* Pin takes a Unit whose stages main had sent back before the claim and the clone sent back once more, instead of `Pinned candidate evidence is incomplete: UNIT_COMPLETED receipts.`; and a step you skipped on main for every Unit before any claim stays skipped for the Unit a team then claims, with your reason at the merge question, instead of being handed to the team again and refused at pin.",
+            "unit_id": "u41",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 59,
+            "line_sha256": "9c10ae375d01411b236245962c07525803a56c750803e47c3b65432204ecc792",
+            "locator": "CHANGELOG.md:section-line-55",
+            "ref_id": "e44",
+            "text": "* On a team's main: a redo of Units Generation keeps every landed Unit's work, so the Units that wait on it can be claimed and the landed skeleton is not offered again; after main moves on to Build and Test while teams hold Units, switching to building the Units alone, or changing when their approvals are asked, stays refused with the lines you meet before the move; and a redo that is not done for every Unit says why once (\"Functional Design is not redone for every unit once a team has taken a unit: ...\") with no `/aidlc --doctor` line or error box after it.",
+            "unit_id": "u42",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 60,
+            "line_sha256": "cfbc5928debf181020d5864588795fc5d35ffd12616a18fcaf985acd9e79b8e4",
+            "locator": "CHANGELOG.md:section-line-56",
+            "ref_id": "e45",
+            "text": "* In a team Unit: the recovery choice that records one stage as done reads \"Mark Functional Design done\" instead of \"Mark this Unit finished\"; and under the end-of-Unit rhythm a step whose documents the agent wrote before starting it is started at its first record, instead of the later stages being built on it and you being asked about it at the Unit's end.",
+            "unit_id": "u43",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 61,
+            "line_sha256": "f46dba82082490f9f85b52302070dd4f652548b6c55ac982183533fbc3ab646b",
+            "locator": "CHANGELOG.md:section-line-57",
+            "ref_id": "e46",
+            "text": "* A claim whose file is kept in the project's `aidlc/` folder (`aidlc/.aidlc-unit-claim.json`), as a teammate on a later AI-DLC may write it, is read by status, claim, publish, pin, the merge question, land and release, instead of each stopping with `Unit claim registry fetch failed: ...`; and a landing leaves claim files and a Unit's result folder off main.",
+            "unit_id": "u44",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 63,
+            "line_sha256": "196b444e10876ac92a5dfe8d0164035a4c413dc2a9fc659793de9c8ea53c33e1",
+            "locator": "CHANGELOG.md:section-line-59",
+            "ref_id": "e47",
+            "text": "### Knowledge base and team documents",
+            "unit_id": "u45",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 65,
+            "line_sha256": "41e98cb12b0f2474a986be9c62784589b4d10922f02143230510db5bd3d7015b",
+            "locator": "CHANGELOG.md:section-line-61",
+            "ref_id": "e48",
+            "text": "* An HTML page (a spec exported from Word, Confluence or Google Docs) added with `/aidlc knowledge onboard` is stored as its text, with tables as Markdown tables, in the page's own encoding, instead of raw markup that filled the 200,000-character cap with tags, styles and inline images; a Windows-1252 page is read instead of `unsupported_type`. Pages added before are read at the next `/aidlc knowledge sync`; to keep a page's markup (a UI mockup), add a copy saved with a `.txt` name.",
+            "unit_id": "u46",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 66,
+            "line_sha256": "4d6a47f8a90b0c75077970f1fd307d475da677abeeb1e1eeb140b4fde4205ae4",
+            "locator": "CHANGELOG.md:section-line-62",
+            "ref_id": "e49",
+            "text": "* On Claude Code and GitHub Copilot, the first chat in a teammate's clone has the team's and the project's own rules (`team.md` and `project.md`: a saved conversation language, a scope override) before its first step, so a bare `/aidlc` no longer opens in English for a team that saved another language; and that chat is no longer sent to read AI-DLC's seven method files first, which on Claude Code could ask you to allow a shell loop nobody asked for.",
+            "unit_id": "u47",
+            "unit_kind": "item"
+          }
+        ]
+      },
+      {
+        "char_count": 5582,
+        "chunk_id": "c5",
+        "first_line": 68,
+        "heading": "### Setup, configuration, and lifecycle",
+        "last_line": 84,
+        "line_count": 14,
+        "lines": [
+          {
+            "file_line": 68,
+            "line_sha256": "7f91a64dcd07dc8f57328cc679f9b798ae6f5b5dd9de1b89743466d6bd7077ce",
+            "locator": "CHANGELOG.md:section-line-64",
+            "ref_id": "e50",
+            "text": "### Setup, configuration, and lifecycle",
+            "unit_id": "u48",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 70,
+            "line_sha256": "bbde7589fa3effa0a38877d6782cd8c3b8f1de434a9e0e49c3186acb6baeeb69",
+            "locator": "CHANGELOG.md:section-line-66",
+            "ref_id": "e51",
+            "text": "* `aidlc version` reports `2.11.5` on all seven harnesses.",
+            "unit_id": "u49",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 71,
+            "line_sha256": "3cf41d1771ee884ee83d5352ceff88afd4118c3d276626a6cb0f1eb861168088",
+            "locator": "CHANGELOG.md:section-line-67",
+            "ref_id": "e52",
+            "text": "* `aidlc config` no longer takes a project down to an older release. In a project set up with a newer AI-DLC than this computer has, nothing changes and one line names both ways on (`Nothing changed: this project was set up with AI-DLC <its release>, and this computer is on <yours>. To carry on: ...`): the update to the project's release, or the pin that takes the project down on purpose. At a terminal on a native install config asks once whether to update this computer and then carries on with the same command. Before, `aidlc config --yes`, the step `aidlc update` names, rewrote the project's files to the older release, removed the files it did not know and said \"Updated.\"",
+            "unit_id": "u50",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 72,
+            "line_sha256": "e71ffeab31122e386b011757b0ddcf2229d86bb13982fbd632ab0d1751eab89e",
+            "locator": "CHANGELOG.md:section-line-68",
+            "ref_id": "e53",
+            "text": "* Work whose record a newer AI-DLC wrote offers the update instead of a refusal in engine words. On a native install you are asked once (\"This plan was set up with a newer AI-DLC, and this computer has 2.11.5. Want me to update AI-DLC now and carry on?\"), and a yes updates AI-DLC, refreshes the project and carries on with what you typed. A copied install, a pinned project, a package manager's install and an unattended run get one line with their own step; doctor, `aidlc unit claim` and `aidlc unit release` say the same, and no Unit of such work is claimed from the older release.",
+            "unit_id": "u51",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 73,
+            "line_sha256": "764758ca3c76de4414567d7282b71a4ec63c2fedf4474843f5373963e0fea0b6",
+            "locator": "CHANGELOG.md:section-line-69",
+            "ref_id": "e54",
+            "text": "* The first `aidlc config` for a harness in a git repository says once which files git does not track yet (`Note: git does not track AI-DLC's setup for Claude Code in this project yet: .claude/, aidlc/ and .gitignore. Commit them so teammates who use Claude Code get the same setup.`), and `aidlc doctor` shows that line for as long as it holds, where it named only `git add aidlc/`. Nothing is staged or committed for you.",
+            "unit_id": "u52",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 74,
+            "line_sha256": "4eeae5b4c1820e03539ebd27300c6b29de8dd438617e5798de4959c19f57f685",
+            "locator": "CHANGELOG.md:section-line-70",
+            "ref_id": "e55",
+            "text": "* A command AI-DLC prints runs as printed. On a copy install, config's steps, refusals and `--show` list, the diagnostics' fixes, usage lines and the team board's merge steps name the install's own command (`bun <harness folder>/tools/aidlc.ts ...`), with `--harness` when the project has two harnesses and `--project-dir` when run from another folder; Codex CLI's runner skills say `$aidlc`; a folder name with a space is quoted; refusals the agent meets name commands that exist instead of tool files; `aidlc system rollback <version>` for a version this machine does not hold says it is not installed; and a mistyped `/aidlc plugin` or `/aidlc knowledge` verb names the commands that exist. On a Claude Code copy install you now meet the Allow prompt for a Unit claim, as on a native install.",
+            "unit_id": "u53",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 75,
+            "line_sha256": "839c3b49f8987f60e3505ab30d2d83b7d3b67797a9776d9a45a0fc3c5ba7f69d",
+            "locator": "CHANGELOG.md:section-line-71",
+            "ref_id": "e56",
+            "text": "* `aidlc doctor` and `aidlc config` run with `--project-dir` from another folder say `Project folder for this report: <path> (not the folder you ran doctor from).` above their fixes, so a fix copied as printed is not run on the wrong project; and `config <section> --check` gives its next step with `--project-dir`, and with `--harness` in a project with more than one harness.",
+            "unit_id": "u54",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 76,
+            "line_sha256": "95ec60e4f89764f04e57fb55695943e542bd69a6d1a78cd5cba9b4633e2d41a2",
+            "locator": "CHANGELOG.md:section-line-72",
+            "ref_id": "e57",
+            "text": "* `aidlc system workspace-sync --help` (or `-h`, or `help`) prints its usage and changes nothing, and a flag or word it does not take (`--dry-run`, a mistyped `--forse`, `status`) is refused by name (`workspace-sync does not take --forse; nothing was changed`), where each ran a real sync: repositories cloned, the managed `.gitignore` block rewritten and `aidlc.code-workspace` written. On a native install doctor's workspace rows name `aidlc system workspace-sync`, where they named a command that does not exist, and the guide says how to run the sync where the shell has no `aidlc` command.",
+            "unit_id": "u55",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 77,
+            "line_sha256": "66af051ada827116508ad67b78d95f956fce680f97d48e66e9121859f3b4619c",
+            "locator": "CHANGELOG.md:section-line-73",
+            "ref_id": "e58",
+            "text": "* In a project pinned with `aidlc config --pin`, the pinned release is checked in full once per session instead of on every command and hook call, so each call after the session's first waits about half as long (measured 0.49 s to 0.23 s on Linux, 0.88 s to 0.53 s on Windows Server); `aidlc update`, `aidlc use`, `aidlc config --pin` and `aidlc doctor` still check in full. And `aidlc config` there writes the five scope runner skills from the pinned release, not the active one, so teammates on different releases no longer flip those files in each other's diffs.",
+            "unit_id": "u56",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 78,
+            "line_sha256": "c16362d749b97c3c202ae8cc2b1f1f86addd09d2036b503034277982764f67d5",
+            "locator": "CHANGELOG.md:section-line-74",
+            "ref_id": "e59",
+            "text": "* `aidlc doctor` no longer warns `Hook failures ... review-freeze ... \"State file not found\"` after a plugin selection or `knowledge onboard` in a project with no work yet; and the cost shown prices Claude Fable 5.2, Opus 4.5 and Sonnet 4.5 at their list rates, where their use was left out of the total.",
+            "unit_id": "u57",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 79,
+            "line_sha256": "60a40a0cb7f3d65bcd36158a0f7681bed5d26dcd8a1cd775816f8bb7382b6ab1",
+            "locator": "CHANGELOG.md:section-line-75",
+            "ref_id": "e60",
+            "text": "* The guides: the Codex CLI manual copy saves a project's own `.codex/config.toml`, `hooks.json` and `rules/default.rules` in `.codex/before-aidlc/` before copying, and the Kiro page says to move a copied project to a newer release with its setup command alone, which keeps its plugin choices and setup answers.",
+            "unit_id": "u58",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 81,
+            "line_sha256": "490ae92b33e6ee05d131e3b68dd3591cedd4e2035973f28487600d7077a1ea53",
+            "locator": "CHANGELOG.md:section-line-77",
+            "ref_id": "e61",
+            "text": "### Plugins",
+            "unit_id": "u59",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 83,
+            "line_sha256": "35090b26f4b98483568ae2029b05434d1d21b7df49685d8a9ced01ebf03448a2",
+            "locator": "CHANGELOG.md:section-line-79",
+            "ref_id": "e62",
+            "text": "* `/aidlc plugin sync` in a project with no plugin installed and nothing composed says `no installed plugins; nothing to sync`, instead of failing with `host inventory unavailable; run sync through an installed plugin's host hook`; plugin select and sync errors name the command you typed; `aidlc plugin validate` and `aidlc plugin build` show their own usage and name a flag they do not take; and the authoring guide's example doctor check names `/aidlc plugin sync` instead of a Bun command a native install has no Bun for.",
+            "unit_id": "u60",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 84,
+            "line_sha256": "a1698a88d221d786c9076ba5527b0d737b2d72fc1e2493313ce52d8eeeb4eb3f",
+            "locator": "CHANGELOG.md:section-line-80",
+            "ref_id": "e63",
+            "text": "* On opencode with a copied runtime, a plugin's own tool that plugin sync installed runs (`bun .aidlc/tools/<plugin-tool>.ts ...`), so a plugin stage that runs its tool can finish; a file no sync installed, or one changed since the sync, is refused in one plain line with the sync command that runs.",
+            "unit_id": "u61",
+            "unit_kind": "item"
+          }
+        ]
+      },
+      {
+        "char_count": 5858,
+        "chunk_id": "c6",
+        "first_line": 86,
+        "heading": "### Harness by harness",
+        "last_line": 102,
+        "line_count": 14,
+        "lines": [
+          {
+            "file_line": 86,
+            "line_sha256": "80dcae4a55eb8cffc4f033e5f860fc71ef863a40e02665f95dce8222745cd2ce",
+            "locator": "CHANGELOG.md:section-line-82",
+            "ref_id": "e64",
+            "text": "### Harness by harness",
+            "unit_id": "u62",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 88,
+            "line_sha256": "b262b5e45645c95e6b3382544aec315d267d2415246ecbc6bef3b2dc07c1fc06",
+            "locator": "CHANGELOG.md:section-line-84",
+            "ref_id": "e65",
+            "text": "* Claude Code: a stage gate's own notices (that the project has no git, what Approve accepts with findings open) show in the question box under the agent's question, word for word, instead of in the agent's words beside it; with Claude Code's own sandbox on, on Linux, AI-DLC's commands know which chat they run in, so a second chat keeps its own work and a stage step no longer carries every rule again; and when a reviewer, a support agent or the Code Generation developer works in the background, the agent keeps waiting in the same turn and goes on when that helper returns, instead of ending its turn or waiting on files that are written only afterwards.",
+            "unit_id": "u63",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 89,
+            "line_sha256": "351fc9638f3b6fb0146cc7859cc02a85f9d1be14d0f88a575104fb9f3eed3608",
+            "locator": "CHANGELOG.md:section-line-85",
+            "ref_id": "e66",
+            "text": "* Codex CLI: a turn that started a helper (a scan, a review) and ended without waiting for it is carried on with \"AI-DLC is carrying on with <stage>.\", instead of the work sitting until you type \"continue\"; setup's trust step names the question Codex CLI asks at start (\"start Codex in the project folder and choose Trust all and continue when it asks about hooks\") instead of a `/hooks` step with nothing left to trust; and a stage document written through an `apply_patch` heredoc is no longer refused as a write to AI-DLC's audit trail when its Markdown holds `> $5`, `retries > 3?` or `> **Note**`.",
+            "unit_id": "u64",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 90,
+            "line_sha256": "7070174387f89c7a35b69468081ce6777575018811394c2acca069b456d1b696",
+            "locator": "CHANGELOG.md:section-line-86",
+            "ref_id": "e67",
+            "text": "* GitHub Copilot: after a chat is compacted, the agent gets the workflow's place and rules back with its next tool result, once per compaction, instead of retrying wrong flags and repeating a review pass for the rest of the chat.",
+            "unit_id": "u65",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 91,
+            "line_sha256": "8a33459744e36a302ff9e827756b39a65e193395e73b7100ff1bf60e86b88e0a",
+            "locator": "CHANGELOG.md:section-line-87",
+            "ref_id": "e68",
+            "text": "* Kiro: at a terminal with Kiro CLI 2.24.1 or later found, Enter at `aidlc config`'s harness question sets up Kiro (Kiro IDE, and Kiro CLI on its v3 engine) where it took Kiro CLI (V2); type 5, or run `aidlc config --harness kiro-v2`, for Kiro CLI (V2), and `--yes`, `--harness` and a project already set up pick what they picked before. `aidlc config models`, its `--check` and doctor name an agent model that is not in Kiro CLI's model list, since Kiro runs such an agent on your chat's model without saying so. Each helper starts with five shared knowledge files (about 18,000 characters) instead of the aidlc agent's whole skill (about 94,000). And in a Kiro CLI chat driven through an ACP client, where AI-DLC's hooks do not run, the agent is told a save cannot be recorded there and how to get back, instead of saving the same document again every turn. An Always allow rule you narrowed by hand to exactly AI-DLC's bare first command no longer covers that command, so Kiro asks for it again; the rule Kiro itself offers (`bun *`) covers it.",
+            "unit_id": "u66",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 92,
+            "line_sha256": "4627fe69bff7e503d5c2745f428081114da2843b1f82f862668661cd68119c91",
+            "locator": "CHANGELOG.md:section-line-88",
+            "ref_id": "e69",
+            "text": "* opencode: every helper starts with what AI-DLC hands it (the developer with the whole approved plan, as above); and the first-setup note names the `opencode.jsonc` a team keeps.",
+            "unit_id": "u67",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 93,
+            "line_sha256": "891613d9006afbfcd7f44511f40fb3b5381e34a0f743c13ca7709398d294aa20",
+            "locator": "CHANGELOG.md:section-line-89",
+            "ref_id": "e70",
+            "text": "* Windows: a command or hook waiting on a lock carries on when the lock is let go just as it is read, instead of `<folder>\\.aidlc-transaction.lock cannot be read.` with a step to delete a folder that was already gone; a refusal to read a hard-linked file says the way past it in words every shell reads (\"Copy the file, delete the original, give the copy the original's name, then re-run.\"), not a `cp ... && mv ...` line; doctor's commit step reads `git add aidlc/`, `git commit`, `git push` instead of a `&&` chain Windows PowerShell 5.1 cannot parse; the installer's messages name its parameters as PowerShell takes them; and a path with an apostrophe in a user folder's name is quoted so Git Bash reads it too.",
+            "unit_id": "u68",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 95,
+            "line_sha256": "cdc2f5d8c7d27ea68725e6ec279e5c9ad5ecbece0eba5d9d2f673e08e7553378",
+            "locator": "CHANGELOG.md:section-line-91",
+            "ref_id": "e71",
+            "text": "### Script compatibility",
+            "unit_id": "u69",
+            "unit_kind": "head"
+          },
+          {
+            "file_line": 97,
+            "line_sha256": "93387d4bac4e97acf110d0bc847164250c58da4191e24194f6a01e2bed8e185a",
+            "locator": "CHANGELOG.md:section-line-93",
+            "ref_id": "e72",
+            "text": "* Breaking for scripts: in a project set up with a newer AI-DLC than this computer has, `aidlc config` changes nothing and exits 5 with the step to take (`{ \"ok\": true, \"status\": \"action-needed\" }` under `--json`), where it rewrote the project's files to the older release and exited 0. That holds with `--yes`, `--harness`, `--force`, `--mcp` and `--dry-run`, and for a section that refreshes (such as `config project`). Update the computer first (`aidlc update --version <the project's release>`) or pin the project. `--pin`, `--unpin`, `--from`, a pinned project, the copy channel and the sections that write only records (`models`, `flags`, `runtime`, `providers`, `trust`) are unchanged.",
+            "unit_id": "u70",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 98,
+            "line_sha256": "359ec27767a920709d2afdf15b556e02604bbc9672215fdfbe3926ade784d520",
+            "locator": "CHANGELOG.md:section-line-94",
+            "ref_id": "e73",
+            "text": "* Breaking for scripts: `aidlc unit pin` exits 1 with `Unit \"<unit>\" source conflicts: <files>. Nothing was pinned.` for a Unit whose merge with main would conflict, where it pinned the Unit and `aidlc unit land` refused it; with a git older than 2.38 the check stays with land.",
+            "unit_id": "u71",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 99,
+            "line_sha256": "6af05dc84ac77804073c23865d83b740a476ba62f4247392426c3fe04df97beb",
+            "locator": "CHANGELOG.md:section-line-95",
+            "ref_id": "e74",
+            "text": "* Breaking for scripts: `aidlc system workspace-sync` prints its usage, exits 0 and changes nothing for `--help`, `-h` or `help`, and exits 1 with `workspace-sync does not take <flag>; nothing was changed` for a flag or word it does not take (such as `--dry-run` or `status`), where before each ran the sync. A bare sync, `--force`, `--project-dir <path>`, and `--json`, `--quiet`, `--no-color`, `--yes` and `--verbose` run as before.",
+            "unit_id": "u72",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 100,
+            "line_sha256": "414158ec1222a4e3a0f866ea5918f4c2af54ec40494769f555ca8788c375ecd6",
+            "locator": "CHANGELOG.md:section-line-96",
+            "ref_id": "e75",
+            "text": "* Breaking for scripts: `aidlc engine worktree purge`, `restore`, `list` and `info` exit 1 with `worktree <verb> does not take \"<word>\". Valid flags: ...` for a word that is not a flag's value, where the word was passed over and the command ran (a `purge` then deleted every parked attempt for the slug).",
+            "unit_id": "u73",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 101,
+            "line_sha256": "ca6505180d55967d1d775bfc9d618a7a186053a7f26866bb16a64c83f29e20f7",
+            "locator": "CHANGELOG.md:section-line-97",
+            "ref_id": "e76",
+            "text": "* Breaking for scripts: `aidlc engine plugin sync` in a Claude Code or Codex CLI project with no plugin installed and nothing composed exits 0 with `no installed plugins; nothing to sync`, where it exited 1 with `host inventory unavailable; ...`.",
+            "unit_id": "u74",
+            "unit_kind": "item"
+          },
+          {
+            "file_line": 102,
+            "line_sha256": "2e434b8e77034cf6f2358dff7cf44a1de8eaa82725f3444a30a6a69e35ff6e95",
+            "locator": "CHANGELOG.md:section-line-98",
+            "ref_id": "e77",
+            "text": "* Breaking for scripts: `aidlc doctor --json` and `--quiet` count one more warning per harness whose setup files git does not track yet, and on Kiro one per agent model that is not in Kiro CLI's model list, so `\"status\"` can read `\"warning\"` where it read `\"ok\"`; `ok` and the exit code are unchanged. On Kiro, `aidlc config models --quiet` prints such a model as a `Warning:` line and `--json` adds `agentModels`.",
+            "unit_id": "u75",
+            "unit_kind": "item"
+          }
+        ]
+      }
+    ],
+    "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+    "constraints": [
+      "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+      "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle.",
+      "The section was split at heading and bullet boundaries. Findings must be merged across chunks."
+    ],
+    "found": true,
+    "path": "CHANGELOG.md",
+    "repo": "awslabs/aidlc-workflows",
+    "section_range": {
+      "chars": 28988,
+      "first_line": 4,
+      "last_line": 103,
+      "nonblank_lines": 75
+    },
+    "source_content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+    "source_id": "aidlc-git-files",
+    "source_kind": "GIT_FILE",
+    "source_label": "changelog",
+    "split": true,
+    "total_lines": 100,
+    "truncated": false,
+    "unanalyzed_ranges": [],
+    "url": "https://github.com/awslabs/aidlc-workflows/blob/30d674ed196c7051222130ce344bf513c82eff2b/CHANGELOG.md"
+  },
+  "evidence_candidates": [
+    {
+      "content_sha256": "2c5a37741c95d3e05ab25b5fcececd0f5815a7b499822cab722cd55db53e62ac",
+      "excerpt": "v2.11.5",
+      "locator": "github-release-metadata:name",
+      "ref_id": "e1",
+      "retrieved_at": "2026-12-10T07:30:03Z",
+      "source_id": "aidlc-release-meta",
+      "source_kind": "RELEASE_META",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5"
+    },
+    {
+      "content_sha256": "2c5a37741c95d3e05ab25b5fcececd0f5815a7b499822cab722cd55db53e62ac",
+      "excerpt": "release_status=stable; published=2026-11-25",
+      "locator": "github-release-metadata:status-and-date",
+      "ref_id": "e2",
+      "retrieved_at": "2026-12-10T07:30:03Z",
+      "source_id": "aidlc-release-meta",
+      "source_kind": "RELEASE_META",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5"
+    }
+  ],
+  "output_schema": "schemas/agentic-analysis.schema.json",
+  "package": "aidlc",
+  "plan_decision": {
+    "decision": "NEW"
+  },
+  "prepared_at": "2026-12-10T07:30:03Z",
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "prompt_version": "agentic-analysis-prompt/v3",
+  "provenance": {
+    "pin_problem": null,
+    "pin_status": "PINNED",
+    "repository": "awslabs/aidlc-workflows",
+    "tag": "v2.11.5",
+    "tag_commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b"
+  },
+  "quote_limit_chars": 200,
+  "record_seed": {
+    "collection": {
+      "auxiliary_failures": [],
+      "disabled_sources": [
+        "aidlc-github-atom",
+        "aidlc-pages",
+        "aidlc-release-notes",
+        "aidlc-third-party"
+      ],
+      "failures": [],
+      "status": "COMPLETE"
+    },
+    "source_references": [
+      {
+        "content_sha256": "2c5a37741c95d3e05ab25b5fcececd0f5815a7b499822cab722cd55db53e62ac",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "304da446efc4db6a44ab75d397887876051a1ea64f62a17d2eaea064d63f045d",
+        "retrieved_at": "2026-12-10T07:30:03Z",
+        "role": "REQUIRED",
+        "source_id": "aidlc-release-meta",
+        "tag_commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+        "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5"
+      },
+      {
+        "blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+        "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+        "content_sha256": "4481e2b6594149afc741d0091ee18623475208c2dca36cbd12a8c14835989867",
+        "http_status": 200,
+        "origin": "AUTO",
+        "path": "CHANGELOG.md",
+        "raw_sha256": "338615031dd2beee6b1f3baf714923ec576771fd6416d4de830cc00b43c2366d",
+        "retrieved_at": "2026-12-10T07:30:03Z",
+        "role": "AUXILIARY",
+        "source_id": "aidlc-git-files",
+        "url": "https://github.com/awslabs/aidlc-workflows/blob/30d674ed196c7051222130ce344bf513c82eff2b/CHANGELOG.md"
+      }
+    ],
+    "source_type": "github_release",
+    "title": {
+      "en": "AIDLC v2.11.5 (stable)",
+      "ja": "AIDLC v2.11.5(安定版)"
+    }
+  },
+  "release_notes_body_used": false,
+  "repository": "awslabs/aidlc-workflows",
+  "schema_version": "adp-agentic-input/v1",
+  "source_catalog": [
+    {
+      "label": "release-metadata",
+      "source_id": "aidlc-release-meta",
+      "source_kind": "RELEASE_META",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5"
+    },
+    {
+      "blob_sha": "b3c43106fee7f61059d694e47f7d94497fcf907b",
+      "commit_sha": "30d674ed196c7051222130ce344bf513c82eff2b",
+      "label": "changelog",
+      "path": "CHANGELOG.md",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/30d674ed196c7051222130ce344bf513c82eff2b/CHANGELOG.md"
+    }
+  ],
+  "supplements": [],
+  "synthetic": false,
+  "update_id": "aidlc-release-v2.11.5"
+}

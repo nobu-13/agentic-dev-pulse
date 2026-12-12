@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-metrics-v1",
+  "title": "Agentic Dev Pulse - metrics record v1",
+  "type": "object",
+  "required": ["schema_version", "package", "period", "synthetic", "metrics"],
+  "properties": {
+    "schema_version": { "const": "adp-metrics/v1" },
+    "package": { "type": "string", "minLength": 1 },
+    "period": { "type": "string", "minLength": 1 },
+    "synthetic": { "type": "boolean" },
+    "metrics": {
+      "type": "object",
+      "required": ["coverage_rate", "fact_accuracy_rate", "evidence_rate", "duplicate_rate", "time_to_publish", "review_effort", "credit_consumption"],
+      "properties": {
+        "coverage_rate": { "$ref": "#/definitions/metric" },
+        "fact_accuracy_rate": { "$ref": "#/definitions/metric" },
+        "evidence_rate": { "$ref": "#/definitions/metric" },
+        "duplicate_rate": { "$ref": "#/definitions/metric" },
+        "time_to_publish": { "$ref": "#/definitions/metric" },
+        "review_effort": { "$ref": "#/definitions/metric" },
+        "credit_consumption": { "$ref": "#/definitions/metric" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "metric": {
+      "type": "object",
+      "required": ["value", "numerator", "denominator", "status", "reason_code", "sample_size", "method", "period", "synthetic"],
+      "properties": {
+        "value": { "type": ["number", "object", "null"] },
+        "numerator": { "type": ["number", "null"] },
+        "denominator": { "type": ["number", "null"] },
+        "status": { "type": "string", "enum": ["MEASURED", "NOT_MEASURED"] },
+        "reason_code": { "type": ["string", "null"], "enum": ["NO_DATA", "NO_INDEPENDENT_INVENTORY", "NOT_YET_RUN", "NOT_OBSERVABLE", "SOURCE_DISABLED", null] },
+        "sample_size": { "type": ["integer", "null"], "minimum": 0 },
+        "method": { "type": ["string", "null"] },
+        "period": { "type": "string", "minLength": 1 },
+        "synthetic": { "type": "boolean" },
+        "estimated": { "type": "boolean" }
+      }
+    }
+  }
+}

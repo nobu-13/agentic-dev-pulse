@@ -1,0 +1,66 @@
+---
+import Icon from "./Icon.astro";
+import { t } from "../lib/i18n";
+import { contextualOf } from "../lib/analysis";
+import { httpsUrl, lineRange } from "../lib/view";
+import type { Claim, Evidence, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  claim: Claim;
+  evidence: Map<string, Evidence>;
+  /** Agentic records show the kind badge, classification and contextual block. Legacy records show the plain text. */
+  agentic: boolean;
+  /** Bullet icon for the Compatibility and Limitations card. */
+  marker?: "check" | "warn";
+}
+const { lang, claim: c, evidence, agentic, marker } = Astro.props;
+const d = t(lang);
+const ctx = contextualOf(c);
+const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evidence => !!e);
+---
+<li id={agentic ? `claim-${c.claim_id}` : undefined} class:list={[agentic && "claim", agentic && `claim-${c.kind.toLowerCase()}`, marker && `marked marked-${marker}`]} data-kind={agentic ? c.kind : undefined}>
+  {marker && <Icon name={marker === "check" ? "check" : "warning"} size={18} class={`mark mark-${marker}`} />}
+  <div class="claim-main">
+    {agentic ? (
+      <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> {c.text[lang]}</p>
+    ) : (
+      <p>{c.text[lang]}</p>
+    )}
+    {agentic && c.scope === "EXISTING_CONTEXT" && <p class="meta" data-scope="EXISTING_CONTEXT">{d.agentic.scope.EXISTING_CONTEXT}</p>}
+    {agentic && c.classification && (
+      <p class="impact-line" data-impact={c.classification}><span class={`impact impact-${c.classification.toLowerCase()}`}>{d.agentic.impact[c.classification]}</span> <span class="meta">{d.agentic.impactHelp[c.classification]}</span></p>
+    )}
+    {c.basis && <p class="meta">{d.detail.basis}: {c.basis}</p>}
+    {agentic && ctx && (
+      <div class="contextual" data-contextual>
+        <p data-inference-notice><strong>{d.agentic.ctx.notice}</strong></p>
+        <p>{d.agentic.ctx.reasoning}: {ctx.reasoning[lang]}</p>
+        <p>{d.agentic.ctx.context}: {ctx.assumed_aws_context[lang]}</p>
+        <p>{d.agentic.ctx.conditions}:</p>
+        <ul>{ctx.applicability_conditions.map((x) => <li>{x[lang]}</li>)}</ul>
+        <p>{d.agentic.ctx.unverified}:</p>
+        <ul>{ctx.unverified_items.map((x) => <li>{x[lang]}</li>)}</ul>
+      </div>
+    )}
+    {linked.length > 0 && (
+      <p class="src-line">
+        {linked.map((e) => httpsUrl(e.url) ? <a class="src-link" href={e.url} rel="noopener noreferrer" title={e.locator} data-adp-link-kind="source">{lineRange(e.url) || e.ref_id}<Icon name="external" size={13} /></a> : <span class="src-link" title={e.locator}>{e.ref_id}</span>)}
+      </p>
+    )}
+    {c.evidence_refs.length > 0 && (
+      <details class="claim-evidence">
+        <summary>{d.detail.evidence} ({c.evidence_refs.length})</summary>
+        {c.evidence_refs.map((r) => {
+          const e = evidence.get(r);
+          return e ? (
+            <blockquote class="evidence">
+              {e.excerpt ? <p><code>{e.excerpt}</code></p> : <p class="meta">{d.detail.refLink}</p>}
+              <footer>{d.detail.evidence} {e.ref_id}: {httpsUrl(e.url) ? <a class="locator" href={e.url} rel="noopener noreferrer" data-adp-link-kind="source">{e.locator}<Icon name="external" size={14} /></a> : <span class="locator">{e.locator}</span>}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</footer>
+            </blockquote>
+          ) : <p class="meta">{d.detail.evidence} {r}</p>;
+        })}
+      </details>
+    )}
+  </div>
+</li>

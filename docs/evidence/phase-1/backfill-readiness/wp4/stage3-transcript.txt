@@ -1,0 +1,72 @@
+$ dual-collect --out /projects/sandbox/adp-backfill-work/wp4/work --root /projects/sandbox/adp-backfill-work/wp4/workspace --role INTEGRATION
+{
+  "role": "INTEGRATION",
+  "copied": [
+    "aidlc-release-v2.12.0"
+  ],
+  "audit": "no problems",
+  "label": "technical audit of the directory; it does not prove that the agent read nothing else"
+}
+(exit 0)
+$ dual-register-run --out /projects/sandbox/adp-backfill-work/wp4/work --role INTEGRATION --status COMPLETED --session-ref subagent_coder-INTEGRATION-v2.12.0
+dual-register-run run_id=dual-8972cff6f6a1-integration status=COMPLETED
+(exit 0)
+$ dual-ingest --package aidlc --out /projects/sandbox/adp-backfill-work/wp4/work --local-enable --data-dir /projects/sandbox/adp-backfill-work/wp4/empty-data
+package=aidlc accepted=1 gate=REVIEW dual_refused=0
+(exit 0)
+$ backfill-complete
+backfill-complete version=v2.12.0 status=DONE
+(exit 0)
+$ backfill-status
+{
+  "counts": {
+    "by_status": {
+      "DONE": 1,
+      "FAILED": 0,
+      "IN_PROGRESS": 0,
+      "PENDING": 33,
+      "PREPARED": 0,
+      "SKIPPED": 0
+    },
+    "by_tier": {
+      "DETAILED": 16,
+      "METADATA_ONLY": 7,
+      "STANDARD": 11
+    },
+    "total": 34
+  },
+  "estimate": {
+    "agent_runs": 81,
+    "analyzed_versions": 27,
+    "credits": {
+      "basis": "no platform-reported credits recorded",
+      "status": "NOT_MEASURED",
+      "total": null
+    },
+    "human_review_items": 34,
+    "label": "INFERENCE",
+    "metadata_only_versions_without_analysis": 7,
+    "versions_by_tier": {
+      "DETAILED": 16,
+      "METADATA_ONLY": 7,
+      "STANDARD": 11
+    },
+    "wall_seconds": {
+      "basis": "mean of 1 completed items (agent-reported seconds where given, else operator wall time)",
+      "mean_per_version": 920.0,
+      "status": "INFERENCE",
+      "total": 24840.0
+    }
+  }
+}
+(exit 0)
+$ deliver dry run
+deliver update_id=aidlc-release-v2.12.0 state=DRY_RUN_OK reason_code=None branch=adp/aidlc-release-v2.12.0/0c2cd722 pr=None
+package=aidlc mode=DRY_RUN delivery=DRY_RUN_OK gate=REVIEW results=1
+(exit 0)
+$ backfill-run --version v2.12.0 (duplicate check)
+backfill-run processed=0 duplicates_skipped=0 remaining=33
+(exit 0)
+$ backfill-init again (expect refusal)
+backfill-init failed: backfill-state.json already exists in /projects/sandbox/adp-backfill-work/backfill: a backfill state is never overwritten (DONE items would be lost); use a new --work-dir
+(exit 2)

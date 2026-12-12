@@ -1,0 +1,1111 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.4",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `--test-run` flag and Test Run Mode are removed entirely (issue #369). The flag let an agent auto-approve gates and skip the structured-question and learnings rituals, so an agent in an interactive session could approve its own unfinished work by adding the flag. The SDK and TUI test drivers answer gates the normal way, so the auto-approve bypass is no longer needed and the mechanism was deleted instead of being placed behind an environment variable.",
+        "ja": "`--test-run` フラグと Test Run Mode が完全に削除された(issue #369)。このフラグはエージェントがゲートを自動承認し、構造化質問と学びの儀式を省略できる仕組みで、対話セッションのエージェントが `--test-run` を付けて未完成の作業を自分で承認できてしまった。SDK と TUI のテストドライバーはゲートを通常どおり扱うため、自動承認の抜け道は不要になり、環境変数で制限する代わりに仕組み自体が削除された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`--test-run` is removed from `aidlc-orchestrate.ts report`, `aidlc-state.ts approve`, `aidlc-log.ts decision`/`answer` and `aidlc-runtime.ts compile`, and passing it is no longer recognized. Gates, structured questions and the §13 learnings ritual always run, and no auto-approve or auto-skip path remains.",
+        "ja": "`--test-run` は `aidlc-orchestrate.ts report`、`aidlc-state.ts approve`、`aidlc-log.ts decision`/`answer`、`aidlc-runtime.ts compile` から削除され、渡しても認識されない。ゲート、構造化質問、§13 の学びの儀式は常に実行され、自動承認や自動スキップの経路は残らない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `aidlc-utility.ts enable-test-run` subcommand and the `Test Run Mode` field of the state file are removed. A forward `--stage`/`--phase` jump no longer ends the workflow automatically and always lands on the target stage with `Status: Running`.",
+        "ja": "`aidlc-utility.ts enable-test-run` サブコマンドと状態ファイルの `Test Run Mode` フィールドが削除された。`--stage`/`--phase` による前方ジャンプはワークフローを自動終了せず、常に対象ステージへ `Status: Running` で到達する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r4",
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The `TEST_RUN_MODE_ENABLED` audit event is removed, and together with the 2.1.3 park events the audit taxonomy now has 68 events. `GATE_APPROVED`, `QUESTION_ANSWERED` and `DECISION_RECORDED` no longer carry the optional `Test-Run: true` field, and `MEMORY_EMPTY` rows are never stamped `Test-Run`.",
+        "ja": "監査イベント `TEST_RUN_MODE_ENABLED` が削除され、2.1.3 の park イベントと合わせて監査分類は 68 イベントになった。`GATE_APPROVED`、`QUESTION_ANSWERED`、`DECISION_RECORDED` は任意の `Test-Run: true` フィールドを持たなくなり、`MEMORY_EMPTY` 行にも `Test-Run` は付かない。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states that CI or scripts passing the flag must drop it. It names no AWS service, so the AWS link is an assumption about where such automation runs.",
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Only when the job uses `--test-run` or `enable-test-run`.",
+            "ja": "ジョブが `--test-run` または `enable-test-run` を使っている場合のみ。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "AI-DLC commands are called from CI jobs of AWS projects.",
+          "ja": "AI-DLC のコマンドが AWS 向けプロジェクトの CI ジョブから呼ばれている。"
+        },
+        "reasoning": {
+          "en": "The CHANGELOG says CI or scripts that pass `--test-run` must drop it. The same change would apply to automation for AWS projects.",
+          "ja": "CHANGELOG は `--test-run` を渡す CI やスクリプトが修正を要すると述べている。AWS 向けの自動化にも同じ修正が当てはまると考えられる。"
+        },
+        "unverified_items": [
+          {
+            "en": "That the affected jobs sit in an AWS pipeline is an assumption, and the CHANGELOG does not say so.",
+            "ja": "対象のジョブが AWS 上のパイプラインにあるかどうかは前提であり、CHANGELOG には書かれていない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "CI_CD",
+        "HUMAN_GATE"
+      ],
+      "text": {
+        "en": "Teams that use AI-DLC in build or pipeline automation for AWS projects and pass `--test-run` may need to change those jobs when updating.",
+        "ja": "AWS 向けのビルドやパイプラインの自動化で AI-DLC を使い、`--test-run` を渡しているチームは、更新時にそのジョブを変更する必要が生じる可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG section for this version has no statement that touches AWS services or AWS development, so a direct impact on AWS developers cannot be grounded.",
+        "ja": "このバージョンの CHANGELOG 節には AWS サービスや AWS 開発に直接触れる記述がなく、AWS 開発者への直接の影響を根拠づけることはできない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Test harnesses: the SDK driver auto-answers each `AskUserQuestion` and the TUI driver drives the real gate, so gates can be passed without an auto-approve bypass.",
+        "ja": "テストハーネス: SDK ドライバーは各 `AskUserQuestion` に自動回答し、TUI ドライバーは実際のゲートを操作するため、自動承認の抜け道なしでゲートを通過できる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "When upgrading, re-copy your `dist/<harness>/` shell into the project.",
+        "ja": "更新するときは、プロジェクトに `dist/<harness>/` のシェルを再コピーする。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Remove `--test-run` and `enable-test-run` from any automation.",
+        "ja": "自動化から `--test-run` と `enable-test-run` を削除する。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Drive gates the normal way, because no auto-approve path remains.",
+        "ja": "ゲートは通常の方法で操作する(自動承認の経路は残らないため)。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Use `AIDLC_SKIP_ARTIFACT_GUARD=1` for synthetic CI runs that drive transitions against bare fixtures.",
+        "ja": "裸のフィクスチャに対して遷移を動かす合成 CI 実行には `AIDLC_SKIP_ARTIFACT_GUARD=1` を使う。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Affected are CI jobs and scripts that pass `--test-run` (to the `report`/`approve`/`decision`/`answer` commands or in the `/aidlc <scope> --test-run` slash form) or run `enable-test-run`, and users of that slash form. These no longer do anything, and `enable-test-run` errors.",
+        "ja": "影響を受けるのは、`--test-run`(`report`/`approve`/`decision`/`answer` コマンドや `/aidlc <scope> --test-run` のスラッシュ形式)を渡す、または `enable-test-run` を実行する CI やスクリプト、およびそのスラッシュ形式の利用者である。これらはもう何も行わず、`enable-test-run` はエラーになる。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states the new jump behavior. That a given procedure depends on the old automatic termination is an inference.",
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Procedures that relied on a forward `--stage`/`--phase` jump ending the workflow automatically are likely affected, because the jump now always lands on the target stage with `Status: Running`.",
+        "ja": "前方への `--stage`/`--phase` ジャンプがワークフローを自動終了することに依存していた手順は、ジャンプが常に対象ステージへ `Status: Running` で到達するようになったため、影響を受ける可能性が高い。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states the event and field are removed. That a given consumer expects them is an inference.",
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Tools that read the audit log and expect the removed `TEST_RUN_MODE_ENABLED` event or the `Test-Run: true` field are likely to need an update.",
+        "ja": "監査ログを読み取り、削除された `TEST_RUN_MODE_ENABLED` イベントや `Test-Run: true` フィールドを前提にしている処理は、更新が必要になる可能性が高い。"
+      }
+    },
+    {
+      "claim_id": "applicability-4",
+      "evidence_refs": [
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Runs that used `--test-run` to get past the artifact guard no longer can. The only bypass left is `AIDLC_SKIP_ARTIFACT_GUARD=1`, and otherwise the guard must be satisfied.",
+        "ja": "`--test-run` で人工物ガードを回避していた実行は、もう回避できない。残る回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみで、それ以外ではガードを満たす必要がある。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The 2.1.3 artifact guard (issue #366) is unchanged and still enforced. With the `--test-run` bypass gone, `AIDLC_SKIP_ARTIFACT_GUARD=1` is the sole remaining bypass.",
+        "ja": "2.1.3 の人工物ガード(issue #366)は変更されず、引き続き有効である。`--test-run` による回避が無くなったため、回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになった。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "This is a breaking change. `--test-run` is removed everywhere and does nothing, and `enable-test-run` is removed and errors.",
+        "ja": "これは破壊的変更である。`--test-run` はすべての場所で削除され何も行わず、`enable-test-run` は削除されエラーになる。"
+      }
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r6",
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "`--test-strategy <level>` is unaffected and continues to work.",
+        "ja": "`--test-strategy <level>` は影響を受けず、引き続き動作する。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG gives as the reason for the removal that an agent in an interactive session could approve its own incomplete work by appending `--test-run`. With the removal, that flag no longer provides a way to auto-approve gates.",
+        "ja": "CHANGELOG は削除の理由として、対話セッションのエージェントが `--test-run` を付けて自分の未完成の作業を承認できる点を挙げている。削除により、このフラグ経由でのゲート自動承認の経路はなくなる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "No GitHub Release exists for the tag v2.1.4 (`github_release_exists` is false), so the tag has no Release publication date. Whether this tag counts as a formal release is not stated in the sources checked. The date in the CHANGELOG heading is not treated as a publication date.",
+        "ja": "タグ v2.1.4 に対応する GitHub Release は存在せず(`github_release_exists` は false)、Release としての公開日もない。このタグが正式リリースにあたるかどうかは、確認したソースには明記されていない。CHANGELOG 見出しの日付は公開日として扱わない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG does not say whether an existing state file that contains the `Test Run Mode` field still loads without error after the update.",
+        "ja": "`Test Run Mode` フィールドを含む既存の状態ファイルが、更新後に問題なく読み込まれるかどうかは、CHANGELOG からは分からない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "857bac4d280142f02d0b1cfdfde7d31ee07a532d89d19e74aac34150069ebb02",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.4",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [
+        "only"
+      ],
+      "excerpt": "**Breaking:** `--test-run` is gone everywhere",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "8fea728f49fad1bda18459b3a765a03598850f1bb403cbeb6b05d1d8a3349612",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "85d11bde0e1bdd07ab55ae33c616b29f425b3a8a632d5d499b761cca04cb79cc",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "excerpt": "the audit taxonomy is now 68 events",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-6",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "8a344daaf1f62ea10115cdd6aad0f59db803bdcca3424dce91c0588fa59885f4",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "e2f2912814aa7717bb10129beacea708cf1bafedf6851238b0d3a8b97bae6d5f",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "excerpt": "leaving `AIDLC_SKIP_ARTIFACT_GUARD=1` as the sole bypass",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "98a9275a64aead73de0c65b1dbb71483822fb144f5fe4f3666f87012023b0234",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "12daf1ac4648a84cc4620e77b7c4387862a91d3ea19cd6f6f98d9ffc174c853a",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "excerpt": "`--test-strategy <level>` is unaffected and continues to work",
+      "file_line": 13,
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:section-line-8",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "afff57029db695f5d5f324bca421cf120ba95036bac57df74f65e11789503bea",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "60f26012345719d90259ba8abf87f9caa975f605f260d7a892a8546bb634b23a",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L13"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [
+        "only"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Main entry: removal, rationale, breaking note, upgrade steps",
+      "path": "CHANGELOG.md",
+      "range_sha256": "85d11bde0e1bdd07ab55ae33c616b29f425b3a8a632d5d499b761cca04cb79cc",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Commands that no longer accept the flag",
+      "path": "CHANGELOG.md",
+      "range_sha256": "61a880b4417cf7d6a291691739c8a266b65412d4f35087eaba4f662c8a01b305",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "Utility subcommand, state field and forward jump",
+      "path": "CHANGELOG.md",
+      "range_sha256": "80f94c3afbee0932de8bd85e445dfadf9269376270f23c12800523a0c762a32a",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "Audit event changes",
+      "path": "CHANGELOG.md",
+      "range_sha256": "e2f2912814aa7717bb10129beacea708cf1bafedf6851238b0d3a8b97bae6d5f",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "Artifact guard bypass",
+      "path": "CHANGELOG.md",
+      "range_sha256": "12daf1ac4648a84cc4620e77b7c4387862a91d3ea19cd6f6f98d9ffc174c853a",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "condition_words": [],
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:L13-L13",
+      "note": "test-strategy unaffected",
+      "path": "CHANGELOG.md",
+      "range_sha256": "60f26012345719d90259ba8abf87f9caa975f605f260d7a892a8546bb634b23a",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "source_content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-tag-v2.1.4",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md#L13"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T04:15:24Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "2da68814a6e449b48beb48b9faf797bb55a266d04b9fb413b72cd0b8a94f0175",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "dccf1bc9d0cd6b2551a28a1539bc23729e9ea056d2ffa5bba24f91e284f90ef9",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-1",
+            "compatibility-1",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Breaking: the `--test-run` flag and Test Run Mode are removed. The flag does nothing and `enable-test-run` errors.",
+            "ja": "破壊的変更: `--test-run` フラグと Test Run Mode が削除された。フラグは何も行わず、`enable-test-run` はエラーになる。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "applicability-1",
+            "how-to-use-2",
+            "how-to-use-3",
+            "how-to-use-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. Use `AIDLC_SKIP_ARTIFACT_GUARD=1` for synthetic CI runs against bare fixtures.",
+            "ja": "`--test-run` または `enable-test-run` を使う CI やスクリプトは、これらを外してゲートを通常どおり操作する。裸のフィクスチャに対する合成 CI 実行には `AIDLC_SKIP_ARTIFACT_GUARD=1` を使う。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Gates, structured questions and the learnings ritual always run. A forward `--stage`/`--phase` jump no longer ends the workflow and lands with `Status: Running`.",
+            "ja": "ゲート、構造化質問、学びの儀式は常に実行される。前方への `--stage`/`--phase` ジャンプはワークフローを自動終了せず `Status: Running` になる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The artifact guard stays enforced and `AIDLC_SKIP_ARTIFACT_GUARD=1` is now its only bypass.",
+            "ja": "人工物ガードは有効のままで、回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになった。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "applicability-2",
+            "applicability-3"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Check procedures that relied on automatic termination after a forward jump, and tools that read `TEST_RUN_MODE_ENABLED` or `Test-Run: true` from the audit log.",
+            "ja": "前方ジャンプ後の自動終了に依存する手順と、監査ログの `TEST_RUN_MODE_ENABLED` や `Test-Run: true` を読む処理を確認する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-4",
+            "compatibility-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The audit taxonomy now has 68 events and no longer writes the `Test-Run: true` field. `--test-strategy <level>` is unaffected.",
+            "ja": "監査分類は 68 イベントになり、`Test-Run: true` フィールドは付かなくなった。`--test-strategy <level>` は影響を受けない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3",
+          "applicability-4"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 6,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 2437,
+        "first_line": 5,
+        "last_line": 13,
+        "lines": 7
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 2437,
+        "first_line": 5,
+        "last_line": 14,
+        "nonblank_lines": 7
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "1f3e377572bebe993cbbe1ae72cba296ba9ccf015dc7298f043a4615d9c70460",
+          "run_id": "dual-7e74bd5ad10b-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "bf132ee323760ff8de58b78e2dbc05e908b630f8c80fb78f62903314096062bc",
+          "run_id": "dual-7e74bd5ad10b-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "682465b79879616796abaa35ad249cd2a1bd288b500b1b86379d20d4f3faee7f",
+          "run_id": "dual-7e74bd5ad10b-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 11,
+        "A_ONLY": 1,
+        "B_ONLY": 5,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 2,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-7e74bd5ad10b",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "2da68814a6e449b48beb48b9faf797bb55a266d04b9fb413b72cd0b8a94f0175",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 6
+          },
+          "analyzed_cited": 6,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 4,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 4,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 197,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 6,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-5"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`answer`', '`approve`', '`decision`', '`report`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-7"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-12"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-16"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 5,
+            "P2": 0,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 17,
+            "total": 15
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-5",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "classified AGREEMENT but code/number tokens ['`answer`', '`approve`', '`decision`', '`report`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-16",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "constraints-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "Teams that use AI-DLC in build or pipeline automation for AWS projects and pass `--test-run` may need to change those jo"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "The CHANGELOG section for this version has no statement that touches AWS services or AWS development, so a direct impact"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "Procedures that relied on a forward `--stage`/`--phase` jump ending the workflow automatically are likely affected, beca"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "applicability-3",
+              "text": "Tools that read the audit log and expect the removed `TEST_RUN_MODE_ENABLED` event or the `Test-Run: true` field are lik"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "No GitHub Release exists for the tag v2.1.4 (`github_release_exists` is false), so the tag has no Release publication da"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The CHANGELOG does not say whether an existing state file that contains the `Test Run Mode` field still loads without er"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "104a0c55d931980fc60c69935fcc140d57cf45e6341d59fb5af642465949bcfc",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 1
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.4",
+      "tag_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09"
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[0]"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-06-29",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "857bac4d280142f02d0b1cfdfde7d31ee07a532d89d19e74aac34150069ebb02",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T02:21:07Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.4"
+    },
+    {
+      "blob_sha": "1cd8fc5d0c4264ea40e0651b8484068eba5cbde7",
+      "commit_sha": "b61e0edbf740472771c62cd00d392fcf37161c09",
+      "content_sha256": "6287676499c39f002c2945e3fe1f60d83226cd7a777ad47db88727cf09e2fa5e",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "3708eb38a084a138df586956b62859f342d414bd7be6f50a4936ab001da6b50d",
+      "retrieved_at": "2026-12-11T02:21:07Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/b61e0edbf740472771c62cd00d392fcf37161c09/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.4",
+  "summary": {
+    "en": "v2.1.4 is a breaking release. It removes the `--test-run` flag and Test Run Mode entirely. Gates, structured questions and the learnings ritual always run, so any CI or script that uses `--test-run` or `enable-test-run` must drop them. `AIDLC_SKIP_ARTIFACT_GUARD=1` is now the only artifact guard bypass.",
+    "ja": "v2.1.4 は破壊的変更を含むリリースで、`--test-run` フラグと Test Run Mode を完全に削除する。ゲート、構造化質問、学びの儀式は常に実行されるため、`--test-run` や `enable-test-run` を使う CI やスクリプトはこれらを外す必要がある。人工物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになった。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.1.4 (tag only)",
+    "ja": "AIDLC v2.1.4(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.1.4",
+  "updated_date": null,
+  "version": "v2.1.4"
+}

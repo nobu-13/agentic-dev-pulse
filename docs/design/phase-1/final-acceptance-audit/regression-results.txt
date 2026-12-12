@@ -1,0 +1,378 @@
+# Final regression results (FEAT-005, WP8)
+Raw outputs, run sequentially in the sandbox. Base: local HEAD 6117056 (code identical to the final HEAD; this commit only adds docs). PR head 04798d4c.
+Playwright PASS lines are summarized (counts plus every non-PASS line); the full logs were produced in the run.
+
+Base HEAD at run start: 6117056; tracked changes: 0
+=== python3 -m pytest -q
+..................................................... [  5%]
+............................................................ [ 12%]
+........................................................................ [ 20%]
+........................................................................ [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 44%]
+........................................................................ [ 52%]
+........................................................................ [ 61%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+.............................................. [ 90%]
+.............................................. [ 95%]
+.............. [ 97%]
+..........................                                               [100%]
+893 passed, 789 subtests passed in 9.75s
+--- exit 0
+=== cd site && npm ci
+npm warn deprecated tsconfck@3.1.6: unmaintained
+
+added 486 packages, and audited 487 packages in 3s
+
+191 packages are looking for funding
+  run `npm fund` for details
+
+11 vulnerabilities (1 low, 4 moderate, 3 high, 3 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+--- exit 0
+=== cd site && npm run build
+
+> agentic-dev-pulse-site@0.1.0 build
+> astro build
+
+04:26:15 [content] Syncing content
+04:26:15 [content] Synced content
+04:26:15 [types] Generated 84ms
+04:26:15 [build] output: "static"
+04:26:15 [build] mode: "static"
+04:26:15 [build] directory: /projects/sandbox/agentic-dev-pulse/site/dist/
+04:26:15 [build] Collecting build info...
+04:26:15 [build] ✓ Completed in 97ms.
+04:26:15 [build] Building static entrypoints...
+04:26:16 [vite] ✓ built in 1.19s
+04:26:16 [build] ✓ Completed in 1.22s.
+
+ building client (vite)
+04:26:16 [vite] transforming...
+04:26:16 [vite] ✓ 8 modules transformed.
+04:26:16 [vite] rendering chunks...
+04:26:16 [vite] computing gzip size...
+04:26:16 [vite] dist/_astro/UpdatesPage.astro_astro_type_script_index_0_lang.BmH24NH3.js  8.21 kB │ gzip: 3.33 kB
+04:26:16 [vite] ✓ built in 38ms
+
+ generating static routes
+04:26:16 ▶ src/pages/404.astro
+04:26:16   └─ /404.html (+12ms)
+04:26:16 ▶ src/pages/about.astro
+04:26:16   └─ /about/index.html (+3ms)
+04:26:16 ▶ src/pages/corrections.astro
+04:26:16   └─ /corrections/index.html (+3ms)
+04:26:16 ▶ src/pages/index.astro
+04:26:16   └─ /index.html (+6ms)
+04:26:16 ▶ src/pages/ja/about.astro
+04:26:16   └─ /ja/about/index.html (+3ms)
+04:26:16 ▶ src/pages/ja/corrections.astro
+04:26:16   └─ /ja/corrections/index.html (+2ms)
+04:26:16 ▶ src/pages/ja/index.astro
+04:26:16   └─ /ja/index.html (+3ms)
+04:26:17 ▶ src/pages/ja/packages/[id].astro
+04:26:17   ├─ /ja/packages/aidlc/index.html (+6ms)
+04:26:17   └─ /ja/packages/kiro/index.html (+5ms)
+04:26:17 ▶ src/pages/ja/privacy.astro
+04:26:17   └─ /ja/privacy/index.html (+2ms)
+04:26:17 ▶ src/pages/ja/updates/[id].astro
+04:26:17   ├─ /ja/updates/aidlc-release-v2.11.5/index.html (+8ms)
+04:26:17   └─ /ja/updates/aidlc-release-v2.11.4/index.html (+4ms)
+04:26:17 ▶ src/pages/ja/updates/index.astro
+04:26:17   └─ /ja/updates/index.html (+4ms)
+04:26:17 ▶ src/pages/packages/[id].astro
+04:26:17   ├─ /packages/aidlc/index.html (+4ms)
+04:26:17   └─ /packages/kiro/index.html (+3ms)
+04:26:17 ▶ src/pages/privacy.astro
+04:26:17   └─ /privacy/index.html (+2ms)
+04:26:17 ▶ src/pages/updates/[id].astro
+04:26:17   ├─ /updates/aidlc-release-v2.11.5/index.html (+5ms)
+04:26:17   └─ /updates/aidlc-release-v2.11.4/index.html (+3ms)
+04:26:17 ▶ src/pages/updates/index.astro
+04:26:17   └─ /updates/index.html (+2ms)
+04:26:17 ✓ Completed in 105ms.
+
+04:26:17 [build] 19 page(s) built in 1.48s
+04:26:17 [build] Complete!
+--- exit 0
+=== cd site && npx astro check
+04:26:18 [content] Syncing content
+04:26:18 [content] Synced content
+04:26:18 [types] Generated 34ms
+04:26:18 [check] Getting diagnostics for Astro files in /projects/sandbox/agentic-dev-pulse/site...
+Result (74 files):
+- 0 errors
+- 0 warnings
+- 0 hints
+
+--- exit 0
+=== cd site && npm test
+
+> agentic-dev-pulse-site@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /projects/sandbox/agentic-dev-pulse/site
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text on --canvas is at least 4.5:1
+contrast text on canvas: 17.43
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text-secondary on --canvas is at least 4.5:1
+contrast text-secondary on canvas: 7.41
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --accent on --canvas is at least 4.5:1
+contrast accent on canvas: 7.29
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --success on --canvas is at least 4.5:1
+contrast success on canvas: 9.87
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --warning on --canvas is at least 4.5:1
+contrast warning on canvas: 11.37
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --error on --canvas is at least 4.5:1
+contrast error on canvas: 6.86
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --info on --canvas is at least 4.5:1
+contrast info on canvas: 7.47
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text on --sidebar is at least 4.5:1
+contrast text on sidebar: 16.07
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text-secondary on --sidebar is at least 4.5:1
+contrast text-secondary on sidebar: 6.83
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --accent on --sidebar is at least 4.5:1
+contrast accent on sidebar: 6.72
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --success on --sidebar is at least 4.5:1
+contrast success on sidebar: 9.10
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --warning on --sidebar is at least 4.5:1
+contrast warning on sidebar: 10.48
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --error on --sidebar is at least 4.5:1
+contrast error on sidebar: 6.33
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --info on --sidebar is at least 4.5:1
+contrast info on sidebar: 6.88
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text on --surface is at least 4.5:1
+contrast text on surface: 14.51
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --text-secondary on --surface is at least 4.5:1
+contrast text-secondary on surface: 6.17
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --accent on --surface is at least 4.5:1
+contrast accent on surface: 6.07
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --success on --surface is at least 4.5:1
+contrast success on surface: 8.22
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --warning on --surface is at least 4.5:1
+contrast warning on surface: 9.47
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --error on --surface is at least 4.5:1
+contrast error on surface: 5.71
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --info on --surface is at least 4.5:1
+contrast info on surface: 6.22
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > --on-primary text on the primary fill (buttons, current nav item) background is at least 4.5:1
+contrast on-primary on primary: 4.64
+
+stdout | tests/contrast.test.ts > WCAG AA text contrast of the palette tokens > the border token is only a divider (non-text); its ratio is reported for the record
+contrast border on canvas: 1.45
+
+
+ Test Files  22 passed (22)
+      Tests  305 passed (305)
+   Start at  04:26:21
+   Duration  126.80s (transform 310ms, setup 0ms, collect 2.62s, tests 120.85s, environment 3ms, prepare 1.02s)
+
+--- exit 0
+=== preview data regenerates identically (make_preview_data.py; git diff --exit-code site/preview-data)
+--- exit 0
+=== preview build (synthetic-v1, preview flags)
+
+> agentic-dev-pulse-site@0.1.0 build
+> astro build
+
+04:28:29 [content] Syncing content
+04:28:29 [content] Astro config changed
+04:28:29 [content] Clearing content store
+04:28:29 [content] Synced content
+04:28:29 [types] Generated 36ms
+04:28:29 [build] output: "static"
+04:28:29 [build] mode: "static"
+04:28:29 [build] directory: /projects/sandbox/.work/pb/preview/
+04:28:29 [build] Collecting build info...
+04:28:29 [build] ✓ Completed in 49ms.
+04:28:29 [build] Building static entrypoints...
+04:28:30 [vite] ✓ built in 1.20s
+04:28:30 [build] ✓ Completed in 1.23s.
+
+ building client (vite)
+04:28:30 [vite] transforming...
+04:28:30 [vite] ✓ 8 modules transformed.
+04:28:30 [vite] rendering chunks...
+04:28:30 [vite] computing gzip size...
+04:28:30 [vite] .astro/_astro/UpdatesPage.astro_astro_type_script_index_0_lang.BmH24NH3.js  8.21 kB │ gzip: 3.33 kB
+04:28:30 [vite] ✓ built in 42ms
+
+ generating static routes
+04:28:30 ▶ src/pages/404.astro
+04:28:30   └─ /404.html (+14ms)
+04:28:30 ▶ src/pages/about.astro
+04:28:30   └─ /about/index.html (+3ms)
+04:28:30 ▶ src/pages/corrections.astro
+04:28:30   └─ /corrections/index.html (+3ms)
+04:28:30 ▶ src/pages/index.astro
+04:28:30   └─ /index.html (+7ms)
+04:28:30 ▶ src/pages/ja/about.astro
+04:28:30   └─ /ja/about/index.html (+3ms)
+04:28:30 ▶ src/pages/ja/corrections.astro
+04:28:30   └─ /ja/corrections/index.html (+2ms)
+04:28:30 ▶ src/pages/ja/index.astro
+04:28:30   └─ /ja/index.html (+4ms)
+04:28:30 ▶ src/pages/ja/packages/[id].astro
+04:28:30   ├─ /ja/packages/aidlc/index.html (+9ms)
+04:28:30   └─ /ja/packages/kiro/index.html (+10ms)
+04:28:30 ▶ src/pages/ja/privacy.astro
+04:28:30   └─ /ja/privacy/index.html (+2ms)
+04:28:30 ▶ src/pages/ja/updates/[id].astro
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-3-2/index.html (+7ms)
+04:28:30   ├─ /ja/updates/kiro-synthetic-0-3-1/index.html (+5ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-3-1/index.html (+3ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-3-0/index.html (+4ms)
+04:28:30   ├─ /ja/updates/kiro-synthetic-0-3-0/index.html (+2ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-2-1/index.html (+2ms)
+04:28:30   ├─ /ja/updates/kiro-synthetic-0-2-1/index.html (+2ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-2-0/index.html (+4ms)
+04:28:30   ├─ /ja/updates/kiro-synthetic-0-2-0/index.html (+4ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-1-2/index.html (+4ms)
+04:28:30   ├─ /ja/updates/kiro-synthetic-0-1-1/index.html (+3ms)
+04:28:30   ├─ /ja/updates/aidlc-synthetic-0-1-0/index.html (+2ms)
+04:28:30   └─ /ja/updates/kiro-synthetic-0-1-0/index.html (+3ms)
+04:28:30 ▶ src/pages/ja/updates/index.astro
+04:28:30   └─ /ja/updates/index.html (+5ms)
+04:28:30 ▶ src/pages/packages/[id].astro
+04:28:30   ├─ /packages/aidlc/index.html (+6ms)
+04:28:30   └─ /packages/kiro/index.html (+3ms)
+04:28:30 ▶ src/pages/privacy.astro
+04:28:30   └─ /privacy/index.html (+1ms)
+04:28:30 ▶ src/pages/updates/[id].astro
+04:28:30   ├─ /updates/aidlc-synthetic-0-3-2/index.html (+4ms)
+04:28:30   ├─ /updates/kiro-synthetic-0-3-1/index.html (+3ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-3-1/index.html (+3ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-3-0/index.html (+4ms)
+04:28:30   ├─ /updates/kiro-synthetic-0-3-0/index.html (+2ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-2-1/index.html (+2ms)
+04:28:30   ├─ /updates/kiro-synthetic-0-2-1/index.html (+3ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-2-0/index.html (+2ms)
+04:28:30   ├─ /updates/kiro-synthetic-0-2-0/index.html (+3ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-1-2/index.html (+4ms)
+04:28:30   ├─ /updates/kiro-synthetic-0-1-1/index.html (+3ms)
+04:28:30   ├─ /updates/aidlc-synthetic-0-1-0/index.html (+2ms)
+04:28:30   └─ /updates/kiro-synthetic-0-1-0/index.html (+3ms)
+04:28:30 ▶ src/pages/updates/index.astro
+04:28:30   └─ /updates/index.html (+3ms)
+04:28:30 ✓ Completed in 190ms.
+
+04:28:30 [build] 41 page(s) built in 1.59s
+04:28:30 [build] Complete!
+--- exit 0
+=== preview_artifact.py assemble
+assembled /projects/sandbox/.work/pb (base /agentic-dev-pulse/preview/, repo root /agentic-dev-pulse/)
+--- exit 0
+=== preview_artifact.py inspect
+files: 186
+bytes: 7574701
+hosts: aws.amazon.com, awslabs.github.io, docs.github.com, example.invalid, github.com, kiro.dev, nobu-13.github.io
+RESULT: PASS
+--- exit 0
+=== publish-check (exit 1 with NO_PUBLISHED_INDEX is the expected closed-gate result: nothing is published)
+publish-check REJECTED NO_PUBLISHED_INDEX: site-data/index.json is missing (nothing is published)
+publish-check FAILED (1 problem(s))
+--- exit 1
+=== gate/publication/preview tests: pytest tests/adp -k 'gate or publish or preview or boundary'
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+160 passed, 507 deselected in 4.08s
+--- exit 0
+=== workflow YAML parse (node yaml package from site/node_modules; PyYAML not installed)
+ok ../.github/workflows/build.yml
+ok ../.github/workflows/deploy-pages.yml
+ok ../.github/workflows/deploy-preview-pages.yml
+ok ../.kiro/workflows/poc-04d-analysis.workflow.yaml
+ok ../.kiro/workflows/poc-05b1-r1-aggregation.workflow.yaml
+ok ../.kiro/workflows/poc-05b1-smoke.workflow.yaml
+ok ../.kiro/workflows/poc-05b2-e2e.workflow.yaml
+ok ../.kiro/workflows/poc-05c-scheduled-smoke.workflow.yaml
+--- exit 0
+=== git diff --check 04798d4c..HEAD
+--- exit 0
+=== git diff --stat 04798d4c..HEAD -- docs/evidence (expect empty)
+--- exit 0
+=== npm i --no-save playwright
+
+added 98 packages, and audited 489 packages in 1s
+
+191 packages are looking for funding
+  run `npm fund` for details
+
+11 vulnerabilities (1 low, 4 moderate, 3 high, 3 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+--- exit 0
+=== build final site
+--- exit 0
+=== build tmpl site
+--- exit 0
+=== build many site
+--- exit 0
+=== build zeta site
+--- exit 0
+=== Playwright viewports script, 4 local sites (final, tmpl, many, zeta), Chrome 151 (/usr/local/bin/chrome, headless)
+browser 151.0.7922.10
+
+535 passed, 0 failed
+PASS lines: 535  FAIL lines: 0
+--- exit 0
+=== Playwright viewports script, synthetic Preview served by pages_like_server.py at /agentic-dev-pulse/preview/
+browser 151.0.7922.10
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(!this.paused)
+
+    at Parser.finish (node:internal/deps/undici/undici:6229:9)
+    at Socket.<anonymous> (node:internal/deps/undici/undici:6563:36)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.4
+PASS lines: 903  FAIL lines: 0
+--- exit 1 (Node undici assertion abort during the artifact root fetch; NOT a check failure; remaining ~35 checks NOT_EXECUTED)
+=== git status --porcelain --untracked-files=no after all runs (expect empty)
+--- empty above means clean (package.json and lock file untouched)

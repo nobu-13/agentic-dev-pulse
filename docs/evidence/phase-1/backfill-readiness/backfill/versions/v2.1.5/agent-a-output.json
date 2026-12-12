@@ -1,0 +1,291 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.5",
+  "input_sha256": "8dfa94c58d55d355c15039d01ed0a95aef129bc601832f4006b47d9f7eae641e",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-af079532a5f9-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.1.5 は、同梱の Claude 用設定で Fable、Opus、Sonnet の Bedrock モデル指定に `[1m]` を付け、ティア指定のサブエージェントでも 1M コンテキストが使われるようにします。Haiku は変更ありません。",
+    "en": "v2.1.5 adds the `[1m]` suffix to the Fable, Opus and Sonnet Bedrock model pins in the shipped Claude settings, so tier-selected subagents also get the 1M context window. Haiku is unchanged."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`dist/claude/.claude/settings.json` の Fable、Opus、Sonnet のモデル指定が `[1m]` 付きになりました。Haiku は従来どおりです。",
+        "en": "The Fable, Opus and Sonnet pins in `dist/claude/.claude/settings.json` now carry `[1m]`. Haiku stays as before."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "以前は、ティアで選ばれたサブエージェントは 200K で動いていました。今回の変更で、これらのエイリアスを使う箇所はすべて 1M になります。",
+        "en": "Before this change, subagents selected by tier ran at 200K. Now every use of these aliases gets 1M."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "既存プロジェクトでは、`.claude/` シェルを再コピーするか、自前の設定に `[1m]` を追記します。1M コンテキストには Bedrock のモデルアクセスが必要です。",
+        "en": "Existing projects re-copy the `.claude/` shell or append `[1m]` in their own settings. The 1M window needs Bedrock model access."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "how-to-use-2",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "Haiku 4.5 is a 200K model with no 1M variant"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "note": "Rationale, upgrade steps and Bedrock access requirement"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+      "note": "New pin values in dist/claude/.claude/settings.json"
+    }
+  ],
+  "sources": [
+    "aidlc-git-files",
+    "aidlc-tags"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "change_coverage": [],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`dist/claude/.claude/settings.json` で、`ANTHROPIC_DEFAULT_FABLE_MODEL` は `global.anthropic.claude-fable-5[1m]`、`ANTHROPIC_DEFAULT_OPUS_MODEL` は `global.anthropic.claude-opus-4-8[1m]`、`ANTHROPIC_DEFAULT_SONNET_MODEL` は `global.anthropic.claude-sonnet-4-6[1m]` になりました。以前はサフィックスのないモデル ID でした。",
+          "en": "In `dist/claude/.claude/settings.json`, `ANTHROPIC_DEFAULT_FABLE_MODEL` is now `global.anthropic.claude-fable-5[1m]`, `ANTHROPIC_DEFAULT_OPUS_MODEL` is `global.anthropic.claude-opus-4-8[1m]` and `ANTHROPIC_DEFAULT_SONNET_MODEL` is `global.anthropic.claude-sonnet-4-6[1m]`. They were bare model IDs before."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "目的は 1M コンテキストをティア指定のサブエージェントへ広げることです。エージェント一覧の `opus` と `sonnet` の上書き、または `opus[1m]` エイリアスを経由しない `sonnet` と `fable` の利用が対象で、これらは従来 200K で動いていました。",
+          "en": "The goal is to extend the 1M context window to tier-selected subagents. This covers the agent roster's `opus` and `sonnet` overrides and any `sonnet` or `fable` use that does not go through the `opus[1m]` alias. These ran at 200K before."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Haiku は `[1m]` なしのままです。`ANTHROPIC_DEFAULT_HAIKU_MODEL` は変更されません。Haiku 4.5 は 1M のバリアントがない 200K モデルだからです。",
+          "en": "Haiku stays without `[1m]`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL` is unchanged. Haiku 4.5 is a 200K model with no 1M variant."
+        },
+        "evidence_refs": [
+          "e4",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Claude Code は Bedrock にモデル ID が渡る前にサフィックスを取り除きます。また、サフィックスは既存の `opus[1m]` オーケストレーター指定と重複しても問題ありません(冪等)。",
+          "en": "Claude Code strips the suffix before the model ID reaches Bedrock. The suffix is also idempotent with the existing `opus[1m]` orchestrator pin."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "既存の動作として、同梱の `.claude/settings.json` はオーケストレーターをすでに `opus[1m]` で動かしていました。今回の変更で新しくなったのはサブエージェント側です。",
+          "en": "As existing behavior, the shipped `.claude/settings.json` already ran the orchestrator at `opus[1m]`. What is new in this version is the subagent side."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "classification": "DIRECT_IMPACT",
+        "text": {
+          "ja": "Bedrock 上のモデルを使う場合、Fable、Opus、Sonnet のティア指定のサブエージェントが 1M コンテキストで動きます。1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。",
+          "en": "When models are used through Bedrock, tier-selected Fable, Opus and Sonnet subagents run with the 1M context window. The 1M window requires Bedrock model access for those models."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリーは具体的なユースケースを述べていません。",
+          "en": "This entry does not describe specific use cases."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "手順 1: 既存プロジェクトでは、`dist/claude/.claude/` シェルをプロジェクトへ再コピーします。",
+          "en": "Step 1: in an existing project, re-copy the `dist/claude/.claude/` shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "手順 2: 再コピーしない場合は、自分の `settings.json` または `settings.local.json` で、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値に `[1m]` を追記します。",
+          "en": "Step 2: if you do not re-copy, append `[1m]` to `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and `ANTHROPIC_DEFAULT_FABLE_MODEL` in your own `settings.json` or `settings.local.json`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "手順 3: 対象の 3 モデルについて、Bedrock のモデルアクセスが有効であることを確認します。",
+          "en": "Step 3: confirm that Bedrock model access is enabled for those three models."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "対象は、同梱の Claude 用 `.claude/` 設定を使い、Bedrock のモデル指定でサブエージェントをティア(`opus`、`sonnet`、`fable`)により選ぶ利用者です。オーケストレーターは以前から `opus[1m]` でした。",
+          "en": "This applies to users of the shipped Claude `.claude/` settings whose subagents are selected by tier (`opus`, `sonnet`, `fable`) through the Bedrock model pins. The orchestrator already ran at `opus[1m]`."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "1M コンテキストには、これらのモデルに対する Bedrock のモデルアクセスが必要です。Haiku は 1M バリアントがないため対象外です。",
+          "en": "The 1M context window requires Bedrock model access for those models. Haiku is excluded because it has no 1M variant."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既存の `opus[1m]` オーケストレーター指定とは重複して付けても冪等なので、競合しません。",
+          "en": "The suffix is idempotent with the existing `opus[1m]` orchestrator pin, so the two do not conflict."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "サブエージェントのコンテキストが 200K から 1M に広がるため、長い作業ではモデルの利用量が増える可能性があります。",
+          "en": "Because subagent context grows from 200K to 1M, long tasks may use more model capacity."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "basis": "Reasoning from the stated change of window size. The CHANGELOG does not discuss usage or cost."
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリーはセキュリティ上の考慮事項を述べていません。",
+          "en": "This entry does not state any security considerations."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "サフィックスを取り除く Claude Code の最小バージョンは、CHANGELOG のこの項目からは判断できません。",
+          "en": "The minimum Claude Code version that strips the suffix cannot be determined from this CHANGELOG entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  }
+}

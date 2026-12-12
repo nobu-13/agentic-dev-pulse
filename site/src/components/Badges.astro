@@ -1,0 +1,14 @@
+---
+import { t } from "../lib/i18n";
+import { releaseMarkers } from "../lib/release";
+import type { AnalysisState, Lang } from "../lib/types";
+interface Props { lang: Lang; reviewStatus: string; dataOrigin: string; state?: AnalysisState; recordKind?: string; releaseClassification?: string }
+const { lang, reviewStatus, dataOrigin, state, recordKind, releaseClassification } = Astro.props;
+const d = t(lang);
+const mark = releaseMarkers({ record_kind: recordKind, release_classification: releaseClassification });
+---
+{reviewStatus === "REVIEW_REQUIRED" && <span class="badge badge-review" data-badge="review">{d.badge.pendingReview}</span>}
+{dataOrigin === "SYNTHETIC" && <span class="badge badge-sample" data-badge="sample">{d.badge.sample}</span>}
+{state && <span class={`badge badge-state badge-state-${state.toLowerCase()}`} data-badge="state" data-state={state}>{d.agentic.state[state]}</span>}
+{mark.tagOnly && <span class="badge badge-tag-only" data-badge="tag-only">{d.badge.tagOnly}</span>}
+{mark.metadataOnly && <span class="badge badge-metadata-only" data-badge="metadata-only">{d.badge.metadataOnly}</span>}

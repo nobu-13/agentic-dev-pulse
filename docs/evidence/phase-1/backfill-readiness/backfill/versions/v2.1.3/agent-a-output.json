@@ -1,0 +1,421 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.3",
+  "input_sha256": "c00b6674fef93307dbaa5a5601ec52b0937d136e62d9e103145bdf69ba297224",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-52e0f64cb73d-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.1.3 は、長いワークフローでエージェントが成果物なしに残りのステージを完了扱いにする問題を塞ぐ。park コマンド、成果物ガード、自律ガード、会話時の Stop hook 例外の4件が同時に入る。CI やスクリプトで aidlc-state.ts のステージ完了系サブコマンドを使っている場合は、宣言された成果物がないと失敗する破壊的変更に注意が必要。",
+    "en": "v2.1.3 closes the gap where an agent on a long workflow could mark every remaining stage complete with no real output. Four fixes land together: a park command, an artifact guard, an autonomy guard and a conversational exception for the Stop hook. CI or scripts that call the stage-completing subcommands of aidlc-state.ts face a breaking change: they now fail when the declared artifacts are missing."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "破壊的変更: approve、advance、finalize、complete-workflow は、宣言された成果物がディスクにないとステージを完了にしなくなった。自動化の試験実行には --test-run か AIDLC_SKIP_ARTIFACT_GUARD=1 を使う。",
+        "en": "Breaking: approve, advance, finalize and complete-workflow no longer complete a stage when its declared artifacts are not on disk. Automated dry runs need --test-run or AIDLC_SKIP_ARTIFACT_GUARD=1."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "compatibility-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新手順は dist/<harness>/ のシェルをプロジェクトへ再コピーすること。",
+        "en": "To update, re-copy the dist/<harness>/ shell into the project."
+      },
+      "claim_ids": [
+        "how-to-use-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "新しい park コマンドで、長いワークフローを段階の境界で一時停止し、後のセッションで /aidlc --resume により再開できる。自律モードの Construction では park できない。",
+        "en": "The new park command pauses a long workflow at a stage boundary and resumes it in a later session with /aidlc --resume. An autonomous Construction run cannot park."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-4"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Stop hook の無進捗ブロック上限の既定が、対話実行で 8 から 2 に下がった。トランスクリプトを渡さない Kiro でもこの上限で人への催促が減る。",
+        "en": "The Stop hook's no-progress block cap now defaults to 2 in an interactive run, down from 8. This also applies to Kiro, which delivers no transcript."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "compatibility-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "every `aidlc-state.ts` subcommand that completes a stage (`approve`, `advance`, `finalize`, `complete-workflow`) now refuses to mark it `[x]`"
+    },
+    {
+      "ref_id": "e8",
+      "quote": "the no-progress block cap now defaults to **2 in an interactive run** (down from 8"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "4件の修正は同時に出荷された。いずれも aidlc-state.ts と Stop hook に触れるため、分けると衝突するからである。内容は park コマンド、成果物ガード、自律ガード、会話時の例外である。",
+          "en": "The four fixes ship together because they all touch aidlc-state.ts and the Stop hook, and shipping them separately would cause hard conflicts. They are a park command, an artifact guard, an autonomy guard and a conversational exception."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "成果物ガード: approve、advance、finalize、complete-workflow は、ステージを完了にする前にディスク上の証拠を確認する。宣言された produces[] の成果物がインテントの記録ディレクトリになければ、完了にならない。",
+          "en": "Artifact guard: approve, advance, finalize and complete-workflow now check on-disk evidence before completing a stage. If a declared produces[] artifact is missing from the intent's record directory, the stage is not completed."
+        },
+        "evidence_refs": [
+          "r3",
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "park コマンド(bun .claude/tools/aidlc-orchestrate.ts park)は、現在のステージ間の境界でワークフローを停止し、新しい parked ディレクティブを出す。Stop hook は parked を終端として許可する。ステージは進まず、完了扱いにもならない。",
+          "en": "The park command (bun .claude/tools/aidlc-orchestrate.ts park) stops the workflow at the current inter-stage boundary and emits a new parked directive. The Stop hook treats parked as a terminal allow. No stage advances and nothing is marked complete."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "自律ガード: Construction Autonomy Mode が autonomous の実行は自分で park できない。aidlc-state.ts park も Stop hook の parked 許可も、自律モードでは拒否される。無人実行は止まらず進み続ける。",
+          "en": "Autonomy guard: a Construction run with Construction Autonomy Mode set to autonomous cannot park itself. Both aidlc-state.ts park and the Stop hook's parked allow decline under autonomous mode, so the unattended run keeps moving."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "会話時の例外: Stop hook は、人が会話しているだけの場面では催促しなくなった。トランスクリプトがある場合は、直近の人の発言にワークフローエンジンの呼び出しなしで答えていれば、催促ゼロでターンを終えられる。トランスクリプトを渡さないハーネスでは、無進捗ブロック上限の既定が対話実行で 2(従来は 8)になった。",
+          "en": "Conversational exception: the Stop hook no longer nags a human who is only chatting. When a transcript is available, a turn ends with zero nudges if the latest human prompt was answered without a workflow-engine call. On harnesses that deliver no transcript, the no-progress block cap now defaults to 2 in an interactive run (previously 8)."
+        },
+        "evidence_refs": [
+          "r5",
+          "e8"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "監査イベント WORKFLOW_PARKED と WORKFLOW_UNPARKED、および状態サブコマンド park と unpark が追加された。監査イベントの分類は 67 から 69 に増えた。",
+          "en": "New audit events WORKFLOW_PARKED and WORKFLOW_UNPARKED and the state subcommands park and unpark were added. The audit taxonomy grows from 67 to 69 events."
+        },
+        "evidence_refs": [
+          "r6"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "text": {
+          "ja": "CI パイプラインで aidlc-state.ts のステージ完了系サブコマンドを使う AWS 開発チームでは、成果物がないステージがパイプラインを失敗させる可能性がある。",
+          "en": "An AWS development team that calls the stage-completing subcommands of aidlc-state.ts from a CI pipeline may see the pipeline fail on a stage with missing artifacts."
+        },
+        "evidence_refs": [
+          "r1",
+          "r3"
+        ],
+        "basis": "The changelog describes a breaking change for CI and scripts. Whether a given AWS team runs such a pipeline is not stated in the source, so this is an inference about application.",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION",
+          "HUMAN_GATE"
+        ],
+        "contextual": {
+          "reasoning": {
+            "ja": "ガードはステージ完了系サブコマンドの動作を変えるので、それを CI で呼ぶ環境は影響を受ける可能性がある。",
+            "en": "The guard changes how the stage-completing subcommands behave, so an environment that calls them from CI may be affected."
+          },
+          "assumed_aws_context": {
+            "ja": "AWS 上のアプリケーション開発で AI-DLC のワークフローを CI やスクリプトから自動実行している。",
+            "en": "AI-DLC workflows for AWS application development are driven automatically from CI or scripts."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "CI やスクリプトが approve、advance、finalize、complete-workflow のいずれかを呼ぶ場合に限る。",
+              "en": "Only when CI or scripts call one of approve, advance, finalize or complete-workflow."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "AWS 環境での動作は確認していない。",
+              "en": "Behavior in an AWS environment was not verified."
+            },
+            {
+              "ja": "個々のチームのパイプラインがこれらのサブコマンドを実際に使っているかは不明である。",
+              "en": "Whether a given team's pipeline actually uses these subcommands is not known."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "複数セッションにまたがる長い(enterprise スコープの)ワークフローで、park により各セッションを区切って進められる。",
+          "en": "On a long (enterprise-scope) workflow that spans several sessions, park lets each session end cleanly at a stage boundary."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "更新するには、dist/<harness>/ のシェルをプロジェクトへ再コピーする。",
+          "en": "To upgrade, re-copy your dist/<harness>/ shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "成果物を作らない自動の試験実行では、--test-run を渡すか AIDLC_SKIP_ARTIFACT_GUARD=1 を設定して成果物ガードを回避する。",
+          "en": "For an automated dry run that produces no artifacts, pass --test-run or set AIDLC_SKIP_ARTIFACT_GUARD=1 to bypass the artifact guard."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "長いワークフローを後のセッションに回すときは、park で止め、/aidlc --resume で再開する。完了扱いで締める必要はない。",
+          "en": "To carry a long workflow into a later session, stop it with park and resume with /aidlc --resume. There is no need to mark stages complete to reach done."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "workspace_requires を持つステージ(現時点では code-generation のみ)は、aidlc/ ワークスペース木の外に実際のソース作業があることも必要とする。ワークスペースが git リポジトリなら git を使って判定し、そうでなければファイルの存在確認で判定する。",
+          "en": "A stage with workspace_requires (today only code-generation) must also show real source work outside the aidlc/ workspace tree. The check uses git when the workspace is a git repository and a filesystem-existence check otherwise."
+        },
+        "evidence_refs": [
+          "r3"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "トランスクリプトによる会話時の例外は、ハーネスが transcript_path を渡す場合(Claude と Codex)にだけ働く。Kiro は渡さないため、上限の既定値の引き下げだけが効く。自律モードの Construction では例外は無効で、上限は 8 のままである。",
+          "en": "The transcript-based conversational exception works only when the harness passes transcript_path (Claude and Codex). Kiro delivers none, so only the lower default cap applies there. In autonomous Construction the exception is disabled and the cap stays at 8."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "park が拒否されるのは、Construction Autonomy Mode が autonomous のときである。",
+          "en": "Park is declined when Construction Autonomy Mode is autonomous."
+        },
+        "evidence_refs": [
+          "r4"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP は、対話実行の 2 と自律実行の 8 のどちらの既定も引き続き上書きする。",
+          "en": "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP still overrides both the interactive default of 2 and the autonomous default of 8."
+        },
+        "evidence_refs": [
+          "r5"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CI とスクリプトにとっての破壊的変更: ステージを完了にする aidlc-state.ts の各サブコマンド(approve、advance、finalize、complete-workflow)は、宣言された produces[] の成果物がないと、ステージを [x] にしなくなった。自動の試験実行には --test-run か AIDLC_SKIP_ARTIFACT_GUARD=1 が要る。",
+          "en": "Breaking change for CI and scripts: each aidlc-state.ts subcommand that completes a stage (approve, advance, finalize, complete-workflow) now refuses to mark it [x] when the declared produces[] artifacts are absent. Automated dry runs need --test-run or AIDLC_SKIP_ARTIFACT_GUARD=1."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "無進捗ブロック上限の既定は対話実行で 8 から 2 に下がった。この値を前提にしていた運用は、1回の催促で解放されるようになる。",
+          "en": "The default no-progress block cap in an interactive run dropped from 8 to 2. A setup that relied on the old value is now released after one nudge."
+        },
+        "evidence_refs": [
+          "r5",
+          "e8"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "AIDLC_SKIP_ARTIFACT_GUARD=1 を恒常的に設定すると、成果物ガードが働かなくなり、証拠のない完了を再び許す可能性がある。",
+          "en": "Setting AIDLC_SKIP_ARTIFACT_GUARD=1 permanently disables the artifact guard and may let stages be completed without evidence again."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "basis": "The changelog says the guard can be bypassed with --test-run or AIDLC_SKIP_ARTIFACT_GUARD=1. The consequence of a permanent bypass is this analysis's reasoning, not a statement of the source."
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このタグに対応する GitHub Release があるか、公開日がいつかは、確認したソースからは決まらない。メタデータは release_status=unknown、published=unknown としている。",
+          "en": "Whether this tag has a matching GitHub Release, and its publication date, are not determined by the sources checked. The metadata shows release_status=unknown and published=unknown."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "release-metadata",
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "produces[] を宣言している具体的なステージの一覧と、ガードが git でどう判定するかの詳細は、CHANGELOG の記述からは決まらない。",
+          "en": "Which stages declare produces[], and the exact git-based check the guard performs, are not determined by the CHANGELOG text."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "aidlc-tags",
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "692139641f995516dd3156f4d3a6c84555c976066369e68dbb2084a3f79c1dc1",
+      "note": "Release overview, upgrade step and breaking change statement"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "fd17c6d4f019ee51cf4a2bb2ef0d3bffe67fb9cfbbd1dfdc34593e2611469b5a",
+      "note": "Park command"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "4d978c71da2cf6310dc9767bd1f55a5da033c9a047172c9221d15c13df3c90fb",
+      "note": "Artifact guard and bypass"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "c9d30ca5da89f3362df91907450d1a596304956ae93bb056c18ada08bd6f6569",
+      "note": "Autonomy guard"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "6364f9e2177f511f762de9f5b830dce2705c11fe77afdd7b055fb938846875ce",
+      "note": "Conversational exception and block cap"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "49dab5380e99d6eb0aa37bb3f0b8044a4e4093c8bfd10af6611d43fc22b70d01",
+      "note": "Audit events and state subcommands"
+    }
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

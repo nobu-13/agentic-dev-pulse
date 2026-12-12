@@ -1,0 +1,23 @@
+---
+import { t } from "../lib/i18n";
+import { barSegments, fmt, type TotalCounts } from "../lib/view";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; counts: TotalCounts; id?: string }
+const { lang, counts, id } = Astro.props;
+const d = t(lang);
+const segs = barSegments(counts);
+const label = (k: "direct" | "contextual" | "unknown") => d.updates.counts[k];
+const summary = segs.map((s) => `${label(s.key)} ${s.count}`).join(", ");
+---
+<div class="glance" data-glance={id}>
+  <div class="stack-bar" role="img" aria-label={`${summary}. ${fmt(d.ui.glanceTotal, { n: counts.total })}`}>
+    {segs.map((s) => <span class={`seg seg-${s.key}`} style={`flex-grow:${s.count}`}></span>)}
+  </div>
+  <ul class="legend">
+    {(["direct", "contextual", "unknown"] as const).map((k) => (
+      <li data-class={k}><span class={`swatch swatch-${k}`} aria-hidden="true"></span>{label(k)}: <strong>{counts[k]}</strong></li>
+    ))}
+  </ul>
+  <p class="meta">{fmt(d.ui.glanceTotal, { n: counts.total })}</p>
+</div>

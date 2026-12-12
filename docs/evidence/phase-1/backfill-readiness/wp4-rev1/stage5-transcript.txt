@@ -1,0 +1,93 @@
+$ python3 -m adp.cli agent-check --workspace /projects/sandbox/adp-backfill-work/wp4/workspace-rev1/integration
+{
+  "role": "INTEGRATION",
+  "ok": true,
+  "updates": {
+    "aidlc-release-v2.12.0": {
+      "errors": [],
+      "warnings": [
+        "SEMANTIC_PARITY: 10 ja/en difference(s) in numbers, versions, commands, exit codes or exceptions (judge the meaning, do not edit to match a count): EXCEPTION_PARITY specific_changes[0] an exception or restriction marker appears in ja only; NUMBER_PARITY specific_changes[3] numbers differ: ja only [], en only ['1', '2']; NUMBER_PARITY specific_changes[10] numbers differ: ja only [], en only ['000']; NUMBER_PARITY specific_changes[16] numbers differ: ja only [], en only ['000', '45']; EXCEPTION_PARITY specific_changes[24] an exception or restriction marker appears in ja only"
+      ],
+      "coverage": {
+        "analysis_coverage": {
+          "numerator": 84,
+          "denominator": 87
+        },
+        "minor": 3,
+        "not_analyzed": 0,
+        "quote_chars": 273,
+        "quote_budget_chars": 1500,
+        "references": 80,
+        "high_priority_not_analyzed": [],
+        "high_priority_marked_minor": []
+      }
+    }
+  }
+}
+(exit 0)
+$ python3 -m adp.cli dual-collect --out /projects/sandbox/adp-backfill-work/wp4/work-rev1 --root /projects/sandbox/adp-backfill-work/wp4/workspace-rev1 --role INTEGRATION
+{
+  "role": "INTEGRATION",
+  "copied": [
+    "aidlc-release-v2.12.0"
+  ],
+  "audit": "no problems",
+  "label": "technical audit of the directory; it does not prove that the agent read nothing else"
+}
+(exit 0)
+$ python3 -m adp.cli dual-register-run --out /projects/sandbox/adp-backfill-work/wp4/work-rev1 --role INTEGRATION --status COMPLETED --session-ref subagent_coder-INTEGRATION-v2.12.0-rev1 --revision --reason validator feedback: 21 verbatim runs over 200 characters and one ja/en difference in aws-developer-impact-2
+dual-register-run run_id=dual-8972cff6f6a1-integration status=COMPLETED
+(exit 0)
+$ python3 -m adp.cli dual-ingest --package aidlc --out /projects/sandbox/adp-backfill-work/wp4/work-rev1 --local-enable --data-dir /projects/sandbox/adp-backfill-work/wp4/empty-data
+package=aidlc accepted=1 gate=REVIEW dual_refused=0
+(exit 0)
+$ python3 -m adp.cli backfill-complete --work-dir /projects/sandbox/adp-backfill-work/backfill --i-am-a-human-starting-a-historical-backfill --version v2.12.0 --out /projects/sandbox/adp-backfill-work/wp4/work-rev1 --revision --agent-seconds 969
+backfill-complete version=v2.12.0 status=DONE
+(exit 0)
+$ python3 -m adp.cli backfill-status --work-dir /projects/sandbox/adp-backfill-work/backfill
+{
+  "counts": {
+    "by_status": {
+      "DONE": 1,
+      "FAILED": 0,
+      "IN_PROGRESS": 0,
+      "PENDING": 33,
+      "PREPARED": 0,
+      "SKIPPED": 0
+    },
+    "by_tier": {
+      "DETAILED": 16,
+      "METADATA_ONLY": 7,
+      "STANDARD": 11
+    },
+    "total": 34
+  },
+  "estimate": {
+    "agent_runs": 81,
+    "analyzed_versions": 27,
+    "credits": {
+      "basis": "no platform-reported credits recorded",
+      "status": "NOT_MEASURED",
+      "total": null
+    },
+    "human_review_items": 34,
+    "label": "INFERENCE",
+    "metadata_only_versions_without_analysis": 7,
+    "versions_by_tier": {
+      "DETAILED": 16,
+      "METADATA_ONLY": 7,
+      "STANDARD": 11
+    },
+    "wall_seconds": {
+      "basis": "mean of 1 completed items (agent-reported seconds where given, else operator wall time)",
+      "mean_per_version": 969.0,
+      "status": "INFERENCE",
+      "total": 26163.0
+    }
+  }
+}
+(exit 0)
+deliver update_id=aidlc-release-v2.12.0 state=DRY_RUN_OK reason_code=None branch=adp/aidlc-release-v2.12.0/0c2cd722 pr=None
+package=aidlc mode=DRY_RUN delivery=DRY_RUN_OK gate=REVIEW results=1
+$ backfill-run --version v2.12.0 (duplicate check after revision)
+backfill-run processed=0 duplicates_skipped=0 remaining=33

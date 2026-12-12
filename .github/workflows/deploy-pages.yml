@@ -1,0 +1,76 @@
+# Manual Pages deploy. Inert by default.
+# It runs only when a human starts it (workflow_dispatch) AND has set the repository variable
+# ADP_PAGES_DEPLOY_ENABLED to the string "true". A merge to main alone cannot deploy.
+# It also runs only on refs/heads/main and only after `adp publish-check` accepts the repository data/ directory and
+# `adp approval-check --live` finds every item covered by a registered human approval (docs/approvals/registry.json).
+# Enabling GitHub Pages in the repository settings is a separate human action (T4.7).
+name: deploy-pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # read the human approval comments (PR issue comments) named by the approval registry; nothing is written
+      pull-requests: read
+    defaults:
+      run:
+        working-directory: site
+    env:
+      ADP_BASE: /agentic-dev-pulse/
+      ADP_SITE_URL: https://nobu-13.github.io
+      # Only the repository data/site-data directory on main is published. The build requires positive evidence
+      # (published marker, PUBLISHED status, human review marker). The absence of a preview flag is not enough.
+      ADP_REQUIRE_PUBLISHED: "1"
+      ADP_SITE_DATA: ../data/site-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Publication check (positive evidence, repository data/ only)
+        working-directory: .
+        run: PYTHONPATH=src python3 -m adp.cli publish-check
+      - name: Approval check (registered human approval for every item; live comment; approval target fetched by SHA)
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=src python3 -m adp.cli approval-check --live
+      - run: npm ci
+      - run: npm run build
+        env:
+          # Public measurement ID of the GA4 web data stream (a Repository Variable, not a secret). Unset means analytics stays off.
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
+      - run: npm test
+        env:
+          ADP_REQUIRE_PUBLISHED: ""
+          ADP_SITE_DATA: ""
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

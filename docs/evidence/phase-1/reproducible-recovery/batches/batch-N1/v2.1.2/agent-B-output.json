@@ -1,0 +1,340 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.2",
+  "input_sha256": "fddb8504e9c642d98710cdba49dd864f751f3dd34d2b4e4353df36da4b3f64b0",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-d877640ff613-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.1.2(タグのみ、GitHub Release なし)は、複数 Unit of Work を持つ Construction フェーズで、ユニットごとの設計ステージが最初の1ユニットだけで終わる問題を修正します。オーケストレーションエンジンが全ユニットを順に回し、承認ゲートは全ユニット完了後に1回だけ提示されます。早すぎる承認は拒否されます。",
+    "en": "v2.1.2 (tag only, no GitHub Release) fixes the multi-unit Construction phase, where the per-unit design stages stopped after the first Unit of Work. The orchestration engine now walks every unit in turn, and the single approval gate appears only after all units are built. Approving too early is now refused."
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "no state migration is needed"
+    },
+    {
+      "ref_id": "e7",
+      "quote": "`report --result approved` errors and names the units still outstanding"
+    },
+    {
+      "ref_id": "e8",
+      "quote": "(refactor, security-patch, infra, bugfix, poc) is unchanged"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "2007d2aafc8ee880cad6e82d8ceb554b58c26ea3aede9b391c1258cfa8bc2c80",
+      "note": "Main fix entry: per-unit loop, directive.unit, approval gate, upgrade note"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 10,
+      "range_sha256": "7836adc4f7cd2718721835ba66e28e4d2f34e69e3cb012fab0ab847c3494f00c",
+      "note": "Per-unit stage iteration and the optional unit field of run-stage"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "dd023f0e5cd2c26811f1d5e9507b6df22a8829df198d3029e884f0c6ae37cbe1",
+      "note": "Early approval refused"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "950b2ca2dfcd0675fcd337eb65f1265a59636a410584b2c5944e4a8b786f09c6",
+      "note": "Scopes without a compiled unit list unchanged"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "複数ユニットの Construction フェーズで、functional-design、nfr-requirements、nfr-design、infrastructure-design の各ステージが全 Unit of Work を処理するようになりました(issue #368 の修正)。従来は最初の1ユニット分の成果物しか作られませんでした。`next` を呼ぶたびに、成果物がまだディスク上にない次のユニットについて `run-stage` ディレクティブが1つ出力され、コンダクターは各ユニットを実行してから `next` を再実行します。",
+          "en": "In a multi-unit Construction phase, the functional-design, nfr-requirements, nfr-design and infrastructure-design stages now cover every Unit of Work (fix for issue #368). Before, artifacts were produced for the first unit only. Each `next` call now emits one `run-stage` directive for the next unit whose artifacts are not yet on disk, and the conductor runs each unit and then re-runs `next`."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ステージ承認ゲートは、全ユニットが完成するまで未完了ユニットで抑制され、全ユニット完成後に1回だけ提示されます。",
+          "en": "The stage approval gate is suppressed on every uncovered unit and is presented once, after every unit is built."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "`run-stage` ディレクティブに任意の `unit` フィールド(`directive.unit`)が加わり、エンジンが解決した具体的な Unit of Work 名が入ります。ユニット単位でないステージ、およびコンパイル済みユニット一覧がない場合は存在しません。",
+          "en": "`run-stage` directives gain an optional `unit` field (`directive.unit`) that holds the concrete Unit of Work name the engine resolved. It is absent on stages that are not per-unit and when no compiled unit list exists."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ユニット単位ステージの早すぎる承認は拒否されます。全ユニットの成果物が揃うまで、`report --result approved` はエラーになり、未完了のユニット名を示します。",
+          "en": "Approving a per-unit stage early is now refused. Until every unit's artifacts are present, `report --result approved` returns an error that names the outstanding units."
+        },
+        "evidence_refs": [
+          "r3",
+          "e7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "非自律型のコード生成フォールバック経路も同じ方式で反復します。自律スウォーム経路は変更なしです。同じ項目は、この変更を既存のコード生成スウォームと同じ方式のインライン段階への拡張と説明しています。",
+          "en": "The non-autonomous code-generation fallback iterates in the same way. The autonomous swarm path is unchanged. The same entry describes the change as extending the approach already used by the code-generation swarm to the inline stages."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "このバージョンの CHANGELOG セクションには AWS サービスや AWS 向け成果物への言及がなく、AWS 開発者への影響は根拠から判断できません。infrastructure-design が対象ステージに含まれる点は記載されていますが、AWS 固有の挙動は述べられていません。",
+          "en": "The CHANGELOG section for this version names no AWS service or AWS-specific artifact, so the effect on AWS developers cannot be determined from the sources. infrastructure-design is listed among the affected stages, but no AWS-specific behavior is described."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "この CHANGELOG セクションは具体的なユースケースを述べていません。変更は複数ユニットの Construction を持つワークフロー全般に関わりますが、特定の用途はソースから判断できません。",
+          "en": "This CHANGELOG section states no concrete use case. The change concerns workflows with a multi-unit Construction phase in general, but no specific use can be determined from the sources."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "まず、既存プロジェクトでは、エンジンとスキルの変更を取り込むため、`dist/<harness>/` シェルをプロジェクトに再コピーします。",
+          "en": "First, in an existing project, re-copy your `dist/<harness>/` shell into the project to pick up the engine and skill changes."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "次に、ユニット単位ステージでは、コンダクターは `next` が返したユニットを実行し、次のユニットを得るため `next` を再実行します。",
+          "en": "Next, for a per-unit stage, have the conductor run the unit that `next` returned and re-run `next` to get the following one."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "最後に、承認を報告するのは全ユニットの成果物が揃ってからにします。早く報告してエラーになった場合は、エラーが示す未完了ユニットを先に完成させます。",
+          "en": "Finally, report approval only after every unit's artifacts exist. If an early report returns the error, finish the outstanding units that the error names first."
+        },
+        "evidence_refs": [
+          "r3",
+          "e7"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "影響を受けるのは、コンパイル済みユニット一覧を持つスコープの Construction で、ユニット単位のインラインステージ(functional-design、nfr-requirements、nfr-design、infrastructure-design)を使う場合です。コンパイル済みユニット一覧のないスコープ(refactor、security-patch、infra、bugfix、poc)は変更なしで、ステージは従来どおり1回だけ実行されます。",
+          "en": "The change applies to Construction in scopes that have a compiled unit list, for the per-unit inline stages (functional-design, nfr-requirements, nfr-design, infrastructure-design). Scopes with no compiled unit list (refactor, security-patch, infra, bugfix, poc) are unchanged, and the stage runs once as before."
+        },
+        "evidence_refs": [
+          "r2",
+          "r4",
+          "e8"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "例外: 自律スウォームのコード生成経路は変更されません。また `unit` フィールドは、ユニット単位でないステージとコンパイル済みユニット一覧がない場合には付きません。",
+          "en": "Exceptions: the autonomous swarm code-generation path is unchanged, and the `unit` field is not set on non-per-unit stages or when no compiled unit list exists."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "実行中のワークフローは、ユニットごとの成果物が残っている位置から反復を続けます。成果物がディスク上のカバレッジ台帳として働くため、状態の移行は不要です。",
+          "en": "In-flight workflows continue iterating from wherever their per-unit artifacts left off. The artifacts on disk act as the coverage ledger, so no state migration is needed."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "`run-stage` ディレクティブを解析する独自ツールやスクリプトは、追加の任意フィールド `unit` を受け入れられるか確認する価値があります。また、ユニット単位ステージで承認を早く報告していた自動化は、今後エラーになる可能性があります。",
+          "en": "Custom tools or scripts that parse `run-stage` directives may need a check that they tolerate the added optional `unit` field. Automation that reported approval early on a per-unit stage may now hit the error."
+        },
+        "basis": "Derived from the optional new directive field and the new approval refusal stated in the cited lines. The CHANGELOG does not say whether any external consumer parses these directives or reports approval early.",
+        "evidence_refs": [
+          "r2",
+          "r3"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このセクションにはセキュリティ上の影響を述べた記述がありません。security-patch はスコープ名として登場するだけです。",
+          "en": "The section makes no statement about security effects. security-patch appears only as a scope name."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "issue #368 の原因や再現条件の詳細、および対応するハーネス(`dist/<harness>/` の具体名)は、CHANGELOG セクションからは判断できません。",
+          "en": "The cause and reproduction details of issue #368, and which harness names exist under `dist/<harness>/`, cannot be determined from the CHANGELOG section."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "複数ユニットの Construction で、ユニット単位の設計ステージが全 Unit of Work を処理するようになりました。承認は全ユニット完成後に1回です。",
+        "en": "In a multi-unit Construction phase, the per-unit design stages now cover every Unit of Work. Approval comes once, after all units are built."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "全ユニットが揃う前の `report --result approved` はエラーになります。`run-stage` には任意の `unit` フィールドが加わりました。",
+        "en": "`report --result approved` before every unit is ready now errors. `run-stage` gains an optional `unit` field."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-4"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新するには `dist/<harness>/` シェルを再コピーします。実行中のワークフローは状態移行なしで続行できます。",
+        "en": "To update, re-copy the `dist/<harness>/` shell. In-flight workflows continue with no state migration."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "compatibility-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "コンパイル済みユニット一覧がないスコープ(refactor、security-patch、infra、bugfix、poc)と自律スウォーム経路は変更されません。",
+        "en": "Scopes with no compiled unit list (refactor, security-patch, infra, bugfix, poc) and the autonomous swarm path are unchanged."
+      },
+      "claim_ids": [
+        "applicability-1",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "sources": [
+    "aidlc-git-files",
+    "aidlc-tags"
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,719 @@
+"""Command line entry: python3 -m adp.cli run --package aidlc --out DIR [--repo owner/name] [--local-enable]
+
+Reads GitHub only through `gh api` GET. `run`, `plan`, `analyze-*` never write to a remote. Only `deliver --execute` can
+write (branch and Pull Request), and only with ADP_ENABLE_REMOTE_WRITES=1; `deliver` without --execute is a dry run.
+--local-enable enables the package's ELIGIBLE GitHub sources in memory for this run only (sources.json is not changed).
+"""
+import argparse
+import glob
+import json
+import os
+import sys
+
+from . import adapters as A
+from . import backfill as BF
+from . import input_manifest as IM
+from . import inventory as INV
+from . import agentic as AG
+from . import delivery as D
+from . import delivery_run as DR
+from . import dual as DU
+from . import coverage as COV
+from . import workspace as WS
+from . import pinning as PIN
+from . import pipeline as PL
+from . import publish_check as PC
+from . import remote_state as RS
+from . import run_state as RUNS
+from . import scheduled as SC
+from .package import load_package
+from .registry import Registry
+from .util import iso, read_json, sha256_bytes, utc_now, write_json
+from .registry import REGISTRY_PATH
+
+
+def _workspace_cmds(a):
+    try:
+        if a.cmd == "agent-check":
+            res = WS.check_output(a.workspace)
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0 if res["ok"] else 1
+        if a.cmd == "coverage-report":
+            out, bundle = read_json(a.output), read_json(a.bundle)
+            if "final_output" in out:
+                out = out["final_output"]
+            rep = COV.coverage_report(out, bundle)
+            if a.out:
+                write_json(a.out, rep)
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+            return 0
+        now = utc_now()
+        if a.cmd == "dual-workspace":
+            f = WS.prepare_agent_workspaces if a.stage == "agents" else WS.prepare_integration_workspace
+            print(json.dumps(f(a.out, a.root, now), indent=2))
+            return 0
+        print(json.dumps(WS.collect_output(a.out, a.root, a.role, _other_markers(a.out, a.role)), indent=2))
+        return 0
+    except (WS.WorkspaceError, DU.DualError, OSError, ValueError, KeyError) as e:
+        print("%s FAILED: %s" % (a.cmd, str(e)[:240]), file=sys.stderr)
+        return 1
+
+
+def _other_markers(out_dir, role):
+    """Run ids of the other roles (and, once registered, their output hashes): none of them may appear in an agent's input files."""
+    man = DU.load_manifest(out_dir)
+    marks = []
+    for r in DU.ROLES:
+        if r != role:
+            marks.append(man["runs"][r]["run_id"])
+            marks += [o["output_sha256"] for o in man["runs"][r].get("outputs", {}).values()]
+    return marks
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="adp")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--package", required=True)
+    r.add_argument("--out", required=True)
+    r.add_argument("--repo", default=None, help="owner/name for read-only delivery re-checks (dry run)")
+    r.add_argument("--data-dir", default="data", help="published records directory (read for re-run dedupe)")
+    r.add_argument("--local-enable", action="store_true")
+    r.add_argument("--mode", choices=("initial", "incremental"), default="initial",
+                   help="initial: read all pages up to --max-pages (full, bounded). incremental: read releases newest "
+                        "first and stop at the first page with an already published item (cheap, usually 1 page per source)")
+    r.add_argument("--max-pages", type=int, default=10, help="page cap per endpoint (100 items per page); a hit cap means a non-exhaustive scope")
+    pl = sub.add_parser("plan", help="collect and plan only (no records, no template path); writes plan.json and plan-summary.json")
+    pl.add_argument("--package", required=True)
+    pl.add_argument("--out", required=True)
+    pl.add_argument("--repo", default=None, help="owner/name; read the remote main published state (read-only)")
+    pl.add_argument("--data-dir", default="data")
+    pl.add_argument("--local-enable", action="store_true")
+    pl.add_argument("--max-pages", type=int, default=10)
+    pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
+    pr.add_argument("--package", required=True)
+    pr.add_argument("--out", required=True)
+    pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
+    pr.add_argument("--latest-stable", type=int, default=1)
+    pr.add_argument("--data-dir", default="data")
+    pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
+                    "branches (read-only) so already proposed updates are not analyzed again")
+    pr.add_argument("--local-enable", action="store_true")
+    pr.add_argument("--max-pages", type=int, default=10)
+    pr.add_argument("--max-input-chars", type=int, default=None,
+                    help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
+                    % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
+    pr.add_argument("--supplement", action="append", default=None, metavar="PATH@COMMIT[:START-END]",
+                    help="bounded supplementary primary source (repeatable, at most the package's supplement_max_files, default %d, hard ceiling %d; %d chars each, %d in total): a file of the "
+                    "eligible repository read with ?ref=<commit>. COMMIT is a full 40-hex SHA or 'release' (the analyzed release's own "
+                    "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
+                    "git-files source and the package's supplement_path_prefixes and exact supplement_paths" % (
+                        PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILES_CEILING, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
+    ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
+    ing.add_argument("--package", required=True)
+    ing.add_argument("--out", required=True)
+    ing.add_argument("--repo", default=None, help="owner/name: read the remote main published state and open PRs (read-only) for the "
+                     "Gate and the delivery dry run. Without --repo the local data/ directory is used (labelled in the summary)")
+    ing.add_argument("--data-dir", default="data", help="published records directory, used only without --repo")
+    ing.add_argument("--local-enable", action="store_true")
+    dp = sub.add_parser("dual-prepare", help="dual-agent: create the A/B/Integration directories and the run manifest for analysis-input/ (no model is called)")
+    dp.add_argument("--out", required=True, help="the --out directory of analyze-prepare")
+    dp.add_argument("--dual-run-id", default=None)
+    dr = sub.add_parser("dual-register-run", help="dual-agent: record that Agent A, Agent B or the Integration run finished or failed, and freeze its output hashes")
+    dr.add_argument("--out", required=True)
+    dr.add_argument("--role", required=True, choices=DU.ROLES)
+    dr.add_argument("--status", required=True, choices=("COMPLETED", "FAILED"))
+    dr.add_argument("--session-ref", default=None, help="opaque label of the separate run or session (an operator attestation, not verified by Python)")
+    dr.add_argument("--failure", default=None, help="required with --status FAILED")
+    dr.add_argument("--revision", action="store_true", help="re-register a COMPLETED run after validator feedback on its own output (append-only audit trail; needs --reason and a new --session-ref)")
+    dr.add_argument("--reason", default=None, help="required with --revision")
+    di = sub.add_parser("dual-integration-prepare", help="dual-agent: build integration-input/<update_id>.json once A and B are complete and valid")
+    di.add_argument("--out", required=True)
+    dg = sub.add_parser("dual-ingest", help="dual-agent: verify A, B and the integration, then validate, Gate, dry run and preview the final analysis")
+    dg.add_argument("--package", required=True)
+    dg.add_argument("--out", required=True)
+    dg.add_argument("--repo", default=None)
+    dg.add_argument("--data-dir", default="data")
+    dg.add_argument("--local-enable", action="store_true")
+    dg.add_argument("--input-manifest-dir", default=None, help="directory of <update_id>.input-manifest.json: a verified, output-bound Reproducible Input Manifest is required for every update (new analyses)")
+    mb = sub.add_parser("manifest-build", help="Reproducible Input Manifest: read the pinned CHANGELOG (Contents API) and write <update_id>.input-manifest.json for an existing bundle; refused unless the manifest alone reproduces the bundle hash")
+    mb.add_argument("--bundle", required=True)
+    mb.add_argument("--out", required=True, help="manifest file to write")
+    mb.add_argument("--max-input-chars", type=int, default=None, help="the --max-input-chars the bundle was built with (not recorded in the bundle); omit for the default budget")
+    mv = sub.add_parser("manifest-verify", help="Reproducible Input Manifest: offline checks of the manifest, optionally its bindings to a dual run directory")
+    mv.add_argument("--manifest", required=True)
+    mv.add_argument("--dual-out", default=None, help="dual run --out directory: also check the bundle and the A, B, Integration input and output hashes")
+    mv.add_argument("--generation-contract", action="store_true", help="verify the bindings under the registered generator generation the manifest names (an old artifact); default: the current generation only")
+    mr = sub.add_parser("manifest-rebuild", help="Reproducible Input Manifest: rebuild the Input Bundle from the manifest and the official source at the pinned commit; the hash must equal the manifest")
+    mr.add_argument("--manifest", required=True)
+    mr.add_argument("--out", required=True, help="bundle file to write (keep it outside git: it holds CHANGELOG excerpts)")
+    mr.add_argument("--report", default=None, help="rebuild report to write (rebuild metadata, separate from the original fetch metadata)")
+    mo = sub.add_parser("manifest-bind", help="Reproducible Input Manifest: record the Agent A/B, Integration input and Integration output hashes of a dual run directory in the manifest")
+    mo.add_argument("--manifest", required=True)
+    mo.add_argument("--dual-out", required=True)
+    mo.add_argument("--out", default=None, help="write here instead of replacing --manifest")
+    iv = sub.add_parser("inventory", help="read-only: fetch all pages of Releases metadata and tags of the official repo plus CHANGELOG sections, write a snapshot and report (no analysis)")
+    iv.add_argument("--repo", default="awslabs/aidlc-workflows")
+    iv.add_argument("--out-dir", required=True)
+    iv.add_argument("--max-pages", type=int, default=INV.DEFAULT_MAX_PAGES)
+    bi = sub.add_parser("backfill-init", help="historical backfill: create the state file from a COMPLETE inventory snapshot (human-started mode)")
+    bs = sub.add_parser("backfill-run", help="historical backfill: prepare one batch of versions (human-started mode)")
+    bc = sub.add_parser("backfill-complete", help="historical backfill: record a version as DONE after dual-ingest and the Quality Gate accepted it")
+    bt = sub.add_parser("backfill-status", help="historical backfill: counts by status and tier, and the INFERENCE estimate of a full backfill")
+    for x in (bi, bs, bc, bt):
+        x.add_argument("--work-dir", required=True)
+    for x in (bi, bs, bc):
+        x.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required: a human explicitly starts a historical backfill")
+    for x in (bi, bs):
+        x.add_argument("--snapshot", required=True)
+    bi.add_argument("--version", action="append", default=None, help="limit targets to this version (repeatable)")
+    bs.add_argument("--version", action="append", default=None, help="prepare only this version of the state (repeatable); other items stay untouched")
+    bs.add_argument("--batch-size", type=int, default=5)
+    bs.add_argument("--retry-failed", action="store_true")
+    bc.add_argument("--version", required=True)
+    bc.add_argument("--out", required=True, help="the --out directory of dual-ingest")
+    bc.add_argument("--credits", type=float, default=None, help="credits REPORTED by the platform for this version; omit for NOT_MEASURED")
+    bc.add_argument("--credits-source", default=None)
+    bc.add_argument("--agent-seconds", type=int, default=None, help="sum of the run seconds the agents reported for this version (REPORTED); omit if unknown")
+    bc.add_argument("--revision", action="store_true", help="re-complete a DONE version with a later registered Integration revision of the same pinned input (own --out directory); a DONE item is never changed otherwise")
+    bc.add_argument("--input-manifest-dir", default=None, help="directory of <update_id>.input-manifest.json: a verified, output-bound Reproducible Input Manifest is required (new analyses)")
+    dl = sub.add_parser("deliver", help="hand analyze-ingest records to GitHub Delivery: dry run by default, --execute creates "
+                        "a branch and a Pull Request (needs ADP_ENABLE_REMOTE_WRITES=1)")
+    dl.add_argument("--package", required=True)
+    dl.add_argument("--out", required=True, help="the --out directory of analyze-prepare and analyze-ingest")
+    dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
+    dl.add_argument("--expect-dual", action="store_true", help="the run directory must come from dual-ingest: a record without verified dual evidence is refused")
+    dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
+    dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
+    dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
+    vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
+                        "commits (line number, line hash, quote, blob); writes a report, changes nothing")
+    vr.add_argument("--package", required=True)
+    vr.add_argument("--site-data", default=None, help="a site-data directory (reads updates/*.json)")
+    vr.add_argument("--detail", action="append", default=None, help="a site-data detail file or a record file (repeatable)")
+    vr.add_argument("--pin", action="append", default=None, metavar="UPDATE_ID=COMMIT", help="40-hex commit of the release when the record does not carry one")
+    vr.add_argument("--files-dir", default=None, help="offline: read <DIR>/<commit>/<path> instead of the GitHub contents API")
+    vr.add_argument("--out", default=None, help="write the JSON report here")
+    sz = sub.add_parser("analysis-size", help="metric only: body characters of an analysis-output file per language, the ratio to the "
+                        "analyzed CHANGELOG section and a repetition heuristic. Never a Gate finding or a publication condition")
+    sz.add_argument("--package", required=True)
+    sz.add_argument("--output", required=True, help="analysis-output/<update_id>.json")
+    sz.add_argument("--bundle", default=None, help="the matching analysis-input/<update_id>.json (CHANGELOG characters are read from it)")
+    sz.add_argument("--changelog-chars", type=int, default=None, help="characters of the analyzed CHANGELOG section (instead of --bundle)")
+    sz.add_argument("--out", default=None, help="also write the JSON report here")
+    dw = sub.add_parser("dual-workspace", help="dual-agent: build a separate working directory per role (agent-A, agent-B, or integration) outside --out")
+    dw.add_argument("--out", required=True)
+    dw.add_argument("--root", required=True, help="parent directory of the role directories; must be outside --out")
+    dw.add_argument("--stage", choices=("agents", "integration"), required=True)
+    ac = sub.add_parser("agent-check", help="validate the output in one role directory and print a short, sanitized error list and the coverage numbers")
+    ac.add_argument("--workspace", required=True)
+    dco = sub.add_parser("dual-collect", help="dual-agent: audit one role directory and copy its output into --out (then run dual-register-run)")
+    dco.add_argument("--out", required=True)
+    dco.add_argument("--root", required=True)
+    dco.add_argument("--role", required=True, choices=DU.ROLES)
+    cr = sub.add_parser("coverage-report", help="metric only: CHANGELOG unit coverage (numerator and denominator), NOT_ANALYZED and quote budget of an analysis output")
+    cr.add_argument("--output", required=True)
+    cr.add_argument("--bundle", required=True)
+    cr.add_argument("--out", default=None)
+    pc = sub.add_parser("publish-check", help="decide publishability of the repository data/ directory by positive evidence")
+    pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
+    pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
+    pc.add_argument("--inventory-snapshot", default=None, help="optional: an inventory snapshot; the version, commit and classification of Metadata-only items are cross-checked against it")
+    pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
+    ac = sub.add_parser("approval-check", help="deploy gate: every item of data/site-data must be covered by a registered human approval")
+    ac.add_argument("--live", action="store_true", help="read the approval comments from the GitHub REST API (deploy workflow); default: committed evidence copy")
+    ac.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "nobu-13/agentic-dev-pulse"))
+    ac.add_argument("--registry", default=None)
+    sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
+    sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
+    sc.add_argument("--repo", required=True)
+    sc.add_argument("--origin-url", default=None, help="output of `git remote get-url origin`")
+    rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
+    rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
+    rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rd.add_argument("--bundle-dir", default=None, help="the --out directory of analyze-prepare: stored manifest hashes are compared with the bundles built now")
+    rd.add_argument("--open-pr-branch", action="append", default=None, help="open PR branch name (repeatable, read only)")
+    rd.add_argument("--out", default=None, help="write run-decision.json here")
+    rp = sub.add_parser("run-state-persist", help="Scheduled Task: copy the manifest, outputs, record and gate result of one update into the committed run state (never overwrites different bytes)")
+    rp.add_argument("--package", required=True)
+    rp.add_argument("--update-id", required=True)
+    rp.add_argument("--plan", required=True, help="plan.json: the candidate content hash of the update names the state directory")
+    rp.add_argument("--out", required=True, help="the dual run --out directory")
+    rp.add_argument("--manifest-dir", default=None, help="directory of <update_id>.input-manifest.json")
+    rp.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rr = sub.add_parser("run-state-restore", help="Scheduled Task resume: rebuild the dual run directory from the committed state (bundle from manifest-rebuild first); registers the stored outputs, calls no model")
+    for x in (rr,):
+        x.add_argument("--package", required=True)
+        x.add_argument("--update-id", required=True)
+        x.add_argument("--plan", required=True)
+        x.add_argument("--out", required=True, help="the dual run --out directory holding analysis-input/<update_id>.json from manifest-rebuild")
+        x.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rv = sub.add_parser("run-state-verify", help="Scheduled Task: offline check of every persisted run state under --state-root")
+    rv.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
+    rv.add_argument("--package", default=None)
+    a = ap.parse_args(argv)
+    if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
+        return _run_state(a)
+    if a.cmd == "scheduled-check":
+        try:
+            probs = SC.verify_target_file(a.definition, a.repo, a.origin_url)
+        except (OSError, ValueError) as e:
+            probs = ["definition unreadable: %s" % str(e)[:80]]
+        for p in probs:
+            print("scheduled-check %s: %s" % (SC.FAILURE_CODE, p), file=sys.stderr)
+        print("scheduled-check %s" % ("FAILED (%d problem(s))" % len(probs) if probs else "PASSED"))
+        return 2 if probs else 0
+    if a.cmd == "verify-refs":
+        return _verify_refs(a)
+    if a.cmd == "analysis-size":
+        return _analysis_size(a)
+    if a.cmd in ("agent-check", "coverage-report", "dual-workspace", "dual-collect"):
+        return _workspace_cmds(a)
+    if a.cmd == "approval-check":
+        from . import approval_check as AC
+        src = AC.live_comment_source(a.repo, os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")) if a.live else None
+        errs = AC.check(str(PC.CANONICAL_DATA_DIR), a.registry or AC.REGISTRY, comment_source=src)
+        for code, detail in errs:
+            print("approval-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        print("approval-check %s (%s)" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED", "live comments" if a.live else "committed comment evidence"))
+        return 1 if errs else 0
+    if a.cmd == "publish-check":
+        # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
+        allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"
+        prev = None
+        if a.previous_index:
+            try:
+                prev = read_json(a.previous_index)
+            except (OSError, ValueError) as e:
+                print("publish-check REJECTED PREVIOUS_INDEX_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
+                return 1
+        snap = None
+        if a.inventory_snapshot:
+            try:
+                snap = read_json(a.inventory_snapshot)
+            except (OSError, ValueError) as e:
+                print("publish-check REJECTED SNAPSHOT_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
+                return 1
+        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap)
+        for code, detail in errs:
+            print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
+        return 1 if errs else 0
+    now = utc_now()
+    if a.cmd in ("manifest-build", "manifest-verify", "manifest-rebuild", "manifest-bind"):
+        return _manifest(a, now)
+    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-status"):
+        return _backfill(a, now)
+    if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
+        return _dual_local(a, now)
+    if a.cmd in ("analyze-prepare", "analyze-ingest", "dual-ingest"):
+        return _agentic(a, now)
+    if a.cmd == "deliver":
+        return _deliver(a, now)
+    if a.cmd == "plan":
+        return _plan(a, now)
+    reg = Registry.load(now=now)
+    overrides = []
+    if a.local_enable:
+        reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    if a.max_pages < 1:
+        ap.error("--max-pages must be at least 1")
+    client = A.GhApiClient(include_headers=True)
+    remote, target = None, "NONE"
+    published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        # The remote main branch is the canonical published state. A read failure stops the run (exit 2).
+        try:
+            st = RS.load_remote_state(client, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable, no summary written)" % (
+                a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        origin = "REMOTE_MAIN:%s" % a.repo
+    if a.repo:
+        # enabled=True allows reads; env={} means ADP_ENABLE_REMOTE_WRITES is never seen, so every write is refused.
+        remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
+        target = "REAL_REMOTE_READ_ONLY:" + a.repo
+    if published is None:
+        published = PL.load_published(a.data_dir)
+    adapters = PL.github_adapters(reg, a.package, client, a.mode, a.max_pages, set(published))
+    try:
+        s = PL.run_package(reg, cfg, gate_cfg, adapters, now, a.out, remote=remote,
+                           published=published, overrides=overrides, delivery_target=target, open_prs=open_prs,
+                           orphan_branches=orphans, refresh_mode=a.mode, max_pages=a.max_pages, published_origin=origin)
+    except D.DeliveryError as e:
+        # Fails closed: no run-summary.json is written, so the non-zero exit is the failure signal.
+        print("package=%s state=FAILED reason_code=%s (remote read failed, no summary written)" % (a.package, e.code),
+              file=sys.stderr)
+        return 2
+    print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
+        s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
+    return 0
+
+
+def _plan(a, now):
+    reg = Registry.load(now=now)
+    overrides = []
+    if a.local_enable:
+        reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, _ = load_package(a.package, reg)
+    if a.max_pages < 1:
+        print("--max-pages must be at least 1", file=sys.stderr)
+        return 2
+    client = A.GhApiClient(include_headers=True)
+    published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        try:
+            st = RS.load_remote_state(client, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        origin = "REMOTE_MAIN:%s" % a.repo
+    if published is None:
+        published = PL.load_published(a.data_dir)
+    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+    s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
+                     overrides=overrides, published_origin=origin)
+    print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
+    return 0
+
+
+def _deliver(a, now):
+    """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
+    Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
+    reg = Registry.load(now=now)
+    if a.local_enable:
+        reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    if a.execute and os.environ.get(D.WRITE_ENV) != "1":
+        print("package=%s delivery=REFUSED reason_code=REMOTE_WRITES_NOT_ENABLED (--execute needs %s=1; nothing was written)" % (
+            a.package, D.WRITE_ENV), file=sys.stderr)
+        return 2
+    client = A.GhApiClient(include_headers=True)
+    try:
+        st = RS.load_remote_state(client, a.repo)
+    except RS.RemoteStateError as e:
+        print("package=%s state=FAILED reason_code=%s (remote published state unreadable, nothing delivered)" % (a.package, e.code), file=sys.stderr)
+        return 2
+    # Reads need enabled=True. Writes are possible only with --execute (the env check above already passed).
+    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {})
+    try:
+        base_tip = remote.main_tip()
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package)
+    except (D.DeliveryError, OSError, ValueError) as e:
+        print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
+        return 2
+    res["repo"], res["published_origin"] = a.repo, "REMOTE_MAIN:%s" % a.repo
+    write_json(os.path.join(a.out, "delivery-result.json"), res)
+    for r in res["results"]:
+        print("deliver update_id=%s state=%s reason_code=%s branch=%s pr=%s" % (
+            r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")))
+    print("package=%s mode=%s delivery=%s gate=%s results=%d" % (a.package, res["mode"], res["overall"], res["gate_verdict"], len(res["results"])))
+    return res["exit_code"]
+
+
+def _run_state(a):
+    """Exit 0: decision written or state consistent. Exit 1: a candidate is STOPPED (corrupt or stale state) or a state problem was found. Exit 2: could not start."""
+    try:
+        if a.cmd == "run-state-decide":
+            plan = read_json(a.plan)
+            bundles = {}
+            if a.bundle_dir:
+                for c in plan.get("candidates", []):
+                    bp = os.path.join(a.bundle_dir, "analysis-input", c["update_id"] + ".json")
+                    if os.path.isfile(bp):
+                        bundles[c["update_id"]] = AG.input_sha256(read_json(bp))
+            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or ())
+            if a.out:
+                write_json(a.out, res)
+            print("run-state package=%s outcome=%s counts=%s" % (res["package"], res["outcome"], json.dumps(res["counts"], sort_keys=True)))
+            return 1 if res["stopped"] else 0
+        if a.cmd == "run-state-restore":
+            cand = next((c for c in read_json(a.plan).get("candidates", []) if c["update_id"] == a.update_id), None)
+            if cand is None:
+                print("run-state-restore: %s is not in the plan" % a.update_id, file=sys.stderr)
+                return 2
+            na = RUNS.restore(a.state_root, a.package, a.update_id, cand["content_sha256"], a.out, utc_now())
+            print("run-state-restore update_id=%s next=%s" % (a.update_id, ",".join(na) or "NONE"))
+            return 0
+        if a.cmd == "run-state-persist":
+            plan = read_json(a.plan)
+            cand = next((c for c in plan.get("candidates", []) if c["update_id"] == a.update_id), None)
+            if cand is None:
+                print("run-state-persist: %s is not in the plan" % a.update_id, file=sys.stderr)
+                return 2
+            files = RUNS.files_from_dual_out(a.out, a.manifest_dir, a.update_id)
+            dm = DU.load_manifest(a.out) if os.path.isfile(os.path.join(a.out, DU.MANIFEST_FILE)) else None
+            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm)
+            print("run-state-persist update_id=%s stage=%s next=%s" % (a.update_id, st["stage"], ",".join(st["next_actions"]) or "NONE"))
+            return 0
+        bad = 0
+        base = os.path.join(a.state_root, a.package) if a.package else a.state_root
+        for root, dirs, files in os.walk(base):
+            dirs.sort()
+            if RUNS.STATE_FILE in files:
+                probs = RUNS.verify_item(root)
+                print("run-state-verify %s %s" % (os.path.relpath(root, a.state_root), "OK" if not probs else "FAILED " + ",".join(probs[:3])))
+                bad += bool(probs)
+        print("run-state-verify %s" % ("FAILED (%d item(s))" % bad if bad else "PASSED"))
+        return 1 if bad else 0
+    except (RUNS.RunStateError, OSError, ValueError, KeyError) as e:
+        print("%s failed: %s" % (a.cmd, str(e)[:160]), file=sys.stderr)
+        return 2
+
+
+def _analysis_size(a):
+    """Exit 0 always when the report could be produced (it is a metric), 2 when an input cannot be read."""
+    from . import quality as Q
+    try:
+        load_package(a.package, Registry.load(now=utc_now()))
+        out = read_json(a.output)
+        chars = a.changelog_chars
+        if chars is None and a.bundle:
+            chars = Q.bundle_changelog_chars(read_json(a.bundle))
+    except Exception as e:  # unreadable input, unknown package: report and stop
+        print("analysis-size: %s" % str(e)[:120], file=sys.stderr)
+        return 2
+    rep = Q.analysis_size(out, chars)
+    rep["package"] = a.package
+    if a.out:
+        write_json(a.out, rep)
+    for lang in ("ja", "en"):
+        e = rep["languages"][lang]
+        print("analysis-size %s body_chars=%d changelog_chars=%s ratio=%s guideline=%s layers=%s repeated=%d near_dup=%d" % (
+            lang, e["body_chars"], chars, e.get("ratio", "-"), e.get("guideline_position", "-"), json.dumps(e["by_layer"], sort_keys=True),
+            rep["repetition"][lang]["exact_repeated_sentences"], rep["repetition"][lang]["near_duplicate_sentences"]))
+    print("analysis-size metric_only=true (an indicator, not a publication condition)")
+    return 0
+
+
+def _verify_refs(a):
+    """Exit 0: every git reference matches at its pinned commit. Exit 1: some reference mismatches, has no pin or could not be read.
+    Exit 2: could not start. Read-only: GET only, nothing written except the optional --out report."""
+    now = utc_now()
+    reg = Registry.load(now=now)
+    cfg, _ = load_package(a.package, reg)
+    repo, changelog = cfg["repository"], cfg.get("changelog_file", "CHANGELOG.md")
+    src = next((s for s in reg.sources(a.package) if "repos/%s/contents/%s" % (repo, changelog) in s["endpoints"]), None)
+    if src is None or src["eligibility_status"] != "ELIGIBLE" or AG._forbidden(src["source_id"]):
+        print("verify-refs: no eligible git-files source for %s" % a.package, file=sys.stderr)
+        return 2
+    pins = {}
+    for p in a.pin or []:
+        uid, _, sha = p.partition("=")
+        if not PIN.COMMIT_RE.match(sha):
+            print("verify-refs: --pin needs UPDATE_ID=<40 hex commit>", file=sys.stderr)
+            return 2
+        pins[uid] = sha
+    files = list(a.detail or [])
+    if a.site_data:
+        files += sorted(glob.glob(os.path.join(a.site_data, "updates", "*.json")))
+    if not files:
+        print("verify-refs: nothing to verify (--site-data or --detail)", file=sys.stderr)
+        return 2
+    cache = {}
+    client = A.GhApiClient()
+
+    def read_file(commit, path):
+        key = (commit, path)
+        if key not in cache:
+            if a.files_dir:
+                with open(os.path.join(a.files_dir, commit, path), "rb") as f:
+                    raw = f.read()
+                cache[key] = (PIN.raw_lines(raw), PIN.git_blob_sha(raw))
+            else:
+                pf = PIN.fetch_pinned_file(client, src, repo, path, commit, cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
+                cache[key] = (pf.lines, pf.blob_sha)
+        return cache[key]
+
+    results = []
+    for fn in files:
+        results += PIN.verify_detail(read_json(fn), lambda uid, ref: pins.get(uid), read_file, repo)
+    summary = PIN.summarize(results)
+    report = {"schema_version": "adp-verify-refs/v1", "package": a.package, "repository": repo, "checked_at": iso(now),
+              "read_only": True, "summary": summary, "results": results}
+    if a.out:
+        write_json(a.out, report)
+    for r in results:
+        print("verify-refs %s %s %s %s%s" % (r["update_id"], r["ref_id"], r["status"], r.get("commit", "-")[:12],
+                                           " -> line %s" % r["correct_file_line"] if r.get("correct_file_line") not in (None, r.get("stored_file_line")) else ""))
+    print("verify-refs summary %s" % json.dumps(summary, sort_keys=True))
+    return 0 if set(summary) <= {"MATCH", "NON_GIT"} else 1
+
+
+def _backfill(a, now):
+    """inventory (network, read-only), backfill-* (local files). Exit 0 ok, 1 not fully successful, 2 refused or cannot run."""
+    try:
+        if a.cmd == "inventory":
+            snap = INV.build_snapshot(INV.UrllibFetch(), now, a.repo, a.max_pages)
+            os.makedirs(a.out_dir, exist_ok=True)
+            write_json(os.path.join(a.out_dir, "aidlc-inventory-snapshot.json"), snap)
+            with open(os.path.join(a.out_dir, "aidlc-inventory-report.md"), "w", encoding="utf-8") as f:
+                f.write(INV.render_report(snap))
+            print("inventory status=%s versions=%d %s" % (snap["status"], len(snap["versions"]), json.dumps(snap["counts"], sort_keys=True)))
+            return 0 if snap["status"] == "COMPLETE" else 1
+        if a.cmd == "backfill-status":
+            st = BF.load_state(a.work_dir)
+            if st is None:
+                print("backfill-status: no state in %s" % a.work_dir, file=sys.stderr)
+                return 2
+            print(json.dumps({"counts": BF.status_counts(st), "estimate": BF.estimate(st)}, indent=2, sort_keys=True))
+            return 0
+        if not a.human_start:
+            print("%s refused: a historical backfill runs only when a human starts it explicitly (%s)" % (a.cmd, BF.HUMAN_START_FLAG), file=sys.stderr)
+            return 2
+        if a.cmd == "backfill-init":
+            with open(a.snapshot, "rb") as f:
+                raw = f.read()
+            st = BF.init_state(a.work_dir, INV.load_snapshot(a.snapshot), now, sha256_bytes(raw), a.version)
+            print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
+            return 0
+        if a.cmd == "backfill-run":
+            r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed, versions=a.version,
+                             snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
+            print("backfill-run processed=%d duplicates_skipped=%d remaining=%d" % (len(r["processed"]), len(r["skipped_duplicates"]), r["remaining"]))
+            return 0
+        cr = {"value": a.credits, "source": a.credits_source} if a.credits is not None and a.credits_source else None
+        it = BF.complete_item(a.work_dir, a.version, a.out, now, clock=utc_now, credits=cr, agent_seconds=a.agent_seconds, revision=a.revision, input_manifest_dir=a.input_manifest_dir)
+        print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
+        return 0 if it["status"] == "DONE" else 1
+    except (BF.BackfillError, INV.InventoryError, OSError, ValueError) as e:
+        print("%s failed: %s" % (a.cmd, e), file=sys.stderr)
+        return 2
+
+
+def _manifest(a, now):
+    """manifest-*: the only network use is the registry-scoped Contents API read of the pinned file (manifest-build, manifest-rebuild)."""
+    try:
+        if a.cmd == "manifest-verify":
+            m = read_json(a.manifest)
+            errs = IM.verify_manifest(m)
+            if not errs and a.dual_out:
+                errs = IM.verify_bindings(m, a.dual_out, allow_legacy=a.generation_contract)
+            for c, d in errs:
+                print("manifest-verify %s: %s" % (c, d), file=sys.stderr)
+            print("manifest-verify %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
+            return 1 if errs else 0
+        if a.cmd == "manifest-bind":
+            m = IM.bind_outputs(read_json(a.manifest), a.dual_out)
+            write_json(a.out or a.manifest, m)
+            print("manifest-bind update_id=%s manifest_sha256=%s" % (m["identity"]["update_id"], m["manifest_sha256"]))
+            return 0
+        reg = Registry.load(now=now)
+        client = A.GhApiClient(include_headers=True)
+        if a.cmd == "manifest-build":
+            bundle = read_json(a.bundle)
+            cfg, gate_cfg = load_package(bundle["package"], reg)
+            sec = bundle["changelog_section"]
+            pf = PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
+                                       cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
+            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars)
+            write_json(a.out, m)
+            print("manifest-build update_id=%s input_bundle_sha256=%s" % (m["identity"]["update_id"], m["input_bundle_sha256"]))
+            return 0
+        m = read_json(a.manifest)
+        cfg, gate_cfg = load_package(m["identity"]["package"], reg)
+        bundle, rep = IM.rebuild_bundle(m, client, reg, cfg, gate_cfg, now)
+        write_json(a.out, bundle)
+        if a.report:
+            write_json(a.report, rep)
+        print("manifest-rebuild update_id=%s MATCH input_bundle_sha256=%s" % (rep["update_id"], rep["rebuilt_input_bundle_sha256"]))
+        return 0
+    except (IM.ManifestError, A.AdapterError, PIN.PinError, DU.DualError, OSError, ValueError, KeyError) as e:
+        print("%s FAILED: %s" % (a.cmd, str(e)[:240]), file=sys.stderr)
+        return 1
+
+
+def _dual_local(a, now):
+    """dual-prepare, dual-register-run, dual-integration-prepare: local files only, no network, no model. Exit 0 ok, 1 refused, 2 cannot run."""
+    try:
+        if a.cmd == "dual-prepare":
+            m = DU.dual_prepare(a.out, now, a.dual_run_id)
+            print("dual-prepare dual_run_id=%s updates=%d" % (m["dual_run_id"], len(m["updates"])))
+            return 0
+        if a.cmd == "dual-register-run":
+            m = DU.register_run(a.out, a.role, a.status, now, a.session_ref, a.failure, a.revision, a.reason)
+            print("dual-register-run run_id=%s status=%s" % (m["runs"][a.role]["run_id"], a.status))
+            return 0
+        s = DU.dual_integration_prepare(a.out, now)
+    except (DU.DualError, OSError, ValueError) as e:
+        print("%s failed: %s" % (a.cmd, e), file=sys.stderr)
+        return 2
+    for r in s["results"]:
+        print("dual-integration-prepare update_id=%s result=%s" % (r["update_id"], r["result"]))
+        for e in r["errors"]:
+            print("  - %s" % e, file=sys.stderr)
+    return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
+
+
+def _agentic(a, now):
+    reg = Registry.load(now=now)
+    overrides = []
+    if a.local_enable:
+        reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    if a.cmd == "analyze-prepare":
+        if a.max_pages < 1 or a.latest_stable < 1:
+            print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
+            return 2
+        if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
+            print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
+            return 2
+        client = A.GhApiClient(include_headers=True)
+        published, open_prs, orphans = None, None, None
+        if a.repo:
+            try:
+                st = RS.load_remote_state(client, a.repo)
+            except RS.RemoteStateError as e:
+                print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+                return 2
+            published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+        if published is None:
+            published = PL.load_published(a.data_dir)
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+        try:
+            s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
+                           published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
+                           overrides=overrides, supplements=a.supplement)
+        except AG.AgenticError as e:
+            print("analyze-prepare failed: %s" % e, file=sys.stderr)
+            return 2
+        print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
+        return 0
+    remote, open_prs, origin = None, None, "LOCAL_DATA_DIR"
+    if a.repo:
+        # Same source of truth as analyze-prepare: the remote main branch. A read failure stops the run (exit 2).
+        try:
+            st = RS.load_remote_state(A.GhApiClient(include_headers=True), a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, origin = st["published"], st["open_prs"], "REMOTE_MAIN:%s" % a.repo
+        remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
+    else:
+        published = PL.load_published(a.data_dir)
+    if a.cmd == "dual-ingest":
+        try:
+            s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
+                               published_origin=origin)
+        except (DU.DualError, OSError, ValueError) as e:
+            print("dual-ingest failed: %s" % e, file=sys.stderr)
+            return 2
+        for r in s["dual"]["refused"]:
+            print("dual-ingest update_id=%s result=DUAL_REFUSED" % r["update_id"], file=sys.stderr)
+            for e in r["errors"]:
+                print("  - %s" % e, file=sys.stderr)
+        print("package=%s accepted=%d gate=%s dual_refused=%d" % (s["package"], len(s["accepted"]), s["gate_verdict"], len(s["dual"]["refused"])))
+        return 0 if s["accepted"] and s["gate_verdict"] in ("PASS", "REVIEW") and not s["failed_dual"] else 1
+    s = AG.ingest(reg, cfg, gate_cfg, a.out, now, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
+                  published_origin=origin)
+    print("package=%s accepted=%d gate=%s results=%s" % (
+        s["package"], len(s["accepted"]), s["gate_verdict"], ",".join("%s:%s" % (r["update_id"], r["result"]) for r in s["results"])))
+    return 0 if s["accepted"] and s["gate_verdict"] in ("PASS", "REVIEW") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

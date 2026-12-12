@@ -1,0 +1,76 @@
+---
+import Base from "../layouts/Base.astro";
+import { getSiteData } from "../lib/load";
+import { t, correctionUrl } from "../lib/i18n";
+import { repository } from "../config/community";
+import { GOOGLE_LINKS } from "../lib/analytics";
+import { siteAnalytics } from "../lib/analytics-site";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; kind: "about" | "privacy" | "corrections" }
+const { lang, kind } = Astro.props;
+const d = t(lang);
+const data = getSiteData();
+const page = d[kind];
+const analyticsOn = kind === "privacy" && siteAnalytics().enabled;
+const pv = d.privacy;
+const consent = d.ui.consent;
+const url = repository.slug ? correctionUrl(repository.slug, repository.correctionTemplate) : "";
+---
+<Base lang={lang} page={`${kind}/`} title={page.title}>
+  <header class="page-head"><h1>{page.title}</h1></header>
+  <section class="card prose" aria-label={page.title}>
+  {page.body.map((p) => <p>{p}</p>)}
+  {kind === "about" && (
+    <>
+      <p data-coverage={String(data.index.whole_product_coverage)}>{data.index.whole_product_coverage ? d.about.coverageYes : d.about.coverageNo}</p>
+      <h2>{d.about.sources}</h2>
+      <p>{d.about.sourcesBody}</p>
+      <h2>{d.about.policy}</h2>
+      {d.about.policyBody.map((p) => <p>{p}</p>)}
+    </>
+  )}
+  {kind === "privacy" && (
+    <>
+      <h2>{pv.thirdParty.h}</h2>
+      {pv.thirdParty.p.map((p) => <p>{p}</p>)}
+      {analyticsOn ? pv.analytics.map((sec, i) => (
+        <>
+          <h2>{sec.h}</h2>
+          {sec.p.map((p) => <p>{p}</p>)}
+          {i === pv.analytics.length - 1 && (
+            <div class="consent-settings" data-adp-consent-settings role="group" aria-labelledby="consent-settings-h">
+              <h3 id="consent-settings-h">{consent.settingsTitle}</h3>
+              <p>{consent.settingsHelp}</p>
+              <p><strong>{consent.statusLabel}</strong> <span data-adp-consent-status data-granted={consent.granted} data-denied={consent.denied} data-unset={consent.unset} aria-live="polite">{consent.unset}</span></p>
+              <p class="consent-actions">
+                <button type="button" class="button button-quiet" data-adp-consent="denied">{consent.reject}</button>
+                <button type="button" class="button button-quiet" data-adp-consent="granted">{consent.accept}</button>
+              </p>
+              <p>{pv.links.intro}</p>
+              <ul>
+                <li><a href={GOOGLE_LINKS.policy} rel="noopener noreferrer">{pv.links.policy}</a></li>
+                <li><a href={GOOGLE_LINKS.partner} rel="noopener noreferrer">{pv.links.partner}</a></li>
+                <li><a href={GOOGLE_LINKS.safeguarding} rel="noopener noreferrer">{pv.links.safeguarding}</a></li>
+                <li><a href={GOOGLE_LINKS.cookies} rel="noopener noreferrer">{pv.links.cookies}</a></li>
+                <li><a href={GOOGLE_LINKS.optout} rel="noopener noreferrer">{pv.links.optout}</a></li>
+              </ul>
+            </div>
+          )}
+        </>
+      )) : (
+        <>
+          <h2>{pv.analyticsOff.h}</h2>
+          {pv.analyticsOff.p.map((p) => <p>{p}</p>)}
+        </>
+      )}
+      <h2>{pv.contact.h}</h2>
+      {pv.contact.p.map((p) => <p>{p}</p>)}
+      {url && <p><a class="text-link" href={url} rel="noopener noreferrer">{d.corrections.link}</a></p>}
+    </>
+  )}
+  {kind === "corrections" && (
+    <p>{url ? <a class="button" href={url} rel="noopener noreferrer" data-correction-link>{d.corrections.link}</a> : d.corrections.linkOff}</p>
+  )}
+  </section>
+</Base>

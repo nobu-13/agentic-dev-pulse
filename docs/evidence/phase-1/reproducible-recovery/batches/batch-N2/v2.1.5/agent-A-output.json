@@ -1,0 +1,351 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.5",
+  "input_sha256": "233d4b6a1bd817adef89c110223ab4ace08e8ee0beb34dd804c159e296630964",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-ac6b1f916c78-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.1.5はタグのみでGitHub Releaseはありません。同梱の.claude/settings.jsonで、Fable・Opus・SonnetのBedrockモデルID固定に[1m]サフィックスを付け、階層指定のサブエージェントでも1Mコンテキストを使えるようにしました。Haikuは変更なしです。既存プロジェクトは再コピーか手動追記が必要です。",
+    "en": "v2.1.5 is a tag only, with no GitHub Release. The shipped .claude/settings.json now adds the [1m] suffix to the Bedrock model ID pins for Fable, Opus and Sonnet, so tier-selected subagents also get the 1M context window. Haiku is unchanged. Existing projects must re-copy the shell or append the suffix by hand."
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "The 1M-context window requires Bedrock model access for those models."
+    },
+    {
+      "ref_id": "e5",
+      "quote": "`ANTHROPIC_DEFAULT_HAIKU_MODEL` is unchanged."
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac",
+      "note": "Rationale, upgrade steps and Bedrock access requirement."
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "011c0d1b54521f52cf974a82e6987dc40f8e65a1848e2f5c9874fbab3f0174df",
+      "note": "Exact new values of the settings.json pins."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "dist/claude/.claude/settings.json のモデル固定が変わりました。ANTHROPIC_DEFAULT_FABLE_MODEL は global.anthropic.claude-fable-5[1m]、ANTHROPIC_DEFAULT_OPUS_MODEL は global.anthropic.claude-opus-4-8[1m]、ANTHROPIC_DEFAULT_SONNET_MODEL は global.anthropic.claude-sonnet-4-6[1m] で、従来はサフィックスなしのモデルIDでした。",
+          "en": "The model pins in dist/claude/.claude/settings.json changed. ANTHROPIC_DEFAULT_FABLE_MODEL is now global.anthropic.claude-fable-5[1m], ANTHROPIC_DEFAULT_OPUS_MODEL is global.anthropic.claude-opus-4-8[1m], and ANTHROPIC_DEFAULT_SONNET_MODEL is global.anthropic.claude-sonnet-4-6[1m]. They were bare model IDs before."
+        },
+        "evidence_refs": [
+          "r2"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "目的は、1Mコンテキストをオーケストレーターだけでなく階層指定のサブエージェントにも広げることです。従来はオーケストレーターだけが opus[1m] で動き、エージェント一覧の opus/sonnet 上書きや、opus[1m] エイリアスを通らない sonnet/fable の利用では200Kで動いていました。",
+          "en": "The goal is to extend the 1M context window from the orchestrator to tier-selected subagents. Before this change only the orchestrator ran at opus[1m]. Subagents chosen through the agent roster's opus/sonnet overrides, or any sonnet/fable use that does not go through the opus[1m] alias, ran at 200K."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Haikuは意図的に[1m]を付けていません。Haiku 4.5 は 200Kのモデルで1Mの派生がないためで、ANTHROPIC_DEFAULT_HAIKU_MODEL は変更されていません。",
+          "en": "Haiku deliberately gets no [1m] suffix. Haiku 4.5 is a 200K model with no 1M variant, and ANTHROPIC_DEFAULT_HAIKU_MODEL is unchanged."
+        },
+        "evidence_refs": [
+          "r1",
+          "e5"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CHANGELOGによれば、Claude CodeはモデルIDがBedrockに渡る前にサフィックスを取り除きます。また、サフィックスは既存の opus[1m] オーケストレーター固定と重複しても問題ありません(冪等)。",
+          "en": "According to the CHANGELOG, Claude Code strips the suffix before the model ID reaches Bedrock, and the suffix is idempotent with the existing opus[1m] orchestrator pin."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "classification": "DIRECT_IMPACT",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ],
+        "text": {
+          "ja": "ANTHROPIC_DEFAULT_*_MODEL は Bedrock のモデルID固定です。変更後、Fable・Opus・Sonnet のエイリアスを使う箇所は1Mコンテキストになります。CHANGELOGは、この1Mコンテキストにはそれらのモデルに対するBedrockのモデルアクセスが必要だと述べています。",
+          "en": "The ANTHROPIC_DEFAULT_*_MODEL variables are Bedrock model ID pins. After the change, every use of the Fable, Opus and Sonnet aliases gets the 1M context window. The CHANGELOG states that this 1M window requires Bedrock model access for those models."
+        },
+        "evidence_refs": [
+          "e4",
+          "r1"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "OPS_AUTOMATION"
+        ],
+        "basis": "The CHANGELOG says the 1M window requires Bedrock model access and that the pins are Bedrock model IDs. Whether this changes cost or quota is not stated, so the consequence is an inference.",
+        "text": {
+          "ja": "サブエージェントがこれまで200Kで動いていたアカウントでは、更新後に1Mコンテキストで動く呼び出しが増える可能性があります。Bedrockのモデルアクセスや利用上限の設定を事前に確認する価値があります。",
+          "en": "In accounts where subagents previously ran at 200K, more calls may now run with the 1M context window after updating. It is worth checking Bedrock model access and usage limits beforehand."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ],
+        "contextual": {
+          "reasoning": {
+            "ja": "固定IDにサフィックスが付くと、階層指定のサブエージェントも1Mを要求します。1Mにはモデルアクセスが必要とされるため、アクセス未設定のアカウントでは呼び出しが失敗する可能性があります。",
+            "en": "With the suffix on the pins, tier-selected subagents also request the 1M window. Since 1M requires model access, calls may fail in accounts where that access is not set up."
+          },
+          "assumed_aws_context": {
+            "ja": "Bedrock経由でClaude Codeを使い、同梱のsettings.jsonの固定値をそのまま使っているAWS開発者を想定します。",
+            "en": "An AWS developer who runs Claude Code through Bedrock and uses the shipped settings.json pins as they are."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "Bedrock経由でモデルを呼び出している場合のみ関係します。",
+              "en": "Relevant only when models are invoked through Bedrock."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "1Mコンテキスト利用時の料金、クォータ、リージョンでの提供状況はソースに記載がなく、確認していません。",
+              "en": "Pricing, quotas and regional availability for the 1M window are not in the source and were not checked."
+            },
+            {
+              "ja": "AWS環境での動作は確認していません。",
+              "en": "No behavior was verified in an AWS environment."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "text": {
+          "ja": "CHANGELOGは利用シーンを個別に述べていません。サブエージェントを使う開発フローが対象と読めますが、具体例は記載がありません。",
+          "en": "The CHANGELOG describes no separate use cases. It concerns workflows that use subagents, but gives no concrete examples."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "手順 1: 既存プロジェクトでは、dist/claude/.claude/ のシェルをプロジェクトに再コピーします。",
+          "en": "Step 1: In an existing project, re-copy the dist/claude/.claude/ shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "手順 2 (手順 1 の代わり): 独自の settings.json または settings.local.json で、ANTHROPIC_DEFAULT_OPUS_MODEL、ANTHROPIC_DEFAULT_SONNET_MODEL、ANTHROPIC_DEFAULT_FABLE_MODEL の値の末尾に [1m] を追加します。",
+          "en": "Step 2 (instead of step 1): In your own settings.json or settings.local.json, append [1m] to ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL and ANTHROPIC_DEFAULT_FABLE_MODEL."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "手順 3: 対象モデルについてBedrockのモデルアクセスが有効か確認します。1Mコンテキストに必要とされています。",
+          "en": "Step 3: Check that Bedrock model access is enabled for those models, since the 1M window requires it."
+        },
+        "evidence_refs": [
+          "e4"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "新規にシェルをコピーする場合は新しい固定値が入ります。すでにプロジェクトへコピー済みの場合は、固定値は更新されません(再コピーするか手動で[1m]を追記した場合を除く)。",
+          "en": "A fresh copy of the shell gets the new pins. A project that already holds a copy keeps its old pins unless it re-copies the shell or appends [1m] by hand."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Follows from the CHANGELOG upgrade instruction, which lists re-copy or manual edit as the two routes. The text does not say what happens to a project that does neither.",
+        "text": {
+          "ja": "再コピーも手動編集もしないプロジェクトでは、サブエージェントが従来どおり200Kで動き続けると考えられます。",
+          "en": "A project that does neither re-copy nor edit by hand most likely keeps running tier-selected subagents at 200K."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "対象はFable、Opus、Sonnetの固定のみです。Haikuはサフィックスなしのままです。1Mコンテキストにはそれらのモデルに対するBedrockのモデルアクセスが必要です。",
+          "en": "Only the Fable, Opus and Sonnet pins are affected. Haiku stays without the suffix. The 1M window requires Bedrock model access for those models."
+        },
+        "evidence_refs": [
+          "r1",
+          "e4"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CHANGELOGによれば、[1m]サフィックスはBedrockに届く前にClaude Codeが取り除き、既存の opus[1m] オーケストレーター固定とも冪等です。破壊的変更の記載はありません。",
+          "en": "According to the CHANGELOG, Claude Code strips the [1m] suffix before the ID reaches Bedrock, and it is idempotent with the existing opus[1m] orchestrator pin. The section describes no breaking change."
+        },
+        "evidence_refs": [
+          "r1"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "text": {
+          "ja": "確認したソースにセキュリティ上の記載はありません。",
+          "en": "The sources checked contain no security-related statement."
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ],
+        "text": {
+          "ja": "1Mコンテキストの料金、クォータ、対応リージョン、モデルアクセス未設定時の具体的な失敗内容は、確認したソースに記載がありません。",
+          "en": "Pricing, quotas, supported regions and the exact failure when model access is missing for the 1M window are not stated in the sources checked."
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "release-metadata"
+        ],
+        "text": {
+          "ja": "このタグには公開日がなく、GitHub Releaseもありません。CHANGELOG見出しの日付は公開日ではありません。",
+          "en": "This tag has no publication date and no GitHub Release. The date in the CHANGELOG heading is not a publication date."
+        }
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "action_needed": "RECOMMENDED",
+      "text": {
+        "ja": "Fable・Opus・Sonnetの固定に[1m]を追加し、階層指定のサブエージェントも1Mコンテキストになります。Haikuは対象外です。",
+        "en": "The Fable, Opus and Sonnet pins gain [1m], so tier-selected subagents also get the 1M window. Haiku is excluded."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "specific-changes-3"
+      ]
+    },
+    {
+      "kind": "FACT",
+      "action_needed": "RECOMMENDED",
+      "text": {
+        "ja": "既存プロジェクトは.claudeシェルを再コピーするか、3つの変数に[1m]を手動追記します。1MにはBedrockのモデルアクセスが必要です。",
+        "en": "Existing projects re-copy the .claude shell or append [1m] to the three variables by hand. The 1M window requires Bedrock model access."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "how-to-use-2",
+        "how-to-use-3",
+        "applicability-1"
+      ]
+    },
+    {
+      "kind": "INFERENCE",
+      "action_needed": "RECOMMENDED",
+      "text": {
+        "ja": "更新後は1Mで動く呼び出しが増える可能性があり、モデルアクセスと利用上限の事前確認が有益です。",
+        "en": "More calls may run at 1M after updating, so checking model access and usage limits beforehand is useful."
+      },
+      "claim_ids": [
+        "aws-developer-impact-2"
+      ]
+    }
+  ],
+  "sources": [
+    "aidlc-git-files",
+    "aidlc-tags"
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

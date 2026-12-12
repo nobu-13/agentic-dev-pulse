@@ -1,0 +1,219 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.7",
+  "input_sha256": "a8dbb8bedccce4c7c161bfdfc1933b5fa8965e4842b65fcc72a2de443e5de012",
+  "status": "ANALYZED",
+  "run": {"run_id": "dual-36c97c717b21-a", "role": "A"},
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+  "summary": {
+    "ja": "v2.1.7 は、段階的(lean)スコープで上流の生成ステージを意図的に省略したときに残っていた「存在しない入力への依存(dangling consume)」を解消するリリースです。run-stage ディレクティブは存在する入力と欠落した必須入力を分けて示し、upstream-coverage センサーは存在する成果物だけを検査するようになり、security-patch スコープには requirements-analysis が加わります。更新時は dist/<harness>/ のシェルを再コピーする必要があります。",
+    "en": "v2.1.7 removes the dangling-consume gaps that remained when the incremental (lean) scopes deliberately skip upstream producer stages. The run-stage directive now separates inputs that exist from missing required inputs, the upstream-coverage sensor checks only artifacts that exist, and the security-patch scope gains requirements-analysis. Updating requires re-copying the dist/<harness>/ shell into the project."
+  },
+  "evidence": [
+    {"ref_id": "e4", "quote": "**Upgrade:** re-copy your `dist/<harness>/` shell into the project."},
+    {"ref_id": "e5", "quote": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9)"},
+    {"ref_id": "e6", "quote": "a new optional `consumes_absent` field lists the missing REQUIRED ones"},
+    {"ref_id": "e7", "quote": "checks only consumed artifacts that exist on disk"}
+  ],
+  "references": [
+    {"ref_id": "r1", "source": "changelog", "first_line": 7, "last_line": 7, "range_sha256": "1bf8037efb50b6a21f70e1ddd04901364ad2b07329d44c9a6c1d293d428cad2f", "note": "Overview, motivation and upgrade instruction"},
+    {"ref_id": "r2", "source": "changelog", "first_line": 9, "last_line": 9, "range_sha256": "c5d66147975f0b69b10c76da8fe775ba6a4292652ec8f4168f0be8e9333285c2", "note": "security-patch scope change"},
+    {"ref_id": "r3", "source": "changelog", "first_line": 10, "last_line": 10, "range_sha256": "98ba3b888c7f3d04b6b981e7d4e5b83f311814db5e2573f611c6b21d1b7258fe", "note": "run-stage directive split of consumes"},
+    {"ref_id": "r4", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "ce329c148558e659a1cac247b735765ef08e7af50ce80a4490bb225923648370", "note": "upstream-coverage sensor"},
+    {"ref_id": "r5", "source": "changelog", "first_line": 12, "last_line": 12, "range_sha256": "eaa5299aaebe7042a01bb6d07520c923a36ac518c2640d6c5018f961a7597069", "note": "stage bodies and recovery protocol"},
+    {"ref_id": "r6", "source": "changelog", "first_line": 13, "last_line": 13, "range_sha256": "f0230b4830d47bbfc19ed5f74853d9c93e6bb209140e5b3e304ba1fa688df124", "note": "advisory edge set pinned in tests"}
+  ],
+  "fields": {
+    "specific_changes": [
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "背景: 段階的スコープは上流の生成ステージを意図的に省くが、stage の `consumes:` 契約を読む下流の3か所がその設計に対応していなかった(issue #461)。run-stage ディレクティブは存在し得ない入力ファイルを指し、upstream-coverage センサーは生成されない成果物への言及を要求して6つのスコープで毎回 `SENSOR_FAILED` を出し、意図的な省略と偶発的な新しい dangling edge を区別する手段もなかった。",
+         "en": "Background: the incremental scopes deliberately skip upstream producer stages, but three downstream readers of the stage `consumes:` contracts did not match that design (issue #461). The run-stage directive pointed at input files that cannot exist, the upstream-coverage sensor required mentions of artifacts never produced and so raised `SENSOR_FAILED` on every run in six scopes, and nothing separated a deliberate shortcut from an accidental new dangling edge."
+       },
+       "evidence_refs": ["r1"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "run-stage ディレクティブは宣言された入力をディスク上の有無で分ける。`consumes` には存在する入力だけが載り、欠落した REQUIRED 入力は新しい任意フィールド `consumes_absent` に載る。各項目には `expected: true`(生成元がアクティブなスコープで省略されており、欠落は設計どおり)か `expected: false`(生成元は経路上にあるのにファイルがない)が付く。conductor は expected の欠落ではステージ記載のフォールバックで進め、想定外の欠落は recovery protocol で報告する。",
+         "en": "The run-stage directive now splits declared inputs by whether they exist on disk. `consumes` lists only inputs that exist, and missing REQUIRED inputs go into the new optional `consumes_absent` field, each marked `expected: true` (the producer is skipped by the active scope, so absence is by design) or `expected: false` (the producer is on the path but the file is missing). The conductor proceeds with the stage's documented fallback for expected absences and reports unexpected gaps through the recovery protocol."
+       },
+       "evidence_refs": ["e6", "r3"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "`security-patch` スコープに `requirements-analysis` が加わり、32ステージ中10ステージになった(従来は9)。`nfr-requirements` と `code-generation` が必須とする `requirements` 成果物に、スコープ内の生成元ができる。スコープの深さは Minimal のままで、要件の作業量はパッチの規模に合わせて変わる。",
+         "en": "The `security-patch` scope now includes `requirements-analysis`, making it 10 of 32 stages (it was 9). The `requirements` artifact that `nfr-requirements` and `code-generation` require now has a producer inside the scope. The scope stays at Minimal depth, so the amount of requirements work scales with the patch."
+       },
+       "evidence_refs": ["e5", "r2"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "upstream-coverage センサーは、ディスク上に存在する consume 済み成果物だけを検査する。上流の生成元が省略される stage では、段階的スコープの実行ごとに出ていた偽の `SENSOR_FAILED` 監査行がなくなる。",
+         "en": "The upstream-coverage sensor now checks only consumed artifacts that exist on disk. For a stage whose upstream producer is skipped, the false `SENSOR_FAILED` audit rows that every run of an incremental scope used to produce are gone."
+       },
+       "evidence_refs": ["e7", "r4"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "入力を無条件に読んでいた9つのステージ本体(functional-design, nfr-requirements, nfr-design, infrastructure-design, ci-pipeline, deployment-pipeline, deployment-execution, refined-mockups, code-generation)は、各入力を「(if exists)」付きで読み、requirements、リバースエンジニアリング済みコードの知識ベース、またはワークスペース既存の設定へ明示的にフォールバックする。recovery protocol には、生成元が SKIP の場合の分岐が加わった。",
+         "en": "Nine stages (functional-design, nfr-requirements, nfr-design, infrastructure-design, ci-pipeline, deployment-pipeline, deployment-execution, refined-mockups, code-generation) used to read their inputs without checking. Each input is now marked \"(if exists)\" and has a stated fallback: requirements, the reverse-engineered code knowledge base, or the workspace's current configuration. The recovery protocol also gets a branch for a producer that the scope marks SKIP."
+       },
+       "evidence_refs": ["r5"]},
+      {"kind": "FACT", "scope": "CHANGED_IN_VERSION",
+       "text": {
+         "ja": "スコープごとの助言用 edge の正確な集合(生成元を省略する意図的なショートカット)がテストスイートに固定された。",
+         "en": "The exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is now pinned in the test suite."
+       },
+       "evidence_refs": ["r6"]}
+    ],
+    "aws_developer_impact": [
+      {"kind": "UNKNOWN", "classification": "UNKNOWN",
+       "text": {
+         "ja": "この CHANGELOG セクションは AWS サービス、AWS 向けパス、AWS 環境での動作に触れておらず、AWS 開発者への固有の影響は確認できない。",
+         "en": "This CHANGELOG section does not mention AWS services, AWS-oriented paths or behavior in an AWS environment, so no AWS-specific developer impact can be confirmed."
+       },
+       "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+       "checked_sources": ["changelog", "release-metadata"]}
+    ],
+    "use_cases": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "上流の生成ステージを省く軽量スコープで実行するときに、存在しない入力を読みに行って場当たり的に対処する状況を避けられる。CVE 対応では要件の記録を伴う。",
+         "en": "When you run a lean scope that skips upstream producer stages, the executing agent no longer reads inputs that cannot exist and improvises. A CVE response now comes with a requirements record."
+       },
+       "evidence_refs": ["r1", "r3"]}
+    ],
+    "how_to_use": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "更新するプロジェクトでは、`dist/<harness>/` のシェルをプロジェクトへ再コピーする。",
+         "en": "In a project being updated, re-copy the `dist/<harness>/` shell into the project."
+       },
+       "evidence_refs": ["e4", "r1"]},
+      {"kind": "INFERENCE",
+       "text": {
+         "ja": "ディレクティブの `consumes` を読む独自のスクリプトや監査ツールがある場合は、欠落した必須入力が `consumes_absent` に移ったことと、`expected` の値を確認する。",
+         "en": "If you have your own scripts or audit tooling that read the directive's `consumes`, check them against the move of missing required inputs into `consumes_absent` and against the `expected` values."
+       },
+       "basis": "The CHANGELOG states that consumes now lists only existing inputs and that a new field carries the missing ones. That any downstream tooling depends on the old shape is not stated, so this check is an inference.",
+       "evidence_refs": ["r3"]},
+      {"kind": "INFERENCE",
+       "text": {
+         "ja": "`SENSOR_FAILED` の監査行を集計または警告に使っている場合は、段階的スコープで偽の行が出なくなる前提で閾値や既知の例外を見直す。",
+         "en": "If you count or alert on `SENSOR_FAILED` audit rows, review thresholds and known exceptions on the assumption that incremental scopes no longer produce the false rows."
+       },
+       "basis": "The CHANGELOG says the false rows are eliminated. Whether any local process depends on them is not stated, so the review step is an inference.",
+       "evidence_refs": ["e7", "r4"]},
+      {"kind": "FACT",
+       "text": {
+         "ja": "スコープを自作・変更する場合は、新たに dangling な必須 consume を作ると CI が scope-authoring error として失敗する点に注意する。",
+         "en": "When you author or change scopes, note that a new dangling required consume fails CI as a scope-authoring error."
+       },
+       "evidence_refs": ["r6"]}
+    ],
+    "applicability": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "主に、上流の生成ステージを省略する段階的(lean)スコープを使う利用者が対象。更新には `dist/<harness>/` のシェルの再コピーが必要。",
+         "en": "Mainly for users of the incremental (lean) scopes that skip upstream producer stages. Updating requires re-copying the `dist/<harness>/` shell."
+       },
+       "evidence_refs": ["e4", "r1"]},
+      {"kind": "FACT",
+       "text": {
+         "ja": "`security-patch` スコープを使う場合、CVE 対応の実行に `requirements-analysis` ステージが含まれる(10ステージ)。",
+         "en": "When you use the `security-patch` scope, a CVE response run includes the `requirements-analysis` stage (10 stages)."
+       },
+       "evidence_refs": ["e5", "r2"]},
+      {"kind": "FACT",
+       "text": {
+         "ja": "ディレクティブで欠落が `expected: true` になるのは、生成元がアクティブなスコープで省略されている場合のみ。生成元が経路上にあるのにファイルがなければ `expected: false` になる。",
+         "en": "A missing input is `expected: true` in the directive only when the producer is skipped by the active scope. If the producer is on the path but the file is missing, it is `expected: false`."
+       },
+       "evidence_refs": ["r3"]}
+    ],
+    "constraints": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "存在しない任意(`required: false`)の入力は黙って除外され、ギャップとは扱われない。",
+         "en": "Absent optional (`required: false`) inputs are dropped silently and are not treated as a gap."
+       },
+       "evidence_refs": ["r3"]},
+      {"kind": "FACT",
+       "text": {
+         "ja": "recovery protocol では、スコープが生成元を除外している場合、生成元の再実行は選択肢にならない。",
+         "en": "In the recovery protocol, re-running the producer is not an option when the scope excludes it."
+       },
+       "evidence_refs": ["r5"]}
+    ],
+    "compatibility": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "ディレクティブの形が変わる。`consumes` は存在する入力のみを列挙し、欠落した必須入力は任意の `consumes_absent` に載る。`security-patch` のステージ数は9から10になる。",
+         "en": "The shape of the directive changes. `consumes` lists only existing inputs, and missing required inputs are carried in the optional `consumes_absent`. The `security-patch` stage count goes from 9 to 10."
+       },
+       "evidence_refs": ["e5", "e6", "r2", "r3"]},
+      {"kind": "INFERENCE",
+       "text": {
+         "ja": "更新前のシェルのまま新しい構成を混ぜると、ディレクティブやステージ本体の挙動が食い違う可能性がある。`dist/<harness>/` はまとめて再コピーするのが無難。",
+         "en": "Mixing an old shell with the new configuration may make directive and stage-body behavior disagree. Re-copying `dist/<harness>/` as a whole is the safer course."
+       },
+       "basis": "The CHANGELOG gives re-copying the shell as the upgrade step and changes the directive and stage bodies together. It does not describe what happens with a partial update, so this is a precaution reasoned from the upgrade instruction.",
+       "evidence_refs": ["e4", "r1"]}
+    ],
+    "security_considerations": [
+      {"kind": "FACT",
+       "text": {
+         "ja": "`security-patch` スコープに `requirements-analysis` が入ったことで、CVE 対応は脆弱性とその修復基準についての監査可能な記述を残せる。",
+         "en": "With `requirements-analysis` added to the `security-patch` scope, a CVE response records an auditable statement of the vulnerability and its remediation criteria."
+       },
+       "evidence_refs": ["r1", "r2"]}
+    ],
+    "unknowns": [
+      {"kind": "UNKNOWN",
+       "text": {
+         "ja": "偽の `SENSOR_FAILED` が出ていた6つのスコープと、各スコープの助言用 edge の具体的な内容は、このセクションには書かれていない。",
+         "en": "The section does not name the six scopes that produced the false `SENSOR_FAILED` rows, nor the concrete advisory edges of each scope."
+       },
+       "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+       "checked_sources": ["changelog"]},
+      {"kind": "UNKNOWN",
+       "text": {
+         "ja": "このバージョンは GitHub Release のないタグのみで、公開日は確認できない。CHANGELOG 見出しの日付はリリース日や公開日ではない。",
+         "en": "This version is a tag without a GitHub Release and its publication date cannot be confirmed. The date in the CHANGELOG heading is not a release or publication date."
+       },
+       "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+       "checked_sources": ["release-metadata", "changelog"]}
+    ]
+  },
+  "quick_summary": [
+    {"kind": "FACT",
+     "text": {
+       "ja": "更新時は `dist/<harness>/` のシェルを再コピーする。対象は主に段階的スコープの利用者。",
+       "en": "Re-copy the `dist/<harness>/` shell when updating. This mainly concerns users of the incremental scopes."
+     },
+     "claim_ids": ["applicability-1", "how-to-use-1"], "action_needed": "REQUIRED"},
+    {"kind": "FACT",
+     "text": {
+       "ja": "run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`、`expected` 付き)を分ける。",
+       "en": "The run-stage directive separates existing inputs (`consumes`) from missing required inputs (`consumes_absent`, marked with `expected`)."
+     },
+     "claim_ids": ["specific-changes-2", "applicability-3"], "action_needed": "RECOMMENDED"},
+    {"kind": "FACT",
+     "text": {
+       "ja": "`security-patch` スコープは `requirements-analysis` を含む10ステージ(従来は9)になった。",
+       "en": "The `security-patch` scope now has 10 stages (it was 9) and includes `requirements-analysis`."
+     },
+     "claim_ids": ["specific-changes-3", "applicability-2"], "action_needed": "RECOMMENDED"},
+    {"kind": "FACT",
+     "text": {
+       "ja": "upstream-coverage センサーは存在する成果物だけを検査し、段階的スコープでの偽の `SENSOR_FAILED` 行がなくなる。",
+       "en": "The upstream-coverage sensor checks only artifacts that exist, which removes the false `SENSOR_FAILED` rows in incremental scopes."
+     },
+     "claim_ids": ["specific-changes-4"], "action_needed": "NONE"},
+    {"kind": "FACT",
+     "text": {
+       "ja": "9つのステージ本体が入力を「(if exists)」で読みフォールバックを持つ。新しい dangling な必須 consume は CI で失敗する。",
+       "en": "Nine stage bodies read inputs as \"(if exists)\" with fallbacks, and a new dangling required consume fails CI."
+     },
+     "claim_ids": ["specific-changes-5", "specific-changes-6"], "action_needed": "NONE"}
+  ],
+  "sources": ["aidlc-git-files", "aidlc-tags"],
+  "change_coverage": [],
+  "coverage": {"chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]}
+}

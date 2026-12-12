@@ -1,0 +1,12 @@
+---
+import PackageDetailPage from "../../components/PackageDetailPage.astro";
+import { getSiteData } from "../../lib/load";
+import { loadRegistry } from "../../lib/packages";
+
+export function getStaticPaths() {
+  const ids = [...new Set(getSiteData().items.map((i) => i.package))];
+  return loadRegistry(ids).map((p) => ({ params: { id: p.id } }));
+}
+const { id } = Astro.params;
+---
+<PackageDetailPage lang="en" id={id!} />

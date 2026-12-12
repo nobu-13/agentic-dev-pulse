@@ -1,0 +1,37 @@
+{
+  "$comment": "PROPOSAL, NOT APPLIED. schemas/sources.schema.json and src/adp/registry.py are unchanged. Written 2026-12-11 by an agent; no human has reviewed it.",
+  "status": "UNAPPLIED_PROPOSAL",
+  "why": "schema v1 can express permissions with a basis, license.scope, terms_urls with checked_at, evidence URLs with labels, self-imposed limits and reeval fields. It has no structured place for use scope, exclusions, the split of redistribution into license scope and project policy, the separation of license grant / service terms / project decision, or limits that differ between scheduled runs and Historical Backfill. The text fields of v1 can carry these only as prose.",
+  "schema_fragment": {
+    "definitions": {
+      "final_eligibility": {
+        "type": "object",
+        "required": ["proposal_status", "checked_at", "layers", "use_scope", "exclusions", "limits", "reeval_due_provisional", "human_actions_required"],
+        "properties": {
+          "proposal_status": {"type": "string", "enum": ["AGENT_PROPOSAL_NOT_APPROVED", "HUMAN_REVIEWED"]},
+          "checked_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "layers": {
+            "type": "object",
+            "required": ["license_grant", "service_terms", "project_decision"],
+            "properties": {"license_grant": {"type": "string"}, "service_terms": {"type": "string"}, "project_decision": {"type": "string"}}
+          },
+          "use_scope": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "exclusions": {"type": "array", "items": {"type": "string"}},
+          "redistribution": {"type": "object", "required": ["license_scope", "project_policy"], "properties": {"license_scope": {"type": "string"}, "project_policy": {"type": "string"}}},
+          "limits": {"type": "object", "required": ["scheduled_run", "historical_backfill"], "properties": {"scheduled_run": {"type": "object"}, "historical_backfill": {"type": "object"}}},
+          "reeval_due_provisional": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "reeval_conditions": {"type": "array", "items": {"type": "string"}},
+          "human_actions_required": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        }
+      }
+    },
+    "source_property_added": {"final_eligibility": {"$ref": "#/definitions/final_eligibility"}, "required": false}
+  },
+  "registry_invariants_proposed": [
+    {"code": "GRANTED_ON_NO_RESTRICTION_ONLY", "rule": "a permission with state GRANTED must not have NO_RESTRICTION_FOUND as its only basis (finding no restriction is not a grant)"},
+    {"code": "CONDITIONAL_SOURCE_NOT_ENABLED", "rule": "already covered by ENABLED_NOT_ELIGIBLE; listed for completeness"},
+    {"code": "FINAL_ELIGIBILITY_UNREVIEWED_ENABLED", "rule": "enabled true requires final_eligibility.proposal_status HUMAN_REVIEWED when the property is present"},
+    {"code": "CONDITIONAL_GET_UNIMPLEMENTED", "rule": "rate_limit.self_imposed.conditional_get true only while the client sends conditional headers (a test guards this today: tests/adp/test_adp_fetch_control_final.py)"}
+  ],
+  "not_proposed": ["a new basis value such as FACTUAL_NATURE: whether facts are free to use is a legal question that differs by jurisdiction; the proposal routes it through HUMAN_DECISION instead"]
+}

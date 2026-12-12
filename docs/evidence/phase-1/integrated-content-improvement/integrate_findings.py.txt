@@ -1,0 +1,774 @@
+#!/usr/bin/env python3
+"""FEAT-002 / WP1: integrate Claude (204), Amazon Ergo (45) and ChatGPT (5 preliminary) findings.
+
+Run from the repository root (saved with a .py.txt suffix so pytest does not collect it):
+
+    python3 docs/evidence/phase-1/integrated-content-improvement/integrate_findings.py.txt \
+        --cache /path/to/changelog-cache --out docs/evidence/phase-1/integrated-content-improvement
+
+What it does (all deterministic, no LLM, no AWS):
+  1. Reads Claude findings from the working tree and Ergo artifacts via `git show <ergo-commit>:<path>`
+     (records the commit and the sha256 of every Ergo file).
+  2. Fetches the official CHANGELOG.md at each fixed commit from raw.githubusercontent.com into --cache
+     (cache is never committed; raw CHANGELOG text is never written to the output).
+  3. Dedupes, checks every finding's cited lines against the official source, assigns validity,
+     and writes integrated-findings.json / .md, model-agreement.md, resolution-plan.md, coverage-check.txt.
+
+Judgments that need reading (not scriptable) are in MANUAL_READINGS, with the integrator's notes.
+Scores of the two reviewers are never combined, averaged or voted on.
+"""
+import argparse, collections, hashlib, json, os, re, subprocess, sys, urllib.request
+
+ERGO_COMMIT = "f2051fd3e6888bf73ab8192523a5b551589248e2"
+ERGO_DIR = "docs/evidence/phase-1/independent-content-review-ergo"
+ERGO_FILES = ["findings.json", "claim-verification.json", "scorecard.md", "review-results.json",
+              "recommendations.md", "common-findings.md", "execution-metrics.json"]
+ERGO_FILES_USED = {"findings.json": "finding source",
+                   "claim-verification.json": "Ergo claim classification per claim (agreement analysis)",
+                   "scorecard.md": "per-version scores shown side by side, never combined",
+                   "review-results.json": "summary counts cross-check"}
+CLAUDE_DIR = "docs/evidence/phase-1/independent-content-review"
+PKG_DIR = "docs/evidence/phase-1/reproducible-recovery/review-package"
+RAW = "https://raw.githubusercontent.com/awslabs/aidlc-workflows/{sha}/CHANGELOG.md"
+RANK = {"CRITICAL": 5, "HIGH": 4, "MEDIUM": 3, "LOW": 2, "SUGGESTION": 1}
+
+# Ergo finding -> Claude finding when both describe the same problem on the same claim/section/language.
+ERGO_TO_CLAUDE = {
+    "ERGO-v2.1.3-F01": "v2.1.3-F02",    # formulaic attribution opener
+    "ERGO-v2.1.6-F01": "v2.1.6-F01",    # synthetic CI mistranslated
+    "ERGO-v2.2.0-F01": "v2.2.0-F02",    # autonomy-guarded literal
+    "ERGO-v2.6.18-F01": "v2.6.18-F03",  # settlement as payment
+    "ERGO-v2.11.1-F01": "v2.11.1-F09",  # build as architecture
+    "ERGO-v2.11.2-F01": "v2.11.2-F04",  # cross-tool approval parity overclaim
+    "ERGO-v2.11.5-F01": "v2.11.5-F06",  # ja asserts Kiro is an AWS product
+    "ERGO-v2.11.5-F02": "v2.11.5-F12",  # ja unknown wider than en
+    "ERGO-v2.12.0-F01": "v2.12.0-F01",  # compatibility-8 en/ja/evidence mismatch
+}
+# Ergo and Claude touch the same claim but describe different problems: stay separate, cross-referenced.
+RELATED = {"ERGO-v2.8.1-F01": ["v2.8.1-F05"], "ERGO-v2.1.2-F02": ["v2.1.2-F03"]}
+
+# ChatGPT preliminary findings. Unverified hypotheses until the verdicts below were derived.
+CHATGPT = {
+    "CGPT-1": "Version-number-only titles",
+    "CGPT-2": "Unnatural, literal Japanese translation",
+    "CGPT-3": "FACT and recommendation are mixed",
+    "CGPT-4": "AWS Developer Impact lacks unique value",
+    "CGPT-5": "v2.12.0 deletion: Quick Summary may lack the conditions under which restoration is possible",
+}
+CGPT3_EXTRA = ["v0.1.8-F02", "v0.1.8-F03", "v2.7.0-F03", "v2.10.0-F03", "v2.11.5-F01", "v2.1.4-F01", "v2.8.2-F01",
+               "v2.11.5-F02", "v2.11.1-F13"]
+
+# Readings by the integrator against the official CHANGELOG at the fixed commit (not scriptable).
+# key: Claude/Ergo original id. value: (validity, note). Line numbers are CHANGELOG.md line numbers.
+MANUAL_READINGS = {
+    "v2.11.5-F01": ("CONFIRMED", "L52 and L100 say a stray word used to be passed over and purge then deleted every parked attempt for the slug; the article's 'remove the word' option applied to its own example recreates that call. L100 gives the refusal message and valid flags as the remedy."),
+    "v2.1.4-F01": ("CONFIRMED", "L9 says gates always run, no auto-approve path; L12 says the env var is the only bypass of the artifact guard; L7 limits the env var to synthetic CI runs against bare fixtures and tells automation to drive gates normally. Offering it as an alternative for pipelines that relied on auto-approval is not supported."),
+    "v2.12.0-F01": ("CONFIRMED", "L125 holds the new claim locations (refs/aidlc/claims, refs/aidlc/plans, aidlc unit claim exit 1); L127 holds the catch-up item. The cited evidence matches the ja text, not the en text; Ergo independently reports the same mismatch."),
+    "v2.11.4-F02": ("CONFIRMED", "L140 covers every aidlc unit command; L141 names only system rollback, versions install and versions prune for exit 2."),
+    "v2.11.4-F03": ("CONFIRMED", "L10 lists affected scripts without 'only'; the en applicability-1 text adds 'only'. L140, L141, L146, L137 name further script-facing changes."),
+    "v2.11.5-F06": ("CONFIRMED", "L91 (Kiro bullet) names no AWS relationship; en text lacks it, ja text asserts it."),
+    "v2.11.1-F04": ("CONFIRMED", "L22 says the add must target the plugins folder (catalogue folder on a native install), not the plugin's own folder."),
+    "v2.8.1-F01": ("CONFIRMED", "L6 limits the dead hooks to native GitHub Copilot and Cursor."),
+    "v2.1.6-F01": ("CONFIRMED", "L7 and L13 describe CI that drives transitions against bare test fixtures; the ja rendering means synchronous CI."),
+    "v2.11.1-F05": ("CONFIRMED", "L8 (read) keeps the condition that a plugin added from a 2.11.0 folder keeps working; the article ja compatibility-2 says the 2.11.0 plugin was added and then refers to 'that folder' with no antecedent (article text read)."),
+    "v2.11.3-F01": ("CONFIRMED", "L81: exit 4 is given only for the earlier release's install.ps1; the earlier release's aidlc uninstall leaves aidlc.exe behind and names it, with no exit code stated."),
+    "v2.11.4-F04": ("CONFIRMED", "L130: on Windows Codex CLI used to run a refused call anyway, now the call is held with the Linux words. The article security-considerations-5 reads as a wording change and does not say the guard was bypassed before."),
+    "v2.1.7-F01": ("CONFIRMED", "Article constraints-2 says the version is a tag only with no GitHub Release and also that its 'release classification is unknown' (article text read); the unknown is the release status, not the classification. CHANGELOG L5 is the section heading only."),
+    "v2.11.5-F02": ("CONFIRMED", "L76 and L99: sync with a stray word used to run; removing --dry-run or status leaves a bare sync."),
+}
+
+# Japanese term checks: id -> (ja term in article, English term expected in cited source line)
+JA_TERM_CHECKS = {"v2.11.1-F09": ("\u5efa\u7bc9", "build"), "v2.6.18-F03": ("\u6c7a\u6e08", "settle")}
+
+# Category -> (fix plan note, recurrence-prevention target)
+TARGETS = {
+    "CONDITION_LOSS": ("Restore the dropped condition from the cited line in the Quick Summary, action or claim, in both languages.",
+                       "PROMPT (QS/action keeps every condition of the claims it cites) + QUALITY_GATE (condition-word warning)"),
+    "JA_WRITING": ("Rewrite the Japanese naturally and consistently; fix terms and stray spaces.",
+                   "PROMPT (natural JA, small glossary) + HUMAN_CHECKLIST"),
+    "EN_WRITING": ("Rewrite the English plainly; drop source-mimicking phrases and pipeline jargon.",
+                   "PROMPT (plain English, no pipeline jargon) + HUMAN_CHECKLIST"),
+    "TITLE": ("Replace the version-only title with 'AI-DLC vX.Y.Z: <main change>' limited to what the section states.",
+              "PROMPT (title rule) + QUALITY_GATE (refuse version-only title)"),
+    "COVERAGE": ("Add the omitted item, or record why it is left out; optional unless it changes an action.",
+                 "PROMPT (coverage check of every section heading) + HUMAN_CHECKLIST"),
+    "OTHER": ("Adjust record display or evidence provenance wording as described.",
+              "RECORD_DISPLAY / INPUT_MANIFEST (WP7) + HUMAN_CHECKLIST"),
+    "EVIDENCE_INTERPRETATION": ("Align the claim with what the cited line says; label judgment as INFERENCE.",
+                                "PROMPT (evidence-first order, FACT/INFERENCE split) + QUALITY_GATE"),
+    "AWS_IMPACT": ("Use DIRECT/CONTEXTUAL/UNKNOWN impact; no AWS product the section does not name.",
+                   "PROMPT (AWS impact classes) + QUALITY_GATE (AWS product name outside UNKNOWN)"),
+    "JA_EN_CONSISTENCY": ("Make the ja and en text of the claim carry the same scope and facts.",
+                          "PROMPT (JA/EN consistency checklist) + QUALITY_GATE (claim-pair check)"),
+    "INFERENCE": ("Add basis, premises and scope to the inference, or demote to UNKNOWN.",
+                  "PROMPT (INFERENCE requirements)"),
+    "FACT_EXTRACTION": ("Correct the FACT so it matches the cited line.",
+                        "PROMPT (evidence-first order) + HUMAN_CHECKLIST"),
+    "STRUCTURE": ("Restructure or reword the item so FACT, action and process notes are separate.",
+                  "PROMPT (Recommended Action classes) + HUMAN_CHECKLIST"),
+    "SUMMARY": ("Make the summary cover or explicitly bound what it summarizes.",
+                "PROMPT (summary coverage) + HUMAN_CHECKLIST"),
+    "RELEASE_CLASSIFICATION": ("Keep the release classification consistent across title, summary and unknowns.",
+                               "PROMPT + QUALITY_GATE (classification consistency)"),
+}
+FACTUAL = {"CONDITION_LOSS", "COVERAGE", "EVIDENCE_INTERPRETATION", "FACT_EXTRACTION", "SUMMARY", "STRUCTURE", "INFERENCE",
+           "AWS_IMPACT", "JA_EN_CONSISTENCY", "RELEASE_CLASSIFICATION"}
+MECHANICAL_FIX_CATEGORIES = {"CONDITION_LOSS", "EVIDENCE_INTERPRETATION", "AWS_IMPACT", "JA_EN_CONSISTENCY",
+                             "INFERENCE", "FACT_EXTRACTION", "SUMMARY", "RELEASE_CLASSIFICATION", "TITLE"}
+
+
+def sh(*a):
+    return subprocess.run(a, check=True, capture_output=True).stdout
+
+
+def vkey(v):
+    return tuple(int(x) for x in v.lstrip("v").split("."))
+
+
+def nodash(s):
+    return s.replace("\u2014", ", ").replace("\u2013", "-") if isinstance(s, str) else s
+
+
+def fetch(sha, cache):
+    p = os.path.join(cache, sha + ".md")
+    if os.path.exists(p):
+        return open(p, encoding="utf-8").read().split("\n")
+    try:
+        d = urllib.request.urlopen(RAW.format(sha=sha), timeout=30).read()
+    except Exception as ex:
+        return {"error": str(ex)}
+    os.makedirs(cache, exist_ok=True)
+    open(p, "wb").write(d)
+    return d.decode("utf-8").split("\n")
+
+
+def parse_lines(s):
+    out = set()
+    for a, b in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", s or ""):
+        lo, hi = int(a), int(b or a)
+        out |= set(range(lo, hi + 1)) if hi - lo < 200 else {lo}
+    return sorted(out)
+
+
+def anchor_lines(urls):
+    out = set()
+    for u in urls:
+        for m in re.finditer(r"#L(\d+)(?:-L(\d+))?", u or ""):
+            lo = int(m.group(1)); hi = int(m.group(2) or lo)
+            out |= set(range(lo, hi + 1))
+    return sorted(out)
+
+
+def load_article(version):
+    p = f"{PKG_DIR}/{version}.md"
+    if not os.path.exists(p):
+        return None
+    txt = open(p, encoding="utf-8").read()
+    claims = {}
+    cur = None
+    for ln in txt.split("\n"):
+        m = re.match(r"- `([a-z-]+-\d+)` \[(FACT|INFERENCE|UNKNOWN)\]", ln)
+        if m:
+            cur = m.group(1); claims[cur] = {"kind": m.group(2), "ja": "", "en": ""}; continue
+        m = re.match(r"\s+- (ja|en): (.*)", ln)
+        if m and cur:
+            claims[cur][m.group(1)] += m.group(2)
+        elif not ln.startswith(" "):
+            cur = None
+    return {"text": txt, "claims": claims}
+
+
+def tokens_of(reason):
+    t = set(re.findall(r"`([^`]{2,60})`", reason or ""))
+    t |= set(re.findall(r"'([^']{3,50})'", reason or ""))
+    t |= set(re.findall(r"\u300c([^\u300d]{2,40})\u300d", reason or ""))
+    return sorted(t)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cache", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+
+    claude = json.load(open(f"{CLAUDE_DIR}/findings.json", encoding="utf-8"))["findings"]
+    ergo_raw = {}
+    ergo_sha = {}
+    for f in ERGO_FILES:
+        b = sh("git", "show", f"{ERGO_COMMIT}:{ERGO_DIR}/{f}")
+        ergo_raw[f] = b
+        ergo_sha[f] = hashlib.sha256(b).hexdigest()
+    ergo = json.loads(ergo_raw["findings.json"])["findings"]
+    ergo_claims = {(c["version"], c["claim_id"]): c["classification"]
+                   for c in json.loads(ergo_raw["claim-verification.json"])["claim_verifications"]}
+    assert len(claude) == 204 and len(ergo) == 45
+
+    # Official sources
+    shas = {}
+    for x in claude:
+        shas[x["pinned_commit"]] = x["version"]
+        for u in (x["evidence_url"] if isinstance(x["evidence_url"], list) else [x["evidence_url"]]):
+            for s in re.findall(r"blob/([0-9a-f]{40})/", u or ""):
+                shas.setdefault(s, None)
+    for x in ergo:
+        shas[x["fixed_commit"]] = x["version"]
+    src = {s: fetch(s, a.cache) for s in shas}
+    unavailable = {s: v["error"] for s, v in src.items() if isinstance(v, dict)}
+    articles = {}
+
+    def article(v):
+        if v not in articles:
+            articles[v] = load_article(v)
+        return articles[v]
+
+    # ---------- build integrated groups ----------
+    cby = {x["id"]: x for x in claude}
+    eby = {x["finding_id"]: x for x in ergo}
+    groups = collections.OrderedDict()  # key -> dict(claude=[], ergo=[])
+    c_title = {x["version"]: x["id"] for x in claude if x["category"] == "TITLE"}
+    e_title = {x["version"]: x["finding_id"] for x in ergo if x["section"] == "title"}
+    assert set(c_title) == set(e_title) and len(c_title) == 27, (len(c_title), len(e_title))
+    ergo_map = dict(ERGO_TO_CLAUDE)
+    for v, eid in e_title.items():
+        ergo_map[eid] = c_title[v]
+    for x in claude:
+        groups[x["id"]] = {"claude": [x["id"]], "ergo": []}
+    for eid, cid in ergo_map.items():
+        groups[cid]["ergo"].append(eid)
+    for x in ergo:
+        if x["finding_id"] not in ergo_map:
+            groups[x["finding_id"]] = {"claude": [], "ergo": [x["finding_id"]]}
+    # ChatGPT-only finding
+    groups["CGPT-5"] = {"claude": [], "ergo": [], "chatgpt": ["CGPT-5"]}
+    for cid in c_title.values():
+        groups[cid].setdefault("chatgpt", []).append("CGPT-1")
+
+    def gver(k, g):
+        if k == "CGPT-5":
+            return "v2.12.0"
+        return (cby[g["claude"][0]]["version"] if g["claude"] else eby[g["ergo"][0]]["version"])
+
+    ordered = sorted(groups.items(), key=lambda kv: (vkey(gver(*kv)), kv[0]))
+    idmap = {k: f"INT-{i:03d}" for i, (k, _) in enumerate(ordered, 1)}
+
+    # formulaic-repetition measure for Ergo-only items
+    def prefix_share(v, n=3):
+        art = article(v)
+        if not art:
+            return None
+        ens = [c["en"] for c in art["claims"].values() if c["en"]]
+        pre = collections.Counter(" ".join(e.split()[:n]).lower() for e in ens)
+        top, cnt = pre.most_common(1)[0]
+        return {"top_prefix": top, "count": cnt, "claims": len(ens)}
+
+    records = []
+    for k, g in ordered:
+        c = cby[g["claude"][0]] if g["claude"] else None
+        e = [eby[i] for i in g["ergo"]]
+        e0 = e[0] if e else None
+        base = c or e0
+        version = gver(k, g)
+        models = []
+        if c: models.append("Claude")
+        if e: models.append("Amazon Ergo")
+        if g.get("chatgpt"): models.append("ChatGPT (hypothesis, unverified)")
+        orig_ids = g["claude"] + g["ergo"] + g.get("chatgpt", [])
+        sevs = {i: cby[i]["severity"] for i in g["claude"]}
+        sevs.update({i: eby[i]["severity"] for i in g["ergo"]})
+        if k == "CGPT-5":
+            rec = dict(version=version, claim_id="qs-7 (specific-changes-8)", section="quick_summary", language="both",
+                       category="CONDITION_LOSS", severity="MEDIUM", mandatory=True)
+            rec["original_severities"] = {"CGPT-5": "NOT_STATED (hypothesis)"}
+        else:
+            sev = max(sevs.values(), key=lambda s: RANK[s])
+            rec = dict(version=version,
+                       claim_id=(c["claim_id"] if c else (None if e0["claim_id"] in ("-", "ALL", "multiple") else e0["claim_id"])),
+                       section=(c["section"] if c else e0["section"]),
+                       language=(c["language"] if c else e0["language"]),
+                       category=(c["category"] if c else "TO_CLASSIFY"),
+                       severity=sev,
+                       mandatory=bool((c and c["mandatory"]) or any(x["required"] for x in e)))
+            rec["original_severities"] = sevs
+        # ---------- official evidence ----------
+        ev = {"commits": [], "lines": [], "permalinks": []}
+        if c:
+            urls = c["evidence_url"] if isinstance(c["evidence_url"], list) else [c["evidence_url"]]
+            ev["lines"] = c["evidence_lines"]
+            ev["permalinks"] = [u for u in urls if u]
+        for x in e:
+            if x["official_evidence_url"] and x["official_evidence_url"] not in ev["permalinks"]:
+                ev["permalinks"].append(x["official_evidence_url"])
+            ev["lines"] = sorted(set(ev["lines"]) | set(anchor_lines([x["official_evidence_url"]])))
+        if k == "CGPT-5":
+            sha = "a278ff752ef08068e491adaebd191767e4e203d9"
+            ev["lines"] = [28]
+            ev["permalinks"] = [f"https://github.com/awslabs/aidlc-workflows/blob/{sha}/CHANGELOG.md#L28"]
+        ev["commits"] = sorted(set(re.findall(r"blob/([0-9a-f]{40})/", " ".join(ev["permalinks"]))))
+        rec["official_evidence"] = ev
+        # ---------- verification ----------
+        ver = {"method": [], "source_available": True, "lines_exist": None, "tokens_total": 0,
+               "tokens_found": 0, "tokens_missing": [], "notes": []}
+        lines_ok = None
+        text_src = ""
+        for sha in ev["commits"]:
+            s = src.get(sha)
+            if isinstance(s, dict):
+                ver["source_available"] = False
+                ver["notes"].append(f"official source not fetched for {sha[:8]}: {s['error']}")
+                continue
+            ok = True
+            for ln in ev["lines"]:
+                if ln > len(s) or not s[ln - 1].strip():
+                    ok = False
+                else:
+                    text_src += " " + s[ln - 1].lower()
+            lines_ok = ok if lines_ok is None else (lines_ok and ok)
+        ver["lines_exist"] = lines_ok
+        if ev["lines"]:
+            ver["method"].append("SCRIPT: cited lines exist and are non-empty at the fixed commit(s)")
+        reason = (c["reason"] if c else (e0["problem_reason"] if e0 else ""))
+        toks = tokens_of(reason)
+        art = article(version)
+        art_txt = (art["text"].lower() if art else "")
+        found = [t for t in toks if t.lower() in text_src or t.lower() in art_txt]
+        ver["tokens_total"] = len(toks); ver["tokens_found"] = len(found)
+        ver["tokens_missing"] = [t for t in toks if t not in found]
+        if toks:
+            ver["method"].append("SCRIPT: quoted tokens in the reviewer reason found in the cited source lines or the article")
+        # special checks
+        validity, basis = None, ""
+        mr = [MANUAL_READINGS[i] for i in g["claude"] + g["ergo"] if i in MANUAL_READINGS]
+        if k == "CGPT-5":
+            ver["method"].append("MANUAL: read CHANGELOG L28 and the v2.12.0 Quick Summary item 7 (review-package)")
+            qs = article("v2.12.0")["text"]
+            m = re.search(r"7\. \[FACT, action NONE\] claims: `specific-changes-8`\n\s+- ja: (.*)\n\s+- en: (.*)", qs)
+            qs_has_cond = bool(m) and ("not in git" in m.group(2).lower() or "does not have" in m.group(2).lower() or "for good" in m.group(2).lower())
+            ver["notes"].append("QS7 en says git checkout and unarchive 'bring it back' with no condition: " + ("condition present" if qs_has_cond else "no condition present (VERIFIED by script)"))
+            ver["notes"].append("L28: the question appears 'only when deleting would lose something for good, such as work git does not have'; the result names which commit still has it; the folder can be brought back with git checkout of a commit that holds it.")
+            validity = "CONFIRMED" if not qs_has_cond else "NOT_CONFIRMED"
+            basis = "new finding verified against CHANGELOG L28 and the v2.12.0 Quick Summary item 7"
+        elif mr:
+            ver["method"].append("MANUAL: integrator read the cited official lines")
+            ver["notes"].extend(n for _, n in mr)
+            validity = mr[0][0]; basis = "manual reading of the official lines at the fixed commit"
+        elif c and c["id"] in JA_TERM_CHECKS:
+            jt, et = JA_TERM_CHECKS[c["id"]]
+            in_art = jt in (art["text"] if art else "")
+            in_src = et in text_src
+            ver["method"].append("SCRIPT: ja term present in the article and English source term present in the cited line")
+            ver["notes"].append(f"ja term {jt} in article: {in_art}; source term '{et}' in cited line: {in_src}; term meaning is an integrator judgment (INFERENCE)")
+            validity = "CONFIRMED" if (in_art and in_src) else "PARTIALLY_CONFIRMED"
+            basis = "ja term found in the article and the English source term found in the cited line"
+        elif c and c["category"] == "OTHER" and c["section"] == "reason_not_analyzable":
+            # absent-section check: header absent at pinned commit, present at the evidence commit
+            pin = src.get(c["pinned_commit"])
+            hdr = re.compile(r"^## \[" + re.escape(c["version"].lstrip("v")) + r"\]")
+            if isinstance(pin, dict):
+                present_pin = False; pin_note = "no CHANGELOG.md at pinned commit (HTTP 404)"
+            else:
+                present_pin = any(hdr.match(l) for l in pin); pin_note = "header at pinned commit: " + ("present" if present_pin else "absent")
+            lat = src.get(ev["commits"][0]) if ev["commits"] else None
+            present_lat = (not isinstance(lat, dict) and lat is not None and any(hdr.match(l) for l in lat))
+            ver["method"].append("SCRIPT: version header searched in pinned and later CHANGELOG")
+            ver["notes"].append(f"{pin_note}; header at evidence commit: {'present' if present_lat else 'absent'}")
+            validity = "CONFIRMED" if (not present_pin and present_lat) else "NOT_CONFIRMED"
+            basis = "header absent at pinned commit and present at the later cited commit"
+        elif c and c["category"] == "TITLE":
+            cur = c["current_text"] or ""
+            vonly = bool(re.search(r"^\W*AIDLC v\d+\.\d+\.\d+\s*\((stable|tag only|pre-release|prerelease)\)\W*$", cur.strip(), re.I)) or "version" in c["reason"].lower()
+            ver["method"].append("SCRIPT: current title text matched against the version-only pattern in findings.json")
+            if art:
+                tm = re.search(r"^# (.*)$", art["text"], re.M)
+            validity = "CONFIRMED" if vonly else "PARTIALLY_CONFIRMED"
+            basis = "title is version-only (pattern match on recorded current text)"
+        elif k.startswith("ERGO-") and e0 and e0["section"].startswith("all FACT") or (e0 and not c and e0["finding_id"] in ("ERGO-v2.1.2-F01", "ERGO-v2.6.18-F02", "ERGO-v2.8.1-F01", "ERGO-v2.1.4-F02", "ERGO-v2.1.6-F02")):
+            ps = prefix_share(version)
+            ver["method"].append("SCRIPT: most common 3-word prefix among en claims in the article, threshold CONFIRMED >=5, PARTIAL 2-4, NOT_CONFIRMED <2")
+            ver["notes"].append(f"measured: {ps}")
+            n = ps["count"] if ps else 0
+            validity = "CONFIRMED" if n >= 5 else ("PARTIALLY_CONFIRMED" if n >= 2 else "NOT_CONFIRMED")
+            basis = f"crude 3-word-prefix measure (not a readability proof): one opener in {n} of {ps['claims'] if ps else '?'} en claims"
+        elif k == "ERGO-v0.1.7-F01":
+            cl = art["claims"].get("aws-developer-impact-1") if art else None
+            kind = cl["kind"] if cl else None
+            sentence = bool(cl) and "people who run or maintain" in cl["en"]
+            ver["method"].append("SCRIPT: claim kind and sentence looked up in the article; MANUAL: CHANGELOG L36-37 names no audience")
+            ver["notes"].append(f"article claim kind={kind}, sentence present={sentence}")
+            validity = "CONFIRMED" if (kind == "FACT" and sentence) else "NOT_CONFIRMED"
+            basis = "sentence is labelled FACT in the article; the cited lines state no audience"
+        elif ev["lines"] and lines_ok and toks and len(found) == len(toks):
+            validity = "CONFIRMED"; basis = "cited lines exist at the fixed commit and every quoted token was found in the source lines or article"
+        elif ev["lines"] and lines_ok and toks and found:
+            validity = "PARTIALLY_CONFIRMED"; basis = "cited lines exist; some quoted tokens were not found in the source or article (see tokens_missing)"
+        elif ev["lines"] and lines_ok and not toks:
+            validity = "CONFIRMED" if (base and (c or {}).get("category") in FACTUAL) else "UNVERIFIABLE"
+            if validity == "CONFIRMED":
+                basis = "cited lines exist at the fixed commit; reviewer reasoning has no quotable token, so semantic agreement is REPORTED, not re-derived"
+            else:
+                basis = "no checkable anchor"
+        elif ev["lines"] and lines_ok and toks and not found:
+            if (c or {}).get("category") in FACTUAL:
+                validity = "PARTIALLY_CONFIRMED"; basis = "cited lines exist at the fixed commit; no quoted token could be located, so the reviewer's semantic claim is REPORTED, not re-derived"
+            else:
+                validity = "UNVERIFIABLE"; basis = "cited lines exist but the finding is a wording judgment with no locatable token"
+        elif not ev["lines"]:
+            validity = "UNVERIFIABLE"; basis = "finding cites no official line and has no scriptable anchor (wording or process judgment)"
+        else:
+            validity = "UNVERIFIABLE"; basis = "official source or anchor not available"
+        if not ver["source_available"] and validity not in ("UNVERIFIABLE",):
+            validity = "UNVERIFIABLE"; basis = "official source unavailable"
+        # severity/mandatory consistency: mandatory needs source reference (all do)
+        rec["validity"] = validity
+        rec["validity_basis"] = basis
+        # verification level label
+        if mr or k == "CGPT-5":
+            lvl = "VERIFIED (manual reading of official source)"
+        elif validity in ("CONFIRMED", "PARTIALLY_CONFIRMED") and ev["lines"] and lines_ok:
+            lvl = "VERIFIED (script: official lines exist and tokens checked); reviewer reasoning REPORTED"
+        elif validity == "UNVERIFIABLE":
+            lvl = "UNKNOWN"
+        else:
+            lvl = "VERIFIED (script)"
+        rec["verification_label"] = lvl
+        rec["verification"] = ver
+        # ---------- fix / recurrence ----------
+        cat = rec["category"]
+        if cat == "TO_CLASSIFY":
+            sec = (e0["section"] or "").lower()
+            if "all fact" in sec or "specific-changes/compat" in sec or "formulaic" in (e0["problem_reason"] or "").lower() or "attribution" in (e0["problem_reason"] or "").lower() or "repetition" in (e0["problem_reason"] or "").lower():
+                cat = "STRUCTURE"
+            elif "ja" in (e0["language"] or "") and "translat" in e0["problem_reason"].lower() or "unnatural" in e0["problem_reason"].lower() or "literal" in e0["problem_reason"].lower():
+                cat = "JA_WRITING"
+            elif "inference" in e0["problem_reason"].lower():
+                cat = "INFERENCE"
+            else:
+                cat = "STRUCTURE"
+            rec["category"] = cat + " (integrator-assigned)"
+        tgt = TARGETS[cat]
+        plan = []
+        if k == "CGPT-5":
+            plan.append("Add to Quick Summary item 7 and the claim: restoration with git checkout / unarchive works only when a commit still holds the work; deleting work that git does not have loses it for good (the tool asks once for that case).")
+        for i in g["claude"]:
+            plan.append(f"Claude: {cby[i]['recommended_fix']}")
+        for i in g["ergo"]:
+            plan.append(f"Ergo: {eby[i]['recommended_fix']}")
+        rec["fix_plan"] = nodash(" | ".join(plan)) or tgt[0]
+        rec["fix_plan_generic"] = tgt[0]
+        rec["recurrence_prevention_target"] = tgt[1]
+        if validity in ("NOT_CONFIRMED",):
+            rec["fix_required"] = "NO"
+        elif validity == "UNVERIFIABLE" and not rec["mandatory"]:
+            rec["fix_required"] = "OPTIONAL"
+        elif rec["mandatory"]:
+            rec["fix_required"] = "MANDATORY"
+        elif cat in MECHANICAL_FIX_CATEGORIES:
+            rec["fix_required"] = "RECOMMENDED"
+        else:
+            rec["fix_required"] = "OPTIONAL"
+        # agreement
+        ms = set(m.split()[0] for m in models)
+        rec["model_agreement"] = ("CLAUDE_AND_ERGO" if {"Claude", "Amazon"} <= ms else "CLAUDE_ONLY" if "Claude" in ms else "ERGO_ONLY" if "Amazon" in ms else "CHATGPT_ONLY")
+        if rec["model_agreement"] == "CLAUDE_AND_ERGO" and g.get("chatgpt"):
+            rec["model_agreement"] = "ALL_THREE"
+        # Ergo claim classification for the same claim
+        ecls = None
+        if c and c["claim_id"]:
+            ecls = ergo_claims.get((c["version"], c["claim_id"]))
+        rec["ergo_claim_classification_for_claim"] = ecls
+        rec["related_ids"] = [x for i in g["ergo"] for x in RELATED.get(i, [])] + [x for i in g["claude"] for e2, cs in RELATED.items() if i in cs for x in [e2]]
+        rec["integrated_id"] = idmap[k]
+        rec["original_ids"] = orig_ids
+        rec["detecting_models"] = models
+        rec["id_roles"] = {i: ("PRIMARY" if i == (g["claude"] + g["ergo"] + g.get("chatgpt", []))[0] else "DUPLICATE") for i in orig_ids}
+        rec["original_language_and_section"] = {"section": base["section"] if base else None}
+        rec["labels"] = {"original_findings": "REPORTED", "official_evidence_lines": "VERIFIED" if lines_ok else "UNKNOWN",
+                         "validity": ("VERIFIED" if (mr or k == "CGPT-5") else "INFERENCE" if validity != "UNVERIFIABLE" else "UNKNOWN")}
+        records.append(rec)
+
+    # ---------- original-id map (coverage) ----------
+    by_orig = {}
+    int_by_key = {k: idmap[k] for k, _ in ordered}
+    rec_by_int = {r["integrated_id"]: r for r in records}
+    for r in records:
+        for i, role in r["id_roles"].items():
+            by_orig[i] = {"integrated_id": r["integrated_id"], "role": role}
+    # ChatGPT umbrella records
+    title_ints = sorted({by_orig[i]["integrated_id"] for i in c_title.values()})
+    ja_ints = sorted({by_orig[x["id"]]["integrated_id"] for x in claude if x["category"] == "JA_WRITING"}
+                     | {by_orig[x["finding_id"]]["integrated_id"] for x in ergo if re.search(r"translat|literal|unnatural|Japanese|\u5efa\u7bc9|\u6c7a\u6e08", x["problem_reason"]) and x["section"] != "title"})
+    cg3 = sorted({by_orig[i]["integrated_id"] for i in CGPT3_EXTRA if i in by_orig}
+                 | {by_orig[x["id"]]["integrated_id"] for x in claude if x["category"] == "INFERENCE"}
+                 | {by_orig["ERGO-v0.1.7-F01"]["integrated_id"], by_orig["ERGO-v2.11.2-F01"]["integrated_id"]})
+    cg4 = sorted({by_orig[x["id"]]["integrated_id"] for x in claude if x["category"] == "AWS_IMPACT"}
+                 | {by_orig[i]["integrated_id"] for i in ("ERGO-v2.11.5-F01", "ERGO-v2.1.6-F01", "ERGO-v0.1.7-F01")})
+    cg5 = [idmap["CGPT-5"]]
+    ja_conf = len([1 for i in ja_ints if rec_by_int[i]["validity"] in ("CONFIRMED", "PARTIALLY_CONFIRMED")])
+    cg3_conf = len([1 for i in cg3 if rec_by_int[i]["validity"] in ("CONFIRMED", "PARTIALLY_CONFIRMED")])
+    cg4_conf = len([1 for i in cg4 if rec_by_int[i]["validity"] in ("CONFIRMED", "PARTIALLY_CONFIRMED")])
+    chatgpt = {
+        "CGPT-1": {"text": CHATGPT["CGPT-1"], "verdict": "CONFIRMED",
+                   "evidence": "27 of 27 analyzed titles are version-only in both reviewers' findings (Claude 27 TITLE, Ergo 27 version-only title); each integrated title record is script-checked.",
+                   "integrated_ids": title_ints, "relation": "UMBRELLA_DUPLICATE_OF_TITLE_RECORDS"},
+        "CGPT-2": {"text": CHATGPT["CGPT-2"], "verdict": "CONFIRMED_FOR_LISTED_ITEMS",
+                   "evidence": f"{len(ja_ints)} integrated records describe literal or unnatural Japanese ({ja_conf} with CONFIRMED or PARTIALLY_CONFIRMED anchors). The claim 'the Japanese is unnatural overall' is not supported: both reviewers rate ja mostly readable; only listed items need fixing.",
+                   "integrated_ids": ja_ints, "relation": "UMBRELLA_DUPLICATE_OF_JA_RECORDS"},
+        "CGPT-3": {"text": CHATGPT["CGPT-3"], "verdict": "PARTIALLY_CONFIRMED",
+                   "evidence": f"Reviewers report cases where an inference or a derived action is stated as FACT or as a required action ({cg3_conf} of {len(cg3)} listed records anchored). The article format already labels each item [FACT|INFERENCE|UNKNOWN] and an action class, so a systemic mix is not shown.",
+                   "integrated_ids": cg3, "relation": "UMBRELLA_DUPLICATE_OF_LISTED_RECORDS"},
+        "CGPT-4": {"text": CHATGPT["CGPT-4"], "verdict": "PARTIALLY_CONFIRMED",
+                   "evidence": f"Both reviewers find that most AWS Developer Impact claims correctly say the CHANGELOG names no AWS service; the defects are invented AWS links (CodeBuild, CodePipeline, 'Kiro is an AWS product') and wrong scope ({cg4_conf} of {len(cg4)} listed records anchored). 'Lacks unique value' is a value judgment (INFERENCE); no reviewer rated it as a defect by itself.",
+                   "integrated_ids": cg4, "relation": "UMBRELLA_DUPLICATE_OF_LISTED_RECORDS"},
+        "CGPT-5": {"text": CHATGPT["CGPT-5"], "verdict": "CONFIRMED",
+                   "evidence": "Not raised by Claude or Ergo. Verified against CHANGELOG L28 and v2.12.0 Quick Summary item 7.",
+                   "integrated_ids": cg5, "relation": "NEW_FINDING"},
+    }
+    for cid, d in chatgpt.items():
+        by_orig[cid] = {"integrated_id": d["integrated_ids"][0] if len(d["integrated_ids"]) == 1 else d["integrated_ids"],
+                        "role": "PRIMARY" if cid == "CGPT-5" else "DUPLICATE_UMBRELLA"}
+
+    # ---------- coverage check ----------
+    expected = {x["id"] for x in claude} | {x["finding_id"] for x in ergo} | set(CHATGPT)
+    missing = sorted(expected - set(by_orig))
+    extra = sorted(set(by_orig) - expected)
+    assert not missing and not extra, (missing, extra)
+    assert len(expected) == 204 + 45 + 5
+
+    # ---------- counts ----------
+    cnt_validity = collections.Counter(r["validity"] for r in records)
+    cnt_sev = collections.Counter(r["severity"] for r in records)
+    cnt_agree = collections.Counter(r["model_agreement"] for r in records)
+    cnt_fix = collections.Counter(r["fix_required"] for r in records)
+    mand = [r for r in records if r["mandatory"]]
+    crit_high = [r for r in records if r["severity"] in ("CRITICAL", "HIGH")]
+    must_check = {r["integrated_id"]: r for r in mand + crit_high}
+    unchecked = [i for i, r in must_check.items() if not (r["official_evidence"]["lines"] and r["verification"]["lines_exist"])]
+    dup_orig = [i for i, v in by_orig.items() if v["role"].startswith("DUPLICATE")]
+
+    # severity disagreements
+    sev_dis = [(r["integrated_id"], r["original_severities"]) for r in records
+               if len(set(r["original_severities"].values())) > 1]
+    # claude findings where Ergo said SUPPORTED
+    sup = [r for r in records if r["ergo_claim_classification_for_claim"] and r["detecting_models"] == ["Claude"]]
+    sup_by = collections.Counter((r["ergo_claim_classification_for_claim"], r["validity"]) for r in sup)
+
+    # scores side by side (never combined)
+    def parse_scores():
+        cs = {}; es = {}
+        for ln in open(f"{CLAUDE_DIR}/scorecard.md", encoding="utf-8"):
+            m = re.match(r"\| \[(v[\d.]+)\].*?\*\*(\d+)\*\*", ln)
+            if m: cs[m.group(1)] = int(m.group(2))
+        for ln in ergo_raw["scorecard.md"].decode("utf-8").split("\n"):
+            m = re.match(r"\| (v[\d.]+) \|.*\| (\d+) \| [A-Z]+ \|", ln)
+            if m: es[m.group(1)] = int(m.group(2))
+        return cs, es
+    cs, es = parse_scores()
+
+    out = {
+        "schema": "integrated-findings/v1",
+        "task": "FEAT-002 / WP1",
+        "sources": {
+            "claude": {"path": f"{CLAUDE_DIR}/findings.json", "count": 204, "review_target_commit": "4fbc8ef (see README of that directory)",
+                       "sha256": hashlib.sha256(open(f"{CLAUDE_DIR}/findings.json", "rb").read()).hexdigest()},
+            "ergo": {"commit": ERGO_COMMIT, "directory": ERGO_DIR, "count": 45,
+                     "review_target_commit": "c1defb1d0616046fb1a1ec6f6b66b1e44fd4efb1",
+                     "files": {f: {"sha256": ergo_sha[f], "used_for": ERGO_FILES_USED.get(f, "read for context only (not used for any record)")} for f in ERGO_FILES}},
+            "chatgpt": {"count": 5, "status": "preliminary hypotheses, UNVERIFIED until verdict in chatgpt_hypotheses"},
+            "official_changelog": {"fixed_commit_count": len(shas), "unavailable": unavailable,
+                                   "note": "raw CHANGELOG text is NOT stored; only line numbers and permalinks. Sources fetched from raw.githubusercontent.com at the fixed commit; sha256 of the fetched file per commit is recorded below.",
+                                   "sha256_by_commit": {s: hashlib.sha256("\n".join(v).encode()).hexdigest() for s, v in src.items() if not isinstance(v, dict)}},
+        },
+        "rules": {
+            "dedupe_key": "Version + Claim ID + Section + Language + meaning + Evidence; different problems on the same claim stay separate",
+            "severity": "highest severity asserted by any detecting model, recorded with each original severity; no averaging, no majority vote",
+            "mandatory": "mandatory if Claude mandatory or Ergo required; mandatory findings are not downgraded without official-source evidence",
+            "validity_values": ["CONFIRMED", "PARTIALLY_CONFIRMED", "NOT_CONFIRMED", "UNVERIFIABLE", "DUPLICATE"],
+            "duplicates": "original ids that were merged into another integrated record are listed in original_id_map with role DUPLICATE",
+            "labels": ["VERIFIED", "REPORTED", "INFERENCE", "UNKNOWN", "NOT_EXECUTED", "NOT_MEASURED"],
+        },
+        "counts": {
+            "original": {"claude": 204, "ergo": 45, "chatgpt": 5, "total": 254},
+            "integrated_records": len(records),
+            "duplicate_original_ids": len(dup_orig),
+            "by_validity": dict(cnt_validity), "by_severity": dict(cnt_sev), "by_model_agreement": dict(cnt_agree),
+            "by_fix_required": dict(cnt_fix),
+            "mandatory": len(mand), "critical_high": len(crit_high),
+            "critical_high_or_mandatory_checked_against_official_lines": len(must_check) - len(unchecked),
+            "critical_high_or_mandatory_total": len(must_check), "unchecked": unchecked,
+        },
+        "chatgpt_hypotheses": chatgpt,
+        "original_id_map": dict(sorted(by_orig.items())),
+        "integrated_findings": records,
+    }
+    # sanitize dashes
+    def clean(o):
+        if isinstance(o, str): return nodash(o)
+        if isinstance(o, list): return [clean(x) for x in o]
+        if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+        return o
+    out = clean(out)
+    json.dump(out, open(os.path.join(a.out, "integrated-findings.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    write_md(a.out, out, records, mand, cnt_validity, cnt_sev, cnt_agree, cnt_fix, chatgpt, sev_dis, sup_by, sup, cs, es, ergo_sha, unavailable, by_orig, expected)
+    with open(os.path.join(a.out, "coverage-check.txt"), "w") as f:
+        f.write(f"original ids expected: {len(expected)} (claude 204, ergo 45, chatgpt 5)\nmapped: {len(by_orig)}\nmissing: {missing}\nextra: {extra}\n"
+                f"duplicate ids (merged into another record or umbrella): {len(dup_orig)}\nintegrated records: {len(records)}\n"
+                f"critical/high/mandatory records: {len(must_check)}; with official lines verified: {len(must_check) - len(unchecked)}; unchecked: {unchecked}\n")
+    print(json.dumps(out["counts"], indent=1))
+
+
+def write_md(outdir, out, records, mand, cv, cs_, ca, cf, chatgpt, sev_dis, sup_by, sup, cscore, escore, ergo_sha, unavailable, by_orig, expected):
+    L = []
+    w = L.append
+    w("# Integrated findings (FEAT-002 / WP1)\n")
+    w("Generated by `integrate_findings.py.txt` in this directory. Machine-readable twin: `integrated-findings.json`. Labels: VERIFIED, REPORTED, INFERENCE, UNKNOWN, NOT_EXECUTED, NOT_MEASURED.\n")
+    w("## Sources\n")
+    w("- Claude: `docs/evidence/phase-1/independent-content-review/findings.json`, 204 findings (REPORTED by reviewer).")
+    w(f"- Amazon Ergo: commit `{ERGO_COMMIT}`, directory `{ERGO_DIR}`, 45 findings (REPORTED). Files read via `git show`; the Ergo branch was not modified. sha256:\n")
+    w("| File | sha256 | Used for |\n|---|---|---|")
+    for f in ERGO_FILES:
+        w(f"| {f} | `{ergo_sha[f]}` | {ERGO_FILES_USED.get(f, 'context only, no record depends on it')} |")
+    w("\n- ChatGPT: 5 preliminary findings, treated as unverified hypotheses (see below).")
+    w(f"- Official source: CHANGELOG.md of aidlc-workflows at {out['sources']['official_changelog']['fixed_commit_count']} fixed commits, fetched from raw.githubusercontent.com (VERIFIED where fetched). Unavailable: {json.dumps(unavailable) if unavailable else 'none'}. The v0.1.0 and v0.1.1 pinned commits have no CHANGELOG.md (HTTP 404), which matches the NO_CHANGELOG_FILE reason in the records. Raw CHANGELOG text is not stored here.\n")
+    w("## Counts\n")
+    c = out["counts"]
+    w(f"- Original ids: 254 (Claude 204, Ergo 45, ChatGPT 5). All mapped (see `coverage-check.txt`).")
+    w(f"- Integrated records: **{c['integrated_records']}**. Original ids merged into another record or umbrella (DUPLICATE role): {c['duplicate_original_ids']}.")
+    w(f"- By validity: " + ", ".join(f"{k} {cv[k]}" for k in ("CONFIRMED", "PARTIALLY_CONFIRMED", "NOT_CONFIRMED", "UNVERIFIABLE") if k in cv or True) + ". DUPLICATE is a property of original ids, shown in the duplicate count above and in `original_id_map`.")
+    w("- By severity: " + ", ".join(f"{k} {c['by_severity'].get(k,0)}" for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "SUGGESTION")))
+    w("- By model agreement: " + ", ".join(f"{k} {v}" for k, v in sorted(ca.items())))
+    w("- By fix required: " + ", ".join(f"{k} {v}" for k, v in sorted(cf.items())))
+    w(f"- CRITICAL/HIGH/mandatory records: {c['critical_high_or_mandatory_total']}; official lines checked at the fixed commit: {c['critical_high_or_mandatory_checked_against_official_lines']}.\n")
+    w("Validity of CRITICAL/HIGH/mandatory records: " + ", ".join(f"{k} {n}" for k, n in sorted(collections.Counter(r['validity'] for r in records if r['mandatory'] or r['severity'] in ('CRITICAL', 'HIGH')).items())) + ".\n")
+    w("## Method and limits\n")
+    w("- VERIFIED by script: every cited line exists and is non-empty at the fixed commit; backticked or quoted tokens in the reviewer reason appear in the cited source lines or the article.")
+    w("- VERIFIED by reading: the records whose notes say MANUAL (the three CRITICAL/HIGH items, several MEDIUM items and the ChatGPT item 5).")
+    w("- REPORTED: the reviewer's semantic judgment for other records. A script cannot re-derive it, so those records are labelled in `verification_label`. This is NOT a full independent re-analysis.")
+    w("- UNVERIFIABLE means the finding has no scriptable anchor (wording or process judgment). It is kept and classified, but not treated as mandatory unless a model marked it mandatory.")
+    w("- Severity of a merged record is the highest severity any detecting model asserted. Each original severity is kept. Scores are never averaged.\n")
+    w("## ChatGPT hypotheses (unverified until now)\n")
+    w("| Id | Hypothesis | Verdict | Evidence | Integrated records |\n|---|---|---|---|---|")
+    for k, d in chatgpt.items():
+        ids = d["integrated_ids"]
+        w(f"| {k} | {d['text']} | {d['verdict']} | {nodash(d['evidence'])} | {', '.join(ids) if len(ids) <= 4 else str(len(ids)) + ' records, first ' + ids[0] + ' last ' + ids[-1]} |")
+    w("\n## Integrated records\n")
+    w("Columns: integrated id, original ids, models, version, claim, severity (mandatory flag), validity, fix required, official evidence lines. Fix plan and recurrence target are in `resolution-plan.md` and the JSON.\n")
+    w("| Id | Original ids | Models | Version | Claim | Sev | Mand | Validity | Fix | Evidence |\n|---|---|---|---|---|---|---|---|---|---|")
+    for r in records:
+        mods = "+".join(m.split()[0] for m in r["detecting_models"])
+        ev = r["official_evidence"]
+        evs = (",".join(map(str, ev["lines"][:6])) + ("..." if len(ev["lines"]) > 6 else "") + (f" @{ev['commits'][0][:8]}" if ev["commits"] else "")) if ev["lines"] else "none cited"
+        w(f"| {r['integrated_id']} | {', '.join(r['original_ids'])} | {mods} | {r['version']} | {r['claim_id'] or r['section']} | {r['severity']} | {'Y' if r['mandatory'] else ''} | {r['validity']} | {r['fix_required']} | L{evs} |")
+    w("\n## Rejected or unconfirmed records\n")
+    rej = [r for r in records if r["validity"] in ("NOT_CONFIRMED", "UNVERIFIABLE", "PARTIALLY_CONFIRMED")]
+    nc = [r for r in rej if r["validity"] == "NOT_CONFIRMED"]
+    w(f"NOT_CONFIRMED: {len(nc)}. " + ("None of the 254 original ids was rejected outright; no check contradicted a finding." if not nc else ""))
+    for r in nc:
+        w(f"- {r['integrated_id']} ({', '.join(r['original_ids'])}): {r['validity_basis']}")
+    w(f"\nPARTIALLY_CONFIRMED ({sum(1 for r in rej if r['validity']=='PARTIALLY_CONFIRMED')}) and UNVERIFIABLE ({sum(1 for r in rej if r['validity']=='UNVERIFIABLE')}):\n")
+    for r in rej:
+        if r["validity"] == "NOT_CONFIRMED": continue
+        extra = ""
+        if r["verification"]["tokens_missing"]:
+            extra = " Missing tokens: " + "; ".join(r["verification"]["tokens_missing"][:4]) + "."
+        w(f"- {r['integrated_id']} {r['validity']} ({', '.join(r['original_ids'])}): {r['validity_basis']}.{extra}")
+    open(os.path.join(outdir, "integrated-findings.md"), "w", encoding="utf-8").write(nodash("\n".join(L)) + "\n")
+
+    # model-agreement.md
+    M = []
+    m = M.append
+    m("# Model agreement (FEAT-002 / WP1)\n")
+    m("Claude and Amazon Ergo reviewed the same 34 candidates independently. Their scores are shown side by side and are NOT averaged, merged or voted on. Where they disagree, the official source decides (VERIFIED) or the record stays UNVERIFIABLE.\n")
+    m("## Counts of integrated records by detecting model\n")
+    m("| Agreement | Records |\n|---|---|")
+    for k, v in sorted(ca.items()):
+        m(f"| {k} | {v} |")
+    m("\n- ALL_THREE: Claude, Ergo and the ChatGPT hypothesis (version-only titles) agree.")
+    m("- CLAUDE_AND_ERGO: both models found the same problem (deduplicated, fixed once).")
+    m("- CLAUDE_ONLY / ERGO_ONLY: found by one model; each was checked against the official source, not accepted or rejected for being single-model.")
+    m("- CHATGPT_ONLY: CGPT-5, verified against CHANGELOG L28.\n")
+    m("## Ergo-only records\n")
+    for r in records:
+        if r["model_agreement"] == "ERGO_ONLY":
+            m(f"- {r['integrated_id']} {r['original_ids'][0]} ({r['version']}, {r['severity']}): {r['validity']}. {r['validity_basis']}")
+    m("\n## Claude findings on claims that Ergo classified\n")
+    m("Ergo's claim-verification marks FACT/INFERENCE/UNKNOWN claims SUPPORTED, PARTIALLY_SUPPORTED or CONTRADICTED. A Claude finding is not rejected because Ergo marked the claim SUPPORTED: the finding is judged on its own cited lines.\n")
+    m("| Ergo classification of the claim | Integrated validity | Claude-only records |\n|---|---|---|")
+    for (a_, b_), n in sorted(sup_by.items()):
+        m(f"| {a_} | {b_} | {n} |")
+    m("\nThe many CONDITION_LOSS records sit on claims Ergo called SUPPORTED. Ergo's classification checks that the claim is backed by the cited line, whereas Claude's finding is that a Quick Summary item or action drops a condition the cited line keeps. These do not contradict each other. Where the cited line shows the condition is dropped, the record is CONFIRMED.\n")
+    m("## Severity disagreements\n")
+    m("The merged record keeps the highest asserted severity. Each original severity is listed so a reader can overrule it.\n")
+    m("| Record | Original severities |\n|---|---|")
+    for i, s in sev_dis:
+        m(f"| {i} | {json.dumps(s)} |")
+    m("\nMost disagreements are version-only title findings: Claude rated them LOW (MEDIUM for v2.11.0), Ergo SUGGESTION. The title fix is treated as RECOMMENDED, not mandatory.\n")
+    m("## Where Ergo is stricter\n")
+    m("Ergo reports 4 required findings (v2.1.6, v2.11.2, v2.11.5, v2.12.0); all four are also mandatory Claude findings, so there is no mandatory finding that only one model saw. Ergo raised formulaic repetition (7 records) and v0.1.7 audience-as-FACT, which Claude only partly touches (v2.1.3-F02, v2.8.1-F05).\n")
+    m("## Where Claude is stricter\n")
+    m("Claude found all CRITICAL (v2.11.5 how-to-use-6) and one of two HIGH items (v2.1.4 aws-developer-impact-1) that Ergo did not report; Ergo marked the underlying claims SUPPORTED. The official lines (v2.11.5 L52, L100; v2.1.4 L7, L9, L12) show the claims are backed but the recommended action built on them is unsafe or wrong. Both are CONFIRMED by manual reading. Claude also found 49 MEDIUM findings against Ergo's 3.\n")
+    m("## Per-version scores, side by side (not combined)\n")
+    m("Scores are each reviewer's own judgment (INFERENCE) on its own rubric weighting; the two columns are not comparable as an average.\n")
+    m("| Version | Claude total | Ergo total |\n|---|---|---|")
+    for v in sorted(set(cscore) | set(escore), key=vkey):
+        m(f"| {v} | {cscore.get(v, '-')} | {escore.get(v, '-')} |")
+    m("\nAverages are deliberately not computed here.\n")
+    m("## ChatGPT hypotheses\n")
+    for k, d in chatgpt.items():
+        m(f"- {k} {d['text']}: {d['verdict']}. {nodash(d['evidence'])}")
+    open(os.path.join(outdir, "model-agreement.md"), "w", encoding="utf-8").write(nodash("\n".join(M)) + "\n")
+
+    # resolution-plan.md
+    R = []
+    r_ = R.append
+    r_("# Resolution plan (FEAT-002 / WP1)\n")
+    r_("Which later work package fixes what. Targets: ARTICLE (limited candidate revision, FEAT-003), PROMPT (agent prompt, FEAT-004), QUALITY_GATE (deterministic check in `src/adp/quality.py`, FEAT-004), HUMAN_CHECKLIST (Human Review Package, FEAT-005), RECORD_DISPLAY / INPUT_MANIFEST (FEAT-005). Every revised candidate stays REVIEW_REQUIRED; nothing is approved here.\n")
+    r_("## Order of work\n")
+    r_("1. P0 (CRITICAL/HIGH, fix first): " + ", ".join(f"{r['integrated_id']} ({r['version']} {r['claim_id']})" for r in records if r["severity"] in ("CRITICAL", "HIGH")) + ".")
+    r_("2. P1 (mandatory MEDIUM, CONFIRMED or PARTIALLY_CONFIRMED): " + str(sum(1 for r in records if r["mandatory"] and r["severity"] == "MEDIUM")) + " records, listed below by version.")
+    r_("3. P1 mandatory LOW (v2.11.1-F06, v2.11.1-F09 and the CGPT-5 item): include in the same revision as their version.")
+    r_("4. RECOMMENDED: non-mandatory records whose category changes facts, conditions or scope; fix when the version is revised anyway.")
+    r_("5. OPTIONAL: wording, title and style records; do together with the title/glossary prompt rule.\n")
+    r_("## Counts by fix required\n")
+    for k, v in sorted(cf.items()):
+        r_(f"- {k}: {v}")
+    r_("\n## Recurrence-prevention targets (records per target)\n")
+    tc = collections.Counter()
+    for r in records:
+        for t in re.split(r" \+ ", r["recurrence_prevention_target"]):
+            tc[t.split(" (")[0]] += 1
+    for k, v in tc.most_common():
+        r_(f"- {k}: {v}")
+    r_("\n## Mandatory records by version\n")
+    r_("| Id | Version | Claim | Sev | Validity | Fix plan (reviewer fix, shortened) | Recurrence-prevention target |\n|---|---|---|---|---|---|---|")
+    for r in records:
+        if r["mandatory"]:
+            fp = r["fix_plan"].replace("|", "/")
+            if len(fp) > 260: fp = fp[:257] + "..."
+            r_(f"| {r['integrated_id']} | {r['version']} | {r['claim_id'] or r['section']} | {r['severity']} | {r['validity']} | {fp} | {r['recurrence_prevention_target']} |")
+    r_("\n## Non-mandatory records by category\n")
+    byc = collections.defaultdict(list)
+    for r in records:
+        if not r["mandatory"]:
+            byc[r["category"]].append(r)
+    for cat, rs in sorted(byc.items(), key=lambda kv: -len(kv[1])):
+        base = cat.split(" (")[0]
+        r_(f"### {cat} ({len(rs)})\n")
+        r_(f"- Fix: {TARGETS[base][0]}")
+        r_(f"- Recurrence target: {TARGETS[base][1]}")
+        r_(f"- Fix required: " + ", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(x['fix_required'] for x in rs).items())))
+        r_("- Records: " + ", ".join(x["integrated_id"] for x in rs) + "\n")
+    r_("## Prevention proposals (INFERENCE, to be decided in FEAT-004)\n")
+    r_("- QUALITY_GATE: warn when a condition word on the cited line (only, unless, when, until, plain, stable) is missing from a Quick Summary item or action that cites the claim (Claude measured 55% of recorded condition words absent from en claim text; a screening signal, not a defect count).")
+    r_("- QUALITY_GATE: flag actions containing `SKIP_`, `--force`, `purge`, `delete` or `rm` for mandatory human review; never advise removing an argument of a destructive command.")
+    r_("- QUALITY_GATE: refuse a version-only title; flag AWS product names outside an UNKNOWN claim when the section names none.")
+    r_("- PROMPT: JA/EN consistency checklist, natural Japanese with a small glossary (synthetic CI, bare fixtures, settlement, build), INFERENCE needs basis and scope, actions must come from the source or be labelled INFERENCE with their risk.")
+    r_("- HUMAN_CHECKLIST: derived recommended actions, destructive-command advice and restore conditions need an explicit human check.")
+    r_("- ChatGPT CGPT-5: add the restore-condition check for destructive features (v2.12.0 `intent delete`) to the checklist.\n")
+    r_("## Out of scope for this work package\n")
+    r_("No candidate text is revised here (FEAT-003). Past evidence is unchanged. No HUMAN_APPROVED, no publication, no push.")
+    open(os.path.join(outdir, "resolution-plan.md"), "w", encoding="utf-8").write(nodash("\n".join(R)) + "\n")
+
+
+if __name__ == "__main__":
+    main()

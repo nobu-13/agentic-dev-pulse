@@ -1,0 +1,1071 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.3",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The four changes ship together because they all touch aidlc-state.ts and the Stop hook, and shipping them separately would force hard conflicts. They are a park command, an artifact guard, an autonomy guard and a conversational carve-out.",
+        "ja": "4件の変更は、いずれも aidlc-state.ts と Stop hook に手を入れるため、別々に出すと深刻な衝突を招くとして同時に入った。内訳は park コマンド、成果物ガード、自律ガード、会話時のカーブアウトである。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r3",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Artifact guard: approve, advance, finalize and complete-workflow now check on-disk evidence before marking a stage [x]. A declared produces[] artifact must exist under the intent's record directory. A stage with workspace_requires (today only code-generation) must also show real source work outside the aidlc/ workspace tree, checked through git when the workspace is a git repository and by file existence otherwise.",
+        "ja": "成果物ガード: approve、advance、finalize、complete-workflow は、ステージを [x] にする前にディスク上の証拠を確認する。宣言された produces[] の成果物がインテントの記録ディレクトリに存在しなければならない。workspace_requires を持つステージ(現時点では code-generation のみ)は、aidlc/ ワークスペースツリーの外に実際のソース作業があることも示す必要があり、ワークスペースが git リポジトリなら git で、そうでなければファイルの存在で確認する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Park command: bun .claude/tools/aidlc-orchestrate.ts park parks the workflow at the current inter-stage boundary and emits a new parked directive. The Stop hook treats parked as a terminal allow, so a long workflow can pause and resume in a later session with /aidlc --resume instead of marking stages complete to reach done. park advances no stage and marks nothing complete.",
+        "ja": "park コマンド: bun .claude/tools/aidlc-orchestrate.ts park は、ワークフローを現在のステージ間の境界で一時停止し、新しい parked ディレクティブを出す。Stop hook は parked を終端の許可として扱うので、長いワークフローは、done に到達するためにステージを完了扱いにする代わりに、一時停止して後のセッションで /aidlc --resume により再開できる。park はステージを進めず、何も完了扱いにしない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Autonomy guard: a Construction run with Construction Autonomy Mode: autonomous can never park itself. Both aidlc-state.ts park and the Stop hook's parked allow decline under autonomous mode, so an unattended run keeps moving.",
+        "ja": "自律ガード: Construction Autonomy Mode: autonomous の Construction 実行は、自分自身を park できない。aidlc-state.ts park と Stop hook の parked 許可の両方が自律モードでは拒否するので、無人の実行は進み続ける。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Conversational carve-out: the Stop hook no longer nags a human who is just chatting mid-workflow. When the harness delivers a transcript, a turn whose latest human prompt was answered with no workflow-engine call (aidlc-orchestrate or aidlc-state) can end with zero nudges. As a backstop on every harness, including Kiro, the no-progress block cap now defaults to 2 in an interactive run, down from 8, so a chatting or pausing human is released after 1 nudge.",
+        "ja": "会話時のカーブアウト: Stop hook は、ワークフローの途中で会話しているだけの人に催促しなくなった。ハーネスがトランスクリプトを渡す場合、直近の人の入力にワークフローエンジンの呼び出し(aidlc-orchestrate または aidlc-state)なしで答えたターンは、催促なしで終了できる。Kiro を含むすべてのハーネスでの備えとして、無進捗ブロック上限の既定は対話実行で 8 から 2 に下がり、会話中または一時停止中の人は 1 回の催促で解放される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New audit events WORKFLOW_PARKED and WORKFLOW_UNPARKED and state subcommands park and unpark were added. The audit taxonomy grows from 67 to 69 events.",
+        "ja": "新しい監査イベント WORKFLOW_PARKED と WORKFLOW_UNPARKED、および状態サブコマンド park と unpark が追加された。監査の分類は 67 から 69 イベントに増える。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG states the breaking change for CI and scripts. It says nothing about AWS or about which teams run such pipelines, so the link to AWS development is an inference about application.",
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Only when CI or scripts call one of approve, advance, finalize or complete-workflow.",
+            "ja": "CI やスクリプトが approve、advance、finalize、complete-workflow のいずれかを呼ぶ場合に限る。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "AI-DLC workflows for AWS infrastructure or application development are driven automatically from CI or scripts.",
+          "ja": "AWS のインフラまたはアプリケーション開発で、AI-DLC のワークフローを CI やスクリプトから自動実行している。"
+        },
+        "reasoning": {
+          "en": "The guard changes how the stage-completing subcommands behave, so an environment that calls them from CI or scripts may be affected.",
+          "ja": "ガードはステージ完了系サブコマンドの動作を変えるので、それらを CI やスクリプトから呼ぶ環境は影響を受ける可能性がある。"
+        },
+        "unverified_items": [
+          {
+            "en": "Behavior in an AWS environment was not verified.",
+            "ja": "AWS 環境での動作は確認していない。"
+          },
+          {
+            "en": "Whether a given team's pipeline actually calls these subcommands is not known.",
+            "ja": "個々のチームのパイプラインがこれらのサブコマンドを実際に呼んでいるかは不明である。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "r1",
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "CI_CD",
+        "OPS_AUTOMATION",
+        "HUMAN_GATE"
+      ],
+      "text": {
+        "en": "A team that develops on AWS and drives the AI-DLC workflow from CI or scripts may see those pipelines fail when they call approve, advance, finalize or complete-workflow on a stage whose declared artifacts are missing.",
+        "ja": "AWS 上で開発し、CI やスクリプトから AI-DLC ワークフローを動かすチームでは、宣言された成果物がないステージに対して approve、advance、finalize、complete-workflow を呼ぶとパイプラインが失敗する可能性がある。"
+      }
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A long (enterprise-scope) workflow can be split across several sessions: park at a stage boundary and resume later with /aidlc --resume.",
+        "ja": "長い(エンタープライズ規模の)ワークフローを複数セッションに分けて進められる。ステージ間の境界で park し、後で /aidlc --resume により再開する。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To upgrade, re-copy your dist/<harness>/ shell into the project.",
+        "ja": "アップグレードするには、dist/<harness>/ のシェルをプロジェクトへ再コピーする。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If CI or scripts call approve, advance, finalize or complete-workflow, make sure the stage's declared produces[] artifacts exist before the call. For a code-generation stage, real source work outside the aidlc/ workspace tree must exist as well.",
+        "ja": "CI やスクリプトが approve、advance、finalize、complete-workflow を呼ぶ場合は、呼び出す前にそのステージの宣言された produces[] の成果物が存在することを確認する。code-generation ステージでは、aidlc/ ワークスペースツリーの外の実際のソース作業も存在しなければならない。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For an automated dry run, bypass the artifact guard with --test-run or by setting AIDLC_SKIP_ARTIFACT_GUARD=1. These are the two bypasses the CHANGELOG names.",
+        "ja": "自動化された試験実行では、--test-run を渡すか AIDLC_SKIP_ARTIFACT_GUARD=1 を設定して成果物ガードを回避する。この2つが CHANGELOG の挙げる回避手段である。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "r2",
+        "r4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To carry a long workflow into a later session, run bun .claude/tools/aidlc-orchestrate.ts park and resume with /aidlc --resume, instead of marking stages complete to reach done. This does not work for an autonomous Construction run, which cannot park.",
+        "ja": "長いワークフローを後のセッションに持ち越すには、done に到達するためにステージを完了扱いにする代わりに、bun .claude/tools/aidlc-orchestrate.ts park を実行し、/aidlc --resume で再開する。自律モードの Construction 実行は park できないので、この方法は使えない。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The check for real source work outside the aidlc/ workspace tree applies only to stages that declare workspace_requires, today only code-generation.",
+        "ja": "aidlc/ ワークスペースツリーの外の実際のソース作業の確認は、workspace_requires を宣言するステージ(現時点では code-generation のみ)にのみ適用される。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The transcript-based carve-out works only when the harness delivers a transcript (Claude and Codex pass transcript_path). Kiro delivers none, so only the lowered cap of 2 takes effect there.",
+        "ja": "トランスクリプトに基づくカーブアウトは、ハーネスがトランスクリプトを渡す場合(Claude と Codex は transcript_path を渡す)にのみ働く。Kiro は渡さないので、Kiro では下がった上限 2 だけが効く。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "r4",
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In an autonomous Construction run, park and the Stop hook's parked allow are declined, the conversational carve-out is disabled and the no-progress block cap keeps its long value of 8.",
+        "ja": "自律モードの Construction 実行では、park と Stop hook の parked 許可は拒否され、会話時のカーブアウトは無効になり、無進捗ブロック上限は長い値の 8 のままである。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP still overrides both the interactive default of 2 and the autonomous cap of 8, so it can be used to set a different cap.",
+        "ja": "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP は、対話実行の既定 2 と自律実行の上限 8 の両方を引き続き上書きするので、別の上限を設定するのに使える。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Breaking change for CI and scripts: every aidlc-state.ts subcommand that completes a stage (approve, advance, finalize, complete-workflow) now refuses to mark the stage [x] when its declared produces[] artifacts are absent.",
+        "ja": "CI とスクリプトにとっての破壊的変更: ステージを完了する aidlc-state.ts のすべてのサブコマンド(approve、advance、finalize、complete-workflow)は、宣言された produces[] の成果物がない場合、そのステージを [x] にしなくなった。"
+      }
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "r5",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The default no-progress block cap in an interactive run falls from 8 to 2, so a setup that relied on the old default now releases a human after 1 nudge. An autonomous Construction run keeps the cap of 8.",
+        "ja": "対話実行の既定の無進捗ブロック上限は 8 から 2 に下がるので、古い既定に頼っていた構成では、人は 1 回の催促で解放されるようになる。自律モードの Construction 実行は上限 8 を保つ。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says the guard can be bypassed with --test-run or AIDLC_SKIP_ARTIFACT_GUARD=1 for automated dry runs. The effect of a permanent bypass and the advice to limit it to dry runs are this analysis's reasoning, not a statement of the source.",
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "r3"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Setting AIDLC_SKIP_ARTIFACT_GUARD=1 permanently, for example in a pipeline close to production, may remove the protection of the artifact guard and let stages be completed without evidence again. Limiting the bypass to dry runs is a reasonable precaution.",
+        "ja": "AIDLC_SKIP_ARTIFACT_GUARD=1 を、たとえば本番に近いパイプラインで恒常的に設定すると、成果物ガードの保護がなくなり、証拠のないステージ完了を再び許す可能性がある。回避をドライランに限るのは妥当な予防策である。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Which stages declare produces[] and what they contain, and the exact git-aware check the artifact guard performs, are not determined by the CHANGELOG text.",
+        "ja": "どのステージが produces[] を宣言しその内容が何か、および成果物ガードが行う git 対応の確認の詳細は、CHANGELOG の記述からは決まらない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The bundle classifies this tag as tag-only. Its publication date is not determined by the sources checked: the tag metadata shows release_status=unknown and published=unknown, and the date in the CHANGELOG heading (2026-06-28) is not a publication date.",
+        "ja": "バンドルはこのタグをタグのみと分類している。公開日は確認したソースからは決まらない。タグのメタデータは release_status=unknown、published=unknown を示し、CHANGELOG の見出しの日付(2026-06-28)は公開日ではない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "9cb6cef0597a458ff0b3de6b83019a51abac401045f19b3f38e36b90e59d72d9",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.3",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [
+        "when"
+      ],
+      "excerpt": "every `aidlc-state.ts` subcommand that completes a stage (`approve`, `advance`, `finalize`, `complete-workflow`) now refuses to mark it `[x]`",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "25c4e55d6ff64c26153e0857a3c68976f6a4b1268fd968b47a44a4350afb7af9",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "692139641f995516dd3156f4d3a6c84555c976066369e68dbb2084a3f79c1dc1",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [
+        "after",
+        "from 8",
+        "if",
+        "when"
+      ],
+      "excerpt": "the no-progress block cap now defaults to **2 in an interactive run** (down from 8",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "e3526c57ed1efed8f5d73e2e54e38c2c88e60e4f6df11f08bb73925eb31015a5",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "6364f9e2177f511f762de9f5b830dce2705c11fe77afdd7b055fb938846875ce",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Release overview, upgrade step and breaking change statement",
+      "path": "CHANGELOG.md",
+      "range_sha256": "692139641f995516dd3156f4d3a6c84555c976066369e68dbb2084a3f79c1dc1",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Park command",
+      "path": "CHANGELOG.md",
+      "range_sha256": "fd17c6d4f019ee51cf4a2bb2ef0d3bffe67fb9cfbbd1dfdc34593e2611469b5a",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [
+        "before",
+        "only",
+        "when"
+      ],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "Artifact guard and bypass",
+      "path": "CHANGELOG.md",
+      "range_sha256": "4d978c71da2cf6310dc9767bd1f55a5da033c9a047172c9221d15c13df3c90fb",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "Autonomy guard",
+      "path": "CHANGELOG.md",
+      "range_sha256": "c9d30ca5da89f3362df91907450d1a596304956ae93bb056c18ada08bd6f6569",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [
+        "after",
+        "from 8",
+        "if",
+        "when"
+      ],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "Conversational carve-out and block cap",
+      "path": "CHANGELOG.md",
+      "range_sha256": "6364f9e2177f511f762de9f5b830dce2705c11fe77afdd7b055fb938846875ce",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "condition_words": [],
+      "line_end": 13,
+      "line_start": 13,
+      "locator": "CHANGELOG.md:L13-L13",
+      "note": "Audit events and state subcommands",
+      "path": "CHANGELOG.md",
+      "range_sha256": "49dab5380e99d6eb0aa37bb3f0b8044a4e4093c8bfd10af6611d43fc22b70d01",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "source_content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u7"
+      ],
+      "update_id": "aidlc-tag-v2.1.3",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md#L13"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T02:32:00Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "c00b6674fef93307dbaa5a5601ec52b0937d136e62d9e103145bdf69ba297224",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "fc989a3dc472f2d511f5bad5a630a94af72c5bf75d9bb2254c903a6a7362abba",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "compatibility-1",
+            "how-to-use-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Breaking: approve, advance, finalize and complete-workflow no longer complete a stage when its declared artifacts are not on disk. Automated dry runs need --test-run or AIDLC_SKIP_ARTIFACT_GUARD=1.",
+            "ja": "破壊的変更: approve、advance、finalize、complete-workflow は、宣言された成果物がディスクにないとステージを完了にしなくなった。自動化の試験実行には --test-run か AIDLC_SKIP_ARTIFACT_GUARD=1 を使う。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-1",
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "To update, re-copy the dist/<harness>/ shell into the project. CI and scripts should check that their stages' declared artifacts exist before completing them.",
+            "ja": "更新するには dist/<harness>/ のシェルをプロジェクトへ再コピーする。CI やスクリプトは、ステージを完了する前に、宣言された成果物が存在することを確認する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The new park command pauses a long workflow at a stage boundary and resumes it in a later session with /aidlc --resume. An autonomous Construction run cannot park.",
+            "ja": "新しい park コマンドで、長いワークフローをステージ間の境界で一時停止し、後のセッションで /aidlc --resume により再開できる。自律モードの Construction 実行は park できない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-2",
+            "applicability-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The Stop hook's no-progress block cap now defaults to 2 in an interactive run, down from 8, on every harness including Kiro. Only harnesses that deliver a transcript (Claude and Codex) get the chat carve-out.",
+            "ja": "Stop hook の無進捗ブロック上限の既定は、Kiro を含むすべてのハーネスの対話実行で 8 から 2 に下がった。会話時のカーブアウトを使えるのは、トランスクリプトを渡すハーネス(Claude と Codex)だけである。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 6,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 3251,
+        "first_line": 5,
+        "last_line": 13,
+        "lines": 7
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 3251,
+        "first_line": 5,
+        "last_line": 14,
+        "nonblank_lines": 7
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "3fdac0f33bc2c8c13efa3e1bc61c75bf491bc6f60b9c0860da6d47210b64fa78",
+          "run_id": "dual-52e0f64cb73d-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "4ce2847c8d67d1f5d7894349e489eaa28bca8264941888c4701f35c41d3a2012",
+          "run_id": "dual-52e0f64cb73d-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "390bbeedbbccdc963b092314ffccdeeec4a5d3f62c3a8de674da0b966c84499c",
+          "run_id": "dual-52e0f64cb73d-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 1,
+        "B_ONLY": 1,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 9,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-52e0f64cb73d",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "c00b6674fef93307dbaa5a5601ec52b0937d136e62d9e103145bdf69ba297224",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 6
+          },
+          "analyzed_cited": 6,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 3,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 3,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 223,
+          "quotes": 2,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 6,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-1"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-5"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2', '8'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-7"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-12"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 5,
+            "P2": 5,
+            "P3": 6,
+            "P4": 0,
+            "entries_before_grouping": 18,
+            "total": 16
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-5",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "classified AGREEMENT but code/number tokens ['2', '8'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "A team that develops on AWS and drives the AI-DLC workflow from CI or scripts may see those pipelines fail when they cal"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "Setting AIDLC_SKIP_ARTIFACT_GUARD=1 permanently, for example in a pipeline close to production, may remove the protectio"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "Which stages declare produces[] and what they contain, and the exact git-aware check the artifact guard performs, are no"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "2a81c5ece2ad267b699039f1c93ee6b406a1000dae0cd5911e67fc6c75ef11f3",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.3",
+      "tag_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac"
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-06-28",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "9cb6cef0597a458ff0b3de6b83019a51abac401045f19b3f38e36b90e59d72d9",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T02:21:16Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.3"
+    },
+    {
+      "blob_sha": "0095e9de73010216ea155daf25b4ddc410ab7e5c",
+      "commit_sha": "c95070e4719f23755d397c5b2a2eff0cd369d3ac",
+      "content_sha256": "ddce705c153a7a25a3b7852523f4f72aad46c84340837c09bc6b7031ee09c062",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "f70d5698b4a48950f8e5771f2b0c8079af0fc8b4385b9c3b8a8368c709147f56",
+      "retrieved_at": "2026-12-11T02:21:16Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/c95070e4719f23755d397c5b2a2eff0cd369d3ac/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.3",
+  "summary": {
+    "en": "v2.1.3 is a tag-only release. It closes the gap where an agent on a long (enterprise-scope) workflow could mark every remaining stage complete with no real output, and it stops the Stop hook from nagging a human who is only chatting. Four changes land together: a park command, an artifact guard, an autonomy guard and a conversational carve-out. CI or scripts that call the stage-completing subcommands of aidlc-state.ts face a breaking change: those subcommands now refuse to complete a stage whose declared artifacts are missing.",
+    "ja": "v2.1.3 はタグのみのリリースである。長い(エンタープライズ規模の)ワークフローでエージェントが成果物なしに残りのステージをすべて完了扱いにできた問題を塞ぎ、会話しているだけの人に Stop hook が催促し続ける問題も止める。park コマンド、成果物ガード、自律ガード、会話時のカーブアウトの4件が同時に入る。CI やスクリプトで aidlc-state.ts のステージ完了系サブコマンドを呼ぶ場合は、宣言された成果物がないステージを完了にしなくなる破壊的変更に注意が必要である。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.1.3 (tag only)",
+    "ja": "AIDLC v2.1.3(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.1.3",
+  "updated_date": null,
+  "version": "v2.1.3"
+}

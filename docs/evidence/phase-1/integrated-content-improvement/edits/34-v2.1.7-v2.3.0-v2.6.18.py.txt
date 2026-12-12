@@ -1,0 +1,41 @@
+# Edits for v2.1.7 (INT-065), v2.3.0 (INT-075), v2.6.18 (INT-081).
+# Official sources: CHANGELOG.md at fde1e1af7aae16f4c4defc991abaa3877ee2ac26, 29a31f7899731b53f2b8d7f76cd223f9a8a25859 (L7, L10, L13), fbb1460c5225657dac7f5a025657785751b41634 (L6).
+
+
+def v2_1_7(x):
+    x.claim("constraints-2",
+            en=("This version is a tag only with no GitHub Release; whether it is considered stable or pre-release is not stated. The date in the CHANGELOG heading is not a publication date."),
+            ja=("このバージョンは GitHub Release のないタグのみで、安定版かプレリリースかは記載がない。CHANGELOG 見出しの日付は公開日ではない。"),
+            ids=("INT-065",), why="'release classification is unknown' read as a classification result; state that stable or pre-release is not stated")
+
+
+def v2_3_0(x):
+    x.claim("aws-developer-impact-1",
+            en=("AWS developers who use AIDLC with Kiro or Kiro IDE may be able to add team-specific stages (for example a testing step) as a plugin without editing core; on Kiro this needs a folder drop plus an explicit compose run."),
+            ja=("Kiro や Kiro IDE で AIDLC を使う AWS 開発者は、チーム固有のステージ(例えばテスト工程)を、コアを書き換えずにプラグインとして追加できる可能性がある。Kiro ではフォルダ配置に加えて、明示的な compose の実行が必要になる。"),
+            ids=("INT-075",), why="drop the CI sentence (the byte-parity check is run by maintainers of this repository) and add the Kiro condition (L7)")
+    x.claim_path("aws-developer-impact-1", ("contextual", "reasoning"),
+                 {"en": "The CHANGELOG describes a way to add stages without changing core and projections for kiro and kiro-ide. That an AWS development team can use this to add its own process steps is an inference.",
+                  "ja": "CHANGELOG はコアを変えずにステージを追加する仕組みと、kiro と kiro-ide への投影を述べている。AWS 開発チームがこれを自チームの工程追加に使えるというのは推論である。"},
+                 ids=("INT-075",), why="remove the CI use from the reasoning")
+    x.claim("unknowns-2",
+            en=("The CHANGELOG section names no AWS service. Plugin installation behavior in an AWS environment or on a real host, and the concrete contents of plugins such as test-pro, cannot be determined from the sources checked."),
+            ja=("CHANGELOG のこの節は AWS のサービスに言及していない。AWS 環境や実ホストでのプラグイン導入の挙動と、test-pro など個別プラグインの具体的な内容は、確認したソースからは確定できない。"),
+            ids=("INT-075",), why="state that the section names no AWS service")
+
+
+def v2_6_18(x):
+    x.qs(1,
+         en=("Invocations that name no scope and match no keyword now run as `classic` instead of Feature. To keep the old behavior, set `AWS_AIDLC_DEFAULT_SCOPE=feature`; on Claude, set it in the `env` block of `.claude/settings.json`, which now ships `classic`."),
+         ja=("スコープを指定せずキーワードにも一致しない呼び出しは、Feature ではなく `classic` で動く。従来の挙動を保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を設定する。Claude では `.claude/settings.json` の `env` ブロックに設定する(このブロックは現在 `classic` を同梱している)。"),
+         ids=("INT-081",), why="restore the Claude condition in Quick Summary item 1 (L6)")
+    s = x.rec["summary"]
+    x.summary(
+        en=s["en"].replace("Set `AWS_AIDLC_DEFAULT_SCOPE=feature` to keep the old default.",
+                           "Set `AWS_AIDLC_DEFAULT_SCOPE=feature` to keep the old default; on Claude, set it in the `env` block of `.claude/settings.json`, which now ships `classic`."),
+        ja=s["ja"].replace("従来のデフォルトを保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を設定する。",
+                           "従来のデフォルトを保つには `AWS_AIDLC_DEFAULT_SCOPE=feature` を設定する(Claude では `.claude/settings.json` の `env` ブロックに設定する。このブロックは現在 `classic` を同梱している)。"),
+        ids=("INT-081",), why="Summary carries the Claude condition (L6)")
+
+
+EDITS = {"v2.1.7": v2_1_7, "v2.3.0": v2_3_0, "v2.6.18": v2_6_18}

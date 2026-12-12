@@ -1,0 +1,86 @@
+"""Deterministic evidence check against the pinned CHANGELOG fetched by the reviewer. Run from repo root."""
+import hashlib, json, re
+W = "/projects/sandbox/review-work"
+I = json.load(open(f"{W}/integrity.json"))
+res = {}
+for r in I:
+    if r["route"] == "METADATA_ONLY":
+        continue
+    v = r["version"]
+    rec = json.load(open(r["record_path"]))
+    meta = json.load(open(f"{W}/changelog/{v}.meta.json"))
+    raw = open(f"{W}/changelog/{v}.md", "rb").read()
+    text = raw.decode("utf-8")
+    lines = text.split("\n")
+    sr = r["manifest_section_range"]
+    sec = "\n".join(lines[sr["first_line"] - 1: sr["last_line"]])
+    head = lines[sr["first_line"] - 1]
+    # section heading must name the version; next heading after section must be another version
+    probs = []
+    if v.lstrip("v") not in head:
+        probs.append(f"section first line does not name version: {head[:80]}")
+    raw_sha_ok = hashlib.sha256(raw).hexdigest()
+    man = json.load(open(r["manifest_path"]))
+    ch = man["analysis_target"]["changelog"]
+    file_checks = {
+        "blob_sha_matches_manifest": meta["blob_sha"] == ch["blob_sha"],
+        "raw_file_sha256_matches_manifest": raw_sha_ok == ch.get("raw_file_sha256"),
+        # convention of the project (backfill.section_sha256_of_bundle): non-blank lines after the heading, stripped, LF-joined
+        "section_sha256_matches_manifest": hashlib.sha256("\n".join(t.strip() for t in lines[sr["first_line"] - 1: sr["last_line"]] if t.strip()).encode()).hexdigest()
+            == ch["extraction"]["section_sha256"],
+        "commit_matches_manifest": meta["commit"] == ch["commit_sha"],
+        "section_heading": head,
+        "next_line_after_section": lines[sr["last_line"]] if sr["last_line"] < len(lines) else None,
+    }
+    refs = {e["ref_id"]: e for e in rec["evidence_references"]}
+    ev_out = {}
+    for e in rec["evidence_references"]:
+        p = []
+        ls, le = e.get("line_start"), e.get("line_end")
+        if e.get("source_commit_sha") != r["record_commit"]:
+            p.append("commit differs from pinned commit")
+        if e.get("blob_sha") != meta["blob_sha"]:
+            p.append("blob differs")
+        if not (ls and le and 1 <= ls <= le <= len(lines)):
+            p.append("line out of file")
+        else:
+            seg = "\n".join(lines[ls - 1: le])
+            if not (sr["first_line"] <= ls and le <= sr["last_line"]):
+                p.append(f"outside version section {sr}")
+            if e.get("excerpt") and e["excerpt"] not in seg:
+                # tolerate whitespace normalization
+                if re.sub(r"\s+", " ", e["excerpt"]).strip() not in re.sub(r"\s+", " ", seg):
+                    p.append("excerpt not found in cited lines")
+            if ls == le:
+                h = hashlib.sha256(lines[ls - 1].encode()).hexdigest()
+                if e.get("source_line_sha256") and h != e["source_line_sha256"]:
+                    p.append("line sha256 mismatch")
+            if e.get("url") and not e["url"].endswith(f"#L{ls}") and f"#L{ls}" not in e["url"]:
+                p.append("permalink line differs")
+            if e.get("url") and r["record_commit"] not in e["url"]:
+                p.append("permalink commit differs")
+        ev_out[e["ref_id"]] = p
+    dangling = []
+    for c in rec["claims"]:
+        for rid in c.get("evidence_refs") or []:
+            if rid not in refs:
+                dangling.append((c["claim_id"], rid))
+    no_ev_facts = [c["claim_id"] for c in rec["claims"] if c["kind"] == "FACT" and not c.get("evidence_refs")]
+    # lines in the section not cited by any evidence (coverage aid)
+    cited = set()
+    for e in rec["evidence_references"]:
+        if e.get("line_start"):
+            cited.update(range(e["line_start"], e["line_end"] + 1))
+    uncited = [i for i in range(sr["first_line"], sr["last_line"] + 1) if lines[i - 1].strip() and i not in cited]
+    res[v] = {"file_checks": file_checks, "section_problems": probs,
+              "evidence_refs": len(ev_out), "evidence_problems": {k: x for k, x in ev_out.items() if x},
+              "dangling_claim_refs": dangling, "facts_without_evidence": no_ev_facts,
+              "uncited_nonblank_section_lines": uncited}
+json.dump(res, open(f"{W}/evidence-check.json", "w"), indent=1, ensure_ascii=False)
+for v, x in res.items():
+    fc = x["file_checks"]
+    print(v, fc["blob_sha_matches_manifest"], fc["raw_file_sha256_matches_manifest"], fc["section_sha256_matches_manifest"], fc["commit_matches_manifest"],
+          "refs", x["evidence_refs"], "probs", len(x["evidence_problems"]), "dangling", len(x["dangling_claim_refs"]),
+          "noev", len(x["facts_without_evidence"]), "uncited", x["uncited_nonblank_section_lines"], "|", fc["section_heading"][:40], "|next:", (fc["next_line_after_section"] or "")[:30])
+    for k, p in list(x["evidence_problems"].items())[:3]:
+        print("   ", k, p)

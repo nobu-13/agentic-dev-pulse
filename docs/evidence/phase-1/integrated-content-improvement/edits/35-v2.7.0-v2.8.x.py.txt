@@ -1,0 +1,48 @@
+# Edits for v2.7.0 (INT-087, INT-088), v2.8.1 (INT-098), v2.8.2 (INT-103).
+# Official sources: CHANGELOG.md at 96b11d39028955d4f92375e783525db5275cdfd8 (L6, L14), 215afe1a61cb06e43002f5ace9ede10dfad80ed4 (L6, L12, L13), 355903d6dc8eb07d3c77180be5d40ed679d6a40f (L14).
+
+
+def v2_7_0(x):
+    x.summary(
+        en=("AI-DLC 2.7.0 consolidates the 2.6.x cycle into a new minor baseline with no runtime change from 2.6.124. From 2.6.124 the certain steps are replacing the `dist/<harness>/` tree and running `/aidlc plugin sync` for each installed plugin. "
+            "The notes below summarise the whole 2.6.x cycle: from an older release, the listed actions plus every intervening Upgrade, Breaking and migration note apply, and this section does not map each action to a starting release. "
+            "Depending on your starting release, users of the retired artifact names, the Classic default scope, `review_artifact:`, `AIDLC_UNATTENDED=1`, the Codex and Claude Code hook steps, or the `birthDescription` rename may need to act."),
+        ja=("AI-DLC 2.7.0 は 2.6.x 系を新しいマイナー基準版にまとめ、2.6.124 からランタイム動作を変えない。2.6.124 から更新する場合に確実な手順は、`dist/<harness>/` の入れ替えと、導入済み各プラグインの `/aidlc plugin sync` である。"
+            "以下の注記は 2.6.x 系全体をまとめたもので、それより古いリリースから更新する場合は、列挙された対応に加えて途中の Upgrade、Breaking、移行の注記をすべて適用する。この節は、各対応がどの開始リリースに当たるかを対応づけていない。"
+            "開始リリースによっては、旧成果物名、Classic の既定スコープ、`review_artifact:`、`AIDLC_UNATTENDED=1`、Codex と Claude Code のフック手順、`birthDescription` の改名に該当する利用者は対応が必要になる場合がある。"),
+        ids=("INT-087",), why="the summary presented the roll-up actions as unconditional; state the 2.6.124 certain steps and that older releases need the intervening notes (L6)")
+    x.claim("unknowns-2",
+            en=("The individual Upgrade, Breaking and migration steps needed for releases before 2.6.124 are not listed in the 2.7.0 section, and the section does not map each action to a starting release, so they cannot be determined here."),
+            ja=("2.6.124 より前のリリースに必要な個々の Upgrade、Breaking、移行の手順は 2.7.0 の節には列挙されておらず、各対応がどの開始リリースに当たるかも対応づけられていないため、ここからは判断できない。"),
+            ids=("INT-087",), why="add the UNKNOWN that the section does not map each action to a starting release")
+    x.claim("how-to-use-8",
+            en=("Make automation treat exit 1 as an incomplete plugin installation when the configured plugin roots are unusable."),
+            ja=("設定されたプラグインのルートが使えない場合、自動化は終了コード 1 を不完全なインストールとして扱う。"),
+            ids=("INT-088",), why="state the condition of exit 1 in the action (L14)")
+    x.qs(6,
+         en=("Unattended drivers that submit prompts must set `AIDLC_UNATTENDED=1`. Codex and Claude Code need extra hook steps, and automation must treat plugin exit code 1 as an incomplete installation when the configured plugin roots are unusable."),
+         ja=("人が付かずにプロンプトを送るドライバーは `AIDLC_UNATTENDED=1` を設定する。Codex と Claude Code には追加のフック手順があり、設定されたプラグインのルートが使えない場合、自動化はプラグインの終了コード 1 を不完全なインストールとして扱う。"),
+         ids=("INT-088",), why="Quick Summary item 6: exit code 1 applies only when configured roots are unusable (L14)")
+
+
+def v2_8_1(x):
+    x.qs(6,
+         en=("If you used native GitHub Copilot or Cursor hooks on 2.8.0, the guard hook may not have run; consider reviewing the control state for that period."),
+         ja=("2.8.0 のネイティブ版で GitHub Copilot または Cursor のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。"),
+         ids=("INT-098",), why="restore the condition: native Copilot or Cursor hooks on 2.8.0 (L6, L12, L13)")
+
+
+def v2_8_2(x):
+    x.claim("how-to-use-2",
+            en=("On a stage routed as a wave, `unit start|pause|resume` is refused without changing state or audit, and the message directs callers to `unit complete --wave`; "
+                "a procedure that calls these commands on such a stage needs to use `unit complete --wave` instead."),
+            ja=("ウェーブとして扱われるステージでは、`unit start|pause|resume` は状態も監査も変えずに拒否され、メッセージは `unit complete --wave` を案内する。"
+                "そのようなステージでこれらを呼ぶ手順は、`unit complete --wave` を使う必要がある。"),
+            ids=("INT-103",), why="restore 'without changing state or audit' and the wave-stage condition (L14)")
+    x.qs(1,
+         en=("On a stage routed as a wave, unit start, pause and resume are refused without changing state or audit, and the refusal points to `unit complete --wave`. Check any automation that calls these commands on such stages."),
+         ja=("ステージがウェーブとして扱われる間は、unit start、pause、resume は状態も監査も変えずに拒否され、`unit complete --wave` が案内される。そのようなステージでこれらを呼ぶ自動化を確認する。"),
+         ids=("INT-103",), why="Quick Summary item 1 carries the same conditions")
+
+
+EDITS = {"v2.7.0": v2_7_0, "v2.8.1": v2_8_1, "v2.8.2": v2_8_2}

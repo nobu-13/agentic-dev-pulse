@@ -1,0 +1,218 @@
+"""Render committed review artifacts from scratch results. Run from repo root. Re-runnable (idempotent)."""
+import hashlib, json, os, re, sys, datetime
+W = "/projects/sandbox/review-work"
+OUT = "docs/evidence/phase-1/independent-content-review"
+os.makedirs(f"{OUT}/versions", exist_ok=True)
+I = {r["version"]: r for r in json.load(open(f"{W}/integrity.json"))}
+EC = json.load(open(f"{W}/evidence-check.json"))
+ORDER = list(I)  # index order
+REPO = "https://github.com/awslabs/aidlc-workflows"
+BATCHES = json.load(open(f"{W}/batches.json"))
+
+def clean(s):
+    if s is None:
+        return ""
+    s = str(s).replace(" \u2014 ", "; ").replace("\u2014", "-").replace("\u2013", "-")
+    return s.replace("|", "\\|").replace("\n", " ")
+
+def plink(commit, lines):
+    if not lines:
+        return "-"
+    return ", ".join(f"[L{n}]({REPO}/blob/{commit}/CHANGELOG.md#L{n})" for n in lines[:6]) + (" ..." if len(lines) > 6 else "")
+
+def counts(res, key, field="verdict"):
+    c = {}
+    for x in res.get(key) or []:
+        c[x[field]] = c.get(x[field], 0) + 1
+    return c
+
+results = {}
+for v in ORDER:
+    p = f"{W}/results/{v}.json"
+    if os.path.exists(p):
+        results[v] = json.load(open(p))
+
+def batch_of(v):
+    for b, vs in BATCHES.items():
+        if v in vs:
+            return b
+    return "?"
+
+def render_analyzed(v, d):
+    r = I[v]; c = r["record_commit"]; ec = EC[v]
+    L = []
+    L.append(f"# {v}: independent content review\n")
+    L.append("Reviewer role: independent technical-article reviewer (not the developer). This review does not approve publication and sets no HUMAN_APPROVED marker. Labels: VERIFIED (re-computed or re-fetched by the reviewer), REPORTED (stated by the record), INFERENCE (reviewer judgment), UNKNOWN, NOT_EXECUTED.\n")
+    L.append("[Back to README](../README.md) | [Scorecard](../scorecard.md)\n")
+    L.append("## 1. Target identity\n")
+    L.append("| Field | Value | Label |\n|---|---|---|")
+    rows = [
+        ("Version", v, "VERIFIED"), ("Route", r["route"], "REPORTED"), ("Display class", r["display_class"], "REPORTED"),
+        ("Record file", f"`{r['record_path']}`", "VERIFIED (file sha256 equals the review package)"),
+        ("Record Hash (content_sha256)", f"`{r['record_hash_actual']}`", "VERIFIED (equals index)"),
+        ("Review Digest", f"`{r['review_digest_actual']}`", "VERIFIED (recomputed with adp.publish_check.review_digest, equals index)"),
+        ("Input manifest", f"`{r['manifest_path']}`", "VERIFIED (file sha256 equals the review package)"),
+        ("Pinned commit", f"`{c}`", "VERIFIED (equals live tag commit from GET /tags)"),
+        ("CHANGELOG blob SHA", f"`{r['manifest_changelog_blob']}`", "VERIFIED (re-fetched at pinned commit, blob SHA and raw sha256 equal the manifest)"),
+        ("CHANGELOG section", f"L{r['manifest_section_range']['first_line']}-L{r['manifest_section_range']['last_line']} (`{clean(ec['file_checks']['section_heading'])}`)", "VERIFIED (section sha256 equals the manifest)"),
+        ("Official source", f"[CHANGELOG.md at {c[:12]}]({REPO}/blob/{c}/CHANGELOG.md#L{r['manifest_section_range']['first_line']})", "VERIFIED"),
+        ("GitHub Release", (f"exists: published_at {r['live_release']['published_at']}, prerelease {r['live_release']['prerelease']}, draft {r['live_release']['draft']}" if r["live_release"] else "none found in the full releases list (100 releases, 2 pages)"), "VERIFIED"),
+        ("Record release_status / published_date", f"{r['release_status']} / {json.dumps(r['published_date'])}", "REPORTED, checked against live metadata"),
+        ("Evidence references", f"{ec['evidence_refs']} refs; problems: {len([k for k,x in ec['evidence_problems'].items() if not (k=='e2' and r['route']=='NEW_ANALYSIS')])}", "VERIFIED (lines exist in section, excerpts found, line sha256 and permalinks pinned)"),
+        ("Batch", batch_of(v), "-"),
+    ]
+    for a, b, lab in rows:
+        L.append(f"| {a} | {b} | {lab} |")
+    if r["route"] == "NEW_ANALYSIS":
+        L.append("\nNote (VERIFIED): evidence `e2` is a TAG_META reference whose excerpt is a pipeline label, not a CHANGELOG line; the deterministic line check does not apply to it.")
+    L.append("\n## 2. Result\n")
+    L.append(f"- Review status: **{d['review_status']}**")
+    L.append(f"- Score: **{d['total'] if d['total'] is not None else 'NOT_FULLY_REVIEWED'}** / 100, rating **{d['rating']}**")
+    L.append(f"- Publication recommendation: **{d['publication']}** (a recommendation to the human approver, not an approval)")
+    s = d["scores"]
+    L.append("\n| Technical accuracy (30) | Evidence (25) | Coverage (15) | Usefulness (15) | ja/en (10) | Readability (5) | Total |\n|---|---|---|---|---|---|---|")
+    L.append(f"| {s['technical_accuracy']} | {s['evidence_consistency']} | {s['coverage']} | {s['usefulness']} | {s['ja_en_consistency']} | {s['readability']} | {d['total']} |")
+    fc = counts(d, "fact_results"); iu = counts(d, "inference_unknown_results")
+    L.append(f"\nClaims: {d['claims_total']} (FACT {d['facts_total']}, INFERENCE {d['inference_total']}, UNKNOWN {d['unknown_total']}). FACT verdicts: " + ", ".join(f"{k} {n}" for k, n in sorted(fc.items())) + ". INFERENCE/UNKNOWN verdicts: " + ", ".join(f"{k} {n}" for k, n in sorted(iu.items())) + ".")
+    L.append(f"\nReviewer summary: {clean(d['reviewer_summary'])}")
+    if d.get("lead_calibration"):
+        extra = f" (per-version reviewer had {d['publication_reviewer']})" if d.get("publication_reviewer") else ""
+        L.append(f"\nLead reviewer calibration{extra}: {clean(d['lead_calibration'])}")
+    L.append("\n## 3. Section evaluation (WP6)\n")
+    L.append("| Section | Grade | Comment |\n|---|---|---|")
+    names = [("title", "Title"), ("summary", "Summary"), ("quick_summary", "Quick Summary"), ("technical_analysis", "Technical Analysis"),
+             ("aws_developer_impact", "AWS Developer Impact"), ("compatibility", "Compatibility"), ("security_considerations", "Security Considerations"),
+             ("recommended_actions", "Recommended Actions"), ("evidence", "Evidence")]
+    for k, n in names:
+        x = d["sections"].get(k) or {}
+        L.append(f"| {n} | {x.get('grade','-')} | {clean(x.get('comment'))} |")
+    if d.get("title_suggestion"):
+        L.append(f"\nTitle suggestion (stays within the section): en `{clean(d['title_suggestion'].get('en'))}`; ja `{clean(d['title_suggestion'].get('ja'))}`")
+    L.append("\n## 4. Language quality (WP5)\n")
+    L.append(f"- ja/en consistency: {clean(d.get('ja_en_consistency'))}")
+    L.append(f"- Japanese: {clean(d.get('ja_quality'))}")
+    L.append(f"- English: {clean(d.get('en_quality'))}")
+    if d.get("tag_only_check"):
+        t = d["tag_only_check"]
+        L.append("\n## 5. Tag-only check (WP7)\n")
+        L.append(f"- Tag exists, commit `{c}` equals the live tag (VERIFIED). GitHub Release: none found (VERIFIED). Record: source_type `github_tag`, release_status `unknown`, published_date `null` (VERIFIED).")
+        L.append(f"- Classification correct in ja: {t.get('classification_correct_ja')}; en: {t.get('classification_correct_en')}")
+        L.append(f"- Release wording problems: {clean(t.get('release_wording_problems')) or 'none'}; date problems: {clean(t.get('date_problems')) or 'none'}")
+        L.append(f"- Note: {clean(t.get('note'))}")
+    L.append("\n## 6. Findings (WP10)\n")
+    if not d["findings"]:
+        L.append("No findings.")
+    for f in d["findings"]:
+        L.append(f"### {f['id']} [{f['severity']}] {'MANDATORY' if f.get('mandatory') else 'optional'}\n")
+        L.append("| Field | Value |\n|---|---|")
+        for a, b in [("Version", v), ("Severity", f["severity"]), ("Language", f.get("language")), ("Section", f.get("section")),
+                     ("Claim ID", f.get("claim_id") or "-"), ("Category", f.get("category")), ("Current text", clean(f.get("current_text"))),
+                     ("Official evidence", plink(c, f.get("evidence_lines") or [])), ("Pinned commit", f"`{c}`"),
+                     ("Evidence lines", ", ".join(str(n) for n in f.get("evidence_lines") or []) or "-"),
+                     ("Reason", clean(f.get("reason"))), ("Recommended fix", clean(f.get("recommended_fix"))),
+                     ("Mandatory", "yes" if f.get("mandatory") else "no")]:
+            L.append(f"| {a} | {b} |")
+        L.append("")
+    L.append("## 7. FACT verification, every FACT (WP2)\n")
+    L.append("| Claim | Verdict | Evidence | Note |\n|---|---|---|---|")
+    for x in d["fact_results"]:
+        L.append(f"| `{x['claim_id']}` | {x['verdict']} | {plink(c, x.get('lines') or [])} | {clean(x.get('note'))} |")
+    L.append("\n## 8. INFERENCE and UNKNOWN verification (WP3)\n")
+    L.append("| Claim | Kind | Verdict | Note |\n|---|---|---|---|")
+    for x in d["inference_unknown_results"]:
+        L.append(f"| `{x['claim_id']}` | {x.get('kind')} | {x['verdict']} | {clean(x.get('note'))} |")
+    L.append("\n## 9. Quick Summary items\n")
+    L.append("| Item | Verdict | Note |\n|---|---|---|")
+    for x in d.get("qs_results") or []:
+        L.append(f"| {x.get('qs')} | {x.get('verdict')} | {clean(x.get('note'))} |")
+    L.append("\n## 10. Coverage of important changes (WP4)\n")
+    cov = d.get("coverage") or {}
+    L.append(f"{clean(cov.get('note'))}\n")
+    mm = cov.get("missing_or_misrepresented") or []
+    if mm:
+        L.append("| Lines | Item | Importance |\n|---|---|---|")
+        for x in mm:
+            L.append(f"| {plink(c, x.get('lines') or [])} | {clean(x.get('item'))} | {x.get('importance')} |")
+    else:
+        L.append("No important item missing.")
+    L.append(f"\n## 11. Limitations\n\n{clean(d.get('limitations'))}\n")
+    L.append("Evidence base: only the CHANGELOG section at the pinned commit (approved source `aidlc-git-files`) and release/tag metadata (`aidlc-release-meta`, `aidlc-tags`). No Release Notes body, README or other file was used. No runtime behavior was executed (NOT_EXECUTED).")
+    return "\n".join(L) + "\n"
+
+def render_meta(v, d):
+    r = I[v]; ch = d["checks"]; c = r["record_commit"]
+    L = [f"# {v}: independent review of the Metadata-only fact sheet\n",
+         "Reviewer role: independent reviewer. This review does not approve publication and sets no HUMAN_APPROVED marker. Not analyzed by design; that is not a deduction.\n",
+         "[Back to README](../README.md) | [Scorecard](../scorecard.md)\n", "## 1. Target identity and checks (WP8)\n",
+         "| Field | Record | Reviewer check | Label |\n|---|---|---|---|"]
+    rec = json.load(open(r["record_path"]))
+    L += [f"| Version | {v} | matches tag name | VERIFIED |",
+          f"| Record file | `{r['record_path']}` | file sha256 equals the review package | VERIFIED |",
+          f"| Record Hash | `{r['record_hash_actual']}` | equals index | VERIFIED |",
+          f"| Review Digest | `{r['review_digest_actual']}` | recomputed, equals index | VERIFIED |",
+          f"| Tag / commit | `{rec['commit_sha']}` | equals live GET /tags commit: {ch['commit_matches_live_tag']} | VERIFIED |",
+          f"| GitHub Release | github_release_exists {rec['github_release_exists']}, {rec['release_classification']} | live: exists, prerelease {ch['prerelease_live']}, draft {ch['draft_live']} | VERIFIED |",
+          f"| Published at | {rec['published_date']['value']} ({rec['published_date']['state']}) | equals live published_at: {ch['published_at_matches_live']} | VERIFIED |",
+          f"| Official source URL | {rec['official_source']['url']} | equals live html_url: {ch['official_url_matches_live_html_url']} | VERIFIED |",
+          f"| Analysis state | {rec['analysis_state']} | no claims, no article (as designed) | VERIFIED |",
+          f"| Reason not analyzable | {rec['reason_not_analyzable']['code']}: {rec['reason_not_analyzable']['detail']} | {ch['reason_verified']} (GET contents/CHANGELOG.md?ref={c[:12]}: {ch['reviewer_changelog_read_at_pin']}{', blob ' + ch['reviewer_changelog_blob_at_pin'][:12] if ch['reviewer_changelog_blob_at_pin'] else ''}) | VERIFIED |",
+          f"| Section in a later CHANGELOG | not stated | present at {ch['section_exists_in_later_pinned_changelog']['tag']} commit, [L{ch['section_exists_in_later_pinned_changelog']['line']}]({ch['section_exists_in_later_pinned_changelog']['url']}) {clean(ch['section_exists_in_later_pinned_changelog']['note'])} | VERIFIED |",
+          f"| HUMAN_APPROVED | absent | absent | VERIFIED |"]
+    s = d["scores"]
+    L += ["\n## 2. Result\n", f"- Review status: **{d['review_status']}**", f"- Score: **{d['total']}** / 100, rating **{d['rating']}**",
+          f"- Publication recommendation: **{d['publication']}**\n",
+          "| Version/Tag/Commit (30) | Release class/date (25) | Official source (25) | Reason accuracy (15) | Display clarity (5) | Total |\n|---|---|---|---|---|---|",
+          f"| {s['version_tag_commit']} | {s['release_class_date']} | {s['official_source']} | {s['reason_accuracy']} | {s['display_clarity']} | {d['total']} |",
+          f"\nReviewer summary: {clean(d['reviewer_summary'])}\n", "## 3. Findings\n"]
+    for f in d["findings"]:
+        L.append(f"### {f['id']} [{f['severity']}] {'MANDATORY' if f.get('mandatory') else 'optional'}\n")
+        L.append("| Field | Value |\n|---|---|")
+        for a, b in [("Version", v), ("Severity", f["severity"]), ("Section", f["section"]), ("Current text", clean(f["current_text"])),
+                     ("Official evidence", f.get("evidence_url")), ("Pinned commit", f"`{c}`"), ("Reason", clean(f["reason"])),
+                     ("Recommended fix", clean(f["recommended_fix"])), ("Mandatory", "yes" if f["mandatory"] else "no")]:
+            L.append(f"| {a} | {b} |")
+        L.append("")
+    L.append(f"## 4. Limitations\n\n{clean(d['limitations'])}\n")
+    return "\n".join(L) + "\n"
+
+# write version files
+for v, d in results.items():
+    txt = render_meta(v, d) if d.get("record_kind") == "METADATA_ONLY" else render_analyzed(v, d)
+    open(f"{OUT}/versions/{v}.md", "w", encoding="utf-8").write(txt)
+
+# compliance scan: no 200+ char run of CHANGELOG text, no credentials, no em dash
+viol = []
+for v, d in results.items():
+    txt = open(f"{OUT}/versions/{v}.md", encoding="utf-8").read()
+    if "\u2014" in txt:
+        viol.append((v, "em dash"))
+    if re.search(r"gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN", txt):
+        viol.append((v, "credential pattern"))
+    if d.get("record_kind") == "METADATA_ONLY":
+        continue
+    lines = open(f"{W}/changelog/{v}.md", encoding="utf-8").read().split("\n")
+    sr = I[v]["manifest_section_range"]
+    for ln in lines[sr["first_line"] - 1: sr["last_line"]]:
+        ln = ln.strip()
+        for i in range(0, max(0, len(ln) - 200) + 1, 20):
+            if len(ln) >= 201 and ln[i:i + 201] in txt:
+                viol.append((v, "CHANGELOG run > 200 chars")); break
+print("compliance violations:", viol)
+
+# review-state.json
+state = {"schema_version": "adp-independent-content-review-state/v1",
+         "repository": "nobu-13/agentic-dev-pulse", "branch": "feat/phase1-autonomous-mvp", "pr": 16,
+         "review_start_head": "c1defb1d0616046fb1a1ec6f6b66b1e44fd4efb1", "main": "25e9e171dc111db499603301dde4073ccf5a2826",
+         "updated_at": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+         "total_candidates": 34, "completed": len([v for v in results if results[v]["review_status"] == "COMPLETE"]),
+         "batches": {b: {"versions": vs, "status": "COMPLETE" if all(v in results and results[v]["review_status"] == "COMPLETE" for v in vs) else "PENDING"} for b, vs in BATCHES.items()},
+         "candidates": [{"version": v, "route": I[v]["route"], "batch": batch_of(v), "record_path": I[v]["record_path"],
+                         "record_hash": I[v]["record_hash_actual"], "review_digest": I[v]["review_digest_actual"],
+                         "status": results[v]["review_status"] if v in results else "PENDING",
+                         "total": results[v]["total"] if v in results else None,
+                         "artifact": f"versions/{v}.md" if v in results else None} for v in ORDER],
+         "resume": "Pending candidates: run the per-version review with review-methodology.md (section 'How to resume'), then re-render."}
+json.dump(state, open(f"{OUT}/review-state.json", "w"), indent=1, ensure_ascii=False)
+print("rendered", len(results), "completed", state["completed"])
+for b, x in state["batches"].items():
+    print(b, x["status"], x["versions"])

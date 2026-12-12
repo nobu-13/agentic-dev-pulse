@@ -1,0 +1,1398 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "aidlc-release-v2.11.3",
+ "input_sha256": "566ad0d85b81848d78b60cb9e0a08b3c23d7073c72488e83a202e9251e62c1f4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-0f5fcdb9980f-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "summary": {
+  "ja": "AI-DLC 2.11.3 は、Bun 1.4.4 でのビルドによる CVE-2026-111497 の修正、ユーザーの言葉の記録、ゲートとプラン承認、チーム Unit、並列ビルド、各ハーネスの修正をまとめたリリースである。スクリプトに対する互換性の破壊は、Windows の以前リリースのインストーラー、無人実行のシステムパッケージ、古い opencode 1 の3点に限られる。",
+  "en": "AI-DLC 2.11.3 rolls up the Bun 1.4.4 build that fixes CVE-2026-111497, faithful recording of the user's words, gate and plan approval fixes, team Units, side-by-side builds and per-harness corrections. The breaking changes for scripts are limited to three: earlier-release installers on Windows, system package installs in unattended runs, and an older opencode 1."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Bun 1.4.4 でのビルドにより CVE-2026-111497 が修正された。2.11.2 以前のネイティブ版は `aidlc update` で更新し、固定プロジェクトは `aidlc config --pin 2.11.3` で移す。暗号化されない HTTP のメトリクスコレクターは HTTPS に移す。",
+    "en": "Building with Bun 1.4.4 fixes CVE-2026-111497. Update a native aidlc 2.11.2 or earlier with `aidlc update`, move pinned projects with `aidlc config --pin 2.11.3`, and move an unencrypted-HTTP metrics collector to HTTPS."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-3",
+    "how-to-use-1",
+    "how-to-use-2",
+    "how-to-use-3"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スクリプトに対する互換性の破壊は3つのグループだけに影響する: Windows で以前のリリースの `install.ps1` か `aidlc uninstall` を使うスクリプト(終了コード 4)、無人実行でシステムパッケージを自らインストールするエージェント、1.18.29 より古い opencode 1 に対する `aidlc config runtime --check`。",
+    "en": "The breaking changes for scripts affect three groups only: Windows scripts using an earlier release's `install.ps1` or `aidlc uninstall` (exit 4), unattended runs whose agent installs system packages itself, and `aidlc config runtime --check` against an opencode 1 older than 1.18.29."
+   },
+   "claim_ids": [
+    "applicability-1",
+    "compatibility-1",
+    "compatibility-2",
+    "compatibility-3"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "opencode 1 は 1.18.29 以上が必要になり、OpenCode 2 でも動く。Kiro CLI の起動案内はエンジン指定付き(`--v3` または `--v2`)になった。",
+    "en": "opencode 1 now needs 1.18.29 or newer, and OpenCode 2 is supported. Kiro CLI start-up lines now name the engine (`--v3` or `--v2`)."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6",
+    "how-to-use-6",
+    "how-to-use-9"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ゲートとプラン承認の修正が中心である: Request Changes 後の再レビュー、承認済みプランの不要な再承認の解消、保留中の作業が他の依頼を止めない、選択肢から実行されない項目の削除。",
+    "en": "Gate and plan approval fixes dominate: re-review after Request Changes, no needless re-approval of an approved plan, parked work no longer holding other requests, and removal of gate choices that did nothing."
+   },
+   "claim_ids": [
+    "specific-changes-10",
+    "specific-changes-11",
+    "specific-changes-12",
+    "specific-changes-13"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "チーム Unit は Claude Code と GitHub Copilot CLI でエージェントにより最初から最後まで動く。既知の未解決事項が3つ残る。",
+    "en": "Team Units now work end to end with an agent on Claude Code and GitHub Copilot CLI. Three known gaps remain open."
+   },
+   "claim_ids": [
+    "specific-changes-20",
+    "specific-changes-21",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ユーザーの言葉(引用符、`$`、バッククォート、アポストロフィ)が入力どおり記録される。exFAT ドライブ、Windows の引数渡し、モデルの現状維持、PDF の切り捨て表示も修正された。",
+    "en": "The user's words (quote marks, `$`, backticks, apostrophes) are now recorded as typed. exFAT drives, Windows argument passing, keeping models as they are, and PDF truncation reporting are also fixed or added."
+   },
+   "claim_ids": [
+    "specific-changes-23",
+    "specific-changes-28",
+    "specific-changes-2",
+    "specific-changes-29",
+    "specific-changes-32"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "AWS 上の CI で無人実行しているジョブは、エージェントによる自前のインストールが実行されなくなる可能性があるため、事前ステップへの移動を検討する。AWS への直接の変更は CHANGELOG にない。",
+    "en": "Jobs running unattended in CI on AWS may stop running the agent's own installs, so moving them to a pre-step should be considered. The CHANGELOG describes no direct AWS change."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "aws-developer-impact-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "upgrading Bun separately does not replace it"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "is held in unattended runs (`AIDLC_UNATTENDED=1`) too"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "is outside the native install destination` check (exit 4)"
+  },
+  {
+   "ref_id": "e58",
+   "quote": "`aidlc config runtime --check` for opencode now fails with an opencode 1 older than 1.18.29"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 16,
+   "last_line": 16,
+   "range_sha256": "c65d05cf9b73520e44473566ddae0e66845f0b5efac0784c7d196f9bd5357f2f"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 77,
+   "last_line": 77,
+   "range_sha256": "b9f690e18f03be9187e9facbf32f33ee3205cdfda057a6400af1362c0874ae89"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 48,
+   "last_line": 48,
+   "range_sha256": "6caaccc3069cd930a7939aa2edb4304a8b2e8f318463ed2925c9be5cfbf640ce"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 82,
+   "last_line": 82,
+   "range_sha256": "f560069c7869ed784e218dbb80676fbe0712ddb4ff60c6ae81a58911bbd3841d"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 12,
+   "range_sha256": "89eb0513ff2547f22eb10fd1554529195bbe2614f85186260d98d584d17fc7aa"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 76,
+   "last_line": 76,
+   "range_sha256": "21115328bfaf407075affe9b535d1862f003bfd974c77896edc6ebfe0b4acc7f"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 75,
+   "last_line": 75,
+   "range_sha256": "e003fd874960b6826cfdbff41f41f2a11c18b1a9ec741c6eeb94cf7fd06fd463"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 73,
+   "last_line": 73,
+   "range_sha256": "fb6163c4145cce8e0b094d7e776b17412268a750e79b36b33164fdc831dee203"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 74,
+   "last_line": 74,
+   "range_sha256": "a0a08a59418dc56b1ccb940284afb74b37f2e06160cfc5f9583f056266b294f8"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 28,
+   "last_line": 28,
+   "range_sha256": "313fd148ccb64f709fdff8816789cc00a3680b2724782faaf84ce449cb12d08f"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 29,
+   "range_sha256": "efa7223e6eea8c4b0c1f541fd4b9adba6bd52d87c8d52c47c10dea76afe76af2"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 30,
+   "last_line": 30,
+   "range_sha256": "766e6dfec6d4ed58ddd79ea2f06956fd66a994181efc9b8cb46d5708cb2ee229"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 31,
+   "last_line": 32,
+   "range_sha256": "895c4a5e76a88638e93c69e85a303c322bfd011439b06a8514aa5e3411fadf5e"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 36,
+   "last_line": 36,
+   "range_sha256": "d3268f5c39c2b85c7c2ce94c6d9a7fb459ebf8ebc9ba5220e5fcfa3afbbbd5a1"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 37,
+   "last_line": 37,
+   "range_sha256": "2c6b9aba6f40980742319b5564ac2c21901eb628400d0324673b8f5b2a8e77b9"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 38,
+   "last_line": 38,
+   "range_sha256": "773e8e21b43451a47d7b39b3d37c43b5631142e836e555621afc118a603f1210"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 39,
+   "last_line": 39,
+   "range_sha256": "da635ae6342c8b9c45e3f55cc5b3dffbfd5f4775d049f9675e0b14eae10bdfb3"
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 43,
+   "last_line": 43,
+   "range_sha256": "761c5bad812bd105db35198b43e3db59849187d896d279501189ae843c4213ca"
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 44,
+   "last_line": 44,
+   "range_sha256": "8e913510552dab13da448d8af2c438bc628ff7e05e8691d55f0b6920fcfc62a9"
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 45,
+   "last_line": 45,
+   "range_sha256": "e493770b2b0d28b055369f7ffefca298f05925deadd73927032aff62caedfd58"
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 46,
+   "last_line": 46,
+   "range_sha256": "7d7c5f1e74843c553bfc98a33e50490bf16828c43c72d0a8d480c58307809534"
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 49,
+   "last_line": 49,
+   "range_sha256": "a9a66c6608bf861b2bed26186d9b79b8999f04eff863944161cc2244bad8bbd5"
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 20,
+   "last_line": 20,
+   "range_sha256": "bbc085f9215d3a3bfa16c078b8c6d85a8c50a1b2d929863f0e8bb7801cb110d1"
+  },
+  {
+   "ref_id": "r24",
+   "source": "changelog",
+   "first_line": 21,
+   "last_line": 21,
+   "range_sha256": "fb8ae59f7a561532135ebf354af496cbeff7be4c88fe76f51b8ed8dd19f711a1"
+  },
+  {
+   "ref_id": "r25",
+   "source": "changelog",
+   "first_line": 22,
+   "last_line": 22,
+   "range_sha256": "b40f883b304a1cb5b3aca1825a1ecce7d77df452fd42e26ae34c699d5fe3f8fa"
+  },
+  {
+   "ref_id": "r26",
+   "source": "changelog",
+   "first_line": 23,
+   "last_line": 23,
+   "range_sha256": "b4091881e0fda6269384b547cbe6c42c570fb72cc517f72648d62661a823d4a5"
+  },
+  {
+   "ref_id": "r27",
+   "source": "changelog",
+   "first_line": 24,
+   "last_line": 24,
+   "range_sha256": "b940db2d33d5100907a2e56e87b9ff5659bb4eb550a6f851aa62095426bd2f63"
+  },
+  {
+   "ref_id": "r28",
+   "source": "changelog",
+   "first_line": 58,
+   "last_line": 58,
+   "range_sha256": "e57025d1178b8e48f059bb08c4f62bbfdd1776a307ec919567b0e0c2c6efe227"
+  },
+  {
+   "ref_id": "r29",
+   "source": "changelog",
+   "first_line": 60,
+   "last_line": 60,
+   "range_sha256": "464d0b8b48f7fd912e36789d164c5abdf18244812c94187b3657a91d731eaf96"
+  },
+  {
+   "ref_id": "r30",
+   "source": "changelog",
+   "first_line": 61,
+   "last_line": 61,
+   "range_sha256": "5f8e9463b8e23e04a7f6b1d395fb1c5ae3f3c28ac0bd4239961d54caeb95b759"
+  },
+  {
+   "ref_id": "r31",
+   "source": "changelog",
+   "first_line": 62,
+   "last_line": 62,
+   "range_sha256": "7c283aaef768b015d743ad86ed5da660949260d321f155d021fbb83cf6ecba91"
+  },
+  {
+   "ref_id": "r32",
+   "source": "changelog",
+   "first_line": 63,
+   "last_line": 63,
+   "range_sha256": "9f445508c97659c444080e12c7485f3d73726aa9713f6cf064e27e12ba9ee426"
+  },
+  {
+   "ref_id": "r33",
+   "source": "changelog",
+   "first_line": 67,
+   "last_line": 67,
+   "range_sha256": "205e21cb3c9c325fc61de89302df46b61147ef8bb4455ec421f8db29d1de3adb"
+  },
+  {
+   "ref_id": "r34",
+   "source": "changelog",
+   "first_line": 68,
+   "last_line": 68,
+   "range_sha256": "99bb9da810c079cdba96236443bf76953d213155fff62f9aa174fa7c1d766253"
+  },
+  {
+   "ref_id": "r35",
+   "source": "changelog",
+   "first_line": 69,
+   "last_line": 69,
+   "range_sha256": "f311206dc26132a239e4aaff2c1601fbd7e4d0e1d83aa37da90765a571deb73c"
+  },
+  {
+   "ref_id": "r36",
+   "source": "changelog",
+   "first_line": 53,
+   "last_line": 53,
+   "range_sha256": "51745ad851f531e32bd5022c5e95d38f0b5ac5ebebb5910354030836d36de299"
+  },
+  {
+   "ref_id": "r37",
+   "source": "changelog",
+   "first_line": 6,
+   "last_line": 6,
+   "range_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b"
+  },
+  {
+   "ref_id": "r38",
+   "source": "changelog",
+   "first_line": 10,
+   "last_line": 10,
+   "range_sha256": "008978509ac0856e14196d40ff45d3158022c5b47f8bedccb2d179fc99ed9f45"
+  },
+  {
+   "ref_id": "r39",
+   "source": "changelog",
+   "first_line": 81,
+   "last_line": 81,
+   "range_sha256": "8da52f0cc157a6c41e719a05982aa2dafdf4afd06f024687f54391fe6f0296ea"
+  },
+  {
+   "ref_id": "r40",
+   "source": "changelog",
+   "first_line": 83,
+   "last_line": 83,
+   "range_sha256": "a958773572fe11fbf2c43e303dba7a2429e3bb335547c518bbb34f0963c4cb7a"
+  },
+  {
+   "ref_id": "r41",
+   "source": "changelog",
+   "first_line": 47,
+   "last_line": 47,
+   "range_sha256": "574921f77c1feda31de5752cf14d29a561ea304656e911405753cb7df96df8b1"
+  },
+  {
+   "ref_id": "r42",
+   "source": "changelog",
+   "first_line": 8,
+   "last_line": 8,
+   "range_sha256": "bad5178e8408f946e024a2b68313374aaa51114bc929a1c6a94687eef0843419"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ネイティブ版 aidlc は Bun 1.4.4 でビルドされ、Bun 同梱の Brotli デコーダーの境界外書き込み脆弱性 CVE-2026-111497 が修正された。2.11.2 以前のネイティブ版 aidlc は影響を受けるデコーダーを内蔵しており、Bun を別途更新しても置き換わらない。",
+     "en": "The native aidlc is now built with Bun 1.4.4, which fixes CVE-2026-111497, an out-of-bounds write in the Brotli decoder bundled with Bun. A native aidlc 2.11.2 or earlier has the affected decoder built in, and upgrading Bun separately does not replace it."
+    },
+    "evidence_refs": [
+     "r1",
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows のネイティブ版では、インストールが bin フォルダーに aidlc.exe を追加する。PowerShell、CMD、Git Bash は aidlc.cmd より先にこれを実行するため、`aidlc use 'R&D'` や `^`、`|`、`>`、`%NAME%` を含む引数が cmd.exe に解釈されず、入力どおり aidlc に渡る。以前のリリースから更新した後は、最初のコマンドが aidlc.exe を書き込む。",
+     "en": "On Windows native installs the installer now adds aidlc.exe to the bin folder. PowerShell, CMD and Git Bash run it before aidlc.cmd, so arguments such as `aidlc use 'R&D'`, `^`, `|`, `>` and `%NAME%` reach aidlc as typed instead of being read by cmd.exe first. After an update from an earlier release, the first command writes the file."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントが誰も依頼していないシステムパッケージ(例: Build and Test での `sudo apt-get install -y python3-pytest`)をインストールしようとすると、どの段階でもどの Guard Policy でも、コマンドと目的を示して待つ。ユーザーの了承で一度だけ実行され、本人の言葉と共に記録される。ユーザーが単独のメッセージで依頼したインストールと、承認済みプランが明示するインストールは従来どおり実行される。",
+     "en": "When the agent wants to install a system package nobody asked for (for example `sudo apt-get install -y python3-pytest` at Build and Test), at any stage and under every Guard Policy, it now states the command and its purpose and waits. The user's go-ahead runs it once and is recorded with the user's words. An install requested in its own message, or named by an approved plan, runs as before."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "どの承認済みプランにも書かれていないシステムパッケージのインストールは、無人実行(`AIDLC_UNATTENDED=1`)でも保留され、実行されずにコマンドが示される。",
+     "en": "A system package install that no approved plan names is now also held in unattended runs (`AIDLC_UNATTENDED=1`): the command is named instead of run."
+    },
+    "evidence_refs": [
+     "r4",
+     "e57"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "opencode 1 では 1.18.29 以上が必要になった(以前のリリースは 1.17 を要求)。OpenCode 2 でも動作し、ゲートがユーザーの返信を受け付ける。OpenCode 2 にはやること駆動の進捗同期用ツールがないため、`/aidlc --status` がその代わりを務める。`aidlc doctor` は古い opencode 1 を警告する。",
+     "en": "AI-DLC now asks for opencode 1.18.29 or newer on opencode 1 (earlier releases asked for 1.17) and also runs on OpenCode 2, where gates take the user's replies. OpenCode 2 has no tool for the to-do driven progress sync, so `/aidlc --status` stands in for it. `aidlc doctor` warns about an older opencode 1."
+    },
+    "evidence_refs": [
+     "r5",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI 2.33.0 以降はエンジンをコマンドラインまたはユーザー自身の Kiro 設定からのみ取得する。そのため AI-DLC が表示する Kiro CLI の起動・再起動の案内は、エンジン指定付きになった: `--harness kiro-ide` で設定したプロジェクトでは `kiro-cli --v3`、`--harness kiro` で設定したプロジェクトでは `kiro-cli --v2`(Kiro CLI 2.21.4 以降)。`--harness kiro` のプロジェクトでは、並列ビルドの worker が Unit のチェックアウト `.aidlc/worktrees/<unit>/` に書くファイルごとの承認も不要になった。",
+     "en": "Kiro CLI 2.33.0 and later take the engine only from the command line or the user's own Kiro settings, so the lines AI-DLC prints to start or restart Kiro CLI now name the engine: `kiro-cli --v3` in a project set up with `--harness kiro-ide`, and `kiro-cli --v2` in a project set up with `--harness kiro` (Kiro CLI 2.21.4 or later). In a project set up with `--harness kiro`, a side-by-side build no longer asks for approval of each file a worker writes in its Unit's checkout under `.aidlc/worktrees/<unit>/`."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro IDE: Kiro の Default エージェントのチャットで `/aidlc` を依頼すると、Kiro が各 AI-DLC コマンドの承認を求める理由と、チャット欄下のエージェントメニューで aidlc を選べばそのカードが出なくなることが、そのチャットで一度案内される。承認済みで判定なしに残った Unit のレビュアーコピーは、次のチャット開始時または次のレビュー依頼時に削除される。doctor の無視ソース行は `Kiro ignore sources:` になり、Kiro CLI v3 では `.kiroignore` が設定なしで適用され `.gitignore` は適用されないと示す。",
+     "en": "Kiro IDE: an `/aidlc` request in a chat on Kiro's Default agent now explains once why Kiro asks for approval of each AI-DLC command, and that picking aidlc in the agent menu stops those cards. A Unit's reviewer copy left behind when the Unit was approved without its verdict is deleted when the next chat in that work starts or the next review is requested. doctor's ignore-source rows are now `Kiro ignore sources:` and state that Kiro CLI v3 applies `.kiroignore` with no setting and never `.gitignore`."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude Code: `claude --agent <name>`、バックグラウンドセッション、または Claude agents 有効のセッションでも、最初の `/aidlc` ステップが実行され計画が提案される(従来は `Delegated agent \"<name>\" cannot run ...` で拒否)。デスクトップアプリで git worktree 上のセッションは、ネイティブ版フックがセッション・発言・監査を main チェックアウトでなくその worktree に記録する。`.claude/worktrees` 内の worktree にシンボリックリンク(追跡済みの `AGENTS.md -> CLAUDE.md` など)があっても `aidlc config` が設定を完了する。ウェルカムメッセージの Scopes 表は各プランが実行するステージを示す。",
+     "en": "Claude Code: a session started with `claude --agent <name>`, a background session, or one with Claude agents on now runs its first `/aidlc` step and proposes a plan, instead of being refused with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app session working in a git worktree, the native install's hooks record the session, the user's words and the audit in that worktree rather than in the main checkout. `aidlc config` now sets up a project whose `.claude/worktrees` holds a worktree with a symlink in it (such as a tracked `AGENTS.md -> CLAUDE.md`). The welcome message's Scopes table lists the stages each plan runs."
+    },
+    "evidence_refs": [
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitHub Copilot: Windows の Copilot CLI では、AI-DLC がステップを渡す時点で各ステージと Unit の記録フォルダー、Reverse Engineering の引き継ぎ・コードナレッジフォルダーを作るため、各ステージの文書が初回の書き込みで成功する。アダプターは Copilot デスクトップアプリが送るとされる形式(プレーンテキストまたは `toolArgs` の `apply_patch`、`powershell`/`pwsh` のシェル呼び出し、`paths` 付き `grep`)も読めるが、このアプリはまだサポート対象外。",
+     "en": "GitHub Copilot: on Copilot CLI on Windows each stage's document is now written on the first try, because AI-DLC creates the stage and Unit record folders and the Reverse Engineering handoff and code knowledge base folders when it hands out the step. The adapter also reads the shapes the Copilot desktop app was reported to send (an `apply_patch` as plain text or in `toolArgs`, shell calls named `powershell` or `pwsh`, `grep` with `paths`). The app is not yet a supported surface."
+    },
+    "evidence_refs": [
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Request Changes の後、レビュー対象ステージのゲートでエージェントに正確なレビュー依頼が渡されるため、再レビューが最初に拒否される(`Cannot start review iteration 2 ... Retry with --iteration 1`)ことがなくなった。Guard Policy が relaxed または off のとき、Code Generation ゲートで Request Changes を2回続けると、1回目と同様に2回目も新しい言葉がプランの修正に渡され、同じプランを作り直すことがない。修正後プランのビルドは自身のチェックを保持する。",
+     "en": "After Request Changes, at a reviewed stage's gate the agent now gets the exact review request for its revision, so the re-review is no longer refused first (`Cannot start review iteration 2 ... Retry with --iteration 1`). Under Guard Policy relaxed or off, a second consecutive Request Changes at the Code Generation gate now hands the agent the user's new words to revise the plan, as the first does, instead of rebuilding the same plan. The revised plan's build keeps its own ticks."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認済みのコードプランは、実際に変更されたときだけ再度確認される。ビルド中にステップのボックスがラベルの後、見出し、表のセルにある場合(`Step 1. [x]`)にチェックを付けても、strict で再承認を求められず、relaxed/off で「Your approved plan changed after the build started」と表示されることもない。strict では、Code Generation の learnings ステップで残したテスト方針が次のプランから適用され、完了済みのビルドがプラン承認からやり直しになることがない。",
+     "en": "The approved code plan is now asked about again only when it really changed. Ticking its steps during the build, when a step's box sits after a label, in a heading or in a table cell (`Step 1. [x]`), no longer asks for re-approval under strict, nor shows \"Your approved plan changed after the build started\" under relaxed or off. Under strict, a testing practice kept at Code Generation's learnings step applies from the next plan, so a finished build no longer goes back to plan approval."
+    },
+    "evidence_refs": [
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Code Generation で作業が保留されている間(「今日はここまで」など)、プロジェクト内のその他の依頼(スクリプト、コミット、プランに載らないファイルの編集、ビルド済み Unit の修正)は、すべての Guard Policy で `Code Generation cannot start: ...` により拒否されずに実行される。Claude Code、Codex CLI、opencode、`--harness kiro` の Kiro CLI で同じフォルダーに開いた別チャットは、そこで最初の AI-DLC ステップを実行した時点からのみ作業のチェックの対象になる。プランチェックが読めないシェルコマンド(`python3 -c`、ループ)は未読として拒否され、通常の読み取りの通し方が示される。",
+     "en": "While work is parked at Code Generation (\"let's stop here for today\"), other requests in the project (a script, a commit, an edit to a file the plan does not name, a fix to an already built Unit) now run under every Guard Policy instead of each being refused with `Code Generation cannot start: ...`. On Claude Code, Codex CLI, opencode and Kiro CLI with `--harness kiro`, a second chat in the same folder is held by the work's checks only from its first AI-DLC step there. A shell command the plan check cannot read (`python3 -c`, a loop) is refused as unread, with guidance on how a plain read gets through."
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approval & Handoff ゲートと Feedback & Optimization ゲートから、実行されない選択肢「Reject Initiative (end workflow)」と「Start New Ideation Cycle」が削除された(終了や新規作業は自分の言葉で伝える)。Accept as-is の文言は、アーカイブされないため「Approve it as it is and move on」になった。実行結果を返さなかったゲートチェック(スクリプトなし、タイムアウト、途中停止)は、ゲートで一度通知され「could not run」と記録される。",
+     "en": "The Approval & Handoff and Feedback & Optimization gates no longer offer \"Reject Initiative (end workflow)\" or \"Start New Ideation Cycle\", which nothing carried out (the user says in their own words to end or start new work). Accept as-is now reads \"Approve it as it is and move on\", since nothing is archived. A gate check that gave no result (missing script, timeout, or stopped early) is now said once at the gate and recorded as could not run."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "完了済み作業に追加ステージを依頼すると(poc の後に「operation phase を追加したい」など)、最後のステージの後に、それらを実行するプラン、各プランが追加する内容、推奨を示す。選択するとそのプランに切り替わり、承認済みの内容を保ったまま最初の新ステージを開始する。プラン切り替えと同じ依頼で、再開されるステージをスキップする指定(完了済み poc での `/aidlc --scope feature --skip ci-pipeline`)も、スキップが1行で通知され、単独実行の方法が示される。",
+     "en": "Asking for more stages on finished work (\"I want to add the operation phase\" after a poc) now has the agent name, after its last stage, the plans that run them, what each adds and its recommendation. On the user's pick the work switches to that plan and starts its first new stage, keeping everything approved. A stage skipped in the same request as a plan switch that reopens it (`/aidlc --scope feature --skip ci-pipeline` on a finished poc) is skipped, with one line naming the skip and how to run it on its own."
+    },
+    "evidence_refs": [
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/aidlc compose` で承認した調整済みプランは、Codex の `codex exec` のターン間などでエージェントがプランを作り直した場合でも、提示されたプランが深さと設定付きで作成される。見たプランが失われた場合は、その旨を伝えて新しいプランの承認を求める。",
+     "en": "Approving a tailored plan from `/aidlc compose` now creates the plan that was shown, with its depth and settings, even if the agent worked the plan out again after the reply (as on Codex between `codex exec` turns). If the plan the user saw is lost, the agent says so and shows the new one for approval."
+    },
+    "evidence_refs": [
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステージのルールが複数パートに分かれ、パートのコードがダッシュで始まる場合、エージェントの `continue -- <code>` は GitHub Copilot でも次のパートを返す(従来はパート1に戻り、質問や承認が遅れるか出なかった。Kiro CLI ではパート1が数百回取得された)。",
+     "en": "When a stage's rules come in parts and a part's code starts with a dash, the agent's `continue -- <code>` now brings the next part, on GitHub Copilot too, instead of sending the load back to part 1 (which delayed or lost the stage's question or approval; on Kiro CLI part 1 was fetched hundreds of times)."
+    },
+    "evidence_refs": [
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プラン再構成で開始済みの最後のステージをスキップする場合は、その場でスキップする `/aidlc --skip <stage>` が案内される。「Continue automatically」では、拒否されたプランまたはスコープ変更について、その場にいるユーザーへ「承認する人がいない」とは言わなくなった(無人実行では従来どおり言う)。作業の状態ファイルの Stages to Execute 行は `2.3 (requirements-analysis)` のように各ステージ名を示す(既存の作業は、スコープ変更または再構成まで従来の行のまま)。",
+     "en": "Skipping the last stage once it has started, through a plan reshape, now names `/aidlc --skip <stage>` to skip it where it stands. Under \"Continue automatically\" a refused plan or scope change no longer tells a present user that nobody is here to approve it (an unattended run still says so). The Stages to Execute row of the work's state file now names each stage (`2.3 (requirements-analysis)`); work already open keeps its old row until a scope change or recompose rewrites it."
+    },
+    "evidence_refs": [
+     "r17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "並列(side-by-side)ビルド: Guard Policy strict でも、Unit のビルド中にメインのチェックアウトで依頼した変更(「README の誤字も直して」)は、Code Generation の終了を待たずに反映され、本人の言葉と共に記録され、Unit の統合時に保持される。ビルド中の Unit のプランが名指しするファイルは従来どおりその Unit のチェックポイントを通る。Git が無視し追跡しないファイル(テスト実行のログ、開発サーバーのログ、`.env`)は、プランの再承認要求、統合や完了の停止、ユーザーの変更扱いの原因にならなくなった。",
+     "en": "Side-by-side builds: under Guard Policy strict, a change requested in the main checkout while Units are built (\"also fix the typo in the README\") now goes in without waiting for Code Generation to end, is recorded with the user's words and kept when the Units land. A file named by a building Unit's plan still goes through that Unit's checkpoint. A file Git ignores and does not track (a test run's log, a dev server's log, a `.env`) no longer triggers plan re-approval, stops a landing or the stage's completion, or is reported as the user's change."
+    },
+    "evidence_refs": [
+     "r18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ウォーキングスケルトン有効で他の Unit を並列ビルドする場合、最初の統合が承認済みスケルトン(または削除したファイル)をユーザーの変更と読み取らなくなり、スケルトンとバッチのチェックポイント後の Code Generation 承認は Build and Test に進む(すでに止まった作業は次の承認で通る)。`.gitmodules` に登録のない入れ子リポジトリが Unit のソースを持つ場合、Unit フォルダー作成前に、Git submodule として登録するか Unit を直列でビルドする手順が示される。",
+     "en": "With the walking skeleton on and other Units built side by side, the first landing no longer reads the approved skeleton (or a file it deleted) as the user's change, and approving Code Generation after the skeleton's and the batch's checkpoints now goes on to Build and Test (work already stuck goes through at its next approval). A nested repository holding a Unit's source with no `.gitmodules` entry is now named before any Unit folder is made, with the step to register it as a Git submodule or build the Unit serially."
+    },
+    "evidence_refs": [
+     "r19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チームの Unit が、Claude Code と GitHub Copilot CLI でエージェントにより最初から最後まで動く。チームメイトの新しい clone またはリード自身のチェックアウトで claim した Unit は、どちらの承認リズムでも、各ステージ、`/aidlc unit publish`、`/aidlc unit pin`、1回のマージの質問、統合を経て、claim したチェックアウトが通常の `git pull` で main を取り込み、記録を保ち、次の claim に使える。pin は実際の clone が持つ状態を理由ごとに拒否せず受け付け、publish と land は AI-DLC 自身の `.gitignore`、`AGENTS.md`、`opencode.json` 部分で止まらない。AI-DLC は `/aidlc --claim <unit>` で依頼されたときだけ Unit を claim する。",
+     "en": "Team Units now work end to end with an agent (run that way on Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or the lead's own checkout, with either approval rhythm, goes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one merge question and landing, and the claiming checkout then takes the landed main with a plain `git pull`, keeps its record and is free for the next claim. pin accepts the Unit as a real clone holds it instead of refusing one reason at a time, and publish and land are no longer stopped by AI-DLC's own part of `.gitignore`, `AGENTS.md` or `opencode.json`. AI-DLC claims a Unit only when asked (`/aidlc --claim <unit>`)."
+    },
+    "evidence_refs": [
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チーム Unit のゲートとボード: pin がマージの質問を pin するターンで一度だけ行い、最初の回答が本人のものとして記録され、Approve でそのターンに統合される。end-of-Unit リズムでは1つのゲートが各ステージの未解決の指摘と未完了のレビューを示し、Approve は示した内容をそのまま受け入れる。Unit に当てはまらないステップ(プロビジョニング対象のない Infrastructure Design など)は、スキップ指定が通る。ボードは統合済み Unit を完了と表示し、すべての Unit が claim 済みの間はメインチェックアウトから何も動かないことと各 Unit の作業場所を示す。",
+     "en": "Team Unit gates and board: pin now asks the merge question once, in the turn that pins the Unit, the first answer is recorded as the user's own, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the single gate shows each earlier stage's open findings and any unfinished review, and Approve accepts exactly what it showed. A step that does not apply to the Unit (Infrastructure Design with nothing to provision) is now skipped when asked instead of refused every turn. The board shows merged Units as done, and says that while every Unit is claimed nothing runs from the main checkout and where each Unit is worked."
+    },
+    "evidence_refs": [
+     "r21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ATDD 方式では、コードプランの Acceptance Red ステップが、機能のビルド前に受け入れテストを実行して失敗出力を記録するよう求める。TDD の Red ステップと同じである。",
+     "en": "With the ATDD methodology, the code plan's Acceptance Red step now asks to run the acceptance tests before the feature is built and record their failing output, as TDD's Red step does."
+    },
+    "evidence_refs": [
+     "r22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ユーザーの言葉が入力どおり AI-DLC と記録に届く。プランの質問と作業記録は依頼内の引用符とバックスラッシュを保つ。理由、選択、依頼の中の `$` やバッククォート(`$0.00` の価格、バッククォート内のコマンド)はシェルに変換されず記録され、Claude Code はそのための AI-DLC 自身のコマンドの許可を求めない。カンマと価格を両方含む質問の選択肢も1つのまま返る。Windows の Claude Code の Git Bash では、`!`、`$`、引用符、バッククォートの隣のアポストロフィも保たれる。",
+     "en": "The user's words now reach AI-DLC and its record as typed. The plan question and the work record keep the quote marks and backslashes in the request. A `$` or a backtick in a reason, a pick or a request (a price such as `$0.00`, a command in backticks) is recorded as written instead of being changed by the shell, and Claude Code no longer asks permission for AI-DLC's own command for it. A question choice holding both a comma and a price comes back whole. On Windows with Claude Code's Git Bash, apostrophes beside `!`, `$`, a quote or a backtick are also kept."
+    },
+    "evidence_refs": [
+     "r23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude デスクトップアプリ内の Claude Code で、別の Claude セッションがユーザーのチャットに送ったメッセージは、ユーザーの返信として扱われなくなり、その「Approve」や「Request Changes」でゲートに答えることはできない。エージェントが読んでいる間にユーザー自身が入力したメッセージは、従来どおりユーザーのものとして扱われる。",
+     "en": "On Claude Code in the Claude desktop app, a message another Claude session sends into the user's chat no longer counts as the user's reply, so its \"Approve\" or \"Request Changes\" cannot answer the gate. A message the user types while the agent reads it is still the user's."
+    },
+    "evidence_refs": [
+     "r24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "番号付き選択肢の表記は、長いダッシュでなく通常の ` - ` を使う形(`1. **Approve** - Continue to ...`、`**Other** - describe what you want instead`)になった。対象は Kiro CLI、Kiro IDE、Cursor、opencode、GitHub Copilot で、拒否メッセージ、doctor の行、スラッシュコマンドピッカーのスコープ一覧、Claude Code のウェルカムカードも同様に変わった。",
+     "en": "Numbered choices now use a plain ` - ` instead of a long dash (`1. **Approve** - Continue to ...`, `**Other** - describe what you want instead`) on Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot. Other lines AI-DLC printed with one, from refusals and doctor rows to the scope list in the slash-command picker and Claude Code's welcome card, change the same way."
+    },
+    "evidence_refs": [
+     "r25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "確認済みの要約に追加の質問ラウンドが生じた場合(依頼した変更の後、または承認後に再開されたステップ)、エージェントは番号付きの追加質問を加え、1つの要約を書き直して再確認を求める。AI-DLC が拒否する形を試すことはない。",
+     "en": "When a confirmed summary gets another round of questions (after a requested change, or a step reopened after its approval), the agent now adds them as further numbered questions and rewrites the one summary for confirmation again, instead of trying shapes AI-DLC refuses."
+    },
+    "evidence_refs": [
+     "r26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`aidlc engine audit turns` は、このマシンが1日保持するメッセージ記録から、ユーザーの各ターンと送信内容を一覧する(コミットされる監査には言葉が残らないため)。言葉がこのマシンにないターンはその旨を示し、このコマンドは何も書き込まない。",
+     "en": "`aidlc engine audit turns` now lists each of the user's turns with what was sent, read from the message record this machine keeps for a day, since the committed audit keeps no words. A turn whose words are not on this machine says so, and the command writes nothing."
+    },
+    "evidence_refs": [
+     "r27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AI-DLC はハードリンクを作らなくなり、exFAT ドライブ(Linux または Windows)でも `aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` がローカルディスクと同様に動く。同じプロジェクトで2つの AI-DLC コマンドを同時に起動しても、どのドライブでも何も失われない。2つ目は `another AI-DLC command is still working in <project>.` と次の手順を表示し、別のコンピューターが残したロックは削除すべきフォルダーを示す。",
+     "en": "AI-DLC no longer creates hard links. On an exFAT drive (Linux or Windows), `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` therefore behave as on a local disk. If two AI-DLC commands start together on one project, on any drive, nothing is lost: the second prints `another AI-DLC command is still working in <project>.` and a next step, and a lock left by another computer names the folder to delete."
+    },
+    "evidence_refs": [
+     "r28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "モデルを現状のままにするという回答が、Claude Code、Codex、opencode、Kiro CLI で成立する: モデル質問での Enter、初回セットアップでの `unchanged`、または新しい `aidlc config models --keep`(取り消し付きで記録)。モデルポリシーのないプロジェクトの更新後に、モデルを再び尋ねられなくなる。`aidlc config models --reset` で解除できる。",
+     "en": "Keeping the models as they are is now an answer on Claude Code, Codex, opencode and Kiro CLI: Enter at the models question, `unchanged` at first-run setup, or the new `aidlc config models --keep`, which records it with an undo. A refresh in a project with no model policy no longer asks about models again, and `aidlc config models --reset` clears it."
+    },
+    "evidence_refs": [
+     "r29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`aidlc doctor`: 更新確認をしたことのないマシンで、doctor 自身の簡易チェックが失敗した場合(リリースサイトが遅い、または到達不能)、更新の行は警告でなく `not checked yet` として合格し、`aidlc update --check` が示される(`aidlc doctor --check-updates` は失敗を報告する)。doctor 自身が解除した古いロックは、行が失敗して終了コード 1 になるのでなく合格する。",
+     "en": "`aidlc doctor`: on a machine that never checked for updates, doctor's own quick check failing (a slow or unreachable release site) now leaves the update row passing as `not checked yet`, naming `aidlc update --check`, instead of a warning (`aidlc doctor --check-updates` still reports a failed check). A stale lock doctor cleared itself passes its row instead of failing it and exiting 1."
+    },
+    "evidence_refs": [
+     "r30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AI-DLC のチェック(sensors、learnings、使用状況トラッキングを除く)を無効化しても、その変数が環境で 1 以外(`AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0` など)に設定されている間は無効にならない。この場合、スイッチは記録されたがチェックは無効にならないこと、変数なしでエディターまたは CLI を起動する必要があることが表示される。",
+     "en": "Turning off one of AI-DLC's checks (sensors, learnings and usage tracking aside) while its variable is set in the environment to anything but 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`) now says the switch is recorded but does not turn the check off while that variable is set, and to start the editor or CLI without it, instead of saying the check is off."
+    },
+    "evidence_refs": [
+     "r31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "50 ページを超える PDF(AI-DLC が読むのは最初の 50 ページ)は、全体を読んだとは記録されなくなった。`/aidlc knowledge show` はテキストの上に `truncated  yes after page 50` を出力し、依頼でそのような PDF を指定するとエージェントが `Only its first 50 pages were read.` と伝える。",
+     "en": "A PDF longer than 50 pages, of which AI-DLC reads the first 50, is no longer recorded as read whole. `/aidlc knowledge show` prints `truncated  yes after page 50` above its text, and when the user names such a PDF in a request the agent says `Only its first 50 pages were read.`"
+    },
+    "evidence_refs": [
+     "r32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ネイティブ版のプラグイン作者は、`aidlc plugin validate` と `aidlc plugin build` に加えて `aidlc plugin test [path] --install <project-root>` で compose テストを実行できる(従来は `unknown command 'plugin'`)。テストは対象プロジェクトの使い捨てコピーで行われ、プロジェクト自体は変更されない。そのプロジェクトでプラグインが無効なら、選択コマンドが示され、未インストールならまずそこへのインストールが案内される。",
+     "en": "Plugin authors on a native install can now run the compose test with `aidlc plugin test [path] --install <project-root>`, beside `aidlc plugin validate` and `aidlc plugin build`, instead of getting `unknown command 'plugin'`. It tests the plugin in a throwaway copy of that project, which is never changed. When the plugin is off in that project, the line names the select command for the install, first saying to install the plugin there when it is not installed yet."
+    },
+    "evidence_refs": [
+     "r33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このリリースでビルドしたプラグインは、Kiro IDE でセッション開始ステップを、Kiro の既定 60 秒でなく AI-DLC 自身のセッション開始フックと同じ 1800 秒で登録する。これにより、他の同期の待機や低速なマシンで compose が無言で止まることがなくなる。すでにプロジェクトにある登録は、プラグインを再ビルドして入れ直すまで以前の値のままである。",
+     "en": "On Kiro IDE a plugin built with this release registers its session-start step with the 1800 seconds AI-DLC's own session-start hook gets, instead of Kiro's 60-second default, which silently stopped a plugin's compose that waited on another sync or ran on a slow machine. A registration already in a project keeps what an earlier build wrote until the plugin is built and dropped in again."
+    },
+    "evidence_refs": [
+     "r34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステージまたはスコープを追加するプラグインの同期後、`aidlc doctor` の AI-DLC files 行は、`/aidlc` スキル横のスコープ・ステージ表(`tables.md`)を `aidlc config` が保持し停止の原因とするファイルとして挙げず、`aidlc config --force` も勧めなくなった(全ハーネス)。更新時に表は、プラグインの行を含めて再生成される。",
+     "en": "When a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor` no longer lists the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and stops on, and no longer suggests `aidlc config --force` for them, on any harness. A refresh regenerates the tables itself, including the plugin's rows."
+    },
+    "evidence_refs": [
+     "r35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "括弧、角括弧、波括弧、`;`、`$`、バッククォートを含むリポジトリフォルダー名(`lib (copy)` など)は、Cursor で「AI-DLC のコマンドを止める」ことを理由に除外されず、通常の作業対象になる。Cursor では Reverse Engineering ヘルパーのコマンドが Guard Policy strict と relaxed で動く。`!`、`$`、バッククォートの隣にアポストロフィがある名前は、従来どおり除外される。",
+     "en": "A repository folder named with parentheses, brackets, braces, `;`, `$` or a backtick (such as `lib (copy)`) is now part of the work like any other, instead of being left out because its name stops AI-DLC's commands on Cursor, and on Cursor the Reverse Engineering helper's commands for it run under Guard Policy strict and relaxed. A name with an apostrophe beside `!`, `$` or a backtick is still left out."
+    },
+    "evidence_refs": [
+     "r36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2.11.3 は、スクリプトに対する互換性の破壊を含む。ただし影響を受けるのは次の3つに限られる: 2.11.3 が `aidlc.exe` を書いたマシンで以前のリリース自身の `install.ps1` により以前のリリースをインストールするか、そのリリースの `aidlc uninstall` で削除する Windows スクリプト、エージェントが自らシステムパッケージをインストールする無人実行、1.18.29 より古い opencode 1 に対して opencode 用の `aidlc config runtime --check` を実行するスクリプト。",
+     "en": "2.11.3 is marked as breaking for scripts, but only three groups are affected: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs system packages for itself; and scripts that run `aidlc config runtime --check` for opencode with an opencode 1 older than 1.18.29."
+    },
+    "evidence_refs": [
+     "r37",
+     "r38",
+     "r42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "AWS のビルド基盤を使う CI で AI-DLC を無人で使っている場合、エージェントが自分でツールをインストールしていたジョブは、2.11.3 ではコマンドが示されるだけになる可能性がある。ツールのインストールをジョブ定義(buildspec など)の事前ステップに移すことが検討対象になる。",
+     "en": "Where CI on an AWS build service uses AI-DLC unattended, a job whose agent installed its own tools may now get only the command named in 2.11.3. Moving the tool installs into a pre-step of the job definition (such as a buildspec) is a point to consider."
+    },
+    "evidence_refs": [
+     "r4",
+     "r3"
+    ],
+    "basis": "The CHANGELOG states the behavior for unattended runs and CI jobs in general. The link to AWS CI services is the author's reasoning; the text names no AWS service.",
+    "classification": "CONTEXTUAL_IMPACT",
+    "perspectives": [
+     "CI_CD",
+     "OPS_AUTOMATION"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "CHANGELOG は無人実行(`AIDLC_UNATTENDED=1`)の CI ジョブについて、承認済みプランにないインストールが実行されなくなると述べる。AWS 上のビルド環境も同じ種類の CI ジョブであるため、同じ影響を受けうると考える。",
+      "en": "The CHANGELOG says that in unattended CI jobs (`AIDLC_UNATTENDED=1`) an install no approved plan names is no longer run. A build environment on AWS is the same kind of CI job, so the same effect may apply."
+     },
+     "assumed_aws_context": {
+      "ja": "AI-DLC を AWS のビルドサービスのジョブ内で無人で使う構成を想定する。",
+      "en": "A setup in which AI-DLC is used unattended inside a job of an AWS build service."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "エージェントが承認済みプランにないシステムパッケージのインストールを実行していた場合のみ影響する。",
+       "en": "Applies only if the agent ran system package installs that no approved plan names."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "AWS 側の動作は CHANGELOG に記述がない。",
+       "en": "AWS-side behavior is not described in the CHANGELOG."
+      },
+      {
+       "ja": "各ビルドサービスでのジョブ定義の書き方は CHANGELOG に記述がない。",
+       "en": "How job definitions are written in each build service is not described in the CHANGELOG."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`AIDLC_METRICS_ENDPOINT` が 暗号化されない HTTP のコレクターを指し、そのコレクターが AWS のホスト上にある場合、2.11.2 以前のネイティブ版 aidlc は CHANGELOG の述べる条件(経路上の第三者による応答の偽造)に当たる可能性がある。更新し、コレクターを HTTPS に移すことが対象になる。",
+     "en": "If `AIDLC_METRICS_ENDPOINT` points at an unencrypted-HTTP collector hosted on AWS, native aidlc 2.11.2 or earlier may meet the condition the CHANGELOG describes (a party on the network path forging replies). Updating and moving the collector to HTTPS would apply."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "basis": "The CHANGELOG states the condition for any unencrypted-HTTP collector. That such a collector runs on AWS is an assumption of this analysis.",
+    "classification": "CONTEXTUAL_IMPACT",
+    "perspectives": [
+     "SECURITY"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "CHANGELOG は 暗号化されない HTTP のコレクターに対する偽造の条件を述べる。AWS 上に自前のコレクターを置く場合も同じ条件が当てはまりうる。",
+      "en": "The CHANGELOG states the forgery condition for an unencrypted-HTTP collector. A self-hosted collector on AWS may be subject to the same condition."
+     },
+     "assumed_aws_context": {
+      "ja": "チームがメトリクスコレクターを AWS のホストに置いている構成を想定する。",
+      "en": "A setup in which the team hosts its metrics collector on an AWS host."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "メトリクスの送信先が 暗号化されない HTTP で、2.11.2 以前のネイティブ版 aidlc を使う場合のみ当てはまる。",
+       "en": "Applies only if the metrics endpoint is unencrypted HTTP and native aidlc 2.11.2 or earlier is used."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "AWS 側の動作は CHANGELOG に記述がない。",
+       "en": "AWS-side behavior is not described in the CHANGELOG."
+      },
+      {
+       "ja": "利用者のコレクターの設置場所は不明である。",
+       "en": "The location of a user's collector is not known."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースの CHANGELOG は、AWS のサービス、IaC、CloudFormation、CDK への直接の変更を述べていない。上記以外の AWS 開発への影響は、確認したソースからは分からない。",
+     "en": "The CHANGELOG of this release does not describe direct changes to AWS services, IaC, CloudFormation or CDK. Other effects on AWS development cannot be determined from the sources checked."
+    },
+    "classification": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog",
+     "release-metadata"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "複数人のチームで、各自が Unit を claim して並行作業し、publish、pin、マージの質問、統合を経て main に反映する運用が、エージェントにより最初から最後まで実行できる。",
+     "en": "A team where each member claims a Unit, works in parallel, and lands it on main through publish, pin, one merge question and landing can now run that flow end to end with an agent."
+    },
+    "evidence_refs": [
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "完了済み作業に、後から operation フェーズなどのステージを加えるときに、実行するプランの提案と切り替えが、承認済みの内容を保ったまま可能になる。",
+     "en": "Extending finished work with later stages, such as an operation phase, can now be done by picking a proposed plan while keeping what was approved."
+    },
+    "evidence_refs": [
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "exFAT ドライブ上でもプロジェクトの設定、ナレッジのオンボード、ワークスペース同期ができる。",
+     "en": "Project setup, knowledge onboarding and workspace sync now work on exFAT drives."
+    },
+    "evidence_refs": [
+     "r28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2.11.2 以前のネイティブ版 aidlc を使っているマシンでは `aidlc update` を実行する。Bun を別途アップグレードしてもデコーダーは置き換わらない。",
+     "en": "On a machine with a native aidlc 2.11.2 or earlier, run `aidlc update`. Upgrading Bun separately does not replace the decoder."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "古いリリースに固定されたプロジェクトは `aidlc config --pin 2.11.3` で移す。",
+     "en": "Move a project pinned to an older release with `aidlc config --pin 2.11.3`."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メトリクスを 暗号化されない HTTP のコレクター(`AIDLC_METRICS_ENDPOINT`)に送っているチームは、更新し、コレクターを HTTPS に移す。",
+     "en": "If the team sends metrics to an unencrypted-HTTP collector (`AIDLC_METRICS_ENDPOINT`), update and move the collector to HTTPS."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コピー配布チャネルでは、利用者自身の Bun を 1.4.4 以上に更新する。",
+     "en": "On the copy channel, update your own Bun to 1.4.4 or newer."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "CI ジョブでエージェントが自分でツールをインストールしていた場合は、AI-DLC を起動する前に、ジョブ内でそれらのツールをインストールしておく。",
+     "en": "If a CI job's agent installed its own tools, install those tools in the job before AI-DLC starts."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "opencode 1 を使うジョブでは、`aidlc config runtime --check` の前に opencode を 1.18.29 以上、または OpenCode 2 に更新する。プロジェクトを更新するときにも opencode を更新する。",
+     "en": "In jobs that use opencode 1, update opencode to 1.18.29 or newer (or to OpenCode 2) before `aidlc config runtime --check`, and update opencode when refreshing a project."
+    },
+    "evidence_refs": [
+     "r5",
+     "r40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows で以前のリリースに戻す場合は、以前のリリースの `install.ps1` や `aidlc uninstall` でなく `aidlc use <version>` を使う。",
+     "en": "On Windows, to return to an earlier release use `aidlc use <version>` rather than that release's `install.ps1` or `aidlc uninstall`."
+    },
+    "evidence_refs": [
+     "r39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro が 3.0 エンジン向けにエージェントファイルを更新した `--harness kiro` のプロジェクトで、並列ビルドの承認免除を得るには、`aidlc config --harness kiro --force` を実行する。",
+     "en": "In a `--harness kiro` project whose agent files Kiro upgraded for its 3.0 engine, run `aidlc config --harness kiro --force` to get the approval exemption."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI を起動または再起動するときは、AI-DLC が示すエンジン指定(`kiro-cli --v3`、または `--harness kiro` のプロジェクトでは `kiro-cli --v2`)を使う。",
+     "en": "To start or restart Kiro CLI, use the engine flag AI-DLC prints (`kiro-cli --v3`, or `kiro-cli --v2` in a project set up with `--harness kiro`)."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プラグイン作者は、`aidlc plugin test [path] --install <project-root>` で compose テストを使い捨てコピー上で実行する。",
+     "en": "Plugin authors can run the compose test on a throwaway copy with `aidlc plugin test [path] --install <project-root>`."
+    },
+    "evidence_refs": [
+     "r33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2.11.3 の互換性の破壊が影響するのは、3つのグループだけである: Windows で以前のリリースの `install.ps1` を使うか以前のリリースの `aidlc uninstall` を実行し、かつ 2.11.3 が `aidlc.exe` を書いたマシン、エージェントが自らシステムパッケージをインストールする無人実行、1.18.29 より古い opencode 1 に対する `aidlc config runtime --check`。",
+     "en": "The breaking changes in 2.11.3 affect only three groups: Windows machines where an earlier release's `install.ps1` or `aidlc uninstall` is run after 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs system packages for itself; and `aidlc config runtime --check` for opencode against an opencode 1 older than 1.18.29."
+    },
+    "evidence_refs": [
+     "r38",
+     "r37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bun の脆弱性が関わるのは、2.11.2 以前のネイティブ版 aidlc とそれに固定されたプロジェクトである。マシン側のリリースは `aidlc version`、固定プロジェクトのリリースは `aidlc doctor` の `Project pin: <version> is installed` で確認できる。",
+     "en": "The Bun flaw concerns native aidlc 2.11.2 or earlier and projects pinned to it. `aidlc version` shows the machine's release, and in a pinned project `aidlc doctor` shows the project's as `Project pin: <version> is installed`."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チーム Unit のエージェント実行は Claude Code と GitHub Copilot CLI が対象である。ゲートの動作は承認リズム(end-of-Unit など)により異なる。",
+     "en": "Agent-run team Units apply to Claude Code and GitHub Copilot CLI. Gate behavior differs by approval rhythm (such as end-of-Unit)."
+    },
+    "evidence_refs": [
+     "r20",
+     "r21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保留中の作業が他の依頼を止めなくなる動作は、すべての Guard Policy に適用される。別チャットの扱いは、Claude Code、Codex CLI、opencode、`--harness kiro` で設定したプロジェクトの Kiro CLI に限る。",
+     "en": "The change that parked work no longer holds other requests applies under every Guard Policy. The second-chat behavior is limited to Claude Code, Codex CLI, opencode and Kiro CLI in a project set up with `--harness kiro`."
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "モデルを現状のままにする回答は、Claude Code、Codex、opencode、Kiro CLI に適用される。",
+     "en": "Keeping the models as they are applies on Claude Code, Codex, opencode and Kiro CLI."
+    },
+    "evidence_refs": [
+     "r29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "システムパッケージのインストール保留は、どの段階でもどの Guard Policy でも適用される。依頼を単独のメッセージで出した場合と、承認済みプランが名指しする場合は対象外である。",
+     "en": "The hold on system package installs applies at any stage and under every Guard Policy. It does not apply when the install is requested in a message of its own or named by an approved plan."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チーム Unit の既知の未解決事項(このリリースで残る): end-of-Unit リズムではスキップした Unit のステージが end-of-Unit 承認を止め、持たない文書とレビューを求める。承認時に指摘が未解決でも、マージの質問が「ステージはレビューを問題なく通過した」と言うことがある。claim したチェックアウトで承認済みステージに依頼した変更はステージを再開するが、入力していないジャンプコマンドとして、本人の言葉なしで記録される。",
+     "en": "Known gaps in team Units, still open in this release: under the end-of-Unit rhythm a stage the Unit skipped still stops its end-of-Unit approval, which asks for documents and a review it cannot have. The merge question can say a stage passed review cleanly when it was approved with a finding still open. A change requested to an approved stage in the checkout that claimed the Unit reopens it but is recorded as a jump command the user did not type, without the user's words."
+    },
+    "evidence_refs": [
+     "r41"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "exFAT の例外: ターミナルでの Linux exFAT と WSL の `/mnt/c` 上の初回セットアップは、従来どおりファイル権限チェックで止まる。",
+     "en": "Exception on exFAT: at a terminal, first-run setup on Linux exFAT and WSL `/mnt/c` still stops at its file-permissions check, as before."
+    },
+    "evidence_refs": [
+     "r28"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bun の脆弱性への露出には条件がある。既定の設定では、AI-DLC がデコーダーに渡すのは HTTPS 経由の自身のリリースダウンロードだけである。チームが `AIDLC_METRICS_ENDPOINT` で 暗号化されない HTTP のコレクターにメトリクスを送る場合は、同じネットワーク経路上の誰もがコレクターの応答を偽造でき、その応答がデコーダーに届く。コピー配布チャネルでは、利用者自身の Bun を 1.4.4 以上に更新する必要がある。",
+     "en": "Exposure to the Bun flaw depends on conditions. With default settings, AI-DLC hands the decoder nothing but its own release downloads over HTTPS. If a team sends metrics to an unencrypted-HTTP collector (`AIDLC_METRICS_ENDPOINT`), anyone on that network path could forge the collector's replies, which reach the decoder. On the copy channel, the user's own Bun must be updated to 1.4.4 or newer."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro の並列ビルドの承認免除には例外がある: worker の `.git`、`.gitignore` などのドットファイル、プロジェクトのドットフォルダー、プロジェクト外のものは、従来どおり承認を求める。Kiro CLI の v2 エンジンではチェックアウト自身のドットフォルダーも通る。Kiro が 3.0 エンジン向けにエージェントファイルを更新したプロジェクトでこの動作を得るには、`aidlc config --harness kiro --force` を実行する(更新時に案内される)。",
+     "en": "The Kiro side-by-side approval exemption has exceptions: a worker's `.git`, `.gitignore` and other dot files, the project's dot folders and anything outside the project still ask, and on Kiro CLI's v2 engine the checkout's own dot folders go through too. A project whose agent files Kiro upgraded for its 3.0 engine gets this behavior with `aidlc config --harness kiro --force`, which the refresh names."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プラグインの Kiro IDE セッション開始ステップの 1800 秒登録は、このリリースでビルドしたプラグインだけに適用される。すでにプロジェクトにある登録は、プラグインを再ビルドして入れ直すまで以前の値を保つ。",
+     "en": "The 1800-second session-start registration on Kiro IDE applies only to a plugin built with this release. A registration already in a project keeps the earlier value until the plugin is built and dropped in again."
+    },
+    "evidence_refs": [
+     "r34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows で、2.11.3 がネイティブ版の bin フォルダーに `aidlc.exe` を書いた後は、以前のリリースの `install.ps1` は `existing aidlc at ... is outside the native install destination` のチェックで終了コード 4 により止まり、そのリリースをインストールしない。以前のリリースの `aidlc uninstall` は `aidlc.exe` を残してその名前を表示する。以前のリリースへ切り替えるには `aidlc use <version>` を使う。",
+     "en": "On Windows, after 2.11.3 has written `aidlc.exe` into the native install's bin folder, the `install.ps1` of an earlier release stops at its check that reports `existing aidlc at ... is outside the native install destination`, exiting with code 4, and does not install that release. An earlier release's `aidlc uninstall` leaves `aidlc.exe` behind and names it. Use `aidlc use <version>` to switch to an earlier release."
+    },
+    "evidence_refs": [
+     "r39",
+     "e56"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "どの承認済みプランにも書かれていないシステムパッケージのインストール(`sudo apt-get install`、`brew install`、`winget install`)を自らおこなっていた CI ジョブは、無人実行でもコマンドが示されるだけで実行されなくなる。",
+     "en": "A CI job whose agent installed its own tools (`sudo apt-get install`, `brew install`, `winget install`) that no approved plan names now gets the command named instead of run, also in unattended runs."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "opencode 用の `aidlc config runtime --check` は、1.18.29 より古い opencode 1 で失敗するようになった(メッセージは `opencode <version> is below 1.18.29`)。2.11.2 では通っていた。通常の `aidlc config --harness opencode --yes` はこれで止まらず、`aidlc doctor` は警告のみである。",
+     "en": "`aidlc config runtime --check` for opencode now fails with an opencode 1 older than 1.18.29 (`opencode <version> is below 1.18.29`), where 2.11.2 passed it. A plain `aidlc config --harness opencode --yes` is not stopped by it, and `aidlc doctor` only warns."
+    },
+    "evidence_refs": [
+     "r40",
+     "e58"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すでに開いている作業の状態ファイルの Stages to Execute 行は、スコープ変更または再構成が行を書き換えるまで従来のままである。承認済みでビルド未レビューの ATDD コードプランと、ビルドしたステップのボックスが特定の位置(リスト項目の先頭以外)にあるプランは、更新後に strict で一度だけ再度確認される。",
+     "en": "A work's already open Stages to Execute row stays as it was until a scope change or recompose rewrites it. Under Guard Policy strict, an ATDD code plan approved before the update whose build is not yet reviewed is asked about once more, as is an approved plan that already held a ticked, `[-]` or prose box outside a list item's start."
+    },
+    "evidence_refs": [
+     "r17",
+     "r22",
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bun 同梱の Brotli デコーダーの CVE-2026-111497(境界外書き込み)は、CISA が実際に悪用されていると挙げている。2.11.3 は Bun 1.4.4 でビルドされ、これを修正する。",
+     "en": "CVE-2026-111497, an out-of-bounds write in Bun's bundled Brotli decoder, is listed by CISA as exploited in the wild. 2.11.3 is built with Bun 1.4.4, which fixes it."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "システムパッケージのインストールは、依頼されていなければ、無人実行も含めて、ユーザーの了承か承認済みプランの明示がなければ実行されない。",
+     "en": "A system package install nobody asked for now runs only with the user's go-ahead or when an approved plan names it, unattended runs included."
+    },
+    "evidence_refs": [
+     "r3",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "別の Claude セッションから Claude デスクトップアプリのチャットに送られたメッセージは、ユーザーの返信として扱われないため、その「Approve」でゲートに答えることができない。",
+     "en": "A message sent into a Claude desktop app chat by another Claude session is not treated as the user's reply, so its \"Approve\" cannot answer a gate."
+    },
+    "evidence_refs": [
+     "r24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "理由、選択、依頼の中の `$` やバッククォートはシェルに変換されず、書かれたとおり記録される。",
+     "en": "A `$` or a backtick in a reason, a pick or a request is recorded as written instead of being changed by the shell."
+    },
+    "evidence_refs": [
+     "r23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "CVE-2026-111497 について、CHANGELOG は影響を受けるデコーダーの所在と悪用経路の条件を述べるが、他の攻撃経路、被害の程度、2.11.2 以前の利用者が実際に侵害されたかは、確認したソースからは分からない。",
+     "en": "For CVE-2026-111497, the CHANGELOG states where the affected decoder sits and the conditions of the exploit path, but other attack paths, the severity of impact, and whether users of 2.11.2 or earlier were actually compromised cannot be determined from the sources checked."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog",
+     "release-metadata"
+    ]
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "`aidlc version` が 2.11.3 を表示するという、リリース番号の表示のみの変更で、利用者の操作や判断に影響しない。",
+    "en": "Only the release number that `aidlc version` prints changes to 2.11.3; no user action or decision depends on it."
+   }
+  },
+  {
+   "unit_ids": [
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "`aidlc update --help` など数個のコマンドのヘルプ文の説明追加だけで、動作もオプションも変わらず、利用者の判断に影響しない。",
+    "en": "Only the help text of a few commands gains option descriptions; behavior and options do not change, so no user decision depends on it."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "note": {
+    "ja": "5つのチャンクを順に分析し、重複する事実を1か所にまとめた。",
+    "en": "Analyzed the five chunks in turn and merged repeated facts into one place."
+   }
+  }
+ },
+ "sources": [
+  "aidlc-git-files",
+  "aidlc-release-meta"
+ ]
+}

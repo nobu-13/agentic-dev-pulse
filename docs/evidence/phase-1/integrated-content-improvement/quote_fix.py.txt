@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""FEAT-004 (WP4) follow-up edit of the FEAT-003 candidates. Run from the repository root:  python3 <this file>
+
+The new Quality Gate rule QUOTE_NOT_VERBATIM (BLOCK) refuses a QUOTE reference whose excerpt is a status line made by the pipeline
+(TAG_META or RELEASE_META, locator ...:status-and-date) and not a text of the official source. The Tag-only candidates carry such an
+e2 reference ("tag only, no GitHub Release" and similar). The minimal fix: the reference becomes a LINK reference to the fixed commit
+of the tag (excerpt and quote_sha256 removed; url, retrieved_at and the source content hash stay). Claims keep citing e2.
+
+Only files under docs/evidence/phase-1/integrated-content-improvement/candidates/ are written (the FEAT-003 revisions of this task); past
+evidence is never touched. The edit is recorded in each change-log.json, the content_revision digests are recomputed with the same
+functions as revise_candidates.py.txt (analysis_digest, review_digest). Deterministic, no network, no model.
+"""
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from adp import analysis as AN  # noqa: E402
+from adp.publish_check import review_digest  # noqa: E402
+
+CAND = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement", "candidates")
+FID = "WP4-QUOTE-NOT-VERBATIM"
+WHY = ("the excerpt is a status line made by the pipeline, not a text of the official source; the reference is now a LINK to the fixed "
+       "commit of the tag (new Quality Gate rule content.quote_not_verbatim)")
+
+
+def dump(o):
+    return json.dumps(o, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def main():
+    done = []
+    for ver in sorted(os.listdir(CAND)):
+        p = os.path.join(CAND, ver, "record.json")
+        rec = json.load(open(p, encoding="utf-8"))
+        if "evidence_references" not in rec:
+            continue
+        hits = [e for e in rec["evidence_references"] if e.get("reference_type") == "QUOTE" and e.get("source_kind") in ("TAG_META", "RELEASE_META")
+                and str(e.get("locator", "")).endswith(":status-and-date")]
+        if not hits:
+            continue
+        lp = os.path.join(CAND, ver, "change-log.json")
+        log = json.load(open(lp, encoding="utf-8"))
+        for e in hits:
+            for k, new in (("excerpt", None), ("quote_sha256", None), ("reference_type", "LINK")):
+                log["changes"].append({"target": "evidence_references.%s.%s" % (e["ref_id"], k), "before": e.get(k), "after": new if new else "(removed)",
+                                       "finding_ids": [FID], "reason": WHY})
+            e["reference_type"] = "LINK"
+            e.pop("excerpt", None)
+            e.pop("quote_sha256", None)
+        a = rec["source_metadata"]["analysis"]
+        new_out = AN.analysis_digest(rec)
+        a["output_sha256"] = new_out
+        cr = rec["source_metadata"]["content_revision"]
+        cr["revised_output_sha256"] = new_out
+        cr["finding_ids"] = sorted(set(cr["finding_ids"]) | {FID})
+        cr["edits"] = len(log["changes"])
+        text = dump(rec)
+        open(p, "w", encoding="utf-8", newline="\n").write(text)
+        log["finding_ids"] = cr["finding_ids"]
+        log["revised"].update(output_sha256=new_out, review_digest=review_digest(rec), record_file_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+        open(lp, "w", encoding="utf-8", newline="\n").write(dump(log))
+        done.append(ver)
+    print("fixed:", ", ".join(done))
+
+
+if __name__ == "__main__":
+    main()

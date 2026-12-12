@@ -1,0 +1,251 @@
+---
+import "../styles/tokens.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/noto-sans-jp/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
+import "../styles/global.css";
+import PulseLogo from "../components/PulseLogo.astro";
+import Icon from "../components/Icon.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href, asset } from "../lib/url";
+import { pageTypeOf } from "../lib/analytics";
+import { siteAnalytics } from "../lib/analytics-site";
+import { isPreviewDeploy } from "../lib/preview";
+import { otherLang } from "../lib/paths";
+import { repository } from "../config/community";
+import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  /** Page path inside a language, for example "", "about/" or "updates/<id>/". */
+  page: string;
+  title: string;
+  description?: string;
+  /** Breadcrumb trail shown in the top bar. The last entry is the current page and has no href. Omit on top-level pages. */
+  crumbs?: { label: string; href?: string }[];
+  /** Adds a robots noindex meta. The preview deployment adds one to every page regardless. */
+  noindex?: boolean;
+}
+const { lang, page, title, description, crumbs = [], noindex = false } = Astro.props;
+const pagesPreview = isPreviewDeploy();
+const d = t(lang);
+const data = getSiteData();
+const origin = data.index.data_origin;
+const showSample = origin === "SYNTHETIC" || origin === "MIXED";
+const showPreview = data.index.preview_not_published;
+const other = otherLang(lang);
+const site = Astro.site!;
+const abs = (l: Lang) => new URL(href(l, page), site).href;
+
+// Sidebar model. Packages come from the package registry plus any package that has items.
+const registry = loadRegistry([...new Set(data.items.map((i) => i.package))]);
+const packages = registry.map((p) => ({
+  id: p.id,
+  label: p.displayName,
+  dot: dotIndex(p.id),
+  status: packageStatus(data.items.filter((i) => i.package === p.id)),
+}));
+const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
+const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
+const currentPackage = page.startsWith("packages/") ? page.slice("packages/".length).replace(/\/$/, "") : "";
+const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
+const githubUrl = repository.slug ? `https://github.com/${repository.slug}` : "";
+const footerLinks: [string, string][] = [
+  ["about/", d.nav.about],
+  ["privacy/", d.nav.privacy],
+  ["corrections/", d.nav.corrections],
+];
+const infoLinks: [string, string, string, "about" | "privacy" | "corrections"][] = [
+  ["about/", d.nav.about, "about", "about"],
+  ["privacy/", d.nav.privacy, "privacy", "privacy"],
+  ["corrections/", d.nav.corrections, "corrections", "corrections"],
+];
+const isCurrentPage = (key: string) => (current === key ? "page" : undefined);
+const infoCurrent = page === "privacy/" ? "privacy" : page === "corrections/" ? "corrections" : current;
+
+// Google Analytics is on only for the official publication build with a valid measurement ID. See lib/analytics.ts.
+const analytics = siteAnalytics();
+const articleId = page.startsWith("updates/") && page !== "updates/" ? page.slice("updates/".length).replace(/\/$/, "") : "";
+const articleItem = articleId ? data.items.find((i) => i.update_id === articleId) : undefined;
+const consent = d.ui.consent;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{title} | {d.siteName}</title>
+    {description && <meta name="description" content={description} />}
+    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : noindex ? <meta name="robots" content="noindex" /> : null}
+    <link rel="canonical" href={abs(lang)} />
+    <link rel="alternate" hreflang="en" href={abs("en")} />
+    <link rel="alternate" hreflang="ja" href={abs("ja")} />
+    <link rel="alternate" hreflang="x-default" href={abs("en")} />
+    <script is:inline>document.documentElement.setAttribute("data-js", "");</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{d.skip}</a>
+    {pagesPreview && (
+      <div class="banner banner-pages-preview" role="status" data-banner="pages-preview">
+        <strong>{d.banner.pagesPreview}</strong> {d.banner.pagesPreviewDetail}
+      </div>
+    )}
+    {showSample && (
+      <div class="banner banner-sample" role="status" data-banner="sample">
+        <strong>{d.banner.sample}</strong> {d.banner.sampleDetail}
+      </div>
+    )}
+    {showPreview && (
+      <div class="banner banner-preview" role="status" data-banner="preview">
+        <strong>{d.banner.preview}</strong> {d.banner.previewDetail}
+      </div>
+    )}
+    <div class="app">
+      <header class="topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label={d.shell.menuOpen} data-label-open={d.shell.menuOpen} data-label-close={d.shell.menuClose} hidden>
+          <Icon name="menu" />
+          <Icon name="close" />
+        </button>
+        <a class="brand brand-mobile" href={href(lang, "")}>
+          <PulseLogo size={28} />
+          <span class="brand-name">{d.siteName}</span>
+        </a>
+        {crumbs.length > 0 && (
+          <nav class="breadcrumb" aria-label={d.shell.breadcrumbLabel}>
+            <ol>
+              {crumbs.map((c) => (c.href ? <li><a href={c.href}>{c.label}</a></li> : <li aria-current="page"><span>{c.label}</span></li>))}
+            </ol>
+          </nav>
+        )}
+        <form class="global-search" id="global-search" role="search" action={href(lang, "updates/")} method="get">
+          <label class="visually-hidden" for="gs-q">{d.shell.searchLabel}</label>
+          <Icon name="search" size={18} class="gs-icon" />
+          <input id="gs-q" type="search" name="q" placeholder={d.shell.searchPlaceholder} autocomplete="off" data-global-search />
+          <button type="submit" class="visually-hidden">{d.shell.searchSubmit}</button>
+        </form>
+        <div class="topbar-end">
+          <button type="button" class="search-toggle" id="search-toggle" aria-expanded="false" aria-controls="global-search" aria-label={d.shell.searchOpen} data-label-open={d.shell.searchOpen} data-label-close={d.shell.searchClose} hidden>
+            <Icon name="search" />
+          </button>
+          <div class="seg-group" role="group" aria-label={d.shell.language}>
+            {lang === "en" ? <span aria-current="true" lang="en">EN</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>EN</a>}
+            {lang === "ja" ? <span aria-current="true" lang="ja">JA</span> : <a class="lang-switch" href={href(other, page)} hreflang={other} lang={other} aria-label={d.switchLabel} data-lang-switch>JA</a>}
+          </div>
+        </div>
+      </header>
+      <aside class="sidebar" id="sidebar" aria-label={d.shell.navLabel}>
+        <a class="brand brand-desktop" href={href(lang, "")}>
+          <PulseLogo size={36} />
+          <span><span class="brand-name">{d.siteName}</span><span class="brand-sub">{d.shell.subtitle}</span></span>
+        </a>
+        <nav aria-label={d.shell.navLabel}>
+          <ul class="nav-list">
+            <li><a class="nav-item" href={href(lang, "")} aria-current={isCurrentPage("overview")} data-nav="overview"><Icon name="overview" /><span class="nav-label">{d.nav.overview}</span></a></li>
+            <li><a class="nav-item" href={href(lang, "updates/")} data-nav="updates" data-section-current={current === "updates" && page !== "updates/" ? "" : undefined} aria-current={page === "updates/" ? "page" : undefined}><Icon name="updates" /><span class="nav-label">{d.nav.updates}</span></a></li>
+            <li>
+              <details class="nav-group" open data-nav="packages">
+                <summary class="nav-sub-toggle"><Icon name="packages" /><span class="nav-label">{d.nav.packages}</span><Icon name="chevron" size={16} class="chev" /></summary>
+                <ul class="nav-children" data-package-list>
+                  {packages.map((p) => (
+                    <li>
+                      <a class="nav-child" href={href(lang, `packages/${p.id}/`)} data-package={p.id} aria-current={currentPackage === p.id ? "page" : undefined}>
+                        <span class="dot" data-dot={p.dot} aria-hidden="true"></span>
+                        <span class="nav-child-name">{p.label}</span>
+                        <span class={`pill ${pillClass[p.status.kind]}`} data-package-status={p.status.kind}>{d.pkgStatus[p.status.kind]}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+            {communityUrl && (
+              <li><a class="nav-item" href={communityUrl} rel="noopener noreferrer" target="_blank" data-nav="community" data-adp-link-kind="discussions"><Icon name="community" /><span class="nav-label">{d.nav.community}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
+            )}
+            {githubUrl && (
+              <li><a class="nav-item" href={githubUrl} rel="noopener noreferrer" target="_blank" data-nav="github"><Icon name="github" /><span class="nav-label">{d.nav.github}<span class="visually-hidden"> {d.shell.externalLink}</span></span><Icon name="external" size={16} /></a></li>
+            )}
+          </ul>
+          <hr class="nav-divider" />
+          <ul class="nav-list nav-info">
+            {infoLinks.map(([p, label, key, icon]) => (
+              <li><a class="nav-item" href={href(lang, p)} aria-current={infoCurrent === key ? "page" : undefined} data-nav={key}><Icon name={icon === "about" ? "about" : icon === "privacy" ? "shield" : "edit"} /><span class="nav-label">{label}</span></a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="unofficial-box">
+          <span class="pill pill-primary">{d.shell.unofficialPill}</span>
+          <p>{d.shell.unofficialText}</p>
+        </div>
+      </aside>
+      <div class="content">
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p data-unofficial>{d.footer.unofficial}</p>
+      <p>{d.footer.noLogos}</p>
+      <nav aria-label={d.shell.footerNav}>
+        <ul class="footer-links">
+          {footerLinks.map(([p, label]) => <li><a href={href(lang, p)}>{label}</a></li>)}
+        </ul>
+      </nav>
+    </footer>
+      </div>
+    </div>
+    {analytics.enabled && (
+      <>
+        <section id="adp-consent" class="consent-bar" hidden aria-label={consent.label} data-ga-id={analytics.id} data-lang={lang} data-page-type={pageTypeOf(page)} data-package={articleItem?.package ?? currentPackage} data-update-id={articleItem?.update_id ?? ""}>
+          <p>{consent.text} <a href={href(lang, "privacy/")}>{consent.privacyLink}</a></p>
+          <div class="consent-actions">
+            <button type="button" class="button button-quiet" data-adp-consent="denied">{consent.reject}</button>
+            <button type="button" class="button button-quiet" data-adp-consent="granted">{consent.accept}</button>
+          </div>
+        </section>
+        <script is:inline defer src={asset("adp-analytics.js")}></script>
+      </>
+    )}
+    <script>
+      const toggle = document.getElementById("menu-toggle") as HTMLButtonElement | null;
+      const sidebar = document.getElementById("sidebar");
+      if (toggle && sidebar) {
+        toggle.hidden = false;
+        const set = (open: boolean) => {
+          sidebar.toggleAttribute("data-open", open);
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? "");
+        };
+        toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+            set(false);
+            toggle.focus();
+          }
+        });
+        sidebar.addEventListener("click", (e) => {
+          if ((e.target as HTMLElement).closest("a")) set(false);
+        });
+      }
+      const searchToggle = document.getElementById("search-toggle") as HTMLButtonElement | null;
+      const searchForm = document.getElementById("global-search");
+      if (searchToggle && searchForm) {
+        searchToggle.hidden = false;
+        const setSearch = (open: boolean) => {
+          searchForm.toggleAttribute("data-open", open);
+          searchToggle.setAttribute("aria-expanded", String(open));
+          searchToggle.setAttribute("aria-label", (open ? searchToggle.dataset.labelClose : searchToggle.dataset.labelOpen) ?? "");
+          if (open) searchForm.querySelector<HTMLInputElement>("input")?.focus();
+        };
+        searchToggle.addEventListener("click", () => setSearch(searchToggle.getAttribute("aria-expanded") !== "true"));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && searchToggle.getAttribute("aria-expanded") === "true") {
+            setSearch(false);
+            searchToggle.focus();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

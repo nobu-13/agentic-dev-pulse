@@ -1,0 +1,254 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-release-v2.8.1",
+  "input_sha256": "501e02420b779a2cb32ae4f721adcc4855cfc0ec942d2f32f11e12472d1383a3",
+  "status": "ANALYZED",
+  "run": {"run_id": "dual-7d91a3951b1a-a", "role": "A"},
+  "model": {"name": "UNKNOWN", "produced_by": "kiro-agent", "ai_generated": true, "prompt_version": "agentic-analysis-prompt/v3"},
+  "summary": {
+    "ja": "2.8.1は2.8.0のネイティブインストールで見つかった不具合の修正リリースです。aidlc configウィザードの既定値受け入れ、最新状態でのaidlc update、GitHub CopilotとCursorのフックが直りました。2.8.0で設定したCopilot/Cursorプロジェクトはバイナリ更新だけで動作し、その後aidlc configで配線が正規形に書き換えられます。",
+    "en": "2.8.1 is a bug-fix release for defects found in the 2.8.0 native install. It fixes default acceptance in the aidlc config wizard, aidlc update on an already-current install, and the GitHub Copilot and Cursor hooks. Copilot and Cursor projects set up by 2.8.0 work once the binary is updated, and running aidlc config afterwards rewrites their wiring to the canonical form."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "GitHub CopilotとCursorのネイティブフックは2.8.0では全て動作しませんでした。2.8.1で修正され、Cursorのfail-closedなpreToolUseは許可ツールで許可応答を返します。",
+        "en": "Native GitHub Copilot and Cursor hooks were all dead in 2.8.0. 2.8.1 fixes them, and Cursor's fail-closed preToolUse now returns an allow response for allowed tools."
+      },
+      "claim_ids": ["specific-changes-3", "specific-changes-4"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新方法はaidlc update、またはinstall.sh/install.ps1でバージョン2.8.1を指定します。2.8.0で設定済みのCopilot/Cursorはバイナリ更新だけで動きます。",
+        "en": "Update with aidlc update, or with install.sh or install.ps1 pinned to version 2.8.1. Copilot and Cursor projects already configured by 2.8.0 work after the binary update alone."
+      },
+      "claim_ids": ["how-to-use-1", "compatibility-1"],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "プロジェクトでaidlc configを実行すると配線が正規の表記に書き換わります。Cursorでは古い重複エントリが1つにまとまります。",
+        "en": "Running aidlc config in the project rewrites the wiring to the canonical spelling. For Cursor, older duplicate entries collapse into one."
+      },
+      "claim_ids": ["how-to-use-2", "how-to-use-3"],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "最新版の環境でのaidlc updateが、umaskに関わらず最新である旨を報告するようになりました。以前はumaskが077でない場合に整合性エラー(終了コード4)で失敗しました。",
+        "en": "aidlc update on an already-current install now reports that it is current whatever the umask. Previously it failed with an integrity error (exit 4) unless the umask was 077."
+      },
+      "claim_ids": ["specific-changes-2", "applicability-2"],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "初回のaidlc configウィザードでEnterが既定値を受け入れるようになりました。Ctrl-Dによる中止は変わりません。",
+        "en": "In the first-run aidlc config wizard, Enter now accepts the bracketed default. Ctrl-D still cancels."
+      },
+      "claim_ids": ["specific-changes-1", "constraints-1"],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {"ref_id": "e5", "quote": "Closing stdin (Ctrl-D) still cancels."},
+    {"ref_id": "e10", "quote": "deny decisions continue to emit Cursor permission-deny JSON"}
+  ],
+  "references": [
+    {"ref_id": "r1", "source": "changelog", "first_line": 6, "last_line": 6, "range_sha256": "346d87fc83f86002c59428cabc1056be96bce5e368643280f941f1c41ec80a2c", "note": "Overview paragraph: causes, upgrade commands, 2.8.0 wiring acceptance, aidlc config rewrite."},
+    {"ref_id": "r2", "source": "changelog", "first_line": 8, "last_line": 8, "range_sha256": "7ef4f5f83ca80bb351802d0ea5b53667d70d51a94d8a80feacb73dd76936e51e", "note": "aidlc config wizard default acceptance."},
+    {"ref_id": "r3", "source": "changelog", "first_line": 9, "last_line": 9, "range_sha256": "8d6b091f1e22a6c0cf4dd838a692a71f4df09df1704cb22dfab93ab2924e0816", "note": "aidlc update on a current install and umask."},
+    {"ref_id": "r4", "source": "changelog", "first_line": 10, "last_line": 10, "range_sha256": "375538424cffad721b85d9279cf54934b61a63a600bb7535a911fa2429c7b1e7", "note": "aidlc doctor remediation text."},
+    {"ref_id": "r5", "source": "changelog", "first_line": 11, "last_line": 11, "range_sha256": "2839029ebb779d8bdc08f113e9ee18a8da716b4deac11c6da61214d24a9588a2", "note": "README note removal."},
+    {"ref_id": "r6", "source": "changelog", "first_line": 12, "last_line": 12, "range_sha256": "8882e9d6d2a9ff98f1585c3b272f0db5dc29821ad21654a2ed5f86ca2840ea1c", "note": "Copilot hooks fix."},
+    {"ref_id": "r7", "source": "changelog", "first_line": 13, "last_line": 13, "range_sha256": "42701e6fc0df1c7a12d00c3b23202414ff2b6ac3bb4cc5785090d08f9ea5e10b", "note": "Cursor preToolUse allow output."},
+    {"ref_id": "r8", "source": "changelog", "first_line": 14, "last_line": 14, "range_sha256": "48ef7791f5971c006fb444be52d5e6d94f3dcba3733c1f4358576bb553a1588a", "note": "Native hook wiring through engine adapter."}
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "初回のaidlc configウィザードで、括弧付きの既定値(ハーネス選択、プロバイダー、リージョン、プリセット、プラグイン、MCP、記録レイヤー、最後のApply? [Y/n])でEnterを押すと、既定値が受け入れられます。以前は「Nothing written.」と表示して終了コード2で終了していました。",
+          "en": "In the first-run aidlc config wizard, pressing Enter at a bracketed default (harness picker, provider, region, preset, plugins, MCP, record layer, and the final Apply? [Y/n] gate) now accepts that default. Before, the wizard printed Nothing written. and exited with code 2."
+        },
+        "evidence_refs": ["r2"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "すでに最新版の環境でaidlc updateを実行すると、umaskに関わらず最新版である旨を報告します。以前はumaskが077でない限り、整合性検査に失敗して終了コード4で終了していました。同一リリースかどうかはパス集合と内容で判定するようになり、aidlc update --dry-runも現状が最新だと表示します。",
+          "en": "aidlc update on an install already at the latest release now reports that it is current whatever the umask. Before, it failed the integrity check and exited with code 4 unless the shell umask was 077. Same-release identity is now decided by path set and content, and aidlc update --dry-run also says the install is current."
+        },
+        "evidence_refs": ["r3"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "GitHub Copilotのフックは、2.8.0でパッケージャがCopilotとCursorを1引数のコアフック経路に写像したため、全イベントで失敗していました。2.8.1では、委譲される監査、センサー、ガード、状態、Stopの各フックがネイティブバイナリ上でaidlc engine hook <name>経由で動作します。",
+          "en": "GitHub Copilot hooks failed on every event because the 2.8.0 packager projected the Copilot and Cursor adapters onto the one-argument core-hook route. In 2.8.1 the delegated audit, sensor, guard, state and Stop hooks run through aidlc engine hook <name> under the native binary."
+        },
+        "evidence_refs": ["r1", "r6"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "Cursor IDEのfailClosedなpreToolUseフックは、許可されたツールに対して許可を示すJSONを出力します。以前は出力が無く、全てのツール呼び出しがブロックされていました。",
+          "en": "Cursor IDE failClosed preToolUse hooks now emit an allow JSON for allowed tools. Before, they returned no output, which blocked every tool call."
+        },
+        "evidence_refs": ["r7"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "ネイティブのフック配線は、aidlc engine adapter copilot <target>およびaidlc engine adapter cursor <target>経由で呼び出され、各アダプターのターゲットと標準入力のペイロードを保持します。Issue 1061と1058を閉じます。",
+          "en": "Native hook wiring now dispatches through aidlc engine adapter copilot <target> and aidlc engine adapter cursor <target>, keeping each adapter's target and stdin payload. It closes issues 1061 and 1058."
+        },
+        "evidence_refs": ["r8"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "aidlc doctorは、ワークスペースシェルをdist/<harness>/からコピーするよう案内しなくなり、対処としてaidlc configを示します。READMEからは、ネイティブ資産の提供前にソースチェックアウトからのインストールを勧める2.8.0以前の注記が削除されました。",
+          "en": "aidlc doctor no longer tells users to copy the workspace shell from dist/<harness>/ and points to aidlc config as the remediation. The README dropped the pre-2.8.0 note that advised installing from a source checkout until native assets shipped."
+        },
+        "evidence_refs": ["r4", "r5"]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "このCHANGELOG節はAWSサービスやAWS向け開発に直接触れていません。AWS開発者への固有の影響は、確認した情報源からは判断できません。",
+          "en": "This CHANGELOG section does not mention AWS services or AWS-specific development. The checked sources do not allow a judgment of any AWS-specific impact."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このCHANGELOG節は不具合修正のみで、新しい利用シナリオは述べていません。追加の利用例は確認した情報源から判断できません。",
+          "en": "This CHANGELOG section lists only bug fixes and describes no new usage scenario. The checked sources do not determine any further use case."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "更新するには、aidlc updateを実行するか、install.sh --version 2.8.1(PowerShellではinstall.ps1 -Version 2.8.1)を使います。",
+          "en": "To upgrade, run aidlc update, or use install.sh --version 2.8.1 (install.ps1 -Version 2.8.1 on PowerShell)."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "2.8.0で設定したCopilotまたはCursorのプロジェクトでは、バイナリ更新後にそのプロジェクトでaidlc configを実行すると、配線が正規のaidlc engine adapter <harness> ...の表記に書き換わり、現行のアダプターがインストールされます。",
+          "en": "In a Copilot or Cursor project configured by 2.8.0, run aidlc config in that project after updating the binary. It rewrites the wiring to the canonical aidlc engine adapter <harness> ... spelling and installs the current adapter."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "aidlc config実行後、Cursorではマージ済みの.cursor/hooks.jsonで、bun時代と2.8.0を含む過去のAI-DLC表記のエントリが、実行され続ける重複を残さず出荷版の1エントリにまとまります。Copilotでは.github/hooks/aidlc.jsonが再生成されます。",
+          "en": "After aidlc config, Cursor's merged .cursor/hooks.json collapses every earlier AI-DLC spelling of an entry (bun-era and 2.8.0) into the one shipped entry, leaving no duplicates that keep executing. Copilot's .github/hooks/aidlc.json is regenerated."
+        },
+        "evidence_refs": ["r1"]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "対象は2.8.0のネイティブインストールを使う利用者です。特にGitHub CopilotまたはCursorのフックを使う場合は、2.8.0ではそれらが動作しませんでした。",
+          "en": "This applies to users of the 2.8.0 native install. Those who use GitHub Copilot or Cursor hooks are most affected, because the hooks did not work in 2.8.0."
+        },
+        "evidence_refs": ["r1"]
+      },
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "aidlc updateの修正は、すでに最新リリースにあるインストールに適用されます。2.8.0でインストールされたツリーは、どのumaskでも引き続き動作します。",
+          "en": "The aidlc update fix applies to an install that is already at the latest release. Trees installed by 2.8.0 under any umask keep working."
+        },
+        "evidence_refs": ["r3"]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT", "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "ウィザードでは標準入力を閉じる(Ctrl-D)と、引き続き中止になります。",
+          "en": "In the wizard, closing stdin with Ctrl-D still cancels."
+        },
+        "evidence_refs": ["e5"]
+      },
+      {
+        "kind": "FACT", "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "Cursorでは、拒否の判断は引き続きCursorのpermission-deny形式のJSONを出力します。",
+          "en": "For Cursor, deny decisions still emit Cursor's permission-deny JSON."
+        },
+        "evidence_refs": ["e10"]
+      },
+      {
+        "kind": "FACT", "scope": "EXISTING_CONTEXT",
+        "text": {
+          "ja": "インストール済みツリーのファイルモードは、そのツリー自身に記録された整合性ベースラインに対して引き続き検証されます。",
+          "en": "The installed tree's file modes are still enforced against its own recorded integrity baseline."
+        },
+        "evidence_refs": ["r3"]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "2.8.0で設定したCopilotとCursorのプロジェクトは、バイナリ更新後すぐに動作します。既存のaidlc engine hook <harness>-adapter ...の配線が受け入れられ、プロジェクトに残る2.8.0のCopilotアダプター(コアフック呼び出しは素のaidlc hook <name>)も受け入れられます。",
+          "en": "Copilot and Cursor projects configured by 2.8.0 work as soon as the binary is updated. Their existing aidlc engine hook <harness>-adapter ... wiring is accepted, and so is the 2.8.0 Copilot adapter still installed in the project, whose core-hook calls are the bare aidlc hook <name>."
+        },
+        "evidence_refs": ["r1"]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT", "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "ja": "CursorのfailClosedフックは、無出力が原因で全ツール呼び出しをブロックしていました。許可ツールで許可JSONを返すようになり、拒否判断は引き続きdenyのJSONで通知されます。",
+          "en": "Cursor failClosed hooks blocked every tool call because they produced no output. They now return an allow JSON for allowed tools, and deny decisions are still reported as deny JSON."
+        },
+        "evidence_refs": ["r7", "e10"]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CopilotとCursor以外のハーネスが2.8.0のパッケージャの影響を受けたかは、CHANGELOGに書かれておらず、判断できません。また、これらの修正は実行して確認していません。",
+          "en": "The CHANGELOG does not say whether harnesses other than Copilot and Cursor were affected by the 2.8.0 packager. None of these fixes was run or confirmed here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": ["changelog", "release-metadata"]
+      }
+    ]
+  },
+  "sources": ["aidlc-release-meta", "aidlc-git-files"],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [{"chunk_id": "c1", "status": "ANALYZED"}]
+  }
+}

@@ -1,0 +1,68 @@
+"""Independent integrity check of the 34 review-package candidates (reviewer tooling, kept outside the repo).
+Run from the repo root."""
+import hashlib, json, re, sys
+sys.path.insert(0, "src")
+from adp.publish_check import review_digest
+
+W = "/projects/sandbox/review-work"
+PKG = "docs/evidence/phase-1/reproducible-recovery/review-package"
+idx = open(f"{PKG}/index.md").read()
+rows = re.findall(r"^\| (v[\d.]+) \| (\w+) \| ([^|]+) \| [^|]+ \| (\w+) \| `([0-9a-f]{64})` \| `([0-9a-f]{64})` \|", idx, re.M)
+tags = {t["name"]: t["sha"] for f in ("tags-p1.json", "tags-p2.json") for t in json.load(open(f"{W}/src/{f}"))}
+rels = {r["tag_name"]: r for f in ("releases-p1.json", "releases-p2.json") for r in json.load(open(f"{W}/src/{f}"))}
+out = []
+for ver, route, dclass, rstate, rhash, rdig in rows:
+    entry = open(f"{PKG}/{ver}.md").read()
+    m = re.search(r"\| Record file \| \[([^\]]+)\]\([^)]+\) \(file sha256 `([0-9a-f]{64})`\)", entry)
+    path, fsha = m.group(1), m.group(2)
+    raw = open(path, "rb").read()
+    rec = json.loads(raw)
+    mm = re.search(r"\| Input manifest \| \[([^\]]+)\]\([^)]+\) \(file sha256 `([0-9a-f]{64})`\)", entry)
+    man, man_ok, man_path = None, None, None
+    if mm:
+        man_path = mm.group(1)
+        man = json.load(open(man_path))
+        man_ok = hashlib.sha256(open(man_path, "rb").read()).hexdigest() == mm.group(2)
+    s = json.dumps(rec)
+    prov = (rec.get("source_metadata") or {}).get("provenance") or {}
+    commit = prov.get("tag_commit_sha")
+    if not commit:
+        c = re.findall(r'"(?:tag_)?commit_sha": "([0-9a-f]{40})"', s)
+        commit = c[0] if c else None
+    ch = man.get("analysis_target", {}).get("changelog", {}) if man else {}
+    claims = rec.get("claims") or []
+    r = {
+        "version": ver, "route": route, "display_class": dclass.strip(), "review_state_index": rstate,
+        "record_path": path, "manifest_path": man_path,
+        "record_file_sha256_ok": hashlib.sha256(raw).hexdigest() == fsha,
+        "record_hash_index": rhash, "record_hash_actual": rec.get("content_sha256"),
+        "record_hash_ok": rec.get("content_sha256") == rhash,
+        "review_digest_index": rdig, "review_digest_actual": review_digest(rec),
+        "review_digest_ok": review_digest(rec) == rdig,
+        "record_review_status": rec.get("review_status"),
+        "record_version": rec.get("version"), "release_status": rec.get("release_status"),
+        "source_type": rec.get("source_type"), "source_url": rec.get("source_url"),
+        "published_date": rec.get("published_date"),
+        "record_commit": commit, "live_tag_commit": tags.get(ver),
+        "commit_matches_live_tag": commit == tags.get(ver),
+        "live_release": {k: rels[ver][k] for k in ("published_at", "prerelease", "draft", "html_url")} if ver in rels else None,
+        "manifest_file_sha256_ok": man_ok,
+        "manifest_changelog_commit": ch.get("commit_sha"), "manifest_changelog_blob": ch.get("blob_sha"),
+        "manifest_section_range": (ch.get("extraction") or {}).get("section_range"),
+        "manifest_analyzed_range": (ch.get("extraction") or {}).get("analyzed_range"),
+        "manifest_section_sha256": (ch.get("extraction") or {}).get("section_sha256"),
+        "claims": len(claims),
+        "facts": sum(1 for c in claims if c.get("kind") == "FACT"),
+        "inferences": sum(1 for c in claims if c.get("kind") == "INFERENCE"),
+        "unknowns": sum(1 for c in claims if c.get("kind") == "UNKNOWN"),
+        "human_approved_present": "HUMAN_APPROVED" in raw.decode(),
+    }
+    out.append(r)
+json.dump(out, open(f"{W}/integrity.json", "w"), indent=1)
+for r in out:
+    print(r["version"], r["route"][:6], r["record_file_sha256_ok"], r["record_hash_ok"], r["review_digest_ok"], r["record_review_status"],
+          r["commit_matches_live_tag"], (r["record_commit"] or "-")[:10], r["manifest_file_sha256_ok"],
+          (r["manifest_changelog_commit"] or "-")[:10], (r["manifest_changelog_blob"] or "-")[:8],
+          r["manifest_section_range"], r["claims"], r["facts"], r["inferences"], r["unknowns"],
+          bool(r["live_release"]), r["release_status"], r["published_date"], r["human_approved_present"])
+print(len(rows))

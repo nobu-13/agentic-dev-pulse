@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""FEAT-005 triage edits of three candidates. Run from the repository root:  python3 <this file>
+
+The triage of the open safety REVIEW items of quality-gate-after.md (see review-package/triage.md) found three wording issues, fixed here:
+v2.1.3 how-to-use-4 (bypass of the artifact guard given as an unscoped imperative), v2.1.6 how-to-use-3 (bypass step without saying what it disables)
+and v2.10.0 compatibility-1 (update requirement extended to the retired flags, which the CHANGELOG says are consumed). The official CHANGELOG lines
+at the fixed commit of each record were read from the local cache; no command described in a CHANGELOG was run. Same method as quote_fix.py.txt: only the candidate of this task is written; the change is logged in change-log.json;
+analysis.output_sha256 and content_revision are recomputed with adp.analysis.analysis_digest; the Review Digest is recomputed with
+adp.publish_check.review_digest. The edit stays visible (content_revision.finding_ids and the change log). It is an edit of the agent output, not
+a new analysis. Deterministic, no network, no model.
+"""
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from adp import analysis as AN  # noqa: E402
+from adp.publish_check import review_digest  # noqa: E402
+
+CAND = os.path.join(ROOT, "docs", "evidence", "phase-1", "integrated-content-improvement", "candidates")
+# (version, claim id, finding id, reason, en, ja). Each text keeps the claim's existing evidence references; nothing new is claimed beyond the cited lines.
+EDITS = [
+    ("v2.1.3", "how-to-use-4", "FEAT005-TRIAGE-01",
+     "triage of the open PROTECTION_DISABLE_RECOMMENDATION item: the step was an unscoped imperative to bypass the artifact guard; it now states that the flag and the "
+     "variable skip the guard and keeps the CHANGELOG scope (automated dry runs, L7 and L10)",
+     "The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` for automated dry runs. Both skip the artifact guard, so use them only for such dry runs, not for a real run.",
+     "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、使うのはそのドライランに限り、実際の実行では使わない。"),
+    ("v2.1.6", "how-to-use-3", "FEAT005-TRIAGE-02",
+     "triage of the open PROTECTION_DISABLE_RECOMMENDATION item: the step named the bypass without saying what it switches off; it now says, as L13 does, that the variable "
+     "disables the approve/answer gate and the Kiro preToolUse floors (the same statement is already in specific-changes-5 and constraints-1)",
+     "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. "
+     "It disables the approve/answer gate and the Kiro preToolUse floors, so do not set it where a person should approve.",
+     "手順 3: 人間の操作がなく最小限の fixture に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。"
+     "この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。"),
+    ("v2.10.0", "compatibility-1", "FEAT005-TRIAGE-03",
+     "triage of the open DANGEROUS_RECOMMENDATION item: no destructive action, but the FACT said scripts passing the retired `--init` and `--force` flags must be updated, "
+     "while L14 says those retired flags are now consumed; only unknown positional arguments are rejected, so the required update is limited to them",
+     "Intent creation now consumes the retired `--init` and `--force` flags instead of adding them to the intent text, and rejects unknown positional arguments; "
+     "scripts that pass unknown positional arguments to intent creation must be updated.",
+     "intent の作成は、廃止された `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。"
+     "intent 作成に未知の位置引数を渡すスクリプトは更新が必要である。"),
+]
+
+
+def dump(o):
+    return json.dumps(o, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def apply(ver, cid, fid, why, en, ja):
+    p, lp = os.path.join(CAND, ver, "record.json"), os.path.join(CAND, ver, "change-log.json")
+    rec = json.load(open(p, encoding="utf-8"))
+    log = json.load(open(lp, encoding="utf-8"))
+    if any(fid in c["finding_ids"] for c in log["changes"]):
+        return "already applied"
+    claim = next(c for c in rec["claims"] if c["claim_id"] == cid)
+    for lang, val in (("en", en), ("ja", ja)):
+        if claim["text"][lang] == val:
+            raise ValueError("%s %s %s: edit changes nothing" % (ver, cid, lang))
+        log["changes"].append({"target": "claims.%s.text.%s" % (cid, lang), "before": claim["text"][lang], "after": val, "finding_ids": [fid], "reason": why})
+        claim["text"][lang] = val
+    new_out = AN.analysis_digest(rec)
+    rec["source_metadata"]["analysis"]["output_sha256"] = new_out
+    cr = rec["source_metadata"]["content_revision"]
+    assert cr["is_new_analysis"] is False and cr["review_status"] == "REVIEW_REQUIRED"
+    cr["revised_output_sha256"] = new_out
+    cr["finding_ids"] = sorted(set(cr["finding_ids"]) | {fid})
+    cr["edits"] = len(log["changes"])
+    text = dump(rec)
+    open(p, "w", encoding="utf-8", newline="\n").write(text)
+    log["finding_ids"] = cr["finding_ids"]
+    log["revised"].update(output_sha256=new_out, review_digest=review_digest(rec), record_file_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    open(lp, "w", encoding="utf-8", newline="\n").write(dump(log))
+    return "edited, review digest %s" % review_digest(rec)
+
+
+def main():
+    for e in EDITS:
+        print(e[0], e[1], e[2], apply(*e))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

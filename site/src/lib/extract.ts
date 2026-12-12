@@ -1,0 +1,101 @@
+/**
+ * Short extracts of existing analysis text for compact cards.
+ * Only whole sentences are returned, in their original order and wording. Nothing is cut inside a sentence,
+ * so negations and conditions stay attached to the words they belong to. When the first sentence is too long,
+ * the result is null and the caller leaves the text out and links to the full analysis instead.
+ */
+
+const END = /[.!?\u3002\uFF01\uFF1F]/;
+
+/** Splits text into sentences. Terminators inside `code` spans or inside parentheses/quotes do not end a sentence. */
+export function splitSentences(text: string): string[] {
+  const out: string[] = [];
+  let buf = "";
+  let tick = false;
+  let depth = 0;
+  const chars = [...text.trim()];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    buf += c;
+    if (c === "`") tick = !tick;
+    else if (!tick && (c === "(" || c === "\uFF08")) depth++;
+    else if (!tick && (c === ")" || c === "\uFF09")) depth = Math.max(0, depth - 1);
+    else if (!tick && depth === 0 && END.test(c)) {
+      const next = chars[i + 1];
+      const ascii = c === "." || c === "!" || c === "?";
+      // ASCII terminators end a sentence only before whitespace or at the end. A dot in 2.11.5 or in a file name does not.
+      if (next === undefined || /\s/.test(next) || !ascii) {
+        // a closing quote or bracket belongs to the sentence
+        while (chars[i + 1] !== undefined && /["'\u201D\u300D)\uFF09]/.test(chars[i + 1])) buf += chars[++i];
+        out.push(buf.trim());
+        buf = "";
+      }
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+
+export interface ExtractOptions {
+  maxSentences?: number;
+  /** Upper bound for the joined result, in characters. */
+  maxChars?: number;
+}
+
+/**
+ * The first whole sentences of a text, up to maxSentences and maxChars. Null when the first sentence alone is longer
+ * than maxChars. A later sentence that does not fit ends the extract (it is never shortened).
+ */
+export function leadSentences(text: string, { maxSentences = 2, maxChars = 220 }: ExtractOptions = {}): string | null {
+  const parts = splitSentences(text);
+  const picked: string[] = [];
+  for (const s of parts) {
+    if (picked.length >= maxSentences) break;
+    const joined = [...picked, s].join(" ");
+    if (joined.length > maxChars) break;
+    picked.push(s);
+  }
+  return picked.length > 0 ? picked.join(" ") : null;
+}
+
+interface PointLike {
+  kind: string;
+  text: { en: string; ja: string };
+}
+
+/**
+ * Up to `limit` key points: the first whole sentence of each FACT item whose first sentence is short enough.
+ * Items without such a sentence are skipped, never shortened.
+ */
+export function keyPoints(items: PointLike[], lang: "en" | "ja", limit = 3, maxChars = 160): string[] {
+  const out: string[] = [];
+  for (const it of items) {
+    if (out.length >= limit) break;
+    if (it.kind !== "FACT") continue;
+    const s = leadSentences(it.text[lang], { maxSentences: 1, maxChars });
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+/** True when the extract is the whole text (nothing was left out). */
+export function isWhole(text: string, extract: string | null): boolean {
+  return extract !== null && extract.replace(/\s+/g, " ") === text.trim().replace(/\s+/g, " ");
+}
+
+/**
+ * Splits text into plain and `code` segments for display, so the backtick markers are not shown as characters.
+ * Wording is unchanged. An unpaired backtick stays as plain text.
+ */
+export function inlineParts(text: string): { text: string; code: boolean }[] {
+  const out: { text: string; code: boolean }[] = [];
+  const re = /`([^`\n]+)`/g;
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), code: false });
+    out.push({ text: m[1], code: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), code: false });
+  return out;
+}

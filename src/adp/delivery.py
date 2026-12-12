@@ -1,0 +1,248 @@
+"""GitHub Delivery: branch, write, read-back, PR, duplicate re-checks. Dry-run by default.
+
+The Remote interface has the method set of the 07C SimulatedRemote (main_tip, run_on_main, branch_exists,
+pr_exists, write_branch, read_branch, changed_paths, create_pr) plus count_prs for the post-creation duplicate check.
+Real GitHub access exists only as GhApiRemote (REST through `gh api`, never GraphQL). It does nothing unless it is
+constructed with enabled=True, and writes also need ADP_ENABLE_REMOTE_WRITES=1. Phase 1 tests run only the simulated one.
+"""
+import base64
+import json
+import os
+import re
+
+from .util import branch_name, content8, sha256_bytes
+
+PROTECTED = {"main", "master", "HEAD"}
+ALLOWED_PREFIXES = ("data/", "evidence/")
+BRANCH_RE = re.compile(r"^adp/[a-z0-9][a-z0-9._-]{2,119}/[0-9a-f]{8}$")
+PATH_RE = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
+WRITE_ENV = "ADP_ENABLE_REMOTE_WRITES"
+# Result states of deliver(). The Scheduled Task prompt and the `deliver` command name exactly these (a test pins it).
+STATES = ("DRY_RUN_OK", "DELIVERED", "REFUSED_GATE", "REFUSED_INPUT", "STOPPED_ALREADY_PUBLISHED", "STOPPED_BRANCH_EXISTS",
+          "STOPPED_PR_EXISTS", "STOPPED_BASE_MOVED", "FAILED_READBACK", "FAILED_UNEXPECTED_PATHS", "DUPLICATE_PR_DETECTED")
+
+
+class DeliveryError(Exception):
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+def guard_branch(name):
+    if name in PROTECTED or not BRANCH_RE.match(name or ""):
+        raise DeliveryError("BRANCH_NOT_ALLOWED")
+
+
+class SimulatedRemote:
+    """In-memory GitHub. Same methods as 07C's SimulatedRemote, plus count_prs and hooks for failure injection."""
+
+    def __init__(self, main_tip="0" * 40, main_runs=(), branches=(), prs=(), main_files=None):
+        self._tip, self._runs = main_tip, set(main_runs)
+        self.main_files = dict(main_files or {})
+        self._pre_branches = set(branches)
+        self._prs = {p: 1 for p in prs}
+        self.branches, self.log, self.main_writes = {}, [], 0
+        self.corrupt_readback = False
+        self.extra_paths = ()
+        self.duplicate_pr_on_create = False
+
+    def main_tip(self):
+        return self._tip
+
+    def run_on_main(self, run_id):
+        return run_id in self._runs
+
+    def read_main_file(self, path):
+        return self.main_files.get(path)
+
+    def branch_exists(self, name):
+        return name in self.branches or name in self._pre_branches
+
+    def pr_exists(self, name):
+        return self._prs.get(name, 0) > 0
+
+    def count_prs(self, name):
+        return self._prs.get(name, 0)
+
+    def write_branch(self, name, files):
+        guard_branch(name)
+        self.log.append("write_branch")
+        stored = dict(files)
+        for p in self.extra_paths:
+            stored[p] = b"x"
+        self.branches[name] = stored
+
+    def read_branch(self, name):
+        data = dict(self.branches[name])
+        if self.corrupt_readback and data:
+            k = sorted(data)[0]
+            data[k] = data[k] + b" "
+        return data
+
+    def changed_paths(self, name):
+        return sorted(self.branches[name])
+
+    def create_pr(self, name, title, body):
+        self.log.append("create_pr")
+        self._prs[name] = self._prs.get(name, 0) + (2 if self.duplicate_pr_on_create else 1)
+        return {"simulated": True, "head": name, "title": title, "body": body}
+
+
+class GhApiRemote:
+    """Real remote through `gh api` REST. Disabled unless explicitly enabled. NOT executed in Phase 1 tests
+    against GitHub; tests use a fake runner to check the requests it would send."""
+
+    def __init__(self, repo, runner, enabled=False, env=None):
+        if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", repo or ""):
+            raise DeliveryError("BAD_REPO")
+        self.repo, self.runner, self.enabled = repo, runner, enabled
+        self.env = os.environ if env is None else env
+
+    def _call(self, method, path, fields=None, write=False):
+        if not self.enabled:
+            raise DeliveryError("REMOTE_NOT_ENABLED")
+        if write and self.env.get(WRITE_ENV) != "1":
+            raise DeliveryError("REMOTE_WRITES_NOT_ENABLED")
+        if "graphql" in path.lower():
+            raise DeliveryError("GRAPHQL_REFUSED")
+        args = ["gh", "api", "--method", method, "repos/%s/%s" % (self.repo, path)]
+        for k, v in (fields or {}).items():
+            args += ["-f", "%s=%s" % (k, v)]
+        code, out, err = self.runner(args)
+        if code != 0:
+            # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
+            # pre-publication re-check pass although the remote could not be read).
+            if not write and (b"HTTP 404" in (err or b"") or b"Not Found" in (err or b"")):
+                return None
+            raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED")
+        return json.loads(out.decode("utf-8")) if out.strip() else {}
+
+    def main_tip(self):
+        d = self._call("GET", "git/ref/heads/main")
+        if not d:
+            raise DeliveryError("MAIN_TIP_UNAVAILABLE")
+        return d["object"]["sha"]
+
+    def run_on_main(self, key):
+        return self._call("GET", "contents/data/updates/%s/data.json?ref=main" % key) is not None
+
+    def read_main_file(self, path):
+        """Bytes of a file on main, or None when it does not exist (404). Any other failure raises."""
+        _check_files({path: b""})
+        d = self._call("GET", "contents/%s?ref=main" % path)
+        if not d:
+            return None
+        return base64.b64decode(d["content"])
+
+    def branch_exists(self, name):
+        guard_branch(name)
+        return self._call("GET", "git/ref/heads/%s" % name) is not None
+
+    def pr_exists(self, name):
+        return self.count_prs(name) > 0
+
+    def count_prs(self, name):
+        guard_branch(name)
+        # GitHub ignores a `head` filter that lacks the `owner:` prefix and returns every open PR (found in the AI-DLC
+        # dry run), so the owner is always sent and the result is filtered on head.ref again.
+        d = self._call("GET", "pulls?state=open&head=%s:%s" % (self.repo.split("/")[0], name))
+        return len([p for p in (d or []) if not isinstance(p, dict) or p.get("head", {}).get("ref", name) == name])
+
+    def write_branch(self, name, files):
+        guard_branch(name)
+        _check_files(files)
+        tip = self.main_tip()
+        self._call("POST", "git/refs", {"ref": "refs/heads/%s" % name, "sha": tip}, write=True)
+        for path, data in sorted(files.items()):
+            fields = {"message": "chore: add %s" % path, "content": base64.b64encode(data).decode("ascii"), "branch": name}
+            # A file that already exists (data/site-data/index.json, from main) must be updated with the blob sha,
+            # otherwise the contents API answers 422.
+            existing = self._call("GET", "contents/%s?ref=%s" % (path, name))
+            if isinstance(existing, dict) and existing.get("sha"):
+                fields["sha"] = existing["sha"]
+                fields["message"] = "chore: update %s" % path
+            self._call("PUT", "contents/%s" % path, fields, write=True)
+
+    def read_branch(self, name):
+        guard_branch(name)
+        out = {}
+        for path in self.changed_paths(name):
+            d = self._call("GET", "contents/%s?ref=%s" % (path, name))
+            out[path] = base64.b64decode(d["content"])
+        return out
+
+    def changed_paths(self, name):
+        guard_branch(name)
+        d = self._call("GET", "compare/main...%s" % name)
+        return sorted(f["filename"] for f in (d or {}).get("files", []))
+
+    def create_pr(self, name, title, body):
+        guard_branch(name)
+        return self._call("POST", "pulls", {"title": title, "head": name, "base": "main", "body": body}, write=True)
+
+
+def _check_files(files):
+    if not files:
+        raise DeliveryError("NO_FILES")
+    for p in files:
+        if not isinstance(p, str) or ".." in p.split("/") or not PATH_RE.match(p) or not p.startswith(ALLOWED_PREFIXES):
+            raise DeliveryError("PATH_NOT_ALLOWED")
+    if not all(isinstance(v, (bytes, bytearray)) for v in files.values()):
+        raise DeliveryError("FILE_CONTENT_NOT_BYTES")
+
+
+def deliver(remote, update_id, content_sha256, files, gate_result, title, body, dry_run=True, enabled=False,
+            base_tip=None):
+    """Returns {"state", "branch", "reason_code", "steps", "dry_run"}. Never raises for expected refusals.
+
+    States: DRY_RUN_OK, DELIVERED, REFUSED_GATE, REFUSED_INPUT, STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS,
+    STOPPED_PR_EXISTS, STOPPED_BASE_MOVED, FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED.
+    """
+    steps = []
+    out = {"state": None, "branch": None, "reason_code": None, "steps": steps, "dry_run": dry_run}
+
+    def stop(state, code=None):
+        out["state"], out["reason_code"] = state, code
+        return out
+
+    if gate_result.get("verdict") not in ("PASS", "REVIEW"):
+        return stop("REFUSED_GATE", "GATE_" + str(gate_result.get("verdict")))
+    try:
+        name = branch_name(update_id, content_sha256)
+        guard_branch(name)
+        _check_files(files)
+    except (DeliveryError, ValueError) as e:
+        return stop("REFUSED_INPUT", getattr(e, "code", "BAD_INPUT"))
+    out["branch"] = name
+    key = "%s/%s" % (update_id, content8(content_sha256))
+    # pre-publication re-check
+    steps.append("recheck")
+    if remote.run_on_main(key):
+        return stop("STOPPED_ALREADY_PUBLISHED", "ALREADY_ON_MAIN")
+    if remote.branch_exists(name):
+        return stop("STOPPED_BRANCH_EXISTS", "BRANCH_EXISTS")
+    if remote.pr_exists(name):
+        return stop("STOPPED_PR_EXISTS", "PR_EXISTS")
+    if base_tip is not None and remote.main_tip() != base_tip:
+        return stop("STOPPED_BASE_MOVED", "MAIN_TIP_CHANGED")
+    if dry_run:
+        steps.append("dry_run")
+        return stop("DRY_RUN_OK")
+    if not enabled:
+        return stop("REFUSED_INPUT", "DELIVERY_NOT_ENABLED")
+    steps.append("write_branch")
+    remote.write_branch(name, files)
+    steps.append("read_back")
+    back = remote.read_branch(name)
+    if set(back) != set(files) or any(sha256_bytes(back[p]) != sha256_bytes(files[p]) for p in files):
+        return stop("FAILED_READBACK", "READBACK_MISMATCH")
+    if sorted(remote.changed_paths(name)) != sorted(files):
+        return stop("FAILED_UNEXPECTED_PATHS", "CHANGED_PATHS_MISMATCH")
+    steps.append("create_pr")
+    pr = remote.create_pr(name, title, body)
+    steps.append("post_check")
+    if remote.count_prs(name) != 1:
+        out["pr"] = pr
+        return stop("DUPLICATE_PR_DETECTED", "PR_COUNT_NOT_ONE")
+    out["pr"] = pr
+    return stop("DELIVERED")

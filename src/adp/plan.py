@@ -1,0 +1,152 @@
+"""Change detection and plan.json (adp-plan/v1)."""
+from . import schema
+from .util import branch_name, iso
+
+DECISIONS = ("NEW", "CONTENT_UPDATE", "UNCHANGED", "PENDING", "EXCLUDED")
+# Prerelease policy per package (packages/<id>/package.json). UNDECIDED keeps prereleases PENDING for a human.
+# EXCLUDE_MVP records the decision "prereleases are not part of MVP public output" (AI-DLC, requirements H-3 default).
+PRERELEASE_POLICIES = ("UNDECIDED", "EXCLUDE_MVP")
+
+
+def _status_list(outcomes, role):
+    out = []
+    for o in outcomes:
+        if o.role == role:
+            d = {"source_id": o.source_id, "status": o.status, "inventory_count": o.inventory_count}
+            if o.scope is not None:
+                d["scope"] = o.scope
+            out.append(d)
+    return out
+
+
+# Scopes that allow a NO_UPDATES conclusion. A missing scope (older plans) counts as exhaustive.
+EXHAUSTIVE_SCOPES = ("COMPLETE_HISTORY", "INCREMENTAL_REACHED_KNOWN")
+
+
+def derive_outcome(package_state, required_statuses, counts, required_scopes=None):
+    """Single definition used by both the builder and the Gate (the Gate never trusts a self-reported outcome)."""
+    if package_state == "COLLECTION_FAILED":
+        return "COLLECTION_FAILED"
+    if counts["new"] + counts["content_update"] > 0:
+        return "UPDATES"
+    exhaustive = all(sc in EXHAUSTIVE_SCOPES for sc in (required_scopes or ()) if sc is not None)
+    if package_state == "COMPLETE" and required_statuses and all(s == "OK" for s in required_statuses) and exhaustive:
+        return "NO_UPDATES"
+    return "COLLECTION_FAILED"
+
+
+def build_plan(collection, session_id, now, published=None, open_prs=None, orphan_branches=None,
+               max_updates=5, synthetic=False, prerelease_policy="UNDECIDED"):
+    """published: {update_id: {"content_sha256", "canonical_key"}}. open_prs / orphan_branches: sets of branch names."""
+    if not isinstance(max_updates, int) or max_updates < 1:
+        raise ValueError("max_updates must be a positive integer")
+    if prerelease_policy not in PRERELEASE_POLICIES:
+        raise ValueError("unknown prerelease_policy: %r" % (prerelease_policy,))
+    published, open_prs, orphan_branches = published or {}, set(open_prs or ()), set(orphan_branches or ())
+    pub_keys = {v["canonical_key"]: uid for uid, v in published.items()}
+    release_versions = {m.candidate.version for m in collection.candidates if m.candidate.kind == "release" and m.candidate.version}
+    cands = []
+    for m in collection.candidates:
+        c = m.candidate
+        br = branch_name(c.update_id, c.content_sha256)
+        d = {"update_id": c.update_id, "content_sha256": c.content_sha256, "canonical_key": c.canonical_key,
+             "source_ids": list(m.source_ids),
+             "dedupe": {"published": c.update_id in published, "open_pr": None, "orphan_branch": None}}
+        prev = published.get(c.update_id)
+        if m.unstable:
+            d.update(decision="EXCLUDED", reason_code="UNSTABLE_CONTENT_HASH")
+        elif c.release_status == "draft":
+            d.update(decision="EXCLUDED", reason_code="DRAFT_RELEASE")
+        elif c.kind == "file":
+            # Repository files corroborate releases. They are not updates by themselves.
+            d.update(decision="EXCLUDED", reason_code="SUPPORTING_FILE_ONLY")
+        elif c.kind == "tag" and c.version in release_versions:
+            d.update(decision="EXCLUDED", reason_code="TAG_COVERED_BY_RELEASE")
+        elif c.release_status == "prerelease" and prerelease_policy == "EXCLUDE_MVP":
+            d.update(decision="EXCLUDED", reason_code="PRERELEASE_EXCLUDED_MVP")
+        elif prev and prev["content_sha256"] == c.content_sha256:
+            d.update(decision="UNCHANGED")
+        elif not prev and c.canonical_key in pub_keys:
+            d.update(decision="EXCLUDED", reason_code="DUPLICATE_CANONICAL_KEY")
+        elif br in open_prs:
+            d.update(decision="PENDING", reason_code="OPEN_PR_EXISTS")
+            d["dedupe"]["open_pr"] = br
+        elif br in orphan_branches:
+            d.update(decision="PENDING", reason_code="ORPHAN_BRANCH")
+            d["dedupe"]["orphan_branch"] = br
+        elif c.release_status == "prerelease":
+            d.update(decision="PENDING", reason_code="PRERELEASE_POLICY_UNDECIDED")
+        elif prev:
+            d.update(decision="CONTENT_UPDATE", previous_content_sha256=prev["content_sha256"])
+        else:
+            d.update(decision="NEW")
+        cands.append(d)
+    todo = sorted((d for d in cands if d["decision"] in ("NEW", "CONTENT_UPDATE")), key=lambda d: d["update_id"])
+    deferred = []
+    for d in todo[max_updates:]:
+        d["decision"], d["reason_code"] = "PENDING", "SESSION_LIMIT"
+        d.pop("previous_content_sha256", None)
+        deferred.append(d["update_id"])
+    counts = {"candidates": len(cands)}
+    for key, dec in (("new", "NEW"), ("content_update", "CONTENT_UPDATE"), ("unchanged", "UNCHANGED"),
+                     ("pending", "PENDING"), ("excluded", "EXCLUDED")):
+        counts[key] = sum(1 for d in cands if d["decision"] == dec)
+    counts["to_process"] = counts["new"] + counts["content_update"]
+    req = _status_list(collection.outcomes, "REQUIRED")
+    plan = {"schema_version": "adp-plan/v1", "package": collection.package_id, "session_id": session_id,
+            "generated_at": iso(now), "package_state": collection.state,
+            "source_completeness": {"required": req, "auxiliary": _status_list(collection.outcomes, "AUXILIARY")},
+            "candidates": cands, "limits": {"max_updates_per_session": max_updates, "deferred": sorted(deferred)},
+            "outcome": derive_outcome(collection.state, [r["status"] for r in req], counts,
+                                      [r.get("scope") for r in req]), "counts": counts}
+    if synthetic:
+        plan["synthetic"] = True
+    return plan
+
+
+def verify_plan(plan):
+    """Recompute everything derivable. Returns a list of (code, detail). Empty means consistent."""
+    errs = [("PLAN_SCHEMA", e) for e in schema.validate(plan, "plan.schema.json")]
+    if errs:
+        return errs
+    cands = plan["candidates"]
+    c = plan["counts"]
+    exp = {"candidates": len(cands)}
+    for key, dec in (("new", "NEW"), ("content_update", "CONTENT_UPDATE"), ("unchanged", "UNCHANGED"),
+                     ("pending", "PENDING"), ("excluded", "EXCLUDED")):
+        exp[key] = sum(1 for d in cands if d["decision"] == dec)
+    exp["to_process"] = exp["new"] + exp["content_update"]
+    for k, v in exp.items():
+        if c[k] != v:
+            errs.append(("COUNT_MISMATCH", "%s: reported %s, recomputed %s" % (k, c[k], v)))
+    ids = [d["update_id"] for d in cands]
+    if len(ids) != len(set(ids)):
+        errs.append(("DUPLICATE_CANDIDATE", "update_id appears twice"))
+    req = plan["source_completeness"]["required"]
+    # package state vs required sources
+    statuses = [r["status"] for r in req]
+    if plan["package_state"] == "COMPLETE" and (not req or any(s != "OK" for s in statuses)):
+        errs.append(("STATE_INCONSISTENT", "COMPLETE with a required source that is not OK"))
+    if plan["package_state"] == "COLLECTION_FAILED" and any(s == "OK" for s in statuses):
+        errs.append(("STATE_INCONSISTENT", "COLLECTION_FAILED with a healthy required source"))
+    scopes = [r.get("scope") for r in req]
+    if plan["package_state"] == "COMPLETE" and any(sc is not None and sc not in EXHAUSTIVE_SCOPES for sc in scopes):
+        errs.append(("STATE_INCONSISTENT", "COMPLETE with a required source that is not exhaustive"))
+    want = derive_outcome(plan["package_state"], statuses, exp, scopes)
+    if plan["outcome"] != want:
+        errs.append(("OUTCOME_MISMATCH", "reported %s, recomputed %s" % (plan["outcome"], want)))
+    if plan["outcome"] == "NO_UPDATES" and (plan["package_state"] != "COMPLETE" or any(s != "OK" for s in statuses)
+                                            or any(sc is not None and sc not in EXHAUSTIVE_SCOPES for sc in scopes)):
+        errs.append(("NO_UPDATES_UNSAFE", "NO_UPDATES requires every required source OK"))
+    lim = plan["limits"]
+    if exp["to_process"] > lim["max_updates_per_session"]:
+        errs.append(("SESSION_LIMIT_EXCEEDED", "%d > %d" % (exp["to_process"], lim["max_updates_per_session"])))
+    pend = {d["update_id"] for d in cands if d["decision"] == "PENDING" and d.get("reason_code") == "SESSION_LIMIT"}
+    if pend != set(lim["deferred"]):
+        errs.append(("DEFERRED_MISMATCH", "limits.deferred does not match SESSION_LIMIT candidates"))
+    for d in cands:
+        if d["decision"] == "CONTENT_UPDATE" and not d.get("previous_content_sha256"):
+            errs.append(("CONTENT_UPDATE_NO_PREVIOUS", d["update_id"]))
+        if d["decision"] == "NEW" and d["dedupe"]["published"]:
+            errs.append(("NEW_BUT_PUBLISHED", d["update_id"]))
+    return errs

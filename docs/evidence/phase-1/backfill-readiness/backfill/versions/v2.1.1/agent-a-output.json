@@ -1,0 +1,340 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "aidlc-tag-v2.1.1",
+  "input_sha256": "2e3c83338462a22f30d0d2804f7128c8ed5b8e507cb7ee3ff74a2e02235fa68d",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-3a18c0486b6a-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "summary": {
+    "ja": "v2.1.1 はカスタムステージを端から端まで動かすための修正リリースである。compile が未登録ステージを自動で追加し、doctor とセッション開始が、コンパイル済みグラフにないステージを警告する。破壊的変更はなく、アップグレードには dist シェルの再コピーが必要である。",
+    "en": "v2.1.1 is a fix release that makes custom stages work end to end. Compile now seeds unregistered stages automatically, and the doctor and session start warn about stages missing from the compiled graph. There are no breaking changes; upgrading means re-copying the dist shell."
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "No new commands or flags, no breaking changes; compile stays a deliberate manual step (no auto-compile on session start)."
+    },
+    {
+      "ref_id": "e6",
+      "quote": "(does not change the exit code)"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`aidlc-graph.ts compile` は、`stage-graph.json` に行がないステージ `.md` を見つけても失敗せず、自動で行を追加するようになった。番号は所属フェーズ内で次に空いている番号、名前はスラッグをタイトルケースにしたもので、どちらも再生成される JSON に固定される。再コンパイルしても内容は変わらず、追加のみで、既存ステージの番号は振り直されない。",
+          "en": "`aidlc-graph.ts compile` no longer fails when a stage `.md` has no row in `stage-graph.json`; it adds a row automatically. The number is the next free index within the stage's phase and the name is the title-cased slug, and both are written into the regenerated JSON. Recompiling gives the same bytes, the change is additive only, and existing stages are never renumbered."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/aidlc --doctor` に「Uncompiled stage files」という助言行が加わった。ディスク上にあるがコンパイル済みグラフにないステージファイルを挙げ、それらを含めるための `aidlc-graph.ts compile` コマンドも示す。この行は終了コードを変えない。",
+          "en": "`/aidlc --doctor` gains an advisory \"Uncompiled stage files\" row. It names stage files that exist on disk but are missing from the compiled graph and shows the `aidlc-graph.ts compile` command that would include them. The row does not change the exit code."
+        },
+        "evidence_refs": [
+          "r3",
+          "e6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークフローが有効で、コンパイルされていないステージファイルがディスク上にある場合、セッション開始時にブロックしない NOTE が出力されるようになった。",
+          "en": "When a workflow is active and uncompiled stage files exist on disk, session start now prints a NOTE that does not block."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "text": {
+          "ja": "参照した CHANGELOG の記述には AWS サービスや AWS 開発に直接関わる内容が見当たらず、AWS 開発への影響は一次情報から判断できない。",
+          "en": "The CHANGELOG lines checked contain nothing that ties this change to an AWS service or to AWS development specifically, so the AWS developer impact cannot be determined from the primary source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CHANGELOG には、この変更の具体的な利用シナリオの記述がなく、一次情報からは判断できない。ここで読み取れるのはカスタムステージの追加という前提のみである。",
+          "en": "The CHANGELOG gives no concrete usage scenarios beyond adding custom stages, so further use cases cannot be determined from the primary source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アップグレード手順: `dist/<harness>/` のシェルをプロジェクトに再コピーする。",
+          "en": "Upgrade step: re-copy the `dist/<harness>/` shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "カスタムステージの `.md` を追加したら、`aidlc-graph.ts compile` を手動で実行する。新しいスラッグは自動で行が追加される。",
+          "en": "After adding a custom stage `.md`, run `aidlc-graph.ts compile` manually. A new slug now gets its row automatically."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/aidlc --doctor` の「Uncompiled stage files」行を確認する。この行は助言であり、終了コードは変わらない。",
+          "en": "Check the \"Uncompiled stage files\" row of `/aidlc --doctor`. It is advisory and does not change the exit code."
+        },
+        "evidence_refs": [
+          "r3",
+          "e6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "進行中のワークフローに新しいステージを反映したいときは、再コンパイルしてから新しいワークフローを開始する。",
+          "en": "To make an in-flight workflow use a new stage, recompile and then start a fresh workflow."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "影響を受けるのは、`aidlc-common/stages/<phase>/` にカスタムステージの `.md` を置く利用者である。進行中のワークフローは開始時のステージ集合を保持するため、新しいステージを反映するには再コンパイルして新しいワークフローを開始する必要がある。",
+          "en": "This affects users who add a custom stage `.md` under `aidlc-common/stages/<phase>/`. A workflow already in flight keeps the stage set it started with, so picking up a new stage requires recompiling and starting a fresh workflow."
+        },
+        "evidence_refs": [
+          "r1",
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンパイルは引き続き意図的な手動操作であり、セッション開始時の自動コンパイルは行われない。新しいコマンドやフラグは追加されない。",
+          "en": "Compile remains a deliberate manual step and nothing compiles automatically at session start. No new commands or flags are added."
+        },
+        "evidence_refs": [
+          "e4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "正規でないフェーズディレクトリにあるステージ `.md` は、これまでどおりコンパイル時に明示的に失敗する。自動追加の対象外である。",
+          "en": "A stage `.md` in a non-canonical phase directory still fails compile loudly. The auto-seeding does not apply to it."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "(既存の挙動)ランタイムはコンパイル済みの `stage-graph.json` だけからステージを解決する。そのため、再コンパイルせずに置いたステージ `.md` は、これまで黙って実行されなかった。今回の変更でもこの解決方法自体は変わらない。",
+          "en": "(existing behavior) The runtime resolves stages only from the compiled `stage-graph.json`, so a stage `.md` dropped in without a recompile was silently never executed. This release does not change how the runtime resolves stages; it adds auto-seeding at compile time and warnings."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "EXISTING_CONTEXT"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "破壊的変更はなく、新しいコマンドやフラグもない。",
+          "en": "There are no breaking changes and no new commands or flags."
+        },
+        "evidence_refs": [
+          "e4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アップグレードでは、`dist/<harness>/` のシェルをプロジェクトに再コピーする。",
+          "en": "To upgrade, re-copy the `dist/<harness>/` shell into the project."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "CHANGELOG にはセキュリティに関する記述がなく、セキュリティ上の考慮点は一次情報から判断できない。",
+          "en": "The CHANGELOG says nothing about security, so security considerations cannot be determined from the primary source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "`aidlc-graph.ts` や doctor の実際の動作は、CHANGELOG の記述のみを根拠としており、コードや実行結果では確認していない。番号付けの細かな規則(例: 同一フェーズ内での衝突時)は一次情報から判断できない。",
+          "en": "Actual behavior of `aidlc-graph.ts` and the doctor was taken from the CHANGELOG wording only and was not checked in code or by running it. Finer numbering rules (for example collisions within one phase) cannot be determined from the primary source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "compile が、行のないステージ `.md` を失敗させず自動で追加する。",
+        "en": "Compile now auto-seeds a stage `.md` that lacks a graph row instead of failing."
+      },
+      "claim_ids": [
+        "specific-changes-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "doctor とセッション開始が、コンパイルされていないステージを警告する。doctor の行は終了コードを変えない。",
+        "en": "The doctor and session start warn about uncompiled stages; the doctor row does not change the exit code."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "破壊的変更はない。アップグレードでは dist/<harness> のシェルを再コピーする。",
+        "en": "No breaking changes. Upgrade by re-copying the dist/<harness> shell."
+      },
+      "claim_ids": [
+        "compatibility-1",
+        "compatibility-2"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "コンパイルは手動のままで、進行中のワークフローは元のステージ集合を保つ。",
+        "en": "Compile stays manual, and an in-flight workflow keeps its original stage set."
+      },
+      "claim_ids": [
+        "constraints-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "sources": [
+    "aidlc-tags",
+    "aidlc-git-files"
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "c49bb6c961eb5ba9f48c4f095b2b6b5b59b0a30e236dcc9afcf9320910ccc754",
+      "note": "Release overview, root cause, upgrade note"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 9,
+      "last_line": 9,
+      "range_sha256": "98967e7120e1a2cb6f9629aa7b823ceacfce381c5bb83c81a2331c018d89da04",
+      "note": "compile auto-seeding"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 10,
+      "last_line": 10,
+      "range_sha256": "1450321f2be8f884f0f89ed52b7ba7639f07e2045c68bbe8ed207d7401afc7da",
+      "note": "doctor advisory row"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "d1718e233a3e5aca49c1c97a2fe9eab7b481aaef3469ada152d57cff48d6145d",
+      "note": "session start NOTE"
+    }
+  ],
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+# Edits for v0.1.8 (INT-018) and v1.0.0 (INT-022, INT-023). Official sources: CHANGELOG.md at 9491deae33e697036d5c44d574c10d405f62e5f4 (L18 to L32) and
+# 31edd1622284dbcf6c75cd1460f831523b6f2972 (L19, L35, L40, L44).
+
+
+def v0_1_8(x):
+    s = x.rec["summary"]
+    x.summary(
+        en=("The v0.1.8 CHANGELOG mainly lists agent-driven setup, extension opt-in prompts in the user's conversation language, a security scanners workflow, a trend report PR comment, "
+            "a CodeBuild update with forks skipping CodeBuild, and a restored PR head branch detection with a changed tag creation process. "
+            "It also lists markdownlint infrastructure, README updates, dependency bumps and a CodeQL action version fix, which are not analyzed claim by claim here. "
+            "Each entry is a single line, and none gives operating conditions, migration steps or a breaking change."),
+        ja=("v0.1.8 の CHANGELOG が主に挙げているのは、エージェント駆動のセットアップ、拡張のオプトイン確認の会話言語対応、セキュリティスキャナのワークフロー追加、トレンドレポートの PR コメント投稿、"
+            "CodeBuild の更新とフォークでのスキップ、PR ヘッドブランチ検出の復元とタグ作成処理の変更です。"
+            "あわせて markdownlint の基盤、README の更新、依存パッケージの更新、CodeQL アクションのバージョン修正も挙げていますが、ここでは項目ごとの分析はしていません。"
+            "各項目は一行の記述で、動作条件や移行手順、破壊的変更の記載はありません。"),
+        ids=("INT-018",), why="the summary read as if it covered every entry; say 'mainly lists' and name the entries that are not analyzed (L18, L28 to L32)")
+
+
+def v1_0_0(x):
+    x.replace_claim("aws-developer-impact-1", {
+        "checked_sources": ["changelog", "release-metadata"], "claim_id": "aws-developer-impact-1", "classification": "UNKNOWN", "evidence_refs": [], "kind": "UNKNOWN",
+        "text": {"en": "The CHANGELOG names no AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from it.",
+                 "ja": "CHANGELOG は AWS のサービスに言及していません。レジリエンス拡張(#265)が何を扱うか、AWS 上のワークロードに関係するかは、CHANGELOG からは判断できません。"},
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"},
+        ids=("INT-022",), why="the AWS link was a guess from the extension name; replaced by an UNKNOWN (L35)")
+    x.claim("aws-developer-impact-2",
+            en=("The CHANGELOG gives no statement or clear grounds linking any listed change to AWS development."),
+            ja=("CHANGELOG には、記載されたどの変更についても、AWS 開発との関連を示す記述はありません。"),
+            ids=("INT-022",), why="drop the 'other than the resiliency extension' exception")
+    x.qs(7,
+         en=("The CHANGELOG names no AWS service, so whether the resiliency extension relates to AWS workloads cannot be determined."),
+         ja=("CHANGELOG は AWS のサービスに言及しておらず、レジリエンス拡張が AWS 上のワークロードに関係するかは判断できません。"),
+         kind="UNKNOWN", ids=("INT-022",), why="Quick Summary item 7 follows the replaced claim")
+    a = x.add_link_ref(19, ids=("INT-023",), why="evidence for the semgrep exclusion (L19)")
+    b = x.add_link_ref(40, ids=("INT-023",), why="evidence for the Dependabot configuration (L40)")
+    c = x.add_link_ref(44, ids=("INT-023",), why="evidence for the Dependabot consolidation (L44)")
+    x.claim("security-considerations-1",
+            en=("The CHANGELOG lists follow-up on security scanner items (#180, #199), the resolution of error-severity code scanning alerts (#242), the exclusion of noisy semgrep rules that generate false positives (#311), "
+                "a Dependabot configuration for automated dependency updates (#200) and the consolidation of Dependabot updates into a single PR (#381)."),
+            ja=("CHANGELOG には、セキュリティスキャナの後続項目への対応 (#180, #199)、エラー重大度のコードスキャンアラートの解消 (#242)、誤検知を出すノイズの多い semgrep ルールの除外 (#311)、"
+                "依存関係の自動更新のための Dependabot 設定 (#200)、Dependabot の更新を 1 つの PR にまとめること (#381) が記載されています。"),
+            evidence_refs=["r1", "r3", a, b, c],
+            ids=("INT-023",), why="add the semgrep rule exclusion (only that rules producing false positives were excluded) and the Dependabot setup (L19, L40, L44)")
+    x.qs(3,
+         en=("Security scanner follow-ups, resolved code scanning alerts, a semgrep rule exclusion for false positives and Dependabot setup are listed."),
+         ja=("セキュリティスキャナの後続項目への対応、コードスキャンアラートの解消、誤検知を出す semgrep ルールの除外、Dependabot の設定が記載されています。"),
+         ids=("INT-023",), why="Quick Summary item 3 follows the extended claim")
+
+
+EDITS = {"v0.1.8": v0_1_8, "v1.0.0": v1_0_0}

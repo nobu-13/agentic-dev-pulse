@@ -1,0 +1,328 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import UpdateCard from "./UpdateCard.astro";
+import { getSiteData } from "../lib/load";
+import { t } from "../lib/i18n";
+import { href } from "../lib/url";
+import { itemCategories, uniqueSorted } from "../lib/filters";
+import { PERIODS } from "../lib/updates";
+import { aggregate } from "../lib/aggregate";
+import { typeDisplayName } from "../lib/display";
+import { fmt, PAGE_SIZE } from "../lib/view";
+import { dotIndex, loadRegistry } from "../lib/packages";
+import type { AnalysisState, Lang } from "../lib/types";
+import type { IconName } from "./Icon.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const l = d.ui.list;
+const data = getSiteData();
+const items = data.items;
+const withdrawn = data.index.withdrawn_all === true;
+const registry = loadRegistry([...new Set(items.map((i) => i.package))]);
+const nameOf = (id: string) => registry.find((p) => p.id === id)?.displayName ?? id;
+const packages = uniqueSorted(items.map((i) => i.package));
+const categories = uniqueSorted(items.flatMap(itemCategories));
+const products = uniqueSorted(items.map((i) => data.details.get(i.update_id)?.record.product ?? ""));
+const types = uniqueSorted(items.map((i) => i.source_type));
+const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
+const agg = aggregate(items.map((i) => ({ package: i.package, state: i.state, review: i.review_status })), packages);
+const paged = items.length > PAGE_SIZE;
+
+interface Field { id: string; name: string; label: string; icon: IconName; options: [string, string][]; all: boolean }
+// A filter with fewer than two real options cannot narrow anything, so it is not shown (the period filter always has options).
+const fields: Field[] = ([
+  { id: "f-package", name: "package", label: d.home.package, icon: "packages", options: packages.map((p): [string, string] => [p, nameOf(p)]), all: true },
+  { id: "f-product", name: "product", label: l.productLabel, icon: "layers", options: products.map((p): [string, string] => [p, p]), all: true },
+  { id: "f-type", name: "type", label: l.typeLabel, icon: "tag", options: types.map((p): [string, string] => [p, typeDisplayName(p)]), all: true },
+  { id: "f-period", name: "period", label: l.period, icon: "calendar", options: PERIODS.map((p): [string, string] => [p, d.updates.period[p]]), all: false },
+  { id: "f-category", name: "category", label: l.categoryLabel, icon: "list", options: categories.map((p): [string, string] => [p, p]), all: true },
+  { id: "f-state", name: "state", label: l.stateLabel, icon: "sparkle", options: states.map((p): [string, string] => [p, d.agentic.state[p]]), all: true },
+] as Field[]).filter((f) => f.options.length >= 2);
+
+const R = 38;
+const C = 2 * Math.PI * R;
+---
+<Base lang={lang} page="updates/" title={l.title} description={l.lead}>
+  <header class="page-head">
+    <h1>{l.title}</h1>
+    <p class="lead">{l.subtitle}</p>
+  </header>
+  {data.warnings.length > 0 && (
+    <div class="notice" role="status" data-notice="data-warnings">
+      <p>{d.home.dataWarnings}</p>
+      <ul>{data.warnings.map((w) => <li>{w}</li>)}</ul>
+    </div>
+  )}
+  {items.length === 0 ? (
+    <p class="empty card" data-empty>{withdrawn ? d.home.withdrawn : d.home.empty}</p>
+  ) : (
+    <div class="dash dash-wide">
+      <div class="dash-main">
+        <form id="filters" hidden aria-label={d.home.filters}>
+          <div class="card filter-card">
+            <label class="field field-search">
+              <span class="visually-hidden">{l.filterSearchLabel}</span>
+              <span class="select-wrap">
+                <Icon name="search" size={18} class="lead-icon" />
+                <input type="search" id="f-search" name="q" placeholder={d.updates.searchPlaceholder} autocomplete="off" />
+              </span>
+            </label>
+            <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel" data-label={l.filtersButton} data-active={l.filtersActive}>
+              <Icon name="filter" size={18} /> <span id="filter-toggle-text">{l.filtersButton}</span>
+            </button>
+            <div class="filter-panel" id="filter-panel" role="group" aria-label={l.filtersPanel}>
+              {fields.map((f) => (
+                <label class="field" data-field={f.name}>
+                  <span class="field-label">{f.label}</span>
+                  <span class="select-wrap">
+                    <Icon name={f.icon} size={18} class="lead-icon" />
+                    <select name={f.name} id={f.id}>
+                      {f.all && <option value="">{l.all}</option>}
+                      {f.options.map(([v, text]) => <option value={v}>{text}</option>)}
+                    </select>
+                    <Icon name="chevron" size={16} class="select-chevron" />
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <div class="list-bar">
+            <p class="count" id="result-count" aria-live="polite" data-one={l.resultCountOne} data-many={l.resultCount}>{fmt(items.length === 1 ? l.resultCountOne : l.resultCount, { n: items.length })}</p>
+            <button type="reset" class="button button-quiet" id="f-clear">{l.clear}</button>
+            <label class="field field-inline">
+              <span class="field-label">{l.sortBy}:</span>
+              <span class="select-wrap">
+                <select name="sort" id="f-sort">
+                  <option value="newest">{l.newest}</option>
+                  <option value="oldest">{l.oldest}</option>
+                </select>
+                <Icon name="chevron" size={16} class="select-chevron" />
+              </span>
+            </label>
+          </div>
+        </form>
+
+        <ul class="updates updates-list" id="updates">
+          {items.map((i, n) => <UpdateCard lang={lang} item={i} detail={data.details.get(i.update_id)} level={2} first={n === 0} filterable />)}
+        </ul>
+        <div class="empty card" id="no-match" hidden>
+          <p>{d.home.noMatch}</p>
+        </div>
+        {paged && (
+          <nav class="pager" id="pager" hidden aria-label={l.pageLabel} data-prev={l.prev} data-next={l.next} data-of={l.pageOf}></nav>
+        )}
+      </div>
+
+      <div class="dash-side">
+        <section class="card" aria-labelledby="glance-h" data-section="updates-glance">
+          <h2 id="glance-h" class="card-title"><Icon name="updates" size={20} />{l.atAGlance}</h2>
+          <ul class="glance-rows">
+            <li><span class="dot" data-dot="5"></span><span class="glance-name">{l.total}</span><strong data-glance="total">{agg.total}</strong></li>
+            <li><span class="dot" data-dot="1"></span><span class="glance-name">{l.glanceAnalyzed}</span><strong data-glance="analyzed">{agg.analyzed}</strong></li>
+            <li><span class="dot" data-dot="0"></span><span class="glance-name">{l.glanceOther}</span><strong data-glance="notAnalyzed">{agg.notAnalyzed}</strong></li>
+            <li><span class="dot" data-dot="2"></span><span class="glance-name">{l.glancePending}</span><strong data-glance="pending">{agg.pending}</strong></li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="bypkg-h" data-section="by-package">
+          <h2 id="bypkg-h" class="card-title"><Icon name="packages" size={20} />{l.byPackage}</h2>
+          <div class="donut-wrap">
+            <svg class="donut" viewBox="0 0 100 100" role="img" aria-label={l.byPackage}>
+              <circle class="donut-track" cx="50" cy="50" r={R} fill="none" stroke-width="12" />
+              {agg.byPackage.map(([id, n]) => {
+                const len = agg.total > 0 ? (n / agg.total) * C : 0;
+                const before = agg.byPackage.slice(0, agg.byPackage.findIndex(([k]) => k === id)).reduce((a, [, c]) => a + (agg.total > 0 ? (c / agg.total) * C : 0), 0);
+                return <circle class="donut-seg" data-dot={dotIndex(id)} data-donut-seg={id} cx="50" cy="50" r={R} fill="none" stroke-width="12" stroke-dasharray={`${len} ${C - len}`} stroke-dashoffset={-before} transform="rotate(-90 50 50)" />;
+              })}
+            </svg>
+            <p class="donut-center"><strong id="donut-total">{agg.total}</strong></p>
+          </div>
+          <ul class="rows pkg-legend">
+            {agg.byPackage.map(([id, n]) => (
+              <li><a class="row-link" href={href(lang, `packages/${id}/`)} data-pkg-row={id}><span class="dot" data-dot={dotIndex(id)}></span><span class="row-name">{nameOf(id)}</span><span class="pill pill-muted" data-pkg-count={id}>{n}</span></a></li>
+            ))}
+          </ul>
+          <p class="meta" data-denominator data-text={l.denominator} data-total={items.length}>{fmt(l.denominator, { total: items.length })}</p>
+        </section>
+        <section class="card" id="filter-summary" hidden aria-labelledby="fsum-h" data-section="filter-summary" data-none={l.noFilters} data-showing={l.showing}>
+          <h2 id="fsum-h" class="card-title"><Icon name="filter" size={20} />{l.filterSummary}</h2>
+          <dl class="kv" id="fsum-list"></dl>
+          <p class="meta" id="fsum-count"></p>
+        </section>
+      </div>
+    </div>
+  )}
+  <script>
+    import { filterItems } from "../lib/filters";
+    import { isPeriod } from "../lib/updates";
+    import { aggregate, donutArcs } from "../lib/aggregate";
+    import { parseQuery, serializeQuery, withQuery, type ListState } from "../lib/query";
+    import { fmt, paginate, sortByDate } from "../lib/view";
+
+    const form = document.getElementById("filters") as HTMLFormElement | null;
+    if (form) {
+      form.hidden = false;
+      const list = document.getElementById("updates") as HTMLElement;
+      // Form control of each state key. A filter that is not on the page (fewer than two options) has no control and is ignored.
+      const IDS: Record<string, string> = { q: "f-search", package: "f-package", product: "f-product", category: "f-category", type: "f-type", state: "f-state", period: "f-period", sort: "f-sort" };
+      const ctl = (key: string) => document.getElementById(IDS[key]) as HTMLInputElement | HTMLSelectElement | null;
+      const model = Array.from(list.children).map((el) => {
+        const e = el as HTMLElement;
+        return {
+          el: e,
+          id: e.dataset.updateId ?? "",
+          package: e.dataset.package ?? "",
+          categories: (e.dataset.categories ?? "").split(",").filter(Boolean),
+          state: e.dataset.state ?? "",
+          review: e.dataset.review ?? "",
+          type: e.dataset.type ?? "",
+          product: e.dataset.product ?? "",
+          date: e.dataset.date || null,
+          searchText: e.dataset.search ?? "",
+        };
+      });
+      const packageIds = Array.from(document.querySelectorAll<HTMLElement>("[data-donut-seg]")).map((c) => c.dataset.donutSeg ?? "");
+      const $ = (id: string) => document.getElementById(id) as HTMLElement;
+      const noMatch = $("no-match");
+      const counter = $("result-count");
+      const pager = document.getElementById("pager");
+      const summary = $("filter-summary");
+      const sumList = $("fsum-list");
+      const sumCount = $("fsum-count");
+      const toggle = $("filter-toggle") as HTMLButtonElement;
+      const toggleText = $("filter-toggle-text");
+      const panel = $("filter-panel");
+      const langLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-lang-switch]"));
+      for (const a of langLinks) a.dataset.base = a.getAttribute("href") ?? "";
+      let page = 1;
+
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.toggleAttribute("data-open", open);
+      });
+
+      const read = (): ListState => {
+        const text = (k: string) => ctl(k)?.value ?? "";
+        const period = text("period");
+        return {
+          q: text("q"), package: text("package"), product: text("product"), category: text("category"), type: text("type"),
+          state: text("state"), period: isPeriod(period) ? period : "all", sort: text("sort") === "oldest" ? "oldest" : "newest", page,
+        };
+      };
+      const write = (s: ListState) => {
+        const set = (k: string, v: string) => { const c = ctl(k); if (c) c.value = v; };
+        set("q", s.q); set("package", s.package); set("product", s.product); set("category", s.category);
+        set("type", s.type); set("state", s.state); set("period", s.period); set("sort", s.sort);
+      };
+
+      const apply = (mode: "none" | "push" | "replace") => {
+        const st = read();
+        const hits = filterItems(model, {
+          package: st.package, category: st.category, state: st.state, product: st.product, type: st.type, period: st.period, search: st.q,
+        });
+        const sorted = sortByDate(hits, st.sort);
+        const shown = paginate(sorted, page);
+        page = shown.page;
+        const visible = new Set(shown.rows);
+        for (const m of sortByDate(model, st.sort)) list.appendChild(m.el);
+        for (const m of model) { m.el.hidden = !visible.has(m); m.el.classList.remove("update-first"); }
+        const firstShown = shown.rows[0];
+        if (firstShown && page === 1 && st.sort === "newest") firstShown.el.classList.add("update-first");
+        noMatch.hidden = hits.length > 0;
+        counter.textContent = fmt((hits.length === 1 ? counter.dataset.one : counter.dataset.many) ?? "", { n: hits.length });
+        if (pager) {
+          pager.hidden = shown.pages <= 1;
+          pager.replaceChildren();
+          if (shown.pages > 1) {
+            const mk = (text: string, target: number, opts: { current?: boolean; disabled?: boolean } = {}) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = text;
+              b.disabled = !!opts.disabled;
+              if (opts.current) b.setAttribute("aria-current", "page");
+              b.addEventListener("click", () => { page = target; apply("push"); list.scrollIntoView({ block: "start" }); });
+              pager.appendChild(b);
+            };
+            mk(pager.dataset.prev ?? "", page - 1, { disabled: page === 1 });
+            for (let n = 1; n <= shown.pages; n++) mk(String(n), n, { current: n === page });
+            mk(pager.dataset.next ?? "", page + 1, { disabled: page === shown.pages });
+            const status = document.createElement("span");
+            status.className = "visually-hidden";
+            status.textContent = fmt(pager.dataset.of ?? "", { page, pages: shown.pages });
+            pager.appendChild(status);
+          }
+        }
+
+        // Side column figures follow the filters (all pages of the result, not only the visible page).
+        const agg = aggregate(hits, packageIds);
+        for (const k of ["total", "analyzed", "notAnalyzed", "pending"] as const) {
+          const el = document.querySelector<HTMLElement>(`[data-glance="${k}"]`);
+          if (el) el.textContent = String(agg[k]);
+        }
+        const circumference = 2 * Math.PI * 38;
+        donutArcs(agg.byPackage.map(([, n]) => n), circumference).forEach((arc, i) => {
+          const seg = document.querySelector<SVGCircleElement>(`[data-donut-seg="${packageIds[i]}"]`);
+          seg?.setAttribute("stroke-dasharray", `${arc.length} ${circumference - arc.length}`);
+          seg?.setAttribute("stroke-dashoffset", String(arc.offset));
+        });
+        for (const [id, n] of agg.byPackage) {
+          const el = document.querySelector<HTMLElement>(`[data-pkg-count="${id}"]`);
+          if (el) el.textContent = String(n);
+        }
+        $("donut-total").textContent = String(agg.total);
+
+        // Filter summary: only the filters that are set.
+        const rows: [string, string][] = [];
+        const labelOf = (key: string) => ctl(key)?.closest("label")?.querySelector(".field-label")?.textContent?.trim() ?? key;
+        const textOf = (key: string) => { const c = ctl(key) as HTMLSelectElement | null; return c?.selectedOptions[0]?.textContent?.trim() ?? ""; };
+        if (st.q.trim()) rows.push([form.querySelector(".field-search .visually-hidden")?.textContent ?? "", st.q.trim()]);
+        for (const key of ["package", "product", "type", "category", "state"] as const) if (st[key]) rows.push([labelOf(key), textOf(key)]);
+        if (st.period !== "all") rows.push([labelOf("period"), textOf("period")]);
+        sumList.replaceChildren();
+        if (rows.length === 0) {
+          const dd = document.createElement("dd");
+          dd.className = "kv-wide";
+          dd.textContent = summary.dataset.none ?? "";
+          sumList.appendChild(dd);
+        }
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          dt.textContent = k;
+          const dd = document.createElement("dd");
+          dd.textContent = v;
+          sumList.append(dt, dd);
+        }
+        sumCount.textContent = fmt(summary.dataset.showing ?? "", { shown: hits.length, total: model.length });
+        summary.hidden = false;
+        toggleText.textContent = rows.length > 0 ? `${toggle.dataset.label} (${rows.length})` : toggle.dataset.label ?? "";
+
+        // Keep the address in step with the state, so reload, back/forward, sharing and the EN/JA switch all keep it.
+        const qs = serializeQuery({ ...st, page });
+        if (mode !== "none" && qs !== location.search) {
+          history[mode === "push" ? "pushState" : "replaceState"](null, "", `${location.pathname}${qs}${location.hash}`);
+        }
+        for (const a of langLinks) a.setAttribute("href", withQuery(a.dataset.base ?? "", qs));
+      };
+
+      const initial = parseQuery(location.search);
+      write(initial);
+      page = initial.page;
+      // On a narrow screen the filter panel is collapsed; open it when the address already carries a filter.
+      if (initial.package || initial.product || initial.category || initial.type || initial.state || initial.period !== "all") toggle.click();
+      form.addEventListener("input", (e) => { if ((e.target as HTMLElement).id === "f-search") { page = 1; apply("replace"); } });
+      form.addEventListener("change", (e) => { if ((e.target as HTMLElement).id !== "f-search") { page = 1; apply("push"); } });
+      form.addEventListener("reset", () => setTimeout(() => { page = 1; apply("push"); }));
+      form.addEventListener("submit", (e) => e.preventDefault());
+      window.addEventListener("popstate", () => {
+        const s = parseQuery(location.search);
+        write(s);
+        page = s.page;
+        apply("none");
+      });
+      apply("replace");
+    }
+  </script>
+</Base>

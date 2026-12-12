@@ -1,7 +1,15 @@
-# Inert registration stub. It exists on the default branch only so GitHub registers the workflow name and path,
-# which is required before it can be dispatched. It deploys nothing: it has no repository access step and no Pages permissions.
-# The real preview workflow lives on feat/phase1-autonomous-mvp (PR #16) and is dispatched with:
-#   gh workflow run deploy-preview-pages.yml --ref feat/phase1-autonomous-mvp -f confirm=DEPLOY-PREVIEW-SYNTHETIC
+# Manual SYNTHETIC preview deploy. Inert by default. Never run automatically.
+# It runs only when a human starts it (workflow_dispatch), types DEPLOY-PREVIEW-SYNTHETIC, has set the repository
+# variable ADP_PREVIEW_DEPLOY_ENABLED to the string "true", and starts it from exactly the branch
+# feat/phase1-autonomous-mvp (github.ref == 'refs/heads/feat/phase1-autonomous-mvp'). Any other ref, including main, skips both jobs.
+# Dispatch with: gh workflow run deploy-preview-pages.yml --ref feat/phase1-autonomous-mvp -f confirm=DEPLOY-PREVIEW-SYNTHETIC
+# A workflow_dispatch workflow must also exist on the default branch to be dispatchable. A separate inert stub with the same
+# name, path and confirm input is registered on main (see docs/ops/pages-preview-runbook.md). The stub deploys nothing.
+# It publishes only the committed synthetic data set (site/preview-data/synthetic-v1) under /agentic-dev-pulse/preview/.
+# It does not use the Publication Gate (no publish-check, no ADP_REQUIRE_PUBLISHED) because it never publishes real data.
+# A pre-flight check fails closed: it passes only on HTTP 404 or on HTTP 200 with the preview notice marker.
+# The same check runs again at the start of the deploy job, before actions/deploy-pages.
+# Enabling Pages and the github-pages environment branch policy are separate human actions.
 name: deploy-preview-pages
 
 on:
@@ -12,13 +20,87 @@ on:
         required: true
         type: string
 
-permissions: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  inert:
+  build:
+    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feat/phase1-autonomous-mvp' }}
     runs-on: ubuntu-latest
+    env:
+      ADP_PREVIEW_DEPLOY: "1"
+      ADP_BASE: /agentic-dev-pulse/preview/
+      ADP_SITE_URL: https://nobu-13.github.io
+      ADP_SITE_DATA: preview-data/synthetic-v1
+      ADP_OUT_DIR: ../preview-build/preview
     steps:
-      - name: Refuse to run on the default branch
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Synthetic data set equals its generator output
         run: |
-          echo "This is an inert registration stub on the default branch; run with --ref feat/phase1-autonomous-mvp"
-          exit 1
+          python3 site/preview-data/make_preview_data.py
+          git diff --exit-code site/preview-data
+      - name: Build preview site
+        working-directory: site
+        run: npm run build
+      - name: Assemble artifact
+        run: python3 scripts/preview_artifact.py assemble --site-out preview-build/preview --out preview-build --base /agentic-dev-pulse/preview/
+      - name: Inspect artifact
+        run: python3 scripts/preview_artifact.py inspect --artifact preview-build --base /agentic-dev-pulse/preview/
+      - name: Pre-flight official site guard (fail closed)
+        run: |
+          body="$(mktemp)"
+          code="$(curl -sS -m 20 -o "$body" -w '%{http_code}' https://nobu-13.github.io/agentic-dev-pulse/)" || { echo "network error while checking the official site root"; exit 1; }
+          if [ "$code" = "404" ]; then
+            echo "official site root check passed (HTTP 404, nothing deployed)"
+          elif [ "$code" = "200" ] && grep -q 'data-adp-preview-root' "$body"; then
+            echo "official site root check passed (HTTP 200, preview notice)"
+          else
+            echo "official site may be live or state is unknown (HTTP $code), refusing to overwrite"
+            exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-build
+  deploy:
+    needs: build
+    if: ${{ inputs.confirm == 'DEPLOY-PREVIEW-SYNTHETIC' && vars.ADP_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feat/phase1-autonomous-mvp' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pre-flight official site guard (fail closed)
+        run: |
+          body="$(mktemp)"
+          code="$(curl -sS -m 20 -o "$body" -w '%{http_code}' https://nobu-13.github.io/agentic-dev-pulse/)" || { echo "network error while checking the official site root"; exit 1; }
+          if [ "$code" = "404" ]; then
+            echo "official site root check passed (HTTP 404, nothing deployed)"
+          elif [ "$code" = "200" ] && grep -q 'data-adp-preview-root' "$body"; then
+            echo "official site root check passed (HTTP 200, preview notice)"
+          else
+            echo "official site may be live or state is unknown (HTTP $code), refusing to overwrite"
+            exit 1
+          fi
+      - id: deployment
+        uses: actions/deploy-pages@v4

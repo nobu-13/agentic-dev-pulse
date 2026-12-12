@@ -1,0 +1,137 @@
+"""Source Registry: loads sources.json and enforces the invariants of source-eligibility.md section 6.2."""
+import re
+from datetime import date
+
+from . import schema
+from .util import REPO_ROOT, read_json
+
+REGISTRY_PATH = REPO_ROOT / "sources.json"
+FORBIDDEN_BASIS = {"ROBOTS_TXT", "FEED_EXISTS", "NON_COMMERCIAL", "ACCESS_SUCCEEDED"}
+PERMISSIONS = ("automation_permission", "processing_permission", "publication_permission", "redistribution_permission")
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+STAGES = ("collect", "process", "publish")
+
+
+class RegistryError(ValueError):
+    def __init__(self, errors):
+        self.errors = list(errors)
+        super().__init__("; ".join("%s: %s" % (c, d) for c, d in self.errors[:10]))
+
+
+def _today(now):
+    if now is None:
+        from .util import utc_now
+        now = utc_now()
+    return now.date() if hasattr(now, "date") else now
+
+
+def validate_registry(doc, now=None):
+    """Return a list of (code, detail). Empty means the registry is valid."""
+    errs = []
+    for e in schema.validate(doc, "sources.schema.json"):
+        errs.append(("SCHEMA", e))
+    if errs:
+        return errs
+    seen = set()
+    for s in doc["sources"]:
+        sid = s["source_id"]
+        if sid in seen:
+            errs.append(("DUPLICATE_SOURCE_ID", sid))
+        seen.add(sid)
+        for p in PERMISSIONS:
+            for b in s[p]["basis"]:
+                if b in FORBIDDEN_BASIS:
+                    errs.append(("FORBIDDEN_BASIS", "%s.%s.%s" % (sid, p, b)))
+            if EMAIL_RE.search(s[p]["evidence"] or ""):
+                errs.append(("EMAIL_IN_EVIDENCE", "%s.%s" % (sid, p)))
+            if s[p]["state"] == "GRANTED" and (not s[p]["basis"] or s[p]["basis"] == ["NONE"]):
+                errs.append(("GRANTED_WITHOUT_BASIS", "%s.%s" % (sid, p)))
+            # Finding no restriction is not a grant. Enforced for entries that carry a final_eligibility record; older entries keep
+            # their stored record (they are disabled and are re-evaluated before any use).
+            if "final_eligibility" in s and s[p]["state"] == "GRANTED" and s[p]["basis"] and set(s[p]["basis"]) == {"NO_RESTRICTION_FOUND"}:
+                errs.append(("GRANTED_ON_NO_RESTRICTION_ONLY", "%s.%s" % (sid, p)))
+        if s["eligibility_status"] != "ELIGIBLE" and s["enabled"]:
+            errs.append(("ENABLED_NOT_ELIGIBLE", sid))
+        if s["enabled"]:
+            if s["automation_permission"]["state"] not in ("GRANTED", "NOT_APPLICABLE"):
+                errs.append(("ENABLED_WITHOUT_AUTOMATION_PERMISSION", sid))
+            due = s["reeval_due"]
+            if not due:
+                errs.append(("ENABLED_WITHOUT_REEVAL_DUE", sid))
+            if not s["verified_by"] or not s["verified_at"]:
+                errs.append(("ENABLED_UNVERIFIED", sid))
+            if not s["enabled_by"] or not s["enabled_at"]:
+                errs.append(("ENABLED_WITHOUT_HUMAN_RECORD", sid))
+        fe = s.get("final_eligibility")
+        if fe is not None:
+            if s["enabled"] and fe["proposal_status"] != "HUMAN_REVIEWED":
+                errs.append(("FINAL_ELIGIBILITY_UNREVIEWED_ENABLED", sid))
+            if s["enabled"] and "approval" not in fe:
+                errs.append(("ENABLED_WITHOUT_APPROVAL_RECORD", sid))
+            paths = fe.get("use_scope_paths")
+            if paths is not None:  # every contents endpoint must lie inside the declared exact paths
+                for e in s["endpoints"]:
+                    m = re.match(r"^repos/[^/]+/[^/]+/contents/(.+)$", e.split("?", 1)[0])
+                    if m and m.group(1) not in paths:
+                        errs.append(("ENDPOINT_OUTSIDE_USE_SCOPE", "%s: %s" % (sid, e)))
+        if s["method"] != "MANUAL" and not s["endpoints"]:
+            errs.append(("NO_ENDPOINTS", sid))
+    return errs
+
+
+class Registry:
+    def __init__(self, doc, now=None):
+        errs = validate_registry(doc, now)
+        if errs:
+            raise RegistryError(errs)
+        self.doc = doc
+        self._by_id = {s["source_id"]: s for s in doc["sources"]}
+
+    @classmethod
+    def load(cls, path=None, now=None):
+        return cls(read_json(path or REGISTRY_PATH), now)
+
+    def get(self, source_id):
+        try:
+            return self._by_id[source_id]
+        except KeyError:
+            raise KeyError("unknown source_id: %s" % source_id)
+
+    def has(self, source_id):
+        return source_id in self._by_id
+
+    def sources(self, package_id=None, role=None):
+        return [s for s in self.doc["sources"]
+                if (package_id is None or s["package_id"] == package_id) and (role is None or s["role"] == role)]
+
+    def packages(self):
+        return sorted({s["package_id"] for s in self.doc["sources"]})
+
+
+def check_stage(source, stage, now=None):
+    """Per-stage permission gate. Returns (ok, reason_code). Permissions are never inferred from each other."""
+    if stage not in STAGES:
+        raise ValueError("unknown stage %r" % stage)
+    if stage == "collect":
+        if source["method"] == "MANUAL":
+            return (True, None) if source["automation_permission"]["state"] == "NOT_APPLICABLE" else (False, "AUTOMATION_NOT_APPLICABLE_REQUIRED")
+        if not source["enabled"]:
+            return False, "SOURCE_DISABLED"
+        if source["eligibility_status"] != "ELIGIBLE":
+            return False, "NOT_ELIGIBLE"
+        if source["automation_permission"]["state"] not in ("GRANTED", "NOT_APPLICABLE"):
+            return False, "AUTOMATION_PERMISSION_MISSING"
+        due = source["reeval_due"]
+        if not due or date.fromisoformat(due) < _today(now):
+            return False, "REEVAL_OVERDUE"
+        return True, None
+    key = "processing_permission" if stage == "process" else "publication_permission"
+    if source[key]["state"] != "GRANTED":
+        return False, "%s_NOT_GRANTED" % stage.upper()
+    return True, None
+
+
+def check_manual(source):
+    if not source["manual_registration"]["allowed"]:
+        return False, "MANUAL_NOT_ALLOWED"
+    return True, None

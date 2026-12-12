@@ -1,0 +1,24 @@
+---
+import { giscus } from "../config/community";
+import { t } from "../lib/i18n";
+import Icon from "./Icon.astro";
+import { httpsUrl } from "../lib/view";
+import type { Lang } from "../lib/types";
+
+interface Props { lang: Lang; discussionKey: string; /** discussion.url of the record, when it has one. */ url?: string | null }
+const { lang, discussionKey, url } = Astro.props;
+const d = t(lang);
+// Enabled mode would need a script. It is intentionally not implemented while giscus.enabled is false.
+const enabled = giscus.enabled && giscus.repo !== "" && giscus.repoId !== "";
+const link = httpsUrl(url) || (enabled ? `https://github.com/${giscus.repo}/discussions` : "");
+---
+<section class="card section-card" id="discussion" aria-labelledby="discussion-h" data-giscus={enabled ? "enabled" : "disabled"}>
+  <h2 id="discussion-h" class="card-title"><Icon name="community" size={20} />{d.ui.article.discussion}</h2>
+  <p>{d.giscus.disabled}</p>
+  <p class="meta"><strong>{d.giscus.key}:</strong> <code>{discussionKey}</code></p>
+  {link ? (
+    <p><a class="button button-quiet" href={link} rel="noopener noreferrer" target="_blank" data-discussion-link data-adp-link-kind="discussions" data-adp-update-id={discussionKey}>{d.ui.article.openDiscussions}<Icon name="external" size={16} /></a></p>
+  ) : (
+    <p><span class="button button-quiet button-disabled" aria-disabled="true" data-discussion-off>{d.ui.article.openDiscussions}</span></p>
+  )}
+</section>

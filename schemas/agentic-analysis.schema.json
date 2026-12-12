@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-agentic-analysis-v1",
+  "title": "Agentic Dev Pulse - Agentic analysis output v1 (written by the Kiro agent, validated by Python)",
+  "description": "Structure only. Grounding (verbatim quotes, evidence ids, AWS impact classification, coverage, ja/en parity) is checked by adp.agentic.validate_analysis_output.",
+  "type": "object",
+  "required": ["schema_version", "update_id", "input_sha256", "status", "model", "summary", "evidence", "fields", "sources"],
+  "properties": {
+    "schema_version": { "const": "adp-agentic-analysis/v1" },
+    "update_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+    "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "type": "string", "enum": ["ANALYZED", "INSUFFICIENT_SOURCES"] },
+    "run": {
+      "type": "object",
+      "description": "Optional. Dual-agent runs (docs/design/phase-1/dual-agent): the run id assigned by dual-prepare and the role. A run id is a label, not proof of independence.",
+      "required": ["run_id", "role"],
+      "properties": {
+        "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$" },
+        "role": { "enum": ["A", "B", "INTEGRATION"] }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["name", "produced_by", "ai_generated", "prompt_version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "produced_by": { "const": "kiro-agent" },
+        "ai_generated": { "const": true },
+        "prompt_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "summary": { "$ref": "#/definitions/localized" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "quote"],
+        "properties": { "ref_id": { "type": "string", "minLength": 1 }, "quote": { "type": "string", "minLength": 1, "maxLength": 200 } }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": ["specific_changes", "aws_developer_impact", "use_cases", "how_to_use", "applicability", "constraints",
+                   "compatibility", "security_considerations", "unknowns"],
+      "properties": {
+        "specific_changes": { "$ref": "#/definitions/items" },
+        "aws_developer_impact": { "$ref": "#/definitions/items" },
+        "use_cases": { "$ref": "#/definitions/items" },
+        "how_to_use": { "$ref": "#/definitions/items" },
+        "applicability": { "$ref": "#/definitions/items" },
+        "constraints": { "$ref": "#/definitions/items" },
+        "compatibility": { "$ref": "#/definitions/items" },
+        "security_considerations": { "$ref": "#/definitions/items" },
+        "unknowns": { "$ref": "#/definitions/items" }
+      }
+    },
+    "quick_summary": {
+      "type": "array",
+      "description": "Optional Layer 1 (prompt v3, content quality run A): the 5 to 8 most important points of the update. Each item points at existing items of fields by id (field name with - for _, then -N, N from 1: specific-changes-1) and never carries its own evidence. Old outputs without it stay valid.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "text", "claim_ids"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN"] },
+          "text": { "$ref": "#/definitions/localized" },
+          "claim_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*-[0-9]+$" } },
+          "action_needed": { "enum": ["REQUIRED", "RECOMMENDED", "NONE"] }
+        }
+      }
+    },
+    "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "references": {
+      "type": "array",
+      "description": "Reference links (prompt v3): a permalink to a commit-pinned path and line range. Accepted only if the range was fetched into the bundle and range_sha256 matches (else REF_UNVERIFIED).",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "source", "first_line", "last_line", "range_sha256"],
+        "properties": {
+          "ref_id": { "type": "string", "pattern": "^r[0-9]+$" },
+          "source": { "type": "string", "minLength": 1 },
+          "first_line": { "type": "integer", "minimum": 1 },
+          "last_line": { "type": "integer", "minimum": 1 },
+          "range_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "note": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "change_coverage": {
+      "type": "array",
+      "description": "Prompt v3: CHANGELOG item units that no claim cites. Every unit is cited by a claim or listed here as MINOR or NOT_ANALYZED with a reason.",
+      "items": {
+        "type": "object",
+        "required": ["unit_ids", "disposition", "reason"],
+        "properties": {
+          "unit_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "disposition": { "enum": ["MINOR", "NOT_ANALYZED"] },
+          "reason": { "$ref": "#/definitions/localized" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["chunks"],
+      "properties": {
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["chunk_id", "status"],
+            "properties": { "chunk_id": { "type": "string", "minLength": 1 }, "status": { "enum": ["ANALYZED", "UNANALYZED"] }, "reason": { "type": "string" } }
+          }
+        },
+        "integration": {
+          "type": "object",
+          "required": ["performed"],
+          "properties": {
+            "performed": { "type": "boolean" },
+            "chunks": { "type": "array", "items": { "type": "string" } },
+            "note": { "$ref": "#/definitions/localized" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "localized": {
+      "type": "object",
+      "required": ["ja", "en"],
+      "properties": { "ja": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "text"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["FACT", "INFERENCE", "UNKNOWN"] },
+          "text": { "$ref": "#/definitions/localized" },
+          "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "basis": { "type": "string" },
+          "scope": { "enum": ["CHANGED_IN_VERSION", "EXISTING_CONTEXT"], "description": "Optional. CHANGED_IN_VERSION: new or changed in this version. EXISTING_CONTEXT: pre-existing behavior given as context." },
+          "unknown_reason": { "type": "string" },
+          "checked_sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "classification": { "enum": ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] },
+          "perspectives": {
+            "type": "array",
+            "items": { "enum": ["IAC", "CLOUDFORMATION_CDK", "CI_CD", "HUMAN_GATE", "PARALLEL_AGENTS", "SECURITY", "DEVELOPER_EXPERIENCE", "TESTING", "REPRODUCIBILITY", "OPS_AUTOMATION"] }
+          },
+          "contextual": {
+            "type": "object",
+            "properties": {
+              "reasoning": { "$ref": "#/definitions/localized" },
+              "assumed_aws_context": { "$ref": "#/definitions/localized" },
+              "applicability_conditions": { "type": "array", "items": { "$ref": "#/definitions/localized" } },
+              "unverified_items": { "type": "array", "items": { "$ref": "#/definitions/localized" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

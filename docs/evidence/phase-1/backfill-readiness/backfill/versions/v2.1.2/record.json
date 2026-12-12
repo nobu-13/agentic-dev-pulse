@@ -1,0 +1,1120 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.2",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In a multi-unit Construction phase, the inline per-unit stages (functional-design, nfr-requirements, nfr-design, infrastructure-design) now process every Unit of Work before the stage completes. Before this version only the first unit got artifacts (the CHANGELOG ties the fix to issue #368).",
+        "ja": "複数ユニットの Construction フェーズで、インラインのユニット単位ステージ(functional-design、nfr-requirements、nfr-design、infrastructure-design)は、ステージ完了前に全 Unit of Work を処理するようになりました。この版より前は最初のユニットだけが成果物を得ていました(CHANGELOG は修正を issue #368 に結び付けています)。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The engine now drives the `for_each` loop for these inline per-unit stages. On each `next` it returns one `run-stage` directive for the next unit whose artifacts are not yet on disk, and it puts the resolved unit name in a new `directive.unit` field.",
+        "ja": "エンジンはこれらのインラインのユニット単位ステージに対して `for_each` ループを駆動します。`next` のたびに、成果物がまだディスク上にない次のユニットへ `run-stage` 指示を1つ返し、解決したユニット名を新しい `directive.unit` フィールドに入れます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "r3",
+        "e6"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`run-stage` directives gain an optional `unit` field naming the concrete Unit of Work the engine resolved for a per-unit stage. The field is absent on stages that are not per-unit and when no compiled unit list exists.",
+        "ja": "`run-stage` 指示に任意の `unit` フィールドが加わり、エンジンがユニット単位ステージで解決した具体的な Unit of Work の名前を示します。このフィールドは、ユニット単位でないステージと、コンパイル済みユニット一覧がない場合には付きません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "r1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The engine suppresses the approval gate on every unit that is not yet covered, so the single approval gate of the stage is shown once, after every unit is built.",
+        "ja": "エンジンは未完了のユニットすべてで承認ゲートを出さないため、ステージの承認ゲートは全ユニットの完成後に1回だけ提示されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "r4",
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Approving a per-unit stage early is now refused. Until every unit's artifacts are present, `report --result approved` returns an error that names the units still outstanding.",
+        "ja": "ユニット単位ステージを早く承認することは拒否されるようになりました。全ユニットの成果物が揃うまで、`report --result approved` はエラーになり、未完了のユニットを示します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The non-autonomous code-generation fallback iterates the same way.",
+        "ja": "自律型でない code-generation のフォールバックも同じ方式で反復します。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog",
+        "release-metadata"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG lines for this version do not mention AWS services or AWS-oriented paths. The effect on AWS development cannot be determined from the sources checked.",
+        "ja": "この版の CHANGELOG の行は AWS サービスや AWS 向けのパスに触れていません。AWS 開発への影響は、確認した情報源からは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In projects with several Units of Work, the design-stage artifacts are now produced for every unit and not only the first (fix for issue #368).",
+        "ja": "複数の Unit of Work を持つプロジェクトでは、設計系ステージの成果物が最初のユニットだけでなく全ユニットについて作られます(issue #368 の修正)。"
+      }
+    },
+    {
+      "basis": "Derived from the CHANGELOG statements that every unit is iterated and that early approval is refused. Which projects actually use several units is not stated.",
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "r2",
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "For a project that splits Construction work into several Units of Work, approving a per-unit stage only after every unit's design artifacts exist matches how the engine now behaves.",
+        "ja": "作業を複数の Unit of Work に分けて Construction を進めるプロジェクトでは、各ユニットの設計成果物が揃ってから per-unit ステージを承認する運用が、エンジンの動作と一致すると考えられます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To update, re-copy your `dist/<harness>/` shell into the project to pick up the engine and skill changes.",
+        "ja": "更新するには、プロジェクト内の `dist/<harness>/` シェルを再コピーして、エンジンとスキルの変更を取り込みます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In per-unit stages the conductor runs each unit and then runs `next` again to get the following unit.",
+        "ja": "ユニット単位ステージでは、コンダクターが各ユニットを実行したあと `next` を再度実行して次のユニットを受け取ります。"
+      }
+    },
+    {
+      "basis": "The CHANGELOG says early approval errors and names the outstanding units until their artifacts are present. The advice to report approval only after every unit is built, and the recovery order after the error, are my reading of that and are not stated as a procedure.",
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e7",
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "It is reasonable to report approval of a per-unit stage only after every unit is built. If `report --result approved` returns the error, build the artifacts of the outstanding units it names and then report the approval again.",
+        "ja": "ユニット単位ステージの承認は、全ユニットの完成後にだけ報告するのが妥当と考えられます。`report --result approved` がエラーになった場合は、エラーが挙げた未完了ユニットの成果物を作ってから承認を再度報告するのが妥当です。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "r1",
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The change applies to a Construction phase with more than one Unit of Work, in scopes that compile a unit list.",
+        "ja": "この変更は、ユニット一覧をコンパイルするスコープで、複数の Unit of Work を持つ Construction フェーズに適用されます。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e8",
+        "r5"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Scopes with no compiled unit list (refactor, security-patch, infra, bugfix, poc) are unchanged: the stage runs once, as before.",
+        "ja": "コンパイル済みユニット一覧を持たないスコープ(refactor、security-patch、infra、bugfix、poc)は変更されず、ステージは従来どおり1回だけ実行されます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "The code-generation swarm already drove the same per-unit loop before this version (existing behavior), and the autonomous swarm path is unchanged.",
+        "ja": "code-generation のスワームは、この版より前からすでに同じユニット単位のループで動いており(既存の挙動)、自律型スワームの経路は変更されません。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "r1"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In-flight workflows continue iterating from wherever their per-unit artifacts left off. The artifacts on disk are the coverage ledger, so no state migration is needed.",
+        "ja": "実行中のワークフローは、ユニット単位の成果物が残っている位置から反復を続けます。ディスク上の成果物が進捗の台帳なので、状態の移行は不要です。"
+      }
+    },
+    {
+      "basis": "The entry says early approval is refused with an error. Whether any particular custom conductor or script reports early was not checked in the sources.",
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e7",
+        "r4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A custom conductor or script that reports approval before every unit is built may now get an error.",
+        "ja": "全ユニットの完成前に承認を報告する自作の conductor やスクリプトは、エラーになる可能性があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG lines for this version contain no statement about security impact. It cannot be determined from the sources checked.",
+        "ja": "この版の CHANGELOG の行にはセキュリティ上の影響に関する記述がありません。確認した情報源からは判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The CHANGELOG does not show the exact format of the values placed in `directive.unit`, or which files the re-copy replaces.",
+        "ja": "`directive.unit` に入る値の具体的な形式や、再コピーで置き換わるファイルの範囲は、CHANGELOG からは分かりません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "release-metadata",
+        "changelog"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The publication date of tag v2.1.2 is unknown. There is no GitHub Release, and the CHANGELOG heading date is not a release date.",
+        "ja": "タグ v2.1.2 の公開日は不明です。GitHub Release はなく、CHANGELOG 見出しの日付はリリース日ではありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "715829131a3b43d7aa63b5ff58d97c4c0620e4ec76eca76c897c4d1861576be5",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-tag-v2.1.2",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "before",
+        "once",
+        "only"
+      ],
+      "excerpt": "suppresses the approval gate on every uncovered unit",
+      "file_line": 7,
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "16a9e4243b4b654fc6e0443a0be86e0e36fbb506a48a6e598847c777f24eeb82",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "2007d2aafc8ee880cad6e82d8ceb554b58c26ea3aede9b391c1258cfa8bc2c80",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "when"
+      ],
+      "excerpt": "absent on non-per-unit stages and when no compiled unit list exists",
+      "file_line": 10,
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "be45b740e01a98b09f5b9553fae95573c01232a0830677466b6609ee89a3d3ca",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "79c79c64146b4acf7049c24c01cf8414ef24dc0230ad891b9b2012efa9882231",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "until"
+      ],
+      "excerpt": "`report --result approved` errors and names the units still outstanding",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-6",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "614bdd517400cad0bee3e7ab7c99e452619e5006d92221c7963dca97f7442b32",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "dd023f0e5cd2c26811f1d5e9507b6df22a8829df198d3029e884f0c6ae37cbe1",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "before",
+        "once"
+      ],
+      "excerpt": "A scope with no compiled unit list (refactor, security-patch, infra, bugfix, poc) is unchanged",
+      "file_line": 12,
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "e739575110941baca7e839e9b11a96719daddee1a95fb0cc3b73d6d67de0c7ff",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "950b2ca2dfcd0675fcd337eb65f1265a59636a410584b2c5944e4a8b786f09c6",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L12"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "before",
+        "once",
+        "only"
+      ],
+      "line_end": 7,
+      "line_start": 7,
+      "locator": "CHANGELOG.md:L7-L7",
+      "note": "Fix description, engine behavior, upgrade step",
+      "path": "CHANGELOG.md",
+      "range_sha256": "2007d2aafc8ee880cad6e82d8ceb554b58c26ea3aede9b391c1258cfa8bc2c80",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L7"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "after",
+        "only"
+      ],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Per-unit stages iterate across all units",
+      "path": "CHANGELOG.md",
+      "range_sha256": "45034720be3941a23f78946438a22ab4745358ba44f6f718cd5ea3546daf2edd",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "when"
+      ],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "Optional unit field on run-stage",
+      "path": "CHANGELOG.md",
+      "range_sha256": "79c79c64146b4acf7049c24c01cf8414ef24dc0230ad891b9b2012efa9882231",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "until"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "Early approval refused",
+      "path": "CHANGELOG.md",
+      "range_sha256": "dd023f0e5cd2c26811f1d5e9507b6df22a8829df198d3029e884f0c6ae37cbe1",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "condition_words": [
+        "before",
+        "once"
+      ],
+      "line_end": 12,
+      "line_start": 12,
+      "locator": "CHANGELOG.md:L12-L12",
+      "note": "Scopes without a unit list unchanged",
+      "path": "CHANGELOG.md",
+      "range_sha256": "950b2ca2dfcd0675fcd337eb65f1265a59636a410584b2c5944e4a8b786f09c6",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "source_content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-tag-v2.1.2",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md#L12"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": null,
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-11T02:34:47Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "1fea1448c911348a4ecf80ab60ac878f0abe88dbf24fa6acb9ef2e7238a8c38b",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "7cf5711991c53ac49010708fd5ae603f3d000d010c17f84e7cdd42498ec96eb8",
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In a Construction phase with more than one Unit of Work, the per-unit design stages now cover every unit, not only the first.",
+            "ja": "複数の Unit of Work を持つ Construction フェーズで、ユニット単位の設計ステージが最初のユニットだけでなく全ユニットを処理するようになりました。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-1",
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "To pick up the changes, re-copy the `dist/<harness>/` shell. In-flight workflows continue without a state migration.",
+            "ja": "変更を取り込むには `dist/<harness>/` シェルを再コピーします。実行中のワークフローは状態移行なしで続行できます。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-5",
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Approval before every unit has artifacts is refused, and the error names the units still outstanding.",
+            "ja": "全ユニットの成果物が揃う前の承認は拒否され、エラーは未完了のユニットを示します。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "applicability-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Scopes with no compiled unit list (refactor, security-patch, infra, bugfix, poc) are unchanged and run the stage once, as before.",
+            "ja": "コンパイル済みユニット一覧を持たないスコープ(refactor、security-patch、infra、bugfix、poc)は変更されず、従来どおりステージを1回だけ実行します。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-3",
+            "compatibility-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "A custom conductor or script may need to report approval only after every unit is built, because early approval can now return an error.",
+            "ja": "早期承認はエラーになる可能性があるため、自作の conductor やスクリプトは全ユニットの完成後にだけ承認を報告する必要があるかもしれません。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 5,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 5,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1950,
+        "first_line": 5,
+        "last_line": 12,
+        "lines": 6
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1950,
+        "first_line": 5,
+        "last_line": 13,
+        "nonblank_lines": 6
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b934987331858bbd51743b29977eda907d77000c5b17160d687819476ddda7c7",
+          "run_id": "dual-e6347581f494-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "505ab25db5b48235bb837edcb59c841dc4a0d5d76ef290d7ca0f496bc5890497",
+          "run_id": "dual-e6347581f494-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f8ee00a129b9ef0031137f7ecb44989d2480abf643bfb3fd5b4482c3e5285546",
+          "run_id": "dual-e6347581f494-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 7,
+        "A_ONLY": 1,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 5,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-e6347581f494",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "1fea1448c911348a4ecf80ab60ac878f0abe88dbf24fa6acb9ef2e7238a8c38b",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 5,
+            "numerator": 5
+          },
+          "analyzed_cited": 5,
+          "disposition_coverage": {
+            "denominator": 5,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 5
+          },
+          "high_priority": {
+            "cited": 3,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 3,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 284,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 5,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 5,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`run-stage`', '`unit`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-2"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`report --result approved`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`dist/<harness>/`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`next`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 2,
+            "P3": 14,
+            "P4": 0,
+            "entries_before_grouping": 23,
+            "total": 20
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "classified AGREEMENT but code/number tokens ['`run-stage`', '`unit`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['`report --result approved`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "classified AGREEMENT but code/number tokens ['`dist/<harness>/`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['`next`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-4",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "CONDITION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "hedging appears in ja only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "hedging appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "constraints-1",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The CHANGELOG lines for this version do not mention AWS services or AWS-oriented paths. The effect on AWS development ca"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "A custom conductor or script that reports approval before every unit is built may now get an error."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "The CHANGELOG lines for this version contain no statement about security impact. It cannot be determined from the source"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The CHANGELOG does not show the exact format of the values placed in `directive.unit`, or which files the re-copy replac"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The publication date of tag v2.1.2 is unknown. There is no GitHub Release, and the CHANGELOG heading date is not a relea"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "20c8d7d036e1c284c9a4259fb9ca4f3f6a8bc750f089f1db89ad50b96d173317",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.1.2",
+      "tag_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4"
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "quick_summary[3]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "release_classification": {
+      "changelog_heading_date": "2026-06-28",
+      "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+      "classification": "TAG_ONLY",
+      "github_release_exists": false,
+      "published_date": null,
+      "published_date_state": "UNKNOWN"
+    },
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "715829131a3b43d7aa63b5ff58d97c4c0620e4ec76eca76c897c4d1861576be5",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+      "retrieved_at": "2026-12-11T02:26:27Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-tags",
+      "tag_commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.2"
+    },
+    {
+      "blob_sha": "e52eaf95893366e63982e849b98b3b8e32b29330",
+      "commit_sha": "63cdd7ec5669c54866451a0e3952c54a1fd085c4",
+      "content_sha256": "ca8d84d2243e5d66805af8e26de103235f605dd32fe883eb5fd827d3091ddaea",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "4d11dc9c9724f7ae34d523b162ea13540942cf97e26aa2416f8374840bf57396",
+      "retrieved_at": "2026-12-11T02:26:27Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/63cdd7ec5669c54866451a0e3952c54a1fd085c4/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_tag",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.2",
+  "summary": {
+    "en": "v2.1.2 is a tag only (no GitHub Release). It fixes issue #368: in a multi-unit Construction phase the per-unit design stages now work through every Unit of Work, not only the first. On each `next` the engine returns a `run-stage` directive for the next unit without artifacts, and approval is refused until every unit has its artifacts. To update, re-copy the `dist/<harness>/` shell.",
+    "ja": "v2.1.2 はタグのみ(GitHub Release なし)です。issue #368 を修正し、複数 Unit of Work の Construction フェーズで、ユニット単位の設計ステージが最初のユニットだけでなく全ユニットを順に処理します。エンジンは `next` のたびに、成果物がまだないユニットへの `run-stage` 指示を返し、全ユニットの成果物が揃うまで承認を拒否します。更新には `dist/<harness>/` シェルの再コピーが必要です。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "AIDLC v2.1.2 (tag only)",
+    "ja": "AIDLC v2.1.2(タグのみ)"
+  },
+  "update_id": "aidlc-tag-v2.1.2",
+  "updated_date": null,
+  "version": "v2.1.2"
+}

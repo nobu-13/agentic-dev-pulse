@@ -1,0 +1,47 @@
+# Edits for v2.1.4 (P0-02 aws-developer-impact-1, INT-047). Official source: CHANGELOG.md at b61e0edbf740472771c62cd00d392fcf37161c09 (L7 to L13).
+# Artifact guard (a 2.1.3 check on artifacts, issue #366) is not the approval gate. After this version AIDLC_SKIP_ARTIFACT_GUARD=1 is the sole bypass of the
+# artifact guard, named by the CHANGELOG only for synthetic CI runs that drive transitions against bare fixtures. It does not approve gates.
+# Glossary (JA): "synthetic CI" is a CI that drives transitions against bare fixtures, written 模擬 CI.
+
+
+def v2_1_4(x):
+    x.claim("aws-developer-impact-1",
+            en=("If AI-DLC runs unattended from a CI pipeline, including one used for AWS development, a pipeline that relied on `--test-run` to auto-approve gates must now drive the gates normally; "
+                "the CHANGELOG names the SDK driver and the TUI driver for this. `AIDLC_SKIP_ARTIFACT_GUARD=1` is not a substitute for approval: it is the sole remaining bypass of the artifact guard, "
+                "and the CHANGELOG names it only for synthetic CI runs that drive transitions against bare fixtures. It does not approve gates. The CHANGELOG names no AWS service."),
+            ja=("AWS 上の開発を含め、AI-DLC を CI パイプラインから非対話で実行している場合、ゲートの自動承認を `--test-run` に頼っていたパイプラインは、これからゲートを通常どおり駆動する必要があります。"
+                "変更記録はそのために SDK ドライバーと TUI ドライバーを挙げています。`AIDLC_SKIP_ARTIFACT_GUARD=1` は承認の代わりにはなりません。これは成果物ガードの唯一残る回避手段で、"
+                "変更記録は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げています。ゲートを承認するものではありません。変更記録は AWS のサービスに言及していません。"),
+            basis=("The CHANGELOG tells CI and script users of --test-run to drive gates normally and names AIDLC_SKIP_ARTIFACT_GUARD=1 as the sole remaining artifact guard bypass, for synthetic CI runs against bare fixtures. "
+                   "It mentions no AWS service, so the link to AWS pipelines is an assumption."),
+            ids=("INT-047",), why="Artifact Guard is not the approval gate; keep the CHANGELOG scope (synthetic runs against bare fixtures); drop the unsupported CodeBuild/CodePipeline linkage; do not offer disabling a protection as a workaround")
+    x.claim_path("aws-developer-impact-1", ("contextual", "assumed_aws_context"),
+                 {"en": "AI-DLC commands are called non-interactively from a CI pipeline that is used for AWS development.",
+                  "ja": "AWS 上の開発に使う CI パイプラインから、AI-DLC のコマンドを非対話で呼び出している構成を想定しています。"},
+                 ids=("INT-047",), why="remove the assumption that the pipeline runs on named AWS services")
+    x.claim_path("aws-developer-impact-1", ("contextual", "reasoning"),
+                 {"en": "The CHANGELOG requires removing `--test-run` from CI and scripts and driving gates normally. If an AWS development team runs the same kind of automation, the same fix may be needed. The skip variable of the artifact guard is a different matter and does not approve gates.",
+                  "ja": "変更記録は CI やスクリプトの `--test-run` を削除し、ゲートを通常どおり駆動することを求めています。AWS 向けの開発で同種の自動化を使っていれば、同じ修正が必要になる可能性があります。成果物ガードの回避用の環境変数は別の話で、ゲートを承認するものではありません。"},
+                 ids=("INT-047",), why="separate the artifact guard from the approval gate")
+    x.qs(5,
+         en=("If a CI pipeline (including one used for AWS development) runs AI-DLC non-interactively, or if audit logs are parsed, you may be affected, so check whether `--test-run` and the removed audit items are used; "
+             "gates must be driven normally, and `AIDLC_SKIP_ARTIFACT_GUARD=1` does not approve them."),
+         ja=("AWS 向けの開発を含め、CI パイプラインで AI-DLC を非対話実行している場合や、監査ログを解析している場合は影響を受ける可能性があるため、`--test-run` や削除された監査項目の使用有無を確認してください。"
+             "ゲートは通常どおり駆動する必要があり、`AIDLC_SKIP_ARTIFACT_GUARD=1` はゲートを承認しません。"),
+         ids=("INT-047",), why="Quick Summary item 5 carries the same distinction")
+    x.qs(2,
+         en=("Upgrade steps: re-copy `dist/<harness>/`, remove the flags from automation, drive gates normally, and use `AIDLC_SKIP_ARTIFACT_GUARD=1` only for synthetic CI runs that drive transitions against bare fixtures "
+             "(it skips the artifact guard and does not approve gates)."),
+         ja=("更新手順は、`dist/<harness>/` の再コピー、自動化からのフラグ削除、ゲートの通常駆動です。`AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行にだけ使います"
+             "(成果物ガードを省略するもので、ゲートは承認しません)。"),
+         ids=("INT-047",), why="keep the CHANGELOG scope of the skip variable; it is not an approval")
+    x.claim("how-to-use-4",
+            en=("Step 4: use `AIDLC_SKIP_ARTIFACT_GUARD=1` only for synthetic CI runs that drive transitions against bare fixtures. It skips the artifact guard; it does not approve gates."),
+            ja=("手順 4: `AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行にだけ使います。成果物ガードを省略するもので、ゲートは承認しません。"),
+            ids=("INT-047",), why="keep the CHANGELOG scope and state that it does not approve gates")
+    x.claim("constraints-1",
+            ja=("成果物ガードは 2.1.3 で導入された既存の仕組み(2.1.3 以降)で、このバージョンでも有効です。回避に使えるのは `AIDLC_SKIP_ARTIFACT_GUARD=1` だけで、変更記録はこれを、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとして挙げています。"),
+            ids=("INT-047",), why="JA glossary: synthetic CI as 模擬 CI")
+
+
+EDITS = {"v2.1.4": v2_1_4}
