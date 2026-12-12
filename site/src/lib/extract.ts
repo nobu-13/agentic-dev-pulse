@@ -90,7 +90,11 @@ export function isWhole(text: string, extract: string | null): boolean {
 export function inlineParts(text: string): { text: string; code: boolean; strong?: boolean }[] {
   const out: { text: string; code: boolean; strong?: boolean }[] = [];
   // A Markdown link keeps its label only; a relative target from the source repository would be a dead link here.
-  text = text.replace(/\[([^\]\n]+)\]\((?:[^)\s]+)\)/g, "$1");
+  // Only a target that looks like a link (URL, path, anchor or document file) counts, and code spans are left alone:
+  // `model-id[1m](ANTHROPIC_DEFAULT_MODEL)` is a model suffix followed by a variable name, not a link.
+  text = text.replace(/(`[^`\n]*`)|\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:|\.{0,2}\/|#)[^)\s]*|[^)\s:]+\.(?:md|html?|json|ya?ml|txt)(?:#[^)\s]*)?)\)/gi, (m, code, label) =>
+    code !== undefined ? code : label,
+  );
   // `code` and **strong** only; the Markdown marks are never shown as symbols.
   const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*/g;
   let last = 0;

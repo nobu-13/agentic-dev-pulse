@@ -28,7 +28,7 @@ describe("impact bucket and counts", () => {
     expect(impactBucket(claim("DIRECT_IMPACT", "AWS_DEVELOPER_CONTEXT"))).toBe("contextual");
     const c = changeCounts(detail(claim("DIRECT_IMPACT", "UPSTREAM_REPO_CI_CD")))!;
     expect(c).toEqual({ direct: 0, contextual: 0, unknown: 0 });
-    expect(awsImpactKey("ANALYZED", c, false)).toBe("none");
+    expect(awsImpactKey("ANALYZED", c, false)).toBe("notStated");
   });
 });
 

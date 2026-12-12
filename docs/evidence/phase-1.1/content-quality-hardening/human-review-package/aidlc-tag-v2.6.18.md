@@ -1,11 +1,11 @@
 # aidlc-tag-v2.6.18 (REVIEW_REQUIRED)
 
 Old record hash: `62d62b960278206bd86749a987be4f82966b691c5f583416572afad1dc3d35f3`
-New record hash: `9dd17aa4c5bbb77acb0ca803a26a2a6ca5e1dab9ad6466b5b3223177f02d3268`
+New record hash: `5ca2210f974823603e18f000b610e0243b7b8a10d82f78f841590dc4051093fb`
 Old approved review digest: `63b694d3ad4d093d665aa402d797a7234effe8438f69a664828f4f86147dfa0a`
-New review digest: `9dd17aa4c5bbb77acb0ca803a26a2a6ca5e1dab9ad6466b5b3223177f02d3268`
+New review digest: `5ca2210f974823603e18f000b610e0243b7b8a10d82f78f841590dc4051093fb`
 
-Classification: renderer_fix, common_content, language_field_fix, title_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
 ## Change reason
 
@@ -13,17 +13,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (28 field changes; full list in candidates/aidlc-tag-v2.6.18/diff.json)
+## Diff (31 field changes; full list in candidates/aidlc-tag-v2.6.18/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -32,6 +33,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
   - new: "Express is described as a lightweight route with reviewers, Unit DAGs, skeleton ceremony and swarm dispatch disabled. Its suitability for smaller changes, and the fit of other scopes for work needing more control, is reasoning by the analysis and is not stated in the CHANGELOG."
 - `/claims/10/basis_i18n/ja`: add
   - new: "Express は、レビュアー、Unit DAG、skeleton ceremony、swarm dispatch を無効にした軽量なルートとして説明されている。より小さな変更への適合性と、より多くの統制を要する作業に他のスコープが適することは、分析による推論であり、CHANGELOG には書かれていない。"
+- `/claims/11/text/ja`: change
+  - old: "更新するときは、`dist/<harness>/` のシェルを最新の状態にする。"
+  - new: "更新するときは、`dist/<harness>/` のハーネスファイル一式を最新の状態にする。"
 - `/claims/13/basis_i18n/en`: add
   - new: "The CHANGELOG states that only the env var and the classic fallback control the implicit default and that explicit --scope is unaffected. The checklist of callers and the advice to pass an explicit scope are reasoning by the analysis, not a procedure in the CHANGELOG."
 - `/claims/13/basis_i18n/ja`: add
@@ -47,6 +51,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/2/text/ja`: change
+  - old: "実行中のワークフローは保存済みのスコープを保ち、移行は不要。更新時は `dist/<harness>/` のシェルを最新にする。"
+  - new: "実行中のワークフローは保存済みのスコープを保ち、移行は不要。更新時は `dist/<harness>/` のハーネスファイル一式を最新にする。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "62d62b960278206bd86749a987be4f82966b691c5f583416572afad1dc3d35f3"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -68,13 +75,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
 - `/source_metadata/phase1_1_revision/round1_fixes/0`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 JA S-M1"
 - `/title/en`: change
   - old: "AI-DLC v2.6.18: Main technical changes"
   - new: "AI-DLC v2.6.18: Classic becomes the implicit default scope"

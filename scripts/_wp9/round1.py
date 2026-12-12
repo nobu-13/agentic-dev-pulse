@@ -29,9 +29,9 @@ TITLES = {
     "aidlc-release-v2.11.1": ("Breaking changes for plugin validate, build and install scripts", "プラグインの検証、ビルド、インストールのスクリプトに破壊的変更"),
     "aidlc-release-v2.11.2": ("Script-breaking changes in config, unattended turns and Bedrock settings", "config、無人実行のターン、Bedrock 設定でスクリプトを壊す変更"),
     "aidlc-release-v2.11.3": ("Native aidlc rebuilt with Bun 1.4.4 for CVE-2026-111497", "CVE-2026-111497 対応でネイティブ aidlc を Bun 1.4.4 で再ビルド"),
-    "aidlc-release-v2.11.4": ("Kiro merged into one harness, breaking for scripts", "Kiro を 1 つのハーネスに統合、スクリプトに破壊的"),
-    "aidlc-release-v2.11.5": ("Breaking for scripts: config, unit pin, worktree and doctor", "スクリプトに破壊的: config、unit pin、worktree、doctor"),
-    "aidlc-release-v2.12.0": ("Cross-repository team Units, breaking for scripts", "リポジトリをまたぐチームの Unit、スクリプトに破壊的"),
+    "aidlc-release-v2.11.4": ("Kiro merged into one harness, breaking for scripts", "Kiro を 1 つのハーネスに統合、スクリプトに破壊的な変更"),
+    "aidlc-release-v2.11.5": ("Breaking for scripts: config, unit pin, worktree and doctor", "スクリプトに破壊的な変更(config、unit pin、worktree、doctor)"),
+    "aidlc-release-v2.12.0": ("Cross-repository team Units, breaking for scripts", "リポジトリをまたぐチームの Unit、スクリプトに破壊的な変更"),
     "aidlc-tag-v2.1.1": ("Custom stages no longer silently skipped", "カスタムステージが無言でスキップされなくなった"),
     "aidlc-tag-v2.1.2": ("Multi-unit Construction runs every unit through design stages", "複数ユニットの Construction で全ユニットが設計ステージを通る"),
     "aidlc-tag-v2.1.3": ("Stages cannot complete without declared artifacts", "宣言された成果物がないとステージを完了できない"),
@@ -149,6 +149,11 @@ def apply_text_fixes(uid, cand, check=True):
             if old in s:
                 s = s.replace(old, new)
                 hits[old] = fid
+        for rx, repl, fid in REGEX_FIXES:
+            s3 = rx.sub(repl, s)
+            if s3 != s:
+                s = s3
+                hits[rx.pattern] = fid
         s2 = _JA_SPACE.sub("", s)
         if uid == "aidlc-release-v2.8.1":
             s2 = _V281_PUNCT_SPACE.sub("", s2)
@@ -170,6 +175,28 @@ import round2 as _R2  # noqa: E402
 TEXT_FIXES.extend(_R2.TEXT_FIXES_R2)
 R2_GLOBAL = list(_R2.GLOBAL_FIXES_R2)
 ACTION_FIXES = list(_R2.ACTION_FIXES_R2)
+
+# Round 3 (independent-review-response-r3.md): literal fixes, regex fixes, action labels and added claims live in round3.py.
+import round3 as _R3  # noqa: E402
+
+TEXT_FIXES.extend(_R3.TEXT_FIXES_R3)
+REGEX_FIXES = list(_R3.REGEX_FIXES_R3)
+ACTION_FIXES.extend(_R3.ACTION_FIXES_R3)
+ADD_CLAIMS = list(_R3.ADD_CLAIMS_R3)
+
+
+def apply_added_claims(uid, cand):
+    """Appends the round 3 claims of this record. Returns the finding ids applied (none when the record has no added claim)."""
+    import copy
+    done = []
+    for u, claim in ADD_CLAIMS:
+        if u != uid:
+            continue
+        if any(c["claim_id"] == claim["claim_id"] for c in cand["claims"]):
+            raise SystemExit("claim %s already in %s" % (claim["claim_id"], uid))
+        cand["claims"].append(copy.deepcopy(claim))
+        done.append("R3 EN C18")
+    return done
 
 
 def apply_action_fixes(uid, cand):

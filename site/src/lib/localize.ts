@@ -22,8 +22,8 @@ export function pickLocalized(en: string, ja: string | null | undefined, lang: L
  */
 const ANALYSIS_NOTE: Record<string, { en: string; ja: string }> = {
   "Written by the Kiro agent from the input bundle.": {
-    en: "An AI agent (Kiro) wrote this text from the official source text of this version.",
-    ja: "AI エージェント (Kiro) が、このバージョンの公式の情報源のテキストから作成した。",
+    en: "The writing agent is the Kiro agent, a tool the project uses. The project is not affiliated with Kiro or AWS.",
+    ja: "作成したのは Kiro のエージェントで、このプロジェクトが使うツールです。プロジェクトは Kiro や AWS と提携していません。",
   },
   "Python validated structure and quote grounding only.": {
     en: "Automated checks confirmed the structure and that each quoted excerpt appears in the source. They did not check whether the content is correct.",
@@ -32,8 +32,8 @@ const ANALYSIS_NOTE: Record<string, { en: string; ja: string }> = {
 };
 const REVISION_PREFIX = "After that, the text was edited in a limited way";
 const REVISION = {
-  en: "The text was then edited in a limited way. This is not a new analysis. It is an edited version of the AI output.",
-  ja: "その後、本文に限定的な編集を加えた。これは新しい分析ではなく、AI の出力を編集したものである。",
+  en: "The text was then edited in a limited way. The record does not say who made the edits. This is not a new analysis. It is an edited version of the AI output.",
+  ja: "その後、本文に限定的な編集が加えられました。編集した主体は記録に残っていません。これは新しい分析ではなく、AI の出力を編集したものです。",
 };
 
 function sentences(note: string): string[] {

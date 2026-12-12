@@ -15,6 +15,72 @@
   "path": "/approval/approved_by"
  },
  {
+  "new": "According to the CHANGELOG, the artifact guard (#366) makes `approve`, `advance`, `finalize` and `complete-workflow` look for on-disk evidence before they mark a stage `[x]`. A declared `produces[]` artifact must be present under the intent's record directory. A stage with `workspace_requires` (today only `code-generation`) must in addition show real source work outside the `aidlc/` workspace tree, judged through git when the workspace is a git repository and by file existence otherwise.",
+  "old": "Per the CHANGELOG, the artifact guard (#366) makes `approve`, `advance`, `finalize` and `complete-workflow` look for on-disk evidence before they mark a stage `[x]`. A declared `produces[]` artifact must be present under the intent's record directory. A stage with `workspace_requires` (today only `code-generation`) must in addition show real source work outside the `aidlc/` workspace tree, judged through git when the workspace is a git repository and by file existence otherwise.",
+  "op": "change",
+  "path": "/claims/0/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, a new command `bun .claude/tools/aidlc-orchestrate.ts park` parks the workflow at the current inter-stage boundary and emits a new `parked` directive. The Stop hook treats `parked` as a terminal allow, so a long workflow can pause and resume in a later session with `/aidlc --resume`. Parking advances no stage and marks nothing complete (#365, #367).",
+  "old": "Per the CHANGELOG, a new command `bun .claude/tools/aidlc-orchestrate.ts park` parks the workflow at the current inter-stage boundary and emits a new `parked` directive. The Stop hook treats `parked` as a terminal allow, so a long workflow can pause and resume in a later session with `/aidlc --resume`. Parking advances no stage and marks nothing complete (#365, #367).",
+  "op": "change",
+  "path": "/claims/1/text/en"
+ },
+ {
+  "new": "The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` for automated dry runs. Both skip the artifact guard.",
+  "old": "The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` for automated dry runs. Both skip the artifact guard, so use them only for such dry runs, not for a real run.",
+  "op": "change",
+  "path": "/claims/12/text/en"
+ },
+ {
+  "new": "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略する。",
+  "old": "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、使うのはそのドライランに限り、実際の実行では使わない。",
+  "op": "change",
+  "path": "/claims/12/text/ja"
+ },
+ {
+  "new": "According to the CHANGELOG, the breaking change reaches CI and scripts that call the stage-completing subcommands (`approve`, `advance`, `finalize`, `complete-workflow`) for stages that declare `produces[]` artifacts. The extra source-work check applies only to stages with `workspace_requires`, which today is only `code-generation`.",
+  "old": "Per the CHANGELOG, the breaking change reaches CI and scripts that call the stage-completing subcommands (`approve`, `advance`, `finalize`, `complete-workflow`) for stages that declare `produces[]` artifacts. The extra source-work check applies only to stages with `workspace_requires`, which today is only `code-generation`.",
+  "op": "change",
+  "path": "/claims/15/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, the transcript-based carve-out works only when the harness delivers a transcript (Claude and Codex). Kiro delivers none, so there only the lower cap of 2 applies. In an autonomous Construction run the carve-out is disabled and the cap stays at 8.",
+  "old": "Per the CHANGELOG, the transcript-based carve-out works only when the harness delivers a transcript (Claude and Codex). Kiro delivers none, so there only the lower cap of 2 applies. In an autonomous Construction run the carve-out is disabled and the cap stays at 8.",
+  "op": "change",
+  "path": "/claims/16/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, the artifact guard is skipped with `--test-run` or `AIDLC_SKIP_ARTIFACT_GUARD=1`, which it names for automated dry runs. No other bypass is named in this section.",
+  "old": "Per the CHANGELOG, the artifact guard is skipped with `--test-run` or `AIDLC_SKIP_ARTIFACT_GUARD=1`, which it names for automated dry runs. No other bypass is named in this section.",
+  "op": "change",
+  "path": "/claims/17/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, this is a breaking change for CI and scripts: every `aidlc-state.ts` subcommand that completes a stage now refuses to mark it `[x]` when the stage's declared `produces[]` artifacts are absent. Upgrading requires re-copying the `dist/<harness>/` shell into the project.",
+  "old": "Per the CHANGELOG, this is a breaking change for CI and scripts: every `aidlc-state.ts` subcommand that completes a stage now refuses to mark it `[x]` when the stage's declared `produces[]` artifacts are absent. Upgrading requires re-copying the `dist/<harness>/` shell into the project.",
+  "op": "change",
+  "path": "/claims/19/text/en"
+ },
+ {
+  "new": "CHANGELOGによると、これはCI・スクリプトに対する破壊的変更である。ステージを完了させる `aidlc-state.ts` のすべてのサブコマンドは、そのステージの宣言済み `produces[]` 成果物が無い場合、ステージを `[x]` にしなくなった。アップグレードには `dist/<harness>/` のハーネスファイル一式をプロジェクトへ再コピーする必要がある。",
+  "old": "CHANGELOGによると、これはCI・スクリプトに対する破壊的変更である。ステージを完了させる `aidlc-state.ts` のすべてのサブコマンドは、そのステージの宣言済み `produces[]` 成果物が無い場合、ステージを `[x]` にしなくなった。アップグレードには `dist/<harness>/` シェルをプロジェクトへ再コピーする必要がある。",
+  "op": "change",
+  "path": "/claims/19/text/ja"
+ },
+ {
+  "new": "According to the CHANGELOG, the autonomy guard stops an autonomous Construction run (`Construction Autonomy Mode: autonomous`) from parking itself: both `aidlc-state.ts park` and the Stop hook's `parked` allow decline under autonomous mode, so an unattended swarm or Bolt run keeps moving (#365).",
+  "old": "Per the CHANGELOG, the autonomy guard stops an autonomous Construction run (`Construction Autonomy Mode: autonomous`) from parking itself: both `aidlc-state.ts park` and the Stop hook's `parked` allow decline under autonomous mode, so an unattended swarm or Bolt run keeps moving (#365).",
+  "op": "change",
+  "path": "/claims/2/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, the default no-progress block cap of the Stop hook changes from 8 to 2 in an interactive run. Autonomous runs stay at 8.",
+  "old": "Per the CHANGELOG, the default no-progress block cap of the Stop hook changes from 8 to 2 in an interactive run. Autonomous runs stay at 8.",
+  "op": "change",
+  "path": "/claims/20/text/en"
+ },
+ {
   "new": "The CHANGELOG states the cap drop from 8 to 2. That a given setup relied on the old cap is an assumption, not stated by the source.",
   "op": "add",
   "path": "/claims/21/basis_i18n/en"
@@ -45,6 +111,24 @@
   "path": "/claims/23/basis_i18n/ja"
  },
  {
+  "new": "According to the CHANGELOG, the conversational carve-out (#365) lets the Stop hook stop nudging a human who is only chatting mid-workflow. When the harness delivers a transcript (Claude and Codex pass `transcript_path`), the hook reads it. If the most recent human prompt was answered with no workflow-engine call (`aidlc-orchestrate` / `aidlc-state`), the turn may end with zero nudges.",
+  "old": "Per the CHANGELOG, the conversational carve-out (#365) lets the Stop hook stop nudging a human who is only chatting mid-workflow. When the harness delivers a transcript (Claude and Codex pass `transcript_path`), the hook reads it. If the most recent human prompt was answered with no workflow-engine call (`aidlc-orchestrate` / `aidlc-state`), the turn may end with zero nudges.",
+  "op": "change",
+  "path": "/claims/3/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, as a backstop on every harness (including Kiro, which delivers no transcript) the no-progress block cap now defaults to **2** in an interactive run, down from 8, so a chatting or pausing human is released after one nudge. An autonomous Construction run keeps the cap of 8.",
+  "old": "Per the CHANGELOG, as a backstop on every harness (including Kiro, which delivers no transcript) the no-progress block cap now defaults to **2** in an interactive run, down from 8, so a chatting or pausing human is released after one nudge. An autonomous Construction run keeps the cap of 8.",
+  "op": "change",
+  "path": "/claims/4/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, new audit events `WORKFLOW_PARKED` / `WORKFLOW_UNPARKED` and state subcommands `park` / `unpark` are added. The audit taxonomy grows from 67 to 69 events.",
+  "old": "Per the CHANGELOG, new audit events `WORKFLOW_PARKED` / `WORKFLOW_UNPARKED` and state subcommands `park` / `unpark` are added. The audit taxonomy grows from 67 to 69 events.",
+  "op": "change",
+  "path": "/claims/5/text/en"
+ },
+ {
   "new": "The CHANGELOG states the breaking change for CI and scripts. Whether any AWS pipeline runs these commands is an assumption.",
   "op": "add",
   "path": "/claims/6/basis_i18n/en"
@@ -65,10 +149,28 @@
   "path": "/claims/8/basis_i18n/ja"
  },
  {
+  "new": "アップグレード時は、`dist/<harness>/` のハーネスファイル一式をプロジェクトへ再コピーする。",
+  "old": "アップグレード時は、`dist/<harness>/` シェルをプロジェクトへ再コピーする。",
+  "op": "change",
+  "path": "/claims/9/text/ja"
+ },
+ {
   "new": "REVIEW_REQUIRED",
   "old": "APPROVED",
   "op": "change",
   "path": "/review_status"
+ },
+ {
+  "new": "Breaking for CI and scripts: per the CHANGELOG, stage-completing subcommands now refuse to complete a stage without its declared `produces[]` artifacts. Re-copy `dist/<harness>/` when upgrading. The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` as ways to skip the artifact guard in automated dry runs.",
+  "old": "Breaking for CI and scripts: per the CHANGELOG, stage-completing subcommands now refuse to complete a stage without its declared `produces[]` artifacts. Re-copy `dist/<harness>/` when upgrading, and use `--test-run` or `AIDLC_SKIP_ARTIFACT_GUARD=1` only for dry runs.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/en"
+ },
+ {
+  "new": "CI・スクリプトへの破壊的変更: CHANGELOGによると、ステージ完了系サブコマンドは宣言済み `produces[]` 成果物が無いとステージを完了させない。アップグレード時は `dist/<harness>/` を再コピーする。CHANGELOG は、自動ドライランで成果物ガードを省略する手段として `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。",
+  "old": "CI・スクリプトへの破壊的変更: CHANGELOGによると、ステージ完了系サブコマンドは宣言済み `produces[]` 成果物が無いとステージを完了させない。アップグレード時は `dist/<harness>/` を再コピーし、`--test-run` や `AIDLC_SKIP_ARTIFACT_GUARD=1` はドライランにだけ使う。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/ja"
  },
  {
   "new": "In interactive runs the Stop hook (which nudges the agent to keep working) now allows at most 2 nudges when no progress is made, down from 8, and when the harness delivers a transcript a chat turn ends with no nudge. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there.",
@@ -133,7 +235,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-2",
+  "new": "independent-review-round-3",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -163,7 +265,22 @@
   "path": "/source_metadata/phase1_1_revision/round2_fixes/0"
  },
  {
-  "new": "Per the CHANGELOG, v2.1.3 (a tag with no GitHub Release) stops an agent from marking a stage complete when it produced no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a change to the Stop hook (the hook that nudges the agent to keep working) so that a person who is only chatting is not nudged: it has an exception for chat turns and a lower limit on repeated nudges.",
+  "new": "R3 EN C10",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/0"
+ },
+ {
+  "new": "R3 EN C8",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/1"
+ },
+ {
+  "new": "R3 JA S-M1",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/2"
+ },
+ {
+  "new": "According to the CHANGELOG, v2.1.3 (a tag with no GitHub Release) stops an agent from marking a stage complete when it produced no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a change to the Stop hook (the hook that nudges the agent to keep working) so that a person who is only chatting is not nudged: it has an exception for chat turns and a lower limit on repeated nudges.",
   "old": "Per the CHANGELOG, v2.1.3 (a tag with no GitHub Release) closes the trap where an agent marks stages complete with no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a Stop hook carve-out and lower cap for chatting humans.",
   "op": "change",
   "path": "/summary/en"

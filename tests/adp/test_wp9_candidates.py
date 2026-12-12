@@ -205,7 +205,7 @@ def test_round1_candidates_keep_review_required_and_no_internal_process_words():
         assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
-            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-2"
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-3"
             assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
 
 
@@ -266,3 +266,79 @@ def test_round2_candidate_records_stay_unapproved_and_unregistered():
     for a, c, _ in _cands():
         assert c["review_status"] == "REVIEW_REQUIRED" and "approval" not in c
         assert a["human_approved"] is False and a["registered"] is False
+
+
+# ---- Independent review round 3 (independent-review-response-r3.md) ----
+
+def _strings(o, skip=("evidence_references", "dual_analysis", "checked_sources", "source_labels")):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k not in skip:
+                yield from _strings(v, skip)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _strings(v, skip)
+    elif isinstance(o, str):
+        yield o
+
+
+def test_r3_v280_coverage_says_only_the_280_section_was_analyzed():
+    blob = _all_text(_cand("aidlc-release-v2.8.0"))
+    assert "not in the analyzed CHANGELOG, which holds only the 2.8.0 section" not in blob
+    assert "Only the 2.8.0 section of the pinned CHANGELOG was analyzed" in blob and "2.7.2, 2.7.1 and 2.7.0 sections" in blob
+
+
+def test_r3_v2111_hedge_is_an_unknown_claim_not_part_of_a_fact():
+    c = _cand("aidlc-release-v2.11.1")
+    by = {x["claim_id"]: x for x in c["claims"]}
+    assert "was not verified" not in by["aws-developer-impact-1"]["text"]["en"]
+    new = by["aws-developer-impact-4"]
+    assert new["kind"] == "UNKNOWN" and new["evidence_refs"] == [] and "was not verified" in new["text"]["en"]
+
+
+def test_r3_v2112_inference_no_longer_bundles_four_conditions_and_quotes_the_answer():
+    c = _cand("aidlc-release-v2.11.2")
+    inf = next(x for x in c["claims"] if x["claim_id"] == "aws-developer-impact-3")
+    assert "exits 4" not in inf["text"]["en"] and "Stop hook" not in inf["text"]["en"]
+    conds = " ".join(x["en"] for x in inf["contextual"]["applicability_conditions"])
+    assert "exits 4" in conds and "Stop hook" in conds
+    blob = _all_text(c)
+    assert "answer keep current" not in blob and 'answer \\"keep current\\"' in blob
+
+
+def test_r3_v2100_title_has_no_aida_note_and_quick_summary_carries_it():
+    c = _cand("aidlc-release-v2.10.0")
+    assert "AIDA" in c["title"]["en"] and "(" not in c["title"]["en"] and "(" not in c["title"]["ja"]
+    qs = [q["text"]["en"] for q in c["source_metadata"]["analysis"]["quick_summary"] if "AIDA pull-request and issue" in q["text"]["en"]]
+    assert qs and "does not say what AIDA stands for" in qs[0]
+
+
+def test_r3_v216_kiro_hook_label_dangling_phrase_and_v213_advice():
+    c = _cand("aidlc-tag-v2.1.6")
+    item = next(q for q in c["source_metadata"]["analysis"]["quick_summary"] if q["text"]["en"].startswith("Kiro CLI and Kiro IDE add a preToolUse hook"))
+    assert item["action_needed"] == "RECOMMENDED"
+    assert "Calling them deliberate" not in _all_text(c)
+    assert "use them only for such dry runs" not in _all_text(_cand("aidlc-tag-v2.1.3"))
+
+
+def test_r3_shell_of_the_harness_files_is_not_called_a_shell():
+    for a, cand, _ in _cands():
+        blob = " ".join(_strings(cand))
+        assert not re.search(r"(dist/<harness>/`?|dist/claude/\.claude/) ?(の)?シェル|古いシェル|ワークスペースシェル|新しいシェルは", blob), a["update_id"]
+
+
+def test_r3_english_spelling_attribution_and_first_person():
+    for a, cand, _ in _cands():
+        blob = " ".join(_strings(cand))
+        assert not re.search(r"\bBehaviour\b|\bbehaviour\b|\bsummarise\b|\bhonour\b|\bPer the CHANGELOG\b|\bour (interpretation|suggestion|reasoning|judgment)\b|\bFrom this I infer\b", blob), a["update_id"]
+
+
+def test_r3_ja_titles_do_not_end_without_a_noun():
+    for a, cand, _ in _cands():
+        if cand.get("title"):
+            assert not cand["title"]["ja"].endswith("破壊的"), a["update_id"]
+
+
+def test_r3_candidate_fix_ids_are_recorded_in_the_revision_block():
+    c = _cand("aidlc-release-v2.8.0")
+    assert "R3 EN C1" in c["source_metadata"]["phase1_1_revision"]["round3_fixes"]

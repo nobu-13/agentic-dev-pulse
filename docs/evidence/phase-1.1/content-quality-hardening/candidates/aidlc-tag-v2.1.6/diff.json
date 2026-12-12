@@ -15,13 +15,37 @@
   "path": "/approval/approved_by"
  },
  {
+  "new": "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger. According to the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). A refusal exits non-zero and leaves state untouched. The ledger itself is the record: there is no marker file, turn counter or consumed flag.",
+  "old": "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger. Per the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). A refusal exits non-zero and leaves state untouched. The ledger itself is the record: there is no marker file, turn counter or consumed flag.",
+  "op": "change",
+  "path": "/claims/1/text/en"
+ },
+ {
+  "new": "実際の人間のプロンプトは、監査台帳(監査イベントの記録)に、人間の入力があったことを示す HUMAN_TURN イベントとして記録される。CHANGELOG によれば、aidlc-state.ts approve と aidlc-log.ts answer は、台帳の順序で直近のゲート解決(GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED)以降に HUMAN_TURN が記録されていない場合、コミットを拒否する。拒否は非ゼロ終了で、状態は変更されない。台帳そのものが記録であり、マーカーファイル、ターンカウンタ、消費済みフラグはない。",
+  "old": "実際の人間のプロンプトは、監査台帳に HUMAN_TURN イベントとして記録される。CHANGELOG によれば、aidlc-state.ts approve と aidlc-log.ts answer は、台帳の順序で直近のゲート解決(GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED)以降に HUMAN_TURN が記録されていない場合、コミットを拒否する。拒否は非ゼロ終了で、状態は変更されない。台帳そのものが記録であり、マーカーファイル、ターンカウンタ、消費済みフラグはない。",
+  "op": "change",
+  "path": "/claims/1/text/ja"
+ },
+ {
   "new": "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse enforcement, so do not set it where a person should approve.",
   "old": "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse floors, so do not set it where a person should approve.",
   "op": "change",
   "path": "/claims/10/text/en"
  },
  {
-  "new": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is our reasoning and is not stated by the source.",
+  "new": "手順 3: 人間の操作がなく最小限のテスト用データ(fixture) に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。",
+  "old": "手順 3: 人間の操作がなく最小限の fixture に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。",
+  "op": "change",
+  "path": "/claims/10/text/ja"
+ },
+ {
+  "new": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is the reasoning of this analysis and is not stated by the source.",
+  "old": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is our reasoning and is not stated by the source.",
+  "op": "change",
+  "path": "/claims/11/basis"
+ },
+ {
+  "new": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is the reasoning of this analysis and is not stated by the source.",
   "op": "add",
   "path": "/claims/11/basis_i18n/en"
  },
@@ -37,7 +61,7 @@
   "path": "/claims/12/text/en"
  },
  {
-  "new": "この確認は、最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン)ため、それまで既存のフローは影響を受けない。",
+  "new": "この確認は、最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン。確認が働かないときに、止めずに通す動作)ため、それまで既存のフローは影響を受けない。",
   "old": "ゲートは HUMAN_TURN が一度記録された後にのみ強制される。台帳が空の間はフェイルオープンになるため、それまで既存のフローは影響を受けない。",
   "op": "change",
   "path": "/claims/12/text/ja"
@@ -55,12 +79,24 @@
   "path": "/claims/15/text/ja"
  },
  {
-  "new": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
+  "new": "HUMAN_TURN の記録フックは、アクティブなワークフロー状態がないプロジェクトでは何も行わないため、AI-DLC を実行せずにハーネスのファイル一式だけを持っていても監査ファイルは作られない。",
+  "old": "HUMAN_TURN の記録フックは、アクティブなワークフロー状態がないプロジェクトでは何も行わないため、AI-DLC を実行せずにハーネスのシェルだけを持っていても監査ファイルは作られない。",
+  "op": "change",
+  "path": "/claims/16/text/ja"
+ },
+ {
+  "new": "Each path is stated in the CHANGELOG as skipping the gate. The advice about interactive environments is the judgment of this analysis and is not stated by the source.",
+  "old": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
+  "op": "change",
+  "path": "/claims/21/basis"
+ },
+ {
+  "new": "Each path is stated in the CHANGELOG as skipping the gate. The advice about interactive environments is the judgment of this analysis and is not stated by the source.",
   "op": "add",
   "path": "/claims/21/basis_i18n/en"
  },
  {
-  "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。それらを意図的と呼ぶことや、対話的な環境についての助言はこの分析の判断であり、ソースには書かれていない。",
+  "new": "それぞれの経路は、CHANGELOG でゲートを省略するものとして述べられている。対話的な環境についての助言はこの分析の判断であり、ソースには書かれていない。",
   "op": "add",
   "path": "/claims/21/basis_i18n/ja"
  },
@@ -83,6 +119,12 @@
   "path": "/claims/4/text/en"
  },
  {
+  "new": "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限のテスト用データ(fixture) に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。",
+  "old": "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限の fixture に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。",
+  "op": "change",
+  "path": "/claims/4/text/ja"
+ },
+ {
   "new": "The CHANGELOG lines describe the gate, the Kiro hooks and the CI bypass without naming an AWS service. The link to AWS development is an assumption about how AI-DLC is used.",
   "op": "add",
   "path": "/claims/6/basis_i18n/en"
@@ -99,10 +141,16 @@
   "path": "/claims/6/contextual/applicability_conditions/0/en"
  },
  {
-  "new": "最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン)。",
+  "new": "最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン。確認が働かないときに、止めずに通す動作)。",
   "old": "HUMAN_TURN が一度記録された後のみ強制され、台帳が空の間はフェイルオープンである。",
   "op": "change",
   "path": "/claims/6/contextual/applicability_conditions/0/ja"
+ },
+ {
+  "new": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
+  "old": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限の fixture に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
+  "op": "change",
+  "path": "/claims/6/text/ja"
  },
  {
   "new": "Follows from the stated motivation (a fabricated approval in an un-ended turn) and the new gate rule. The pre-deployment checkpoint is an illustration and is not stated by the source.",
@@ -113,6 +161,12 @@
   "new": "述べられている動機(終了していないターンでの偽造された承認)と、新しいゲートのルールから導かれる。デプロイ前チェックポイントは例示であり、ソースには書かれていない。",
   "op": "add",
   "path": "/claims/7/basis_i18n/ja"
+ },
+ {
+  "new": "手順 1: ハーネスを使うプロジェクトでは、新しいフックを取り込むため dist/<harness>/ のハーネスファイル一式をプロジェクトに再コピーする。",
+  "old": "手順 1: ハーネスを使うプロジェクトでは、新しいフックを取り込むため dist/<harness>/ のシェルをプロジェクトに再コピーする。",
+  "op": "change",
+  "path": "/claims/8/text/ja"
  },
  {
   "new": "REVIEW_REQUIRED",
@@ -131,6 +185,24 @@
   "old": "直近のゲート解決以降に HUMAN_TURN が記録されていないと、approve と answer は拒否される(非ゼロ終了、状態は変更されない)。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+ },
+ {
+  "new": "RECOMMENDED",
+  "old": "NONE",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/1/action_needed"
+ },
+ {
+  "new": "更新時は dist/<harness>/ のハーネスファイル一式を再コピーする。通常の対話利用では追加の操作は不要である。",
+  "old": "更新時は dist/<harness>/ のシェルを再コピーする。通常の対話利用では追加の操作は不要である。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/2/text/ja"
+ },
+ {
+  "new": "自律的な Construction は対象外で、空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。",
+  "old": "自律的な Construction は対象外で、空の台帳ではフェイルオープンになるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/4/text/ja"
  },
  {
   "new": "fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6",
@@ -183,7 +255,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-2",
+  "new": "independent-review-round-3",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -223,10 +295,41 @@
   "path": "/source_metadata/phase1_1_revision/round2_fixes/1"
  },
  {
-  "new": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. Per the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse enforcement, so it is not for runs where a person should approve.",
+  "new": "R3 EN C15",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/0"
+ },
+ {
+  "new": "R3 EN C8",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/1"
+ },
+ {
+  "new": "R3 EN C9",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/2"
+ },
+ {
+  "new": "R3 JA S-M1",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/3"
+ },
+ {
+  "new": "R3 JA S-M2",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/4"
+ },
+ {
+  "new": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. According to the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse enforcement, so it is not for runs where a person should approve.",
   "old": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. Per the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse floors, so it is not for runs where a person should approve.",
   "op": "change",
   "path": "/summary/en"
+ },
+ {
+  "new": "v2.1.6(タグのみ、GitHub Releaseなし)は、承認とインタビュー回答のチェックポイントを、記録された人間の操作に依存させる。CHANGELOG によれば、approve と answer は、直近のゲート解決以降に監査台帳へ HUMAN_TURN が記録されていないと拒否される。Kiro CLI と Kiro IDE には preToolUse フックも加わる。自律的な Construction と空の台帳は対象外である。新しい回避用環境変数 `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は、人間の操作がなく最小限のテスト用データ(fixture) に対して実行する模擬 CI 向けとしてだけ挙げられており、approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき実行では使わない。",
+  "old": "v2.1.6(タグのみ、GitHub Releaseなし)は、承認とインタビュー回答のチェックポイントを、記録された人間の操作に依存させる。CHANGELOG によれば、approve と answer は、直近のゲート解決以降に監査台帳へ HUMAN_TURN が記録されていないと拒否される。Kiro CLI と Kiro IDE には preToolUse フックも加わる。自律的な Construction と空の台帳は対象外である。新しい回避用環境変数 `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は、人間の操作がなく最小限の fixture に対して実行する模擬 CI 向けとしてだけ挙げられており、approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき実行では使わない。",
+  "op": "change",
+  "path": "/summary/ja"
  },
  {
   "new": "AI-DLC v2.1.6: Approve and answer need a recorded human turn",

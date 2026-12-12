@@ -1,11 +1,11 @@
 # aidlc-release-v0.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `e835f5def162f723771039415ecfe28c82e50bc2e54b623673366238cab842ba`
-New record hash: `7e603a159f058f58ed6a759215d2dcaaf27018a256ce29d4032b03c36fbd49e1`
+New record hash: `08f28509c78ce48aac20a1a6a4482c454ab266f5d5b5ea0f24f42fb7feba54dc`
 Old approved review digest: `64cf5ed2e585f57b9c38a0998fe6a39bb8ea1abe80ccaf6cbc86378774381290`
-New review digest: `7e603a159f058f58ed6a759215d2dcaaf27018a256ce29d4032b03c36fbd49e1`
+New review digest: `08f28509c78ce48aac20a1a6a4482c454ab266f5d5b5ea0f24f42fb7feba54dc`
 
-Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix
+Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
 ## Change reason
 
@@ -14,18 +14,19 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 6 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 6 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (34 field changes; full list in candidates/aidlc-release-v0.1.7/diff.json)
+## Diff (36 field changes; full list in candidates/aidlc-release-v0.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -56,6 +57,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE
   - new: "Removals can affect consumers. The CHANGELOG entries only state the removals and give no migration or compatibility note."
 - `/claims/24/basis_i18n/ja`: add
   - new: "削除は利用側に影響しうる。CHANGELOG の項目は削除を述べているだけで、移行や互換性についての記載はない。"
+- `/claims/8/text/en`: change
+  - old: "The release flow now starts from the changelog, and build artifacts are attached to draft releases (#125)."
+  - new: "The release flow now starts from the CHANGELOG, and build artifacts are attached to draft releases (#125)."
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -82,13 +86,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
 - `/source_metadata/phase1_1_revision/round1_fixes/0`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 EN C8"
 - `/title/en`: change
   - old: "AI-DLC v0.1.7: Main technical changes"
   - new: "AI-DLC v0.1.7: CodeBuild runs gated by label and rules paths"

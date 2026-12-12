@@ -15,6 +15,18 @@
   "path": "/approval/approved_by"
  },
  {
+  "new": "According to the CHANGELOG, the runtime resolves stages only from the compiled stage-graph.json. A stage .md placed under aidlc-common/stages/<phase>/ without a recompile was therefore silently never executed, and aidlc-graph compile rejected it until a {slug, number, name} row was added to the JSON by hand. v2.1.1 addresses this (issue #364): compile seeds the new stage itself, and doctor and session start warn about uncompiled stages.",
+  "old": "Per the CHANGELOG, the runtime resolves stages only from the compiled stage-graph.json. A stage .md placed under aidlc-common/stages/<phase>/ without a recompile was therefore silently never executed, and aidlc-graph compile rejected it until a {slug, number, name} row was added to the JSON by hand. v2.1.1 addresses this (issue #364): compile seeds the new stage itself, and doctor and session start warn about uncompiled stages.",
+  "op": "change",
+  "path": "/claims/0/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, aidlc-graph.ts compile now auto-seeds a stage .md that has no stage-graph.json row, instead of failing with \"Pre-seed new rows\". The number is the next free index in the stage's phase and the name defaults to the title-cased slug. Both are pinned into the regenerated JSON, which is byte-stable across recompiles and additive only. Existing stages are never renumbered.",
+  "old": "Per the CHANGELOG, aidlc-graph.ts compile now auto-seeds a stage .md that has no stage-graph.json row, instead of failing with \"Pre-seed new rows\". The number is the next free index in the stage's phase and the name defaults to the title-cased slug. Both are pinned into the regenerated JSON, which is byte-stable across recompiles and additive only. Existing stages are never renumbered.",
+  "op": "change",
+  "path": "/claims/1/text/en"
+ },
+ {
   "new": "The CHANGELOG says the number and name of a seeded stage are assigned automatically. Reviewing the regenerated JSON afterwards is a reasonable precaution that the CHANGELOG does not state.",
   "op": "add",
   "path": "/claims/10/basis_i18n/en"
@@ -35,6 +47,24 @@
   "path": "/claims/11/basis_i18n/ja"
  },
  {
+  "new": "aidlc-common/stages/<phase>/ に独自のステージ .md を追加するプロジェクトが対象である。すでに進行中のワークフローは新しいステージを取り込まない。ディスク上のステージがすべてコンパイル済みグラフに含まれている場合、doctor の行もセッション開始の NOTE も報告する対象がない。",
+  "old": "aidlc-common/stages/<phase>/ に独自のステージ .md を追加するプロジェクトが対象である。すでに進行中のワークフローは新しいステージを取り込まない。ディスク上のステージがすべてコンパイル済みグラフに含まれている場合、doctor の行も セッション開始の NOTE も報告する対象がない。",
+  "op": "change",
+  "path": "/claims/12/text/ja"
+ },
+ {
+  "new": "According to the CHANGELOG, /aidlc --doctor gains an advisory \"Uncompiled stage files\" row. It names stage files on disk that are missing from the compiled graph and gives the aidlc-graph.ts compile command that would include them. It does not change the exit code.",
+  "old": "Per the CHANGELOG, /aidlc --doctor gains an advisory \"Uncompiled stage files\" row. It names stage files on disk that are missing from the compiled graph and gives the aidlc-graph.ts compile command that would include them. It does not change the exit code.",
+  "op": "change",
+  "path": "/claims/2/text/en"
+ },
+ {
+  "new": "According to the CHANGELOG, session start now emits a non-blocking NOTE when a workflow is active and uncompiled stage files exist on disk. An in-flight workflow keeps its original stage set.",
+  "old": "Per the CHANGELOG, session start now emits a non-blocking NOTE when a workflow is active and uncompiled stage files exist on disk. An in-flight workflow keeps its original stage set.",
+  "op": "change",
+  "path": "/claims/3/text/en"
+ },
+ {
   "new": "Reasoned from the described fix for custom stages. The example of an internal approval or verification step is an illustration, not stated in the CHANGELOG, and nothing was executed.",
   "op": "add",
   "path": "/claims/5/basis_i18n/en"
@@ -43,6 +73,12 @@
   "new": "カスタムステージに対する修正の説明から推論したものである。内部の承認や検証ステップという例は説明のための例示であり、CHANGELOG には書かれておらず、何も実行していない。",
   "op": "add",
   "path": "/claims/5/basis_i18n/ja"
+ },
+ {
+  "new": "更新するときは、プロジェクト内の dist/<harness>/ のハーネスファイル一式を再コピーする(CHANGELOG の Upgrade 指示)。",
+  "old": "更新するときは、プロジェクト内の dist/<harness>/ シェルを再コピーする(CHANGELOG の Upgrade 指示)。",
+  "op": "change",
+  "path": "/claims/6/text/ja"
  },
  {
   "new": "REVIEW_REQUIRED",
@@ -73,6 +109,12 @@
   "old": "doctor とセッション開始が未コンパイルのステージファイルを警告するようになった。どちらもブロックせず、doctor の終了コードは変わらず、compile は手動のままである。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+ },
+ {
+  "new": "破壊的変更はない。更新は dist/<harness>/ のハーネスファイル一式の再コピーで行う。すでに実行中のワークフローは新しいステージを取り込まない。",
+  "old": "破壊的変更はない。更新は dist/<harness>/ シェルの再コピーで行う。すでに実行中のワークフローは新しいステージを取り込まない。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/2/text/ja"
  },
  {
   "new": "c8726fd220999bc0d3650ba05db15f7fa3d57e4bc72d96f8bb37abbb2b652802",
@@ -125,7 +167,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-2",
+  "new": "independent-review-round-3",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -150,13 +192,28 @@
   "path": "/source_metadata/phase1_1_revision/round2_fixes/0"
  },
  {
-  "new": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, the compile step (which rebuilds the stage list) now adds a new stage automatically, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
+  "new": "R3 EN C8",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/0"
+ },
+ {
+  "new": "R3 JA S-L4",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/1"
+ },
+ {
+  "new": "R3 JA S-M1",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round3_fixes/2"
+ },
+ {
+  "new": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). According to the CHANGELOG, the compile step (which rebuilds the stage list) now adds a new stage automatically, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
   "old": "v2.1.1 (a tag with no GitHub Release) fixes custom stages that were silently skipped when added without a recompile (issue #364). Per the CHANGELOG, compile now auto-seeds a new stage, and /aidlc --doctor and session start warn about stage files missing from the compiled graph. It states no breaking changes, and the upgrade step is to re-copy the dist/<harness>/ shell.",
   "op": "change",
   "path": "/summary/en"
  },
  {
-  "new": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile(ステージ一覧を作り直す手順)が新規ステージを自動で追加し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。",
+  "new": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile(ステージ一覧を作り直す手順)が新規ステージを自動で追加し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ のハーネスファイル一式の再コピーである。",
   "old": "v2.1.1(GitHub Release のないタグ)は、再コンパイルせずに追加したカスタムステージが無言で実行されない問題(issue #364)を修正する。CHANGELOG によれば、compile が新規ステージを自動採番し、/aidlc --doctor とセッション開始がコンパイル済みグラフにないステージファイルを警告する。破壊的変更はないとされ、更新手順は dist/<harness>/ シェルの再コピーである。",
   "op": "change",
   "path": "/summary/ja"

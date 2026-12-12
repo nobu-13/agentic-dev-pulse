@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84`
-New record hash: `d1933013d9dc21704ea57121889a7b276ad1be77a4120893667f8e9f5b0b1cd4`
+New record hash: `843a32e3350ccc8d8675460000929fc6920a258ff5a237e44977f8ce97e2d8f0`
 Old approved review digest: `dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d`
-New review digest: `d1933013d9dc21704ea57121889a7b276ad1be77a4120893667f8e9f5b0b1cd4`
+New review digest: `843a32e3350ccc8d8675460000929fc6920a258ff5a237e44977f8ce97e2d8f0`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,17 +14,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 8 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (47 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
+## Diff (50 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -73,6 +74,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
   - new: "Combines the stated security-patch scope change (auditable statement for a CVE response) and the sensor fix; the use case is a reasoned restatement, not a source statement."
 - `/claims/8/basis_i18n/ja`: add
   - new: "述べられているセキュリティパッチのスコープ変更(CVE 対応のための監査可能な記述)と、センサーの修正を組み合わせたものである。ユースケースは推論に基づく言い換えであり、ソースの記述ではない。"
+- `/claims/9/text/ja`: change
+  - old: "CHANGELOG は更新手順として、`dist/<harness>/` シェルをプロジェクトへ再コピーすることを挙げている。"
+  - new: "CHANGELOG は更新手順として、`dist/<harness>/` のハーネスファイル一式をプロジェクトへ再コピーすることを挙げている。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -82,6 +86,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
 - `/source_metadata/analysis/quick_summary/0/text/ja`: change
   - old: "run-stage ディレクティブは存在する入力と欠落した必須入力を分ける。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
   - new: "run-stage ディレクティブは、存在する入力を `consumes` に、欠落した必須入力を新しい `consumes_absent` フィールドに分けて並べる。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
+- `/source_metadata/analysis/quick_summary/3/text/ja`: change
+  - old: "記載されている更新手順は、`dist/<harness>/` シェルをプロジェクトへ再コピーすることである。"
+  - new: "記載されている更新手順は、`dist/<harness>/` のハーネスファイル一式をプロジェクトへ再コピーすることである。"
 - `/source_metadata/analysis/quick_summary/4/text/en`: change
   - old: "9 stage bodies now read inputs `(if exists)` with a named fallback, and recovery gains a branch for a skipped producer."
   - new: "9 stage instructions now read each input only if it exists (marked `(if exists)`) and name a fallback, and recovery gains a branch for a skipped producer."
@@ -109,7 +116,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -118,6 +125,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round2_fixes/0`: add
   - new: "R2 JA F-M5"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 JA S-M1"
 - `/summary/en`: change
   - old: "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existin
   - new: "v2.1.7 (tag only) fixes a gap in lean (incremental) scopes that skip an earlier stage: later stages still expected the skipped stage's output as an input (the CHANGELOG calls this a dangling consume). The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from mis

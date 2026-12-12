@@ -170,6 +170,8 @@ export interface DetailLabels {
   record_kind?: string;
   release_classification?: string;
   reader_source?: ReaderSource;
+  /** Sources the record was built from (analyzed records). Metadata-only records carry none. */
+  source_references?: { source_id?: string }[];
 }
 
 export interface Detail {

@@ -71,7 +71,7 @@ describe("no invented numbers", () => {
     const html = read(r.out, "index.html");
     expect(html).toContain('data-section="glance"');
     expect(html).toMatch(/data-class="unknown">[^]*?Unknown: <strong>1<\/strong>/);
-    expect(html).toContain("1 classified claims in total");
+    expect(html).toContain("1 claims counted in total");
   });
   it("sums counts and gives null when nothing is classified", () => {
     expect(sumCounts([null, null])).toBeNull();

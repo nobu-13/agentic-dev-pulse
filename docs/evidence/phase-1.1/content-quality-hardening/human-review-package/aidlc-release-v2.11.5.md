@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.5 (REVIEW_REQUIRED)
 
 Old record hash: `4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825`
-New record hash: `fed25cbb855591871e2dae756338df3f9798b4eeab19ffd5a4ec315cf6990b48`
+New record hash: `2b67dedf281c09c7e6bd8ca05590ba45ffced74ff09b7cc5dbd154558d00ef20`
 Old approved review digest: `a9579523cd9ec1e4e50c4434a74a41a76963ac7aadf01c4ac7a1e41f3652d660`
-New review digest: `fed25cbb855591871e2dae756338df3f9798b4eeab19ffd5a4ec315cf6990b48`
+New review digest: `2b67dedf281c09c7e6bd8ca05590ba45ffced74ff09b7cc5dbd154558d00ef20`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,17 +15,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA C-L1): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1, R3-EN-C8
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (40 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
+## Diff (42 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -34,8 +35,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
   - new: "Kiro is named in the CHANGELOG line; the link to AWS development rests on the assumption that the team develops on AWS and uses Kiro as its harness."
 - `/claims/48/basis_i18n/ja`: add
   - new: "CHANGELOG の行には Kiro が挙げられている。AWS 開発との結び付きは、チームが AWS 上で開発し、ハーネスとして Kiro を使っているという仮定に基づく。"
+- `/claims/50/basis`: change
+  - old: "The changelog states the new exit code and status behavior for scripts but names no AWS service. That a pipeline calls these commands is an assumption about the reader's setup."
+  - new: "The CHANGELOG states the new exit code and status behavior for scripts but names no AWS service. That a pipeline calls these commands is an assumption about the reader's setup."
 - `/claims/50/basis_i18n/en`: add
-  - new: "The changelog states the new exit code and status behavior for scripts but names no AWS service. That a pipeline calls these commands is an assumption about the reader's setup."
+  - new: "The CHANGELOG states the new exit code and status behavior for scripts but names no AWS service. That a pipeline calls these commands is an assumption about the reader's setup."
 - `/claims/50/basis_i18n/ja`: add
   - new: "CHANGELOG は、スクリプト向けの新しい終了コードとステータスの動作を述べているが、AWS サービスは挙げていない。パイプラインがこれらのコマンドを呼び出しているというのは、読者の環境についての仮定である。"
 - `/claims/51/basis_i18n/en`: add
@@ -88,7 +92,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -99,6 +103,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round2_fixes/0`: add
   - new: "R2 JA C-L1"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 EN C8"
 - `/summary/en`: change
   - old: "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc docto
   - new: "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc docto
@@ -110,4 +116,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1
   - new: "AI-DLC v2.11.5: Breaking for scripts: config, unit pin, worktree and doctor"
 - `/title/ja`: change
   - old: "AI-DLC v2.11.5: 主な技術的変更"
-  - new: "AI-DLC v2.11.5: スクリプトに破壊的: config、unit pin、worktree、doctor"
+  - new: "AI-DLC v2.11.5: スクリプトに破壊的な変更(config、unit pin、worktree、doctor)"

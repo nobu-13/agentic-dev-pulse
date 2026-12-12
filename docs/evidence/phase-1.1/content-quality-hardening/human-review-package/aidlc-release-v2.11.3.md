@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.3 (REVIEW_REQUIRED)
 
 Old record hash: `af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2`
-New record hash: `1452c0f49f9b560d20026cd23c3b6528554ff97a438f7961e36c1fa451a7ba08`
+New record hash: `1c515e87fd9b77f59d9ed8a988c7a32d1a0c0390f370e0f1d6be568f9888b068`
 Old approved review digest: `4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820`
-New review digest: `1452c0f49f9b560d20026cd23c3b6528554ff97a438f7961e36c1fa451a7ba08`
+New review digest: `1c515e87fd9b77f59d9ed8a988c7a32d1a0c0390f370e0f1d6be568f9888b068`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,21 +14,148 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 29, R2 JA F-L7): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4, R3 JA S-L8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 2 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (30 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
+## Diff (110 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/0/text/en`: change
+  - old: "Per the CHANGELOG: AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labelled breaking for scripts; the three affected groups are listed under applicability and compatibility."
+  - new: "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labelled breaking for scripts; the three affected groups are listed under applicability and compatibility."
+- `/claims/0/text/ja`: change
+  - old: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける 三つのグループは applicability と compatibility に記載します。"
+  - new: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける三つのグループは applicability と compatibility に記載します。"
+- `/claims/1/text/en`: change
+  - old: "Per the CHANGELOG: The native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected Brotli decoder built in, and upgrading Bun separately does not replace it."
+  - new: "According to the CHANGELOG, the native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected Brotli decoder built in, and upgrading Bun separately does not replace it."
+- `/claims/10/text/en`: change
+  - old: "Per the CHANGELOG: The Approval & Handoff and Feedback & Optimization gates no longer offer \"Reject Initiative (end workflow)\" or \"Start New Ideation Cycle\", which nothing carried out; you say in your own words that you want to end the work or start new work. Accept as-is now reads \"Approve it
+  - new: "According to the CHANGELOG, the Approval & Handoff and Feedback & Optimization gates no longer offer \"Reject Initiative (end workflow)\" or \"Start New Ideation Cycle\", which nothing carried out; you say in your own words that you want to end the work or start new work. Accept as-is now reads \"A
+- `/claims/11/text/en`: change
+  - old: "Per the CHANGELOG: A gate check that produced no result (a team check whose script is missing, one that timed out, or one that stopped before giving a result) is now said once at the gate and recorded as could not run, as a crashed check already was. Before, the gate opened with nothing said."
+  - new: "According to the CHANGELOG, a gate check that produced no result (a team check whose script is missing, one that timed out, or one that stopped before giving a result) is now said once at the gate and recorded as could not run, as a crashed check already was. Before, the gate opened with nothing sa
+- `/claims/11/text/ja`: change
+  - old: "CHANGELOG の記述: 結果を出さなかったゲートチェック（スクリプトが存在しないチームチェック、タイムアウトしたもの、結果を出す前に停止したもの）は、ゲートで 一回伝えられ、クラッシュしたチェックと同様に「実行できなかった」として記録されます。以前は何も伝えられずにゲートが開いていました。"
+  - new: "CHANGELOG の記述: 結果を出さなかったゲートチェック（スクリプトが存在しないチームチェック、タイムアウトしたもの、結果を出す前に停止したもの）は、ゲートで一回伝えられ、クラッシュしたチェックと同様に「実行できなかった」として記録されます。以前は何も伝えられずにゲートが開いていました。"
+- `/claims/12/text/en`: change
+  - old: "Per the CHANGELOG: For finished work, a request for further stages (for example adding the operation phase after a poc) now makes the agent name the plans that would run them after its last stage, what each adds, and a recommendation. When you pick one, the work moves to that plan and begins its fi
+  - new: "According to the CHANGELOG, for finished work, a request for further stages (for example adding the operation phase after a poc) now makes the agent name the plans that would run them after its last stage, what each adds, and a recommendation. When you pick one, the work moves to that plan and begi
+- `/claims/13/text/en`: change
+  - old: "Per the CHANGELOG: Approving a tailored plan from `/aidlc compose` now creates exactly the plan that was shown, with its depth and settings, even when the agent recomputed the plan after your reply (as on Codex between `codex exec` turns). Before, a different plan could be created and called the pl
+  - new: "According to the CHANGELOG, approving a tailored plan from `/aidlc compose` now creates exactly the plan that was shown, with its depth and settings, even when the agent recomputed the plan after your reply (as on Codex between `codex exec` turns). Before, a different plan could be created and call
+- `/claims/14/text/en`: change
+  - old: "Per the CHANGELOG: If a stage's rules are delivered in parts and the code of a part begins with a dash, the agent's `continue -- <code>` now loads the next part, GitHub Copilot included. Before, the load jumped back to part 1, so the stage's question or approval arrived late or never (on Kiro CLI, 
+  - new: "According to the CHANGELOG, if a stage's rules are delivered in parts and the code of a part begins with a dash, the agent's `continue -- <code>` now loads the next part, GitHub Copilot included. Before, the load jumped back to part 1, so the stage's question or approval arrived late or never (on K
+- `/claims/15/text/en`: change
+  - old: "Per the CHANGELOG: Skipping the last stage once it started, through a plan reshape, names `/aidlc --skip <stage>` to skip it where it stands. Under \"Continue automatically\", a refused plan or scope change no longer tells you, while you are there, that there is nobody here to approve it (an unatte
+  - new: "According to the CHANGELOG, skipping the last stage once it started, through a plan reshape, names `/aidlc --skip <stage>` to skip it where it stands. Under \"Continue automatically\", a refused plan or scope change no longer tells you, while you are there, that there is nobody here to approve it (
+- `/claims/16/text/en`: change
+  - old: "Per the CHANGELOG: Side-by-side builds under Guard Policy strict: a change you request in the main checkout while Units are being built (\"also fix the typo in the README\") is accepted right away, recorded with your words and kept when the Units land, rather than waiting until Code Generation ends
+  - new: "According to the CHANGELOG, side-by-side builds under Guard Policy strict: a change you request in the main checkout while Units are being built (\"also fix the typo in the README\") is accepted right away, recorded with your words and kept when the Units land, rather than waiting until Code Genera
+- `/claims/17/text/en`: change
+  - old: "Per the CHANGELOG: With the walking skeleton on and the other Units built side by side, the first landing no longer treats the approved skeleton at its checkpoint, or a file the skeleton deleted, as your change. Approving Code Generation after the skeleton's checkpoint and the batch's checkpoint no
+  - new: "According to the CHANGELOG, with the walking skeleton on and the other Units built side by side, the first landing no longer treats the approved skeleton at its checkpoint, or a file the skeleton deleted, as your change. Approving Code Generation after the skeleton's checkpoint and the batch's chec
+- `/claims/18/text/en`: change
+  - old: "Per the CHANGELOG: Team Units work end to end with an agent (run that way on Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or in the lead's own checkout, under either approval rhythm, passes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one merge qu
+  - new: "According to the CHANGELOG, team Units work end to end with an agent (run that way on Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or in the lead's own checkout, under either approval rhythm, passes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one
+- `/claims/19/text/en`: change
+  - old: "Per the CHANGELOG: Team Unit gates and board: pin puts the merge question to you once, in the turn that pins the Unit, your first answer is recorded as yours with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate shows each ea
+  - new: "According to the CHANGELOG, team Unit gates and board: pin puts the merge question to you once, in the turn that pins the Unit, your first answer is recorded as yours with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate show
+- `/claims/19/text/ja`: change
+  - old: "CHANGELOG の記述: チーム Unit のゲートとボード: pin はマージ質問を、Unit を pin するターンの中で 一回だけ尋ね、最初の回答はその言葉または回答が来たメッセージとともにあなたのものとして記録され、Approve するとそのターンで Unit がランディングされます。end-of-Unit リズムでは、一つのゲートが先行する各ステージの未解決の指摘をステージ別のラベル付きで、また完了しなかったレビューも示し、Approve は示された内容そのものを受け入れます。Request Changes の後に再表示されたゲートは、次の回答を受け付けます。Unit に当ては
+  - new: "CHANGELOG の記述: チーム Unit のゲートとボード: pin はマージ質問を、Unit を pin するターンの中で一回だけ尋ね、最初の回答はその言葉または回答が来たメッセージとともにあなたのものとして記録され、Approve するとそのターンで Unit がランディングされます。end-of-Unit リズムでは、一つのゲートが先行する各ステージの未解決の指摘をステージ別のラベル付きで、また完了しなかったレビューも示し、Approve は示された内容そのものを受け入れます。Request Changes の後に再表示されたゲートは、次の回答を受け付けます。Unit に当てはま
+- `/claims/2/text/en`: change
+  - old: "Per the CHANGELOG: Your words reach AI-DLC and its record as typed. The plan question and the work record keep the quote marks and backslashes of your request. A `$` or a backtick in a reason, a pick or a request (such as `$0.00` or a command in backticks) is recorded as written instead of being ch
+  - new: "According to the CHANGELOG, your words reach AI-DLC and its record as typed. The plan question and the work record keep the quote marks and backslashes of your request. A `$` or a backtick in a reason, a pick or a request (such as `$0.00` or a command in backticks) is recorded as written instead of
+- `/claims/20/text/en`: change
+  - old: "Per the CHANGELOG: When the agent wants to install a system package that nobody requested (for example `sudo apt-get install -y python3-pytest` at Build and Test), it now states the command and its purpose and waits, at any stage and under every Guard Policy. Your go-ahead lets it run once and is r
+  - new: "According to the CHANGELOG, when the agent wants to install a system package that nobody requested (for example `sudo apt-get install -y python3-pytest` at Build and Test), it now states the command and its purpose and waits, at any stage and under every Guard Policy. Your go-ahead lets it run once
+- `/claims/20/text/ja`: change
+  - old: "CHANGELOG の記述: エージェントが誰も求めていない system package（Build and Test での `sudo apt-get install -y python3-pytest` など）をインストールしようとする場合、どのステージでもすべての Guard Policy で、コマンドとその目的を伝えて待機します。あなたの了承があれば 一回だけ実行され、あなたの言葉とともに記録されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。"
+  - new: "CHANGELOG の記述: エージェントが誰も求めていない system package（Build and Test での `sudo apt-get install -y python3-pytest` など）をインストールしようとする場合、どのステージでもすべての Guard Policy で、コマンドとその目的を伝えて待機します。あなたの了承があれば一回だけ実行され、あなたの言葉とともに記録されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。"
+- `/claims/21/text/en`: change
+  - old: "Per the CHANGELOG: With the ATDD methodology, the code plan's Acceptance Red step asks to run the acceptance tests before the feature is built and record their failing output, as TDD's Red step does."
+  - new: "According to the CHANGELOG, with the ATDD methodology, the code plan's Acceptance Red step asks to run the acceptance tests before the feature is built and record their failing output, as TDD's Red step does."
+- `/claims/22/text/en`: change
+  - old: "Per the CHANGELOG: A repository folder named with parentheses, brackets, braces, `;`, `$` or a backtick (such as `lib (copy)`) is now part of the work like any other, instead of being left out because its name \"stops AI-DLC's commands on Cursor\". On Cursor the Reverse Engineering helper's command
+  - new: "According to the CHANGELOG, a repository folder named with parentheses, brackets, braces, `;`, `$` or a backtick (such as `lib (copy)`) is now part of the work like any other, instead of being left out because its name \"stops AI-DLC's commands on Cursor\". On Cursor the Reverse Engineering helper'
+- `/claims/23/text/en`: change
+  - old: "Per the CHANGELOG: AI-DLC no longer creates hard links. On an exFAT drive (Linux or Windows), `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` therefore behave as on a local disk; before, config was refused and workspace s
+  - new: "According to the CHANGELOG, AI-DLC no longer creates hard links. On an exFAT drive (Linux or Windows), `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` therefore behave as on a local disk; before, config was refused and wo
+- `/claims/23/text/ja`: change
+  - old: "CHANGELOG の記述: AI-DLC はハードリンクを作らなくなったため、exFAT ドライブ（Linux または Windows）でも `aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` がローカルディスクと同様に動作し、config が拒否されたり workspace sync が生の `EPERM` や `EISDIR` エラーで止まったりしません。一つのプロジェクトで 二つの AI-DLC コ
+  - new: "CHANGELOG の記述: AI-DLC はハードリンクを作らなくなったため、exFAT ドライブ（Linux または Windows）でも `aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` がローカルディスクと同様に動作し、config が拒否されたり workspace sync が生の `EPERM` や `EISDIR` エラーで止まったりしません。一つのプロジェクトで二つの AI-DLC コマ
+- `/claims/24/text/en`: change
+  - old: "Per the CHANGELOG: Keeping the current models counts as an answer on Claude Code, Codex, opencode and Kiro CLI. You can give it by pressing Enter at the models question, by `unchanged` at first-run setup, or with the new `aidlc config models --keep`, which records it together with its undo. A refre
+  - new: "According to the CHANGELOG, keeping the current models counts as an answer on Claude Code, Codex, opencode and Kiro CLI. You can give it by pressing Enter at the models question, by `unchanged` at first-run setup, or with the new `aidlc config models --keep`, which records it together with its undo
+- `/claims/25/text/en`: change
+  - old: "Per the CHANGELOG: `aidlc doctor`: on a machine that has never checked for updates, a failure of doctor's own quick check (a slow or unreachable release site) now leaves the update row passing as `not checked yet`, pointing to `aidlc update --check`, rather than warning; `aidlc doctor --check-updat
+  - new: "According to the CHANGELOG, `aidlc doctor`: on a machine that has never checked for updates, a failure of doctor's own quick check (a slow or unreachable release site) now leaves the update row passing as `not checked yet`, pointing to `aidlc update --check`, rather than warning; `aidlc doctor --ch
+- `/claims/26/text/en`: change
+  - old: "Per the CHANGELOG: Turning one of AI-DLC's checks off (except sensors, learnings and usage tracking) while its variable is set in the environment to anything but 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`) now says the switch is recorded but does not turn the check off while that variable is s
+  - new: "According to the CHANGELOG, turning one of AI-DLC's checks off (except sensors, learnings and usage tracking) while its variable is set in the environment to anything but 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`) now says the switch is recorded but does not turn the check off while that vari
+- `/claims/27/text/en`: change
+  - old: "Per the CHANGELOG: A PDF longer than 50 pages, of which AI-DLC reads the first 50, is no longer recorded as read whole. `/aidlc knowledge show` prints `truncated  yes after page 50` above its text, and when you name such a PDF in your request the agent says `Only its first 50 pages were read.`"
+  - new: "According to the CHANGELOG, a PDF longer than 50 pages, of which AI-DLC reads the first 50, is no longer recorded as read whole. `/aidlc knowledge show` prints `truncated  yes after page 50` above its text, and when you name such a PDF in your request the agent says `Only its first 50 pages were re
+- `/claims/28/text/en`: change
+  - old: "Per the CHANGELOG: Plugin authors on a native install can run the compose test with `aidlc plugin test [path] --install <project-root>`, next to `aidlc plugin validate` and `aidlc plugin build`. The test runs against a throwaway copy of that project and never changes the project; before, the comman
+  - new: "According to the CHANGELOG, plugin authors on a native install can run the compose test with `aidlc plugin test [path] --install <project-root>`, next to `aidlc plugin validate` and `aidlc plugin build`. The test runs against a throwaway copy of that project and never changes the project; before, t
+- `/claims/29/text/en`: change
+  - old: "Per the CHANGELOG: On Kiro IDE, a plugin built with this release registers its session-start step with a limit of 1800 seconds, the same as AI-DLC's own session-start hook, rather than Kiro's default of 60 seconds. The 60-second default used to stop, without any message, a plugin's compose that wai
+  - new: "According to the CHANGELOG, on Kiro IDE, a plugin built with this release registers its session-start step with a limit of 1800 seconds, the same as AI-DLC's own session-start hook, rather than Kiro's default of 60 seconds. The 60-second default used to stop, without any message, a plugin's compose
+- `/claims/3/text/en`: change
+  - old: "Per the CHANGELOG: On Claude Code in the Claude desktop app, a message another Claude session sends into your chat no longer counts as your reply, so its \"Approve\" or \"Request Changes\" cannot answer your gate. A message you type yourself while the agent reads it still counts as yours."
+  - new: "According to the CHANGELOG, on Claude Code in the Claude desktop app, a message another Claude session sends into your chat no longer counts as your reply, so its \"Approve\" or \"Request Changes\" cannot answer your gate. A message you type yourself while the agent reads it still counts as yours."
+- `/claims/30/text/en`: change
+  - old: "Per the CHANGELOG: After a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor`, on any harness, stops listing the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and blocks on, and stops suggesting `aidlc con
+  - new: "According to the CHANGELOG, after a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor`, on any harness, stops listing the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and blocks on, and stops suggesting `
+- `/claims/31/text/en`: change
+  - old: "Per the CHANGELOG: Claude Code: a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) now runs its first `/aidlc` step and proposes a plan; before, it was rejected with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app session wo
+  - new: "According to the CHANGELOG, claude Code: a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) now runs its first `/aidlc` step and proposes a plan; before, it was rejected with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app s
+- `/claims/32/text/en`: change
+  - old: "Per the CHANGELOG: GitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; before, a wri
+  - new: "According to the CHANGELOG, gitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; befo
+- `/claims/33/text/en`: change
+  - old: "Per the CHANGELOG: Kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (choose **T
+  - new: "According to the CHANGELOG, kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (c
+- `/claims/34/text/en`: change
+  - old: "Per the CHANGELOG: In a project set up with `--harness kiro`, a side-by-side build on Kiro CLI no longer asks you to approve each file a worker writes in its Unit's checkout under `.aidlc/worktrees/<unit>/`. On Kiro IDE, an `/aidlc` request in a chat on Kiro's Default agent hears once why Kiro asks
+  - new: "According to the CHANGELOG, in a project set up with `--harness kiro`, a side-by-side build on Kiro CLI no longer asks you to approve each file a worker writes in its Unit's checkout under `.aidlc/worktrees/<unit>/`. On Kiro IDE, an `/aidlc` request in a chat on Kiro's Default agent hears once why 
+- `/claims/34/text/ja`: change
+  - old: "CHANGELOG の記述: `--harness kiro` で設定したプロジェクトでは、Kiro CLI での並列ビルドにおいて、ワーカーが `.aidlc/worktrees/<unit>/` の下の Unit のチェックアウトに書き込む各ファイルの承認を、もう求められません。Kiro IDE では、Kiro の Default エージェントのチャットでの `/aidlc` リクエストに対し、Kiro が AI-DLC の各コマンドの承認を求める理由と、エージェントメニューで aidlc を選ぶとそのカードが出なくなることが 一回だけ案内されます。Unit のレビュー結果なしで承認した
+  - new: "CHANGELOG の記述: `--harness kiro` で設定したプロジェクトでは、Kiro CLI での並列ビルドにおいて、ワーカーが `.aidlc/worktrees/<unit>/` の下の Unit のチェックアウトに書き込む各ファイルの承認を、もう求められません。Kiro IDE では、Kiro の Default エージェントのチャットでの `/aidlc` リクエストに対し、Kiro が AI-DLC の各コマンドの承認を求める理由と、エージェントメニューで aidlc を選ぶとそのカードが出なくなることが一回だけ案内されます。Unit のレビュー結果なしで承認したと
+- `/claims/35/text/en`: change
+  - old: "Per the CHANGELOG: AI-DLC now asks for opencode 1.18.29 or newer, or OpenCode 2 (earlier releases asked for 1.17), and `aidlc doctor` warns about an older opencode 1 (`Harness CLI: opencode <version> is below 1.18.29`). AI-DLC runs on OpenCode 2, so its gates take your replies instead of refusing e
+  - new: "According to the CHANGELOG, AI-DLC now asks for opencode 1.18.29 or newer, or OpenCode 2 (earlier releases asked for 1.17), and `aidlc doctor` warns about an older opencode 1 (`Harness CLI: opencode <version> is below 1.18.29`). AI-DLC runs on OpenCode 2, so its gates take your replies instead of r
+- `/claims/36/text/en`: change
+  - old: "Per the CHANGELOG: Windows: on a native install, `aidlc` now receives your arguments exactly as typed. The install puts `aidlc.exe` in its bin folder, and PowerShell, CMD and Git Bash run it ahead of `aidlc.cmd`, so `aidlc use 'R&D'`, `^`, `|`, `>` and `%NAME%` are no longer interpreted by cmd.exe 
+  - new: "According to the CHANGELOG, windows: on a native install, `aidlc` now receives your arguments exactly as typed. The install puts `aidlc.exe` in its bin folder, and PowerShell, CMD and Git Bash run it ahead of `aidlc.cmd`, so `aidlc use 'R&D'`, `^`, `|`, `>` and `%NAME%` are no longer interpreted by
+- `/claims/37/text/en`: change
+  - old: "Per the CHANGELOG: Pin accepts a Unit in the state a real clone leaves it in (AI-DLC's own stage diaries and review records, the Plan Approval row, a stage that the Unit's kind owes nothing for or that you approved over an open concern, a record larger than 1 MiB), instead of refusing it for one re
+  - new: "According to the CHANGELOG, pin accepts a Unit in the state a real clone leaves it in (AI-DLC's own stage diaries and review records, the Plan Approval row, a stage that the Unit's kind owes nothing for or that you approved over an open concern, a record larger than 1 MiB), instead of refusing it f
+- `/claims/37/text/ja`: change
+  - old: "CHANGELOG の記述: チーム Unit の pin、publish、land の修正: pin は、実際のクローンが保持する状態の Unit（AI-DLC 自身のステージ日誌とレビュー記録、Plan Approval 行、Unit の種類上何も必要としないステージや未解決の懸念を残したまま承認したステージ、1 MiB を超える記録）を、理由を 一つずつ挙げて拒否せずに受け入れます。publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分で止まらなくなり、ランディングは Unit Progress 
+  - new: "CHANGELOG の記述: チーム Unit の pin、publish、land の修正: pin は、実際のクローンが保持する状態の Unit（AI-DLC 自身のステージ日誌とレビュー記録、Plan Approval 行、Unit の種類上何も必要としないステージや未解決の懸念を残したまま承認したステージ、1 MiB を超える記録）を、理由を一つずつ挙げて拒否せずに受け入れます。publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分で止まらなくなり、ランディングは Unit Progress 表
+- `/claims/38/text/en`: change
+  - old: "Per the CHANGELOG: Team Unit board and notices: \"Reopen the approved stage\" in the claimed checkout reopens it for your Unit, and that checkout shows the Units already merged on main as done. The board says a landed Unit has landed and, while every Unit is claimed, that nothing runs from the main
+  - new: "According to the CHANGELOG, team Unit board and notices: \"Reopen the approved stage\" in the claimed checkout reopens it for your Unit, and that checkout shows the Units already merged on main as done. The board says a landed Unit has landed and, while every Unit is claimed, that nothing runs from
+- `/claims/39/text/en`: change
+  - old: "Per the CHANGELOG: Claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table."
+  - new: "According to the CHANGELOG, claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table."
+- `/claims/4/text/en`: change
+  - old: "Per the CHANGELOG: Numbered choices are now printed as `1. **Approve** - Continue to ...` and `**Other** - describe what you want instead`, using a plain ` - ` in place of the long dash, on Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot. The same replacement applies to other AI-DLC output 
+  - new: "According to the CHANGELOG, numbered choices are now printed as `1. **Approve** - Continue to ...` and `**Other** - describe what you want instead`, using a plain ` - ` in place of the long dash, on Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot. The same replacement applies to other AI-DL
 - `/claims/40/basis_i18n/en`: add
   - new: "The CHANGELOG states the behavior for unattended runs and CI jobs in general and names no AWS service. Whether a given AWS pipeline depends on it is an assumption about that pipeline."
 - `/claims/40/basis_i18n/ja`: add
@@ -37,56 +164,37 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7
   - new: "The collector condition is stated in the CHANGELOG for any plain HTTP collector. That the collector runs on AWS is an assumption of this analysis."
 - `/claims/41/basis_i18n/ja`: add
   - new: "CHANGELOG は、プレーンな HTTP コレクター全般についてコレクターの条件を述べている。そのコレクターが AWS 上で動くというのは、この分析の仮定である。"
-- `/review_status`: change
-  - old: "APPROVED"
-  - new: "REVIEW_REQUIRED"
-- `/source_metadata/analysis/quick_summary/0/text/en`: change
-  - old: "The native `aidlc` is rebuilt with Bun 1.4.4 for CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected decoder, so run `aidlc update`, move pinned projects with `aidlc config --pin 2.11.3`, and move a plain HTTP metrics collector to HTTPS."
-  - new: "The native `aidlc` is rebuilt with Bun 1.4.4 for CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected decoder, so run `aidlc update`, move pinned projects with `aidlc config --pin 2.11.3`. If your team sends metrics to a plain HTTP collector (`AIDLC_METRICS_ENDPOINT`), move it to HT
-- `/source_metadata/analysis/quick_summary/0/text/ja`: change
-  - old: "ネイティブ `aidlc` は CVE-2026-111497 に対応するため Bun 1.4.4 で再ビルドされました。ネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーがあるため、`aidlc update` を実行し、pin 済みプロジェクトは `aidlc config --pin 2.11.3` で移行し、平文 HTTP のメトリクスコレクターは HTTPS へ移します。"
-  - new: "ネイティブ `aidlc` は CVE-2026-111497 に対応するため Bun 1.4.4 で再ビルドされました。ネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーがあるため、`aidlc update` を実行し、pin 済みプロジェクトは `aidlc config --pin 2.11.3` で移行します。チームが平文 HTTP のコレクター(`AIDLC_METRICS_ENDPOINT`)へメトリクスを送っている場合は、HTTPS へ移します。既定では、AI-DLC が影響を受けるデコーダーに渡すのは、HTTPS 経由の自身のリリースダウンロードだけで
-- `/source_metadata/analysis/quick_summary/1/text/en`: change
-  - old: "Breaking for scripts in three cases only: on Windows, once `aidlc.exe` exists, an earlier release's `install.ps1` stops with exit 4 and its `aidlc uninstall` leaves `aidlc.exe` behind; unattended runs whose agent installs system packages; and `aidlc config runtime --check` for opencode with opencod
-  - new: "Breaking for scripts in three cases only: on Windows, once `aidlc.exe` exists, an earlier release's `install.ps1` stops with exit 4 and its `aidlc uninstall` leaves `aidlc.exe` behind; in unattended runs where the agent installs system packages for itself; and when `aidlc config runtime --check` ru
-- `/source_metadata/analysis/quick_summary/1/text/ja`: change
-  - old: "スクリプトに対して破壊的なのは次の 3 つの場合のみです。Windows で `aidlc.exe` が存在する状態では、以前のリリースの `install.ps1` が終了コード 4 で止まり、その `aidlc uninstall` は `aidlc.exe` を残します。エージェントが system package をインストールする無人実行。1.18.29 より古い opencode 1 での opencode 用 `aidlc config runtime --check`。"
-  - new: "スクリプトに対して破壊的なのは次の 3 つの場合のみです。Windows で `aidlc.exe` が存在する状態では、以前のリリースの `install.ps1` が終了コード 4 で止まり、その `aidlc uninstall` は `aidlc.exe` を残します。エージェントが system package を自らインストールする無人実行。1.18.29 より古い opencode 1 に対して opencode 用の `aidlc config runtime --check` を実行する場合。"
-- `/source_metadata/phase1_1_revision/base_record_review_digest`: add
-  - new: "af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2"
-- `/source_metadata/phase1_1_revision/human_approved`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/is_new_analysis`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/kind`: add
-  - new: "REMEDIATION_CANDIDATE"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
-  - new: "claims[].basis_i18n.ja"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
-  - new: "title"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
-  - new: "summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
-  - new: "quick_summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
-  - new: "claims[].text"
-- `/source_metadata/phase1_1_revision/reanalysis_run`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
-- `/source_metadata/phase1_1_revision/review_status`: add
-  - new: "REVIEW_REQUIRED"
-- `/source_metadata/phase1_1_revision/revision`: add
-  - new: "phase-1.1/WP9"
-- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
-  - new: "EN O-L1 title"
-- `/source_metadata/phase1_1_revision/round2_fixes/0`: add
-  - new: "R2 EN 29"
-- `/source_metadata/phase1_1_revision/round2_fixes/1`: add
-  - new: "R2 JA F-L7"
-- `/title/en`: change
-  - old: "AI-DLC v2.11.3: Main technical changes"
-  - new: "AI-DLC v2.11.3: Native aidlc rebuilt with Bun 1.4.4 for CVE-2026-111497"
-- `/title/ja`: change
-  - old: "AI-DLC v2.11.3: 主な技術的変更"
-  - new: "AI-DLC v2.11.3: CVE-2026-111497 対応でネイティブ aidlc を Bun 1.4.4 で再ビルド"
+- `/claims/43/text/en`: change
+  - old: "Per the CHANGELOG: A team where each member claims a Unit and lands it on main through publish, pin, one merge question and landing can run that flow end to end with an agent on Claude Code and GitHub Copilot CLI."
+  - new: "According to the CHANGELOG, a team where each member claims a Unit and lands it on main through publish, pin, one merge question and landing can run that flow end to end with an agent on Claude Code and GitHub Copilot CLI."
+- `/claims/44/text/en`: change
+  - old: "Per the CHANGELOG: Extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
+  - new: "According to the CHANGELOG, extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
+- `/claims/45/text/en`: change
+  - old: "Per the CHANGELOG: Project setup, knowledge onboarding and workspace sync work on exFAT drives, with the first-run setup exception listed under constraints."
+  - new: "According to the CHANGELOG, project setup, knowledge onboarding and workspace sync work on exFAT drives, with the first-run setup exception listed under constraints."
+- `/claims/5/text/en`: change
+  - old: "Per the CHANGELOG: If a confirmed summary needs one more round of questions (after a change you requested, or after a step is reopened following approval), the agent now appends them as additional numbered questions and rewrites the single summary for you to confirm again on the first attempt. It n
+  - new: "According to the CHANGELOG, if a confirmed summary needs one more round of questions (after a change you requested, or after a step is reopened following approval), the agent now appends them as additional numbered questions and rewrites the single summary for you to confirm again on the first atte
+- `/claims/57/text/en`: change
+  - old: "Per the CHANGELOG: Only these cases are affected by the script-breaking changes: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs whose agent
+  - new: "According to the CHANGELOG, only these cases are affected by the script-breaking changes: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs wh
+- `/claims/58/text/en`: change
+  - old: "Per the CHANGELOG: The Bun fix matters to a native `aidlc` 2.11.2 or earlier, and to projects pinned to such a release. `aidlc version` shows this machine's release; in a pinned project `aidlc doctor` shows the project's as `Project pin: <version> is installed`."
+  - new: "According to the CHANGELOG, the Bun fix matters to a native `aidlc` 2.11.2 or earlier, and to projects pinned to such a release. `aidlc version` shows this machine's release; in a pinned project `aidlc doctor` shows the project's as `Project pin: <version> is installed`."
+- `/claims/59/text/en`: change
+  - old: "Per the CHANGELOG: opencode users: update opencode when you refresh a project. The new minimum of 1.18.29 applies to opencode 1; OpenCode 2 is also accepted."
+  - new: "According to the CHANGELOG, opencode users: update opencode when you refresh a project. The new minimum of 1.18.29 applies to opencode 1; OpenCode 2 is also accepted."
+- `/claims/6/text/en`: change
+  - old: "Per the CHANGELOG: `aidlc engine audit turns` lists each of your turns with what you sent, read from the message record this machine keeps for a day, because the committed audit keeps no words. A turn whose words are not on this machine says so, and the command writes nothing."
+  - new: "According to the CHANGELOG, `aidlc engine audit turns` lists each of your turns with what you sent, read from the message record this machine keeps for a day, because the committed audit keeps no words. A turn whose words are not on this machine says so, and the command writes nothing."
+- `/claims/6/text/ja`: change
+  - old: "CHANGELOG の記述: `aidlc engine audit turns` は、あなたの各ターンと送信内容を一覧表示します。内容は、このマシンが 一日保持するメッセージ記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンはその旨が表示され、コマンドは何も書き込みません。"
+  - new: "CHANGELOG の記述: `aidlc engine audit turns` は、あなたの各ターンと送信内容を一覧表示します。内容は、このマシンが一日保持するメッセージ記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンはその旨が表示され、コマンドは何も書き込みません。"
+- `/claims/60/text/en`: change
+  - old: "Per the CHANGELOG: Team Units running end to end with an agent are stated for Claude Code and GitHub Copilot CLI. Gate behavior differs by approval rhythm (for example the end-of-Unit rhythm)."
+  - new: "According to the CHANGELOG, team Units running end to end with an agent are stated for Claude Code and GitHub Copilot CLI. Gate behavior differs by approval rhythm (for example the end-of-Unit rhythm)."
+- `/claims/61/text/en`: change
+  - old: "Per the CHANGELOG: Keeping the models as they are as an answer applies on Claude Code, Codex, opencode and Kiro CLI, in a project with no model policy."
+  - new: "According to the CHANGELOG, keeping the models as they are as an answer applies on Claude Code, Codex, opencode and Kiro CLI, in a project with no model policy."
+- ... 50 more in diff.json

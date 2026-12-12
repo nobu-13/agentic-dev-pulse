@@ -1,11 +1,11 @@
 # aidlc-tag-v2.1.2 (REVIEW_REQUIRED)
 
 Old record hash: `4b084cd7951142f75ced995746b2a961c7bdfaed9b1a81a00afa47f1e3e4629f`
-New record hash: `ce72b4a05b771927bd0d60102a1f3758ed4773c21cf8a77f9d650d288fe4cdc9`
+New record hash: `946d4a7ba43cc309b31846b698553e1c75f3cad225283be2fc0aa4cba790bb26`
 Old approved review digest: `9040444be67fe9365f2ef45d9797ce6b21c9457570993534f3267279f433ed6a`
-New review digest: `ce72b4a05b771927bd0d60102a1f3758ed4773c21cf8a77f9d650d288fe4cdc9`
+New review digest: `946d4a7ba43cc309b31846b698553e1c75f3cad225283be2fc0aa4cba790bb26`
 
-Classification: renderer_fix, common_content, language_field_fix, title_fix
+Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
 ## Change reason
 
@@ -13,21 +13,28 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (26 field changes; full list in candidates/aidlc-tag-v2.1.2/diff.json)
+## Diff (33 field changes; full list in candidates/aidlc-tag-v2.1.2/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/1/text/ja`: change
+  - old: "`next` のたびに、エンジンは成果物がまだディスク上にない次のユニットに対して `run-stage` ディレクティブをひとつ出す。未完了のユニットでは承認ゲートが抑止され、ステージの承認ゲートはすべてのユニットが完成した後に 一度だけ提示される。CHANGELOG はこれを、code-generation スワームが従来行っていた方式と同じと説明している。"
+  - new: "`next` のたびに、エンジンは成果物がまだディスク上にない次のユニットに対して `run-stage` ディレクティブを1つ出す。未完了のユニットでは承認ゲートが抑止され、ステージの承認ゲートはすべてのユニットが完成した後に一度だけ提示される。CHANGELOG はこれを、code-generation スワームが従来行っていた方式と同じと説明している。"
+- `/claims/11/text/ja`: change
+  - old: "対象は、コンパイル済みユニット一覧を持つスコープの Construction における、ユニット別ステージ(functional-design、nfr-requirements、nfr-design、infrastructure-design)である。ユニット一覧を持たないスコープ(refactor、security-patch、infra、bugfix、poc)は変更なしで、ステージは従来どおり 一度だけ実行される。"
+  - new: "対象は、コンパイル済みユニット一覧を持つスコープの Construction における、ユニット別ステージ(functional-design、nfr-requirements、nfr-design、infrastructure-design)である。ユニット一覧を持たないスコープ(refactor、security-patch、infra、bugfix、poc)は変更なしで、ステージは従来どおり一度だけ実行される。"
 - `/claims/15/basis_i18n/en`: add
   - new: "Reasoned from the new early-approval error and the new optional directive field. The CHANGELOG does not say whether any external automation or parser exists."
 - `/claims/15/basis_i18n/ja`: add
@@ -40,6 +47,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
   - new: "Derived from the fix for issue #368, where only the first unit received artifacts."
 - `/claims/7/basis_i18n/ja`: add
   - new: "最初の unit だけがアーティファクトを受け取っていた issue #368 の修正から導いたものである。"
+- `/claims/8/text/ja`: change
+  - old: "更新するには、プロジェクトの `dist/<harness>/` シェルを再コピーして、エンジンとスキルの変更を取り込む。"
+  - new: "更新するには、プロジェクトの `dist/<harness>/` のハーネスファイル一式を再コピーして、エンジンとスキルの変更を取り込む。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -64,13 +74,22 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
 - `/source_metadata/phase1_1_revision/round1_fixes/0`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 EN C8"
+- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
+  - new: "R3 JA S-L4"
+- `/source_metadata/phase1_1_revision/round3_fixes/2`: add
+  - new: "R3 JA S-M1"
+- `/summary/en`: change
+  - old: "v2.1.2 is a tag-only version (no GitHub Release). Per the CHANGELOG, it fixes issue #368: a multi-unit Construction phase now runs every Unit of Work through each per-unit design stage, and the single approval is presented only after every unit is built. Approving early now errors. Re-copying `dist
+  - new: "v2.1.2 is a tag-only version (no GitHub Release). According to the CHANGELOG, it fixes issue #368: a multi-unit Construction phase now runs every Unit of Work through each per-unit design stage, and the single approval is presented only after every unit is built. Approving early now errors. Re-copy
 - `/title/en`: change
   - old: "AI-DLC v2.1.2: Main technical changes"
   - new: "AI-DLC v2.1.2: Multi-unit Construction runs every unit through design stages"

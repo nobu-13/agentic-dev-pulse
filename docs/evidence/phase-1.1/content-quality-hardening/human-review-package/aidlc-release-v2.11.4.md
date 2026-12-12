@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.4 (REVIEW_REQUIRED)
 
 Old record hash: `9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b`
-New record hash: `03ea2dba46589ef8b0288454b601763bac4f85f852dedf0036ec967843b2015e`
+New record hash: `ded07bb44d13dd5d8152bb8beadc3004737bc4e0cc7dd6699a549461813ba4e3`
 Old approved review digest: `5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b`
-New review digest: `03ea2dba46589ef8b0288454b601763bac4f85f852dedf0036ec967843b2015e`
+New review digest: `ded07bb44d13dd5d8152bb8beadc3004737bc4e0cc7dd6699a549461813ba4e3`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,28 +15,59 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 27): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3-EN-C8, R3-JA-S-L4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 1 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (27 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
+## Diff (40 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/122/text/en`: change
+  - old: "Whether the Kiro approval-card reductions hold in your project is not stated: the changelog gives figures from measured runs without the method."
+  - new: "Whether the Kiro approval-card reductions hold in your project is not stated: the CHANGELOG gives figures from measured runs without the method."
+- `/claims/123/text/en`: change
+  - old: "Whether the Terraform or CDK that the `infra` plan writes is accepted by a given AWS account, region or organization policy cannot be determined from the changelog. The changelog also does not say whether that Terraform or CDK targets AWS or how Environment Provisioning applies it."
+  - new: "Whether the Terraform or CDK that the `infra` plan writes is accepted by a given AWS account, region or organization policy cannot be determined from the CHANGELOG. The CHANGELOG also does not say whether that Terraform or CDK targets AWS or how Environment Provisioning applies it."
+- `/claims/123/text/ja`: change
+  - old: "`infra` プランが書く Terraform や CDK が特定の AWS アカウント、リージョン、組織ポリシーで受け入れられるかは、変更履歴からは判断できない。 変更履歴は、その Terraform や CDK が AWS を対象とするか、Environment Provisioning がどのように適用するかも述べていない。"
+  - new: "`infra` プランが書く Terraform や CDK が特定の AWS アカウント、リージョン、組織ポリシーで受け入れられるかは、変更履歴からは判断できない。変更履歴は、その Terraform や CDK が AWS を対象とするか、Environment Provisioning がどのように適用するかも述べていない。"
+- `/claims/124/text/en`: change
+  - old: "The changelog does not list every word or option each `aidlc unit` verb rejects, so the full set of newly refused calls cannot be derived from it. This analysis read the changelog only and ran nothing."
+  - new: "The CHANGELOG does not list every word or option each `aidlc unit` verb rejects, so the full set of newly refused calls cannot be derived from it. This analysis read the CHANGELOG only and ran nothing."
+- `/claims/125/text/en`: change
+  - old: "The changelog does not say how a third-party plugin other than test-pro behaves after this release beyond the listed plugin fixes."
+  - new: "The CHANGELOG does not say how a third-party plugin other than test-pro behaves after this release beyond the listed plugin fixes."
+- `/claims/41/text/ja`: change
+  - old: "Inception はナレッジベース内のチームのドキュメントを読み、それらが既に答えている質問を、回答、ドキュメント、短い引用を添えた 1 つの最初の質問にまとめ、確認または変更できるようにする。どのドキュメントも述べていない点や、2 つのドキュメントが食い違う点は引き続き質問され、作業開始時に指定したドキュメントはその作業用に保存される。各ステージがエージェントに渡すルールファイルはテンプレートのコメントを省き、新しいプロジェクトのルールファイルはチームのプラクティスがフレームワークの既定を置き換えると記す。 新しいプロジェクトのルールファイルは、`classic` にカバレッジの下限を設
+  - new: "Inception はナレッジベース内のチームのドキュメントを読み、それらが既に答えている質問を、回答、ドキュメント、短い引用を添えた 1 つの最初の質問にまとめ、確認または変更できるようにする。どのドキュメントも述べていない点や、2 つのドキュメントが食い違う点は引き続き質問され、作業開始時に指定したドキュメントはその作業用に保存される。各ステージがエージェントに渡すルールファイルはテンプレートのコメントを省き、新しいプロジェクトのルールファイルはチームのプラクティスがフレームワークの既定を置き換えると記す。新しいプロジェクトのルールファイルは、`classic` にカバレッジの下限を設け
 - `/claims/68/aws_impact_class`: add
   - new: "NOT_STATED"
+- `/claims/69/basis`: change
+  - old: "The changelog states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference."
+  - new: "The CHANGELOG states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference."
 - `/claims/69/basis_i18n/en`: add
-  - new: "The changelog states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference."
+  - new: "The CHANGELOG states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference."
 - `/claims/69/basis_i18n/ja`: add
   - new: "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのはこの分析の推論である。"
+- `/claims/69/contextual/reasoning/en`: change
+  - old: "The changelog says the `infra` plan grows from 13 to 15 stages and Code Generation brings a code plan approval. In a setup that generates infrastructure code for AWS with this plan, that gate sits inside the automation."
+  - new: "The CHANGELOG says the `infra` plan grows from 13 to 15 stages and Code Generation brings a code plan approval. In a setup that generates infrastructure code for AWS with this plan, that gate sits inside the automation."
+- `/claims/70/text/en`: change
+  - old: "The changelog section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it."
+  - new: "The CHANGELOG section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it."
+- `/claims/99/text/en`: change
+  - old: "The approval-card counts for Kiro (3 to 12 cards a run to none, 6 cards to 1) come from measured runs the changelog mentions, so they describe those runs and do not promise the same counts in your project."
+  - new: "The approval-card counts for Kiro (3 to 12 cards a run to none, 6 cards to 1) come from measured runs the CHANGELOG mentions, so they describe those runs and do not promise the same counts in your project."
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -46,6 +77,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない。"
   - new: "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。"
+- `/source_metadata/analysis/quick_summary/5/text/en`: change
+  - old: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them."
+  - new: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The CHANGELOG lists no separate step for them."
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b"
 - `/source_metadata/phase1_1_revision/heuristic_fields/0`: add
@@ -69,7 +103,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -78,9 +112,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round2_fixes/0`: add
   - new: "R2 EN 27"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 EN C8"
+- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
+  - new: "R3 JA S-L4"
 - `/title/en`: change
   - old: "AI-DLC v2.11.4: Main technical changes"
   - new: "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts"
 - `/title/ja`: change
   - old: "AI-DLC v2.11.4: 主な技術的変更"
-  - new: "AI-DLC v2.11.4: Kiro を 1 つのハーネスに統合、スクリプトに破壊的"
+  - new: "AI-DLC v2.11.4: Kiro を 1 つのハーネスに統合、スクリプトに破壊的な変更"

@@ -219,6 +219,30 @@ export function packageStatus(items: { review_status: string; state: string }[])
   return { kind: "listed", count, analyzed };
 }
 
+/** Sources of a release item by its `source_type`, for records (metadata-only) that carry no `source_references`. */
+const SOURCE_BY_TYPE: Record<string, string> = { github_release: "release-meta", github_tag: "tags" };
+
+/**
+ * Published updates per source id, from the published data itself: the sources an analyzed record cites in
+ * `source_references`, and for a record without references the source its `source_type` names. A source absent from the
+ * result has no published data. Permission alone never counts as collection.
+ */
+export function publishedBySource(
+  packageId: string,
+  items: { update_id: string; source_type: string }[],
+  details: Map<string, { record: { source_references?: { source_id?: string }[] } }>,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const item of items) {
+    const refs = (details.get(item.update_id)?.record.source_references ?? []).map((r) => r.source_id).filter((x): x is string => !!x);
+    const ids = new Set(refs);
+    const typed = SOURCE_BY_TYPE[item.source_type];
+    if (ids.size === 0 && typed) ids.add(`${packageId}-${typed}`);
+    for (const id of ids) out.set(id, (out.get(id) ?? 0) + 1);
+  }
+  return out;
+}
+
 let nameCache: Map<string, string> | null = null;
 /** Display name for any package id (cards, chips, filters). Memoized registry lookup with the same fallback rules. */
 export function packageName(id: string): string {

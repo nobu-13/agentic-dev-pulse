@@ -1,9 +1,9 @@
 # aidlc-release-v2.9.0 (REVIEW_REQUIRED)
 
 Old record hash: `33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698`
-New record hash: `c89fb4d656fdbed0130ee7820f082ab4ef25aae2a995a13fe72ad3968edee64f`
+New record hash: `086f5e17e0fb02e669a3bede9670cf57fd1b4d81c1d9698f71bde27775c575c3`
 Old approved review digest: `bacc26cf4dfec7dbe92544aceb12ba6874523c0836359d279b3d74cb812233ef`
-New review digest: `c89fb4d656fdbed0130ee7820f082ab4ef25aae2a995a13fe72ad3968edee64f`
+New review digest: `086f5e17e0fb02e669a3bede9670cf57fd1b4d81c1d9698f71bde27775c575c3`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,18 +15,19 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 25): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25, R3-JA-S-L4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 5 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (36 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
+## Diff (38 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -56,6 +57,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25
   - new: "Derived from the description of a bounded read-only wait for collaborators, artifacts or reviews."
 - `/claims/20/basis_i18n/ja`: add
   - new: "共同作業者、アーティファクト、レビューを対象とした、範囲を限定した読み取り専用の待機についての説明から導いたものである。"
+- `/claims/3/text/ja`: change
+  - old: "ceremony は scope が持ち、intent ごとに `--sensors`、`--learnings`、`--summary-confirmation` で変更できます。`aidlc engine config set` は depth、testing、review、change-control、ceremony の各設定を 単一のトランザクションとして適用します。"
+  - new: "ceremony は scope が持ち、intent ごとに `--sensors`、`--learnings`、`--summary-confirmation` で変更できます。`aidlc engine config set` は depth、testing、review、change-control、ceremony の各設定を単一のトランザクションとして適用します。"
 - `/claims/31/text/en`: change
   - old: "Provider handling differs by harness: Kiro CLI and Kiro IDE ask nothing, while the other harnesses choose Amazon Bedrock or `unchanged`."
   - new: "Provider handling differs by harness: Kiro CLI and Kiro IDE ask nothing, while on the other harnesses you choose Amazon Bedrock or `unchanged` (keep the current provider)."
@@ -88,7 +92,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -97,6 +101,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round2_fixes/0`: add
   - new: "R2 EN 25"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 JA S-L4"
 - `/title/en`: change
   - old: "AI-DLC v2.9.0: Main technical changes"
   - new: "AI-DLC v2.9.0: 18-stage default for new Classic intents, change-control route removed"

@@ -11,7 +11,7 @@ import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { divisionDisplayName, divisionIcon, lineupColumns, packageDescription, sourceDisplayName, sourceKind } from "../lib/display";
-import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import { dotIndex, loadRegistry, packageStatus, publishedBySource } from "../lib/packages";
 import { itemCategories, uniqueSorted } from "../lib/filters";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
@@ -31,6 +31,8 @@ const items = data.items.filter((i) => i.package === id);
 const st = packageStatus(items);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
 const counts = countsFor(items, data.details);
+const published = publishedBySource(id, items, data.details);
+const permittedIds = new Set(pkg.sources.filter((s) => s.enabled === "ENABLED").map((s) => s.id));
 const checked = lastChecked(items);
 const repoUrl = githubRepoUrl(pkg.repository);
 const divisions = pkg.divisions ?? [];
@@ -96,7 +98,7 @@ const crumbs = [
                 <span class="tile tile-sm" aria-hidden="true"><Icon name={divisionIcon(x.key) as IconName} size={18} /></span>
                 <strong>{divisionDisplayName(x.key)}</strong>
                 <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.covered : p.notCoveredShort}</span>
-                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : x.sourceIds.length === 1 ? p.sourceOne : fmt(p.sourcesCount, { n: x.sourceIds.length })}</span>
+                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : fmt(p.sourcesPermitted, { n: x.sourceIds.length, k: x.sourceIds.filter((sid) => permittedIds.has(sid)).length })}</span>
               </li>
             ))}
           </ul>
@@ -260,7 +262,7 @@ const crumbs = [
                     <dd>{s.termsUrl ? <a class="locator" href={s.termsUrl} rel="noopener noreferrer">{hostOf(s.termsUrl)}<Icon name="external" size={14} /></a> : <span class="meta">{p.srcNone}</span>}</dd>
                     <dt>{p.srcPermissions}</dt>
                     <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
-                    <dt>{p.srcCollection}</dt><dd data-collection="unconfirmed">{p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
+                    <dt>{p.srcCollection}</dt><dd data-collection={published.has(s.id) ? "published" : "none"}>{published.has(s.id) ? fmt(published.get(s.id) === 1 ? p.srcPublishedOne : p.srcPublished, { n: published.get(s.id) ?? 0 }) : p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
                     <dt>{p.srcConstraints}</dt>
                     <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>

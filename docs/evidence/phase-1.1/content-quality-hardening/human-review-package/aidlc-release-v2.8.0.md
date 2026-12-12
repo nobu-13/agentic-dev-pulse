@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.0 (REVIEW_REQUIRED)
 
 Old record hash: `8985de878105e006c090ee7f77db177f81bd844718b7ec90027f55f8951d8e32`
-New record hash: `7da4acc42c7e1d0a5513aa7b7313e8bca0fd11ef4dd97552cef79194681c4b92`
+New record hash: `fd5713b5d728655f4378f943775f6594461f8a772b16d2163417dbdb7d953302`
 Old approved review digest: `488d63fb87661d4290e60691572af3890918f159125c120d9b60d90fde8c46c6`
-New review digest: `7da4acc42c7e1d0a5513aa7b7313e8bca0fd11ef4dd97552cef79194681c4b92`
+New review digest: `fd5713b5d728655f4378f943775f6594461f8a772b16d2163417dbdb7d953302`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,17 +14,18 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 3 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R3-EN-C1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 3 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (28 field changes; full list in candidates/aidlc-release-v2.8.0/diff.json)
+## Diff (30 field changes; full list in candidates/aidlc-release-v2.8.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -35,7 +36,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
   - new: "CHANGELOG はフックの動作のみを述べている。この修正をセキュリティ変更と呼んでおらず、承認者が誰かも説明していないため、確認の推奨は推論に基づく検討事項であり、ソースの記述ではない。"
 - `/claims/18/text/en`: change
   - old: "The details of the earlier 2.7.x releases, including 2.7.1 and 2.7.2, are not in this bundle, which holds only the 2.8.0 section, so they are not determined here."
-  - new: "The details of the earlier 2.7.x releases, including 2.7.1 and 2.7.2, are not in the analyzed CHANGELOG, which holds only the 2.8.0 section, so they are not determined here."
+  - new: "The details of the earlier 2.7.x releases, including 2.7.1 and 2.7.2, are not described here. Only the 2.8.0 section of the pinned CHANGELOG was analyzed (the file also holds the 2.7.2, 2.7.1 and 2.7.0 sections, which were not analyzed), so they are not determined."
+- `/claims/18/text/ja`: change
+  - old: "2.7.1 や 2.7.2 を含む以前の 2.7.x系リリースの個別の変更内容は、2.8.0 のセクションしか含まないこのバンドルには入っておらず、ここでは判断しない。"
+  - new: "2.7.1 や 2.7.2 を含む以前の 2.7.x系リリースの個別の変更内容は、ここでは記述しない。分析したのは固定した CHANGELOG の 2.8.0 のセクションだけで(このファイルには 2.7.2、2.7.1、2.7.0 のセクションもあるが、分析していない)、ここでは判断しない。"
 - `/claims/4/basis_i18n/en`: add
   - new: "The CHANGELOG lines name no AWS service. They state that the only breaking item for CI and scripts is the new version and asset name. Whether a given AWS pipeline pins either is not stated, so this is a reasoned consideration and not a source statement."
 - `/claims/4/basis_i18n/ja`: add
@@ -68,7 +72,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -77,6 +81,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6
   - new: "EN O-L6"
 - `/source_metadata/phase1_1_revision/round1_fixes/1`: add
   - new: "EN O-L1 title"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 EN C1"
 - `/title/en`: change
   - old: "AI-DLC v2.8.0: Main technical changes"
   - new: "AI-DLC v2.8.0: New minor baseline consolidating 2.7.x"

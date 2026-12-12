@@ -64,6 +64,13 @@ describe("inlineParts", () => {
       { text: "Run ", code: false }, { text: "aidlc config", code: true }, { text: " now. Then ", code: false }, { text: "x", code: true }, { text: ".", code: false },
     ]);
   });
+  it("keeps a model suffix followed by a variable name; only real links lose their target (r3 S-H1)", () => {
+    const join = (t: string) => inlineParts(t).map((p) => p.text).join("");
+    const raw = "global.anthropic.claude-opus-4-8[1m](ANTHROPIC_DEFAULT_OPUS_MODEL)";
+    expect(join(raw)).toBe(raw);
+    expect(join("see [the guide](https://example.com/a) and [notes](docs/CHANGELOG.md#top) and [x](./y)")).toBe("see the guide and notes and x");
+    expect(join("`[a](https://e.com)` stays")).toBe("[a](https://e.com) stays");
+  });
   it("keeps an unpaired backtick as plain text and handles empty text", () => {
     expect(inlineParts("a ` b")).toEqual([{ text: "a ` b", code: false }]);
     expect(inlineParts("")).toEqual([]);

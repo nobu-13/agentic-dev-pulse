@@ -46,7 +46,8 @@ describe("round 2: reader pages", () => {
   it("says exactly why a metadata-only version has no analysis", () => {
     const en = text(page(cand, "updates/aidlc-metadata-only-v0.1.3/index.html"));
     expect(en).toContain("The CHANGELOG pinned at this version's tag has no section for this version");
-    expect(en).toContain("A later CHANGELOG may describe it, but later CHANGELOGs were not analyzed");
+    expect(en).toContain("a later CHANGELOG has a section for it");
+    expect(en).toContain("later CHANGELOGs were not analyzed");
     expect(en).not.toContain("limited to its release metadata");
     expect(en).not.toContain("None recorded");
     const ja = text(page(cand, "ja/updates/aidlc-metadata-only-v0.1.3/index.html"));

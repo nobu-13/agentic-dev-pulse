@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.0 (REVIEW_REQUIRED)
 
 Old record hash: `e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743`
-New record hash: `72dcc8a72d2008a57401abeba55b9a7e9a0ebaac4fd6b212f34916dc33632e37`
+New record hash: `73484010382fddabed0b4c351bee1baec983be0bb1d44485fa3fb70b9dbd11f4`
 Old approved review digest: `a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8`
-New review digest: `72dcc8a72d2008a57401abeba55b9a7e9a0ebaac4fd6b212f34916dc33632e37`
+New review digest: `73484010382fddabed0b4c351bee1baec983be0bb1d44485fa3fb70b9dbd11f4`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,25 +13,35 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
-- Round 1 independent review text fixes (EN O-L5, JA P-06, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 1 independent review text fixes (EN O-L5, JA P-06): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1-JA-P-08
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 10 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1 and round 2 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (58 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
+## Diff (64 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/10/text/ja`: change
+  - old: "新しいセッションでの単独の `/aidlc` は、進行中の作業を続行し、Resume / Redo / Jump / Start Fresh のメニューは出ない。新しいクローンでは、コミット済みの作業を示して 一度の回答で再開できる。次のものは直ちに実行され、それぞれ元に戻す方法を示す 一行が付く: `/aidlc --skip <stage>`、`--add <stage>`、スコープ変更、チャットで述べた Construction の設定(\"turn checkpoints off\"、\"build one unit at a time\")、一時停止中の作業に対して入力した設定。新
+  - new: "新しいセッションでの単独の `/aidlc` は、進行中の作業を続行し、Resume / Redo / Jump / Start Fresh のメニューは出ない。新しいクローンでは、コミット済みの作業を示して一度の回答で再開できる。次のものは直ちに実行され、それぞれ元に戻す方法を示す一行が付く: `/aidlc --skip <stage>`、`--add <stage>`、スコープ変更、チャットで述べた Construction の設定(\"turn checkpoints off\"、\"build one unit at a time\")、一時停止中の作業に対して入力した設定。新しい
 - `/claims/13/text/ja`: change
   - old: "Kiro では、`kiro-ide` インストールが ひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを ふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--
-  - new: "Kiro では、`kiro-ide` インストールがひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトをふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--he
+  - new: "Kiro では、`kiro-ide` インストールが1つの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを2つのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help
+- `/claims/15/text/ja`: change
+  - old: "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code の ふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切
+  - new: "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code のふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切り
+- `/claims/16/text/ja`: change
+  - old: "長い実行で運ぶ量が減った。Claude Code、Codex CLI、Kiro CLI、Kiro IDE、opencode では、ステップはチャットがすでに保持しているルールを再送せずに指し示し、各ハーネスは自身のツール指示だけを同梱し、Code Generation は生成ファイルごとに助言的な linter と型チェックのセンサーを実行しなくなった(型チェックは Build and Test では引き続き実行される)。レビューの拒否も減った。エンジンが各ステージの所見リストを保持するため、決定済みの所見は言い換えられたり再度尋ねられたりせず、空のプレースホルダー行や紛れ込んだ `##` 
+  - new: "長い実行で運ぶ量が減った。Claude Code、Codex CLI、Kiro CLI、Kiro IDE、opencode では、ステップはチャットがすでに保持しているルールを再送せずに指し示し、各ハーネスは自身のツール指示だけを同梱し、Code Generation は生成ファイルごとに助言的な linter と型チェックのセンサー(自動で実行されるチェックを指す語。CHANGELOG は定義していない)を実行しなくなった(型チェックは Build and Test では引き続き実行される)。レビューの拒否も減った。エンジンが各ステージの所見リストを保持するため、決定済みの所見は言い換えら
 - `/claims/18/basis_i18n/en`: add
   - new: "The CHANGELOG states that infra was strict and the default is now off, and that a team memory with Mode: strict wins. Linking the infra scope to AWS infrastructure work is an assumption."
 - `/claims/18/basis_i18n/ja`: add
@@ -44,19 +54,22 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
   - new: "The CHANGELOG marks these three changes as breaking for scripts. Whether any AWS pipeline calls these commands is not stated and is assumed here."
 - `/claims/20/basis_i18n/ja`: add
   - new: "CHANGELOG は、これら 3 つの変更をスクリプトにとって破壊的変更としている。AWS パイプラインがこれらのコマンドを呼び出しているかどうかは書かれておらず、ここでは仮定している。"
+- `/claims/20/contextual/reasoning/ja`: change
+  - old: "みっつの項目がスクリプトに対する破壊的変更とされているため、これらを直接呼び出すパイプラインには変更が必要になる。"
+  - new: "3つの項目がスクリプトに対する破壊的変更とされているため、これらを直接呼び出すパイプラインには変更が必要になる。"
 - `/claims/22/basis_i18n/en`: add
   - new: "The CHANGELOG states the resume, answer-from-any-chat and finished-Unit behaviors. Which teams benefit most is a consideration and not a statement of the source."
 - `/claims/22/basis_i18n/ja`: add
   - new: "CHANGELOG は、再開、任意のチャットからの回答、完了した Unit の動作を述べている。どのチームが最も恩恵を受けるかは検討事項であり、ソースの記述ではない。"
 - `/claims/28/text/ja`: change
   - old: "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有の ひとつの手順に従う。"
-  - new: "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有のひとつの手順に従う。"
+  - new: "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有の1つの手順に従う。"
 - `/claims/29/text/ja`: change
   - old: "`enterprise` 以外でサポートエージェントを ひとつの作業に戻すには、`/aidlc --collaborators on` を入力する。"
-  - new: "`enterprise` 以外でサポートエージェントをひとつの作業に戻すには、`/aidlc --collaborators on` を入力する。"
+  - new: "`enterprise` 以外でサポートエージェントを1つの作業に戻すには、`/aidlc --collaborators on` を入力する。"
 - `/claims/30/text/ja`: change
   - old: "Kiro プロジェクトを ふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
-  - new: "Kiro プロジェクトをふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
+  - new: "Kiro プロジェクトを2つのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
 - `/claims/34/basis_i18n/en`: add
   - new: "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is the integration agent's recommendation, and which scripts use the call is not stated."
 - `/claims/34/basis_i18n/ja`: add
@@ -79,20 +92,23 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
   - new: "CHANGELOG は、Mode: strict を持つチームメモリが新しいデフォルトより優先されると述べている。これを以前の動作を保つ方法として使うのは、その記述の解釈であり、文書化された手順ではない。"
 - `/claims/4/text/ja`: change
   - old: "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、ひとつの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit を ひとつずつ
-  - new: "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、ひとつの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit をひとつずつ構
+  - new: "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、1つの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit を1つずつ構築し
 - `/claims/45/text/ja`: change
   - old: "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を ひとつの質問でまとめる動作は、Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
-  - new: "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認をひとつの質問でまとめる動作は、Unit をひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
+  - new: "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を1つの質問でまとめる動作は、Unit を1つずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
 - `/claims/5/text/ja`: change
   - old: "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の ひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル
-  - new: "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有のひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作
+  - new: "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の1つの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業
 - `/claims/52/basis_i18n/en`: add
   - new: "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not say what Guard Policy off skips in practice."
 - `/claims/52/basis_i18n/ja`: add
   - new: "strict から off へのデフォルト変更と、Mode: strict を持つチームメモリが引き続き優先されるという記述から推測したものである。Guard Policy off が実際に何を省略するかは CHANGELOG に書かれていない。"
 - `/claims/7/text/ja`: change
   - old: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる ひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで confi
-  - new: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれるひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config
+  - new: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる1つの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config 
+- `/claims/9/text/ja`: change
+  - old: "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(ひとつのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度
+  - new: "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(1つのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度だ
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -101,7 +117,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
   - new: "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC now warns and asks, so a non-interactive run needs `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read."
 - `/source_metadata/analysis/quick_summary/1/text/ja`: change
   - old: "スクリプトを壊す変更が みっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` の変更(`-Yes` と `AIDLC_ALLOW_ADMIN_INSTALL` を含む)である。"
-  - new: "スクリプトを壊す変更がみっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` が警告して確認する方式に変わったこと(非対話実行には `-Yes` が必要で、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった)である。"
+  - new: "スクリプトを壊す変更が3つある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` が警告して確認する方式に変わったこと(非対話実行には `-Yes` が必要で、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった)である。"
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off."
   - new: "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off. The earlier default for `security-patch` and `infra` was `strict`, so they now start with a weaker guard unless team mem
@@ -110,7 +126,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
   - new: "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。以前の既定は `security-patch` と `infra` が `strict` だったため、これらはチームメモリに `Mode: strict` がない限り、弱いガードで始まる。`Mode: strict` がある場合は、引き続きそちらが優先される。"
 - `/source_metadata/analysis/quick_summary/6/text/ja`: change
   - old: "AI-DLC のフックを実行していないツールは最初のメッセージで ひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
-  - new: "AI-DLC のフックを実行していないツールは最初のメッセージでひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
+  - new: "AI-DLC のフックを実行していないツールは最初のメッセージで1つの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -132,7 +148,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-2"
+  - new: "independent-review-round-3"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -142,18 +158,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R1
 - `/source_metadata/phase1_1_revision/round1_fixes/1`: add
   - new: "JA P-06"
 - `/source_metadata/phase1_1_revision/round1_fixes/2`: add
-  - new: "JA P-08"
-- `/source_metadata/phase1_1_revision/round1_fixes/3`: add
   - new: "EN O-L1 title"
-- `/summary/en`: change
-  - old: "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only."
-  - new: "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only. This
-- `/summary/ja`: change
-  - old: "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が みっつある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。"
-  - new: "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更がみっつある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。これは `security-patch` と `infra` の以前の既定 `strict` を下げる変更である。"
-- `/title/en`: change
-  - old: "AI-DLC v2.11.0: Main technical changes"
-  - new: "AI-DLC v2.11.0: Three script-breaking changes, Guard Policy off outside enterprise"
-- `/title/ja`: change
-  - old: "AI-DLC v2.11.0: 主な技術的変更"
-  - new: "AI-DLC v2.11.0: スクリプトを壊す変更 3 件、enterprise 以外で Guard Policy は off"
+- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
+  - new: "R3 JA S-L4"
+- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
+  - new: "R3 JA S-M2"
+- ... 4 more in diff.json
