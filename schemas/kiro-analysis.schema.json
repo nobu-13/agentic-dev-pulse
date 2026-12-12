@@ -18,7 +18,17 @@
     },
     "availability": {
       "type": "object", "additionalProperties": false, "required": ["status", "statement_id"],
-      "properties": { "status": { "enum": ["GA", "PREVIEW", "UNKNOWN"] }, "statement_id": { "type": ["string", "null"] } }
+      "description": "status is the product-wide result. claim and scope (WP7.1, optional, additive) record what the cited source states and how far it reaches. A scoped claim, DEPRECATED and RETIRED keep status UNKNOWN, so they never count as product-wide GA.",
+      "properties": {
+        "status": { "enum": ["GA", "PREVIEW", "UNKNOWN"] },
+        "statement_id": { "type": ["string", "null"] },
+        "claim": { "enum": ["GA", "PREVIEW", "DEPRECATED", "RETIRED", "NONE"] },
+        "scope": { "enum": ["NONE", "REGION", "PLAN", "VERSION", "AUDIENCE", "UNKNOWN"] }
+      },
+      "allOf": [
+        { "if": { "required": ["scope"], "properties": { "scope": { "enum": ["REGION", "PLAN", "VERSION", "AUDIENCE", "UNKNOWN"] } } }, "then": { "properties": { "status": { "const": "UNKNOWN" } } } },
+        { "if": { "required": ["claim"], "properties": { "claim": { "enum": ["DEPRECATED", "RETIRED", "NONE"] } } }, "then": { "properties": { "status": { "const": "UNKNOWN" } } } }
+      ]
     },
     "anchors": {
       "type": "array",

@@ -9,6 +9,10 @@ One analysis document carries both languages. `render` produces two views of the
 and availability are shared data. The two prose strings (`text.en`, `text.ja`) are written separately: only digits and script are
 compared across them, so a translation that flips the meaning without changing a number is NOT detected and stays a human review
 item. `check_rendered_pair` compares two separately produced views and fails closed (MALFORMED_VIEW) on a malformed view.
+
+WP7.1: availability is decided from positive evidence (`assess_availability`): an allowlisted, present tense, unquoted statement in a
+cited verbatim anchor, with no contradiction or scope cue anywhere in the item. Everything else is UNKNOWN. These are string rules,
+not a semantic proof; the subject of a statement is not matched to the item name.
 """
 import copy
 import hashlib
@@ -36,7 +40,7 @@ AXES = (
     ("compatibility", "Compatibility", "互換性", None, ("compatib", "breaking", "deprecat", "migrat")),
     ("limitations", "Limitations", "制限事項", None, ("limit", "not supported", "only ", "unsupported", "cannot")),
     ("availability_status", "GA / Preview / Unknown", "GA / プレビュー / 不明", ("SOURCE_FACT", "UNKNOWN"),
-     ("generally available", "preview", "general availability")),
+     ("generally available", "preview", "general availability", " ga", "deprecat", "retired", "end of life", "discontinued", "一般提供", "プレビュー")),
     ("conditions_of_use", "Conditions of use", "利用条件", None, ("requires", "plan", "subscription", "must ", "available to")),
     ("practical_usage", "Practical usage", "実践的な使い方", None, ("to use", "run ", "open ", "enable", "configure")),
 )
@@ -51,11 +55,77 @@ ORIGIN = {"SOURCE_FACT": "SOURCE", "TECHNICAL_INTERPRETATION": "AGENT_INFERENCE"
 NEEDS_ANCHOR = {"SOURCE_FACT": True, "TECHNICAL_INTERPRETATION": True, "ORIGINAL_INSIGHT": False, "UNKNOWN": False}
 NEEDS_BASIS = ("TECHNICAL_INTERPRETATION", "ORIGINAL_INSIGHT")
 UNKNOWN_REASONS = ("NOT_STATED_IN_SOURCES", "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES", "CONFLICTING_SOURCES")
-AVAILABILITY = ("GA", "PREVIEW", "UNKNOWN")
-AVAILABILITY_MARKERS = {"GA": re.compile(r"(?i:\bgenerally available\b|\bgeneral availability\b)|\bGA\b|一般提供"),
-                        "PREVIEW": re.compile(r"\bpreview\b|プレビュー", re.I)}
-# A marker only counts as a positive assertion. A sentence with a negation or a future / planned cue is not support for GA or Preview
-# (fail closed: the status then stays UNKNOWN). Examples: "not generally available", "will be GA next year", "no longer in preview".
+AVAILABILITY = ("GA", "PREVIEW", "UNKNOWN")  # product-wide status. Enum unchanged (the WP7 view schema consumes it as is)
+# WP7.1: what the cited source states (claim) and how far that statement reaches (scope). A claim reaches product-wide status only
+# when it is GA or PREVIEW with scope NONE. A scoped claim, DEPRECATED and RETIRED keep status UNKNOWN, so they never count as GA.
+AVAILABILITY_CLAIMS = ("GA", "PREVIEW", "DEPRECATED", "RETIRED", "NONE")
+AVAILABILITY_SCOPES = ("NONE", "REGION", "PLAN", "VERSION", "AUDIENCE", "UNKNOWN")
+AVAILABILITY_KEYS = {"status", "statement_id", "claim", "scope"}
+# Positive evidence (allowlist). Only these explicit, present tense statements can support GA or Preview. The bare token "GA" never
+# does (Atlanta, GA; GA4; "mark this as GA"). Each pattern is applied to one sentence of a cited, verbatim anchor.
+GA_ALLOW_RE = re.compile("|".join((
+    r"\b(?:is|are)\s+(?:now\s+)?generally available\b",
+    r"\b(?:has|have)\s+(?:now\s+)?become\s+generally available\b",
+    r"\bnow generally available\b",
+    r"(?-i:\b(?:is|are)\s+(?:now\s+)?GA\b)",  # "GA" only as the upper case predicate of "is / are (now)", never the bare token
+    r"^\W*generally available\s+(?:since|as of|today|now)\b",
+    r"\bgeneral availability\b[^.]{0,80}?\b(?:is|was|has been)\s+announced\b",
+    r"\bannounc\w*\s+(?:the\s+)?general availability\b",
+    r"\breach(?:es|ed)?\s+general availability\b",
+    r"一般提供(?:されています|されました|を開始しました|が開始されました|中です)",
+)), re.I)
+PREVIEW_ALLOW_RE = re.compile("|".join((
+    r"\bin\s+(?:public\s+|private\s+|limited\s+|early\s+)?preview\b",
+    r"\b(?:public|private|limited)\s+preview\b",
+    r"\b(?:is|are)\s+(?:now\s+)?(?:available\s+)?as\s+a\s+(?:public\s+)?preview\b",
+    r"\b(?:enters?|entered|launch(?:es|ed)?\s+(?:in|as))\s+(?:public\s+)?preview\b",
+    r"プレビュー(?:版|として提供|中|で提供|を開始)",
+)), re.I)
+LIFECYCLE_RE = {"DEPRECATED": re.compile(r"\bdeprecat\w*|非推奨", re.I),
+                "RETIRED": re.compile(r"\bretire[ds]?\b|\bretirement\b|\bend[- ]of[- ](?:life|support)\b|\bdiscontinu\w*|\bsunset\w*|提供終了|廃止", re.I)}
+LIFECYCLE_NEG_RE = re.compile(r"\b(?:not|never|no longer|isn't|aren't|won't)\b|n't\b|[?？]|ではありません|ではない", re.I)
+# A claim in quotation marks or reported speech is somebody else's statement (a quoted user comment, another product), not the source's.
+QUOTED_RE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d|\u300c[^\u300d]*\u300d|\u300e[^\u300f]*\u300f')
+REPORTED_RE = re.compile(r"\b(?:said|says|wrote|commented|tweeted|claimed|claims|according to|reportedly|rumou?r\w*)\b|によると|とのこと|と述べ|とコメント", re.I)
+AVAIL_VOCAB_RE = re.compile(r"availab|\bGA\b|preview|一般提供|プレビュー|利用可能|提供", re.I)  # sentences that talk about availability
+# Item-wide cues: they are searched in every sentence of the whole item (all bundle source text), not only in the claiming sentence.
+_RETRACTION = (r"\b(?:does|do|did)\s*(?:not|n't)\s+apply\b|\b(?:is|was|are)\s+not\s+(?:true|accurate|correct|the case)\b|"
+               r"\b(?:isn't|wasn't|aren't)\s+(?:true|accurate|correct|the case)\b|\bincorrect\b|\bretract\w*|\bwithdrawn\b|\brolled back\b|"
+               r"\bcorrection\b|当てはまりません|適用されません|誤りです|撤回")
+_AVAIL_UNKNOWN = (r"\bavailability\b[^.]{0,30}?\b(?:unknown|unclear|unconfirmed|tbd|not\s+(?:yet\s+)?(?:been\s+)?(?:confirmed|announced|known|"
+                  r"determined|stated)|to be (?:confirmed|announced|determined))\b|提供状況は(?:不明|未定|未確認)")
+_LIFECYCLE_ANY = r"\bdeprecat\w*|\bretire[ds]?\b|\bretirement\b|\bend[- ]of[- ](?:life|support)\b|\bdiscontinu\w*|\bsunset\w*|非推奨|提供終了|廃止"
+GA_VETO_RE = re.compile("|".join((
+    _RETRACTION, _AVAIL_UNKNOWN, _LIFECYCLE_ANY, r"\bnot yet\b|\byet to\b|まだ",
+    r"\b(?:not|isn't|aren't|never)\s+(?:yet\s+)?(?:be\s+)?(?:generally available|GA)\b|\bpre-?GA\b|\bbefore (?:general availability|GA)\b|"
+    r"一般提供(?:では|され)(?:ありません|ていません|ない)",
+    r"\b(?:will|shall|would|going to|expected to|plans? to|planned to)\s+(?:\w+\s+){0,2}?(?:be(?:come)?\s+)?(?:generally available|GA)\b|"
+    r"\b(?:generally available|general availability|GA)\b[^.]{0,30}?\b(?:soon|later|next (?:week|month|quarter|year)|upcoming|planned|expected)\b|"
+    r"一般提供[^。]{0,20}(?:予定|見込み)",
+)), re.I)
+PREVIEW_VETO_RE = re.compile("|".join((
+    _RETRACTION, _AVAIL_UNKNOWN, _LIFECYCLE_ANY,
+    r"\b(?:no longer|not|isn't|aren't)\s+(?:yet\s+)?(?:in|a)\s+(?:public\s+|private\s+)?preview\b|\bpreview\s+(?:has\s+|have\s+)?(?:ended|is over|closed|"
+    r"concluded)\b|\b(?:exit(?:s|ed)?|out of|leaves|left|graduat\w*(?:\s+from)?)\s+(?:the\s+)?preview\b|プレビュー(?:を)?終了",
+)), re.I)
+PREVIEW_WORD_RE = re.compile(r"\bpreview\b|プレビュー", re.I)
+# Scope cues, searched in the claiming sentence and in every availability sentence of the item. "all users", "every region" is unscoped.
+UNSCOPED_RE = re.compile(r"\b(?:all|every|any)\s+(?:customers|users|accounts|regions|plans|tiers|organi[sz]ations|developers|versions|teams)\b|すべての", re.I)
+SCOPE_PATTERNS = (
+    ("REGION", re.compile(r"\b(?:us|eu|ap|sa|ca|me|af|il|cn)-(?:gov-)?[a-z]+-\d\b|\bregions?\b|\bin\s+(?:the\s+)?(?:US|EU|UK|Japan|Europe|Asia|APAC|EMEA|"
+                          r"North America)\b|リージョン|地域", re.I)),
+    ("PLAN", re.compile(r"\bplans?\b|\btiers?\b|\bsubscri\w*|\beditions?\b|\blicen[cs]\w*|プラン|有料", re.I)),
+    ("VERSION", re.compile(r"\bv?\d+\.\d+(?:\.\d+)?\b|\bversions?\b|\bv\d+\b|\b(?:release|build)s?\s+\d|バージョン", re.I)),
+    ("AUDIENCE", re.compile(r"\b(?:enterprise|selected?|some|existing|invited|beta|early[- ]access|allow-?listed|internal|eligible|qualifying|approved|certain)"
+                            r"\s+(?:customers|users|accounts|teams|organi[sz]ations|developers|tenants)\b|\bwait-?list\w*|\binvit\w*|\ballow-?list\w*|"
+                            r"\bopt[- ]in\b|\bprivate\s+preview\b|顧客|ユーザー限定|招待", re.I)),
+)
+GENERIC_SCOPE_RE = re.compile(r"\bonly\b|\blimited\b|\bexcept\b|\bexcluding\b|\bsubject to\b|\bcertain\b|\bselect(?:ed)?\b|\bcountr(?:y|ies)\b|のみ|限定|一部|除く", re.I)
+# Inference (TECHNICAL_INTERPRETATION, ORIGINAL_INSIGHT) may not assert availability or lifecycle at all (INFERENCE_ASSERTS_AVAILABILITY).
+INFERENCE_AVAILABILITY_RE = re.compile(r"generally available|general availability|\bGA\b|\bpreview\b|\bpre-?GA\b|\bdeprecat\w*|\bretire[ds]?\b|"
+                                       r"end[- ]of[- ]life|一般提供|プレビュー|非推奨|提供終了", re.I)
+# Sentence-level exclusions (defense in depth on top of the allowlist): a claiming sentence with a negation, a future / planned cue
+# or reported speech supports nothing. Examples: "not generally available", "will be GA next year", "no longer in preview".
 NEGATION_RE = re.compile(r"\b(?:not|no longer|never|without|yet to|isn't|aren't|wasn't|weren't|cannot|can't|non|pre-?ga|deprecated|removed|retired|"
                          r"discontinued|sunset|unclear|whether)\b|[?？]|n't\b|ではない|ではありません|"
                          r"されていません|していません|未提供|未対応|ありません|なくな|終了", re.I)
@@ -133,14 +203,90 @@ def injection_flags(text):
     return sorted({pid for pid, rx in INJECTION_PATTERNS if rx.search(text or "")})
 
 
+def _avail_sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|(?<=[。！？])|\n+", text or "") if s.strip()]
+
+
+def _claims(sent, allow):
+    """True if `sent` holds an allowlisted statement outside quotation marks, with no negation, future or reported speech cue."""
+    if NEGATION_RE.search(sent) or FUTURE_RE.search(sent) or REPORTED_RE.search(sent):
+        return False
+    spans = [m.span() for m in QUOTED_RE.finditer(sent)]
+    return any(not any(a <= m.start() and m.end() <= b for a, b in spans) for m in allow.finditer(sent))
+
+
+def _lifecycle(sent):
+    if LIFECYCLE_NEG_RE.search(sent) or FUTURE_RE.search(sent) or REPORTED_RE.search(sent):
+        return set()
+    return {k for k, rx in LIFECYCLE_RE.items() if rx.search(sent)}
+
+
+def _scope(sents):
+    """Scope of an availability claim from its sentences: NONE, one specific kind, or UNKNOWN (several kinds or only a generic cue)."""
+    kinds, generic = set(), False
+    for s in sents:
+        s = UNSCOPED_RE.sub(" ", s)
+        kinds.update(k for k, rx in SCOPE_PATTERNS if rx.search(s))
+        generic = generic or bool(GENERIC_SCOPE_RE.search(s))
+    if len(kinds) == 1:
+        return next(iter(kinds))
+    return "UNKNOWN" if kinds or generic else "NONE"
+
+
+def assess_availability(anchor_text, item_text=None):
+    """Positive-evidence availability decision. `anchor_text`: the verbatim quotes cited by the availability SOURCE_FACT.
+    `item_text`: all source text of the item (bundle); contradiction and scope cues are searched there, across sentences.
+    Returns {status, claim, scope, conflict, reasons}. status is GA or PREVIEW only for an unscoped, uncontradicted allowlist claim."""
+    item = _avail_sentences(item_text if item_text is not None else anchor_text)
+    claim_sents = _avail_sentences(anchor_text)
+    joined = "\n".join(item)
+    reasons = []
+    ga = [s for s in claim_sents if _claims(s, GA_ALLOW_RE)]
+    pv = [s for s in claim_sents if _claims(s, PREVIEW_ALLOW_RE)]
+    life = set().union(*[_lifecycle(s) for s in claim_sents]) if claim_sents else set()
+    if ga and GA_VETO_RE.search(joined):
+        ga = []
+        reasons.append("GA_CONTRADICTED_IN_ITEM")
+    if pv and PREVIEW_VETO_RE.search(joined):
+        pv = []
+        reasons.append("PREVIEW_CONTRADICTED_IN_ITEM")
+    # conflict: a GA claim next to any affirmative mention of preview in the item (or in the claiming sentence itself), or a Preview
+    # claim next to a GA claim anywhere in the item. "Not generally available. It is in preview." is not a conflict.
+    item_ga = any(_claims(s, GA_ALLOW_RE) for s in item)
+    item_pv = any(PREVIEW_WORD_RE.search(s) and not NEGATION_RE.search(s) and not PREVIEW_VETO_RE.search(s) for s in item) or \
+        any(PREVIEW_WORD_RE.search(s) for s in ga)
+    conflict = False
+    if life:
+        claim, used = ("RETIRED" if "RETIRED" in life else "DEPRECATED"), [s for s in claim_sents if _lifecycle(s)]
+    elif (ga and (pv or item_pv)) or (pv and item_ga):
+        claim, used, conflict = "NONE", [], True
+        reasons.append("GA_AND_PREVIEW_IN_ITEM")
+    elif ga:
+        claim, used = "GA", ga
+    elif pv:
+        claim, used = "PREVIEW", pv
+    else:
+        claim, used = "NONE", []
+    scope = "NONE"
+    if claim != "NONE":
+        scope = _scope(used + [s for s in item if AVAIL_VOCAB_RE.search(s) and s not in used])
+    status = claim if claim in ("GA", "PREVIEW") and scope == "NONE" else "UNKNOWN"
+    if claim in ("GA", "PREVIEW") and scope != "NONE":
+        reasons.append("SCOPED_" + claim)
+    return {"status": status, "claim": claim, "scope": scope, "conflict": conflict, "reasons": reasons}
+
+
 def availability_marks(text):
-    """Set of availability markers (GA, PREVIEW) that `text` asserts positively. Sentences with negation or future cues add none."""
-    out = set()
-    for sent in _sentences(text or ""):
-        if NEGATION_RE.search(sent) or FUTURE_RE.search(sent):
-            continue
-        out.update(k for k, rx in AVAILABILITY_MARKERS.items() if rx.search(sent))
-    return out
+    """Product-wide availability markers (GA, PREVIEW) that `text` supports on its own (text is both anchor and item).
+    A conflict returns both markers; a scoped, negated, future, quoted, deprecated or retired statement returns none."""
+    r = assess_availability(text or "")
+    if r["conflict"]:
+        return {"GA", "PREVIEW"}
+    return {r["status"]} if r["status"] != "UNKNOWN" else set()
+
+
+def _item_text(bundle):
+    return "\n".join(s["text"] for s in bundle["sources"])
 
 
 def _require_permitted(source_ids, check, registry, now, label):
@@ -221,6 +367,7 @@ def _validate(doc, bundle, e, errs):
         if src.get("injection_flags") != injection_flags(src["text"]):
             e("BUNDLE_INJECTION_FLAGS_STALE", src["source_id"])
     anchors = {}
+    verified = {}
     total = 0
     seen_quotes = {}
     for a in doc.get("anchors", []):
@@ -238,6 +385,8 @@ def _validate(doc, bundle, e, errs):
             e("QUOTE_OVER_LIMIT", "%s has %d chars" % (aid, len(q)))
         if _norm(q) not in texts[a["source_id"]]:
             e("QUOTE_NOT_IN_SOURCE", aid)
+        else:
+            verified[aid] = _norm(q)  # only a verbatim anchor can support an availability claim
         if _norm(q) in seen_quotes:
             e("QUOTE_DUPLICATED", "%s repeats %s" % (aid, seen_quotes[_norm(q)]))
         seen_quotes.setdefault(_norm(q), aid)
@@ -293,6 +442,13 @@ def _validate(doc, bundle, e, errs):
         if basis is not None and not isinstance(basis, str):
             e("BASIS_INVALID", sid)
             basis = None
+        if ty in NEEDS_BASIS:  # WP7.1: availability, version, region and performance are facts; only a SOURCE_FACT may state them
+            for field, txt in (("en", t["en"]), ("ja", t["ja"]), ("basis", basis)):
+                tag = sid if field != "basis" else sid + " (basis)"
+                if txt and INFERENCE_AVAILABILITY_RE.search(txt):
+                    e("INFERENCE_ASSERTS_AVAILABILITY", tag)
+                if txt and _specifics(txt):
+                    e("INFERENCE_ASSERTS_SPECIFIC", "%s: %s" % (tag, ",".join(sorted(_specifics(txt)))))
         # the basis is free text stored in the document, so it gets the same unsupported-content checks as the statement text
         for field, txt in (("en", t["en"]), ("ja", t["ja"]), ("basis", basis)):
             if txt is None:
@@ -323,27 +479,59 @@ def _validate(doc, bundle, e, errs):
         src = texts.get(a.get("source_id"), "")
         if len(src) > QUOTE_LIMIT and len(_norm(a.get("quote", ""))) * 2 > len(src):
             e("QUOTE_COVERS_MOST_OF_SOURCE", a.get("anchor_id"))  # review flag: reported, see split_review_flags
-    _check_availability(doc, stmts, anchors, e)
+    _check_availability(doc, stmts, verified, _item_text(bundle), e)
     return sorted(set(errs))
 
 
-def _check_availability(doc, stmts, anchors, e):
-    av = doc.get("availability") or {}
-    status, sid = av.get("status"), av.get("statement_id")
-    if status not in AVAILABILITY:
-        e("AVAILABILITY_INVALID", str(status))
+NO_CLAIM = {"status": "UNKNOWN", "claim": "NONE", "scope": "NONE", "conflict": False, "reasons": []}
+
+
+def _check_availability(doc, stmts, verified, item_text, e):
+    """The stated availability must equal what assess_availability derives from the cited verbatim anchors and the whole item.
+    `claim` and `scope` are optional (documents written before WP7.1 have neither); when present they are checked too."""
+    av = doc.get("availability")
+    if not isinstance(av, dict):
+        e("AVAILABILITY_INVALID", "not an object")
+        return
+    for k in sorted(set(av) - AVAILABILITY_KEYS):
+        e("UNKNOWN_KEY", "availability." + k)
+    status, sid, claim, scope = av.get("status"), av.get("statement_id"), av.get("claim"), av.get("scope")
+    if status not in AVAILABILITY or ("claim" in av and claim not in AVAILABILITY_CLAIMS) or ("scope" in av and scope not in AVAILABILITY_SCOPES):
+        e("AVAILABILITY_INVALID", "%s/%s/%s" % (status, claim, scope))
         return
     st = next((s for s in stmts if s.get("id") == sid and s.get("axis") == "availability_status"), None)
     if st is None:
         e("AVAILABILITY_STATEMENT_MISSING", str(sid))
         return
-    marks = availability_marks("\n".join(anchors.get(r, "") for r in st.get("anchor_ids") or []))
+    res = NO_CLAIM
+    if st.get("type") == "SOURCE_FACT":
+        res = assess_availability("\n".join(verified[r] for r in st.get("anchor_ids") or [] if r in verified), item_text)
+    detail = "%s: status %s claim %s scope %s, derived %s/%s/%s" % (sid, status, claim, scope, res["status"], res["claim"], res["scope"])
     if status == "UNKNOWN":
-        if st.get("type") != "UNKNOWN":
-            e("AVAILABILITY_UNKNOWN_NEEDS_UNKNOWN_STATEMENT", sid)
+        if st.get("type") == "UNKNOWN":
+            if claim not in (None, "NONE") or scope not in (None, "NONE"):
+                e("AVAILABILITY_CLAIM_NOT_SUPPORTED", detail)
+            return
+        if st.get("type") != "SOURCE_FACT" or claim in (None, "NONE") or (claim in ("GA", "PREVIEW") and scope in (None, "NONE")):
+            e("AVAILABILITY_UNKNOWN_NEEDS_UNKNOWN_STATEMENT", sid)  # an UNKNOWN status rests on a fact only as a scoped or lifecycle claim
+            return
+        if res["claim"] != claim:
+            e("AVAILABILITY_CLAIM_NOT_SUPPORTED", detail)
+        elif res["scope"] != scope:
+            e("AVAILABILITY_SCOPE_MISMATCH", detail)
         return
-    if st.get("type") != "SOURCE_FACT" or marks != {status}:
-        e("AVAILABILITY_NOT_SUPPORTED" if len(marks) < 2 else "AVAILABILITY_CONFLICT", "%s: status %s, anchor markers %s" % (sid, status, sorted(marks)))
+    if scope not in (None, "NONE"):
+        e("AVAILABILITY_SCOPED_NOT_PRODUCT_WIDE", detail)
+    if claim is not None and claim != status:
+        e("AVAILABILITY_CLAIM_MISMATCH", detail)
+    if st.get("type") != "SOURCE_FACT":
+        e("AVAILABILITY_NOT_SUPPORTED", detail)
+    elif res["conflict"]:
+        e("AVAILABILITY_CONFLICT", detail)
+    elif res["claim"] == status and res["scope"] != "NONE":
+        e("AVAILABILITY_SCOPED_NOT_PRODUCT_WIDE", detail)
+    elif res["status"] != status:
+        e("AVAILABILITY_NOT_SUPPORTED", detail)
 
 
 REVIEW_FLAG_CODES = ("QUOTE_COVERS_MOST_OF_SOURCE", "ANCHOR_INJECTION_FLAGGED", "TEXT_INJECTION_FLAGGED")
@@ -366,6 +554,13 @@ def quote_limit_report(doc, bundle):
 
 
 # ------------------------------------------------------------------------------------------------ language views
+def availability_detail(doc):
+    """{status, claim, scope} of a document; a document written before WP7.1 has no claim or scope (claim = status, scope NONE)."""
+    av = doc["availability"]
+    st = av["status"]
+    return {"status": st, "claim": av.get("claim", st if st != "UNKNOWN" else "NONE"), "scope": av.get("scope", "NONE")}
+
+
 def render(doc, lang, registry, now=None):
     """One language view of the common analysis data. No text is generated here.
     The view carries verbatim source quotes, so REDISTRIBUTE must be PERMITTED for every quoted source in `registry`."""
@@ -373,6 +568,7 @@ def render(doc, lang, registry, now=None):
         raise AnalysisError("LANGUAGE")
     _require_permitted([a["source_id"] for a in doc["anchors"]], PG.redistribute_allowed, registry, now, "REDISTRIBUTE")
     return {"language": lang, "bundle_id": doc["bundle_id"], "availability": doc["availability"]["status"],
+            "availability_detail": availability_detail(doc),
             "anchors": [{"anchor_id": a["anchor_id"], "source_id": a["source_id"], "quote": a["quote"]} for a in doc["anchors"]],
             "statements": [{"id": s["id"], "axis": s["axis"], "axis_label": AXIS_LABEL[s["axis"]][lang], "type": s["type"],
                             "origin": ORIGIN[s["type"]], "text": s["text"][lang], "anchor_ids": list(s.get("anchor_ids") or [])}
@@ -398,9 +594,9 @@ def _check_rendered_pair(en, ja):
     if not (_view_ok(en, "en") and _view_ok(ja, "ja")):
         return [("MALFORMED_VIEW", "unexpected shape")]
     errs = []
-    if "availability" not in en or "availability" not in ja:
+    if any(k not in v for v in (en, ja) for k in ("availability", "availability_detail")):
         return [("MALFORMED_VIEW", "availability missing")]
-    if en.get("availability") != ja.get("availability"):
+    if en.get("availability") != ja.get("availability") or en.get("availability_detail") != ja.get("availability_detail"):
         errs.append(("AVAILABILITY_DIFFERS", ""))
     if en.get("anchors") != ja.get("anchors"):
         errs.append(("ANCHORS_DIFFER", ""))
@@ -480,7 +676,8 @@ def stub_agent(role, bundle):
     """Deterministic stand-in for an AI agent. Reads synthetic text as data, skips sentences with injection phrases."""
     prof = AGENT_PROFILES[role]
     anchors, stmts, qs = [], [], {}
-    availability = {"status": "UNKNOWN", "statement_id": None}
+    availability = {"status": "UNKNOWN", "statement_id": None, "claim": "NONE", "scope": "NONE"}
+    item = _item_text(bundle)
 
     def anchor_for(src, loc, q):
         if q in qs:
@@ -496,19 +693,20 @@ def stub_agent(role, bundle):
         lab = AXIS_LABEL[ax]
         if m:
             src, loc, q = m[0] if prof["pick"] == "first" else m[-1]
-            if ax == "availability_status" and len(availability_marks(q)) != 1:
-                m = []  # no single positive marker (absent, negated, future or both): UNKNOWN, and no anchor is created
+            res = assess_availability(q, item) if ax == "availability_status" else None
+            if res is not None and res["claim"] == "NONE":
+                m = []  # no positive allowlist claim (absent, negated, future, quoted, contradicted or conflicting): UNKNOWN, no anchor
         if m:
             ref = anchor_for(src, loc, q)
             stmts.append({"id": sid, "axis": ax, "type": "SOURCE_FACT", "anchor_ids": [ref],
                           "text": {"en": "The source has a statement on: %s." % lab["en"], "ja": "出典に「%s」に関する記述があります。" % lab["ja"]}})
             if ax == "availability_status":
-                availability = {"status": next(iter(availability_marks(q))), "statement_id": sid}
+                availability = {"status": res["status"], "statement_id": sid, "claim": res["claim"], "scope": res["scope"]}
         if not m:
             stmts.append({"id": sid, "axis": ax, "type": "UNKNOWN", "unknown_reason": "NOT_STATED_IN_SOURCES", "anchor_ids": [],
                           "text": {"en": "Not stated in the sources: %s." % lab["en"], "ja": "出典に記載がありません：%s。" % lab["ja"]}})
             if ax == "availability_status":
-                availability = {"status": "UNKNOWN", "statement_id": sid}
+                availability = {"status": "UNKNOWN", "statement_id": sid, "claim": "NONE", "scope": "NONE"}
     ia = prof["insight_axis"]
     if ia:
         base = next((s for s in stmts if s["axis"] == ia and s["type"] == "SOURCE_FACT"), None)
@@ -559,9 +757,10 @@ def integrate(a, b, bundle):
                 cls = "AGREEMENT"
             else:
                 cls = "PARTIAL_AGREEMENT"
-            if ax == "availability_status" and a["availability"]["status"] != b["availability"]["status"] and \
-                    "UNKNOWN" not in (a["availability"]["status"], b["availability"]["status"]):
-                cls = "CONTRADICTION"
+            da, db = availability_detail(a), availability_detail(b)
+            if ax == "availability_status" and "NONE" not in (da["claim"], db["claim"]) and \
+                    (da["claim"], da["scope"]) != (db["claim"], db["scope"]):
+                cls = "CONTRADICTION"  # different claim or different scope (GA for one plan vs product-wide GA) is not merged
         else:
             cls = "A_ONLY" if x else "B_ONLY"
         rule = INTEGRATION_RULES[cls]
@@ -587,16 +786,16 @@ def integrate(a, b, bundle):
                 n.update({"id": "f-" + s["id"], "anchor_ids": take(qd, s.get("anchor_ids", []))})
                 final.append(n)
     avail_stmt = next(s for s in final if s["axis"] == "availability_status")
-    status = "UNKNOWN"
+    res = NO_CLAIM
     if avail_stmt["type"] == "SOURCE_FACT":
-        quote = "\n".join(anchors[r]["quote"] for r in avail_stmt["anchor_ids"])
-        marks = sorted(availability_marks(quote))
-        status = marks[0] if len(marks) == 1 else "UNKNOWN"
-        if status == "UNKNOWN":
+        quote = "\n".join(_norm(anchors[r]["quote"]) for r in avail_stmt["anchor_ids"])
+        res = assess_availability(quote, _item_text(bundle))
+        if res["claim"] == "NONE":
+            res = NO_CLAIM
             avail_stmt.update({"type": "UNKNOWN", "unknown_reason": "CONFLICTING_SOURCES", "anchor_ids": []})
     doc = {"schema_version": SCHEMA, "bundle_id": bundle["bundle_id"], "bundle_sha256": bundle["bundle_sha256"], "role": "INTEGRATION",
            "synthetic": True, "model": {"name": "stub-integration", "ai_generated": False},
-           "availability": {"status": status, "statement_id": avail_stmt["id"]},
+           "availability": {"status": res["status"], "statement_id": avail_stmt["id"], "claim": res["claim"], "scope": res["scope"]},
            "anchors": list(anchors.values()), "statements": final}
     used = {r for s in final for r in s.get("anchor_ids", [])}
     doc["anchors"] = [x for x in doc["anchors"] if x["anchor_id"] in used]
