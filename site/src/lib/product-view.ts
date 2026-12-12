@@ -31,6 +31,8 @@ export interface KiroView {
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+const SAFE_ID = /^[A-Za-z0-9._-]+$/;
 const bilingual = (v: unknown): boolean => isObj(v) && nonEmpty(v.en) && nonEmpty(v.ja);
 
 /** Returns problems (stable codes first). An empty list means the view may be shown. Fails closed on any doubt. */
@@ -59,15 +61,19 @@ export function kiroViewProblems(raw: unknown): string[] {
   if (scope === null || scope === undefined) {
     if (items.length > 0) p.push("KIRO_SCOPE_STATEMENT_MISSING");
   } else if (!isObj(scope) || !Array.isArray(scope.approved_scope) || !Array.isArray(scope.declared_unsupported)
-    || !nonEmpty(scope.declared_at) || !nonEmpty(scope.valid_until) || !nonEmpty(scope.statement_ref)) {
+    || !isDate(scope.declared_at) || !isDate(scope.valid_until) || !nonEmpty(scope.statement_ref)) {
     p.push("KIRO_SCOPE_STATEMENT_MALFORMED");
   } else {
     if (scope.sentence !== KIRO_NOT_COMPLETE_SENTENCE) p.push("KIRO_SCOPE_SENTENCE_MISSING");
     if (scope.approved_scope.length === 0) p.push("KIRO_SCOPE_APPROVED_SCOPE_EMPTY");
+    for (const a of scope.approved_scope) {
+      const w = isObj(a) ? a.window : null;
+      if (!isObj(a) || !nonEmpty(a.division) || !nonEmpty(a.source_id) || !isObj(w) || !isDate(w.from) || !isDate(w.to) || !nonEmpty(w.basis)) p.push("KIRO_SCOPE_APPROVED_SCOPE_MALFORMED");
+    }
     approved = new Set(scope.approved_scope.filter(isObj).map((a) => String(a.division)));
     for (const u of scope.declared_unsupported) {
       const id = isObj(u) ? String(u.item) : "";
-      if (!id || !nonEmpty((u as Json).reason_code)) p.push("KIRO_SCOPE_UNSUPPORTED_MALFORMED");
+      if (!id || !nonEmpty((u as Json).reason_code) || !isDate((u as Json).review_date)) p.push("KIRO_SCOPE_UNSUPPORTED_MALFORMED");
       else if (status.get(id) === "COVERED") p.push(`KIRO_DECLARED_UNSUPPORTED_SHOWN_COVERED:${id}`);
     }
   }
@@ -78,15 +84,25 @@ export function kiroViewProblems(raw: unknown): string[] {
       continue;
     }
     const id = it.update_id;
+    if (!SAFE_ID.test(id)) { p.push(`KIRO_ITEM_UPDATE_ID_CHARSET:${i}`); continue; }
     if (ids.has(id)) p.push(`KIRO_ITEM_DUPLICATE:${id}`);
     ids.add(id);
+    if (!isDate(it.published_date)) p.push(`KIRO_ITEM_PUBLISHED_DATE:${id}`);
+    if (!(["GA", "PREVIEW", "UNKNOWN"] as unknown[]).includes(it.availability)) p.push(`KIRO_ITEM_AVAILABILITY:${id}`);
     if (scope && !approved.has(it.division)) p.push(`KIRO_ITEM_OUTSIDE_APPROVED_SCOPE:${id}`);
     if (declared.has(it.division)) p.push(`KIRO_ITEM_IN_DECLARED_UNSUPPORTED:${id}`);
     if (!nonEmpty(it.source.label) || typeof it.source.url !== "string" || !/^https:\/\//.test(it.source.url)) p.push(`KIRO_ITEM_SOURCE_ATTRIBUTION:${id}`);
-    const anchorIds = new Set((it.anchors as unknown[]).filter(isObj).map((a) => String(a.anchor_id)));
-    for (const a of it.anchors as unknown[]) if (!isObj(a) || !nonEmpty(a.anchor_id) || !nonEmpty(a.quote)) p.push(`KIRO_ITEM_ANCHOR_MALFORMED:${id}`);
+    const anchorIds = new Set<string>();
+    for (const a of it.anchors as unknown[]) {
+      if (!isObj(a) || !nonEmpty(a.anchor_id) || !SAFE_ID.test(a.anchor_id) || !nonEmpty(a.quote)) { p.push(`KIRO_ITEM_ANCHOR_MALFORMED:${id}`); continue; }
+      if (anchorIds.has(a.anchor_id)) p.push(`KIRO_ITEM_ANCHOR_DUPLICATE:${id}`);
+      anchorIds.add(a.anchor_id);
+    }
+    const stmtIds = new Set<string>();
     for (const s of it.statements as unknown[]) {
-      if (!isObj(s) || !(STATEMENT_TYPES as readonly unknown[]).includes(s.type) || !bilingual(s.text) || !bilingual(s.axis_label) || !Array.isArray(s.anchor_ids)) { p.push(`KIRO_STATEMENT_MALFORMED:${id}`); continue; }
+      if (!isObj(s) || !nonEmpty(s.id) || !(STATEMENT_TYPES as readonly unknown[]).includes(s.type) || !bilingual(s.text) || !bilingual(s.axis_label) || !Array.isArray(s.anchor_ids)) { p.push(`KIRO_STATEMENT_MALFORMED:${id}`); continue; }
+      if (stmtIds.has(s.id)) p.push(`KIRO_STATEMENT_DUPLICATE_ID:${id}`);
+      stmtIds.add(s.id);
       const refs = s.anchor_ids as unknown[];
       if (s.type === "SOURCE_FACT" && refs.length === 0) p.push(`KIRO_SOURCE_FACT_WITHOUT_ANCHOR:${id}`);
       if (refs.some((r) => !anchorIds.has(String(r)))) p.push(`KIRO_STATEMENT_UNKNOWN_ANCHOR:${id}`);
@@ -95,17 +111,52 @@ export function kiroViewProblems(raw: unknown): string[] {
   return p;
 }
 
+const syntheticHostOk = (url: unknown): boolean => {
+  if (typeof url !== "string") return false;
+  try {
+    return new URL(url).hostname === "example.invalid";
+  } catch {
+    return false;
+  }
+};
+const PUBLICATION_MARKERS = ["human_review", "review_status", "published", "approved", "approved_by", "publication_approved"];
+
+/**
+ * Positive evidence that a view labelled SYNTHETIC really is synthetic (mirrors previewProblems for AI-DLC data):
+ * every source URL is on example.invalid and no publication or review marker is present. Never relaxes kiroViewProblems.
+ */
+export function kiroSyntheticProblems(raw: unknown): string[] {
+  const p: string[] = [];
+  if (!isObj(raw)) return p;
+  for (const k of PUBLICATION_MARKERS) if (k in raw) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${k}`);
+  for (const it of Array.isArray(raw.items) ? raw.items : []) {
+    if (!isObj(it)) continue;
+    const id = String(it.update_id);
+    for (const k of PUBLICATION_MARKERS) if (k in it) p.push(`KIRO_SYNTHETIC_PUBLICATION_MARKER:${id}:${k}`);
+    if (!isObj(it.source) || !syntheticHostOk(it.source.url)) p.push(`KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:${id}`);
+  }
+  return p;
+}
+
+const FORBIDDEN_DIRS: [string, string][] = [["data", "site-data"], ["data", "updates"], ["docs", "evidence"]];
+
 export type KiroLoad =
   | { state: "absent" }
   | { state: "error"; problems: string[] }
   | { state: "empty"; view: KiroView }
   | { state: "ready"; view: KiroView };
 
+/** Throws when a view was supplied but is not publishable, so the build exits non-zero instead of publishing an error page. */
+export function requireKiroView(load: KiroLoad = loadKiroView()): KiroLoad {
+  if (load.state === "error") throw new Error(`ADP_KIRO_VIEW is not publishable: ${load.problems.join(", ")}`);
+  return load;
+}
+
 /** Production data never contains a Kiro view, so with no ADP_KIRO_VIEW the Kiro page is not built at all. */
 export function loadKiroView(file = process.env.ADP_KIRO_VIEW): KiroLoad {
   if (!file) return { state: "absent" };
   const parts = path.resolve(file).split(path.sep);
-  if (parts.some((q, i) => q === "data" && parts[i + 1] === "site-data")) return { state: "error", problems: ["KIRO_VIEW_UNDER_PRODUCTION_DATA"] };
+  if (parts.some((q, i) => FORBIDDEN_DIRS.some(([a, b]) => q === a && parts[i + 1] === b))) return { state: "error", problems: ["KIRO_VIEW_UNDER_PRODUCTION_DATA"] };
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -114,7 +165,10 @@ export function loadKiroView(file = process.env.ADP_KIRO_VIEW): KiroLoad {
   }
   const problems = kiroViewProblems(raw);
   const v = raw as KiroView;
-  if (!problems.length && v.data_origin === "SYNTHETIC" && !isPreviewDeploy() && process.env.ADP_KIRO_ALLOW_SYNTHETIC !== "1") problems.push("KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD");
+  if (!problems.length && v.data_origin === "SYNTHETIC") {
+    if (!isPreviewDeploy()) problems.push("KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD");
+    else problems.push(...kiroSyntheticProblems(raw));
+  }
   if (!problems.length && v.data_origin === "REAL") problems.push("KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION");
   if (problems.length) return { state: "error", problems };
   return { state: v.items.length === 0 ? "empty" : "ready", view: v };

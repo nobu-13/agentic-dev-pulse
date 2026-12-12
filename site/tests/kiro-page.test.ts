@@ -2,14 +2,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { FIXTURES, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
-import { KIRO_NOT_COMPLETE_SENTENCE, kiroViewProblems, loadKiroView } from "../src/lib/product-view";
+import { FIXTURES, SITE_ROOT, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
+import { KIRO_NOT_COMPLETE_SENTENCE, kiroSyntheticProblems, kiroViewProblems, loadKiroView } from "../src/lib/product-view";
 
 const BASE = "/agentic-dev-pulse/";
 const DATA = path.join(FIXTURES, "many"); // AI-DLC fixture data; the Kiro view is supplied separately
+const PREVIEW_DATA = path.join(SITE_ROOT, "preview-data", "synthetic-v1"); // a SYNTHETIC view is only accepted in a preview build
 const VIEW_FILE = path.join(FIXTURES, "kiro-synthetic", "view.json");
 const view = (): any => JSON.parse(fs.readFileSync(VIEW_FILE, "utf8"));
-const ALLOW = { ADP_KIRO_ALLOW_SYNTHETIC: "1" };
+const PREVIEW = { ADP_PREVIEW_DEPLOY: "1" };
 
 function writeView(name: string, edit: (v: any) => void): string {
   const v = view();
@@ -65,6 +66,64 @@ describe("kiro view validation", () => {
     w.whole_product_coverage = true;
     expect(kiroViewProblems(w)).toContain("KIRO_VIEW_WHOLE_PRODUCT_COVERAGE_NOT_FALSE");
   });
+  it("rejects malformed rendered fields", () => {
+    const code = (edit: (v: any) => void, prefix: string) => { const v = view(); edit(v); expect(kiroViewProblems(v).some((p) => p.startsWith(prefix)), prefix).toBe(true); };
+    code((v) => { delete v.items[0].availability; }, "KIRO_ITEM_AVAILABILITY");
+    code((v) => { v.items[0].availability = "BETA"; }, "KIRO_ITEM_AVAILABILITY");
+    code((v) => { delete v.items[0].published_date; }, "KIRO_ITEM_PUBLISHED_DATE");
+    code((v) => { v.items[0].published_date = "yesterday"; }, "KIRO_ITEM_PUBLISHED_DATE");
+    code((v) => { v.scope.approved_scope[0].window.from = "x"; }, "KIRO_SCOPE_APPROVED_SCOPE_MALFORMED");
+    code((v) => { v.scope.declared_unsupported[0].review_date = ""; }, "KIRO_SCOPE_UNSUPPORTED_MALFORMED");
+    code((v) => { v.scope.declared_at = "soon"; }, "KIRO_SCOPE_STATEMENT_MALFORMED");
+    code((v) => { v.items[0].update_id = "a b#c"; }, "KIRO_ITEM_UPDATE_ID_CHARSET");
+    code((v) => { v.items[0].anchors[1].anchor_id = v.items[0].anchors[0].anchor_id; }, "KIRO_ITEM_ANCHOR_DUPLICATE");
+    code((v) => { delete v.items[0].statements[0].id; }, "KIRO_STATEMENT_MALFORMED");
+    code((v) => { v.items[0].statements[1].id = v.items[0].statements[0].id; }, "KIRO_STATEMENT_DUPLICATE_ID");
+  });
+  it("positive evidence of synthetic origin: accepts the fixture, rejects real hosts and publication markers", () => {
+    expect(kiroSyntheticProblems(view())).toEqual([]);
+    const a = view();
+    a.items[0].source.url = "https://kiro.dev/changelog/1";
+    expect(kiroSyntheticProblems(a)).toContain("KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:syn-kiro-0001");
+    const b = view();
+    b.items[0].source.url = "https://example.invalid.evil.example/x";
+    expect(kiroSyntheticProblems(b).length).toBeGreaterThan(0);
+    const c = view();
+    c.items[1].human_review = { reviewer: "x" };
+    c.review_status = "PUBLISHED";
+    expect(kiroSyntheticProblems(c)).toEqual(expect.arrayContaining(["KIRO_SYNTHETIC_PUBLICATION_MARKER:review_status", "KIRO_SYNTHETIC_PUBLICATION_MARKER:syn-kiro-0002:human_review"]));
+  });
+  it("a real-content view mislabelled SYNTHETIC is refused even in a preview build", () => {
+    const keep = process.env.ADP_PREVIEW_DEPLOY;
+    process.env.ADP_PREVIEW_DEPLOY = "1";
+    try {
+      expect(loadKiroView(VIEW_FILE).state).toBe("ready");
+      const f = writeView("mislabel", (v) => { v.items[0].source.url = "https://kiro.dev/changelog/real"; });
+      const r = loadKiroView(f);
+      expect(r.state).toBe("error");
+      expect(r.state === "error" && r.problems).toContain("KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:syn-kiro-0001");
+      const g = writeView("marker", (v) => { v.items[0].review_status = "APPROVED"; });
+      expect(loadKiroView(g).state).toBe("error");
+    } finally {
+      if (keep === undefined) delete process.env.ADP_PREVIEW_DEPLOY; else process.env.ADP_PREVIEW_DEPLOY = keep;
+    }
+  });
+  it("a synthetic view is refused in an official build (no allow flag exists)", () => {
+    const keep = process.env.ADP_PREVIEW_DEPLOY;
+    delete process.env.ADP_PREVIEW_DEPLOY;
+    process.env.ADP_KIRO_ALLOW_SYNTHETIC = "1";
+    try {
+      expect(loadKiroView(VIEW_FILE)).toEqual({ state: "error", problems: ["KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD"] });
+    } finally {
+      delete process.env.ADP_KIRO_ALLOW_SYNTHETIC;
+      if (keep !== undefined) process.env.ADP_PREVIEW_DEPLOY = keep;
+    }
+  });
+  it("refuses a view file under docs/evidence, data/updates or data/site-data", () => {
+    for (const rel of ["data/site-data/v.json", "data/updates/v.json", "docs/evidence/phase-2/wp7/v.json"]) {
+      expect(loadKiroView(path.resolve(FIXTURES, "../../../../", rel)), rel).toEqual({ state: "error", problems: ["KIRO_VIEW_UNDER_PRODUCTION_DATA"] });
+    }
+  });
   it("is absent without ADP_KIRO_VIEW and refuses a view under data/site-data", () => {
     expect(loadKiroView(undefined).state).toBe("absent");
     const r = loadKiroView(path.resolve(FIXTURES, "../../../../data/site-data/kiro-view.json"));
@@ -73,22 +132,38 @@ describe("kiro view validation", () => {
 });
 
 let none: BuildResult; // AI-DLC data only
+let nonePreview: BuildResult; // preview data, no Kiro view (reference for the preview-mode builds)
 let ready: BuildResult;
 let noScope: BuildResult;
 let empty: BuildResult;
-let official: BuildResult; // synthetic view without the allow flag
+let official: BuildResult; // synthetic view in a non-preview build
+let mislabelled: BuildResult; // real-looking content labelled SYNTHETIC, preview build
 
 beforeAll(() => {
   none = build("kiro-none", { data: DATA, base: BASE });
-  ready = build("kiro-ready", { data: DATA, base: BASE, env: { ...ALLOW, ADP_KIRO_VIEW: VIEW_FILE } });
-  noScope = build("kiro-noscope", { data: DATA, base: BASE, env: { ...ALLOW, ADP_KIRO_VIEW: writeView("noscope", (v) => { v.scope = null; }) } });
-  empty = build("kiro-empty", { data: DATA, base: BASE, env: { ...ALLOW, ADP_KIRO_VIEW: writeView("empty", (v) => { v.items = []; v.scope = null; }) } });
+  nonePreview = build("kiro-none-preview", { data: PREVIEW_DATA, base: BASE, env: PREVIEW });
+  ready = build("kiro-ready", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: VIEW_FILE } });
+  noScope = build("kiro-noscope", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("noscope", (v) => { v.scope = null; }) } });
+  empty = build("kiro-empty", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("empty", (v) => { v.items = []; v.scope = null; }) } });
   official = build("kiro-official", { data: DATA, base: BASE, env: { ADP_KIRO_VIEW: VIEW_FILE } });
+  mislabelled = build("kiro-mislabel", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("mislabel", (v) => { v.items[0].source.url = "https://kiro.dev/changelog/real"; }) } });
 });
 
 describe("kiro page build", () => {
-  it("builds are successful", () => {
-    for (const r of [none, ready, noScope, empty, official]) expect(r.status, r.log).toBe(0);
+  it("builds of publishable views succeed", () => {
+    for (const r of [none, nonePreview, ready, empty]) expect(r.status, r.log).toBe(0);
+  });
+  it("an invalid, mislabelled or official-build synthetic view fails the build (non-zero) and publishes no Kiro page", () => {
+    const cases: [BuildResult, string][] = [
+      [noScope, "KIRO_SCOPE_STATEMENT_MISSING"],
+      [official, "KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD"],
+      [mislabelled, "KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC"],
+    ];
+    for (const [r, code] of cases) {
+      expect(r.status, code).not.toBe(0);
+      expect(r.log).toContain(code);
+      expect(fs.existsSync(path.join(r.out, "kiro", "index.html")), code).toBe(false);
+    }
   });
   it("is not built at all when no Kiro view exists (nothing published)", () => {
     expect(fs.existsSync(path.join(none.out, "kiro"))).toBe(false);
@@ -124,15 +199,6 @@ describe("kiro page build", () => {
     expect(h).toContain('data-pv="insight"');
     expect(h).not.toContain("Synthetic crew update one");
   });
-  it("without a declared-scope statement the page fails closed: error state, no items", () => {
-    for (const rel of ["kiro/index.html", "ja/kiro/index.html"]) {
-      const h = read(noScope.out, rel);
-      expect(h).toContain('data-pv="error"');
-      expect(h).toContain("KIRO_SCOPE_STATEMENT_MISSING");
-      expect(h).not.toMatch(/<article[^>]*data-pv-item/);
-      expect(h).not.toContain('class="pv-filter"');
-    }
-  });
   it("with nothing to publish says so and does not imply collection", () => {
     const h = read(empty.out, "kiro/index.html");
     expect(h).toContain('data-pv="empty"');
@@ -142,18 +208,13 @@ describe("kiro page build", () => {
     expect(h).not.toContain('data-status="COVERED"');
     expect(read(empty.out, "ja/kiro/index.html")).toContain("Kiro について公開された情報はありません");
   });
-  it("a synthetic view in an official build is an error state", () => {
-    const h = read(official.out, "kiro/index.html");
-    expect(h).toContain("KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD");
-    expect(h).not.toMatch(/<article[^>]*data-pv-item/);
-  });
   it("leaves every AI-DLC page byte-identical (URLs, navigation, analytics)", () => {
     const rel = (o: string) => walk(o).map((f) => path.relative(o, f)).filter((f) => !/^(ja\/)?kiro[\\/]/.test(f)).sort();
-    const base = rel(none.out);
-    for (const r of [ready, noScope, empty]) {
+    const base = rel(nonePreview.out);
+    for (const r of [ready, empty]) {
       expect(rel(r.out)).toEqual(base);
-      for (const f of base) expect(fs.readFileSync(path.join(r.out, f)).equals(fs.readFileSync(path.join(none.out, f))), f).toBe(true);
+      for (const f of base) expect(fs.readFileSync(path.join(r.out, f)).equals(fs.readFileSync(path.join(nonePreview.out, f))), f).toBe(true);
     }
-    expect(htmlFiles(none.out).length).toBeGreaterThan(0);
+    expect(htmlFiles(nonePreview.out).length).toBeGreaterThan(0);
   });
 });

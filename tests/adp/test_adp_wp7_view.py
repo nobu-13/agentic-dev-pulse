@@ -91,6 +91,24 @@ def test_view_has_all_statement_types_for_ui_distinction():
     assert {"SOURCE_FACT", "UNKNOWN", "ORIGINAL_INSIGHT"} <= types or {"SOURCE_FACT", "UNKNOWN"} <= types
 
 
+@pytest.mark.parametrize("edit", [
+    lambda v: v["items"][0].pop("availability") or v["items"][0].update(availability="BETA"),
+    lambda v: v["items"][0].update(published_date="yesterday"),
+    lambda v: v["items"][0].update(update_id="a b#c"),
+    lambda v: v["scope"]["approved_scope"][0]["window"].update({"from": "x"}),
+    lambda v: v["scope"]["approved_scope"][0].pop("source_id"),
+    lambda v: v["scope"]["declared_unsupported"][0].update(review_date="soon"),
+    lambda v: v["items"][0]["statements"][0].pop("id"),
+    lambda v: v["items"][0]["statements"][0].update(type="GUESS"),
+    lambda v: v["items"][0]["anchors"][0].pop("quote"),
+])
+def test_nested_view_fields_are_schema_validated(edit):
+    v = copy.deepcopy(json.load(open(FIXTURE, encoding="utf8")))
+    assert schema.validate(v, KV.SCHEMA_FILE) == []
+    edit(v)
+    assert schema.validate(v, KV.SCHEMA_FILE) != []
+
+
 if __name__ == "__main__":  # regenerate the committed synthetic UI fixture
     os.makedirs(os.path.dirname(FIXTURE), exist_ok=True)
     with open(FIXTURE, "w", encoding="utf8") as f:
