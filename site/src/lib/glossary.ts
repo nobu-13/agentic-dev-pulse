@@ -11,6 +11,8 @@ export interface GlossaryTerm {
   jaReviewed: boolean;
   sourceUrl: string;
   observedInVersion: string;
+  /** ENTRY: the quote is the whole official entry. OPENING: only its opening sentence(s); the official entry continues (round 6). */
+  quoteScope: "ENTRY" | "OPENING";
 }
 
 type Json = Record<string, unknown>;
@@ -32,6 +34,7 @@ export function parseGlossary(raw: unknown): GlossaryTerm[] {
       term: str(e.term), officialTerm: str(e.official_term) || str(e.term), definitionEn: def,
       definitionJa: str(e.definition_ja) || null, jaReviewed: e.definition_ja_status === "REVIEWED",
       sourceUrl: url, observedInVersion: str(app.observed_in_version),
+      quoteScope: e.quote_scope === "ENTRY" ? "ENTRY" : "OPENING",
     });
   }
   return out;
@@ -50,4 +53,12 @@ export function loadGlossary(packageId: string, root: string | null = repoRoot()
 export function glossaryText(t: GlossaryTerm, lang: Lang): { text: string; lang: Lang; fallback: boolean } {
   if (lang === "ja" && t.definitionJa) return { text: t.definitionJa, lang: "ja", fallback: false };
   return { text: t.definitionEn, lang: "en", fallback: lang === "ja" };
+}
+
+/** True when the quote is only the opening of the official entry. The page then shows an ellipsis mark, so a cut is never read as the whole entry. */
+export const isPartialQuote = (t: GlossaryTerm): boolean => t.quoteScope !== "ENTRY";
+
+/** The heading of an entry: the official term name. The shorter name that this site's articles use is returned separately when it differs. */
+export function termHeading(t: GlossaryTerm): { official: string; articleName: string | null } {
+  return { official: t.officialTerm, articleName: t.officialTerm !== t.term ? t.term : null };
 }

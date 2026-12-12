@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.3 (REVIEW_REQUIRED)
 
 Old record hash: `af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2`
-New record hash: `e33dd5f6bb39713b41b3bf0930392da85de9864e6a5f5833e1bc1a821a8ab72d`
+New record hash: `36dc4dfa48449b4c40fdba1c3494dc5f48c7928a7913061e21cb8e6b4acb6628`
 Old approved review digest: `4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820`
-New review digest: `e33dd5f6bb39713b41b3bf0930392da85de9864e6a5f5833e1bc1a821a8ab72d`
+New review digest: `36dc4dfa48449b4c40fdba1c3494dc5f48c7928a7913061e21cb8e6b4acb6628`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,20 +14,21 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 29, R2 JA F-L7): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 EN casing, R6 JA X-10, R6 JA X-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C10, R5 EN C12): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4, R3 JA S-L8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7, R5-EN-C10, R5-EN-C12
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7, R5-EN-C10, R5-EN-C12, R6-EN-casing, R6-JA-X-10, R6-JA-X-9
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 2 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (135 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
+## Diff (146 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -37,7 +38,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
   - new: "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and includes the user-visible changes merged since 2.11.2. The release is labeled breaking for scripts; the three affected groups are listed under applicability and compatibility."
 - `/claims/0/text/ja`: change
   - old: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける 三つのグループは applicability と compatibility に記載します。"
-  - new: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける3つのグループは applicability と compatibility に記載します。"
+  - new: "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける3つのグループは「対象となる人」と「互換性」の項に記載します。"
 - `/claims/1/text/en`: change
   - old: "Per the CHANGELOG: The native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected Brotli decoder built in, and upgrading Bun separately does not replace it."
   - new: "According to the CHANGELOG, the native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497. A native `aidlc` 2.11.2 or earlier has the affected Brotli decoder built in, and upgrading Bun separately does not replace it."
@@ -142,13 +143,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
   - new: "According to the CHANGELOG, after a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor`, on any harness, stops listing the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and blocks on, and stops suggesting `
 - `/claims/31/text/en`: change
   - old: "Per the CHANGELOG: Claude Code: a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) now runs its first `/aidlc` step and proposes a plan; before, it was rejected with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app session wo
-  - new: "According to the CHANGELOG, claude Code: a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) now runs its first `/aidlc` step and proposes a plan; before, it was rejected with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app s
+  - new: "According to the CHANGELOG, Claude Code: a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) now runs its first `/aidlc` step and proposes a plan; before, it was rejected with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app s
 - `/claims/31/text/ja`: change
   - old: "CHANGELOG の記述: Claude Code: 名前付きエージェントの下で開始したセッション（`claude --agent <name>`、バックグラウンドセッション、または Claude agents が有効な場合）は、`Delegated agent \"<name>\" cannot run ...` で拒否される代わりに、最初の `/aidlc` ステップを実行して計画を提案します。プロジェクトの git ワークツリーで動くデスクトップアプリのセッションでは、ネイティブインストールのフックがセッション、あなたの言葉、監査をそのワークツリー内に記録し、メインチェックアウトの記
   - new: "CHANGELOG の記述: Claude Code: 名前付きエージェントの下で開始したセッション（`claude --agent <name>`、バックグラウンドセッション、または Claude agents が有効な場合）は、`Delegated agent \"<name>\" cannot run ...` で拒否される代わりに、最初の `/aidlc` ステップを実行して計画を提案します。プロジェクトの git ワークツリーで動くデスクトップアプリのセッションでは、ネイティブインストールのフックがセッション、利用者の言葉、監査をそのワークツリー内に記録し、メインチェックアウトの記
 - `/claims/32/text/en`: change
   - old: "Per the CHANGELOG: GitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; before, a wri
-  - new: "According to the CHANGELOG, gitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; befo
+  - new: "According to the CHANGELOG, GitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; befo
 - `/claims/33/text/en`: change
   - old: "Per the CHANGELOG: Kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (choose **T
   - new: "According to the CHANGELOG, kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (c
@@ -181,7 +182,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
   - new: "According to the CHANGELOG, team Unit board and notices: \"Reopen the approved stage\" in the claimed checkout reopens it for your Unit, and that checkout shows the Units already merged on main as done. The board says a landed Unit has landed and, while every Unit is claimed, that nothing runs from
 - `/claims/39/text/en`: change
   - old: "Per the CHANGELOG: Claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table."
-  - new: "According to the CHANGELOG, claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table."
+  - new: "According to the CHANGELOG, Claude Code: the welcome message's Scopes table now lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says that the scope is set from your command or proposed for you to confirm, and no row extends past its table."
 - `/claims/4/text/en`: change
   - old: "Per the CHANGELOG: Numbered choices are now printed as `1. **Approve** - Continue to ...` and `**Other** - describe what you want instead`, using a plain ` - ` in place of the long dash, on Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot. The same replacement applies to other AI-DLC output 
   - new: "According to the CHANGELOG, numbered choices are now printed as `1. **Approve** - Continue to ...` and `**Other** - describe what you want instead`, using a plain ` - ` in place of the long dash, on Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot. The same replacement applies to other AI-DL
@@ -199,4 +200,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
 - `/claims/44/text/en`: change
   - old: "Per the CHANGELOG: Extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
   - new: "According to the CHANGELOG, extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
-- ... 75 more in diff.json
+- ... 86 more in diff.json

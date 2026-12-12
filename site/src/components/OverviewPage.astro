@@ -12,7 +12,7 @@ import { loadRegistry, packageName, packageStatus } from "../lib/packages";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
-import { keyPoints, leadSentences, withoutRepeats } from "../lib/extract";
+import { summaryExtract } from "../lib/extract";
 import { countsFor, dateLabel, displayTitle, discussionsUrl, fmt, isTagOnly, lastChecked } from "../lib/view";
 import type { Lang } from "../lib/types";
 
@@ -28,8 +28,10 @@ const checked = lastChecked(items);
 const analyzed = items.filter((i) => i.state === "ANALYZED").length;
 const featured = pickFeatured(items);
 const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
-const lead = featured ? leadSentences(featured.summary[lang], { maxSentences: 2, maxChars: lang === "ja" ? 120 : 220 }) : null;
-const bullets = featuredDetail ? withoutRepeats(lead, keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130)) : [];
+// Language independent: the same lead structure and the same key points in English and Japanese (selected on the English text).
+const featuredExtract = featured ? summaryExtract(featured.summary, featuredDetail ? quickSummary(featuredDetail) : [], lang, { limit: 3, pointChars: 130, leadSentences: 2, leadChars: 220 }) : null;
+const lead = featuredExtract ? featuredExtract.lead : null;
+const bullets = featuredDetail && featuredExtract ? featuredExtract.points : [];
 const counts = countsFor(items, data.details);
 const latest = items.slice(0, 5);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;

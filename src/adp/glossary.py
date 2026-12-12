@@ -10,6 +10,7 @@ from .util import read_json, REPO_ROOT, sha256_text
 
 VERIFIED, UNVERIFIED = "VERIFIED_OFFICIAL", "UNVERIFIED_DEFINITION"
 STATUSES = (VERIFIED, UNVERIFIED)
+QUOTE_SCOPES = ("ENTRY", "OPENING")
 REQUIRED_TERMS = ("AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Phase", "Construction", "Conductor",
                   "Native Install", "Copy Channel")
 SCHEMA = "adp-glossary/v1"
@@ -51,6 +52,8 @@ def validate(doc, required=REQUIRED_TERMS):
                 errs.append("%s: definition_en_sha256 does not match definition_en" % t)
             if not (e.get("applicability") or {}).get("observed_in_version"):
                 errs.append("%s: applicability.observed_in_version missing" % t)
+            if e.get("quote_scope") not in QUOTE_SCOPES:
+                errs.append("%s: quote_scope must be one of %s (ENTRY: the whole official entry, OPENING: only its opening sentence or sentences)" % (t, ", ".join(QUOTE_SCOPES)))
             if e.get("definition_ja") and e.get("definition_ja_status") not in ("TRANSLATION_OF_OFFICIAL_UNREVIEWED", "REVIEWED"):
                 errs.append("%s: definition_ja needs definition_ja_status" % t)
         else:

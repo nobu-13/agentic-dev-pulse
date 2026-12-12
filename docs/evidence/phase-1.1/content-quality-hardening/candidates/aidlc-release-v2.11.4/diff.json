@@ -96,13 +96,19 @@
   "path": "/review_status"
  },
  {
-  "new": "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job needs `--allow-tool`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them (add `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` to keep them denied).",
+  "new": "Kiro は 1 つのハーネスになり、`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。",
+  "old": "Kiro は 1 つのハーネスになった。`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/text/ja"
+ },
+ {
+  "new": "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job that allows only `shell(bun)` or `shell(aidlc)` needs `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them (add `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` to keep them denied).",
   "old": "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job needs `--allow-tool`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them.",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/2/text/en"
  },
  {
-  "new": "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。",
+  "new": "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`shell(bun)` または `shell(aidlc)` だけを許可する `copilot -p` ジョブには `--allow-tool='shell(.aidlc/bin/aidlc-engine)'` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。",
   "old": "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/2/text/ja"
@@ -169,7 +175,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-5",
+  "new": "independent-review-round-6",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -202,6 +208,33 @@
   "new": "R3 JA S-L4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round3_fixes/1"
+ },
+ {
+  "new": "R6 EN 13",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/0"
+ },
+ {
+  "new": "R6 JA X-4",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/1"
+ },
+ {
+  "new": "R6 PAR O-3",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/2"
+ },
+ {
+  "new": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usage for `--help` or `-h` and reject unknown words and flags with exit 2 instead of running, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Scripts and machines that match the conditions in the \"Who this applies to\" section need action.",
+  "old": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usage for `--help` or `-h` and reject unknown words and flags with exit 2 instead of running, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Action is required for the affected scripts and PCs listed in the analysis.",
+  "op": "change",
+  "path": "/summary/en"
+ },
+ {
+  "new": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。「対象となる人」の項の条件に当てはまるスクリプトとコンピューターには、対応が必要である。",
+  "old": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。影響を受けるスクリプトと PC には、この分析が挙げる対応が必要である。",
+  "op": "change",
+  "path": "/summary/ja"
  },
  {
   "new": "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts",

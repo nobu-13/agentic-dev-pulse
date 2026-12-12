@@ -27,10 +27,22 @@
   "path": "/claims/0/text/ja"
  },
  {
+  "new": "A reply to the plan question now starts the request it asked about, in any form. On Claude Code a plan name typed alone (`bugfix`, also in a new chat) starts the recorded request on that plan. On every harness a reply in your own words (`/aidlc go ahead` and similar) starts the work with the depth, review level and Guard Policy typed with the request; before, the plan's own defaults applied. A review level typed with a request (`/aidlc --depth minimal --review none Fix the login crash when the session expires`) reaches the work whichever answer you pick.",
+  "old": "A reply to the plan question now starts the request it asked about, in any form. On Claude Code a plan name typed alone (`bugfix`, also in a new chat) starts the recorded request on that plan. On every harness a reply in your own words (`/aidlc go ahead` and similar) starts the work with the depth, review level and Guard Policy typed with the request; before, the plan own defaults applied. A review level typed with a request (`/aidlc --depth minimal --review none Fix the login crash when the session expires`) reaches the work whichever answer you pick.",
+  "op": "change",
+  "path": "/claims/1/text/en"
+ },
+ {
   "new": "開発者は承認された全コードプランからビルドします。Claude Code、GitHub Copilot、opencode では、AI-DLC が起動時にプランとテスト手順を開発者へ渡し、エージェントが打ち直した起動メッセージには頼りません。他のハーネスでは、エージェントが渡すべき出力を持つコマンドが示されます。CHANGELOG は Claude Code の測定として、開発者が最初の書き込み前に両ファイルを全部読んだのは 6 回中 6 回、プランに対する自前のシェル行で利用者に確認が出たのは 2 回(以前は 8 回)だったと報告しています。",
   "old": "開発者は承認された全コードプランからビルドします。Claude Code、GitHub Copilot、opencode では、AI-DLC が起動時にプランとテスト手順を開発者へ渡し、エージェントが打ち直した起動メッセージには頼りません。他のハーネスでは、エージェントが渡すべき出力を持つコマンドが示されます。CHANGELOG は Claude Code の測定として、開発者が最初の書き込み前に両ファイルを全部読んだのは 6 回中 6 回、プランに対する自前のシェル行であなたに確認が出たのは 2 回(以前は 8 回)だったと報告しています。",
   "op": "change",
   "path": "/claims/17/text/ja"
+ },
+ {
+  "new": "Working alone, a Unit checkpoint now lists the open findings of the Unit's earlier stages (Functional Design, NFR Requirements, NFR Design, Infrastructure Design) ahead of Code Generation review, and Approve records exactly the findings it showed. Before, it said no findings were open and the record said you had accepted them.",
+  "old": "Working alone, a Unit checkpoint now lists the open findings of the Unit earlier stages (Functional Design, NFR Requirements, NFR Design, Infrastructure Design) ahead of Code Generation review, and Approve records exactly the findings it showed. Before, it said no findings were open and the record said you had accepted them.",
+  "op": "change",
+  "path": "/claims/18/text/en"
  },
  {
   "new": "Unit のチェックポイントでの「Approve it as it is」は、チェックが通らない Unit(カバレッジ閾値未満でテストは全部成功など)を 1 ステップで承認し、利用者の言葉と失敗した実行を記録して core のチェック `bun test --coverage test/` が通らなかったと伝えます。以前は承認が拒否され同じチェックが再実行されました。チームが strict でロックしたチェックは必須のまま(設定場所を一度示す)で、タイムアウト、中断、実行不能のチェックは見逃されません。",
@@ -39,10 +51,46 @@
   "path": "/claims/19/text/ja"
  },
  {
+  "new": "`/aidlc unit pin` now tries the Unit merge with main before the merge question. A Unit whose code conflicts with one that landed since it published is refused there, with the files and the owner's next step (`Unit \"alpha\" source conflicts: src/shared.ts. Nothing was pinned.`), and \"push main first\" when main here holds a landing not pushed yet. Before, the conflict showed only at land, after you approved the merge.",
+  "old": "`/aidlc unit pin` now tries the Unit merge with main before the merge question. A Unit whose code conflicts with one that landed since it published is refused there, with the files and the owner next step (`Unit \"alpha\" source conflicts: src/shared.ts. Nothing was pinned.`), and \"push main first\" when main here holds a landing not pushed yet. Before, the conflict showed only at land, after you approved the merge.",
+  "op": "change",
+  "path": "/claims/25/text/en"
+ },
+ {
+  "new": "Team Unit pin and redo handling changed. Pin takes a Unit whose stages main had sent back before the claim and the clone sent back once more, instead of `Pinned candidate evidence is incomplete: UNIT_COMPLETED receipts.`; a step skipped on main for every Unit before any claim stays skipped for the Unit a team then claims, with your reason at the merge question. On a team main, a redo of Units Generation keeps every landed Unit's work, so waiting Units can be claimed and the landed skeleton is not offered again. After main moves on to Build and Test while teams hold Units, switching to building the Units alone or changing when their approvals are asked stays refused with the lines you met before the move. A redo not done for every Unit says why once, with no `/aidlc --doctor` line or error box.",
+  "old": "Team Unit pin and redo handling changed. Pin takes a Unit whose stages main had sent back before the claim and the clone sent back once more, instead of `Pinned candidate evidence is incomplete: UNIT_COMPLETED receipts.`; a step skipped on main for every Unit before any claim stays skipped for the Unit a team then claims, with your reason at the merge question. On a team main, a redo of Units Generation keeps every landed Unit work, so waiting Units can be claimed and the landed skeleton is not offered again. After main moves on to Build and Test while teams hold Units, switching to building the Units alone or changing when their approvals are asked stays refused with the lines you met before the move. A redo not done for every Unit says why once, with no `/aidlc --doctor` line or error box.",
+  "op": "change",
+  "path": "/claims/27/text/en"
+ },
+ {
+  "new": "On Claude Code and GitHub Copilot, the first chat in a teammate's clone now has the team's and the project's own rules (`team.md` and `project.md`: a saved conversation language, a scope override) before its first step, so a bare `/aidlc` no longer opens in English for a team that saved another language. That chat is also no longer sent to read AI-DLC seven method files first, which on Claude Code could ask you to allow a shell loop nobody asked for.",
+  "old": "On Claude Code and GitHub Copilot, the first chat in a teammate clone now has the team and the project own rules (`team.md` and `project.md`: a saved conversation language, a scope override) before its first step, so a bare `/aidlc` no longer opens in English for a team that saved another language. That chat is also no longer sent to read AI-DLC seven method files first, which on Claude Code could ask you to allow a shell loop nobody asked for.",
+  "op": "change",
+  "path": "/claims/30/text/en"
+ },
+ {
   "new": "`aidlc config` can no longer move a project back to an older release. If the project was set up with a newer AI-DLC than the one installed, nothing is changed and a single line gives two ways forward (`Nothing changed: this project was set up with AI-DLC <its release>, and this computer is on <yours>. To carry on: ...`): update to the project's release, or deliberately pin the project down. In a terminal on a native install, config asks once whether to update this computer, then continues the same command. Earlier, `aidlc config --yes` (the step `aidlc update` points to) rewrote project files to the older release, deleted files it did not recognize and printed \"Updated.\"",
   "old": "`aidlc config` can no longer move a project back to an older release. If the project was set up with a newer AI-DLC than the one installed, nothing is changed and a single line gives two ways forward (`Nothing changed: this project was set up with AI-DLC <its release>, and this computer is on <yours>. To carry on: ...`): update to the project's release, or deliberately pin the project down. In a terminal on a native install, config asks once whether to update this computer, then continues the same command. Earlier, `aidlc config --yes` (the step `aidlc update` points to) rewrote project files to the older release, deleted files it did not recognise and printed \"Updated.\"",
   "op": "change",
   "path": "/claims/31/text/en"
+ },
+ {
+  "new": "In a project pinned with `aidlc config --pin`, the pinned release is now checked in full once per session instead of on every command and hook call, so each call after the first waits about half as long (the CHANGELOG reports measurements of 0.49 s to 0.23 s on Linux and 0.88 s to 0.53 s on Windows Server). `aidlc update`, `aidlc use`, `aidlc config --pin` and `aidlc doctor` still check in full. `aidlc config` there writes the five scope runner skills from the pinned release, not the active one, so teammates on different releases no longer flip those files in each other's diffs.",
+  "old": "In a project pinned with `aidlc config --pin`, the pinned release is now checked in full once per session instead of on every command and hook call, so each call after the first waits about half as long (the CHANGELOG reports measurements of 0.49 s to 0.23 s on Linux and 0.88 s to 0.53 s on Windows Server). `aidlc update`, `aidlc use`, `aidlc config --pin` and `aidlc doctor` still check in full. `aidlc config` there writes the five scope runner skills from the pinned release, not the active one, so teammates on different releases no longer flip those files in each other diffs.",
+  "op": "change",
+  "path": "/claims/37/text/en"
+ },
+ {
+  "new": "A plan question you left behind, by rewording the request or starting another one, stops counting as waiting once the newer request has started work. A plan name in a new chat starts the latest request, and the dropped request's plan question is not handed to your next reply or request. The question about where your words belong also no longer offers finished or archived work and does not return after your words went on as a new request (same chat, new chat, or after `/clear`).",
+  "old": "A plan question you left behind, by rewording the request or starting another one, stops counting as waiting once the newer request has started work. A plan name in a new chat starts the latest request, and the dropped request plan question is not handed to your next reply or request. The question about where your words belong also no longer offers finished or archived work and does not return after your words went on as a new request (same chat, new chat, or after `/clear`).",
+  "op": "change",
+  "path": "/claims/4/text/en"
+ },
+ {
+  "new": "Windows: ロック待ちのコマンドやフックは、ロックが解放された時点でそのまま続行します。以前は `<folder>\\.aidlc-transaction.lock cannot be read.` と、既に存在しないフォルダの削除手順が出ました。ハードリンクされたファイルの読み取り拒否は、どのシェルでも読める言葉(「Copy the file, delete the original, give the copy the original's name, then re-run.」(元のファイルをコピーし、元のファイルを削除し、コピーに元の名前を付けてから、再実行する、という意味))で回避方法を示し、`cp ... && mv ...` 行ではなくなります。doctor のコミット手順は `git add aidlc/`、`git commit`、`git push` で、Windows PowerShell 5.1 が解析できない `&&` 連鎖ではなくなります。インストーラーのメッセージは PowerShell が受け取る形でパラメーターを示し、ユーザーフォルダ名にアポストロフィがあるパスは Git Bash でも読めるよう引用されます。",
+  "old": "Windows: ロック待ちのコマンドやフックは、ロックが解放された時点でそのまま続行します。以前は `<folder>\\.aidlc-transaction.lock cannot be read.` と、既に存在しないフォルダの削除手順が出ました。ハードリンクされたファイルの読み取り拒否は、どのシェルでも読める言葉(「Copy the file, delete the original, give the copy the original's name, then re-run.」)で回避方法を示し、`cp ... && mv ...` 行ではなくなります。doctor のコミット手順は `git add aidlc/`、`git commit`、`git push` で、Windows PowerShell 5.1 が解析できない `&&` 連鎖ではなくなります。インストーラーのメッセージは PowerShell が受け取る形でパラメーターを示し、ユーザーフォルダ名にアポストロフィがあるパスは Git Bash でも読めるよう引用されます。",
+  "op": "change",
+  "path": "/claims/47/text/ja"
  },
  {
   "new": "Kiro is named in the CHANGELOG line; the link to AWS development rests on the assumption that the team develops on AWS and uses Kiro as its harness.",
@@ -91,6 +139,69 @@
   "path": "/claims/54/basis_i18n/ja"
  },
  {
+  "new": "The CHANGELOG says `aidlc unit pin` is refused with the conflicting files and the owner's next step, and \"push main first\" when main holds a landing that is not pushed yet. The order merge main, resolve the files, publish again, pin again is this analysis's reading, not a quoted instruction.",
+  "op": "add",
+  "path": "/claims/55/basis"
+ },
+ {
+  "new": "The CHANGELOG says `aidlc unit pin` is refused with the conflicting files and the owner's next step, and \"push main first\" when main holds a landing that is not pushed yet. The order merge main, resolve the files, publish again, pin again is this analysis's reading, not a quoted instruction.",
+  "op": "add",
+  "path": "/claims/55/basis_i18n/en"
+ },
+ {
+  "new": "CHANGELOG は、`aidlc unit pin` が衝突するファイルと所有者の次の手順付きで拒否されること、main に未 push の着地がある場合は「push main first」と案内されることを述べている。main をマージし、ファイルを解決し、再度公開してから pin し直す、という順序は、この分析の読み取りであり、引用した指示ではない。",
+  "op": "add",
+  "path": "/claims/55/basis_i18n/ja"
+ },
+ {
+  "new": "INFERENCE",
+  "old": "FACT",
+  "op": "change",
+  "path": "/claims/55/kind"
+ },
+ {
+  "new": "The CHANGELOG says a flag or word that `aidlc system workspace-sync` does not accept is rejected by name, and that such calls used to start a real sync. That a script which must change nothing should stop making the call is this analysis's advice, not a CHANGELOG statement.",
+  "op": "add",
+  "path": "/claims/56/basis"
+ },
+ {
+  "new": "The CHANGELOG says a flag or word that `aidlc system workspace-sync` does not accept is rejected by name, and that such calls used to start a real sync. That a script which must change nothing should stop making the call is this analysis's advice, not a CHANGELOG statement.",
+  "op": "add",
+  "path": "/claims/56/basis_i18n/en"
+ },
+ {
+  "new": "CHANGELOG は、`aidlc system workspace-sync` が受け付けないフラグや語は名指しで拒否されること、以前はそのような呼び出しが実際の同期を始めていたことを述べている。何も変更したくないスクリプトは呼び出し自体をやめるべきだ、というのはこの分析の助言であり、CHANGELOG の記述ではない。",
+  "op": "add",
+  "path": "/claims/56/basis_i18n/ja"
+ },
+ {
+  "new": "INFERENCE",
+  "old": "FACT",
+  "op": "change",
+  "path": "/claims/56/kind"
+ },
+ {
+  "new": "The CHANGELOG says `aidlc engine worktree purge`, `restore`, `list` and `info` now refuse a word they do not read, and that a purge used to delete every parked attempt for that slug. The advice not to drop the word to make a call pass, and to check the call before running it, is this analysis's reading, not a CHANGELOG instruction.",
+  "op": "add",
+  "path": "/claims/57/basis"
+ },
+ {
+  "new": "The CHANGELOG says `aidlc engine worktree purge`, `restore`, `list` and `info` now refuse a word they do not read, and that a purge used to delete every parked attempt for that slug. The advice not to drop the word to make a call pass, and to check the call before running it, is this analysis's reading, not a CHANGELOG instruction.",
+  "op": "add",
+  "path": "/claims/57/basis_i18n/en"
+ },
+ {
+  "new": "CHANGELOG は、`aidlc engine worktree purge`、`restore`、`list`、`info` が解釈できない語を拒否するようになったこと、以前は purge がその slug の保存された試行を全て削除していたことを述べている。語を削除して呼び出しを通さないこと、実行前に呼び出しを確認することという助言は、この分析の読み取りであり、CHANGELOG の指示ではない。",
+  "op": "add",
+  "path": "/claims/57/basis_i18n/ja"
+ },
+ {
+  "new": "INFERENCE",
+  "old": "FACT",
+  "op": "change",
+  "path": "/claims/57/kind"
+ },
+ {
   "new": "Advice derived from the statement that ok and the exit code are unchanged while status can read warning; the CHANGELOG does not prescribe how a script should decide.",
   "op": "add",
   "path": "/claims/59/basis_i18n/en"
@@ -117,6 +228,12 @@
   "path": "/claims/67/basis_i18n/ja"
  },
  {
+  "new": "On Claude Code, Codex CLI and Kiro (Kiro IDE, and Kiro CLI on its v3 engine), AI-DLC now reads your request from the line you typed, not from the agent's retyping of it, including Claude Code shortcuts such as `/aidlc-bugfix`. On Claude Code and Codex CLI the plan question quotes it as typed.",
+  "old": "On Claude Code, Codex CLI and Kiro (Kiro IDE, and Kiro CLI on its v3 engine), AI-DLC now reads your request from the line you typed, not from the agent retyping of it, including Claude Code shortcuts such as `/aidlc-bugfix`. On Claude Code and Codex CLI the plan question quotes it as typed.",
+  "op": "change",
+  "path": "/claims/7/text/en"
+ },
+ {
   "new": "Claude Code、Codex CLI、Kiro(Kiro IDE と v3 エンジンの Kiro CLI)では、AI-DLC はエージェントが打ち直した文ではなく、利用者が入力した行から依頼を読みます。Claude Code のショートカット(`/aidlc-bugfix` など)も対象です。Claude Code と Codex CLI ではプラン質問が入力どおりに引用されます。",
   "old": "Claude Code、Codex CLI、Kiro(Kiro IDE と v3 エンジンの Kiro CLI)では、AI-DLC はエージェントが打ち直した文ではなく、あなたが入力した行から依頼を読みます。Claude Code のショートカット(`/aidlc-bugfix` など)も対象です。Claude Code と Codex CLI ではプラン質問が入力どおりに引用されます。",
   "op": "change",
@@ -139,19 +256,31 @@
   "path": "/claims/80/basis_i18n/ja"
  },
  {
+  "new": "One question for several stages (Construction Unit by Unit, Unit checkpoints off) now shows every listed stage's open findings before you answer; before, it showed the first stage and said none were open. \"Approve, and fix the rate limit point in NFR Requirements\" approves every listed stage and records the fix with its stage. A stage whose review is recorded after your answer and raises a finding shows its own gate first, instead of being approved with the finding recorded as an accepted risk.",
+  "old": "One question for several stages (Construction Unit by Unit, Unit checkpoints off) now shows every listed stage open findings before you answer; before, it showed the first stage and said none were open. \"Approve, and fix the rate limit point in NFR Requirements\" approves every listed stage and records the fix with its stage. A stage whose review is recorded after your answer and raises a finding shows its own gate first, instead of being approved with the finding recorded as an accepted risk.",
+  "op": "change",
+  "path": "/claims/9/text/en"
+ },
+ {
   "new": "REVIEW_REQUIRED",
   "old": "APPROVED",
   "op": "change",
   "path": "/review_status"
  },
  {
-  "new": "This release is breaking for scripts: `aidlc config` in a project set up by an AI-DLC newer than this computer's (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), plugin sync with no plugin installed (exit 0) and the `aidlc doctor` `status` change. If `aidlc engine worktree purge` rejects a call, do not drop the extra word to make it run. Pass the value with the flag name that the error message lists. Before 2.11.5, a purge without its filter deleted every parked attempt for that slug.",
+  "new": "specific-changes-25",
+  "old": "how-to-use-6",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/0/claim_ids/7"
+ },
+ {
+  "new": "This release is breaking for scripts: `aidlc config` in a project set up by an AI-DLC newer than this computer's (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), plugin sync with no plugin installed (exit 0) and the `aidlc doctor` `status` change. Before 2.11.5, a `purge` without its filter deleted every parked attempt for that slug.",
   "old": "This release is breaking for scripts: `aidlc config` (exit 5), `aidlc unit pin` (exit 1), `aidlc system workspace-sync` and `aidlc engine worktree` (exit 1 for an unsupported word), plugin sync (exit 0) and the `aidlc doctor` `status` change. Do not fix a rejected `aidlc engine worktree purge` call by deleting the word: a purge without its filter deleted every parked attempt for the slug.",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/0/text/en"
  },
  {
-  "new": "スクリプトにとって破壊的なリリースです。このコンピューターより新しい AI-DLC で設定されたプロジェクトでの `aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、プラグインが入っていないプロジェクトでの plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。`aidlc engine worktree purge` の呼び出しが拒否されたときは、余分な語を削除して通さないでください。エラーメッセージが示すフラグ名を付けて値を渡してください。2.11.5 より前は、絞り込みのない purge が、その slug の保存された試行を全て削除していました。",
+  "new": "スクリプトにとって破壊的なリリースです。このコンピューターより新しい AI-DLC で設定されたプロジェクトでの `aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、プラグインが入っていないプロジェクトでの plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。2.11.5 より前は、絞り込みのない `purge` が、その slug の保存された試行を全て削除していました。",
   "old": "スクリプトにとって破壊的なリリースです。`aidlc config`(終了コード 5)、`aidlc unit pin`(終了コード 1)、`aidlc system workspace-sync` と `aidlc engine worktree`(未対応の語で終了コード 1)、plugin sync(終了コード 0)、`aidlc doctor` の `status` が変わります。拒否された `aidlc engine worktree purge` の呼び出しは、語を削除して通さないでください。絞り込みのない purge は、その slug の保存された試行を全て削除していました。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/0/text/ja"
@@ -167,6 +296,41 @@
   "old": "新しい AI-DLC が設定したプロジェクトを `aidlc config` が古いリリースへ引き下げなくなり、更新を提示します。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+ },
+ {
+  "new": "REQUIRED",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/action_needed"
+ },
+ {
+  "new": "how-to-use-4",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/claim_ids/0"
+ },
+ {
+  "new": "how-to-use-5",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/claim_ids/1"
+ },
+ {
+  "new": "how-to-use-6",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/claim_ids/2"
+ },
+ {
+  "new": "INFERENCE",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/kind"
+ },
+ {
+  "new": "This analysis advises three things, as inferences from the CHANGELOG (see the basis in How to use): pass the value of a rejected `aidlc engine worktree` call with the flag name that the error message lists instead of dropping the word, stop a `workspace-sync` call that must change nothing, and after a `unit pin` conflict merge main, publish again and pin again.",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/text/en"
+ },
+ {
+  "new": "この分析は、CHANGELOG からの推論として次の 3 点を勧める(根拠は「使い方」を参照)。拒否された `aidlc engine worktree` の呼び出しは、語を削除せず、エラーメッセージが示すフラグ名を付けて値を渡すこと。何も変更したくない `workspace-sync` の呼び出しはやめること。`unit pin` が衝突したら、main をマージし、再度公開してから pin し直すこと。",
+  "op": "add",
+  "path": "/source_metadata/analysis/quick_summary/7/text/ja"
  },
  {
   "new": "4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825",
@@ -219,7 +383,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-5",
+  "new": "independent-review-round-6",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -269,13 +433,28 @@
   "path": "/source_metadata/phase1_1_revision/round4_fixes/2"
  },
  {
-  "new": "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a project that was set up by an AI-DLC newer than this computer's down to an older release (it changes nothing and exits 5), and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync with no plugin installed and `aidlc doctor` change. If `aidlc engine worktree purge` rejects a call, do not drop the extra word to make it run. Pass the value with the flag name that the error message lists, because before 2.11.5 a purge without its filter deleted every parked attempt for that slug. It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. Each statement restates the CHANGELOG; this analysis did not run any of the described commands.",
+  "new": "R6 EN 3",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/0"
+ },
+ {
+  "new": "R6 JA X-3",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/1"
+ },
+ {
+  "new": "R6 JA X-8",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round6_fixes/2"
+ },
+ {
+  "new": "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a project that was set up by an AI-DLC newer than this computer's down to an older release (it changes nothing and exits 5), and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync with no plugin installed and `aidlc doctor` change. Before 2.11.5 a `purge` without its filter deleted every parked attempt for that slug, so this analysis advises, as an inference (see How to use), that a rejected `aidlc engine worktree purge` call be fixed by passing the value with the flag name that the error message lists, not by dropping the extra word. It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. Each statement restates the CHANGELOG; this analysis did not run any of the described commands.",
   "old": "AI-DLC 2.11.5 rolls up the user-visible changes since 2.11.4 and is breaking for scripts. `aidlc config` no longer takes a newer project down and stops with exit 5, and the exit codes or status of `aidlc unit pin`, `aidlc system workspace-sync`, `aidlc engine worktree`, plugin sync and `aidlc doctor` change. A rejected `aidlc engine worktree purge` call must not be fixed by dropping the unread word, because a purge without its filter deleted every parked attempt for the slug. It also fixes the plan question, approvals, Units Generation, the build, team work and each harness. Each statement restates the CHANGELOG; this analysis did not run any of the described commands.",
   "op": "change",
   "path": "/summary/en"
  },
  {
-  "new": "AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は、このコンピューターより新しい AI-DLC で設定されたプロジェクトを古いリリースへ引き下げず、何も変更せずに終了コード 5 で止まり、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、プラグインが入っていないプロジェクトでの plugin sync、`aidlc doctor` の終了コードや status が変わります。`aidlc engine worktree purge` の呼び出しが拒否されたときは、余分な語を削除して通してはいけません。エラーメッセージが示すフラグ名を付けて値を渡してください。2.11.5 より前は、絞り込みのない purge が、その slug の保存された試行を全て削除していたためです。あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。",
+  "new": "AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は、このコンピューターより新しい AI-DLC で設定されたプロジェクトを古いリリースへ引き下げず、何も変更せずに終了コード 5 で止まり、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、プラグインが入っていないプロジェクトでの plugin sync、`aidlc doctor` の終了コードや status が変わります。2.11.5 より前は、絞り込みのない `purge` が、その slug の保存された試行を全て削除していました。そのためこの分析は、拒否された `aidlc engine worktree purge` の呼び出しは、余分な語を削除して通すのではなく、エラーメッセージが示すフラグ名を付けて値を渡して直すよう勧めています(これは推論です。「使い方」を参照)。あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。",
   "old": "AI-DLC 2.11.5 は 2.11.4 以降のユーザー向け変更をまとめた、スクリプトにとって破壊的なリリースです。`aidlc config` は新しい AI-DLC のプロジェクトを引き下げず終了コード 5 で止まり、`aidlc unit pin`、`aidlc system workspace-sync`、`aidlc engine worktree`、plugin sync、`aidlc doctor` の終了コードや status が変わります。拒否された `aidlc engine worktree purge` の呼び出しは、解釈されない語を削除して通してはいけません。絞り込みのない purge は、その slug の保存された試行を全て削除していたためです。あわせてプラン質問、承認、Unit 生成、ビルド、チーム作業、各ハーネスの修正が入っています。各記述は CHANGELOG の内容を言い換えたもので、この分析で記載のコマンドを実行したものはありません。",
   "op": "change",
   "path": "/summary/ja"

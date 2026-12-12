@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.4 (REVIEW_REQUIRED)
 
 Old record hash: `9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b`
-New record hash: `cbeaf93f79ed6e40d8742d19084d967c21e035c5f9f5555795686e2c65e31b65`
+New record hash: `82aee2fad00f3304f7b5875dc598d8a793cc8d255ec36ac4d78cf41dbe5e46a7`
 Old approved review digest: `5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b`
-New review digest: `cbeaf93f79ed6e40d8742d19084d967c21e035c5f9f5555795686e2c65e31b65`
+New review digest: `82aee2fad00f3304f7b5875dc598d8a793cc8d255ec36ac4d78cf41dbe5e46a7`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,19 +15,20 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 27): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 EN 13, R6 JA X-4, R6 PAR O-3): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3-EN-C8, R3-JA-S-L4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3-EN-C8, R3-JA-S-L4, R6-EN-13, R6-JA-X-4, R6-PAR-O-3
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 1 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (40 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
+## Diff (46 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -71,12 +72,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/0/text/ja`: change
+  - old: "Kiro は 1 つのハーネスになった。`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。"
+  - new: "Kiro は 1 つのハーネスになり、`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。"
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job needs `--allow-tool`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them."
-  - new: "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job needs `--allow-tool`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them (add `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` to keep them denied)."
+  - new: "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job that allows only `shell(bun)` or `shell(aidlc)` needs `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them (add `--deny-tool='shell(.aidlc/bin/ai
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない。"
-  - new: "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。"
+  - new: "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`shell(bun)` または `shell(aidlc)` だけを許可する `copilot -p` ジョブには `--allow-tool='shell(.aidlc/bin/aidlc-engine)'` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。"
 - `/source_metadata/analysis/quick_summary/5/text/en`: change
   - old: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them."
   - new: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The CHANGELOG lists no separate step for them."
@@ -103,7 +107,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-5"
+  - new: "independent-review-round-6"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -116,6 +120,18 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
   - new: "R3 EN C8"
 - `/source_metadata/phase1_1_revision/round3_fixes/1`: add
   - new: "R3 JA S-L4"
+- `/source_metadata/phase1_1_revision/round6_fixes/0`: add
+  - new: "R6 EN 13"
+- `/source_metadata/phase1_1_revision/round6_fixes/1`: add
+  - new: "R6 JA X-4"
+- `/source_metadata/phase1_1_revision/round6_fixes/2`: add
+  - new: "R6 PAR O-3"
+- `/summary/en`: change
+  - old: "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usa
+  - new: "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usa
+- `/summary/ja`: change
+  - old: "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot
+  - new: "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot
 - `/title/en`: change
   - old: "AI-DLC v2.11.4: Main technical changes"
   - new: "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts"

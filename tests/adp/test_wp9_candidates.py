@@ -205,7 +205,7 @@ def test_round1_candidates_keep_review_required_and_no_internal_process_words():
         assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "\u2014" not in json.dumps(cand, ensure_ascii=False)
         assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
         if cand.get("claims"):
-            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-5"
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-6"
             assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
 
 
@@ -450,7 +450,7 @@ def _sections(c):
 def test_r5_v2110_states_the_removed_confirmation_and_windows_change_in_summary_key_point_and_security():
     c = _cand("aidlc-release-v2.11.0")
     assert "no longer ask `[y/N]` before they remove anything" in c["summary"]["en"] and "install.ps1" in c["summary"]["en"]
-    assert "`[y/N]` の確認をしなくなり" in c["summary"]["ja"]
+    assert "`[y/N]` の確認をしなくなった" in c["summary"]["ja"]
     cl = _claims(c)
     assert "proceed with no `[y/N]` question" in cl["security-considerations-5"]["text"]["en"] and cl["security-considerations-5"]["evidence_refs"] == ["r13"]
     assert "warns and asks instead of refusing" in cl["security-considerations-6"]["text"]["en"] and "e25" in cl["security-considerations-6"]["evidence_refs"]
@@ -545,5 +545,81 @@ def test_r5_long_japanese_applicability_list_is_separated_by_full_width_semicolo
 
 def test_r5_candidate_fix_ids_are_recorded_in_the_revision_block():
     rev = _cand("aidlc-release-v2.11.0")["source_metadata"]["phase1_1_revision"]
-    assert "R5 JA C-M1" in rev["round5_fixes"] and rev["review_round"] == "independent-review-round-5"
+    assert "R5 JA C-M1" in rev["round5_fixes"] and rev["review_round"] == "independent-review-round-6"
     assert "R5 EN C4" in _cand("aidlc-release-v1.0.1")["source_metadata"]["phase1_1_revision"]["round5_fixes"]
+
+
+# ---- Round 6 (independent-review-response-r6.md) ----
+
+def _qs(c):
+    return c["source_metadata"]["analysis"]["quick_summary"]
+
+
+def test_r6_v2110_three_changes_are_the_three_the_changelog_names():
+    c = _cand("aidlc-release-v2.11.0")
+    for lang in ("en", "ja"):
+        s = c["summary"][lang]
+        assert "--reapprove" in s and "install.ps1" in s and "[y/N]" in s
+    assert "a composed plan writes no scope file" in c["summary"]["en"]
+    # the JA update rule keeps its `--channel` limit
+    assert "`--channel` なしの `aidlc update`" in _all_text(c) and "オプションなしの `aidlc update`" not in _all_text(c)
+    assert "official glossary" in _claims(c)["unknowns-1"]["text"]["en"]
+
+
+def test_r6_v216_key_point_names_the_bypass_limit_in_both_languages():
+    c = _cand("aidlc-tag-v2.1.6")
+    kp = [q for q in _qs(c) if "AIDLC_SKIP_HUMAN_PRESENCE_GUARD" in q["text"]["en"] and q["claim_ids"][0] == "how-to-use-3"][0]
+    first_en = kp["text"]["en"].split(". ")[0]
+    assert first_en.startswith("Only synthetic CI against bare fixtures") and "needs AIDLC" not in kp["text"]["en"]
+    assert "だけが" in kp["text"]["ja"] and "テスト用データ" in kp["text"]["ja"].split("。")[0]
+    assert len(first_en) <= 160, "the English first sentence must stay a key point (160 characters)"
+
+
+def test_r6_v2115_advice_is_inference_with_a_basis_in_both_languages():
+    c = _cand("aidlc-release-v2.11.5")
+    cl = _claims(c)
+    for cid in ("how-to-use-4", "how-to-use-5", "how-to-use-6"):
+        assert cl[cid]["kind"] == "INFERENCE" and cl[cid]["basis_i18n"]["en"] and cl[cid]["basis_i18n"]["ja"], cid
+    for q in _qs(c):
+        if q["kind"] == "FACT":
+            assert not [i for i in q["claim_ids"] if cl[i]["kind"] == "INFERENCE"], q["text"]["en"][:60]
+    s = c["summary"]["en"]
+    assert "as an inference" in s and "do not drop the extra word" not in s
+    for apostrophe in ("the plan's own defaults", "the agent's retyping", "a teammate's clone", "in each other's diffs", "the Unit's earlier stages"):
+        assert apostrophe in _all_text(c), apostrophe
+
+
+def test_r6_v2114_copilot_key_point_has_its_condition_and_no_pc_wording():
+    c = _cand("aidlc-release-v2.11.4")
+    kp = [q for q in _qs(c) if "copilot -p" in q["text"]["en"]][0]
+    assert "allows only `shell(bun)` or `shell(aidlc)`" in kp["text"]["en"] and "`shell(bun)` または `shell(aidlc)` だけを許可する" in kp["text"]["ja"]
+    assert "PCs" not in c["summary"]["en"]
+
+
+def test_r6_section_names_are_labels_not_field_names_in_japanese_text():
+    old = ("（条件は applicability 参照）", "applicability と compatibility に記載します", "constraints に記載します", "compatibility の項目に", "(条件は適用条件の項目を参照)",
+           "その意味は unknowns に記す", "(未確定事項を参照)")
+    for uid in ("aidlc-release-v2.11.1", "aidlc-release-v2.11.2", "aidlc-release-v2.11.3", "aidlc-release-v2.12.0", "aidlc-release-v2.9.0", "aidlc-release-v2.11.0"):
+        t = _all_text(_cand(uid))
+        assert not [o for o in old if o in t], uid
+
+
+def test_r6_terms_have_plain_readings_in_both_languages():
+    assert "the CHANGELOG does not define the term" in _all_text(_cand("aidlc-release-v1.0.0"))
+    assert "the CHANGELOG calls the v1 flow" in _all_text(_cand("aidlc-release-v2.9.0"))
+    assert "(the check does not run and lets the action through)" in _all_text(_cand("aidlc-tag-v2.1.6"))
+    assert "bare fixtures (minimal test data" in _all_text(_cand("aidlc-tag-v2.1.4"))
+    assert "上流リポジトリ自身のワークフロー" in _all_text(_cand("aidlc-release-v0.1.8"))
+    assert any("another Claude session" in q["text"]["en"] for q in _qs(_cand("aidlc-release-v2.11.3")))
+
+
+def test_r6_product_name_casing_after_the_prefix():
+    for uid in ("aidlc-release-v2.11.3",):
+        t = _all_text(_cand(uid))
+        assert "According to the CHANGELOG, claude Code" not in t and "According to the CHANGELOG, gitHub" not in t
+
+
+def test_r6_fix_ids_are_recorded_in_the_revision_block():
+    rev = _cand("aidlc-release-v2.11.5")["source_metadata"]["phase1_1_revision"]
+    assert "R6 JA X-3" in rev["round6_fixes"] and rev["review_round"] == "independent-review-round-6"
+    assert "R6 EN 6" in _cand("aidlc-release-v2.11.0")["source_metadata"]["phase1_1_revision"]["round6_fixes"]

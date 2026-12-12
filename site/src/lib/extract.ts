@@ -61,21 +61,65 @@ export function leadSentences(text: string, { maxSentences = 2, maxChars = 220 }
 interface PointLike {
   kind: string;
   text: { en: string; ja: string };
+  action_needed?: string;
 }
+
+/** Selection priority of a key point (round 6): an item the reader must act on comes before a recommended one, and that before the rest. */
+const ACTION_RANK: Record<string, number> = { REQUIRED: 0, RECOMMENDED: 1 };
+/** A REQUIRED item may have a first sentence this much longer than the limit: an action the reader must take is not left below the fold only for its length. */
+const REQUIRED_EXTRA_CHARS = 100;
 
 /**
  * Up to `limit` key points: the first whole sentence of each FACT item whose first sentence is short enough.
  * Items without such a sentence are skipped, never shortened.
+ *
+ * Language independent (round 6): WHICH items are shown is decided once, on the English text (the canonical ordering is the order of the
+ * items, the length limit is applied to the English first sentence), and both languages then render the same items. A Japanese reader
+ * therefore sees the same key points as an English reader. The Japanese sentence is the first whole sentence of the same item, never cut.
+ * An item is skipped when it has no first sentence in either language.
  */
 export function keyPoints(items: PointLike[], lang: "en" | "ja", limit = 3, maxChars = 160): string[] {
-  const out: string[] = [];
-  for (const it of items) {
-    if (out.length >= limit) break;
-    if (it.kind !== "FACT") continue;
-    const s = leadSentences(it.text[lang], { maxSentences: 1, maxChars });
-    if (s) out.push(s);
+  return keyPointIndices(items, limit, maxChars).map((i) => leadSentences(items[i].text[lang], { maxSentences: 1, maxChars: Infinity }) as string);
+}
+
+/**
+ * Indices of the items shown as key points, chosen on the English text only (see keyPoints). Items are ranked by the action the reader needs
+ * (REQUIRED, then RECOMMENDED, then the rest), items of the same rank keep their order, and the chosen items are returned in their original order.
+ * The ranking uses the item's own action label, which is the same in both languages.
+ */
+export function keyPointIndices(items: PointLike[], limit = 3, maxChars = 160): number[] {
+  const eligible: number[] = [];
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].kind !== "FACT") continue;
+    const room = items[i].action_needed === "REQUIRED" ? maxChars + REQUIRED_EXTRA_CHARS : maxChars;
+    if (!leadSentences(items[i].text.en, { maxSentences: 1, maxChars: room })) continue;
+    if (!leadSentences(items[i].text.ja, { maxSentences: 1, maxChars: Infinity })) continue;
+    eligible.push(i);
   }
-  return out;
+  const rank = (i: number) => ACTION_RANK[items[i].action_needed ?? ""] ?? 2;
+  return eligible.sort((a, b) => rank(a) - rank(b) || a - b).slice(0, limit).sort((a, b) => a - b);
+}
+
+/**
+ * The lead (first whole sentences of the summary) and the key points of an article or card, language independent: the number of lead sentences,
+ * whether there is a lead at all, and which key points are shown are all decided on the English text, so both languages show the same structure.
+ * A key point that repeats the English lead is dropped in both languages.
+ */
+export function summaryExtract(
+  summary: { en: string; ja: string },
+  items: PointLike[],
+  lang: "en" | "ja",
+  o: { limit?: number; pointChars?: number; leadSentences?: number; leadChars?: number } = {},
+): { lead: string | null; points: string[] } {
+  const { limit = 3, pointChars = 160, leadSentences: nLead = 2, leadChars = 220 } = o;
+  const leadEn = leadSentences(summary.en, { maxSentences: nLead, maxChars: leadChars });
+  const n = leadEn ? splitSentences(leadEn).length : 0;
+  const lead = leadEn ? splitSentences(summary[lang]).slice(0, n).join(" ") || null : null;
+  const idx = keyPointIndices(items, limit, pointChars);
+  const enPoints = idx.map((i) => leadSentences(items[i].text.en, { maxSentences: 1, maxChars: Infinity }) as string);
+  const keep = new Set(withoutRepeats(leadEn, enPoints));
+  const points = idx.filter((_, k) => keep.has(enPoints[k])).map((i) => leadSentences(items[i].text[lang], { maxSentences: 1, maxChars: Infinity }) as string);
+  return { lead, points };
 }
 
 /**

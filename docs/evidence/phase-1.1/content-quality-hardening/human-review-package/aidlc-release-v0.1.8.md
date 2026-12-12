@@ -1,9 +1,9 @@
 # aidlc-release-v0.1.8 (REVIEW_REQUIRED)
 
 Old record hash: `5ecf481fcbe9f075b4e63dbed2f595212a2ff56ed6c2c58a94384c5c10b7686a`
-New record hash: `8a65289f700faf3aaa6641595f817cb018910c0417c9e8fec94c76eeeae98394`
+New record hash: `20ae8edd8a073e4633488f2b322ecd77ff829ac4dd91cd6c92df040162c396ae`
 Old approved review digest: `68237148faab992dac11746fc2718ad26f5c3f65a3a0079c0af4fc65fd9e3b23`
-New review digest: `8a65289f700faf3aaa6641595f817cb018910c0417c9e8fec94c76eeeae98394`
+New review digest: `20ae8edd8a073e4633488f2b322ecd77ff829ac4dd91cd6c92df040162c396ae`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -14,19 +14,20 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 JA X-11): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C12): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12, R6-JA-X-11
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (32 field changes; full list in candidates/aidlc-release-v0.1.8/diff.json)
+## Diff (35 field changes; full list in candidates/aidlc-release-v0.1.8/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -52,6 +53,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/2/text/en`: change
+  - old: "The CodeBuild action was updated and a trigger was added, and forks skip CodeBuild."
+  - new: "The CodeBuild action was updated and a trigger was added, and forks skip CodeBuild. These are changes to the upstream repository's own workflows, and the CHANGELOG does not say they affect a user's environment."
+- `/source_metadata/analysis/quick_summary/2/text/ja`: change
+  - old: "CodeBuild のアクションが更新されてトリガーが追加され、フォークでは CodeBuild がスキップされます。"
+  - new: "CodeBuild のアクションが更新されてトリガーが追加され、フォークでは CodeBuild がスキップされます。これらは上流リポジトリ自身のワークフローの変更で、利用者の環境に影響するとは CHANGELOG に書かれていません。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "5ecf481fcbe9f075b4e63dbed2f595212a2ff56ed6c2c58a94384c5c10b7686a"
 - `/source_metadata/phase1_1_revision/heuristic_fields/0`: add
@@ -75,7 +82,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-5"
+  - new: "independent-review-round-6"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -84,6 +91,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round5_fixes/0`: add
   - new: "R5 EN C12"
+- `/source_metadata/phase1_1_revision/round6_fixes/0`: add
+  - new: "R6 JA X-11"
 - `/summary/en`: change
   - old: "The v0.1.8 CHANGELOG mainly lists agent-driven setup, extension opt-in prompts in the user's conversation language, a security scanners workflow, a trend report PR comment, a CodeBuild update with forks skipping CodeBuild, and a restored PR head branch detection with a changed tag creation process.
   - new: "The v0.1.8 CHANGELOG mainly lists agent-driven setup, extension opt-in prompts in the user's conversation language, a security scanners workflow, a trend report PR comment, a CodeBuild update with forks skipping CodeBuild, the restored detection of the PR head branch, and a changed tag creation pro

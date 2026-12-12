@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.2 (REVIEW_REQUIRED)
 
 Old record hash: `1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493`
-New record hash: `5896da7bd791f1e714ddbaade8ee0f7eb450eae1fe20852446df53954832f16a`
+New record hash: `2b31b6caec68fcb4b778cb1089893a7adb6193634bb9c486c1c4419b7a1e2b1a`
 Old approved review digest: `dd7425cc4850bc74bee154ad43d94c2c81eec544fd16d53af408a73233424bd5`
-New review digest: `5896da7bd791f1e714ddbaade8ee0f7eb450eae1fe20852446df53954832f16a`
+New review digest: `2b31b6caec68fcb4b778cb1089893a7adb6193634bb9c486c1c4419b7a1e2b1a`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,23 +13,27 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 JA X-8, R6 JA X-9, R6 PAR O-3): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C5, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-JA-C7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-JA-C7, R6-JA-X-8, R6-JA-X-9, R6-PAR-O-3
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (66 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
+## Diff (71 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/0/text/ja`: change
+  - old: "`--from` なしで実行したコピー済みプロジェクト自身の `config` は、ネイティブ `aidlc` インストールのリリースからはもう更新しません（条件は applicability 参照）。端末なしで実行すると `refreshing .claude needs the <version> release files` を出して終了コード 4 で終わります。2.11.1 では終了コード 0 でした。"
+  - new: "`--from` なしで実行したコピー済みプロジェクト自身の `config` は、ネイティブ `aidlc` インストールのリリースからはもう更新しません（条件は「対象となる人」の項を参照）。端末なしで実行すると `refreshing .claude needs the <version> release files`(.claude の更新には <version> のリリースファイルが必要、という意味)を出して終了コード 4 で終わります。2.11.1 では終了コード 0 でした。"
 - `/claims/10/text/ja`: change
   - old: "チャットから自分の設定ファイルでチェックを無効化・再有効化すると、あなたの言葉での平易な 1 行が返ります。別の設定ファイルがまだチェックを無効にしている場合は、再有効化のどの方法でも、そのファイルと解除コマンドが示されます。チャットからあなたの名前で無効化されたチェックは、どのツールでも 1 回通知されます。"
   - new: "チャットから自分の設定ファイルでチェックを無効化・再有効化すると、利用者の言葉での平易な 1 行が返ります。別の設定ファイルがまだチェックを無効にしている場合は、再有効化のどの方法でも、そのファイルと解除コマンドが示されます。チャットから利用者の名前で無効化されたチェックは、どのツールでも 1 回通知されます。"
@@ -142,6 +146,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/0/text/ja`: change
+  - old: "スクリプトにとって破壊的です。`--from` なしのコピー済みプロジェクトの `config` は 2.11.1 では終了コード 0 でしたが、終了コード 4 になることがあります。`AIDLC_UNATTENDED=1` のない実行は、エージェントが止まるとターンが終わります。"
+  - new: "スクリプトにとって破壊的です：`--from` なしのコピー済みプロジェクトの `config` は 2.11.1 では終了コード 0 でしたが、終了コード 4 になることがあり、また `AIDLC_UNATTENDED=1` のない実行は、エージェントが止まるとターンが終わります。"
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer keep current. A proj
   - new: "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer \"keep current\". A 
@@ -175,9 +182,5 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-5"
-- `/source_metadata/phase1_1_revision/review_status`: add
-  - new: "REVIEW_REQUIRED"
-- `/source_metadata/phase1_1_revision/revision`: add
-  - new: "phase-1.1/WP9"
-- ... 6 more in diff.json
+  - new: "independent-review-round-6"
+- ... 11 more in diff.json

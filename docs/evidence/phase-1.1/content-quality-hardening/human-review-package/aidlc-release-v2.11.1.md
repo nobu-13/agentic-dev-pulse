@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.1 (REVIEW_REQUIRED)
 
 Old record hash: `477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150`
-New record hash: `3585c3a2f9b58320d42f7aad01174da30f5d78d6493cecef455f1b70419408b9`
+New record hash: `e2efd4d22a84fb19b94a1c7655121d2d2206960c8f39bc204b494d2a741f8a11`
 Old approved review digest: `9b498daf63a1134072b4e710439c6d35dc8530945fbca601e52b270f0426db51`
-New review digest: `3585c3a2f9b58320d42f7aad01174da30f5d78d6493cecef455f1b70419408b9`
+New review digest: `e2efd4d22a84fb19b94a1c7655121d2d2206960c8f39bc204b494d2a741f8a11`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,20 +13,21 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 JA X-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C7): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C7, R4 JA C9): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C18, R3 EN C8, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA-S-L4, R4-EN-S-11, R4-JA-C7, R4-JA-C9, R5-EN-C7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA-S-L4, R4-EN-S-11, R4-JA-C7, R4-JA-C9, R5-EN-C7, R6-JA-X-9
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 7 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (77 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
+## Diff (79 field changes; full list in candidates/aidlc-release-v2.11.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -40,6 +41,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
 - `/claims/12/text/en`: change
   - old: "Breaking for scripts (3): a plugin's own folder (`dist/plugins/<name>/<harness>` in a checkout, `plugins/<name>/<harness>` in the copy runtime) no longer carries a `marketplace.json`. A script that runs `/plugin marketplace add` or `codex plugin marketplace add` on that path, as the 2.11.0 test-pro
   - new: "Breaking for scripts (3): a plugin's own folder (`dist/plugins/<name>/<harness>` in a checkout, `plugins/<name>/<harness>` in the copy runtime) no longer carries a `marketplace.json`. A script that runs `/plugin marketplace add` or `codex plugin marketplace add` on that path, as the 2.11.0 test-pro
+- `/claims/2/text/ja`: change
+  - old: "Guard Policy が off のとき、会話の圧縮がビルドの途中で起きても、記録済みのビルドステップ(書き込み、コマンド、ブリーフ、開発者への引き継ぎ)を引き継いで続行する。繰り返しレビューが完了しなかった Unit は、直前の準備完了レビューでゲートを開く(relaxed でも同様)。食い違う Guard Policy の行は一つに整理される。原文には、どちらが後かを記録から判別できない場合のみ当てはまる限定が付いており、その意味は unknowns に記す。"
+  - new: "Guard Policy が off のとき、会話の圧縮がビルドの途中で起きても、記録済みのビルドステップ(書き込み、コマンド、ブリーフ、開発者への引き継ぎ)を引き継いで続行する。繰り返しレビューが完了しなかった Unit は、直前の準備完了レビューでゲートを開く(relaxed でも同様)。食い違う Guard Policy の行は一つに整理される。原文には、どちらが後かを記録から判別できない場合のみ当てはまる限定が付いており、その意味は「不明な点」の項に記す。"
 - `/claims/31/text/ja`: change
   - old: "ガイド: Getting Started はすべての画面を撮影した 一回の実行例になり、日常利用、Core Concepts、CLI Commands のページは現在の出力に合わせて更新されました。インストールガイドは以前のバージョンに戻す方法を説明し、インストールページは Bun と Node.js が不要であると記載しています。"
   - new: "ガイド: Getting Started はすべての画面を撮影した一回の実行例になり、日常利用、Core Concepts、CLI Commands のページは現在の出力に合わせて更新されました。インストールガイドは以前のバージョンに戻す方法を説明し、インストールページは Bun と Node.js が不要であると記載しています。"
@@ -171,6 +175,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C18, R3-EN-C8, R3-JA
   - new: "claims[].basis_i18n.ja"
 - `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
   - new: "title"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
-  - new: "summary"
-- ... 17 more in diff.json
+- ... 19 more in diff.json

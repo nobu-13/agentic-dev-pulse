@@ -39,6 +39,7 @@ export interface Dict {
     impact: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
     impactHelp: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
     awsClass: Record<AwsImpactClass, string>;
+    awsClassLegend: string;
     awsClassHelp: Record<AwsImpactClass, string>;
     ctx: { notice: string; reasoning: string; context: string; conditions: string; unverified: string; basisSources: string };
     awsUnknown: string; awsStated: string; filterState: string; related: string; noRelated: string; sections: string;
@@ -130,6 +131,7 @@ export const dict: Record<Lang, Dict> = {
         CONTEXTUAL_IMPACT: "Reasoned from confirmed changes. Not stated by the source and not tested in AWS",
         UNKNOWN: "Not enough grounds to say",
       },
+      awsClassLegend: "Tags on the items below",
       awsClass: { DIRECT_USER_AWS_IMPACT: "Affects your AWS resources", PRODUCT_AWS_DEPENDENCY: "Product uses an AWS service", UPSTREAM_REPO_CI_CD: "Upstream repository CI/CD only",
         AWS_DEVELOPER_CONTEXT: "AWS development context (inference)", NOT_STATED: "No AWS service named", UNDETERMINED: "Impact undetermined" },
       awsClassHelp: {
@@ -178,7 +180,7 @@ export const dict: Record<Lang, Dict> = {
       ],
       coverageNo: "Coverage is limited. This site does not cover all of Kiro or all of any product. It lists only the sources and update types it has been set up to read.",
       coverageYes: "The data reports whole product coverage.",
-      sources: "Sources", sourcesBody: "Entries come from public release metadata and change logs of the listed packages. Each entry shows its source link, publication date and the time it was last verified.",
+      sources: "Sources", sourcesBody: "Entries come from public release metadata and change logs of the listed packages. Each entry shows its source link, the publication date when the source gives one (an entry that comes from a tag only shows \"Not recorded\"), and the time it was last verified.",
       policy: "Usage policy",
       policyBody: [
         "Text on this site is a summary aid. Facts, inferences and unknowns are separated, and each fact points to evidence.",
@@ -323,6 +325,7 @@ export const dict: Record<Lang, Dict> = {
         CONTEXTUAL_IMPACT: "確認済みの変更内容から考察したもの。情報源には記載がなく、AWS 環境では動作確認していない",
         UNKNOWN: "判断する十分な根拠がない",
       },
+      awsClassLegend: "以下の項目に付くタグ",
       awsClass: { DIRECT_USER_AWS_IMPACT: "利用者の AWS リソースに影響", PRODUCT_AWS_DEPENDENCY: "製品が AWS サービスを利用", UPSTREAM_REPO_CI_CD: "上流リポジトリの CI/CD のみ",
         AWS_DEVELOPER_CONTEXT: "AWS 開発の文脈(推論)", NOT_STATED: "AWS のサービスの記載なし", UNDETERMINED: "影響は判断できない" },
       awsClassHelp: {
@@ -371,7 +374,7 @@ export const dict: Record<Lang, Dict> = {
       ],
       coverageNo: "対象範囲は限定的です。このサイトは Kiro の全体や、どの製品の全体も網羅していません。読み取るよう設定した情報源と更新の種類だけを扱います。",
       coverageYes: "このデータは製品全体を網羅しているとしています。",
-      sources: "情報源", sourcesBody: "項目は、掲載パッケージの公開リリースのメタデータと変更履歴から作成しています。各項目に情報源リンク、公開日、最終確認時刻を表示します。",
+      sources: "情報源", sourcesBody: "項目は、掲載パッケージの公開リリースのメタデータと変更履歴から作成しています。各項目に情報源リンク、公開日(情報源が日付を示している場合。タグだけから作った項目は「記録なし」と表示します)、最終確認時刻を表示します。",
       policy: "利用方針",
       policyBody: [
         "このサイトのテキストは要約の補助です。事実、推論、不明を分けて表示し、事実には根拠を付けています。",

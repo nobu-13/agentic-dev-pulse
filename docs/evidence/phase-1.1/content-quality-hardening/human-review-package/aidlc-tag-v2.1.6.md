@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.6 (REVIEW_REQUIRED)
 
 Old record hash: `fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6`
-New record hash: `83fd5a4c75ac1f06fdfccf46a9cfce483495971149a18a533b69684469ff3293`
+New record hash: `4d0515e8c94445ff660be9a3ab242a82fca15b40ac30d417b0223c07985bdcea`
 Old approved review digest: `d76965700736b272b9179ae03a96ae7b7db393e2ba046539464b98cc24dfc303`
-New review digest: `83fd5a4c75ac1f06fdfccf46a9cfce483495971149a18a533b69684469ff3293`
+New review digest: `4d0515e8c94445ff660be9a3ab242a82fca15b40ac30d417b0223c07985bdcea`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,32 +15,33 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M5, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 22, R2 JA O-L3): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 PAR C-5, R6 PAR O-6): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C4, R4 JA C5): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C15, R3 EN C8, R3 EN C9, R3 JA S-M1, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2-EN-22, R2-JA-O-L3, R3-EN-C15, R3-EN-C8, R3-EN-C9, R3-JA-S-M1, R3-JA-S-M2, R4-EN-S-11, R4-JA-C4, R4-JA-C5
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2-EN-22, R2-JA-O-L3, R3-EN-C15, R3-EN-C8, R3-EN-C9, R3-JA-S-M1, R3-JA-S-M2, R4-EN-S-11, R4-JA-C4, R4-JA-C5, R6-PAR-C-5, R6-PAR-O-6
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2, 3, 4 and 5 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (70 field changes; full list in candidates/aidlc-tag-v2.1.6/diff.json)
+## Diff (74 field changes; full list in candidates/aidlc-tag-v2.1.6/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
 - `/claims/1/text/en`: change
   - old: "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger. Per the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). A refusal
-  - new: "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger. According to the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). 
+  - new: "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger (the record of audit events). According to the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_RE
 - `/claims/1/text/ja`: change
   - old: "実際の人間のプロンプトは、監査台帳に HUMAN_TURN イベントとして記録される。CHANGELOG によれば、aidlc-state.ts approve と aidlc-log.ts answer は、台帳の順序で直近のゲート解決(GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED)以降に HUMAN_TURN が記録されていない場合、コミットを拒否する。拒否は非ゼロ終了で、状態は変更されない。台帳そのものが記録であり、マーカーファイル、ターンカウンタ、消費済みフラグはない。"
   - new: "実際の人間のプロンプトは、監査台帳(監査イベントの記録)に、人間の入力があったことを示す HUMAN_TURN イベントとして記録される。CHANGELOG によれば、aidlc-state.ts approve と aidlc-log.ts answer は、台帳の順序で直近のゲート解決(GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED)以降に HUMAN_TURN が記録されていない場合、コミットを拒否する。拒否は非ゼロ終了で、状態は変更されない。台帳そのものが記録であり、マーカーファイル、ターンカウンタ、消費済みフラグはない。"
 - `/claims/10/text/en`: change
   - old: "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse floors, so do not set it where a person should approve."
-  - new: "Step 3: only for synthetic CI that drives approve/answer against bare fixtures with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse enforcement, so do not set it where a person should approve."
+  - new: "Step 3: only for synthetic CI (CI that exists only for testing) that drives approve/answer against bare fixtures (minimal test data) with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse enforcement, so do not set it where a person sh
 - `/claims/10/text/ja`: change
   - old: "手順 3: 人間の操作がなく最小限の fixture に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。"
   - new: "手順 3: 人間の操作がなく最小限のテスト用データ(fixture) に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。"
@@ -84,7 +85,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
   - new: "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。"
 - `/claims/4/text/en`: change
   - old: "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs that drive transitions against bare fixtures with no human turn. It disables the approve/answer gate and the Kiro preToolUse floors alike. It mirrors the existing AIDLC_SKIP_ARTIFACT_GUARD=1."
-  - new: "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs that drive transitions against bare fixtures with no human turn. It disables the approve/answer gate and the Kiro preToolUse enforcement alike. It mirrors the existing AIDLC_SKIP_ARTIFACT_GUARD=1."
+  - new: "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs (CI runs that exist only for testing) that drive transitions against bare fixtures (minimal test data) with no human turn. It disables the approve/answer gate and the Kiro preToolUse enforcement alike. It mirrors the existing AID
 - `/claims/4/text/ja`: change
   - old: "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限の fixture に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。"
   - new: "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限のテスト用データ(fixture) に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。"
@@ -129,9 +130,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "更新時は dist/<harness>/ のシェルを再コピーする。通常の対話利用では追加の操作は不要である。"
   - new: "更新時は dist/<harness>/ のハーネスファイル一式を再コピーする。通常の対話利用では追加の操作は不要である。"
+- `/source_metadata/analysis/quick_summary/3/text/en`: change
+  - old: "Synthetic CI with no human turn needs AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1, which disables the gate and the Kiro preToolUse blocking together. It is documented only for runs against bare fixtures."
+  - new: "Only synthetic CI against bare fixtures (minimal test data) should set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1, which turns off the approval gate. It also disables the Kiro preToolUse blocking, and the CHANGELOG documents it only for such runs, so do not set it where a person should approve."
+- `/source_metadata/analysis/quick_summary/3/text/ja`: change
+  - old: "人間の操作がない模擬 CI(テスト用の CI)では AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 が必要で、これはゲートと Kiro の preToolUse によるブロックの両方を無効にする。"
+  - new: "最小限のテスト用データ(fixture)に対する模擬 CI(テスト用の CI)だけが AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定すべきで、これは承認ゲートを無効にする。Kiro の preToolUse によるブロックも同時に無効にし、CHANGELOG はそのような実行向けとしてだけ記載しているので、人間が承認すべき環境では設定しない。"
 - `/source_metadata/analysis/quick_summary/4/text/en`: change
   - old: "Autonomous Construction is exempt, and an empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded."
-  - new: "Autonomous Construction is exempt, so unattended runs do not deadlock. An empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded."
+  - new: "Autonomous Construction is exempt, so unattended runs do not deadlock. An empty ledger fails open (the check does not run and lets the action through), so existing flows are unaffected until a HUMAN_TURN is recorded."
 - `/source_metadata/analysis/quick_summary/4/text/ja`: change
   - old: "自律的な Construction は対象外で、空の台帳ではフェイルオープンになるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。"
   - new: "自律的な Construction は対象外で、無人実行がデッドロックしないようになっている。空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。"
@@ -156,7 +163,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-5"
+  - new: "independent-review-round-6"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -171,8 +178,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
   - new: "R2 EN 22"
 - `/source_metadata/phase1_1_revision/round2_fixes/1`: add
   - new: "R2 JA O-L3"
-- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
-  - new: "R3 EN C15"
-- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
-  - new: "R3 EN C8"
-- ... 10 more in diff.json
+- ... 14 more in diff.json

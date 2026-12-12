@@ -252,6 +252,31 @@ CLAIM_EDITS = list(_R5.CLAIM_EDITS_R5)
 ADD_CLAIMS.extend(_R5.ADD_CLAIMS_R5)
 ADD_QS = list(_R5.ADD_QS_R5)
 
+# Round 6 (independent-review-response-r6.md): literal fixes, regex fixes, edited claims and added key points live in round6.py.
+import round6 as _R6  # noqa: E402
+
+TEXT_FIXES.extend(_R6.TEXT_FIXES_R6)
+REGEX_FIXES.extend(_R6.REGEX_FIXES_R6)
+ACTION_FIXES.extend(_R6.ACTION_FIXES_R6)
+CLAIM_EDITS.extend(_R6.CLAIM_EDITS_R6)
+ADD_CLAIMS.extend(_R6.ADD_CLAIMS_R6)
+ADD_QS.extend(_R6.ADD_QS_R6)
+
+
+def apply_qs_ids(uid, cand):
+    """Sets claim_ids of Quick Summary items found by their English prefix. Returns the finding ids applied. Raises when the item or a claim is gone."""
+    done = []
+    known = {c["claim_id"] for c in cand["claims"]}
+    for u, prefix, ids, fid in _R6.QS_IDS_R6:
+        if u != uid:
+            continue
+        items = [q for q in cand["source_metadata"]["analysis"]["quick_summary"] if q["text"]["en"].startswith(prefix)]
+        if len(items) != 1 or any(i not in known for i in ids):
+            raise SystemExit("stale key point claim ids for %s: %r" % (uid, prefix))
+        items[0]["claim_ids"] = list(ids)
+        done.append(fid)
+    return done
+
 
 def apply_claim_edits(uid, cand):
     """Replaces fields of a claim (kind, text, basis). Returns the finding ids applied. Raises when the claim is gone."""

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inlineParts, isWhole, keyPoints, leadSentences, splitSentences } from "../src/lib/extract";
+import { inlineParts, isWhole, keyPointIndices, keyPoints, leadSentences, splitSentences, summaryExtract } from "../src/lib/extract";
 
 describe("splitSentences", () => {
   it("does not split inside versions, code spans or parentheses", () => {
@@ -46,7 +46,51 @@ describe("keyPoints", () => {
   ];
   it("takes the first sentence of FACT items, skips long ones and stops at the limit", () => {
     expect(keyPoints(items, "en")).toEqual(["Short fact one.", "Second fact.", "Third fact."]);
-    expect(keyPoints(items, "ja", 2)).toEqual(["事実1。", "長い。"]);
+    // Round 6: the same items are chosen for Japanese (selection is made on the English text), so the long English item is skipped there too.
+    expect(keyPoints(items, "ja", 2)).toEqual(["事実1。", "事実2。"]);
+  });
+  it("selects the same items in both languages even when the Japanese sentences have other lengths", () => {
+    const mixed = [
+      { kind: "FACT", text: { en: "x".repeat(150) + ".", ja: "短い。" } },
+      { kind: "FACT", text: { en: "Short.", ja: "あ".repeat(300) + "。" } },
+      { kind: "FACT", text: { en: "Third.", ja: "三。" } },
+    ];
+    expect(keyPointIndices(mixed, 3, 160)).toEqual([0, 1, 2]);
+    expect(keyPoints(mixed, "ja", 2, 160)).toEqual(["短い。", "あ".repeat(300) + "。"]);
+    expect(keyPoints(mixed, "en", 2, 160).length).toBe(keyPoints(mixed, "ja", 2, 160).length);
+  });
+  it("ranks REQUIRED before RECOMMENDED before the rest, keeps the original order among the chosen, and is the same for both languages", () => {
+    const ranked = [
+      { kind: "FACT", action_needed: "NONE", text: { en: "None one.", ja: "なし1。" } },
+      { kind: "FACT", action_needed: "RECOMMENDED", text: { en: "Recommended one.", ja: "推奨1。" } },
+      { kind: "FACT", action_needed: "NONE", text: { en: "None two.", ja: "なし2。" } },
+      { kind: "FACT", action_needed: "REQUIRED", text: { en: "Required one.", ja: "必須1。" } },
+      { kind: "FACT", action_needed: "REQUIRED", text: { en: "Required two.", ja: "必須2。" } },
+    ];
+    expect(keyPointIndices(ranked, 3, 160)).toEqual([1, 3, 4]);
+    expect(keyPoints(ranked, "en", 3)).toEqual(["Recommended one.", "Required one.", "Required two."]);
+    expect(keyPoints(ranked, "ja", 3)).toEqual(["推奨1。", "必須1。", "必須2。"]);
+  });
+  it("lets a REQUIRED item have a longer first sentence than the limit, but not a RECOMMENDED one", () => {
+    const long = "w".repeat(200) + ".";
+    const items = [
+      { kind: "FACT", action_needed: "RECOMMENDED", text: { en: long, ja: "推奨。" } },
+      { kind: "FACT", action_needed: "REQUIRED", text: { en: long, ja: "必須。" } },
+      { kind: "FACT", action_needed: "REQUIRED", text: { en: "w".repeat(300) + ".", ja: "必須長。" } },
+    ];
+    expect(keyPointIndices(items, 3, 160)).toEqual([1]);
+    expect(keyPoints(items, "ja", 3, 160)).toEqual(["必須。"]);
+  });
+  it("summaryExtract decides lead presence, sentence count and key points on the English text", () => {
+    const sum = { en: "First sentence. Second sentence. Third sentence.", ja: "一文目。二文目。三文目。" };
+    const r = summaryExtract(sum, [{ kind: "FACT", text: { en: "Different point here.", ja: "別の点。" } }], "ja", { leadSentences: 2 });
+    const e = summaryExtract(sum, [{ kind: "FACT", text: { en: "Different point here.", ja: "別の点。" } }], "en", { leadSentences: 2 });
+    expect(e.lead).toBe("First sentence. Second sentence.");
+    expect(r.lead).toBe("一文目。 二文目。");
+    expect(r.points.length).toBe(e.points.length);
+    const long = { en: "y".repeat(300) + ".", ja: "短い。" };
+    expect(summaryExtract(long, [], "ja").lead).toBeNull();
+    expect(summaryExtract(long, [], "en").lead).toBeNull();
   });
 });
 
