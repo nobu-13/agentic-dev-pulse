@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { compareVersions, parseVersion } from "../src/lib/updates";
-import { sortRows } from "../src/lib/view";
+import { dateLabel, discussionsUrl, displayTitle, sortRows } from "../src/lib/view";
+import { inlineParts } from "../src/lib/extract";
 import { DEFAULT_LIST_STATE, parseQuery, serializeQuery } from "../src/lib/query";
 import { giscus } from "../src/config/community";
 
@@ -72,5 +73,43 @@ describe("UI hardening", () => {
     const cfg = src("astro.config.mjs");
     expect(cfg).toContain("Disallow: /");
     expect(cfg).not.toMatch(/sitemap/i);
+  });
+});
+
+describe("WP7 content quality (real-browser findings)", () => {
+  it("never exposes Markdown marks: code, bold and links become structure or plain label text", () => {
+    expect(inlineParts("Run `aidlc update` and **Upgrade** now.")).toEqual([
+      { text: "Run ", code: false }, { text: "aidlc update", code: true }, { text: " and ", code: false },
+      { text: "Upgrade", code: false, strong: true }, { text: " now.", code: false },
+    ]);
+    const parts = inlineParts("see [`runtime/kiro/` for Kiro](harnesses/kiro.md#x) done");
+    expect(parts.map((p) => p.text).join("")).toBe("see runtime/kiro/ for Kiro done");
+    expect(parts.some((p) => p.text.includes("]("))).toBe(false);
+  });
+  it("shows a full timestamp as its date and invents nothing", () => {
+    expect(dateLabel("2026-01-22T10:06:47Z")).toBe("2026-01-22");
+    expect(dateLabel("2026-12-09")).toBe("2026-12-09");
+  });
+  it("gives a version-only title the package name", () => {
+    expect(displayTitle("v0.1.0", "v0.1.0", "AI-DLC")).toBe("AI-DLC v0.1.0");
+    expect(displayTitle("AI-DLC v2.12.0: Main", "v2.12.0", "AI-DLC")).toBe("AI-DLC v2.12.0: Main");
+    expect(displayTitle("Notes", null, "AI-DLC")).toBe("Notes");
+  });
+  it("links to Discussions only when it is enabled (the page 404s otherwise)", () => {
+    expect(discussionsUrl("o/r", false)).toBe("");
+    expect(discussionsUrl("o/r", true)).toBe("https://github.com/o/r/discussions");
+    expect(giscus.enabled).toBe(false);
+  });
+  it("keeps the consent bar from covering the page end on narrow screens and closes the mobile TOC on pick", () => {
+    expect(src("src/styles/global.css")).toMatch(/html\[data-consent-open\] body \{ padding-block-end: 14rem; \}\n@media \(min-width: 40.01rem\)/);
+    expect(src("src/components/DetailPage.astro")).toContain('details.toc-mobile a');
+  });
+  it("gives a long article a way back to the top", () => {
+    expect(src("src/components/DetailPage.astro")).toContain("data-back-to-top");
+  });
+  it("labels the per-update counts as claims and uses one wording for source states", () => {
+    const i18n = src("src/lib/i18n.ts");
+    expect(i18n).toContain('direct: "Direct impact claims"');
+    expect(src("src/lib/i18n-ui.ts")).toContain('sourceCounts: "{enabled} permitted, {unconfirmed} pending, {off} not enabled"');
   });
 });

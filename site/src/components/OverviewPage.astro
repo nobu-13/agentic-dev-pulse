@@ -13,7 +13,7 @@ import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
 import { keyPoints, leadSentences } from "../lib/extract";
-import { countsFor, discussionsUrl, fmt, lastChecked } from "../lib/view";
+import { countsFor, dateLabel, displayTitle, discussionsUrl, fmt, lastChecked } from "../lib/view";
 import type { Lang } from "../lib/types";
 
 interface Props { lang: Lang }
@@ -98,7 +98,7 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
                 </div>
                 <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
                 <p class="meta meta-row">
-                  {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+                  {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{d.detail.unknownDate}</span>}
                   <span class="sep" aria-hidden="true">{"\u2022"}</span><span>{d.ui.article.analysis}</span>
                 </p>
                 {lead && <p class="featured-lead" data-featured-lead><Inline text={lead} /></p>}
@@ -134,10 +134,10 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
                     <a class="lrow" href={href(lang, `updates/${i.update_id}/`)}>
                       <span class="tile" aria-hidden="true"><Icon name="updates" size={18} /></span>
                       <span class="lrow-main">
-                        <span class="lrow-title">{i.title[lang]}</span>
+                        <span class="lrow-title">{displayTitle(i.title[lang], i.version, packageName(i.package))}</span>
                         <span class="lrow-meta" data-summary-line>{changesMeta(c, i.state)}</span>
                       </span>
-                      <span class="lrow-date">{i.published_date ? <time datetime={i.published_date.value}>{i.published_date.value}</time> : d.detail.unknownDate}</span>
+                      <span class="lrow-date">{i.published_date ? <time datetime={i.published_date.value}>{dateLabel(i.published_date.value)}</time> : d.detail.unknownDate}</span>
                       <span class="lrow-pill"><Badges lang={lang} reviewStatus={i.review_status} dataOrigin={i.data_origin} /></span>
                       <Icon name="chevron" size={18} class="go" />
                     </a>

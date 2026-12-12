@@ -1,0 +1,11 @@
+import {spawn} from "node:child_process";
+import { chromium } from "/projects/sandbox/_pw/node_modules/playwright/index.mjs";
+const srv=spawn("python3",["-m","http.server","4433","-d","/projects/sandbox/_adp/root"],{stdio:"ignore"});
+await new Promise(r=>setTimeout(r,1000));
+const [,, path, sel, w="1024", open="0"]=process.argv;
+const b=await chromium.launch({executablePath:"/usr/local/bin/chrome",args:["--no-sandbox"]});
+const pg=await b.newPage({viewport:{width:+w,height:900}});
+await pg.goto("http://localhost:4433/agentic-dev-pulse/"+path);
+if(open==="1") await pg.evaluate(()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+console.log(await pg.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.innerText).join("\n=====\n"),sel));
+await b.close();srv.kill();

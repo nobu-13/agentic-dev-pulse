@@ -82,7 +82,8 @@ describe("no invented numbers", () => {
 describe("community and packages", () => {
   it("shows the Discussions link and a Not enabled giscus row", () => {
     const html = read(many.out, "index.html");
-    expect(html).toContain('href="https://github.com/nobu-13/agentic-dev-pulse/discussions" rel="noopener noreferrer" target="_blank" data-discussions');
+    expect(html).not.toContain("data-discussions");
+    expect(html).not.toContain("/discussions");
     expect(html).toContain('data-giscus-row="disabled"');
     expect(html).toContain("Not enabled");
   });

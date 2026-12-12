@@ -13,6 +13,7 @@ import { pageTypeOf, REFERRER_POLICY } from "../lib/analytics";
 import { siteAnalytics } from "../lib/analytics-site";
 import { isPreviewDeploy } from "../lib/preview";
 import { otherLang } from "../lib/paths";
+import { discussionsUrl } from "../lib/view";
 import { repository } from "../config/community";
 import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
 import type { Lang } from "../lib/types";
@@ -50,7 +51,7 @@ const packages = registry.map((p) => ({
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
 const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
 const currentPackage = page.startsWith("packages/") ? page.slice("packages/".length).replace(/\/$/, "") : "";
-const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
+const communityUrl = discussionsUrl(repository.slug);
 const githubUrl = repository.slug ? `https://github.com/${repository.slug}` : "";
 const footerLinks: [string, string][] = [
   ["about/", d.nav.about],
@@ -79,7 +80,7 @@ const consent = d.ui.consent;
     <meta name="color-scheme" content="dark" />
     <meta name="referrer" content={REFERRER_POLICY} />
     <title>{title} | {d.siteName}</title>
-    {description && <meta name="description" content={description} />}
+    {description && <meta name="description" content={description.replace(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/g, "$1$2")} />}
     {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : noindex ? <meta name="robots" content="noindex" /> : null}
     <link rel="canonical" href={abs(lang)} />
     <link rel="alternate" hreflang="en" href={abs("en")} />

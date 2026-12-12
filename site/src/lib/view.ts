@@ -1,3 +1,4 @@
+import { giscus } from "../config/community";
 import type { Claim, Detail, Evidence, ViewItem } from "./types";
 import { changeCounts, compareDates, compareVersions, type ChangeCounts } from "./updates";
 
@@ -49,8 +50,9 @@ export function lastChecked(items: { last_verified_at: string }[]): string | nul
   return best?.value ?? null;
 }
 
-export function discussionsUrl(slug: string): string {
-  return slug ? `https://github.com/${slug}/discussions` : "";
+/** The Discussions page 404s until a human enables Discussions on the repository. The link is shown only when giscus is enabled (the same switch). */
+export function discussionsUrl(slug: string, enabled: boolean = communityEnabled()): string {
+  return slug && enabled ? `https://github.com/${slug}/discussions` : "";
 }
 
 /** A repository value of the form owner/name is a GitHub repository. Anything else gives no link. */
@@ -133,4 +135,18 @@ export function httpsUrl(value: string | null | undefined): string {
   } catch {
     return "";
   }
+}
+
+/** Reader-facing date: a full timestamp is shown as its date (UTC). Nothing is added to a value that has no date. */
+export function dateLabel(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}T/.test(value) ? value.slice(0, 10) : value;
+}
+
+/** A title that is only a version ("v0.1.0", metadata-only items) gets the package name in front so it reads on its own. */
+export function displayTitle(title: string, version: string | null, pkgName: string): string {
+  return version !== null && title.trim() === version ? `${pkgName} ${title.trim()}` : title;
+}
+
+export function communityEnabled(): boolean {
+  return giscus.enabled && giscus.repo !== "" && giscus.repoId !== "";
 }

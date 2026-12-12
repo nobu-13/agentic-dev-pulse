@@ -1,9 +1,11 @@
 ---
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
 import { t } from "../lib/i18n";
 import { packageName } from "../lib/packages";
 import { href } from "../lib/url";
+import { dateLabel, displayTitle } from "../lib/view";
 import { itemCategories } from "../lib/filters";
 import { changeCounts, searchText } from "../lib/updates";
 import { awsImpactKey, quickSummary } from "../lib/analysis";
@@ -48,7 +50,7 @@ const attrs = filterable
   <span class="tile" aria-hidden="true"><span class="dot" data-dot={dotIndex(item.package)}></span><Icon name="packages" /></span>
   <div class="update-body">
     <div class="update-head">
-      <Heading class="update-title"><a href={href(lang, `updates/${item.update_id}/`)}>{item.title[lang]}</a></Heading>
+      <Heading class="update-title"><a href={href(lang, `updates/${item.update_id}/`)}>{displayTitle(item.title[lang], item.version, packageName(item.package))}</a></Heading>
       <span class="pill-row">
         <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state} recordKind={item.record_kind} releaseClassification={item.release_classification} />
         {awsText && (
@@ -57,18 +59,18 @@ const attrs = filterable
       </span>
     </div>
     <p class="meta meta-row">
-      {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+      {item.published_date ? <time datetime={item.published_date.value}>{dateLabel(item.published_date.value)}</time> : <span>{d.detail.unknownDate}</span>}
       <span class="sep" aria-hidden="true">|</span>
       <span class="pkg">{packageName(item.package)}</span>
       {item.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{item.version}</span></>}
       {counts && (
         <>
           <span class="sep" aria-hidden="true">|</span>
-          <span data-counts>{d.updates.counts.direct} {counts.direct}, {d.updates.counts.contextual} {counts.contextual}, {d.updates.counts.unknown} {counts.unknown}</span>
+          <span data-counts>{d.updates.claimCounts.direct} {counts.direct}, {d.updates.claimCounts.contextual} {counts.contextual}, {d.updates.claimCounts.unknown} {counts.unknown}</span>
         </>
       )}
     </p>
-    <p class="update-line" data-summary-line>{line}</p>
+    <p class="update-line" data-summary-line><Inline text={line} /></p>
   </div>
   <Icon name="chevron" size={20} class="go" />
 </li>

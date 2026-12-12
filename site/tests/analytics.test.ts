@@ -343,7 +343,7 @@ describe("built site, official build with a test ID", () => {
     expect(attr(en, "lang")).toBe("en");
     expect(attr(ja, "lang")).toBe("ja");
     expect(en).toContain('data-adp-link-kind="source"');
-    expect(en).toContain('data-adp-link-kind="discussions"');
+    expect(en).not.toContain('data-adp-link-kind="discussions"');
   });
   it("every page declares referrer policy same-origin before any script, in analytics and non-analytics builds", () => {
     for (const b of [idPublished, noId]) {

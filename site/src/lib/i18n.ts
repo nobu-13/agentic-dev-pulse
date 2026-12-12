@@ -16,6 +16,7 @@ export interface Dict {
     period: Record<"all" | "7d" | "30d" | "90d", string>;
     productLabel: string; typeLabel: string;
     counts: { direct: string; contextual: string; unknown: string };
+    claimCounts: { direct: string; contextual: string; unknown: string };
   };
   ui: Ui;
   switchTo: string;
@@ -49,7 +50,7 @@ export interface Dict {
     facts: string; inferences: string; unknowns: string; noneInGroup: string; evidence: string; refLink: string; excerpt: string;
     impact: string; guidance: string; constraints: string; notAnalyzed: string; basis: string; englishOriginal: string;
     aiTitle: string; aiYes: string; aiNo: string; aiUnknown: string; accuracy: string; accuracyNotMeasured: string;
-    discussion: string; discussionKey: string; discussionOff: string; back: string; unknownDate: string; category: string;
+    discussion: string; discussionKey: string; discussionOff: string; back: string; unknownDate: string; category: string; backToTop: string;
   };
   giscus: { title: string; disabled: string; key: string };
   about: { title: string; body: string[]; coverageNo: string; coverageYes: string; sources: string; sourcesBody: string; policy: string; policyBody: string[] };
@@ -81,6 +82,7 @@ export const dict: Record<Lang, Dict> = {
       period: { all: "All time", "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days" },
       productLabel: "Product", typeLabel: "Source type",
       counts: { direct: "Direct impact", contextual: "Contextual impact", unknown: "Unknown" },
+      claimCounts: { direct: "Direct impact claims", contextual: "Contextual impact claims", unknown: "Unknown claims" },
     },
     ui: enUi,
     switchTo: "日本語",
@@ -159,7 +161,7 @@ export const dict: Record<Lang, Dict> = {
       aiUnknown: "How this text was produced is not recorded.",
       accuracy: "Accuracy", accuracyNotMeasured: "NOT_MEASURED (accuracy has not been measured)",
       discussion: "Discussion", discussionKey: "Discussion key", discussionOff: "Discussion is not enabled yet.", back: "Back to updates",
-      unknownDate: "Unknown", category: "Category",
+      unknownDate: "Unknown", category: "Category", backToTop: "Back to top",
     },
     giscus: {
       title: "Comments",
@@ -272,6 +274,7 @@ export const dict: Record<Lang, Dict> = {
       period: { all: "すべての期間", "7d": "過去 7 日", "30d": "過去 30 日", "90d": "過去 90 日" },
       productLabel: "プロダクト", typeLabel: "情報源の種類",
       counts: { direct: "直接の影響", contextual: "文脈上の影響", unknown: "不明" },
+      claimCounts: { direct: "直接の影響の主張", contextual: "文脈上の影響の主張", unknown: "不明の主張" },
     },
     ui: jaUi,
     switchTo: "English",
@@ -350,7 +353,7 @@ export const dict: Record<Lang, Dict> = {
       aiUnknown: "このテキストの作成方法は記録されていません。",
       accuracy: "精度", accuracyNotMeasured: "NOT_MEASURED(精度は測定していません)",
       discussion: "ディスカッション", discussionKey: "ディスカッションキー", discussionOff: "ディスカッションはまだ有効ではありません。", back: "更新一覧へ戻る",
-      unknownDate: "不明", category: "カテゴリ",
+      unknownDate: "不明", category: "カテゴリ", backToTop: "ページの先頭へ戻る",
     },
     giscus: {
       title: "コメント",

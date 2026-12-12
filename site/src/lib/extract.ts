@@ -87,13 +87,16 @@ export function isWhole(text: string, extract: string | null): boolean {
  * Splits text into plain and `code` segments for display, so the backtick markers are not shown as characters.
  * Wording is unchanged. An unpaired backtick stays as plain text.
  */
-export function inlineParts(text: string): { text: string; code: boolean }[] {
-  const out: { text: string; code: boolean }[] = [];
-  const re = /`([^`\n]+)`/g;
+export function inlineParts(text: string): { text: string; code: boolean; strong?: boolean }[] {
+  const out: { text: string; code: boolean; strong?: boolean }[] = [];
+  // A Markdown link keeps its label only; a relative target from the source repository would be a dead link here.
+  text = text.replace(/\[([^\]\n]+)\]\((?:[^)\s]+)\)/g, "$1");
+  // `code` and **strong** only; the Markdown marks are never shown as symbols.
+  const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*/g;
   let last = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m.index > last) out.push({ text: text.slice(last, m.index), code: false });
-    out.push({ text: m[1], code: true });
+    out.push(m[1] !== undefined ? { text: m[1], code: true } : { text: m[2], code: false, strong: true });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last), code: false });

@@ -16,7 +16,7 @@ import { itemCategories, uniqueSorted } from "../lib/filters";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { keyPoints, leadSentences } from "../lib/extract";
-import { countsFor, fmt, githubRepoUrl, lastChecked, sortByDate } from "../lib/view";
+import { countsFor, dateLabel, fmt, githubRepoUrl, lastChecked, sortByDate } from "../lib/view";
 import type { IconName } from "./Icon.astro";
 import type { Lang } from "../lib/types";
 
@@ -112,7 +112,7 @@ const crumbs = [
             </div>
             <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
             <p class="meta meta-row">
-              {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+              {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{d.detail.unknownDate}</span>}
               {featured.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{featured.version}</span></>}
             </p>
             {lead && <p class="featured-lead"><Inline text={lead} /></p>}
@@ -160,7 +160,7 @@ const crumbs = [
             {glossary.map((g) => { const x = glossaryText(g, lang); return (
               <>
                 <dt data-glossary-term={g.term}>{g.term}</dt>
-                <dd><span lang={x.lang}>{x.text}</span>{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+                <dd><span lang={x.lang}><Inline text={x.text} /></span>{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
                   {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {p.jaUnreviewed}</span>}
                   {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{p.glossarySource}</a></dd>
               </>
@@ -196,7 +196,7 @@ const crumbs = [
           {pkg.repositoryNote && (
             <details class="more">
               <summary>{p.sourceLimits}</summary>
-              <p class="meta" data-repository-note lang={repoNote.lang}>{repoNote.text}{repoNote.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+              <p class="meta" data-repository-note lang={repoNote.lang}><Inline text={repoNote.text} />{repoNote.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
             </details>
           )}
           {notes.length > 0 && (
@@ -206,7 +206,7 @@ const crumbs = [
                 {notes.map((x) => (
                   <li class="row-static stack" data-division-note={x.key}>
                     <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
-                    <span class="meta" lang={divisionNoteLine(x.note, x.noteJa, lang).lang}>{divisionNoteLine(x.note, x.noteJa, lang).text}{divisionNoteLine(x.note, x.noteJa, lang).fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</span>
+                    <span class="meta" lang={divisionNoteLine(x.note, x.noteJa, lang).lang}><Inline text={divisionNoteLine(x.note, x.noteJa, lang).text} />{divisionNoteLine(x.note, x.noteJa, lang).fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</span>
                   </li>
                 ))}
               </ul>
@@ -262,7 +262,7 @@ const crumbs = [
                     <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
                     <dt>{p.srcCollection}</dt><dd data-collection="unconfirmed">{p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
                     <dt>{p.srcConstraints}</dt>
-                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}>{l.text}{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
+                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>
                 </details>
               </li>
@@ -278,7 +278,7 @@ const crumbs = [
             {versioned.slice(0, 6).map(({ item }) => (
               <li>
                 <a href={href(lang, `updates/${item.update_id}/`)}><span class="mono">{item.version}</span></a>
-                {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <time data-date-unknown>{d.detail.unknownDate}</time>}
+                {item.published_date ? <time datetime={item.published_date.value}>{dateLabel(item.published_date.value)}</time> : <time data-date-unknown>{d.detail.unknownDate}</time>}
                 <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state === "NOT_ANALYZED" ? item.state : undefined} recordKind={item.record_kind} releaseClassification={item.release_classification} />
               </li>
             ))}

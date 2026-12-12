@@ -362,7 +362,8 @@ describe("application shell", () => {
       expect(html, f).toContain('id="sidebar"');
       expect(html, f).toContain('data-package="aidlc"');
       expect(html, f).toContain('data-package="kiro"');
-      expect(html, f).toContain('href="https://github.com/nobu-13/agentic-dev-pulse/discussions"');
+      // Discussions is not enabled on the repository (404), so no link to it is shown until giscus is enabled.
+      expect(html, f).not.toContain("/discussions");
       expect(html, f).toMatch(/rel="noopener noreferrer"/);
       expect(html, f).toMatch(/class="pill pill-primary"/);
     }
@@ -373,7 +374,7 @@ describe("application shell", () => {
     const html = read(sub.out, "index.html");
     const side = html.slice(html.indexOf('<aside'), html.indexOf("</aside>"));
     expect(side).not.toMatch(/data-nav="analysis"/);
-    for (const n of ["overview", "updates", "packages", "community", "github", "about", "privacy", "corrections"]) expect(side).toContain(`data-nav="${n}"`);
+    for (const n of ["overview", "updates", "packages", "github", "about", "privacy", "corrections"]) expect(side).toContain(`data-nav="${n}"`);
   });
   it("lists privacy and corrections in the footer", () => {
     const html = read(sub.out, "index.html");

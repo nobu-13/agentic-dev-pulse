@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import Inline from "./Inline.astro";
 import { t } from "../lib/i18n";
 import { contextualOf } from "../lib/analysis";
 import { pickLocalized } from "../lib/localize";
@@ -25,9 +26,9 @@ const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evid
   {marker && <Icon name={marker === "check" ? "check" : "warning"} size={18} class={`mark mark-${marker}`} />}
   <div class="claim-main">
     {agentic ? (
-      <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> {c.text[lang]}</p>
+      <p><span class={`kind kind-${c.kind.toLowerCase()}`}>{d.agentic.kind[c.kind]}</span> <Inline text={c.text[lang]} /></p>
     ) : (
-      <p>{c.text[lang]}</p>
+      <p><Inline text={c.text[lang]} /></p>
     )}
     {agentic && c.scope === "EXISTING_CONTEXT" && <p class="meta" data-scope="EXISTING_CONTEXT">{d.agentic.scope.EXISTING_CONTEXT}</p>}
     {agentic && c.aws_impact_class && (
@@ -37,17 +38,17 @@ const linked = c.evidence_refs.map((r) => evidence.get(r)).filter((e): e is Evid
       <p class="impact-line" data-impact={c.classification}><span class={`impact impact-${c.classification.toLowerCase()}`}>{d.agentic.impact[c.classification]}</span> <span class="meta">{d.agentic.impactHelp[c.classification]}</span></p>
     )}
     {basisLine && basisLine.text !== "" && (
-      <p class="meta" data-basis>{d.detail.basis}: <span lang={basisLine.lang}>{basisLine.text}</span>{basisLine.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+      <p class="meta" data-basis>{d.detail.basis}: <span lang={basisLine.lang}><Inline text={basisLine.text} /></span>{basisLine.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
     )}
     {agentic && ctx && (
       <div class="contextual" data-contextual>
         <p data-inference-notice><strong>{d.agentic.ctx.notice}</strong></p>
-        <p>{d.agentic.ctx.reasoning}: {ctx.reasoning[lang]}</p>
-        <p>{d.agentic.ctx.context}: {ctx.assumed_aws_context[lang]}</p>
+        <p>{d.agentic.ctx.reasoning}: <Inline text={ctx.reasoning[lang]} /></p>
+        <p>{d.agentic.ctx.context}: <Inline text={ctx.assumed_aws_context[lang]} /></p>
         <p>{d.agentic.ctx.conditions}:</p>
-        <ul>{ctx.applicability_conditions.map((x) => <li>{x[lang]}</li>)}</ul>
+        <ul>{ctx.applicability_conditions.map((x) => <li><Inline text={x[lang]} /></li>)}</ul>
         <p>{d.agentic.ctx.unverified}:</p>
-        <ul>{ctx.unverified_items.map((x) => <li>{x[lang]}</li>)}</ul>
+        <ul>{ctx.unverified_items.map((x) => <li><Inline text={x[lang]} /></li>)}</ul>
       </div>
     )}
     {linked.length > 0 && (
