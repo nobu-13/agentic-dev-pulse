@@ -3,6 +3,14 @@
 Implements docs/design/phase-2/wp1-1/dedupe-design.md. Identity signals are ranked, not combined. Any conflicting or
 ambiguous signal sends the pair to the review queue and nothing is merged. Nothing here reads a network or a file.
 Existing AI-DLC update IDs are not produced or changed by this module (new IDs use the `kiro-` namespace only).
+
+Record ids (WP7.1-A). `resolve` first puts the entries into a canonical order (`order_key`), so every output (groups,
+queue items, ids, content choice) is independent of input order. A record id is
+`kiro-<slug(product)>-<sha256(anchor)[:12]>`, where the anchor is the identity key of the confirmed member set chosen by
+key rank (url < guid < ver < slug, see `identity_keys`) and then by sorted value, never by input position. The id does
+not depend on unrelated records. Two co-existing records can share an anchor only when they are in a review relation
+(same entry URL or same source GUID but not merged); both then get `-<sha256(sorted member refs)[:6]>` (a digest, never
+an ordinal). Persistent ids across runs (GUID change, URL change, batches) are kept by `kiro_identity.assign_ids`.
 """
 import re
 from dataclasses import dataclass, field
@@ -101,6 +109,37 @@ def entry_key(e):
 
 
 _KEY_RANK = {"guid": 0, "url": 1, "ver": 2, "slug": 3}
+_ANCHOR_RANK = {"url": 0, "guid": 1, "ver": 2, "slug": 3}
+
+
+def identity_keys(e):
+    """All identity keys of one entry (not only the strongest): url (entry level only), guid, ver, slug. GUID, version and
+    slug keys are source qualified, so equal keys in two records imply a SAME or REVIEW relation, never an unrelated one.
+    The URL key is first in anchor rank because it is shared by RSS, Atom and HTML copies of one entry."""
+    keys = []
+    if _entry_level_url(e):
+        keys.append("url:" + _url_id(e))
+    if e.guid:
+        keys.append("guid:%s:%s" % (e.source_id, e.guid))
+    if e.version:
+        keys.append("ver:%s:%s:%s" % (e.source_id, e.product, norm_version(e.version)))
+    keys.append("slug:%s:%s:%s:%s" % (e.source_id, e.product, e.date or "undated", e.title_slug))
+    return keys
+
+
+def anchor_key(members):
+    """The anchor of a member set: lowest (rank, value) over all identity keys of all members. Order independent."""
+    return min((k for m in members for k in identity_keys(m)), key=lambda k: (_ANCHOR_RANK[k.split(":", 1)[0]], k))
+
+
+def record_id_for(product, anchor):
+    return "kiro-%s-%s" % (slug(product), sha256_text(anchor)[:12])
+
+
+def order_key(e):
+    """Canonical observation order from source facts only (plus content to order otherwise identical observations)."""
+    return (e.source_id, e.kind, e.date or "", e.url, e.guid or "", e.anchor or "", e.title_slug, e.version or "",
+            e.url_scope, e.ref, e.content_sha256)
 
 
 def canonical_key_collisions(entries):
@@ -262,6 +301,7 @@ class Record:
     related_items: tuple = ()
     content_sha256: str = ""
     metadata_only: bool = False
+    anchor: str = ""  # identity key the id digest is computed from (see anchor_key)
 
     @property
     def refs(self):
@@ -287,21 +327,46 @@ class Resolution:
 
 
 def _make_record(members, aliases, flags):
+    members = sorted(members, key=order_key)  # every derived field below is independent of input order
     keys = sorted({entry_key(m) for m in members}, key=lambda k: (_KEY_RANK[k.split(":", 1)[0]], k))
     primary = keys[0]
-    first_seen = entry_key(members[0])  # the id comes from the first observation, so it does not change when a stronger key joins
+    # The id comes from the anchor (url first), so it does not change when a GUID entry of the same URL joins
+    anchor = anchor_key(members)
     body = next((m for m in members if m.has_body), members[0])
     products = tuple(dict.fromkeys(p for m in members for p in (m.products or ())))
     prod = members[0].product if all(m.product == members[0].product for m in members) else (products[0] if products else UNCLASSIFIED)
-    rid = "kiro-%s-%s" % (slug(prod), sha256_text(first_seen)[:12])
+    rid = record_id_for(prod, anchor)
     return Record(rid, primary, tuple(keys), list(members), tuple(sorted(set(aliases))), tuple(sorted(set(flags))), "ACTIVE",
                   prod, products, tuple(dict.fromkeys(i for m in members for i in m.related_items)),
-                  body.content_sha256, all(m.kind == "github" and not m.has_body for m in members))
+                  body.content_sha256, all(m.kind == "github" and not m.has_body for m in members), anchor)
+
+
+def _disambiguate(records):
+    """Records that share an id (same anchor: a review relation) get a digest of their own member refs, never an ordinal.
+    Identical refs (indistinguishable identity material) also use the member content. Anything else is refused."""
+    by_id = {}
+    for rec in records:
+        by_id.setdefault(rec.record_id, []).append(rec)
+    for rid, group in by_id.items():
+        if len(group) < 2:
+            continue
+        for rec in group:
+            rec.record_id = "%s-%s" % (rid, sha256_text(canonical_json(sorted(rec.refs)))[:6])
+        if len({r.record_id for r in group}) < len(group):
+            for rec in group:
+                mat = [sorted(rec.refs), sorted(m.content_sha256 for m in rec.members)]
+                rec.record_id = "%s-%s" % (rid, sha256_text(canonical_json(mat))[:6])
+        if len({r.record_id for r in group}) < len(group):
+            raise ValueError("RECORD_ID_UNRESOLVABLE: %s" % rid)
+    if len({r.record_id for r in records}) < len(records):
+        raise ValueError("RECORD_ID_UNRESOLVABLE")
 
 
 def resolve(entries, queue=None):
-    """Group prepared entries into records. Merges only SAME verdicts with no conflict inside the group."""
+    """Group prepared entries into records. Merges only SAME verdicts with no conflict inside the group.
+    The entries are put into `order_key` order first, so the result does not depend on input order."""
     queue = queue or ReviewQueue()
+    entries = sorted(entries, key=order_key)
     n = len(entries)
     parent = list(range(n))
 
@@ -382,13 +447,7 @@ def resolve(entries, queue=None):
         records.append(rec)
         for i in idx:
             index_rec[i] = rec
-    seen_ids = {}
-    for rec in records:
-        seen_ids.setdefault(rec.record_id, []).append(rec)
-    for rid, group in seen_ids.items():
-        if len(group) > 1:  # distinct records must never share an id: add the member refs to the hash
-            for rec in group:
-                rec.record_id = "%s-%s" % (rid, sha256_text("|".join(sorted(rec.refs)))[:6])
+    _disambiguate(records)  # distinct records must never share an id
     links = sorted({tuple(sorted((index_rec[i].record_id, index_rec[j].record_id))) + (r,) for i, j, r in related
                     if index_rec[i] is not index_rec[j]})
     reuse = [i for i in queue.items.values() if i["detail"] == "URL_REUSE"]

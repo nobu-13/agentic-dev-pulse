@@ -88,8 +88,9 @@ def classify_entry(entry, rows=None):
 # ---------------------------------------------------------------------------------------------------- inventory
 
 def stable_order(entries):
-    """Fixed observation order. Record ids come from the first observed entry key (WP3), so the order must not depend on
-    arrival order. The key uses only source facts."""
+    """Fixed observation order from source facts only. Since WP7.1-A record ids no longer depend on order (kiro_dedupe
+    sorts by `order_key` and derives ids from the member set anchor); this order is kept so that the inventory input
+    and `order_basis` stay unchanged. Cross-run id persistence is kiro_identity.assign_ids."""
     return sorted(entries, key=lambda e: (e.source_id, e.kind, e.date or "", e.url, e.guid or "", e.anchor or "", e.title_slug))
 
 
