@@ -5,7 +5,9 @@ Reads the issue comment through the GitHub REST API (`gh api`, GET only) and che
 account as a user (not via an app), was not edited, names the approval target commit, the counts 17/10/7/34 and the five approval
 decisions, and forbids merge and deployment. The approval itself is the comment; this script decides nothing and writes no marker.
 Output: docs/evidence/phase-1/approved-content-registration/approval-comment.json
-Usage: python3 scripts/approved_content_approval.py
+Usage: python3 scripts/approved_content_approval.py             (content approval, approval-comment.json)
+       python3 scripts/approved_content_approval.py --contract  (Publication State Contract v2 approval, contract-approval-comment.json)
+The contract approval covers the contract only: it is not a content approval and not a merge or deployment approval.
 """
 import hashlib
 import json
@@ -41,15 +43,32 @@ REQUIRED_TEXT = {
 }
 
 
+CONTRACT_COMMENT_ID = 7640231883
+CONTRACT_OUT = os.path.join(ROOT, "docs/evidence/phase-1/approved-content-registration/closure/contract-approval-comment.json")
+CONTRACT_TEXT = {
+    "title": "Human Approval",
+    "subject": "Publication State Contract v2",
+    "option_2": "I approve the revised Publication State Contract based on Option 2.",
+    "independent_facts": "The following facts must remain independent:",
+    "approved_state": "Approved records may be registered with review_status: APPROVED",
+    "deployment_independent": "Deployment evidence must remain independent of the approved article record",
+    "limited_changes": "I also approve the limited Schema, Publication Gate, Loader, and Analytics changes required by this contract.",
+    "not_weakened": "Existing approval integrity requirements must not be weakened.",
+    "scope_limit": "It does not authorize additional content approval, merge, deployment, or Scheduled Task activation.",
+}
+
+
 def gh(path):
     return json.loads(subprocess.run(["gh", "api", path], check=True, capture_output=True, text=True).stdout)
 
 
 def main():
-    c = gh("repos/%s/issues/comments/%d" % (REPO, COMMENT_ID))
+    contract = "--contract" in sys.argv[1:]
+    cid, required, out = (CONTRACT_COMMENT_ID, CONTRACT_TEXT, CONTRACT_OUT) if contract else (COMMENT_ID, REQUIRED_TEXT, OUT)
+    c = gh("repos/%s/issues/comments/%d" % (REPO, cid))
     repo = gh("repos/%s" % REPO)
     body = c["body"]
-    checks = {k: (t in body) for k, t in REQUIRED_TEXT.items()}
+    checks = {k: (t in body) for k, t in required.items()}
     checks.update({
         "on_pr_16": c["issue_url"].endswith("/issues/%d" % PR),
         "author_is_repository_owner": c["user"]["login"] == repo["owner"]["login"] and c["author_association"] == "OWNER",
@@ -63,12 +82,16 @@ def main():
         "author_association": c["author_association"], "created_at": c["created_at"], "updated_at": c["updated_at"],
         "body_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(), "body": body,
         "checks": checks, "result": "CONFIRMED" if all(checks.values()) else "MISMATCH",
-        "derived_fields": {"reviewed_by": c["user"]["login"], "approved_by": c["user"]["login"],
+        "scope": ("Publication State Contract v2 only; not a content approval, not a merge, deployment or Scheduled Task approval"
+                  if contract else "the 34 candidates at the approval target commit"),
+        "derived_fields": None if contract else {"reviewed_by": c["user"]["login"], "approved_by": c["user"]["login"],
                            "reviewed_at": c["created_at"], "approved_at": c["created_at"], "approval_ref": c["html_url"]},
         "limits": ("The GitHub API proves which account posted the comment and when. It cannot prove which person used the account. "
                    "The sandbox credential is the same account; the agent made no POST, PATCH or DELETE request to issue comments."),
     }
-    with open(OUT, "w", encoding="utf-8") as f:
+    if not contract:
+        doc.pop("scope")  # keep the earlier content-approval file byte-identical
+    with open(out, "w", encoding="utf-8") as f:
         f.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     print(doc["result"], json.dumps(doc["derived_fields"]))
     print([k for k, v in checks.items() if not v])

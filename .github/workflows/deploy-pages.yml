@@ -1,7 +1,8 @@
 # Manual Pages deploy. Inert by default.
 # It runs only when a human starts it (workflow_dispatch) AND has set the repository variable
 # ADP_PAGES_DEPLOY_ENABLED to the string "true". A merge to main alone cannot deploy.
-# It also runs only on refs/heads/main and only after `adp publish-check` accepts the repository data/ directory.
+# It also runs only on refs/heads/main and only after `adp publish-check` accepts the repository data/ directory and
+# `adp approval-check --live` finds every item covered by a registered human approval (docs/approvals/registry.json).
 # Enabling GitHub Pages in the repository settings is a separate human action (T4.7).
 name: deploy-pages
 
@@ -19,6 +20,10 @@ jobs:
   build:
     if: ${{ vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # read the human approval comments (PR issue comments) named by the approval registry; nothing is written
+      pull-requests: read
     defaults:
       run:
         working-directory: site
@@ -39,6 +44,11 @@ jobs:
       - name: Publication check (positive evidence, repository data/ only)
         working-directory: .
         run: PYTHONPATH=src python3 -m adp.cli publish-check
+      - name: Approval check (registered human approval for every item; live comment; approval target fetched by SHA)
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=src python3 -m adp.cli approval-check --live
       - run: npm ci
       - run: npm run build
         env:

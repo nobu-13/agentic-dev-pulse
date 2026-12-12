@@ -138,26 +138,19 @@ def write_run(root, plan, records, extra_files=None):
 
 # ------------------------------------------------------------------------------------------------ registered approval state
 # Earlier tasks asserted "data/site-data does not exist" (nothing approved). Since the approved content registration
-# (docs/evidence/phase-1/approved-content-registration/) data/ holds exactly the 34 records approved in the PR #16 comment.
-# The invariant is kept in its strict form: data/site-data either does not exist, or every item carries that approval and the
-# whole set equals the approval manifest. Any other content of data/ still fails these tests.
-# Known coupling: a later registration with another approval must extend this helper (a list of approval manifests).
+# (docs/evidence/phase-1/approved-content-registration/) data/ holds human-approved records. The invariant is kept in its strict
+# form: data/site-data either does not exist, or every item is covered by a registered human approval (adp.approval_check, the
+# same check the deploy workflow runs; offline here, with the committed comment evidence). Any other content still fails.
+# Future approvals extend docs/approvals/registry.json; this helper needs no change.
 
 def registered_approval_only():
-    """True when data/site-data is absent; True when it holds exactly the approved registration; AssertionError otherwise."""
-    import importlib.util
-    import json
+    """False when data/site-data is absent; True when every item passes adp.approval_check; AssertionError otherwise."""
     import os
+    from adp import approval_check as AC
     from adp.util import REPO_ROOT
-    site = os.path.join(str(REPO_ROOT), "data", "site-data")
-    if not os.path.exists(site):
+    data = os.path.join(str(REPO_ROOT), "data")
+    if not os.path.exists(os.path.join(data, "site-data")):
         return False
-    evd = os.path.join(str(REPO_ROOT), "docs/evidence/phase-1/approved-content-registration")
-    spec = importlib.util.spec_from_file_location("approved_content_gate_verify", os.path.join(str(REPO_ROOT), "scripts", "approved_content_gate_verify.py"))
-    gv = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(gv)
-    ref = json.load(open(os.path.join(evd, "approval-comment.json"), encoding="utf-8"))["html_url"]
-    idx = json.load(open(os.path.join(site, "index.json"), encoding="utf-8"))
-    assert all((i.get("human_review") or {}).get("approval_ref") == ref for i in idx["items"]), "data/site-data holds an item without the PR #16 approval"
-    assert gv.approval_set_problems() == [], "data/site-data differs from the approval manifest"
+    errs = AC.check(data)
+    assert errs == [], "data/site-data holds items without a registered human approval: %s" % errs[:3]
     return True

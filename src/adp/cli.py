@@ -220,6 +220,10 @@ def main(argv=None):
     pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
     pc.add_argument("--inventory-snapshot", default=None, help="optional: an inventory snapshot; the version, commit and classification of Metadata-only items are cross-checked against it")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
+    ac = sub.add_parser("approval-check", help="deploy gate: every item of data/site-data must be covered by a registered human approval")
+    ac.add_argument("--live", action="store_true", help="read the approval comments from the GitHub REST API (deploy workflow); default: committed evidence copy")
+    ac.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "nobu-13/agentic-dev-pulse"))
+    ac.add_argument("--registry", default=None)
     sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     sc.add_argument("--repo", required=True)
@@ -265,6 +269,14 @@ def main(argv=None):
         return _analysis_size(a)
     if a.cmd in ("agent-check", "coverage-report", "dual-workspace", "dual-collect"):
         return _workspace_cmds(a)
+    if a.cmd == "approval-check":
+        from . import approval_check as AC
+        src = AC.live_comment_source(a.repo, os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")) if a.live else None
+        errs = AC.check(str(PC.CANONICAL_DATA_DIR), a.registry or AC.REGISTRY, comment_source=src)
+        for code, detail in errs:
+            print("approval-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        print("approval-check %s (%s)" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED", "live comments" if a.live else "committed comment evidence"))
+        return 1 if errs else 0
     if a.cmd == "publish-check":
         # The test seam needs both the flag and an environment variable, so a stray flag alone cannot disable the rule.
         allow = a.allow_any_dir_for_tests and os.environ.get("ADP_TEST_ALLOW_ANY_DIR") == "1"

@@ -200,7 +200,19 @@ def test_evidence_artifact_hashes():
     for line in open(path, encoding="utf-8"):
         h, name = line.rstrip("\n").split("  ", 1)
         listed[name] = h
-    files = sorted(f for f in os.listdir(EVD) if f != "artifact-sha256.txt")
+    files = sorted(f for f in os.listdir(EVD) if f != "artifact-sha256.txt" and os.path.isfile(os.path.join(EVD, f)))
     assert sorted(listed) == files
     for name, h in listed.items():
         assert hashlib.sha256(open(os.path.join(EVD, name), "rb").read()).hexdigest() == h, name
+
+
+def test_closure_evidence_artifact_hashes():
+    """The closure round (final publication integrity) adds files under closure/ and leaves the earlier files unchanged."""
+    d = os.path.join(EVD, "closure")
+    path = os.path.join(d, "artifact-sha256.txt")
+    if not os.path.exists(path):
+        pytest.skip("closure artifact list is written with the closure evidence commit")
+    listed = dict(reversed(line.rstrip("\n").split("  ", 1)) for line in open(path, encoding="utf-8"))
+    assert sorted(listed) == sorted(f for f in os.listdir(d) if f != "artifact-sha256.txt")
+    for name, h in listed.items():
+        assert hashlib.sha256(open(os.path.join(d, name), "rb").read()).hexdigest() == h, name
