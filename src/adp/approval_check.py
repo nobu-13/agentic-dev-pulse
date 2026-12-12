@@ -29,11 +29,15 @@ comment evidence. The approval target commit must stay fetchable from GitHub (a 
 import hashlib
 import json
 import os
+import re
 import subprocess
+import tempfile
 import urllib.request
+from datetime import datetime, timezone
 
 from . import metadata_only as MO
 from . import publish_check as PC
+from . import sitedata as SD
 from .util import REPO_ROOT
 
 REGISTRY = REPO_ROOT / "docs" / "approvals" / "registry.json"
@@ -103,15 +107,41 @@ def evidence_comment_source(entry_root):
 
 # ------------------------------------------------------------------------------------------------ the check
 
+def _repo_relative(p):
+    return (isinstance(p, str) and p and not os.path.isabs(p) and "\\" not in p
+            and os.path.normpath(p) == p and not p.startswith("..") and "/../" not in "/" + p + "/")
+
+
+_EXPORT_NOW = datetime(2000, 1, 1, tzinfo=timezone.utc)
+
+
+def _expected_site(rec):
+    """Index item and detail labels that sitedata.export_site_data builds from an analyzed record (the reader-visible site
+    fields outside the record: quick summary, sections, dates, classification, reader source)."""
+    with tempfile.TemporaryDirectory() as d:
+        idx = SD.export_site_data([rec], d, _EXPORT_NOW, states=(rec.get("review_status"),), preview=False)
+        with open(os.path.join(d, "updates", rec["update_id"] + ".json"), encoding="utf-8") as f:
+            det = json.load(f)
+    return idx["items"][0], det
+
 def _entry_problems(e, root, git, comment, bad):
     """Validate one registry entry. Returns {update_id: manifest item} when usable, else None."""
     aid = e.get("approval_id", "?")
     need = ("approval_id", "approval_ref", "comment_id", "comment_body_sha256", "approver_login", "approved_at",
             "approval_target_head", "package_paths", "manifest", "manifest_sha256", "comment_must_contain")
-    miss = [k for k in need if e.get(k) in (None, "") or (k in ("package_paths",) and not e.get(k))]
+    miss = [k for k in need if e.get(k) in (None, "")]
     if miss:
         bad("REGISTRY_ENTRY", "%s: missing %s" % (aid, ", ".join(miss)))
         return None
+    for k in ("package_paths", "comment_must_contain"):
+        v = e.get(k)
+        if not isinstance(v, list) or not v or not all(isinstance(x, str) and x.strip() for x in v):
+            bad("REGISTRY_ENTRY", "%s: %s must be a non-empty list of non-empty strings" % (aid, k))
+            return None
+    for p in [e["manifest"]] + list(e["package_paths"]) + ([e["comment_evidence"]] if e.get("comment_evidence") else []):
+        if not _repo_relative(p):
+            bad("REGISTRY_PATH", "%s: %r is not a plain repository-relative path" % (aid, p))
+            return None
     # the comment
     if comment is None:
         bad("COMMENT_UNAVAILABLE", "%s: comment %s could not be read" % (aid, e["comment_id"]))
@@ -146,7 +176,7 @@ def _entry_problems(e, root, git, comment, bad):
     if not items or len(items) != len(man.get("items", [])):
         bad("MANIFEST_ITEMS", "%s: manifest has no items or duplicate update_ids" % aid)
         return None
-    if e.get("expected_total") != len(items) or ("Total: %d" % len(items)) not in body:
+    if e.get("expected_total") != len(items) or not re.search(r"(?<![\w.])Total: %d(?![\w.])" % len(items), body):
         bad("MANIFEST_COUNT", "%s: manifest holds %d items; registry expected_total and the comment 'Total:' must agree" % (aid, len(items)))
     # the approval target commit and the package at that commit
     head = e["approval_target_head"]
@@ -232,6 +262,18 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         ap = rec.get("approval") or {}
         if (ap.get("approved_by"), ap.get("approved_at"), ap.get("approval_ref")) != (e["approver_login"], e["approved_at"], e["approval_ref"]):
             bad("APPROVAL_IDENTITY_MISMATCH", "%s: record.approval differs from the registered approval" % uid)
+        # Everything a reader sees must come from the approved record: the index item and the detail labels must equal what the
+        # exporter builds from it (Metadata-only items are already compared this way by publish-check, MO_*_DIFFERS_FROM_RECORD).
+        if not mo:
+            try:
+                want_item, want_det = _expected_site(rec)
+            except (ValueError, KeyError, TypeError) as ex:
+                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the record cannot be exported (%s)" % (uid, str(ex)[:60]))
+                continue
+            if {k: v for k, v in it.items() if k != "human_review"} != want_item:
+                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the index item differs from what the approved record produces" % uid)
+            if d.get("labels") != want_det["labels"] or d.get("schema_version") != want_det["schema_version"] or set(d) - {"schema_version", "record", "labels", "human_review"}:
+                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the detail labels or keys differ from what the approved record produces" % uid)
     return errs
 
 

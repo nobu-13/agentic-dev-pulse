@@ -26,6 +26,8 @@ The Publication Gate, the schemas, the Quality Gate and the earlier evidence are
 2. Comment (live in the workflow; committed copy offline): registered approver, association OWNER, a User, not via an app; body hash equal; time equal; body names the target commit, `Total: <n>` and the scope strings.
 3. Approval target commit: fetched by SHA when missing (shallow checkout), fail closed if not fetchable. For every manifest item the record at that commit has the manifest digest, and that digest is in the review package at that commit.
 4. Every item: registered `approval_ref`, listed in that manifest, marker `approved_review_digest` = reviewed form of the current record = record at the approval target; `record.approval` = comment author and time.
+5. Every analyzed item: the index item (without `human_review`) and the detail `labels` and keys equal what `sitedata.export_site_data` builds from the approved record (quick summary, sections, dates, release status, analysis state, reader source, last verified). Metadata-only items get the same comparison from `publish-check` (`MO_INDEX_DIFFERS_FROM_RECORD`, `MO_DETAIL_DIFFERS_FROM_RECORD`). Added after the first re-review found that these reader-visible fields outside the record were not checked at deploy time.
+6. Registry entry shape: `package_paths` and `comment_must_contain` are non-empty lists of non-empty strings; all paths are plain repository-relative paths (no absolute path, no `..`); `Total: <n>` must match as a whole token.
 
 Not a permanent fixed list: a later approval adds an entry and its manifest (VERIFIED with a synthetic two-approval repository). Withdrawn items may remain in a manifest. An item outside every registered approval is refused.
 
@@ -33,7 +35,9 @@ Not a permanent fixed list: a later approval adds an entry and its manifest (VER
 
 | Change | Detected by | Label |
 |---|---|---|
-| article body or evidence edited, all marker digests recomputed | `APPROVED_CONTENT_MISMATCH` (record at the approval target differs) | VERIFIED (test) |
+| article body or evidence in the record edited, all marker digests recomputed | `APPROVED_CONTENT_MISMATCH` (record at the approval target differs) | VERIFIED (test) |
+| reader-visible site fields outside the record edited (detail `labels.analysis` quick summary or sections, index `published_date`, `release_status`, `analysis_state`, `last_verified_at`), or an extra detail key | `SITE_DATA_NOT_FROM_RECORD` | VERIFIED (tests; added in this round after the re-review) |
+| registry entry with an empty scope list, a non-list, an absolute or `..` path; `Total: 340` for 34 | `REGISTRY_ENTRY`, `REGISTRY_PATH`, `MANIFEST_COUNT` | VERIFIED |
 | item added outside the approval | `APPROVAL_NOT_REGISTERED`, `NOT_IN_APPROVAL_MANIFEST` | VERIFIED |
 | manifest digest edited | `MANIFEST_HASH_MISMATCH`; with the registry hash updated too: `MANIFEST_DIGEST_MISMATCH` (record at the target commit) | VERIFIED |
 | manifest, registry or comment evidence missing | `MANIFEST_MISSING`, `APPROVAL_REGISTRY_UNREADABLE`, `COMMENT_UNAVAILABLE` | VERIFIED |
@@ -51,3 +55,5 @@ Not claimed:
 - Offline mode (pytest in CI, local runs) trusts the committed comment evidence; only the deploy workflow reads the live comment.
 - The approval target commit must stay fetchable from GitHub (branch, merge-commit history, or `refs/pull/16/head`).
 - No signature or external trust anchor is used.
+- `package_paths` is not required to be named in the comment text; it is pinned by the registry entry, reviewed in the PR, and read at the approval target commit.
+- `pytest` in CI is not a required status check of the ruleset `main-human-gate` (it requires a PR and an approving review; REPORTED by the re-review agent); the deploy gate does not depend on it.

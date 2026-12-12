@@ -12,6 +12,7 @@ import subprocess
 import pytest
 
 from adp import approval_check as AC
+from adp import metadata_only as MO
 from adp import publish_check as PC
 from adp.util import REPO_ROOT, write_json
 
@@ -89,6 +90,56 @@ def test_body_and_all_marker_digests_recomputed_is_refused(data):
     assert "APPROVED_CONTENT_MISMATCH" in codes(AC.check(data))
 
 
+# reader-visible site fields outside the record (re-review finding): labels and index fields must come from the approved record
+@pytest.mark.parametrize("where", ["quick_summary", "sections", "published_date", "release_status", "analysis_state", "last_verified_at"])
+def test_site_fields_outside_the_record_are_bound(data, where):
+    uid = _first_analyzed(data)
+    site = os.path.join(data, "site-data")
+    if where in ("quick_summary", "sections"):
+        p = os.path.join(site, "updates", uid + ".json")
+        d = rj(p)
+        a = d["labels"]["analysis"]
+        if where == "quick_summary":
+            a["quick_summary"][0]["text"]["en"] = "Do nothing."
+            a["quick_summary"][0]["action_needed"] = "NONE"
+        else:
+            a["sections"] = a.get("sections") or {}
+            a["sections"]["x"] = "injected"
+        write_json(p, d)
+    else:
+        ip = os.path.join(site, "index.json")
+        idx = rj(ip)
+        it = next(i for i in idx["items"] if i["update_id"] == uid)
+        it[where] = {"published_date": None, "release_status": "prerelease", "analysis_state": "TEMPLATE", "last_verified_at": "2000-01-01T00:00:00Z"}[where]
+        write_json(ip, idx)
+    assert "SITE_DATA_NOT_FROM_RECORD" in codes(AC.check(data))
+
+
+def test_extra_detail_key_is_refused(data):
+    uid = _first_analyzed(data)
+    p = os.path.join(data, "site-data", "updates", uid + ".json")
+    d = rj(p)
+    d["extra"] = {"text": "unreviewed"}
+    write_json(p, d)
+    assert "SITE_DATA_NOT_FROM_RECORD" in codes(AC.check(data))
+
+
+@pytest.mark.parametrize("field,value", [("comment_must_contain", []), ("comment_must_contain", "Total: 34"), ("comment_must_contain", [""]),
+                                         ("package_paths", []), ("manifest", "../outside/manifest.json"), ("manifest", "/etc/manifest.json"),
+                                         ("package_paths", ["docs/../docs/x.md"])])
+def test_registry_entry_shape_is_enforced(reg, field, value):
+    _mutate_reg(reg, lambda e: e.update({field: value}))
+    assert {"REGISTRY_ENTRY", "REGISTRY_PATH"} & codes(AC.check(DATA, registry_path=reg))
+
+
+def test_total_count_is_a_whole_token():
+    def src(e):
+        c = AC.evidence_comment_source(ROOT)(e)
+        c["body"] = c["body"].replace("Total: 34", "Total: 340")
+        return c
+    assert "MANIFEST_COUNT" in codes(AC.check(DATA, comment_source=src))
+
+
 # 3. items outside the approval
 def test_item_with_an_unregistered_approval_is_refused(data):
     uid = _first_analyzed(data)
@@ -143,15 +194,19 @@ def test_manifest_hash_pinned_by_the_registry(reg, tmp_path):
     e = rj(reg)["approvals"][0]
     man = rj(os.path.join(ROOT, e["manifest"]))
     man["items"][0]["review_digest"] = "0" * 64
-    p = tmp_path / "manifest.json"
+    rel = "site/dist-test/tampered-approval-manifest-%d.json" % os.getpid()  # git-ignored, removed below
+    p = REPO_ROOT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(man), encoding="utf-8")
-    rel = os.path.relpath(p, ROOT)
-    _mutate_reg(reg, lambda x: x.update(manifest=rel))
-    assert "MANIFEST_HASH_MISMATCH" in codes(AC.check(DATA, registry_path=reg))
-    # the writer also updates the pinned hash: the record at the approval target commit still disagrees
-    _mutate_reg(reg, lambda x: x.update(manifest_sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
-    got = codes(AC.check(DATA, registry_path=reg))
-    assert "MANIFEST_HASH_MISMATCH" not in got and "MANIFEST_DIGEST_MISMATCH" in got
+    try:
+        _mutate_reg(reg, lambda x: x.update(manifest=rel))
+        assert "MANIFEST_HASH_MISMATCH" in codes(AC.check(DATA, registry_path=reg))
+        # the writer also updates the pinned hash: the record at the approval target commit still disagrees
+        _mutate_reg(reg, lambda x: x.update(manifest_sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
+        got = codes(AC.check(DATA, registry_path=reg))
+        assert "MANIFEST_HASH_MISMATCH" not in got and "MANIFEST_DIGEST_MISMATCH" in got
+    finally:
+        p.unlink()
 
 
 def test_replaced_approval_reference_is_refused(reg):
@@ -215,12 +270,16 @@ def _git(cwd, *args):
 
 
 def _rec(uid, text):
-    return {"update_id": uid, "version": uid, "review_status": "REVIEW_REQUIRED", "summary": {"en": text, "ja": text}, "content_sha256": "a" * 64}
+    """A minimal Metadata-only-shaped record (approval_check compares digests only; publish-check is not the subject here)."""
+    r = {"update_id": uid, "version": uid, "review_status": "REVIEW_REQUIRED", "reason": text}
+    r["content_sha256"] = MO.content_hash(r)
+    return r
 
 
 def _approve(rec, ref, who, at):
     r = dict(rec, review_status="APPROVED", approval={"approved_by": who, "approved_at": at, "approval_ref": ref})
-    m = {"decision": "APPROVED", "reviewed_by": who, "reviewed_at": at, "approval_ref": ref, "approved_review_digest": PC.approved_review_digest(r)}
+    r["content_sha256"] = MO.content_hash(r)
+    m = {"decision": "APPROVED", "reviewed_by": who, "reviewed_at": at, "approval_ref": ref, "approved_review_digest": MO.approved_review_digest(r)}
     return r, m
 
 
@@ -263,10 +322,10 @@ def synth(tmp_path):
         at = "2030-01-0%dT00:00:00Z" % n
         comments[n] = {"id": n, "html_url": ref, "body": body, "created_at": at, "updated_at": at, "author_association": "OWNER",
                        "user": {"login": "owner", "type": "User"}, "performed_via_github_app": None}
-        entries.append(AC.registry_entry_for_comment(comments[n], "a%d" % n, head, ["cand/%d/package.md" % n], mp, mtext, None, []))
+        entries.append(AC.registry_entry_for_comment(comments[n], "a%d" % n, head, ["cand/%d/package.md" % n], mp, mtext, None, ["Approve."]))
         for it in man["items"]:
             r, m = _approve(json.loads((repo / it["record_path"]).read_text()), ref, "owner", at)
-            (site / "updates" / (it["update_id"] + ".json")).write_text(json.dumps({"record": r, "human_review": m}), encoding="utf-8")
+            (site / "updates" / (it["update_id"] + ".json")).write_text(json.dumps({"metadata_only_record": r, "human_review": m}), encoding="utf-8")
             index_items.append({"update_id": it["update_id"], "human_review": m})
     (site / "index.json").write_text(json.dumps({"items": index_items}), encoding="utf-8")
     (repo / "approvals" / "registry.json").write_text(json.dumps({"schema": AC.SCHEMA, "approvals": entries}), encoding="utf-8")
@@ -288,7 +347,7 @@ def test_synthetic_two_approvals_pass(synth):
 def test_synthetic_unapproved_addition_is_refused(synth):
     site = os.path.join(synth["repo"], "data", "site-data")
     r, m = _approve(_rec("z-1", "never approved"), "https://github.com/o/r/pull/1#issuecomment-1", "owner", "2030-01-01T00:00:00Z")
-    write_json(os.path.join(site, "updates", "z-1.json"), {"record": r, "human_review": m})
+    write_json(os.path.join(site, "updates", "z-1.json"), {"metadata_only_record": r, "human_review": m})
     idx = rj(os.path.join(site, "index.json"))
     idx["items"].append({"update_id": "z-1", "human_review": m})
     write_json(os.path.join(site, "index.json"), idx)
