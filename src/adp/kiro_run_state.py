@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+from collections import namedtuple
 from datetime import timedelta
 
 from .util import canonical_json, iso, parse_iso
@@ -109,6 +110,9 @@ def load(root):
     if not isinstance(pend, list) or not all(isinstance(k, str) for k in pend):
         raise KiroRunStateError("STATE_CORRUPT", "pending_analysis")
     st.setdefault("pending_analysis", [])
+    done = st.get("analysed", {})  # absent in states written before WP7.1-D
+    if not isinstance(done, dict) or not all(isinstance(k, str) and (v is None or isinstance(v, str)) for k, v in done.items()):
+        raise KiroRunStateError("STATE_CORRUPT", "analysed")
     return st
 
 
@@ -145,3 +149,102 @@ def release_lock(root, run_id):
         return False
     os.unlink(path)
     return True
+
+
+# ------------------------------------------------------------------------- WP7.1-D: seen / analysed consistency and recovery
+#
+# `seen` (key -> content sha256) records what a session accepted, `pending_analysis` what is still owed to analysis, and
+# `analysed` (key -> content sha256 at analysis time, written by kiro_backfill when `analyze` returned) what was analysed.
+# States written before review round 1 have no `pending_analysis`; keys capped there were never analysed. States written
+# before WP7.1-D have no `analysed` record, so every seen key that is not pending is reported SEEN_NOT_ANALYSED: re-analysis
+# is preferred over a silent loss, and a human confirms before apply_recovery (runbook).
+
+Finding = namedtuple("Finding", "code key detail")
+CONSISTENCY_CODES = ("STATE_DIGEST_INVALID", "STATE_SHAPE_INVALID", "SEEN_NOT_ANALYSED", "ANALYSED_NOT_SEEN", "DIGEST_MISMATCH",
+                     "PENDING_NOT_SEEN", "PENDING_DUPLICATE", "PAGE_KEY_NOT_SEEN")
+RECOVERABLE_CODES = frozenset({"SEEN_NOT_ANALYSED", "DIGEST_MISMATCH"})
+
+
+def digest_valid(state):
+    """True when state_sha256 matches the content. A legacy state returned by load() carries the default
+    `pending_analysis: []` that was not in the saved content, so that form is checked as well."""
+    if not isinstance(state, dict) or not isinstance(state.get("state_sha256"), str):
+        return False
+    if state["state_sha256"] == _digest(state):
+        return True
+    return state.get("pending_analysis") == [] and \
+        state["state_sha256"] == _digest({k: v for k, v in state.items() if k != "pending_analysis"})
+
+
+def check_consistency(state):
+    """Findings (sorted) about the seen, pending and analysed records of a state dict. Never raises; an empty list is consistent."""
+    if not digest_valid(state):
+        return [Finding("STATE_DIGEST_INVALID", None, "state_sha256 does not match the content")]
+    seen, pend, done, pages = state.get("seen"), state.get("pending_analysis", []), state.get("analysed", {}), state.get("pages")
+    if not (isinstance(seen, dict) and isinstance(pend, list) and isinstance(done, dict) and isinstance(pages, dict)):
+        return [Finding("STATE_SHAPE_INVALID", None, "seen, pending_analysis, analysed or pages")]
+    legacy = "analysed" not in state
+    out, pset = [], set()
+    for k in pend:
+        if k in pset:
+            out.append(Finding("PENDING_DUPLICATE", k, ""))
+        pset.add(k)
+        if k not in seen:
+            out.append(Finding("PENDING_NOT_SEEN", k, ""))
+    for k, h in seen.items():
+        if k in done:
+            if done[k] != h:
+                out.append(Finding("DIGEST_MISMATCH", k, "analysed content differs from seen content"))
+        elif k not in pset:
+            out.append(Finding("SEEN_NOT_ANALYSED", k, "legacy state without analysed record" if legacy else ""))
+    for k in done:
+        if k not in seen:
+            out.append(Finding("ANALYSED_NOT_SEEN", k, ""))
+    for url, p in pages.items():
+        for k in (p.get("entry_keys") or []) if isinstance(p, dict) else []:
+            if k not in seen:
+                out.append(Finding("PAGE_KEY_NOT_SEEN", k, url))
+    return sorted(out, key=lambda f: (f.code, f.key or "", f.detail))
+
+
+def plan_recovery(state):
+    """Keys to re-queue for analysis (sorted). Raises RECOVERY_REQUIRES_HUMAN when the digest is invalid or any finding is not
+    one that re-queuing can fix. Nothing is ever removed: recovery only appends to pending_analysis."""
+    findings = check_consistency(state)
+    human = [f for f in findings if f.code not in RECOVERABLE_CODES]
+    if human:
+        raise KiroRunStateError("RECOVERY_REQUIRES_HUMAN", ", ".join(sorted({f.code for f in human})))
+    pend = set(state.get("pending_analysis", []))
+    return sorted({f.key for f in findings if f.key not in pend})
+
+
+def apply_recovery(root, state, now, run_id="kiro-recovery-1"):
+    """Re-queue the keys of plan_recovery under the run lock, append a `recovery_log` entry and save atomically.
+
+    `state` is the state the operator reviewed (or None to use the saved one); it must be the saved state (same digest),
+    else RECOVERY_STATE_CHANGED. Idempotent: when nothing needs re-queuing nothing is written. Returns (state, requeued keys)."""
+    root = check_root(root)
+    if state is not None and not digest_valid(state):
+        raise KiroRunStateError("RECOVERY_REQUIRES_HUMAN", "STATE_DIGEST_INVALID")
+    acquire_lock(root, run_id, now)
+    try:
+        try:
+            disk = load(root)
+        except KiroRunStateError as e:
+            raise KiroRunStateError("RECOVERY_REQUIRES_HUMAN", e.code)
+        if disk is None:
+            raise KiroRunStateError("RECOVERY_NO_STATE")
+        if state is not None and state["state_sha256"] != disk["state_sha256"]:
+            raise KiroRunStateError("RECOVERY_STATE_CHANGED", "the saved state differs from the reviewed state")
+        keys = plan_recovery(disk)
+        if not keys:
+            return disk, []
+        codes = sorted({f.code for f in check_consistency(disk)})
+        before = disk["state_sha256"]
+        disk["pending_analysis"] = list(disk.get("pending_analysis", [])) + keys
+        disk.setdefault("recovery_log", []).append({"at": iso(now), "run_id": run_id, "action": "REQUEUE_FOR_ANALYSIS",
+                                                    "requeued": keys, "finding_codes": codes, "state_sha256_before": before})
+        save(root, disk, now)
+        return disk, keys
+    finally:
+        release_lock(root, run_id)

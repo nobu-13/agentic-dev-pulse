@@ -132,7 +132,7 @@ def test_acknowledge_refused_on_the_day_of_a_403_or_429(tmp_path):
 
 @pytest.mark.parametrize("header,days,ok", [("3", 1, True), ("172800", 1, False), ("172800", 3, True),
                                             ("Fri, 11 Dec 2026 00:00:00 GMT", 1, False), ("Fri, 11 Dec 2026 00:00:00 GMT", 3, True),
-                                            ("garbage", 1, True)])
+                                            ("garbage", 1, False), ("garbage", 400, False)])  # WP7.1-D: invalid fails closed
 def test_acknowledge_honors_retry_after(tmp_path, header, days, ok):
     run(tmp_path, Sim({PAGES[0]: [B.Response(403, b"", {"Retry-After": header})]}))
     when = NOW + timedelta(days=days)
@@ -280,9 +280,13 @@ def test_audit_counts_follow_the_stated_rule(scan):
 
 @pytest.mark.parametrize("header", ["\u00b2", "\u0663", "-5"])
 def test_acknowledge_with_unparsable_retry_after_does_not_raise_non_backfill_errors(tmp_path, header):
-    """Review v2 Minor: huge or non ASCII digits raised OverflowError or ValueError. Now such a header is treated as unparsable."""
+    """Review v2 Minor: huge or non ASCII digits raised OverflowError or ValueError. Now such a header is treated as unparsable.
+    WP7.1-D: an unparsable header is no longer ignored; it fails closed with ACK_TOO_EARLY (still a BackfillError, never another
+    exception type)."""
     run(tmp_path, Sim({PAGES[0]: [B.Response(403, b"", {"Retry-After": header})]}))
-    B.acknowledge_block(tmp_path / "kiro-state", "synthetic-human", NOW + timedelta(days=1))
+    with pytest.raises(B.BackfillError) as e:
+        B.acknowledge_block(tmp_path / "kiro-state", "synthetic-human", NOW + timedelta(days=1))
+    assert e.value.code == "ACK_TOO_EARLY"
 
 
 def test_argv_option_lookups_are_filed_as_overridable():

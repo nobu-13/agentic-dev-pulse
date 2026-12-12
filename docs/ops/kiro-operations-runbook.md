@@ -1,32 +1,62 @@
 # Kiro operations runbook
 
-Status: Phase 2 WP6. Covers the Kiro Backfill machinery and Kiro run state. Nothing described here has been run against a real source. The Kiro Scheduled Task definition (`docs/ops/scheduled-tasks/kiro.json`) is `NOT_REGISTERED` and `enabled: false`. Registering it is a human action after WP8. This runbook does not replace the AI-DLC runbooks and does not change them.
+Status: Phase 2 WP6, hardened in WP7.1-D. Covers the Kiro Backfill machinery, the backfill approval record and the Kiro run state. Nothing described here has been run against a real source. The Kiro Scheduled Task definition (`docs/ops/scheduled-tasks/kiro.json`) is `NOT_REGISTERED` and `enabled: false`. Registering it is a human action after WP8. This runbook contains no registration step, does not replace the AI-DLC runbooks and does not change them.
 
 ## 1. Rules that never change
 
 - Every request passes the ACQUIRE gate (`src/adp/permission_gate.py`) first. The real Kiro sources in `sources.json` are `UNCONFIRMED`, so the gate refuses them.
 - The Backfill code accepts only an injected transport marked `simulated = True`. A real transport needs a new reviewed change in WP8.
+- No session starts without a verified approval record (section 2). A budget that only names its own approver is not enough.
 - Kiro state lives in its own root (name starts with `kiro-`), never in `data/`, never in `docs/evidence/phase-0/` or `docs/evidence/phase-1/`, and never in the AI-DLC state tree.
 - Nothing is written to Phase 0 or Phase 1 evidence. New evidence goes to `docs/evidence/phase-2/<wpid>/` and is added to `ledger.json`.
 - The Kiro run never runs `python3 -m adp.cli run` and never touches the AI-DLC Scheduled Task.
 
 ## 2. Before a session (human)
 
-1. Approved fetch budget exists: budget id, source id, exact page URLs, `max_requests_total`, `max_requests_per_session`, `max_pages`, `batch_size`, `max_sessions`, `min_delay_seconds`, `max_retries`, `max_analysis_per_session`, approver, approval date, expiry, terms reference. A missing or unknown field refuses the run.
+1. Fetch budget: budget id, source id, exact page URLs, `max_requests_total`, `max_requests_per_session`, `max_pages`, `batch_size`, `max_sessions`, `min_delay_seconds`, `max_retries`, `max_analysis_per_session`, approver, approval date, expiry, terms reference. A missing or unknown field refuses the run (`BUDGET_INVALID`).
 2. The source is `GRANTED` for ACQUIRE with evidence that has not expired, and the page URLs are in the registry endpoints.
-3. No other run holds `kiro-run.lock` in the state root.
+3. Approval record (`adp-kiro-backfill-approval/v1`, schema `schemas/kiro-backfill-approval.schema.json`, code `src/adp/kiro_approval.py`). Human action: a human who did not write the budget reviews the budget and the registry evidence, then writes the record:
+
+   | Field | Value |
+   |---|---|
+   | `schema_version` | `adp-kiro-backfill-approval/v1` |
+   | `approval_id` | lower case id, 3 to 80 characters |
+   | `budget_id`, `source_id` | the same as in the budget |
+   | `budget_digest` | `kiro_approval.budget_digest(budget)`: sha256 of the canonical JSON of the budget without `approver`, `approved_on`, `expires_on` |
+   | `approved_by` | the reviewing human |
+   | `approved_at` | UTC time `YYYY-MM-DDTHH:MM:SSZ`; the approval is not valid before it |
+   | `expires_on` | UTC date; valid through the end of that day |
+   | `permission_evidence_ref` | `kiro_approval.permission_evidence_ref(registry, source_id)`: digest of the ACQUIRE permission state and ACQUIRE evidence record of the source |
+
+   `run_backfill(..., approval=<record or path>)` calls `verify_budget_approval(budget, approval, registry, now)` before the lock and before any request. Any change to the budget other than the three excluded fields (pages, limits, ids, terms reference) invalidates the approval. A renewed, revoked or otherwise changed ACQUIRE evidence record also invalidates it. The budget dates still apply as well; the effective window is the overlap of the budget window and the approval window.
+
+   The record is not a signature. Whoever can write files can write a matching record, so the review of the record (who wrote it, in which reviewed PR) stays a human step.
+4. No other run holds `kiro-run.lock` in the state root.
+
+Approval refusal codes (raised as `BackfillError`, nothing is requested and no state is written):
+
+| Code | Meaning | Action |
+|---|---|---|
+| `APPROVAL_MISSING` | No record given, or the file does not exist | Write and review a record |
+| `APPROVAL_MALFORMED` | Shape, id, digest format, date format or date order is wrong | Fix the record |
+| `APPROVAL_SOURCE_MISMATCH` | The record is for another source | Use the record of this source |
+| `APPROVAL_DIGEST_MISMATCH` | Budget id or budget content differs from what was approved | Approve the changed budget again |
+| `APPROVAL_NOT_YET_VALID` | Before `approved_at` | Wait |
+| `APPROVAL_EXPIRED` | After `expires_on` (also between sessions of one backfill) | New approval |
+| `APPROVAL_GATE_DENIED` | The ACQUIRE gate does not return `PERMITTED`; the detail is the gate code | Fix the registry evidence or stop |
+| `APPROVAL_EVIDENCE_MISMATCH` | The registry ACQUIRE evidence is not the evidence that was approved | Review the new evidence and approve again |
 
 ## 3. Run a session
 
-One call of `kiro_backfill.run_backfill` is one session. It handles at most `batch_size` pages and then returns `BATCH_DONE`, or `COMPLETE` when all pages are done. Re-running a `COMPLETE` backfill makes no request.
+One call of `kiro_backfill.run_backfill` is one session. It handles at most `batch_size` pages and then returns `BATCH_DONE`, or `COMPLETE` when all pages are done. Re-running a `COMPLETE` backfill makes no request. The verified approval id, digest and time are kept in the state (`approval`).
 
 ## 4. Stop codes and what to do
 
 | Status and code | Meaning | Action |
 |---|---|---|
-| `BLOCKED_ACCESS` `HTTP_403` or `HTTP_429` | The source refused. No retry, later pages untouched. `Retry-After` is in the state block | Stop. A human reviews the terms and the rate, then calls `acknowledge_block` with an approver name. The call is refused (`ACK_TOO_EARLY`) on the day of the block and before a parsable `Retry-After` has passed |
-| `BLOCKED_GATE` `GATE_*` | The permission gate refused before a request | Fix the registry evidence or stop. The next session re-checks the gate |
-| `BUDGET_EXHAUSTED` `REQUEST_LIMIT_TOTAL`, `REQUEST_LIMIT_SESSION`, `BUDGET_EXPIRED`, `MAX_SESSIONS` | A budget limit would be exceeded. The request was not sent | Approve a new budget (new budget id and a new state root) or stop |
+| `BLOCKED_ACCESS` `HTTP_403` or `HTTP_429` | The source refused. No retry, later pages untouched. `Retry-After` is in the state block | Stop. A human reviews the terms and the rate, then calls `acknowledge_block` with an approver name. The call is refused (`ACK_TOO_EARLY`) on the UTC day of the block and before `Retry-After` has passed (section 4.1) |
+| `BLOCKED_GATE` `GATE_*` | The permission gate refused before a request (a permission change during a session) | Fix the registry evidence or stop. The next session re-checks the approval and the gate |
+| `BUDGET_EXHAUSTED` `REQUEST_LIMIT_TOTAL`, `REQUEST_LIMIT_SESSION`, `BUDGET_EXPIRED`, `MAX_SESSIONS` | A budget limit would be exceeded. The request was not sent | Approve a new budget (new budget id, new approval record and a new state root) or stop |
 | `FAILED` `TIMEOUT`, `HTTP_5xx` after retries, `HTTP_<other>`, `TRANSPORT_ERROR`, `PARSE_ERROR`, `HASH_MISMATCH`, `URL_NOT_IN_REGISTRY` | A page could not be taken | Read the block record, fix the cause, then `acknowledge_block` |
 | `INTERRUPTED` | The session stopped (Ctrl-C, which also raises `KeyboardInterrupt` to the caller, or a crash). `in_flight` names the page | Start a new session. The page in flight is requested again and counted again |
 | `DUPLICATE_RUN` | Another run holds the lock | Wait. Do not delete the lock while a run may be active |
@@ -36,7 +66,23 @@ One call of `kiro_backfill.run_backfill` is one session. It handles at most `bat
 
 Entry keys found by a session that stopped, was interrupted or could not be analyzed stay in `pending_analysis` in the state and are offered to `analyze` in the next session that finishes a batch; a stop does not lose them.
 
-Timeouts and 5xx are retried up to `max_retries`. Every attempt counts as a request against the budget and passes the gate again. 403 and 429 are never retried.
+Timeouts and 5xx are retried up to `max_retries`. Every attempt counts as a request against the budget and passes the gate again. After the last retry the run stops (`FAILED` `TIMEOUT`). 403 and 429 are never retried.
+
+### 4.1 Retry-After policy
+
+`kiro_backfill.parse_retry_after(value, blocked_at)` follows RFC 9110 section 10.2.3. Only leading and trailing space and tab are trimmed.
+
+| Header value | Kind | Earliest acknowledgement |
+|---|---|---|
+| absent | `ABSENT` | next UTC day (same-day rule only) |
+| ASCII digits, for example `120` | `DELAY_SECONDS` | block time plus the seconds, and not on the block day |
+| more than 11 significant digits, or a value that overflows | `DELAY_SECONDS` | never (far future, 9999-12-31) |
+| IMF-fixdate, for example `Fri, 11 Dec 2026 00:00:00 GMT` (case sensitive, weekday must match) | `IMF_FIXDATE` | that time, and not on the block day |
+| obsolete RFC 850 (`Friday, 11-Dec-26 00:00:00 GMT`) or asctime (`Fri Dec 11 00:00:00 2026`) | `RFC850_DATE`, `ASCTIME_DATE` | as IMF-fixdate. RFC 9110 section 5.6.7 requires recipients to accept them. A two digit year more than 50 years after the block year is read as the previous century |
+| a date in the past | as above | the constraint is already satisfied; the same-day rule still applies |
+| anything else: empty, `soon`, `-5`, `+5`, `1.5`, non ASCII digits, inner or other whitespace, a wrong weekday or calendar date, a non string value | `INVALID` | never (far future) |
+
+A present value that is not valid is never read as "no constraint". When `acknowledge_block` is refused for an invalid or huge value it will keep refusing. Human action: decide whether to wait or to end this backfill. Ending it means a new budget id, a new approval record and a new state root; the old state is kept as evidence and its `pending_analysis` keys are carried over by hand only after review.
 
 ## 5. Resume and idempotency
 
@@ -45,11 +91,51 @@ The checkpoint is saved after each page and before the next request, with an ato
 ## 6. After a session
 
 - `NO_UPDATES`: no new entry key. AI analysis is skipped and the injected `analyze` callable is not called.
-- `UPDATES_FOUND`: at most `max_analysis_per_session` keys go to analysis, the rest stay pending. The existing analysis cap and review rules apply.
+- `UPDATES_FOUND`: at most `max_analysis_per_session` keys go to analysis, the rest stay pending. When `analyze` returns, the keys move from `pending_analysis` to `analysed` (key to the content sha256 that was analysed). The existing analysis cap and review rules apply.
 - `completeness` is always `NOT_ASSERTED`. Reaching the last page is evidence for the scope, not proof for the product.
 
-## 7. What is not done here
+## 7. Seen and analysed consistency, recovery
+
+`kiro_run_state.check_consistency(state)` returns findings. It never changes anything.
+
+| Code | Meaning | Auto recovery |
+|---|---|---|
+| `SEEN_NOT_ANALYSED` | Key in `seen`, not pending, not analysed (for example a state written before review round 1, whose capped keys were never analysed; or a state written before WP7.1-D, which has no `analysed` record) | re-queue |
+| `DIGEST_MISMATCH` | `analysed` holds another content hash than `seen` | re-queue |
+| `ANALYSED_NOT_SEEN`, `PENDING_NOT_SEEN`, `PENDING_DUPLICATE`, `PAGE_KEY_NOT_SEEN` | The records contradict each other | refused, human |
+| `STATE_DIGEST_INVALID`, `STATE_SHAPE_INVALID` | The state was changed outside the code or is damaged | refused, human |
+
+Procedure (human action at each step):
+
+1. No run is active. Load the state (`kiro_run_state.load`) and read `check_consistency`.
+2. Read `plan_recovery(state)`: the sorted keys that would be re-queued. It raises `RECOVERY_REQUIRES_HUMAN` for any finding that re-queuing cannot fix, including an invalid digest. For a state without an `analysed` record (detail `legacy state without analysed record`), keys that were analysed before WP7.1-D are listed too; decide whether a second analysis of them is acceptable.
+3. Run `apply_recovery(root, state, now)` with the state you reviewed. It takes the run lock (`DUPLICATE_RUN` if a run is active), reloads the state, refuses when it differs from the reviewed one (`RECOVERY_STATE_CHANGED`) or is corrupt (`RECOVERY_REQUIRES_HUMAN`), appends the keys to `pending_analysis`, appends a `recovery_log` entry (time, run id, keys, finding codes, digest before) and saves atomically. It never removes `seen`, `pages`, `analysed`, `block_history` or the log. A second call with nothing to do writes nothing.
+4. The next session analyses the re-queued keys (also when it requests nothing because the backfill is `COMPLETE`). A no-update run after that still skips analysis.
+
+## 8. Audit of `kiro.json` (read only, WP7.1-D)
+
+`kiro.json` was not edited. It stays `NOT_REGISTERED` and `enabled: false` (pinned by `tests/adp/test_adp_wp71_ops.py`). The following values refer to the AI-DLC run state, its state tree or AI-DLC documents. None of them runs today because the task is not registered. Each one is unsafe for a registered Kiro task, because it would put Kiro state in the AI-DLC tree (`evidence/runs`, `adp-run-state/v1`), which the Kiro run state forbids by design. The fixes are for WP8 and are not made here.
+
+| Path | Reference | Safe now | Proposed WP8 fix |
+|---|---|---|---|
+| `$.steps[3].action` | `run-state-verify --state-root evidence/runs --package kiro` | yes, dormant | verify the Kiro state with `kiro_run_state.load` and `check_consistency` on a `kiro-` root |
+| `$.steps[5].action` | `run-state-decide ... --state-root evidence/runs` | yes, dormant | decide from the Kiro state (`pending_analysis`, `NO_UPDATES`) instead of the AI-DLC decision |
+| `$.steps[6].action` | `manifest-build`, `run-state-persist`, `manifest-rebuild --manifest evidence/runs/kiro/...`, `run-state-restore`, `--state-root evidence/runs` | yes, dormant | use the Kiro input manifest (`schemas/kiro-input-manifest.schema.json`) and the Kiro state root |
+| `$.steps[7].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
+| `$.steps[8].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
+| `$.steps[10].action` | `manifest-bind`, `run-state-persist` | yes, dormant | Kiro manifest and Kiro checkpoint |
+| `$.steps[11].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
+| `$.steps[13].action` | `--state-dir evidence/runs` | yes, dormant | deliver without the AI-DLC state tree |
+| `$.run_state.schema_version` | `adp-run-state/v1` | yes, dormant | `adp-kiro-run-state/v1` |
+| `$.run_state.state_root` | `evidence/runs` | yes, dormant | a reviewed `kiro-` root outside `data/` and the frozen evidence |
+| `$.run_state.decision_command` | `adp.cli run-state-decide` | yes, dormant | the Kiro decision entry point |
+| `$.run_state.rules[4]` | complete runs travel in the delivery PR (`--state-dir`) | yes, dormant | restate for the Kiro state |
+| `$.run_state.doc` | `docs/ops/scheduled-run-state.md` (AI-DLC) | yes, dormant | this runbook |
+| `$.dual_agent.role_prompts.agent` | title `AI-DLC vX.Y.Z: Main technical changes`, AI-DLC analysis instructions | yes, dormant | a Kiro title and the Kiro analysis schema (`schemas/kiro-analysis.schema.json`) |
+
+Related but not run state: steps `collect` and `analyze_prepare` use the AI-DLC plan pipeline (`adp.cli plan --data-dir data`, `--latest-stable 3`). They also need a Kiro replacement in WP8.
+
+## 9. What is not done here
 
 - No real request, no registration of the Scheduled Task, no change to `kiro.json` or `aidlc.json`.
-- The `run_state` block of `kiro.json` still points at `docs/ops/scheduled-run-state.md` (AI-DLC). Update it in WP8 when the definition is reviewed.
 - Old runbooks and Phase 1 scripts that write to frozen evidence are listed in `docs/design/phase-2/wp6/script-audit.md`. Changes are deferred because of the possible Phase 1.1 conflict. `ruleset-recheck.md` tells the operator to write into `docs/evidence/phase-1/`; do not follow that line, use `docs/evidence/phase-2/<wpid>/`.

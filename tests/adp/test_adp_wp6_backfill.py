@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from adp import kiro_approval as AP
 from adp import kiro_backfill as B
 from adp import kiro_feed as KF
 from adp import kiro_run_state as RS
@@ -70,9 +71,22 @@ class Sim:
         return o
 
 
+def approval(bud, reg, **over):
+    """WP7.1-D: a synthetic approval record bound to this exact budget and registry (run_backfill refuses without one).
+    For a registry without ACQUIRE evidence the reference is a placeholder; the gate refuses such a source first."""
+    a = {"schema_version": AP.SCHEMA_VERSION, "approval_id": "syn-approval-1", "budget_id": bud.get("budget_id"),
+         "budget_digest": AP.budget_digest(bud), "source_id": bud.get("source_id"), "approved_by": "synthetic-human",
+         "approved_at": "2026-12-01T00:00:00Z", "expires_on": "2026-12-31",
+         "permission_evidence_ref": AP.permission_evidence_ref(reg, bud.get("source_id"), NOW) or AP.EVIDENCE_REF_PREFIX + "0" * 64}
+    a.update(over)
+    return a
+
+
 def run(tmp_path, sim, bud=None, reg=None, **kw):
     kw.setdefault("sleep", lambda s: None)
-    return B.run_backfill(tmp_path / "kiro-state", bud or budget(), reg or registry(), sim, NOW, **kw)
+    bud, reg = bud or budget(), reg or registry()
+    kw.setdefault("approval", approval(bud, reg))
+    return B.run_backfill(tmp_path / "kiro-state", bud, reg, sim, NOW, **kw)
 
 
 def state(tmp_path):
@@ -133,10 +147,11 @@ def test_resume_gives_same_keys_as_uninterrupted_run(tmp_path):
     a, b = tmp_path / "a", tmp_path / "b"
     sim = Sim({PAGES[2]: [B.Interrupted(), B.Response(200, rss(3))]})
     for _ in range(4):
-        r = B.run_backfill(a / "kiro-s", budget(), registry(), sim, NOW, sleep=lambda s: None)
+        r = B.run_backfill(a / "kiro-s", budget(), registry(), sim, NOW, sleep=lambda s: None, approval=approval(budget(), registry()))
         if r["status"] == "COMPLETE":
             break
-    B.run_backfill(b / "kiro-s", budget(batch_size=4), registry(), Sim(), NOW, sleep=lambda s: None)
+    B.run_backfill(b / "kiro-s", budget(batch_size=4), registry(), Sim(), NOW, sleep=lambda s: None,
+                   approval=approval(budget(batch_size=4), registry()))
     sa, sb = RS.load(str(a / "kiro-s")), RS.load(str(b / "kiro-s"))
     assert sa["seen"] == sb["seen"] and {u: p["body_sha256"] for u, p in sa["pages"].items()} == {u: p["body_sha256"] for u, p in sb["pages"].items()}
 
@@ -286,13 +301,14 @@ def test_gate_called_for_every_request_and_denial_blocks(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "acquire_allowed", lambda *a, **k: (seen.append(a[0]), real(*a, **k))[1])
     sim = Sim({PAGES[0]: [TimeoutError(), B.Response(200, rss(1))]})
     run(tmp_path, sim, budget(batch_size=4))
-    assert len(seen) == len(sim.calls) == 5
+    # WP7.1-D: one more gate call per session, made by the approval check before the first request
+    assert len(sim.calls) == 5 and len(seen) == len(sim.calls) + 1
     # a later permission change stops before the next request
     flip = {"n": 0}
 
     def deny_after(*a, **k):
-        flip["n"] += 1
-        return real(*a, **k) if flip["n"] < 2 else real(a[0], registry(state="UNCONFIRMED"), NOW)
+        flip["n"] += 1  # call 1 is the approval check, call 2 the first request, call 3 the second request
+        return real(*a, **k) if flip["n"] < 3 else real(a[0], registry(state="UNCONFIRMED"), NOW)
     monkeypatch.setattr(G, "acquire_allowed", deny_after)
     sim = Sim()
     r = run(tmp_path / "d", sim)
@@ -302,8 +318,10 @@ def test_gate_called_for_every_request_and_denial_blocks(tmp_path, monkeypatch):
 @pytest.mark.parametrize("state_", ["UNCONFIRMED", "NOT_GRANTED", "NOT_APPLICABLE"])
 def test_denied_gate_never_touches_transport(tmp_path, state_):
     sim = Sim()
-    r = run(tmp_path, sim, reg=registry(state=state_))
-    assert r["status"] == "BLOCKED_GATE" and sim.calls == []
+    # WP7.1-D: the approval check runs the ACQUIRE gate first, so a denied gate now refuses before any state is written
+    with pytest.raises(B.BackfillError) as e:
+        run(tmp_path, sim, reg=registry(state=state_))
+    assert e.value.code == "APPROVAL_GATE_DENIED" and sim.calls == [] and not (tmp_path / "kiro-state").exists()
 
 
 def test_url_outside_registry_endpoints_refused(tmp_path):
@@ -322,8 +340,14 @@ def test_every_real_kiro_source_is_refused(tmp_path):
         if not eps:
             continue
         b = budget(source_id=s["source_id"], pages=eps[:1], max_pages=1, budget_id="syn-%s" % s["source_id"])
-        r = B.run_backfill(tmp_path / ("kiro-" + s["source_id"]), b, reg, sim, NOW, sleep=lambda x: None)
-        assert r["status"] == "BLOCKED_GATE" and r["stop_code"].startswith("GATE_") and sim.calls == []
+        # WP7.1-D: even with an approval record the ACQUIRE gate refuses every real source before any request or state
+        with pytest.raises(B.BackfillError) as e:
+            B.run_backfill(tmp_path / ("kiro-" + s["source_id"]), b, reg, sim, NOW, sleep=lambda x: None, approval=approval(b, reg))
+        assert e.value.code == "APPROVAL_GATE_DENIED" and sim.calls == []
+        assert not (tmp_path / ("kiro-" + s["source_id"])).exists()
+        with pytest.raises(B.BackfillError) as e:  # and without one nothing starts either
+            B.run_backfill(tmp_path / ("kiro-" + s["source_id"]), b, reg, sim, NOW, sleep=lambda x: None)
+        assert e.value.code == "APPROVAL_MISSING" and sim.calls == []
 
 
 def test_non_simulated_transport_refused(tmp_path):
