@@ -1,9 +1,9 @@
 # aidlc-tag-v2.2.0 (REVIEW_REQUIRED)
 
 Old record hash: `fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e`
-New record hash: `0f78bd6a16be75f8f1d3fe649a0c142271dfe226ae02233709bd6c66249f851a`
+New record hash: `238c553b367e9728006b8deba26c29a0fe87041a93d07ecc0095b95df570f922`
 Old approved review digest: `67f4ae66a187433f3c2f7162a4f7804a1246310e1011b4cdb02c6775b1bb2e51`
-New review digest: `0f78bd6a16be75f8f1d3fe649a0c142271dfe226ae02233709bd6c66249f851a`
+New review digest: `238c553b367e9728006b8deba26c29a0fe87041a93d07ecc0095b95df570f922`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,22 +14,26 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 EN S-7, R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C11, R3 EN C8, R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1, R4-EN-S-7, R4-JA-C4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 8 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (54 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
+## Diff (61 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/10/text/ja`: change
+  - old: "Stop フックは、実行中の compose 提案が保留されている間(コンダクターの `aidlc/.aidlc-compose-pending` マーカー)、承認/編集/却下のゲートでターンを終えることを許す。"
+  - new: "Stop フックは、実行中の compose 提案が保留されている間(Conductor(コンダクター)の `aidlc/.aidlc-compose-pending` マーカー)、承認/編集/却下のゲートでターンを終えることを許す。"
 - `/claims/12/basis_i18n/en`: add
   - new: "The CHANGELOG states the grant is unscoped and wider than the CLI sandbox. Applying that to AWS workspaces is the AI's reasoning; the source names no AWS service."
 - `/claims/12/basis_i18n/ja`: add
@@ -70,6 +74,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "The CHANGELOG states the new event and the count. Whether any consumer hard-codes the list is not in the sources, so this is the AI's consideration."
 - `/claims/35/basis_i18n/ja`: add
   - new: "CHANGELOG は、新しいイベントとその数を述べている。その一覧をハードコードしている利用側があるかどうかはソースにないため、これはこの分析の検討事項である。"
+- `/claims/37/text/ja`: change
+  - old: "コンポーザーの Kiro エージェント設定は、2 つのスコープレジストリの書き込みパスを許可するサンドボックスを備える。一方、コンダクター自身のサンドボックスは、それらに今も書き込めない。"
+  - new: "コンポーザーの Kiro エージェント設定は、2 つのスコープレジストリの書き込みパスを許可するサンドボックスを備える。一方、Conductor(コンダクター)自身のサンドボックスは、それらに今も書き込めない。"
 - `/claims/38/text/en`: change
   - old: "According to the CHANGELOG, the Stop hook allowance for a pending compose proposal is autonomy-guarded and fail-open."
   - new: "According to the CHANGELOG, the Stop hook allowance for a pending compose proposal is \"autonomy-guarded and fail-open\". The CHANGELOG does not explain these two terms."
@@ -80,12 +87,18 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "The CHANGELOG says the grant is unscoped and wider than the CLI sandbox. The recommendation to review is the AI's consideration, not a statement of the source."
 - `/claims/39/basis_i18n/ja`: add
   - new: "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。確認を勧めることはこの分析の検討事項であり、ソースの記述ではない。"
+- `/claims/6/text/ja`: change
+  - old: "ワークフロー実行中に、実行中ワークフローのステージのスキップ、削除、追加に触れる通常のチャット(例: \"can we skip market research?\")は、コンダクターが認識し、同じ承認/編集/却下のゲートと同じ `recompose` 動詞を通る。そのため文字どおりの `compose` は不要である。依頼が具体的なステージを命令形で挙げている場合、コンダクターはコンポーザーを起動せずにゲートを直接提示することがあり、動詞の検証は両方の経路を同じように守る。範囲の広い依頼(例: \"what can we cut?\")は引き続きコンポーザーを起動する。"
+  - new: "ワークフロー実行中に、実行中ワークフローのステージのスキップ、削除、追加に触れる通常のチャット(例: \"can we skip market research?\")は、Conductor(コンダクター)が認識し、同じ承認/編集/却下のゲートと同じ `recompose` 動詞を通る。そのため文字どおりの `compose` は不要である。依頼が具体的なステージを命令形で挙げている場合、コンダクターはコンポーザーを起動せずにゲートを直接提示することがあり、動詞の検証は両方の経路を同じように守る。範囲の広い依頼(例: \"what can we cut?\")は引き続きコンポーザーを起動する
 - `/claims/7/text/en`: change
   - old: "According to the CHANGELOG, jump, finalize, lookup and `--status` now honour the live plan. Per-stage EXECUTE/SKIP suffix overrides from a recomposed plan win over the static scope grid in jump target validation, the forward-skip and backward-reset loops, phase targeting, the Next Stage projections
   - new: "According to the CHANGELOG, jump, finalize, lookup and `--status` now honor the live plan. Per-stage EXECUTE/SKIP suffix overrides from a recomposed plan win over the static scope grid in jump target validation, the forward-skip and backward-reset loops, phase targeting, the Next Stage projections 
 - `/claims/8/text/en`: change
   - old: "A new `RECOMPOSED` audit event brings the audit event taxonomy to 69 events. A new `aidlc-composer-agent` (14 agents now) is dispatched by the conductor for compose requests. Its Kiro sandbox is described under security considerations."
   - new: "A new `RECOMPOSED` audit event brings the audit event taxonomy to 69 events. A new `aidlc-composer-agent` (14 agents now) is dispatched by the conductor for compose requests. Its Kiro sandbox is described in the Security section."
+- `/claims/8/text/ja`: change
+  - old: "新しい `RECOMPOSED` 監査イベントにより、監査イベントの分類は 69 件になった。新しい `aidlc-composer-agent`(エージェントは 14 件になった)は、compose の依頼に対してコンダクターが起動する。その Kiro のサンドボックスについてはセキュリティの項に記載する。"
+  - new: "新しい `RECOMPOSED` 監査イベントにより、監査イベントの分類は 69 件になった。新しい `aidlc-composer-agent`(エージェントは 14 件になった)は、compose の依頼に対してConductor(コンダクター)が起動する。その Kiro のサンドボックスについてはセキュリティの項に記載する。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -95,6 +108,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "`recompose` reshapes pending stages in the live plan with rejection rules, and jump, finalize and status honour that live plan."
   - new: "`recompose` reshapes pending stages in the live plan with rejection rules, and jump, finalize and status honor that live plan."
+- `/source_metadata/analysis/quick_summary/4/action_needed`: change
+  - old: "NONE"
+  - new: "RECOMMENDED"
 - `/source_metadata/analysis/quick_summary/4/text/en`: change
   - old: "A maintainer `compile` still drops composed grid entries, and this cut does NOT declare GA, which moves to 2.3.0."
   - new: "A maintainer `compile` still drops composed grid entries, and this release does NOT declare general availability (GA), which moves to 2.3.0."
@@ -122,7 +138,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -141,9 +157,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "R3 JA S-L4"
 - `/source_metadata/phase1_1_revision/round3_fixes/3`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 EN S-7"
+- `/source_metadata/phase1_1_revision/round4_fixes/1`: add
+  - new: "R4 JA C4"
 - `/title/en`: change
   - old: "AI-DLC v2.2.0: Main technical changes"
   - new: "AI-DLC v2.2.0: Adaptive Workflows composer added"
-- `/title/ja`: change
-  - old: "AI-DLC v2.2.0: 主な技術的変更"
-  - new: "AI-DLC v2.2.0: Adaptive Workflows のコンポーザーを追加"
+- ... 1 more in diff.json

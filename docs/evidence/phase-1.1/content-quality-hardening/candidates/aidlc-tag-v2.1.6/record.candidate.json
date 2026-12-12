@@ -105,7 +105,7 @@
      "ja": "AWS のインフラやアプリのプロジェクトが AI-DLC の承認ステージを使い、一部を CI で無人実行している可能性がある。"
     },
     "reasoning": {
-     "en": "The CHANGELOG states the refusal condition, the Kiro blocking hook and the CI bypass. We infer the same conditions apply when AI-DLC is used for AWS projects; the bypass is not offered as a workaround.",
+     "en": "The CHANGELOG states the refusal condition, the Kiro blocking hook and the CI bypass. This analysis infers the same conditions apply when AI-DLC is used for AWS projects; the bypass is not offered as a workaround.",
      "ja": "CHANGELOG は拒否条件、Kiro のブロック、CI 向けの回避を述べている。AWS プロジェクトで AI-DLC を使う場合にも同じ条件が当てはまると推論する。回避用環境変数は対処法として勧めていない。"
     },
     "unverified_items": [
@@ -132,8 +132,8 @@
    ],
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused. The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures and disables the gate and the Kiro blocking together, so it is not a general workaround.",
-    "ja": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。"
+    "en": "The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused once a HUMAN_TURN has been recorded in the ledger (an empty ledger fails open). The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures and disables the gate and the Kiro blocking together, so it is not a general workaround.",
+    "ja": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は、台帳に HUMAN_TURN が一度記録された後は拒否されます(空の台帳ではフェイルオープンです)。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。"
    }
   },
   {
@@ -322,7 +322,7 @@
    "scope": "CHANGED_IN_VERSION",
    "text": {
     "en": "The gate now additionally requires a HUMAN_TURN record in the ledger; the `--user-input` text supplied by the conductor alone is no longer enough.",
-    "ja": "ゲートは、コンダクターが渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
+    "ja": "ゲートは、Conductor(コンダクター)が渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
    }
   },
   {
@@ -846,8 +846,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "Autonomous Construction is exempt, and an empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded.",
-      "ja": "自律的な Construction は対象外で、空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。"
+      "en": "Autonomous Construction is exempt, so unattended runs do not deadlock. An empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded.",
+      "ja": "自律的な Construction は対象外で、無人実行がデッドロックしないようになっている。空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。"
      }
     },
     {
@@ -1332,7 +1332,7 @@
     "claims[].text"
    ],
    "reanalysis_run": false,
-   "review_round": "independent-review-round-3",
+   "review_round": "independent-review-round-4",
    "review_status": "REVIEW_REQUIRED",
    "revision": "phase-1.1/WP9",
    "round1_fixes": [
@@ -1350,6 +1350,11 @@
     "R3 EN C9",
     "R3 JA S-M1",
     "R3 JA S-M2"
+   ],
+   "round4_fixes": [
+    "R4 EN S-11",
+    "R4 JA C4",
+    "R4 JA C5"
    ]
   },
   "provenance": {

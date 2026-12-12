@@ -15,6 +15,18 @@
   "path": "/approval/approved_by"
  },
  {
+  "new": "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。Conductor(コンダクター)は、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報告するよう指示される。",
+  "old": "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。コンダクターは、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報告するよう指示される。",
+  "op": "change",
+  "path": "/claims/0/text/ja"
+ },
+ {
+  "new": "`consumes_absent` の `expected: true` の項目では、Conductor(コンダクター)はステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。",
+  "old": "`consumes_absent` の `expected: true` の項目では、コンダクターはステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。",
+  "op": "change",
+  "path": "/claims/10/text/ja"
+ },
+ {
   "new": "Derived from the statement that the advisory edge set is pinned in the test suite; the CHANGELOG does not describe how the set is updated.",
   "op": "add",
   "path": "/claims/11/basis_i18n/en"
@@ -211,7 +223,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-3",
+  "new": "independent-review-round-4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -239,6 +251,11 @@
   "new": "R3 JA S-M1",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round3_fixes/0"
+ },
+ {
+  "new": "R4 JA C4",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/0"
  },
  {
   "new": "v2.1.7 (tag only) fixes a gap in lean (incremental) scopes that skip an earlier stage: later stages still expected the skipped stage's output as an input (the CHANGELOG calls this a dangling consume). The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existing artifacts, and stage instructions read each input only if it exists (marked `(if exists)`) and name a fallback. `security-patch` gains `requirements-analysis`. The upgrade step is to re-copy the `dist/<harness>/` shell.",

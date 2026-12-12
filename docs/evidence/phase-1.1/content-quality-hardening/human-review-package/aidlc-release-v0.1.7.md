@@ -1,9 +1,9 @@
 # aidlc-release-v0.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `e835f5def162f723771039415ecfe28c82e50bc2e54b623673366238cab842ba`
-New record hash: `08f28509c78ce48aac20a1a6a4482c454ab266f5d5b5ea0f24f42fb7feba54dc`
+New record hash: `db6520ac0213f5b6cace60e8369a697565963b5800f5af3783a1daa451d472cf`
 Old approved review digest: `64cf5ed2e585f57b9c38a0998fe6a39bb8ea1abe80ccaf6cbc86378774381290`
-New review digest: `08f28509c78ce48aac20a1a6a4482c454ab266f5d5b5ea0f24f42fb7feba54dc`
+New review digest: `db6520ac0213f5b6cace60e8369a697565963b5800f5af3783a1daa451d472cf`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -14,25 +14,32 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 6 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C9): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8, R4-JA-C9
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 6 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (36 field changes; full list in candidates/aidlc-release-v0.1.7/diff.json)
+## Diff (41 field changes; full list in candidates/aidlc-release-v0.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
 - `/claims/13/aws_impact_class`: add
   - new: "UPSTREAM_REPO_CI_CD"
+- `/claims/13/text/en`: change
+  - old: "The changes target this repository's own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). This concerns people who run or maintain that CodeBuild evaluation. 
+  - new: "The changes target the upstream repository's (awslabs/aidlc-workflows) own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). This concerns people who run or ma
+- `/claims/13/text/ja`: change
+  - old: "変更の対象はこのリポジトリ自身の CodeBuild ワークフローである。実行はラベルとパスで制限され、リリース PR の aidlc-rules/VERSION 書き込みで起動され、成果物の設定(retention-days 上限と report-bundle)が変わった。この CodeBuild 評価を実行または保守する人に関係する。CHANGELOG はクラウド環境のアカウントやリソースへの影響を述べていない。"
+  - new: "変更の対象は上流リポジトリ(awslabs/aidlc-workflows)自身の CodeBuild ワークフローである。実行はラベルとパスで制限され、リリース PR の aidlc-rules/VERSION 書き込みで起動され、成果物の設定(retention-days 上限と report-bundle)が変わった。この CodeBuild 評価を実行または保守する人に関係する。CHANGELOG はクラウド環境のアカウントやリソースへの影響を述べていない。"
 - `/claims/15/basis_i18n/en`: add
   - new: "The lines state that a local CodeBuild guide and --local-run-dir support were added. They do not describe what the option does, so a local check before opening a PR is a consideration, not a stated use."
 - `/claims/15/basis_i18n/ja`: add
@@ -86,7 +93,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -95,6 +102,14 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 EN C8"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 JA C9"
+- `/summary/en`: change
+  - old: "v0.1.7 mostly changes this repository's own CodeBuild workflow and release automation: when CodeBuild runs (the codebuild label and aidlc-rules paths), how artifacts are handled, local runs, and the evaluation and trend reporting features, plus bumps of evaluator script dependencies. No CHANGELOG i
+  - new: "v0.1.7 mostly changes the upstream repository's (awslabs/aidlc-workflows) own CodeBuild workflow and release automation: when CodeBuild runs (the codebuild label and aidlc-rules paths), how artifacts are handled, local runs, and the evaluation and trend reporting features, plus bumps of evaluator s
+- `/summary/ja`: change
+  - old: "v0.1.7 は主にこのリポジトリ自身の CodeBuild ワークフローとリリース自動化の変更である。実行条件(codebuild ラベルと aidlc-rules のパス)、成果物の扱い、ローカル実行、評価・トレンドレポート機能が変わり、評価スクリプトの依存関係が更新された。CHANGELOG のどの項目も破壊的変更とは記していないが、それは影響がないことの保証ではない。"
+  - new: "v0.1.7 は主に上流リポジトリ(awslabs/aidlc-workflows)自身の CodeBuild ワークフローとリリース自動化の変更である。実行条件(codebuild ラベルと aidlc-rules のパス)、成果物の扱い、ローカル実行、評価・トレンドレポート機能が変わり、評価スクリプトの依存関係が更新された。CHANGELOG のどの項目も破壊的変更とは記していないが、それは影響がないことの保証ではない。"
 - `/title/en`: change
   - old: "AI-DLC v0.1.7: Main technical changes"
   - new: "AI-DLC v0.1.7: CodeBuild runs gated by label and rules paths"

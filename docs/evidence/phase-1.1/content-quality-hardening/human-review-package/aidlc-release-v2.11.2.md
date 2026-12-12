@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.2 (REVIEW_REQUIRED)
 
 Old record hash: `1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493`
-New record hash: `69ce3a71273914def8eef5920064335d1077d6e18bfd94262bea5dc213e45cc4`
+New record hash: `0e082ef5c123f6031fde865ac488dccd85e5e9ddae7180c5760474e1ff812e0f`
 Old approved review digest: `dd7425cc4850bc74bee154ad43d94c2c81eec544fd16d53af408a73233424bd5`
-New review digest: `69ce3a71273914def8eef5920064335d1077d6e18bfd94262bea5dc213e45cc4`
+New review digest: `0e082ef5c123f6031fde865ac488dccd85e5e9ddae7180c5760474e1ff812e0f`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,34 +13,77 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C5, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-JA-C7
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (46 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
+## Diff (66 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/10/text/ja`: change
+  - old: "チャットから自分の設定ファイルでチェックを無効化・再有効化すると、あなたの言葉での平易な 1 行が返ります。別の設定ファイルがまだチェックを無効にしている場合は、再有効化のどの方法でも、そのファイルと解除コマンドが示されます。チャットからあなたの名前で無効化されたチェックは、どのツールでも 1 回通知されます。"
+  - new: "チャットから自分の設定ファイルでチェックを無効化・再有効化すると、利用者の言葉での平易な 1 行が返ります。別の設定ファイルがまだチェックを無効にしている場合は、再有効化のどの方法でも、そのファイルと解除コマンドが示されます。チャットから利用者の名前で無効化されたチェックは、どのツールでも 1 回通知されます。"
+- `/claims/11/text/ja`: change
+  - old: "ステージの承認質問や AI-DLC 自身の質問では、返信が表示された選択肢に対して自由な言い回しで解釈され、記録には選択とあなたの言葉がそのまま残ります。入力した `3`、「finished」、ブロッキングチェックでの「fix them first」は理解され、コードプラン質問での Request Changes の `2` は何を変えるかを 1 回尋ね、番号付き質問での 1 文字の返信は 1 回確認されます（`Did you mean Approve or Request Changes?`）。"
+  - new: "ステージの承認質問や AI-DLC 自身の質問では、返信が表示された選択肢に対して自由な言い回しで解釈され、記録には選択と利用者の言葉がそのまま残ります。入力した `3`、「finished」、ブロッキングチェックでの「fix them first」は理解され、コードプラン質問での Request Changes の `2` は何を変えるかを 1 回尋ね、番号付き質問での 1 文字の返信は 1 回確認されます（`Did you mean Approve or Request Changes?`）。"
+- `/claims/13/text/ja`: change
+  - old: "進行中の作業の横で入力した新しい言葉は、どこに属するかを明確に尋ねられます。単独の「yes」は別作業を始めず 3 つの選択肢のどれかを尋ね、「Separate new piece of work」は開始するプランの規模を示すか次にプランを選ぶよう促し、別プラン名だけの入力（`/aidlc workshop`）も解釈され、そのプランでの新規作業か今の作業の移行か不明なときは 1 回質問されます。 Other の回答には、述べた内容に応じたプランの再構成が提案され、何かが動く前にあなたへ示されます。"
+  - new: "進行中の作業の横で入力した新しい言葉は、どこに属するかを明確に尋ねられます。単独の「yes」は別作業を始めず 3 つの選択肢のどれかを尋ね、「Separate new piece of work」は開始するプランの規模を示すか次にプランを選ぶよう促し、別プラン名だけの入力（`/aidlc workshop`）も解釈され、そのプランでの新規作業か今の作業の移行か不明なときは 1 回質問されます。 Other の回答には、述べた内容に応じたプランの再構成が提案され、何かが動く前に利用者へ示されます。"
+- `/claims/16/text/ja`: change
+  - old: "要約確認は、表示された要約に対するあなたの返信でのみ有効になります。エージェントは要約を表示してターンを終えるため、先に入力した「approve」や同じターンで記録された「Looks correct」はあなたの名前で確認したことにはなりません。返信の後に質問ファイルが書かれた場合は 1 回だけ再確認を求められることがあり、ループはしません。"
+  - new: "要約確認は、表示された要約に対する利用者の返信でのみ有効になります。エージェントは要約を表示してターンを終えるため、先に入力した「approve」や同じターンで記録された「Looks correct」は利用者の名前で確認したことにはなりません。返信の後に質問ファイルが書かれた場合は 1 回だけ再確認を求められることがあり、ループはしません。"
 - `/claims/17/text/ja`: change
   - old: "承認前の学習ステップは、そのステージでエージェントを修正した場合にのみ、保存する価値のある修正ごとに 1 回尋ねます（`You asked me to <your change>. Keep that for next time?`、選択肢は このプロジェクトで Yes、チームで Yes、No）。修正がなければ要約からそのまま Approve か Request Changes に進み、保存しなかったものがプロジェクトメモリに書かれることはありません。"
   - new: "承認前の学習ステップは、そのステージでエージェントを修正した場合にのみ、保存する価値のある修正ごとに 1 回尋ねます（`You asked me to <your change>. Keep that for next time?`、選択肢はこのプロジェクトで Yes、チームで Yes、No）。修正がなければ要約からそのまま Approve か Request Changes に進み、保存しなかったものがプロジェクトメモリに書かれることはありません。"
+- `/claims/19/text/ja`: change
+  - old: "記録には、あなたが決定時に述べた内容が残ります。開始した作業はあなたの言葉と間隔のまま記録され、各回答、要約確認、承認にはそれに対して与えた返信が保持されます。あなたのメッセージだけがあなたのものとして数えられ、Claude Code ヘルパーの引き渡し、Copilot による AI-DLC の Stop 通知のエコー、opencode のエディタで開いているファイルの通知、失敗または停止した Kiro ワークフローは、もうあなたの返信とは見なされません。 `$` を含む選択肢は書かれたとおりに記録され、AI-DLC 自身の復旧で作り直された Unit は、あなたの要求ではなく再実行として記
+  - new: "記録には、利用者が決定時に述べた内容が残ります。開始した作業は利用者の言葉と間隔のまま記録され、各回答、要約確認、承認にはそれに対して与えた返信が保持されます。利用者のメッセージだけが利用者のものとして数えられ、Claude Code ヘルパーの引き渡し、Copilot による AI-DLC の Stop 通知のエコー、opencode のエディタで開いているファイルの通知、失敗または停止した Kiro ワークフローは、もう利用者の返信とは見なされません。 `$` を含む選択肢は書かれたとおりに記録され、AI-DLC 自身の復旧で作り直された Unit は、利用者の要求ではなく再実行として記
 - `/claims/22/text/ja`: change
   - old: "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、それ自身のフォルダの `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。 ビルダーが質問を飛ばした並列の Functional Desi
   - new: "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、それ自身のフォルダの `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。ビルダーが質問を飛ばした並列の Functional Desig
+- `/claims/24/text/ja`: change
+  - old: "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には誰が決めたかが残ります。修正のために変更された指摘は `Changed after review`（Guard Policy が off または relaxed の場合。strict では変更されたファイルが再レビューされます）、あなたに示されなかった指摘（「Continue automatically」で承認された Unit や Unit 承認後に挙がった指摘）は `Approved autonomously`、「approve, but make sure R-03 gets handled」は `Fix r
+  - new: "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には誰が決めたかが残ります。修正のために変更された指摘は `Changed after review`（Guard Policy が off または relaxed の場合。strict では変更されたファイルが再レビューされます）、利用者に示されなかった指摘（「Continue automatically」で承認された Unit や Unit 承認後に挙がった指摘）は `Approved autonomously`、「approve, but make sure R-03 gets handled」は `Fix r
 - `/claims/27/text/ja`: change
   - old: "ゲートでのチェック: 助言的チェックはレビュー前に完成した文書に対して実行されるため、エージェントが自分のミスを直し、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読みます。ブロッキングチェックで Fix findings を選ぶとエージェントが文書を直して再レビューを受け、Override はあなたのゲートを開き、実行できなかったチェック（スクリプトのクラッシュや `tsconfig.json` のない型チェック）は 1 回伝えられ、合格ではなく実行不能と記録されます。 実際の欠落がないのにトレーサビリティの指摘を出すゲートは大幅に減
-  - new: "ゲートでのチェック: 助言的チェックはレビュー前に完成した文書に対して実行されるため、エージェントが自分のミスを直し、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読みます。ブロッキングチェックで Fix findings を選ぶとエージェントが文書を直して再レビューを受け、Override はあなたのゲートを開き、実行できなかったチェック（スクリプトのクラッシュや `tsconfig.json` のない型チェック）は 1 回伝えられ、合格ではなく実行不能と記録されます。実際の欠落がないのにトレーサビリティの指摘を出すゲートは大幅に減り
+  - new: "ゲートでのチェック: 助言的チェックはレビュー前に完成した文書に対して実行されるため、エージェントが自分のミスを直し、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読みます。ブロッキングチェックで Fix findings を選ぶとエージェントが文書を直して再レビューを受け、Override は利用者のゲートを開き、実行できなかったチェック（スクリプトのクラッシュや `tsconfig.json` のない型チェック）は 1 回伝えられ、合格ではなく実行不能と記録されます。実際の欠落がないのにトレーサビリティの指摘を出すゲートは大幅に減り
 - `/claims/28/text/ja`: change
   - old: "プランの切り替えは続行します。ステージ実行中のスコープ切り替えは同じターンで続行し、「switch this to the express plan」は `--scope` と同様にその場で切り替わります。承認と切り替えを兼ねた返信は同じターンで承認を記録し、スキップして後で戻すよう頼んだステージはプランに戻り、スキップは取り消しがいつまで有効か（「until the work moves past it」）を伝えます。 追加またはスキップしたばかりのステージを取り消すとプランは元の状態に戻り、「Continue automatically」では自分の `/aidlc --skip` や `
   - new: "プランの切り替えは続行します。ステージ実行中のスコープ切り替えは同じターンで続行し、「switch this to the express plan」は `--scope` と同様にその場で切り替わります。承認と切り替えを兼ねた返信は同じターンで承認を記録し、スキップして後で戻すよう頼んだステージはプランに戻り、スキップは取り消しがいつまで有効か（「until the work moves past it」）を伝えます。追加またはスキップしたばかりのステージを取り消すとプランは元の状態に戻り、「Continue automatically」では自分の `/aidlc --skip` や `-
+- `/claims/33/text/ja`: change
+  - old: "開始と再開: リクエスト付きでスキップまたは追加したステージ（`/aidlc --skip requirements-analysis <request>`）はプランに残ります。作業のないプロジェクトでの単独の `/aidlc` はエラーではなく「Tell me what to build and I'll start it.」と表示し、`/aidlc --resume` はクローン内に未完了の作業が 1 つだけなら尋ねずに再開します。git の競合が AI-DLC の記録に残る pull では、あなたの側で続行し、相手側を取るための git コマンドを示します。"
+  - new: "開始と再開: リクエスト付きでスキップまたは追加したステージ（`/aidlc --skip requirements-analysis <request>`）はプランに残ります。作業のないプロジェクトでの単独の `/aidlc` はエラーではなく「Tell me what to build and I'll start it.」と表示し、`/aidlc --resume` はクローン内に未完了の作業が 1 つだけなら尋ねずに再開します。git の競合が AI-DLC の記録に残る pull では、利用者の側で続行し、相手側を取るための git コマンドを示します。"
+- `/claims/35/text/ja`: change
+  - old: "Unit: Unit のステップの Redo は、他の Unit の完了済み作業を保ったまま最初からやり直し、そのプランは 1 回あなたに戻されます。Unit を 1 つずつ構築しているときの `/aidlc --skip functional-design` は、以降のすべての Unit でそれをスキップし、作業にない Unit を指すジャンプや redo はどの Unit かを尋ねます。"
+  - new: "Unit: Unit のステップの Redo は、他の Unit の完了済み作業を保ったまま最初からやり直し、そのプランは 1 回利用者に戻されます。Unit を 1 つずつ構築しているときの `/aidlc --skip functional-design` は、以降のすべての Unit でそれをスキップし、作業にない Unit を指すジャンプや redo はどの Unit かを尋ねます。"
+- `/claims/37/text/ja`: change
+  - old: "あなたのファイルはあなたのもの: README、LICENSE、docs、設定がすでにある新規プロジェクトフォルダでは、依頼があるかビルドに必要でない限りそれらに触れないよう Code Generation に指示されます。承認質問(または各 Unit のチェックポイント)は、作業前からあったファイルのうちビルドが変更または削除したものを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、委任されたエージェントの指示は、スタッシュ、リセット、チェックアウトでの上書き、作業ツリーのクリーンを禁じます。"
+  - new: "利用者のファイルは利用者のもの: README、LICENSE、docs、設定がすでにある新規プロジェクトフォルダでは、依頼があるかビルドに必要でない限りそれらに触れないよう Code Generation に指示されます。承認質問(または各 Unit のチェックポイント)は、作業前からあったファイルのうちビルドが変更または削除したものを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、委任されたエージェントの指示は、スタッシュ、リセット、チェックアウトでの上書き、作業ツリーのクリーンを禁じます。"
+- `/claims/39/text/ja`: change
+  - old: "Code Generation より前にエージェントがあなたのファイルを編集した場合、あなたの選択後の最初のステップか次の承認で、元に戻す方法（例: `git checkout HEAD -- src/app.js`）とともに 1 回示され、ファイルが新規である、または変更を取り消せないことも伝えられます。何もブロックされません。"
+  - new: "Code Generation より前にエージェントが利用者のファイルを編集した場合、利用者の選択後の最初のステップか次の承認で、元に戻す方法（例: `git checkout HEAD -- src/app.js`）とともに 1 回示され、ファイルが新規である、または変更を取り消せないことも伝えられます。何もブロックされません。"
+- `/claims/42/text/ja`: change
+  - old: "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合はあなた自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。"
+  - new: "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合は利用者自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。"
+- `/claims/5/text/ja`: change
+  - old: "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣にあなたが書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。"
+  - new: "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣に利用者が書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。"
+- `/claims/50/text/ja`: change
+  - old: "Windows: AI が起動したまま残した開発サーバーは AI が停止し、あなたが残したものは各ステップを約 10 秒待たせて停止方法を 1 行示します。プロジェクトフォルダが AI-DLC の記録に対して深すぎる場合（75 文字以上）、`aidlc config` と doctor が 1 回伝え、短いフォルダ名と、無効な側に応じて Windows の長いパスまたは `git config --global core.longpaths true` を示します。バイトオーダーマーク付きで書かれたファイルは書かれたとおりに読まれます。"
+  - new: "Windows: AI が起動したまま残した開発サーバーは AI が停止し、利用者が残したものは各ステップを約 10 秒待たせて停止方法を 1 行示します。プロジェクトフォルダが AI-DLC の記録に対して深すぎる場合（75 文字以上）、`aidlc config` と doctor が 1 回伝え、短いフォルダ名と、無効な側に応じて Windows の長いパスまたは `git config --global core.longpaths true` を示します。バイトオーダーマーク付きで書かれたファイルは書かれたとおりに読まれます。"
+- `/claims/51/text/ja`: change
+  - old: "2.11.2 のエントリは、2.11.1 以降にマージされたユーザーに見える変更（あなたの言葉での返信の解釈、行き止まりのゲートの減少、続行するプラン切り替えとジャンプ、多数リポジトリの Reverse Engineering、並列構築、`aidlc config --yes`、ハーネスごとの修正）をまとめ、「Compatibility: breaking for scripts」と表示されています。"
+  - new: "2.11.2 のエントリは、2.11.1 以降にマージされたユーザーに見える変更（利用者の言葉での返信の解釈、行き止まりのゲートの減少、続行するプラン切り替えとジャンプ、多数リポジトリの Reverse Engineering、並列構築、`aidlc config --yes`、ハーネスごとの修正）をまとめ、「Compatibility: breaking for scripts」と表示されています。"
 - `/claims/53/text/en`: change
   - old: "A CI job that took Bedrock settings from the committed project must now set that environment in the shared `settings.json` itself and answer keep current, and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as affect
   - new: "A CI job that took Bedrock settings from the committed project must now set that environment in the shared `settings.json` itself and answer \"keep current\", and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as af
@@ -87,6 +130,15 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4
 - `/claims/62/text/ja`: change
   - old: "コミット済み設定から Bedrock を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、keep current と答えます。"
   - new: "コミット済み設定から Bedrock を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、「keep current」と答えます。"
+- `/claims/69/text/ja`: change
+  - old: "git にコピーがある場合に、ビルドが変更したファイルを戻すには、承認質問が示す git コマンドを使います。Code Generation より前にエージェントが編集したファイルは、選択後の最初のステップか次の承認で、戻し方とともに示されます(例: `git checkout HEAD -- src/app.js`)。このコマンドはファイルを最後にコミットした状態に戻し、そのファイルの未コミットの編集は破棄されます。ファイルにあなたの未コミットの変更があった場合、その変更は元に戻せず、ステップにもそう示されます。"
+  - new: "git にコピーがある場合に、ビルドが変更したファイルを戻すには、承認質問が示す git コマンドを使います。Code Generation より前にエージェントが編集したファイルは、選択後の最初のステップか次の承認で、戻し方とともに示されます(例: `git checkout HEAD -- src/app.js`)。このコマンドはファイルを最後にコミットした状態に戻し、そのファイルの未コミットの編集は破棄されます。ファイルに利用者の未コミットの変更があった場合、その変更は元に戻せず、ステップにもそう示されます。"
+- `/claims/79/text/ja`: change
+  - old: "キー、トークン、パスワードのマスクは形式によるものだけです。「my password is hunter2」のような平文はそのまま保存され、あなたのメッセージからエージェントが書く文書はマスクされず、このリリースより前に書かれた記録は書き換えられません。"
+  - new: "キー、トークン、パスワードのマスクは形式によるものだけです。「my password is hunter2」のような平文はそのまま保存され、利用者のメッセージからエージェントが書く文書はマスクされず、このリリースより前に書かれた記録は書き換えられません。"
+- `/claims/89/text/ja`: change
+  - old: "あなたに示されなかったゲートについて、そのチャットにあなたの返信がないまま報告された承認は記録されず、質問があなたに届きます。誤ったレビュアーが署名したレビューはエージェントを差し戻し、別のヘルパーがレビュアーの代わりに書いたレビューは、Cursor CLI を除くすべてのツールであなたに伝えられます。"
+  - new: "利用者に示されなかったゲートについて、そのチャットに利用者の返信がないまま報告された承認は記録されず、質問が利用者に届きます。誤ったレビュアーが署名したレビューはエージェントを差し戻し、別のヘルパーがレビュアーの代わりに書いたレビューは、Cursor CLI を除くすべてのツールで利用者に伝えられます。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -96,6 +148,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、その環境を共有の `settings.json` 自体に設定して keep current と答える、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
   - new: "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、その環境を共有の `settings.json` 自体に設定して「keep current」と答える、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
+- `/source_metadata/analysis/quick_summary/3/text/ja`: change
+  - old: "返信はどのチャットからでもあなたの言葉で解釈され、記録は各決定であなたの言い回しを保持します。"
+  - new: "返信はどのチャットからでも利用者の言葉で解釈され、記録は各決定で利用者の言い回しを保持します。"
+- `/source_metadata/analysis/quick_summary/5/text/ja`: change
+  - old: "Code Generation はビルドが変更したあなたのファイルを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、並列ビルドはあなたのブランチから始まってそこに着地します。"
+  - new: "Code Generation はビルドが変更した利用者のファイルを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、並列ビルドは利用者のブランチから始まってそこに着地します。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -117,20 +175,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
   - new: "phase-1.1/WP9"
-- `/source_metadata/phase1_1_revision/round1_fixes/0`: add
-  - new: "EN O-L1 title"
-- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
-  - new: "R3 EN C5"
-- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
-  - new: "R3 JA S-L4"
-- `/title/en`: change
-  - old: "AI-DLC v2.11.2: Main technical changes"
-  - new: "AI-DLC v2.11.2: Script-breaking changes in config, unattended turns and Bedrock settings"
-- `/title/ja`: change
-  - old: "AI-DLC v2.11.2: 主な技術的変更"
-  - new: "AI-DLC v2.11.2: config、無人実行のターン、Bedrock 設定でスクリプトを壊す変更"
+- ... 6 more in diff.json

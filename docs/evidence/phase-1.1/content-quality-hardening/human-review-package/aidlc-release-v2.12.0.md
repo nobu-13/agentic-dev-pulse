@@ -1,9 +1,9 @@
 # aidlc-release-v2.12.0 (REVIEW_REQUIRED)
 
 Old record hash: `60f446495d3960f0dd6b49b039c795fcef0834b0d77f55fbea218223b02392ff`
-New record hash: `c5bffd42c05b7abae22e946f80345442c31545ac683b732c7aec9129c1c8ce70`
+New record hash: `77895c4056d0980a55c3af62868dea03a25a9f822b31d48f7072e910e20d4bfd`
 Old approved review digest: `5f73615dcdd57eb51713240b08a91a27d357eb850dfc5b139c3477cab263c07f`
-New review digest: `c5bffd42c05b7abae22e946f80345442c31545ac683b732c7aec9129c1c8ce70`
+New review digest: `77895c4056d0980a55c3af62868dea03a25a9f822b31d48f7072e910e20d4bfd`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,25 +15,47 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M4, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 24, R2 JA C-L1, R2 JA F-L3, R2 JA F-M2): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C6, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2-EN-24, R2-JA-C-L1, R2-JA-F-L3, R2-JA-F-M2, R3-EN-C8
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2-EN-24, R2-JA-C-L1, R2-JA-F-L3, R2-JA-F-M2, R3-EN-C8, R4-JA-C6, R4-JA-C7
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (45 field changes; full list in candidates/aidlc-release-v2.12.0/diff.json)
+## Diff (55 field changes; full list in candidates/aidlc-release-v2.12.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/10/text/ja`: change
+  - old: "エージェントが打ち直さずに引き渡した返信は、「That question is no longer available; please describe the work again」と言われる代わりに、あなたの依頼としてそのまま渡る。2,000文字を超える質問への回答も全文が渡る。"
+  - new: "エージェントが打ち直さずに引き渡した返信は、「That question is no longer available; please describe the work again」と言われる代わりに、利用者の依頼としてそのまま渡る。2,000文字を超える質問への回答も全文が渡る。"
+- `/claims/12/text/ja`: change
+  - old: "以降のステージでも推奨回答を使うよう自分の言葉でエージェントに伝えると、「Use your recommendations」として一度記録され、以降の各ステージに適用される。各ステージでは、何が選ばれたか、どう変更するかが1行で示される。承認、チェックポイント、モードの質問、あなたのものとして残る質問（学習の質問、ゲートでブロックに設定したチェック）は引き続きあなたの返信が必要で、同僚の選択があなたの代わりに答えることはない。自分で答えたいと再び伝えた場合も同様に記録され、次のステージで質問される。"
+  - new: "以降のステージでも推奨回答を使うよう自分の言葉でエージェントに伝えると、「Use your recommendations」として一度記録され、以降の各ステージに適用される。各ステージでは、何が選ばれたか、どう変更するかが1行で示される。承認、チェックポイント、モードの質問、利用者のものとして残る質問（学習の質問、ゲートでブロックに設定したチェック）は引き続き利用者の返信が必要で、同僚の選択が利用者の代わりに答えることはない。自分で答えたいと再び伝えた場合も同様に記録され、次のステージで質問される。"
+- `/claims/15/text/ja`: change
+  - old: "後続ステージが通常使うドキュメントを持つステージをスキップすると、後続のどのステージが既存の内容で進むかが表示され、スキップ自体は実行される。walking skeleton が有効で Unit をステージごとに構築している場合、進行中のステージより先へのスキップ要求は、拒否されずに（元に戻せることを示す行つきで）実行される。Unit のステップが進められないときは、「Restart the stage」の代わりに「Do this step again for the Unit」が提示される。「Restart the stage」はすべての Unit について間のステージをスキップし、それを
+  - new: "後続ステージが通常使うドキュメントを持つステージをスキップすると、後続のどのステージが既存の内容で進むかが表示され、スキップ自体は実行される。walking skeleton が有効で Unit をステージごとに構築している場合、進行中のステージより先へのスキップ要求は、拒否されずに（元に戻せることを示す行つきで）実行される。Unit のステップが進められないときは、「Restart the stage」の代わりに「Do this step again for the Unit」が提示される。「Restart the stage」はすべての Unit について間のステージをスキップし、それを
 - `/claims/18/text/en`: change
   - old: "Units built side by side now carry on on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch
   - new: "Units built side by side now work on a teammate's clone or a second computer. A batch approved and landed elsewhere reads as it does on the building machine (also after git prunes the reviewed commit, and on Windows or a git that keeps no executable bit). Code Generation closes once every batch is 
+- `/claims/19/text/ja`: change
+  - old: "Unit の landing はあなた自身の作業を避けて行われる。自分でステージしたファイルはすべての landing から除外されステージされたまま残り、停止した landing の復旧手順がそれらを削除することもなくなった。Git の無視対象ファイルは Unit のコミットに含まれない。衝突が Unit 側に解決されてあなたの変更が失われる場合、メッセージにその旨と `git show`、`git revert` が示される。あなたの変更を残した後の landing ではあなたのファイルが名指しされ、手動で解決した landing の後にバッチの質問がファイルを繰り返さなくなった。"
+  - new: "Unit の landing は利用者自身の作業を避けて行われる。自分でステージしたファイルはすべての landing から除外されステージされたまま残り、停止した landing の復旧手順がそれらを削除することもなくなった。Git の無視対象ファイルは Unit のコミットに含まれない。衝突が Unit 側に解決されて利用者の変更が失われる場合、メッセージにその旨と `git show`、`git revert` が示される。利用者の変更を残した後の landing では利用者のファイルが名指しされ、手動で解決した landing の後にバッチの質問がファイルを繰り返さなくなった。"
+- `/claims/20/text/ja`: change
+  - old: "strict では、自分の pre-commit フックやフィルタが landing 結果を（何ファイルでも）変更したバッチは、Approve と Request Changes の両方が提示され、landing された状態のまま承認できる（以前は Request Changes のみだった）。以前の検証コマンドで確認された landing 済みバッチは、新しいコマンドで確認し直すために差し戻せ、Build and Test のループバック後は再実行される各 Unit があなたが承認したコマンドで確認される。開始時のプロジェクト状態のメモが壊れていて変更がない場合でも、Code Genera
+  - new: "strict では、自分の pre-commit フックやフィルタが landing 結果を（何ファイルでも）変更したバッチは、Approve と Request Changes の両方が提示され、landing された状態のまま承認できる（以前は Request Changes のみだった）。以前の検証コマンドで確認された landing 済みバッチは、新しいコマンドで確認し直すために差し戻せ、Build and Test のループバック後は再実行される各 Unit が利用者が承認したコマンドで確認される。開始時のプロジェクト状態のメモが壊れていて変更がない場合でも、Code Genera
+- `/claims/46/text/ja`: change
+  - old: "Claude Code: 対話型 CLI では、前に進める操作の行がその呼び出しの直下に表示される。Continue automatically の下で手動解決された Unit の landing は、AI-DLC の言葉で、次のゲートの質問ボックスの下かターンの終わりに一度だけ表示される。Claude Code の質問タイムアウトが有効な場合、自動で閉じた質問ボックスは何も回答せず、あなたが返信するまで承認は記録されず計画も始まらない（以前は回答として扱われていた）。`/aidlc team-board` は Claude Code に許可を求められずに実行でき、以前に設定されたプロジェク
+  - new: "Claude Code: 対話型 CLI では、前に進める操作の行がその呼び出しの直下に表示される。Continue automatically の下で手動解決された Unit の landing は、AI-DLC の言葉で、次のゲートの質問ボックスの下かターンの終わりに一度だけ表示される。Claude Code の質問タイムアウトが有効な場合、自動で閉じた質問ボックスは何も回答せず、利用者が返信するまで承認は記録されず計画も始まらない（以前は回答として扱われていた）。`/aidlc team-board` は Claude Code に許可を求められずに実行でき、以前に設定されたプロジェク
+- `/claims/49/text/ja`: change
+  - old: "Kiro: Kiro CLI の V2 エンジンでは、AI-DLC は他のハーネスと同様に、エージェントの打ち直しではなく、あなたが入力した行から依頼を読む。`@(` または `@{` を含む回答は回答ファイル経由で渡るため、Kiro が承認を求めなくなった。更新は、Kiro CLI が v3 エンジン用に変換したコピーが未変更であれば、このリリースのエージェントファイルでそれを置き換える（Kiro CLI 3.6.1 でも同様）。Kiro レコードの下に Kiro CLI (V2) のファイルがある `.kiro` では、config は切り替えを求めずに Kiro のランタイムフォルダ向
+  - new: "Kiro: Kiro CLI の V2 エンジンでは、AI-DLC は他のハーネスと同様に、エージェントの打ち直しではなく、利用者が入力した行から依頼を読む。`@(` または `@{` を含む回答は回答ファイル経由で渡るため、Kiro が承認を求めなくなった。更新は、Kiro CLI が v3 エンジン用に変換したコピーが未変更であれば、このリリースのエージェントファイルでそれを置き換える（Kiro CLI 3.6.1 でも同様）。Kiro レコードの下に Kiro CLI (V2) のファイルがある `.kiro` では、config は切り替えを求めずに Kiro のランタイムフォルダ向
 - `/claims/51/basis_i18n/en`: add
   - new: "The cited lines describe tool behavior for scripts and team work. They apply to AWS development only if AI-DLC runs in an AWS project's repositories or pipelines, which is an assumption."
 - `/claims/51/basis_i18n/ja`: add
@@ -53,6 +75,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
   - new: "The Script compatibility section lists the changes by script-visible effect. Using it as a migration checklist is the analyst's reading, not a statement in the source."
 - `/claims/55/basis_i18n/ja`: add
   - new: "Script compatibility セクションは、スクリプトから見える影響ごとに変更を列挙している。これを移行チェックリストとして使うのはこの分析の解釈であり、ソースの記述ではない。"
+- `/claims/6/text/ja`: change
+  - old: "「Several teams or people」を選んだ後、各 Unit の最後の承認は、あなたが求めたときだけ記録される。チームのワークスペースでの `/aidlc --status` は、`aidlc/` がチェックイン済みか、直近の pull で他者から取り込んだ内容、未コミットまたは未 push の自分の変更を表示する。自分の clone で単独作業を開いた同僚には、作業全体をそこで続けるか、空いている Unit を引き受けるか、見守るかが尋ねられ、Unit を引き受けると作業は次のリードのステップでチーム作業に切り替わる。"
+  - new: "「Several teams or people」を選んだ後、各 Unit の最後の承認は、利用者が求めたときだけ記録される。チームのワークスペースでの `/aidlc --status` は、`aidlc/` がチェックイン済みか、直近の pull で他者から取り込んだ内容、未コミットまたは未 push の自分の変更を表示する。自分の clone で単独作業を開いた同僚には、作業全体をそこで続けるか、空いている Unit を引き受けるか、見守るかが尋ねられ、Unit を引き受けると作業は次のリードのステップでチーム作業に切り替わる。"
 - `/claims/98/text/en`: change
   - old: "The checked changelog does not say how the State Version 9 record differs from the one 2.11 reads."
   - new: "The checked CHANGELOG does not say how the State Version 9 record differs from the one 2.11 reads."
@@ -95,7 +120,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -116,12 +141,16 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M4, R1-JA-P-07, R2
   - new: "R2 JA F-M2"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 EN C8"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 JA C6"
+- `/source_metadata/phase1_1_revision/round4_fixes/1`: add
+  - new: "R4 JA C7"
 - `/summary/en`: change
   - old: "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts damaged release files back with exit 0 where commands exited 4 
-  - new: "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts missing or changed release files back with exit 0 where command
+  - new: "AI-DLC 2.12.0 is breaking for scripts. It lets teams build the Units of one plan across repositories (2.12 or newer needed by everyone who takes or opens such work), refreshes projects on the first chat start after `aidlc update`, puts missing or changed release files back (a file you added inside 
 - `/summary/ja`: change
   - old: "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、壊れたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマンドがプロジェクトの `
-  - new: "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、欠けている、または変更されたリリースのファイルを元に戻して以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの clone をやめ、コピーインストール自身の AI-DLC コマン
+  - new: "AI-DLC 2.12.0 はスクリプトに対して破壊的である。1つの計画の Unit をリポジトリをまたいでチームが構築できるようにし（そのような作業を引き受ける、または開く全員に 2.12 以降が必要）、`aidlc update` 後の最初のチャット開始時にプロジェクトを更新し、欠けている、または変更されたリリースのファイルを元に戻し(runtime フォルダー内に自分で追加したファイルは削除される)、以前は終了コード 4 だったコマンドを 0 で終わらせ（有効な `aidlc` プログラム自体が無い場合と、Windows でファイルが使用中の場合を除く）、`url` のないリポジトリの
 - `/title/en`: change
   - old: "AI-DLC v2.12.0: Main technical changes"
   - new: "AI-DLC v2.12.0: Cross-repository team Units, breaking for scripts"

@@ -15,13 +15,13 @@
   "path": "/approval/approved_by"
  },
  {
-  "new": "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labelled breaking for scripts; the three affected groups are listed under applicability and compatibility.",
+  "new": "According to the CHANGELOG, AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labeled breaking for scripts; the three affected groups are listed under applicability and compatibility.",
   "old": "Per the CHANGELOG: AI-DLC 2.11.3 ships a native `aidlc` built with Bun 1.4.4 and bundles the user-visible changes merged since 2.11.2. The release is labelled breaking for scripts; the three affected groups are listed under applicability and compatibility.",
   "op": "change",
   "path": "/claims/0/text/en"
  },
  {
-  "new": "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける三つのグループは applicability と compatibility に記載します。",
+  "new": "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける3つのグループは applicability と compatibility に記載します。",
   "old": "CHANGELOG の記述: AI-DLC 2.11.3 は Bun 1.4.4 でビルドしたネイティブ `aidlc` を出荷し、2.11.2 以降にマージされたユーザー向けの変更をまとめて含みます。リリースはスクリプトに対して破壊的と表示されており、影響を受ける 三つのグループは applicability と compatibility に記載します。",
   "op": "change",
   "path": "/claims/0/text/ja"
@@ -57,6 +57,12 @@
   "path": "/claims/12/text/en"
  },
  {
+  "new": "CHANGELOG の記述: 完了済みの作業でステージの追加を依頼すると（poc の後に「operation フェーズを追加したい」など）、エージェントは最後のステージの後にそれらを実行する計画、各計画が追加する内容、推奨を示します。利用者が選ぶと、承認済みの内容をすべて保ったまま、その計画へ切り替わり最初の新しいステージを開始します。以前はどの経路も新しいワークフローの開始で終わっていました。計画切り替えで再オープンされるステージを同じリクエストでスキップした場合（完了済み poc での `/aidlc --scope feature --skip ci-pipeline`）、そのステージはスキップされ、スキップした旨と単独で実行する方法を示す一行が表示されます。以前はステージが開始され、スキップが拒否されていました。",
+  "old": "CHANGELOG の記述: 完了済みの作業でステージの追加を依頼すると（poc の後に「operation フェーズを追加したい」など）、エージェントは最後のステージの後にそれらを実行する計画、各計画が追加する内容、推奨を示します。あなたが選ぶと、承認済みの内容をすべて保ったまま、その計画へ切り替わり最初の新しいステージを開始します。以前はどの経路も新しいワークフローの開始で終わっていました。計画切り替えで再オープンされるステージを同じリクエストでスキップした場合（完了済み poc での `/aidlc --scope feature --skip ci-pipeline`）、そのステージはスキップされ、スキップした旨と単独で実行する方法を示す一行が表示されます。以前はステージが開始され、スキップが拒否されていました。",
+  "op": "change",
+  "path": "/claims/12/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, approving a tailored plan from `/aidlc compose` now creates exactly the plan that was shown, with its depth and settings, even when the agent recomputed the plan after your reply (as on Codex between `codex exec` turns). Before, a different plan could be created and called the plan you approved. If the plan you saw has been lost, the agent says so and presents the new plan for approval.",
   "old": "Per the CHANGELOG: Approving a tailored plan from `/aidlc compose` now creates exactly the plan that was shown, with its depth and settings, even when the agent recomputed the plan after your reply (as on Codex between `codex exec` turns). Before, a different plan could be created and called the plan you approved. If the plan you saw has been lost, the agent says so and presents the new plan for approval.",
   "op": "change",
@@ -75,10 +81,22 @@
   "path": "/claims/15/text/en"
  },
  {
+  "new": "CHANGELOG の記述: 開始済みの最後のステージを計画の再構成でスキップしようとすると、その場でスキップするための `/aidlc --skip <stage>` が示されます。「Continue automatically」では、拒否された計画やスコープ変更について、利用者がその場にいる間は承認する人がいないという案内はもう出ません（無人実行では引き続き出ます）。作業の状態ファイルの Stages to Execute 行は、Stages to Skip と同様に各ステージ名（`2.3 (requirements-analysis)`）を示します。",
+  "old": "CHANGELOG の記述: 開始済みの最後のステージを計画の再構成でスキップしようとすると、その場でスキップするための `/aidlc --skip <stage>` が示されます。「Continue automatically」では、拒否された計画やスコープ変更について、あなたがその場にいる間は承認する人がいないという案内はもう出ません（無人実行では引き続き出ます）。作業の状態ファイルの Stages to Execute 行は、Stages to Skip と同様に各ステージ名（`2.3 (requirements-analysis)`）を示します。",
+  "op": "change",
+  "path": "/claims/15/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, side-by-side builds under Guard Policy strict: a change you request in the main checkout while Units are being built (\"also fix the typo in the README\") is accepted right away, recorded with your words and kept when the Units land, rather than waiting until Code Generation ends. A file named in a building Unit's plan still goes through that Unit's checkpoint, and a strict Guard Policy locked by your team in memory reports where it is set. A file that Git ignores and does not track (a test run's log, a dev server's log, a `.env`) no longer triggers plan re-approval, blocks a landing or the stage's completion, or counts as your change. An ignored link to a folder outside the project, or an ignored file next to a submodule, no longer prevents the build from starting.",
   "old": "Per the CHANGELOG: Side-by-side builds under Guard Policy strict: a change you request in the main checkout while Units are being built (\"also fix the typo in the README\") is accepted right away, recorded with your words and kept when the Units land, rather than waiting until Code Generation ends. A file named in a building Unit's plan still goes through that Unit's checkpoint, and a strict Guard Policy locked by your team in memory reports where it is set. A file that Git ignores and does not track (a test run's log, a dev server's log, a `.env`) no longer triggers plan re-approval, blocks a landing or the stage's completion, or counts as your change. An ignored link to a folder outside the project, or an ignored file next to a submodule, no longer prevents the build from starting.",
   "op": "change",
   "path": "/claims/16/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: Guard Policy strict での並列（side-by-side）ビルド: Unit のビルド中にメインのチェックアウトで依頼した変更（「README の誤字も直して」など）は、Code Generation の終了まで保留されず、利用者の言葉とともに記録され、Unit のランディング時にも保持されます。ビルド中の Unit の計画が名指しするファイルは、引き続きその Unit のチェックポイントを通ります。チームがメモリでロックした strict の Guard Policy は、その設定場所を表示します。Git が無視し追跡もしないファイル（テスト実行のログ、開発サーバーのログ、`.env`）は、計画の再承認を求めず、ランディングやステージ完了を止めず、利用者の変更としても扱われません。プロジェクト外のフォルダーへの無視されたリンクや、サブモジュールの隣にある無視されたファイルが、ビルドの開始を止めることもなくなりました。",
+  "old": "CHANGELOG の記述: Guard Policy strict での並列（side-by-side）ビルド: Unit のビルド中にメインのチェックアウトで依頼した変更（「README の誤字も直して」など）は、Code Generation の終了まで保留されず、あなたの言葉とともに記録され、Unit のランディング時にも保持されます。ビルド中の Unit の計画が名指しするファイルは、引き続きその Unit のチェックポイントを通ります。チームがメモリでロックした strict の Guard Policy は、その設定場所を表示します。Git が無視し追跡もしないファイル（テスト実行のログ、開発サーバーのログ、`.env`）は、計画の再承認を求めず、ランディングやステージ完了を止めず、あなたの変更としても扱われません。プロジェクト外のフォルダーへの無視されたリンクや、サブモジュールの隣にある無視されたファイルが、ビルドの開始を止めることもなくなりました。",
+  "op": "change",
+  "path": "/claims/16/text/ja"
  },
  {
   "new": "According to the CHANGELOG, with the walking skeleton on and the other Units built side by side, the first landing no longer treats the approved skeleton at its checkpoint, or a file the skeleton deleted, as your change. Approving Code Generation after the skeleton's checkpoint and the batch's checkpoint now moves on to Build and Test instead of a refusal naming the skeleton (work that is already stuck passes at its next approval). A nested repository that holds a Unit's source but has no `.gitmodules` entry is reported before any Unit folder is created, together with the step to register it as a Git submodule or to build the Unit serially. When a re-approved plan cannot reach a Unit's existing build, the message says what that build holds itself (uncommitted work, or commits missing from the main code's history) instead of asking you to approve again.",
@@ -87,19 +105,25 @@
   "path": "/claims/17/text/en"
  },
  {
+  "new": "CHANGELOG の記述: ウォーキングスケルトンが有効で、他の Unit を並列ビルドしている場合、チェックポイントで承認したスケルトン（またはそれが削除したファイル）を、最初のランディングが「利用者の変更」と見なさなくなりました。スケルトンのチェックポイントとバッチのチェックポイントの後に Code Generation を承認すると、スケルトンを名指しする拒否ではなく Build and Test へ進みます（すでに止まっている作業は次の承認で通ります）。`.gitmodules` にエントリがない、Unit のソースを含むネストされたリポジトリは、どの Unit のフォルダーも作られる前に指摘され、Git サブモジュールとして登録する手順または Unit を直列でビルドする手順が示されます。再承認した計画が Unit の既存ビルドに届かない場合、再承認が必要という案内ではなく、そのビルドが独自に持つもの（未コミットの作業、またはメインコードの履歴にないコミット）が示されます。",
+  "old": "CHANGELOG の記述: ウォーキングスケルトンが有効で、他の Unit を並列ビルドしている場合、チェックポイントで承認したスケルトン（またはそれが削除したファイル）を、最初のランディングが「あなたの変更」と見なさなくなりました。スケルトンのチェックポイントとバッチのチェックポイントの後に Code Generation を承認すると、スケルトンを名指しする拒否ではなく Build and Test へ進みます（すでに止まっている作業は次の承認で通ります）。`.gitmodules` にエントリがない、Unit のソースを含むネストされたリポジトリは、どの Unit のフォルダーも作られる前に指摘され、Git サブモジュールとして登録する手順または Unit を直列でビルドする手順が示されます。再承認した計画が Unit の既存ビルドに届かない場合、再承認が必要という案内ではなく、そのビルドが独自に持つもの（未コミットの作業、またはメインコードの履歴にないコミット）が示されます。",
+  "op": "change",
+  "path": "/claims/17/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, team Units work end to end with an agent (run that way on Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or in the lead's own checkout, under either approval rhythm, passes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one merge question and its landing. The claiming checkout then takes the landed main with a plain `git pull`, keeps every row of its record and can take the next claim.",
   "old": "Per the CHANGELOG: Team Units work end to end with an agent (run that way on Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or in the lead's own checkout, under either approval rhythm, passes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one merge question and its landing. The claiming checkout then takes the landed main with a plain `git pull`, keeps every row of its record and can take the next claim.",
   "op": "change",
   "path": "/claims/18/text/en"
  },
  {
-  "new": "According to the CHANGELOG, team Unit gates and board: pin puts the merge question to you once, in the turn that pins the Unit, your first answer is recorded as yours with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate shows each earlier stage's open findings, labelled by stage, and any review that did not finish, and Approve accepts exactly what it showed. A gate shown again after your Request Changes takes your next answer. A step that does not apply to your Unit (Infrastructure Design with nothing to provision) is skipped when you or the agent skip it, instead of refused every turn, and the merge question says so once.",
+  "new": "According to the CHANGELOG, team Unit gates and board: pin puts the merge question to you once, in the turn that pins the Unit, your first answer is recorded as yours with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate shows each earlier stage's open findings, labeled by stage, and any review that did not finish, and Approve accepts exactly what it showed. A gate shown again after your Request Changes takes your next answer. A step that does not apply to your Unit (Infrastructure Design with nothing to provision) is skipped when you or the agent skip it, instead of refused every turn, and the merge question says so once.",
   "old": "Per the CHANGELOG: Team Unit gates and board: pin puts the merge question to you once, in the turn that pins the Unit, your first answer is recorded as yours with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate shows each earlier stage's open findings, labelled by stage, and any review that did not finish, and Approve accepts exactly what it showed. A gate shown again after your Request Changes takes your next answer. A step that does not apply to your Unit (Infrastructure Design with nothing to provision) is skipped when you or the agent skip it, instead of refused every turn, and the merge question says so once.",
   "op": "change",
   "path": "/claims/19/text/en"
  },
  {
-  "new": "CHANGELOG の記述: チーム Unit のゲートとボード: pin はマージ質問を、Unit を pin するターンの中で一回だけ尋ね、最初の回答はその言葉または回答が来たメッセージとともにあなたのものとして記録され、Approve するとそのターンで Unit がランディングされます。end-of-Unit リズムでは、一つのゲートが先行する各ステージの未解決の指摘をステージ別のラベル付きで、また完了しなかったレビューも示し、Approve は示された内容そのものを受け入れます。Request Changes の後に再表示されたゲートは、次の回答を受け付けます。Unit に当てはまらないステップ（プロビジョニング対象がない Infrastructure Design など）は、あなたまたはエージェントがスキップすれば、毎ターン拒否されることなくスキップされ、マージ質問がそのことを一回伝えます。",
+  "new": "CHANGELOG の記述: チーム Unit のゲートとボード: pin はマージ質問を、Unit を pin するターンの中で一回だけ尋ね、最初の回答はその言葉または回答が来たメッセージとともに利用者のものとして記録され、Approve するとそのターンで Unit がランディングされます。end-of-Unit リズムでは、一つのゲートが先行する各ステージの未解決の指摘をステージ別のラベル付きで、また完了しなかったレビューも示し、Approve は示された内容そのものを受け入れます。Request Changes の後に再表示されたゲートは、次の回答を受け付けます。Unit に当てはまらないステップ（プロビジョニング対象がない Infrastructure Design など）は、利用者またはエージェントがスキップすれば、毎ターン拒否されることなくスキップされ、マージ質問がそのことを一回伝えます。",
   "old": "CHANGELOG の記述: チーム Unit のゲートとボード: pin はマージ質問を、Unit を pin するターンの中で 一回だけ尋ね、最初の回答はその言葉または回答が来たメッセージとともにあなたのものとして記録され、Approve するとそのターンで Unit がランディングされます。end-of-Unit リズムでは、一つのゲートが先行する各ステージの未解決の指摘をステージ別のラベル付きで、また完了しなかったレビューも示し、Approve は示された内容そのものを受け入れます。Request Changes の後に再表示されたゲートは、次の回答を受け付けます。Unit に当てはまらないステップ（プロビジョニング対象がない Infrastructure Design など）は、あなたまたはエージェントがスキップすれば、毎ターン拒否されることなくスキップされ、マージ質問がそのことを 一回伝えます。",
   "op": "change",
   "path": "/claims/19/text/ja"
@@ -111,13 +135,19 @@
   "path": "/claims/2/text/en"
  },
  {
+  "new": "CHANGELOG の記述: 利用者の言葉は入力どおりに AI-DLC とその記録へ届きます。計画の質問と作業記録は、リクエスト中の引用符とバックスラッシュを保持します。理由、選択、リクエスト内の `$` やバッククォート（`$0.00` のような価格やバッククォート内のコマンド）はシェルに変更されず書かれたとおりに記録され、Claude Code は AI-DLC 自身のコマンドの許可をもう求めません。カンマと価格の両方を含む質問の選択肢は欠けずに返ります。Windows 上の Claude Code の Git Bash では、`!`、`$`、引用符、バッククォートの隣にあるアポストロフィが、AI-DLC が次へ渡すステップと質問の選択肢の中で保持されます。",
+  "old": "CHANGELOG の記述: あなたの言葉は入力どおりに AI-DLC とその記録へ届きます。計画の質問と作業記録は、リクエスト中の引用符とバックスラッシュを保持します。理由、選択、リクエスト内の `$` やバッククォート（`$0.00` のような価格やバッククォート内のコマンド）はシェルに変更されず書かれたとおりに記録され、Claude Code は AI-DLC 自身のコマンドの許可をもう求めません。カンマと価格の両方を含む質問の選択肢は欠けずに返ります。Windows 上の Claude Code の Git Bash では、`!`、`$`、引用符、バッククォートの隣にあるアポストロフィが、AI-DLC が次へ渡すステップと質問の選択肢の中で保持されます。",
+  "op": "change",
+  "path": "/claims/2/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, when the agent wants to install a system package that nobody requested (for example `sudo apt-get install -y python3-pytest` at Build and Test), it now states the command and its purpose and waits, at any stage and under every Guard Policy. Your go-ahead lets it run once and is recorded with your words. An install you request in a message of its own, or one named by a plan you approved, runs as before.",
   "old": "Per the CHANGELOG: When the agent wants to install a system package that nobody requested (for example `sudo apt-get install -y python3-pytest` at Build and Test), it now states the command and its purpose and waits, at any stage and under every Guard Policy. Your go-ahead lets it run once and is recorded with your words. An install you request in a message of its own, or one named by a plan you approved, runs as before.",
   "op": "change",
   "path": "/claims/20/text/en"
  },
  {
-  "new": "CHANGELOG の記述: エージェントが誰も求めていない system package（Build and Test での `sudo apt-get install -y python3-pytest` など）をインストールしようとする場合、どのステージでもすべての Guard Policy で、コマンドとその目的を伝えて待機します。あなたの了承があれば一回だけ実行され、あなたの言葉とともに記録されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
+  "new": "CHANGELOG の記述: エージェントが誰も求めていない system package（Build and Test での `sudo apt-get install -y python3-pytest` など）をインストールしようとする場合、どのステージでもすべての Guard Policy で、コマンドとその目的を伝えて待機します。利用者の了承があれば一回だけ実行され、利用者の言葉とともに記録されます。利用者が単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
   "old": "CHANGELOG の記述: エージェントが誰も求めていない system package（Build and Test での `sudo apt-get install -y python3-pytest` など）をインストールしようとする場合、どのステージでもすべての Guard Policy で、コマンドとその目的を伝えて待機します。あなたの了承があれば 一回だけ実行され、あなたの言葉とともに記録されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
   "op": "change",
   "path": "/claims/20/text/ja"
@@ -189,6 +219,12 @@
   "path": "/claims/3/text/en"
  },
  {
+  "new": "CHANGELOG の記述: Claude desktop アプリ上の Claude Code では、別の Claude セッションが利用者のチャットへ送ったメッセージは利用者の返信として扱われなくなり、その「Approve」や「Request Changes」で利用者のゲートに答えることはできません。エージェントが読んでいる間に利用者自身が入力したメッセージは、引き続き利用者のものとして扱われます。",
+  "old": "CHANGELOG の記述: Claude desktop アプリ上の Claude Code では、別の Claude セッションがあなたのチャットへ送ったメッセージはあなたの返信として扱われなくなり、その「Approve」や「Request Changes」であなたのゲートに答えることはできません。エージェントが読んでいる間にあなた自身が入力したメッセージは、引き続きあなたのものとして扱われます。",
+  "op": "change",
+  "path": "/claims/3/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, after a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor`, on any harness, stops listing the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and blocks on, and stops suggesting `aidlc config --force` for them. A refresh regenerates those tables by itself, including the plugin's rows.",
   "old": "Per the CHANGELOG: After a plugin that adds stages or a scope has been synced, the AI-DLC files row of `aidlc doctor`, on any harness, stops listing the scope and stage tables next to the `/aidlc` skill (`tables.md`) as a file that `aidlc config` keeps and blocks on, and stops suggesting `aidlc config --force` for them. A refresh regenerates those tables by itself, including the plugin's rows.",
   "op": "change",
@@ -201,6 +237,12 @@
   "path": "/claims/31/text/en"
  },
  {
+  "new": "CHANGELOG の記述: Claude Code: 名前付きエージェントの下で開始したセッション（`claude --agent <name>`、バックグラウンドセッション、または Claude agents が有効な場合）は、`Delegated agent \"<name>\" cannot run ...` で拒否される代わりに、最初の `/aidlc` ステップを実行して計画を提案します。プロジェクトの git ワークツリーで動くデスクトップアプリのセッションでは、ネイティブインストールのフックがセッション、利用者の言葉、監査をそのワークツリー内に記録し、メインチェックアウトの記録へ書いたり、すべてのフックを `this project's <version> pin is not registered on this machine` で失敗させたりしません。`aidlc config` は、`.claude/worktrees` にシンボリックリンク（追跡されている `AGENTS.md -> CLAUDE.md` など）を含む利用者のワークツリーがあるプロジェクトを、そのワークツリーに手を加えずに設定し、`transaction tree contains a link or special file` で止まることはありません。",
+  "old": "CHANGELOG の記述: Claude Code: 名前付きエージェントの下で開始したセッション（`claude --agent <name>`、バックグラウンドセッション、または Claude agents が有効な場合）は、`Delegated agent \"<name>\" cannot run ...` で拒否される代わりに、最初の `/aidlc` ステップを実行して計画を提案します。プロジェクトの git ワークツリーで動くデスクトップアプリのセッションでは、ネイティブインストールのフックがセッション、あなたの言葉、監査をそのワークツリー内に記録し、メインチェックアウトの記録へ書いたり、すべてのフックを `this project's <version> pin is not registered on this machine` で失敗させたりしません。`aidlc config` は、`.claude/worktrees` にシンボリックリンク（追跡されている `AGENTS.md -> CLAUDE.md` など）を含むあなたのワークツリーがあるプロジェクトを、そのワークツリーに手を加えずに設定し、`transaction tree contains a link or special file` で止まることはありません。",
+  "op": "change",
+  "path": "/claims/31/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, gitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; before, a write was refused and had to be retried in the chat whenever a stage began a new folder. The adapter also accepts the request shapes the Copilot desktop app was reported to send (`apply_patch` with the patch as plain text or in `toolArgs`, shell calls named `powershell` or `pwsh`, `grep` with its `paths`), so a stage edited that way can be approved after its confirmed summary instead of staying Running.",
   "old": "Per the CHANGELOG: GitHub Copilot: on Copilot CLI for Windows, each stage's document is now written on the first attempt, because AI-DLC creates the stage and Unit record folders, and the Reverse Engineering handoff and code knowledge base folders, at the moment it hands out the step; before, a write was refused and had to be retried in the chat whenever a stage began a new folder. The adapter also accepts the request shapes the Copilot desktop app was reported to send (`apply_patch` with the patch as plain text or in `toolArgs`, shell calls named `powershell` or `pwsh`, `grep` with its `paths`), so a stage edited that way can be approved after its confirmed summary instead of staying Running.",
   "op": "change",
@@ -211,6 +253,12 @@
   "old": "Per the CHANGELOG: Kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (choose **Trust, continue** when Kiro asks whether you trust the folder), and `kiro-cli --v2` in a project set up with `--harness kiro` (Kiro CLI 2.21.4 or later). Before, a plain `kiro-cli` could open the v2 engine, say `agent \"aidlc\" not found` and run none of AI-DLC's hooks.",
   "op": "change",
   "path": "/claims/33/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: Kiro CLI 2.33.0 以降は、エンジンをコマンドラインまたは利用者自身の Kiro 設定からのみ取得します。Kiro CLI を起動または再起動するために AI-DLC が表示する行とガイドは、エンジンを明示するようになりました。`aidlc config --harness kiro-ide` で設定したプロジェクトでは `kiro-cli --v3`（フォルダーを信頼するか Kiro に尋ねられたら **Trust, continue** を選択）、`--harness kiro` で設定したプロジェクトでは `kiro-cli --v2`（Kiro CLI 2.21.4 以降）です。以前は、単なる `kiro-cli` が v2 エンジンを開き、`agent \"aidlc\" not found` と表示して、AI-DLC のフックを一切実行しないことがありました。",
+  "old": "CHANGELOG の記述: Kiro CLI 2.33.0 以降は、エンジンをコマンドラインまたはあなた自身の Kiro 設定からのみ取得します。Kiro CLI を起動または再起動するために AI-DLC が表示する行とガイドは、エンジンを明示するようになりました。`aidlc config --harness kiro-ide` で設定したプロジェクトでは `kiro-cli --v3`（フォルダーを信頼するか Kiro に尋ねられたら **Trust, continue** を選択）、`--harness kiro` で設定したプロジェクトでは `kiro-cli --v2`（Kiro CLI 2.21.4 以降）です。以前は、単なる `kiro-cli` が v2 エンジンを開き、`agent \"aidlc\" not found` と表示して、AI-DLC のフックを一切実行しないことがありました。",
+  "op": "change",
+  "path": "/claims/33/text/ja"
  },
  {
   "new": "According to the CHANGELOG, in a project set up with `--harness kiro`, a side-by-side build on Kiro CLI no longer asks you to approve each file a worker writes in its Unit's checkout under `.aidlc/worktrees/<unit>/`. On Kiro IDE, an `/aidlc` request in a chat on Kiro's Default agent hears once why Kiro asks you to approve each AI-DLC command and that picking aidlc in the agent menu stops those cards. A Unit's reviewer copy left when you approved without its verdict is deleted when the next chat in that work starts or the next review is asked for. Doctor's ignore-source rows (now `Kiro ignore sources:`) say Kiro CLI v3 is denied too, and that Kiro CLI v3 applies `.kiroignore` with no setting and never `.gitignore`.",
@@ -237,13 +285,19 @@
   "path": "/claims/36/text/en"
  },
  {
+  "new": "CHANGELOG の記述: Windows: ネイティブインストールでは、`aidlc` が引数を入力したとおりに受け取ります。インストールは bin フォルダーに `aidlc.exe` を追加し、PowerShell、CMD、Git Bash は `aidlc.cmd` より先にこれを実行するため、`aidlc use 'R&D'`、`^`、`|`、`>`、`%NAME%` が先に cmd.exe に解釈されることはなくなり、各コマンドの起動もわずかに速くなります（以前のリリースから更新した後は、最初のコマンドがこのファイルを書き込みます）。作業が Code Generation にある間、Git Bash の `cd /c/<project>;` の後の AI-DLC 自身のコマンドは、`Code Generation cannot start: ...` で拒否されず実行され、利用者の言葉を伴う拒否されたステップは、その言葉を次へ引き継ぎます。",
+  "old": "CHANGELOG の記述: Windows: ネイティブインストールでは、`aidlc` が引数を入力したとおりに受け取ります。インストールは bin フォルダーに `aidlc.exe` を追加し、PowerShell、CMD、Git Bash は `aidlc.cmd` より先にこれを実行するため、`aidlc use 'R&D'`、`^`、`|`、`>`、`%NAME%` が先に cmd.exe に解釈されることはなくなり、各コマンドの起動もわずかに速くなります（以前のリリースから更新した後は、最初のコマンドがこのファイルを書き込みます）。作業が Code Generation にある間、Git Bash の `cd /c/<project>;` の後の AI-DLC 自身のコマンドは、`Code Generation cannot start: ...` で拒否されず実行され、あなたの言葉を伴う拒否されたステップは、その言葉を次へ引き継ぎます。",
+  "op": "change",
+  "path": "/claims/36/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, pin accepts a Unit in the state a real clone leaves it in (AI-DLC's own stage diaries and review records, the Plan Approval row, a stage that the Unit's kind owes nothing for or that you approved over an open concern, a record larger than 1 MiB), instead of refusing it for one reason at a time. Publish and land no longer stop on AI-DLC's own section of `.gitignore`, `AGENTS.md` or `opencode.json`; a landing completes on a main that has no Unit Progress table yet or uses the other approval rhythm; and land states why git refused a commit. A commit made after AI-DLC says the Unit is done now goes through, and `/aidlc unit pin <unit>` and the other `unit` commands run instead of being treated as new work. AI-DLC claims a Unit only when you ask for it (`/aidlc --claim <unit>`).",
   "old": "Per the CHANGELOG: Pin accepts a Unit in the state a real clone leaves it in (AI-DLC's own stage diaries and review records, the Plan Approval row, a stage that the Unit's kind owes nothing for or that you approved over an open concern, a record larger than 1 MiB), instead of refusing it for one reason at a time. Publish and land no longer stop on AI-DLC's own section of `.gitignore`, `AGENTS.md` or `opencode.json`; a landing completes on a main that has no Unit Progress table yet or uses the other approval rhythm; and land states why git refused a commit. A commit made after AI-DLC says the Unit is done now goes through, and `/aidlc unit pin <unit>` and the other `unit` commands run instead of being treated as new work. AI-DLC claims a Unit only when you ask for it (`/aidlc --claim <unit>`).",
   "op": "change",
   "path": "/claims/37/text/en"
  },
  {
-  "new": "CHANGELOG の記述: チーム Unit の pin、publish、land の修正: pin は、実際のクローンが保持する状態の Unit（AI-DLC 自身のステージ日誌とレビュー記録、Plan Approval 行、Unit の種類上何も必要としないステージや未解決の懸念を残したまま承認したステージ、1 MiB を超える記録）を、理由を一つずつ挙げて拒否せずに受け入れます。publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分で止まらなくなり、ランディングは Unit Progress 表がまだない main や別の承認リズムの main でも完了し、land は git がコミットを拒否した理由を示します。AI-DLC が Unit の完了を伝えた後のコミットは通り、`/aidlc unit pin <unit>` などの `unit` コマンドは新しい作業として読まれずに実行されます。AI-DLC が Unit を claim するのは、あなたが求めたとき（`/aidlc --claim <unit>`）のみです。",
+  "new": "CHANGELOG の記述: チーム Unit の pin、publish、land の修正: pin は、実際のクローンが保持する状態の Unit（AI-DLC 自身のステージ日誌とレビュー記録、Plan Approval 行、Unit の種類上何も必要としないステージや未解決の懸念を残したまま承認したステージ、1 MiB を超える記録）を、理由を一つずつ挙げて拒否せずに受け入れます。publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分で止まらなくなり、ランディングは Unit Progress 表がまだない main や別の承認リズムの main でも完了し、land は git がコミットを拒否した理由を示します。AI-DLC が Unit の完了を伝えた後のコミットは通り、`/aidlc unit pin <unit>` などの `unit` コマンドは新しい作業として読まれずに実行されます。AI-DLC が Unit を claim するのは、利用者が求めたとき（`/aidlc --claim <unit>`）のみです。",
   "old": "CHANGELOG の記述: チーム Unit の pin、publish、land の修正: pin は、実際のクローンが保持する状態の Unit（AI-DLC 自身のステージ日誌とレビュー記録、Plan Approval 行、Unit の種類上何も必要としないステージや未解決の懸念を残したまま承認したステージ、1 MiB を超える記録）を、理由を 一つずつ挙げて拒否せずに受け入れます。publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分で止まらなくなり、ランディングは Unit Progress 表がまだない main や別の承認リズムの main でも完了し、land は git がコミットを拒否した理由を示します。AI-DLC が Unit の完了を伝えた後のコミットは通り、`/aidlc unit pin <unit>` などの `unit` コマンドは新しい作業として読まれずに実行されます。AI-DLC が Unit を claim するのは、あなたが求めたとき（`/aidlc --claim <unit>`）のみです。",
   "op": "change",
   "path": "/claims/37/text/ja"
@@ -305,10 +359,22 @@
   "path": "/claims/45/text/en"
  },
  {
+  "new": "CHANGELOG の案内: コピーチャネルでは、利用者自身の Bun を 1.4.4 以降へ更新します。",
+  "old": "CHANGELOG の案内: コピーチャネルでは、あなた自身の Bun を 1.4.4 以降へ更新します。",
+  "op": "change",
+  "path": "/claims/49/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, if a confirmed summary needs one more round of questions (after a change you requested, or after a step is reopened following approval), the agent now appends them as additional numbered questions and rewrites the single summary for you to confirm again on the first attempt. It no longer tries formats that AI-DLC rejects.",
   "old": "Per the CHANGELOG: If a confirmed summary needs one more round of questions (after a change you requested, or after a step is reopened following approval), the agent now appends them as additional numbered questions and rewrites the single summary for you to confirm again on the first attempt. It no longer tries formats that AI-DLC rejects.",
   "op": "change",
   "path": "/claims/5/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: 確認済みの要約に追加の質問ラウンドが生じた場合（利用者が依頼した変更の後、または承認後にステップが再オープンされた後）、エージェントはそれらを番号付きの追加質問として加え、一つの要約を書き直して初回から再確認を求めます。AI-DLC が拒否する形式を試すことはなくなります。",
+  "old": "CHANGELOG の記述: 確認済みの要約に追加の質問ラウンドが生じた場合（あなたが依頼した変更の後、または承認後にステップが再オープンされた後）、エージェントはそれらを番号付きの追加質問として加え、一つの要約を書き直して初回から再確認を求めます。AI-DLC が拒否する形式を試すことはなくなります。",
+  "op": "change",
+  "path": "/claims/5/text/ja"
  },
  {
   "new": "According to the CHANGELOG, only these cases are affected by the script-breaking changes: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs system packages for itself; and scripts that run `aidlc config runtime --check` for opencode with an opencode 1 older than 1.18.29.",
@@ -335,7 +401,7 @@
   "path": "/claims/6/text/en"
  },
  {
-  "new": "CHANGELOG の記述: `aidlc engine audit turns` は、あなたの各ターンと送信内容を一覧表示します。内容は、このマシンが一日保持するメッセージ記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンはその旨が表示され、コマンドは何も書き込みません。",
+  "new": "CHANGELOG の記述: `aidlc engine audit turns` は、利用者の各ターンと送信内容を一覧表示します。内容は、このマシンが一日保持するメッセージ記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンはその旨が表示され、コマンドは何も書き込みません。",
   "old": "CHANGELOG の記述: `aidlc engine audit turns` は、あなたの各ターンと送信内容を一覧表示します。内容は、このマシンが 一日保持するメッセージ記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンはその旨が表示され、コマンドは何も書き込みません。",
   "op": "change",
   "path": "/claims/6/text/ja"
@@ -359,10 +425,22 @@
   "path": "/claims/62/text/en"
  },
  {
+  "new": "CHANGELOG の記述: system package のインストール保留は、どのステージでも、すべての Guard Policy で適用されます。利用者が単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールには適用されません。無人実行（`AIDLC_UNATTENDED=1`）でも、承認済みのどの計画にも載っていないインストールには保留が適用されます。",
+  "old": "CHANGELOG の記述: system package のインストール保留は、どのステージでも、すべての Guard Policy で適用されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールには適用されません。無人実行（`AIDLC_UNATTENDED=1`）でも、承認済みのどの計画にも載っていないインストールには保留が適用されます。",
+  "op": "change",
+  "path": "/claims/62/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, known gaps in team Units remain open in this release. Under the end-of-Unit rhythm, a stage your Unit skipped still stops its end-of-Unit approval, which asks for that stage's documents and a review it cannot have. The merge question can say a stage passed review cleanly when you approved it with a finding still open. A change you ask for to an approved stage, in the checkout that claimed the Unit, reopens it but is recorded as a jump command you did not type, without your words.",
   "old": "Per the CHANGELOG: Known gaps in team Units remain open in this release. Under the end-of-Unit rhythm, a stage your Unit skipped still stops its end-of-Unit approval, which asks for that stage's documents and a review it cannot have. The merge question can say a stage passed review cleanly when you approved it with a finding still open. A change you ask for to an approved stage, in the checkout that claimed the Unit, reopens it but is recorded as a jump command you did not type, without your words.",
   "op": "change",
   "path": "/claims/63/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: チーム Unit の既知の不具合は、このリリースでも未解決です。end-of-Unit リズムでは、Unit がスキップしたステージが依然として end-of-Unit の承認を止め、承認はそのステージのドキュメントと存在し得ないレビューを求めます。未解決の指摘を残したまま承認したステージについて、マージ質問が「レビューをクリーンに通過した」と述べることがあります。Unit を claim したチェックアウトで、承認済みステージに対して依頼した変更はステージを再オープンしますが、利用者の言葉なしで、利用者が入力していないジャンプコマンドとして記録されます。",
+  "old": "CHANGELOG の記述: チーム Unit の既知の不具合は、このリリースでも未解決です。end-of-Unit リズムでは、Unit がスキップしたステージが依然として end-of-Unit の承認を止め、承認はそのステージのドキュメントと存在し得ないレビューを求めます。未解決の指摘を残したまま承認したステージについて、マージ質問が「レビューをクリーンに通過した」と述べることがあります。Unit を claim したチェックアウトで、承認済みステージに対して依頼した変更はステージを再オープンしますが、あなたの言葉なしで、あなたが入力していないジャンプコマンドとして記録されます。",
+  "op": "change",
+  "path": "/claims/63/text/ja"
  },
  {
   "new": "According to the CHANGELOG, at a terminal, first-run setup on Linux exFAT and WSL `/mnt/c` still stops at its file-permissions check, as before.",
@@ -375,6 +453,12 @@
   "old": "Per the CHANGELOG: Exposure to the Bun decoder bug depends on conditions. With default settings, AI-DLC hands that decoder nothing but its own release downloads over HTTPS. If your team sends metrics to a plain HTTP collector (`AIDLC_METRICS_ENDPOINT`), anyone on that network path could forge the collector's replies, which reach the decoder. On the copy channel, you update your own Bun to 1.4.4 or newer.",
   "op": "change",
   "path": "/claims/65/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: Bun のデコーダー不具合への露出は条件に依存します。既定の設定では、AI-DLC がそのデコーダーに渡すのは、HTTPS 経由の自身のリリースダウンロードのみです。チームが平文 HTTP のコレクター（`AIDLC_METRICS_ENDPOINT`）へメトリクスを送る場合、そのネットワーク経路上の誰もがコレクターの応答を偽造でき、その応答はデコーダーに届きます。コピーチャネルでは、利用者自身の Bun を 1.4.4 以降へ更新します。",
+  "old": "CHANGELOG の記述: Bun のデコーダー不具合への露出は条件に依存します。既定の設定では、AI-DLC がそのデコーダーに渡すのは、HTTPS 経由の自身のリリースダウンロードのみです。チームが平文 HTTP のコレクター（`AIDLC_METRICS_ENDPOINT`）へメトリクスを送る場合、そのネットワーク経路上の誰もがコレクターの応答を偽造でき、その応答はデコーダーに届きます。コピーチャネルでは、あなた自身の Bun を 1.4.4 以降へ更新します。",
+  "op": "change",
+  "path": "/claims/65/text/ja"
  },
  {
   "new": "According to the CHANGELOG, the Kiro side-by-side approval exemption has exceptions: a worker's `.git`, `.gitignore` and other dot files, your project's dot folders and anything outside the project still ask. On Kiro CLI's v2 engine the checkout's own dot folders go through too. A project whose agent files Kiro upgraded for its 3.0 engine gets this with `aidlc config --harness kiro --force`, which the refresh names.",
@@ -407,7 +491,7 @@
   "path": "/claims/7/text/en"
  },
  {
-  "new": "CHANGELOG の記述: レビュー対象ステージのゲートで Request Changes を選んだ後、エージェントには修正用の正確なレビューリクエストが渡されるため、再レビューが `Cannot start review iteration 2 ... Retry with --iteration 1` で最初に拒否されることはなくなりました。Guard Policy が relaxed または off の場合、Code Generation ゲートで Request Changes を連続して二回選んでも、一回目と同様にあなたの新しい言葉が計画修正のためにエージェントへ渡され、言葉が捨てられて同じ計画が再ビルドされることはありません。その場合、修正後の計画のビルドは、変更のたびにチェックが消去されることなく、自身のチェックを保持します。",
+  "new": "CHANGELOG の記述: レビュー対象ステージのゲートで Request Changes を選んだ後、エージェントには修正用の正確なレビューリクエストが渡されるため、再レビューが `Cannot start review iteration 2 ... Retry with --iteration 1` で最初に拒否されることはなくなりました。Guard Policy が relaxed または off の場合、Code Generation ゲートで Request Changes を連続して二回選んでも、一回目と同様に利用者の新しい言葉が計画修正のためにエージェントへ渡され、言葉が捨てられて同じ計画が再ビルドされることはありません。その場合、修正後の計画のビルドは、変更のたびにチェックが消去されることなく、自身のチェックを保持します。",
   "old": "CHANGELOG の記述: レビュー対象ステージのゲートで Request Changes を選んだ後、エージェントには修正用の正確なレビューリクエストが渡されるため、再レビューが `Cannot start review iteration 2 ... Retry with --iteration 1` で最初に拒否されることはなくなりました。Guard Policy が relaxed または off の場合、Code Generation ゲートで Request Changes を連続して 二回選んでも、一回目と同様にあなたの新しい言葉が計画修正のためにエージェントへ渡され、言葉が捨てられて同じ計画が再ビルドされることはありません。その場合、修正後の計画のビルドは、変更のたびにチェックが消去されることなく、自身のチェックを保持します。",
   "op": "change",
   "path": "/claims/7/text/ja"
@@ -461,10 +545,22 @@
   "path": "/claims/76/text/en"
  },
  {
+  "new": "CHANGELOG の記述: 誰も求めていない system package をエージェントがインストールしようとするとき、エージェントはコマンドとその目的を伝えて了承を待ち、了承があれば一度だけ実行します。これはどのステージでも、すべての Guard Policy で同じです。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。利用者が単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
+  "old": "CHANGELOG の記述: 誰も求めていない system package をエージェントがインストールしようとするとき、エージェントはコマンドとその目的を伝えて了承を待ち、了承があれば一度だけ実行します。これはどのステージでも、すべての Guard Policy で同じです。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。あなたが単独のメッセージで求めたインストール、または承認済みの計画が名指しするインストールは、従来どおり実行されます。",
+  "op": "change",
+  "path": "/claims/76/text/ja"
+ },
+ {
   "new": "According to the CHANGELOG, on Claude Code in the Claude desktop app, a message from another Claude session is not treated as your reply, so it cannot answer your gate; a message you type yourself still counts.",
   "old": "Per the CHANGELOG: On Claude Code in the Claude desktop app, a message from another Claude session is not treated as your reply, so it cannot answer your gate; a message you type yourself still counts.",
   "op": "change",
   "path": "/claims/77/text/en"
+ },
+ {
+  "new": "CHANGELOG の記述: Claude desktop アプリ上の Claude Code では、別の Claude セッションからのメッセージは利用者の返信として扱われないため、利用者のゲートに答えられません。利用者自身が入力したメッセージは引き続き有効です。",
+  "old": "CHANGELOG の記述: Claude desktop アプリ上の Claude Code では、別の Claude セッションからのメッセージはあなたの返信として扱われないため、あなたのゲートに答えられません。あなた自身が入力したメッセージは引き続き有効です。",
+  "op": "change",
+  "path": "/claims/77/text/ja"
  },
  {
   "new": "According to the CHANGELOG, a `$` or a backtick in a reason, a pick or a request is recorded as written instead of being changed by the shell.",
@@ -503,7 +599,7 @@
   "path": "/source_metadata/analysis/quick_summary/0/text/en"
  },
  {
-  "new": "ネイティブ `aidlc` は CVE-2026-111497 に対応するため Bun 1.4.4 で再ビルドされました。ネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーがあるため、`aidlc update` を実行し、pin 済みプロジェクトは `aidlc config --pin 2.11.3` で移行します。チームが平文 HTTP のコレクター(`AIDLC_METRICS_ENDPOINT`)へメトリクスを送っている場合は、HTTPS へ移します。既定では、AI-DLC が影響を受けるデコーダーに渡すのは、HTTPS 経由の自身のリリースダウンロードだけです。CISA はこの不具合が悪用されていると挙げています。コピーチャネルでは、あなた自身の Bun を 1.4.4 以降へ更新します。",
+  "new": "ネイティブ `aidlc` は CVE-2026-111497 に対応するため Bun 1.4.4 で再ビルドされました。ネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーがあるため、`aidlc update` を実行し、pin 済みプロジェクトは `aidlc config --pin 2.11.3` で移行します。チームが平文 HTTP のコレクター(`AIDLC_METRICS_ENDPOINT`)へメトリクスを送っている場合は、HTTPS へ移します。既定では、AI-DLC が影響を受けるデコーダーに渡すのは、HTTPS 経由の自身のリリースダウンロードだけです。CISA はこの不具合が悪用されていると挙げています。コピーチャネルでは、利用者自身の Bun を 1.4.4 以降へ更新します。",
   "old": "ネイティブ `aidlc` は CVE-2026-111497 に対応するため Bun 1.4.4 で再ビルドされました。ネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーがあるため、`aidlc update` を実行し、pin 済みプロジェクトは `aidlc config --pin 2.11.3` で移行し、平文 HTTP のメトリクスコレクターは HTTPS へ移します。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/0/text/ja"
@@ -519,6 +615,18 @@
   "old": "スクリプトに対して破壊的なのは次の 3 つの場合のみです。Windows で `aidlc.exe` が存在する状態では、以前のリリースの `install.ps1` が終了コード 4 で止まり、その `aidlc uninstall` は `aidlc.exe` を残します。エージェントが system package をインストールする無人実行。1.18.29 より古い opencode 1 での opencode 用 `aidlc config runtime --check`。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/1/text/ja"
+ },
+ {
+  "new": "誰も求めていない system package のインストールは、どのステージでもすべての Guard Policy で、利用者の了承を待ちます。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。",
+  "old": "誰も求めていない system package のインストールは、どのステージでもすべての Guard Policy で、あなたの了承を待ちます。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みの計画が挙げていないインストールは実行されず、代わりにコマンドが示されます。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/2/text/ja"
+ },
+ {
+  "new": "利用者の言葉（引用符、`$`、バッククォート、アポストロフィ）は入力どおりに記録されます。exFAT ドライブ、Windows の引数渡し、モデルの現状維持も、動作するようになったか追加されました。",
+  "old": "あなたの言葉（引用符、`$`、バッククォート、アポストロフィ）は入力どおりに記録されます。exFAT ドライブ、Windows の引数渡し、モデルの現状維持も、動作するようになったか追加されました。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/6/text/ja"
  },
  {
   "new": "af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2",
@@ -571,7 +679,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-3",
+  "new": "independent-review-round-4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -616,7 +724,17 @@
   "path": "/source_metadata/phase1_1_revision/round3_fixes/2"
  },
  {
-  "new": "AI-DLC 2.11.3 は CVE-2026-111497 に対応するため Bun 1.4.4 でネイティブ `aidlc` をビルドし、ゲート、計画承認、並列ビルド、チーム Unit、exFAT と Windows の対応、複数のハーネスの修正をまとめて含みます。スクリプトに対して三つの場合（`aidlc.exe` がある Windows での以前のリリースのインストーラー、無人実行での system package のインストール、1.18.29 より古い opencode 1 での `aidlc config runtime --check`）で破壊的です。`aidlc` と pin 済みプロジェクトを更新してください。これは CHANGELOG の本文のみに基づいており、何も実行していません。",
+  "new": "R4 EN S-11",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/0"
+ },
+ {
+  "new": "R4 JA C7",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/1"
+ },
+ {
+  "new": "AI-DLC 2.11.3 は CVE-2026-111497 に対応するため Bun 1.4.4 でネイティブ `aidlc` をビルドし、ゲート、計画承認、並列ビルド、チーム Unit、exFAT と Windows の対応、複数のハーネスの修正をまとめて含みます。スクリプトに対して3つの場合（`aidlc.exe` がある Windows での以前のリリースのインストーラー、無人実行での system package のインストール、1.18.29 より古い opencode 1 での `aidlc config runtime --check`）で破壊的です。`aidlc` と pin 済みプロジェクトを更新してください。これは CHANGELOG の本文のみに基づいており、何も実行していません。",
   "old": "AI-DLC 2.11.3 は CVE-2026-111497 に対応するため Bun 1.4.4 でネイティブ `aidlc` をビルドし、ゲート、計画承認、並列ビルド、チーム Unit、exFAT と Windows の対応、複数のハーネスの修正をまとめて含みます。スクリプトに対して 三つの場合（`aidlc.exe` がある Windows での以前のリリースのインストーラー、無人実行での system package のインストール、1.18.29 より古い opencode 1 での `aidlc config runtime --check`）で破壊的です。`aidlc` と pin 済みプロジェクトを更新してください。これは CHANGELOG の本文のみに基づいており、何も実行していません。",
   "op": "change",
   "path": "/summary/ja"

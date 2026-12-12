@@ -12,7 +12,7 @@ import { loadRegistry, packageName, packageStatus } from "../lib/packages";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
-import { keyPoints, leadSentences } from "../lib/extract";
+import { keyPoints, leadSentences, withoutRepeats } from "../lib/extract";
 import { countsFor, dateLabel, displayTitle, discussionsUrl, fmt, isTagOnly, lastChecked } from "../lib/view";
 import type { Lang } from "../lib/types";
 
@@ -28,8 +28,8 @@ const checked = lastChecked(items);
 const analyzed = items.filter((i) => i.state === "ANALYZED").length;
 const featured = pickFeatured(items);
 const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
-const bullets = featuredDetail ? keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130) : [];
 const lead = featured ? leadSentences(featured.summary[lang], { maxSentences: 2, maxChars: lang === "ja" ? 120 : 220 }) : null;
+const bullets = featuredDetail ? withoutRepeats(lead, keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130)) : [];
 const counts = countsFor(items, data.details);
 const latest = items.slice(0, 5);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
@@ -53,7 +53,7 @@ const stats: { key: string; icon: "updates" | "packages" | "sparkle" | "clock"; 
 ];
 const pkgNote = (id: string) => {
   const n = items.filter((i) => i.package === id).length;
-  return n === 0 ? d.pkgStatus.none : fmt(n === 1 ? o.pkgUpdatesOne : o.pkgUpdates, { n });
+  return n === 0 ? o.pkgNoUpdates : fmt(n === 1 ? o.pkgUpdatesOne : o.pkgUpdates, { n });
 };
 const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
   c ? `${d.ui.article.analysis} \u2022 ${fmt(o.changesMeta, { n: c.direct + c.contextual + c.unknown, direct: c.direct, contextual: c.contextual, unknown: c.unknown })}` : `${d.ui.article.analysis} \u2022 ${d.agentic.state[state as keyof typeof d.agentic.state]}`;

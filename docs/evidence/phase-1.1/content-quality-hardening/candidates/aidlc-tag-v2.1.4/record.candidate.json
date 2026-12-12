@@ -122,7 +122,7 @@
    ],
    "text": {
     "en": "If AI-DLC runs unattended from a CI pipeline, including one used for AWS development, a pipeline that relied on `--test-run` to auto-approve gates must now drive the gates normally; the CHANGELOG names the SDK driver and the TUI driver for this. `AIDLC_SKIP_ARTIFACT_GUARD=1` is not a substitute for approval: it is the sole remaining bypass of the artifact guard, and the CHANGELOG names it only for synthetic CI runs that drive transitions against bare fixtures. It does not approve gates. The CHANGELOG names no AWS service.",
-    "ja": "AWS 上の開発を含め、AI-DLC を CI パイプラインから非対話で実行している場合、ゲートの自動承認を `--test-run` に頼っていたパイプラインは、これからゲートを通常どおり駆動する必要があります。変更記録はそのために SDK ドライバーと TUI ドライバーを挙げています。`AIDLC_SKIP_ARTIFACT_GUARD=1` は承認の代わりにはなりません。これは成果物ガードの唯一残る回避手段で、変更記録は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げています。ゲートを承認するものではありません。変更記録は AWS のサービスに言及していません。"
+    "ja": "AWS 上の開発を含め、AI-DLC を CI パイプラインから非対話で実行している場合、ゲートの自動承認を `--test-run` に頼っていたパイプラインは、これからゲートを通常どおり駆動する必要があります。変更記録はそのために SDK ドライバーと TUI ドライバーを挙げています。`AIDLC_SKIP_ARTIFACT_GUARD=1` は承認の代わりにはなりません。これは成果物ガードの唯一残る回避手段で、変更記録は、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げています。ゲートを承認するものではありません。変更記録は AWS のサービスに言及していません。"
    }
   },
   {
@@ -199,7 +199,7 @@
    "scope": "CHANGED_IN_VERSION",
    "text": {
     "en": "Step 4: use `AIDLC_SKIP_ARTIFACT_GUARD=1` only for synthetic CI runs that drive transitions against bare fixtures. It skips the artifact guard; it does not approve gates.",
-    "ja": "手順 4: `AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行にだけ使います。成果物ガードを省略するもので、ゲートは承認しません。"
+    "ja": "手順 4: `AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行にだけ使います。成果物ガードを省略するもので、ゲートは承認しません。"
    }
   },
   {
@@ -240,7 +240,7 @@
    "scope": "EXISTING_CONTEXT",
    "text": {
     "en": "The artifact guard is existing behavior (since 2.1.3) and remains enforced in this version. Only `AIDLC_SKIP_ARTIFACT_GUARD=1` can bypass it, and the CHANGELOG names it for synthetic CI runs that drive transitions against bare fixtures.",
-    "ja": "成果物ガードは 2.1.3 で導入された既存の仕組み(2.1.3 以降)で、このバージョンでも有効です。回避に使えるのは `AIDLC_SKIP_ARTIFACT_GUARD=1` だけで、変更記録はこれを、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとして挙げています。"
+    "ja": "成果物ガードは 2.1.3 で導入された既存の仕組み(2.1.3 以降)で、このバージョンでも有効です。回避に使えるのは `AIDLC_SKIP_ARTIFACT_GUARD=1` だけで、変更記録はこれを、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行向けとして挙げています。"
    }
   },
   {
@@ -675,7 +675,7 @@
      "kind": "FACT",
      "text": {
       "en": "Upgrade steps: re-copy `dist/<harness>/`, remove the flags from automation, drive gates normally, and use `AIDLC_SKIP_ARTIFACT_GUARD=1` only for synthetic CI runs that drive transitions against bare fixtures (it skips the artifact guard and does not approve gates).",
-      "ja": "更新手順は、`dist/<harness>/` の再コピー、自動化からのフラグ削除、ゲートの通常駆動です。`AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のフィクスチャに対して遷移を駆動する模擬 CI 実行にだけ使います(成果物ガードを省略するもので、ゲートは承認しません)。"
+      "ja": "更新手順は、`dist/<harness>/` の再コピー、自動化からのフラグ削除、ゲートの通常駆動です。`AIDLC_SKIP_ARTIFACT_GUARD=1` は、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行にだけ使います(成果物ガードを省略するもので、ゲートは承認しません)。"
      }
     },
     {
@@ -1162,7 +1162,7 @@
     "claims[].text"
    ],
    "reanalysis_run": false,
-   "review_round": "independent-review-round-3",
+   "review_round": "independent-review-round-4",
    "review_status": "REVIEW_REQUIRED",
    "revision": "phase-1.1/WP9",
    "round1_fixes": [
@@ -1171,6 +1171,9 @@
    "round2_fixes": [],
    "round3_fixes": [
     "R3 JA S-M1"
+   ],
+   "round4_fixes": [
+    "R4 JA C7"
    ]
   },
   "provenance": {
@@ -1276,7 +1279,7 @@
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.4",
  "summary": {
   "en": "v2.1.4 (tag only) removes the `--test-run` flag and Test Run Mode entirely, as a breaking change. Gates, structured questions and the learnings ritual now always run. CI or scripts that use `--test-run` or `enable-test-run` must drop them and drive gates normally. The only remaining way around the artifact guard is `AIDLC_SKIP_ARTIFACT_GUARD=1`, which the CHANGELOG names only for synthetic CI runs that drive transitions against bare fixtures; it does not approve gates and is not for normal CI runs.",
-  "ja": "v2.1.4(タグのみ)は破壊的変更として `--test-run` フラグとテスト実行モードを完全に削除します。ゲート、構造化質問、学習の手順は常に実行されます。CI やスクリプトで `--test-run` や `enable-test-run` を使っている場合は、それらを取り除き、ゲートを通常どおり駆動する必要があります。成果物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになります。変更記録はこれを、空のフィクスチャに対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げており、ゲートを承認するものではなく、通常の CI 実行で使うものでもありません。"
+  "ja": "v2.1.4(タグのみ)は破壊的変更として `--test-run` フラグとテスト実行モードを完全に削除します。ゲート、構造化質問、学習の手順は常に実行されます。CI やスクリプトで `--test-run` や `enable-test-run` を使っている場合は、それらを取り除き、ゲートを通常どおり駆動する必要があります。成果物ガードの回避手段は `AIDLC_SKIP_ARTIFACT_GUARD=1` のみになります。変更記録はこれを、空のテスト用データ(fixture)に対して遷移を駆動する模擬 CI 実行向けとしてだけ挙げており、ゲートを承認するものではなく、通常の CI 実行で使うものでもありません。"
  },
  "synthetic": false,
  "title": {

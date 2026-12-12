@@ -1,9 +1,9 @@
 # aidlc-release-v2.10.0 (REVIEW_REQUIRED)
 
 Old record hash: `fa32982bb28ab01654882eb99be130e089e13e41613b962924774f02d7d2e4d0`
-New record hash: `e77e4e03848e2e14e3b936ae4a5c23730f30d199398937583eb627b663b62399`
+New record hash: `800a4bc1e70f45302788b3c53c32970f635563e7c3bc831bf3abc64078142fcd`
 Old approved review digest: `20bc38403f6f3ec1aacddfad11095f8d0dcfcad0589bb1ecb5588d9a741973f5`
-New review digest: `e77e4e03848e2e14e3b936ae4a5c23730f30d199398937583eb627b663b62399`
+New review digest: `800a4bc1e70f45302788b3c53c32970f635563e7c3bc831bf3abc64078142fcd`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,19 +15,20 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 23): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 EN S-14, R4 EN S-4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C19, R3 EN C6, R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3-EN-C19, R3-EN-C6, R3-EN-C8
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3-EN-C19, R3-EN-C6, R3-EN-C8, R4-EN-S-14, R4-EN-S-4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 6 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (51 field changes; full list in candidates/aidlc-release-v2.10.0/diff.json)
+## Diff (57 field changes; full list in candidates/aidlc-release-v2.10.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -77,6 +78,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
   - new: "The CHANGELOG states the version output. Using it as an upgrade check is a suggestion, not a documented step."
 - `/claims/18/basis_i18n/ja`: add
   - new: "CHANGELOG はバージョン出力を述べている。これをアップグレード確認に使うことは提案であり、文書化された手順ではない。"
+- `/claims/23/text/en`: change
+  - old: "Intent creation now consumes the retired `--init` and `--force` flags instead of adding them to the intent text, and rejects unknown positional arguments; scripts that pass unknown positional arguments to intent creation must be updated."
+  - new: "Intent creation now consumes the retired `--init` and `--force` flags instead of adding them to the intent text, and rejects unknown positional arguments."
+- `/claims/23/text/ja`: change
+  - old: "intent の作成は、廃止された `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。intent 作成に未知の位置引数を渡すスクリプトは更新が必要である。"
+  - new: "intent の作成は、廃止された `--init` と `--force` を intent テキストに入れず消費するようになり、未知の位置引数を拒否する。"
 - `/claims/28/text/en`: change
   - old: "The changelog does not say what makes a checkpoint verified or which operations are enforced differently."
   - new: "The CHANGELOG does not say what makes a checkpoint verified or which operations are enforced differently."
@@ -85,6 +92,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
   - new: "The CHANGELOG does not say which changes `aidlc config --yes` makes to an existing configuration."
 - `/claims/9/aws_impact_class`: add
   - new: "PRODUCT_AWS_DEPENDENCY"
+- `/claims/9/text/en`: change
+  - old: "Configuration keeps the current provider and switches to Amazon Bedrock only when it is explicitly selected, so updating alone does not move a project to Bedrock."
+  - new: "Configuration keeps the current provider and switches to Amazon Bedrock only when it is explicitly selected."
+- `/claims/9/text/ja`: change
+  - old: "設定は現在のプロバイダーを維持し、Amazon Bedrock が明示的に選ばれた場合に限って切り替えます。そのため、更新しただけでプロジェクトが Bedrock に移ることはありません。"
+  - new: "設定は現在のプロバイダーを維持し、Amazon Bedrock が明示的に選ばれた場合に限って切り替えます。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -117,7 +130,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -132,6 +145,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-23, R3
   - new: "R3 EN C6"
 - `/source_metadata/phase1_1_revision/round3_fixes/2`: add
   - new: "R3 EN C8"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 EN S-14"
+- `/source_metadata/phase1_1_revision/round4_fixes/1`: add
+  - new: "R4 EN S-4"
 - `/summary/en`: change
   - old: "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, extended AIDA review, stronger human gates and recovery in Construction, and i
   - new: "AI-DLC 2.10.0 rolls up the changes since 2.9.0. Updating needs `aidlc update` and `aidlc config --yes` in each project, and manual-copy users replace the whole runtime tree. The main changes are coexistence of harnesses, an extended AIDA review (the CHANGELOG does not say what AIDA stands for), str

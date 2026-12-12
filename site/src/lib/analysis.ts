@@ -1,4 +1,4 @@
-import type { AnalysisState, Claim, QuickSummaryItem, ContextualImpact, Detail, Lang, Localized, ViewItem } from "./types";
+import type { AnalysisState, Claim, QuickSummaryItem, ContextualImpact, Detail, Lang, Localized, SourceMetadataLike, ViewItem } from "./types";
 import { SECTION_FIELDS } from "./validate";
 
 const STATES: AnalysisState[] = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
@@ -109,27 +109,28 @@ export function awsImpactKey(state: string, counts: { direct: number; contextual
 /**
  * Reader text of a metadata-only record, chosen by the recorded reason code. The stored summary is generic ("limited to its release metadata").
  * Each code is phrased as recorded: NO_CHANGELOG_SECTION (the CHANGELOG at the tag has no section for the version) and NO_CHANGELOG_FILE (no CHANGELOG file at the tag).
- * The recorded reason for both says a later CHANGELOG has a section, which is not analyzed (one commit per version). Other reason codes keep the stored text (undefined here).
+ * The recorded reason for both says a CHANGELOG at a later commit has a section. The page attributes that to the pipeline's record and does not assert it itself
+ * (round 4: for v0.1.5 no CHANGELOG pinned at v0.1.7 or later has the section; the one at the v0.1.6 tag commit does). Other reason codes keep the stored text (undefined here).
  */
 const METADATA_ONLY: Record<string, Record<Lang, { summary: string; detail: string }>> = {
   NO_CHANGELOG_SECTION: {
     en: {
-      summary: "No analysis. The CHANGELOG pinned at this version's tag has no section for this version. The recorded reason says a later CHANGELOG has a section for it, but the analysis uses one commit per version and later CHANGELOGs were not analyzed. This page shows only the release metadata (version, date, link).",
-      detail: "No analysis is recorded for this update. The analysis reads the official CHANGELOG pinned at the version's tag. That CHANGELOG has no section for this version, so there was no change description to analyze. The recorded reason says a later CHANGELOG has a section for this version, but the analysis uses one commit per version, so it was not analyzed, and analyzing from a later commit needs a human policy decision. This page does not say the version has no changes.",
+      summary: "No analysis. The CHANGELOG at this version's tag has no section for this version. The analysis reads only the CHANGELOG at the commit the tag points to (one commit per version). The analysis pipeline recorded a reason for this update: a CHANGELOG at a later commit has a section for this version. That later CHANGELOG was not analyzed. This page shows only the release metadata (version, date, link).",
+      detail: "No analysis is recorded for this update. The analysis reads only the official CHANGELOG at the commit the version's tag points to (one commit per version). That CHANGELOG has no section for this version, so there was no change description to analyze. The analysis pipeline recorded a reason for this update: a CHANGELOG at a later commit has a section for this version. That later CHANGELOG was not analyzed, and analyzing it would need a human policy decision. This page does not say the version has no changes.",
     },
     ja: {
-      summary: "分析なし。このバージョンのタグに固定した CHANGELOG には、このバージョンの節がありません。記録された理由によれば、後の CHANGELOG にはこのバージョンの節がありますが、分析は 1 バージョンにつき 1 コミットで行うため、後の CHANGELOG は分析していません。このページが示すのは、リリースのメタデータ(バージョン、日付、リンク)だけです。",
-      detail: "この更新の分析は記録されていません。分析の対象は、そのバージョンのタグに固定した公式 CHANGELOG です。その CHANGELOG にはこのバージョンの節がなく、分析できる変更の説明がありませんでした。記録された理由によれば、後の CHANGELOG にはこのバージョンの節がありますが、分析は 1 バージョンにつき 1 コミットで行うため分析しておらず、後のコミットから分析するかどうかは人間による方針判断が必要です。このページは、このバージョンに変更がないと言っているわけではありません。",
+      summary: "分析なし。このバージョンのタグ時点の CHANGELOG には、このバージョンの節がありません。分析が読むのは、タグが指すコミットの CHANGELOG だけです(1 バージョンにつき 1 コミット)。分析パイプラインがこの更新に記録した理由は、後のコミットの CHANGELOG にこのバージョンの節がある、というものです。その後の CHANGELOG は分析していません。このページが示すのは、リリースのメタデータ(バージョン、日付、リンク)だけです。",
+      detail: "この更新の分析は記録されていません。分析が読むのは、そのバージョンのタグが指すコミットの公式 CHANGELOG だけです(1 バージョンにつき 1 コミット)。その CHANGELOG にはこのバージョンの節がなく、分析できる変更の説明がありませんでした。分析パイプラインがこの更新に記録した理由は、後のコミットの CHANGELOG にこのバージョンの節がある、というものです。その後の CHANGELOG は分析しておらず、分析するには人間による方針判断が必要です。このページは、このバージョンに変更がないと言っているわけではありません。",
     },
   },
   NO_CHANGELOG_FILE: {
     en: {
-      summary: "No analysis. There is no CHANGELOG file at this version's tag. The recorded reason says a later CHANGELOG has a section for this version, but the analysis uses one commit per version and later CHANGELOGs were not analyzed. This page shows only the release metadata (version, date, link).",
-      detail: "No analysis is recorded for this update. The analysis reads the official CHANGELOG pinned at the version's tag. The repository has no CHANGELOG file at this tag, so there was no change description to analyze. The recorded reason says a later CHANGELOG has a section for this version, but the analysis uses one commit per version, so it was not analyzed, and analyzing from a later commit needs a human policy decision. This page does not say the version has no changes.",
+      summary: "No analysis. There is no CHANGELOG file at this version's tag. The analysis reads only the CHANGELOG at the commit the tag points to (one commit per version). The analysis pipeline recorded a reason for this update: a CHANGELOG at a later commit has a section for this version. That later CHANGELOG was not analyzed. This page shows only the release metadata (version, date, link).",
+      detail: "No analysis is recorded for this update. The analysis reads only the official CHANGELOG at the commit the version's tag points to (one commit per version). The repository has no CHANGELOG file at this tag, so there was no change description to analyze. The analysis pipeline recorded a reason for this update: a CHANGELOG at a later commit has a section for this version. That later CHANGELOG was not analyzed, and analyzing it would need a human policy decision. This page does not say the version has no changes.",
     },
     ja: {
-      summary: "分析なし。このバージョンのタグ時点には CHANGELOG のファイルがありません。記録された理由によれば、後の CHANGELOG にはこのバージョンの節がありますが、分析は 1 バージョンにつき 1 コミットで行うため、後の CHANGELOG は分析していません。このページが示すのは、リリースのメタデータ(バージョン、日付、リンク)だけです。",
-      detail: "この更新の分析は記録されていません。分析の対象は、そのバージョンのタグに固定した公式 CHANGELOG です。このタグ時点のリポジトリには CHANGELOG のファイルがなく、分析できる変更の説明がありませんでした。記録された理由によれば、後の CHANGELOG にはこのバージョンの節がありますが、分析は 1 バージョンにつき 1 コミットで行うため分析しておらず、後のコミットから分析するかどうかは人間による方針判断が必要です。このページは、このバージョンに変更がないと言っているわけではありません。",
+      summary: "分析なし。このバージョンのタグ時点には CHANGELOG のファイルがありません。分析が読むのは、タグが指すコミットの CHANGELOG だけです(1 バージョンにつき 1 コミット)。分析パイプラインがこの更新に記録した理由は、後のコミットの CHANGELOG にこのバージョンの節がある、というものです。その後の CHANGELOG は分析していません。このページが示すのは、リリースのメタデータ(バージョン、日付、リンク)だけです。",
+      detail: "この更新の分析は記録されていません。分析が読むのは、そのバージョンのタグが指すコミットの公式 CHANGELOG だけです(1 バージョンにつき 1 コミット)。このタグ時点のリポジトリには CHANGELOG のファイルがなく、分析できる変更の説明がありませんでした。分析パイプラインがこの更新に記録した理由は、後のコミットの CHANGELOG にこのバージョンの節がある、というものです。その後の CHANGELOG は分析しておらず、分析するには人間による方針判断が必要です。このページは、このバージョンに変更がないと言っているわけではありません。",
     },
   },
 };
@@ -141,4 +142,37 @@ export function metadataOnlyReason(detail: Pick<Detail, "metadata_only_record">)
 export function metadataOnlyTexts(detail: Pick<Detail, "metadata_only_record">, lang: Lang): { summary: string; detail: string } | undefined {
   const code = metadataOnlyReason(detail);
   return code ? METADATA_ONLY[code]?.[lang] : undefined;
+}
+
+/** The CHANGELOG range an analysis read, from the record's own source metadata. Null for records without it (metadata-only, template). */
+export interface ChangelogCoverage { first: number; last: number; sFirst: number; sLast: number; commit: string; gap: boolean }
+
+export function changelogCoverage(rec: { source_metadata?: SourceMetadataLike }): ChangelogCoverage | null {
+  const m = rec.source_metadata;
+  const cc = m?.changelog_coverage;
+  const ar = cc?.analyzed_range;
+  const sr = cc?.section_range;
+  const commit = m?.provenance?.tag_commit_sha;
+  const num = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
+  if (!ar || !sr || typeof commit !== "string" || !/^[0-9a-f]{7,40}$/.test(commit)) return null;
+  if (!num(ar.first_line) || !num(ar.last_line) || !num(sr.first_line) || !num(sr.last_line)) return null;
+  const gap = Array.isArray(cc?.unanalyzed_ranges) && cc!.unanalyzed_ranges!.length > 0;
+  return { first: ar.first_line, last: ar.last_line, sFirst: sr.first_line, sLast: sr.last_line, commit: commit.slice(0, 7), gap };
+}
+
+/** Terms that the articles use and the AI-DLC glossary does not define. Matched in the article text; shown with a note, never with an invented definition. */
+const UNDEFINED_TERMS: [string, RegExp][] = [
+  ["pin", /\bpin(?:s|ned|ning)?\b/i], ["park", /\bpark(?:s|ed|ing)?\b/i], ["land", /\bland(?:s|ed|ing)?\b/i], ["publish", /\bpublish(?:es|ed|ing)?\b/i],
+  ["wave", /\bwaves?\b|ウェーブ/i], ["swarm", /\bswarm\b/i], ["ledger", /\bledger\b|台帳/i], ["shard", /\bshards?\b|シャード/i],
+  ["Stop hook", /\bStop hook\b|Stop フック/i], ["preToolUse", /\bpreToolUse\b/], ["unit-major", /\bunit-major\b/],
+];
+
+const COMMON_WORDS = new Set(["Unit", "Scope", "Gate", "Claim", "Space", "Board", "Intent", "Fence", "Construction"]);
+
+export function articleTerms(text: string, glossaryTerms: string[]): { defined: string[]; undefinedTerms: string[] } {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Names (Harness, Bolt, Conductor, Guard Policy ...) match in any case with an optional plural s. Common words (Unit, Scope, Gate ...) only as written.
+  const defined = glossaryTerms.filter((t) => t !== "AI-DLC" && new RegExp(`(?<![A-Za-z0-9-])${esc(t)}${COMMON_WORDS.has(t) ? "" : "s?"}(?![A-Za-z0-9-])`, COMMON_WORDS.has(t) ? "" : "i").test(text));
+  const undefinedTerms = UNDEFINED_TERMS.filter(([, rx]) => rx.test(text)).map(([t]) => t);
+  return { defined, undefinedTerms };
 }

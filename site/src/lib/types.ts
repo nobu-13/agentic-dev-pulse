@@ -145,6 +145,17 @@ export interface DetailRecord {
   /** Sources the record was built from (analyzed records). Metadata-only records carry none. */
   source_references?: { source_id?: string }[];
   discussion: { key: string; discussion_id: string | null; url?: string | null };
+  /** Pipeline metadata of analyzed records (CHANGELOG range that was read, pinned commit). Absent for metadata-only records. */
+  source_metadata?: SourceMetadataLike;
+}
+
+export interface SourceMetadataLike {
+  changelog_coverage?: {
+    analyzed_range?: { first_line?: number; last_line?: number };
+    section_range?: { first_line?: number; last_line?: number };
+    unanalyzed_ranges?: unknown[];
+  };
+  provenance?: { tag_commit_sha?: string };
 }
 
 export interface AnalysisLabel {

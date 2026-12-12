@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.3 (REVIEW_REQUIRED)
 
 Old record hash: `7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce`
-New record hash: `50f43aaffbf2cabb63f51ad1adf447b1a85307cc988621eea40f9669b717bde3`
+New record hash: `cb99151248759cfa40b10ab94976a57c800c5caa1fdff46dcd2b4abc877596c1`
 Old approved review digest: `ad93cf183d7a1f925d764faffe901e98bcf4550832321e0c9ca6aff2e5b3e76c`
-New review digest: `50f43aaffbf2cabb63f51ad1adf447b1a85307cc988621eea40f9669b717bde3`
+New review digest: `cb99151248759cfa40b10ab94976a57c800c5caa1fdff46dcd2b4abc877596c1`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,18 +15,19 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C3): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C10, R3 EN C8, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3-EN-C10, R3-EN-C8, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3-EN-C10, R3-EN-C8, R3-JA-S-M1, R4-JA-C3
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 5 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (56 field changes; full list in candidates/aidlc-tag-v2.1.3/diff.json)
+## Diff (57 field changes; full list in candidates/aidlc-tag-v2.1.3/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -107,10 +108,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3
   - new: "CI・スクリプトへの破壊的変更: CHANGELOGによると、ステージ完了系サブコマンドは宣言済み `produces[]` 成果物が無いとステージを完了させない。アップグレード時は `dist/<harness>/` を再コピーする。CHANGELOG は、自動ドライランで成果物ガードを省略する手段として `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。"
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "In interactive runs the Stop hook cap drops from 8 to 2, and with a transcript a chat turn ends with zero nudges. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there."
-  - new: "In interactive runs the Stop hook (which nudges the agent to keep working) now allows at most 2 nudges when no progress is made, down from 8, and when the harness delivers a transcript a chat turn ends with no nudge. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there."
+  - new: "In interactive runs the Stop hook (which nudges the agent to keep working) now allows at most 2 nudges when no progress is made, down from 8, and when the harness delivers a transcript and the most recent human prompt was answered without calling the workflow engine (`aidlc-orchestrate` or `aidlc-s
 - `/source_metadata/analysis/quick_summary/2/text/ja`: change
   - old: "対話実行では Stop フックの上限が 8 から 2 に下がり、トランスクリプトがある場合は会話ターンが促しゼロで終わる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。"
-  - new: "対話実行では、Stop フック(エージェントに作業の継続を促すフック)が進捗のないときに促せる回数の上限が 8 から 2 に下がり、トランスクリプトがある場合は会話のターンが一度も促されずに終わる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。"
+  - new: "対話実行では、Stop フック(エージェントに作業の継続を促すフック)が進捗のないときに促せる回数の上限が 8 から 2 に下がり、トランスクリプトがあり、直近の人間のプロンプトがワークフローエンジン(`aidlc-orchestrate` / `aidlc-state`)を呼ばずに応答された場合は、そのターンは一度も促されずに終われる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce"
 - `/source_metadata/phase1_1_revision/human_approved`: add
@@ -132,7 +133,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -149,6 +150,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R2-JA-F-M5, R3
   - new: "R3 EN C8"
 - `/source_metadata/phase1_1_revision/round3_fixes/2`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 JA C3"
 - `/summary/en`: change
   - old: "Per the CHANGELOG, v2.1.3 (a tag with no GitHub Release) closes the trap where an agent marks stages complete with no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that
   - new: "According to the CHANGELOG, v2.1.3 (a tag with no GitHub Release) stops an agent from marking a stage complete when it produced no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command,

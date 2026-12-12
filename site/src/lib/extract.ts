@@ -78,6 +78,55 @@ export function keyPoints(items: PointLike[], lang: "en" | "ja", limit = 3, maxC
   return out;
 }
 
+/**
+ * Splits a long text at its semicolons, for display as a list. Semicolons inside `code` spans, parentheses or quotes do not split.
+ * Returns the whole text as one part unless the text is long (minChars) and has at least two splits, so ordinary sentences stay as they are.
+ * Wording is unchanged: the parts joined with a semicolon and a space are the original text.
+ */
+export function splitClauses(text: string, minChars = 300): string[] {
+  const parts: string[] = [];
+  let buf = "";
+  let tick = false;
+  let depth = 0;
+  let quote = false;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (c === "`") tick = !tick;
+    else if (!tick && (c === "(" || c === "\uFF08")) depth++;
+    else if (!tick && (c === ")" || c === "\uFF09")) depth = Math.max(0, depth - 1);
+    else if (!tick && c === '"') quote = !quote;
+    if (!tick && depth === 0 && !quote && (c === ";" || c === "\uFF1B") && (chars[i + 1] === " " || chars[i + 1] === undefined || c === "\uFF1B")) {
+      parts.push(buf.trim());
+      buf = "";
+      if (chars[i + 1] === " ") i++;
+      continue;
+    }
+    buf += c;
+  }
+  if (buf.trim()) parts.push(buf.trim());
+  return text.length >= minChars && parts.length >= 3 ? parts : [text];
+}
+
+/** Drops points that say nearly the same as the lead sentence (character bigram overlap), so a card does not repeat itself. */
+export function withoutRepeats(lead: string | null, points: string[], threshold = 0.6): string[] {
+  if (!lead) return points;
+  const grams = (t: string) => {
+    const n = t.replace(/[\s\p{P}]/gu, "").toLowerCase();
+    const out = new Set<string>();
+    for (let i = 0; i < n.length - 1; i++) out.add(n.slice(i, i + 2));
+    return out;
+  };
+  const a = grams(lead);
+  return points.filter((p) => {
+    const b = grams(p);
+    if (a.size === 0 || b.size === 0) return true;
+    let inter = 0;
+    for (const g of b) if (a.has(g)) inter++;
+    return (2 * inter) / (a.size + b.size) < threshold;
+  });
+}
+
 /** True when the extract is the whole text (nothing was left out). */
 export function isWhole(text: string, extract: string | null): boolean {
   return extract !== null && extract.replace(/\s+/g, " ") === text.trim().replace(/\s+/g, " ");

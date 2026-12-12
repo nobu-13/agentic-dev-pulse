@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84`
-New record hash: `843a32e3350ccc8d8675460000929fc6920a258ff5a237e44977f8ce97e2d8f0`
+New record hash: `94f028431c1890cb639fe5b68db07e65fe0a728578590825f4f1674ed3a4e49b`
 Old approved review digest: `dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d`
-New review digest: `843a32e3350ccc8d8675460000929fc6920a258ff5a237e44977f8ce97e2d8f0`
+New review digest: `94f028431c1890cb639fe5b68db07e65fe0a728578590825f4f1674ed3a4e49b`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,22 +14,29 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4-JA-C4
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 8 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (50 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
+## Diff (53 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/0/text/ja`: change
+  - old: "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。コンダクターは、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報告するよう指示される。
+  - new: "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。Conductor(コンダクター)は、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報
+- `/claims/10/text/ja`: change
+  - old: "`consumes_absent` の `expected: true` の項目では、コンダクターはステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。"
+  - new: "`consumes_absent` の `expected: true` の項目では、Conductor(コンダクター)はステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。"
 - `/claims/11/basis_i18n/en`: add
   - new: "Derived from the statement that the advisory edge set is pinned in the test suite; the CHANGELOG does not describe how the set is updated."
 - `/claims/11/basis_i18n/ja`: add
@@ -116,7 +123,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -127,6 +134,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1
   - new: "R2 JA F-M5"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 JA C4"
 - `/summary/en`: change
   - old: "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existin
   - new: "v2.1.7 (tag only) fixes a gap in lean (incremental) scopes that skip an earlier stage: later stages still expected the skipped stage's output as an input (the CHANGELOG calls this a dangling consume). The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from mis

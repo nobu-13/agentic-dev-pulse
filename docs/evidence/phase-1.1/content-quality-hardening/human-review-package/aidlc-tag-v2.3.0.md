@@ -1,9 +1,9 @@
 # aidlc-tag-v2.3.0 (REVIEW_REQUIRED)
 
 Old record hash: `8b39c00b7c1daad400e3a271484813f0c0d76643acefa87e8977e8a97b8ecfab`
-New record hash: `cb8c1b030466b726b4442888a99bd2e36d255b6acffc612a8f7b5e7e04fbecd7`
+New record hash: `976b251d4a0bbcab3bb07c34902f758aa34eef5ff8c4cd63a0571ce0fb0aa7c2`
 Old approved review digest: `8299d1b744603b0380b44a5238b4a31678440a2830d80afd360ee87d30725704`
-New review digest: `cb8c1b030466b726b4442888a99bd2e36d255b6acffc612a8f7b5e7e04fbecd7`
+New review digest: `976b251d4a0bbcab3bb07c34902f758aa34eef5ff8c4cd63a0571ce0fb0aa7c2`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,18 +13,19 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 JA C9): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1, R4-JA-C9
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 4 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (33 field changes; full list in candidates/aidlc-tag-v2.3.0/diff.json)
+## Diff (38 field changes; full list in candidates/aidlc-tag-v2.3.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -33,6 +34,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1
   - new: "The CHANGELOG states that the hook skips with exit 0 when bun is absent. That the plugin is then not merged, and that this may go unnoticed, follows from the skip and is not stated."
 - `/claims/10/basis_i18n/ja`: add
   - new: "CHANGELOG は、bun がない場合、フックが exit 0 でスキップすると述べている。その場合にプラグインがマージされず、それに気付かない可能性があることは、このスキップから導かれるが、書かれてはいない。"
+- `/claims/12/text/en`: change
+  - old: "Step 5 (for maintainers of this repository): run bun scripts/package.ts --check to detect drift in dist/plugins/."
+  - new: "Step 5 (for maintainers of the upstream repository (awslabs/aidlc-workflows)): run bun scripts/package.ts --check to detect drift in dist/plugins/."
+- `/claims/12/text/ja`: change
+  - old: "手順 5(このリポジトリの保守者向け): bun scripts/package.ts --check を実行して dist/plugins/ のずれを検出する。"
+  - new: "手順 5(上流リポジトリ(awslabs/aidlc-workflows)の保守者向け): bun scripts/package.ts --check を実行して dist/plugins/ のずれを検出する。"
 - `/claims/20/basis_i18n/en`: add
   - new: "Inferred from the stated splicing of prose fragments into stage bodies together with the absence of an AIDLC trust layer. The CHANGELOG gives no review guidance."
 - `/claims/20/basis_i18n/ja`: add
@@ -44,6 +51,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1
   - new: "The CHANGELOG lists kiro and kiro-ide among the emitted projections, says core stays byte-identical without an active plugin, and describes a byte-parity --check for dist/plugins/. It names no AWS service, so the link to AWS work is the analyst's inference."
 - `/claims/6/basis_i18n/ja`: add
   - new: "CHANGELOG は、出力されるプロジェクションに kiro と kiro-ide が含まれること、アクティブなプラグインがなければ core はバイト単位で同一のままであること、dist/plugins/ に対するバイト一致の --check を述べている。AWS サービスは挙げていないため、AWS 作業との結び付きはこの分析の推論である。"
+- `/claims/6/contextual/applicability_conditions/2/en`: change
+  - old: "The CI check applies only where maintainers of this repository run package.ts --check."
+  - new: "The CI check applies only where maintainers of the upstream repository (awslabs/aidlc-workflows) run package.ts --check."
+- `/claims/6/contextual/applicability_conditions/2/ja`: change
+  - old: "CI での確認はこのリポジトリの保守者が package.ts --check を実行する場合に限られる。"
+  - new: "CI での確認は上流リポジトリ(awslabs/aidlc-workflows)の保守者が package.ts --check を実行する場合に限られる。"
 - `/claims/7/basis_i18n/en`: add
   - new: "Inferred from the described seam (new stages plus additive contributions to core stages) and from the test-pro reference plugin. The CHANGELOG line does not state use cases or that test-pro is meant as an authoring example."
 - `/claims/7/basis_i18n/ja`: add
@@ -78,7 +91,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -89,6 +102,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-L4, R3-JA-S-M1
   - new: "R3 JA S-L4"
 - `/source_metadata/phase1_1_revision/round3_fixes/1`: add
   - new: "R3 JA S-M1"
+- `/source_metadata/phase1_1_revision/round4_fixes/0`: add
+  - new: "R4 JA C9"
 - `/title/en`: change
   - old: "AI-DLC v2.3.0: Main technical changes"
   - new: "AI-DLC v2.3.0: Optional plugin mechanism added"

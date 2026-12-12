@@ -45,13 +45,15 @@ describe("round 2: reader pages", () => {
   });
   it("says exactly why a metadata-only version has no analysis", () => {
     const en = text(page(cand, "updates/aidlc-metadata-only-v0.1.3/index.html"));
-    expect(en).toContain("The CHANGELOG pinned at this version's tag has no section for this version");
-    expect(en).toContain("a later CHANGELOG has a section for it");
-    expect(en).toContain("later CHANGELOGs were not analyzed");
+    expect(en).toContain("The CHANGELOG at this version's tag has no section for this version");
+    // Round 4: the later-CHANGELOG statement is attributed to the pipeline's recorded reason, not asserted by the page.
+    expect(en).toContain("The analysis pipeline recorded a reason for this update: a CHANGELOG at a later commit has a section for this version");
+    expect(en).toContain("That later CHANGELOG was not analyzed");
     expect(en).not.toContain("limited to its release metadata");
     expect(en).not.toContain("None recorded");
     const ja = text(page(cand, "ja/updates/aidlc-metadata-only-v0.1.3/index.html"));
-    expect(ja).toContain("タグに固定した CHANGELOG には、このバージョンの節がありません");
+    expect(ja).toContain("タグ時点の CHANGELOG には、このバージョンの節がありません");
+    expect(ja).toContain("分析パイプラインがこの更新に記録した理由は、後のコミットの CHANGELOG にこのバージョンの節がある、というものです");
     expect(ja).not.toContain("そのコミットにこのバージョンの節がなければ");
     // The list card uses the same sentence.
     expect(text(page(cand, "updates/index.html"))).toContain("has no section for this version");

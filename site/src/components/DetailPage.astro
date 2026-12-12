@@ -11,10 +11,10 @@ import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { analysisNoteLines } from "../lib/localize";
 import { typeDisplayName } from "../lib/display";
-import { loadGlossary } from "../lib/glossary";
-import { agenticSections, analysisState, awsImpactKey, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { glossaryText, loadGlossary } from "../lib/glossary";
+import { agenticSections, analysisState, articleTerms, awsImpactKey, changelogCoverage, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
-import { isWhole, keyPoints, leadSentences } from "../lib/extract";
+import { isWhole, keyPoints, leadSentences, withoutRepeats } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
 import { readerSource } from "../lib/release";
 import { dateLabel, displayTitle, dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, isTagOnly, readerLocator, reviewKind } from "../lib/view";
@@ -64,7 +64,14 @@ const metaOnly = state === "NOT_ANALYZED";
 const verifiedTime = /T(\d\d:\d\d)/.exec(rec.retrieved_at)?.[1];
 const verifiedLabel = verifiedTime ? `${rec.retrieved_at.slice(0, 10)} ${fmt(d.ui.overview.checkedAt, { time: verifiedTime })}` : rec.retrieved_at;
 const metaOnlyDetail = metaOnly ? metadataOnlyTexts(detail, lang)?.detail : undefined;
-const hasGlossary = loadGlossary(rec.package).length > 0;
+const glossaryAll = loadGlossary(rec.package);
+const hasGlossary = glossaryAll.length > 0;
+const coverage = changelogCoverage(rec);
+const coverageText = coverage ? fmt(a.coverageLine, { first: coverage.first, last: coverage.last, commit: coverage.commit, version: rec.version ?? "", sFirst: coverage.sFirst, sLast: coverage.sLast }) + (coverage.gap ? a.coverageGap : "") : "";
+// Terms that this article uses: glossary entries (official quotes) and words the glossary does not define.
+const articleText = [rec.summary[lang], ...rec.claims.map((c) => c.text[lang]), ...quickSummary(detail).map((q) => q.text[lang])].join("\n");
+const terms = hasGlossary && agentic ? articleTerms(articleText, glossaryAll.map((g) => g.term)) : { defined: [], undefinedTerms: [] };
+const termEntries = terms.defined.map((t) => glossaryAll.find((g) => g.term === t)!).filter(Boolean);
 const review = reviewKind(rec.review_status);
 const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? (metaOnly ? a.reviewApprovedMetadata : a.reviewApproved) : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
@@ -84,7 +91,7 @@ toc.push(["technical", a.technical], ["impact", a.impact], ["compat", a.compat])
 if (evidenceList.length > 0) toc.push(["evidence", a.evidence]);
 toc.push(["ai-label", a.methodology], ["discussion", a.discussion]);
 const lead = leadSentences(rec.summary[lang], { maxSentences: 2, maxChars: 220 });
-const points = keyPoints(quick, lang, 3);
+const points = withoutRepeats(lead, keyPoints(quick, lang, 3));
 const summaryWhole = isWhole(rec.summary[lang], lead);
 const reviewLine = fmt(a.reviewState, { status: reviewText });
 const impactKinds = ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] as const;
@@ -220,7 +227,29 @@ const crumbs = [
               ))}
             </ul>
             <p class="meta" data-layer="detail-note">{d.agentic.layer.detailNote} {a.technicalNote}</p>
+            {coverageText && <p class="meta" data-source-coverage>{coverageText}</p>}
             {hasGlossary && <p class="meta" data-glossary-hint>{a.glossaryHint} <a class="text-link" href={href(lang, `packages/${rec.package}/`) + "#glossary"}>{a.glossaryLink}</a></p>}
+            {(termEntries.length > 0 || terms.undefinedTerms.length > 0) && (
+              <details class="more" data-article-terms>
+                <summary>{a.termsTitle} ({termEntries.length + terms.undefinedTerms.length})</summary>
+                {termEntries.length > 0 && (
+                  <>
+                    <p class="meta">{a.termsDefined}</p>
+                    <dl class="kv">
+                      {termEntries.map((g) => { const x = glossaryText(g, lang); return (
+                        <>
+                          <dt data-article-term={g.term}>{g.term}</dt>
+                          <dd><span lang={x.lang}><Inline text={x.text} /></span>{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+                            {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
+                            {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a></dd>
+                        </>
+                      ); })}
+                    </dl>
+                  </>
+                )}
+                {terms.undefinedTerms.length > 0 && <p class="meta" data-undefined-terms>{fmt(a.termsUndefined, { list: terms.undefinedTerms.join(lang === "ja" ? "、" : ", ") })}</p>}
+              </details>
+            )}
             {tech.map((sec, n) => (
               <details class="group" open={n === 0 || keepOpen(sec) ? true : undefined} data-collapsible data-keep-open={keepOpen(sec) ? "" : undefined} id={`sec-${sec.field}`} data-section={sec.field}>
                 <summary>

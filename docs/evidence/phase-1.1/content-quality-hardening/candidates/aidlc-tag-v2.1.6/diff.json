@@ -85,6 +85,12 @@
   "path": "/claims/16/text/ja"
  },
  {
+  "new": "ゲートは、Conductor(コンダクター)が渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。",
+  "old": "ゲートは、コンダクターが渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。",
+  "op": "change",
+  "path": "/claims/20/text/ja"
+ },
+ {
   "new": "Each path is stated in the CHANGELOG as skipping the gate. The advice about interactive environments is the judgment of this analysis and is not stated by the source.",
   "old": "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source.",
   "op": "change",
@@ -147,7 +153,19 @@
   "path": "/claims/6/contextual/applicability_conditions/0/ja"
  },
  {
-  "new": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
+  "new": "The CHANGELOG states the refusal condition, the Kiro blocking hook and the CI bypass. This analysis infers the same conditions apply when AI-DLC is used for AWS projects; the bypass is not offered as a workaround.",
+  "old": "The CHANGELOG states the refusal condition, the Kiro blocking hook and the CI bypass. We infer the same conditions apply when AI-DLC is used for AWS projects; the bypass is not offered as a workaround.",
+  "op": "change",
+  "path": "/claims/6/contextual/reasoning/en"
+ },
+ {
+  "new": "The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused once a HUMAN_TURN has been recorded in the ledger (an empty ledger fails open). The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures and disables the gate and the Kiro blocking together, so it is not a general workaround.",
+  "old": "The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused. The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures and disables the gate and the Kiro blocking together, so it is not a general workaround.",
+  "op": "change",
+  "path": "/claims/6/text/en"
+ },
+ {
+  "new": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は、台帳に HUMAN_TURN が一度記録された後は拒否されます(空の台帳ではフェイルオープンです)。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
   "old": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は拒否されます。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限の fixture に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
   "op": "change",
   "path": "/claims/6/text/ja"
@@ -199,7 +217,13 @@
   "path": "/source_metadata/analysis/quick_summary/2/text/ja"
  },
  {
-  "new": "自律的な Construction は対象外で、空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。",
+  "new": "Autonomous Construction is exempt, so unattended runs do not deadlock. An empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded.",
+  "old": "Autonomous Construction is exempt, and an empty ledger fails open, so existing flows are unaffected until a HUMAN_TURN is recorded.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/4/text/en"
+ },
+ {
+  "new": "自律的な Construction は対象外で、無人実行がデッドロックしないようになっている。空の台帳ではフェイルオープン(確認が働かず、止めずに通す動作)になるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。",
   "old": "自律的な Construction は対象外で、空の台帳ではフェイルオープンになるため、HUMAN_TURN が記録されるまで既存のフローは影響を受けない。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/4/text/ja"
@@ -255,7 +279,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-3",
+  "new": "independent-review-round-4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -318,6 +342,21 @@
   "new": "R3 JA S-M2",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round3_fixes/4"
+ },
+ {
+  "new": "R4 EN S-11",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/0"
+ },
+ {
+  "new": "R4 JA C4",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/1"
+ },
+ {
+  "new": "R4 JA C5",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/2"
  },
  {
   "new": "v2.1.6 (tag only, no GitHub Release) makes the approval and interview-answer checkpoints depend on a recorded human turn. According to the CHANGELOG, approve and answer are refused unless a HUMAN_TURN is in the audit ledger since the last gate resolution. Kiro CLI and Kiro IDE also get a preToolUse hook. Autonomous Construction and an empty ledger are exempt. A new bypass variable, `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1`, is named only for synthetic CI runs against bare fixtures with no human turn; it disables the approve/answer gate and the Kiro preToolUse enforcement, so it is not for runs where a person should approve.",

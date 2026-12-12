@@ -173,13 +173,13 @@
   "path": "/source_metadata/analysis/quick_summary/0/text/ja"
  },
  {
-  "new": "In interactive runs the Stop hook (which nudges the agent to keep working) now allows at most 2 nudges when no progress is made, down from 8, and when the harness delivers a transcript a chat turn ends with no nudge. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there.",
+  "new": "In interactive runs the Stop hook (which nudges the agent to keep working) now allows at most 2 nudges when no progress is made, down from 8, and when the harness delivers a transcript and the most recent human prompt was answered without calling the workflow engine (`aidlc-orchestrate` or `aidlc-state`), the turn can end with no nudge. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there.",
   "old": "In interactive runs the Stop hook cap drops from 8 to 2, and with a transcript a chat turn ends with zero nudges. Autonomous runs keep 8. Kiro has no transcript, so only the cap applies there.",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/2/text/en"
  },
  {
-  "new": "対話実行では、Stop フック(エージェントに作業の継続を促すフック)が進捗のないときに促せる回数の上限が 8 から 2 に下がり、トランスクリプトがある場合は会話のターンが一度も促されずに終わる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。",
+  "new": "対話実行では、Stop フック(エージェントに作業の継続を促すフック)が進捗のないときに促せる回数の上限が 8 から 2 に下がり、トランスクリプトがあり、直近の人間のプロンプトがワークフローエンジン(`aidlc-orchestrate` / `aidlc-state`)を呼ばずに応答された場合は、そのターンは一度も促されずに終われる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。",
   "old": "対話実行では Stop フックの上限が 8 から 2 に下がり、トランスクリプトがある場合は会話ターンが促しゼロで終わる。自律実行は 8 のまま。Kiroにはトランスクリプトが無いため、そこでは上限のみが適用される。",
   "op": "change",
   "path": "/source_metadata/analysis/quick_summary/2/text/ja"
@@ -235,7 +235,7 @@
   "path": "/source_metadata/phase1_1_revision/reanalysis_run"
  },
  {
-  "new": "independent-review-round-3",
+  "new": "independent-review-round-4",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/review_round"
  },
@@ -278,6 +278,11 @@
   "new": "R3 JA S-M1",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/round3_fixes/2"
+ },
+ {
+  "new": "R4 JA C3",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/round4_fixes/0"
  },
  {
   "new": "According to the CHANGELOG, v2.1.3 (a tag with no GitHub Release) stops an agent from marking a stage complete when it produced no output. Stage-completing subcommands now refuse to complete a stage whose declared artifacts are absent, a breaking change for CI and scripts. It adds a `park` command, a guard that keeps autonomous runs from parking, and a change to the Stop hook (the hook that nudges the agent to keep working) so that a person who is only chatting is not nudged: it has an exception for chat turns and a lower limit on repeated nudges.",

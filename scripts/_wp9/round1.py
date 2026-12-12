@@ -184,6 +184,31 @@ REGEX_FIXES = list(_R3.REGEX_FIXES_R3)
 ACTION_FIXES.extend(_R3.ACTION_FIXES_R3)
 ADD_CLAIMS = list(_R3.ADD_CLAIMS_R3)
 
+# Round 4 (independent-review-response-r4.md): literal fixes, regex fixes, action labels and added evidence refs live in round4.py.
+import round4 as _R4  # noqa: E402
+
+TEXT_FIXES.extend(_R4.TEXT_FIXES_R4)
+REGEX_FIXES.extend(_R4.REGEX_FIXES_R4)
+ACTION_FIXES.extend(_R4.ACTION_FIXES_R4)
+CLAIM_REFS = list(_R4.CLAIM_REFS_R4)
+
+
+def apply_claim_refs(uid, cand):
+    """Adds existing evidence refs of the same record to a claim. Returns the finding ids applied. Raises when the claim or ref is missing."""
+    done = []
+    for u, cid, refs in CLAIM_REFS:
+        if u != uid:
+            continue
+        claim = [c for c in cand["claims"] if c["claim_id"] == cid]
+        known = {e["ref_id"] for e in cand.get("evidence_references") or []}
+        if len(claim) != 1 or any(r not in known for r in refs):
+            raise SystemExit("stale evidence ref fix for %s %s" % (uid, cid))
+        for r in refs:
+            if r not in claim[0]["evidence_refs"]:
+                claim[0]["evidence_refs"].append(r)
+        done.append("R4 EN S-2")
+    return done
+
 
 def apply_added_claims(uid, cand):
     """Appends the round 3 claims of this record. Returns the finding ids applied (none when the record has no added claim)."""

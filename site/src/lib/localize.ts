@@ -22,8 +22,8 @@ export function pickLocalized(en: string, ja: string | null | undefined, lang: L
  */
 const ANALYSIS_NOTE: Record<string, { en: string; ja: string }> = {
   "Written by the Kiro agent from the input bundle.": {
-    en: "The writing agent is the Kiro agent, a tool the project uses. The project is not affiliated with Kiro or AWS.",
-    ja: "作成したのは Kiro のエージェントで、このプロジェクトが使うツールです。プロジェクトは Kiro や AWS と提携していません。",
+    en: "An AI agent that runs in Kiro, a tool this project uses, wrote the text. The record does not name the AI model. The project is not affiliated with Kiro or AWS.",
+    ja: "本文を書いたのは、このプロジェクトが使うツール Kiro で動く AI エージェントです。記録には AI モデルの名前がありません。プロジェクトは Kiro や AWS と提携していません。",
   },
   "Python validated structure and quote grounding only.": {
     en: "Automated checks confirmed the structure and that each quoted excerpt appears in the source. They did not check whether the content is correct.",

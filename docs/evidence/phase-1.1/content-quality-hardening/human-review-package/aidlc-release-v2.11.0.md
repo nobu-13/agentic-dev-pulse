@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.0 (REVIEW_REQUIRED)
 
 Old record hash: `e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743`
-New record hash: `73484010382fddabed0b4c351bee1baec983be0bb1d44485fa3fb70b9dbd11f4`
+New record hash: `5f06301b2e06f844d7a5c994b70e25a8d9eb1b5c2e74f428f0092b282c0479a4`
 Old approved review digest: `a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8`
-New review digest: `73484010382fddabed0b4c351bee1baec983be0bb1d44485fa3fb70b9dbd11f4`
+New review digest: `5f06301b2e06f844d7a5c994b70e25a8d9eb1b5c2e74f428f0092b282c0479a4`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,18 +14,19 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L5, JA P-06): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 4 independent review text fixes (R4 EN S-1): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2, R4-EN-S-1
 
 ## Approval needed
 
 - Template and renderer changes alter reader-visible content: human approval is required before they are released.
 - Human review of 10 machine-drafted Japanese basis translation(s) (not verified).
-- Human review of the round 1, 2 and 3 title and text fixes (machine drafted, EN and JA, not verified).
+- Human review of the round 1, 2, 3 and 4 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (64 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
+## Diff (66 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -70,8 +71,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/claims/30/text/ja`: change
   - old: "Kiro プロジェクトを ふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
   - new: "Kiro プロジェクトを2つのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
+- `/claims/34/basis`: change
+  - old: "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is the integration agent's recommendation, and which scripts use the call is not stated."
+  - new: "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is a recommendation of this analysis, and which scripts use the call is not stated."
 - `/claims/34/basis_i18n/en`: add
-  - new: "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is the integration agent's recommendation, and which scripts use the call is not stated."
+  - new: "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is a recommendation of this analysis, and which scripts use the call is not stated."
 - `/claims/34/basis_i18n/ja`: add
   - new: "CHANGELOG は廃止、失敗、next への案内を述べている。更新前にスクリプトを変更することはこの分析による推奨であり、どのスクリプトがその呼び出しを使っているかは書かれていない。"
 - `/claims/35/basis_i18n/en`: add
@@ -148,7 +152,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/source_metadata/phase1_1_revision/reanalysis_run`: add
   - new: false
 - `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-3"
+  - new: "independent-review-round-4"
 - `/source_metadata/phase1_1_revision/review_status`: add
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/revision`: add
@@ -161,6 +165,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 JA S-L4"
-- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
-  - new: "R3 JA S-M2"
-- ... 4 more in diff.json
+- ... 6 more in diff.json
