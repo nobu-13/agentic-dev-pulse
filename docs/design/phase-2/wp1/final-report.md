@@ -1,12 +1,14 @@
 # WP1 final report
 
+WP1.1 note (2026-12-12): this report is the WP1 record. Statements about push, review and tests were current when written and are updated below. Corrections after the Architect review (86/100, approval on hold) are in `../wp1-1/final-report.md`.
+
 Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXECUTED.
 
 ## 1. Start main SHA
 `e2aea21c420b76867e6718f86115508d95a11359` (VERIFIED).
 
 ## 2. Branch
-`feat/phase2-kiro-information-pipeline` (VERIFIED). Not pushed.
+`feat/phase2-kiro-information-pipeline` (VERIFIED). WP1 itself did not push. The orchestrator later pushed the branch and opened Draft PR #18 (WP1.1 start HEAD `622deefe5a3ba1759fbb6f3d0d9c63ea50302581`).
 
 ## 3. Findings summary
 - FeedAdapter refuses non-synthetic hosts; there is no HTML adapter for PERMITTED_WEB (VERIFIED).
@@ -18,8 +20,8 @@ Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXEC
 
 ## 4. Reuse matrix
 Full detail: `reuse-matrix.json` (21 capabilities).
-- REUSE_AS_IS (6): Collection, Plan, Integration, Quality Gate, Publication Contract, Run State.
-- EXTEND (14): Source Registry, Schema, Division, Canonical Key, UI, Inventory, Update ID, Content Hash, Evidence, Input Manifest, Agent A/B, Human Review Package, Backfill, Scheduled Task.
+- REUSE_AS_IS (4, corrected in WP1.1 from 6): Collection, Plan, Publication Contract, Run State.
+- EXTEND (16, corrected in WP1.1 from 14): Source Registry, Schema, Division, Canonical Key, UI, Inventory, Update ID, Content Hash, Evidence, Input Manifest, Agent A/B, Human Review Package, Backfill, Scheduled Task, Integration, Quality Gate.
 - NEW_REQUIRED (1): Adapter.
 
 ## 5. Sources and terms list
@@ -49,13 +51,13 @@ H-1 undecided. Feed URL and fields UNKNOWN. Per-product changelogs UNKNOWN. Term
 `python3 -m pytest -q`: 1794 passed, 2 skipped, 789 subtests passed (65 s), equal to baseline (VERIFIED). A first run with a file under `docs/evidence/phase-2/` failed `test_past_evidence_is_byte_identical_to_the_baseline_commit`, which allows new files under `docs/evidence` only in listed phase-1 directories. The evidence log was moved to `docs/design/phase-2/wp1/fetch-log.md` and no `docs/evidence/phase-2` path exists. The site tests and Astro build were NOT_EXECUTED (no site change).
 
 ## 11. Independent review result
-Not performed by the coder. The orchestrator runs the reviewer.
+Independent reviews of WP1 were run by the orchestrator (two rounds, see the task review notes), and the Architect then scored WP1 at 86/100 with formal approval on hold. WP1.1 addresses that review. The WP1 files are not approved.
 
 ## 12. Changed files
 All new, under `docs/design/phase-2/wp1/`: baseline.md, existing-implementation-audit.md, reuse-matrix.json, fetch-log.md, source-inventory.md, source-eligibility.md, registry-proposal.md, product-taxonomy.md, normalization-design.md, architecture.md, backfill-design.md, ui-design.md, operational-design.md, work-packages.md, acceptance-criteria.md, risk-register.md, final-report.md. Nothing outside that directory.
 
 ## 13. Final HEAD SHA
-This is the commit before any later amend. The exact SHA is reported by the orchestrator after the commit.
+WP1 head before WP1.1: `622deefe5a3ba1759fbb6f3d0d9c63ea50302581`. The WP1.1 head is in `../wp1-1/final-report.md`.
 
 ## 14. Production impact
 None. No source enabled, no data, schema, code, site, workflow or ops change, no push, no Scheduled Task registered.
@@ -70,6 +72,6 @@ None. No source enabled, no data, schema, code, site, workflow or ops change, no
 
 ## Review follow-up (v1 review)
 
-- Fixed: stale acceptance criteria and baseline scope, Division, Canonical Key and UI reclassified to EXTEND, Schema row added (21 capabilities: 6 REUSE_AS_IS, 14 EXTEND, 1 NEW_REQUIRED), dedup rule and case 5 now keep per-entry identity, WP4, WP7 and WP3 targets updated, permission gate states four separate permissions with per-permission H-1 decisions, registry proposal for `robots_status` needs human approval, WP purposes rewritten, duplicate prohibition removed.
+- Fixed: stale acceptance criteria and baseline scope, Division, Canonical Key and UI reclassified to EXTEND, Schema row added (21 capabilities at that time: 6 REUSE_AS_IS, 14 EXTEND, 1 NEW_REQUIRED; now 4, 16, 1 after WP1.1), dedup rule and case 5 now keep per-entry identity, WP4, WP7 and WP3 targets updated, permission gate states four separate permissions with per-permission H-1 decisions, registry proposal for `robots_status` needs human approval, WP purposes rewritten, duplicate prohibition removed.
 - Not changed, needs owner decision (issue 8): product names, version and layout notes in `source-inventory.md`, `product-taxonomy.md` and `risk-register.md` are short paraphrase of structure from one manual read, logged in `fetch-log.md`. They contain no raw page text. The owner should confirm they may stay or ask for structure-only wording.
 - Re-run after fixes: `python3 -m pytest -q`: 1794 passed, 2 skipped, 789 subtests passed (VERIFIED), equal to baseline.

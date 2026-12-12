@@ -1,6 +1,6 @@
 # Kiro pipeline architecture
 
-Status: DESIGN_ONLY_NOT_APPROVED. Flow reuses Phase 1: collect, inventory, divide, plan, input manifest, Agent A, Agent B, Integration, quality gate, human review package, publish contract. Kiro-specific changes are listed per stage; classes come from `reuse-matrix.json`.
+Status: DESIGN_ONLY_NOT_APPROVED (corrected in WP1.1, see `../wp1-1/reuse-consistency-audit.md`). Flow reuses Phase 1: collect, inventory, divide, plan, input manifest, Agent A, Agent B, Integration, quality gate, human review package, publish contract. Kiro-specific changes are listed per stage; classes come from `reuse-matrix.json`.
 
 | Stage | Kiro change | Class |
 |---|---|---|
@@ -8,9 +8,15 @@ Status: DESIGN_ONLY_NOT_APPROVED. Flow reuses Phase 1: collect, inventory, divid
 | Pinning | Pin by content hash plus fetched-at and ETag instead of Git commit | EXTEND |
 | Input manifest | Accept non-Git pins; no CHANGELOG.md assumption | EXTEND |
 | Agent A/B prompts | Kiro analysis axes below; `agentic.py` forbids sources containing kiro.dev, so the marker rule is replaced by a per-source permission check | EXTEND |
-| Integration | Title form is data-driven (dual.py:89 fixes "AI-DLC") | EXTEND |
-| Gate, plan, publication contract, run state | unchanged | REUSE_AS_IS |
+| Integration | Title form is data-driven (dual.py:89 fixes "AI-DLC"); schema and checks unchanged. Reclassified from REUSE_AS_IS to EXTEND in WP1.1 | EXTEND |
+| Quality Gate | Existing checks unchanged; additive scoped-declaration mechanism (wp1-1/completeness-design.md). Reclassified to EXTEND in WP1.1 | EXTEND |
+| Collection, plan, publication contract, run state | unchanged | REUSE_AS_IS |
 | UI (division filter, coverage banner, fact/insight labels) | site changes in WP7 | EXTEND |
+| Source Registry, Schema | additive fields (robots_status, endpoint_verified, typed fact/insight, unclassified); reviewed edits | EXTEND |
+| Inventory | non-Git inventory; AI-DLC defaults parameterized | EXTEND |
+| Division, Canonical Key, Update ID, Content Hash | `unclassified`, per-entry identity, date-slug IDs, non-Git hash input (see wp1-1/dedupe-design.md) | EXTEND |
+| Evidence | non-Git pinning and WEB evidence references | EXTEND |
+| Human Review Package, Backfill, Scheduled Task | Kiro-specific scripts and non-Git backfill keys; task stays NOT_REGISTERED | EXTEND |
 
 ## Kiro analysis axes (INFERENCE, to be tuned in WP5)
 

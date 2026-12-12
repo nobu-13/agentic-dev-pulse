@@ -1,6 +1,6 @@
 # Kiro product taxonomy
 
-Status: DESIGN_ONLY_NOT_APPROVED.
+Status: DESIGN_ONLY_NOT_APPROVED. Superseded in part by `../wp1-1/product-taxonomy-v2.md`, which adds Mobile, Extensions, Models and Agents as items to classify and separates official changelog categories from UI categories. The divisions below are the existing package declaration only.
 
 ## Divisions (existing, `packages/kiro/package.json`, VERIFIED)
 

@@ -16,7 +16,7 @@
     "NOT_APPLICABLE",
     "UNKNOWN"
   ],
-  "summary_note": "Phase 1 was built and exercised on AI-DLC (GitHub tags, Releases and CHANGELOG.md). The Kiro package exists but only as a disabled registry and a Kiro Crew division on synthetic data. kiro.dev sources are all enabled:false and their permissions are UNCONFIRMED (H-1). The generic layers (hashes, plan, gate, run state, publication contract) are product neutral. The Kiro-specific gaps are the web/feed collection path, per-entry content extraction for an HTML or feed changelog, and a few AI-DLC strings.",
+  "summary_note": "Phase 1 was built and exercised on AI-DLC (GitHub tags, Releases and CHANGELOG.md). The Kiro package exists but only as a disabled registry and a Kiro Crew division on synthetic data. kiro.dev sources are all enabled:false and their permissions are UNCONFIRMED (H-1). The generic layers (hashes, plan, gate, run state, publication contract) are product neutral. The Kiro-specific gaps are the web/feed collection path, per-entry content extraction for an HTML or feed changelog, and a few AI-DLC strings. WP1.1 correction: Integration and Quality Gate are EXTEND (counts: REUSE_AS_IS 4, EXTEND 16, NEW_REQUIRED 1).",
   "capabilities": [
     {
       "capability": "Source Registry",
@@ -420,7 +420,7 @@
     },
     {
       "capability": "Integration",
-      "class": "REUSE_AS_IS",
+      "class": "EXTEND",
       "evidence": [
         {
           "path": "schemas/dual-integration.schema.json, src/adp/dual.py, src/adp/integration_checks.py",
@@ -433,14 +433,15 @@
           "label": "VERIFIED"
         }
       ],
-      "reuse": "Integration role and checks.",
-      "gap": "Shares the prompt wording gap noted under Agent A/B.",
+      "reuse": "Integration role schema, checks and tests are reused unchanged.",
+      "gap": "dual.py is shared with Agent A/B and fixes AI-DLC wording (title form at dual.py:89, CHANGELOG and AWS wording at dual.py:85,108), so the Integration prompt needs a data-driven change in WP5. Reclassified from REUSE_AS_IS in WP1.1 because a code change in dual.py contradicts \"as is\". The schema (dual-integration.schema.json) and integration_checks.py stay unchanged.",
       "decision_dependency": "None.",
-      "label": "VERIFIED"
+      "label": "VERIFIED",
+      "wp1_1_change": "REUSE_AS_IS -> EXTEND"
     },
     {
       "capability": "Quality Gate",
-      "class": "REUSE_AS_IS",
+      "class": "EXTEND",
       "evidence": [
         {
           "path": "src/adp/gate.py:run_gate, DEFAULT_CONFIG",
@@ -469,9 +470,10 @@
         }
       ],
       "reuse": "Gate and per-package config. Because packages/kiro/package.json lists divisions with no source, the package stays not COMPLETE and every Kiro record is BLOCKed by completeness until the design resolves package state (see design doc).",
-      "gap": "Package-level completeness policy for a package with divisions that have no source is a design decision, not a code gap.",
+      "gap": "Package-level completeness policy for a package with divisions that have no source is a design decision, not a code gap. WP1.1 adds a scoped-declaration mechanism (see wp1-1/completeness-design.md) that is an additive gate and package-config change with all existing checks unchanged. Reclassified from REUSE_AS_IS in WP1.1 because the design now changes gate behavior for declared scopes.",
       "decision_dependency": "Human decision on what COMPLETE means for kiro (division scope).",
-      "label": "VERIFIED"
+      "label": "VERIFIED",
+      "wp1_1_change": "REUSE_AS_IS -> EXTEND"
     },
     {
       "capability": "Human Review Package",

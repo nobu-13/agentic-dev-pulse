@@ -21,7 +21,8 @@ Status: DESIGN_ONLY_NOT_APPROVED. Labels: VERIFIED, INFERENCE, UNKNOWN, NOT_EXEC
 
 - robots.txt allows `/` for all agents and does not disallow `/changelog/` or `/blog/`. It disallows `/docs/*.md` and `/llms.txt`. No Crawl-delay. VERIFIED.
 - The changelog page is a single page whose top entry is a Kiro Crew release (0.15.0). It mixes behavior-change notes with feature paragraphs. VERIFIED. Whether older entries and IDE/CLI entries appear on the same page, or on paginated or per-product pages, is UNKNOWN (only the first page of text was read; no pagination followed).
-- No RSS/Atom link was visible in extracted text. UNKNOWN whether the HTML head declares one. The registered `feed.xml` URLs were not fetched because they were not seen as links on an official page (briefing rule). NOT_EXECUTED.
+- WP1.1 update: the Architect observed official RSS (`/changelog/feed.rss`) and Atom (`/changelog/feed.atom`) links on the changelog page on 2026-12-12. The registered `feed.xml` URL is different and its existence is unconfirmed. Details: `../wp1-1/endpoint-investigation.md`.
+- No RSS/Atom link was visible in extracted text. (WP1 read, superseded for link existence by the line above.) UNKNOWN whether the HTML head declares one. The registered `feed.xml` URLs were not fetched because they were not seen as links on an official page (briefing rule). NOT_EXECUTED.
 - Feed field inventory (guid, link, pubDate/updated, category, content:encoded, ETag, Last-Modified): UNKNOWN. Required human action: open the feed in a browser (or approve a single GET), record fields and conditional-GET headers.
 - Per-product changelogs (IDE, CLI, web, powers) and any product filter: UNKNOWN.
 - Blog, docs, GitHub pages beyond sources.json: NOT_EXECUTED.

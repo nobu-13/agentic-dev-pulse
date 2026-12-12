@@ -1,6 +1,6 @@
 # Normalization and dedup design
 
-Status: DESIGN_ONLY_NOT_APPROVED. Existing building blocks (VERIFIED in the audit): canonical key, update ID and content hash in `src/adp`. AI-DLC update IDs and URLs must not change; Kiro adds new ID namespaces only (`kiro-...`) and existing records are never rewritten.
+Status: DESIGN_ONLY_NOT_APPROVED (decision rule corrected in WP1.1). Existing building blocks (VERIFIED in the audit): canonical key, update ID and content hash in `src/adp`. AI-DLC update IDs and URLs must not change; Kiro adds new ID namespaces only (`kiro-...`) and existing records are never rewritten.
 
 ## Reuse
 
@@ -8,11 +8,11 @@ Canonical key, update id and content hash functions are reused. The update-id de
 
 ## Relations
 
-- same: identical canonical key (after URL normalization) or identical source entry guid. Merge into one update; keep all source refs.
+- same: the entry identity ladder in `../wp1-1/dedupe-design.md` resolves to a single entry with no conflicting signal. Merge into one update; keep all source refs. (WP1 text said "canonical key or guid" here and "matching entry identity and canonical key" below; that AND/OR contradiction is resolved in WP1.1: identity signals are ranked, not combined by a single AND or OR.)
 - related: different entries that describe the same release (feed entry plus GitHub release, blog plus changelog). Keep separate records only if the content differs materially; link with `related_to`.
 - different: distinct release, product or date.
 
-Decision rule: same requires a matching entry identity (feed guid, else date plus slug) and a matching canonical key; fragment stripping never applies to the entry identity, so entries sharing one `/changelog/` page stay distinct; related requires same product and version string or same date plus title similarity at or above a threshold chosen in WP3 (INFERENCE, threshold UNKNOWN). Ambiguity resolves to related, never silent merge.
+Decision rule (superseded by `../wp1-1/dedupe-design.md`): the strongest available identity signal decides, a conflict between signals goes to a human review queue, and nothing ambiguous is merged automatically. Fragment stripping never applies to the entry identity, so entries sharing one `/changelog/` page stay distinct. `related` requires same product and version string, or same date plus title similarity at or above a threshold chosen in WP3 (INFERENCE, threshold UNKNOWN). A wrongly separated pair is recoverable; a wrongly merged pair is not, so ambiguity never merges. The 13 cases below keep their outcomes; D14 to D22 add the WP1.1 cases.
 
 ## The 13 dedup cases
 

@@ -1,6 +1,6 @@
 # Work packages WP2 to WP8
 
-Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package needs human approval before start.
+Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. WP1.1 proposes a revised structure in `../wp1-1/work-packages-v2.md`; this file is the WP1 proposal kept for comparison. Quality Gate is EXTEND (scoped declaration, see wp1-1/completeness-design.md); WP4 carries that change in v2. Each package needs human approval before start.
 
 ## WP2: Source gate and registry groundwork
 
@@ -21,7 +21,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 - Purpose: Read Kiro feed and changelog pages into candidates and merge duplicates.
 - Dependencies: WP2.
 - Target files: src/adp/adapters, src/adp/canonical* (per-entry identity not stripped of fragments), update id, tests/adp.
-- Reuse: Collection, Canonical Key, Update ID, Content Hash.
+- Reuse: Collection (unchanged). Extend: Canonical Key, Update ID, Content Hash (additive, per reuse-matrix EXTEND).
 - Scope: Real-host-capable feed adapter and PERMITTED_WEB HTML adapter behind the gate; non-Git pinning; date-slug key; dedup 13 cases using fixtures.
 - Prohibitions: No live request in tests, no enabled source, no change of AI-DLC ids; no push to main; no em dashes in docs.
 - Test plan: Fixture tests for the 13 dedup cases; golden test that the 34 AI-DLC ids and hashes are byte-identical.
@@ -35,7 +35,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 - Purpose: Make non-Git sources pinnable and mapped to divisions so a package can be judged complete.
 - Dependencies: WP3.
 - Target files: src/adp/input_manifest, pinning, inventory, division, package, schemas/update-record-v2.schema.json if the unclassified division needs an enum value.
-- Reuse: Division, Inventory, Plan.
+- Reuse: Plan (unchanged, conditional on versionless handling). Extend: Division, Inventory, Input Manifest, Evidence pinning (per reuse-matrix EXTEND).
 - Scope: Content-hash pinning, manifest without CHANGELOG.md, unclassified division, division coverage report.
 - Prohibitions: No analysis, no publication; no push to main; no em dashes in docs.
 - Test plan: Fixture tests with synthetic Kiro entries; unclassified path test.
@@ -49,7 +49,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 - Purpose: Produce fact and insight analysis for Kiro entries with two independent agents.
 - Dependencies: WP4.
 - Target files: src/adp/agentic.py, dual.py, docs/ops/agentic-analysis-instructions.md.
-- Reuse: Agent A/B, Integration, Gate.
+- Reuse: Gate checks, Integration schema and checks (unchanged). Extend: Agent A/B and Integration prompts in dual.py and agentic.py (EXTEND per reuse-matrix).
 - Scope: Replace kiro.dev marker block with permission check; data-driven title; fact/insight sections; Kiro axes.
 - Prohibitions: No AI on real kiro.dev text before H-1; no template fallback; no push to main; no em dashes in docs.
 - Test plan: Synthetic bundle runs; injection tests; quote limit tests; fact without anchor fails.
@@ -62,8 +62,8 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 - Purpose: Run the pipeline on a schedule with recorded state and stop rules.
 - Dependencies: WP5.
-- Target files: docs/ops (approved edit), evidence/runs layout, run scripts.
-- Reuse: Run State, Scheduled Task, Backfill.
+- Target files: docs/ops (approved edit), evidence/runs layout, run scripts, src/adp/backfill.py (additive non-Git keys, EXTEND).
+- Reuse: Run State (unchanged). Extend: Scheduled Task, Backfill.
 - Scope: Per-package run state, concurrency and conflict checks, dry-run on synthetic data; 403/429 stop.
 - Prohibitions: No Scheduled Task registration by an agent, no push to main; no em dashes in docs.
 - Test plan: Dry-run with synthetic source; simulated 403 and 429 stop tests; conflict test.
@@ -77,7 +77,7 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 - Purpose: Show Kiro updates on the site and publish only after human review.
 - Dependencies: WP5.
 - Target files: site/src, site/tests, schemas/update-record-v2.schema.json (typed fact/insight sections, unclassified division, additive only), data/site-data (approved records only).
-- Reuse: UI, Publication Contract.
+- Reuse: Publication Contract (unchanged). Extend: UI, Schema (record).
 - Scope: Division filter, coverage banner, fact/insight labels, related links.
 - Prohibitions: No redesign, no AI-DLC URL change; no push to main; no em dashes in docs.
 - Test plan: vitest plus Astro build; AI-DLC snapshot equality.
@@ -90,8 +90,8 @@ Status: DESIGN_ONLY_NOT_APPROVED. WP2 and later are not started. Each package ne
 
 - Purpose: Enable approved sources in a limited way and backfill the first window.
 - Dependencies: WP6, WP7, H-1 decided.
-- Target files: sources.json enabled flags, backfill plan.
-- Reuse: Backfill, Evidence, Human Review Package.
+- Target files: sources.json enabled flags, backfill plan, a Kiro review-package script under scripts/ (EXTEND of the Phase 1 per-stage scripts).
+- Reuse: Publication Contract (unchanged). Extend: Backfill, Evidence, Human Review Package.
 - Scope: Enable one source at a time, one run, human review of output, bounded backfill window.
 - Prohibitions: No more than approved items, no crawling, stop on 403/429; no push to main; no em dashes in docs.
 - Test plan: Live single run reviewed by a human; completeness not asserted from RSS.
