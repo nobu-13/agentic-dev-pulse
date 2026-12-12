@@ -8,10 +8,11 @@ from adp.evidence_guard import FROZEN_ROOTS
 
 REPO = Path(__file__).resolve().parents[2]
 DOC = REPO / "docs/design/phase-2/wp6/script-audit.md"
+DOC_R2 = REPO / "docs/design/phase-2/wp6/script-audit-r2.md"
 
 
 def classes():
-    m = re.search(r"```json\n(.*?)\n```", DOC.read_text(encoding="utf-8"), re.S)
+    m = re.search(r"```json\n(.*?)\n```", DOC_R2.read_text(encoding="utf-8"), re.S)
     return json.loads(m.group(1))
 
 

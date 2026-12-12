@@ -88,9 +88,9 @@ def test_sockets_blocked_here():
 
 def test_batches_complete_and_are_idempotent(tmp_path):
     sim = Sim()
-    r1 = run(tmp_path, sim)
+    r1 = run(tmp_path, sim, budget(max_analysis_per_session=10), analyze=lambda k: None)
     assert r1["status"] == "BATCH_DONE" and r1["pages_done"] == 2 and r1["requests_session"] == 2 and len(r1["new_entry_keys"]) == 4
-    r2 = run(tmp_path, sim)
+    r2 = run(tmp_path, sim, budget(max_analysis_per_session=10), analyze=lambda k: None)
     assert r2["status"] == "COMPLETE" and r2["pages_done"] == 4 and sim.calls == PAGES
     r3 = run(tmp_path, sim)  # complete: no request at all
     assert r3["status"] == "COMPLETE" and sim.calls == PAGES and r3["outcome"] == "NO_UPDATES" and r3["ai_analysis"] == "SKIPPED"
@@ -110,7 +110,12 @@ def test_state_files_are_only_kiro_files(tmp_path):
 @pytest.mark.parametrize("exc", [B.Interrupted(), KeyboardInterrupt()])
 def test_interrupt_and_resume(tmp_path, exc):
     sim = Sim({PAGES[1]: [exc, B.Response(200, rss(2))]})
-    r = run(tmp_path, sim)
+    if isinstance(exc, KeyboardInterrupt):  # Ctrl-C is saved and then propagates so a calling loop stops
+        with pytest.raises(KeyboardInterrupt):
+            run(tmp_path, sim)
+        r = {"status": state(tmp_path)["status"], "pages_done": 1}
+    else:
+        r = run(tmp_path, sim)
     assert r["status"] == "INTERRUPTED" and r["pages_done"] == 1
     st = state(tmp_path)
     assert st["in_flight"] == PAGES[1] and st["pages"][PAGES[0]]["status"] == "DONE"
@@ -232,7 +237,7 @@ def test_acknowledged_block_resumes(tmp_path):
     run(tmp_path, sim)
     with pytest.raises(B.BackfillError):
         B.acknowledge_block(tmp_path / "kiro-state", " ", NOW)
-    st = B.acknowledge_block(tmp_path / "kiro-state", "synthetic-human", NOW)
+    st = B.acknowledge_block(tmp_path / "kiro-state", "synthetic-human", NOW + timedelta(days=1))
     assert st["block_history"][0]["code"] == "HTTP_429"
     assert run(tmp_path, sim)["pages_done"] >= 1
 
@@ -347,8 +352,11 @@ def test_no_update_skips_ai_analysis_and_updates_are_capped(tmp_path):
     calls = []
     r = run(tmp_path, Sim(), analyze=calls.append)  # 4 new keys, cap 3
     assert r["ai_analysis"] == "REQUESTED" and len(calls) == 1 and len(calls[0]) == 3 and len(r["pending_analysis"]) == 1
+    # the capped key is not lost: the next session offers it again (see test_adp_wp6_review_r1.py)
     r = run(tmp_path, Sim({PAGES[2]: [B.Response(200, rss(1))], PAGES[3]: [B.Response(200, rss(2))]}), analyze=calls.append)
-    assert r["outcome"] == "NO_UPDATES" and r["ai_analysis"] == "SKIPPED" and r["analyze_called"] is False and len(calls) == 1
+    assert r["outcome"] == "UPDATES_FOUND" and len(calls) == 2 and len(calls[1]) == 1 and r["pending_analysis"] == []
+    r = run(tmp_path, Sim(), analyze=calls.append)
+    assert r["outcome"] == "NO_UPDATES" and r["ai_analysis"] == "SKIPPED" and r["analyze_called"] is False and len(calls) == 2
 
 
 # ------------------------------------------------------------------------- duplicates, corruption

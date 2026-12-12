@@ -1,5 +1,7 @@
 # WP6 script and runbook audit
 
+Note: sections 1, 2 and 6 are superseded by `script-audit-r2.md` (counts, classes and the data/ claim were corrected there).
+
 Status: static audit (reading and pattern search). No script was run and no script was changed. Phase 1 evidence is frozen; nothing was written to it.
 
 ## 1. Scope and count
@@ -54,64 +56,6 @@ Deferred, with the reason: every item in the migration table. Phase 1.1 is a par
 
 The new Kiro runbook (`docs/ops/kiro-operations-runbook.md`) sends every Kiro result to the Phase 2 locations above.
 
-## 6. Classification (machine readable)
+## 6. Classification
 
-The test reads this block.
-
-```json
-{
- "A_fixed_frozen_destination": [
-  "approved_content_approval",
-  "approved_content_bind",
-  "approved_content_gate_verify",
-  "approved_content_register",
-  "audit_docs",
-  "candidate_r2_review",
-  "dual_pilot_make_config",
-  "final_publication_verify",
-  "integrated_review_package",
-  "integrated_wp7_verify",
-  "phase1_candidate_r2",
-  "phase1_technical_audit",
-  "recovery_reuse_provenance",
-  "recovery_wp1_root_cause",
-  "recovery_wp3_verify",
-  "source_final_registry_proposal"
- ],
- "B_frozen_default_overridable": [
-  "approved_content_delta",
-  "backfill_review_package",
-  "backfill_wp6_collect",
-  "backfill_wp6_metrics",
-  "backfill_wp6_tagonly_check",
-  "closure_review_package",
-  "closure_tagonly_revision",
-  "recovery_batch",
-  "recovery_review_package",
-  "recovery_wp1_integration_check",
-  "recovery_wp1_restore",
-  "recovery_wp7_finalize",
-  "source_registry_reingest",
-  "source_registry_review_package"
- ],
- "C_caller_chosen_destination": [
-  "backfill_batch",
-  "backfill_wp4_metrics",
-  "candidate_r2_gate",
-  "dual_pilot_metrics",
-  "dual_publication_targets",
-  "dual_wp5_metrics",
-  "preview_artifact",
-  "source_final_ingest_readiness",
-  "source_final_license_audit",
-  "source_final_used_files_audit"
- ],
- "D_no_frozen_write": [
-  "approved_content_build_verify",
-  "backfill_gate_rerun"
- ],
- "N_no_write": [
-  "candidate_r2_data"
- ]
-}
-```
+Superseded by `script-audit-r2.md` (review round 1). The classification in the first version contained errors (for example `approved_content_build_verify` and `backfill_batch`); the corrected, scan-tested classification and the counting rule are in the r2 file.

@@ -8,7 +8,8 @@ the AI-DLC run state. No model call exists here: `analyze` is an injected callab
 import re
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 from . import kiro_run_state as RS
 from .adapters import AdapterError
@@ -81,30 +82,53 @@ def _stop(state, status, code, detail=None):
     return code
 
 
-def _result(state, root, new_keys, analyze, budget, code):
+def _result(state, root, new_keys, analyze, budget, code, now):
+    """Analysis input is the persisted `pending_analysis` list, so keys that were capped, belonged to a stopped session,
+    or met a failing `analyze` are offered again. A key leaves the list only after `analyze` returned for it."""
     pages = state["pages"]
     done = sum(1 for p in pages.values() if p["status"] == "DONE")
-    pending = []
-    called = False
-    if code is None and not new_keys and state["status"] in ("BATCH_DONE", "COMPLETE"):
+    owed = list(state["pending_analysis"])
+    called, error = False, None
+    if code is None and not new_keys and not owed and state["status"] in ("BATCH_DONE", "COMPLETE"):
         outcome, ai = "NO_UPDATES", "SKIPPED"
-    elif new_keys:
-        cap = budget["max_analysis_per_session"]
-        take, pending = new_keys[:cap], new_keys[cap:]
+    elif owed:
+        take = owed[:budget["max_analysis_per_session"]]
         outcome, ai = "UPDATES_FOUND", "NOT_REQUESTED"
         if take and analyze is not None and state["status"] in ("BATCH_DONE", "COMPLETE"):
-            analyze(list(take))
-            called, ai = True, "REQUESTED"
+            try:
+                analyze(list(take))
+            except Exception as e:  # the keys stay pending in the saved state and are offered again
+                ai, error = "FAILED", type(e).__name__
+            else:
+                called, ai = True, "REQUESTED"
+                state["pending_analysis"] = [k for k in owed if k not in set(take)]
+                RS.save(root, state, now)
     else:
         outcome, ai = "STOPPED", "SKIPPED"
     return {"status": state["status"], "stop_code": code, "state_root": root, "requests_session": state["requests_session"],
             "requests_total": state["requests_total"], "pages_done": done, "pages_total": len(budget["pages"]),
-            "new_entry_keys": list(new_keys), "pending_analysis": list(pending), "outcome": outcome,
-            "ai_analysis": ai, "analyze_called": called, "completeness": "NOT_ASSERTED"}
+            "new_entry_keys": list(new_keys), "pending_analysis": list(state["pending_analysis"]), "outcome": outcome,
+            "ai_analysis": ai, "analyze_called": called, "analyze_error": error, "completeness": "NOT_ASSERTED"}
+
+
+def _retry_after_until(block):
+    """Earliest time a blocked access may be acknowledged according to Retry-After, or None when absent or unparsable."""
+    raw, at = block.get("retry_after"), block.get("blocked_at")
+    if raw is None or not at:
+        return None
+    start = datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    raw = str(raw).strip()
+    if raw.isdigit():
+        return start + timedelta(seconds=int(raw))
+    try:
+        return _utc(parsedate_to_datetime(raw))
+    except (TypeError, ValueError):
+        return None
 
 
 def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
-    """Human decision that lets a backfill stopped by 403, 429 or a failure start again. The record stays in the state."""
+    """Human decision that lets a backfill stopped by 403, 429 or a failure start again. The record stays in the state.
+    For 403 and 429 it is refused on the UTC day of the block and before a parsable Retry-After has passed."""
     root = RS.check_root(state_root)
     if not isinstance(approver, str) or not approver.strip():
         raise BackfillError("APPROVER_REQUIRED")
@@ -113,6 +137,14 @@ def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
         st = RS.load(root)
         if st is None or st["status"] not in _BLOCKING:
             raise BackfillError("NOT_BLOCKED")
+        blk = st["block"] or {}
+        if st["status"] == "BLOCKED_ACCESS":  # runbook rule: no rerun the same day, and not before Retry-After
+            at = blk.get("blocked_at") or st.get("last_request")
+            if at and at[:10] >= _utc(now).strftime("%Y-%m-%d"):
+                raise BackfillError("ACK_TOO_EARLY", "same UTC day as the block")
+            until = _retry_after_until(blk)
+            if until is not None and _utc(now) < until:
+                raise BackfillError("ACK_TOO_EARLY", "Retry-After until %s" % iso(until))
         st.setdefault("block_history", []).append(dict(st["block"] or {}, acknowledged_by=approver, acknowledged_at=iso(_utc(now))))
         st["block"], st["status"], st["in_flight"] = None, "INTERRUPTED", None
         RS.save(root, st, _utc(now))
@@ -146,7 +178,7 @@ def _session(root, budget, registry, transport, clock, sleep, parse, analyze):
     if st["status"] in _BLOCKING:
         raise BackfillError("HUMAN_DECISION_REQUIRED", st["status"])
     if st["status"] == "COMPLETE":
-        return _result(st, root, [], analyze, budget, None)  # idempotent: nothing is requested again
+        return _result(st, root, [], analyze, budget, None, _utc(clock()))  # idempotent: nothing is requested again
     if _utc(clock()).strftime("%Y-%m-%d") > budget["expires_on"]:
         return _finish(root, st, budget, clock, [], analyze, _stop(st, "BUDGET_EXHAUSTED", "BUDGET_EXPIRED"))
     if st["sessions"] >= budget["max_sessions"]:
@@ -160,7 +192,11 @@ def _session(root, budget, registry, transport, clock, sleep, parse, analyze):
             continue
         if processed >= budget["batch_size"]:
             break
-        code = _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse, new_keys)
+        try:
+            code = _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse, new_keys)
+        except KeyboardInterrupt:  # state is saved with the page in flight, the lock is released by the caller, Ctrl-C goes on
+            RS.save(root, st, _utc(clock()))
+            raise
         if code == "INTERRUPTED":
             return _finish(root, st, budget, clock, new_keys, analyze, code)
         if code:
@@ -175,7 +211,7 @@ def _session(root, budget, registry, transport, clock, sleep, parse, analyze):
 def _finish(root, st, budget, clock, new_keys, analyze, code):
     st["in_flight"] = st["in_flight"] if code == "INTERRUPTED" else None
     RS.save(root, st, _utc(clock()))
-    return _result(st, root, new_keys, analyze, budget, code)
+    return _result(st, root, new_keys, analyze, budget, code, _utc(clock()))
 
 
 def _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse, new_keys):
@@ -204,9 +240,12 @@ def _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse,
         attempts += 1
         try:
             resp = transport(url)
-        except (KeyboardInterrupt, Interrupted):
+        except Interrupted:
             st["status"] = "INTERRUPTED"
             return "INTERRUPTED"
+        except KeyboardInterrupt:
+            st["status"] = "INTERRUPTED"
+            raise
         except TimeoutError:
             if attempts <= budget["max_retries"]:
                 continue
@@ -216,7 +255,7 @@ def _fetch_page(root, st, budget, url, registry, transport, clock, sleep, parse,
         status = getattr(resp, "status", None)
         if status in (403, 429):
             hdr = {str(k).lower(): v for k, v in (getattr(resp, "headers", None) or {}).items()}
-            return _stop(st, "BLOCKED_ACCESS", "HTTP_%d" % status, {"url": url, "status": status, "retry_after": hdr.get("retry-after")})
+            return _stop(st, "BLOCKED_ACCESS", "HTTP_%d" % status, {"url": url, "status": status, "retry_after": hdr.get("retry-after"), "blocked_at": iso(now)})
         if status in RETRYABLE_STATUS:
             if attempts <= budget["max_retries"]:
                 continue
@@ -246,6 +285,7 @@ def _accept(st, root, url, resp, sid, parse, new_keys, now):
         if k not in st["seen"]:
             new_keys.append(k)
             st["seen"][k] = h
+            st["pending_analysis"].append(k)
     st["pages"][url] = {"status": "DONE", "body_sha256": sha256_bytes(body), "entry_keys": sorted(keys),
                         "idempotency_key": RS.idempotency_key(sid, url, st["budget_id"])}
     st["in_flight"] = None

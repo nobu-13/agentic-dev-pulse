@@ -41,6 +41,9 @@ def check_root(state_root, repo_root=None):
         raise KiroRunStateError("STATE_ROOT_NOT_KIRO", "last path component must start with kiro-")
     if repo_root is None:
         repo_root = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    for foreign in FOREIGN_STATE_NAMES:  # an AI-DLC state tree is never a Kiro state root
+        if os.path.exists(os.path.join(real, foreign)):
+            raise KiroRunStateError("STATE_ROOT_FOREIGN", foreign)
     for bad in FORBIDDEN_ROOTS:
         base = os.path.realpath(os.path.join(repo_root, bad))
         if real == base or real.startswith(base + os.sep):
@@ -55,7 +58,7 @@ def idempotency_key(source_id, url, budget_id):
 def new_state(budget_id, source_id, now):
     return {"schema": SCHEMA, "package": PACKAGE, "budget_id": budget_id, "source_id": source_id, "status": "PENDING",
             "created": iso(now), "updated": iso(now), "sessions": 0, "requests_total": 0, "requests_session": 0,
-            "pages": {}, "in_flight": None, "seen": {}, "block": None, "last_request": None}
+            "pages": {}, "in_flight": None, "seen": {}, "pending_analysis": [], "block": None, "last_request": None}
 
 
 def _digest(state):
@@ -102,6 +105,10 @@ def load(root):
     for k in ("pages", "seen"):
         if not isinstance(st.get(k), dict):
             raise KiroRunStateError("STATE_CORRUPT", k)
+    pend = st.get("pending_analysis", [])  # absent in states written before the review fix
+    if not isinstance(pend, list) or not all(isinstance(k, str) for k in pend):
+        raise KiroRunStateError("STATE_CORRUPT", "pending_analysis")
+    st.setdefault("pending_analysis", [])
     return st
 
 

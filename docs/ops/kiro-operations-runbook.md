@@ -24,15 +24,17 @@ One call of `kiro_backfill.run_backfill` is one session. It handles at most `bat
 
 | Status and code | Meaning | Action |
 |---|---|---|
-| `BLOCKED_ACCESS` `HTTP_403` or `HTTP_429` | The source refused. No retry, later pages untouched. `Retry-After` is in the state block | Stop. Do not rerun the same day. A human reviews the terms and the rate, then calls `acknowledge_block` with an approver name |
+| `BLOCKED_ACCESS` `HTTP_403` or `HTTP_429` | The source refused. No retry, later pages untouched. `Retry-After` is in the state block | Stop. A human reviews the terms and the rate, then calls `acknowledge_block` with an approver name. The call is refused (`ACK_TOO_EARLY`) on the day of the block and before a parsable `Retry-After` has passed |
 | `BLOCKED_GATE` `GATE_*` | The permission gate refused before a request | Fix the registry evidence or stop. The next session re-checks the gate |
 | `BUDGET_EXHAUSTED` `REQUEST_LIMIT_TOTAL`, `REQUEST_LIMIT_SESSION`, `BUDGET_EXPIRED`, `MAX_SESSIONS` | A budget limit would be exceeded. The request was not sent | Approve a new budget (new budget id and a new state root) or stop |
 | `FAILED` `TIMEOUT`, `HTTP_5xx` after retries, `HTTP_<other>`, `TRANSPORT_ERROR`, `PARSE_ERROR`, `HASH_MISMATCH`, `URL_NOT_IN_REGISTRY` | A page could not be taken | Read the block record, fix the cause, then `acknowledge_block` |
-| `INTERRUPTED` | The session stopped (Ctrl-C or crash). `in_flight` names the page | Start a new session. The page in flight is requested again and counted again |
+| `INTERRUPTED` | The session stopped (Ctrl-C, which also raises `KeyboardInterrupt` to the caller, or a crash). `in_flight` names the page | Start a new session. The page in flight is requested again and counted again |
 | `DUPLICATE_RUN` | Another run holds the lock | Wait. Do not delete the lock while a run may be active |
 | `STALE_LOCK` | The lock is older than 6 hours | A human checks that no run is active, then removes `kiro-run.lock` |
 | `STATE_CORRUPT` | The state file is unreadable or its digest does not match | Do not delete it blindly. Restore from the last reviewed copy or start a new state root with a human decision |
 | `HUMAN_DECISION_REQUIRED` | The state is `BLOCKED_ACCESS` or `FAILED` | See `acknowledge_block` above |
+
+Entry keys found by a session that stopped, was interrupted or could not be analyzed stay in `pending_analysis` in the state and are offered to `analyze` in the next session that finishes a batch; a stop does not lose them.
 
 Timeouts and 5xx are retried up to `max_retries`. Every attempt counts as a request against the budget and passes the gate again. 403 and 429 are never retried.
 
