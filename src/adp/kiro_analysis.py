@@ -16,6 +16,8 @@ import json
 import os
 import re
 
+from . import permission_gate as PG
+
 SCHEMA = "adp-kiro-analysis/v1"
 INPUT_SCHEMA = "adp-kiro-analysis-input/v1"
 SCHEMA_FILE = "kiro-analysis.schema.json"
@@ -141,8 +143,18 @@ def availability_marks(text):
     return out
 
 
-def build_input(bundle_id, sources):
-    """sources: [{source_id, locator, text}] synthetic only. The result marks all text as untrusted data."""
+def _require_permitted(source_ids, check, registry, now, label):
+    """Fail closed: every source must pass the Permission Gate stage `check` (permission_gate.*_allowed) in `registry`.
+    registry is required. None means the repository sources.json, where no Kiro source has evidence, so it is refused."""
+    for sid in sorted(set(source_ids), key=str):
+        dec = check(sid, registry, now)
+        if not dec:
+            raise AnalysisError("%s_NOT_PERMITTED: %s %s" % (label, sid, dec.code))
+
+
+def build_input(bundle_id, sources, registry, now=None):
+    """sources: [{source_id, locator, text}] synthetic only. The result marks all text as untrusted data.
+    PROCESS must be PERMITTED for every source in `registry` (permission_gate.process_allowed), or the bundle is refused."""
     if not bundle_id or not sources:
         raise AnalysisError("BUNDLE_EMPTY")
     seen = set()
@@ -152,6 +164,7 @@ def build_input(bundle_id, sources):
         if not sid or sid in seen or not isinstance(s.get("text"), str):
             raise AnalysisError("SOURCE_INVALID")
         seen.add(sid)
+        _require_permitted([sid], PG.process_allowed, registry, now, "PROCESS")
         out.append({"source_id": sid, "locator": s.get("locator") or "synthetic", "text": s["text"],
                     "injection_flags": injection_flags(s["text"])})
     b = {"schema_version": INPUT_SCHEMA, "bundle_id": bundle_id, "synthetic": True, "untrusted_source_text": True, "sources": out}
@@ -353,10 +366,12 @@ def quote_limit_report(doc, bundle):
 
 
 # ------------------------------------------------------------------------------------------------ language views
-def render(doc, lang):
-    """One language view of the common analysis data. No text is generated here."""
+def render(doc, lang, registry, now=None):
+    """One language view of the common analysis data. No text is generated here.
+    The view carries verbatim source quotes, so REDISTRIBUTE must be PERMITTED for every quoted source in `registry`."""
     if lang not in ("en", "ja"):
         raise AnalysisError("LANGUAGE")
+    _require_permitted([a["source_id"] for a in doc["anchors"]], PG.redistribute_allowed, registry, now, "REDISTRIBUTE")
     return {"language": lang, "bundle_id": doc["bundle_id"], "availability": doc["availability"]["status"],
             "anchors": [{"anchor_id": a["anchor_id"], "source_id": a["source_id"], "quote": a["quote"]} for a in doc["anchors"]],
             "statements": [{"id": s["id"], "axis": s["axis"], "axis_label": AXIS_LABEL[s["axis"]][lang], "type": s["type"],
@@ -404,8 +419,8 @@ def _check_rendered_pair(en, ja):
     return sorted(set(errs))
 
 
-def check_consistency(doc):
-    return check_rendered_pair(render(doc, "en"), render(doc, "ja"))
+def check_consistency(doc, registry, now=None):
+    return check_rendered_pair(render(doc, "en", registry, now), render(doc, "ja", registry, now))
 
 
 # ------------------------------------------------------------------------------------------------ prompts (data driven)

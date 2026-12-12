@@ -39,6 +39,17 @@ def permit_all(sid, stage):
     return PG.Decision(True, PG.PERMITTED, "PERMITTED", stage, sid, "")
 
 
+@pytest.fixture(autouse=True)
+def permit_all_hook(monkeypatch):
+    """The only way to replace the Permission Gate is this module private hook. It exists for tests and is not a public parameter."""
+    monkeypatch.setattr(KS, "_TEST_PERMIT_HOOK", permit_all)
+
+
+@pytest.fixture
+def real_gate(monkeypatch):
+    monkeypatch.setattr(KS, "_TEST_PERMIT_HOOK", None)
+
+
 def report(crew_status="OK", crew_scope="COMPLETE_HISTORY", base_ok=True, extra_wide=None):
     cfg = {"divisions": {"ide": {"required_for_package": True, "verified_in_phase1": False, "source_ids": []},
                          "crew": {"required_for_package": True, "verified_in_phase1": True, "source_ids": ["syn-tags"]}},
@@ -64,8 +75,8 @@ def codes(errs):
     return {c for c, _ in errs}
 
 
-def check(decl, rep=None, now=NOW, permit=permit_all):
-    return KS.validate_declaration(decl, rep or report(), None, now, permit)
+def check(decl, rep=None, now=NOW):
+    return KS.validate_declaration(decl, rep or report(), None, now)
 
 
 # ------------------------------------------------------------------ section 6 declaration tests
@@ -92,7 +103,7 @@ def scoped_run(tmp_path, decl, rep=None, rec=None, plan=None, name="run"):
     r = rec or partial_record()
     p = plan or make_plan([r], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / name), p, [r])
-    return KS.run_gate_scoped(d, REG, decl, rep or report(), None, None, None, NOW, permit_all), d
+    return KS.run_gate_scoped(d, REG, decl, rep or report(), None, None, None, NOW), d
 
 
 def test_t2_valid_declaration_partial_scope_and_package_completeness_waived(tmp_path):
@@ -103,7 +114,7 @@ def test_t2_valid_declaration_partial_scope_and_package_completeness_waived(tmp_
     assert sorted(res["scope_declaration"]["waived"]) == ["completeness.failed", "completeness.partial"]
     assert {c["id"] for c in res["checks"] if c["result"] == "WAIVED"} == {"completeness.failed", "completeness.partial"}
     assert G.run_gate(d, REG, None, None, None, NOW)["verdict"] == "BLOCK"  # the gate itself is unchanged
-    ev = KS.evaluate_scope(decl, report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(decl, report(), None, NOW)
     assert ev["scope_state"] == KS.PARTIAL_SCOPE_DECLARED and ev["package_state"] == "PARTIAL_SCOPE_DECLARED"
     assert ev["scope_completeness"] == {"state": "COMPLETE", "approved_items": ["crew"]}
 
@@ -113,7 +124,7 @@ def test_t3_declaration_omits_a_division_fails():
     assert "ITEM_OMITTED" in codes(check(decl))
     decl = declaration(declared_unsupported=[u for u in declaration()["declared_unsupported"] if u["item"] != "ide"])
     assert ("ITEM_OMITTED", "ide") in check(decl)
-    assert KS.evaluate_scope(decl, report(), None, NOW, permit_all)["scope_state"] == KS.DECLARATION_INVALID
+    assert KS.evaluate_scope(decl, report(), None, NOW)["scope_state"] == KS.DECLARATION_INVALID
 
 
 def test_item_in_both_lists_or_unknown_item_fails():
@@ -123,7 +134,7 @@ def test_item_in_both_lists_or_unknown_item_fails():
     assert "ITEM_UNKNOWN" in codes(check(declaration(declared_unsupported=odd)))
 
 
-def test_t4_unconfirmed_permission_fails_real_registry_and_synthetic_registry():
+def test_t4_unconfirmed_permission_fails_real_registry_and_synthetic_registry(real_gate):
     decl = declaration()
     only_acquire = reg_doc(synth("ACQUIRE", "GRANTED", "good", sid="syn-tags", valid_registry=True))
     errs = KS.validate_declaration(decl, report(), only_acquire, NOW)
@@ -190,7 +201,7 @@ def test_t7_expired_declaration_blocks(tmp_path):
 
 def test_t8_declared_unsupported_item_counted_as_covered_fails():
     decl = declaration()
-    ev = KS.evaluate_scope(decl, report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(decl, report(), None, NOW)
     cov = ev["product_coverage"]
     assert KS.verify_coverage_report(cov, decl) == []
     assert cov["items"]["ide"] == KS.UNSUPPORTED_DECLARED and cov["items"]["crew"] == KS.COVERED
@@ -236,9 +247,9 @@ def test_gate_is_not_edited_and_locked_checks_are_not_weakened():
 def test_package_never_complete_with_an_uncovered_division():
     rep = report()
     for decl in (None, declaration()):
-        ev = KS.evaluate_scope(decl, rep, None, NOW, permit_all)
+        ev = KS.evaluate_scope(decl, rep, None, NOW)
         assert ev["package_state"] != "COMPLETE" and ev["product_coverage"]["all_products_complete"] is False
-    assert KS.evaluate_scope(declaration(), rep, None, NOW, permit_all)["package_state"] == "PARTIAL_SCOPE_DECLARED"
+    assert KS.evaluate_scope(declaration(), rep, None, NOW)["package_state"] == "PARTIAL_SCOPE_DECLARED"
     # the real kiro package: every required division but crew has no source
     cfg = read_json(os.path.join(str(REPO_ROOT), "packages", "kiro", "package.json"))
     outs = [C.SourceOutcome("kiro-crew-git-tags", "REQUIRED", "OK", 1, scope="COMPLETE_HISTORY")]
@@ -328,7 +339,7 @@ def test_quote_limit_dedupe_and_schema_still_block(tmp_path):
     r2 = partial_record()
     d = write_run(str(tmp_path / "dup"), make_plan([r2], state="COLLECTION_PARTIAL"), [r2])
     out = KS.run_gate_scoped(d, REG, declaration(), report(),
-                             None, {r2["update_id"]: {"content_sha256": r2["content_sha256"], "canonical_key": "other"}}, None, NOW, permit_all)
+                             None, {r2["update_id"]: {"content_sha256": r2["content_sha256"], "canonical_key": "other"}}, None, NOW)
     assert "dedupe.published" in {c["id"] for c in out["checks"] if c["result"] == "FAILED"} and out["verdict"] == "BLOCK"
 
 
@@ -382,14 +393,14 @@ def test_a_flag_inside_plan_json_cannot_bypass(tmp_path):
 def test_waiver_without_records_still_waives_only_the_partial_check(tmp_path):
     p = make_plan([], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / "empty"), p, [])
-    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW)
     assert res["verdict"] == "PASS" and res["scope_declaration"]["waived"] == ["completeness.partial"]
 
 
 # ------------------------------------------------------------------ publication contract and statement
 def test_publication_contract_and_public_statement():
     decl = declaration()
-    ev = KS.evaluate_scope(decl, report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(decl, report(), None, NOW)
     c = KS.publication_contract(ev, decl)
     assert c["allowed"] is True and c["all_other_checks_apply"] is True and c["locked_checks_unchanged"] is True
     assert c["public_statement"]["sentence"] == "This list is not a complete record of Kiro changes."
@@ -398,7 +409,7 @@ def test_publication_contract_and_public_statement():
     assert {u["reason_code"] for u in st["declared_unsupported"]} == {"NO_SOURCE"}
     none = KS.publication_contract(KS.evaluate_scope(None, report()), decl)
     assert none["allowed"] is False and none["waivable_checks"] == [] and none["public_statement"] is None
-    bad = KS.publication_contract(KS.evaluate_scope(declaration(valid_until="2026-12-05"), report(), None, NOW, permit_all), decl)
+    bad = KS.publication_contract(KS.evaluate_scope(declaration(valid_until="2026-12-05"), report(), None, NOW), decl)
     assert bad["allowed"] is False
 
 
@@ -406,3 +417,30 @@ def test_no_em_dash_in_new_modules_and_schemas():
     for rel in ("src/adp/kiro_pinning.py", "src/adp/kiro_division.py", "src/adp/kiro_scope.py",
                 "schemas/kiro-input-manifest.schema.json", "schemas/kiro-scope-declaration.schema.json"):
         assert "\u2014" not in open(os.path.join(str(REPO_ROOT), rel), encoding="utf-8").read()
+
+
+# ------------------------------------------------------------------ XR-1 v1 Major 3: no public override of the Permission Gate
+def test_no_public_permit_parameter_replaces_the_gate(real_gate):
+    import inspect
+    for fn in (KS.validate_declaration, KS.evaluate_scope, KS.run_gate_scoped):
+        assert "permit" not in inspect.signature(fn).parameters, fn.__name__
+        assert not any(p.kind is p.VAR_KEYWORD for p in inspect.signature(fn).parameters.values()), fn.__name__
+    with pytest.raises(TypeError):
+        KS.validate_declaration(declaration(), report(), None, NOW, permit_all)  # the old positional override is gone
+    with pytest.raises(TypeError):
+        KS.evaluate_scope(declaration(), report(), None, NOW, permit=permit_all)
+    # without the private test hook the real gate runs, and the real registry knows no syn-tags
+    assert "SOURCE_PERMISSION_NOT_PERMITTED" in codes(KS.validate_declaration(declaration(), report(), None, NOW))
+
+
+def test_only_tests_assign_the_private_hook():
+    src_dir = os.path.join(str(REPO_ROOT), "src")
+    for root, _, files in os.walk(src_dir):
+        for f in files:
+            if f.endswith(".py"):
+                with open(os.path.join(root, f), encoding="utf8") as fh:
+                    text = fh.read()
+                if f != "kiro_scope.py":
+                    assert "_TEST_PERMIT_HOOK" not in text, f
+    with open(os.path.join(src_dir, "adp", "kiro_scope.py"), encoding="utf8") as fh:
+        assert fh.read().count("_TEST_PERMIT_HOOK =") == 1  # the single module level default; no production assignment

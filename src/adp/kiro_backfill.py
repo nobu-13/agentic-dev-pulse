@@ -8,7 +8,7 @@ the AI-DLC run state. No model call exists here: `analyze` is an injected callab
 import re
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 from . import kiro_run_state as RS
@@ -22,8 +22,12 @@ BUDGET_FIELDS = ("budget_id", "source_id", "pages", "max_requests_total", "max_r
                  "approver", "approved_on", "expires_on", "terms_ref")
 _INT_FIELDS = ("max_requests_total", "max_requests_per_session", "max_pages", "batch_size", "max_sessions",
                "min_delay_seconds", "max_retries", "max_analysis_per_session")
+# Hard ceilings and floors, applied in addition to the approved values. Phase 2 safety limits, not a legal or contractual figure.
+BUDGET_LIMITS = {"max_requests_total": (1, 1000), "max_requests_per_session": (1, 100), "max_pages": (1, 100), "batch_size": (1, 50),
+                 "max_sessions": (1, 100), "min_delay_seconds": (1, 3600), "max_retries": (0, 5), "max_analysis_per_session": (0, 100)}
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _BLOCKING = ("BLOCKED_ACCESS", "FAILED")
+_FAR_FUTURE = datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 RETRYABLE_STATUS = frozenset({500, 502, 503, 504})
 
 
@@ -57,12 +61,21 @@ def validate_budget(b):
     for k in ("max_requests_total", "max_requests_per_session", "max_pages", "batch_size", "max_sessions"):
         if b[k] < 1:
             raise BackfillError("BUDGET_INVALID", k)
+    for k, (lo, hi) in BUDGET_LIMITS.items():
+        if not lo <= b[k] <= hi:
+            raise BackfillError("BUDGET_INVALID", "%s must be between %d and %d" % (k, lo, hi))
     for k in ("budget_id", "source_id", "approver", "terms_ref"):
         if not isinstance(b[k], str) or not b[k].strip():
             raise BackfillError("BUDGET_INVALID", k)
     for k in ("approved_on", "expires_on"):
         if not isinstance(b[k], str) or not _DATE_RE.match(b[k]):
             raise BackfillError("BUDGET_INVALID", k)
+    try:
+        approved, expires = date.fromisoformat(b["approved_on"]), date.fromisoformat(b["expires_on"])
+    except ValueError:
+        raise BackfillError("BUDGET_INVALID", "approved_on or expires_on is not a calendar date")
+    if approved > expires:
+        raise BackfillError("BUDGET_INVALID", "approved_on is after expires_on")
     pages = b["pages"]
     if (not isinstance(pages, list) or not pages or len(set(pages)) != len(pages)
             or not all(isinstance(p, str) and p.startswith("https://") for p in pages)):
@@ -112,18 +125,23 @@ def _result(state, root, new_keys, analyze, budget, code, now):
 
 
 def _retry_after_until(block):
-    """Earliest time a blocked access may be acknowledged according to Retry-After, or None when absent or unparsable."""
+    """Earliest time a blocked access may be acknowledged according to Retry-After, or None when absent or not a delay at all
+    (then only the same-UTC-day rule applies and a human reads the header). A numeric or date value that is too large to represent
+    is not "no constraint": it returns _FAR_FUTURE, so acknowledgement is refused (fail closed)."""
     raw, at = block.get("retry_after"), block.get("blocked_at")
     if raw is None or not at:
         return None
     start = datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     raw = str(raw).strip()
+    numeric = raw.isascii() and raw.isdigit()
     try:
-        if raw.isascii() and raw.isdigit():
+        if numeric:
             return start + timedelta(seconds=int(raw))
         return _utc(parsedate_to_datetime(raw))
-    except (TypeError, ValueError, OverflowError):
-        return None
+    except OverflowError:
+        return _FAR_FUTURE
+    except (TypeError, ValueError):
+        return _FAR_FUTURE if numeric else None  # an ASCII digit string that int() or datetime cannot hold is huge, not garbage
 
 
 def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
@@ -179,7 +197,10 @@ def _session(root, budget, registry, transport, clock, sleep, parse, analyze):
         raise BackfillError("HUMAN_DECISION_REQUIRED", st["status"])
     if st["status"] == "COMPLETE":
         return _result(st, root, [], analyze, budget, None, _utc(clock()))  # idempotent: nothing is requested again
-    if _utc(clock()).strftime("%Y-%m-%d") > budget["expires_on"]:
+    today = _utc(clock()).strftime("%Y-%m-%d")
+    if today < budget["approved_on"]:
+        raise BackfillError("BUDGET_NOT_YET_APPROVED", budget["approved_on"])
+    if today > budget["expires_on"]:
         return _finish(root, st, budget, clock, [], analyze, _stop(st, "BUDGET_EXHAUSTED", "BUDGET_EXPIRED"))
     if st["sessions"] >= budget["max_sessions"]:
         return _finish(root, st, budget, clock, [], analyze, _stop(st, "BUDGET_EXHAUSTED", "MAX_SESSIONS"))

@@ -44,7 +44,7 @@ def registry(pages=PAGES, state="GRANTED"):
 
 def budget(**over):
     b = {"budget_id": "syn-budget-1", "source_id": SID, "pages": list(PAGES), "max_requests_total": 20,
-         "max_requests_per_session": 10, "max_pages": 4, "batch_size": 2, "max_sessions": 5, "min_delay_seconds": 0,
+         "max_requests_per_session": 10, "max_pages": 4, "batch_size": 2, "max_sessions": 5, "min_delay_seconds": 1,
          "max_retries": 2, "max_analysis_per_session": 3, "approver": "synthetic-human", "approved_on": "2026-12-01",
          "expires_on": "2026-12-31", "terms_ref": "synthetic-terms"}
     b.update(over)

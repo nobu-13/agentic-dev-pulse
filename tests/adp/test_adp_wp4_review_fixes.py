@@ -14,7 +14,7 @@ from adp import kiro_scope as KS
 from adp.util import read_json
 from adp_helpers import NOW, make_plan, make_record, make_registry, make_source, write_run
 from test_adp_wp4_division import make_entries
-from test_adp_wp4_scope import declaration, partial_record, permit_all, report, scoped_run
+from test_adp_wp4_scope import declaration, partial_record, permit_all_hook, report, scoped_run  # noqa: F401 (autouse fixture)
 
 REG = make_registry(make_source())
 NOW_PIN = "2026-12-01T00:00:00Z"
@@ -23,7 +23,7 @@ NOW_PIN = "2026-12-01T00:00:00Z"
 def _run(tmp_path, rec, name, decl=None, rep=None, plan=None):
     p = plan or make_plan([rec], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / name), p, [rec])
-    return KS.run_gate_scoped(d, REG, decl or declaration(), rep or report(), None, None, None, NOW, permit_all), d
+    return KS.run_gate_scoped(d, REG, decl or declaration(), rep or report(), None, None, None, NOW), d
 
 
 def test_record_scope_parameter_is_gone():
@@ -49,7 +49,7 @@ def test_record_without_candidate_or_with_wrong_id_is_not_waived(tmp_path):
     other = partial_record(uid="syn-release-v9-9-9")
     plan = make_plan([rec], state="COLLECTION_PARTIAL")
     d = write_run(str(tmp_path / "c"), plan, [rec, other])
-    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW)
     assert res["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE" and not res["scope_declaration"]["applied"]
 
 
@@ -65,7 +65,7 @@ def test_record_date_outside_window_is_read_from_the_record(tmp_path):
 def test_unreadable_record_is_not_waived(tmp_path):
     rec = partial_record()
     d = write_run(str(tmp_path / "e"), make_plan([rec], state="COLLECTION_PARTIAL"), [rec], {"updates/bad.json": "{not json"})
-    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW)
     assert not res["scope_declaration"]["applied"] and res["verdict"] == "BLOCK"
 
 
@@ -104,7 +104,7 @@ def test_malformed_plan_returns_the_gate_block_result_not_an_exception(tmp_path,
     d = write_run(str(tmp_path / "m"), make_plan([rec], state="COLLECTION_PARTIAL"), [rec])
     with open(os.path.join(d, "plan.json"), "w") as f:
         json.dump(plan, f)
-    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW)
     assert res["verdict"] == "BLOCK" and res["scope_declaration"]["applied"] is False
     assert res["scope_declaration"]["reason"] == "PLAN_UNREADABLE"
 
@@ -114,21 +114,21 @@ def test_malformed_plan_file_and_missing_plan_do_not_raise(tmp_path):
     d = write_run(str(tmp_path / "n"), make_plan([rec], state="COLLECTION_PARTIAL"), [rec])
     with open(os.path.join(d, "plan.json"), "w") as f:
         f.write("{")
-    assert KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW, permit_all)["verdict"] == "BLOCK"
+    assert KS.run_gate_scoped(d, REG, declaration(), report(), None, None, None, NOW)["verdict"] == "BLOCK"
 
 
 @pytest.mark.parametrize("rep", [{}, {"divisions": 5}, {"divisions": {"crew": 1}, "base_package_state": "COMPLETE"}, []])
 def test_malformed_report_does_not_raise_and_does_not_waive(tmp_path, rep):
     rec = partial_record()
     d = write_run(str(tmp_path / "r"), make_plan([rec], state="COLLECTION_PARTIAL"), [rec])
-    res = KS.run_gate_scoped(d, REG, declaration(), rep, None, None, None, NOW, permit_all)
+    res = KS.run_gate_scoped(d, REG, declaration(), rep, None, None, None, NOW)
     assert res["verdict"] == "BLOCK" and not res["scope_declaration"]["applied"]
 
 
 # ---------------------------------------------------------------------------------------- approval provenance
 def test_contract_and_module_state_the_approval_provenance_limit():
     assert "reviewed committed path" in KS.__doc__
-    ev = KS.evaluate_scope(declaration(), report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(declaration(), report(), None, NOW)
     c = KS.publication_contract(ev, declaration())
     assert any("reviewed committed path" in r for r in c["requires"])
 

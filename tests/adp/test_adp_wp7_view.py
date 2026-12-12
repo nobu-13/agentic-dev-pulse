@@ -9,10 +9,12 @@ from adp import kiro_analysis as K
 from adp import kiro_scope as KS
 from adp import kiro_view as KV
 from adp import schema
+from kiro_synth_registry import synthetic_registry
 from adp.util import REPO_ROOT, canonical_json
-from test_adp_wp4_scope import NOW, declaration, permit_all, report
+from test_adp_wp4_scope import NOW, declaration, permit_all_hook, report  # noqa: F401 (autouse fixture)
 
 FIXTURE = os.path.join(str(REPO_ROOT), "site", "tests", "fixtures", "kiro-synthetic", "view.json")
+REG = synthetic_registry(["syn-tags"])
 TEXTS = {
     "syn-kiro-0001": ("Kiro introduces a new spec feature for teams. The release is in preview. It requires a paid plan. "
                       "The default editor workflow changed. A new agent hook runs on save. This mode is only for the IDE.",
@@ -32,7 +34,7 @@ def no_network(monkeypatch):
 def make_entries():
     out = []
     for uid, (text, title, day) in sorted(TEXTS.items()):
-        b = K.build_input(uid, [{"source_id": "syn-tags", "locator": "synthetic#" + uid, "text": text}])
+        b = K.build_input(uid, [{"source_id": "syn-tags", "locator": "synthetic#" + uid, "text": text}], REG)
         a, bb = K.stub_agent("A", b), K.stub_agent("B", b)
         final, _ = K.integrate(a, bb, b)
         out.append({"update_id": uid, "division": "crew", "published_date": day, "title": title,
@@ -43,8 +45,8 @@ def make_entries():
 
 def make_view(entries=None, decl=None):
     decl = decl or declaration()
-    ev = KS.evaluate_scope(decl, report(), None, NOW, permit_all)
-    return KV.build_view(ev, decl, make_entries() if entries is None else entries)
+    ev = KS.evaluate_scope(decl, report(), None, NOW)
+    return KV.build_view(ev, decl, make_entries() if entries is None else entries, REG)
 
 
 def test_view_matches_schema_and_committed_fixture():
@@ -60,21 +62,21 @@ def test_view_matches_schema_and_committed_fixture():
 
 
 def test_items_without_a_valid_declaration_are_refused():
-    ev = KS.evaluate_scope(None, report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(None, report(), None, NOW)
     with pytest.raises(KV.ViewError, match="ITEMS_WITHOUT_VALID_DECLARED_SCOPE"):
-        KV.build_view(ev, None, make_entries())
+        KV.build_view(ev, None, make_entries(), REG)
 
 
 def test_no_declaration_and_no_items_yields_empty_view_without_scope():
-    ev = KS.evaluate_scope(None, report(), None, NOW, permit_all)
-    v = KV.build_view(ev, None, [])
+    ev = KS.evaluate_scope(None, report(), None, NOW)
+    v = KV.build_view(ev, None, [], REG)
     assert v["items"] == [] and v["scope"] is None
 
 
 def test_real_view_is_not_buildable():
-    ev = KS.evaluate_scope(declaration(), report(), None, NOW, permit_all)
+    ev = KS.evaluate_scope(declaration(), report(), None, NOW)
     with pytest.raises(KV.ViewError, match="REAL_VIEW_NOT_SUPPORTED"):
-        KV.build_view(ev, declaration(), [], synthetic=False)
+        KV.build_view(ev, declaration(), [], REG, synthetic=False)
 
 
 def test_invalid_analysis_is_refused():

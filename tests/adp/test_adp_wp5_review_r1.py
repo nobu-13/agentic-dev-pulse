@@ -8,7 +8,7 @@ from adp import kiro_analysis as K
 from adp import kiro_scope as KS
 from adp_helpers import make_plan, make_record
 from test_adp_wp4_scope import declaration, report
-from test_adp_wp5_analysis import GOOD, bundle, docs
+from test_adp_wp5_analysis import GOOD, REG, bundle, docs
 
 
 def codes(d, b):
@@ -170,7 +170,7 @@ def test_integration_prompt_carries_both_outputs_and_the_untrusted_data_rule():
 ])
 def test_malformed_views_return_a_finding_and_never_raise(edit):
     f = docs(bundle())[2]
-    en, ja = K.render(f, "en"), K.render(f, "ja")
+    en, ja = K.render(f, "en", REG), K.render(f, "ja", REG)
     edit(en, ja)
     assert K.check_rendered_pair(en, ja) == [("MALFORMED_VIEW", "unexpected shape")] or \
         K.check_rendered_pair(en, ja) == [("MALFORMED_VIEW", "availability missing")]
@@ -179,8 +179,8 @@ def test_malformed_views_return_a_finding_and_never_raise(edit):
 @pytest.mark.parametrize("bad", [None, [], "x", 5])
 def test_non_object_views_fail_closed(bad):
     f = docs(bundle())[2]
-    assert K.check_rendered_pair(bad, K.render(f, "ja")) == [("MALFORMED_VIEW", "unexpected shape")]
-    assert K.check_rendered_pair(K.render(f, "en"), bad) == [("MALFORMED_VIEW", "unexpected shape")]
+    assert K.check_rendered_pair(bad, K.render(f, "ja", REG)) == [("MALFORMED_VIEW", "unexpected shape")]
+    assert K.check_rendered_pair(K.render(f, "en", REG), bad) == [("MALFORMED_VIEW", "unexpected shape")]
 
 
 # ------------------------------------------------------------------ wording

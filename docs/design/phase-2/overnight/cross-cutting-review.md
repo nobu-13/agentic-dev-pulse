@@ -1,6 +1,6 @@
 # XR-1 cross-cutting review
 
-Scope: WP2 to WP7 as committed on feat/phase2-kiro-information-pipeline (HEAD before this review 64a20e5, review fixes in 0985c3d). Synthetic fixtures only. This document is a self-check by the implementing agent plus the evidence listed below. The per-WP independent review files (outside the repository, in the task directory) cover WP2 to WP7 up to their fix rounds. The changes made in XR-1 itself (commit 0985c3d and the evidence commit) have NO independent review.
+Scope: WP2 to WP7 as committed on feat/phase2-kiro-information-pipeline (HEAD before this review 64a20e5, review fixes in 0985c3d). Synthetic fixtures only. This document is a self-check by the implementing agent plus the evidence listed below. The per-WP independent review files (outside the repository, in the task directory) cover WP2 to WP7 up to their fix rounds. The changes made in XR-1 itself (commit 0985c3d and the evidence commit) were reviewed once by the independent XR-1 review v1 (file `2026-xr1-review-v1.md` in the task directory, HEAD 026dca5). Its verdict is **NEEDS_CHANGES** (three Major, seven Minor). The fixes listed under "XR-1 v1 review and fixes" below were made after that review and have NO independent review yet. XR-1 v2 (a re-review of the fixes) is performed by the orchestrator next. Neither review is a human or architect approval.
 
 This review does not state that the whole system is safe. Unconnected paths and unexecuted checks are listed in the last two sections.
 
@@ -8,9 +8,9 @@ This review does not state that the whole system is safe. Unconnected paths and 
 
 | # | Item | Result | Basis |
 | --- | --- | --- | --- |
-| 1 | Permission Gate wired into all paths | PARTIAL | Every request path in `src/adp/kiro_*.py` calls `kiro_feed.acquire` (permission gate ACQUIRE) before the injected transport: `FeedAdapter.fetch`, `HtmlAdapter.fetch`, `github_entries`, `kiro_backfill._fetch_page` (once per request). Mutants that remove these calls are killed (M22, M24). PROCESS and PUBLISH are enforced only through `kiro_scope.REQUIRED_STAGES`. `kiro_analysis` and `kiro_view` do not call the gate (UNCONNECTED, see below). No run-time caller of any of this exists yet (no CLI, no scheduler). |
-| 2 | Gate bypass | NO BYPASS FOUND by grep and tests | No `urlopen`, `http.client`, `requests` or `socket` import in `src/adp/kiro_*.py` or `permission_gate.py`. All transports are injected, `run_backfill` refuses a transport without `simulated = True`. The legacy `registry.check_stage` is a separate older path; it was not changed and does not guard Phase 2 code. The risk that a future caller passes its own real transport to `FeedAdapter` is not technically prevented there (only backfill checks `simulated`). |
-| 3 | Source Registry consistency | OK | All 9 Kiro entries have `enabled: false`. The three crew entries (git-tags, release-meta, git-files) carry agent-proposed GRANTED states (text says "Not verified by a human") but have no `permission_evidence`, so the new gate denies them. `sources.json` has no diff against bb2325c. |
+| 1 | Permission Gate wired into all paths | PARTIAL | Every request path in `src/adp/kiro_*.py` calls `kiro_feed.acquire` (permission gate ACQUIRE) before the injected transport: `FeedAdapter.fetch`, `HtmlAdapter.fetch`, `github_entries`, `kiro_backfill._fetch_page` (once per request). Mutants that remove these calls are killed (M22, M24). After the XR-1 v1 fixes: `kiro_analysis.build_input` requires PROCESS, `kiro_view.build_view` requires PROCESS, PUBLISH and REDISTRIBUTE, `kiro_analysis.render` requires REDISTRIBUTE (all take a `registry` argument, `None` means the repository `sources.json` and is refused for every Kiro source). `kiro_scope.REQUIRED_STAGES` (ACQUIRE, PROCESS, PUBLISH) is unchanged. Before the fixes `kiro_analysis` and `kiro_view` did not call the gate and REDISTRIBUTE was called nowhere. No run-time caller of any of this exists yet (no CLI, no scheduler). |
+| 2 | Gate bypass | NO BYPASS FOUND by grep and tests | No `urlopen`, `http.client`, `requests` or `socket` import in `src/adp/kiro_*.py` or `permission_gate.py`. All transports are injected, `run_backfill` refuses a transport without `simulated = True`. XR-1 v1 found that `validate_declaration`, `evaluate_scope` and `run_gate_scoped` accepted a public `permit=` callable that replaced the gate (a bypass seam). It is removed; tests now set the module private `kiro_scope._TEST_PERMIT_HOOK` with monkeypatch. The legacy `registry.check_stage` is a separate older path; it was not changed and does not guard Phase 2 code. The risk that a future caller passes its own real transport to `FeedAdapter` is not technically prevented there (only backfill checks `simulated`). |
+| 3 | Source Registry consistency | OK | All 10 Kiro entries have `enabled: false` (an earlier version of this document said 9, which was wrong; `sources.json` has 10 `kiro-*` entries). The three crew entries (git-tags, release-meta, git-files) carry agent-proposed GRANTED states (text says "Not verified by a human") but have no `permission_evidence`, so the new gate denies them. `sources.json` has no diff against bb2325c. |
 | 4 | Adapter boundary | OK | Adapters take bytes from an injected transport and return `Entry` objects. They do not write files or state. |
 | 5 | Deduplication | OK with limits | D1..D22 pass. Mutation testing found two gaps (outcome of PRODUCT_DIFFERS and cross-source GUID rule); both are now pinned. Known Minor items in remaining-work.md (record ids depend on input order, collision suffix, plain-text hash ignores markup-only edits). |
 | 6 | Evidence integrity | OK | Strict guard tests 177 passed. Phase 0/1 and `data/` have no diff against origin/main. New evidence is under `docs/evidence/phase-2/wp9/` with ledger entries appended. The directory name `wp9` was chosen because the guard requires `wp[0-9]+[a-z]?(-[0-9]+)?`. |
@@ -56,13 +56,20 @@ Limits: 24 mutants is a small sample of hand-picked guard flips. It is not a mut
 
 | Severity | Finding | Action |
 | --- | --- | --- |
-| Major | None found in XR-1 itself. | n/a |
+| Major | None found by the XR-1 author's own self-check (this table). The independent XR-1 v1 review found three Major issues, listed below. | See the next rows |
+| Major (XR-1 v1) | REDISTRIBUTE was called nowhere, yet the view republishes verbatim anchor quotes | Fixed: `kiro_view.build_view` and `kiro_analysis.render` refuse unless REDISTRIBUTE is PERMITTED (quotes are not withheld, the item is refused). Regression tests in `tests/adp/test_adp_xr1_fixes.py` |
+| Major (XR-1 v1) | PROCESS and PUBLISH not enforced at `kiro_analysis` and `kiro_view` (previously listed here as Open) | Fixed: `build_input` (PROCESS), `build_view` (PROCESS, PUBLISH, REDISTRIBUTE), `registry` argument required. Regression tests added |
+| Major (XR-1 v1) | Public `permit=` override on `validate_declaration`, `evaluate_scope`, `run_gate_scoped` | Fixed: parameter removed; module private test hook `_TEST_PERMIT_HOOK`. Tests check the signatures and that only `kiro_scope.py` mentions the hook |
+| Minor (XR-1 v1) | A huge `Retry-After` was parsed as "no constraint" (fail open) | Fixed: an overflowing numeric or date value now refuses acknowledgement (`ACK_TOO_EARLY`). A value that is not a delay at all (for example `garbage`) still means same-UTC-day rule only |
+| Minor (XR-1 v1) | Docs said 9 Kiro registry entries; there are 10 | Corrected here, in `FINAL_REPORT_JA.md`. The evidence file `xr1-cross-cutting-verification.json` also says 9 and cannot be edited; `wp9/xr1-v1-fixes-r2.json` states 10 |
+| Minor (XR-1 v1) | "No Major" claim conflicted with an open Major; WP7 listed as both complete and partial | Reworded here; `FINAL_REPORT_JA.md` section 1 now lists WP7 once (partial) |
+| Minor (XR-1 v1) | Backfill budget self-attested, no delay floor or ceilings | Partly fixed: floors and ceilings (`kiro_backfill.BUDGET_LIMITS`), date order, `approved_on` not in the future. Still open: approval is a self-attested name and `terms_ref`, not linked to a gate-verified approval record |
+| Minor (XR-1 v1) | Adapters accept any transport | Not fixed, justified: needs a decision on how real transports are approved, which belongs to WP8 (see remaining-work.md) |
 | Minor | `Retry-After` huge or non-ASCII digits raised OverflowError/ValueError in `acknowledge_block` | Fixed in `kiro_backfill._retry_after_until`, regression test added |
 | Minor | Availability blocklist missed pre-GA, deprecated, removed, retired, questions | Cues added in `kiro_analysis.NEGATION_RE`, tests added (fail on the old code) |
 | Minor | `approved_content_delta` filed as class A in the WP6 script audit although it reads `--out` from `sys.argv` | Corrected in `script-audit-r2.md` (A 18, B 14), test added. The WP6 evidence file `verification-summary-r2.*` still says 19/13; evidence is append only and was not edited |
 | Minor | WP7 synthetic marker check was case-sensitive and two levels deep; symlink to a forbidden directory not refused | Fixed in `site/src/lib/product-view.ts`, tests added |
 | Minor | Two dedupe mutation survivors | Tests added |
-| Open | PROCESS and PUBLISH gate not called by `kiro_analysis` and `kiro_view` | Not fixed. Needs a design decision on where the call belongs (see remaining-work.md) |
 | Open | Other Minor items | remaining-work.md |
 
 ## Not connected, not verified
@@ -72,3 +79,11 @@ Limits: 24 mutants is a small sample of hand-picked guard flips. It is not a mut
 - Browser rendering of the Kiro page, accessibility and Japanese wording quality are unchecked.
 - CI for the new commits has not run.
 - Integration with a main newer than e2aea21 could not be verified because none exists.
+
+## XR-1 v1 review and fixes
+
+- Independent review XR-1 v1 of HEAD 026dca5: verdict **NEEDS_CHANGES**. No Critical issue. The ACQUIRE gate was found wired on every request path.
+- Fixes (source and tests) are in the commit that follows 026dca5. New evidence is `docs/evidence/phase-2/wp9/xr1-v1-fixes-r2.json` and `.md` with ledger entries appended. Earlier evidence files were not edited.
+- The fixes have not been independently reviewed. XR-1 v2 is performed by the orchestrator next. Until then the XR-1 status is NEEDS_CHANGES with fixes pending re-review.
+- Signature changes: `kiro_analysis.build_input(bundle_id, sources, registry, now=None)`, `render(doc, lang, registry, now=None)`, `check_consistency(doc, registry, now=None)`, `kiro_view.build_view(evaluation, decl, entries, registry, synthetic=True, now=None)`. The committed synthetic view fixture is unchanged and is built with an in-test registry (`tests/adp/kiro_synth_registry.py`) that has PERMITTED evidence for made-up source ids.
+- Test totals after the fixes: 2424 passed, 1 skipped, 789 subtests passed. Strict guard tests 177 passed (before the new evidence files were added; re-run result in the evidence file). Site files were not changed, so the site build and vitest were not re-run for this change.

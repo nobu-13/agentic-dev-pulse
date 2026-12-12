@@ -77,7 +77,19 @@ def _report_shape_ok(report):
                and all(isinstance(v, dict) and "status" in v for v in d["sources"].values()) for d in report["divisions"].values())
 
 
-def validate_declaration(decl, report, reg=None, now=None, permit=None):
+# Test seam only. It is module private and is not a parameter of any public function, so no caller can pass a replacement for the
+# Permission Gate. Tests set it with monkeypatch; production code never does (a test pins that nothing but tests assign it).
+_TEST_PERMIT_HOOK = None
+
+
+def _permit_fn(reg, now):
+    hook = _TEST_PERMIT_HOOK
+    if hook is not None:
+        return hook
+    return lambda sid, stage: PG.permit(sid, stage, reg, now)
+
+
+def validate_declaration(decl, report, reg=None, now=None):
     """Returns [(code, detail)] (empty means valid). `report` is the adp-division-report/v1 of the same package."""
     if not isinstance(decl, dict):
         return [("DECLARATION_SHAPE", "not an object")]
@@ -86,7 +98,7 @@ def validate_declaration(decl, report, reg=None, now=None, permit=None):
         return errs or [("REPORT_MISSING", "no division report")]
     if not _report_shape_ok(report):
         return [("REPORT_SHAPE", "division report is malformed")]
-    permit = permit or (lambda sid, stage: PG.permit(sid, stage, reg, now))
+    permit = _permit_fn(reg, now)
     divs = report["divisions"]
     universe = set(KD.ITEMS) | set(divs)
 
@@ -165,9 +177,9 @@ def validate_declaration(decl, report, reg=None, now=None, permit=None):
 
 # ----------------------------------------------------------------------------------------------- evaluation
 
-def evaluate_scope(decl, report, reg=None, now=None, permit=None):
+def evaluate_scope(decl, report, reg=None, now=None):
     """Scope state and the separate scope completeness and product coverage measures."""
-    errs = [] if decl is None else validate_declaration(decl, report, reg, now, permit)
+    errs = [] if decl is None else validate_declaration(decl, report, reg, now)
     if not _report_shape_ok(report):
         report = None
     valid = decl is not None and not errs
@@ -319,12 +331,12 @@ def _verdict(checks):
     return "REVIEW" if failed else "PASS"
 
 
-def run_gate_scoped(run_dir, reg, decl, report, config=None, published=None, open_prs=None, now=None, permit=None):
+def run_gate_scoped(run_dir, reg, decl, report, config=None, published=None, open_prs=None, now=None):
     """The unchanged gate, then at most two package level waivers. Without a declaration the gate result is returned as is."""
     res = G.run_gate(run_dir, reg, config, published, open_prs, now)
     if decl is None:
         return res
-    ev = evaluate_scope(decl, report, reg, now, permit)
+    ev = evaluate_scope(decl, report, reg, now)
     info = {"scope_state": ev["scope_state"], "applied": False, "waived": [], "reason": None,
             "declaration_digest": decl.get("digest") if isinstance(decl, dict) else None, "scope_errors": ev["errors"]}
     # Scope is derived from the run on disk and the report is bound to it: no caller supplied record scope.

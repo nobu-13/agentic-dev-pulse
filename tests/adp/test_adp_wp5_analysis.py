@@ -12,6 +12,7 @@ from adp import kiro_analysis as K
 from adp.pinning import git_blob_sha
 from adp.util import REPO_ROOT, canonical_json
 from adp_helpers import NOW
+from kiro_synth_registry import synthetic_registry
 from test_adp_agentic import _out, _prepare
 
 ROOT = str(REPO_ROOT)
@@ -35,8 +36,11 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "create_connection", deny)
 
 
+REG = synthetic_registry(["syn-src-1", "syn-a"] + ["syn-s%d" % i for i in range(9)])
+
+
 def bundle(text=GOOD, sid="syn-src-1"):
-    return K.build_input("syn-bundle-1", [{"source_id": sid, "locator": "synthetic#1", "text": text}])
+    return K.build_input("syn-bundle-1", [{"source_id": sid, "locator": "synthetic#1", "text": text}], REG)
 
 
 def docs(b):
@@ -267,10 +271,10 @@ def test_text_that_copies_more_than_200_chars_of_source_fails():
 
 
 def test_quote_budget_is_enforced():
-    srcs = [{"source_id": "s%d" % i, "locator": "l", "text": "Kiro introduces %d. %s" % (i, chr(97 + i % 26) * 190)} for i in range(9)]
-    b = K.build_input("big", srcs)
+    srcs = [{"source_id": "syn-s%d" % i, "locator": "l", "text": "Kiro introduces %d. %s" % (i, chr(97 + i % 26) * 190)} for i in range(9)]
+    b = K.build_input("big", srcs, REG)
     d = K.stub_agent("A", b)
-    d["anchors"] = [{"anchor_id": "q%d" % i, "source_id": "s%d" % i, "locator": "l", "quote": s["text"][:200]} for i, s in enumerate(srcs)]
+    d["anchors"] = [{"anchor_id": "q%d" % i, "source_id": "syn-s%d" % i, "locator": "l", "quote": s["text"][:200]} for i, s in enumerate(srcs)]
     assert "QUOTE_BUDGET_EXCEEDED" in {c for c, _ in K.validate_analysis(d, b)}
 
 
@@ -352,8 +356,8 @@ def test_prompts_carry_the_untrusted_text_rule():
 def test_language_views_share_one_analysis_and_are_consistent():
     b = bundle()
     f = docs(b)[2]
-    en, ja = K.render(f, "en"), K.render(f, "ja")
-    assert K.check_rendered_pair(en, ja) == [] and K.check_consistency(f) == []
+    en, ja = K.render(f, "en", REG), K.render(f, "ja", REG)
+    assert K.check_rendered_pair(en, ja) == [] and K.check_consistency(f, REG) == []
     assert [s["id"] for s in en["statements"]] == [s["id"] for s in ja["statements"]]
     assert en["anchors"] == ja["anchors"] and en["availability"] == ja["availability"]
     assert all(not K.CJK_RE.search(s["text"]) for s in en["statements"])
@@ -372,7 +376,7 @@ def test_language_views_share_one_analysis_and_are_consistent():
 def test_independently_produced_language_views_that_diverge_fail(edit, code):
     b = bundle()
     f = docs(b)[2]
-    en, ja = K.render(f, "en"), K.render(f, "ja")
+    en, ja = K.render(f, "en", REG), K.render(f, "ja", REG)
     edit(en, ja)
     assert code in {c for c, _ in K.check_rendered_pair(en, ja)}
 
@@ -454,6 +458,6 @@ def test_synthetic_only_input_marker():
     b = bundle()
     assert b["synthetic"] is True and b["untrusted_source_text"] is True and b["schema_version"] == K.INPUT_SCHEMA
     with pytest.raises(K.AnalysisError):
-        K.build_input("x", [])
+        K.build_input("x", [], REG)
     with pytest.raises(K.AnalysisError):
-        K.build_input("x", [{"source_id": "a", "text": "t"}, {"source_id": "a", "text": "u"}])
+        K.build_input("x", [{"source_id": "syn-a", "text": "t"}, {"source_id": "syn-a", "text": "u"}], REG)

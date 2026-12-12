@@ -6,6 +6,7 @@ It never says Kiro information was collected unless there are items, and it refu
 """
 from . import kiro_analysis as KA
 from . import kiro_scope as KS
+from . import permission_gate as PG
 from . import schema
 
 VIEW_SCHEMA = "adp-kiro-view/v1"
@@ -16,9 +17,19 @@ class ViewError(ValueError):
     pass
 
 
-def build_view(evaluation, decl, entries, synthetic=True):
+def _require_stage(source_ids, check, registry, now, label):
+    for sid in sorted(set(source_ids), key=str):
+        dec = check(sid, registry, now)
+        if not dec:
+            raise ViewError("%s_NOT_PERMITTED: %s %s" % (label, sid, dec.code))
+
+
+def build_view(evaluation, decl, entries, registry, synthetic=True, now=None):
     """evaluation: KS.evaluate_scope result. decl: approved declaration or None.
-    entries: [{update_id, division, published_date, title{en,ja}, source{label,url}, analysis(KA document), bundle}]."""
+    entries: [{update_id, division, published_date, title{en,ja}, source{label,url}, analysis(KA document), bundle}].
+    registry: required. Every source of an item needs PROCESS and PUBLISH, and every quoted source needs REDISTRIBUTE, PERMITTED in
+    this registry (permission_gate), because the view republishes verbatim anchor quotes. Otherwise the item is refused, not shown
+    without its quotes. None means the repository sources.json, where no Kiro source has evidence, so it is refused."""
     if not synthetic:
         raise ViewError("REAL_VIEW_NOT_SUPPORTED")  # real publication is a human decision (WP8); this builder emits synthetic views only
     valid = evaluation.get("scope_state") == KS.PARTIAL_SCOPE_DECLARED and decl is not None
@@ -35,6 +46,10 @@ def build_view(evaluation, decl, entries, synthetic=True):
     items = []
     for e in entries:
         doc = e["analysis"]
+        sids = [a["source_id"] for a in doc.get("anchors", [])] + [x["source_id"] for x in e["bundle"].get("sources", [])]
+        _require_stage(sids, PG.process_allowed, registry, now, "PROCESS")
+        _require_stage(sids, PG.publish_allowed, registry, now, "PUBLISH")
+        _require_stage(sids, PG.redistribute_allowed, registry, now, "REDISTRIBUTE")
         errs = KA.validate_analysis(doc, e["bundle"])
         if errs:
             raise ViewError("ANALYSIS_INVALID: %s" % (errs[0],))

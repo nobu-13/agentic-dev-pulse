@@ -12,8 +12,8 @@ State: branch feat/phase2-kiro-information-pipeline, local commits only. Origin 
 
 - All Kiro entries in `sources.json` are disabled. H-1 is UNAPPROVED. Nothing touched a real source.
 - WP8 was not executed. Its drafts in `docs/design/phase-2/wp8-prep/` are not approved.
-- Independent review files exist outside the repository (task directory) for WP2 to WP7. XR-1 changes have no independent review. No WP is approved by a human or architect.
-- Local verification: 2398 passed, 1 skipped, 789 subtests; 177 strict guard tests; 403 vitest; build and `astro check` clean.
+- Independent review files exist outside the repository (task directory) for WP2 to WP7. XR-1 review v1 (HEAD 026dca5) returned NEEDS_CHANGES (3 Major, 7 Minor). The fixes made afterwards have no independent review yet; XR-1 v2 is performed by the orchestrator next. No WP is approved by a human or architect.
+- Local verification after the XR-1 v1 fixes: 2424 passed, 1 skipped, 789 subtests; 177 strict guard tests; vitest 403 and the site build are from before the fixes (no site file changed); 403 vitest; build and `astro check` clean.
 - Browser verification of the Kiro page was not done.
 
 ## Commands
