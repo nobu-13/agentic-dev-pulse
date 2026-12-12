@@ -39,3 +39,10 @@ No Phase 1.1 branch or PR was identified. Phase 1.1 status is UNKNOWN.
 ## Work packages
 
 Order: WP2, WP3, WP4, WP5, WP6, WP7, WP8 prep docs, XR-1. Each WP must pass its internal quality gate (full pytest, strict evidence guard tests, git diff --check, no change to frozen paths) before it is committed locally. Progress is tracked in wp-progress.json.
+
+## Outcome (updated in XR-1)
+
+- Final test run: 2398 passed, 1 skipped, 789 subtests passed (start 1971 passed, 2 skipped, 789 subtests). The skip count fell by one because `test_preview_artifact.py:155` skips only when `site/node_modules` is missing.
+- Re-check of origin heads (read only `git fetch`): all six heads are identical to the table above. Phase 1.1 status remains UNKNOWN.
+- WP2 to WP7 implemented with synthetic fixtures; WP8 preparation drafts only (not executed); XR-1 done with open items, see `cross-cutting-review.md` and `remaining-work.md`.
+- Nothing was pushed. CI has not run on the new commits.

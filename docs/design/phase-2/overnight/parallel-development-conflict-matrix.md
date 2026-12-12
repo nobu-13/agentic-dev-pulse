@@ -13,3 +13,19 @@ Phase 1.1 parallel work may exist. No Phase 1.1 branch or PR was identified in t
 | .github | None planned | UNKNOWN | Medium if Phase 1.1 edits workflows | No workflow changes |
 | docs/ops | Possible additive runbook docs, no Scheduled Task registration | UNKNOWN | Low | New files only |
 | ledger | Append only entries in docs/evidence/phase-2/ledger.json | UNKNOWN | High, any concurrent append causes a textual merge conflict | Append at end only, leave existing entries byte identical, resolve by union at merge |
+
+## Result at the end of the run (XR-1)
+
+| Area | Actual change | Phase 1.1 evidence | Result |
+| --- | --- | --- | --- |
+| src/adp | 11 new `kiro_*.py` and `permission_gate.py` modules; additive 17 lines in `registry.py` | No Phase 1.1 branch or PR on origin | No conflict detected. `gate.py` untouched |
+| schemas | 4 new Kiro schemas; additive 26 lines in `sources.schema.json` | none | No conflict detected |
+| sources.json | unchanged | none | Avoided |
+| site | new Kiro route, component, lib functions; 6 lines added to `display-names.ts` | none | No conflict detected; AI-DLC pages byte-identical in test |
+| packages | unchanged | none | Avoided |
+| tests | new files; one additive allow-list change in `test_adp_extensibility.py` | none | No conflict detected |
+| .github | unchanged in this run (the earlier WP2b.1 commit set `fetch-depth: 0` on the python job) | none | Avoided |
+| docs/ops | one new runbook | none | No conflict detected |
+| ledger | appended entries only | none | A concurrent append would still conflict textually; resolve by union |
+
+Latest origin/main e2aea21 is an ancestor of HEAD, so a merge would be a fast-forward. Because main did not move, "integration with a newer main" was not exercised and is not claimed. Phase 1.1 status is UNKNOWN: absence of a branch on origin does not prove that no local Phase 1.1 work exists.

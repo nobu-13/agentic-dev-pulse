@@ -1,0 +1,47 @@
+{
+  "schema": "adp-xr1-verification/v1",
+  "task": "XR-1 cross-cutting review",
+  "base_commit_for_checks": "0985c3d (parent 64a20e5)",
+  "synthetic_only": true,
+  "network_to_real_sources": false,
+  "independent_review_of_this_change": false,
+  "tests": {
+    "pytest": {"passed": 2398, "skipped": 1, "subtests_passed": 789, "failed": 0},
+    "skipped_reason": "tests/adp/test_adp_backfill_wp6_evidence.py:76 input bundles are not committed",
+    "strict_guard_tests": {"passed": 177},
+    "vitest": {"files": 27, "passed": 403},
+    "site_build": "succeeded",
+    "astro_check": "0 errors, 0 warnings, 0 hints"
+  },
+  "frozen_paths_unchanged_vs_origin_main": {"docs/evidence/phase-0": true, "docs/evidence/phase-1": true, "data": true},
+  "origin_heads_at_check": {
+    "main": "e2aea21c420b76867e6718f86115508d95a11359",
+    "feat/phase2-kiro-information-pipeline": "bb2325c7d52d974e1d72d1b4e1eef6531e6fd649",
+    "chore/preview-workflow-bootstrap": "53a38ce9910c624addfe554febbfdc341a19f658",
+    "docs/phase1-m1-wp1-source-eligibility": "80f7f6c962e9e6ff8968302962cf7dc9acc7cac8",
+    "review/phase1-content-ergo": "f2051fd3e6888bf73ab8192523a5b551589248e2",
+    "feat/phase1-autonomous-mvp": "570091c912cd054adf022e96baea3a013694222e",
+    "unchanged_vs_feat_001_matrix": true
+  },
+  "kiro_sources_in_registry": {"all_enabled_false": true, "count": 9, "note": "kiro-crew-git-tags, kiro-crew-release-meta, kiro-crew-git-files carry agent-proposed GRANTED states but are disabled and have no permission_evidence, so the gate denies them"},
+  "gate_wiring_grep": {
+    "network_imports_in_src_adp_kiro_star_py": "none (no urlopen, http.client, requests or socket)",
+    "transport_call_sites": ["kiro_feed.FeedAdapter.fetch", "kiro_html.HtmlAdapter.fetch", "kiro_html.github_entries", "kiro_backfill._fetch_page"],
+    "each_preceded_by_acquire": true,
+    "unconnected_paths": ["PROCESS and PUBLISH stages are enforced in kiro_scope (REQUIRED_STAGES) only; kiro_analysis and kiro_view do not call permission_gate"]
+  },
+  "mutation_testing": {
+    "method": "manual string mutants applied to a copy of the repository outside the work tree; tests limited to the relevant files; src of the repository never edited",
+    "first_round": {"total": 24, "killed": 22, "survived": ["M11 kiro_dedupe PRODUCT_DIFFERS outcome", "M12 kiro_dedupe cross-source GUID rule applied to different GUIDs"]},
+    "after_new_tests": {"mutants_rerun": ["M11", "M12"], "killed": 2, "total": 24, "killed_total": 24, "note": "only M11 and M12 were re-run after the test was added; the other 22 were killed before and the tests were only extended"},
+    "by_module": {"permission_gate": "8/8", "kiro_dedupe": "2/4 then 4/4", "kiro_scope": "2/2", "kiro_analysis": "4/4", "kiro_backfill": "5/5", "kiro_feed": "1/1"},
+    "limits": "24 hand-made mutants, mostly guard removals and flips; not a full mutation score; kiro_view, kiro_division, kiro_pinning, kiro_html, kiro_run_state were not mutated"
+  },
+  "fixes_in_this_change": [
+    "kiro_backfill._retry_after_until: OverflowError and ValueError on huge or non-ASCII Retry-After now treated as unparsable",
+    "kiro_analysis NEGATION_RE: pre-GA, deprecated, removed, retired, discontinued, sunset, unclear, whether and question marks no longer count as availability assertions",
+    "WP6 script audit: approved_content_delta moved from class A to B (reads --out from sys.argv); counts A 18, B 14; new test",
+    "WP7 kiroSyntheticProblems: markers matched case-insensitively at any depth; loadKiroView checks the symlink target",
+    "tests pin two dedupe mutation survivors"
+  ]
+}
