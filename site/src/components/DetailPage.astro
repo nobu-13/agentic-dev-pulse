@@ -10,6 +10,7 @@ import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { analysisNoteLines } from "../lib/localize";
+import { typeDisplayName } from "../lib/display";
 import { loadGlossary } from "../lib/glossary";
 import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
@@ -158,12 +159,12 @@ const crumbs = [
           <dt>{a.package}</dt><dd><a href={href(lang, `packages/${rec.package}/`)}>{pkgName}</a></dd>
           {repoUrl && (<><dt>{a.repository}</dt><dd><a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg!.repository}<Icon name="external" size={14} /></a></dd></>)}
           {rec.version && (<><dt>{d.detail.version}</dt><dd>{rec.version}</dd></>)}
-          <dt>{a.updateType}</dt><dd>{rec.source_type}</dd>
+          <dt>{a.updateType}</dt><dd>{typeDisplayName(rec.source_type)}</dd>
         </dl>
         <details class="source-details">
           <summary>{a.sourceDetails}</summary>
           <dl class="kv">
-            <dt>{d.detail.source}</dt><dd>{rec.source_type} ({pkgName})</dd>
+            <dt>{d.detail.source}</dt><dd>{typeDisplayName(rec.source_type)} ({pkgName})</dd>
             <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{rec.retrieved_at}</time></dd>
             {cats.length > 0 && (<><dt>{d.detail.category}</dt><dd>{cats.join(", ")}</dd></>)}
           </dl>

@@ -135,7 +135,7 @@ def _walk(o, fn, skip=("dual_analysis", "evidence_references")):
                 _walk(v, fn, skip)
 
 
-def apply_text_fixes(uid, cand):
+def apply_text_fixes(uid, cand, check=True):
     """Edits the candidate in place. Returns the list of finding ids that were applied. Raises when a fix finds nothing (stale fix)."""
     hits = {}
     mine = [f for f in TEXT_FIXES if f[0] == uid]
@@ -155,6 +155,6 @@ def apply_text_fixes(uid, cand):
     _walk(cand, fn)
     # The pairs (EN, JA) of one finding may each be absent from a record, but every fix must hit at least once in total.
     missing = [f[1][:40] for f in mine if f[1] not in hits and f[3] not in ("EN O-L6", "JA P-07")]
-    if missing:
+    if missing and check:
         raise SystemExit("stale text fix for %s: %s" % (uid, missing))
     return sorted(set(hits.values()))

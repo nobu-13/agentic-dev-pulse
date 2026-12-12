@@ -28,19 +28,21 @@ KNOWN = {
     "JA-245": dict(reproduction_result="NOT_EXECUTED", adjudication="UNVERIFIABLE", remediation_id="RM-02", final_status="PROPOSED_PENDING_HUMAN_REVIEW",
                    regression_test="tests/adp/test_adp_phase11_aws_impact.py, tests/adp/test_wp9_candidates.py",
                    affected_files=["src/adp/aws_impact.py", "schemas/aws-impact-taxonomy.schema.json", "docs/evidence/phase-1.1/content-quality-hardening/candidates/"],
-                   evidence=[{"kind": "candidate", "text": "6 AWS impact class proposals in candidates (v0.1.7, v0.1.8, v2.9.0, v2.10.0, v2.11.4, tag v2.1.5), unregistered, human review required"}]),
+                   evidence=[{"kind": "candidate", "text": "5 AWS impact class proposals in candidates (v0.1.7, v0.1.8, v2.9.0, v2.10.0, v2.11.4); the v2.1.5 proposal was withdrawn in round 1 (the claim states a Bedrock model access requirement). Page badge and counts follow aws_impact_class (round 1). Unregistered, human review required"}]),
 }
 
 REMEDIATIONS = [
     ("RM-01", "WP1", "Analytics privacy: Referrer-Policy meta and no-referrer tag script, origin-only external page_referrer", "RC-GA4-QUERY", ["EN-001"], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "browser run on a stub tag with synthetic strings (Chrome 151); real Google tag NOT_EXECUTED"),
-    ("RM-02", "WP4", "AWS impact taxonomy (6 classes), legacy map, 6 candidate class proposals", "RC-AWS-BADGE", ["JA-245"], "PROPOSED_PENDING_HUMAN_REVIEW", "unit tests; class decisions need a human reader"),
+    ("RM-02", "WP4", "AWS impact taxonomy (6 classes), legacy map, 5 candidate class proposals (round 1 withdrew v2.1.5)", "RC-AWS-BADGE", ["JA-245"], "PROPOSED_PENDING_HUMAN_REVIEW", "unit tests; class decisions need a human reader"),
     ("RM-03", "WP5", "Language residue scan and marked English fallback in JA pages", "RC-JA-ENGLISH", [], "IMPLEMENTED_UNAUDITED", "scan: 192 scanned before (276 claimed in the audit), 0 unmarked after; browser residue check 7 pages, all one quoted UI label"),
     ("RM-04", "WP3", "Safety review of 11 versions (evidence only, no content change)", "RC-SAFETY", [], "EVIDENCE_COLLECTED_SEMANTIC_REVIEW_PENDING", "170 trigger lines, 167 cited; semantic judgment needs a human"),
     ("RM-05", "WP6", "Glossary (12 verified terms), reader view, approval status wording", "RC-JARGON, RC-STATUS-LINE", [], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "unit tests, browser pages"),
     ("RM-06", "WP7", "UI hardening: version sort, 44 px tap targets, consent padding, TOC, markdown marks, labels", "RC-UI", [], "IMPLEMENTED_PARTIAL", "10 of 16 reproduced and fixed; 230 tap target hits remain (see browser-acceptance.md)"),
     ("RM-07", "WP8", "PHASE11_RULES in quality.py (not wired into the Gate)", "RC-SAFETY", [], "IMPLEMENTED_NOT_ENFORCED", "wiring needs a new generator contract generation and gate version (human decision)"),
     ("RM-08", "WP4", "Source coverage proposal (aidlc-release-notes), no source enabled", "RC-SOURCE-GAP", [], "PROPOSAL_ONLY", "enabling is a human decision"),
-    ("RM-09", "WP9", "34 remediation candidates, human review package, isolated review build", "all content themes", [], "CANDIDATES_REVIEW_REQUIRED", "27 records changed, 7 unchanged; re-analyzed 0, avoided 34; JA basis drafts are machine drafts"),
+    ("RM-09", "WP9", "34 remediation candidates, human review package, isolated review build", "all content themes", [], "CANDIDATES_REVIEW_REQUIRED", "27 records changed, 7 unchanged; re-analyzed 0, avoided 34; JA basis drafts, titles and text fixes are machine drafts"),
+    ("RM-11", "R1", "Independent review round 1, renderer: badge and counts follow aws_impact_class, approval wording follows status, FACT legend, unknown count labels, metadata-only labels, glossary link, Privacy wording, package labels, git_tag type name", "R1-RENDERER", [], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "vitest site/tests/round1-review.test.ts renders the candidate build; official data unchanged"),
+    ("RM-12", "R1", "Independent review round 1, candidates: reader titles for 27 articles, v2.11.4 NOT_STATED, v2.1.5 proposal withdrawn, 27 literal text fixes, JA draft voice and internal terms", "R1-CANDIDATES", [], "CANDIDATES_REVIEW_REQUIRED", "tests/adp/test_wp9_candidates.py round 1 tests; the remaining findings are justified in independent-review-response-r1.md"),
     ("RM-10", "WP2", "JA-013 adjudication (verify-refs on the published record)", "RC-JA013-HASH", ["JA-013"], "NOT_REPRODUCED", "report detail UNVERIFIABLE"),
 ]
 

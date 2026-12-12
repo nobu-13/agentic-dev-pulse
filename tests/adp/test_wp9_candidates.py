@@ -1,4 +1,5 @@
 """Phase 1.1 WP9: remediation candidates are REVIEW_REQUIRED, unregistered, isolated, and cannot weaken approval-check."""
+import copy
 import glob
 import json
 import os
@@ -12,6 +13,9 @@ import pytest
 from adp import approval_check as AC
 from adp import publish_check as PC
 from adp.util import REPO_ROOT, write_json
+
+sys.path.insert(0, os.path.join(str(REPO_ROOT), "scripts", "_wp9"))
+import round1 as R1  # noqa: E402
 
 ROOT = str(REPO_ROOT)
 DATA = os.path.join(ROOT, "data")
@@ -102,7 +106,10 @@ def test_every_english_only_basis_has_a_marked_japanese_draft():
             if o.get("basis"):
                 n += 1
                 assert c["basis_i18n"]["en"] == o["basis"] and JA.search(c["basis_i18n"]["ja"])
-                assert c["text"] == o["text"] and c["evidence_refs"] == o["evidence_refs"]  # no new facts or evidence
+                # No new facts or evidence. The only text change allowed is a documented round 1 literal replacement (scripts/_wp9/round1.py).
+                expected = copy.deepcopy({"text": o["text"]})
+                R1.apply_text_fixes(a["update_id"], expected, check=False)
+                assert c["text"] == expected["text"] and c["evidence_refs"] == o["evidence_refs"]
         if a["claims_ja_basis_added"]:
             rev = cand["source_metadata"]["phase1_1_revision"]
             assert rev["human_approved"] is False and "claims[].basis_i18n.ja" in rev["machine_drafted_fields"]
@@ -158,3 +165,51 @@ def test_review_build_data_is_temp_only_and_not_deployable(tmp_path):
             RB.export_review_data(bad)
     wf = "".join(open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.yml")))
     assert "phase1_1_review_build" not in wf and "candidates" not in wf
+
+
+# ---- independent review round 1 ----
+
+def _cands():
+    for a in rj(MANIFEST)["articles"]:
+        yield a, rj(os.path.join(ROOT, a["candidate_record"])), rj(os.path.join(ROOT, a["approved_record"]))
+
+
+def test_round1_titles_are_distinct_reader_facing_and_only_in_candidates():
+    titles = {}
+    for a, cand, rec in _cands():
+        if not rec.get("claims"):
+            assert cand.get("title") == rec.get("title")  # metadata-only: not changed
+            continue
+        assert "Main technical changes" not in cand["title"]["en"] and "主な技術的変更" not in cand["title"]["ja"]
+        assert cand["title"]["en"].startswith("AI-DLC %s: " % rec["version"]) and cand["title"]["ja"].startswith("AI-DLC %s: " % rec["version"])
+        assert cand["title"]["en"] not in titles.values()
+        titles[a["update_id"]] = cand["title"]["en"]
+        assert "Main technical changes" in rec["title"]["en"]  # the approved record is untouched
+    assert len(titles) == 27
+
+
+def test_round1_aws_classes_withdraw_v215_and_use_not_stated_for_v2114():
+    by = {a["update_id"]: cand for a, cand, _ in _cands()}
+    c = next(c for c in by["aidlc-release-v2.11.4"]["claims"] if c["claim_id"] == "aws-developer-impact-1")
+    assert c["aws_impact_class"] == "NOT_STATED"
+    c = next(c for c in by["aidlc-tag-v2.1.5"]["claims"] if c["claim_id"] == "aws-developer-impact-1")
+    assert "aws_impact_class" not in c
+    for uid in ("aidlc-release-v0.1.7", "aidlc-release-v0.1.8"):
+        assert next(c for c in by[uid]["claims"] if c["claim_id"] == "aws-developer-impact-1")["aws_impact_class"] == "UPSTREAM_REPO_CI_CD"
+
+
+def test_round1_candidates_keep_review_required_and_no_internal_process_words():
+    bad = re.compile(r"両エージェント|統合エージェント|統合時の解釈|筆者|私たち|分析者の")
+    for a, cand, _ in _cands():
+        assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand and "—" not in json.dumps(cand, ensure_ascii=False)
+        assert not bad.search(json.dumps(cand, ensure_ascii=False)), a["update_id"]
+        if cand.get("claims"):
+            assert cand["source_metadata"]["phase1_1_revision"]["review_round"] == "independent-review-round-1"
+            assert cand["source_metadata"]["phase1_1_revision"]["human_approved"] is False
+
+
+def test_round1_v2110_summary_names_the_guard_policy_default_change():
+    cand = next(c for a, c, _ in _cands() if a["update_id"] == "aidlc-release-v2.11.0")
+    blob = json.dumps(cand, ensure_ascii=False)
+    assert "This lowers the earlier `strict` default of `security-patch` and `infra`." in blob
+    assert "Mode: strict" in blob

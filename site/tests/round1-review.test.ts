@@ -100,6 +100,12 @@ describe("candidate review build (rendered)", () => {
     expect(html).not.toContain("NOT_APPLICABLE");
     expect(html).not.toContain("Unknown items are always shown");
   });
+  it("shows a readable source type, not the raw identifier", () => {
+    const html = page("aidlc-tag-v2.1.1");
+    expect(html).toContain("Git tag");
+    expect(html).not.toContain("<dd>github_tag</dd>");
+    expect(html).not.toContain("<dd>git_tag</dd>");
+  });
   it("states the FACT legend without promising a quote", () => {
     const html = page("aidlc-release-v2.11.4");
     expect(html).not.toContain("Stated in the source, with a quoted excerpt");
