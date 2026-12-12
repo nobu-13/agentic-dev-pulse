@@ -1,0 +1,53 @@
+import fs from "node:fs";
+import path from "node:path";
+import { repoRoot } from "./packages";
+import type { Lang } from "./types";
+
+export interface GlossaryTerm {
+  term: string;
+  officialTerm: string;
+  definitionEn: string;
+  definitionJa: string | null;
+  jaReviewed: boolean;
+  sourceUrl: string;
+  observedInVersion: string;
+}
+
+type Json = Record<string, unknown>;
+const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+/** Verified entries only. An entry with status other than VERIFIED_OFFICIAL, no definition or no https source is never shown (python: adp.glossary). */
+export function parseGlossary(raw: unknown): GlossaryTerm[] {
+  if (!isObj(raw) || !Array.isArray(raw.entries)) return [];
+  const out: GlossaryTerm[] = [];
+  for (const e of raw.entries) {
+    if (!isObj(e) || e.status !== "VERIFIED_OFFICIAL") continue;
+    const src = isObj(e.source) ? e.source : {};
+    const def = str(e.definition_en);
+    const url = str(src.url);
+    if (!def || !url.startsWith("https://")) continue;
+    const app = isObj(e.applicability) ? e.applicability : {};
+    out.push({
+      term: str(e.term), officialTerm: str(e.official_term) || str(e.term), definitionEn: def,
+      definitionJa: str(e.definition_ja) || null, jaReviewed: e.definition_ja_status === "REVIEWED",
+      sourceUrl: url, observedInVersion: str(app.observed_in_version),
+    });
+  }
+  return out;
+}
+
+export function loadGlossary(packageId: string, root: string | null = repoRoot()): GlossaryTerm[] {
+  if (!root || !/^[a-z0-9-]+$/.test(packageId)) return [];
+  try {
+    return parseGlossary(JSON.parse(fs.readFileSync(path.join(root, "packages", packageId, "glossary.json"), "utf8")));
+  } catch {
+    return [];
+  }
+}
+
+/** The text shown on a page. On a Japanese page a term without Japanese text shows the English quote, marked by the caller. */
+export function glossaryText(t: GlossaryTerm, lang: Lang): { text: string; lang: Lang; fallback: boolean } {
+  if (lang === "ja" && t.definitionJa) return { text: t.definitionJa, lang: "ja", fallback: false };
+  return { text: t.definitionEn, lang: "en", fallback: lang === "ja" };
+}

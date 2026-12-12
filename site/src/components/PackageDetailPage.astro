@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import Inline from "./Inline.astro";
+import { loadGlossary, glossaryText } from "../lib/glossary";
 import { conditionLine, divisionNoteLine, pickLocalized } from "../lib/localize";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
@@ -48,6 +49,7 @@ const srcTotals = {
   off: pkg.sources.filter((s) => s.enabled === "DISABLED").length,
 };
 const showCoverage = pkg.defined;
+const glossary = loadGlossary(id);
 const repoNote = pickLocalized(pkg.repositoryNote, pkg.repositoryNoteJa, lang);
 const notes = divisions.filter((x) => x.note !== "");
 const inScope = divisions.filter((x) => x.verifiedInPhase1);
@@ -150,10 +152,28 @@ const crumbs = [
         </section>
       )}
 
+      {glossary.length > 0 && (
+        <section class="card" aria-labelledby="gl-h" id="glossary" data-section="glossary">
+          <h2 id="gl-h" class="card-title"><Icon name="book" size={20} />{p.glossary}</h2>
+          <p class="card-sub">{p.glossaryNote}</p>
+          <dl class="kv">
+            {glossary.map((g) => { const x = glossaryText(g, lang); return (
+              <>
+                <dt data-glossary-term={g.term}>{g.term}</dt>
+                <dd><span lang={x.lang}>{x.text}</span>{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+                  {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {p.jaUnreviewed}</span>}
+                  {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{p.glossarySource}</a></dd>
+              </>
+            ); })}
+          </dl>
+        </section>
+      )}
+
       {showCoverage && (
         <section class="card" aria-labelledby="comp-h" id="completeness" data-section="completeness" data-coverage={String(pkg.wholeProductCoverage)}>
           <h2 id="comp-h" class="card-title"><Icon name="shield" size={20} />{p.completeness}</h2>
           <p class="card-sub">{p.scopeNote}</p>
+          <p class="meta" data-analysis-scope>{p.analysisScope}</p>
           <p>{pkg.wholeProductCoverage ? p.wholeYes : p.notWhole}</p>
           <dl class="scope">
             <dt>{p.inScope}</dt>

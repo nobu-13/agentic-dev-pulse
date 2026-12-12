@@ -186,7 +186,7 @@ for (const key of ["dashboard", "latest", "release", "tagonly", "metaonly", "pri
   const { ctx, page } = await open(1440, BASE + PAGES.release);
   const ev = await page.locator("#evidence a[href^='https://github.com/']").count();
   rec(ev > 0, "formal release article links its evidence on github.com", `links=${ev}`);
-  rec((await page.content()).includes("Human-approved"), "review status reads Human-approved (EN)");
+  rec((await page.content()).includes("Approved for publication"), "review status reads Approved for publication (EN)");
   await ctx.close();
 }
 

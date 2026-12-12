@@ -1,0 +1,47 @@
+# Bilingual and semantic report (WP5)
+
+Status: the English-in-Japanese residue is measured and its common causes are fixed. Translation accuracy is NOT established by anything here.
+
+## What can and cannot be claimed
+
+- `scripts/phase1_1_lang_residue.py` finds English prose (at least 4 Latin words, no Japanese character, URLs and inline code removed, all-capitalised title runs ignored) where Japanese is expected. A clean result means no unmarked English prose remains. It does not mean the Japanese text is a faithful translation. Command, number and exit code parity checks (`ENJA_*`) and the semantic checklist (`docs/ops/agentic-analysis-instructions.md` section S.5) are separate, and the second needs a reader.
+- The audit figure "276 English sentences in JA pages" is not reproduced. The report is not on disk and its counting method is unknown. The scan below finds 192 on the same kind of pages (Japanese pages of the official build, `ADP_REQUIRE_PUBLISHED=1`), which is the same order of magnitude and the same three themes. The two numbers are not the same measurement.
+
+## Before (commit e2aea21 behaviour, scan of the official build, 83 pages, 35 JA update pages)
+
+| Count | Root cause | Field | Where |
+| --- | --- | --- | --- |
+| 95 | SCHEMA_LACKS_JA_FIELD | `claim.basis` (plain string, no ja field) | inference basis line on update pages |
+| 81 | RENDERER (free English string shown as is) | `labels.analysis.note` (3 sentences x 27 analyzed records) | methodology paragraph |
+| 16 | SCHEMA_LACKS_JA_FIELD | `package.json` `repository_note`, division `note`, and `sources.json` condition texts | package pages |
+| **192** | | | |
+
+The localized `{en, ja}` pairs of all 34 approved records contain no English prose in `ja` and no empty `ja` (0 hits; pinned by `test_R_approved_site_data_has_no_untranslated_pairs`).
+
+## Root causes and the common fix
+
+1. Single-language fields. `claim.basis`, the analysis note, package notes and source conditions have no Japanese field, so the Japanese page printed English. The approved data cannot be edited, so the fix is in the renderer and the schema:
+   - new optional `basis_i18n` (`{en, ja}`) on a claim in `update-record-v2` and `agentic-analysis` schemas, read by `site/src/lib/localize.ts`;
+   - fixed translation for the three fixed sentences of the analysis note (exact match; unknown sentences stay English);
+   - optional `repository_note_ja` and `note_ja` in `packages/*/package.json`, Japanese text for the five known source conditions in `localize.ts`;
+   - when no Japanese text exists, the English text is shown inside an element with `lang="en"` followed by the visible label "(英語の原文)". It is never presented as a translation.
+2. No gate rule. `adp.quality.language_field_findings` now blocks a missing ja or en, a ja equal to the English prose, a ja that is English prose, and a `basis` without `basis_i18n.ja` (see WP8 in `docs/ops/agentic-analysis-instructions.md` section S).
+
+## After (same scan on the rebuilt official site)
+
+| Count | Meaning |
+| --- | --- |
+| 0 | unmarked English prose on JA pages |
+| 215 | English shown on purpose with `lang="en"` and a visible label (95 basis strings and their nested fragments, package and condition texts without a Japanese version; counts nested elements, so it is larger than the before figure) |
+
+The marked fallback is a stopgap for existing records. The 95 existing `basis` strings still need Japanese text written by an agent run, which would be a new analysis and is outside this feature.
+
+The existing approved records fail the new `MISSING_LANGUAGE_FIELD` rule for `basis` (120 findings across the records, which includes basis on UNKNOWN claims). They are not rewritten. The rule is not wired into the Publication Gate (see below).
+
+## Gate wiring decision
+
+`CONTENT_RULES` is part of the pinned generator contract fingerprint (`generator_contracts.py`) and the Gate derives check ids from it. The new rules therefore live in `quality.PHASE11_RULES` with `phase11_findings`, callable and tested, but not part of `content_findings`. Wiring them into the Gate needs a new contract generation and gate version. That is deliberately not done here, because a silent change would alter the verdict of already approved records. No existing rule or threshold was relaxed.
+
+## Not covered (needs a reader)
+
+Mistranslation, lost negation or certainty, condition carry-over, and jargon definitions in the Japanese text. The glossary Japanese is labelled "TRANSLATION_OF_OFFICIAL_UNREVIEWED".

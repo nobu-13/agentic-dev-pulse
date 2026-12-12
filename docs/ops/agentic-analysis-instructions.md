@@ -367,3 +367,40 @@ A normal section keeps the existing Agent A, Agent B and Integration flow. When 
 ### R.9 What the Quality Gate does with these rules (and what it cannot)
 
 The Gate separates deterministic checks from candidates for semantic review. **BLOCK** only for mechanically certain items: an invalid Evidence reference, a QUOTE that does not match its stored hash or is a status line made by the pipeline, a swap of code tokens between the languages (both languages carry code tokens and none matches), a wrong release class, missing required information, a version-only title for an analyzed article, an invalid edited-revision marker. **REVIEW** for candidates: a dangerous recommendation, a recommendation to disable a protection, an artifact guard offered in place of approval, a possible missing exception, a weakly grounded AWS link, a mandatory action missing in the Summary, a possible Evidence or EN/JA mismatch, an over-claim. Dangerous items have their own check ids (`content.dangerous_recommendation`, `content.protection_disable_recommendation`, `content.approval_guard_conflation`) and a `DANGER` prefix. **WARNING** (never changes a verdict): unnatural translation, a difference in code notation, internal terms, repeated boilerplate. Deterministic checks do not guarantee that an analysis is right. A problem they cannot see goes to the independent semantic review (section F and the optional review above). A REVIEW finding is a prompt for a reader, not a verdict.
+
+## S. Phase 1.1 content quality additions (additive)
+
+Applies to Agent A, Agent B and the Integration agent. It adds to sections R.1 to R.9 and removes nothing.
+
+### S.1 What the program checks (deterministic) and what it cannot
+
+`adp.quality.phase11_findings` checks structure and keywords only: a missing ja or en text, a ja text that is English prose, a `basis` with no `basis_i18n.ja`, an invalid classification or `aws_impact_class`, a Quick Summary item that cites a missing claim or a claim of another kind, evidence from a source that is not approved, a path outside the allowlist, a changed or removed approved evidence reference. Together with the existing checks (EN/JA code token, number and exit code parity, invalid evidence references, quote mismatch) these decide BLOCK. **A clean result does not prove that a text is accurate, complete or correctly translated.** Only a reader can decide the items in S.5.
+
+### S.2 Agent A and Agent B (each works alone)
+
+- Write every reader-facing text in both languages, from the same facts, conditions and exceptions. If you write a `basis`, also write `basis_i18n` with `en` and `ja`.
+- Keep a condition, an exception, a version bound, a count and an exit code from the source in both languages. Do not write a command, flag or environment variable that the source does not show. Do not write a recommended command of your own.
+- Set `aws_impact_class` when a claim concerns AWS: `DIRECT_USER_AWS_IMPACT` only when the source states an effect on the user's own AWS resources, identity, profile or deployment. A service name alone is not enough. Use `UPSTREAM_REPO_CI_CD` for the upstream repository's own build or CI, `PRODUCT_AWS_DEPENDENCY` when the product only uses an AWS service (for example as a model provider), `AWS_DEVELOPER_CONTEXT` for a reasoned AWS setting, `NOT_STATED` or `UNDETERMINED` otherwise. Keep `classification` as before.
+- For a safety-relevant change (protections, credentials, deletion, push, approval scope, defaults) say who is affected, under which condition, since which version, what the exceptions are, and what stays unknown. If the source does not say, write UNKNOWN.
+- Use a product term only as the official documentation defines it. The shipped glossary (`packages/aidlc/glossary.json`) lists the verified definitions. Do not write your own definition of a term that is not listed; say that the source does not define it.
+
+### S.3 Integration agent
+
+- Keep the union of the conditions, exceptions and safety statements of A and B. When A and B differ on `aws_impact_class`, take the narrower one unless the cited text supports the wider one.
+- Do not change an approved evidence reference. Add references; never edit or remove one that the base record has.
+- Check that every Quick Summary item cites existing claims of the same kind, and that every English sentence has its Japanese counterpart.
+
+### S.4 Reader architecture (optional view)
+
+The reader view (`adp.reader_view`) lays the stored sections out as Product Overview, Quick Summary, Key Changes, Who Is Affected, Technical Analysis, AWS Developer Impact, Recommended Actions, Security and Risks, Compatibility, Limitations and Evidence. It adds no content. Do not write text only to fill a section; an empty section is correct when the source says nothing.
+
+### S.5 Semantic review checklist (reader only, not decidable by keywords)
+
+1. Conditions omitted: does every condition, version bound and "only when" of the cited text appear in the claim, in both languages?
+2. FACT with inference: does a FACT state something the cited quote does not say (a cause, an effect, a benefit)? Move it to INFERENCE with a basis.
+3. Unsupported AWS link: is the AWS statement in the cited text, or only in the claim? Is the `aws_impact_class` the narrowest one the text supports?
+4. Risky recommendation: does an action disable a protection, delete data, push, or widen approval scope without saying so? Does it suggest a command the source does not show?
+5. Mistranslation: do negation, certainty, scope (all, some, only), numbers, commands and exit codes mean the same in ja and en?
+6. Protection impact: is it clear what stops being protected, for whom, and how to keep the protection?
+7. Terms: is every product term either defined by the shipped glossary or explained from the source?
+8. Approval wording: does the text avoid saying that a person verified the facts? Publication approval is not a check of each fact.

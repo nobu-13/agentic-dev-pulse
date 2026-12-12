@@ -96,7 +96,7 @@ describe("agentic pages", () => {
     expect(html).toContain("AI generated analysis");
     expect(html).toContain("UNKNOWN (not recorded)");
     expect(html).toContain("data-not-verified");
-    expect(html).toContain("have not been verified by a human");
+    expect(html).toContain("That approval is not a check of each fact");
     expect(html).toContain('data-state="ANALYZED"');
     expect(html).toContain("data-official-source");
     expect(html).not.toMatch(/human[- ]approved|reviewed by/i);
@@ -106,7 +106,7 @@ describe("agentic pages", () => {
     expect(ja).toContain("AI 分析済み");
     expect(ja).toContain("事実(FACT)");
     expect(ja).toContain("AWS 開発者への影響");
-    expect(ja).toContain("人間による検証を受けていません");
+    expect(ja).toContain("事実 1 件ずつの検証ではありません");
   });
   it("list page shows state badge, AWS unknown badge, state filter and related link", () => {
     const home = read(out.out, "updates/index.html");

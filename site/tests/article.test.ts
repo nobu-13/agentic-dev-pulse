@@ -97,7 +97,7 @@ describe("article hierarchy (final preview data)", () => {
     expect(head).toContain("data-transparency");
     expect(head).toContain("AI-generated analysis");
     expect(head).toContain("Human review: Pending");
-    expect(head).toContain("not verified by a person");
+    expect(head).toContain("not individually verified by a person");
     expect(head).toMatch(/data-transparency-unknown>\d+ unknown items/);
   });
   it("does not put the source id or an ISO timestamp in the header", () => {

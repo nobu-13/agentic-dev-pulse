@@ -969,3 +969,137 @@ def content_verdict(findings):
             "counts": {s: sum(1 for f in findings if f["severity"] == s) for s in (BLOCK, REVIEW, WARNING)},
             "safety_critical": [f for f in findings if f["safety_critical"]],
             "note": "Deterministic checks do not guarantee semantic correctness. Undetected problems go to the independent semantic review."}
+
+
+# ----------------------------------------------------------------------------------------------- Phase 1.1 additions (WP8)
+# These rules are SEPARATE from CONTENT_RULES on purpose. CONTENT_RULES is part of the pinned generator contract fingerprint
+# (adp.generator_contracts) and the Gate derives its check ids from it. Adding to it needs a new contract generation and a gate version.
+# The functions below are deterministic, read only and callable now (tests, review packages, candidate checks). They do not relax any existing
+# rule or threshold. Passing them says nothing about whether a text is semantically correct: see docs/ops/agentic-analysis-instructions.md,
+# "Semantic review checklist" for what only a reader can decide.
+PHASE11_RULES = {
+    "MISSING_LANGUAGE_FIELD": BLOCK,
+    "UNINTENDED_LANGUAGE_FALLBACK": BLOCK,
+    "INVALID_CLASSIFICATION": BLOCK,
+    "SUMMARY_REFERENCE_MISMATCH": BLOCK,
+    "SOURCE_SCOPE_VIOLATION": BLOCK,
+    "UNAPPROVED_SOURCE_USE": BLOCK,
+    "EVIDENCE_MUTATED": BLOCK,
+    "AWS_IMPACT_CLASS_MISMATCH": REVIEW,
+}
+_IMPACT_VALUES = ("DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN")
+_AWS_CLASS_VALUES = ("DIRECT_USER_AWS_IMPACT", "PRODUCT_AWS_DEPENDENCY", "UPSTREAM_REPO_CI_CD", "AWS_DEVELOPER_CONTEXT", "NOT_STATED", "UNDETERMINED")
+# Fields of a stored evidence reference that must never change once a record is approved.
+EVIDENCE_IMMUTABLE_FIELDS = ("path", "line_start", "line_end", "excerpt", "quote_sha256", "source_commit_sha", "blob_sha", "source_id",
+                             "reference_type", "source_content_sha256", "source_line_sha256")
+
+
+def _p11(code, where, detail):
+    return {"code": code, "severity": PHASE11_RULES[code], "category": CAT_DETERMINISTIC if PHASE11_RULES[code] == BLOCK else CAT_SEMANTIC,
+            "where": where, "detail": str(detail)[:240], "safety_critical": False}
+
+
+def _english_prose(text):
+    from . import lang_residue as LR
+    return LR.is_english_prose(text)
+
+
+def language_field_findings(rec):
+    """BLOCK: a reader-facing text with no ja or no en, a ja equal to the en prose, or a ja that is English prose (unintended fallback).
+    A claim `basis` shown to readers needs basis_i18n with a ja text, because the plain `basis` string has no language."""
+    out = []
+    for where, _kind, t, c in _all_texts(rec):
+        if not isinstance(t, dict) or not (t.get("ja") or "").strip() or not (t.get("en") or "").strip():
+            out.append(_p11("MISSING_LANGUAGE_FIELD", where, "ja or en text is missing or empty"))
+            continue
+        ja, en = t["ja"].strip(), t["en"].strip()
+        if ja == en and _english_prose(en):
+            out.append(_p11("UNINTENDED_LANGUAGE_FALLBACK", where, "ja text equals the English prose"))
+        elif _english_prose(ja):
+            out.append(_p11("UNINTENDED_LANGUAGE_FALLBACK", where, "ja text is English prose: %s" % ja[:60]))
+    for c in rec.get("claims") or []:
+        if (c.get("basis") or "").strip() and not ((c.get("basis_i18n") or {}).get("ja") or "").strip():
+            out.append(_p11("MISSING_LANGUAGE_FIELD", c.get("claim_id", "?"), "basis has no basis_i18n.ja (a Japanese page shows English)"))
+    return out
+
+
+def classification_findings(rec):
+    """BLOCK: a classification outside the enum, DIRECT_IMPACT that is not a FACT, CONTEXTUAL_IMPACT that is not an INFERENCE, an unknown
+    aws_impact_class. REVIEW: DIRECT impact whose text reads otherwise (adp.aws_impact, a keyword heuristic)."""
+    from . import aws_impact as AI
+    out = []
+    for c in rec.get("claims") or []:
+        w, cl = c.get("claim_id", "?"), c.get("classification")
+        if cl is not None and cl not in _IMPACT_VALUES:
+            out.append(_p11("INVALID_CLASSIFICATION", w, "classification %r is not one of %s" % (cl, ", ".join(_IMPACT_VALUES))))
+        if cl == "DIRECT_IMPACT" and c.get("kind") != "FACT":
+            out.append(_p11("INVALID_CLASSIFICATION", w, "DIRECT_IMPACT must be a FACT"))
+        if cl == "CONTEXTUAL_IMPACT" and c.get("kind") != "INFERENCE":
+            out.append(_p11("INVALID_CLASSIFICATION", w, "CONTEXTUAL_IMPACT must be an INFERENCE"))
+        ac = c.get("aws_impact_class")
+        if ac is not None and ac not in _AWS_CLASS_VALUES:
+            out.append(_p11("INVALID_CLASSIFICATION", w, "aws_impact_class %r is not in the taxonomy" % (ac,)))
+    for p in AI.record_problems(rec):
+        out.append(_p11("AWS_IMPACT_CLASS_MISMATCH", p.split(":")[0], p))
+    return out
+
+
+def summary_reference_findings(rec):
+    """BLOCK: a Quick Summary item that cites no claim, a claim id that does not exist, or a kind that differs from the cited claims."""
+    by_id = {c.get("claim_id"): c for c in rec.get("claims") or []}
+    out = []
+    for i, q in enumerate(((rec.get("source_metadata") or {}).get("analysis") or {}).get("quick_summary") or []):
+        w, ids = "quick_summary[%d]" % i, q.get("claim_ids") or []
+        if not ids:
+            out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "cites no claim"))
+        for cid in ids:
+            if cid not in by_id:
+                out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "cites missing claim %s" % cid))
+        kinds = {by_id[cid].get("kind") for cid in ids if cid in by_id}
+        if kinds and q.get("kind") not in kinds:
+            out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "kind %s differs from the cited claims (%s)" % (q.get("kind"), ", ".join(sorted(map(str, kinds))))))
+    return out
+
+
+def source_use_findings(rec, approved_source_ids, allowed_paths=None):
+    """BLOCK: an evidence reference or source reference from a source that is not approved (UNAPPROVED_SOURCE_USE), or a path outside the
+    package allowlist (SOURCE_SCOPE_VIOLATION). approved_source_ids: ids whose automation and publication permission are GRANTED in
+    sources.json (the caller decides; this function enables nothing). allowed_paths: optional predicate on a repository path."""
+    out = []
+    for e in rec.get("evidence_references") or []:
+        sid = e.get("source_id")
+        if sid and sid not in approved_source_ids:
+            out.append(_p11("UNAPPROVED_SOURCE_USE", e.get("ref_id", "?"), "evidence from source %s, which is not approved" % sid))
+        if allowed_paths is not None and e.get("path") and not allowed_paths(e["path"]):
+            out.append(_p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"), "path %s is outside the allowlist" % e["path"]))
+    for s in rec.get("source_references") or []:
+        if s.get("source_id") and s["source_id"] not in approved_source_ids:
+            out.append(_p11("UNAPPROVED_SOURCE_USE", s["source_id"], "source reference to an unapproved source"))
+    return out
+
+
+def evidence_mutation_findings(base_rec, new_rec):
+    """BLOCK: a candidate changes, or drops, an evidence reference that the approved base record already has. Added references are allowed."""
+    new = {e.get("ref_id"): e for e in new_rec.get("evidence_references") or []}
+    out = []
+    for b in base_rec.get("evidence_references") or []:
+        n = new.get(b.get("ref_id"))
+        if n is None:
+            out.append(_p11("EVIDENCE_MUTATED", b.get("ref_id", "?"), "an approved evidence reference was removed"))
+            continue
+        changed = [f for f in EVIDENCE_IMMUTABLE_FIELDS if b.get(f) != n.get(f)]
+        if changed:
+            out.append(_p11("EVIDENCE_MUTATED", b.get("ref_id", "?"), "approved evidence changed: %s" % ", ".join(changed)))
+    return out
+
+
+def phase11_findings(rec, approved_source_ids=None, allowed_paths=None, base_rec=None):
+    """All Phase 1.1 deterministic findings for a record. Source checks run only when approved_source_ids is given, the mutation check
+    only when a base record is given. Command, number and exit code parity and evidence reference validity stay with content_findings
+    (ENJA_CODE_TOKEN_SWAP, ENJA_SEMANTIC_CANDIDATE, EVIDENCE_REF_INVALID, QUOTE_MISMATCH)."""
+    out = language_field_findings(rec) + classification_findings(rec) + summary_reference_findings(rec)
+    if approved_source_ids is not None:
+        out += source_use_findings(rec, approved_source_ids, allowed_paths)
+    if base_rec is not None:
+        out += evidence_mutation_findings(base_rec, rec)
+    return out
