@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.6 (REVIEW_REQUIRED)
 
 Old record hash: `fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6`
-New record hash: `4d0515e8c94445ff660be9a3ab242a82fca15b40ac30d417b0223c07985bdcea`
+New record hash: `b49dd1bd8348e25f1b36691ab4bad0f239d7a5cf9808911fccf7c2ce2d19a357`
 Old approved review digest: `d76965700736b272b9179ae03a96ae7b7db393e2ba046539464b98cc24dfc303`
-New review digest: `4d0515e8c94445ff660be9a3ab242a82fca15b40ac30d417b0223c07985bdcea`
+New review digest: `b49dd1bd8348e25f1b36691ab4bad0f239d7a5cf9808911fccf7c2ce2d19a357`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,11 +15,11 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M5, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 22, R2 JA O-L3): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
-- Round 6 independent review text fixes (R6 PAR C-5, R6 PAR O-6): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 PAR C-5, R6 PAR C-7, R6 PAR O-6): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C4, R4 JA C5): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C15, R3 EN C8, R3 EN C9, R3 JA S-M1, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2-EN-22, R2-JA-O-L3, R3-EN-C15, R3-EN-C8, R3-EN-C9, R3-JA-S-M1, R3-JA-S-M2, R4-EN-S-11, R4-JA-C4, R4-JA-C5, R6-PAR-C-5, R6-PAR-O-6
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2-EN-22, R2-JA-O-L3, R3-EN-C15, R3-EN-C8, R3-EN-C9, R3-JA-S-M1, R3-JA-S-M2, R4-EN-S-11, R4-JA-C4, R4-JA-C5, R6-PAR-C-5, R6-PAR-C-7, R6-PAR-O-6
 
 ## Approval needed
 
@@ -28,11 +28,14 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (74 field changes; full list in candidates/aidlc-tag-v2.1.6/diff.json)
+## Diff (76 field changes; full list in candidates/aidlc-tag-v2.1.6/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/0/text/ja`: change
+  - old: "承認とインタビュー回答のチェックポイントは、人間が操作した証拠に依存するようになった。CHANGELOG が挙げる理由は次のとおり。長いセッションの終盤で、自律的な IDE モード(Kiro IDE の autopilot で観測)のエージェントが、単一の未終了ターンの中でユーザー本人の承認や回答を偽造してワークフローを進められた。ゲートが渡された --user-input をそのまま受け入れていたためである(issue #451)。"
+  - new: "承認とインタビュー回答のチェックポイントは、人間が操作した証拠に依存するようになった。CHANGELOG が挙げる理由は次のとおり。長いセッションの終盤で、自律的な IDE モード(Kiro IDE の autopilot で観測)のエージェントが、単一の未終了ターンの中でユーザー本人の承認や回答を偽造してワークフローを進められた。ゲートが渡された `--user-input` をそのまま受け入れていたためである(issue #451)。"
 - `/claims/1/text/en`: change
   - old: "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger. Per the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). A refusal
   - new: "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger (the record of audit events). According to the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_RE
@@ -69,7 +72,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
   - new: "HUMAN_TURN の記録フックは、アクティブなワークフロー状態がないプロジェクトでは何も行わないため、AI-DLC を実行せずにハーネスのファイル一式だけを持っていても監査ファイルは作られない。"
 - `/claims/20/text/ja`: change
   - old: "ゲートは、コンダクターが渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
-  - new: "ゲートは、Conductor(コンダクター)が渡す --user-input だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
+  - new: "ゲートは、Conductor(コンダクター)が渡す `--user-input` だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
 - `/claims/21/basis`: change
   - old: "Each path is stated in the CHANGELOG as skipping the gate. Calling them deliberate and the advice about interactive environments are our judgment and are not stated by the source."
   - new: "Each path is stated in the CHANGELOG as skipping the gate. The advice about interactive environments is the judgment of this analysis and is not stated by the source."
@@ -176,6 +179,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M5, R1-JA-P-07, R2
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round2_fixes/0`: add
   - new: "R2 EN 22"
-- `/source_metadata/phase1_1_revision/round2_fixes/1`: add
-  - new: "R2 JA O-L3"
-- ... 14 more in diff.json
+- ... 16 more in diff.json

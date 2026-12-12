@@ -1,9 +1,9 @@
 # aidlc-release-v2.7.0 (REVIEW_REQUIRED)
 
 Old record hash: `2d6af02cd96e216c401f5fe71a4c9c453f5ed6908d51129d22959936ad0e85ee`
-New record hash: `4ce1afcba14446f278436ce538a27cd2d00dc9cfbd9b0ae6a9f54f7c37668a53`
+New record hash: `9f13f495a42da8e6b4d04cd0fc184d8543c573c81959a9835256aa8317a28893`
 Old approved review digest: `d9e57391f8038b8c3f3c87252434c63804a0dbe686eb1e38d3b6609c3f33b0a0`
-New review digest: `4ce1afcba14446f278436ce538a27cd2d00dc9cfbd9b0ae6a9f54f7c37668a53`
+New review digest: `9f13f495a42da8e6b4d04cd0fc184d8543c573c81959a9835256aa8317a28893`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,11 +14,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L4): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 PAR O-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 JA C-L7, R5 JA C-M5): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-1, R4 EN S-2): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C16, R3 EN C8, R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1, R4-EN-S-1, R4-EN-S-2, R5-JA-C-L7, R5-JA-C-M5
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1, R4-EN-S-1, R4-EN-S-2, R5-JA-C-L7, R5-JA-C-M5, R6-PAR-O-9
 
 ## Approval needed
 
@@ -27,7 +28,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (59 field changes; full list in candidates/aidlc-release-v2.7.0/diff.json)
+## Diff (61 field changes; full list in candidates/aidlc-release-v2.7.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -70,6 +71,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-
 - `/claims/33/text/ja`: change
   - old: "2.6.1 より前に作成されたワークフローが残っている場合、変更履歴によると新しいシェルは `--new-intent` が新規作業を作る前にその古い状態を拒否する。"
   - new: "2.6.1 より前に作成されたワークフローが残っている場合、変更履歴によると新しいハーネスファイル一式は `--new-intent` が新規作業を作る前にその古い状態を拒否する。"
+- `/claims/35/text/ja`: change
+  - old: "Claude Code が `disableAllHooks` 設定を報告した場合は、編集可能なレイヤーで削除または上書きする必要がある。`allowManagedHooksOnly` は管理者のポリシー変更でしか解決できない。"
+  - new: "Claude Code が `disableAllHooks` 設定を報告した場合は、編集可能なレイヤーで削除または上書きする必要がある。`allowManagedHooksOnly` の解決には管理者のポリシー変更が必要である。"
 - `/claims/41/evidence_refs/2`: add
   - new: "r5"
 - `/claims/41/text/en`: change
@@ -156,12 +160,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L4, R3-EN-C16, R3-
   - new: "R5 JA C-L7"
 - `/source_metadata/phase1_1_revision/round5_fixes/1`: add
   - new: "R5 JA C-M5"
+- `/source_metadata/phase1_1_revision/round6_fixes/0`: add
+  - new: "R6 PAR O-9"
 - `/summary/en`: change
   - old: "AI-DLC 2.7.0 consolidates the 2.6.x cycle into a new minor baseline with no runtime change from 2.6.124. From 2.6.124 the certain steps are replacing the `dist/<harness>/` tree and running `/aidlc plugin sync` for each installed plugin. The notes below summarise the whole 2.6.x cycle: from an older
   - new: "AI-DLC 2.7.0 consolidates the 2.6.x cycle into a new minor baseline with no runtime change from 2.6.124. From 2.6.124 the steps that apply are replacing the `dist/<harness>/` tree and running `/aidlc plugin sync` for each installed plugin. The notes below summarize the whole 2.6.x cycle: from an ol
 - `/title/en`: change
   - old: "AI-DLC v2.7.0: Main technical changes"
   - new: "AI-DLC v2.7.0: Roll-up of 2.6.x, no runtime change from 2.6.124"
-- `/title/ja`: change
-  - old: "AI-DLC v2.7.0: 主な技術的変更"
-  - new: "AI-DLC v2.7.0: 2.6.x のロールアップ、2.6.124 からランタイム変更なし"
+- ... 1 more in diff.json

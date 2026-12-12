@@ -44,6 +44,12 @@ TEXT_FIXES_R6 = [
      "スクリプトにとって破壊的です：`--from` なしのコピー済みプロジェクトの `config` は 2.11.1 では終了コード 0 でしたが、終了コード 4 になることがあり、また `AIDLC_UNATTENDED=1` のない実行は、", _PAR + "O-3"),
     ("aidlc-release-v2.9.0", "スクリプトにとって破壊的変更です。`change-control` ルートは", "スクリプトにとって破壊的変更です：`change-control` ルートは", _PAR + "O-3"),
     ("aidlc-release-v2.11.4", "Kiro は 1 つのハーネスになった。`--harness kiro` は", "Kiro は 1 つのハーネスになり、`--harness kiro` は", _PAR + "O-3"),
+    # PAR O-9 / C-7: Japanese wording that was stronger or weaker than the English, and a code span that only the English had
+    ("aidlc-release-v2.11.1", "スクリプトに限られる(個別の", "スクリプトである(個別の", _PAR + "O-9"),
+    ("aidlc-release-v2.7.0", "`allowManagedHooksOnly` は管理者のポリシー変更でしか解決できない。", "`allowManagedHooksOnly` の解決には管理者のポリシー変更が必要である。", _PAR + "O-9"),
+    ("aidlc-release-v2.8.1", "ここに書いた動作は、CHANGELOGの記述に基づくものです。", "ここに書いた動作は、CHANGELOGの記述だけに基づくものです。", _PAR + "O-9"),
+    ("aidlc-tag-v2.1.6", "渡された --user-input をそのまま", "渡された `--user-input` をそのまま", _PAR + "C-7"),
+    ("aidlc-tag-v2.1.6", "が渡す --user-input だけ", "が渡す `--user-input` だけ", _PAR + "C-7"),
     # EN 3: dropped possessive apostrophes in v2.11.5
     ("aidlc-release-v2.11.5", "before, the plan own defaults applied", "before, the plan's own defaults applied", _EN + "3"),
     ("aidlc-release-v2.11.5", "the dropped request plan question is not handed", "the dropped request's plan question is not handed", _EN + "3"),

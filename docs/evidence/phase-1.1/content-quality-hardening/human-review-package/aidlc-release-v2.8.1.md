@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.1 (REVIEW_REQUIRED)
 
 Old record hash: `c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc`
-New record hash: `022d8572e113ffb2c72ba51f15b5cc7de6786edd90580007a767caf358c6079e`
+New record hash: `f712b3b714ede611d82b60a95063a43bb6c2c2ea2f22feb6f37f0354d2e5b6a2`
 Old approved review digest: `879b8f11ec71364c6804bf4e8287ca870f08cabc6da7ef4556c4829bf3f03a50`
-New review digest: `022d8572e113ffb2c72ba51f15b5cc7de6786edd90580007a767caf358c6079e`
+New review digest: `f712b3b714ede611d82b60a95063a43bb6c2c2ea2f22feb6f37f0354d2e5b6a2`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,10 +15,11 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 19, R2 EN 32): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 6 independent review text fixes (R6 PAR O-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 JA C-L1): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1, R5-JA-C-L1
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1, R5-JA-C-L1, R6-PAR-O-9
 
 ## Approval needed
 
@@ -27,7 +28,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (51 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
+## Diff (53 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -60,6 +61,9 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - `/claims/21/text/ja`: change
   - old: "2.8.0 のCopilotとCursorではフックが全て動かなかったため、guardフックが期待した確認を行っていなかった可能性があります。 2.8.0 を使っていた期間の統制状況を確認する価値があります。"
   - new: "2.8.0 のCopilotでは、フックが全イベントで失敗していたため、guardフックが期待した確認を行っていなかった可能性があります。Cursorでは、`failClosed` な `preToolUse` フックが何も出力せず、全ツール呼び出しをブロックしていました。これはCopilotとは別の不具合で、ツール呼び出しは確認なしに通ったのではなく、止められていました。2.8.0 を使っていた期間の統制状況を確認する価値があります。"
+- `/claims/25/text/ja`: change
+  - old: "これらの修正が実際に動作するかどうかは、この分析では実行も確認もしていません。ここに書いた動作は、CHANGELOGの記述に基づくものです。"
+  - new: "これらの修正が実際に動作するかどうかは、この分析では実行も確認もしていません。ここに書いた動作は、CHANGELOGの記述だけに基づくものです。"
 - `/claims/6/text/ja`: change
   - old: "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、 2.8.0 以前の注記が削除されました。"
   - new: "CHANGELOGによると、`aidlc doctor` は、ワークスペースのハーネスファイル一式を `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、2.8.0 以前の注記が削除されました。"
@@ -137,6 +141,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
   - new: "R3 JA S-M1"
 - `/source_metadata/phase1_1_revision/round5_fixes/0`: add
   - new: "R5 JA C-L1"
+- `/source_metadata/phase1_1_revision/round6_fixes/0`: add
+  - new: "R6 PAR O-9"
 - `/summary/en`: change
   - old: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the dead GitHub Copilot and Cursor hooks. Projects configured by 2.8.0 work once the binar
   - new: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Copilot and Cursor projects configu
