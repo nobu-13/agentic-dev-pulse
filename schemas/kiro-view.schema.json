@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-kiro-view-v1",
+  "title": "Agentic Dev Pulse - Kiro display view v1",
+  "description": "Additive display contract read by the Kiro page of the site (site/src/lib/product-view.ts). Built by adp.kiro_view.build_view from a WP4 scope evaluation and declaration and WP5 analysis documents. The AI-DLC adp-site-data/v1 contract is unchanged. A view with items must carry the declared scope statement (completeness-design.md section 5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "data_origin", "whole_product_coverage", "products", "scope", "items"],
+  "properties": {
+    "schema_version": { "const": "adp-kiro-view/v1" },
+    "data_origin": { "enum": ["SYNTHETIC", "REAL"] },
+    "whole_product_coverage": { "const": false },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["COVERED", "NOT_COVERED", "UNSUPPORTED_DECLARED", "UNKNOWN"] },
+          "reason_code": { "type": "string" },
+          "review_date": { "type": "string" }
+        }
+      }
+    },
+    "scope": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_scope", "declared_unsupported", "declared_at", "valid_until", "statement_ref", "sentence"],
+      "properties": {
+        "approved_scope": { "type": "array", "items": { "type": "object" } },
+        "declared_unsupported": { "type": "array", "items": { "type": "object" } },
+        "declared_at": { "type": "string" },
+        "valid_until": { "type": "string" },
+        "statement_ref": { "type": "string" },
+        "sentence": { "type": "string" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["update_id", "division", "published_date", "title", "source", "availability", "statements", "anchors"],
+        "properties": {
+          "update_id": { "type": "string", "minLength": 1 },
+          "division": { "type": "string", "minLength": 1 },
+          "published_date": { "type": "string" },
+          "title": { "type": "object", "required": ["en", "ja"] },
+          "source": { "type": "object", "required": ["label", "url"] },
+          "availability": { "enum": ["GA", "PREVIEW", "UNKNOWN"] },
+          "statements": { "type": "array", "items": { "type": "object" } },
+          "anchors": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  }
+}

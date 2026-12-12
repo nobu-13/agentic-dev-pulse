@@ -1,0 +1,10 @@
+---
+import KiroPage from "../../../components/ProductViewPage.astro";
+import { loadKiroView } from "../../../lib/product-view";
+
+// The Kiro route exists only when a reviewed display view is supplied (ADP_KIRO_VIEW). Production has none, so no Kiro page is built.
+export function getStaticPaths() {
+  return loadKiroView().state === "absent" ? [] : [{ params: { view: undefined } }];
+}
+---
+<KiroPage lang="ja" load={loadKiroView()} />

@@ -1,0 +1,39 @@
+{
+  "schema": "adp-wp-verification-summary/v1",
+  "wp": "WP7",
+  "status": "IMPLEMENTED_PENDING_REVIEW",
+  "approved": false,
+  "baseline_commit": "7be8758f0cfdc6a2423c3232ab1b297a5df30351",
+  "implementation_commit": "the commit that adds this file (see git log)",
+  "network_access": "npm ci only (registry); no real source access",
+  "site": {
+    "npm_ci": "EXECUTED, succeeded",
+    "build": "EXECUTED, 19 pages built, succeeded",
+    "astro_check": "EXECUTED, 88 files, 0 errors, 0 warnings, 0 hints",
+    "vitest": {"baseline": "381 passed (26 files)", "after": "397 passed (27 files)", "new": 16}
+  },
+  "python": {
+    "after": "2376 passed, 1 skipped, 789 subtests passed",
+    "new_tests": 6,
+    "note": "briefing baseline 2369 passed, 2 skipped; one skip no longer skipped in this environment, not investigated"
+  },
+  "strict_evidence_guard": {"command": "ADP_EVIDENCE_STRICT=1 python3 -m pytest -q tests/adp/test_adp_evidence_guard.py tests/adp/test_adp_evidence_guard_strict.py", "result": "177 passed"},
+  "acceptance": {
+    "kiro_page_without_declared_scope_statement_fails": "PASS (unit: KIRO_SCOPE_STATEMENT_MISSING; build: error state, no items)",
+    "ai_dlc_pages_unchanged": "PASS (all non-Kiro HTML and assets byte-identical with and without a Kiro view; existing site tests pass unedited)",
+    "nothing_published_state": "PASS (no view: no Kiro route; empty view: 'Nothing has been published for Kiro', no coverage list)",
+    "synthetic_not_in_production": "PASS (official build refuses a synthetic view; path under data/site-data refused; REAL view refused)",
+    "publication_contract": "additive: schemas/kiro-view.schema.json; adp-site-data/v1 unchanged"
+  },
+  "browser_verification": "NOT_EXECUTED (no chromium, chrome or playwright browser in the sandbox). Desktop, mobile and main screen checks per docs/ops/ui-browser-check.md remain open. Static HTML assertions were run in vitest instead.",
+  "phase_1_1_conflict_check": "git fetch (read only): origin/main e2aea21 unchanged from FEAT-001 record; no Phase 1.1 UI branch found. Phase 1.1 status remains UNKNOWN. Only one existing site file was edited (src/config/display-names.ts, two appended constants).",
+  "review_result": "PENDING",
+  "residual_risks": [
+    "no browser verification: responsive layout, focus order and contrast of the new page are unchecked in a real browser",
+    "the Kiro page has no sidebar link and no analytics page type (WP8 decision)",
+    "build time view is chosen by an environment variable; the production workflow does not set it, and wiring a reviewed view is a human decision",
+    "a Phase 1.1 change to Base.astro or global.css could interact with the page styles",
+    "site code avoids the literal name by existing test rule, so names are neutral (product-view)"
+  ],
+  "not_executed": ["browser verification (Desktop, Mobile)", "independent review", "any real source access"]
+}

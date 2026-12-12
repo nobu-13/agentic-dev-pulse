@@ -34,6 +34,7 @@ ALLOWED_KIRO = {
     "kiro_analysis.py": "WP5: module docstring, stub agent labels and Kiro audit marker table",
     # Phase 2 WP6 (additive): Kiro run state and Backfill machinery; simulated transport only
     "kiro_run_state.py": "WP6: Kiro specific run state (package id, kiro- root prefix); separate from the AI-DLC run state",
+    "kiro_view.py": "WP7: Kiro display view builder (adp-kiro-view/v1); separate from the AI-DLC site data",
     "kiro_backfill.py": "WP6: Kiro Backfill execution mechanism (module docstring, kiro_* imports)",
 }
 
