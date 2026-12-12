@@ -28,8 +28,8 @@ Review fixes to the trust in git itself:
 
 * The base is looked up with `git show-ref --verify` on the exact name `refs/remotes/origin/main`. For a short name, a tag or branch called
   `origin/main` takes precedence over the remote tracking ref (VERIFIED, S34). For a missing full name, `rev-parse` would still try
-  `refs/tags/refs/remotes/origin/main` (VERIFIED, S34 lookalike case, review v2 finding 1). That `fetch-depth: 0` fetches tags, so a pushed
-  tag would reach CI, is INFERENCE from the documented checkout behaviour; it was not observed.
+  `refs/tags/refs/remotes/origin/main` (VERIFIED, S34 lookalike case, review v2 finding 1). With `fetch-depth: 0` the checkout fetches
+  `+refs/tags/*:refs/tags/*`, so a pushed tag does reach CI (VERIFIED in the log of run 48982693550).
 * Every git call runs with `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null` and `GIT_NO_LAZY_FETCH=1`, and without inherited
   `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_REPLACE_REF_BASE`, `GIT_NAMESPACE`. Replace refs and grafts no longer
   hide a commit from the graph walk (VERIFIED, S35). That a partial clone fetches nothing over the network is INFERENCE from
