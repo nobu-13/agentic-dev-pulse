@@ -22,6 +22,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
@@ -196,7 +198,7 @@ def build():
 
 
 def write():
-    OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write_evidence(OUT, json.dumps(build(), ensure_ascii=False, indent=1) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 
 

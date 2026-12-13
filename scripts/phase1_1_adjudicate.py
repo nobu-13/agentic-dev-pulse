@@ -29,6 +29,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
@@ -610,7 +612,7 @@ def main(argv=None):
             print("ERROR", e)
         if errs:
             return 1
-        FINDINGS.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_evidence(FINDINGS, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
         print("written", FINDINGS.name, dict(sorted(collections.Counter(e["verdict"] for e in data).items())))
         return 0
     data = json.loads(FINDINGS.read_text(encoding="utf-8"))

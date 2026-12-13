@@ -1,0 +1,549 @@
+"""Negative and positive tests of the Evidence Integrity validator. All destructive cases run on synthetic repositories in tmp_path."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "src"))
+from adp import evidence_integrity as E  # noqa: E402
+
+LEDGER = E.P11_LEDGER
+ANCHOR = E.ANCHOR_PATH
+SLUG = "docs/evidence/phase-1.1/content-quality-hardening/"
+
+
+def run(cwd, *args, check=True, env=None):
+    e = dict(os.environ)
+    for k in ("CI", "GITHUB_ACTIONS", "ADP_EVIDENCE_STRICT"):
+        e.pop(k, None)
+    e.update(env or {})
+    p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, env=e)
+    if check and p.returncode:
+        raise AssertionError("%s\n%s%s" % (args, p.stdout, p.stderr))
+    return p
+
+
+def git(cwd, *args, **kw):
+    return run(cwd, "git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", *args, **kw)
+
+
+def write(root, rel, text):
+    p = Path(root) / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def ledger_doc(root):
+    return json.loads((Path(root) / LEDGER).read_text(encoding="utf-8"))
+
+
+def put_ledger(root, doc):
+    (Path(root) / LEDGER).write_text(E.canonical_json(doc), encoding="utf-8")
+
+
+def anchor_doc(root):
+    return json.loads((Path(root) / ANCHOR).read_text(encoding="utf-8"))
+
+
+def put_anchor(root, doc):
+    (Path(root) / ANCHOR).write_text(E.canonical_json(doc), encoding="utf-8")
+
+
+def approve(root):
+    a = anchor_doc(root)
+    a["status"] = "APPROVED"
+    a["approval"] = {"approved_by": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z", "record": "test-record", "main_commit": None}
+    put_anchor(root, a)
+
+
+@pytest.fixture
+def reg(tmp_path):
+    r = tmp_path / "repo"
+    r.mkdir()
+    git(r, "init", "-q", "-b", "main")
+    write(r, "docs/evidence/phase-0/a.txt", "phase0\n")
+    write(r, "docs/evidence/phase-1/sub/b.json", '{"b": 1}\n')
+    write(r, SLUG + "x.json", '{"x": 1}\n')
+    write(r, SLUG + "sub/y.md", "# y\n")
+    write(r, SLUG + "old.log", "legacy log\n")
+    write(r, SLUG + "sub/.gitattributes", "* -text\n")
+    git(r, "add", "-f", "docs")
+    git(r, "commit", "-q", "-m", "evidence")
+    run(r, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(r), "register", "--commit", "HEAD")
+    git(r, "add", "-f", "docs")
+    git(r, "commit", "-q", "-m", "ledger candidate")
+    return r
+
+
+def verify(r, base="main", **kw):
+    kw.setdefault("strict", False)
+    return E.verify(str(r), base_ref=base, **kw)
+
+
+def branch(r, name="pr"):
+    git(r, "checkout", "-q", "-b", name)
+
+
+def commit(r, msg="change"):
+    git(r, "add", "-A", "-f", "docs")
+    git(r, "commit", "-q", "-m", msg)
+
+
+# ---------------------------------------------------------------- positive
+
+def test_candidate_registration_passes_and_is_marked_unapproved(reg):
+    res = verify(reg, base=None)
+    assert res.ok, res.lines()
+    assert anchor_doc(reg)["status"] == "CANDIDATE_UNAPPROVED"
+    assert all(v is None for v in anchor_doc(reg)["approval"].values())
+    assert any(c == "ANCHOR_UNAPPROVED" for c, _, _ in res.notices)
+    assert ledger_doc(reg)["schema"] == "adp-evidence-ledger/v2"
+
+
+def test_registration_tree_equals_git_tree(reg):
+    d = ledger_doc(reg)["registration"]
+    assert d["tree"] == git(reg, "rev-parse", "HEAD:docs/evidence/phase-1.1").stdout.strip()
+    a = anchor_doc(reg)["frozen"]
+    assert a["phase-0"]["tree"] == git(reg, "rev-parse", "HEAD:docs/evidence/phase-0").stdout.strip()
+    assert a["phase-1"]["tree"] == git(reg, "rev-parse", "HEAD:docs/evidence/phase-1").stdout.strip()
+
+
+def test_append_new_evidence_is_allowed_and_ledger_only_grows(reg):
+    approve(reg)
+    commit(reg, "approve")
+    branch(reg)
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/new.json", '{"n": 1}\n')
+    assert "UNLISTED_PHASE11_FILE" in verify(reg).codes()
+    run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append")
+    commit(reg)
+    res = verify(reg)
+    assert res.ok, res.lines()
+    assert len(ledger_doc(reg)["entries"]) == 1
+
+
+def test_pycache_pyc_is_tolerated_but_other_cache_content_is_not(reg):
+    write(reg, "docs/evidence/phase-1/__pycache__/m.cpython-311.pyc", "x")
+    assert verify(reg, base=None).ok
+    write(reg, "docs/evidence/phase-1/__pycache__/evil.json", "{}")
+    assert "UNEXPECTED_FILE" in verify(reg, base=None).codes()
+
+
+def test_real_repository_passes():
+    if not (REPO / ".git").exists():
+        pytest.skip("no git metadata")
+    res = E.verify(str(REPO), base_ref=None, strict=False)
+    assert res.ok, res.lines()
+
+
+def test_pure_python_tree_id_matches_git(tmp_path):
+    r = tmp_path / "t"
+    r.mkdir()
+    git(r, "init", "-q")
+    names = ["a.txt", "a/b.txt", "a-b.txt", "a.b/c.txt", "z/y/x.md"]
+    for n in names:
+        write(r, n, "content of %s\n" % n)
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "x")
+    entries = {n: E.blob_sha((r / n).read_bytes()) for n in names}
+    assert E.tree_id(entries) == git(r, "rev-parse", "HEAD^{tree}").stdout.strip()
+
+
+# ---------------------------------------------------------------- negative: Phase 1.1 evidence
+
+def test_evidence_body_change(reg):
+    write(reg, SLUG + "x.json", '{"x": 2}\n')
+    assert "PHASE11_MODIFIED" in verify(reg, base=None).codes()
+
+
+def test_evidence_deletion(reg):
+    (reg / (SLUG + "x.json")).unlink()
+    assert "PHASE11_MISSING" in verify(reg, base=None).codes()
+
+
+def test_evidence_rename(reg):
+    os.rename(reg / (SLUG + "x.json"), reg / (SLUG + "x2.json"))
+    codes = verify(reg, base=None).codes()
+    assert "PHASE11_MISSING" in codes and "UNLISTED_PHASE11_FILE" in codes
+
+
+def test_unregistered_evidence_everywhere(reg):
+    write(reg, SLUG + "new.json", "{}")
+    write(reg, "docs/evidence/phase-1.1/other-slug/new.md", "x")
+    write(reg, SLUG + "ignored.log", "a git-ignored local file")  # untracked or ignored files are still violations
+    write(reg, "docs/evidence/elsewhere/x.json", "{}")
+    write(reg, "docs/evidence/ledgers/other.json", "{}")
+    res = verify(reg, base=None)
+    assert {"UNLISTED_PHASE11_FILE", "UNEXPECTED_FILE"} <= set(res.codes())
+    assert len([v for v in res.violations if v[0] == "UNLISTED_PHASE11_FILE"]) == 3
+    assert len([v for v in res.violations if v[0] == "UNEXPECTED_FILE"]) == 2
+
+
+def test_hash_mismatch_in_ledger(reg):
+    d = ledger_doc(reg)
+    k = SLUG + "x.json"
+    d["registration"]["entries"][k] = "0" * 40
+    put_ledger(reg, d)
+    codes = verify(reg, base=None).codes()
+    assert "LEDGER_INVALID" in codes  # registration.tree no longer matches its entries
+    # the attacker also recomputes the tree: the anchor pin catches it
+    d["registration"]["tree"] = E.subtree_id(d["registration"]["entries"], E.P11_ROOT)
+    put_ledger(reg, d)
+    codes = verify(reg, base=None).codes()
+    assert "PHASE11_MODIFIED" in codes and "ANCHOR_REGISTRATION_MISMATCH" in codes
+
+
+def test_hash_mismatch_of_appended_entry(reg):
+    approve(reg)
+    commit(reg, "approve")
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/n.json", "{}")
+    run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append")
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/n.json", '{"changed": true}')
+    assert "PHASE11_MODIFIED" in verify(reg, base=None).codes()
+
+
+def test_evidence_and_ledger_changed_together_is_caught_against_base(reg):
+    approve(reg)
+    commit(reg, "approve")
+    branch(reg)
+    k = SLUG + "x.json"
+    write(reg, k, '{"x": "tampered"}\n')
+    d = ledger_doc(reg)
+    d["registration"]["entries"][k] = E.blob_sha((reg / k).read_bytes())
+    d["registration"]["tree"] = E.subtree_id(d["registration"]["entries"], E.P11_ROOT)
+    put_ledger(reg, d)
+    a = anchor_doc(reg)
+    a["phase11"]["registration_tree"] = d["registration"]["tree"]
+    put_anchor(reg, a)
+    commit(reg)
+    codes = verify(reg).codes()
+    assert {"LEDGER_ENTRY_CHANGED", "LEDGER_REGISTRATION_CHANGED", "P11_BASE_MISMATCH", "ANCHOR_CHANGED_VS_BASE"} <= set(codes)
+    assert verify(reg, base=None).ok  # alone the tree is self-consistent: the base branch is what protects it
+
+
+def test_simultaneous_change_without_base_is_incomplete_in_strict_mode(reg):
+    res = E.verify(str(reg), base_ref=None, strict=True)
+    assert "STRICT_BASE_REF_MISSING" in res.codes() and not res.ok
+
+
+def test_ledger_entry_deletion(reg):
+    approve(reg)
+    commit(reg, "approve")
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/n.json", "{}")
+    run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append")
+    commit(reg, "append")
+    branch(reg)
+    d = ledger_doc(reg)
+    d["entries"].clear()
+    put_ledger(reg, d)
+    commit(reg)
+    codes = verify(reg).codes()
+    assert "LEDGER_ENTRY_REMOVED" in codes and "UNLISTED_PHASE11_FILE" in codes
+    # registered entry removed
+    git(reg, "checkout", "-q", "main")
+    branch(reg, "pr2")
+    d = ledger_doc(reg)
+    del d["registration"]["entries"][SLUG + "x.json"]
+    put_ledger(reg, d)
+    assert "LEDGER_INVALID" in verify(reg, base=None).codes()
+
+
+def test_ledger_deleted_or_replaced_by_empty_one(reg):
+    approve(reg)
+    commit(reg, "approve")
+    branch(reg)
+    (reg / LEDGER).unlink()
+    assert "LEDGER_MISSING" in verify(reg, base=None).codes()
+    commit(reg)
+    assert "LEDGER_REMOVED_IN_HISTORY" in verify(reg).codes()
+
+
+def test_registration_history_walk_catches_removal_in_middle_commit(reg):
+    approve(reg)
+    commit(reg, "approve")
+    branch(reg)
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/n.json", "{}")
+    run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append")
+    commit(reg, "append")
+    good = (reg / LEDGER).read_text()
+    d = ledger_doc(reg)
+    d["entries"].clear()
+    put_ledger(reg, d)
+    commit(reg, "drop entry")
+    (reg / LEDGER).write_text(good)  # final state looks fine again
+    commit(reg, "restore")
+    assert "LEDGER_ENTRY_REMOVED" in verify(reg).codes()
+
+
+def test_symlinks_are_rejected(reg):
+    os.symlink("x.json", reg / (SLUG + "link.json"))
+    assert "SYMLINK_OR_SPECIAL" in verify(reg, base=None).codes()
+    os.unlink(reg / (SLUG + "link.json"))
+    shutil.rmtree(reg / (SLUG + "sub"))
+    os.symlink(str(reg / "docs"), reg / (SLUG + "sub"))
+    assert "SYMLINK_OR_SPECIAL" in verify(reg, base=None).codes()
+
+
+def test_symlinked_frozen_file_ledger_and_anchor(reg):
+    os.symlink("a.txt", reg / "docs/evidence/phase-0/l.txt")
+    assert "SYMLINK_OR_SPECIAL" in verify(reg, base=None).codes()
+    os.unlink(reg / "docs/evidence/phase-0/l.txt")
+    real = reg / "elsewhere.json"
+    shutil.move(str(reg / LEDGER), str(real))
+    os.symlink(str(real), reg / LEDGER)
+    assert "LEDGER_MISSING" in verify(reg, base=None).codes()
+
+
+def test_symlinked_evidence_root(reg, tmp_path):
+    moved = tmp_path / "moved"
+    shutil.move(str(reg / "docs/evidence"), str(moved))
+    os.symlink(str(moved), reg / "docs/evidence")
+    assert "EVIDENCE_ROOT_INVALID" in verify(reg, base=None).codes()
+
+
+@pytest.mark.parametrize("bad", [
+    "docs/evidence/phase-1.1/../phase-0/a.txt", "/etc/passwd", "docs/evidence/phase-1.1/content-quality-hardening/../../../../x",
+    "docs\\evidence\\phase-1.1\\x", "docs/evidence/phase-1.1/content-quality-hardening/a\0b", "docs/evidence/phase-1.1//x/y.json",
+    "docs/evidence/phase-2/x.json", "C:/x", "docs/evidence/phase-1.1/content-quality-hardening/./x.json"])
+def test_path_traversal_in_ledger_is_invalid(reg, bad):
+    d = ledger_doc(reg)
+    d["entries"][bad] = "1" * 40
+    put_ledger(reg, d)
+    assert "LEDGER_INVALID" in verify(reg, base=None).codes()
+
+
+def test_path_rules_for_new_evidence():
+    ok = SLUG + "x.json"
+    assert E.path_problems(ok, E.P11_ROOT) == []
+    for bad in (SLUG + ".hidden.json", SLUG + "a.exe", SLUG + "a.mjs", SLUG + "a.log", "docs/evidence/phase-1.1/direct.json",
+                "docs/evidence/phase-1.1/Bad_Slug/x.json", SLUG + "é.json", "docs/evidence/phase-1.1/" + "a" * 201 + "/x.json"):
+        assert E.path_problems(bad, E.P11_ROOT), bad
+    assert E.path_problems(SLUG + "sub/.gitattributes", E.P11_ROOT, legacy=True) == []
+
+
+def test_new_evidence_content_rules(reg):
+    approve(reg)
+    commit(reg, "approve")
+    d = "docs/evidence/phase-1.1/content-quality-hardening-r2/"
+    write(reg, d + "secret.json", '{"k": "ghp_%s"}' % ("a" * 36))
+    (reg / (d + "bad.png")).write_bytes(b"not a png")
+    (reg / (d + "nul.md")).write_bytes(b"a\0b")
+    p = run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append", check=False)
+    assert p.returncode != 0 and "refused" in (p.stderr + p.stdout)  # the append tool refuses
+    # forging the entries by hand is caught by the validator
+    doc = ledger_doc(reg)
+    for n in ("secret.json", "bad.png", "nul.md"):
+        doc["entries"][d + n] = E.blob_sha((reg / (d + n)).read_bytes())
+    put_ledger(reg, doc)
+    res = verify(reg, base=None)
+    assert [v[1] for v in res.violations if v[0] == "PHASE11_CONTENT_INVALID"].__len__() == 3
+
+
+def test_executable_bit_is_rejected(reg):
+    os.chmod(reg / (SLUG + "x.json"), 0o755)
+    assert "MODE_CHANGED" in verify(reg, base=None).codes()
+
+
+# ---------------------------------------------------------------- negative: Phase 0/1 freeze
+
+def test_frozen_modify_add_delete_rename(reg):
+    for action in ("modify", "add", "delete", "rename"):
+        git(reg, "reset", "-q", "--hard", "HEAD")  # synthetic repository only
+        git(reg, "clean", "-qfd")
+        f = reg / "docs/evidence/phase-1/sub/b.json"
+        if action == "modify":
+            f.write_text('{"b": 2}\n')
+        elif action == "add":
+            write(reg, "docs/evidence/phase-1/sub/new.json", "{}")
+        elif action == "delete":
+            f.unlink()
+        else:
+            os.rename(f, f.with_name("c.json"))
+        res = verify(reg)
+        assert "FROZEN_TREE_MISMATCH" in res.codes(), action
+        git(reg, "add", "-A")
+        assert "FROZEN_CHANGED_VS_BASE" in verify(reg).codes(), action
+
+
+def test_frozen_pathspec_does_not_touch_phase11(reg):
+    branch(reg)
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening-r2/n.json", "{}")
+    run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "append")
+    commit(reg)
+    res = verify(reg)
+    assert res.ok and "FROZEN_CHANGED_VS_BASE" not in res.codes(), res.lines()
+
+
+def test_frozen_executable_bit(reg):
+    os.chmod(reg / "docs/evidence/phase-0/a.txt", 0o755)
+    assert "FROZEN_TREE_MISMATCH" in verify(reg, base=None).codes()
+
+
+# ---------------------------------------------------------------- negative: trust anchor
+
+def test_anchor_replacement_after_approval(reg):
+    approve(reg)
+    commit(reg, "approve")
+    branch(reg)
+    a = anchor_doc(reg)
+    a["frozen"]["phase-1"] = {"tree": "2" * 40, "file_count": 1}
+    put_anchor(reg, a)
+    commit(reg)
+    assert "ANCHOR_CHANGED_VS_BASE" in verify(reg).codes()
+    # replacing the approver is also a change
+    git(reg, "checkout", "-q", "main")
+    branch(reg, "pr2")
+    a = anchor_doc(reg)
+    a["approval"]["approved_by"] = "someone-else"
+    put_anchor(reg, a)
+    assert "ANCHOR_CHANGED_VS_BASE" in verify(reg).codes()
+
+
+def test_anchor_deleted_or_forged(reg):
+    (reg / ANCHOR).unlink()
+    assert "ANCHOR_MISSING" in verify(reg, base=None).codes()
+    a = {"schema": E.ANCHOR_SCHEMA, "status": "APPROVED", "frozen": {}, "phase11": {}, "approval": {}}
+    put_anchor(reg, a)
+    assert "ANCHOR_INVALID" in verify(reg, base=None).codes()
+
+
+def test_candidate_cannot_carry_approval_fields_and_approved_needs_them(reg):
+    a = anchor_doc(reg)
+    a["approval"]["approved_by"] = "me"
+    put_anchor(reg, a)
+    assert "ANCHOR_INVALID" in verify(reg, base=None).codes()
+    a = anchor_doc(reg)
+    a["approval"]["approved_by"] = None
+    a["status"] = "APPROVED"
+    put_anchor(reg, a)
+    assert "ANCHOR_INVALID" in verify(reg, base=None).codes()
+
+
+def test_require_approved_anchor_flag_fails_candidates(reg):
+    assert "ANCHOR_UNAPPROVED" in verify(reg, base=None, require_approved_anchor=True).codes()
+    approve(reg)
+    assert verify(reg, base=None, require_approved_anchor=True).ok
+
+
+def test_registration_cannot_be_generated_twice(reg):
+    p = run(reg, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(reg), "register", "--commit", "HEAD", check=False)
+    assert p.returncode != 0
+
+
+# ---------------------------------------------------------------- negative: validator bypass
+
+def test_no_switch_turns_the_validator_off(reg):
+    write(reg, SLUG + "x.json", "tampered")
+    script = str(REPO / "scripts" / "evidence_integrity_check.py")
+    for env in ({"ADP_EVIDENCE_STRICT": "0"}, {"ADP_EVIDENCE_SKIP": "1", "SKIP_EVIDENCE_CHECK": "1"}, {"CI": "false"}):
+        p = run(reg, sys.executable, script, "--root", str(reg), env=env, check=False)
+        assert p.returncode == 1 and "PHASE11_MODIFIED" in p.stdout, env
+    for flag in ("--skip-ledger", "--no-strict", "--exclude=docs/evidence/phase-1.1", "--ignore-path"):
+        assert run(reg, sys.executable, script, "--root", str(reg), flag, check=False).returncode == 2, flag
+    # CI env forces strict mode, and a missing base ref is then a violation
+    p = run(reg, sys.executable, script, "--root", str(reg), env={"GITHUB_ACTIONS": "true"}, check=False)
+    assert "STRICT_BASE_REF_MISSING" in p.stdout and p.returncode == 1
+
+
+def test_missing_ledger_with_evidence_present_fails_not_passes(reg):
+    (reg / LEDGER).unlink()
+    (reg / ANCHOR).unlink()
+    codes = verify(reg, base=None).codes()
+    assert "LEDGER_MISSING" in codes and "UNLISTED_PHASE11_FILE" in codes
+
+
+def test_validator_edit_is_reported_and_base_copy_still_rejects(tmp_path):
+    """A PR that neuters the validator and rewrites ledger plus candidate anchor passes its own validator but not the base copy."""
+    r = tmp_path / "repo"
+    r.mkdir()
+    git(r, "init", "-q", "-b", "main")
+    for f in E.VALIDATOR_FILES + ("scripts/_evidence_write.py", "src/adp/__init__.py"):
+        write(r, f, (REPO / f).read_text(encoding="utf-8"))
+    write(r, "docs/evidence/phase-0/a.txt", "p0\n")
+    write(r, "docs/evidence/phase-1/b.txt", "p1\n")
+    write(r, SLUG + "x.json", "{}\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "base")
+    run(r, sys.executable, "scripts/evidence_ledger.py", "register", "--commit", "HEAD")
+    approve(r)
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "approved ledger")
+    branch(r)
+    # attacker: tamper evidence, rewrite ledger and anchor consistently, neuter the validator
+    write(r, SLUG + "x.json", '{"tampered": true}\n')
+    d = ledger_doc(r)
+    d["registration"]["entries"][SLUG + "x.json"] = E.blob_sha((r / (SLUG + "x.json")).read_bytes())
+    d["registration"]["tree"] = E.subtree_id(d["registration"]["entries"], E.P11_ROOT)
+    put_ledger(r, d)
+    a = anchor_doc(r)
+    a["phase11"]["registration_tree"] = d["registration"]["tree"]
+    put_anchor(r, a)
+    write(r, "scripts/evidence_integrity_check.py", "import sys\nprint('evidence-integrity PASSED (neutered)')\nsys.exit(0)\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "attack")
+    own = run(r, sys.executable, "scripts/evidence_integrity_check.py", check=False)
+    assert own.returncode == 0  # the residual risk: the PR's own validator is not trustworthy
+    assert E.validator_changes(str(r), "main") == ["scripts/evidence_integrity_check.py"]
+    base_copy = tmp_path / "base-validator"
+    for f in ("scripts/evidence_integrity_check.py", "src/adp/evidence_integrity.py", "src/adp/__init__.py"):
+        out = git(r, "show", "main:" + f).stdout
+        write(base_copy, f, out)
+    p = run(r, sys.executable, str(base_copy / "scripts/evidence_integrity_check.py"), "--root", str(r), "--base-ref", "main", check=False)
+    assert p.returncode == 1
+    assert "LEDGER_ENTRY_CHANGED" in p.stdout and "ANCHOR_CHANGED_VS_BASE" in p.stdout
+
+
+def test_strict_gaps_without_git(tmp_path, reg):
+    res = E.verify(str(reg), base_ref="main", strict=True, use_git=False)
+    assert "STRICT_GIT_DISABLED" in res.codes()
+    res = E.verify(str(reg), base_ref="no-such-ref", strict=True)
+    assert "STRICT_BASE_REF_MISSING" in res.codes()
+    assert E.verify(str(reg), base_ref="no-such-ref", strict=False).ok  # LIMITED outside strict mode
+
+
+# ---------------------------------------------------------------- ledger format and Phase 2 compatibility
+
+def test_ledger_schema_rules(reg):
+    base = ledger_doc(reg)
+    cases = []
+    d = json.loads(json.dumps(base)); d["schema"] = E.LEDGER_V1; cases.append(d)
+    d = json.loads(json.dumps(base)); d["extra"] = 1; cases.append(d)
+    d = json.loads(json.dumps(base)); d["registration"]["file_count"] += 1; cases.append(d)
+    d = json.loads(json.dumps(base)); k = next(iter(d["registration"]["entries"])); d["entries"][k] = d["registration"]["entries"][k]; cases.append(d)
+    d = json.loads(json.dumps(base)); d["registration"]["entries"][SLUG + "x.json"] = "XYZ"; cases.append(d)
+    d = json.loads(json.dumps(base)); d["phase"] = "phase-2"; cases.append(d)
+    for c in cases:
+        probs, _, _ = E.parse_ledger(json.dumps(c), LEDGER)
+        assert probs, c.keys()
+    dup = json.dumps(base).replace('"entries": {}', '"entries": {}, "entries": {}')
+    assert E.parse_ledger(dup, LEDGER)[0]
+
+
+def test_v1_and_v2_are_bound_to_their_paths():
+    v1 = json.dumps({"schema": E.LEDGER_V1, "entries": {}})
+    assert E.parse_ledger(v1, LEDGER)[0]
+    assert E.parse_ledger(v1, E.P2_LEDGER)[0] == []
+    v2 = json.dumps({"schema": E.LEDGER_V2, "phase": "phase-1.1", "root": E.P11_ROOT, "registration": {}, "entries": {}})
+    assert E.parse_ledger(v2, E.P2_LEDGER)[0]
+
+
+def test_phase2_ledger_is_enforced_when_present(reg):
+    write(reg, "docs/evidence/phase-2/wp1/a.json", "{}")
+    write(reg, E.P2_LEDGER, json.dumps({"schema": E.LEDGER_V1, "entries": {"docs/evidence/phase-2/wp1/a.json": E.blob_sha(b"{}")}}))
+    assert verify(reg, base=None).ok
+    write(reg, "docs/evidence/phase-2/wp1/a.json", '{"x": 1}')
+    assert "PHASE2_MODIFIED" in verify(reg, base=None).codes()
+    write(reg, "docs/evidence/phase-2/wp1/b.json", "{}")
+    assert "UNLISTED_PHASE2_FILE" in verify(reg, base=None).codes()
+
+
+def test_real_phase2_ledger_v1_parses_when_object_is_available():
+    p = subprocess.run(["git", "-C", str(REPO), "show", "2b78fb6:docs/evidence/phase-2/ledger.json"], capture_output=True)
+    if p.returncode != 0:
+        pytest.skip("Phase 2 commit not available")
+    probs, flat, _ = E.parse_ledger(p.stdout, E.P2_LEDGER)
+    assert probs == [] and len(flat) >= 30

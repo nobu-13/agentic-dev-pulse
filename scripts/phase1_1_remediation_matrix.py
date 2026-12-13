@@ -10,6 +10,8 @@ import json
 import importlib.util
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
@@ -102,8 +104,8 @@ def main(argv):
     cmd = argv[0] if argv else "check"
     if cmd == "write":
         findings = apply(load())
-        FINDINGS.write_text(json.dumps(findings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")  # keep key order: findings.validate checks it
-        MATRIX.write_text(json.dumps(build(), ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        write_evidence(FINDINGS, json.dumps(findings, indent=2, ensure_ascii=False) + "\n")  # keep key order: findings.validate checks it
+        write_evidence(MATRIX, json.dumps(build(), ensure_ascii=False, indent=1, sort_keys=True) + "\n")
         print("written", FINDINGS.name, MATRIX.name)
         return 0
     m = build()

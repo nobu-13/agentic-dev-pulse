@@ -215,7 +215,12 @@ def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking(
     }
     out = os.path.join(ev, "phase11-report-only-findings.json")
     text = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    with open(out, "w", encoding="utf-8") as fh:
-        fh.write(text)
+    if os.path.exists(out):
+        # Registered Evidence is append-only: compare, never overwrite (Phase 1.1 evidence ledger).
+        with open(out, encoding="utf-8") as fh:
+            assert fh.read() == text
+    else:
+        with open(out, "x", encoding="utf-8") as fh:
+            fh.write(text)
     with open(out, encoding="utf-8") as fh:
         assert json.load(fh)["candidates_checked"] == manifest["article_count"]

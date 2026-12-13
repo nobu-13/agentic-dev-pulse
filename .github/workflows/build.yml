@@ -9,6 +9,39 @@ permissions:
   contents: read
 
 jobs:
+  evidence-integrity:
+    runs-on: ubuntu-latest
+    env:
+      BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      # Rules of the base branch applied to this tree: a change that edits the validator and the ledger together cannot weaken this step.
+      # Skipped (with a notice) only while the base branch has no validator yet.
+      - name: Evidence Integrity with the base branch validator
+        run: |
+          if git cat-file -e "$BASE_REF:scripts/evidence_integrity_check.py" 2>/dev/null; then
+            d="$RUNNER_TEMP/base-validator"
+            mkdir -p "$d/scripts" "$d/src/adp"
+            git show "$BASE_REF:scripts/evidence_integrity_check.py" > "$d/scripts/evidence_integrity_check.py"
+            git show "$BASE_REF:src/adp/evidence_integrity.py" > "$d/src/adp/evidence_integrity.py"
+            : > "$d/src/adp/__init__.py"
+            python3 "$d/scripts/evidence_integrity_check.py" --root "$GITHUB_WORKSPACE" --base-ref "$BASE_REF"
+          else
+            echo "::notice::base branch has no evidence validator yet (bootstrap); the validator of this tree is the only check"
+          fi
+      - name: Evidence Integrity with the validator of this tree
+        run: python3 scripts/evidence_integrity_check.py --base-ref "$BASE_REF"
+      - name: Quality Gate (publication gate and approval check)
+        run: |
+          python3 -m adp.cli publish-check --dir data
+          python3 -m adp.cli approval-check
+        env:
+          PYTHONPATH: src
   python:
     runs-on: ubuntu-latest
     steps:

@@ -19,6 +19,8 @@ import glob
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -169,7 +171,7 @@ def build_candidate(uid, rec, drafts):
 
 def write(p, obj):
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    write_evidence(p, json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
 
 def md_for(entry):
@@ -226,7 +228,7 @@ def main():
             "reanalysis": "NOT_NEEDED", "evidence_added": False, "approval_needed": needs, "human_approved": False,
             "registered": False, "diff": diff, "diff_file": "candidates/%s/diff.json" % uid})
         (OUT / "human-review-package").mkdir(parents=True, exist_ok=True)
-        (OUT / "human-review-package" / (uid + ".md")).write_text(md_for(entries[-1]), encoding="utf-8")
+        write_evidence((OUT / "human-review-package" / (uid + ".md")), md_for(entries[-1]))
     manifest = {
         "schema": "adp-phase1.1-article-revision-manifest/v1", "revision": REVISION, "base_commit": BASE, "status": STATUS,
         "article_count": len(entries), "human_approved": False, "registered": False,
@@ -257,7 +259,7 @@ def main():
            "- AWS impact class proposals awaiting semantic review: %d claims" % tot_cls, "", "## Articles", ""]
     for e in entries:
         idx.append("- [%s](%s.md): %s%s" % (e["update_id"], e["update_id"], ", ".join(e["classification"]), "" if e["record_changed"] else " (record unchanged)"))
-    (OUT / "human-review-package" / "README.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
+    write_evidence((OUT / "human-review-package" / "README.md"), "\n".join(idx) + "\n")
     write(OUT / "human-review-package" / "approval-needed.json", {
         "status": STATUS, "template_changes_need_human_approval": True,
         "items": [{"update_id": e["update_id"], "approval_needed": e["approval_needed"]} for e in entries]})

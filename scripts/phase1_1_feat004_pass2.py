@@ -23,6 +23,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
@@ -265,7 +267,7 @@ def main(argv=None):
     ap.add_argument("--dist-cand", default="/projects/sandbox/_fe4b/dist-cand")
     a = ap.parse_args(argv)
     if a.cmd == "write":
-        OUT.write_text(json.dumps(build(a), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        write_evidence(OUT, json.dumps(build(a), ensure_ascii=False, indent=1) + "\n")
         print("wrote", OUT.relative_to(ROOT))
         return 0
     return check()
