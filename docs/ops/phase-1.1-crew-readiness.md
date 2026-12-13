@@ -163,3 +163,5 @@ Final Crew target counts after the follow-up:
 | Generated handoff files | 33 | 34 |
 
 Verification of this follow-up: `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q`, `phase1_1_crew_handoff.py --check` (byte identical, 34 files) and `--verify-committed` pass. The S37 pin in the r2 patch is now the blob of the new `conftest.py` (see `phase2-acceptance-conditions.md`).
+
+Phase 2 re-check after the follow-up (`conftest.py` changed, so the r2 patch pin was updated: `PINNED_ROOT_CONFTEST` now `e85c663298cb11513ec6fec0a821ce6b54c6fa1d`, patch sha256 `92e8be49f4cb2352fdb1ab1535ac24a49c22793a1cf614cdb9940535a9aa983c`). In a throwaway worktree of the follow-up commit `d61abf9`, `origin/feat/phase2-kiro-information-pipeline` (`2b78fb6`, unchanged) was merged (same conflict, Phase 2 side kept), `git apply --check` and `git apply` of the r2 patch succeeded, and `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q` gave 3753 passed, 2 allowed skips (WP6 work tree, real preview build without node_modules), 0 failed. The worktree was removed. PR #18 was not modified.
