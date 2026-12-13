@@ -97,6 +97,7 @@ from . import kiro_release as KRL
 from . import kiro_review as KR
 from . import kiro_run_state as RS
 from . import kiro_scope as KS
+from . import kiro_update_detect as UD
 from . import kiro_transport as KT
 from . import kiro_view as KV
 from . import permission_gate as PG
@@ -737,6 +738,7 @@ def _step8(r, st):
         pins.append(pin)
         changes[url] = change
     r.pins = pins
+    r.page_classes = {u: c for u, c in ((u, UD.page_class(ch)) for u, ch in changes.items()) if c}  # validators only: no reanalysis
     r.log(8, changes=changes, previous_manifest=st["dryrun"].get("last_complete_run"))
 
 
@@ -804,6 +806,56 @@ def _release_of(r, rec):
     return KRL.derive(members, rec.product, body.version, at_by_src)
 
 
+def _scope_sha256(r, rec):
+    """Digest of the approved scope entries that name a member source of the record (the Evidence Scope the analysis relies on)."""
+    sids = {m.source_id for m in rec.members}
+    rows = [a for a in (r.decl or {}).get("approved_scope", []) if isinstance(a, dict) and a.get("source_id") in sids]
+    return sha256_text(canonical_json(sorted(rows, key=canonical_json)))
+
+
+def _observe(r, rec):
+    rel = _release_of(r, rec)
+    basis = {k: v for k, v in (rel["basis"] or {}).items() if k != "confirmed_at"} or None  # the retrieval time is not evidence content
+    evidence = {"release_status": rel["release_status"], "code": rel["code"], "basis": basis}
+    return UD.observe(rec, _bundle_sources(rec), _availability_product(r, rec), _scope_sha256(r, rec), evidence)
+
+
+def _detect_updates(r, st, analysed):
+    """Track C. Every record gets an observation (per source normalized hashes, analytic metadata, evidence, analysis input hash) and a
+    revision hash (kiro_update_detect.revision_hash) that replaces the single body hash as the record content hash of the run
+    (`r.rev`): plan candidates, gate records, `analysed`, `seen` and the analysis store index all use it. The decision is NEW without an
+    analysed hash, UNCHANGED when the analysed hash is the revision hash, CONTENT_UPDATE otherwise. The comparison with the observation
+    of the last COMPLETE run names the change classes; REVIEW (sources conflict, undecidable) stops before the Agents (0 Agent runs).
+    Legacy state (an analysed body hash and no observation): when the analysed hash is the record's body hash the record is UNCHANGED and
+    the revision hash becomes its baseline at commit (BASELINE_RECORDED); nothing else is migrated."""
+    old = st["dryrun"].get("observed", {})
+    r.observed, r.update_detection, r.rev, r.migrated = {}, {}, {}, {}
+    decisions, prev = {}, {}
+    for rec in r.records:
+        rid = rec.record_id
+        cur = _observe(r, rec)
+        rev = UD.revision_hash(cur)
+        r.observed[rid], r.rev[rid] = cur, rev
+        det = UD.detect(old.get(rid), cur)
+        p = analysed.get(rid)
+        if p is None:
+            d = "NEW"
+        elif p == rev:
+            d = "UNCHANGED"
+        elif rid not in old and p == rec.content_sha256:
+            d = "UNCHANGED"
+            r.migrated[rid] = p
+        else:
+            d = "CONTENT_UPDATE"
+        decisions[rid], prev[rid] = d, p
+        det["decision"], det["revision_sha256"] = d, rev
+        r.update_detection[rid] = det
+        if det["action"] == UD.REVIEW:
+            raise _Stop(11, "UPDATE_REVIEW_REQUIRED", "%s %s: %s" % (rid, ",".join(det["classes"]), det["reason"]))
+    r.removed_records = sorted(set(old) - set(r.observed))  # reported, never deleted (SOURCE_REMOVED at record level)
+    return decisions, prev
+
+
 def _record_v2(r, rec, decision, prev):
     body = next((m for m in rec.members if m.has_body), rec.members[0])
     rel = _release_of(r, rec)
@@ -828,7 +880,9 @@ def _record_v2(r, rec, decision, prev):
         "published_date": {"value": dates[0], "precision": "day", "source": "source-stated"} if dates else None,
         "updated_date": None, "retrieved_at": max(x["retrieved_at"] for x in refs), "source_url": body.url, "source_type": "changelog_page",
         "source_metadata": {"synthetic": True, "kiro_record_flags": list(rec.flags), "release_status_basis": rel["basis"],
-                            "release_status_code": rel["code"]}, "content_sha256": rec.content_sha256,
+                            "release_status_code": rel["code"], "kiro_body_sha256": rec.content_sha256,
+                            "kiro_update_classes": r.update_detection[rec.record_id]["classes"]},
+        "content_sha256": r.rev[rec.record_id],
         "claims": [], "flagged_claims": [], "evidence_references": [], "source_references": refs,
         "collection": {"status": "COLLECTION_PARTIAL", "failures": [], "auxiliary_failures": [], "disabled_sources": []},
         "analysis_level": 1, "pipeline_stage": "COLLECTED", "review_status": "REVIEW_REQUIRED",
@@ -852,11 +906,7 @@ def _step11(r, st):
     if not contract["allowed"]:
         raise _Stop(11, "PUBLICATION_CONTRACT_REFUSED", ev["scope_state"])
     analysed = st.get("analysed", {})
-    decisions, prev = {}, {}
-    for rec in r.records:
-        p = analysed.get(rec.record_id)
-        decisions[rec.record_id] = "NEW" if p is None else ("UNCHANGED" if p == rec.content_sha256 else "CONTENT_UPDATE")
-        prev[rec.record_id] = p
+    decisions, prev = _detect_updates(r, st, analysed)  # per source hashes: a change only RSS or HTML shows is not NO_UPDATES (Track C)
     todo = [x for x in r.records if decisions[x.record_id] != "UNCHANGED"]
     if len(todo) > r.limit:
         raise _Stop(11, "SESSION_LIMIT_EXCEEDED", "%d > %d" % (len(todo), r.limit), "BUDGET_EXHAUSTED")
@@ -864,7 +914,7 @@ def _step11(r, st):
     for rec in r.records:
         d = decisions[rec.record_id]
         body = next((m for m in rec.members if m.has_body), rec.members[0])
-        c = {"update_id": rec.record_id, "content_sha256": rec.content_sha256, "canonical_key": canonical_key(body.url),
+        c = {"update_id": rec.record_id, "content_sha256": r.rev[rec.record_id], "canonical_key": canonical_key(body.url),
              "source_ids": sorted({m.source_id for m in rec.members}), "decision": d,
              "dedupe": {"published": d == "CONTENT_UPDATE", "open_pr": None, "orphan_branch": None}}
         if d == "CONTENT_UPDATE":
@@ -1072,7 +1122,7 @@ def _step14(r, st):
         if rid in r.fresh:
             docs = r.fresh[rid]
         else:
-            if index.get(rid, {}).get("content_sha256") != rec.content_sha256:
+            if index.get(rid, {}).get("content_sha256") not in (r.rev[rid], r.migrated.get(rid, r.rev[rid])):
                 raise _Stop(14, "ANALYSIS_STORE_STALE", rid, "FAILED")
             docs = _read_store(r, rid, index[rid])
         for sid in sorted({m.source_id for m in rec.members}):  # a quote may be the text of any member copy: all must allow it
@@ -1111,9 +1161,9 @@ def _step14(r, st):
                 data = _dump(docs[name])
                 r.write("%s/%s.json" % (_store(rid), name), data)
                 files[name] = sha256_bytes(data)
-            r.store_index[rid] = {"content_sha256": next(x for x in r.records if x.record_id == rid).content_sha256, "files": files}
+            r.store_index[rid] = {"content_sha256": r.rev[rid], "files": files}
         else:
-            r.store_index[rid] = index[rid]
+            r.store_index[rid] = dict(index[rid], content_sha256=r.rev[rid])  # equal, or the legacy body hash migrated to the baseline
     r.view = view
     r.log(14, items=len(view["items"]), pairs_checked=len(entries), view_sha256=sha256_text(canonical_json(view)))
 
@@ -1164,11 +1214,12 @@ def _start_state(r):
 
 
 def _commit(r, st):
-    st["seen"] = {x.record_id: x.content_sha256 for x in r.records} | {k: v for k, v in st["seen"].items() if k not in {x.record_id for x in r.records}}
-    for rid in r.fresh:
+    st["seen"] = {x.record_id: r.rev[x.record_id] for x in r.records} | {k: v for k, v in st["seen"].items() if k not in {x.record_id for x in r.records}}
+    for rid in list(r.fresh) + list(r.migrated):
         st["analysed"][rid] = st["seen"][rid]
     st["pending_analysis"] = []
     st["dryrun"]["analysis"] = dict(st["dryrun"]["analysis"], **r.store_index)
+    st["dryrun"]["observed"] = dict(st["dryrun"].get("observed", {}), **r.observed)
     st["dryrun"]["last_complete_run"] = r.run_id
     st["dryrun"]["last_manifest_sha256"] = r.artifacts["runs/%s/input-manifest.json" % r.run_id]
 
@@ -1299,6 +1350,9 @@ def _evidence(r, stop):
                                            "detail": stop.detail, "state_status": stop.status},
         "steps": [], "artifacts": dict(sorted(r.artifacts.items())), "counts": dict(sorted(r.counts.items())),
         "record_ids": records, "decisions": getattr(r, "decisions", {}), "analysed": analysed,
+        "update_detection": {"records": getattr(r, "update_detection", {}), "pages": getattr(r, "page_classes", {}),
+                             "removed_records": getattr(r, "removed_records", []),
+                             "run_class": None if stop is None else UD.stop_class(stop.step, stop.code, stop.status)},
         "suppressed": sorted(x for x in records if x not in r.fresh) if stop is None else [],
         "transport_calls": list(r.calls), "preview": r.preview, "identity_report": getattr(r, "id_report", None)}
     ev_dir = r.path("evidence")

@@ -6,11 +6,15 @@ revision candidate: an input that carries a Phase 1.1 schema marker is refused (
 
 `classify_revision(previous, current)` maps the pair of two synthetic analysis states onto revision scenarios:
 NEW, CORRECTION_CANDIDATE, CLAIM_ADDED, CLAIM_REMOVED, CLAIM_TYPE_CHANGED, CLAIM_TEXT_CHANGED, SCOPE_CHANGED, EVIDENCE_CHANGED,
-PROMPT_CHANGED, HAND_EDIT. Any scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis` until the input says an
-independent reanalysis exists (the boolean `independent_reanalysis` is exactly true) and the current analysis is not a hand edit. The flag is
-SELF-ASSERTED by the input: this module does not tie it to a distinct analysis hash or record id, so a later stage must verify it.
-A hand edit is a scenario even as a first analysis (previous is None). The result is always `CANDIDATE_UNAPPROVED` with
-`approval: None`: nothing here approves content, and an equal hash is never read as approval.
+PROMPT_CHANGED, HAND_EDIT. Any scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis`, and nothing in this module clears
+it (FEAT-004, Track D). The input boolean `independent_reanalysis` is still accepted as a boolean (a non-boolean is malformed) but it is
+SELF-ASSERTED and ignored: it never changes `awaiting_independent_reanalysis` or `independence`. What a caller can supply instead is a
+reanalysis record (`adp-kiro-reanalysis-record/v1`, see `verify_reanalysis_record`) bound by hash to the record id, previous and current
+revision hashes, analysis input hash, evidence hash, prompt contract version and reanalysis artifact hash. A record that verifies proves
+HASH BINDING only (`independence: HASH_BOUND_INDEPENDENCE_UNPROVEN`): the reviewer identity is a self-reported string, there is no trust
+anchor and no human approval mechanism in this module, so independence stays `BLOCKED_NO_TRUST_ANCHOR`. A record that does not verify is
+reported with its rejection codes. A hand edit is a scenario even as a first analysis (previous is None). The result is always
+`CANDIDATE_UNAPPROVED` with `approval: None`: nothing here approves content, and an equal hash is never read as approval.
 
 `check_claim_parity` is a STRUCTURAL STUB. It compares what can be compared without understanding language: numbers, versions,
 product names, regions, plans, negation, the UNKNOWN type and the fact / insight type of one claim pair. It cannot judge whether a
@@ -29,8 +33,19 @@ CANDIDATE_STATE = "CANDIDATE_UNAPPROVED"
 SCENARIOS = ("NEW", "UNCHANGED", "CORRECTION_CANDIDATE", "CLAIM_ADDED", "CLAIM_REMOVED", "CLAIM_TYPE_CHANGED", "CLAIM_TEXT_CHANGED",
              "SCOPE_CHANGED", "EVIDENCE_CHANGED", "PROMPT_CHANGED", "HAND_EDIT")
 ORIGINS = ("AGENT_ANALYSIS", "HAND_EDIT")
+RECORD_SCHEMA = "adp-kiro-reanalysis-record/v1"
+NO_PREVIOUS = "0" * 64  # previous_revision_sha256 of a first analysis
+VERDICTS = ("CONFIRMED", "CHANGES_REQUESTED", "REJECTED")
+INDEPENDENCE_BLOCKED = "BLOCKED_NO_TRUST_ANCHOR"
+INDEPENDENCE_NOT_APPLICABLE = "NOT_APPLICABLE"
+INDEPENDENCE_NOT_PROVEN = "NOT_PROVEN"
+INDEPENDENCE_HASH_BOUND = "HASH_BOUND_INDEPENDENCE_UNPROVEN"
+RECORD_KEYS = {"schema_version", "synthetic", "record_id", "previous_revision_sha256", "current_revision_sha256", "analysis_input_sha256",
+               "evidence_sha256", "prompt_contract_version", "reanalysis_artifact_sha256", "reviewer", "verdict", "record_sha256"}
+REVIEWER_KEYS = {"identity", "claim"}
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 STATE_KEYS = {"schema_version", "synthetic", "record_id", "claims", "scope_sha256", "evidence_sha256", "prompt_generation", "origin",
-              "independent_reanalysis"}
+              "independent_reanalysis", "analysis_input_sha256"}
 CLAIM_KEYS = {"id", "type", "text"}
 
 
@@ -68,14 +83,137 @@ def _state(doc, label):
         seen.add(c["id"])
     if "independent_reanalysis" in doc and not isinstance(doc["independent_reanalysis"], bool):
         raise CompatError("INPUT_MALFORMED", "%s: independent_reanalysis must be a boolean" % label)
+    if "analysis_input_sha256" in doc and not (isinstance(doc["analysis_input_sha256"], str) and _HEX64.match(doc["analysis_input_sha256"])):
+        raise CompatError("INPUT_MALFORMED", "%s: analysis_input_sha256" % label)
     for k in ("scope_sha256", "evidence_sha256", "prompt_generation", "record_id"):
         if not isinstance(doc.get(k), str) or not doc[k]:
             raise CompatError("INPUT_MALFORMED", "%s: %s" % (label, k))
     return {c["id"]: c for c in claims}
 
 
-def classify_revision(previous, current):
-    """previous: input state or None (first analysis). current: input state. Returns the compatibility result (no I/O)."""
+def revision_sha256(state):
+    """Revision hash of one input state. The self-asserted boolean is not part of the revision (it is ignored), so a record bound to this
+    hash cannot be made stale or valid by flipping the flag."""
+    return sha256_text(canonical_json({k: v for k, v in state.items() if k != "independent_reanalysis"}))
+
+
+def reanalysis_record_sha256(record):
+    return sha256_text(canonical_json({k: v for k, v in record.items() if k != "record_sha256"}))
+
+
+def make_reanalysis_record(previous, current, *, reviewer_identity, verdict, reanalysis_artifact_sha256, analysis_input_sha256=None):
+    """Synthetic helper that BINDS the hashes of two states into a record (fixtures and tests). It proves nothing about who reanalysed or
+    whether the artifact exists: the reviewer is recorded as SELF_REPORTED and the hashes are copied from the states."""
+    rec = {"schema_version": RECORD_SCHEMA, "synthetic": True, "record_id": current["record_id"],
+           "previous_revision_sha256": NO_PREVIOUS if previous is None else revision_sha256(previous),
+           "current_revision_sha256": revision_sha256(current),
+           "analysis_input_sha256": analysis_input_sha256 or current.get("analysis_input_sha256"),
+           "evidence_sha256": current["evidence_sha256"], "prompt_contract_version": current["prompt_generation"],
+           "reanalysis_artifact_sha256": reanalysis_artifact_sha256,
+           "reviewer": {"identity": reviewer_identity, "claim": "SELF_REPORTED"}, "verdict": verdict}
+    rec["record_sha256"] = reanalysis_record_sha256(rec)
+    return rec
+
+
+def verify_reanalysis_record(record, previous, current, artifact=None):
+    """Returns a sorted list of rejection codes (empty: the record is hash bound to exactly this record id and this pair of revisions).
+    An empty list is NOT a proof of independence: the reviewer is self-reported and there is no trust anchor (see module doc).
+    `previous`/`current` are validated input states (previous may be None); `artifact`, when given, is the object whose canonical JSON
+    must hash to reanalysis_artifact_sha256."""
+    _state(current, "current")
+    if previous is not None:
+        _state(previous, "previous")
+    if not isinstance(record, dict):
+        return ["RECORD_MALFORMED"]
+    codes = set()
+    if record.get("schema_version") != RECORD_SCHEMA or record.get("synthetic") is not True or set(record) - RECORD_KEYS \
+            or RECORD_KEYS - set(record):
+        codes.add("RECORD_MALFORMED")
+    for k in ("previous_revision_sha256", "current_revision_sha256", "analysis_input_sha256", "reanalysis_artifact_sha256",
+              "record_sha256"):
+        if not (isinstance(record.get(k), str) and _HEX64.match(record[k])):
+            codes.add("RECORD_MALFORMED")
+    if not all(isinstance(record.get(k), str) and record[k] for k in ("prompt_contract_version", "record_id", "evidence_sha256")):
+        codes.add("RECORD_MALFORMED")
+    rv = record.get("reviewer")
+    if not isinstance(rv, dict) or set(rv) != REVIEWER_KEYS or not isinstance(rv.get("identity"), str) or not rv["identity"].strip():
+        codes.add("REVIEWER_MALFORMED")
+    elif rv.get("claim") != "SELF_REPORTED":
+        codes.add("REVIEWER_CLAIM_UNSUPPORTED")  # a claim of verified identity or independence has no anchor to rest on
+    if record.get("verdict") not in VERDICTS:
+        codes.add("VERDICT_INVALID")
+    if codes & {"RECORD_MALFORMED"}:
+        return sorted(codes)
+    if record["record_sha256"] != reanalysis_record_sha256(record):
+        codes.add("RECORD_HASH_MISMATCH")
+    if record["record_id"] != current["record_id"]:
+        codes.add("RECORD_ID_MISMATCH")
+    want_prev = NO_PREVIOUS if previous is None else revision_sha256(previous)
+    if record["previous_revision_sha256"] != want_prev:
+        codes.add("STALE_PREVIOUS_REVISION")
+    if record["current_revision_sha256"] != revision_sha256(current):
+        codes.add("STALE_CURRENT_REVISION")
+    if current.get("analysis_input_sha256") is None:
+        codes.add("ANALYSIS_INPUT_UNBOUND")
+    elif record["analysis_input_sha256"] != current["analysis_input_sha256"]:
+        codes.add("ANALYSIS_INPUT_MISMATCH")
+    if record["evidence_sha256"] != current["evidence_sha256"]:
+        codes.add("EVIDENCE_MISMATCH")
+    if record["prompt_contract_version"] != current["prompt_generation"]:
+        codes.add("PROMPT_CONTRACT_MISMATCH")
+    if record["reanalysis_artifact_sha256"] in (want_prev, record["current_revision_sha256"]):
+        codes.add("ARTIFACT_NOT_DISTINCT")  # the artifact is the previous or the current analysis itself, not a separate reanalysis
+    if artifact is not None and sha256_text(canonical_json(artifact)) != record["reanalysis_artifact_sha256"]:
+        codes.add("ARTIFACT_HASH_MISMATCH")
+    if current["origin"] != "AGENT_ANALYSIS":
+        codes.add("HAND_EDIT_NOT_REANALYSIS")
+    return sorted(codes)
+
+
+# Field correspondence between the Phase 1.1 `adp-revision/1` document (read only, never ingested) and the reanalysis record.
+PHASE11_FIELD_MAP = (
+    ("update_id", "record_id"),
+    ("parent_record_sha256", "previous_revision_sha256"),
+    ("revision_hash", "current_revision_sha256"),
+    ("input.input_sha256", "analysis_input_sha256"),
+    ("prompt_contract.generation", "prompt_contract_version"),
+    ("artifact_sha256", "reanalysis_artifact_sha256"),
+    ("independent_verification.by", "reviewer.identity"),
+    ("independent_verification.state", "verdict"),
+)
+PHASE11_UNMAPPED = ("evidence_sha256",)  # adp-revision/1 lists evidence_refs ids, not one evidence digest
+
+
+_MISSING = object()
+
+
+def _dig(doc, path):
+    for part in path.split("."):
+        if not isinstance(doc, dict) or part not in doc:
+            return _MISSING
+        doc = doc[part]
+    return doc
+
+
+def phase11_compat(doc):
+    """Read only comparison of one Phase 1.1 `adp-revision/1` document with the reanalysis record contract. Returns
+    {schema, ingested: False, mapped: {record field: the Phase 1.1 key exists}, null_fields, unmapped, independence}. Nothing is converted or stored, and the Phase 1.1
+    contract is not changed. A Phase 1.1 `independent_verification` of state VERIFIED names a verifier (`by`) and an artifact hash: here
+    that is a self-reported name bound to a hash, so it maps to HASH_BOUND at most and never to proven independence."""
+    if not isinstance(doc, dict) or doc.get("schema") not in PHASE11_SCHEMA_MARKERS:
+        raise CompatError("PHASE11_SCHEMA_UNKNOWN", repr((doc or {}).get("schema") if isinstance(doc, dict) else None))
+    mapped = {ours: _dig(doc, theirs) is not _MISSING for theirs, ours in PHASE11_FIELD_MAP}
+    nulls = sorted(ours for theirs, ours in PHASE11_FIELD_MAP if _dig(doc, theirs) is None)
+    iv = doc.get("independent_verification") if isinstance(doc.get("independent_verification"), dict) else {}
+    return {"schema": doc["schema"], "ingested": False, "mapped": mapped, "null_fields": nulls, "unmapped": list(PHASE11_UNMAPPED),
+            "approval_state": doc.get("approval_state"), "phase11_verification_state": iv.get("state"),
+            "independence": INDEPENDENCE_NOT_PROVEN if iv.get("state") != "VERIFIED" else INDEPENDENCE_HASH_BOUND,
+            "independence_verified": False}
+
+
+def classify_revision(previous, current, reanalysis_record=None, artifact=None):
+    """previous: input state or None (first analysis). current: input state. reanalysis_record: optional `adp-kiro-reanalysis-record/v1`.
+    Returns the compatibility result (no I/O)."""
     cur = _state(current, "current")
     scen, details = [], {}
     if previous is None:
@@ -105,11 +243,21 @@ def classify_revision(previous, current):
         else:
             scen.append("UNCHANGED")
     needs = bool(scen) and not set(scen) <= {"NEW", "UNCHANGED"}
-    reanalysed = current.get("independent_reanalysis") is True and current["origin"] == "AGENT_ANALYSIS"
-    awaiting = needs and not reanalysed
+    awaiting = needs  # never cleared here: neither the boolean nor a hash bound record proves an independent reanalysis
+    record = {"status": "ABSENT", "codes": []}
+    if reanalysis_record is not None:
+        codes = verify_reanalysis_record(reanalysis_record, None if previous is None else previous, current, artifact) if needs \
+            else ["REANALYSIS_NOT_REQUIRED"]
+        record = {"status": "REJECTED" if codes else ("HASH_BOUND" if reanalysis_record["verdict"] == "CONFIRMED" else "HASH_BOUND_NOT_CONFIRMED"),
+                  "codes": codes}
+    independence = INDEPENDENCE_NOT_APPLICABLE if not needs else (
+        INDEPENDENCE_HASH_BOUND if record["status"] == "HASH_BOUND" else INDEPENDENCE_NOT_PROVEN)
     return {"schema_version": RESULT_SCHEMA, "synthetic": True, "record_id": current["record_id"], "scenarios": scen, "details": details,
             "state": CANDIDATE_STATE, "approval": None, "awaiting_independent_reanalysis": awaiting,
-            "phase11_contract": "NOT_ADOPTED", "current_sha256": sha256_text(canonical_json(current))}
+            "phase11_contract": "NOT_ADOPTED", "current_sha256": sha256_text(canonical_json(current)),
+            "revision_sha256": revision_sha256(current), "reanalysis_record": record, "independence": independence,
+            "independence_verified": False, "independence_blocker": INDEPENDENCE_BLOCKED if needs else None,
+            "self_asserted_flag": {"value": current.get("independent_reanalysis"), "effect": "IGNORED"}}
 
 
 # ------------------------------------------------------------------------------------------------ JA / EN parity (stub)

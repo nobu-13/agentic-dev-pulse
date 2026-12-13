@@ -90,23 +90,35 @@ def test_03_html_update_is_seen_by_the_manifest_and_reanalysed_when_all_copies_c
     feed_only(d, PAGE_C, "updated")
     r2 = run(d, out, "run-002", NOW + DAY)
     assert step(r2, 8)["changes"][PAGE_C] == "CONTENT_CHANGED_VALIDATORS_SAME"
-    # KNOWN LIMIT (existing WP7.1 behaviour, recorded in synthetic-e2e-report.md): the record content comes from the Atom copy only, so a
-    # change visible only in the HTML (or RSS) copy is detected as a changed input but does not re-analyse the record.
-    assert r2["update_outcome"] == "NO_UPDATES" and set(r2["decisions"].values()) == {"UNCHANGED"}
+    # FEAT-004 (Track C) changed this expectation. Before: the record content came from the Atom copy only, so a change visible only in
+    # the HTML copy gave NO_UPDATES with every decision UNCHANGED (KNOWN LIMIT of WP7.1). After: the per source hash of the HTML copy
+    # changed, so the record is a CONTENT_UPDATE and is analysed again (see update-detection-report.md).
+    upd = [k for k, v in r2["decisions"].items() if v == "CONTENT_UPDATE"]
+    assert r2["outcome"] == "COMPLETED" and r2["update_outcome"] == "UPDATES_FOUND" and len(upd) == 1 and r2["analysed"] == upd
+    det = r2["update_detection"]["records"][upd[0]]
+    assert det["classes"] == ["CONTENT_CHANGED"] and det["sources"]["CONTENT_CHANGED"] == ["syn-page-c|html"]
     set_bodies(d, "updated")
     r3 = run(d, out, "run-003", NOW + 2 * DAY)
     assert r3["outcome"] == "COMPLETED" and r3["record_ids"] == r1["record_ids"] and len(r3["analysed"]) == 1
 
 
 def test_03b_update_in_two_of_three_copies_stops_safely_in_integration(tmp_path):
-    """Finding: an update present in the RSS and Atom copies only makes the integration step refuse (QUOTE_DUPLICATED). The stop is safe
-    (no preview, state FAILED); the cause is a WP7.1 stub-agent behaviour and is a residual risk, not fixed here."""
+    """FEAT-004 (Track C) changed this expectation. Before: an update present in the RSS and Atom copies only made the integration step
+    refuse (step 13 ANALYSIS_INVALID, QUOTE_DUPLICATED: the stub integration kept one anchor per (source, quote), so one verbatim quote
+    found in two copies became two anchors). After: the integration keeps one anchor per quote (the first anchor's source contains it),
+    so the record is analysed again and the final analysis validates. The test name is kept for traceability."""
     d, out, r1 = ok_run(tmp_path)
     feed_only(d, FEED_A, "updated")
     feed_only(d, FEED_B, "updated")
     r2 = run(d, out, "run-002", NOW + DAY)
-    assert r2["outcome"] == "REFUSED" and r2["stop"]["step"] == 13 and r2["stop"]["code"] == "ANALYSIS_INVALID"
-    assert r2["preview"] is None and not (out / "preview" / "run-002").exists()
+    assert r2["outcome"] == "COMPLETED" and r2["update_outcome"] == "UPDATES_FOUND", r2["stop"]
+    upd = [k for k, v in r2["decisions"].items() if v == "CONTENT_UPDATE"]
+    assert len(upd) == 1 and r2["analysed"] == upd
+    det = r2["update_detection"]["records"][upd[0]]
+    assert det["sources"]["CONTENT_CHANGED"] == ["syn-feed-a|rss", "syn-feed-b|atom"]
+    final = json.loads(rel(out, "kiro-analysis/%s/analysis.json" % upd[0]))
+    quotes = [a["quote"] for a in final["anchors"]]
+    assert len(quotes) == len(set(quotes))
 
 
 # --------------------------------------------------------------------------------------------------- 4. github update

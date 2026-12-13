@@ -46,6 +46,7 @@ ALLOWED_KIRO = {
     "kiro_review.py": "WP7.2-D: Kiro preview eligibility, gate artifact binding and Human Review Package (kiro_* imports, schema ids)",
     "kiro_release.py": "WP7.2 completion Track E: evidence bound release_status for Kiro records (kiro_* imports, module docstring)",
     "kiro_revision_compat.py": "WP7.2-C: Kiro analysis revision compatibility and JA/EN parity stub (kiro_* imports, schema ids)",
+    "kiro_update_detect.py": "WP7.2 completion Track C: per source update detection for Kiro records (kiro_* imports, schema id)",
 }
 
 

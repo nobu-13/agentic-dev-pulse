@@ -119,7 +119,11 @@ def test_every_revision_scenario_awaits_an_independent_reanalysis(name, cur, exp
 
 
 def test_independent_reanalysis_clears_the_wait_but_a_hand_edit_never_does():
-    assert scen(st([C1]), st([C1], prompt_generation="g2", independent_reanalysis=True))["awaiting_independent_reanalysis"] is False
+    # FEAT-004 (Track D) changed this expectation. Before: independent_reanalysis=True cleared the wait (False). After: the boolean is
+    # self-asserted and ignored, so the wait stays (True) and independence is not proven; see revision-provenance-hardening.md.
+    r = scen(st([C1]), st([C1], prompt_generation="g2", independent_reanalysis=True))
+    assert r["awaiting_independent_reanalysis"] is True and r["independence"] == "NOT_PROVEN"
+    assert r["self_asserted_flag"] == {"value": True, "effect": "IGNORED"} and r["independence_verified"] is False
     r = scen(st([C1]), st([C1], origin="HAND_EDIT", independent_reanalysis=True))
     assert r["awaiting_independent_reanalysis"] is True
 

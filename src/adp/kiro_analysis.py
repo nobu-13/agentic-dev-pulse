@@ -834,7 +834,9 @@ def integrate(a, b, bundle):
         out = []
         for r in ids:
             q = doc_anchors[r]
-            ref = next((k for k, v in anchors.items() if v["quote"] == q["quote"] and v["source_id"] == q["source_id"]), None)
+            # one verbatim quote is one anchor even when two source copies carry it (RSS, Atom and HTML copies of one entry): the
+            # first anchor's source contains the quote, so citing it once is exact and avoids QUOTE_DUPLICATED (FEAT-004)
+            ref = next((k for k, v in anchors.items() if _norm(v["quote"]) == _norm(q["quote"])), None)
             if ref is None:
                 ref = "f-a%d" % (len(anchors) + 1)
                 anchors[ref] = {"anchor_id": ref, "source_id": q["source_id"], "locator": q["locator"], "quote": q["quote"]}

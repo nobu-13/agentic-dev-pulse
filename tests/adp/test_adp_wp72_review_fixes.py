@@ -20,7 +20,8 @@ def test_non_bool_independent_reanalysis_is_rejected(bad):
 def test_only_true_clears_awaiting_and_a_truthy_string_cannot():
     prev = st([C1])
     cur = st([C1, C2], independent_reanalysis=True)
-    assert RC.classify_revision(prev, cur)["awaiting_independent_reanalysis"] is False
+    # FEAT-004 (Track D) changed this expectation. Before: True cleared the wait (False). After: the self-asserted True is ignored (True).
+    assert RC.classify_revision(prev, cur)["awaiting_independent_reanalysis"] is True
     assert RC.classify_revision(prev, st([C1, C2], independent_reanalysis=False))["awaiting_independent_reanalysis"] is True
     with pytest.raises(RC.CompatError):
         RC.classify_revision(prev, st([C1, C2], independent_reanalysis="no"))

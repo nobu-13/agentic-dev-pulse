@@ -23,6 +23,8 @@ Module: `src/adp/kiro_revision_compat.py` (Phase 2 only). Tests: `tests/adp/test
 
 Every scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis`. It clears only when `independent_reanalysis` is the boolean `true` and the origin is `AGENT_ANALYSIS`; any non-boolean value is refused with `INPUT_MALFORMED` (XR-3 review fix, 2026-12-14). A hand edit never clears it, and a first analysis with origin HAND_EDIT yields `NEW` plus `HAND_EDIT` and awaits reanalysis. The flag is self-asserted by the input: the adapter does not tie it to a distinct analysis hash or record id, so a later stage must verify it (open limit, NOT_EXECUTED). The result carries `state: CANDIDATE_UNAPPROVED` and `approval: null`. Nothing here approves content.
 
+Update (WP7.2 completion, Track D): the boolean no longer clears the wait. It is ignored, and a hash bound reanalysis record replaces it; see `revision-provenance-hardening.md`.
+
 ## 2. JA/EN contract checks (STRUCTURAL_STUB)
 
 `check_claim_parity` compares numbers, versions, product names, plan words, regions, negation, the UNKNOWN type and the fact versus insight type of one claim pair. Codes: NUMBER_MISMATCH, VERSION_MISMATCH, PRODUCT_MISMATCH, PLAN_MISMATCH, REGION_MISMATCH, NEGATION_MISMATCH, TYPE_MISMATCH, UNKNOWN_MISMATCH, FACT_INSIGHT_MISMATCH. (VERIFIED: 11 mismatch cases and one clean pair)
