@@ -2,13 +2,17 @@
 
 Only the tests below may skip, each for a reason that is an environment property, not a missing checkout history:
 - the WP6 work tree is a local-only directory that is never committed;
-- the real preview build needs site/node_modules, which the site job covers with its own build and tests.
+- the real preview build needs site/node_modules, which the site job covers with its own build and tests;
+- the two private-input handoff tests (regeneration from the pinned audit bundle, audit-line scan) need nobu-13/agentic-dev-pulse-private, which CI cannot read. The
+  always-run test_committed_outputs_match_provenance checks the committed outputs against provenance.json instead; see docs/ops/phase-1.1-crew-readiness.md (WP4).
 """
 import os
 
 ALLOWED_SKIPS = (
     "tests/adp/test_adp_backfill_wp6_evidence.py::test_source_measures_are_recomputed_when_the_work_tree_bundles_exist",
     "tests/adp/test_preview_artifact.py::test_real_preview_build_passes_inspection",
+    "tests/adp/test_phase1_1_crew_handoff.py::test_regeneration_from_private_inputs_is_byte_identical",
+    "tests/adp/test_phase1_1_crew_handoff.py::test_no_audit_line_is_committed_to_the_repository",
 )
 
 

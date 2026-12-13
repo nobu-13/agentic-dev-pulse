@@ -59,3 +59,25 @@ Japanese plain-form sentences (`japanese-register-targets.json`): the detector r
 - `CANDIDATE_FIXED` means a fix candidate exists. It is not independently verified. Every finding row has `independent_verification: NONE`. Definitions are in `docs/ops/phase-1.1-semantic/finding-status.md`.
 - The earlier record is not overwritten. `docs/ops/phase-1.1-semantic/finding-status-corrections.jsonl` is an append-only, hash-chained log (COR-001 for D-001, COR-002 for the CANDIDATE_FIXED meaning). Registered Evidence and approved data are unchanged.
 - `awaiting_independent_verification` in `open-findings.json` lists the 11 candidate or structurally resolved findings. They are not counted as closed.
+
+## WP4 Handoff reproducibility
+
+The temporary script that produced the handoff JSON was lost. `scripts/phase1_1_crew_handoff.py` replaces it: one entry point that regenerates every generated handoff output, and `docs/handoff/phase-1.1-crew/provenance.json` records how.
+
+Regenerated: `claim-work-packages/*.json` (27 update files, `index.json`, `open-findings.json`), `deterministic-classification.json`, `japanese-register-targets.json`, `semantic-regeneration-targets.json` and `docs/ops/phase-1.1-wp0-input-manifest.json`. Stage 1 rebuilds the 392 independent packages and the first index, open-findings and targets files from the candidates, `revision.json`, `data/site-data/updates` digests and `finding-status.json`. Stage 2 runs `scripts/phase1_1_crew_reclassify.py`. Stage 3 derives the WP0 manifest from the private inputs.
+
+Result: the regenerated 33 files are byte-identical to the files committed before WP4, so no committed output changed. Because the original script is gone, the rebuild is a reconstruction. Three values come from the WP11 files and could not be derived, so they are constants in the script: the problem and scope sentences, the free-text `scope` of the 14 findings that have no claim, and `baseline_tree_commit`. Any later difference would show in `--check`.
+
+Not generated, only hash-pinned in provenance (hand-authored in WP11 and FEAT-003): the seven Markdown plans and `source-coverage-manifest.json`.
+
+`provenance.json` holds: the private repository and pinned commit, both audit sha256 values and the manifest hash, digests of the repository inputs, the generation method, sha256 of the scripts, sha256 of every output, the finding ID map (68 findings, each confirmed present in the private inputs by ID only), the claim ID map (545 package claims and 41 sampled-style claims) and the classification rationale. It holds no audit text. The audit originals stay in the private repository.
+
+Commands:
+
+- `python3 scripts/phase1_1_crew_handoff.py --check [--audit-root DIR]` regenerates into a temporary tree and compares bytes (needs the private inputs, default `/projects/sandbox/audit-input`; refetch with the REST raw contents API at the pinned commit). It refuses to run if either audit sha256 differs.
+- `python3 scripts/phase1_1_crew_handoff.py --verify-committed` checks the committed outputs, scripts and repository-input digests against `provenance.json` and needs no private input.
+- `--write` rewrites the outputs and `provenance.json`.
+
+Tests (`tests/adp/test_phase1_1_crew_handoff.py`): `test_committed_outputs_match_provenance` always runs and fails on any changed, missing or unlisted output. `test_regeneration_from_private_inputs_is_byte_identical` (two regenerations) and `test_no_audit_line_is_committed_to_the_repository` need the private repository. Without the inputs they skip with the reason recorded in the skip message. CI cannot read the private repository, so both are in `conftest.ALLOWED_SKIPS`; a skip is never a pass of the regeneration check, and the hash test is the check that remains. In this session the inputs were present and both ran and passed.
+
+Audit text check: no line of 80 or more characters from either audit appears in any tracked or untracked text file of the repository (the second test automates this).
