@@ -194,7 +194,8 @@ def permitted_registry(ids=(SID,)):
 
 def test_codes_and_schema_are_pinned():
     assert AP.CODES == ("APPROVAL_MISSING", "APPROVAL_MALFORMED", "APPROVAL_SOURCE_MISMATCH", "APPROVAL_DIGEST_MISMATCH",
-                        "APPROVAL_NOT_YET_VALID", "APPROVAL_EXPIRED", "APPROVAL_GATE_DENIED", "APPROVAL_EVIDENCE_MISMATCH")
+                        "APPROVAL_NOT_YET_VALID", "APPROVAL_EXPIRED", "APPROVAL_GATE_DENIED", "APPROVAL_EVIDENCE_MISMATCH",
+                        "APPROVAL_SELF_ATTESTED")
     sch = SC.load_schema(AP.SCHEMA_FILE)
     assert sch["properties"]["schema_version"]["const"] == AP.SCHEMA_VERSION == "adp-kiro-backfill-approval/v1"
     assert tuple(sch["required"]) == AP.FIELDS and sch["additionalProperties"] is False
@@ -233,6 +234,40 @@ def test_self_attested_fields_are_outside_the_digest_and_the_approval_window_gov
     with pytest.raises(AP.ApprovalError) as e:  # extending the budget expiry does not extend the approval
         AP.verify_budget_approval(budget(expires_on="2027-06-30"), approval(budget(), reg, expires_on="2026-12-08"), reg, NOW)
     assert e.value.code == "APPROVAL_EXPIRED"
+
+
+@pytest.mark.parametrize("approved_by", ["synthetic-human", " synthetic-human ", "Synthetic-Human", "SYNTHETIC-HUMAN\t"])
+def test_approval_by_the_budget_author_is_refused(tmp_path, approved_by):
+    """XR-2 v1 Minor 3: approved_by equal to the budget approver (trimmed, case-insensitive) is a self-attested approval."""
+    reg = registry()
+    assert budget()["approver"] == "synthetic-human"
+    a = approval(budget(), reg, approved_by=approved_by)
+    with pytest.raises(AP.ApprovalError) as e:
+        AP.verify_budget_approval(budget(), a, reg, NOW)
+    assert e.value.code == "APPROVAL_SELF_ATTESTED"
+    t = FakeTransport()
+    with pytest.raises(B.BackfillError) as e:
+        go(tmp_path, t, reg=reg, approval=a)
+    assert e.value.code == "APPROVAL_SELF_ATTESTED" and t.calls == [] and not root_of(tmp_path).exists()
+
+
+@pytest.mark.parametrize("author", [None, "", "   ", 7])
+def test_budget_without_a_named_author_cannot_be_approved(author):
+    reg = registry()
+    bud = budget()
+    if author is None:
+        bud.pop("approver")
+    else:
+        bud["approver"] = author
+    with pytest.raises(AP.ApprovalError) as e:
+        AP.verify_budget_approval(bud, approval(bud, reg), reg, NOW)
+    assert e.value.code == "APPROVAL_SELF_ATTESTED"
+
+
+def test_a_different_approver_passes_the_separation_check():
+    reg = registry()
+    out = AP.verify_budget_approval(budget(approver="synthetic-human"), approval(budget(), reg, approved_by="synthetic-human-2"), reg, NOW)
+    assert out["approved_by"] == "synthetic-human-2"
 
 
 def test_budget_id_and_source_mismatch(tmp_path):

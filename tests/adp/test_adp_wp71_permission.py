@@ -403,6 +403,31 @@ def substitutes():
             "new_without_factory": KT.SyntheticTransport.__new__(KT.SyntheticTransport), "none": None, "bytes": RSS}
 
 
+def test_fully_populated_transport_built_without_the_factory_is_refused_by_the_issue_table():
+    """XR-2 v1 Minor 4: a SyntheticTransport made with __new__ and every slot filled with object.__setattr__ from an issued one
+    (valid-looking fixtures, reserved hosts only) passes the type, module and fixture checks; only the issue table refuses it."""
+    good = transport()
+    forged = KT.SyntheticTransport.__new__(KT.SyntheticTransport)
+    slots = [s for s in KT.SyntheticTransport.__slots__ if s != "__weakref__"]
+    assert slots == ["_fixtures", "_cursor", "_calls", "_label"]
+    for s in slots:
+        v = object.__getattribute__(good, s)
+        object.__setattr__(forged, s, MappingProxyType(dict(v)) if isinstance(v, MappingProxyType) else copy.copy(v))
+    fx_ = object.__getattribute__(forged, "_fixtures")
+    assert type(forged) is KT.SyntheticTransport and isinstance(fx_, MappingProxyType) and fx_
+    assert all(KT.reserved_target(u) for u in fx_) and forged.simulated is True and forged.urls == good.urls
+    assert KT.require_synthetic(good) is good  # the source of the slots is accepted
+    with pytest.raises(KT.TransportError) as e:
+        KT.require_synthetic(forged)
+    assert e.value.code == KT.TRANSPORT_NOT_SYNTHETIC and "not issued by synthetic_transport()" in str(e.value)
+    assert not KT.is_synthetic(forged)
+    for make in (KF.FeedAdapter, KH.HtmlAdapter):
+        with pytest.raises(KT.TransportError) as e:
+            make(forged)
+        assert e.value.code == KT.TRANSPORT_NOT_SYNTHETIC
+    assert good.calls == [] and forged.calls == []
+
+
 @pytest.mark.parametrize("name", sorted(substitutes()))
 def test_transport_substitution_is_refused_with_stable_code(name):
     sub = substitutes()[name]

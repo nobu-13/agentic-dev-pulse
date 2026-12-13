@@ -526,6 +526,51 @@ def test_blocked_access_needs_a_human_decision(tmp_path):
     assert r2["stop"]["code"] == "HUMAN_DECISION_REQUIRED" and r2["transport_calls"] == []
 
 
+@pytest.mark.parametrize("header_name,value,days_ok", [
+    ("Retry-After", "999999", 12),   # about 11.6 days: refused the next day, accepted after it has passed
+    ("retry-after", "999999", 12),   # header name is case-insensitive, as in kiro_backfill._fetch_page
+    ("Retry-After", "soon", None),   # invalid value: far future, never acknowledged
+    ("Retry-After", "1.5", None),
+])
+def test_dryrun_block_keeps_retry_after_so_acknowledge_block_applies_it(tmp_path, header_name, value, days_ok):
+    """XR-2 v1 Minor 2: the dry-run 403/429 block carries status, retry_after (raw header) and blocked_at like kiro_backfill."""
+    d = fx(tmp_path)
+    set_transport(d, FEED_B, [{"status": 429, "headers": {header_name: value}}])
+    out = tmp_path / "out"
+    r1 = run(d, out)
+    assert r1["stop"]["code"] == "HTTP_429" and r1["stop"]["state_status"] == "BLOCKED_ACCESS"
+    root = str(out / "kiro-run")
+    blk = RS.load(root)["block"]
+    assert blk["status"] == 429 and blk["retry_after"] == value and blk["blocked_at"] == "2026-12-09T00:00:00Z"
+    assert blk["code"] == "HTTP_429" and blk["step"] == 4 and blk["url"] == FEED_B
+    with pytest.raises(B.BackfillError) as ei:
+        B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(days=1))
+    assert ei.value.code == "ACK_TOO_EARLY"
+    assert RS.load(root)["status"] == "BLOCKED_ACCESS"
+    with pytest.raises(B.BackfillError):
+        B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(days=11))
+    if days_ok is None:
+        with pytest.raises(B.BackfillError) as ei:
+            B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(days=3650))
+        assert ei.value.code == "ACK_TOO_EARLY" and "fail closed" in str(ei.value)
+    else:
+        st = B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(days=days_ok))
+        assert st["status"] == "INTERRUPTED" and st["block_history"][-1]["retry_after"] == value
+
+
+def test_dryrun_block_without_retry_after_keeps_the_same_day_rule_only(tmp_path):
+    d = fx(tmp_path)
+    set_transport(d, FEED_B, [{"status": 403, "headers": {}}])
+    out = tmp_path / "out"
+    assert run(d, out)["stop"]["code"] == "HTTP_403"
+    root = str(out / "kiro-run")
+    blk = RS.load(root)["block"]
+    assert blk["status"] == 403 and blk["retry_after"] is None and blk["blocked_at"] == "2026-12-09T00:00:00Z"
+    with pytest.raises(B.BackfillError):
+        B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(hours=1))
+    assert B.acknowledge_block(root, "synthetic-operator", NOW + timedelta(days=1))["status"] == "INTERRUPTED"
+
+
 # --------------------------------------------------------------------------------------------- static and module checks
 
 def test_dryrun_module_imports_no_network_module_and_is_not_wired_into_cli_or_scheduler():

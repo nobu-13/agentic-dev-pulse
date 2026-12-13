@@ -13,6 +13,9 @@ item. `check_rendered_pair` compares two separately produced views and fails clo
 WP7.1: availability is decided from positive evidence (`assess_availability`): an allowlisted, present tense, unquoted statement in a
 cited verbatim anchor, with no contradiction or scope cue anywhere in the item. Everything else is UNKNOWN. These are string rules,
 not a semantic proof; the subject of a statement is not matched to the item name.
+XR-2 v1: the unscoped shape is an allowlist as well. In the claiming sentence nothing may follow the predicate except end punctuation,
+now / today / as of <date> or a universal phrase ("to all users", "worldwide"), and the subject before it may hold no qualifier word
+("For Pro users, ...", "Kiroは東京で..."). Any other qualifier gives scope UNKNOWN (or the kind a SCOPE_PATTERNS cue names), status UNKNOWN.
 """
 import copy
 import hashlib
@@ -121,6 +124,28 @@ SCOPE_PATTERNS = (
                             r"\bopt[- ]in\b|\bprivate\s+preview\b|顧客|ユーザー限定|招待", re.I)),
 )
 GENERIC_SCOPE_RE = re.compile(r"\bonly\b|\blimited\b|\bexcept\b|\bexcluding\b|\bsubject to\b|\bcertain\b|\bselect(?:ed)?\b|\bcountr(?:y|ies)\b|のみ|限定|一部|除く", re.I)
+# XR-2 v1 Major 1: the unscoped shape of a GA / Preview claim is an allowlist too. Inside the claiming sentence, the text after the
+# allowlisted predicate may only be end punctuation, `now`, `today`, `as of <date>` (or `since <date>`) or an explicit universal
+# phrase; the text before it (the subject) may hold no qualifier word. Anything else ("for Pro users", "in Tokyo", "on macOS",
+# "東京で", "if you are on the beta channel") makes the claim scoped: the specific kind when a SCOPE_PATTERNS cue names one, else UNKNOWN.
+_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+_DATE = (r"(?:" + _MONTH + r"\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\s+" + _MONTH + r",?\s+\d{4}|" + _MONTH + r"\s+\d{4}|\d{4}-\d{2}-\d{2}|"
+         r"\d{4}年\d{1,2}月(?:\d{1,2}日)?)")
+_UNIVERSAL = (r"(?:(?:to|for|in|across)\s+(?:all|every|any)\s+(?:customers|users|accounts|regions|plans|tiers|organi[sz]ations|developers|versions|"
+              r"teams)|(?:to|for)\s+everyone|worldwide|globally|すべてのユーザー(?:に|向けに)?|全ユーザー(?:に|向けに)?|全世界で|すべての(?:地域|リージョン)で)")
+_TIME = r"(?:now|today|(?:as of|since)\s+(?:today|" + _DATE + r")|" + _DATE + r"|本日|現在|正式に)"
+CLAIM_TAIL_OK_RE = re.compile(r"(?:[\s,]*(?:" + _UNIVERSAL + r"|" + _TIME + r"))*"
+                              r"(?:\s*(?:として|で)?(?:公開|提供|リリース)?(?:され(?:ました|ています)|しました|しています|中です|を開始しました|"
+                              r"が開始されました|です|となりました))?[\s.!。！]*", re.I)
+CLAIM_LEAD_STRIP_RE = re.compile(r"\b" + _UNIVERSAL + r"|\b" + _TIME + r"\b|本日|現在|正式に", re.I)
+# Qualifier words that, before the predicate, scope the subject ("For Pro users, Kiro is ...", "In Tokyo, ...", "Kiroは東京で...").
+CLAIM_LEAD_QUALIFIER_RE = re.compile(r"\b(?:for|to|in|on|with|if|when|after|before|from|except|excluding|starting|beginning|via|through|under|"
+                                     r"within|across|outside|unless|until|only|once)\b|で|向け|のみ|限定|において|に対して|にて|に|対象|以外|除|から|より|"
+                                     r"だけ|一部", re.I)
+# "AWS announced general availability of Kiro." / "General availability of Kiro was announced.": an object "of <name>" is not a
+# qualifier, as long as the name holds no qualifier word.
+_ANNOUNCED_GAP_RE = re.compile(r"\bgeneral availability\b([^.]{0,80}?)\b(?:is|was|has been)\s+announced\b", re.I)
+_OBJECT_RE = re.compile(r"\s*of\s+(?:the\s+)?[\w.\-]+(?:\s+[\w.\-]+){0,3}\s*", re.I)
 # Inference (TECHNICAL_INTERPRETATION, ORIGINAL_INSIGHT) may not assert availability or lifecycle at all (INFERENCE_ASSERTS_AVAILABILITY).
 INFERENCE_AVAILABILITY_RE = re.compile(r"generally available|general availability|\bGA\b|\bpreview\b|\bpre-?GA\b|\bdeprecat\w*|\bretire[ds]?\b|"
                                        r"end[- ]of[- ]life|一般提供|プレビュー|非推奨|提供終了", re.I)
@@ -221,9 +246,34 @@ def _lifecycle(sent):
     return {k for k, rx in LIFECYCLE_RE.items() if rx.search(sent)}
 
 
-def _scope(sents):
-    """Scope of an availability claim from its sentences: NONE, one specific kind, or UNKNOWN (several kinds or only a generic cue)."""
-    kinds, generic = set(), False
+def _qualified(sent, allow):
+    """True unless every unquoted allowlisted claim in `sent` has the unscoped shape: a lead (subject) without a qualifier word, an
+    announced-GA gap that is empty or `of <name>`, and a tail of only end punctuation, now / today / as of <date> or a universal phrase."""
+    spans = [m.span() for m in QUOTED_RE.finditer(sent)]
+    ms = [m for m in allow.finditer(sent) if not any(a <= m.start() and m.end() <= b for a, b in spans)]
+    if not ms:
+        return True
+    for m in ms:
+        lead, tail, body = sent[:m.start()], sent[m.end():], m.group(0)
+        if CLAIM_LEAD_QUALIFIER_RE.search(CLAIM_LEAD_STRIP_RE.sub(" ", lead)):
+            return True
+        gap = _ANNOUNCED_GAP_RE.search(body)
+        if gap and gap.group(1).strip() and not (_OBJECT_RE.fullmatch(gap.group(1)) and not CLAIM_LEAD_QUALIFIER_RE.search(gap.group(1))):
+            return True
+        if re.search(r"general availability\s*$", body, re.I) and _OBJECT_RE.match(tail):
+            obj = _OBJECT_RE.match(tail)
+            if CLAIM_LEAD_QUALIFIER_RE.search(obj.group(0)):
+                return True
+            tail = tail[obj.end():]
+        if not CLAIM_TAIL_OK_RE.fullmatch(tail):
+            return True
+    return False
+
+
+def _scope(sents, qualified=False):
+    """Scope of an availability claim from its sentences: NONE, one specific kind, or UNKNOWN (several kinds or only a generic cue).
+    `qualified`: the claiming sentence carries a qualifier outside the unscoped shape (`_qualified`); with no specific cue it is UNKNOWN."""
+    kinds, generic = set(), bool(qualified)
     for s in sents:
         s = UNSCOPED_RE.sub(" ", s)
         kinds.update(k for k, rx in SCOPE_PATTERNS if rx.search(s))
@@ -269,7 +319,9 @@ def assess_availability(anchor_text, item_text=None):
         claim, used = "NONE", []
     scope = "NONE"
     if claim != "NONE":
-        scope = _scope(used + [s for s in item if AVAIL_VOCAB_RE.search(s) and s not in used])
+        allow = {"GA": GA_ALLOW_RE, "PREVIEW": PREVIEW_ALLOW_RE}.get(claim)
+        qualified = allow is not None and any(_qualified(s, allow) for s in used)
+        scope = _scope(used + [s for s in item if AVAIL_VOCAB_RE.search(s) and s not in used], qualified)
     status = claim if claim in ("GA", "PREVIEW") and scope == "NONE" else "UNKNOWN"
     if claim in ("GA", "PREVIEW") and scope != "NONE":
         reasons.append("SCOPED_" + claim)

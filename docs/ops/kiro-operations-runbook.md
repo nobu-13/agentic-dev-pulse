@@ -45,6 +45,7 @@ Approval refusal codes (raised as `BackfillError`, nothing is requested and no s
 | `APPROVAL_EXPIRED` | After `expires_on` (also between sessions of one backfill) | New approval |
 | `APPROVAL_GATE_DENIED` | The ACQUIRE gate does not return `PERMITTED`; the detail is the gate code | Fix the registry evidence or stop |
 | `APPROVAL_EVIDENCE_MISMATCH` | The registry ACQUIRE evidence is not the evidence that was approved | Review the new evidence and approve again |
+| `APPROVAL_SELF_ATTESTED` | `approved_by` equals the budget `approver` (trimmed, case-insensitive), or the budget names no approver | A different human reviews and writes the record |
 
 ## 3. Run a session
 

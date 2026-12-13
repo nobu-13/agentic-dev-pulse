@@ -126,9 +126,10 @@ class DryRunError(Exception):
 
 
 class _Stop(Exception):
-    def __init__(self, step, code, detail="", status="BLOCKED_GATE"):
+    def __init__(self, step, code, detail="", status="BLOCKED_GATE", block=None):
         super().__init__(code)
         self.step, self.code, self.detail, self.status = step, code, str(detail)[:500], status
+        self.block = dict(block or {})  # extra fields for the state block (403 / 429: status, retry_after, blocked_at)
 
 
 # ------------------------------------------------------------------------------------------------------------- paths
@@ -428,8 +429,11 @@ def _fetch(r, st, sid, plan, url):
             # unexpected exception propagates (the state stays IN_PROGRESS and resumable) instead of hiding a gate refusal
             raise _Stop(4, "TRANSPORT_ERROR", "%s %s" % (url, type(e).__name__), "INTERRUPTED")
         status = getattr(resp, "status", None)
-        if status in (403, 429):
-            raise _Stop(4, "HTTP_%d" % status, url, "BLOCKED_ACCESS")
+        if status in (403, 429):  # XR-2 v1 Minor 2: the same block fields as kiro_backfill._fetch_page, so acknowledge_block applies
+            # the Retry-After rule (raw header value, case-insensitive name) and not only the same-UTC-day rule
+            hdr = {str(k).lower(): v for k, v in (getattr(resp, "headers", None) or {}).items()}
+            raise _Stop(4, "HTTP_%d" % status, url, "BLOCKED_ACCESS",
+                        {"url": url, "status": status, "retry_after": hdr.get("retry-after"), "blocked_at": r.at})
         if status in RETRYABLE_STATUS:
             if attempts <= b["max_retries"]:
                 continue
@@ -971,7 +975,7 @@ def _finish_state(r, st, stop):
             r.log(16, "STOPPED", code=stop.code, detail=stop.detail)
             return
         st["status"] = status
-        st["block"] = {"code": stop.code, "step": stop.step, "detail": stop.detail, "at": r.at}
+        st["block"] = dict(stop.block, code=stop.code, step=stop.step, detail=stop.detail, at=r.at)
         if status != "INTERRUPTED":
             st["in_flight"] = None
         run.update(status="INTERRUPTED" if status == "INTERRUPTED" else "STOPPED", stop_code=stop.code, stop_step=stop.step)

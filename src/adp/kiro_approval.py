@@ -11,6 +11,8 @@ separate approval record that is bound to one exact budget and to the registry p
 
 The record is not a signature: whoever can write the record can write a matching one. It makes the approval explicit,
 reviewable and bound to what was approved; the human review of the record itself stays a procedural step (runbook).
+The one procedural rule code can check is enforced: `approved_by` must differ from the budget's `approver` (the author of the
+budget), compared trimmed and case-insensitively (APPROVAL_SELF_ATTESTED). A different label is not proof of a different person.
 Synthetic use only in Phase 2. No network, no model, no file writes.
 """
 import json
@@ -32,7 +34,8 @@ EVIDENCE_STAGE = PG.STAGE_ACQUIRE
 EVIDENCE_REF_PREFIX = "acquire-evidence:sha256:"
 
 CODES = ("APPROVAL_MISSING", "APPROVAL_MALFORMED", "APPROVAL_SOURCE_MISMATCH", "APPROVAL_DIGEST_MISMATCH",
-         "APPROVAL_NOT_YET_VALID", "APPROVAL_EXPIRED", "APPROVAL_GATE_DENIED", "APPROVAL_EVIDENCE_MISMATCH")
+         "APPROVAL_NOT_YET_VALID", "APPROVAL_EXPIRED", "APPROVAL_GATE_DENIED", "APPROVAL_EVIDENCE_MISMATCH",
+         "APPROVAL_SELF_ATTESTED")
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,79}$")
 _HEX_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -116,10 +119,16 @@ def _shape(approval):
     return at, exp
 
 
+def _person(name):
+    """Comparison form of a person label: trimmed and case-folded (" Synthetic-Human " equals "synthetic-human")."""
+    return name.strip().casefold()
+
+
 def verify_budget_approval(budget, approval, registry, now):
     """Raise ApprovalError (code in CODES) unless `approval` approves exactly `budget` for its source at `now`.
 
-    Order: missing, shape, source, budget id and digest, validity window (approved_at <= now, now's UTC date <= expires_on),
+    Order: missing, shape, source, budget id and digest, separation (approved_by differs from the budget's `approver`, compared
+    trimmed and case-insensitively: APPROVAL_SELF_ATTESTED), validity window (approved_at <= now, now's UTC date <= expires_on),
     the ACQUIRE gate (PERMITTED via permission_gate.acquire_allowed), then the evidence reference. Returns a summary dict."""
     if approval is None:
         raise ApprovalError("APPROVAL_MISSING")
@@ -134,6 +143,11 @@ def verify_budget_approval(budget, approval, registry, now):
         raise ApprovalError("APPROVAL_DIGEST_MISMATCH", "budget_id")
     if approval["budget_digest"] != digest:
         raise ApprovalError("APPROVAL_DIGEST_MISMATCH", "the budget changed after approval")
+    author = budget.get("approver")
+    if not isinstance(author, str) or not author.strip() or _person(author) == _person(approval["approved_by"]):
+        # XR-2 v1 Minor 3: the runbook requires an approver who did not write the budget. A budget without a named author
+        # cannot be checked for that, so it is refused the same way (fail closed).
+        raise ApprovalError("APPROVAL_SELF_ATTESTED", "approved_by equals the budget approver (or the budget names none)")
     if now < at:
         raise ApprovalError("APPROVAL_NOT_YET_VALID", approval["approved_at"])
     if now.date() > exp:

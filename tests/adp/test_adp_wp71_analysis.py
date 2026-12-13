@@ -94,6 +94,37 @@ def test_fixture_covers_every_required_case():
         assert st in K.AVAILABILITY and cl in K.AVAILABILITY_CLAIMS and sc in K.AVAILABILITY_SCOPES
 
 
+XR2_SCOPED = {  # XR-2 v1 Major 1: in-sentence qualifiers without a SCOPE_PATTERNS cue word (trailing and leading)
+    "tail_for_pro_users", "tail_to_pro_customers", "tail_in_tokyo", "tail_in_germany", "ja_tokyo", "tail_on_macos", "tail_to_early_adopters",
+    "tail_for_students", "tail_for_paying_customers", "tail_to_qualifying_startups", "tail_if_beta_channel", "lead_for_pro_users",
+    "lead_in_tokyo", "lead_on_macos", "lead_if_beta_channel", "lead_inner_for_students", "lead_ja_tokyo", "ja_students",
+    "gap_announced_for_pro_users", "tail_announced_of_name_for_students", "tail_starting_today", "tail_preview_for_pro_users",
+    "lead_preview_in_tokyo"}
+XR2_STAY_GA = {"ga_plain", "ga_now_all_users", "ga_today", "ga_ja", "ga_plain_kiro_ja", "ga_announced", "ga_announced_of_name",
+               "ga_as_of_date", "ga_worldwide", "ga_in_all_regions", "ga_for_everyone"}
+
+
+def test_xr2_in_sentence_qualifiers_are_in_the_table_and_never_product_wide():
+    assert XR2_SCOPED | XR2_STAY_GA <= set(BY_ID)
+    for cid in XR2_SCOPED:
+        r = K.assess_availability(BY_ID[cid]["text"])
+        assert r["status"] == "UNKNOWN" and r["claim"] in ("GA", "PREVIEW") and r["scope"] != "NONE", cid
+        assert "SCOPED_" + r["claim"] in r["reasons"], cid
+    for cid in XR2_STAY_GA:
+        assert BY_ID[cid].get("regression") is True, cid
+        assert K.assess_availability(BY_ID[cid]["text"])["status"] == "GA", cid
+
+
+@pytest.mark.parametrize("text", ["Kiro is generally available for Pro users.", "For Pro users, Kiro is generally available.",
+                                  "Kiro is generally available in Tokyo.", "In Tokyo, Kiro is generally available.",
+                                  "Kiroは東京で一般提供されています。"])
+def test_qualified_claim_in_the_anchor_scopes_the_item_and_cannot_be_forced_to_ga(text):
+    d, b = forced(text, text, "GA", "GA", "NONE")
+    assert "AVAILABILITY_SCOPED_NOT_PRODUCT_WIDE" in codes(d, b)
+    b, a, bb, f = pipeline(text)
+    assert f["availability"]["status"] == "UNKNOWN"
+
+
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_assess_availability_decision_table(case):
     r = K.assess_availability(case["text"])
@@ -160,7 +191,7 @@ def test_bare_ga_token_is_never_sufficient(text):
     assert K.assess_availability(text)["claim"] == "NONE"
 
 
-@pytest.mark.parametrize("cid", ["cross_does_not_apply", "cross_not_true", "cross_is_ga_not_yet"])
+@pytest.mark.parametrize("cid", ["cross_does_not_apply", "cross_not_true", "cross_is_ga_not_yet", "cross_cli_will_become_ga"])
 def test_cross_sentence_contradiction_is_found_in_the_whole_item_not_the_anchor(cid):
     text = BY_ID[cid]["text"]
     first = "Kiro is generally available."
@@ -168,6 +199,18 @@ def test_cross_sentence_contradiction_is_found_in_the_whole_item_not_the_anchor(
     assert K.assess_availability(first, text)["status"] == "UNKNOWN"  # the item retracts it
     d, b = forced(text, first, "GA", "GA", "NONE")
     assert "AVAILABILITY_NOT_SUPPORTED" in codes(d, b)
+
+
+def test_item_wide_future_ga_cue_vetoes_a_present_tense_anchor():
+    """XR-2 v1 Minor 5: the anchor alone is a clean GA claim; another sentence of the item says "will become GA" (no time word after
+    it, so only the item-wide future veto in GA_VETO_RE can catch it)."""
+    anchor, item = "Kiro is generally available.", BY_ID["cross_cli_will_become_ga"]["text"]
+    assert K.assess_availability(anchor)["status"] == "GA"
+    r = K.assess_availability(anchor, item)
+    assert r["status"] == "UNKNOWN" and r["claim"] == "NONE" and "GA_CONTRADICTED_IN_ITEM" in r["reasons"]
+    assert not K.FUTURE_RE.search(anchor) and K.GA_VETO_RE.search("The CLI will become GA.")
+    b, a, bb, f = pipeline(item)
+    assert f["availability"]["status"] == "UNKNOWN"
 
 
 def test_scope_cue_in_another_availability_sentence_of_the_item_scopes_the_claim():

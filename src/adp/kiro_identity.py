@@ -55,6 +55,17 @@ RETIRED (merged_into) and its observations move to the confirmed id. CONFIRMED i
 Aliases: every identity key of a confirmed record's members (`kiro_dedupe.identity_keys`) with first_seen. An alias is
 held by one id only; an alias already held by another id is reported as shared and not added.
 
+Known limits: batch dependence. Ids equal the one-batch ids for any split into batches, except where two observations of one
+record (or of a pair under review) share no anchor key:
+    URL change, same GUID (dedupe cases D4, D17): the one-batch id is reached only when the batch holding the anchor URL
+        comes first; otherwise the first seen id is kept, stays stable in every later run and is never reassigned.
+    GUID regeneration, URL unchanged (D16): in one batch both observations of each URL are in an open URL_REUSE review, so
+        both get digest-suffixed PROVISIONAL ids. One observation per batch: the first seen one was clean when it was
+        assigned, so it is CONFIRMED under its unsuffixed stateless id; the later one gets a suffixed PROVISIONAL id, an open
+        review pair against the confirmed id and is not publishable. Nothing ambiguous is confirmed or linked automatically;
+        a human SAME decision on the pair links it (the provisional id is then RETIRED into the confirmed one).
+These cases are pinned by tests/adp/test_adp_wp71_identity.py (residual URL change, GUID regeneration).
+
 Roots: the map file must be a .json file in a directory named kiro-* (kiro_run_state.check_root semantics) and never
 under data/ or docs/evidence/. Synthetic use only in Phase 2. No network, no clock: callers pass `at` and `run_id`.
 """

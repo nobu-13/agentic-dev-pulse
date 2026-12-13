@@ -65,9 +65,10 @@ def Sim(script=None):
 
 def approval(bud, reg, **over):
     """WP7.1-D: a synthetic approval record bound to this exact budget and registry (run_backfill refuses without one).
-    For a registry without ACQUIRE evidence the reference is a placeholder; the gate refuses such a source first."""
+    For a registry without ACQUIRE evidence the reference is a placeholder; the gate refuses such a source first.
+    XR-2 v1 Minor 3: approved_by ("synthetic-approver") differs from the budget author ("synthetic-human", budget approver)."""
     a = {"schema_version": AP.SCHEMA_VERSION, "approval_id": "syn-approval-1", "budget_id": bud.get("budget_id"),
-         "budget_digest": AP.budget_digest(bud), "source_id": bud.get("source_id"), "approved_by": "synthetic-human",
+         "budget_digest": AP.budget_digest(bud), "source_id": bud.get("source_id"), "approved_by": "synthetic-approver",
          "approved_at": "2026-12-01T00:00:00Z", "expires_on": "2026-12-31",
          "permission_evidence_ref": AP.permission_evidence_ref(reg, bud.get("source_id"), NOW) or AP.EVIDENCE_REF_PREFIX + "0" * 64}
     a.update(over)

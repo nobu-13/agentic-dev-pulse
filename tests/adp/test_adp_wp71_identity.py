@@ -303,6 +303,50 @@ def test_residual_url_change_split_across_batches_keeps_the_first_seen_id():
     assert set(ids_by_ref(again).values()) == set(b.values())
 
 
+@pytest.mark.parametrize("old_first", [True, False])
+def test_residual_guid_regeneration_split_across_batches_confirms_only_the_first_seen_observation(old_first):
+    """Known limit (XR-2 v1 Minor 7, module docstring): GUID regeneration with unchanged URLs (D16). In one batch every
+    observation is in an open URL_REUSE review: suffixed PROVISIONAL ids. One observation per batch: the first seen one is
+    CONFIRMED under its unsuffixed stateless id, the later one gets a suffixed PROVISIONAL id, an open review pair and is not
+    publishable. Nothing ambiguous is confirmed or linked automatically."""
+    d16 = next(c for c in CASES if c["id"] == "D16")
+    es = [mk(e) for e in d16["entries"]]
+    old, new = es[:3], es[3:]
+    stateless = {e.ref: D.resolve([e]).records[0].record_id for e in es}
+    res1, recs1, m1, rep1 = run(es)
+    one = ids_by_ref(recs1)
+    assert all(one[e.ref] != stateless[e.ref] and one[e.ref].startswith(stateless[e.ref] + "-") for e in es)
+    assert all(r["status"] == "PROVISIONAL" for r in rep1["records"]) and not any(res1.publishable(r) for r in recs1)
+    first, later = (old, new) if old_first else (new, old)
+    m, final = None, {}
+    for n, e in enumerate(first + later):
+        res, recs, m, rep = run([e], m, run_id="batch-%d" % n)
+        (rec,), (row,) = recs, rep["records"]
+        final[e.ref] = rec.record_id
+        if e in first:
+            assert rec.record_id == stateless[e.ref] and row["status"] == "CONFIRMED" and res.publishable(rec)
+        else:
+            partner = first[later.index(e)]
+            assert rec.record_id == one[e.ref] and rec.record_id != final[partner.ref]
+            assert row["status"] == "PROVISIONAL" and "ID_PROVISIONAL" in rec.flags and not res.publishable(rec)
+            assert row["ambiguous_ids"] == [final[partner.ref]] and "AMBIGUOUS_MAP_MATCH" in row["reasons"]
+            (item,) = res.queue.open_items()
+            assert item["reason"] == "URL_REUSE" and item["pair_id"] in rep["review_pairs"]
+            assert m["records"][rec.record_id]["status"] == "PROVISIONAL" and m["records"][rec.record_id]["aliases"] == {}
+    assert {final[e.ref] for e in first} == {stateless[e.ref] for e in first}  # differs from the one-batch ids (the limit)
+    assert all(final[e.ref] != one[e.ref] for e in first) and all(final[e.ref] == one[e.ref] for e in later)
+    assert len(set(final.values())) == 6  # never merged
+    assert sorted(r for r, x in m["records"].items() if x["status"] == "CONFIRMED") == sorted(final[e.ref] for e in first)
+    # a human SAME decision on the pair links the later observation and retires its provisional id
+    e = later[0]
+    res, recs, m2, _ = run([e], m, at=AT2, run_id="again")
+    (item,) = res.queue.open_items()
+    res.queue.decide(item["pair_id"], D.SAME, "reviewer-1", "guid regenerated", AT2)
+    res3, recs3, m3, _ = run([e], m2, at=AT3, run_id="decided", queue=res.queue)
+    assert [r.record_id for r in recs3] == [final[first[0].ref]] and res3.publishable(recs3[0])
+    assert m3["records"][final[e.ref]]["status"] == "RETIRED" and KI.check_transition(m2, m3) == []
+
+
 def test_identical_rerun_is_byte_identical(tmp_path):
     root = tmp_path / "kiro-identity"
     path = str(root / KI.MAP_FILE)
@@ -340,6 +384,31 @@ def test_in_run_ambiguous_match_is_never_merged_or_confirmed():
     # a later clean entry that is SAME as one side is not attached to that provisional id while the review is open
     res2, recs2, m2, _ = run(es, m, at=AT2, run_id="run-2", queue=res.queue)
     assert [r.record_id for r in recs2] == [r.record_id for r in recs] and KI.dumps(m2) == KI.dumps(m)
+
+
+def test_corroborated_map_link_is_dropped_while_the_record_is_in_an_open_in_run_review():
+    """XR-2 v1 Minor 6: a record linked to a known id only through a corroborated SAME match (not the same observation) does
+    not take that id while it is in an open in-run review pair; it gets a fresh PROVISIONAL id."""
+    rss, html = ALL["alpha_rss"], ALL["alpha_html"]
+    _, recs1, m1, _ = run([html])
+    (known,) = [r.record_id for r in recs1]
+    rss2 = rss.with_(guid="g-1-regenerated")
+    v = D.decide(rss2, html)
+    assert v.outcome == D.SAME and D.FLAG_SLUG_REVIEW not in v.flags and rss2.ref != html.ref  # corroborated SAME, not exact
+    _, alone, _, rep_alone = run([rss2], m1, at=AT2, run_id="control")  # control: without a review the link is used
+    assert [r.record_id for r in alone] == [known] and rep_alone["records"][0]["decision"] == "REUSED"
+    other = mk({"source_id": "syn-blog", "kind": "atom", "title": "Unrelated post", "url": "https://blog.example/other",
+                "date": "2026-04-02", "guid": "g-1-regenerated", "product": "cli", "text": "b"})  # same GUID string: in-run review
+    res, recs, m2, rep = run([rss2, other], m1, at=AT2, run_id="run-2")
+    assert [i["reason"] for i in res.queue.open_items()] == ["GUID_CROSS_SOURCE_COLLISION"]
+    rec = next(r for r in recs if rss2.ref in r.refs)
+    row = next(r for r in rep["records"] if r["record_id"] == rec.record_id)
+    assert rec.record_id != known and rec.record_id.startswith(D.resolve([rss2]).records[0].record_id)
+    assert row["decision"] == "NEW" and row["status"] == "PROVISIONAL" and row["linked_ids"] == [known]
+    assert row["reasons"] == ["IN_RUN_REVIEW"] and row["ambiguous_ids"] == []  # only the in-run review guard applies
+    assert "ID_PROVISIONAL" in rec.flags and not res.publishable(rec)
+    assert m2["records"][rec.record_id]["status"] == "PROVISIONAL" and rss2.ref not in m2["records"][known]["observations"]
+    assert m2["records"][known] == m1["records"][known]
 
 
 def test_ambiguous_map_match_with_a_slug_review_is_not_linked():
