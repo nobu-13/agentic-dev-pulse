@@ -1075,8 +1075,23 @@
    ],
    "kind": "FACT",
    "text": {
-    "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead. Before 2.11.4, a flag these commands do not read (for example `rollback --dry-run`) was ignored and the command ran, so an earlier `--dry-run` may not have been a dry run. Check what such calls did in your past runs, and remove the flag rather than rely on it for a dry run.",
-    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。2.11.4 より前は、読まないフラグが無視されてコマンドが実際に実行された(例: `rollback --dry-run`)。そのため、過去の `--dry-run` 付きの呼び出しは実際にはドライランではなかった可能性があり、過去の実行で何が行われたか確認する。ドライランに頼らず、そのフラグを外す。"
+    "en": "For `aidlc unit` calls and for `aidlc system rollback`, `versions install` and `versions prune` calls, a word or flag that the command does not take now ends with exit code 2. `--help` or `-h` prints the usage. Before 2.11.4 such a word or flag was ignored and the command ran, for example with `rollback --dry-run`.",
+    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグを渡すと、終了コード 2 で終了します。`--help` や `-h` を渡すと、使い方を表示します。2.11.4 より前は、そのような単語やフラグは無視されてコマンドが実行されました。例として `rollback --dry-run` があります。"
+   }
+  },
+  {
+   "basis_i18n": {
+    "en": "The CHANGELOG states that `rollback --dry-run` was ignored and the command ran. That an earlier script may have performed a real rollback follows from this and is not stated. The CHANGELOG gives no advice on rewriting such a script.",
+    "ja": "CHANGELOG は、`rollback --dry-run` が無視されてコマンドが実行されたと述べています。以前のスクリプトが実際にロールバックを行った可能性は、この記述から導いたもので、書かれてはいません。CHANGELOG には、そのようなスクリプトの直し方の助言はありません。"
+   },
+   "claim_id": "how-to-use-18",
+   "evidence_refs": [
+    "r17"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "A script that called `rollback --dry-run` before 2.11.4 may have performed a real rollback, so check what such calls did in past runs. The CHANGELOG gives no advice on how to rewrite such a script (this is the article's reading).",
+    "ja": "2.11.4 より前に `rollback --dry-run` を呼んでいたスクリプトは、実際にロールバックを行った可能性があるため、過去の実行で何が行われたかを確認してください。そのようなスクリプトの直し方は CHANGELOG に書かれていません(ここは記事の読み取りです)。"
    }
   },
   {
@@ -4169,7 +4184,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "ca8af863844f9cf18865239d1e4668e11e50d6d9039ed3e82e05f5969b7e63f0",
+   "output_sha256": "3180ea067dfb07002cfbe692d01063e2813e458ccd1da509a42e7cd5d67fb2b7",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -4333,6 +4348,7 @@
      "how-to-use-9",
      "how-to-use-10",
      "how-to-use-11",
+     "how-to-use-18",
      "how-to-use-12",
      "how-to-use-13",
      "how-to-use-14",
@@ -4545,6 +4561,7 @@
    "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.11.4/change-log.json",
    "edits": 27,
    "finding_ids": [
+    "A-004",
     "D-001",
     "INT-171",
     "INT-172",
@@ -4562,7 +4579,7 @@
    "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "ca8af863844f9cf18865239d1e4668e11e50d6d9039ed3e82e05f5969b7e63f0",
+   "revised_output_sha256": "3180ea067dfb07002cfbe692d01063e2813e458ccd1da509a42e7cd5d67fb2b7",
    "revision": "integrated-content-improvement/FEAT-003"
   },
   "data_origin": "REAL",

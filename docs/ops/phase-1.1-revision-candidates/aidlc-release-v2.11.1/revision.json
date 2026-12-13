@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "cb0cd63fcdaf65d07920ddf03cc0a261aa8be543ccab87edccfa3cef3eb1aefe",
+ "artifact_sha256": "3d9bc65bfaecbdd687ca21d53eeed09a691cd0c269056fcad6133726874a1f9a",
  "changes": [
   {
    "after": {
@@ -82,8 +82,8 @@
   },
   {
    "after": {
-    "en": "Where the AWS CLI is installed, Deployment Execution checks the AWS identity before it asks to deploy, and on failure asks one question with the error and the fix and does not deploy until the check passes. This link to AWS is the article's inference; the CHANGELOG does not mention AWS.",
-    "ja": "AWS CLI がインストールされている環境では、Deployment Execution がデプロイを尋ねる前に AWS の認証情報の主体(identity)を確認し、失敗時はエラーと対処を添えた質問を出して、チェックが通るまでデプロイしない。この関連付けは記事の推論であり、CHANGELOG は AWS に言及していない。"
+    "en": "Where the AWS CLI is installed, Deployment Execution checks the AWS identity from the agent's own shell before it asks to deploy. If the check fails, it asks one question with the error and the fix, and it deploys only after the check passes.",
+    "ja": "AWS CLI がインストールされている環境では、Deployment Execution は、デプロイを尋ねる前にエージェント自身のシェルから AWS の認証情報の主体(identity)を確認します。確認に失敗した場合は、エラーと対処を添えた質問を 1 つ出し、確認が通ってからデプロイします。"
    },
    "before": {
     "en": "Where the AWS CLI is installed, Deployment Execution checks the AWS identity before it asks to deploy, and on failure asks one question with the error and the fix and does not deploy until the check passes. Behaviour in an AWS environment was not verified; this rests on the CHANGELOG description.",
@@ -1051,6 +1051,8 @@
   "r8"
  ],
  "finding_ids": [
+  "A-001",
+  "B-003",
   "D-001"
  ],
  "generator_contract": {
@@ -1078,20 +1080,21 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-001": "aws-developer-impact-1 rewritten from its semantic structure (official check CONFIRMED: 895a35d8 lines 36).",
+  "B-003": "aws-developer-impact-1 rewritten from its semantic structure (official check CONFIRMED: 895a35d8 lines 36).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "535147f7df531cd6d1e428cddd5620783f24b321ab9a1ba6eeb6f1b1dadbc125",
- "revision_hash": "8479979d0d0072ea0ce65a2f7c2c0b59cd52fca499547917161e2cf5c4fed564",
+ "revised_output_sha256": "2ca36c0451e8fc473334713deb482660f3f0d5826e19b9149c1120ac22cbe766",
+ "revision_hash": "ce1a11a50564b7137b430a889a5ace2c37bb9279102a15ab4e507dd2af418000",
  "schema": "adp-revision/1",
  "source_commit": "895a35d86d20336d9b7bc4aedc9440e4a12c83ab",
  "update_id": "aidlc-release-v2.11.1",
  "verification": {
-  "artifact_sha256": "cb0cd63fcdaf65d07920ddf03cc0a261aa8be543ccab87edccfa3cef3eb1aefe",
+  "artifact_sha256": "3d9bc65bfaecbdd687ca21d53eeed09a691cd0c269056fcad6133726874a1f9a",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "8ef91b592c00755bee382dc7ac3742367e17b3dac69356c3fd0c4a1aee7b8465",
+  "gate_result_sha256": "f9ce5525e4092597f91f297ce908d042a5f1279601c0ad10b6f402d65cc7cab1",
   "review_checks": [
-   "phase11.aws_impact_class_mismatch",
    "quality.certainty_parity",
    "quality.conditions",
    "review.unknowns"

@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "17d06cadbcba244bbcde2a219c2c72c88d21dab48d6654e57727694d8800187f",
+ "artifact_sha256": "bdee241b9771acfece6eb68971e84340ace35a669b3f4bf7d32158f23c747f78",
  "changes": [
   {
    "after": {
@@ -103,8 +103,8 @@
   },
   {
    "after": {
-    "en": "Change scripts so that the `aidlc config` exit code 5, and `{ \"ok\": true, \"status\": \"action-needed\" }` under `--json`, are handled as a step still to take rather than as a failure. In that case nothing is changed and the project is not updated. The CHANGELOG gives no remedy. Do not treat it as a success in CI (this is the article's advice).",
-    "ja": "`aidlc config` の終了コード 5 と、`--json` の `{ \"ok\": true, \"status\": \"action-needed\" }` を、失敗ではなく次の手順が必要な状態として扱うようスクリプトを直します。この場合、何も変更されず、プロジェクトは更新されていない。CHANGELOG に対処の指示はない。CI ではこれを成功として扱わないほうがよい(この点は記事の助言である)。"
+    "en": "In that case `aidlc config` changes nothing and exits 5 (`{ \"ok\": true, \"status\": \"action-needed\" }` under `--json`), and the project is not updated. The CHANGELOG names the step to take: update the computer first with `aidlc update --version <the project's release>`, or pin the project. Change scripts so that this exit code and status are read neither as a success nor as a plain failure, but as a step still to be taken, and do not let CI continue as if the project had been updated.",
+    "ja": "この場合、`aidlc config` は何も変更せず、終了コード 5 で止まります(`--json` では `{ \"ok\": true, \"status\": \"action-needed\" }`)。プロジェクトは更新されません。CHANGELOG が示す手順は、先にコンピューターを `aidlc update --version <プロジェクトのリリース>` で更新するか、プロジェクトを固定することです。スクリプトは、この終了コードとステータスを、成功とも単なる失敗とも読まず、これから取るべき手順が残っている状態として扱うように直してください。CI は、プロジェクトが更新されたものとして先へ進めないでください。"
    },
    "before": {
     "en": "Change scripts so that the `aidlc config` exit code 5, and `{ \"ok\": true, \"status\": \"action-needed\" }` under `--json`, are handled as a step still to take rather than as a failure.",
@@ -116,8 +116,8 @@
   },
   {
    "after": {
-    "en": "Advice derived from the stated exit 5 and the action-needed status; the CHANGELOG does not tell script authors how to treat that code, so this is a reading of what the status means.",
-    "ja": "述べられている exit 5 と action-needed ステータスから導いた助言である。CHANGELOG はスクリプト作成者にそのコードの扱い方を示していないため、これはステータスの意味の解釈である。"
+    "en": "The CHANGELOG states exit 5 and the action-needed status and names the step to take. How a script should treat that code is not stated, so this is a reading of what the status means.",
+    "ja": "CHANGELOG は、終了コード 5 と action-needed ステータス、および取るべき手順を述べています。スクリプトがそのコードをどう扱うべきかは書かれていないため、これはステータスの意味の読み取りです。"
    },
    "before": null,
    "claim_id": "how-to-use-3",
@@ -1198,6 +1198,7 @@
   "r9"
  ],
  "finding_ids": [
+  "A-010",
   "D-001"
  ],
  "generator_contract": {
@@ -1225,18 +1226,19 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-010": "how-to-use-3 rewritten from its semantic structure (official check CONFIRMED: 30d674ed lines 97).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "d64878d7b592ca91b2b2ab2ec0a53fb3e2c1481602ad4153a667a1052cde80f7",
- "revision_hash": "5a71d9e60439ca9c2561bd8fc7941a60c383fa3ffa58500b194994b8a41d842b",
+ "revised_output_sha256": "c6295b24846a001a1feb8d7dfe1ef8fc395fb3919ce4c70386d3de9961468783",
+ "revision_hash": "405d6f0d1fba00e1877442ffa42f72b822aeccca3a421ff9f98ed07e04d5f27f",
  "schema": "adp-revision/1",
  "source_commit": "30d674ed196c7051222130ce344bf513c82eff2b",
  "update_id": "aidlc-release-v2.11.5",
  "verification": {
-  "artifact_sha256": "17d06cadbcba244bbcde2a219c2c72c88d21dab48d6654e57727694d8800187f",
+  "artifact_sha256": "bdee241b9771acfece6eb68971e84340ace35a669b3f4bf7d32158f23c747f78",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "3018bfa391ad907297f1a25301db507092f4113ce7c754d9fd598ba0f27c82d9",
+  "gate_result_sha256": "440d7f6963ebdd5cfc7303672fa805cc6f019652010f10da107f6aacb9666e9a",
   "review_checks": [
    "content.dangerous_recommendation",
    "content.summary_mandatory_action_missing",

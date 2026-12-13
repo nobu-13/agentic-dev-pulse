@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "3b1ff148790adaf6ebf857fd4d51c3d10599f0d05a916cc955f4a3fe5745b07c",
+ "artifact_sha256": "c70d0a105ee318b6a4dfd4311e172d7845761906eb28c0ebc338a913b3dd8f77",
  "changes": [
   {
    "after": {
@@ -73,8 +73,8 @@
   },
   {
    "after": {
-    "en": "According to the CHANGELOG, the leaner defaults do not change approval gates or human-turn checks. They do change three things: Guard Policy is `off` and Collaborators is `off` outside `enterprise`, and `express` and `poc` ship with Plan Approval (the display of each code plan for approval) off. `/aidlc --plan-approval on` turns it on.",
-    "ja": "CHANGELOG によると、より軽い既定は承認ゲートと人間のターンの確認を変えない。変わるのは 3 点である。`enterprise` 以外では Guard Policy と Collaborators が `off` になり、`express` と `poc` では Plan Approval(各コードプランを承認用に表示すること)がオフで出荷される。`/aidlc --plan-approval on` でオンにできる。"
+    "en": "According to the CHANGELOG, the leaner defaults do not change approval gates or human-turn checks. Outside `enterprise`, each stage runs with its lead agent only (`/aidlc --collaborators on` brings the support agents back for one piece of work), and Guard Policy is `off`. `express` and `poc` ship with Plan Approval (the display of each code plan for approval) off, and `/aidlc --plan-approval on` turns it on. `bugfix` no longer asks the learnings question or for a summary confirmation.",
+    "ja": "CHANGELOG によると、より軽い既定は、承認ゲートと人間のターンの確認を変えません。`enterprise` 以外では、各ステージはリードエージェントのみで動き(`/aidlc --collaborators on` で、1 つの作業に限ってサポートエージェントが戻ります)、Guard Policy は `off` です。`express` と `poc` では、Plan Approval(各コードプランを承認用に表示すること)がオフで出荷されます。`/aidlc --plan-approval on` でオンにできます。`bugfix` では、学習の質問と要約の確認をしなくなります。"
    },
    "before": {
     "en": "The leaner defaults do not change approval gates or human-turn checks.",
@@ -82,6 +82,19 @@
    },
    "claim_id": "constraints-1",
    "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": [
+    "r3",
+    "r18",
+    "e21"
+   ],
+   "before": [
+    "r3"
+   ],
+   "claim_id": "constraints-1",
+   "field": "evidence_refs",
    "where": "claim"
   },
   {
@@ -916,6 +929,7 @@
   "r7"
  ],
  "finding_ids": [
+  "A-009",
   "D-001"
  ],
  "generator_contract": {
@@ -943,18 +957,19 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-009": "constraints-1 rewritten from its semantic structure (official check CONFIRMED: 6a378b53 lines 9, 24).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "33e7a78b39eac665e06edca93ef4479eeeae80dfbcc6a20279e38ef67d85924e",
- "revision_hash": "a20d6ec1ed6e0690255ac375039ccbf373aebf0e046e528ddc7510e3299885ab",
+ "revised_output_sha256": "b78d7567cc559452721d194e544172ba5f3a236abb3ed881531bbe4c4082f5dd",
+ "revision_hash": "f5c3af80d62365093115115f27c17288410d739c4a5ecbf1a930a15dfbb4508c",
  "schema": "adp-revision/1",
  "source_commit": "6a378b53c0a4fe0641ed7d8de8dfff94264d5b6a",
  "update_id": "aidlc-release-v2.11.0",
  "verification": {
-  "artifact_sha256": "3b1ff148790adaf6ebf857fd4d51c3d10599f0d05a916cc955f4a3fe5745b07c",
+  "artifact_sha256": "c70d0a105ee318b6a4dfd4311e172d7845761906eb28c0ebc338a913b3dd8f77",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "7d3d7529d5f47a0b71768693b92d2539264cce997485cbdd819898cd2ad9f632",
+  "gate_result_sha256": "b9f672e01709e9ec14ca2946eb20485c272130d34f98462dc90a5abaffa81d76",
   "review_checks": [
    "content.enja_semantic_candidate",
    "content.exception_missing_candidate",

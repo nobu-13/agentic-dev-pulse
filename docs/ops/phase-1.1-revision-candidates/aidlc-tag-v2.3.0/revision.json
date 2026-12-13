@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "9b49c7102b340a5541c3d2c7a44ccd68105eacea83762bd1bf36cab5aae473bb",
+ "artifact_sha256": "ed9c79c10e594b2f4eaa0fed13a9ca7360137aa523ab811ceb6f01e483ea6966",
  "changes": [
   {
    "after": {
@@ -79,8 +79,8 @@
   },
   {
    "after": {
-    "en": "Step 3: where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0, so a missing merge may go unnoticed. You can notice this with `/aidlc --doctor` in step 4. Bun is a JavaScript runtime.",
-    "ja": "手順 3: プラグインを実際に統合したい環境では bun がインストールされていることを確認する。bun がないとフックは終了コード 0 でスキップするため、統合が行われていないことに気付きにくい可能性がある。気付く方法は、手順 4 の `/aidlc --doctor` である。bun は JavaScript のランタイムである。"
+    "en": "Where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0 instead of erroring. Because the skip exits with 0, a missing merge may go unnoticed. The CHANGELOG says `/aidlc --doctor` surfaces the drop records the compose hook writes, but it does not say that the command reports a skip caused by a missing bun.",
+    "ja": "プラグインを実際に統合したい環境では、bun がインストールされていることを確認してください。bun がない場合、フックはエラーにならず、終了コード 0 でスキップします。スキップは終了コード 0 なので、統合が行われていないことに気付きにくい可能性があります。CHANGELOG は、compose フックが書く drop 記録を `/aidlc --doctor` が表示すると述べていますが、bun がないことによるスキップをこのコマンドが報告するとは述べていません。"
    },
    "before": {
     "en": "Step 3: where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0, so a missing merge may go unnoticed.",
@@ -92,8 +92,8 @@
   },
   {
    "after": {
-    "en": "The CHANGELOG states that the hook skips with exit 0 when bun is absent. That the plugin is then not merged, and that this may go unnoticed, follows from the skip and is not stated.",
-    "ja": "CHANGELOG は、bun がない場合、フックが exit 0 でスキップすると述べている。その場合にプラグインがマージされず、それに気付かない可能性があることは、このスキップから導かれるが、書かれてはいない。"
+    "en": "The CHANGELOG states that the hook skips with exit 0 when bun is absent and that `/aidlc --doctor` surfaces the drop records the hook writes. That a skip goes unnoticed follows from the exit code and is not stated. The CHANGELOG does not say that `/aidlc --doctor` reports a skip caused by a missing bun.",
+    "ja": "CHANGELOG は、bun がない場合にフックが終了コード 0 でスキップすること、およびフックが書く drop 記録を `/aidlc --doctor` が表示することを述べています。スキップに気付きにくいという点は終了コードから導いたもので、書かれてはいません。bun がないことによるスキップを `/aidlc --doctor` が報告するとは、CHANGELOG に書かれていません。"
    },
    "before": null,
    "claim_id": "how-to-use-3",
@@ -413,6 +413,7 @@
   "r6"
  ],
  "finding_ids": [
+  "A-012",
   "D-001"
  ],
  "generator_contract": {
@@ -440,18 +441,19 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-012": "how-to-use-3 rewritten from its semantic structure (official check CONFIRMED: 29a31f78 lines 11).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "5ce7fb6a43982f0c21db75e46ed5a8ffa5d697fe7a443a6c90416c7b3da0e043",
- "revision_hash": "126da35cab2ced724b7f23bff312954ab2121771fb42174b175ba29896b56ea1",
+ "revised_output_sha256": "e72da5575f395da7e92232369a6179e16aa41ea406fc33c19f525d791f5d5f15",
+ "revision_hash": "f8b12458567ddb1b32a4b6d7a4cab44a28831903238a52af9d9a3ab550fdf2cf",
  "schema": "adp-revision/1",
  "source_commit": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
  "update_id": "aidlc-tag-v2.3.0",
  "verification": {
-  "artifact_sha256": "9b49c7102b340a5541c3d2c7a44ccd68105eacea83762bd1bf36cab5aae473bb",
+  "artifact_sha256": "ed9c79c10e594b2f4eaa0fed13a9ca7360137aa523ab811ceb6f01e483ea6966",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "93bba95afbece1dfb4b93b24a2c189477ddc31ec3385f5556f46499a13be09fd",
+  "gate_result_sha256": "0a2b125db788dc67df9aa81d59861dc95043479f0501432835e6a17f5ef73174",
   "review_checks": [
    "content.dangerous_recommendation",
    "quality.certainty_parity",

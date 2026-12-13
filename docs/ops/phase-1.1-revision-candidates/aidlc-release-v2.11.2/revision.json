@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "fb9291a3ff356fc3c057714b06026c2da8e1a124cfa6c82f096e343d42f5e02c",
+ "artifact_sha256": "86f045782ac194355c046f276ab8db69d202d8e31ff0ab8ae431a97a7a4c9afb",
  "changes": [
   {
    "after": {
@@ -352,8 +352,8 @@
   },
   {
    "after": {
-    "en": "The review summary before an approval says what the review found, once. The record says who decided: findings the work was changed to fix are recorded as `Changed after review` (under Guard Policy off or relaxed; under strict a changed file is reviewed again), findings nobody showed you (Units approved under \"Continue automatically\", or findings raised after a Unit's approval) as `Approved autonomously`, and \"approve, but make sure R-03 gets handled\" as `Fix requested`. Going back to an earlier phase no longer records the phase you left as completed, while jumping past a whole phase records it as skipped. These stay open for the next review and are not recorded as `Accepted risk`.",
-    "ja": "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には誰が決めたかが残ります。修正のために変更された指摘は `Changed after review`（Guard Policy が off または relaxed の場合。strict では変更されたファイルが再レビューされます）、利用者に示されなかった指摘（「Continue automatically」で承認された Unit や Unit 承認後に挙がった指摘）は `Approved autonomously`、「approve, but make sure R-03 gets handled」は `Fix requested` と記録されます。以前のフェーズに戻っても離れたフェーズが完了と記録されることはなくなり、フェーズ全体を飛ばすとスキップと記録されます。これらは次のレビューまで未解決のままで、`Accepted risk` としては記録されない。"
+    "en": "The review summary before an approval says what the review found, once. The record says who decided. Findings the work was changed to fix are recorded as `Changed after review` (under Guard Policy off or relaxed; under strict a changed file is reviewed again). Findings nobody showed you (Units approved under \"Continue automatically\", or findings raised after a Unit's approval) are recorded as `Approved autonomously`. These findings stay open for the next review and are not recorded as `Accepted risk`. \"approve, but make sure R-03 gets handled\" is recorded as `Fix requested`. Going back to an earlier phase no longer records the phase you left as completed, while jumping past a whole phase records it as skipped.",
+    "ja": "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には、誰が決めたかが残ります。修正のために変更された指摘は、`Changed after review` と記録されます(Guard Policy が off または relaxed の場合。strict では、変更されたファイルが再レビューされます)。利用者に示されなかった指摘(「Continue automatically」で承認された Unit や、Unit の承認後に挙がった指摘)は、`Approved autonomously` と記録されます。これらの指摘は次のレビューまで未解決のままで、`Accepted risk` としては記録されません。「approve, but make sure R-03 gets handled」は、`Fix requested` と記録されます。以前のフェーズに戻っても、離れたフェーズが完了と記録されることはなくなりました。フェーズ全体を飛ばした場合は、スキップと記録されます。"
    },
    "before": {
     "en": "The review summary before an approval says what the review found, once. The record says who decided: findings the work was changed to fix are recorded as `Changed after review` (under Guard Policy off or relaxed; under strict a changed file is reviewed again), findings nobody showed you (Units approved under \"Continue automatically\", or findings raised after a Unit's approval) as `Approved autonomously`, and \"approve, but make sure R-03 gets handled\" as `Fix requested`. Going back to an earlier phase no longer records the phase you left as completed, while jumping past a whole phase records it as skipped.",
@@ -521,8 +521,8 @@
   },
   {
    "after": {
-    "en": "On Kiro IDE and Kiro CLI v3, an agent that a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents, and a plugin stage that hands work to its own agent runs. Kiro asks before that agent is first handed work. On a refresh, that stage is treated as one you changed (the usual conflict line).",
-    "ja": "Kiro IDE と Kiro CLI v3 では、プラグインが追加するエージェントが AI-DLC 自身のエージェントと同じツール、MCP サーバー、ルールを持ち、自前のエージェントに作業を渡すプラグインのステージが動きます。そのエージェントに最初に作業を渡す前に Kiro が確認します。リフレッシュでは、そのステージは、あなたが変更したものとして扱われる(通常の競合行が出る)。"
+    "en": "On Kiro IDE and Kiro CLI v3, an agent that a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents, and a plugin stage that hands work to its own agent runs. Kiro asks before that agent is first handed work.",
+    "ja": "Kiro IDE と Kiro CLI v3 では、プラグインが追加するエージェントが AI-DLC 自身のエージェントと同じツール、MCP サーバー、ルールを持ち、自前のエージェントに作業を渡すプラグインのステージが動きます。そのエージェントに最初に作業を渡す前に、Kiro が確認します。"
    },
    "before": {
     "en": "On Kiro IDE and Kiro CLI v3, an agent that a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents, and a plugin stage that hands work to its own agent runs. Kiro asks before that agent is first handed work.",
@@ -1240,6 +1240,8 @@
   "r89"
  ],
  "finding_ids": [
+  "A-002",
+  "A-003",
   "D-001"
  ],
  "generator_contract": {
@@ -1267,18 +1269,20 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-002": "specific-changes-25 rewritten from its semantic structure (official check CONFIRMED: 10a9bc9d lines 30).",
+  "A-003": "specific-changes-5 rewritten from its semantic structure (official check CONFIRMED: 10a9bc9d lines 71-73).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "877234584d39fcf13041c37c23dcd47cadfa199b3f9501e42c9326c3a489de58",
- "revision_hash": "5f6a15e4e6d2340003d3aedad320d39d7141f79c4b5284a4154930917d428ad1",
+ "revised_output_sha256": "bc38613ac117c1286b954412aa619a7332f562547783fadfb2eb1c6ec3edbdcd",
+ "revision_hash": "317ac055b0bc9093ff2dc17377095100d6fcd4423d74a03c7665628c5ffe5736",
  "schema": "adp-revision/1",
  "source_commit": "10a9bc9d85395a601de2624cf5bdd35292c10db4",
  "update_id": "aidlc-release-v2.11.2",
  "verification": {
-  "artifact_sha256": "fb9291a3ff356fc3c057714b06026c2da8e1a124cfa6c82f096e343d42f5e02c",
+  "artifact_sha256": "86f045782ac194355c046f276ab8db69d202d8e31ff0ab8ae431a97a7a4c9afb",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "8770647690ab503edd2b59b8a0be145978d5a764607c6a98d7c9f61ad1c3ad38",
+  "gate_result_sha256": "70dc3a198a03fec82f83c14bafa130de4f6262dddef515b3dda02ec2d0d5739b",
   "review_checks": [
    "content.enja_semantic_candidate",
    "evidence.inference_basis",

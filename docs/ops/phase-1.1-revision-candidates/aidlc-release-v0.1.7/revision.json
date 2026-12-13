@@ -1,7 +1,20 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "f1419694610363c755df8fdb000adac28569e99e4a4588eb7ef335ae7b09033a",
+ "artifact_sha256": "d008b95d4780f1232ec3f63e1252a5036f8f22d2d57bb0d431b2aea80309479e",
  "changes": [
+  {
+   "after": {
+    "en": "According to the CHANGELOG, the CodeBuild gating and the automatic label concern PRs that touch the aidlc-rules paths.",
+    "ja": "CHANGELOG によると、CodeBuild の制限と自動ラベルは、aidlc-rules のパスを変更する PR に関係します。"
+   },
+   "before": {
+    "en": "The CodeBuild gating and the automatic label concern PRs that touch the aidlc-rules paths.",
+    "ja": "CodeBuild の制限と自動ラベルは、aidlc-rules のパスを変更する PR に関係する。"
+   },
+   "claim_id": "applicability-1",
+   "field": "text",
+   "where": "claim"
+  },
   {
    "after": {
     "en": "The changes target the upstream repository's (awslabs/aidlc-workflows) own CodeBuild workflow: runs are gated by label and paths, the release PR triggers it by writing aidlc-rules/VERSION, and artifact settings changed (the retention-days limit and report-bundle). The CHANGELOG states no effect on cloud accounts or resources.",
@@ -106,8 +119,8 @@
   },
   {
    "after": {
-    "en": "According to the CHANGELOG, CodeBuild runs are now gated on the 'codebuild' label and aidlc-rules paths (#150). PRs that touch aidlc-rules/ get the codebuild label automatically (#158). The label name here is the CHANGELOG's wording; it was not checked against the workflow definition.",
-    "ja": "CHANGELOG によると、CodeBuild の実行は 'codebuild' ラベルと aidlc-rules のパスで制限されるようになった(#150)。aidlc-rules/ を変更する PR には codebuild ラベルが自動で付与される(#158)。ここでのラベル名は CHANGELOG の記載であり、ワークフロー定義との一致は確認していない。"
+    "en": "According to the CHANGELOG, CodeBuild runs are now gated on the 'codebuild' label and aidlc-rules paths (#150). According to the CHANGELOG, PRs that touch aidlc-rules/ get the codebuild label automatically (#158). The label name is the CHANGELOG's wording. This analysis did not read the workflow definition, so it does not confirm that the name matches it.",
+    "ja": "CHANGELOG によると、CodeBuild の実行は 'codebuild' ラベルと aidlc-rules のパスで制限されるようになりました(#150)。CHANGELOG によると、aidlc-rules/ を変更する PR には、codebuild ラベルが自動で付与されます(#158)。ラベル名は CHANGELOG の記載のとおりです。この分析はワークフロー定義を読んでいないため、ラベル名が定義と一致するかは確認していません。"
    },
    "before": {
     "en": "According to the CHANGELOG, CodeBuild runs are now gated on the 'codebuild' label and aidlc-rules paths (#150). PRs that touch aidlc-rules/ get the codebuild label automatically (#158).",
@@ -194,8 +207,8 @@
   },
   {
    "after": {
-    "en": "AI-DLC v0.1.7: CodeBuild runs gated by label and rules paths",
-    "ja": "AI-DLC v0.1.7: CodeBuild の実行をラベルとルールのパスで制限"
+    "en": "AI-DLC v0.1.7: CHANGELOG lists CodeBuild runs gated by label and rules paths",
+    "ja": "AI-DLC v0.1.7: CHANGELOG によると CodeBuild の実行をラベルとルールのパスで制限"
    },
    "before": {
     "en": "AI-DLC v0.1.7: Main technical changes",
@@ -217,9 +230,137 @@
    "claim_id": null,
    "field": "summary",
    "where": "record"
+  },
+  {
+   "after": [
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-1",
+      "applicability-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "According to the CHANGELOG, CodeBuild runs are gated on the codebuild label and aidlc-rules paths, and PRs that touch aidlc-rules/ are labeled automatically.",
+      "ja": "CHANGELOG によると、CodeBuild の実行は codebuild ラベルと aidlc-rules のパスで制限され、aidlc-rules/ を変更する PR にはラベルが自動で付きます。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "A required environmental GitHub token and a security extension disclaimer were added.",
+      "ja": "必須の環境 GitHub トークンの追加とセキュリティ拡張の免責文の追加がある。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "compatibility-1"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "The retention-days limit and the report-bundle secondary artifact were removed, so setups that depend on them may need a check before updating.",
+      "ja": "retention-days 上限と report-bundle 二次成果物が削除されたため、これらに依存する設定は更新前に確認が必要になる可能性がある。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-5",
+      "specific-changes-10"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The CodeBuild workflow was aligned with the evaluator CLI, and a trend report pipeline, an evaluation framework and a cross-release trend reporting package were added.",
+      "ja": "CodeBuild ワークフローを evaluator CLI に合わせ、トレンドレポートのパイプライン、評価フレームワーク、リリース横断のトレンドレポート用パッケージが追加された。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "unknowns-1",
+      "constraints-1",
+      "security-considerations-1"
+     ],
+     "kind": "UNKNOWN",
+     "text": {
+      "en": "The token's purpose and permissions, the disclaimer content, how the label and path conditions combine, and the reason for the dependency bumps cannot be determined from the CHANGELOG.",
+      "ja": "トークンの用途と権限、免責文の内容、ラベルとパスの条件の組み合わせ、依存関係更新の目的は CHANGELOG からは判断できない。"
+     }
+    }
+   ],
+   "before": [
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-1",
+      "applicability-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "CodeBuild runs are gated on the codebuild label and aidlc-rules paths, and PRs that touch aidlc-rules/ are labeled automatically.",
+      "ja": "CodeBuild の実行は codebuild ラベルと aidlc-rules のパスで制限され、aidlc-rules/ を変更する PR にはラベルが自動で付く。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "A required environmental GitHub token and a security extension disclaimer were added.",
+      "ja": "必須の環境 GitHub トークンの追加とセキュリティ拡張の免責文の追加がある。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "compatibility-1"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "The retention-days limit and the report-bundle secondary artifact were removed, so setups that depend on them may need a check before updating.",
+      "ja": "retention-days 上限と report-bundle 二次成果物が削除されたため、これらに依存する設定は更新前に確認が必要になる可能性がある。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-5",
+      "specific-changes-10"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The CodeBuild workflow was aligned with the evaluator CLI, and a trend report pipeline, an evaluation framework and a cross-release trend reporting package were added.",
+      "ja": "CodeBuild ワークフローを evaluator CLI に合わせ、トレンドレポートのパイプライン、評価フレームワーク、リリース横断のトレンドレポート用パッケージが追加された。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "unknowns-1",
+      "constraints-1",
+      "security-considerations-1"
+     ],
+     "kind": "UNKNOWN",
+     "text": {
+      "en": "The token's purpose and permissions, the disclaimer content, how the label and path conditions combine, and the reason for the dependency bumps cannot be determined from the CHANGELOG.",
+      "ja": "トークンの用途と権限、免責文の内容、ラベルとパスの条件の組み合わせ、依存関係更新の目的は CHANGELOG からは判断できない。"
+     }
+    }
+   ],
+   "claim_id": null,
+   "field": "quick_summary",
+   "where": "analysis"
   }
  ],
  "claim_ids": [
+  "applicability-1",
   "aws-developer-impact-1",
   "compatibility-1",
   "how-to-use-1",
@@ -252,6 +393,7 @@
   "r8"
  ],
  "finding_ids": [
+  "A-006",
   "D-001"
  ],
  "generator_contract": {
@@ -279,18 +421,19 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-006": "specific-changes-1 rewritten from its semantic structure (official check NOT_CONFIRMABLE: 2556c507 lines 36-37 (CHANGELOG wording only; the workflow definition is not an enabled source)); applicability-1 rewritten from its semantic structure (official check NOT_CONFIRMABLE: 2556c507 lines 36-37); title wording scoped to its source; quick summary wording scoped to its source.",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "3f2ebf7bd3f89bfbb66d2dd72e831ab5858bf8b407a6526a15f11b4b065a17af",
- "revision_hash": "5a3cb5f5ea4c2db62ff2399b94d2fa7df767ccc2e43f61ad5e6ba6a5f087d254",
+ "revised_output_sha256": "e6583863828b37a9e904c5da622272b7bc875196c4919915fa5c2929c5337115",
+ "revision_hash": "eac561ea7f9ac8a91b6191ff26ee02f2503aeef4f0cfd27ae788b0ab9b66b35e",
  "schema": "adp-revision/1",
  "source_commit": "2556c507641656290e66399d1b52e676e28c44c0",
  "update_id": "aidlc-release-v0.1.7",
  "verification": {
-  "artifact_sha256": "f1419694610363c755df8fdb000adac28569e99e4a4588eb7ef335ae7b09033a",
+  "artifact_sha256": "d008b95d4780f1232ec3f63e1252a5036f8f22d2d57bb0d431b2aea80309479e",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "6fdd877816ccd34d40efed965a377dc589daa1cb69fff94d0922b9cca83baf39",
+  "gate_result_sha256": "2b09ac46cc017866a1bedac0845f1fe32d57c1e46e4a9c36f371fd4be2cae6a9",
   "review_checks": [
    "quality.certainty_parity",
    "quality.conditions",

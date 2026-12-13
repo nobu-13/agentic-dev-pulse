@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "0d8ca0701267c4bf324745111e57eda374f8a3ca5f4c66e831fa321f9647a089",
+ "artifact_sha256": "57461995055ee5ed72376a726c310ec40307f6e45364bb5ebb64ad1a6f88b15b",
  "changes": [
   {
    "after": {
@@ -99,8 +99,8 @@
   },
   {
    "after": {
-    "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead. Before 2.11.4, a flag these commands do not read (for example `rollback --dry-run`) was ignored and the command ran, so an earlier `--dry-run` may not have been a dry run. Check what such calls did in your past runs, and remove the flag rather than rely on it for a dry run.",
-    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。2.11.4 より前は、読まないフラグが無視されてコマンドが実際に実行された(例: `rollback --dry-run`)。そのため、過去の `--dry-run` 付きの呼び出しは実際にはドライランではなかった可能性があり、過去の実行で何が行われたか確認する。ドライランに頼らず、そのフラグを外す。"
+    "en": "For `aidlc unit` calls and for `aidlc system rollback`, `versions install` and `versions prune` calls, a word or flag that the command does not take now ends with exit code 2. `--help` or `-h` prints the usage. Before 2.11.4 such a word or flag was ignored and the command ran, for example with `rollback --dry-run`.",
+    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグを渡すと、終了コード 2 で終了します。`--help` や `-h` を渡すと、使い方を表示します。2.11.4 より前は、そのような単語やフラグは無視されてコマンドが実行されました。例として `rollback --dry-run` があります。"
    },
    "before": {
     "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead.",
@@ -121,6 +121,27 @@
    },
    "claim_id": "how-to-use-15",
    "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "basis_i18n": {
+     "en": "The CHANGELOG states that `rollback --dry-run` was ignored and the command ran. That an earlier script may have performed a real rollback follows from this and is not stated. The CHANGELOG gives no advice on rewriting such a script.",
+     "ja": "CHANGELOG は、`rollback --dry-run` が無視されてコマンドが実行されたと述べています。以前のスクリプトが実際にロールバックを行った可能性は、この記述から導いたもので、書かれてはいません。CHANGELOG には、そのようなスクリプトの直し方の助言はありません。"
+    },
+    "claim_id": "how-to-use-18",
+    "evidence_refs": [
+     "r17"
+    ],
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A script that called `rollback --dry-run` before 2.11.4 may have performed a real rollback, so check what such calls did in past runs. The CHANGELOG gives no advice on how to rewrite such a script (this is the article's reading).",
+     "ja": "2.11.4 より前に `rollback --dry-run` を呼んでいたスクリプトは、実際にロールバックを行った可能性があるため、過去の実行で何が行われたかを確認してください。そのようなスクリプトの直し方は CHANGELOG に書かれていません(ここは記事の読み取りです)。"
+    }
+   },
+   "before": null,
+   "claim_id": "how-to-use-18",
+   "field": "claim",
    "where": "claim"
   },
   {
@@ -619,6 +640,7 @@
      "how-to-use-9",
      "how-to-use-10",
      "how-to-use-11",
+     "how-to-use-18",
      "how-to-use-12",
      "how-to-use-13",
      "how-to-use-14",
@@ -879,6 +901,7 @@
   "constraints-1",
   "how-to-use-11",
   "how-to-use-15",
+  "how-to-use-18",
   "how-to-use-7",
   "specific-changes-1",
   "specific-changes-28",
@@ -922,6 +945,7 @@
   "r91"
  ],
  "finding_ids": [
+  "A-004",
   "D-001"
  ],
  "generator_contract": {
@@ -949,21 +973,23 @@
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
  "rationale": {
+  "A-004": "how-to-use-11 rewritten from its semantic structure (official check CONFIRMED: 61fdb122 lines 140-141).",
   "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
  },
- "revised_output_sha256": "ca8af863844f9cf18865239d1e4668e11e50d6d9039ed3e82e05f5969b7e63f0",
- "revision_hash": "b2f1c4c4e821ac8d4df0e305dea1cbd1b9159c4c84e03c4d3efbda742a5e9f35",
+ "revised_output_sha256": "3180ea067dfb07002cfbe692d01063e2813e458ccd1da509a42e7cd5d67fb2b7",
+ "revision_hash": "b8c9f8aeaa11382ecc69417d51f3fe640cb744031b0d5341ff668accd521108f",
  "schema": "adp-revision/1",
  "source_commit": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
  "update_id": "aidlc-release-v2.11.4",
  "verification": {
-  "artifact_sha256": "0d8ca0701267c4bf324745111e57eda374f8a3ca5f4c66e831fa321f9647a089",
+  "artifact_sha256": "57461995055ee5ed72376a726c310ec40307f6e45364bb5ebb64ad1a6f88b15b",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "96b8e3f39a09336ed232a0986f21c1f4e0c6d6e3366b12648814b05d114855a6",
+  "gate_result_sha256": "44149218cb3f8ef5bbf43831fe297bfe546851f528ff4f5e63b00a60e9fe49cc",
   "review_checks": [
    "content.enja_semantic_candidate",
    "content.summary_mandatory_action_missing",
+   "evidence.inference_basis",
    "quality.certainty_parity",
    "quality.conditions",
    "review.unknowns"
