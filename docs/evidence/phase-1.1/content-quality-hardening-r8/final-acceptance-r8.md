@@ -1,6 +1,6 @@
 # 最終受け入れ検証 r8 (WP7 契約と統合の閉鎖、WP8 最終受け入れ)
 
-追記専用。既存の `final-closure-report.md` は変更しない。証跡は `docs/evidence/phase-1.1/content-quality-hardening-r8/`。対象 HEAD は本ファイルを含むコミットの親 `dd1ff78` (テスト追加) とその後の r8 チェックポイント。PR #18 は変更していない。Push はしていない。
+追記専用 (design 配下は r4 の hash 索引に固定されているため evidence 配下に置く)。既存の `final-closure-report.md` は変更しない。証跡は `docs/evidence/phase-1.1/content-quality-hardening-r8/`。対象 HEAD は本ファイルを含むコミットの親 `dd1ff78` (テスト追加) とその後の r8 チェックポイント。PR #18 は変更していない。Push はしていない。
 
 ## 1. Prompt Contract v3 と v3-s の意味的差分 (WP7)
 
