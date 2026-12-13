@@ -1,0 +1,1430 @@
+{
+ "analysis_level": 3,
+ "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.3.0",
+ "claims": [
+  {
+   "claim_id": "applicability-1",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Plugins are opt-in. Existing installs are unaffected, and the base trees are unchanged. The CHANGELOG does not say whether re-copying the shell applies to users who never use plugins.",
+    "ja": "プラグインはオプトインです。既存のインストールは影響を受けず、ベースのツリーも変更されません。プラグインを使わない利用者が、シェルの再コピーを必要とするかどうかは記載されていません。"
+   }
+  },
+  {
+   "basis": "Release status lies outside the CHANGELOG, and the GitHub Releases lookup is not part of the pinned evidence.",
+   "basis_i18n": {
+    "en": "Release status lies outside the CHANGELOG, and the GitHub Releases lookup is not part of the pinned evidence.",
+    "ja": "リリースの状態は CHANGELOG の範囲外です。固定された根拠には GitHub Releases の照会が含まれていません。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "applicability-2",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "This update is tracked as a tag at the pinned commit. Whether a GitHub Release exists, and whether the version is stable or a pre-release, cannot be determined from the CHANGELOG.",
+    "ja": "この更新は、固定されたコミットのタグとして追跡しています。GitHub Release が存在するかどうか、およびこのバージョンが安定版かプレリリースかは、CHANGELOG からは判断できません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+   "basis": "The CHANGELOG names the `kiro` and `kiro-ide` projections and the folder-drop plus compose route. Applying them to AWS-related work comes from the reader's own context.",
+   "basis_i18n": {
+    "en": "The CHANGELOG names the `kiro` and `kiro-ide` projections and the folder-drop plus compose route. Applying them to AWS-related work comes from the reader's own context.",
+    "ja": "CHANGELOG はハーネスとして kiro と kiro-ide を挙げ、フォルダー配置と明示的な compose による配布を述べています。これを AWS に関わる作業に当てはめたのは、読み手側の文脈によるものです。"
+   },
+   "claim_id": "aws-developer-impact-1",
+   "classification": "CONTEXTUAL_IMPACT",
+   "contextual": {
+    "applicability_conditions": [
+     {
+      "en": "Relevant when the team writes its own plugin or installs an existing one.",
+      "ja": "チームがプラグインを自作する、または既存のプラグインをインストールする場合に関係します。"
+     },
+     {
+      "en": "On Kiro, an explicit compose run is part of the stated distribution.",
+      "ja": "Kiro では、明示的な compose の実行が示されている配布方法に含まれます。"
+     }
+    ],
+    "assumed_aws_context": {
+     "en": "A team that uses AI-DLC with a Kiro harness to develop applications or infrastructure on AWS.",
+     "ja": "Kiro ハーネスで AI-DLC を使い、AWS 上のアプリケーションやインフラを開発するチームを想定しています。"
+    },
+    "reasoning": {
+     "en": "The CHANGELOG describes adding stages without changing core, and projections for `kiro` and `kiro-ide`. That an AWS development team can use this for its own process steps is an inference.",
+     "ja": "CHANGELOG は、コアを変更せずにステージを追加できることと、kiro および kiro-ide 向けの出力を述べています。AWS 開発チームがこれを独自の工程に使えるというのは推論です。"
+    },
+    "unverified_items": [
+     {
+      "en": "Behavior in an AWS environment was not verified.",
+      "ja": "AWS 環境での動作は確認していません。"
+     },
+     {
+      "en": "Whether any AWS-oriented plugin exists cannot be told from the CHANGELOG.",
+      "ja": "AWS 向けのプラグインが存在するかどうかは、CHANGELOG からは分かりません。"
+     }
+    ]
+   },
+   "evidence_refs": [
+    "e4",
+    "e6"
+   ],
+   "kind": "INFERENCE",
+   "perspectives": [
+    "DEVELOPER_EXPERIENCE",
+    "REPRODUCIBILITY",
+    "CI_CD"
+   ],
+   "text": {
+    "en": "This is a general change, not an AWS-specific one. If you write or install a plugin, a team that uses AI-DLC with the `kiro` or `kiro-ide` harness may add its own stages (for example a testing stage) as a plugin without changing core. On Kiro the stated distribution is a folder drop plus an explicit compose; the CHANGELOG gives no compose command. The CHANGELOG does not say whether any AWS-oriented plugin exists or who runs `package.ts --check`, and behavior in an AWS environment was not verified.",
+    "ja": "これは AWS に特化した変更ではなく、一般的な変更です。kiro または kiro-ide ハーネスで AI-DLC を使うチームは、コアを変更せずに、たとえばテスト用のステージのような独自のステージをプラグインとして追加できる可能性があります。Kiro で示されている配布方法は、フォルダー配置と明示的な compose ですが、compose コマンドは示されていません。`package.ts --check` を誰が実行するかは記載されておらず、AWS 環境での動作は確認していません。AWS 向けのプラグインが存在するかどうかも記載されていません。"
+   }
+  },
+  {
+   "claim_id": "compatibility-1",
+   "evidence_refs": [
+    "e4",
+    "e5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Core stays byte-identical when no plugin is active, and core stages omit the new schema fields and compile byte-identically.",
+    "ja": "プラグインが有効でない間、コアはバイト単位で同一のままです。また、コアのステージは新しいスキーマフィールドを持たず、バイト単位で同一にコンパイルされます。"
+   }
+  },
+  {
+   "claim_id": "compatibility-2",
+   "evidence_refs": [
+    "e7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "As the CHANGELOG describes it (the code was not executed), if bun is absent the compose hook skips gracefully with exit 0 instead of erroring on every session. The CHANGELOG does not say whether a message is shown on a skip or whether `/aidlc --doctor` reports a skip caused by a missing bun.",
+    "ja": "CHANGELOG の記述によると（コードは実行していません）、bun がない場合、compose フックは毎回のセッションでエラーにせず、終了コード 0 でスキップします。終了コード 0 のため、スキップはエラーとして表示されません。フックがスキップされると compose の手順が実行されないと読めますが、その点は記載されていません。スキップ時にメッセージが表示されるかどうか、bun がないためのスキップを `/aidlc --doctor` が報告するかどうかも記載されていません。"
+   }
+  },
+  {
+   "claim_id": "constraints-1",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CHANGELOG lists these surfaces as deferred: projection of plugin `agents/`, `scopes/`, `memory/` and `knowledge/`; the `adds.scopes` / `adds.requires_stage` merge; `when:` evaluation; marketplace, managed-settings and lockfile; and the Kiro `.kiro.hook` auto-fire plus the `aidlc plugin compose` CLI. The stage schema accepts a `when` field while `when:` evaluation is deferred, and the CHANGELOG does not say what that means in practice.",
+    "ja": "CHANGELOG は、次の対象を未対応として挙げています。プラグインの `agents/`、`scopes/`、`memory/`、`knowledge/` の出力、`adds.scopes` / `adds.requires_stage` のマージ、`when:` の評価、marketplace、managed-settings、lockfile、そして Kiro の `.kiro.hook` 自動実行と `aidlc plugin compose` CLI です。ステージスキーマは `when` を受け付けますが、`when:` の評価は未対応であり、それが実際に何を意味するかは記載されていません。"
+   }
+  },
+  {
+   "claim_id": "constraints-2",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Distribution is hybrid: the host-native `/plugin` install where a store exists (Claude, Codex), and a folder drop plus an explicit compose for Kiro. The CHANGELOG gives no compose command for Kiro.",
+    "ja": "配布はハイブリッドです。ストアがある環境（Claude、Codex）ではホスト標準の `/plugin` インストール、Kiro ではフォルダー配置と明示的な compose です。Kiro 向けの compose コマンドは示されていません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-1",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "If you upgrade to v2.3.0, the CHANGELOG says to re-copy your `dist/<harness>/` shell; existing installs are unaffected. The CHANGELOG does not say what the copy replaces, whether local edits are kept, or whether the step is mandatory for users who do not use plugins. A copy over existing project files can overwrite them.",
+    "ja": "CHANGELOG は、アップグレードの手順として `dist/<harness>/` シェルを再コピーするよう案内しており、既存のインストールは影響を受けないとしています。対象は v2.3.0 にアップグレードする場合です。既存のプロジェクトファイルの上にコピーすると上書きされる可能性がありますが、該当行はローカルでの変更の扱いに触れておらず、コピーが何を置き換えるのか、ローカルな編集が残るのかも記載していません。プラグインを使わない利用者にとって必須かどうかも記載されていません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-2",
+   "evidence_refs": [
+    "e4",
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "If you install a plugin, the CHANGELOG describes the host-native `/plugin` install for Claude and Codex, and a folder drop plus an explicit compose for Kiro. It does not say how to run the compose on Kiro. The `aidlc plugin compose` CLI and the Kiro `.kiro.hook` auto-fire are listed as deferred.",
+    "ja": "CHANGELOG は、Claude と Codex ではホスト標準の `/plugin` インストール、Kiro ではフォルダー配置と明示的な compose を挙げています。Kiro での compose の実行方法は示されていません。`aidlc plugin compose` CLI と Kiro の `.kiro.hook` 自動実行は、未対応として挙げられています。対象はプラグインをインストールする場合です。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG states the exit 0 skip without bun and that doctor surfaces drop records. That a skip may go unnoticed and that bun is needed follows from this and is not stated.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states the exit 0 skip without bun and that doctor surfaces drop records. That a skip may go unnoticed and that bun is needed follows from this and is not stated.",
+    "ja": "CHANGELOG は、bun がない場合に終了コード 0 でスキップすることと、doctor が drop レコードを表示することを述べています。スキップに気づかない可能性があることと bun が必要になることは、そこからの推論であり、記載されていません。"
+   },
+   "claim_id": "how-to-use-3",
+   "evidence_refs": [
+    "e7"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "If you rely on the compose hook, make sure bun is installed. Without bun the hook skips with exit 0, so a missing merge may go unnoticed. The CHANGELOG says `/aidlc --doctor` surfaces the drop records the hook writes, but not that it reports a skip caused by a missing bun. The CHANGELOG does not say whether any message is shown on a skip, and it does not instruct installing bun.",
+    "ja": "compose フックに依存する場合は、bun がインストールされていることを確認するとよいと考えられます。bun がないとフックは終了コード 0 でスキップするため、統合が行われていないことに気づかない可能性があります。CHANGELOG によると `/aidlc --doctor` はフックが書き込む drop レコードを表示しますが、bun がないためのスキップを報告するとは記載されていません。スキップ時にメッセージが表示されるかどうかも記載されていません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-4",
+   "evidence_refs": [
+    "e7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The compose hook writes drop records to the installed hooks-health directory, and `/aidlc --doctor` surfaces them. This describes what the tool shows; the CHANGELOG does not instruct the reader to run it, and does not say what causes a drop.",
+    "ja": "compose フックは drop レコードをインストール済みの hooks-health ディレクトリに書き込み、`/aidlc --doctor` がそれを表示します。これはツールが表示する内容の説明であり、実行を促す記述ではありません。drop の原因は記載されていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG describes what `--check` does. The audience and the act of running it are inferred.",
+   "basis_i18n": {
+    "en": "The CHANGELOG describes what `--check` does. The audience and the act of running it are inferred.",
+    "ja": "CHANGELOG は --check の動作を述べています。誰が実行するか、実行するかどうかは推論です。"
+   },
+   "claim_id": "how-to-use-5",
+   "evidence_refs": [
+    "e6"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "`bun scripts/package.ts --check` byte-parity checks `dist/plugins/`, including a top-level orphan sweep, and never touches `dist/<harness>/`. If you build or maintain the packaged `dist/plugins/` output, you may run it to detect drift. The CHANGELOG does not say who runs it and does not instruct anyone to.",
+    "ja": "`bun scripts/package.ts --check` は、`dist/plugins/` をバイト単位の一致で検査し（最上位の孤立ファイルの掃引を含みます）、`dist/<harness>/` には触れません。パッケージ化された出力を作成または保守する人が、差分を検出するためにこれを実行することが考えられます。誰が実行するかは CHANGELOG に記載されていません。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-1",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Trust is host-native, and AIDLC adds no trust layer of its own. The CHANGELOG does not say what host-native trust involves on each host.",
+    "ja": "信頼はホスト標準で、AIDLC は独自の信頼層を追加しません。各ホストでホスト標準の信頼が具体的に何を伴うかは記載されていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG states additive merging, prose splicing and no AIDLC trust layer. The review advice is inferred from that.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states additive merging, prose splicing and no AIDLC trust layer. The review advice is inferred from that.",
+    "ja": "CHANGELOG は、追加的なマージと文章の差し込み、AIDLC 独自の信頼層がないことを述べています。確認するという助言は推論です。"
+   },
+   "claim_id": "security-considerations-2",
+   "evidence_refs": [
+    "e4",
+    "e7"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "A plugin adds stages, adds entries by set union to `produces` / `consumes` / `sensors` / `required_sections` of existing stages, and splices prose fragments into stage bodies. Because trust is host-native with no AIDLC trust layer, if you consider installing a plugin you may want to review the inserted text and added stages first, since spliced prose reaches the stage instructions the agent follows. The CHANGELOG gives no review guidance.",
+    "ja": "プラグインは、ステージを追加し、既存ステージの `produces` / `consumes` / `sensors` / `required_sections` にエントリーを追加し（集合の和集合）、ステージ本文に文章の断片を差し込みます。信頼はホスト標準で AIDLC 独自の信頼層がないため、インストール前に、差し込まれる文章と追加されるステージを確認したいという読み手もいると考えられます。差し込まれた文章は、エージェントが従うステージの指示に入ります。CHANGELOG は確認に関する指針を示していません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-1",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The AIDLC plugin mechanism is an optional, owned set of new stages plus an additive contribution seam onto existing core stages (`produces` / `consumes` / `sensors` / `required_sections` into the target stage, prose fragments spliced into the stage body). Plugins are authored in `plugins/<name>/` and emitted by the packager as a real host plugin per harness (`dist/plugins/<name>/{claude,codex,kiro,kiro-ide}/`). A compose hook merges the plugin into an install and recompiles the graph so the orchestrator routes the new stages. The `test-pro` reference plugin ships and is stated to be validated across all four harness projections. The CHANGELOG does not state the contents of `test-pro`.",
+    "ja": "AIDLC のプラグイン機構は、任意で追加できる専用の新しいステージ群と、既存のコアステージへの追加的な寄与の仕組みで構成されます。寄与の内容は、対象ステージへの `produces` / `consumes` / `sensors` / `required_sections` の追加と、ステージ本文に差し込む文章の断片です。プラグインは `plugins/<name>/` で作成され、パッケージャーがハーネスごとの実際のホストプラグイン（`dist/plugins/<name>/{claude,codex,kiro,kiro-ide}/`）として出力します。compose フックがプラグインをインストールに統合し、グラフを再コンパイルして、オーケストレーターが新しいステージを経路に含めるようにします。参照用プラグイン `test-pro` が同梱されており、4 つのハーネスすべての出力にわたって検証済みとされています。`test-pro` の内容は記載されていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-2",
+   "evidence_refs": [
+    "e5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The stage schema (`aidlc-stage-schema.ts`) accepts `number`, `name`, `bundle`, `when` and `required_sections` (optional, shape-validated). `required_sections` also parses as a list in `parseStageFrontmatter`. Core stages omit these fields and compile byte-identically. The CHANGELOG does not give the shape-validation details.",
+    "ja": "ステージスキーマ（`aidlc-stage-schema.ts`）は `number`、`name`、`bundle`、`when`、`required_sections` を受け付けます（任意で、形式を検証します）。`required_sections` は `parseStageFrontmatter` でもリストとして解析されます。コアのステージはこれらを持たず、バイト単位で同一にコンパイルされます。形式検証の詳細は記載されていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-3",
+   "evidence_refs": [
+    "e6"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "`bun scripts/package.ts` discovers `plugins/<name>/` and emits a per-harness host-plugin projection (claude, codex, kiro, kiro-ide), each derived from that harness's manifest so a new harness is covered automatically. `bun scripts/package.ts --check` now also byte-parity drift-guards `dist/plugins/` (including a top-level orphan sweep) and never touches `dist/<harness>/`. A new `package.ts plugin build <plugin> <harness> <outDir>` seam builds one projection into an arbitrary directory. The CHANGELOG does not say who runs `--check`.",
+    "ja": "`bun scripts/package.ts` は `plugins/<name>/` を検出し、ハーネスごとのホストプラグイン出力（claude、codex、kiro、kiro-ide）を生成します。各出力はそのハーネスのマニフェストから導出されるため、新しいハーネスも自動的に対象になります。`--check` は `dist/plugins/` も（最上位の孤立ファイルの掃引を含めて）バイト単位の一致で差分を監視するようになり、`dist/<harness>/` には触れません。新しい `package.ts plugin build <plugin> <harness> <outDir>` は、1 つの出力を任意のディレクトリにビルドします。`--check` を誰が実行するかは記載されていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-4",
+   "evidence_refs": [
+    "e7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The compose hook is a single portable `compose.ts` (bun, no GNU-specific shell). It does a no-clobber stage copy, a per-entry `consumes` merge (preserving `required` and `conditional_on`), content-hashed idempotent fragment splicing (upgrade-aware, order-deterministic across plugins), and a self-healing graph recompile. It writes drop records to the installed hooks-health directory, surfaced by `/aidlc --doctor`. The hook skips gracefully (exit 0) when bun is absent instead of erroring on every session. The CHANGELOG does not say what causes a drop.",
+    "ja": "compose フックは、単一の移植可能な `compose.ts`（bun を使い、GNU 固有のシェルは使いません）です。機能は、既存ファイルを上書きしないステージのコピー、エントリーごとの `consumes` のマージ（`required` と `conditional_on` を保持）、内容ハッシュによる冪等な断片の差し込み（アップグレードに対応し、プラグイン間で順序が決定的）、自己修復するグラフの再コンパイル、そしてインストール済みの hooks-health ディレクトリへの drop レコードの書き込みです。drop レコードは `/aidlc --doctor` が表示します。bun がない場合、フックは毎回のセッションでエラーにせず、終了コード 0 でスキップします。既存ファイルを上書きしないコピーであるため、既存のステージファイルは上書きされないと記載されています。drop の原因は記載されていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-5",
+   "evidence_refs": [
+    "r5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "`tests/integration/t188-plugin-compose.test.ts` guards the compose mechanism (it builds into a temp dir and never the committed trees), and each plugin's own `tests/` is now discovered by the integration tier.",
+    "ja": "`tests/integration/t188-plugin-compose.test.ts` は compose 機構を守ります（一時ディレクトリにビルドし、コミット済みのツリーには書き込みません）。また、各プラグイン自身の `tests/` が、統合テストの階層で検出されるようになりました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-6",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The design is consolidated into the single chapter `docs/reference/18-plugin-mechanism.md`, with an authoring guide `docs/harness-engineering/10-authoring-a-plugin.md` and an explicit Status list of deferred surfaces. The documents themselves were not read.",
+    "ja": "設計は 1 つの章 `docs/reference/18-plugin-mechanism.md` にまとめられ、作成ガイド `docs/harness-engineering/10-authoring-a-plugin.md` と、未対応項目の Status 一覧が付いています。これらのドキュメント自体は読んでいません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG gives no command and lists the CLI as deferred.",
+   "basis_i18n": {
+    "en": "The CHANGELOG gives no command and lists the CLI as deferred.",
+    "ja": "コマンドが示されておらず、CLI は未対応として挙げられています。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-1",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The concrete steps or command for the explicit compose on Kiro cannot be determined from the CHANGELOG. The `aidlc plugin compose` CLI is listed as deferred.",
+    "ja": "Kiro での明示的な compose の具体的な手順やコマンドは、CHANGELOG からは判断できません（`aidlc plugin compose` CLI は未対応として挙げられています）。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "aws_impact_class": "NOT_STATED",
+   "basis": "The section contains no AWS term and no plugin contents.",
+   "basis_i18n": {
+    "en": "The section contains no AWS term and no plugin contents.",
+    "ja": "このセクションには AWS に関する語も、プラグインの内容もありません。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-2",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The section names no AWS service. Plugin installation behavior in an AWS environment or on a real host, and the contents of plugins such as `test-pro`, cannot be determined from the CHANGELOG. This is not a statement that there is no AWS impact.",
+    "ja": "このセクションは AWS サービスの名前を挙げていません。AWS 環境や実際のホストでのプラグインのインストール時の動作、および `test-pro` などのプラグインの内容は、CHANGELOG からは判断できません。AWS への影響がないと述べているわけではありません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "A date in a heading is not stated to be the publication date.",
+   "basis_i18n": {
+    "en": "A date in a heading is not stated to be the publication date.",
+    "ja": "見出しの日付が公開日であるとは記載されていないため、判断できません。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-3",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The heading of this version shows 2026-07-07, but the CHANGELOG does not say that this is the publication date.",
+    "ja": "このバージョンの見出しには 2026-07-07 とありますが、CHANGELOG はこれが公開日であるとは述べていません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The CHANGELOG describes new stages plus an additive seam and a reference plugin. The use case is reasoned from that.",
+   "basis_i18n": {
+    "en": "The CHANGELOG describes new stages plus an additive seam and a reference plugin. The use case is reasoned from that.",
+    "ja": "CHANGELOG は、新しいステージと追加的な寄与の仕組み、および参照用プラグインを述べています。利用場面は推論です。"
+   },
+   "claim_id": "use-cases-1",
+   "evidence_refs": [
+    "e4"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "A plausible use is adding stages that only some teams need, such as a testing step, without changing core. The `test-pro` reference plugin may serve as a starting example. The CHANGELOG does not state use cases or that `test-pro` is an authoring example.",
+    "ja": "考えられる使い方は、一部のチームだけが必要とするステージ（たとえばテストの工程）を、コアを変更せずに追加することです。参照用プラグイン `test-pro` が出発点の例になる可能性があります。CHANGELOG は、利用場面や、`test-pro` が作成用の例であることを述べていません。"
+   }
+  }
+ ],
+ "collection": {
+  "auxiliary_failures": [],
+  "disabled_sources": [
+   "aidlc-github-atom",
+   "aidlc-pages",
+   "aidlc-release-notes",
+   "aidlc-third-party"
+  ],
+  "failures": [],
+  "status": "COMPLETE"
+ },
+ "content_sha256": "23ff349de643408d20185530adc21e05f14ed164ba923bd75e6143ef6c789044",
+ "discussion": {
+  "discussion_id": null,
+  "key": "aidlc-tag-v2.3.0",
+  "url": null
+ },
+ "evidence_references": [
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "excerpt": "Core stays byte-identical when no plugin is active.",
+   "file_line": 7,
+   "line_end": 7,
+   "line_start": 7,
+   "locator": "CHANGELOG.md:section-line-2",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "8741a681f4626ec511f4a3cfa04f4c0fd6df410f92067d54322c90e46122379e",
+   "ref_id": "e4",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "f5f51aa9f23674fd3147338277a486e67d08a741a79b96a2969e1c1b0e2ea5ef",
+   "unit_ids": [
+    "u2"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L7"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "excerpt": "Core stages omit them and compile byte-identically.",
+   "file_line": 9,
+   "line_end": 9,
+   "line_start": 9,
+   "locator": "CHANGELOG.md:section-line-4",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "1184ea9008b9bc578feb71f5bb36769ffcb61cc9b6fb2339924848597a7c24d1",
+   "ref_id": "e5",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "9f1ff62d75849576781efa6d498090812ce13c43e95fc5269038a770199bba28",
+   "unit_ids": [
+    "u3"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L9"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [],
+   "excerpt": "never touches `dist/<harness>/`",
+   "file_line": 10,
+   "line_end": 10,
+   "line_start": 10,
+   "locator": "CHANGELOG.md:section-line-5",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "b621392c1be9dbf31f6e9924e2f5da95243a406c2009088b44a1c5124ba12d2c",
+   "ref_id": "e6",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "b671bee5fd4c955a645b89043f836ae8b6591ab3fa1bf03d0befa9f8e07e0432",
+   "unit_ids": [
+    "u4"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L10"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "required",
+    "when"
+   ],
+   "excerpt": "The hook skips gracefully (exit 0) when bun is absent instead of erroring on every session.",
+   "file_line": 11,
+   "line_end": 11,
+   "line_start": 11,
+   "locator": "CHANGELOG.md:section-line-6",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "353bb05db5a74ab5fa6202791713dffd096fd3a7aa9c92f9af2c569ebda70b28",
+   "ref_id": "e7",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "e798365f83c9484eab524a11ec2802852a9397e024ca14f7675303ddddd4370a",
+   "unit_ids": [
+    "u5"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L11"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "excerpt": "with an explicit Status list of deferred surfaces",
+   "file_line": 13,
+   "line_end": 13,
+   "line_start": 13,
+   "locator": "CHANGELOG.md:section-line-8",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "ce9aca6cfb84ee0a36478355b86ae872a59d2bda5e5aa0b5c55a230836afdb73",
+   "ref_id": "e9",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "b9e4465215decd212f4bc48f9fc991c598df79fead8d9b3599fd6424b37fc82f",
+   "unit_ids": [
+    "u7"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L13"
+  },
+  {
+   "locator": "github-tag-commit-metadata:status-and-date",
+   "ref_id": "e2",
+   "reference_type": "LINK",
+   "retrieved_at": "2026-12-11T08:40:37Z",
+   "source_content_sha256": "23ff349de643408d20185530adc21e05f14ed164ba923bd75e6143ef6c789044",
+   "source_id": "aidlc-tags",
+   "source_kind": "TAG_META",
+   "source_label": "release-metadata",
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/commit/29a31f7899731b53f2b8d7f76cd223f9a8a25859"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 7,
+   "line_start": 7,
+   "locator": "CHANGELOG.md:L7-L7",
+   "note": "Plugin mechanism, distribution, trust, upgrade note",
+   "path": "CHANGELOG.md",
+   "range_sha256": "f5f51aa9f23674fd3147338277a486e67d08a741a79b96a2969e1c1b0e2ea5ef",
+   "ref_id": "r1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u2"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L7"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 9,
+   "line_start": 9,
+   "locator": "CHANGELOG.md:L9-L9",
+   "note": "Stage schema fields",
+   "path": "CHANGELOG.md",
+   "range_sha256": "9f1ff62d75849576781efa6d498090812ce13c43e95fc5269038a770199bba28",
+   "ref_id": "r2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u3"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L9"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [],
+   "line_end": 10,
+   "line_start": 10,
+   "locator": "CHANGELOG.md:L10-L10",
+   "note": "Packager projection and --check",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b671bee5fd4c955a645b89043f836ae8b6591ab3fa1bf03d0befa9f8e07e0432",
+   "ref_id": "r3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u4"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L10"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "required",
+    "when"
+   ],
+   "line_end": 11,
+   "line_start": 11,
+   "locator": "CHANGELOG.md:L11-L11",
+   "note": "Compose hook behavior",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e798365f83c9484eab524a11ec2802852a9397e024ca14f7675303ddddd4370a",
+   "ref_id": "r4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u5"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L11"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [],
+   "line_end": 12,
+   "line_start": 12,
+   "locator": "CHANGELOG.md:L12-L12",
+   "note": "New tests",
+   "path": "CHANGELOG.md",
+   "range_sha256": "6d51bf539532f9776e15cb59a9dcceda808bc7493825d671d1748cf161bb6897",
+   "ref_id": "r5",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u6"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L12"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 13,
+   "line_start": 13,
+   "locator": "CHANGELOG.md:L13-L13",
+   "note": "Design docs and deferred surfaces",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b9e4465215decd212f4bc48f9fc991c598df79fead8d9b3599fd6424b37fc82f",
+   "ref_id": "r6",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "source_content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u7"
+   ],
+   "update_id": "aidlc-tag-v2.3.0",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md#L13"
+  }
+ ],
+ "flagged_claims": [],
+ "model_claim": "UNKNOWN",
+ "package": "aidlc",
+ "pipeline_stage": "ANALYZED",
+ "primary_category": null,
+ "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+ "published_date": null,
+ "related_categories": [],
+ "release_status": "unknown",
+ "retrieved_at": "2026-12-11T08:50:22Z",
+ "review_status": "REVIEW_REQUIRED",
+ "schema_version": "adp-update-record/v2",
+ "source_metadata": {
+  "analysis": {
+   "accuracy": "NOT_MEASURED",
+   "ai_generated": true,
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "input_sha256": "ba064447f8fd406f01f2eb2518e7a58f85e7f5b1e53402a422a2b48bb806af16",
+   "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent"
+   },
+   "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+   "origin": "AGENT_INFERENCE",
+   "output_sha256": "41ac4b17e2a0efc4a7a2a33e62a2e00c3ab222c9413652f5df4645fdce702b04",
+   "prompt_contract": {
+    "generation": "prompt-contract-v3-s",
+    "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+    "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+    "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+   },
+   "prompt_version": "agentic-analysis-prompt/v3",
+   "quick_summary": [
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-1",
+      "specific-changes-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The CHANGELOG adds an opt-in plugin mechanism. Plugins are authored in `plugins/<name>/`, emitted by the packager as host plugins for claude, codex, kiro and kiro-ide, and merged into an install by a compose hook. The `test-pro` reference plugin ships.",
+      "ja": "オプトインの新しいプラグイン機構です。プラグインは `plugins/<name>/` で作成され、パッケージャーが claude、codex、kiro、kiro-ide 向けのホストプラグインとして出力し、compose フックがインストールに統合します。参照用プラグイン `test-pro` が同梱されています。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "how-to-use-1",
+      "applicability-1",
+      "compatibility-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "If you upgrade, the CHANGELOG says to re-copy your `dist/<harness>/` shell. Plugins are opt-in, existing installs are unaffected, and core stays byte-identical while no plugin is active. The CHANGELOG does not say that re-copying is all that using plugins needs.",
+      "ja": "CHANGELOG が示すアップグレード手順は、`dist/<harness>/` シェルの再コピーです（アップグレードする場合が対象）。プラグインはオプトインで、既存のインストールは影響を受けず、プラグインが有効でない間、コアはバイト単位で同一です。再コピーだけでプラグインを使えるようになるとは記載されていません。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "constraints-2",
+      "how-to-use-2",
+      "constraints-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Distribution is hybrid: host-native `/plugin` install for Claude and Codex, and a folder drop plus an explicit compose for Kiro. The CHANGELOG gives no Kiro compose command and lists the `aidlc plugin compose` CLI and the Kiro `.kiro.hook` auto-fire as deferred.",
+      "ja": "配布はハイブリッドで、Claude と Codex ではホスト標準の `/plugin` インストール、Kiro ではフォルダー配置と明示的な compose です。Kiro 向けの compose コマンドは示されておらず、`aidlc plugin compose` CLI と Kiro の `.kiro.hook` 自動実行は未対応として挙げられています。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "compatibility-2",
+      "how-to-use-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Without bun, the compose hook skips with exit 0 instead of erroring. Drop records go to the installed hooks-health directory and `/aidlc --doctor` surfaces them; the CHANGELOG does not say that doctor reports a skip caused by a missing bun.",
+      "ja": "bun がない場合、compose フックはエラーにせず終了コード 0 でスキップします。drop レコードはインストール済みの hooks-health ディレクトリに書き込まれ、`/aidlc --doctor` が表示します。bun がないためのスキップを doctor が報告するかどうかは記載されていません。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "how-to-use-3"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "If you rely on the compose hook, make sure bun is installed, since a skip may otherwise go unnoticed. This is a reading of the CHANGELOG, not something it states.",
+      "ja": "compose フックに依存する場合は bun がインストールされていることを確認するとよいと考えられます。bun がないとスキップがそのまま気づかれない可能性があるためです。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "security-considerations-1",
+      "security-considerations-2"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "Trust is host-native, and AIDLC adds no trust layer of its own. Because plugins add stages and splice prose into stage bodies, you may want to review a plugin's content before installing it; the CHANGELOG does not say this.",
+      "ja": "信頼はホスト標準で、AIDLC 独自の信頼層はありません（事実）。プラグインはステージを追加し、ステージ本文に文章を差し込むため、インストール前にプラグインの内容を確認するとよいと考えられます（推論であり、CHANGELOG には記載されていません）。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-2",
+      "specific-changes-5",
+      "specific-changes-6"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The stage schema accepts new optional fields, new tests guard the compose mechanism, and the design is documented with a Status list of deferred surfaces.",
+      "ja": "ステージスキーマは新しい任意フィールドを受け付け、新しいテストが compose 機構を守り、設計は未対応項目の Status 一覧とともにドキュメント化されています。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "unknowns-2"
+     ],
+     "kind": "UNKNOWN",
+     "text": {
+      "en": "The CHANGELOG names no AWS service, so behavior in an AWS environment and the contents of `test-pro` cannot be determined from it.",
+      "ja": "CHANGELOG は AWS サービスの名前を挙げていません。AWS 環境での動作と `test-pro` の内容は判断できません。"
+     }
+    }
+   ],
+   "rules_prompt_version": "agentic-analysis-prompt/v3",
+   "sections": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3"
+    ],
+    "use_cases": [
+     "use-cases-1"
+    ]
+   },
+   "status": "ANALYZED",
+   "validated": true
+  },
+  "change_coverage": {
+   "cited": 6,
+   "dispositions": [],
+   "in_unanalyzed_chunks": 0,
+   "minor": 0,
+   "not_analyzed": 0,
+   "units_total": 6,
+   "unmapped_units": []
+  },
+  "changelog_coverage": {
+   "analyzed_range": {
+    "chars": 2966,
+    "first_line": 5,
+    "last_line": 13,
+    "lines": 7
+   },
+   "chunks": [
+    {
+     "chunk_id": "c1",
+     "status": "ANALYZED"
+    }
+   ],
+   "constraints": [
+    "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+    "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+   ],
+   "integration_performed": false,
+   "section_range": {
+    "chars": 2966,
+    "first_line": 5,
+    "last_line": 15,
+    "nonblank_lines": 7
+   },
+   "split": false,
+   "unanalyzed_ranges": []
+  },
+  "changelog_section_found": true,
+  "content_revision": {
+   "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+   "base_output_sha256": "41ac4b17e2a0efc4a7a2a33e62a2e00c3ab222c9413652f5df4645fdce702b04",
+   "crew_runs": {
+    "analysis_A": {
+     "model": "Auto",
+     "output_sha256": "3ac1700973fea7d6d2304522e6a4d444d40b80fce1b4db9a9d1c56297ec2d40a",
+     "run_id": "85d31da62c8a2393"
+    },
+    "analysis_B": {
+     "model": "deepseek-3.2",
+     "output_sha256": "487e3cc155d2f66598b0c0bdc48f4c86cfe822a269c3f298272f0f9a696a7647",
+     "run_id": "ef39c267276f10ac"
+    },
+    "en_editor": {
+     "model": "Auto",
+     "output_sha256": "0fc4211363e2fe9053fc978b529f8d19f67f12f9cef833da224315eea0f7401a",
+     "run_id": "bf9c5654319212fe+834d693e82b6c4ce"
+    },
+    "integration": {
+     "model": "Auto",
+     "output_sha256": "3fc003d7217efd7c896b66286f2f3fea57e0db1cefd5c7ed8ef54dd9a6519bee",
+     "run_id": "c01a6c720350660b"
+    },
+    "ja_editor": {
+     "model": "Auto",
+     "output_sha256": "98d9545f2a2b081de1e69b5103c333667466a394cd90be6349975fecb8e305e6",
+     "run_id": "de3441f445dc44a0+d1e213beea994464"
+    }
+   },
+   "finding_ids": [
+    "A-012",
+    "C-033",
+    "D-001"
+   ],
+   "generation_path": "AGENT_GENERATED",
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "CREW_SEMANTIC_REGENERATION",
+   "previous_candidate": {
+    "artifact_sha256": "c5ef6f1e2feae571dfa954338c901bb0b168c231778a4bf891518c5e9fb1ff98",
+    "provenance_class": "hand_edited_unverified",
+    "revision_hash": "7493853bb65c4248227e44b92df2138b9636d7b18b6c3fc38aef7361a3d45d13"
+   },
+   "reanalysis_run": false,
+   "review_status": "REVIEW_REQUIRED",
+   "revised_output_sha256": "41ac4b17e2a0efc4a7a2a33e62a2e00c3ab222c9413652f5df4645fdce702b04"
+  },
+  "data_origin": "REAL",
+  "dual_analysis": {
+   "agents": {
+    "A": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "15a441209f362f021571da28f137b8727701c29aeafd108fdbb56f88127ef651",
+     "run_id": "dual-c934933f1baa-a"
+    },
+    "B": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "c1059dfb053f604c032a46446c2036c3486b917aee4c15328d598cc6e856cdd4",
+     "run_id": "dual-c934933f1baa-b"
+    },
+    "INTEGRATION": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "f04c7a091cd70a33545c55a0beda4aa779b78a3c95dbf1e39e3d59dfe1929cfa",
+     "run_id": "dual-c934933f1baa-integration"
+    }
+   },
+   "attestation_problems": [],
+   "claim_text_overlap_ab": 0.0,
+   "comparison_counts": {
+    "AGREEMENT": 8,
+    "A_ONLY": 1,
+    "B_ONLY": 3,
+    "CONTRADICTION": 0,
+    "PARTIAL_AGREEMENT": 10,
+    "UNRESOLVED": 0,
+    "UNSUPPORTED": 0
+   },
+   "dual_run_id": "dual-c934933f1baa",
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "high_text_overlap_review": false,
+   "independence": {
+    "agent": "NOT_GUARANTEED",
+    "context": "NOT_GUARANTEED",
+    "model": "NOT_GUARANTEED",
+    "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+    "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+    "required_level": "PROCESS"
+   },
+   "input_sha256": "ba064447f8fd406f01f2eb2518e7a58f85e7f5b1e53402a422a2b48bb806af16",
+   "integration_checks": {
+    "coverage": {
+     "analysis_coverage": {
+      "denominator": 6,
+      "numerator": 6
+     },
+     "analyzed_cited": 6,
+     "disposition_coverage": {
+      "denominator": 6,
+      "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+      "numerator": 6
+     },
+     "high_priority": {
+      "cited": 2,
+      "minor": [],
+      "not_analyzed": [],
+      "total": 2,
+      "unmapped": []
+     },
+     "label": "mechanical; a cited unit is not proof that the claim about it is right",
+     "minor": 0,
+     "minor_units": [],
+     "not_analyzed": 0,
+     "not_analyzed_units": [],
+     "quote_budget_chars": 1500,
+     "quote_chars": 330,
+     "quotes": 6,
+     "reference_breadth": {
+      "broad_threshold_units": 6,
+      "largest_reference_units": 1,
+      "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+      "units_cited_only_via_broad_reference": []
+     },
+     "references": 6,
+     "review_first": {
+      "high_minor": [],
+      "high_not_analyzed": [],
+      "high_unmapped": []
+     },
+     "schema_version": "adp-coverage-report/v1",
+     "units_total": 6,
+     "units_with_budget_excuse": [],
+     "unmapped": 0
+    },
+    "integration_flags": [
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-3"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-10"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-11"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-13"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['4'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-14"
+     }
+    ],
+    "review_queue": {
+     "counts": {
+      "P1": 5,
+      "P2": 7,
+      "P3": 9,
+      "P4": 0,
+      "entries_before_grouping": 23,
+      "total": 21
+     },
+     "items": [
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-3",
+       "text": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-10",
+       "text": "classified AGREEMENT but code/number tokens ['1'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-11",
+       "text": "classified AGREEMENT but code/number tokens ['2'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-13",
+       "text": "classified AGREEMENT but code/number tokens ['3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-14",
+       "text": "classified AGREEMENT but code/number tokens ['4'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-2",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-4",
+       "text": "cited source line has condition words (required,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-6",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-1",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-2",
+       "text": "cited source line has condition words (required,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-1",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "how-to-use-4",
+       "text": "cited source line has condition words (required,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "specific-changes-5",
+       "text": "negation in en has no counterpart in ja"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "aws-developer-impact-1",
+       "text": "negation in en has no counterpart in ja"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "quick-summary-2",
+       "text": "condition word in ja has no counterpart in en"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "use-cases-1",
+       "text": "A plausible use is adding stages that only some teams need, such as a testing step, without forking a copy of core. The "
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-3",
+       "text": "Step 3: where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "security-considerations-2",
+       "text": "Because a plugin can splice fragments into stage bodies and AIDLC has no trust layer of its own, you will probably want "
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-1",
+       "text": "The concrete steps or command for the explicit compose on Kiro cannot be determined from the CHANGELOG (the aidlc plugin"
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-2",
+       "text": "Plugin installation behavior in an AWS environment or on a real host, and the concrete contents of plugins such as test-"
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-3",
+       "text": "The publication date of this tag is unknown. There is no GitHub Release, and the date in the CHANGELOG heading is not a "
+      }
+     ],
+     "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+    }
+   },
+   "integration_input_sha256": "d76d8e032dbf03e2c46f3c39c37f8be32f8593d9ee7a8bd579005321df4fda7b",
+   "intermediates_published": false,
+   "ja_en_issues_resolved": 1,
+   "new_fact_count": 0,
+   "process_independence_attestation": "ATTESTED",
+   "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+   "revisions": {
+    "A": 0,
+    "B": 0,
+    "INTEGRATION": 0
+   },
+   "status": "INTEGRATED_VALIDATED",
+   "unresolved_non_severe": []
+  },
+  "phase1_1_revision": {
+   "base_record_review_digest": "8b39c00b7c1daad400e3a271484813f0c0d76643acefa87e8977e8a97b8ecfab",
+   "feat004_fixes": [],
+   "heuristic_fields": [],
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "REMEDIATION_CANDIDATE",
+   "machine_drafted_fields": [
+    "claims[].basis_i18n.ja",
+    "title",
+    "summary",
+    "quick_summary",
+    "claims[].text"
+   ],
+   "reanalysis_run": false,
+   "review_round": "independent-review-round-6",
+   "review_status": "REVIEW_REQUIRED",
+   "revision": "phase-1.1/WP9",
+   "round1_fixes": [
+    "EN O-L1 title"
+   ],
+   "round2_fixes": [],
+   "round3_fixes": [
+    "R3 JA S-L4",
+    "R3 JA S-M1"
+   ],
+   "round4_fixes": [
+    "R4 JA C9"
+   ],
+   "round5_fixes": [
+    "R5 JA C-M5"
+   ],
+   "round6_fixes": []
+  },
+  "provenance": {
+   "pin_status": "PINNED",
+   "repository": "awslabs/aidlc-workflows",
+   "tag": "v2.3.0",
+   "tag_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859"
+  },
+  "quality_flags": [
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "aws_developer_impact[0]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "compatibility[0]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (required,when) but no applicability item cites the same unit",
+    "where": "compatibility[1]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "constraints[0]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (required,when) but no applicability item cites the same unit",
+    "where": "how_to_use[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "specific_changes[1]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in en has no counterpart in ja",
+    "where": "specific_changes[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (required,when) but no applicability item cites the same unit",
+    "where": "specific_changes[3]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "specific_changes[4]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "specific_changes[5]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in ja has no counterpart in en",
+    "where": "quick_summary[1]"
+   }
+  ],
+  "release_classification": {
+   "changelog_heading_date": "2026-07-07",
+   "changelog_heading_date_note": "date written in the CHANGELOG heading at the tag commit; not a Release or publication date",
+   "classification": "TAG_ONLY",
+   "github_release_exists": false,
+   "published_date": null,
+   "published_date_state": "UNKNOWN"
+  },
+  "repository": "awslabs/aidlc-workflows",
+  "source_labels": [
+   "release-metadata",
+   "changelog"
+  ],
+  "unofficial": true
+ },
+ "source_references": [
+  {
+   "content_sha256": "23ff349de643408d20185530adc21e05f14ed164ba923bd75e6143ef6c789044",
+   "http_status": 200,
+   "origin": "AUTO",
+   "raw_sha256": "7060c29e055862c4750460cbd4683f7e45acaa67a8255913c7ab4cddf576460b",
+   "retrieved_at": "2026-12-11T08:40:37Z",
+   "role": "REQUIRED",
+   "source_id": "aidlc-tags",
+   "tag_commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.3.0"
+  },
+  {
+   "blob_sha": "3fab0a627ccdab7ae9f4472ef70d3e5d0d3783f2",
+   "commit_sha": "29a31f7899731b53f2b8d7f76cd223f9a8a25859",
+   "content_sha256": "ff9743f493d30c84122c0efc73a7186ea2d1ad0e35fe944531f115ca509463ca",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "CHANGELOG.md",
+   "raw_sha256": "69529f845ea1ff1d4f96d22d8f3d37914f7514b3178081e260c1e1a3143e23a9",
+   "retrieved_at": "2026-12-11T08:40:37Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-git-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/29a31f7899731b53f2b8d7f76cd223f9a8a25859/CHANGELOG.md"
+  }
+ ],
+ "source_type": "github_tag",
+ "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.3.0",
+ "summary": {
+  "en": "v2.3.0 is tracked as a tag. It adds an opt-in AIDLC plugin mechanism: new stages plus an additive contribution seam onto core stages, authored in `plugins/<name>/`. The packager emits host plugins for claude, codex, kiro and kiro-ide, and a compose hook merges a plugin into an install and recompiles the graph. Distribution is the host-native `/plugin` install for Claude and Codex, and a folder drop plus an explicit compose for Kiro, for which no command is given. Several surfaces are deferred. For the upgrade, the CHANGELOG says to re-copy your `dist/<harness>/` shell; core is byte-identical without a plugin. Without bun the hook skips with exit 0. Trust is host-native, with no AIDLC trust layer. The CHANGELOG does not mention AWS.",
+  "ja": "v2.3.0 はタグとして追跡しています。CHANGELOG によると、AIDLC のプラグイン機構が加わります。これは新しいステージと、既存のコアステージへの追加的な寄与の仕組みで構成され、`plugins/<name>/` で作成されます。パッケージャーが claude、codex、kiro、kiro-ide 向けにホストプラグインを出力し、compose フックがプラグインをインストールに統合してグラフを再コンパイルします。配布は、Claude と Codex ではホスト標準の `/plugin` インストール、Kiro ではフォルダー配置と明示的な compose で、Kiro 向けの compose コマンドは示されていません。いくつかの対象は未対応として挙げられています。CHANGELOG はアップグレード手順として `dist/<harness>/` シェルの再コピーを案内しており、プラグインが有効でない間コアはバイト単位で同一です。bun がない場合、フックは終了コード 0 でスキップします。信頼はホスト標準で、AIDLC 独自の信頼層はありません。CHANGELOG は AWS に言及していません。"
+ },
+ "synthetic": false,
+ "title": {
+  "en": "AI-DLC v2.3.0: optional plugin mechanism (new stages plus additive contributions to core stages); opt-in, core unchanged while no plugin is active",
+  "ja": "AI-DLC v2.3.0: 任意のプラグイン機構（新しいステージと既存コアステージへの追加的な寄与）、オプトイン、プラグインが有効でない間はコアは不変"
+ },
+ "update_id": "aidlc-tag-v2.3.0",
+ "updated_date": null,
+ "version": "v2.3.0"
+}
