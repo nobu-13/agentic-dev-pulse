@@ -99,3 +99,42 @@ Phase 2: PR #18 pins `build.yml` (S32) and the root `conftest.py` blob (S37). Th
 ## WP6 Human decision package
 
 `docs/handoff/phase-1.1-crew/human-decision-package.md` lists nine decisions (D18, ledger trust anchor, D-004, H6, quality assessment contract, Release Notes, README, implementation files, official docs). Each has options, a recommendation, rationale, risk and the impact after approval. For README and implementation files it names the target files, the pinned commits (v1.0.0, v1.0.1, v2.8.0, v2.8.1), the license scope (root MIT-0) and the exceptions. The nested per-path license check is not done, so no "no exception" claim is made. `sources.json` is unchanged and no source was enabled. `provenance.json` was regenerated with `scripts/phase1_1_crew_handoff.py --write` (the authored file hashes changed; generated files are byte identical).
+
+## WP7 Final Crew readiness verification
+
+Verified HEAD: `35ea6f72df3195bef54cfd6f65ee5c0b628a9569` (base `a3b357b`, main `e2aea21`). The commit that adds this section changes only this file, so every result below applies to the final HEAD (tree identical apart from this document). Environment: Linux sandbox, Python 3.11, node 24, `ADP_FAIL_ON_SKIP=1`. The clean checkout was a fresh `git clone` of the local repository at that commit (0 untracked or modified files), then `npm ci`.
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| Clean checkout, `npm ci` | PASS | 486 packages, 0 changes to the tree |
+| Python full suite | PASS | `ADP_FAIL_ON_SKIP=1 python3 -m pytest -q`: 2290 passed, 1 allowed skip, 789 subtests passed |
+| Preview artifact, revision contract, semantic claim, findings tests with `ADP_REQUIRE_PREVIEW_BUILD=1` | PASS | 73 passed, 0 skipped. These include the Revision negative tests (`test_adp_revision_contract.py`) |
+| Vitest | PASS | 38 files, 567 tests |
+| Astro Check | PASS | 97 files, 0 errors, 0 warnings, 0 hints |
+| Official build | PASS | `ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data npm run build`: 83 pages. `scripts/phase1_1_official_build_pages.py site/dist`: `dist_html_pages` 83, `approved_records` 34, `page_checks` 68, `page_failures` 0, `candidate_only_text_in_build` 0 |
+| Quality Gate | PASS | `publish-check --dir data` and `approval-check` passed |
+| Evidence Integrity | PASS | `evidence_integrity_check.py --base-ref origin/main`: 0 violations, 2 notices (trust anchor is a CANDIDATE, validator changed vs base; both known) |
+| Approved 34 unchanged | PASS | `git diff --stat` of `data/site-data` against `e2aea21` and against `a3b357b` is empty |
+| Phase 0/1 Evidence unchanged | PASS | `git diff --name-status e2aea21 HEAD -- docs/evidence` lists only additions (`A`); no modified, deleted or renamed file; `docs/evidence/phase-0` and `docs/evidence/phase-1` have no diff |
+| Handoff regeneration | PASS | `phase1_1_crew_handoff.py --check`: byte identical regeneration of 33 files (private inputs at the pinned commit). `--verify-committed`: committed outputs match `provenance.json` |
+| Phase 2 isolated integration | PASS | See below |
+| push CI | PENDING | Not pushed yet. To be recorded after the orchestrator pushes |
+| pull_request CI | PENDING | Same |
+
+### 19 pages versus 83 pages
+
+`npm run build` without environment variables reads the default site data (`DEFAULT_SITE_DATA` in `site/src/lib/load.ts`) and builds 19 pages. The official build sets `ADP_REQUIRE_PUBLISHED=1` and `ADP_SITE_DATA=../data/site-data`, loads the 34 approved records in strict mode and builds 83 pages (34 records, EN and JA pages, plus index and static pages). The 83-page build is the publication build and the one checked by `phase1_1_official_build_pages.py`. The `site` job in `build.yml` runs the plain `npm run build` (19 pages) as a build smoke test and the real preview build test. Both were run here; the official one is the acceptance number. Running astro in the sandbox needs `ASTRO_TELEMETRY_DISABLED=1` and a writable `XDG_CONFIG_HOME`, otherwise telemetry fails on mkdir (environment, not code).
+
+### Phase 2 isolated integration
+
+In a throwaway worktree of this HEAD, `origin/feat/phase2-kiro-information-pipeline` (`2b78fb6ee82f0d950525d707b1ea9aa7d1966d7e`) was merged (conflict in `test_adp_technical_evidence_audit.py` resolved to the Phase 2 side). Pins were re-checked: since `f47d6a6` no change to `conftest.py` (blob `d4d4e14e9edaeaff42e914f82f8e36580eb17dd8`, the S37 pin in the r2 patch), `build.yml` or `scripts/`, so the r2 patch (sha256 `e450f85f...1641f1fb5`) is not stale and was not regenerated. `git apply --check` and `git apply` of `phase2-integration-r3-r8-combined-r2.patch.txt` succeeded without `--exclude` or `--reject`. On the patched tree: Evidence Integrity PASS, `publish-check` and `approval-check` PASS, `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q`: 3750 passed, 1 allowed skip, 789 subtests passed, 0 failed. The worktree was removed. PR #18 and `2b78fb6` were not modified (ref re-checked after the test). Tree ids differ from those in `phase2-acceptance-conditions.md` because documentation commits changed the base tree; the apply result for the 10 patched files is unchanged.
+
+### Skips
+
+Exactly one skip in each full run, and it is in `conftest.ALLOWED_SKIPS`: `test_adp_backfill_wp6_evidence.py::test_source_measures_are_recomputed_when_the_work_tree_bundles_exist`. Reason: the 27-version work tree `/projects/sandbox/adp-backfill-work` is local only and never committed. Alternatives that always run and passed: `test_source_measures_are_recomputed_from_a_synthetic_work_tree` and `test_source_measures_agree_with_the_record_where_both_know_the_same_thing`. The real preview build test did not skip (node_modules present, `ADP_REQUIRE_PREVIEW_BUILD=1`). The two private-input handoff tests ran and passed because the inputs were present. In CI they are allowed skips with `test_committed_outputs_match_provenance` as the always-run check. Not run: H8 browser acceptance (NOT_RUN), macOS and Windows.
+
+### Final Crew target counts
+
+545 packages (64 full + 325 focused + 156 evidence) from 392 independent claims plus 153 promoted deterministic fixes; 586 changed claims (545 package claims and 41 sampled-style claims); 57 open findings; 8 INFERENCE claims without a supported Japanese basis; A-015 not done; A-019 deferred; 1615 Japanese register targets (`japanese-register-targets.json`, `correction_targets`). No target was reduced, no severity lowered, no source enabled, no approved data or registered Evidence changed.
+
+Status: CREW_READY for the Crew handoff, conditional on the pending CI runs. Human decisions D18 and the eight others in `human-decision-package.md` remain open and were not taken.
