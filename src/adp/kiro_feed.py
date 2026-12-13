@@ -318,12 +318,14 @@ def check_plan(plan, registry, now=None):
     return plan
 
 
-def request(plan, transport, url, registry, now=None, via="call"):
+def request(plan, transport, url, registry, now=None, via="call", headers=None):
     """The only path from a Kiro adapter to a transport. Every refusal happens before the transport is touched."""
     check_plan(plan, registry, now)
     T.require_synthetic(transport)
     if not isinstance(url, str) or _path_only(url) not in {_path_only(e) for e in plan.endpoints}:
         raise AdapterError("SOURCE_NOT_ALLOWED", "TARGET_NOT_IN_ENDPOINTS")
+    if headers:  # only conditional requests carry headers; the call shape for every other caller is unchanged
+        return transport.get(url, headers) if via == "get" else transport(url, headers)
     return transport.get(url) if via == "get" else transport(url)
 
 

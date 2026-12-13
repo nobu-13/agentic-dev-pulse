@@ -41,6 +41,8 @@ ALLOWED_KIRO = {
     "kiro_transport.py": "WP7.1-B: Kiro transport boundary (synthetic transports only until H-1)",
     "kiro_approval.py": "WP7.1-D: gate-verifiable Kiro backfill budget approval records",
     "kiro_dryrun.py": "WP7.1-E: synthetic-only Kiro dry-run runner (kiro_* imports, kiro- prefixes)",
+    # Phase 2 WP7.2 (additive): Kiro GitHub metadata collection, conditional GET and update detection; synthetic only
+    "kiro_collect.py": "WP7.2-A/B: Kiro collection, conditional GET, update detection and trace (kiro_* imports, module docstring)",
 }
 
 

@@ -1,0 +1,30 @@
+{
+ "schema": "adp-wp-verification-summary/v1",
+ "wp": "wp7-2",
+ "feature": "FEAT-002 (WP7.2-A collection and update detection, WP7.2-B identity, version, manifest, evidence hardening)",
+ "data_origin": "SYNTHETIC",
+ "status_labels": "VERIFIED / INFERENCE / UNKNOWN / NOT_EXECUTED",
+ "base_commit": "d1f9c8b",
+ "tests": {
+  "python_before": {"passed": 3228, "skipped": 1, "subtests": 789},
+  "python_after": {"passed": 3292, "failed": 0, "skipped": 1, "subtests": 789, "added": 64, "label": "VERIFIED"},
+  "new_test_file": "tests/adp/test_adp_wp72_collect.py",
+  "strict_evidence_guard": "tests/adp/test_adp_evidence_guard_strict.py passes (VERIFIED)"
+ },
+ "changed_code": ["src/adp/kiro_collect.py (new)", "src/adp/kiro_transport.py (optional headers, conditional, hook; slot set unchanged)", "src/adp/kiro_feed.py (optional headers)", "tests/adp/test_adp_extensibility.py (allow list entry for the new module)"],
+ "claims": {
+  "no_real_network": "VERIFIED: sockets patched to fail in every new test; only issued synthetic transports accepted",
+  "aidlc_ghapiclient_not_used": "VERIFIED: source test",
+  "no_body_fetching": "VERIFIED: release body fixture leaves no trace",
+  "partial_collection_never_complete": "VERIFIED: 403, 429, timeout, invalid Link, cycle, cap, limit, revoked permission, redirect, content type, size",
+  "304_only_with_verified_pin": "VERIFIED: 9 rejection cases and 3 accept cases",
+  "no_update_no_agent": "VERIFIED",
+  "published_ids_unchanged": "VERIFIED",
+  "real_github_behaviour": "UNKNOWN",
+  "real_transport_dns_tls": "NOT_EXECUTED (forbidden)",
+  "phase_1_1_ledger_v2_read": "NOT_EXECUTED (no own parser, H6 is a human decision)"
+ },
+ "unchanged": ["data/site-data", "Phase 0/1 evidence", "existing ledger entries", "schemas", "sources.json"],
+ "approvals": {"H-1": "UNAPPROVED", "WP8": "NOT_APPROVED"},
+ "reports": ["docs/design/phase-2/wp7-2/collection-update-report.md", "docs/design/phase-2/wp7-2/identity-version-evidence-report.md"]
+}

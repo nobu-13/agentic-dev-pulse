@@ -22,6 +22,9 @@ Call signature (compatible with kiro_feed / kiro_html adapters, adapters.GitHubA
     t.get(endpoint) -> the same, client protocol used by adapters.GitHubAdapter (query string ignored for lookup)
     t.calls         -> list copy of the requested URLs in order
     t.simulated     -> True (read only, so the current kiro_backfill attribute check keeps working until it calls require_synthetic)
+WP7.2 additions (all optional, existing calls are unchanged): t(url, headers) / t.get(endpoint, headers) record request headers (t.requests);
+synthetic_transport(..., conditional=True) answers 304 without a body when a 200 fixture carries a matching ETag / Last-Modified and the
+request has If-None-Match / If-Modified-Since; hook(url, call_number) runs after the request is recorded (test hook).
 outcome: bytes or str (status 200), a response-like object with `status` (int) and optional `body`, `headers` (copied at creation),
 or a BaseException instance (raised; e.g. TimeoutError(), kiro_backfill.Interrupted()). A list is consumed in order and its last
 outcome repeats, as the WP6 test transport did. An unknown URL raises TransportError(TRANSPORT_FIXTURE_MISSING).
@@ -114,6 +117,7 @@ def _outcome(v):
 
 
 _KEY = object()  # private construction token; only the factory passes it
+_EXTRA = weakref.WeakKeyDictionary()  # transport -> {"requests", "hook", "conditional"} (WP7.2)
 _ISSUED = {}  # id(transport) -> weakref; identity of issued transports
 
 
@@ -124,13 +128,14 @@ class SyntheticTransport:
     def __init_subclass__(cls, **kw):
         raise TypeError("%s: SyntheticTransport cannot be subclassed" % TRANSPORT_NOT_SYNTHETIC)
 
-    def __init__(self, key, fixtures, label):
+    def __init__(self, key, fixtures, label, hook=None, conditional=False):
         if key is not _KEY:
             raise TransportError(TRANSPORT_NOT_SYNTHETIC, "use kiro_transport.synthetic_transport(...)")
         object.__setattr__(self, "_fixtures", fixtures)
         object.__setattr__(self, "_cursor", {})
         object.__setattr__(self, "_calls", [])
         object.__setattr__(self, "_label", label)
+        _EXTRA[self] = {"requests": [], "hook": hook, "conditional": bool(conditional)}  # side table: the slot set is pinned by tests
 
     def __setattr__(self, name, value):
         raise AttributeError("SyntheticTransport is read only")
@@ -160,14 +165,24 @@ class SyntheticTransport:
         return list(self._calls)
 
     @property
+    def requests(self):
+        """WP7.2: (url, request headers) per request in order. Headers are a copy; the list is a copy."""
+        return [(u, dict(h)) for u, h in _EXTRA[self]["requests"]]
+
+    @property
     def urls(self):
         return tuple(self._fixtures)
 
-    def __call__(self, url):
+    def __call__(self, url, headers=None):
         require_synthetic(self)
         if not reserved_target(url):
             raise TransportError(TRANSPORT_NOT_SYNTHETIC, "target is not in a reserved synthetic namespace")
+        if headers is not None and (not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                                              for k, v in headers.items())):
+            raise TransportError(TRANSPORT_FIXTURE_INVALID, "request headers must be a dict of str to str")
         self._calls.append(url)
+        extra = _EXTRA[self]
+        extra["requests"].append((url, dict(headers or {})))
         key = url if url in self._fixtures else (url.split("?", 1)[0] if "://" not in url else None)
         outs = self._fixtures.get(key) if key is not None else None
         if outs is None:
@@ -175,18 +190,28 @@ class SyntheticTransport:
         i = self._cursor.get(key, 0)
         self._cursor[key] = min(i + 1, len(outs) - 1)
         o = outs[i]
+        if extra["hook"] is not None:
+            extra["hook"](url, len(self._calls))  # test hook (e.g. revoke a permission between two pages); in memory only
         if isinstance(o, BaseException):
             raise o
+        if extra["conditional"] and o.status == 200 and headers:
+            h = {k.lower(): v for k, v in o.headers.items()}
+            q = {k.lower(): v for k, v in headers.items()}
+            # RFC 9110: If-None-Match wins over If-Modified-Since. A matching validator answers 304 without a body.
+            hit = (q["if-none-match"] == h.get("etag")) if "if-none-match" in q else (
+                "if-modified-since" in q and q["if-modified-since"] == h.get("last-modified"))
+            if hit:
+                return SyntheticResponse(304, b"", {k: v for k, v in o.headers.items() if k.lower() in ("etag", "last-modified")})
         return SyntheticResponse(o.status, o.body, o.headers)
 
-    def get(self, endpoint):
-        return self(endpoint)
+    def get(self, endpoint, headers=None):
+        return self(endpoint, headers)
 
     def __repr__(self):
         return "SyntheticTransport(label=%r, %d fixtures)" % (self._label, len(self._fixtures))
 
 
-def synthetic_transport(fixtures, *, label):
+def synthetic_transport(fixtures, *, label, hook=None, conditional=False):
     """The only way to obtain a transport the Kiro adapters accept. fixtures: {url: outcome or [outcome, ...]} (see module doc)."""
     if not isinstance(label, str) or not label.strip():
         raise TransportError(TRANSPORT_FIXTURE_INVALID, "label is required")
@@ -200,7 +225,9 @@ def synthetic_transport(fixtures, *, label):
         if not seq:
             raise TransportError(TRANSPORT_FIXTURE_INVALID, "empty outcome list")
         table[url] = tuple(_outcome(o) for o in seq)
-    t = SyntheticTransport(_KEY, MappingProxyType(table), label)
+    if hook is not None and not callable(hook):
+        raise TransportError(TRANSPORT_FIXTURE_INVALID, "hook must be callable")
+    t = SyntheticTransport(_KEY, MappingProxyType(table), label, hook, conditional)
     tid = id(t)
     _ISSUED[tid] = weakref.ref(t, lambda r, tid=tid: _ISSUED.pop(tid, None) if _ISSUED.get(tid) is r else None)
     return t
