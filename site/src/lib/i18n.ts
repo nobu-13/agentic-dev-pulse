@@ -40,6 +40,7 @@ export interface Dict {
     impactHelp: Record<"DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN", string>;
     awsClass: Record<AwsImpactClass, string>;
     awsClassLegend: string;
+    awsContextNote: string;
     awsClassHelp: Record<AwsImpactClass, string>;
     ctx: { notice: string; reasoning: string; context: string; conditions: string; unverified: string; basisSources: string };
     awsUnknown: string; awsStated: string; filterState: string; related: string; noRelated: string; sections: string;
@@ -132,6 +133,7 @@ export const dict: Record<Lang, Dict> = {
         UNKNOWN: "Not enough grounds to say",
       },
       awsClassLegend: "Tags on the items below",
+      awsContextNote: "The AWS link in the items below is this analysis's reasoning from the changes, not a statement of the source. Where the CHANGELOG itself names an AWS service, the item says so.",
       awsClass: { DIRECT_USER_AWS_IMPACT: "Affects your AWS resources", PRODUCT_AWS_DEPENDENCY: "Product uses an AWS service", UPSTREAM_REPO_CI_CD: "Upstream repository CI/CD only",
         AWS_DEVELOPER_CONTEXT: "AWS development context (inference)", NOT_STATED: "No AWS service named", UNDETERMINED: "Impact undetermined" },
       awsClassHelp: {
@@ -326,6 +328,7 @@ export const dict: Record<Lang, Dict> = {
         UNKNOWN: "判断する十分な根拠がない",
       },
       awsClassLegend: "以下の項目に付くタグ",
+      awsContextNote: "以下の項目にある AWS との結び付きは、変更内容からのこの分析の推論であり、情報源の記述ではありません。CHANGELOG 自体が AWS のサービスを挙げている場合は、その項目にそう書いてあります。",
       awsClass: { DIRECT_USER_AWS_IMPACT: "利用者の AWS リソースに影響", PRODUCT_AWS_DEPENDENCY: "製品が AWS サービスを利用", UPSTREAM_REPO_CI_CD: "上流リポジトリの CI/CD のみ",
         AWS_DEVELOPER_CONTEXT: "AWS 開発の文脈(推論)", NOT_STATED: "AWS のサービスの記載なし", UNDETERMINED: "影響は判断できない" },
       awsClassHelp: {

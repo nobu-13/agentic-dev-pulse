@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.0 (REVIEW_REQUIRED)
 
 Old record hash: `e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743`
-New record hash: `6be7266e14c33e8325866dd477b5dec7e7d3b0eec063114770308d5e9bc9dd39`
+New record hash: `750e48e8e9d5324ea0e0eabca81ca93210d8590599ccd2664a3f53f79b3ddc23`
 Old approved review digest: `a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8`
-New review digest: `6be7266e14c33e8325866dd477b5dec7e7d3b0eec063114770308d5e9bc9dd39`
+New review digest: `750e48e8e9d5324ea0e0eabca81ca93210d8590599ccd2664a3f53f79b3ddc23`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,12 +14,13 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 10 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L5, JA P-06): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 EN-034, F4 EN-133, F4 JA-173, F4 JA-174, F4 JA-176, F4 JA-178): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN 11, R6 EN 6, R6 JA X-9, R6 PAR O-3, R6 PAR O-4): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 JA C-M1): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-1): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M2): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2, R4-EN-S-1, R5-JA-C-M1, R6-EN-11, R6-EN-6, R6-JA-X-9, R6-PAR-O-3, R6-PAR-O-4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, F4-EN-034, F4-EN-133, F4-JA-173, F4-JA-174, F4-JA-176, F4-JA-178, R1-JA-P-06, R3-JA-S-L4, R3-JA-S-M2, R4-EN-S-1, R5-JA-C-M1, R6-EN-11, R6-EN-6, R6-JA-X-9, R6-PAR-O-3, R6-PAR-O-4
 
 ## Approval needed
 
@@ -28,7 +29,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (98 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
+## Diff (116 field changes; full list in candidates/aidlc-release-v2.11.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -39,6 +40,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/claims/13/text/ja`: change
   - old: "Kiro では、`kiro-ide` インストールが ひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを ふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--
   - new: "Kiro では、`kiro-ide` インストールが1つの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを2つのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help
+- `/claims/14/text/en`: change
+  - old: "Codex CLI stops printing the \"Under-development features enabled\" warning at each start. Setup, doctor and the hooks-off stop give Codex's own trust step (type `/hooks`, press `t` to trust all, then Esc), and the hook trust that AI-DLC seeds now agrees with Codex's check. Replies and refusals ref
+  - new: "Codex CLI stops printing the \"Under-development features enabled\" warning at each start. Setup, doctor and the hooks-off stop give Codex's own trust step (type `/hooks`, press `t` to trust all, then Esc), and the hook trust that AI-DLC seeds now agrees with Codex's check. Replies and refusals ref
+- `/claims/14/text/ja`: change
+  - old: "Codex CLI は、起動のたびに \"Under-development features enabled\" の警告を出さなくなった。setup、doctor、フックがオフの場合の停止は Codex 自身の信頼手順(`/hooks` を入力し、`t` を押してすべて信頼し、Esc を押す)を示し、AI-DLC が事前設定するフックの信頼は Codex が確認する内容と一致するようになった。返信と拒否メッセージは `/aidlc` ではなく `$aidlc` を示し、尽きた質問ボックスが利用者に代わって回答することはなく、他のツールと共有するプロジェクトでは Codex は自身のインスト
+  - new: "Codex CLI は、起動のたびに \"Under-development features enabled\" の警告を出さなくなった。setup、doctor、フックがオフの場合の停止は Codex 自身の信頼手順(`/hooks` を入力し、`t` を押してすべて信頼し、Esc を押す)を示し、AI-DLC が事前設定するフックの信頼は Codex が確認する内容と一致するようになった。返信と拒否メッセージは `/aidlc` ではなく `$aidlc` を示し、使い切られた質問ボックス(何が尽きるかは CHANGELOG に書かれていない)が利用者に代わって回答することはなく、他の
 - `/claims/15/text/ja`: change
   - old: "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code の ふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切
   - new: "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code のふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切り
@@ -49,6 +56,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
   - new: "The CHANGELOG states that infra was strict and the default is now off, and that a team memory with Mode: strict wins. Linking the infra scope to AWS infrastructure work is an assumption."
 - `/claims/18/basis_i18n/ja`: add
   - new: "CHANGELOG は、infra が strict だったがデフォルトが off になったこと、Mode: strict を持つチームメモリが優先されることを述べている。infra スコープを AWS インフラ作業に結び付けるのは仮定である。"
+- `/claims/18/text/en`: change
+  - old: "Teams that use the `infra` scope for AWS infrastructure work may see new work start with Guard Policy `off` instead of `strict`, and can no longer rely on the earlier default guard. This applies only when no team memory holds `Mode: strict`."
+  - new: "Teams that use the `infra` scope for infrastructure work (including work on AWS) may see new work start with Guard Policy `off` instead of `strict`, and can no longer rely on the earlier default guard. This applies only when no team memory holds `Mode: strict`."
+- `/claims/18/text/ja`: change
+  - old: "AWS のインフラ作業に `infra` スコープを使うチームでは、新規作業が `strict` ではなく Guard Policy `off` で始まる可能性があり、以前の既定のガードには頼れなくなる。これはチームメモリに `Mode: strict` がない場合に限られる。"
+  - new: "`infra` スコープをインフラ作業(AWS 上の作業を含む)に使うチームでは、新規作業が `strict` ではなく Guard Policy `off` で始まる可能性があり、以前の既定のガードには頼れなくなる。これはチームメモリに `Mode: strict` がない場合に限られる。"
 - `/claims/19/basis_i18n/en`: add
   - new: "The CHANGELOG states the minimum Kiro versions for the kiro-ide install. That a team uses Kiro for AWS development is an assumption."
 - `/claims/19/basis_i18n/ja`: add
@@ -88,6 +101,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
   - new: "The CHANGELOG states that a non-interactive run stops unless it passes -Yes and that the variable is no longer read. Which automation is affected is not stated."
 - `/claims/36/basis_i18n/ja`: add
   - new: "CHANGELOG は、非対話実行は -Yes を渡さない限り停止し、その変数はもう読まれないと述べている。どの自動化が影響を受けるかは書かれていない。"
+- `/claims/36/text/en`: change
+  - old: "Automation that runs the Windows install without a person may need to pass `-Yes` and stop relying on `AIDLC_ALLOW_ADMIN_INSTALL`."
+  - new: "Automation that runs the Windows install without a person may need to pass `-Yes` and stop relying on `AIDLC_ALLOW_ADMIN_INSTALL`. `-Yes` accepts the warning that the installer shows in a \"Run as administrator\" window. If you can, run the installer without administrator rights."
+- `/claims/36/text/ja`: change
+  - old: "人手を介さずに Windows のインストールを実行する自動化では、`-Yes` を渡し、`AIDLC_ALLOW_ADMIN_INSTALL` に頼るのをやめる必要があるかもしれない。"
+  - new: "人手を介さずに Windows のインストールを実行する自動化では、`-Yes` を渡し、`AIDLC_ALLOW_ADMIN_INSTALL` に頼るのをやめる必要があるかもしれない。`-Yes` は、「管理者として実行」ウィンドウでインストーラーが出す警告を承諾する指定である。可能なら、管理者権限を使わずにインストーラーを実行する。"
 - `/claims/37/basis_i18n/en`: add
   - new: "The CHANGELOG states the version string the command reports. Using it as an update check is a consideration and not a statement of the source."
 - `/claims/37/basis_i18n/ja`: add
@@ -105,6 +124,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/claims/45/text/ja`: change
   - old: "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を ひとつの質問でまとめる動作は、Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
   - new: "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を1つの質問でまとめる動作は、Unit を1つずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
+- `/claims/46/text/en`: change
+  - old: "The leaner defaults do not change approval gates or human-turn checks."
+  - new: "According to the CHANGELOG, the leaner defaults do not change approval gates or human-turn checks. They do change three things: Guard Policy is `off` and Collaborators is `off` outside `enterprise`, and `express` and `poc` ship with Plan Approval (the display of each code plan for approval) off. `/
+- `/claims/46/text/ja`: change
+  - old: "より軽い既定は、承認ゲートと人間のターンの確認を変えない。"
+  - new: "CHANGELOG によると、より軽い既定は承認ゲートと人間のターンの確認を変えない。変わるのは 3 点である。`enterprise` 以外では Guard Policy と Collaborators が `off` になり、`express` と `poc` では Plan Approval(各コードプランを承認用に表示すること)がオフで出荷される。`/aidlc --plan-approval on` でオンにできる。"
 - `/claims/5/text/ja`: change
   - old: "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の ひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル
   - new: "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の1つの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業
@@ -121,6 +146,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
 - `/claims/56/text/ja`: change
   - old: "CHANGELOG は、Guard Policy `off` がどのガード動作を無効にするか、またスコープ固有のセンサーとどう相互作用するかを述べていない。述べているのは既定値の変更だけである。"
   - new: "CHANGELOG は、Guard Policy `off` がどのガード動作を無効にするか、またスコープ固有のセンサーとどう相互作用するかを述べていない。述べているのは既定値の変更だけである。公式用語集の Guard Policy の項(このサイトのパッケージページに引用)は、この設定が、入力が変わったときに承認をやり直すか、どのフェンスが有効なままかを決めるとしている。"
+- `/claims/57/text/en`: change
+  - old: "The CHANGELOG does not state the Plan Approval and Collaborators defaults of the `enterprise` scope. It names `enterprise` only as the exception."
+  - new: "The CHANGELOG says Guard Policy and Collaborators are `off` on every shipped scope except `enterprise`, so `enterprise` is not `off` for them, but it does not give the value. It does not state the Plan Approval default of `enterprise` either."
+- `/claims/57/text/ja`: change
+  - old: "CHANGELOG は `enterprise` スコープの Plan Approval と Collaborators の既定値を述べていない。`enterprise` は例外として挙げられているだけである。"
+  - new: "CHANGELOG は、Guard Policy と Collaborators が `enterprise` を除く同梱スコープで `off` だと述べているため、`enterprise` ではこれらは `off` ではないが、その値は書かれていない。`enterprise` の Plan Approval の既定値も述べていない。"
 - `/claims/60/claim_id`: add
   - new: "security-considerations-5"
 - `/claims/60/evidence_refs/0`: add
@@ -143,32 +174,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L5, R1-JA-P-06, R3
   - new: "FACT"
 - `/claims/61/scope`: add
   - new: "CHANGED_IN_VERSION"
-- `/claims/61/text/en`: add
-  - new: "On Windows, `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. A non-interactive run there stops unless it passes `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read."
-- `/claims/61/text/ja`: add
-  - new: "Windows では、UAC 下の「管理者として実行」ウィンドウでの `install.ps1` は、拒否する代わりに警告して確認するようになった。そこでの非対話実行は `-Yes` を渡さない限り停止し、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった。"
-- `/claims/7/text/ja`: change
-  - old: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる ひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで confi
-  - new: "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる1つの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config
-- `/claims/8/text/ja`: change
-  - old: "オプションなしの `aidlc update` は、実行中のものより古いリリースを決してインストールしない。`gh` がインストールされていても更新確認は速いままである。端末上では、`aidlc uninstall` と `aidlc system versions prune` は削除対象を示したうえで `[y/N]` の質問なしに進む。Windows では、拡張子のない `bin\\aidlc` ランチャーにより Git Bash が `aidlc` を見つけられ、2.10.0 に戻したマシンは再び先のバージョンへ切り替えられる。停止したコマンドが残したロックは PID が再利用されてい
-  - new: "`--channel` なしの `aidlc update` は、実行中のものより古いリリースを決してインストールしない。`gh` がインストールされていても更新確認は速いままである。端末上では、`aidlc uninstall` と `aidlc system versions prune` は削除対象を示したうえで `[y/N]` の質問なしに進む。Windows では、拡張子のない `bin\\aidlc` ランチャーにより Git Bash が `aidlc` を見つけられ、2.10.0 に戻したマシンは再び先のバージョンへ切り替えられる。停止したコマンドが残したロックは PID が
-- `/claims/9/text/ja`: change
-  - old: "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(ひとつのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度
-  - new: "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(1つのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度だ
-- `/review_status`: change
-  - old: "APPROVED"
-  - new: "REVIEW_REQUIRED"
-- `/source_metadata/analysis/quick_summary/1/text/en`: change
-  - old: "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC changed together with `-Yes` and `AIDLC_ALLOW_ADMIN_INSTALL`."
-  - new: "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC now warns and asks, so a non-interactive run needs `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read."
-- `/source_metadata/analysis/quick_summary/1/text/ja`: change
-  - old: "スクリプトを壊す変更が みっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` の変更(`-Yes` と `AIDLC_ALLOW_ADMIN_INSTALL` を含む)である。"
-  - new: "スクリプトを壊す変更が3つある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` が警告して確認する方式に変わったこと(非対話実行には `-Yes` が必要で、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった)である。"
-- `/source_metadata/analysis/quick_summary/2/text/en`: change
-  - old: "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off."
-  - new: "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off. The earlier default for `security-patch` and `infra` was `strict`, so they now start with a weaker guard unless team mem
-- `/source_metadata/analysis/quick_summary/2/text/ja`: change
-  - old: "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。"
-  - new: "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。以前の既定は `security-patch` と `infra` が `strict` だったため、これらはチームメモリに `Mode: strict` がない限り、弱いガードで始まる。`Mode: strict` がある場合は、引き続きそちらが優先される。"
-- ... 38 more in diff.json
+- ... 56 more in diff.json

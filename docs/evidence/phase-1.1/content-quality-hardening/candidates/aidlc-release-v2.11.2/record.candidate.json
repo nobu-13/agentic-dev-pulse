@@ -39,8 +39,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "On Claude Code, an Amazon Bedrock answer given in `aidlc config` is now written to the git-ignored `.claude/settings.local.json`. `.claude/tools/data/harness.json` no longer holds the AWS profile, so a teammate does not inherit it and gets one warning that names `aidlc config providers`.",
-    "ja": "Claude Code では、`aidlc config` で答えた Amazon Bedrock の設定が git 管理外の `.claude/settings.local.json` に書かれるようになりました。`.claude/tools/data/harness.json` は AWS プロファイルを保持しなくなり、チームメイトが引き継ぐことはなく、`aidlc config providers` を示す警告が 1 回出ます。"
+    "en": "On Claude Code, an Amazon Bedrock answer given in `aidlc config` is now written to the git-ignored `.claude/settings.local.json`. `.claude/tools/data/harness.json` no longer holds the AWS profile, so a teammate never inherits it, and a teammate's clone gets one warning that names `aidlc config providers`.",
+    "ja": "Claude Code では、`aidlc config` で答えた Amazon Bedrock の設定が git 管理外の `.claude/settings.local.json` に書かれるようになりました。`.claude/tools/data/harness.json` は AWS プロファイルを保持しなくなり、チームメイトが引き継ぐことはなく、チームメイトのクローンでは `aidlc config providers` を示す警告が 1 回出ます。"
    }
   },
   {
@@ -555,8 +555,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Codex CLI: on models with Codex's second question box, AI-DLC asks in the box that stays open until you answer. On Windows, hooks trusted with Trust all count as trusted, so setup stops asking. A `config.toml` that cannot be read gets its own repair line, and on Linux and macOS a trust entry left on an older hook version now gets the usual trust step.",
-    "ja": "Codex CLI: Codex の 2 つ目の質問ボックスを持つモデルでは、AI-DLC は回答するまで開いたままのボックスで質問します。Windows では Trust all で信頼されたフックが信頼済みとして扱われ、セットアップが質問しなくなります。読めない `config.toml` には専用の修復行が表示され、Linux と macOS では古いフックバージョンのまま残った信頼エントリに通常の信頼ステップが適用されます。"
+    "en": "Codex CLI: on models with Codex's second question box, AI-DLC asks in the box that stays open until you answer. On Windows, hooks trusted with Trust all count as trusted, so setup stops asking. A `config.toml` that cannot be read gets its own repair line, and on Linux and macOS a project's trust entry left on an older hook version, which used to read as trusted while another project's entry was current, now gets the usual trust step.",
+    "ja": "Codex CLI: Codex の 2 つ目の質問ボックスを持つモデルでは、AI-DLC は回答するまで開いたままのボックスで質問します。Windows では Trust all で信頼されたフックが信頼済みとして扱われ、セットアップが質問しなくなります。読めない `config.toml` には専用の修復行が表示され、Linux と macOS では、プロジェクトの信頼エントリが古いフックバージョンのまま残っていて、別のプロジェクトの信頼エントリが最新のあいだは信頼済みと読まれていた場合に、通常の信頼ステップが適用されます。"
    }
   },
   {
@@ -666,8 +666,8 @@
    ],
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "A CI job that took Bedrock settings from the committed project must now set that environment in the shared `settings.json` itself and answer \"keep current\", and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as affecting scripts and CI jobs that take Claude Code's Amazon Bedrock settings from the committed project.",
-    "ja": "コミット済みプロジェクトから Bedrock 設定を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、「keep current」と答える必要があり、`harness.json` からプロファイルを読んでいたスクリプトは代わりに `aidlc config providers --show --json` を読みます。CHANGELOG は、Claude Code の Amazon Bedrock 設定をコミット済みプロジェクトから取るスクリプトや CI ジョブが影響を受けると述べています。"
+    "en": "A CI job that took Bedrock settings from the committed project must now set the same Bedrock environment settings in the shared `settings.json` itself and answer \"keep current\" (the CHANGELOG line does not say which prompt this answers), and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as affecting scripts and CI jobs that take Claude Code's Amazon Bedrock settings from the committed project.",
+    "ja": "コミット済みプロジェクトから Bedrock 設定を取っていた CI ジョブは、同じ Bedrock の環境設定を共有の `settings.json` 自体に書き、「keep current」(現在の設定を維持)と答える(どの質問への答えかは CHANGELOG の行に書かれていない)必要があり、`harness.json` からプロファイルを読んでいたスクリプトは代わりに `aidlc config providers --show --json` を読みます。CHANGELOG は、Claude Code の Amazon Bedrock 設定をコミット済みプロジェクトから取るスクリプトや CI ジョブが影響を受けると述べています。"
    }
   },
   {
@@ -685,7 +685,7 @@
       "ja": "AI-DLC を人が操作せず CI から駆動している場合に限ります。"
      },
      {
-      "en": "Exit 4: a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, exits 4 when run without a terminal.",
+      "en": "Exit 4: a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, exits 4 when run without a terminal. It does not say whether other runs exit 4.",
       "ja": "終了コード 4: コピー済みプロジェクト自身の `config` を `--from` なしで、`.aidlc-version` で pin していないプロジェクトで、ネイティブの `aidlc` もあり `AIDLC_RUNTIME_ROOT` 未設定のマシンから端末なしで実行すると、終了コード 4 になります。"
      },
      {
@@ -722,8 +722,8 @@
     "PARALLEL_AGENTS"
    ],
    "text": {
-    "en": "Any CI runner, including an AWS-hosted one, that drives AI-DLC without a terminal could fall under the same script changes. The separate conditions are listed below. The CHANGELOG names no AWS service.",
-    "ja": "AWS 上のものを含め、端末なしで AI-DLC を動かす CI ランナーには、同じスクリプト変更が当てはまる可能性があります。個別の条件は下に挙げます。変更記録は AWS のサービスに言及していません。"
+    "en": "Any CI runner, including an AWS-hosted one, that drives AI-DLC without a terminal could fall under the same script changes. The separate conditions are listed below. The two script changes behind this inference (the exit 4 of a copied project's `config` and the missing `AIDLC_UNATTENDED=1`) name no AWS service. The Bedrock change in the items above does.",
+    "ja": "AWS 上のものを含め、端末なしで AI-DLC を動かす CI ランナーには、同じスクリプト変更が当てはまる可能性があります。個別の条件は下に挙げます。この推論の元になる 2 件のスクリプト変更(コピー済みプロジェクトの `config` が終了コード 4 になること、`AIDLC_UNATTENDED=1` が必要になること)は AWS のサービスに言及していません。上の Bedrock の変更は言及しています。"
    }
   },
   {
@@ -840,7 +840,7 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "If a CI job took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer \"keep current\".",
+    "en": "If a CI job took Bedrock from the committed settings, set the same Bedrock environment settings in the shared `settings.json` itself and answer \"keep current\" (the CHANGELOG line does not say which prompt this answers).",
     "ja": "コミット済み設定から Bedrock を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、「keep current」と答えます。"
    }
   },
@@ -961,8 +961,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The exit 4 applies only to a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, when run without a terminal.",
-    "ja": "終了コード 4 になるのは、`--from` なしのコピー済みプロジェクト自身の `config` を、`.aidlc-version` のピンがないプロジェクトで、ネイティブ `aidlc` があり `AIDLC_RUNTIME_ROOT` が未設定のマシンで、端末なしで実行した場合に限られます。"
+    "en": "The CHANGELOG states the exit 4 for a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, when run without a terminal. It does not say whether other runs exit 4.",
+    "ja": "CHANGELOG が終了コード 4 を述べているのは、`--from` なしのコピー済みプロジェクト自身の `config` を、`.aidlc-version` のピンがないプロジェクトで、ネイティブ `aidlc` があり `AIDLC_RUNTIME_ROOT` が未設定のマシンで、端末なしで実行した場合です。他の実行が終了コード 4 になるかどうかは書かれていません。"
    }
   },
   {
@@ -1217,6 +1217,22 @@
     "ja": "CHANGELOG は 2.11.1 より前に設定されたプロジェクトの移行手順を示していないため、Bedrock と `config` の変更がそれらのプロジェクトに与える影響は特定できません。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The CHANGELOG says the CI job sets that environment in the shared `settings.json` itself. It does not say what the environment contains or warn about secrets. The caution is the reasoning of this analysis, because a committed file is visible to everyone who can read the repository.",
+   "basis_i18n": {
+    "en": "The CHANGELOG says the CI job sets that environment in the shared `settings.json` itself. It does not say what the environment contains or warn about secrets. The caution is the reasoning of this analysis, because a committed file is visible to everyone who can read the repository.",
+    "ja": "CHANGELOG は、CI ジョブがその環境設定を共有の `settings.json` 自体に書くと述べている。環境設定の中身も、秘密情報への注意も書かれていない。この注意は、コミットされたファイルがリポジトリを読める全員に見えることからの、この分析の推論である。"
+   },
+   "claim_id": "how-to-use-13",
+   "evidence_refs": [
+    "r89"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Do not put access keys or other secrets into the shared, committed `settings.json` when you move a CI job's Bedrock environment there. Provide them to the job the way your CI provides secrets.",
+    "ja": "CI ジョブの Bedrock 環境設定をコミットされる共有の `settings.json` に移すときは、アクセスキーなどの秘密情報をそこに書かない。秘密情報は、利用中の CI が秘密情報を渡す方法でジョブに渡す。"
+   }
   }
  ],
  "collection": {
@@ -2838,8 +2854,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer \"keep current\". A project set up on 2.11.1 keeps its values in the shared settings until the person who set them answers `aidlc config providers` again.",
-      "ja": "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、その環境を共有の `settings.json` 自体に設定して「keep current」と答える、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
+      "en": "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set the same Bedrock environment settings in the shared `settings.json` itself and answer \"keep current\" (the CHANGELOG line does not say which prompt this answers). A project set up on 2.11.1 keeps its values in the shared settings until the person who set them answers `aidlc config providers` again.",
+      "ja": "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、同じ Bedrock の環境設定を共有の `settings.json` 自体に書き、「keep current」(現在の設定を維持)と答える(どの質問への答えかは CHANGELOG の行に書かれていない)、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
      }
     },
     {
@@ -2947,7 +2963,8 @@
      "how-to-use-9",
      "how-to-use-10",
      "how-to-use-11",
-     "how-to-use-12"
+     "how-to-use-12",
+     "how-to-use-13"
     ],
     "security_considerations": [
      "security-considerations-1",
@@ -4204,6 +4221,13 @@
   },
   "phase1_1_revision": {
    "base_record_review_digest": "1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493",
+   "feat004_fixes": [
+    "F4 JA-195",
+    "F4 JA-196",
+    "F4 JA-201",
+    "F4 JA-206",
+    "F4 JA-213"
+   ],
    "heuristic_fields": [],
    "human_approved": false,
    "is_new_analysis": false,

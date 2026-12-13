@@ -331,6 +331,18 @@
   "path": "/claims/40/basis_i18n/ja"
  },
  {
+  "new": "The CHANGELOG says that unattended runs (`AIDLC_UNATTENDED=1`) now hold system package installs that no approved plan names. A pipeline for AWS work that installs its own tools this way would not run that install, because an AWS build job is the same kind of CI job. AI-DLC names the command instead, so later steps that need the tool may fail.",
+  "old": "The CHANGELOG says that unattended runs (`AIDLC_UNATTENDED=1`) now hold system package installs that no approved plan names. A pipeline for AWS work that installs its own tools this way would stop at that command, because an AWS build job is the same kind of CI job.",
+  "op": "change",
+  "path": "/claims/40/contextual/reasoning/en"
+ },
+ {
+  "new": "CHANGELOG は、無人実行（`AIDLC_UNATTENDED=1`）が、承認済みのどの計画にも載っていない system package のインストールを保留するようになったと述べています。AWS 関連の作業のパイプラインがこの方法で自分のツールをインストールしている場合、AWS のビルドジョブも同種の CI ジョブであるため、そのインストールは実行されず、コマンドが示されるだけになります。そのツールを必要とする後続の手順は失敗する可能性があります。",
+  "old": "CHANGELOG は、無人実行（`AIDLC_UNATTENDED=1`）が、承認済みのどの計画にも載っていない system package のインストールを保留するようになったと述べています。AWS 関連の作業のパイプラインがこの方法で自分のツールをインストールしている場合、AWS のビルドジョブも同種の CI ジョブであるため、そのコマンドで止まります。",
+  "op": "change",
+  "path": "/claims/40/contextual/reasoning/ja"
+ },
+ {
   "new": "The collector condition is stated in the CHANGELOG for any plain HTTP collector. That the collector runs on AWS is an assumption of this analysis.",
   "op": "add",
   "path": "/claims/41/basis_i18n/en"
@@ -381,6 +393,18 @@
   "old": "CHANGELOG の記述: 確認済みの要約に追加の質問ラウンドが生じた場合（あなたが依頼した変更の後、または承認後にステップが再オープンされた後）、エージェントはそれらを番号付きの追加質問として加え、一つの要約を書き直して初回から再確認を求めます。AI-DLC が拒否する形式を試すことはなくなります。",
   "op": "change",
   "path": "/claims/5/text/ja"
+ },
+ {
+  "new": "CHANGELOG guidance: If a check was turned off while its variable is set to a value other than 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`), turning the check off does not take effect while that variable is set. Start the editor or CLI without that variable for the switch to take effect.",
+  "old": "CHANGELOG guidance: If a check was turned off while its variable is set to a value other than 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`), start the editor or CLI without that variable for the switch to take effect.",
+  "op": "change",
+  "path": "/claims/56/text/en"
+ },
+ {
+  "new": "CHANGELOG の案内: AI-DLC のチェックを無効にした際、その変数が 1 以外の値（`AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0` など）に設定されている場合は、その変数が設定されている間、チェックを無効にした操作は実際には効きません。操作を効かせるために、その変数なしでエディターや CLI を起動します。",
+  "old": "CHANGELOG の案内: AI-DLC のチェックを無効にした際、その変数が 1 以外の値（`AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0` など）に設定されている場合は、スイッチを有効にするために、その変数なしでエディターや CLI を起動します。",
+  "op": "change",
+  "path": "/claims/56/text/ja"
  },
  {
   "new": "According to the CHANGELOG, only these cases are affected by the script-breaking changes: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs system packages for itself; and scripts that run `aidlc config runtime --check` for opencode with an opencode 1 older than 1.18.29.",
@@ -599,13 +623,13 @@
   "path": "/claims/80/text/ja"
  },
  {
-  "new": "According to the CHANGELOG, work parked at Code Generation (\"let's stop here for today\") no longer holds up your other requests in the project. A script, a commit, an edit to a file the plan does not name, or a fix to an already built Unit runs under every Guard Policy instead of being refused with `Code Generation cannot start: ...`. On Claude Code, Codex CLI, opencode and Kiro CLI in a project set up with `--harness kiro`, a second chat opened in the same folder is held by your work's checks (the code plan, the review freeze) only from its first AI-DLC step there. A shell command the plan check cannot read (`python3 -c`, a loop) is refused as unread, with how a plain read gets through.",
+  "new": "According to the CHANGELOG, work parked at Code Generation (\"let's stop here for today\") no longer holds up your other requests in the project. A script, a commit, an edit to a file the plan does not name, or a fix to an already built Unit runs under every Guard Policy instead of being refused with `Code Generation cannot start: ...`. On Claude Code, Codex CLI, opencode and Kiro CLI in a project set up with `--harness kiro`, a second chat opened in the same folder is held by your work's checks (the code plan, the review freeze) only from its first AI-DLC step there, so until then a write it makes is not held by them either; `/aidlc` in it still carries the work on. A shell command the plan check cannot read (`python3 -c`, a loop) is refused as unread, with how a plain read gets through.",
   "old": "Per the CHANGELOG: Work parked at Code Generation (\"let's stop here for today\") no longer holds up your other requests in the project. A script, a commit, an edit to a file the plan does not name, or a fix to an already built Unit runs under every Guard Policy instead of being refused with `Code Generation cannot start: ...`. On Claude Code, Codex CLI, opencode and Kiro CLI in a project set up with `--harness kiro`, a second chat opened in the same folder is held by your work's checks (the code plan, the review freeze) only from its first AI-DLC step there. A shell command the plan check cannot read (`python3 -c`, a loop) is refused as unread, with how a plain read gets through.",
   "op": "change",
   "path": "/claims/9/text/en"
  },
  {
-  "new": "CHANGELOG の記述: Code Generation で保留中の作業（「今日はここまでにしよう」）は、プロジェクト内の他のリクエストを止めなくなりました。スクリプト、コミット、計画が名指ししていないファイルの編集、ビルド済み Unit の修正は、`Code Generation cannot start: ...` で拒否されず、すべての Guard Policy で実行されます。Claude Code、Codex CLI、opencode、および `--harness kiro` で設定したプロジェクトの Kiro CLI では、同じフォルダーで開いた二つ目のチャットは、そこでの最初の AI-DLC ステップからのみ、作業のチェック（コード計画、レビューフリーズ）の対象になります。計画チェックが読み取れないシェルコマンド（`python3 -c`、ループ）は未読として拒否され、通常の読み取りで通す方法が示されます。",
+  "new": "CHANGELOG の記述: Code Generation で保留中の作業（「今日はここまでにしよう」）は、プロジェクト内の他のリクエストを止めなくなりました。スクリプト、コミット、計画が名指ししていないファイルの編集、ビルド済み Unit の修正は、`Code Generation cannot start: ...` で拒否されず、すべての Guard Policy で実行されます。Claude Code、Codex CLI、opencode、および `--harness kiro` で設定したプロジェクトの Kiro CLI では、同じフォルダーで開いた二つ目のチャットは、そこでの最初の AI-DLC ステップからのみ、作業のチェック（コード計画、レビューフリーズ）の対象になります。それまでは、そのチャットが行う書き込みもこれらのチェックの対象になりません。そのチャットで `/aidlc` を実行すれば、作業は引き続き進みます。計画チェックが読み取れないシェルコマンド（`python3 -c`、ループ）は未読として拒否され、通常の読み取りで通す方法が示されます。",
   "old": "CHANGELOG の記述: Code Generation で保留中の作業（「今日はここまでにしよう」）は、プロジェクト内の他のリクエストを止めなくなりました。スクリプト、コミット、計画が名指ししていないファイルの編集、ビルド済み Unit の修正は、`Code Generation cannot start: ...` で拒否されず、すべての Guard Policy で実行されます。Claude Code、Codex CLI、opencode、および `--harness kiro` で設定したプロジェクトの Kiro CLI では、同じフォルダーで開いた 二つ目のチャットは、そこでの最初の AI-DLC ステップからのみ、作業のチェック（コード計画、レビューフリーズ）の対象になります。計画チェックが読み取れないシェルコマンド（`python3 -c`、ループ）は未読として拒否され、通常の読み取りで通す方法が示されます。",
   "op": "change",
   "path": "/claims/9/text/ja"
@@ -686,6 +710,21 @@
   "new": "af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
+ },
+ {
+  "new": "F4 EN-149",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/0"
+ },
+ {
+  "new": "F4 JA-234",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/1"
+ },
+ {
+  "new": "F4 JA-236",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/2"
  },
  {
   "new": false,

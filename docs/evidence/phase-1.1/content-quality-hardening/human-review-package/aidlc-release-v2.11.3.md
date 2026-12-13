@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.3 (REVIEW_REQUIRED)
 
 Old record hash: `af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2`
-New record hash: `36dc4dfa48449b4c40fdba1c3494dc5f48c7928a7913061e21cb8e6b4acb6628`
+New record hash: `536a4db928be7d5cba31b2a979f4e835f7c6af9a5d12b43373ff62567ef5fec4`
 Old approved review digest: `4b77d322e9294e2f61af6d31a12d256bfd6f783f4652885cded787f8bac0c820`
-New review digest: `36dc4dfa48449b4c40fdba1c3494dc5f48c7928a7913061e21cb8e6b4acb6628`
+New review digest: `536a4db928be7d5cba31b2a979f4e835f7c6af9a5d12b43373ff62567ef5fec4`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,12 +14,13 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 2 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 29, R2 JA F-L7): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 EN-149, F4 JA-234, F4 JA-236): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN casing, R6 JA X-10, R6 JA X-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C10, R5 EN C12): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4, R3 JA S-L8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7, R5-EN-C10, R5-EN-C12, R6-EN-casing, R6-JA-X-10, R6-JA-X-9
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, F4-EN-149, F4-JA-234, F4-JA-236, R2-EN-29, R2-JA-F-L7, R3-EN-C8, R3-JA-S-L4, R3-JA-S-L8, R4-EN-S-11, R4-JA-C7, R5-EN-C10, R5-EN-C12, R6-EN-casing, R6-JA-X-10, R6-JA-X-9
 
 ## Approval needed
 
@@ -28,7 +29,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (146 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
+## Diff (153 field changes; full list in candidates/aidlc-release-v2.11.3/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -190,14 +191,14 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-EN-29, R2-JA-F-L7, R3-E
   - new: "The CHANGELOG states the behavior for unattended runs and CI jobs in general and names no AWS service. Whether a given AWS pipeline depends on it is an assumption about that pipeline."
 - `/claims/40/basis_i18n/ja`: add
   - new: "CHANGELOG は、無人実行や CI ジョブ全般の動作を述べており、AWS サービスは挙げていない。特定の AWS パイプラインがそれに依存しているかどうかは、そのパイプラインについての仮定である。"
+- `/claims/40/contextual/reasoning/en`: change
+  - old: "The CHANGELOG says that unattended runs (`AIDLC_UNATTENDED=1`) now hold system package installs that no approved plan names. A pipeline for AWS work that installs its own tools this way would stop at that command, because an AWS build job is the same kind of CI job."
+  - new: "The CHANGELOG says that unattended runs (`AIDLC_UNATTENDED=1`) now hold system package installs that no approved plan names. A pipeline for AWS work that installs its own tools this way would not run that install, because an AWS build job is the same kind of CI job. AI-DLC names the command instead
+- `/claims/40/contextual/reasoning/ja`: change
+  - old: "CHANGELOG は、無人実行（`AIDLC_UNATTENDED=1`）が、承認済みのどの計画にも載っていない system package のインストールを保留するようになったと述べています。AWS 関連の作業のパイプラインがこの方法で自分のツールをインストールしている場合、AWS のビルドジョブも同種の CI ジョブであるため、そのコマンドで止まります。"
+  - new: "CHANGELOG は、無人実行（`AIDLC_UNATTENDED=1`）が、承認済みのどの計画にも載っていない system package のインストールを保留するようになったと述べています。AWS 関連の作業のパイプラインがこの方法で自分のツールをインストールしている場合、AWS のビルドジョブも同種の CI ジョブであるため、そのインストールは実行されず、コマンドが示されるだけになります。そのツールを必要とする後続の手順は失敗する可能性があります。"
 - `/claims/41/basis_i18n/en`: add
   - new: "The collector condition is stated in the CHANGELOG for any plain HTTP collector. That the collector runs on AWS is an assumption of this analysis."
 - `/claims/41/basis_i18n/ja`: add
   - new: "CHANGELOG は、プレーンな HTTP コレクター全般についてコレクターの条件を述べている。そのコレクターが AWS 上で動くというのは、この分析の仮定である。"
-- `/claims/43/text/en`: change
-  - old: "Per the CHANGELOG: A team where each member claims a Unit and lands it on main through publish, pin, one merge question and landing can run that flow end to end with an agent on Claude Code and GitHub Copilot CLI."
-  - new: "According to the CHANGELOG, a team where each member claims a Unit and lands it on main through publish, pin, one merge question and landing can run that flow end to end with an agent on Claude Code and GitHub Copilot CLI."
-- `/claims/44/text/en`: change
-  - old: "Per the CHANGELOG: Extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
-  - new: "According to the CHANGELOG, extending finished work with later stages, such as an operation phase, can be done by picking a proposed plan while keeping what was approved."
-- ... 86 more in diff.json
+- ... 93 more in diff.json

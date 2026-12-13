@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.2 (REVIEW_REQUIRED)
 
 Old record hash: `4c4f5ddb78b38946d42bf791154971b33a021ad4d596ea1647b4ddde511891fa`
-New record hash: `ffb879f884f8aada8bda2b26ee9dcbe7695a33310b235178c090268a0dd7351b`
+New record hash: `54ed41b7c9417db4eb06d87f71652418ff8fef2afdce2cc7e8fb0b81a14c5088`
 Old approved review digest: `15de75c713d1fb958f07672419deb3e4e6be027a5357d5fd2070fe343172799f`
-New review digest: `ffb879f884f8aada8bda2b26ee9dcbe7695a33310b235178c090268a0dd7351b`
+New review digest: `54ed41b7c9417db4eb06d87f71652418ff8fef2afdce2cc7e8fb0b81a14c5088`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 

@@ -33,10 +33,34 @@
   "path": "/claims/12/text/en"
  },
  {
+  "new": "`install.sh` and `aidlc uninstall` take an opt-in `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) for containers and CI jobs where root is the only user. Without it, and under `sudo`, root is still refused. A project's `.env` file no longer reaches the engine or the tools it starts, so a variable set only in that file is no longer available to them, and the native engine never runs a project's bunfig preload.",
+  "old": "`install.sh` and `aidlc uninstall` take an opt-in `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) for containers and CI jobs where root is the only user. Without it, and under `sudo`, root is still refused. A project's `.env` file no longer reaches the engine or the tools it starts, and the native engine never runs a project's bunfig preload.",
+  "op": "change",
+  "path": "/claims/16/text/en"
+ },
+ {
+  "new": "`install.sh` と `aidlc uninstall` に、root が唯一のユーザーであるコンテナや CI ジョブ向けの任意項目 `--allow-root`(または `AIDLC_ALLOW_ROOT=1`)が追加された。指定しない場合と `sudo` 下では root は引き続き拒否される。プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、そのファイルにだけ設定した変数はこれらから使えなくなる。ネイティブエンジンはプロジェクトの bunfig preload を実行しない。",
+  "old": "`install.sh` と `aidlc uninstall` に、root が唯一のユーザーであるコンテナや CI ジョブ向けの任意項目 `--allow-root`(または `AIDLC_ALLOW_ROOT=1`)が追加された。指定しない場合と `sudo` 下では root は引き続き拒否される。プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、ネイティブエンジンはプロジェクトの bunfig preload を実行しない。",
+  "op": "change",
+  "path": "/claims/16/text/ja"
+ },
+ {
   "new": "Guard Policy が off のとき、会話の圧縮がビルドの途中で起きても、記録済みのビルドステップ(書き込み、コマンド、ブリーフ、開発者への引き継ぎ)を引き継いで続行する。繰り返しレビューが完了しなかった Unit は、直前の準備完了レビューでゲートを開く(relaxed でも同様)。食い違う Guard Policy の行は一つに整理される。原文には、どちらが後かを記録から判別できない場合のみ当てはまる限定が付いており、その意味は「不明な点」の項に記す。",
   "old": "Guard Policy が off のとき、会話の圧縮がビルドの途中で起きても、記録済みのビルドステップ(書き込み、コマンド、ブリーフ、開発者への引き継ぎ)を引き継いで続行する。繰り返しレビューが完了しなかった Unit は、直前の準備完了レビューでゲートを開く(relaxed でも同様)。食い違う Guard Policy の行は一つに整理される。原文には、どちらが後かを記録から判別できない場合のみ当てはまる限定が付いており、その意味は unknowns に記す。",
   "op": "change",
   "path": "/claims/2/text/ja"
+ },
+ {
+  "new": "Switchable checks: switching one off takes effect immediately and offers to switch it off everywhere. Switching one on again removes only your local override, says so, leaves the team's committed settings file alone, and names any setting that still holds it off. Missing hand-offs, late source changes and review caps are handled as the agent's own step instead of a question to you. On Kiro CLI and Kiro IDE, a push or recursive delete now prompts instead of being refused. That is a looser rule than refusing: confirming the prompt lets the operation run.",
+  "old": "Switchable checks: switching one off takes effect immediately and offers to switch it off everywhere. Switching one on again removes only your local override, says so, leaves the team's committed settings file alone, and names any setting that still holds it off. Missing hand-offs, late source changes and review caps are handled as the agent's own step instead of a question to you. On Kiro CLI and Kiro IDE, a push or recursive delete now prompts instead of being refused.",
+  "op": "change",
+  "path": "/claims/24/text/en"
+ },
+ {
+  "new": "切り替え可能なチェックの変更。off にすると即座に反映され、すべての場所で off にするかを尋ね、on に戻すと利用者自身のローカル上書きを消してそう伝え、チームがコミットした設定ファイルは変更せず、まだ off に保っている設定を示す。引き継ぎの欠落、遅れたソース変更、レビュー上限はエージェント自身のステップであり、利用者への質問ではない。Kiro CLI と Kiro IDE では、push や再帰削除は拒否ではなく先に確認を求める。拒否より緩い扱いで、確認に応じると操作は実行される。",
+  "old": "切り替え可能なチェックの変更。off にすると即座に反映され、すべての場所で off にするかを尋ね、on に戻すと利用者自身のローカル上書きを消してそう伝え、チームがコミットした設定ファイルは変更せず、まだ off に保っている設定を示す。引き継ぎの欠落、遅れたソース変更、レビュー上限はエージェント自身のステップであり、利用者への質問ではない。Kiro CLI と Kiro IDE では、push や再帰削除は拒否ではなく先に確認を求める。",
+  "op": "change",
+  "path": "/claims/24/text/ja"
  },
  {
   "new": "ガイド: Getting Started はすべての画面を撮影した一回の実行例になり、日常利用、Core Concepts、CLI Commands のページは現在の出力に合わせて更新されました。インストールガイドは以前のバージョンに戻す方法を説明し、インストールページは Bun と Node.js が不要であると記載しています。",
@@ -83,10 +107,16 @@
   "path": "/claims/35/contextual/reasoning/ja"
  },
  {
-  "new": "A CI/CD script that builds a plugin and installs it as `aidlc-<name>@aidlc-plugins` may break in three ways: a validation failure (exit 1), the install name, and the catalog path.",
+  "new": "A CI/CD script that builds a plugin and installs it as `aidlc-<name>@aidlc-plugins` may be affected by up to three separate changes: a validation failure (exit 1), the install name, and the catalog path. Which of them applies depends on the script.",
   "old": "A CI/CD script that builds a plugin and installs it as `aidlc-<name>@aidlc-plugins` may break in three ways: a validation failure (exit 1), the install name, and the catalogue path.",
   "op": "change",
   "path": "/claims/35/text/en"
+ },
+ {
+  "new": "プラグインをビルドして `aidlc-<name>@aidlc-plugins` としてインストールする CI/CD のスクリプトは、検証の失敗(終了コード 1)、インストール名、カタログのパスという最大3つの別々の変更の影響を受ける可能性がある。どれに当たるかはスクリプトによる。",
+  "old": "プラグインをビルドして `aidlc-<name>@aidlc-plugins` としてインストールする CI/CD のスクリプトは、検証の失敗(終了コード 1)、インストール名、カタログのパスの三点で壊れる可能性がある。",
+  "op": "change",
+  "path": "/claims/35/text/ja"
  },
  {
   "new": "Line 11 lists worktrees among the places where the approval question now opens, and line 34 describes side-by-side Unit builds. That teams use this pattern is not stated in the source.",
@@ -149,6 +179,18 @@
   "path": "/claims/46/text/ja"
  },
  {
+  "new": "In a container or CI job where root is the only user, pass `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) to `install.sh` or `aidlc uninstall`. Use it only there: AI-DLC refuses root by default and under `sudo`.",
+  "old": "In a container or CI job where root is the only user, pass `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) to `install.sh` or `aidlc uninstall`.",
+  "op": "change",
+  "path": "/claims/48/text/en"
+ },
+ {
+  "new": "root が唯一のユーザーであるコンテナや CI ジョブで `install.sh` または `aidlc uninstall` を実行する場合は、`--allow-root`(または `AIDLC_ALLOW_ROOT=1`)を付ける。使うのはその場合だけにする。AI-DLC は既定で、また `sudo` の下で root を拒否する。",
+  "old": "root が唯一のユーザーであるコンテナや CI ジョブで `install.sh` または `aidlc uninstall` を実行する場合は、`--allow-root`(または `AIDLC_ALLOW_ROOT=1`)を付ける。",
+  "op": "change",
+  "path": "/claims/48/text/ja"
+ },
+ {
   "new": "A plugin someone else builds now shows in Claude Code and Codex under the names its author chose: the manifest `name`, in the catalog given by the new optional `\"aidlc\": {\"marketplace\": \"<name>\"}` field (the plugin's own name if omitted), so plugins from two teams install side by side. AI-DLC's own plugins keep `aidlc-<name>@aidlc-plugins`; test-pro is now 0.1.1 because its content changed. `aidlc plugin validate` and `aidlc plugin build` refuse a catalog named `aidlc` or starting with `aidlc-`, in any letter case. While the old copy and the rebuilt one are both installed, the rebuilt one is used, and `plugin sync`, `plugin list` and doctor name the old copy's remove command (`/plugin uninstall aidlc-<name>@aidlc-plugins` or `codex plugin remove aidlc-<name>@aidlc-plugins`).",
   "old": "A plugin someone else builds now shows in Claude Code and Codex under the names its author chose: the manifest `name`, in the catalogue given by the new optional `\"aidlc\": {\"marketplace\": \"<name>\"}` field (the plugin's own name if omitted), so plugins from two teams install side by side. AI-DLC's own plugins keep `aidlc-<name>@aidlc-plugins`; test-pro is now 0.1.1 because its content changed. `aidlc plugin validate` and `aidlc plugin build` refuse a catalogue named `aidlc` or starting with `aidlc-`, in any letter case. While the old copy and the rebuilt one are both installed, the rebuilt one is used, and `plugin sync`, `plugin list` and doctor name the old copy's remove command (`/plugin uninstall aidlc-<name>@aidlc-plugins` or `codex plugin remove aidlc-<name>@aidlc-plugins`).",
   "op": "change",
@@ -165,6 +207,12 @@
   "old": "スクリプト向けの三つの破壊的変更は、影響する範囲が異なる。終了コード 1 の変更は、他のプラグインのステージやエージェントを参照しながらそのプラグインを `dependencies` に宣言していないプラグインが対象。名前の変更は、AI-DLC が同梱していないプラグインのビルド成果物をインストールする場合にのみ当てはまる。フォルダの変更は、プラグイン自身のフォルダに対して `marketplace add` を実行するスクリプトが対象で、2.11.0 の test-pro README はその使い方を示していた。AI-DLC 自身のプラグインの名前は `aidlc-<name>@aidlc-plugins` のまま。",
   "op": "change",
   "path": "/claims/51/text/ja"
+ },
+ {
+  "new": "Code Generation の承認質問が開く対象は、プロジェクトの git から見えない場所にあるコード。レビューが見られない場所では `AI-DLC found no source changes under <where it looked>` を示して承認に進める。拒否が残るのは、承認に答える人がいない場合(自律 Construction、人の在席チェック(presence check)がオフの場合、無人実行)のみ。strict や relaxed では最初の報告が一度拒否され、次の報告で同じ質問が開く。",
+  "old": "Code Generation の承認質問が開く対象は、プロジェクトの git から見えない場所にあるコード。レビューが見られない場所では `AI-DLC found no source changes under <where it looked>` を示して承認に進める。拒否が残るのは、承認に答える人がいない場合(自律 Construction、presence check off、無人実行)のみ。strict や relaxed では最初の報告が一度拒否され、次の報告で同じ質問が開く。",
+  "op": "change",
+  "path": "/claims/52/text/ja"
  },
  {
   "new": "AWS の認証情報の主体(identity)のチェックは AWS CLI がインストールされている場合のみ行われる。",
@@ -201,6 +249,30 @@
   "old": "AI-DLC's own plugins share one `aidlc-plugins` catalogue that is added once. On a native install it lives in a folder that survives `aidlc update`, `aidlc use` and `aidlc rollback` (`~/.local/share/aidlc/plugins`, under `$XDG_DATA_HOME/aidlc/` when set, `%LOCALAPPDATA%\\aidlc\\plugins` on Windows), so a plugin added from it no longer stops loading two updates later. The installer prints the path and `aidlc doctor --verbose` lists it under Machine. On Codex a plugin folder is added as a marketplace, with its catalogue under `.agents/plugins/`.",
   "op": "change",
   "path": "/claims/6/text/en"
+ },
+ {
+  "new": "A project's `.env` file no longer reaches the engine or the tools it starts, so a variable set only in that file is no longer available to them, and the native engine never runs a project's bunfig preload.",
+  "old": "A project's `.env` file no longer reaches the engine or the tools it starts, and the native engine never runs a project's bunfig preload.",
+  "op": "change",
+  "path": "/claims/62/text/en"
+ },
+ {
+  "new": "プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、そのファイルにだけ設定した変数はこれらから使えなくなる。ネイティブエンジンはプロジェクトの bunfig preload を実行しない。",
+  "old": "プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、ネイティブエンジンはプロジェクトの bunfig preload を実行しない。",
+  "op": "change",
+  "path": "/claims/62/text/ja"
+ },
+ {
+  "new": "On Kiro CLI and Kiro IDE a push or a recursive delete asks first instead of being refused. This is a looser rule than before: the operation was blocked, and now it runs if you confirm the prompt, so read what it will do before you answer. On opencode the only ask is before a recursive delete or a push. AI-DLC's own commands stay pre-allowed on Kiro CLI, and MCP server calls ask before each call.",
+  "old": "On Kiro CLI and Kiro IDE a push or a recursive delete asks first instead of being refused, and on opencode the only ask is before a recursive delete or a push. AI-DLC's own commands stay pre-allowed on Kiro CLI, and MCP server calls ask before each call.",
+  "op": "change",
+  "path": "/claims/64/text/en"
+ },
+ {
+  "new": "Kiro CLI と Kiro IDE では、push と再帰削除は拒否されず、先に確認を求められるようになった。以前より緩い扱いで、以前は操作が止められていたが、今は確認に応じると実行されるため、答える前に操作の内容を確認すること。opencode で確認が出るのは、再帰削除と push の前だけである。AI-DLC のコマンドは Kiro CLI で事前許可のまま、MCP サーバーの呼び出しは一回ごとに確認される。",
+  "old": "Kiro CLI と Kiro IDE では push と再帰削除は拒否ではなく先に確認を求め、opencode でも確認は再帰削除と push の前だけになる。AI-DLC のコマンドは Kiro CLI で事前許可のまま、MCP サーバーの呼び出しは一回ごとに確認される。",
+  "op": "change",
+  "path": "/claims/64/text/ja"
  },
  {
   "new": "The line states that a crashed guard refuses nothing. That this is fail-open for every action, and that a team relies on it for enforcement, are inferences; the source does not describe the guard's design.",
@@ -270,6 +342,36 @@
   "path": "/claims/72/unknown_reason"
  },
  {
+  "new": "changelog",
+  "op": "add",
+  "path": "/claims/73/checked_sources/0"
+ },
+ {
+  "new": "unknowns-6",
+  "op": "add",
+  "path": "/claims/73/claim_id"
+ },
+ {
+  "new": "UNKNOWN",
+  "op": "add",
+  "path": "/claims/73/kind"
+ },
+ {
+  "new": "The CHANGELOG does not say why root is refused by default or what risk `--allow-root` accepts, so a reader cannot judge from it whether to use the opt-in outside a root-only container or CI job.",
+  "op": "add",
+  "path": "/claims/73/text/en"
+ },
+ {
+  "new": "root がなぜ既定で拒否されるのか、`--allow-root` がどんなリスクを受け入れるのかは CHANGELOG に書かれていないため、root しか使えないコンテナや CI ジョブ以外でこのオプトインを使ってよいかは、そこからは判断できない。",
+  "op": "add",
+  "path": "/claims/73/text/ja"
+ },
+ {
+  "new": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+  "op": "add",
+  "path": "/claims/73/unknown_reason"
+ },
+ {
   "new": "REVIEW_REQUIRED",
   "old": "APPROVED",
   "op": "change",
@@ -288,6 +390,18 @@
   "path": "/source_metadata/analysis/quick_summary/2/text/en"
  },
  {
+  "new": "`install.sh` and `aidlc uninstall` gain `--allow-root` for root-only containers and CI jobs, and a project `.env` no longer reaches the engine or the tools it starts.",
+  "old": "`install.sh` and `aidlc uninstall` gain `--allow-root` for root-only containers and CI jobs, and a project `.env` no longer reaches the engine.",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/4/text/en"
+ },
+ {
+  "new": "`install.sh` と `aidlc uninstall` に `--allow-root` が加わり、root のみのコンテナと CI ジョブで使える。プロジェクトの `.env` はエンジンと、エンジンが起動するツールに渡らなくなった。",
+  "old": "`install.sh` と `aidlc uninstall` に `--allow-root` が加わり、root のみのコンテナと CI ジョブで使える。`.env` はエンジンに渡らなくなった。",
+  "op": "change",
+  "path": "/source_metadata/analysis/quick_summary/4/text/ja"
+ },
+ {
   "new": "AWS CLI がある場合、Deployment Execution はデプロイを尋ねる前に AWS の認証情報の主体(identity)を確認し、通るまでデプロイしない。",
   "old": "AWS CLI がある場合、Deployment Execution はデプロイを尋ねる前に AWS の identity を確認し、通るまでデプロイしない。",
   "op": "change",
@@ -299,9 +413,39 @@
   "path": "/source_metadata/analysis/sections/aws_developer_impact/3"
  },
  {
+  "new": "unknowns-6",
+  "op": "add",
+  "path": "/source_metadata/analysis/sections/unknowns/5"
+ },
+ {
   "new": "477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
+ },
+ {
+  "new": "F4 EN-136",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/0"
+ },
+ {
+  "new": "F4 EN-138",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/1"
+ },
+ {
+  "new": "F4 JA-185",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/2"
+ },
+ {
+  "new": "F4 JA-186",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/3"
+ },
+ {
+  "new": "F4 JA-192",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/4"
  },
  {
   "new": false,

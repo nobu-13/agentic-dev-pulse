@@ -461,6 +461,7 @@ def evaluate(fid, f, ctx):
 # Findings checked by a dedicated probe (browser run, hash recomputation or page structure). Each entry is the measured result of a run
 # recorded under docs/evidence/phase-1.1/content-quality-hardening/finding-probes.json; `write` re-reads that file.
 PROBES_FILE = EVID / "finding-probes.json"
+PASS2_FILE = EVID / "feat004-pass2.json"
 
 
 def manual(fid, probes):
@@ -547,6 +548,9 @@ def run(a):
            "strict": {k: load_pages(d, False) for k, d in (("aud", a.dist_aud), ("off", a.dist_off), ("cand", a.dist_cand))},
            "up": Upstream(a.upstream), "browser": None}
     probes = json.loads(PROBES_FILE.read_text(encoding="utf-8"))["findings"]
+    pass2 = json.loads(PASS2_FILE.read_text(encoding="utf-8"))["findings"]  # FEAT-004 pass 2: verdicts measured or read per finding (scripts/phase1_1_feat004_pass2.py)
+    assert not set(pass2) & set(probes), "a finding is in both probe files"
+    probes = {**probes, **pass2}
     terms = glossary_terms()
     out = []
     for fid in FND.expected_ids():

@@ -1,9 +1,9 @@
 # aidlc-release-v2.8.1 (REVIEW_REQUIRED)
 
 Old record hash: `c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc`
-New record hash: `f712b3b714ede611d82b60a95063a43bb6c2c2ea2f22feb6f37f0354d2e5b6a2`
+New record hash: `ac071ecd7ad8a0f5ef76be72fa15943d75ac1b73379cab31a761218212444f76`
 Old approved review digest: `879b8f11ec71364c6804bf4e8287ca870f08cabc6da7ef4556c4829bf3f03a50`
-New review digest: `f712b3b714ede611d82b60a95063a43bb6c2c2ea2f22feb6f37f0354d2e5b6a2`
+New review digest: `ac071ecd7ad8a0f5ef76be72fa15943d75ac1b73379cab31a761218212444f76`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,11 +15,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-08): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 19, R2 EN 32): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 EN-081, F4 JA-132): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 PAR O-9): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 JA C-L1): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1, R5-JA-C-L1, R6-PAR-O-9
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, F4-EN-081, F4-JA-132, R1-JA-P-08, R2-EN-19, R2-EN-32, R3-JA-S-L4, R3-JA-S-M1, R5-JA-C-L1, R6-PAR-O-9
 
 ## Approval needed
 
@@ -28,7 +29,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (53 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
+## Diff (68 field changes; full list in candidates/aidlc-release-v2.8.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -39,6 +40,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - `/claims/0/text/ja`: change
   - old: "CHANGELOGによると、 2.8.0 のネイティブインストールでは、 2.8.0 のパッケージャがCopilotとCursorのアダプターを 単一引数のコアフック経路に割り当てたため、ネイティブのGitHub CopilotとCursorのフックが全て動作しませんでした。 2.8.1 でこれを修正しています。"
   - new: "CHANGELOGによると、2.8.0 のネイティブインストールでは、2.8.0 のパッケージャがCopilotとCursorのアダプターを単一引数のコアフック経路に割り当てたため、ネイティブのGitHub CopilotとCursorのフックが全て動作しませんでした。2.8.1 でこれを修正しています。"
+- `/claims/11/text/en`: change
+  - old: "The CHANGELOG gives these upgrade paths: `aidlc update`, or `install.sh --version 2.8.1` (`install.ps1 -Version 2.8.1` on PowerShell)."
+  - new: "The CHANGELOG gives these upgrade paths: `aidlc update`, or `install.sh --version 2.8.1` (`install.ps1 -Version 2.8.1` on PowerShell). These are the paths of the 2.8.1 release. Newer releases exist, and a pinned 2.8.1 installs the 2.8.1 build (see the security note)."
+- `/claims/11/text/ja`: change
+  - old: "CHANGELOGが示す更新方法は、`aidlc update`、または `install.sh --version 2.8.1`(PowerShellでは `install.ps1 -Version 2.8.1`)です。"
+  - new: "CHANGELOGが示す更新方法は、`aidlc update`、または `install.sh --version 2.8.1`(PowerShellでは `install.ps1 -Version 2.8.1`)です。これは 2.8.1 リリースの更新方法です。新しいリリースがあり、2.8.1 を指定すると 2.8.1 のビルドが入ります(セキュリティの注記を参照してください)。"
 - `/claims/13/text/ja`: change
   - old: "`aidlc doctor` が示す対処は `aidlc config` です。ワークスペースシェルを `dist/<harness>/` からコピーする案内は出なくなりました。"
   - new: "`aidlc doctor` が示す対処は `aidlc config` です。ワークスペースのハーネスファイル一式を `dist/<harness>/` からコピーする案内は出なくなりました。"
@@ -64,6 +71,20 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - `/claims/25/text/ja`: change
   - old: "これらの修正が実際に動作するかどうかは、この分析では実行も確認もしていません。ここに書いた動作は、CHANGELOGの記述に基づくものです。"
   - new: "これらの修正が実際に動作するかどうかは、この分析では実行も確認もしていません。ここに書いた動作は、CHANGELOGの記述だけに基づくものです。"
+- `/claims/26/basis`: add
+  - new: "The 2.11.3 section of the CHANGELOG, which this page does not analyze (see the article of that release), states the decoder issue and the fix by `aidlc update`. That a pinned 2.8.1 install is such a build, and that an update without a version is preferable, is the reasoning of this analysis. It was
+- `/claims/26/basis_i18n/en`: add
+  - new: "The 2.11.3 section of the CHANGELOG, which this page does not analyze (see the article of that release), states the decoder issue and the fix by `aidlc update`. That a pinned 2.8.1 install is such a build, and that an update without a version is preferable, is the reasoning of this analysis. It was
+- `/claims/26/basis_i18n/ja`: add
+  - new: "CHANGELOG の 2.11.3 の節(このページは分析していない。そのリリースの記事を参照)が、デコーダーの問題と `aidlc update` による修正を述べている。2.8.1 を指定したインストールがそのようなビルドであり、バージョンを指定しない更新が望ましいというのは、この分析の推論である。動作は検証していない。"
+- `/claims/26/claim_id`: add
+  - new: "security-considerations-3"
+- `/claims/26/kind`: add
+  - new: "INFERENCE"
+- `/claims/26/text/en`: add
+  - new: "This page describes the 2.8.1 release. Newer releases exist. The 2.11.3 section of the same CHANGELOG says that a native `aidlc` 2.11.2 or earlier has the Bun Brotli decoder with CVE-2026-111497 built in, which CISA lists as exploited in the wild, and that `aidlc update` replaces it. Installing 2.8
+- `/claims/26/text/ja`: add
+  - new: "このページは 2.8.1 リリースについて書いている。新しいリリースがある。同じ CHANGELOG の 2.11.3 の節は、ネイティブ `aidlc` の 2.11.2 以前には、CISA が悪用を確認済みとして挙げている CVE-2026-111497(Bun の Brotli デコーダー)が組み込まれており、`aidlc update` で置き換えられると述べている。したがって 2.8.1 を指定してインストールすると、この種のビルドが入るため、バージョンを指定せずに `aidlc update` を使うのがよい。"
 - `/claims/6/text/ja`: change
   - old: "CHANGELOGによると、`aidlc doctor` は、ワークスペースシェルを `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、 2.8.0 以前の注記が削除されました。"
   - new: "CHANGELOGによると、`aidlc doctor` は、ワークスペースのハーネスファイル一式を `dist/<harness>/` からコピーするよう案内しなくなりました。READMEからは、ネイティブ資産が提供されるまでソースチェックアウトからインストールするよう勧める、2.8.0 以前の注記が削除されました。"
@@ -71,6 +92,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
   - new: "The CHANGELOG describes the umask-dependent exit 4 failure of aidlc update and its fix. It does not mention AWS or any pipeline. That a team runs aidlc update from AWS-related automation is an assumption made here."
 - `/claims/7/basis_i18n/ja`: add
   - new: "CHANGELOG は、umask に依存する aidlc update の exit 4 失敗とその修正を説明している。AWS やパイプラインには言及していない。チームが AWS 関連の自動化から aidlc update を実行しているというのは、ここでの仮定である。"
+- `/claims/7/text/en`: change
+  - old: "If an AWS development pipeline or build environment runs `aidlc update`, a run against an already-current install may no longer stop with an integrity error (exit 4) in a shell whose umask is not `077`."
+  - new: "If a CI job or build environment (including one used for AWS development) runs `aidlc update`, a run against an already-current install may no longer stop with an integrity error (exit 4) in a shell whose umask is not `077`."
+- `/claims/7/text/ja`: change
+  - old: "AWS開発のパイプラインやビルド環境が `aidlc update` を実行している場合、umaskが `077` でないシェルでも、最新版に対する実行が整合性エラー(終了コード 4)で止まらなくなる可能性があります。"
+  - new: "CI ジョブやビルド環境(AWS 開発で使うものを含む)が `aidlc update` を実行している場合、umaskが `077` でないシェルでも、最新版に対する実行が整合性エラー(終了コード 4)で止まらなくなる可能性があります。"
 - `/claims/9/basis`: change
   - old: "The CHANGELOG says the native Copilot and Cursor hooks were dead in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
   - new: "The CHANGELOG says the native Copilot and Cursor hooks did not work in 2.8.0 and now run, and it names the delegated Copilot hooks. That these hooks provide the controls a team relies on is inferred from the hook names."
@@ -90,17 +117,26 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
 - `/source_metadata/analysis/quick_summary/0/text/ja`: change
   - old: "CHANGELOGによると、ネイティブのGitHub CopilotとCursorのフックは 2.8.0 では全て動作しませんでした。 2.8.1 で修正され、Cursorの許可ツールには許可JSONが返ります。"
   - new: "CHANGELOGによると、ネイティブのGitHub CopilotとCursorのフックは 2.8.0 では全て動作しませんでした。2.8.1 で修正され、Cursorの許可ツールには許可JSONが返ります。"
+- `/source_metadata/analysis/quick_summary/1/text/en`: change
+  - old: "Update with `aidlc update`, or with `install.sh` or `install.ps1` pinned to version 2.8.1. Copilot and Cursor projects configured by 2.8.0 work after the binary update alone."
+  - new: "Update with `aidlc update`, or with `install.sh` or `install.ps1` pinned to version 2.8.1 (newer releases exist, and a pinned 2.8.1 is an old build: see the security note below). Copilot and Cursor projects configured by 2.8.0 work after the binary update alone."
 - `/source_metadata/analysis/quick_summary/1/text/ja`: change
   - old: "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。 2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
-  - new: "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
+  - new: "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します(新しいリリースがあり、2.8.1 を指定すると古いビルドが入ります。下のセキュリティの注記を参照してください)。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
 - `/source_metadata/analysis/quick_summary/5/text/en`: change
   - old: "If you used native GitHub Copilot or Cursor hooks on 2.8.0, the guard hook may not have run; consider reviewing the control state for that period."
   - new: "If you used native GitHub Copilot hooks on 2.8.0, the guard hook may not have run, so consider reviewing the control state for that period. On Cursor the failure was different: the `failClosed` hook blocked every tool call."
 - `/source_metadata/analysis/quick_summary/5/text/ja`: change
   - old: "2.8.0 のネイティブ版で GitHub Copilot または Cursor のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。"
   - new: "2.8.0 のネイティブ版で GitHub Copilot のフックを使っていた場合、guard フックが動いていなかった可能性があるため、その期間の統制状況の確認を検討してください。Cursor では不具合の内容が異なり、`failClosed` フックが全ツール呼び出しをブロックしていました。"
+- `/source_metadata/analysis/sections/security_considerations/2`: add
+  - new: "security-considerations-3"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 EN-081"
+- `/source_metadata/phase1_1_revision/feat004_fixes/1`: add
+  - new: "F4 JA-132"
 - `/source_metadata/phase1_1_revision/human_approved`: add
   - new: false
 - `/source_metadata/phase1_1_revision/is_new_analysis`: add
@@ -135,23 +171,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-08, R2
   - new: "R2 EN 19"
 - `/source_metadata/phase1_1_revision/round2_fixes/1`: add
   - new: "R2 EN 32"
-- `/source_metadata/phase1_1_revision/round3_fixes/0`: add
-  - new: "R3 JA S-L4"
-- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
-  - new: "R3 JA S-M1"
-- `/source_metadata/phase1_1_revision/round5_fixes/0`: add
-  - new: "R5 JA C-L1"
-- `/source_metadata/phase1_1_revision/round6_fixes/0`: add
-  - new: "R6 PAR O-9"
-- `/summary/en`: change
-  - old: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the dead GitHub Copilot and Cursor hooks. Projects configured by 2.8.0 work once the binar
-  - new: "2.8.1 is a fix release for defects found in the 2.8.0 native install. According to the CHANGELOG, it repairs Enter-to-accept-default in `aidlc config`, the umask-dependent `aidlc update` failure (exit 4), and the GitHub Copilot and Cursor hooks that did not work. Copilot and Cursor projects configu
-- `/summary/ja`: change
-  - old: "2.8.1 は、 2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。 2.8.0 で設定したプロジェクトは、バイナリを更新すれば動作します。"
-  - new: "2.8.1 は、2.8.0 のネイティブインストールで見つかった不具合の修正リリースです。CHANGELOGによると、`aidlc config` のEnter既定値受け入れ、umask依存の `aidlc update` の失敗(終了コード 4)、動作しなかったGitHub CopilotとCursorのフックが直りました。2.8.0 で設定した Copilot と Cursor のプロジェクトは、バイナリを更新すれば動作します。"
-- `/title/en`: change
-  - old: "AI-DLC v2.8.1: Main technical changes"
-  - new: "AI-DLC v2.8.1: Fixes for Copilot and Cursor hooks and umask update failure"
-- `/title/ja`: change
-  - old: "AI-DLC v2.8.1: 主な技術的変更"
-  - new: "AI-DLC v2.8.1: Copilot と Cursor のフックと umask 起因の update 失敗を修正"
+- ... 8 more in diff.json

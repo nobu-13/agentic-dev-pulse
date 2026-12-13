@@ -45,20 +45,32 @@
   "path": "/claims/10/text/ja"
  },
  {
-  "new": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is the reasoning of this analysis and is not stated by the source.",
+  "new": "The CHANGELOG states that approve and answer refuse to commit unless a real human acted at the checkpoint, and that refusals exit non-zero and leave state untouched. That an automation script should check the exit code, stop on a refusal and not imitate a human turn is the reasoning of this analysis and is not stated by the source.",
   "old": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is our reasoning and is not stated by the source.",
   "op": "change",
   "path": "/claims/11/basis"
  },
  {
-  "new": "The CHANGELOG states that refusals exit non-zero and leave state untouched. That a given automation script should check for this is the reasoning of this analysis and is not stated by the source.",
+  "new": "The CHANGELOG states that approve and answer refuse to commit unless a real human acted at the checkpoint, and that refusals exit non-zero and leave state untouched. That an automation script should check the exit code, stop on a refusal and not imitate a human turn is the reasoning of this analysis and is not stated by the source.",
   "op": "add",
   "path": "/claims/11/basis_i18n/en"
  },
  {
-  "new": "CHANGELOG は、拒否は 0 以外の終了コードで終了し、状態に手を加えないと述べている。特定の自動化スクリプトがこれを確認すべきというのはこの分析の推論であり、ソースには書かれていない。",
+  "new": "CHANGELOG は、approve と answer がチェックポイントで本物の人間が操作しない限りコミットを拒否すること、拒否は 0 以外の終了コードで終了し、状態に手を加えないことを述べている。自動化スクリプトが終了コードを確認し、拒否されたら止まり、人間のプロンプトを模擬しないべきだというのは、この分析の推論であり、ソースには書かれていない。",
   "op": "add",
   "path": "/claims/11/basis_i18n/ja"
+ },
+ {
+  "new": "Step 4: if your own automation calls approve or answer, it may need to check the exit code. Without a real human action at the checkpoint the call is refused: it exits non-zero and leaves state unchanged. Do not make the automation imitate a human prompt to get past the gate. Let a person approve, and let the automation stop when it sees the refusal.",
+  "old": "Step 4: if your own automation calls approve or answer, it may need to check the exit code or ensure a human prompt comes first, since a refusal exits non-zero and leaves state unchanged.",
+  "op": "change",
+  "path": "/claims/11/text/en"
+ },
+ {
+  "new": "手順 4: 独自の自動化が approve や answer を呼び出す場合は、終了コードを確認する必要がある可能性がある。チェックポイントで本物の人間の操作がないと呼び出しは拒否され、非ゼロ終了になり、状態は変わらない。ゲートを通すために自動化で人間のプロンプトを模擬してはならない。承認は人間が行い、自動化は拒否を検知したら止まるようにする。",
+  "old": "手順 4: 独自の自動化が approve や answer を呼び出す場合は、拒否が非ゼロ終了で状態を変更しないため、終了コードを確認するか、先に人間のプロンプトを挟む必要がある可能性がある。",
+  "op": "change",
+  "path": "/claims/11/text/ja"
  },
  {
   "new": "The check applies only after the first HUMAN_TURN is recorded. While the ledger is empty, nothing is refused (the check fails open), so existing flows are unaffected until then.",
@@ -250,6 +262,11 @@
   "new": "fc1eab7a7fe073043bce0ba6bb6f9635e29b16bba6d370bb0ec6f279e6e89cb6",
   "op": "add",
   "path": "/source_metadata/phase1_1_revision/base_record_review_digest"
+ },
+ {
+  "new": "F4 JA-074",
+  "op": "add",
+  "path": "/source_metadata/phase1_1_revision/feat004_fixes/0"
  },
  {
   "new": false,

@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.5 (REVIEW_REQUIRED)
 
 Old record hash: `4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825`
-New record hash: `ec09078118b11e251ab9f194801ebec3ee7dec5ea604ba7c9748624ff86327e1`
+New record hash: `50596e88b6cbe0213757948d6fbdfd54d7a9a8410d2e3d566630b2c5b42e1d25`
 Old approved review digest: `a9579523cd9ec1e4e50c4434a74a41a76963ac7aadf01c4ac7a1e41f3652d660`
-New review digest: `ec09078118b11e251ab9f194801ebec3ee7dec5ea604ba7c9748624ff86327e1`
+New review digest: `50596e88b6cbe0213757948d6fbdfd54d7a9a8410d2e3d566630b2c5b42e1d25`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -15,11 +15,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-M6): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA C-L1): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-268, F4 JA-276): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN 3, R6 JA X-3, R6 JA X-8): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-11, R4 JA C2, R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1, R3-EN-C8, R4-EN-S-11, R4-JA-C2, R4-JA-C7, R6-EN-3, R6-JA-X-3, R6-JA-X-8
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, F4-JA-268, F4-JA-276, R2-JA-C-L1, R3-EN-C8, R4-EN-S-11, R4-JA-C2, R4-JA-C7, R6-EN-3, R6-JA-X-3, R6-JA-X-8
 
 ## Approval needed
 
@@ -28,7 +29,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1, R3
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (88 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
+## Diff (93 field changes; full list in candidates/aidlc-release-v2.11.5/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -69,6 +70,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1, R3
 - `/claims/4/text/en`: change
   - old: "A plan question you left behind, by rewording the request or starting another one, stops counting as waiting once the newer request has started work. A plan name in a new chat starts the latest request, and the dropped request plan question is not handed to your next reply or request. The question
   - new: "A plan question you left behind, by rewording the request or starting another one, stops counting as waiting once the newer request has started work. A plan name in a new chat starts the latest request, and the dropped request's plan question is not handed to your next reply or request. The questio
+- `/claims/42/text/en`: change
+  - old: "Codex CLI: if a turn launched a helper (a scan or review) and ended without waiting, AI-DLC now resumes with \"AI-DLC is carrying on with <stage>.\" and no longer idles until you type \"continue\". The trust step in setup quotes what Codex CLI asks at start (\"start Codex in the project folder and
+  - new: "Codex CLI: if a turn launched a helper (a scan or review) and ended without waiting, AI-DLC now resumes with \"AI-DLC is carrying on with <stage>.\" and no longer idles until you type \"continue\". The trust step in setup quotes what Codex CLI asks at start (\"start Codex in the project folder and
+- `/claims/42/text/ja`: change
+  - old: "Codex CLI: ヘルパー(スキャンやレビュー)を起動して待たずにターンを終えた場合、「AI-DLC is carrying on with <stage>.」で続行され、「continue」と入力するまで作業が止まることがなくなりました。セットアップの信頼ステップは Codex CLI が起動時に尋ねる質問(「start Codex in the project folder and choose Trust all and continue when it asks about hooks」)を示し、信頼対象のない `/hooks` ステップは出ません。`apply_patch` ヒ
+  - new: "Codex CLI: ヘルパー(スキャンやレビュー)を起動して待たずにターンを終えた場合、「AI-DLC is carrying on with <stage>.」で続行され、「continue」と入力するまで作業が止まることがなくなりました。セットアップの信頼ステップは Codex CLI が起動時に尋ねる質問(「start Codex in the project folder and choose Trust all and continue when it asks about hooks」)を示し、信頼対象のない `/hooks` ステップは出ません。Trust all はプロジェ
 - `/claims/47/text/ja`: change
   - old: "Windows: ロック待ちのコマンドやフックは、ロックが解放された時点でそのまま続行します。以前は `<folder>\\.aidlc-transaction.lock cannot be read.` と、既に存在しないフォルダの削除手順が出ました。ハードリンクされたファイルの読み取り拒否は、どのシェルでも読める言葉(「Copy the file, delete the original, give the copy the original's name, then re-run.」)で回避方法を示し、`cp ... && mv ...` 行ではなくなります。doctor のコミット手
   - new: "Windows: ロック待ちのコマンドやフックは、ロックが解放された時点でそのまま続行します。以前は `<folder>\\.aidlc-transaction.lock cannot be read.` と、既に存在しないフォルダの削除手順が出ました。ハードリンクされたファイルの読み取り拒否は、どのシェルでも読める言葉(「Copy the file, delete the original, give the copy the original's name, then re-run.」(元のファイルをコピーし、元のファイルを削除し、コピーに元の名前を付けてから、再実行する、という意味))
@@ -163,16 +170,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-M6, R2-JA-C-L1, R3
 - `/source_metadata/analysis/quick_summary/1/text/ja`: change
   - old: "新しい AI-DLC が設定したプロジェクトを `aidlc config` が古いリリースへ引き下げなくなり、更新を提示します。"
   - new: "このコンピューターより新しい AI-DLC で設定されたプロジェクトを `aidlc config` が古いリリースへ引き下げなくなり、更新を提示します。"
+- `/source_metadata/analysis/quick_summary/2/text/ja`: change
+  - old: "プラン質問への返答とモード設定の扱いが修正され、自分の言葉の返答でも入力した depth、レビュー水準、Guard Policy で作業が始まります。strict ロック下でも低い設定が通りません。"
+  - new: "プラン質問への返答と、依頼と一緒に入力した設定(depth、レビュー水準、Guard Policy)の扱いが修正され、自分の言葉の返答でも入力した depth、レビュー水準、Guard Policy で作業が始まります。strict ロック下でも低い設定が通りません。"
 - `/source_metadata/analysis/quick_summary/7/action_needed`: add
   - new: "REQUIRED"
 - `/source_metadata/analysis/quick_summary/7/claim_ids/0`: add
   - new: "how-to-use-4"
 - `/source_metadata/analysis/quick_summary/7/claim_ids/1`: add
   - new: "how-to-use-5"
-- `/source_metadata/analysis/quick_summary/7/claim_ids/2`: add
-  - new: "how-to-use-6"
-- `/source_metadata/analysis/quick_summary/7/kind`: add
-  - new: "INFERENCE"
-- `/source_metadata/analysis/quick_summary/7/text/en`: add
-  - new: "This analysis advises three things, as inferences from the CHANGELOG (see the basis in How to use): pass the value of a rejected `aidlc engine worktree` call with the flag name that the error message lists instead of dropping the word, stop a `workspace-sync` call that must change nothing, and afte
-- ... 28 more in diff.json
+- ... 33 more in diff.json

@@ -1,9 +1,9 @@
 # aidlc-tag-v2.2.0 (REVIEW_REQUIRED)
 
 Old record hash: `fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e`
-New record hash: `055e80f30ada7c66f486a17c2c8f1546df195f0d8da096ad8feb9cd3a2b44738`
+New record hash: `b8c5fc79c18b3a34632e43779015a8c882f62693b918c82b2699f89ad031a384`
 Old approved review digest: `67f4ae66a187433f3c2f7162a4f7804a1246310e1011b4cdb02c6775b1bb2e51`
-New review digest: `055e80f30ada7c66f486a17c2c8f1546df195f0d8da096ad8feb9cd3a2b44738`
+New review digest: `b8c5fc79c18b3a34632e43779015a8c882f62693b918c82b2699f89ad031a384`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,11 +14,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 1 independent review text fixes (EN O-L6, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-088): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C7, R5 JA C-L2, R5 JA C-L6, R5 JA C-M5, R5 JA C-M6): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-7, R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C11, R3 EN C8, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-M1, R4-EN-S-7, R4-JA-C4, R5-EN-C7, R5-JA-C-L2, R5-JA-C-L6, R5-JA-C-M5, R5-JA-C-M6
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, F4-JA-088, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-M1, R4-EN-S-7, R4-JA-C4, R5-EN-C7, R5-JA-C-L2, R5-JA-C-L6, R5-JA-C-M5, R5-JA-C-M6
 
 ## Approval needed
 
@@ -27,7 +28,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (70 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
+## Diff (71 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -83,10 +84,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "コンポーザーの Kiro エージェント設定は、2 つのスコープレジストリの書き込みパスを許可するサンドボックスを備える。一方、Conductor(コンダクター)自身のサンドボックスは、それらに今も書き込めない。"
 - `/claims/38/text/en`: change
   - old: "According to the CHANGELOG, the Stop hook allowance for a pending compose proposal is autonomy-guarded and fail-open."
-  - new: "According to the CHANGELOG, the Stop hook allowance for a pending compose proposal is \"autonomy-guarded and fail-open\". The CHANGELOG does not explain these two terms."
+  - new: "According to the CHANGELOG, the Stop hook allowance for a pending compose proposal is \"autonomy-guarded and fail-open\". The CHANGELOG does not explain these two terms. In general usage, fail-open means that when the check itself fails, the outcome is to allow and not to block, so a failed check c
 - `/claims/38/text/ja`: change
   - old: "CHANGELOG によれば、保留中の compose 提案に対する Stop フックの許可は、自律性で保護され、フェイルオープンである。"
-  - new: "CHANGELOG によれば、保留中の compose 提案に対する Stop フックの許可は「autonomy-guarded and fail-open」であると述べている。CHANGELOG はこの 2 つの語を説明していない。"
+  - new: "CHANGELOG によれば、保留中の compose 提案に対する Stop フックの許可は「autonomy-guarded and fail-open」であると述べている。CHANGELOG はこの 2 つの語を説明していない。一般に fail-open は、判定自体が失敗したときに止めず許可する側に倒れる設計を指すため、判定の失敗によってゲートでターンが終わりうる。ここでその意味かどうかは CHANGELOG からは確認できず、autonomy-guarded が何を制限するかも書かれていない。"
 - `/claims/39/basis_i18n/en`: add
   - new: "The CHANGELOG says the grant is unscoped and wider than the CLI sandbox. The recommendation to review is the AI's consideration, not a statement of the source."
 - `/claims/39/basis_i18n/ja`: add
@@ -135,6 +136,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "メンテナーの `compile` は合成グリッドのエントリを今も削除し、このタグのバージョンは GA(一般提供)を宣言しない。GA は 2.3.0 に移る。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 JA-088"
 - `/source_metadata/phase1_1_revision/human_approved`: add
   - new: false
 - `/source_metadata/phase1_1_revision/is_new_analysis`: add
@@ -167,6 +170,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "EN O-L1 title"
 - `/source_metadata/phase1_1_revision/round3_fixes/0`: add
   - new: "R3 EN C11"
-- `/source_metadata/phase1_1_revision/round3_fixes/1`: add
-  - new: "R3 EN C8"
-- ... 10 more in diff.json
+- ... 11 more in diff.json

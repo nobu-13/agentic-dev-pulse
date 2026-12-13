@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84`
-New record hash: `c375bed82eb2b8c9a26f209e2f457e237f33ff552aa147527ad46786635736d3`
+New record hash: `fdf1840779937ce9eacbf1c308f8326cec554144c84299bcd42a1c6c9a734136`
 Old approved review digest: `dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d`
-New review digest: `c375bed82eb2b8c9a26f209e2f457e237f33ff552aa147527ad46786635736d3`
+New review digest: `fdf1840779937ce9eacbf1c308f8326cec554144c84299bcd42a1c6c9a734136`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -14,11 +14,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - 8 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 JA F-M5): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-086): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C7): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4-JA-C4, R5-EN-C7
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, F4-JA-086, R2-JA-F-M5, R3-JA-S-M1, R4-JA-C4, R5-EN-C7
 
 ## Approval needed
 
@@ -27,7 +28,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (55 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
+## Diff (58 field changes; full list in candidates/aidlc-tag-v2.1.7/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -81,6 +82,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
   - new: "The CHANGELOG names these stages and the fallback to existing workspace configuration but contains no AWS term. The AWS link is a reasoned application of the confirmed change, not a statement of the source."
 - `/claims/6/basis_i18n/ja`: add
   - new: "CHANGELOG はこれらのステージと、既存のワークスペース設定へのフォールバックを挙げているが、AWS に関する語は含まない。AWS との結び付きは、確認された変更を推論で当てはめたものであり、ソースの記述ではない。"
+- `/claims/6/text/en`: change
+  - old: "If you use AI-DLC for AWS infrastructure or delivery pipelines, infrastructure-design, ci-pipeline, deployment-pipeline and deployment-execution may now proceed in a lean scope without upstream artifacts by falling back to the workspace's existing configuration or similar sources. This may reduce p
+  - new: "If you use AI-DLC for infrastructure or delivery pipelines (including AWS ones), infrastructure-design, ci-pipeline, deployment-pipeline and deployment-execution may now proceed in a lean scope without upstream artifacts by falling back to the workspace's existing configuration or similar sources.
+- `/claims/6/text/ja`: change
+  - old: "AWS 上のインフラや配信パイプラインを AI-DLC で進める場合、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution は、上流成果物のない軽量スコープでも、ワークスペース既存の設定などへのフォールバックで進められる可能性がある。実行ごとの場当たり的な対応が減り、再現しやすくなる可能性がある。CHANGELOG に AWS 固有の記述はない。"
+  - new: "インフラや配信パイプライン(AWS 向けを含む)を AI-DLC で進める場合、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution は、上流成果物のない軽量スコープでも、ワークスペース既存の設定などへのフォールバックで進められる可能性がある。CHANGELOG に AWS 固有の記述はない。"
 - `/claims/8/basis_i18n/en`: add
   - new: "Combines the stated security-patch scope change (auditable statement for a CVE response) and the sensor fix; the use case is a reasoned restatement, not a source statement."
 - `/claims/8/basis_i18n/ja`: add
@@ -108,6 +115,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R2-JA-F-M5, R3-JA-S-M1, R4
   - new: "9 つのステージ本文が、各入力を存在する場合にだけ(`(if exists)` と表記)読み、明示的なフォールバックを定め、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 JA-086"
 - `/source_metadata/phase1_1_revision/human_approved`: add
   - new: false
 - `/source_metadata/phase1_1_revision/is_new_analysis`: add

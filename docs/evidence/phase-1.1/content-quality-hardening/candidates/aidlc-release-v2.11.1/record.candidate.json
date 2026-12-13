@@ -206,8 +206,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "`install.sh` and `aidlc uninstall` take an opt-in `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) for containers and CI jobs where root is the only user. Without it, and under `sudo`, root is still refused. A project's `.env` file no longer reaches the engine or the tools it starts, and the native engine never runs a project's bunfig preload.",
-    "ja": "`install.sh` と `aidlc uninstall` に、root が唯一のユーザーであるコンテナや CI ジョブ向けの任意項目 `--allow-root`(または `AIDLC_ALLOW_ROOT=1`)が追加された。指定しない場合と `sudo` 下では root は引き続き拒否される。プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、ネイティブエンジンはプロジェクトの bunfig preload を実行しない。"
+    "en": "`install.sh` and `aidlc uninstall` take an opt-in `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) for containers and CI jobs where root is the only user. Without it, and under `sudo`, root is still refused. A project's `.env` file no longer reaches the engine or the tools it starts, so a variable set only in that file is no longer available to them, and the native engine never runs a project's bunfig preload.",
+    "ja": "`install.sh` と `aidlc uninstall` に、root が唯一のユーザーであるコンテナや CI ジョブ向けの任意項目 `--allow-root`(または `AIDLC_ALLOW_ROOT=1`)が追加された。指定しない場合と `sudo` 下では root は引き続き拒否される。プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、そのファイルにだけ設定した変数はこれらから使えなくなる。ネイティブエンジンはプロジェクトの bunfig preload を実行しない。"
    }
   },
   {
@@ -304,8 +304,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Switchable checks: switching one off takes effect immediately and offers to switch it off everywhere. Switching one on again removes only your local override, says so, leaves the team's committed settings file alone, and names any setting that still holds it off. Missing hand-offs, late source changes and review caps are handled as the agent's own step instead of a question to you. On Kiro CLI and Kiro IDE, a push or recursive delete now prompts instead of being refused.",
-    "ja": "切り替え可能なチェックの変更。off にすると即座に反映され、すべての場所で off にするかを尋ね、on に戻すと利用者自身のローカル上書きを消してそう伝え、チームがコミットした設定ファイルは変更せず、まだ off に保っている設定を示す。引き継ぎの欠落、遅れたソース変更、レビュー上限はエージェント自身のステップであり、利用者への質問ではない。Kiro CLI と Kiro IDE では、push や再帰削除は拒否ではなく先に確認を求める。"
+    "en": "Switchable checks: switching one off takes effect immediately and offers to switch it off everywhere. Switching one on again removes only your local override, says so, leaves the team's committed settings file alone, and names any setting that still holds it off. Missing hand-offs, late source changes and review caps are handled as the agent's own step instead of a question to you. On Kiro CLI and Kiro IDE, a push or recursive delete now prompts instead of being refused. That is a looser rule than refusing: confirming the prompt lets the operation run.",
+    "ja": "切り替え可能なチェックの変更。off にすると即座に反映され、すべての場所で off にするかを尋ね、on に戻すと利用者自身のローカル上書きを消してそう伝え、チームがコミットした設定ファイルは変更せず、まだ off に保っている設定を示す。引き継ぎの欠落、遅れたソース変更、レビュー上限はエージェント自身のステップであり、利用者への質問ではない。Kiro CLI と Kiro IDE では、push や再帰削除は拒否ではなく先に確認を求める。拒否より緩い扱いで、確認に応じると操作は実行される。"
    }
   },
   {
@@ -509,8 +509,8 @@
    ],
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "A CI/CD script that builds a plugin and installs it as `aidlc-<name>@aidlc-plugins` may break in three ways: a validation failure (exit 1), the install name, and the catalog path.",
-    "ja": "プラグインをビルドして `aidlc-<name>@aidlc-plugins` としてインストールする CI/CD のスクリプトは、検証の失敗(終了コード 1)、インストール名、カタログのパスの三点で壊れる可能性がある。"
+    "en": "A CI/CD script that builds a plugin and installs it as `aidlc-<name>@aidlc-plugins` may be affected by up to three separate changes: a validation failure (exit 1), the install name, and the catalog path. Which of them applies depends on the script.",
+    "ja": "プラグインをビルドして `aidlc-<name>@aidlc-plugins` としてインストールする CI/CD のスクリプトは、検証の失敗(終了コード 1)、インストール名、カタログのパスという最大3つの別々の変更の影響を受ける可能性がある。どれに当たるかはスクリプトによる。"
    }
   },
   {
@@ -684,8 +684,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "In a container or CI job where root is the only user, pass `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) to `install.sh` or `aidlc uninstall`.",
-    "ja": "root が唯一のユーザーであるコンテナや CI ジョブで `install.sh` または `aidlc uninstall` を実行する場合は、`--allow-root`(または `AIDLC_ALLOW_ROOT=1`)を付ける。"
+    "en": "In a container or CI job where root is the only user, pass `--allow-root` (or `AIDLC_ALLOW_ROOT=1`) to `install.sh` or `aidlc uninstall`. Use it only there: AI-DLC refuses root by default and under `sudo`.",
+    "ja": "root が唯一のユーザーであるコンテナや CI ジョブで `install.sh` または `aidlc uninstall` を実行する場合は、`--allow-root`(または `AIDLC_ALLOW_ROOT=1`)を付ける。使うのはその場合だけにする。AI-DLC は既定で、また `sudo` の下で root を拒否する。"
    }
   },
   {
@@ -736,7 +736,7 @@
    "scope": "CHANGED_IN_VERSION",
    "text": {
     "en": "The Code Generation approval question opens for code the project's own git does not see. Where the review cannot see the code it shows `AI-DLC found no source changes under <where it looked>` and approval proceeds. A refusal stays only where nobody would answer the gate (autonomous Construction, the presence check off, an unattended run). Under strict or relaxed the first report is refused once and the next report opens the same question.",
-    "ja": "Code Generation の承認質問が開く対象は、プロジェクトの git から見えない場所にあるコード。レビューが見られない場所では `AI-DLC found no source changes under <where it looked>` を示して承認に進める。拒否が残るのは、承認に答える人がいない場合(自律 Construction、presence check off、無人実行)のみ。strict や relaxed では最初の報告が一度拒否され、次の報告で同じ質問が開く。"
+    "ja": "Code Generation の承認質問が開く対象は、プロジェクトの git から見えない場所にあるコード。レビューが見られない場所では `AI-DLC found no source changes under <where it looked>` を示して承認に進める。拒否が残るのは、承認に答える人がいない場合(自律 Construction、人の在席チェック(presence check)がオフの場合、無人実行)のみ。strict や relaxed では最初の報告が一度拒否され、次の報告で同じ質問が開く。"
    }
   },
   {
@@ -859,8 +859,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "A project's `.env` file no longer reaches the engine or the tools it starts, and the native engine never runs a project's bunfig preload.",
-    "ja": "プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、ネイティブエンジンはプロジェクトの bunfig preload を実行しない。"
+    "en": "A project's `.env` file no longer reaches the engine or the tools it starts, so a variable set only in that file is no longer available to them, and the native engine never runs a project's bunfig preload.",
+    "ja": "プロジェクトの `.env` はエンジンと起動するツールに渡らなくなり、そのファイルにだけ設定した変数はこれらから使えなくなる。ネイティブエンジンはプロジェクトの bunfig preload を実行しない。"
    }
   },
   {
@@ -885,8 +885,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "On Kiro CLI and Kiro IDE a push or a recursive delete asks first instead of being refused, and on opencode the only ask is before a recursive delete or a push. AI-DLC's own commands stay pre-allowed on Kiro CLI, and MCP server calls ask before each call.",
-    "ja": "Kiro CLI と Kiro IDE では push と再帰削除は拒否ではなく先に確認を求め、opencode でも確認は再帰削除と push の前だけになる。AI-DLC のコマンドは Kiro CLI で事前許可のまま、MCP サーバーの呼び出しは一回ごとに確認される。"
+    "en": "On Kiro CLI and Kiro IDE a push or a recursive delete asks first instead of being refused. This is a looser rule than before: the operation was blocked, and now it runs if you confirm the prompt, so read what it will do before you answer. On opencode the only ask is before a recursive delete or a push. AI-DLC's own commands stay pre-allowed on Kiro CLI, and MCP server calls ask before each call.",
+    "ja": "Kiro CLI と Kiro IDE では、push と再帰削除は拒否されず、先に確認を求められるようになった。以前より緩い扱いで、以前は操作が止められていたが、今は確認に応じると実行されるため、答える前に操作の内容を確認すること。opencode で確認が出るのは、再帰削除と push の前だけである。AI-DLC のコマンドは Kiro CLI で事前許可のまま、MCP サーバーの呼び出しは一回ごとに確認される。"
    }
   },
   {
@@ -1000,6 +1000,19 @@
    "text": {
     "en": "Whether the AWS identity check before deployment behaves as described in an AWS environment was not verified. The description of that check rests on the CHANGELOG text only.",
     "ja": "デプロイ前の AWS の認証情報の主体(identity)の確認が、AWS 環境で説明どおりに動作するかは確認していない。この確認の説明は CHANGELOG の記述だけに基づく。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-6",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The CHANGELOG does not say why root is refused by default or what risk `--allow-root` accepts, so a reader cannot judge from it whether to use the opt-in outside a root-only container or CI job.",
+    "ja": "root がなぜ既定で拒否されるのか、`--allow-root` がどんなリスクを受け入れるのかは CHANGELOG に書かれていないため、root しか使えないコンテナや CI ジョブ以外でこのオプトインを使ってよいかは、そこからは判断できない。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
   }
@@ -2164,8 +2177,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "`install.sh` and `aidlc uninstall` gain `--allow-root` for root-only containers and CI jobs, and a project `.env` no longer reaches the engine.",
-      "ja": "`install.sh` と `aidlc uninstall` に `--allow-root` が加わり、root のみのコンテナと CI ジョブで使える。`.env` はエンジンに渡らなくなった。"
+      "en": "`install.sh` and `aidlc uninstall` gain `--allow-root` for root-only containers and CI jobs, and a project `.env` no longer reaches the engine or the tools it starts.",
+      "ja": "`install.sh` と `aidlc uninstall` に `--allow-root` が加わり、root のみのコンテナと CI ジョブで使える。プロジェクトの `.env` はエンジンと、エンジンが起動するツールに渡らなくなった。"
      }
     },
     {
@@ -2290,7 +2303,8 @@
      "unknowns-2",
      "unknowns-3",
      "unknowns-4",
-     "unknowns-5"
+     "unknowns-5",
+     "unknowns-6"
     ],
     "use_cases": [
      "use-cases-1",
@@ -3161,6 +3175,13 @@
   },
   "phase1_1_revision": {
    "base_record_review_digest": "477339f878de4002b8acf69a727caa26ef5aad93dc187e547f8d163d6cb9a150",
+   "feat004_fixes": [
+    "F4 EN-136",
+    "F4 EN-138",
+    "F4 JA-185",
+    "F4 JA-186",
+    "F4 JA-192"
+   ],
    "heuristic_fields": [],
    "human_approved": false,
    "is_new_analysis": false,

@@ -1,9 +1,9 @@
 # aidlc-release-v2.9.0 (REVIEW_REQUIRED)
 
 Old record hash: `33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698`
-New record hash: `b89bc22fc5ada570829b5610fec794ae8d97f3b836f03ec6a72b077c85f93937`
+New record hash: `5aba835bd6ea1af99a6e46088a194d72d35d86b952ec33282ccd4c9f9440bc43`
 Old approved review digest: `bacc26cf4dfec7dbe92544aceb12ba6874523c0836359d279b3d74cb812233ef`
-New review digest: `b89bc22fc5ada570829b5610fec794ae8d97f3b836f03ec6a72b077c85f93937`
+New review digest: `5aba835bd6ea1af99a6e46088a194d72d35d86b952ec33282ccd4c9f9440bc43`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,11 +15,12 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 25): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-150): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN 13, R6 JA X-9, R6 PAR O-3): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C12, R5 JA C-M5): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25, R3-JA-S-L4, R5-EN-C12, R5-JA-C-M5, R6-EN-13, R6-JA-X-9, R6-PAR-O-3
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, F4-JA-150, R2-EN-25, R3-JA-S-L4, R5-EN-C12, R5-JA-C-M5, R6-EN-13, R6-JA-X-9, R6-PAR-O-3
 
 ## Approval needed
 
@@ -29,7 +30,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25, R3
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (50 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
+## Diff (55 field changes; full list in candidates/aidlc-release-v2.9.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -46,10 +47,22 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25, R3
   - new: "The CHANGELOG says new Classic intents run 18 stages through Build and Test and that the `workshop` scope is needed for the earlier graph with CI Pipeline and Operation stages. Whether a given AWS team depends on those stages is an assumption about its setup."
 - `/claims/16/basis_i18n/ja`: add
   - new: "CHANGELOG は、新しい Classic の intent は Build and Test までの 18 ステージを実行し、CI Pipeline と Operation のステージを含む以前のグラフには `workshop` スコープが必要だと述べている。特定の AWS チームがそれらのステージに依存しているかどうかは、そのチームの環境についての仮定である。"
+- `/claims/16/text/en`: change
+  - old: "Teams that relied on the CI Pipeline and Operation stages of the default Classic flow for AWS delivery may be affected, because new Classic intents no longer include them. The `workshop` scope gives the previous graph."
+  - new: "Teams that relied on the CI Pipeline and Operation stages of the default Classic flow (including for AWS delivery) may be affected, because new Classic intents no longer include them. The `workshop` scope gives the previous graph."
+- `/claims/16/text/ja`: change
+  - old: "AWS 向けのデリバリーで Classic 標準フローの CI Pipeline と Operation ステージを使っていたチームは、新規の Classic intent がそれらを含まなくなるため、影響を受ける可能性があります。従来のグラフには `workshop` scope を使います。"
+  - new: "Classic 標準フローの CI Pipeline と Operation ステージを(AWS 向けのデリバリーを含め)使っていたチームは、新規の Classic intent がそれらを含まなくなるため、影響を受ける可能性があります。従来のグラフには `workshop` scope を使います。"
 - `/claims/17/basis_i18n/en`: add
   - new: "The CHANGELOG says the route is removed and unknown flags now fail. It does not say whether any AWS automation calls them."
 - `/claims/17/basis_i18n/ja`: add
   - new: "CHANGELOG は、そのルートが削除され、未知のフラグは失敗するようになったと述べている。AWS の自動化がそれらを呼び出しているかどうかは書かれていない。"
+- `/claims/17/text/en`: change
+  - old: "Scripts that automate AWS deployment or operations and call `aidlc-utility.ts change-control` may stop working after the update. Unknown `config-change` flags also fail."
+  - new: "Scripts that call `aidlc-utility.ts change-control`, including scripts that automate AWS deployment or operations, may stop working after the update. Unknown `config-change` flags also fail."
+- `/claims/17/text/ja`: change
+  - old: "AWS のデプロイや運用を自動化し、`aidlc-utility.ts change-control` を呼ぶスクリプトは、更新後に動かなくなる可能性があります。未知の `config-change` フラグも失敗します。"
+  - new: "`aidlc-utility.ts change-control` を呼ぶスクリプトは(AWS のデプロイや運用を自動化するものを含め)、更新後に動かなくなる可能性があります。未知の `config-change` フラグも失敗します。"
 - `/claims/18/basis_i18n/en`: add
   - new: "Derived from the stated behavior of mapping a commit or range to reviewed Units and recording commit pointers in the audit trail."
 - `/claims/18/basis_i18n/ja`: add
@@ -94,6 +107,8 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-25, R3
   - new: "Kiro CLI and Kiro IDE ask no provider question and refuse provider flags. On the other harnesses you choose Amazon Bedrock or `unchanged` (keep the current provider)."
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 JA-150"
 - `/source_metadata/phase1_1_revision/heuristic_fields/0`: add
   - new: "claims[].aws_impact_class"
 - `/source_metadata/phase1_1_revision/human_approved`: add

@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.3 (REVIEW_REQUIRED)
 
 Old record hash: `7278399a1b310fcda8f4fbb34cd567a6bbc7a0c6a21e6d37943a9801ff7814ce`
-New record hash: `c8f8fd22c0fef0eedad0fa7082ec7e0b0f33a318d81e2b0cde678f0ab51fb23b`
+New record hash: `86cd99705e32ae9aa76a414a5a6d64b41dd51449ebbb885a738ba49d2dda536f`
 Old approved review digest: `ad93cf183d7a1f925d764faffe901e98bcf4550832321e0c9ca6aff2e5b3e76c`
-New review digest: `c8f8fd22c0fef0eedad0fa7082ec7e0b0f33a318d81e2b0cde678f0ab51fb23b`
+New review digest: `86cd99705e32ae9aa76a414a5a6d64b41dd51449ebbb885a738ba49d2dda536f`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 

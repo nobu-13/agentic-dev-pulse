@@ -127,23 +127,26 @@ def build_candidate(uid, rec, drafts):
             cand["title"] = {"en": "AI-DLC %s: %s" % (rec["version"], en), "ja": "AI-DLC %s: %s" % (rec["version"], ja)}
             n_title = 1
         fixed = sorted(set(R1.apply_text_fixes(uid, cand) + (R1.apply_action_fixes(uid, cand) if rec.get('schema_version') == 'adp-update-record/v2' else []) + R1.apply_added_claims(uid, cand) + R1.apply_claim_refs(uid, cand) + R1.apply_claim_edits(uid, cand) + R1.apply_added_qs(uid, cand) + R1.apply_qs_ids(uid, cand)))
-        fixed_r1 = [f for f in fixed if not f.startswith(('R2 ', 'R3 ', 'R4 ', 'R5 ', 'R6 '))]
+        fixed_r1 = [f for f in fixed if not f.startswith(('R2 ', 'R3 ', 'R4 ', 'R5 ', 'R6 ', 'F4 '))]
         fixed_r2 = [f for f in fixed if f.startswith('R2 ')]
         fixed_r3 = [f for f in fixed if f.startswith('R3 ')]
         fixed_r4 = [f for f in fixed if f.startswith('R4 ')]
         fixed_r5 = [f for f in fixed if f.startswith('R5 ')]
         fixed_r6 = [f for f in fixed if f.startswith('R6 ')]
+        fixed_f4 = [f for f in fixed if f.startswith('F4 ')]
         if n_title:
             classes.append("title_fix")
             fids.append("R1-TITLE")
             reasons.append("Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.")
         if fixed:
             classes.append("text_fix")
-            fids.extend(("R1-" if not f.startswith(("R2 ", "R3 ", "R4 ", "R5 ", "R6 ")) else "") + f.replace(" ", "-") for f in fixed)
+            fids.extend(("R1-" if not f.startswith(("R2 ", "R3 ", "R4 ", "R5 ", "R6 ", "F4 ")) else "") + f.replace(" ", "-") for f in fixed)
             if fixed_r1:
                 reasons.append("Round 1 independent review text fixes (%s): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed_r1))
             if fixed_r2:
                 reasons.append("Round 2 independent review text fixes (%s): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed_r2))
+            if fixed_f4:
+                reasons.append("FEAT-004 pass 2 text fixes from the adjudication of the audit findings (%s): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified." % ", ".join(fixed_f4))
             if fixed_r6:
                 reasons.append("Round 6 independent review text fixes (%s): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified." % ", ".join(fixed_r6))
             if fixed_r5:
@@ -156,7 +159,7 @@ def build_candidate(uid, rec, drafts):
         cand.setdefault("source_metadata", {})["phase1_1_revision"] = {
             "revision": REVISION, "kind": "REMEDIATION_CANDIDATE", "review_status": STATUS, "human_approved": False,
             "is_new_analysis": False, "reanalysis_run": False, "base_record_review_digest": PC.review_digest(rec),
-            "review_round": "independent-review-round-6", "round1_fixes": fixed_r1 + (["EN O-L1 title"] if n_title else []), "round2_fixes": fixed_r2, "round3_fixes": fixed_r3, "round4_fixes": fixed_r4, "round5_fixes": fixed_r5, "round6_fixes": fixed_r6,
+            "review_round": "independent-review-round-6", "round1_fixes": fixed_r1 + (["EN O-L1 title"] if n_title else []), "round2_fixes": fixed_r2, "round3_fixes": fixed_r3, "round4_fixes": fixed_r4, "round5_fixes": fixed_r5, "round6_fixes": fixed_r6, "feat004_fixes": fixed_f4,
             "machine_drafted_fields": (["claims[].basis_i18n.ja"] if n_ja else []) + (["title", "summary", "quick_summary", "claims[].text"] if n_txt else []),
             "heuristic_fields": ["claims[].aws_impact_class"] if n_cls else []}
     else:

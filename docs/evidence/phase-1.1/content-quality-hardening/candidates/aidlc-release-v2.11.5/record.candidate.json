@@ -515,8 +515,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Codex CLI: if a turn launched a helper (a scan or review) and ended without waiting, AI-DLC now resumes with \"AI-DLC is carrying on with <stage>.\" and no longer idles until you type \"continue\". The trust step in setup quotes what Codex CLI asks at start (\"start Codex in the project folder and choose Trust all and continue when it asks about hooks\") in place of a `/hooks` step with nothing to trust. A stage document written through an `apply_patch` heredoc is not rejected as an audit-trail write when its Markdown contains `> $5`, `retries > 3?` or `> **Note**`.",
-    "ja": "Codex CLI: ヘルパー(スキャンやレビュー)を起動して待たずにターンを終えた場合、「AI-DLC is carrying on with <stage>.」で続行され、「continue」と入力するまで作業が止まることがなくなりました。セットアップの信頼ステップは Codex CLI が起動時に尋ねる質問(「start Codex in the project folder and choose Trust all and continue when it asks about hooks」)を示し、信頼対象のない `/hooks` ステップは出ません。`apply_patch` ヒアドキュメントで書くステージ文書は、Markdown に `> $5`、`retries > 3?`、`> **Note**` を含んでも、AI-DLC の監査証跡への書き込みとして拒否されなくなりました。"
+    "en": "Codex CLI: if a turn launched a helper (a scan or review) and ended without waiting, AI-DLC now resumes with \"AI-DLC is carrying on with <stage>.\" and no longer idles until you type \"continue\". The trust step in setup quotes what Codex CLI asks at start (\"start Codex in the project folder and choose Trust all and continue when it asks about hooks\") in place of a `/hooks` step with nothing to trust. Trust all trusts every hook of the project, and a hook can run commands, so choose it only for a project you control (this caution is the analysis's, not the CHANGELOG's). A stage document written through an `apply_patch` heredoc is not rejected as an audit-trail write when its Markdown contains `> $5`, `retries > 3?` or `> **Note**`.",
+    "ja": "Codex CLI: ヘルパー(スキャンやレビュー)を起動して待たずにターンを終えた場合、「AI-DLC is carrying on with <stage>.」で続行され、「continue」と入力するまで作業が止まることがなくなりました。セットアップの信頼ステップは Codex CLI が起動時に尋ねる質問(「start Codex in the project folder and choose Trust all and continue when it asks about hooks」)を示し、信頼対象のない `/hooks` ステップは出ません。Trust all はプロジェクトのすべてのフックを信頼する選択で、フックはコマンドを実行できるため、自分が管理するプロジェクトでだけ選んでください(この注意は CHANGELOG ではなくこの分析のものです)。`apply_patch` ヒアドキュメントで書くステージ文書は、Markdown に `> $5`、`retries > 3?`、`> **Note**` を含んでも、AI-DLC の監査証跡への書き込みとして拒否されなくなりました。"
    }
   },
   {
@@ -2885,7 +2885,7 @@
      "kind": "FACT",
      "text": {
       "en": "Handling of answers to the plan question and typed settings is fixed: a reply in your own words starts work with the typed depth, review level and Guard Policy, and a team strict lock holds against a lower typed setting.",
-      "ja": "プラン質問への返答とモード設定の扱いが修正され、自分の言葉の返答でも入力した depth、レビュー水準、Guard Policy で作業が始まります。strict ロック下でも低い設定が通りません。"
+      "ja": "プラン質問への返答と、依頼と一緒に入力した設定(depth、レビュー水準、Guard Policy)の扱いが修正され、自分の言葉の返答でも入力した depth、レビュー水準、Guard Policy で作業が始まります。strict ロック下でも低い設定が通りません。"
      }
     },
     {
@@ -4313,6 +4313,10 @@
   },
   "phase1_1_revision": {
    "base_record_review_digest": "4a4fe861dc6db92b91ac083215bb3d93ac867b0e98f7798c0b437bd47d951825",
+   "feat004_fixes": [
+    "F4 JA-268",
+    "F4 JA-276"
+   ],
    "heuristic_fields": [],
    "human_approved": false,
    "is_new_analysis": false,

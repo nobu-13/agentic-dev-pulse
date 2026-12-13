@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.2 (REVIEW_REQUIRED)
 
 Old record hash: `1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493`
-New record hash: `2b31b6caec68fcb4b778cb1089893a7adb6193634bb9c486c1c4419b7a1e2b1a`
+New record hash: `f0abb689fe4d3e23ea3a16659142b93ba16a6bdbe16a175a1d1acff8d75f7ece`
 Old approved review digest: `dd7425cc4850bc74bee154ad43d94c2c81eec544fd16d53af408a73233424bd5`
-New review digest: `2b31b6caec68fcb4b778cb1089893a7adb6193634bb9c486c1c4419b7a1e2b1a`
+New review digest: `f0abb689fe4d3e23ea3a16659142b93ba16a6bdbe16a175a1d1acff8d75f7ece`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,11 +13,12 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 4 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-195, F4 JA-196, F4 JA-201, F4 JA-206, F4 JA-213): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 JA X-8, R6 JA X-9, R6 PAR O-3): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 JA C7): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C5, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-JA-C7, R6-JA-X-8, R6-JA-X-9, R6-PAR-O-3
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, F4-JA-195, F4-JA-196, F4-JA-201, F4-JA-206, F4-JA-213, R3-EN-C5, R3-JA-S-L4, R4-JA-C7, R6-JA-X-8, R6-JA-X-9, R6-PAR-O-3
 
 ## Approval needed
 
@@ -26,7 +27,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (71 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
+## Diff (91 field changes; full list in candidates/aidlc-release-v2.11.2/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -52,6 +53,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
 - `/claims/19/text/ja`: change
   - old: "記録には、あなたが決定時に述べた内容が残ります。開始した作業はあなたの言葉と間隔のまま記録され、各回答、要約確認、承認にはそれに対して与えた返信が保持されます。あなたのメッセージだけがあなたのものとして数えられ、Claude Code ヘルパーの引き渡し、Copilot による AI-DLC の Stop 通知のエコー、opencode のエディタで開いているファイルの通知、失敗または停止した Kiro ワークフローは、もうあなたの返信とは見なされません。 `$` を含む選択肢は書かれたとおりに記録され、AI-DLC 自身の復旧で作り直された Unit は、あなたの要求ではなく再実行として記
   - new: "記録には、利用者が決定時に述べた内容が残ります。開始した作業は利用者の言葉と間隔のまま記録され、各回答、要約確認、承認にはそれに対して与えた返信が保持されます。利用者のメッセージだけが利用者のものとして数えられ、Claude Code ヘルパーの引き渡し、Copilot による AI-DLC の Stop 通知のエコー、opencode のエディタで開いているファイルの通知、失敗または停止した Kiro ワークフローは、もう利用者の返信とは見なされません。 `$` を含む選択肢は書かれたとおりに記録され、AI-DLC 自身の復旧で作り直された Unit は、利用者の要求ではなく再実行として記
+- `/claims/2/text/en`: change
+  - old: "On Claude Code, an Amazon Bedrock answer given in `aidlc config` is now written to the git-ignored `.claude/settings.local.json`. `.claude/tools/data/harness.json` no longer holds the AWS profile, so a teammate does not inherit it and gets one warning that names `aidlc config providers`."
+  - new: "On Claude Code, an Amazon Bedrock answer given in `aidlc config` is now written to the git-ignored `.claude/settings.local.json`. `.claude/tools/data/harness.json` no longer holds the AWS profile, so a teammate never inherits it, and a teammate's clone gets one warning that names `aidlc config prov
+- `/claims/2/text/ja`: change
+  - old: "Claude Code では、`aidlc config` で答えた Amazon Bedrock の設定が git 管理外の `.claude/settings.local.json` に書かれるようになりました。`.claude/tools/data/harness.json` は AWS プロファイルを保持しなくなり、チームメイトが引き継ぐことはなく、`aidlc config providers` を示す警告が 1 回出ます。"
+  - new: "Claude Code では、`aidlc config` で答えた Amazon Bedrock の設定が git 管理外の `.claude/settings.local.json` に書かれるようになりました。`.claude/tools/data/harness.json` は AWS プロファイルを保持しなくなり、チームメイトが引き継ぐことはなく、チームメイトのクローンでは `aidlc config providers` を示す警告が 1 回出ます。"
 - `/claims/22/text/ja`: change
   - old: "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、それ自身のフォルダの `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。 ビルダーが質問を飛ばした並列の Functional Desi
   - new: "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、それ自身のフォルダの `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。ビルダーが質問を飛ばした並列の Functional Desig
@@ -79,6 +86,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
 - `/claims/42/text/ja`: change
   - old: "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合はあなた自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。"
   - new: "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合は利用者自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。"
+- `/claims/45/text/en`: change
+  - old: "Codex CLI: on models with Codex's second question box, AI-DLC asks in the box that stays open until you answer. On Windows, hooks trusted with Trust all count as trusted, so setup stops asking. A `config.toml` that cannot be read gets its own repair line, and on Linux and macOS a trust entry left o
+  - new: "Codex CLI: on models with Codex's second question box, AI-DLC asks in the box that stays open until you answer. On Windows, hooks trusted with Trust all count as trusted, so setup stops asking. A `config.toml` that cannot be read gets its own repair line, and on Linux and macOS a project's trust en
+- `/claims/45/text/ja`: change
+  - old: "Codex CLI: Codex の 2 つ目の質問ボックスを持つモデルでは、AI-DLC は回答するまで開いたままのボックスで質問します。Windows では Trust all で信頼されたフックが信頼済みとして扱われ、セットアップが質問しなくなります。読めない `config.toml` には専用の修復行が表示され、Linux と macOS では古いフックバージョンのまま残った信頼エントリに通常の信頼ステップが適用されます。"
+  - new: "Codex CLI: Codex の 2 つ目の質問ボックスを持つモデルでは、AI-DLC は回答するまで開いたままのボックスで質問します。Windows では Trust all で信頼されたフックが信頼済みとして扱われ、セットアップが質問しなくなります。読めない `config.toml` には専用の修復行が表示され、Linux と macOS では、プロジェクトの信頼エントリが古いフックバージョンのまま残っていて、別のプロジェクトの信頼エントリが最新のあいだは信頼済みと読まれていた場合に、通常の信頼ステップが適用されます。"
 - `/claims/5/text/ja`: change
   - old: "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣にあなたが書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。"
   - new: "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣に利用者が書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。"
@@ -90,17 +103,17 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
   - new: "2.11.2 のエントリは、2.11.1 以降にマージされたユーザーに見える変更（利用者の言葉での返信の解釈、行き止まりのゲートの減少、続行するプラン切り替えとジャンプ、多数リポジトリの Reverse Engineering、並列構築、`aidlc config --yes`、ハーネスごとの修正）をまとめ、「Compatibility: breaking for scripts」と表示されています。"
 - `/claims/53/text/en`: change
   - old: "A CI job that took Bedrock settings from the committed project must now set that environment in the shared `settings.json` itself and answer keep current, and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as affect
-  - new: "A CI job that took Bedrock settings from the committed project must now set that environment in the shared `settings.json` itself and answer \"keep current\", and a script that read the profile from `harness.json` reads `aidlc config providers --show --json` instead. The CHANGELOG names these as af
+  - new: "A CI job that took Bedrock settings from the committed project must now set the same Bedrock environment settings in the shared `settings.json` itself and answer \"keep current\" (the CHANGELOG line does not say which prompt this answers), and a script that read the profile from `harness.json` read
 - `/claims/53/text/ja`: change
   - old: "コミット済みプロジェクトから Bedrock 設定を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、keep current と答える必要があり、`harness.json` からプロファイルを読んでいたスクリプトは代わりに `aidlc config providers --show --json` を読みます。CHANGELOG は、Claude Code の Amazon Bedrock 設定をコミット済みプロジェクトから取るスクリプトや CI ジョブが影響を受けると述べています。"
-  - new: "コミット済みプロジェクトから Bedrock 設定を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、「keep current」と答える必要があり、`harness.json` からプロファイルを読んでいたスクリプトは代わりに `aidlc config providers --show --json` を読みます。CHANGELOG は、Claude Code の Amazon Bedrock 設定をコミット済みプロジェクトから取るスクリプトや CI ジョブが影響を受けると述べています。"
+  - new: "コミット済みプロジェクトから Bedrock 設定を取っていた CI ジョブは、同じ Bedrock の環境設定を共有の `settings.json` 自体に書き、「keep current」(現在の設定を維持)と答える(どの質問への答えかは CHANGELOG の行に書かれていない)必要があり、`harness.json` からプロファイルを読んでいたスクリプトは代わりに `aidlc config providers --show --json` を読みます。CHANGELOG は、Claude Code の Amazon Bedrock 設定をコミット済みプロジェクトから取るスクリプ
 - `/claims/54/basis_i18n/en`: add
   - new: "The CHANGELOG states the script changes for any script or CI job without naming a CI product. Applying them to AWS pipelines is a reasoning step; no AWS environment was used."
 - `/claims/54/basis_i18n/ja`: add
   - new: "CHANGELOG は、CI 製品名を挙げずに、あらゆるスクリプトや CI ジョブ向けのスクリプト変更を述べている。これを AWS パイプラインに当てはめるのは推論の段階であり、AWS 環境は使用していない。"
 - `/claims/54/contextual/applicability_conditions/1/en`: change
   - old: "The copied-project refresh behavior matters only on a machine that also has a native aidlc."
-  - new: "Exit 4: a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, exits 4 when run without a terminal."
+  - new: "Exit 4: a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, exits 4 when run without a terminal. It does not say whether other runs exit 4."
 - `/claims/54/contextual/applicability_conditions/1/ja`: change
   - old: "コピー済みプロジェクトの更新の挙動は、ネイティブ aidlc があるマシンにのみ関係します。"
   - new: "終了コード 4: コピー済みプロジェクト自身の `config` を `--from` なしで、`.aidlc-version` で pin していないプロジェクトで、ネイティブの `aidlc` もあり `AIDLC_RUNTIME_ROOT` 未設定のマシンから端末なしで実行すると、終了コード 4 になります。"
@@ -112,10 +125,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
   - new: "ジョブが `AIDLC_UNATTENDED=1` を設定しておらず、自律的な Construction でもない場合です。この実行は人が操作しているものとして扱われ、エージェントが止まるとターンが終わり、AI-DLC の Stop hook が作業を引き継いで続けることはなくなります。"
 - `/claims/54/text/en`: change
   - old: "Any CI runner, including an AWS-hosted one, that drives AI-DLC without a terminal could fall under the same script changes. A run that does not set `AIDLC_UNATTENDED=1` and is not in autonomous Construction is treated as a person driving, so when the agent stops the turn ends and the Stop hook no l
-  - new: "Any CI runner, including an AWS-hosted one, that drives AI-DLC without a terminal could fall under the same script changes. The separate conditions are listed below. The CHANGELOG names no AWS service."
+  - new: "Any CI runner, including an AWS-hosted one, that drives AI-DLC without a terminal could fall under the same script changes. The separate conditions are listed below. The two script changes behind this inference (the exit 4 of a copied project's `config` and the missing `AIDLC_UNATTENDED=1`) name no
 - `/claims/54/text/ja`: change
   - old: "AWS 上のものを含め、端末なしで AI-DLC を動かす CI ランナーには、同じスクリプト変更が当てはまる可能性があります。`AIDLC_UNATTENDED=1` を設定せず、自律的な Construction でもない実行は、人が操作しているものとして扱われ、エージェントが止まるとターンが終わり、AI-DLC の Stop hook が作業を引き継いで続けることはなくなります。コピー済みプロジェクト自身の `config` を `--from` なしで、`.aidlc-version` で pin していないプロジェクトで、ネイティブの `aidlc` もある `AIDLC_RUNT
-  - new: "AWS 上のものを含め、端末なしで AI-DLC を動かす CI ランナーには、同じスクリプト変更が当てはまる可能性があります。個別の条件は下に挙げます。変更記録は AWS のサービスに言及していません。"
+  - new: "AWS 上のものを含め、端末なしで AI-DLC を動かす CI ランナーには、同じスクリプト変更が当てはまる可能性があります。個別の条件は下に挙げます。この推論の元になる 2 件のスクリプト変更(コピー済みプロジェクトの `config` が終了コード 4 になること、`AIDLC_UNATTENDED=1` が必要になること)は AWS のサービスに言及していません。上の Bedrock の変更は言及しています。"
 - `/claims/56/basis_i18n/en`: add
   - new: "The CHANGELOG lists each harness fix separately and does not say that approval behavior is now the same across tools; the cross-tool reading is the author's inference and no tool was run. That some per-tool differences remain follows from the fixes being listed per harness."
 - `/claims/56/basis_i18n/ja`: add
@@ -130,19 +143,41 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
   - new: "Reverse Engineering が多数のリポジトリを持つワークスペースでもゲートに到達するようになった項目と、add-repo がどの段階でも動作する項目を組み合わせたものである。この組み合わせはこの分析の解釈であり、ワークスペースは実行していない。"
 - `/claims/62/text/en`: change
   - old: "If a CI job took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer keep current."
-  - new: "If a CI job took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer \"keep current\"."
+  - new: "If a CI job took Bedrock from the committed settings, set the same Bedrock environment settings in the shared `settings.json` itself and answer \"keep current\" (the CHANGELOG line does not say which prompt this answers)."
 - `/claims/62/text/ja`: change
   - old: "コミット済み設定から Bedrock を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、keep current と答えます。"
   - new: "コミット済み設定から Bedrock を取っていた CI ジョブは、その環境を共有の `settings.json` 自体に設定し、「keep current」と答えます。"
 - `/claims/69/text/ja`: change
   - old: "git にコピーがある場合に、ビルドが変更したファイルを戻すには、承認質問が示す git コマンドを使います。Code Generation より前にエージェントが編集したファイルは、選択後の最初のステップか次の承認で、戻し方とともに示されます(例: `git checkout HEAD -- src/app.js`)。このコマンドはファイルを最後にコミットした状態に戻し、そのファイルの未コミットの編集は破棄されます。ファイルにあなたの未コミットの変更があった場合、その変更は元に戻せず、ステップにもそう示されます。"
   - new: "git にコピーがある場合に、ビルドが変更したファイルを戻すには、承認質問が示す git コマンドを使います。Code Generation より前にエージェントが編集したファイルは、選択後の最初のステップか次の承認で、戻し方とともに示されます(例: `git checkout HEAD -- src/app.js`)。このコマンドはファイルを最後にコミットした状態に戻し、そのファイルの未コミットの編集は破棄されます。ファイルに利用者の未コミットの変更があった場合、その変更は元に戻せず、ステップにもそう示されます。"
+- `/claims/72/text/en`: change
+  - old: "The exit 4 applies only to a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, when run without a terminal."
+  - new: "The CHANGELOG states the exit 4 for a copied project's own `config` with no `--from`, in a project with no `.aidlc-version` pin, on a machine that also has a native `aidlc` and no `AIDLC_RUNTIME_ROOT` set, when run without a terminal. It does not say whether other runs exit 4."
+- `/claims/72/text/ja`: change
+  - old: "終了コード 4 になるのは、`--from` なしのコピー済みプロジェクト自身の `config` を、`.aidlc-version` のピンがないプロジェクトで、ネイティブ `aidlc` があり `AIDLC_RUNTIME_ROOT` が未設定のマシンで、端末なしで実行した場合に限られます。"
+  - new: "CHANGELOG が終了コード 4 を述べているのは、`--from` なしのコピー済みプロジェクト自身の `config` を、`.aidlc-version` のピンがないプロジェクトで、ネイティブ `aidlc` があり `AIDLC_RUNTIME_ROOT` が未設定のマシンで、端末なしで実行した場合です。他の実行が終了コード 4 になるかどうかは書かれていません。"
 - `/claims/79/text/ja`: change
   - old: "キー、トークン、パスワードのマスクは形式によるものだけです。「my password is hunter2」のような平文はそのまま保存され、あなたのメッセージからエージェントが書く文書はマスクされず、このリリースより前に書かれた記録は書き換えられません。"
   - new: "キー、トークン、パスワードのマスクは形式によるものだけです。「my password is hunter2」のような平文はそのまま保存され、利用者のメッセージからエージェントが書く文書はマスクされず、このリリースより前に書かれた記録は書き換えられません。"
 - `/claims/89/text/ja`: change
   - old: "あなたに示されなかったゲートについて、そのチャットにあなたの返信がないまま報告された承認は記録されず、質問があなたに届きます。誤ったレビュアーが署名したレビューはエージェントを差し戻し、別のヘルパーがレビュアーの代わりに書いたレビューは、Cursor CLI を除くすべてのツールであなたに伝えられます。"
   - new: "利用者に示されなかったゲートについて、そのチャットに利用者の返信がないまま報告された承認は記録されず、質問が利用者に届きます。誤ったレビュアーが署名したレビューはエージェントを差し戻し、別のヘルパーがレビュアーの代わりに書いたレビューは、Cursor CLI を除くすべてのツールで利用者に伝えられます。"
+- `/claims/93/basis`: add
+  - new: "The CHANGELOG says the CI job sets that environment in the shared `settings.json` itself. It does not say what the environment contains or warn about secrets. The caution is the reasoning of this analysis, because a committed file is visible to everyone who can read the repository."
+- `/claims/93/basis_i18n/en`: add
+  - new: "The CHANGELOG says the CI job sets that environment in the shared `settings.json` itself. It does not say what the environment contains or warn about secrets. The caution is the reasoning of this analysis, because a committed file is visible to everyone who can read the repository."
+- `/claims/93/basis_i18n/ja`: add
+  - new: "CHANGELOG は、CI ジョブがその環境設定を共有の `settings.json` 自体に書くと述べている。環境設定の中身も、秘密情報への注意も書かれていない。この注意は、コミットされたファイルがリポジトリを読める全員に見えることからの、この分析の推論である。"
+- `/claims/93/claim_id`: add
+  - new: "how-to-use-13"
+- `/claims/93/evidence_refs/0`: add
+  - new: "r89"
+- `/claims/93/kind`: add
+  - new: "INFERENCE"
+- `/claims/93/text/en`: add
+  - new: "Do not put access keys or other secrets into the shared, committed `settings.json` when you move a CI job's Bedrock environment there. Provide them to the job the way your CI provides secrets."
+- `/claims/93/text/ja`: add
+  - new: "CI ジョブの Bedrock 環境設定をコミットされる共有の `settings.json` に移すときは、アクセスキーなどの秘密情報をそこに書かない。秘密情報は、利用中の CI が秘密情報を渡す方法でジョブに渡す。"
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
@@ -151,36 +186,5 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-EN-C5, R3-JA-S-L4, R4-J
   - new: "スクリプトにとって破壊的です：`--from` なしのコピー済みプロジェクトの `config` は 2.11.1 では終了コード 0 でしたが、終了コード 4 になることがあり、また `AIDLC_UNATTENDED=1` のない実行は、エージェントが止まるとターンが終わります。"
 - `/source_metadata/analysis/quick_summary/2/text/en`: change
   - old: "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer keep current. A proj
-  - new: "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set that environment in the shared `settings.json` itself and answer \"keep current\". A
-- `/source_metadata/analysis/quick_summary/2/text/ja`: change
-  - old: "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、その環境を共有の `settings.json` 自体に設定して keep current と答える、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
-  - new: "影響を受けるスクリプトの対応は、`--download` または `--from` を付ける、`AIDLC_UNATTENDED=1` を設定する、`aidlc config providers --show --json` でプロファイルを読む、コミット済みの設定から Bedrock を取っていた CI ジョブでは、その環境を共有の `settings.json` 自体に設定して「keep current」と答える、です。2.11.1 で設定したプロジェクトでは、設定した人が `aidlc config providers` をもう一度答えるまで、値は共有の設定に残ります。"
-- `/source_metadata/analysis/quick_summary/3/text/ja`: change
-  - old: "返信はどのチャットからでもあなたの言葉で解釈され、記録は各決定であなたの言い回しを保持します。"
-  - new: "返信はどのチャットからでも利用者の言葉で解釈され、記録は各決定で利用者の言い回しを保持します。"
-- `/source_metadata/analysis/quick_summary/5/text/ja`: change
-  - old: "Code Generation はビルドが変更したあなたのファイルを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、並列ビルドはあなたのブランチから始まってそこに着地します。"
-  - new: "Code Generation はビルドが変更した利用者のファイルを(既存のコードでは、コードでないファイルだけ)、git にコピーがある場合は元に戻す git コマンド付きで示し、並列ビルドは利用者のブランチから始まってそこに着地します。"
-- `/source_metadata/phase1_1_revision/base_record_review_digest`: add
-  - new: "1d542d2fe61dcafcf5f42d554fc2af43d607cbf3f3aec488e6173b45a4cd3493"
-- `/source_metadata/phase1_1_revision/human_approved`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/is_new_analysis`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/kind`: add
-  - new: "REMEDIATION_CANDIDATE"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/0`: add
-  - new: "claims[].basis_i18n.ja"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/1`: add
-  - new: "title"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/2`: add
-  - new: "summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/3`: add
-  - new: "quick_summary"
-- `/source_metadata/phase1_1_revision/machine_drafted_fields/4`: add
-  - new: "claims[].text"
-- `/source_metadata/phase1_1_revision/reanalysis_run`: add
-  - new: false
-- `/source_metadata/phase1_1_revision/review_round`: add
-  - new: "independent-review-round-6"
-- ... 11 more in diff.json
+  - new: "Fixes for affected scripts: add `--download` or `--from`, set `AIDLC_UNATTENDED=1`, read the profile with `aidlc config providers --show --json`, and, in a CI job that took Bedrock from the committed settings, set the same Bedrock environment settings in the shared `settings.json` itself and answer
+- ... 31 more in diff.json

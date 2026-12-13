@@ -80,3 +80,46 @@ def test_P_metadata_only_review_has_seven_without_analysis():
     for i in d["items"]:
         assert i["has_claims_summary_or_analysis"] is False and i["claim_matches_source"] is True
         assert i["record_fields_changed_in_candidate"] == ["/approval/approval_ref", "/approval/approved_at", "/approval/approved_by", "/review_status"]
+
+
+# --- pass 2: verdicts changed by measurement or reading (scripts/phase1_1_feat004_pass2.py)
+def test_pass2_file_checks_offline_and_never_claims_independence():
+    r = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "phase1_1_feat004_pass2.py"), "check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    d = load("feat004-pass2.json")
+    assert d["review_kind"] == "IMPLEMENTER_REVIEW" and d["independent_review"].startswith("NOT_DONE")
+    assert all(e["verdict"] in ("FIXED_IN_CODE", "FIXED_IN_CANDIDATE", "OPEN") for e in d["findings"].values())
+
+
+def test_pass2_verdicts_are_applied_to_findings_and_matrix():
+    d = load("feat004-pass2.json")["findings"]
+    by = {e["original_id"]: e for e in load("unified-findings.json")}
+    mx = {e["original_id"]: e for e in load("remediation-matrix.json")["findings"]}
+    for fid, p in d.items():
+        assert by[fid]["verdict"] == p["verdict"], fid
+        assert mx[fid]["verdict"] == p["verdict"], fid
+        assert any(x["kind"] == "dedicated_probe" for x in by[fid]["evidence"]), fid
+        if p["verdict"].startswith("FIXED"):
+            assert by[fid]["remediation_id"] == "RM-23"
+
+
+def test_pass2_no_high_finding_is_open_and_open_ones_are_not_marked_fixed():
+    rows = load("unified-findings.json")
+    assert not [e["original_id"] for e in rows if e["severity"] == "HIGH" and e["verdict"] == "OPEN"]
+    d = load("feat004-pass2.json")["findings"]
+    for fid, p in d.items():
+        if p["verdict"] == "OPEN":
+            assert next(e for e in rows if e["original_id"] == fid)["final_status"] == "DEFERRED"
+
+
+def test_pass2_candidates_carry_the_f4_fixes_and_the_claims_stay_valid():
+    m = load("article-revision-manifest.json")
+    f4 = [a for a in m["articles"] if any(f.startswith("F4-") for f in a["finding_ids"])]
+    assert len(f4) >= 15
+    for a in f4:
+        rev = json.loads((REPO_ROOT / a["candidate_record"]).read_text(encoding="utf-8"))["source_metadata"]["phase1_1_revision"]
+        assert rev["feat004_fixes"] and rev["human_approved"] is False and rev["is_new_analysis"] is False
+    # the added claims keep their kind and a basis (INFERENCE) or a reason (UNKNOWN)
+    c = json.loads((EVID / "candidates" / "aidlc-release-v2.8.1" / "record.candidate.json").read_text(encoding="utf-8"))
+    sec3 = next(x for x in c["claims"] if x["claim_id"] == "security-considerations-3")
+    assert sec3["kind"] == "INFERENCE" and sec3["basis"] and sec3["basis_i18n"]["ja"] and sec3["evidence_refs"] == []

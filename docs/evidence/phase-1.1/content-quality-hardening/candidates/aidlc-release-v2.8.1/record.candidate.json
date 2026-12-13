@@ -137,8 +137,8 @@
     "OPS_AUTOMATION"
    ],
    "text": {
-    "en": "If an AWS development pipeline or build environment runs `aidlc update`, a run against an already-current install may no longer stop with an integrity error (exit 4) in a shell whose umask is not `077`.",
-    "ja": "AWS開発のパイプラインやビルド環境が `aidlc update` を実行している場合、umaskが `077` でないシェルでも、最新版に対する実行が整合性エラー(終了コード 4)で止まらなくなる可能性があります。"
+    "en": "If a CI job or build environment (including one used for AWS development) runs `aidlc update`, a run against an already-current install may no longer stop with an integrity error (exit 4) in a shell whose umask is not `077`.",
+    "ja": "CI ジョブやビルド環境(AWS 開発で使うものを含む)が `aidlc update` を実行している場合、umaskが `077` でないシェルでも、最新版に対する実行が整合性エラー(終了コード 4)で止まらなくなる可能性があります。"
    }
   },
   {
@@ -195,8 +195,8 @@
    ],
    "kind": "FACT",
    "text": {
-    "en": "The CHANGELOG gives these upgrade paths: `aidlc update`, or `install.sh --version 2.8.1` (`install.ps1 -Version 2.8.1` on PowerShell).",
-    "ja": "CHANGELOGが示す更新方法は、`aidlc update`、または `install.sh --version 2.8.1`(PowerShellでは `install.ps1 -Version 2.8.1`)です。"
+    "en": "The CHANGELOG gives these upgrade paths: `aidlc update`, or `install.sh --version 2.8.1` (`install.ps1 -Version 2.8.1` on PowerShell). These are the paths of the 2.8.1 release. Newer releases exist, and a pinned 2.8.1 installs the 2.8.1 build (see the security note).",
+    "ja": "CHANGELOGが示す更新方法は、`aidlc update`、または `install.sh --version 2.8.1`(PowerShellでは `install.ps1 -Version 2.8.1`)です。これは 2.8.1 リリースの更新方法です。新しいリリースがあり、2.8.1 を指定すると 2.8.1 のビルドが入ります(セキュリティの注記を参照してください)。"
    }
   },
   {
@@ -379,6 +379,20 @@
     "ja": "これらの修正が実際に動作するかどうかは、この分析では実行も確認もしていません。ここに書いた動作は、CHANGELOGの記述だけに基づくものです。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The 2.11.3 section of the CHANGELOG, which this page does not analyze (see the article of that release), states the decoder issue and the fix by `aidlc update`. That a pinned 2.8.1 install is such a build, and that an update without a version is preferable, is the reasoning of this analysis. It was not tested.",
+   "basis_i18n": {
+    "en": "The 2.11.3 section of the CHANGELOG, which this page does not analyze (see the article of that release), states the decoder issue and the fix by `aidlc update`. That a pinned 2.8.1 install is such a build, and that an update without a version is preferable, is the reasoning of this analysis. It was not tested.",
+    "ja": "CHANGELOG の 2.11.3 の節(このページは分析していない。そのリリースの記事を参照)が、デコーダーの問題と `aidlc update` による修正を述べている。2.8.1 を指定したインストールがそのようなビルドであり、バージョンを指定しない更新が望ましいというのは、この分析の推論である。動作は検証していない。"
+   },
+   "claim_id": "security-considerations-3",
+   "evidence_refs": [],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "This page describes the 2.8.1 release. Newer releases exist. The 2.11.3 section of the same CHANGELOG says that a native `aidlc` 2.11.2 or earlier has the Bun Brotli decoder with CVE-2026-111497 built in, which CISA lists as exploited in the wild, and that `aidlc update` replaces it. Installing 2.8.1 by version therefore gives a build of that kind, so prefer `aidlc update` without a version.",
+    "ja": "このページは 2.8.1 リリースについて書いている。新しいリリースがある。同じ CHANGELOG の 2.11.3 の節は、ネイティブ `aidlc` の 2.11.2 以前には、CISA が悪用を確認済みとして挙げている CVE-2026-111497(Bun の Brotli デコーダー)が組み込まれており、`aidlc update` で置き換えられると述べている。したがって 2.8.1 を指定してインストールすると、この種のビルドが入るため、バージョンを指定せずに `aidlc update` を使うのがよい。"
+   }
   }
  ],
  "collection": {
@@ -756,8 +770,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "Update with `aidlc update`, or with `install.sh` or `install.ps1` pinned to version 2.8.1. Copilot and Cursor projects configured by 2.8.0 work after the binary update alone.",
-      "ja": "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
+      "en": "Update with `aidlc update`, or with `install.sh` or `install.ps1` pinned to version 2.8.1 (newer releases exist, and a pinned 2.8.1 is an old build: see the security note below). Copilot and Cursor projects configured by 2.8.0 work after the binary update alone.",
+      "ja": "`aidlc update`、または `install.sh`/`install.ps1` でバージョン 2.8.1 を指定して更新します(新しいリリースがあり、2.8.1 を指定すると古いビルドが入ります。下のセキュリティの注記を参照してください)。2.8.0 で設定したCopilot/Cursorのプロジェクトは、バイナリ更新だけで動作します。"
      }
     },
     {
@@ -832,7 +846,8 @@
     ],
     "security_considerations": [
      "security-considerations-1",
-     "security-considerations-2"
+     "security-considerations-2",
+     "security-considerations-3"
     ],
     "specific_changes": [
      "specific-changes-1",
@@ -1266,6 +1281,10 @@
   },
   "phase1_1_revision": {
    "base_record_review_digest": "c7fab8211c3753c12c9dbbf621298ffe03a7d213d4c1e36eabc26b8eabbf7edc",
+   "feat004_fixes": [
+    "F4 EN-081",
+    "F4 JA-132"
+   ],
    "heuristic_fields": [],
    "human_approved": false,
    "is_new_analysis": false,

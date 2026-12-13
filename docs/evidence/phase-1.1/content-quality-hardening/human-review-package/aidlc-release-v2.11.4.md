@@ -1,9 +1,9 @@
 # aidlc-release-v2.11.4 (REVIEW_REQUIRED)
 
 Old record hash: `9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b`
-New record hash: `82aee2fad00f3304f7b5875dc598d8a793cc8d255ec36ac4d78cf41dbe5e46a7`
+New record hash: `df796ea21986b698e58a6f2becb997e15add1f3efe3345ba97539ce80508da2b`
 Old approved review digest: `5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b`
-New review digest: `82aee2fad00f3304f7b5875dc598d8a793cc8d255ec36ac4d78cf41dbe5e46a7`
+New review digest: `df796ea21986b698e58a6f2becb997e15add1f3efe3345ba97539ce80508da2b`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -15,10 +15,11 @@ Classification: renderer_fix, common_content, language_field_fix, claim_fix, tit
 - 1 claim(s) declared DIRECT_IMPACT but the claim text does not support it (WP4 consistency rule: a service name alone is not DIRECT). The candidate sets aws_impact_class to the heuristic suggestion. A reader must confirm it.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
 - Round 2 independent review text fixes (R2 EN 27): literal sentence replacements (and, for the v2.12.0 `intent delete` key point, a changed action label) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 EN-052): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN 13, R6 JA X-4, R6 PAR O-3): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 3 independent review text fixes (R3 EN C8, R3 JA S-L4): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3-EN-C8, R3-JA-S-L4, R6-EN-13, R6-JA-X-4, R6-PAR-O-3
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, F4-EN-052, R2-EN-27, R3-EN-C8, R3-JA-S-L4, R6-EN-13, R6-JA-X-4, R6-PAR-O-3
 
 ## Approval needed
 
@@ -28,7 +29,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - Human semantic review of 1 AWS impact class change(s) (heuristic, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (46 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
+## Diff (51 field changes; full list in candidates/aidlc-release-v2.11.4/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -63,6 +64,12 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - `/claims/69/contextual/reasoning/en`: change
   - old: "The changelog says the `infra` plan grows from 13 to 15 stages and Code Generation brings a code plan approval. In a setup that generates infrastructure code for AWS with this plan, that gate sits inside the automation."
   - new: "The CHANGELOG says the `infra` plan grows from 13 to 15 stages and Code Generation brings a code plan approval. In a setup that generates infrastructure code for AWS with this plan, that gate sits inside the automation."
+- `/claims/69/text/en`: change
+  - old: "A CI job or script that drives AI-DLC's `infra` plan for AWS infrastructure code will see 15 stages instead of 13 and an extra code plan approval before IaC is written, so an unattended job may stop at that gate."
+  - new: "A CI job or script that runs AI-DLC's `infra` plan unattended will see 15 stages instead of 13 and a code plan approval before any Terraform or CDK is written, so the job may stop at that approval. This concerns an AWS pipeline only if the Terraform or CDK it generates targets AWS, which the CHANGE
+- `/claims/69/text/ja`: change
+  - old: "AWS のインフラコードのために AI-DLC の `infra` プランを動かす CI ジョブやスクリプトは、13 ステージではなく 15 ステージと、IaC が書かれる前の追加の code plan の承認に遭遇するため、無人ジョブはそのゲートで止まる可能性がある。"
+  - new: "AI-DLC の `infra` プランを無人で動かす CI ジョブやスクリプトは、13 ステージではなく 15 ステージと、Terraform や CDK が書かれる前の code plan の承認に遭遇するため、ジョブはその承認で止まる可能性がある。AWS のパイプラインに関係するのは、生成される Terraform や CDK が AWS を対象とする場合だけで、それは CHANGELOG に書かれていない。"
 - `/claims/70/text/en`: change
   - old: "The changelog section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it."
   - new: "The CHANGELOG section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it."
@@ -84,8 +91,16 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R2-EN-27, R3
 - `/source_metadata/analysis/quick_summary/5/text/en`: change
   - old: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them."
   - new: "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The CHANGELOG lists no separate step for them."
+- `/source_metadata/analysis/quick_summary/6/text/en`: change
+  - old: "For AWS infrastructure code, an unattended CI job on the `infra` plan may stop at the new code plan approval."
+  - new: "An unattended CI job on the `infra` plan may stop at the new code plan approval. Whether this concerns an AWS pipeline depends on what the generated Terraform or CDK targets."
+- `/source_metadata/analysis/quick_summary/6/text/ja`: change
+  - old: "AWS のインフラコードでは、`infra` プランの無人 CI ジョブが新しい code plan の承認で止まる可能性がある。"
+  - new: "`infra` プランの無人 CI ジョブは、新しい code plan の承認で止まる可能性がある。AWS のパイプラインに関係するかどうかは、生成される Terraform や CDK が何を対象とするかによる。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 EN-052"
 - `/source_metadata/phase1_1_revision/heuristic_fields/0`: add
   - new: "claims[].aws_impact_class"
 - `/source_metadata/phase1_1_revision/human_approved`: add

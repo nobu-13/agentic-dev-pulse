@@ -1,9 +1,9 @@
 # aidlc-release-v1.0.1 (REVIEW_REQUIRED)
 
 Old record hash: `ab316680e02463f3d82f898c52243ffcded6d1ca49dc019653dda1de177382d6`
-New record hash: `5a8f9dac4a434d1ba23b873939033140d302c6496082c237b1c3d29eb1b1cd5d`
+New record hash: `fb579f6c288b2d781797471fba555b1fa72b03711635d033809c9c66cf9a4f4c`
 Old approved review digest: `90d673b3ae1d75d0dc2174258bdb5096a9a7458295dd04586b03afe3d3251feb`
-New review digest: `5a8f9dac4a434d1ba23b873939033140d302c6496082c237b1c3d29eb1b1cd5d`
+New review digest: `fb579f6c288b2d781797471fba555b1fa72b03711635d033809c9c66cf9a4f4c`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,9 +13,10 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 1 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-034, F4 JA-037): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C4): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-EN-C4
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, F4-JA-034, F4-JA-037, R5-EN-C4
 
 ## Approval needed
 
@@ -24,11 +25,20 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-EN-C4
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (29 field changes; full list in candidates/aidlc-release-v1.0.1/diff.json)
+## Diff (34 field changes; full list in candidates/aidlc-release-v1.0.1/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/1/text/ja`: change
+  - old: "ドキュメントの変更として、Platform-Specific Setup の索引に OpenAI Codex の項目が加わりました(#453)。"
+  - new: "ドキュメントの変更として、プラットフォーム別セットアップ(Platform-Specific Setup)の索引に OpenAI Codex の項目が加わりました(#453)。"
+- `/claims/2/text/en`: change
+  - old: "In the sources checked, neither of the 2 items names an AWS service or an AWS-oriented path, so the effect on AWS development cannot be determined."
+  - new: "In the sources checked, neither of the 2 items names an AWS service or an AWS-oriented path, so the effect on AWS development cannot be determined. The only source read is the CHANGELOG. Other files of the repository at that commit were not read, so an AWS connection there is not ruled out."
+- `/claims/2/text/ja`: change
+  - old: "確認した範囲では、この 2 件の記述に AWS サービスや AWS 向けの経路への言及はなく、AWS 開発への影響は判断できません。"
+  - new: "確認した範囲では、この 2 件の記述に AWS サービスや AWS 向けの経路への言及はなく、AWS 開発への影響は判断できません。読んだ情報源は CHANGELOG だけで、同じ時点のリポジトリの他のファイルは読んでいないため、そこに AWS との関連があることは排除されていません。"
 - `/claims/5/basis_i18n/en`: add
   - new: "The entry adds Codex to a setup index, so a reader choosing Codex as a platform is the likely audience. The line itself does not name any audience."
 - `/claims/5/basis_i18n/ja`: add
@@ -53,6 +63,10 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-EN-C4
   - new: "REVIEW_REQUIRED"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "ab316680e02463f3d82f898c52243ffcded6d1ca49dc019653dda1de177382d6"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 JA-034"
+- `/source_metadata/phase1_1_revision/feat004_fixes/1`: add
+  - new: "F4 JA-037"
 - `/source_metadata/phase1_1_revision/human_approved`: add
   - new: false
 - `/source_metadata/phase1_1_revision/is_new_analysis`: add

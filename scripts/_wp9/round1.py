@@ -262,6 +262,14 @@ CLAIM_EDITS.extend(_R6.CLAIM_EDITS_R6)
 ADD_CLAIMS.extend(_R6.ADD_CLAIMS_R6)
 ADD_QS.extend(_R6.ADD_QS_R6)
 
+# FEAT-004 pass 2 (audit finding adjudication): literal fixes, edited claims and added claims live in round7.py.
+import round7 as _R7  # noqa: E402
+
+TEXT_FIXES.extend(_R7.TEXT_FIXES_F4)
+REGEX_FIXES.extend(_R7.REGEX_FIXES_F4)
+CLAIM_EDITS.extend(_R7.CLAIM_EDITS_F4)
+ADD_CLAIMS.extend(_R7.ADD_CLAIMS_F4)
+
 
 def apply_qs_ids(uid, cand):
     """Sets claim_ids of Quick Summary items found by their English prefix. Returns the finding ids applied. Raises when the item or a claim is gone."""

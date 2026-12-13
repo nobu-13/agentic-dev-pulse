@@ -1,9 +1,9 @@
 # aidlc-release-v1.0.0 (REVIEW_REQUIRED)
 
 Old record hash: `28279caf6891e2a1f2d88d1ab0f2904d476b386caf7646f4200ec9aeb6183901`
-New record hash: `a6dfb5a358cc105e4b49468492a033b9bf048f9a68e7193ddf875992076691de`
+New record hash: `7d1fb8b3f594e1e2485272ed0616262480ef5279eba7bb33fb9b1cef5302f94d`
 Old approved review digest: `66afc6882bf0ef89e861ec3798e14e1fd96a89242ecdbbb6334aa806ac9ea763`
-New review digest: `a6dfb5a358cc105e4b49468492a033b9bf048f9a68e7193ddf875992076691de`
+New review digest: `7d1fb8b3f594e1e2485272ed0616262480ef5279eba7bb33fb9b1cef5302f94d`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -13,10 +13,11 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Shared content (glossary packages/aidlc/glossary.json, analysis note wording, package pages) is fixed once, not per article. The English-only analysis note is shown with a marked English fallback (WP5) until a Japanese note is approved.
 - 7 claim(s) had an English-only `basis`; the candidate adds basis_i18n {en: same text, ja: machine-drafted translation of that text}.
 - Round 1 independent review (EN O-L1): the generic title 'Main technical changes' is replaced by the main change, restated from the first Quick Summary item or summary of this record. Machine drafted, not verified.
+- FEAT-004 pass 2 text fixes from the adjudication of the audit findings (F4 JA-026): literal sentence replacements, one edited claim and added claims that restate the CHANGELOG text the record already cites or say what this analysis did not read (the 2.11.3 section of the same CHANGELOG for the v2.8.1 security note). Machine drafted, not verified.
 - Round 6 independent review text fixes (R6 EN 13): literal sentence replacements and one regex (casing of a product name after a prefix), advice of the analysis relabelled from FACT to INFERENCE with a basis (v2.11.5), added key points (v2.11.3 approval spoofing fix, v2.11.5 inferred advice) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 JA C-L3): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-JA-C-L3, R6-EN-13
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, F4-JA-026, R5-JA-C-L3, R6-EN-13
 
 ## Approval needed
 
@@ -25,11 +26,23 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-JA-C-L3, R6-EN-13
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (42 field changes; full list in candidates/aidlc-release-v1.0.0/diff.json)
+## Diff (48 field changes; full list in candidates/aidlc-release-v1.0.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
 - `/approval/approved_by`: remove (approval and publication management metadata)
+- `/claims/11/text/en`: change
+  - old: "The CHANGELOG names no AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from it."
+  - new: "The CHANGELOG names no AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from it. The CHANGELOG is the only source read here. Other files of the repository at that commit were not read, so this does not mean that no AWS connectio
+- `/claims/11/text/ja`: change
+  - old: "CHANGELOG は AWS のサービスに言及していません。レジリエンス拡張(#265)が何を扱うか、AWS 上のワークロードに関係するかは、CHANGELOG からは判断できません。"
+  - new: "CHANGELOG は AWS のサービスに言及していません。レジリエンス拡張(#265)が何を扱うか、AWS 上のワークロードに関係するかは、CHANGELOG からは判断できません。ここで読んだ情報源は CHANGELOG だけで、同じ時点のリポジトリの他のファイルは読んでいないため、そこに AWS との関連がないという意味ではありません。"
+- `/claims/12/text/en`: change
+  - old: "The CHANGELOG gives no statement or clear grounds linking any listed change to AWS development."
+  - new: "The CHANGELOG gives no statement or clear grounds linking any listed change to AWS development. Files other than the CHANGELOG were not read."
+- `/claims/12/text/ja`: change
+  - old: "CHANGELOG には、記載されたどの変更についても、AWS 開発との関連を示す記述はありません。"
+  - new: "CHANGELOG には、記載されたどの変更についても、AWS 開発との関連を示す記述はありません。CHANGELOG 以外のファイルは読んでいません。"
 - `/claims/13/basis_i18n/en`: add
   - new: "Inferred from the tool names only. The CHANGELOG lines do not describe the behavior of the tools."
 - `/claims/13/basis_i18n/ja`: add
@@ -73,8 +86,13 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R5-JA-C-L3, R6-EN-13
 - `/review_status`: change
   - old: "APPROVED"
   - new: "REVIEW_REQUIRED"
+- `/source_metadata/analysis/quick_summary/6/text/ja`: change
+  - old: "CHANGELOG は AWS のサービスに言及しておらず、レジリエンス拡張が AWS 上のワークロードに関係するかは判断できません。"
+  - new: "CHANGELOG は AWS のサービスに言及しておらず、レジリエンス拡張が AWS 上のワークロードに関係するかは判断できません(CHANGELOG 以外のファイルは読んでいません)。"
 - `/source_metadata/phase1_1_revision/base_record_review_digest`: add
   - new: "28279caf6891e2a1f2d88d1ab0f2904d476b386caf7646f4200ec9aeb6183901"
+- `/source_metadata/phase1_1_revision/feat004_fixes/0`: add
+  - new: "F4 JA-026"
 - `/source_metadata/phase1_1_revision/human_approved`: add
   - new: false
 - `/source_metadata/phase1_1_revision/is_new_analysis`: add

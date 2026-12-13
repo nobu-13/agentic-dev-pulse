@@ -107,6 +107,7 @@ def candidate_ja():
 ROUND_FIX_NOTE = "The candidate text differs from the draft because an earlier independent-review round edited it (scripts/_wp9/round*.py). Checked here for meaning: "
 # index -> what the round changed and why the meaning still matches (the English of the same candidate claim was read).
 ROUND_FIX_MEANING = {
+    94: "FEAT-004 pass 2 (finding JA-074, F4 text fix) edited the English and Japanese of the claim and its basis together: the basis now also says that approve and answer refuse to commit unless a real human acted (CHANGELOG L9), and that stopping on a refusal and not imitating a human turn is the analysis's own reasoning. Both languages say the same; the inference limit is kept and the added advice is labelled as not stated by the source.",
     33: "the round added the official-glossary sentence to both languages and changed 'what Guard Policy off skips in practice' to 'what it skips is not listed'; both languages say the same and the glossary paraphrase (guards stand aside: whether a changed input reopens its approval, which fences hold) matches the English.",
     53: "'引用された行' (quoted lines) became '参照された行' (referenced lines) because the reference is a link without a quotation on the page; the statement that the team limit is a reading, not a CHANGELOG sentence, is unchanged.",
     55: "'引用された行' became '参照された行' (same reason as string 53); the assumption about AWS pipelines is unchanged.",
@@ -136,6 +137,12 @@ ADDITIONAL = [
      "reason": "Facts (workspace-sync rejects a flag or word it does not accept by name; such calls used to start a real sync) match the claim and L-line r54. The advice to stop making the call is labelled the analysis's advice, not a CHANGELOG statement, as in the English."},
     {"update_id": "aidlc-release-v2.11.5", "claim_id": "how-to-use-6", "verdict": "OK",
      "reason": "Facts (worktree purge, restore, list, info refuse an unread word; a purge used to delete every parked attempt for that slug) match the claim. The advice not to drop the word and to check first is labelled the analysis's reading, as in the English. Safety condition (destructive purge) is kept."},
+    {"update_id": "aidlc-release-v2.8.1", "claim_id": "security-considerations-3", "verdict": "OK",
+     "reason": "FEAT-004 pass 2 (JA-132). Read against the 2.11.3 section of the pinned CHANGELOG (line 16): native aidlc 2.11.2 or earlier has the Bun Brotli decoder with CVE-2026-111497 built in, CISA lists it as exploited, aidlc update replaces it. The Japanese states the same facts and labels the conclusion (a pinned 2.8.1 install is such a build, prefer an update without a version) as the analysis's reasoning, not tested. The claim cites no evidence reference because the 2.11.3 section is not analyzed on this page."},
+    {"update_id": "aidlc-release-v2.11.2", "claim_id": "how-to-use-13", "verdict": "OK",
+     "reason": "FEAT-004 pass 2 (JA-195). The CHANGELOG line (r89, L89) says the CI job sets the environment in the shared settings.json and answers keep current; it names no secrets. The Japanese says the same and labels the caution about secrets in a committed file as the analysis's reasoning."},
+    {"update_id": "aidlc-release-v2.7.0", "claim_id": "how-to-use-13", "verdict": "OK",
+     "reason": "FEAT-004 pass 2 (JA-121). The CHANGELOG line (r1, L6) says to replace the complete dist/<harness>/ tree in one operation; it says nothing about edited files or backups. The Japanese says the same and labels the caution as the analysis's reasoning."},
 ]
 
 
