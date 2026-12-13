@@ -187,7 +187,12 @@ def main(argv=None):
                        "references_differing_under_plain": [{k: r[k] for k in ("record", "ref_id", "locator", "blank_lines_in_range")} for r in only_diff]},
         "private_audit_inputs_read": False,
     }
-    Path(a.out).write_text(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        with open(a.out, "x", encoding="utf-8") as f:  # exclusive create: registered Evidence is never overwritten, write a new file name instead
+            f.write(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+    except FileExistsError:
+        print("refused: %s exists; Evidence is never overwritten, choose a new --out" % a.out)
+        return 1
     print("classification", cls)
     print(json.dumps({"checks": checks, "population": out["population"], "search": search}, indent=1, ensure_ascii=False)[:3000])
     return 0

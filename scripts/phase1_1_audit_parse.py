@@ -229,7 +229,12 @@ def main(argv=None):
         print("PROBLEM:", p)
     print("status", res["status"])
     if a.cmd == "write" and res["status"] == "PASS":
-        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+        try:
+            with open(a.out, "x", encoding="utf-8") as f:  # exclusive create: registered Evidence is never overwritten, write a new file name instead
+                f.write(json.dumps(res, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+        except FileExistsError:
+            print("refused: %s exists; Evidence is never overwritten, choose a new --out" % a.out)
+            return 1
         print("wrote", a.out)
     return 0 if res["status"] == "PASS" else 1
 
