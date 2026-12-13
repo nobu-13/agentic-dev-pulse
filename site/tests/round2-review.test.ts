@@ -1,6 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { isTagOnly, readerLocator } from "../src/lib/view";
 import { SITE_ROOT, build, read, type BuildResult } from "./helpers";
@@ -8,11 +9,14 @@ import { SITE_ROOT, build, read, type BuildResult } from "./helpers";
 // Independent review round 2 (docs/design/phase-1.1/content-quality-hardening/independent-review-response-r2.md).
 // Real builds: the candidate review build without a public site URL, and the same candidate with one.
 
-const CAND_DATA = path.join(SITE_ROOT, "dist-test", "r2-data");
+// The review build refuses an --out inside the repository, so use a fresh temp dir outside it.
+const CAND_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "adp-r2-data-"));
+afterAll(() => {
+  fs.rmSync(CAND_DATA, { recursive: true, force: true });
+});
 let cand: BuildResult;
 let withUrl: BuildResult;
 beforeAll(() => {
-  fs.rmSync(CAND_DATA, { recursive: true, force: true });
   const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
   const data = path.join(CAND_DATA, "site-data");

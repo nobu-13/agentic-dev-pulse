@@ -1,6 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { awsImpactKey, metadataOnlyTexts, relatedItems } from "../src/lib/analysis";
 import { publishedBySource } from "../src/lib/packages";
@@ -77,10 +78,13 @@ describe("round 3: collection status comes from published data", () => {
   });
 });
 
-const CAND_DATA = path.join(SITE_ROOT, "dist-test", "r3-data");
+// The review build refuses an --out inside the repository, so use a fresh temp dir outside it.
+const CAND_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "adp-r3-data-"));
+afterAll(() => {
+  fs.rmSync(CAND_DATA, { recursive: true, force: true });
+});
 let cand: BuildResult;
 beforeAll(() => {
-  fs.rmSync(CAND_DATA, { recursive: true, force: true });
   const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
   cand = build("round3", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
