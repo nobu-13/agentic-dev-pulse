@@ -275,3 +275,101 @@ def test_run_candidate_gate_result_is_always_bound():
     assert b["schema"] == D.BINDING_SCHEMA and UID in b["artifacts"]
     assert sha256_text(canonical_json({"verdict": gate["verdict"], "checks": gate["checks"], "gate_version": gate["gate_version"],
                                        "artifacts": b["artifacts"]})) == b["result_sha256"]
+
+
+# ------------------------------------------------------------------------------------------------ provenance (crew readiness WP1)
+
+def _reseal_cand(parent, cand, mutate):
+    """A candidate changed the way a forger would: digest recomputed, current stamp kept, so only the provenance checks can tell."""
+    forged = copy.deepcopy(cand)
+    mutate(forged)
+    forged["source_metadata"]["analysis"]["output_sha256"] = AN.analysis_digest(forged)
+    return forged
+
+
+def test_hand_edited_candidate_with_current_stamp_is_hand_edited_unverified():
+    parent, res = _gen()
+    cand, doc = res["candidate"], res["revision"]
+    assert cand["source_metadata"]["analysis"]["prompt_contract"] == GC.prompt_contract_stamp()  # current stamp
+    assert cand["source_metadata"]["analysis"]["output_sha256"] == AN.analysis_digest(cand)  # recomputed digest
+    assert doc["generation_path"] == RC.HAND_EDITED and doc["independent_verification"]["state"] == "NONE"
+    assert doc["provenance_class"] == "hand_edited_unverified"
+    assert RC.classify_provenance(cand, doc)["classification"] == "hand_edited_unverified"
+    assert RC.verify_revision(doc, parent, cand, res["gate_result"]) == []
+
+
+def test_stored_candidates_without_generation_path_are_hand_edited_unverified():
+    for f in glob.glob(str(REPO_ROOT / "docs" / "ops" / "phase-1.1-revision-candidates" / "*" / "record.candidate.json")):
+        with open(f, encoding="utf-8") as fh:
+            c = json.load(fh)
+        p = RC.classify_provenance(c)
+        assert p["classification"] == "hand_edited_unverified" and p["problems"] == [], f
+
+
+def test_forged_agent_generated_path_is_rejected():
+    parent, res = _gen()
+    forged = copy.deepcopy(res["candidate"])
+    forged["source_metadata"]["content_revision"]["generation_path"] = RC.AGENT_GENERATED
+    assert RC.classify_provenance(forged)["problems"] == ["GENERATION_PATH_FORGED"]
+    assert "GENERATION_PATH_FORGED" in RC.verify_revision(RC.seal(dict(res["revision"], generation_path=RC.AGENT_GENERATED)), parent, forged)
+    with pytest.raises(RC.RevisionError) as e:
+        RC.generate_revision(parent, _edit()[0], FINDINGS, RATIONALE, REG, NOW, generation_path=RC.AGENT_GENERATED)
+    assert e.value.code == "GENERATION_PATH_FORGED"
+    with pytest.raises(RC.RevisionError) as e:
+        RC.generate_revision(parent, _edit()[0], FINDINGS, RATIONALE, REG, NOW, generation_path="MAGIC")
+    assert e.value.code == "GENERATION_PATH_INVALID"
+
+
+def test_document_that_hides_the_hand_edit_is_rejected():
+    parent, res = _gen()
+    doc = RC.seal(dict(res["revision"], generation_path=RC.AGENT_GENERATED, provenance_class="agent_generated_verified"))
+    probs = RC.verify_revision(doc, parent, res["candidate"])
+    assert "GENERATION_PATH_MISMATCH" in probs and "PROVENANCE_CLASS_MISMATCH" in probs
+
+
+def test_missing_revision_info_is_rejected():
+    parent, res = _gen()
+    bare = copy.deepcopy(res["candidate"])
+    bare["source_metadata"].pop("content_revision")
+    assert RC.classify_provenance(bare)["classification"] == "unclassified"
+    assert "CONTENT_REVISION_MISSING" in RC.verify_revision(res["revision"], parent, bare)
+
+
+def test_independent_verification_needs_a_named_verifier_bound_to_the_artifact():
+    parent, res = _gen()
+    cand, art = res["candidate"], res["revision"]["artifact_sha256"]
+    def with_iv(iv):
+        return RC.seal(dict(res["revision"], independent_verification=iv))
+    ok = with_iv({"state": "VERIFIED", "by": "audit-team", "verified_artifact_sha256": art})
+    assert RC.classify_provenance(cand, ok)["classification"] == "hand_edited_verified"
+    for iv in ({"state": "VERIFIED", "by": "", "verified_artifact_sha256": art}, {"state": "VERIFIED", "by": "x", "verified_artifact_sha256": "0" * 64},
+               {"state": "VERIFIED", "by": "x"}, {"state": "DONE"}, "VERIFIED"):
+        d = with_iv(iv)
+        assert "INDEPENDENT_VERIFICATION_INVALID" in RC.verify_revision(d, parent, cand), iv
+        assert RC.classify_provenance(cand, d)["classification"] == "hand_edited_unverified"
+    assert RC.classify_provenance(cand, with_iv({"state": "PENDING", "by": None}))["classification"] == "hand_edited_unverified"
+
+
+def test_verification_bound_to_an_old_artifact_does_not_survive_a_modification():
+    parent, res = _gen()
+    art = res["revision"]["artifact_sha256"]
+    doc = RC.seal(dict(res["revision"], independent_verification={"state": "VERIFIED", "by": "audit-team", "verified_artifact_sha256": art}))
+    changed = _reseal_cand(parent, res["candidate"], lambda r: r["claims"][0]["text"].__setitem__("en", r["claims"][0]["text"]["en"] + " later"))
+    probs = RC.verify_revision(doc, parent, changed)
+    assert "INDEPENDENT_VERIFICATION_INVALID" in probs and "ARTIFACT_HASH_MISMATCH" in probs
+
+
+def test_modified_artifact_after_the_gate_and_foreign_gate_result_are_rejected():
+    parent, res = _gen()
+    changed = _reseal_cand(parent, res["candidate"], lambda r: r["summary"].__setitem__("en", r["summary"]["en"] + " after the gate"))
+    assert "GATE_RESULT_NOT_FOR_ARTIFACT" in RC.verify_revision(res["revision"], parent, changed, res["gate_result"])
+    foreign = RC.run_gate_on([changed], REG, NOW)
+    assert "GATE_RESULT_NOT_FOR_ARTIFACT" in RC.verify_revision(res["revision"], parent, res["candidate"], foreign)
+
+
+def test_reused_approval_does_not_cover_a_revision_and_an_approval_marker_is_rejected():
+    parent, res = _gen()
+    approved = copy.deepcopy(res["candidate"])
+    approved["approval"] = copy.deepcopy(parent.get("approval") or {"approved": True})
+    assert "APPROVAL_STATE_INVALID" in RC.verify_revision(res["revision"], parent, approved)
+    assert not RC.approval_covers(res["candidate"], {(UID, PC.approved_review_digest(parent))})

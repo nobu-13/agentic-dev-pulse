@@ -14,6 +14,10 @@ What `generate_revision` does:
   5. seals a revision document: parent hashes, source commit, input digest, finding ids, claim ids, before/after, rationale, evidence refs,
      Generator Contract, Prompt Contract, Revision Hash, verification result and approval state.
 
+Provenance: the candidate says how it came to be (content_revision.generation_path HAND_EDITED or AGENT_GENERATED) and the document says whether
+anyone else checked it (independent_verification NONE/PENDING/VERIFIED, by whom, for which artifact hash). A hand edit carries the current
+prompt stamp and a recomputed digest, so neither proves independence: `classify_provenance` reports `hand_edited_unverified` for it.
+
 The revision never says the content is true and never carries an approval: approval_state is always CANDIDATE_UNAPPROVED, the record stays
 REVIEW_REQUIRED, and an approval of the parent (an item of docs/approvals/registry.json is bound to the parent's Review Digest) does not
 cover the revision because the revision has another Review Digest (`approval_covers`).
@@ -35,6 +39,9 @@ from .util import canonical_json, sha256_text
 SCHEMA = "adp-revision/1"
 CONTRACT = "adp-revision-contract/1"
 APPROVAL_STATE = "CANDIDATE_UNAPPROVED"
+HAND_EDITED, AGENT_GENERATED = "HAND_EDITED", "AGENT_GENERATED"
+GENERATION_PATHS = (HAND_EDITED, AGENT_GENERATED)
+VERIFICATION_STATES = ("NONE", "PENDING", "VERIFIED")
 FINDING_RE = re.compile(r"^[A-Z]{1,6}-\d{1,4}$")
 HEX64, HEX40 = re.compile(r"^[0-9a-f]{64}$"), re.compile(r"^[0-9a-f]{40}$")
 CLAIM_FIELDS = ("kind", "text", "evidence_refs", "scope", "basis", "basis_i18n", "unknown_reason", "checked_sources", "classification")
@@ -125,7 +132,7 @@ def _generator_contract():
             "quality_gate_ruleset_sha256": GC.quality_gate_ruleset_sha256(), "phase11_ruleset_sha256": GC.phase11_ruleset_sha256()}
 
 
-def apply_revision_marker(parent, edited, finding_ids, kind="LIMITED_EDIT_OF_AGENT_OUTPUT"):
+def apply_revision_marker(parent, edited, finding_ids, kind="LIMITED_EDIT_OF_AGENT_OUTPUT", generation_path=HAND_EDITED):
     """Copy of `edited` with the revised digest recomputed, the CURRENT prompt contract stamped and the edit marker set. The digest of the
     unedited agent output (base_output_sha256) is kept from the edited record when it has one, else taken from the parent."""
     cand = copy.deepcopy(edited)
@@ -138,13 +145,44 @@ def apply_revision_marker(parent, edited, finding_ids, kind="LIMITED_EDIT_OF_AGE
     a["prompt_contract"] = _prompt_contract(cand)
     cr = dict(old_cr)
     cr.update({"base_output_sha256": base_out, "revised_output_sha256": a["output_sha256"], "is_new_analysis": False, "reanalysis_run": False,
-               "human_approved": False, "kind": cr.get("kind") or kind, "review_status": "REVIEW_REQUIRED",
+               "human_approved": False, "kind": cr.get("kind") or kind, "review_status": "REVIEW_REQUIRED", "generation_path": generation_path,
                "finding_ids": sorted(set(cr.get("finding_ids") or []) | set(finding_ids))})
     sm["content_revision"] = cr
     cand["review_status"] = "REVIEW_REQUIRED"
     cand.pop("approval", None)
     cand.pop("publication", None)
     return cand
+
+
+def classify_provenance(cand, doc=None):
+    """Provenance of a candidate, recomputed from the record (and the stored revision document, when given). Returns
+    {"generation_path", "independent_verification", "classification", "problems"}. A current prompt stamp and a recomputed digest prove only
+    that the text is consistent with itself; a hand edit passes both. So the class is `<path>_unverified` unless the revision document
+    carries independent_verification VERIFIED by a named verifier, bound to this artifact's hash. A record that predates the
+    generation_path field is treated as HAND_EDITED."""
+    problems = []
+    cr = (cand.get("source_metadata") or {}).get("content_revision")
+    if not isinstance(cr, dict):
+        return {"generation_path": None, "independent_verification": "NONE", "classification": "unclassified", "problems": ["CONTENT_REVISION_MISSING"]}
+    path = cr.get("generation_path") or HAND_EDITED
+    if path not in GENERATION_PATHS:
+        problems.append("GENERATION_PATH_INVALID")
+    elif path == AGENT_GENERATED and cr.get("revised_output_sha256") != cr.get("base_output_sha256"):
+        # the edit marker records a diff against the unedited agent output: the agent did not write this text
+        problems.append("GENERATION_PATH_FORGED")
+    iv = (doc or {}).get("independent_verification") if isinstance(doc, dict) else None
+    state = "NONE"
+    if iv is not None:
+        state = iv.get("state") if isinstance(iv, dict) else None
+        if state not in VERIFICATION_STATES:
+            problems.append("INDEPENDENT_VERIFICATION_INVALID")
+            state = "NONE"
+        elif state == "VERIFIED" and (not str(iv.get("by") or "").strip() or iv.get("verified_artifact_sha256") != artifact_sha256(cand)):
+            problems.append("INDEPENDENT_VERIFICATION_INVALID")
+            state = "NONE"
+    label = "hand_edited" if path == HAND_EDITED else "agent_generated"
+    return {"generation_path": path, "independent_verification": state,
+            "classification": label + ("_verified" if state == "VERIFIED" else "_unverified"), "problems": problems}
 
 
 def _plan_for(records, package):
@@ -193,7 +231,8 @@ def seal(doc):
     return doc
 
 
-def generate_revision(parent, edited, finding_ids, rationale, reg, now=None, input_manifest_sha256=None, gate_result=None):
+def generate_revision(parent, edited, finding_ids, rationale, reg, now=None, input_manifest_sha256=None, gate_result=None,
+                      generation_path=HAND_EDITED):
     """Returns {"candidate", "revision", "proceed", "gate_result"}. `rationale`: {finding_id: text}. `gate_result`: a bound gate result for the
     candidate (so a batch is judged once); it is verified against the candidate's artifact hash, never trusted."""
     if not finding_ids or any(not FINDING_RE.match(f) for f in finding_ids):
@@ -203,7 +242,12 @@ def generate_revision(parent, edited, finding_ids, rationale, reg, now=None, inp
     if parent.get("update_id") != edited.get("update_id"):
         raise RevisionError("UPDATE_ID_MISMATCH")
     pinfo = verify_parent(parent)
-    cand = apply_revision_marker(parent, edited, finding_ids)
+    if generation_path not in GENERATION_PATHS:
+        raise RevisionError("GENERATION_PATH_INVALID")
+    cand = apply_revision_marker(parent, edited, finding_ids, generation_path=generation_path)
+    prov = classify_provenance(cand)
+    if prov["problems"]:
+        raise RevisionError(prov["problems"][0], "the edited record differs from the unedited agent output, so it cannot be AGENT_GENERATED")
     a = _analysis(cand)
     if not HEX64.match(a.get("input_sha256") or ""):
         raise RevisionError("INPUT_DIGEST_MISSING")
@@ -228,6 +272,8 @@ def generate_revision(parent, edited, finding_ids, rationale, reg, now=None, inp
         "claim_ids": sorted({c["claim_id"] for c in changes if c["claim_id"]}), "changes": changes,
         "evidence_refs": _evidence_refs_of(cand, changes), "generator_contract": _generator_contract(),
         "prompt_contract": a["prompt_contract"], "revised_output_sha256": a["output_sha256"], "artifact_sha256": art,
+        "generation_path": prov["generation_path"], "independent_verification": {"state": "NONE", "by": None, "verified_artifact_sha256": None},
+        "provenance_class": prov["classification"],
         "verification": ver, "approval_state": APPROVAL_STATE, "is_new_analysis": False})
     return {"candidate": cand, "revision": doc, "proceed": ver["verdict"] in ("PASS", "REVIEW"), "gate_result": gate_result}
 
@@ -256,6 +302,12 @@ def verify_revision(doc, parent, cand, gate_result=None):
         bad.append("GENERATOR_CONTRACT_STALE")
     if Q.edit_marker_problems(cand):
         bad.append("EDIT_MARKER_INVALID")
+    prov = classify_provenance(cand, doc)
+    bad += prov["problems"]
+    if "generation_path" in doc and doc["generation_path"] != prov["generation_path"]:
+        bad.append("GENERATION_PATH_MISMATCH")
+    if "provenance_class" in doc and doc["provenance_class"] != prov["classification"]:
+        bad.append("PROVENANCE_CLASS_MISMATCH")
     if doc.get("changes") != changes_between(parent, cand):
         bad.append("CHANGES_MISMATCH")
     if doc.get("approval_state") != APPROVAL_STATE or cand.get("review_status") != "REVIEW_REQUIRED" or "approval" in cand:
