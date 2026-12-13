@@ -1017,6 +1017,18 @@ def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, st
     return _evidence(r, stop)
 
 
+def run_publication_candidate(fixtures_dir, out_dir, **kw):
+    """WP7.2-E: the Phase 2 simulated publication candidate path. The same pipeline as `run_dry`, but only a PASS gate verdict reaches
+    analysis and preview (strict_preview is always on and cannot be switched off here). REVIEW, BLOCK, an unknown verdict or a
+    missing gate result produce a private Human Review Package and no preview. `run_dry` keeps its WP7.1 default (existing tests).
+    The collection level gate of this synthetic pipeline ends in REVIEW (release_status unknown), so this entry point writes no preview
+    for the synthetic fixtures. Making that gate PASS needs a human decision (release status source), not a code change."""
+    if kw.get("strict_preview") is False:
+        raise DryRunError("STRICT_PREVIEW_REQUIRED", "the publication candidate path cannot disable the REVIEW refusal")
+    kw["strict_preview"] = True
+    return run_dry(fixtures_dir, out_dir, **kw)
+
+
 def _finish_state(r, st, stop):
     run = st["dryrun"]["runs"][r.run_id]
     if stop is None:
