@@ -125,6 +125,21 @@ def test_corrections_log_is_append_only_chain_and_records_d001():
     assert d["corrects"]["status"] == "CANDIDATE_FIXED" and d["new"]["status"] == "STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED"
 
 
+# Digests of the lines of the log as first committed. A later commit may only add lines after these; rewriting a line (even with a consistent
+# hash chain) or reordering them changes a digest and fails here. When a correction is appended, add the digest of its line to this tuple.
+COMMITTED_LINE_SHA256 = (
+    "da2287785aedd0119c3af2c1e9348d7315ef898593fece197fb355cad78f6542",
+    "3072f2a523f8cf6c7b01f12144435d3dee789067e177ea5715cf303414939bad",
+)
+
+
+def test_corrections_log_keeps_every_previously_committed_line():
+    import hashlib
+    lines, _ = _corrections()
+    assert len(lines) >= len(COMMITTED_LINE_SHA256)
+    assert tuple(hashlib.sha256(x.encode("utf-8")).hexdigest() for x in lines[:len(COMMITTED_LINE_SHA256)]) == COMMITTED_LINE_SHA256
+
+
 def test_append_corrections_adds_only_missing_records(tmp_path):
     spec = importlib.util.spec_from_file_location("p11_status", F.ROOT / "scripts" / "phase1_1_semantic_status.py")
     m = importlib.util.module_from_spec(spec)

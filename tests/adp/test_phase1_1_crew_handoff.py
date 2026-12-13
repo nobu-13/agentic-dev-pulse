@@ -1,9 +1,9 @@
 """Crew readiness WP4: the handoff files are reproducible and pinned by provenance.json.
 
-Always runs (no private input): committed outputs, scripts and authored files match the hashes in provenance.json; provenance carries the required sections and no
-audit text. Runs only when the pinned private inputs exist: byte-for-byte regeneration, twice, and a scan that no audit line is in the repository. The private test
-skips with a recorded reason when the inputs are absent (CI has no access to nobu-13/agentic-dev-pulse-private); it is listed in conftest.ALLOWED_SKIPS and the skip
-is never a pass of the regeneration check. The always-run hash test is the substitute check in that case.
+Every test here runs in CI (no private input, no skip): committed outputs, scripts and authored files match the hashes in provenance.json; provenance carries the
+required sections and no audit text; no repository line equals a salted digest of an audit line (audit-line-digests.json). Byte-for-byte regeneration from the pinned
+private bundle cannot run in CI (nobu-13/agentic-dev-pulse-private is not readable there). It is the local command
+`python3 scripts/phase1_1_crew_handoff.py --check --audit-root <dir>`, not a pytest test, so no skip is allowed or needed.
 """
 import hashlib
 import importlib.util
@@ -12,22 +12,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("phase1_1_crew_handoff", ROOT / "scripts" / "phase1_1_crew_handoff.py")
 H = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = H
 spec.loader.exec_module(H)
 PROV = ROOT / H.PROVENANCE_REL
-
-
-def _audit_root():
-    return H.DEFAULT_AUDIT_ROOT
-
-
-def _private_ready():
-    return not H.check_inputs(_audit_root())
 
 
 def test_committed_outputs_match_provenance():
@@ -44,13 +34,13 @@ def test_provenance_has_every_required_section():
     assert {f["path"]: f["sha256"] for f in pi["pinned_files"]} == H.PINNED_INPUTS
     assert "scripts/phase1_1_crew_handoff.py" in prov["scripts"]
     assert all(v["found_in_private_inputs"] for v in prov["finding_id_map"].values())
-    assert sum(len(v) for v in prov["claim_id_map"].values()) == 545 + 41
+    assert sum(len(v) for v in prov["claim_id_map"].values()) == 570 + 16
 
 
 def test_provenance_covers_every_generated_file():
     prov = json.loads(PROV.read_text(encoding="utf-8"))
     on_disk = {p.relative_to(ROOT).as_posix() for p in H.generated_files(ROOT)}
-    assert set(prov["outputs"]) == on_disk and len(on_disk) == 33
+    assert set(prov["outputs"]) == on_disk and len(on_disk) == 34
 
 
 def test_changed_output_is_detected(monkeypatch):
@@ -76,30 +66,35 @@ def test_wrong_private_input_is_refused(tmp_path):
     assert any("sha256 mismatch" in p for p in problems) and any("missing" in p for p in problems)
 
 
-def test_regeneration_from_private_inputs_is_byte_identical():
-    if not _private_ready():
-        pytest.skip("pinned private audit inputs are not available at %s (nobu-13/agentic-dev-pulse-private @970d2a3); "
-                    "alternative check: test_committed_outputs_match_provenance" % _audit_root())
-    for _ in range(2):
-        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "phase1_1_crew_handoff.py"), "--check", "--audit-root", _audit_root()],
-                           capture_output=True, text=True, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin:/usr/local/bin"})
-        assert r.returncode == 0 and "byte-identical" in r.stdout, r.stdout + r.stderr
+def test_provenance_does_not_record_a_machine_path():
+    prov = json.loads(PROV.read_text(encoding="utf-8"))
+    assert not prov["private_inputs"]["default_location"].startswith("/")
+    assert "/projects/" not in PROV.read_text(encoding="utf-8")
+
+
+def test_audit_line_digests_are_pinned_and_hold_no_text():
+    d = json.loads((ROOT / H.DIGEST_REL).read_text(encoding="utf-8"))
+    assert set(d["files"]) == set(H.PINNED_INPUTS) and all(len(v) > 50 for v in d["files"].values())
+    assert all(len(h) == 64 and set(h) <= set("0123456789abcdef") for v in d["files"].values() for h in v)
+    assert H.DIGEST_REL in json.loads(PROV.read_text(encoding="utf-8"))["outputs"]
 
 
 def test_no_audit_line_is_committed_to_the_repository():
-    if not _private_ready():
-        pytest.skip("pinned private audit inputs are not available at %s; the scan needs the originals" % _audit_root())
+    d = json.loads((ROOT / H.DIGEST_REL).read_text(encoding="utf-8"))
+    banned = {h for v in d["files"].values() for h in v}
     files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, text=True).splitlines()
-    corpus = []
+    leaked = []
     for f in files:
-        if f.endswith((".md", ".json", ".jsonl", ".py", ".ts", ".txt", ".yml", ".csv")) and not f.startswith("site/node_modules"):
-            try:
-                corpus.append((ROOT / f).read_text(encoding="utf-8"))
-            except (OSError, UnicodeDecodeError):
-                continue
-    big = "\n".join(corpus)
-    for rel in H.PINNED_INPUTS:
-        lines = [x.strip() for x in (Path(_audit_root()) / rel).read_text(encoding="utf-8").splitlines() if len(x.strip()) >= 80]
-        assert lines
-        leaked = [x[:60] for x in lines if x in big]
-        assert leaked == [], "audit text found in repository: %r" % leaked[:3]
+        if f == H.DIGEST_REL or not f.endswith((".md", ".json", ".jsonl", ".py", ".ts", ".txt", ".yml", ".csv")) or f.startswith("site/node_modules"):
+            continue
+        try:
+            text = (ROOT / f).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        leaked += ["%s:%d" % (f, n) for n, x in enumerate(text.splitlines(), 1) if len(x.strip()) >= H.DIGEST_MIN_LEN and H.line_digest(x) in banned]
+    assert leaked == [], "audit text found in repository: %r" % leaked[:3]
+
+
+def test_digest_scan_detects_a_copied_line(tmp_path):
+    line = "x" * 100
+    assert H.line_digest("  " + line + " ") == H.line_digest(line) and H.line_digest(line) != H.line_digest(line + "y")

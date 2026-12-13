@@ -44,10 +44,12 @@ Result for the 194 (`docs/handoff/phase-1.1-crew/deterministic-classification.js
 
 | Class | Count |
 |---|---|
-| All-item evidence check | 153 (69 INFERENCE bases, 6 removals, 9 hand-written semantic rewrites, 69 Japanese wording changes) |
-| Style, sampled 20 percent | 41 (14 register, 27 notation), sample of 16 |
+| All-item evidence check | 178 (153 by edit type: 69 INFERENCE bases, 6 removals, 9 hand-written semantic rewrites, 69 Japanese wording changes; 25 more because the claim is a safety or applicability claim, see WP7 follow-up) |
+| Style, sampled 20 percent | 16 (5 register, 11 notation), sample of 8 |
 
-Final Crew targets: 545 claim packages = 64 FULL_REANALYSIS + 325 FOCUSED_RECHECK + 156 EVIDENCE_RECHECK (3 original + 153 promoted). Total changed claims stay 586.
+Final Crew targets: 570 claim packages = 64 FULL_REANALYSIS + 325 FOCUSED_RECHECK + 181 EVIDENCE_RECHECK (3 original + 178 promoted). Total changed claims stay 586.
+
+The first WP2 result (153 promoted, 41 style, 545 packages) is superseded by the WP7 follow-up below.
 
 Carried explicitly in `claim-work-packages/open-findings.json` (`carried`): A-015 (not done, glossary from the pinned tree), A-019 (deferred to site rendering), 57 open findings (46 NEEDS_INDEPENDENT, 10 HANDED_OFF_KIRO_CREW, 1 DEFERRED) and the 8 INFERENCE claims without a Japanese basis (A-021; all 8 are in claim packages). `index.json` candidate digests were refreshed because WP1 regenerated the candidate files.
 
@@ -66,11 +68,11 @@ The temporary script that produced the handoff JSON was lost. `scripts/phase1_1_
 
 Regenerated: `claim-work-packages/*.json` (27 update files, `index.json`, `open-findings.json`), `deterministic-classification.json`, `japanese-register-targets.json`, `semantic-regeneration-targets.json` and `docs/ops/phase-1.1-wp0-input-manifest.json`. Stage 1 rebuilds the 392 independent packages and the first index, open-findings and targets files from the candidates, `revision.json`, `data/site-data/updates` digests and `finding-status.json`. Stage 2 runs `scripts/phase1_1_crew_reclassify.py`. Stage 3 derives the WP0 manifest from the private inputs.
 
-Result: the regenerated 33 files are byte-identical to the files committed before WP4, so no committed output changed. Because the original script is gone, the rebuild is a reconstruction. Three values come from the WP11 files and could not be derived, so they are constants in the script: the problem and scope sentences, the free-text `scope` of the 14 findings that have no claim, and `baseline_tree_commit`. Any later difference would show in `--check`.
+Result: the regenerated 33 files (34 after the WP7 follow-up added `audit-line-digests.json`) are byte-identical to the files committed before WP4, so no committed output changed. Because the original script is gone, the rebuild is a reconstruction. Three values come from the WP11 files and could not be derived, so they are constants in the script: the problem and scope sentences, the free-text `scope` of the 14 findings that have no claim, and `baseline_tree_commit`. Any later difference would show in `--check`.
 
 Not generated, only hash-pinned in provenance (hand-authored in WP11 and FEAT-003): the seven Markdown plans and `source-coverage-manifest.json`.
 
-`provenance.json` holds: the private repository and pinned commit, both audit sha256 values and the manifest hash, digests of the repository inputs, the generation method, sha256 of the scripts, sha256 of every output, the finding ID map (68 findings, each confirmed present in the private inputs by ID only), the claim ID map (545 package claims and 41 sampled-style claims) and the classification rationale. It holds no audit text. The audit originals stay in the private repository.
+`provenance.json` holds: the private repository and pinned commit, both audit sha256 values and the manifest hash, digests of the repository inputs, the generation method, sha256 of the scripts, sha256 of every output, the finding ID map (68 findings, each confirmed present in the private inputs by ID only), the claim ID map (570 package claims and 16 sampled-style claims) and the classification rationale. It holds no audit text. The audit originals stay in the private repository.
 
 Commands:
 
@@ -78,9 +80,9 @@ Commands:
 - `python3 scripts/phase1_1_crew_handoff.py --verify-committed` checks the committed outputs, scripts and repository-input digests against `provenance.json` and needs no private input.
 - `--write` rewrites the outputs and `provenance.json`.
 
-Tests (`tests/adp/test_phase1_1_crew_handoff.py`): `test_committed_outputs_match_provenance` always runs and fails on any changed, missing or unlisted output. `test_regeneration_from_private_inputs_is_byte_identical` (two regenerations) and `test_no_audit_line_is_committed_to_the_repository` need the private repository. Without the inputs they skip with the reason recorded in the skip message. CI cannot read the private repository, so both are in `conftest.ALLOWED_SKIPS`; a skip is never a pass of the regeneration check, and the hash test is the check that remains. In this session the inputs were present and both ran and passed.
+Tests (`tests/adp/test_phase1_1_crew_handoff.py`) all run in CI with no skip. `test_committed_outputs_match_provenance` fails on any changed, missing or unlisted output. `test_no_audit_line_is_committed_to_the_repository` compares every line of 80 or more characters in the repository text files with the salted digests in `audit-line-digests.json` (see WP7 follow-up). Byte-for-byte regeneration needs the private repository and is the local command `--check`, not a pytest test (the WP4 skip entries in `conftest.ALLOWED_SKIPS` were removed, see the follow-up).
 
-Audit text check: no line of 80 or more characters from either audit appears in any tracked or untracked text file of the repository (the second test automates this).
+Audit text check: no line of 80 or more characters from either audit appears in any tracked or untracked text file of the repository (the test automates this from digests).
 
 ## WP5 CI coverage
 
@@ -127,14 +129,37 @@ Verified HEAD: `35ea6f72df3195bef54cfd6f65ee5c0b628a9569` (base `a3b357b`, main 
 
 ### Phase 2 isolated integration
 
-In a throwaway worktree of this HEAD, `origin/feat/phase2-kiro-information-pipeline` (`2b78fb6ee82f0d950525d707b1ea9aa7d1966d7e`) was merged (conflict in `test_adp_technical_evidence_audit.py` resolved to the Phase 2 side). Pins were re-checked: since `f47d6a6` no change to `conftest.py` (blob `d4d4e14e9edaeaff42e914f82f8e36580eb17dd8`, the S37 pin in the r2 patch), `build.yml` or `scripts/`, so the r2 patch (sha256 `e450f85f...1641f1fb5`) is not stale and was not regenerated. `git apply --check` and `git apply` of `phase2-integration-r3-r8-combined-r2.patch.txt` succeeded without `--exclude` or `--reject`. On the patched tree: Evidence Integrity PASS, `publish-check` and `approval-check` PASS, `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q`: 3750 passed, 1 allowed skip, 789 subtests passed, 0 failed. The worktree was removed. PR #18 and `2b78fb6` were not modified (ref re-checked after the test). Tree ids differ from those in `phase2-acceptance-conditions.md` because documentation commits changed the base tree; the apply result for the 10 patched files is unchanged.
+In a throwaway worktree of this HEAD, `origin/feat/phase2-kiro-information-pipeline` (`2b78fb6ee82f0d950525d707b1ea9aa7d1966d7e`) was merged (conflict in `test_adp_technical_evidence_audit.py` resolved to the Phase 2 side). Pins were re-checked: since `f47d6a6` no change to `conftest.py` (blob `d4d4e14e9edaeaff42e914f82f8e36580eb17dd8`, the S37 pin in the r2 patch), `build.yml` or `scripts/`, so the r2 patch (sha256 `92e8be49...a983c`) is not stale and was not regenerated. `git apply --check` and `git apply` of `phase2-integration-r3-r8-combined-r2.patch.txt` succeeded without `--exclude` or `--reject`. On the patched tree: Evidence Integrity PASS, `publish-check` and `approval-check` PASS, `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q`: 3750 passed, 1 allowed skip, 789 subtests passed, 0 failed. The worktree was removed. PR #18 and `2b78fb6` were not modified (ref re-checked after the test). Tree ids differ from those in `phase2-acceptance-conditions.md` because documentation commits changed the base tree; the apply result for the 10 patched files is unchanged.
 
 ### Skips
 
-Exactly one skip in each full run, and it is in `conftest.ALLOWED_SKIPS`: `test_adp_backfill_wp6_evidence.py::test_source_measures_are_recomputed_when_the_work_tree_bundles_exist`. Reason: the 27-version work tree `/projects/sandbox/adp-backfill-work` is local only and never committed. Alternatives that always run and passed: `test_source_measures_are_recomputed_from_a_synthetic_work_tree` and `test_source_measures_agree_with_the_record_where_both_know_the_same_thing`. The real preview build test did not skip (node_modules present, `ADP_REQUIRE_PREVIEW_BUILD=1`). The two private-input handoff tests ran and passed because the inputs were present. In CI they are allowed skips with `test_committed_outputs_match_provenance` as the always-run check. Not run: H8 browser acceptance (NOT_RUN), macOS and Windows.
+Exactly one skip in each full run, and it is in `conftest.ALLOWED_SKIPS`: `test_adp_backfill_wp6_evidence.py::test_source_measures_are_recomputed_when_the_work_tree_bundles_exist`. Reason: the 27-version work tree `/projects/sandbox/adp-backfill-work` is local only and never committed. Alternatives that always run and passed: `test_source_measures_are_recomputed_from_a_synthetic_work_tree` and `test_source_measures_agree_with_the_record_where_both_know_the_same_thing`. The real preview build test did not skip (node_modules present, `ADP_REQUIRE_PREVIEW_BUILD=1`). The follow-up removed the two private-input skips from `conftest.ALLOWED_SKIPS`; the allowlist is back to its two original entries. Not run: H8 browser acceptance (NOT_RUN), macOS and Windows.
 
 ### Final Crew target counts
 
-545 packages (64 full + 325 focused + 156 evidence) from 392 independent claims plus 153 promoted deterministic fixes; 586 changed claims (545 package claims and 41 sampled-style claims); 57 open findings; 8 INFERENCE claims without a supported Japanese basis; A-015 not done; A-019 deferred; 1615 Japanese register targets (`japanese-register-targets.json`, `correction_targets`). No target was reduced, no severity lowered, no source enabled, no approved data or registered Evidence changed.
+570 packages (64 full + 325 focused + 181 evidence) from 392 independent claims plus 178 promoted deterministic fixes; 586 changed claims (570 package claims and 16 sampled-style claims, 8 in the seeded sample); 57 open findings; 8 INFERENCE claims without a supported Japanese basis; A-015 not done; A-019 deferred; 1615 Japanese register targets (`japanese-register-targets.json`, `correction_targets`). No target was reduced, no severity lowered, no source enabled, no approved data or registered Evidence changed.
 
 Status: CREW_READY for the Crew handoff, conditional on the pending CI runs. Human decisions D18 and the eight others in `human-decision-package.md` remain open and were not taken.
+
+### Follow-up after review (2026-12-14)
+
+Review issues and what was done. Gate and test strength was not reduced; approved data, registered Evidence and PR #18 are unchanged.
+
+1. Leak scan could not fail in CI. Fixed. `scripts/phase1_1_crew_handoff.py` now writes `docs/handoff/phase-1.1-crew/audit-line-digests.json`: salted sha256 (salt `adp-phase1.1-audit-line-digest-v1`) of each audit line of 80 or more characters, digests only, no text. `test_no_audit_line_is_committed_to_the_repository` compares every repository text line of that length with the digests, runs in CI and cannot skip. The file is a generated output pinned in `provenance.json` (34 generated files). Limit: only whole lines match; a copied fragment shorter than a full line is not found. The 80-character minimum and the extension list are unchanged.
+2. Skip gate. Fixed by reverting. `conftest.ALLOWED_SKIPS` has its two original entries again. The byte-identical regeneration test is no longer a pytest test (it could only skip in CI); it remains the documented local check `phase1_1_crew_handoff.py --check --audit-root DIR`, and `test_committed_outputs_match_provenance` and the digest scan are the CI checks. This is a reduction of one test that never ran in CI, stated here on purpose.
+3. Safety escalation. Fixed in `src/adp/crew_classification.py`: the applicability and safety topic checks no longer sit inside `if cats`, so a register-only or notation-only edit to a `security-considerations-*`, `applicability-*`, `compatibility-*` or `constraints-*` claim, or to a claim whose text has safety wording, is an all-item evidence check. Test `test_register_only_edit_to_safety_or_applicability_claim_is_all_item` covers it. In `test_notation_only_change_is_sampled` the sentence あなたが承認します (approval wording is now safety) was replaced by あなたが実行します; the assertion is unchanged. Effect on data: 25 of the 41 sampled style fixes moved to the all-item check.
+4. Append-only log. `test_corrections_log_keeps_every_previously_committed_line` pins the sha256 of each committed line (`COMMITTED_LINE_SHA256`); a consistent rewrite of an existing line fails. New corrections only add lines, and their digests are added to the tuple.
+5. Site job dependencies. Not changed. `conftest.py` imports `os`; `test_preview_artifact.py` and `scripts/preview_artifact.py` import only the standard library and pytest, so `pip install pytest` suffices. The test file ran locally with only pytest installed. The CI run itself is still pending.
+6. Machine path in provenance. Fixed: `default_location` is now the note `sibling directory audit-input of the repository checkout (not committed)`; a test rejects any `/projects/` string in `provenance.json`.
+
+Final Crew target counts after the follow-up:
+
+| Item | Before | After |
+|---|---|---|
+| Claim packages | 545 | 570 (64 FULL + 325 FOCUSED + 181 EVIDENCE) |
+| Promoted deterministic fixes (all-item) | 153 | 178 |
+| Style fixes, sampled | 41 (sample 16) | 16 (5 register, 11 notation; sample 8) |
+| Changed claims | 586 | 586 |
+| Generated handoff files | 33 | 34 |
+
+Verification of this follow-up: `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q`, `phase1_1_crew_handoff.py --check` (byte identical, 34 files) and `--verify-committed` pass. The S37 pin in the r2 patch is now the blob of the new `conftest.py` (see `phase2-acceptance-conditions.md`).

@@ -6,7 +6,7 @@ Inputs
   private inputs the pinned audit bundle (nobu-13/agentic-dev-pulse-private @ 970d2a3...), read from --audit-root and never copied into the
                  repository. Its sha256 values are checked first. Only derived values (sizes, hashes, finding IDs) are written.
 Outputs (all under the repository, all byte-reproducible)
-  docs/handoff/phase-1.1-crew/claim-work-packages/*.json, index.json, open-findings.json
+  docs/handoff/phase-1.1-crew/claim-work-packages/*.json, index.json, open-findings.json, audit-line-digests.json (salted digests only)
   docs/handoff/phase-1.1-crew/deterministic-classification.json, japanese-register-targets.json, semantic-regeneration-targets.json
   docs/ops/phase-1.1-wp0-input-manifest.json
   docs/handoff/phase-1.1-crew/provenance.json   inputs, input hashes, method, script hashes, output hashes, finding and claim ID maps, rationale
@@ -42,6 +42,10 @@ from adp import crew_classification as CC  # noqa: E402
 from adp import reanalysis_triage as TR  # noqa: E402
 
 DEFAULT_AUDIT_ROOT = WP0.DEFAULT_INPUTS
+DEFAULT_AUDIT_ROOT_NOTE = "sibling directory audit-input of the repository checkout (not committed)"
+DIGEST_REL = "docs/handoff/phase-1.1-crew/audit-line-digests.json"
+DIGEST_SALT = "adp-phase1.1-audit-line-digest-v1"
+DIGEST_MIN_LEN = 80
 PRIVATE_REPO = WP0.PRIVATE_REPO
 PRIVATE_COMMIT = WP0.PRIVATE_COMMIT
 PINNED_INPUTS = {
@@ -51,7 +55,7 @@ PINNED_INPUTS = {
 HAND_REL = "docs/handoff/phase-1.1-crew"
 MANIFEST_REL = "docs/ops/phase-1.1-wp0-input-manifest.json"
 PROVENANCE_REL = HAND_REL + "/provenance.json"
-GENERATED = ("claim-work-packages/*.json", "deterministic-classification.json", "japanese-register-targets.json", "semantic-regeneration-targets.json")
+GENERATED = ("claim-work-packages/*.json", "audit-line-digests.json", "deterministic-classification.json", "japanese-register-targets.json", "semantic-regeneration-targets.json")
 AUTHORED = ("analytics-verification-plan.md", "browser-acceptance-plan.md", "crew-execution-prompt.md", "human-decision-package.md",
             "independent-review-plan.md", "phase2-integration-handoff.md", "revision-generation-contract.md", "source-coverage-manifest.json")
 REPO_INPUT_GLOBS = ("data/site-data/updates/*.json", "docs/ops/phase-1.1-revision-candidates/*/record.candidate.json",
@@ -209,9 +213,26 @@ def generate(out_root, audit_root):
     manifest = WP0.build(audit_root)
     if not all(a["ids_complete"] for a in manifest["audits"].values()):
         raise SystemExit("incomplete audit ID range")
+    write_json(hand / "audit-line-digests.json", audit_line_digests(audit_root))
     mp = out_root / MANIFEST_REL
     mp.parent.mkdir(parents=True, exist_ok=True)
     mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def line_digest(line):
+    return hashlib.sha256((DIGEST_SALT + "\n" + line.strip()).encode("utf-8")).hexdigest()
+
+
+def audit_line_digests(audit_root):
+    """Salted sha256 of every audit line of DIGEST_MIN_LEN characters or more. Digests only: the line text cannot be recovered, so CI can scan
+    the repository for copied audit lines without the private bundle."""
+    out = {}
+    for rel in PINNED_INPUTS:
+        lines = [x.strip() for x in (Path(audit_root) / rel).read_text(encoding="utf-8").splitlines() if len(x.strip()) >= DIGEST_MIN_LEN]
+        out[rel] = sorted({line_digest(x) for x in lines})
+    return {"schema": "adp-audit-line-digests/1", "salt": DIGEST_SALT, "min_line_chars": DIGEST_MIN_LEN,
+            "scope": "Salted sha256 of audit lines (digests only, no audit text). Used by tests to detect copied audit lines without private access.",
+            "files": out}
 
 
 def check_inputs(audit_root):
@@ -269,7 +290,7 @@ def build_provenance(root, audit_root):
     return {
         "schema": "adp-crew-handoff-provenance/1",
         "scope": "Reproducibility record for the generated Crew handoff files. Derived values only: hashes, IDs and counts. No audit text.",
-        "private_inputs": {"repo": PRIVATE_REPO, "commit": PRIVATE_COMMIT, "default_location": DEFAULT_AUDIT_ROOT,
+        "private_inputs": {"repo": PRIVATE_REPO, "commit": PRIVATE_COMMIT, "default_location": DEFAULT_AUDIT_ROOT_NOTE,
                            "refetch": "gh api -H 'Accept: application/vnd.github.raw' 'repos/%s/contents/<path>?ref=%s' (REST raw contents)" % (PRIVATE_REPO, PRIVATE_COMMIT),
                            "pinned_files": [{"path": p, "sha256": h, "size_bytes": manifest["audits"][l]["size_bytes"]} for (p, h), l in zip(PINNED_INPUTS.items(), ("JA", "EN"))],
                            "full_input_manifest": {"path": MANIFEST_REL, "sha256": outputs[MANIFEST_REL],

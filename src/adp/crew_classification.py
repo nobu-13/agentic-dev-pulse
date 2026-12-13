@@ -115,15 +115,15 @@ def classify_deterministic(update_id, claim_id, changes, kind, triage_reasons):
             if style is None:
                 cats.append(TECHNICAL_MEANING)
                 why.append("Japanese wording changed beyond register and notation (a word or condition was added, removed or replaced).")
+    # applicability and safety are read from the claim topic, whatever the edit is: a register-only edit to such a claim is also an all-item check
+    if claim_id.startswith(APPLICABILITY_PREFIXES) and APPLICABILITY not in cats:
+        cats.append(APPLICABILITY)
+        why.append("The claim states an applicability, compatibility or constraint condition.")
+    if claim_id.startswith(SAFETY_PREFIXES) or SAFETY_WORDS.search(_claim_text(by_field)):
+        if SAFETY not in cats:
+            cats.append(SAFETY)
+            why.append("The claim touches safety, approval, security or risk wording.")
     if cats:
-        # applicability and safety are read from the claim topic: a change to such a claim is checked even when the edit looks small
-        if claim_id.startswith(APPLICABILITY_PREFIXES) and APPLICABILITY not in cats:
-            cats.append(APPLICABILITY)
-            why.append("The claim states an applicability, compatibility or constraint condition.")
-        if claim_id.startswith(SAFETY_PREFIXES) or SAFETY_WORDS.search(_claim_text(by_field)):
-            if SAFETY not in cats:
-                cats.append(SAFETY)
-                why.append("The claim touches safety, approval, security or risk wording.")
         return {"update_id": update_id, "claim_id": claim_id, "triage_reasons": list(triage_reasons), "changed_fields": fields,
                 "class": EVIDENCE_CHECK_ALL, "technical_categories": [c for c in TECHNICAL_CATEGORIES if c in cats],
                 "style_class": None, "reason": " ".join(why)}

@@ -14,7 +14,7 @@ PR #18 pins the Phase 1.1 CI setup in its own tests. Phase 1.1 changed that setu
 
 ## Patch for the current HEAD
 
-File: `phase2-integration-r3-r8-combined-r2.patch.txt` (10 files, sha256 `e450f85f68e687fb0e8f83593f6aeb4d801b209c5ec7138404a014a1641f1fb5`). It is generated against the merge of Phase 1.1 HEAD `f47d6a6` and `2b78fb6`, with the `tests/adp/test_adp_technical_evidence_audit.py` conflict resolved to the Phase 2 side.
+File: `phase2-integration-r3-r8-combined-r2.patch.txt` (10 files, sha256 `92e8be49f4cb2352fdb1ab1535ac24a49c22793a1cf614cdb9940535a9aa983c`). It is generated against the merge of Phase 1.1 HEAD `f47d6a6` and `2b78fb6`, with the `tests/adp/test_adp_technical_evidence_audit.py` conflict resolved to the Phase 2 side.
 
 | Tree | Git tree id |
 | --- | --- |
@@ -27,7 +27,7 @@ Changes relative to the first patch, each by rule and none by weakening:
 
 | File | Change |
 | --- | --- |
-| `test_adp_evidence_guard_strict.py` (S37) | `PINNED_ROOT_CONFTEST` is the blob of the current root `conftest.py`: `d4d4e14e9edaeaff42e914f82f8e36580eb17dd8`. All other directories stay conftest free. |
+| `test_adp_evidence_guard_strict.py` (S37) | `PINNED_ROOT_CONFTEST` is the blob of the current root `conftest.py`: `e85c663298cb11513ec6fec0a821ce6b54c6fa1d`. All other directories stay conftest free. |
 | `test_adp_evidence_guard_strict.py` (S32) | The test removes the one exact site job block before hashing (must occur once) and still compares to the unchanged pin `4ba23f92...`. |
 | `script-audit-r2.md`, `test_adp_wp6_audit.py`, `test_adp_wp6_review_r1.py` | The two new scripts are classified. The counts are updated to 73, 60, 31, 2, 39. |
 

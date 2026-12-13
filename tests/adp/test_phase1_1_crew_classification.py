@@ -33,7 +33,7 @@ def test_register_only_change_is_sampled():
 def test_notation_only_change_is_sampled():
     r = _cls([_ch("text", _txt("A.", "ひとつの手順に従います。"), _txt("A.", "1つの手順に従います。"))])
     assert r["class"] == CC.STYLE_SAMPLE and r["style_class"] == CC.STYLE_NOTATION
-    r = _cls([_ch("text", _txt("A.", "あなたが承認します。"), _txt("A.", "利用者が承認します。"))])
+    r = _cls([_ch("text", _txt("A.", "あなたが実行します。"), _txt("A.", "利用者が実行します。"))])
     assert r["class"] == CC.STYLE_SAMPLE
 
 
@@ -82,6 +82,16 @@ def test_applicability_and_safety_topics_are_tagged_when_changed():
     assert CC.SAFETY in _cls(changes, cid="security-considerations-1")["technical_categories"]
     safety = [_ch("text", _txt("Plan Approval is off.", "あ。"), _txt("Plan Approval is on.", "あ。"))]
     assert CC.SAFETY in _cls(safety)["technical_categories"]
+
+
+def test_register_only_edit_to_safety_or_applicability_claim_is_all_item():
+    reg = [_ch("text", _txt("A.", "設定を保存する。"), _txt("A.", "設定を保存します。"))]
+    for cid, cat in (("security-considerations-1", CC.SAFETY), ("applicability-1", CC.APPLICABILITY), ("compatibility-1", CC.APPLICABILITY),
+                     ("constraints-2", CC.APPLICABILITY)):
+        r = _cls(reg, cid=cid)
+        assert r["class"] == CC.EVIDENCE_CHECK_ALL and cat in r["technical_categories"], cid
+    word = [_ch("text", _txt("Plan Approval is required.", "承認が必要である。"), _txt("Plan Approval is required.", "承認が必要です。"))]
+    assert _cls(word)["class"] == CC.EVIDENCE_CHECK_ALL and CC.SAFETY in _cls(word)["technical_categories"]
 
 
 # ---- sample and escalation ----------------------------------------------------------------------------------------------------------------
