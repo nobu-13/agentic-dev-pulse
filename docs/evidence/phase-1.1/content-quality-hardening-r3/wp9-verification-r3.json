@@ -1,0 +1,120 @@
+{
+ "schema": "adp-phase1.1-wp9-verification/v1",
+ "task": "final closure FEAT-006 (WP9)",
+ "date": "2026-12-13",
+ "environment": "sandbox, Python 3.11, Node 24 (CI uses Node 22), ASTRO_TELEMETRY_DISABLED=1, HOME=/tmp/h",
+ "items": [
+  {
+   "item": "Python full tests",
+   "result": "PASS",
+   "detail": "python3 -m pytest -q: 2139 passed, 2 skipped, 789 subtests passed (fresh clone of the near-final tree, no site/node_modules so test_preview_artifact.py skips). Working copy at b39c426 plus r3 evidence: 2138 passed, 1 skipped, 2 failed only because r3 files were uncommitted and unregistered at that moment",
+   "evidence": "wp9-final-clean-checkout-pytest.txt"
+  },
+  {
+   "item": "Vitest full tests",
+   "result": "PASS",
+   "detail": "37 files, 552 tests passed (after the WP6 glossary fix)",
+   "evidence": "wp9-vitest.txt"
+  },
+  {
+   "item": "Astro Check",
+   "result": "PASS",
+   "detail": "0 errors, 0 warnings, 0 hints",
+   "evidence": "wp9-astro-check.txt"
+  },
+  {
+   "item": "Astro Build",
+   "result": "PASS",
+   "detail": "default build 19 pages; official build (ADP_REQUIRE_PUBLISHED=1, ADP_SITE_DATA=../data/site-data) 83 pages",
+   "evidence": "wp9-build.txt, wp9-build-official.txt"
+  },
+  {
+   "item": "Clean Checkout verification",
+   "result": "PASS",
+   "detail": "fresh clone of b39c426: pytest 2139 passed 2 skipped, evidence integrity PASSED, npm ci and npm run build PASS. Fresh clone of the near-final tree: pytest 2139 passed 2 skipped, evidence integrity PASSED. The final commit itself is checked after commit (result in the task state, a file cannot hold the hash of its own commit)",
+   "evidence": "wp9-clean-checkout-*.txt, wp9-final-clean-checkout-*.txt"
+  },
+  {
+   "item": "Evidence Integrity verification",
+   "result": "PASS",
+   "detail": "evidence_integrity_check.py --base-ref origin/main: 0 violations, notices ANCHOR_UNAPPROVED and VALIDATOR_CHANGED_VS_BASE. Phase 0 tree 1aa4e13e and Phase 1 tree 5bae4f46 equal origin/main; data/ unchanged (34 records)",
+   "evidence": "wp9-final-clean-checkout-evidence.txt, wp9-protected-evidence.txt"
+  },
+  {
+   "item": "Ledger Mutation Test",
+   "result": "PASS",
+   "detail": "tests/test_evidence_integrity.py: 47 synthetic mutation cases pass; test_real_repository_passes fails while r3 files are unregistered and passes after evidence_ledger.py append (fresh clone run)",
+   "evidence": "wp9-ledger-mutation.txt (pre-append run, shows the expected failure), wp9-final-clean-checkout-pytest.txt"
+  },
+  {
+   "item": "Ledger and artifact-hashes regeneration compatibility",
+   "result": "PASS",
+   "detail": "throwaway clone: write --out r3 then identical rewrite is a no-op; changed content is refused (exit 1); default artifact-hashes.json refused; target outside docs/evidence/phase-1.1 refused; ledger append adds only new entries, second append is a no-op, register refuses a second registration",
+   "evidence": "wp9-regeneration-compat.txt"
+  },
+  {
+   "item": "Script Safety Test",
+   "result": "PASS",
+   "detail": "22 passed (review build --out safety, exclusive create of audit_parse and ja013_verify outputs). Independent Security Review: NOT_EXECUTED",
+   "evidence": "wp9-script-safety.txt"
+  },
+  {
+   "item": "Quality Gate E2E",
+   "result": "PASS",
+   "detail": "tests/adp/test_adp_final_closure_candidate_gate.py excluding mutants: 40 passed",
+   "evidence": "wp9-quality-gate-e2e.txt"
+  },
+  {
+   "item": "Quality Gate Mutation Test",
+   "result": "PASS",
+   "detail": "18 mutant tests passed (each mutant is detected)",
+   "evidence": "wp9-quality-gate-mutation.txt"
+  },
+  {
+   "item": "Prompt Contract compatibility verification",
+   "result": "PASS",
+   "detail": "generator contracts, phase11 gate contract, scheduled task, run state, prompt injection suites: 140 passed. Real Kiro Web Scheduled Task: NOT_EXECUTED",
+   "evidence": "wp9-prompt-contract.txt"
+  },
+  {
+   "item": "Approval Check",
+   "result": "PASS",
+   "detail": "approval-check PASSED (committed comment evidence); publish-check --dir data PASSED; approval tests 41 passed. approval-check --live: NOT_EXECUTED",
+   "evidence": "wp9-approval-check.txt, wp9-publish-check.txt, wp9-approval-tests.txt"
+  },
+  {
+   "item": "Real browser verification",
+   "result": "PARTIAL",
+   "detail": "headless Chromium 1232: 4 pages rendered with expected lang, title and h1; other pages timed out in this sandbox. Viewport, interaction and screenshots NOT_EXECUTED",
+   "evidence": "wp9-browser-probe.json"
+  },
+  {
+   "item": "Phase 2 trial integration",
+   "result": "PASS_WITH_PATCH_CANDIDATE",
+   "detail": "raw merge 9 failed 3564 passed; with patch candidate r3 3600 passed 0 failed; site on merged tree 670 Vitest passed, astro check 0 errors, build PASS. The patch is not applied to PR #18",
+   "evidence": "phase2-trial-r3.json"
+  },
+  {
+   "item": "Python and Site CI",
+   "result": "NOT_EXECUTED for the final commits",
+   "detail": "no push in this work. Start HEAD 6b22219: python success, site success (runs 49061295656 and 49061291670). Local run of the same steps (including the evidence-integrity job steps) passes",
+   "evidence": "this file"
+  },
+  {
+   "item": "git diff --check",
+   "result": "PASS for this work, FAIL for the whole branch",
+   "detail": "6b22219..HEAD exit 0, working tree exit 0; e2aea21..HEAD exit 2 from 6 registered logs with trailing spaces",
+   "evidence": "wp9-git-diff-check.txt"
+  }
+ ],
+ "not_executed": [
+  "CI on the final commits (no push)",
+  "independent audit sessions A to D",
+  "approval-check --live",
+  "deliver --execute and real Scheduled Task runs",
+  "real Google tag and GA4 settings",
+  "Safari, Firefox, real devices, screen readers",
+  "full real browser run (581 pages) on the current build",
+  "Docker build (no Dockerfile)"
+ ]
+}

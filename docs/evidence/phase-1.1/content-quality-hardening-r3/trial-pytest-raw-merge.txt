@@ -1,0 +1,209 @@
+..................................................... [  1%]
+............................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+......s................................................................. [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+.....................................................F.................. [ 23%]
+......................................................................F. [ 25%]
+.......F................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+.......................................................F................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+......F...........................................................F..... [ 65%]
+........................................................................ [ 67%]
+....F..FF............................................................... [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+.................................................................................................................................................................................. [ 98%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+____________________ test_meta_real_tree_has_no_violations _____________________
+
+    def test_meta_real_tree_has_no_violations():
+        m = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        res = G.check_evidence(ROOT, m["files"], PHASE1_PREFIXES, frozen_entries=PINNED_FROZEN_LEDGER)
+>       assert res.violations == [], res.violations
+E       AssertionError: [('UNEXPECTED_FILE', 'docs/evidence/ledgers/phase-1.1.json'), ('UNEXPECTED_FILE', 'docs/evidence/ledgers/trust-anchor....r2.json'), ('UNEXPECTED_FILE', 'docs/evidence/phase-1.1/content-quality-hardening-r2/evidence-reconciliation.md'), ...]
+E       assert [('UNEXPECTED...ion.md'), ...] == []
+E
+E         Left contains 252 more items, first extra item: ('UNEXPECTED_FILE', 'docs/evidence/ledgers/phase-1.1.json')
+E         Use -v to get more diff
+
+tests/adp/test_adp_evidence_guard.py:819: AssertionError
+___________ test_S32_ci_fetches_full_history_for_the_python_job_only ___________
+
+    def test_S32_ci_fetches_full_history_for_the_python_job_only():
+        text = BUILD_YML.read_text(encoding="utf-8")
+        py, site = _job(text, "python"), _job(text, "site")
+        assert re.search(r"- uses: actions/checkout@v6\n\s+with:\n\s+fetch-depth: 0\n", py), py
+        assert "fetch-depth" not in site
+        before = text.replace("        with:\n          fetch-depth: 0\n", "", 1)
+>       assert git_blob_sha(before.encode("utf-8")) == PINNED_BUILD_YML_BEFORE, "build.yml changed beyond the fetch-depth lines"
+E       AssertionError: build.yml changed beyond the fetch-depth lines
+E       assert 'f6a01e59f801...8c1d55c808a1d' == 'ea69f4a7890c...6b59d9f24ea22'
+E
+E         - ea69f4a7890caabd70b21c6bc5b6b59d9f24ea22
+E         + f6a01e59f801ef2fc979577822e8c1d55c808a1d
+
+tests/adp/test_adp_evidence_guard_strict.py:631: AssertionError
+_______________________ test_P07_real_tree_strict_check ________________________
+
+    def test_P07_real_tree_strict_check():
+        """CI (strict_required) must reach FULL with no violation. Locally the result is reported: only STRICT_* codes may be missing."""
+        m = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        res = G.check_evidence(ROOT, m["files"], PHASE1_PREFIXES, frozen_entries=PINNED_FROZEN_LEDGER, strict=True)
+        if G.strict_required():
+            assert res.ci_acceptable, res.violations
+            return
+        other = [(c, d) for c, d in res.violations if not c.startswith("STRICT_")]
+>       assert other == [], other
+E       AssertionError: [('UNEXPECTED_FILE', 'docs/evidence/ledgers/phase-1.1.json'), ('UNEXPECTED_FILE', 'docs/evidence/ledgers/trust-anchor....r2.json'), ('UNEXPECTED_FILE', 'docs/evidence/phase-1.1/content-quality-hardening-r2/evidence-reconciliation.md'), ...]
+E       assert [('UNEXPECTED...ion.md'), ...] == []
+E
+E         Left contains 252 more items, first extra item: ('UNEXPECTED_FILE', 'docs/evidence/ledgers/phase-1.1.json')
+E         Use -v to get more diff
+
+tests/adp/test_adp_evidence_guard_strict.py:713: AssertionError
+_________ test_past_evidence_is_byte_identical_to_the_baseline_commit __________
+
+    def test_past_evidence_is_byte_identical_to_the_baseline_commit():
+        """Past Evidence (everything under docs/evidence at the baseline commit) must not change.
+
+        This used to skip silently in a shallow clone, which is exactly what CI checks out. It now compares the working tree with a manifest of
+        blob SHAs that is committed with the audit (past-evidence-manifest.json), so it never skips. When git history is available the manifest
+        is also compared with `git ls-tree`, so the manifest itself cannot drift without being noticed. If the history is missing, the manifest
+        check still runs and a warning says that the cross-check did not.
+        """
+        manifest = _load(EV_R2 / "past-evidence-manifest.json")
+        assert manifest["baseline_commit"] == MANIFEST_COMMIT and manifest["file_count"] == len(manifest["files"]) > 150
+        for path, blob in manifest["files"].items():
+            f = ROOT / path
+            assert f.is_file(), "past evidence file missing: %s" % path
+            assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
+        # new files under docs/evidence are allowed only in the technical-evidence-audit directories
+        for f in (ROOT / "docs" / "evidence").rglob("*"):
+            rel = f.relative_to(ROOT).as_posix()
+            if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
+                if rel.startswith("docs/evidence/phase-2/"):
+                    continue  # governed by evidence_guard (ledger rules), checked once below
+>               assert rel.startswith(PHASE1_PREFIXES), "unexpected new file under docs/evidence: %s" % rel
+E               AssertionError: unexpected new file under docs/evidence: docs/evidence/ledgers/phase-1.1.json
+E               assert False
+E                +  where False = <built-in method startswith of str object at 0x7f84d978dcb0>(('docs/evidence/phase-1/technical-evidence-audit', 'docs/evidence/phase-1/dual-agent/', 'docs/evidence/phase-1/dual-ag...ackfill-readiness/', 'docs/evidence/phase-1/backfill-closure/', 'docs/evidence/phase-1/source-eligibility-final/', ...))
+E                +    where <built-in method startswith of str object at 0x7f84d978dcb0> = 'docs/evidence/ledgers/phase-1.1.json'.startswith
+
+tests/adp/test_adp_technical_evidence_audit.py:213: AssertionError
+_____________ test_aidlc_prompt_contract_files_are_byte_identical ______________
+
+    def test_aidlc_prompt_contract_files_are_byte_identical():
+        for name, sha in AIDLC_BLOBS.items():
+>           assert git_blob_sha(open(os.path.join(SRC, name), "rb").read()) == sha, name
+E           AssertionError: agentic.py
+E           assert '81c15bd5370e...ff56d2083d90d' == '8f4409216a0c...07fefe4f4cce8'
+E
+E             - 8f4409216a0c3d2fa251c84853707fefe4f4cce8
+E             + 81c15bd5370e20534d97240dd8eff56d2083d90d
+
+tests/adp/test_adp_wp5_analysis.py:415: AssertionError
+_________________ test_every_script_is_classified_exactly_once _________________
+
+    def test_every_script_is_classified_exactly_once():
+        c = classes()
+        listed = [n for v in c.values() for n in v]
+        actual = sorted(p.stem for p in (REPO / "scripts").glob("*.py"))
+>       assert sorted(listed) == actual and len(set(listed)) == len(listed)
+E       AssertionError: assert (['approved_co...egister', ...] == ['_evidence_w..._verify', ...]
+E
+E         At index 0 diff: 'approved_content_approval' != '_evidence_write'
+E         Right contains 19 more items, first extra item: 'phase1_1_safety_review'
+E         Use -v to get more diff)
+
+tests/adp/test_adp_wp6_audit.py:23: AssertionError
+_______ test_every_script_is_classified_once_and_matches_the_static_scan _______
+
+scan = {'_evidence_write': {'sinks': 1, 'fixed': [], 'via_option': [], 'option_only': [], ...}, 'approved_content_approval': ...fixed': [(181, 'docs/evidence/phase-1/approved-content-registration')], 'via_option': [], 'option_only': [], ...}, ...}
+
+    def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
+        classes, meta = audit_blocks()
+        listed = [n for v in classes.values() for n in v]
+>       assert sorted(listed) == sorted(scan) and len(set(listed)) == len(listed) == 43
+E       AssertionError: assert (['approved_co...egister', ...] == ['_evidence_w..._verify', ...]
+E
+E         At index 0 diff: 'approved_content_approval' != '_evidence_write'
+E         Right contains 19 more items, first extra item: 'phase1_1_safety_review'
+E         Use -v to get more diff)
+
+tests/adp/test_adp_wp6_review_r1.py:215: AssertionError
+_________ test_no_script_writes_to_phase_0_and_data_writers_are_known __________
+
+scan = {'_evidence_write': {'sinks': 1, 'fixed': [], 'via_option': [], 'option_only': [], ...}, 'approved_content_approval': ...fixed': [(181, 'docs/evidence/phase-1/approved-content-registration')], 'via_option': [], 'option_only': [], ...}, ...}
+
+    def test_no_script_writes_to_phase_0_and_data_writers_are_known(scan):
+        classes, meta = audit_blocks()
+        for n, r in scan.items():
+            assert not [x for x in r["fixed"] + r["via_option"] if "phase-0" in x[1]], n
+        flagged = sorted(n for n, r in scan.items() if r["data"])
+>       assert flagged == sorted(meta["data_scan_hits"])
+E       AssertionError: assert ['approved_co...review_build'] == ['approved_co...ent_register']
+E
+E         Left contains one more item: 'phase1_1_review_build'
+E         Use -v to get more diff
+
+tests/adp/test_adp_wp6_review_r1.py:264: AssertionError
+___________________ test_audit_counts_follow_the_stated_rule ___________________
+
+scan = {'_evidence_write': {'sinks': 1, 'fixed': [], 'via_option': [], 'option_only': [], ...}, 'approved_content_approval': ...fixed': [(181, 'docs/evidence/phase-1/approved-content-registration')], 'via_option': [], 'option_only': [], ...}, ...}
+
+    def test_audit_counts_follow_the_stated_rule(scan):
+        classes, meta = audit_blocks()
+        with_sink = [n for n, r in scan.items() if r["sinks"]]
+        direct = [n for n, r in scan.items() if r["fixed"] or r["via_option"]]
+>       assert (len(scan), len(with_sink), len(direct), len(meta["indirect_via_caller"])) == (43, 42, 31, 2)
+E       assert (62, 50, 35, 2) == (43, 42, 31, 2)
+E
+E         At index 0 diff: 62 != 43
+E         Use -v to get more diff
+
+tests/adp/test_adp_wp6_review_r1.py:273: AssertionError
+=========================== short test summary info ============================
+FAILED tests/adp/test_adp_evidence_guard.py::test_meta_real_tree_has_no_violations
+FAILED tests/adp/test_adp_evidence_guard_strict.py::test_S32_ci_fetches_full_history_for_the_python_job_only
+FAILED tests/adp/test_adp_evidence_guard_strict.py::test_P07_real_tree_strict_check
+FAILED tests/adp/test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit
+FAILED tests/adp/test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical
+FAILED tests/adp/test_adp_wp6_audit.py::test_every_script_is_classified_exactly_once
+FAILED tests/adp/test_adp_wp6_review_r1.py::test_every_script_is_classified_once_and_matches_the_static_scan
+FAILED tests/adp/test_adp_wp6_review_r1.py::test_no_script_writes_to_phase_0_and_data_writers_are_known
+FAILED tests/adp/test_adp_wp6_review_r1.py::test_audit_counts_follow_the_stated_rule
+9 failed, 3564 passed, 1 skipped, 789 subtests passed in 117.03s (0:01:57)

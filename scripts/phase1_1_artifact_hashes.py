@@ -16,7 +16,8 @@ from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRS = [ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening", ROOT / "docs" / "design" / "phase-1.1" / "content-quality-hardening"]
-EXTRA_DIRS = [ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r2"]  # successor evidence, hashed only by successor index files
+EXTRA_DIRS = [ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r2",
+              ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r3"]  # successor evidence, hashed only by successor index files
 OUT = DIRS[0] / "artifact-hashes.json"
 
 
