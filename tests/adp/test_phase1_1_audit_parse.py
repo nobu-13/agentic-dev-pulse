@@ -93,3 +93,9 @@ def test_committed_parse_result_is_pass_with_exact_counts_and_no_finding_text():
         for f in d["inputs"][k]["findings"]:
             assert len(f.get("location", "")) <= P.LOCATION_MAX
             assert "current_wording" not in f and "issue" not in f
+
+
+def test_extract_ids_respects_alphanumeric_boundaries():
+    text = "JA-001、JA-002は重複。JA-002 XJA-003 JA-0044 JA-005x JA-0 (JA-006) EN-007 aJA-008 JA-009日本語"
+    assert P.extract_ids(text, "JA") == ["JA-001", "JA-002", "JA-005", "JA-006", "JA-009"]
+    assert P.extract_ids(text, "EN") == ["EN-007"]

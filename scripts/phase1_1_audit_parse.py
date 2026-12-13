@@ -50,6 +50,15 @@ URL_RE = re.compile(r"https?://[^\s（）()]+")
 ORIG_ID_RE = re.compile(r"元ID\s*([A-Z]\d{2}-\d{3})")
 
 
+def extract_ids(text, prefix):
+    """Distinct finding numbers of `prefix` (JA or EN) anywhere in `text`, as sorted strings like 'JA-001'.
+
+    Neither side may touch an ASCII letter or digit, so 'XJA-001' and 'JA-0011' are not counted, but a Japanese character may follow.
+    """
+    pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(prefix) + r"-(\d{3})(?!\d)")
+    return sorted({prefix + "-" + n for n in pat.findall(text)})
+
+
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
