@@ -76,3 +76,14 @@ jobs:
       - run: npm run build
       - run: npx astro check
       - run: npm test
+      # The real preview build test needs site/node_modules, so it runs here (not in the python job). It fails instead of skipping.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python3 -m pip install pytest
+      - run: python3 -m pytest -q tests/adp/test_preview_artifact.py
+        working-directory: .
+        env:
+          ADP_FAIL_ON_SKIP: "1"
+          ADP_REQUIRE_PREVIEW_BUILD: "1"
+          PYTHONPATH: src

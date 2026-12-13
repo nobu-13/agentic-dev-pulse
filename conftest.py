@@ -1,8 +1,8 @@
 """CI guard: with ADP_FAIL_ON_SKIP=1 a skipped test is a failure, so a required check that did not run cannot pass.
 
 Only the tests below may skip, each for a reason that is an environment property, not a missing checkout history:
-- the WP6 work tree is a local-only directory that is never committed;
-- the real preview build needs site/node_modules, which the site job covers with its own build and tests;
+- the WP6 work tree is a local-only directory that is never committed. The logic is covered by test_source_measures_are_recomputed_from_a_synthetic_work_tree, which always runs;
+- the real preview build needs site/node_modules. The site job runs it after npm ci with ADP_REQUIRE_PREVIEW_BUILD=1, where a missing node_modules is a failure, not a skip;
 - the two private-input handoff tests (regeneration from the pinned audit bundle, audit-line scan) need nobu-13/agentic-dev-pulse-private, which CI cannot read. The
   always-run test_committed_outputs_match_provenance checks the committed outputs against provenance.json instead; see docs/ops/phase-1.1-crew-readiness.md (WP4).
 """
