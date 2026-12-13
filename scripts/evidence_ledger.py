@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adp import evidence_integrity as E  # noqa: E402
-from _evidence_write import write_evidence  # noqa: E402
+from _evidence_write import replace_atomic, write_evidence  # noqa: E402
 
 
 def git(root, *args):
@@ -95,7 +95,7 @@ def append(root):
     import json
     doc = json.loads(raw)
     doc["entries"].update(new)
-    lp.write_text(E.canonical_json(doc), encoding="utf-8")  # the ledger itself is the one file that is rewritten, only by growing `entries`
+    replace_atomic(lp, E.canonical_json(doc))  # the ledger itself is the one file that is rewritten, only by growing `entries`
     print("appended %d entries" % len(new))
 
 

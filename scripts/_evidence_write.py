@@ -15,6 +15,9 @@ def write_evidence(path, text):
     data = text.encode("utf-8")
     if p.is_symlink():
         sys.exit("refused: %s is a symbolic link" % p)
+    for parent in p.parents:
+        if parent.is_symlink():
+            sys.exit("refused: parent directory %s is a symbolic link" % parent)
     if p.exists():
         if p.is_file() and p.read_bytes() == data:
             return False
@@ -24,3 +27,28 @@ def write_evidence(path, text):
     with os.fdopen(fd, "wb") as fh:
         fh.write(data)
     return True
+
+
+def replace_atomic(path, text):
+    """Rewrite one existing regular file atomically (temp file in the same directory, fsync, os.replace).
+
+    Used only for the ledger, whose `entries` grow. A crash leaves either the old or the new bytes, never a partial file.
+    """
+    p = Path(path)
+    if p.is_symlink() or not p.is_file():
+        sys.exit("refused: %s is not a regular file" % p)
+    for parent in p.parents:
+        if parent.is_symlink():
+            sys.exit("refused: parent directory %s is a symbolic link" % parent)
+    tmp = p.with_name(p.name + ".tmp-%d" % os.getpid())
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o644)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(text.encode("utf-8"))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(str(tmp), str(p))
+    except BaseException:
+        if tmp.exists():
+            tmp.unlink()
+        raise
