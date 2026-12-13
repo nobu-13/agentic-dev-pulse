@@ -1,0 +1,74 @@
+[
+ {
+  "claim_id": "specific-changes-3",
+  "field": "text.ja",
+  "new": "bun scripts/package.ts が plugins/<name>/ を検出し、ハーネスごとのプラグイン一式(原文の projection)を出力する。各投影はそのハーネスのマニフェストから導出されるため、新しいハーネスは自動的に対象になる。--check は dist/plugins/ もバイト単位の一致で検査するようになり(最上位の孤立ファイル掃引を含む)、dist/<harness>/ には触れない。新設の package.ts plugin build <plugin> <harness> <outDir> は 1 つの投影を任意のディレクトリへ出力する。",
+  "old": "bun scripts/package.ts が plugins/<name>/ を検出し、ハーネスごとのプラグイン投影を出力する。各投影はそのハーネスのマニフェストから導出されるため、新しいハーネスは自動的に対象になる。--check は dist/plugins/ もバイト単位の一致で検査するようになり(最上位の孤立ファイル掃引を含む)、dist/<harness>/ には触れない。新設の package.ts plugin build <plugin> <harness> <outDir> は 1 つの投影を任意のディレクトリへ出力する。"
+ },
+ {
+  "claim_id": "aws-developer-impact-1",
+  "field": "text.ja",
+  "new": "AWS 固有の変更ではありません。Kiro 系ハーネスで AI-DLC を使うチームが、チーム固有のステージ(例えばテスト工程)を、コアを書き換えずにプラグインとして追加できる可能性がある、という一般的な変更です。Kiro ではプラグインのフォルダを配置する必要があります。",
+  "old": "Kiro や Kiro IDE で AIDLC を使う AWS 開発者は、チーム固有のステージ(例えばテスト工程)を、コアを書き換えずにプラグインとして追加できる可能性がある。Kiro ではフォルダ配置に加えて、明示的な compose の実行が必要になる。"
+ },
+ {
+  "claim_id": "aws-developer-impact-1",
+  "field": "text.en",
+  "new": "This is not an AWS-specific change. It is a general change: a team that uses AI-DLC with a Kiro harness may be able to add team-specific stages (for example a testing stage) as a plugin without rewriting the core. On Kiro the plugin folder has to be placed by hand.",
+  "old": "AWS developers who use AIDLC with Kiro or Kiro IDE may be able to add team-specific stages (for example a testing step) as a plugin without editing core; on Kiro this needs a folder drop plus an explicit compose run."
+ },
+ {
+  "claim_id": "how-to-use-2",
+  "field": "text.ja",
+  "new": "手順 2: Claude と Codex ではホスト標準の /plugin インストールを使う。Kiro ではプラグインのフォルダを配置し、compose を明示的に実行する。ただし、Kiro で compose を明示的に実行する具体的な方法(コマンド)は CHANGELOG に書かれておらず、`aidlc plugin compose` CLI は今回は未対応である。",
+  "old": "手順 2: Claude と Codex ではホスト標準の /plugin インストールを使う。Kiro ではプラグインのフォルダを配置し、compose を明示的に実行する。"
+ },
+ {
+  "claim_id": "how-to-use-2",
+  "field": "text.en",
+  "new": "Step 2: on Claude and Codex use the host-native /plugin install. On Kiro, drop the plugin folder in place and run compose explicitly. However, the CHANGELOG does not say how to run compose explicitly on Kiro (no command is given), and the `aidlc plugin compose` CLI is not supported in this version.",
+  "old": "Step 2: on Claude and Codex use the host-native /plugin install. On Kiro, drop the plugin folder in place and run compose explicitly."
+ },
+ {
+  "claim_id": "how-to-use-3",
+  "field": "text.ja",
+  "new": "手順 3: プラグインを実際に統合したい環境では bun がインストールされていることを確認する。bun がないとフックは終了コード 0 でスキップするため、統合が行われていないことに気付きにくい可能性がある。気付く方法は、手順 4 の `/aidlc --doctor` である。bun は JavaScript のランタイムである。",
+  "old": "手順 3: プラグインを実際に統合したい環境では bun がインストールされていることを確認する。bun がないとフックは終了コード 0 でスキップするため、統合が行われていないことに気付きにくい可能性がある。"
+ },
+ {
+  "claim_id": "how-to-use-3",
+  "field": "text.en",
+  "new": "Step 3: where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0, so a missing merge may go unnoticed. You can notice this with `/aidlc --doctor` in step 4. Bun is a JavaScript runtime.",
+  "old": "Step 3: where plugins should actually be merged, make sure bun is installed. Without bun the hook skips with exit code 0, so a missing merge may go unnoticed."
+ },
+ {
+  "claim_id": "how-to-use-4",
+  "field": "text.ja",
+  "new": "手順 4: /aidlc --doctor で compose 中に取り込めず除外された項目(破棄記録)を確認する。記録はインストール先の hooks-health ディレクトリに書かれる。",
+  "old": "手順 4: /aidlc --doctor で compose 中に破棄された項目を確認する。記録はインストール先の hooks-health ディレクトリに書かれる。"
+ },
+ {
+  "claim_id": "compatibility-2",
+  "field": "text.ja",
+  "new": "CHANGELOG の記述では、bun がない場合、フックはエラーにせず終了コード 0 でスキップする(コードは実行していない)。その場合、プラグインは統合されず、エラーも出ない。",
+  "old": "CHANGELOG の記述では、bun がない場合、フックはエラーにせず終了コード 0 でスキップする(コードは実行していない)。"
+ },
+ {
+  "claim_id": "compatibility-2",
+  "field": "text.en",
+  "new": "As described in the CHANGELOG (the code was not executed), when bun is absent the hook skips with exit code 0 and does not raise an error on every session. In that case the plugin is not merged, and no error is raised.",
+  "old": "As described in the CHANGELOG (the code was not executed), when bun is absent the hook skips with exit code 0 and does not raise an error on every session."
+ },
+ {
+  "claim_id": "security-considerations-2",
+  "field": "text.ja",
+  "new": "プラグインは本文へ断片を挿入でき、AIDLC 独自の信頼層もないため、導入前にプラグインの内容を確認しておくのが望ましいと考えられる。プラグインは、ステージ本文への文章の断片の挿入、ステージやセンサーの追加、既存ステージの consumes などの書き換えができるため、エージェントへの指示そのものを変えうる。導入前に確認する対象は、挿入される本文、追加されるステージ、フックである。",
+  "old": "プラグインは本文へ断片を挿入でき、AIDLC 独自の信頼層もないため、導入前にプラグインの内容を確認しておくのが望ましいと考えられる。"
+ },
+ {
+  "claim_id": "security-considerations-2",
+  "field": "text.en",
+  "new": "Because a plugin can splice fragments into stage bodies and AIDLC has no trust layer of its own, you will probably want to review a plugin's content before installing it. A plugin can splice prose fragments into stage bodies, add stages and sensors, and change the consumes of existing stages, so it can change the instructions given to the agent. Before installing, review the text it inserts, the stages it adds and its hooks.",
+  "old": "Because a plugin can splice fragments into stage bodies and AIDLC has no trust layer of its own, you will probably want to review a plugin's content before installing it."
+ }
+]

@@ -1,0 +1,116 @@
+[
+ {
+  "claim_id": "specific-changes-3",
+  "field": "text.ja",
+  "new": "Kiro では AI-DLC のコマンドの承認回数が減る。aidlc エージェントとヘルパーは、ファイルの読み取りと一覧にファイルツールを使い、Unit の変更ファイルの確認には `git status` の代わりに AI-DLC の照会を使う。計測した実行では、ヘルパーの knowledge フォルダ一覧は 1 回の実行あたり 3 から 12 枚の承認カードからゼロになり、Code Generation の git 確認は 6 枚から 1 枚になった。各 AI-DLC コマンドは単独で実行され、並行ビルド(side-by-side)はワーカー起動前に検証コマンドを確認する。",
+  "old": "Kiro では AI-DLC のコマンドの承認回数が減る。aidlc エージェントとヘルパーは、ファイルの読み取りと一覧にファイルツールを使い、Unit の変更ファイルの確認には `git status` の代わりに AI-DLC の照会を使う。計測した実行では、ヘルパーの knowledge フォルダ一覧は 1 回の実行あたり 3 から 12 枚の承認カードからゼロになり、Code Generation の git 確認は 6 枚から 1 枚になった。各 AI-DLC コマンドは単独で実行され、side-by-side ビルドはワーカー起動前に検証コマンドを確認する。"
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.ja",
+  "new": "aidlc エージェントのスキルは 2 つのファイルで提供されるため、Kiro のリソースファイル 1 つあたり 50,000 文字の上限で切り捨てられなくなった。v3 エンジンの Kiro CLI が作業中に入力したメッセージ (\"stop for today\") は利用者の発言として記録され、200k モデルでは、同じモデルでの新しいチャットはあまり役に立たないとチャット満杯の行が伝える。この「新しいチャットは効果が小さい」という表示は、Kiro の数え方によるものである。",
+  "old": "aidlc エージェントのスキルは 2 つのファイルで提供されるため、Kiro のリソースファイル 1 つあたり 50,000 文字の上限で切り捨てられなくなった。v3 エンジンの Kiro CLI が作業中に入力したメッセージ (\"stop for today\") は利用者の発言として記録され、200k モデルでは、同じモデルでの新しいチャットはあまり役に立たないとチャット満杯の行が伝える。"
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.en",
+  "new": "The aidlc agent's skill ships as two files, so Kiro's 50,000-character limit on one resource file no longer cuts it. A message you type while Kiro CLI on its v3 engine works (\"stop for today\") is recorded as yours, and on a 200k model the chat-full line says a new chat on the same model will not help much. This \"a new chat will not help much\" message is by Kiro's count.",
+  "old": "The aidlc agent's skill ships as two files, so Kiro's 50,000-character limit on one resource file no longer cuts it. A message you type while Kiro CLI on its v3 engine works (\"stop for today\") is recorded as yours, and on a 200k model the chat-full line says a new chat on the same model will not help much."
+ },
+ {
+  "claim_id": "specific-changes-28",
+  "field": "text.ja",
+  "new": "並行ビルド(side-by-side): バッチのチェックポイントで 2 回続けて Request Changes すると、新しい言葉で計画が改訂され、途中で中断したビルドは止まった所から再開する。2 つ目のチャットは、別のチャットが始めたビルドを、利用者が引き継ぎを求めるまでそのチャットに任せる。マージが利用者の変更を保ったと述べるのは、Unit が land した後だけである。「Continue automatically」の下でエージェントが手作業で決着させた landing は、次の返信に commit、`git show`、`git revert` とともに届く。",
+  "old": "side-by-side ビルド: バッチのチェックポイントで 2 回続けて Request Changes すると、新しい言葉で計画が改訂され、途中で中断したビルドは止まった所から再開する。2 つ目のチャットは、別のチャットが始めたビルドを、利用者が引き継ぎを求めるまでそのチャットに任せる。マージが利用者の変更を保ったと述べるのは、Unit が land した後だけである。「Continue automatically」の下でエージェントが手作業で決着させた landing は、次の返信に commit、`git show`、`git revert` とともに届く。"
+ },
+ {
+  "claim_id": "specific-changes-40",
+  "field": "text.ja",
+  "new": "チーム作業はブランチを Way of Working の下の `- **Integration branch**: <name>` という 1 行から読み、リポジトリ名も含む文からは読まない。このリリース以前に開始した作業では、エージェントが最初のチームステップの前に文面を 1 回読み、その行を記録してどのブランチとファイルかを伝える (`develop` のチームは `develop` のままである)。通常はエージェントが 1 回だけ読んでこの行を記録する。エージェントなしで `aidlc unit` を実行するスクリプトでは、先に自分で行を追加する必要がある。",
+  "old": "チーム作業はブランチを Way of Working の下の `- **Integration branch**: <name>` という 1 行から読み、リポジトリ名も含む文からは読まない。このリリース以前に開始した作業では、エージェントが最初のチームステップの前に文面を 1 回読み、その行を記録してどのブランチとファイルかを伝える (`develop` のチームは `develop` のままである)。"
+ },
+ {
+  "claim_id": "specific-changes-40",
+  "field": "text.en",
+  "new": "Team work reads its branch from one `- **Integration branch**: <name>` line under Way of Working, never from a sentence that also names the repositories. For work begun before this release the agent reads the words once before the first team step, records the line and says which branch and file (a team on `develop` stays on `develop`). Normally the agent reads the words once and records the line. A script that runs `aidlc unit` without an agent has to add the line itself first.",
+  "old": "Team work reads its branch from one `- **Integration branch**: <name>` line under Way of Working, never from a sentence that also names the repositories. For work begun before this release the agent reads the words once before the first team step, records the line and says which branch and file (a team on `develop` stays on `develop`)."
+ },
+ {
+  "claim_id": "specific-changes-65",
+  "field": "text.ja",
+  "new": "GitHub Copilot: Linux と macOS の Copilot CLI では、AI-DLC の定型コマンドと作業の記録はダイアログなしで通り (計測したリリース作業の例では、確認ダイアログが 22 回以上から 2 回以下になった)、利用者のコード、ルールファイル、変更を伴うコマンドは引き続き確認を求める。`apply_patch` で保存したステージドキュメントは記録されてレビューが始まり、レビュアーエージェントはレビューチェックリストを持つ。",
+  "old": "GitHub Copilot: Linux と macOS の Copilot CLI では、AI-DLC の定型コマンドと作業の記録はダイアログなしで通り (リリースの一連の流れでダイアログが 22 回以上から 2 回以下になった)、利用者のコード、ルールファイル、変更を伴うコマンドは引き続き確認を求める。`apply_patch` で保存したステージドキュメントは記録されてレビューが始まり、レビュアーエージェントはレビューチェックリストを持つ。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.ja",
+  "new": "要件を Word、Excel、PDF ファイルで管理しているチームは、それらをナレッジベースに onboard でき、Inception はそれらのドキュメントが答えていない点や矛盾している点だけを尋ねる。すでに文書に答えがある質問は、それぞれの答え、文書、引用を添えて最初の 1 つの質問にまとめられ、確認または変更を求められる。",
+  "old": "要件を Word、Excel、PDF ファイルで管理しているチームは、それらをナレッジベースに onboard でき、Inception はそれらのドキュメントが答えていない点や矛盾している点だけを尋ねる。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.en",
+  "new": "A team that keeps requirements in Word, Excel or PDF files can onboard them into the knowledge base, and Inception then asks only what those documents leave open or contradict. Questions that documents already answer are put into one first question, each with its answer, document and quote, to confirm or change.",
+  "old": "A team that keeps requirements in Word, Excel or PDF files can onboard them into the knowledge base, and Inception then asks only what those documents leave open or contradict."
+ },
+ {
+  "claim_id": "how-to-use-7",
+  "field": "text.ja",
+  "new": "実行ポリシーが `AllSigned` または `Restricted` の Windows PC、または停止したアンインストールのジャーナルが残る PC では、README の 1 行インストーラーを 1 回実行する。Fresh install のダウンロードして実行する手順は使わない。AllSigned または Restricted のグループポリシーがある PC では、「ダウンロードして実行する」手順をポリシーが拒否するため、AI-DLC の README にある 1 行のインストーラーを使う。実行する前に、AI-DLC の公式 README の内容と URL を確認する。",
+  "old": "実行ポリシーが `AllSigned` または `Restricted` の Windows PC、または停止したアンインストールのジャーナルが残る PC では、README の 1 行インストーラーを 1 回実行する。Fresh install のダウンロードして実行する手順は使わない。"
+ },
+ {
+  "claim_id": "how-to-use-7",
+  "field": "text.en",
+  "new": "On a Windows PC with an `AllSigned` or `Restricted` execution policy or a stopped-uninstall journal, run the README's one-line installer once, not the download-and-run recipe under Fresh install. On a PC with an AllSigned or Restricted policy, the policy refuses the download-and-run recipe, so use the one-line installer in the AI-DLC README. Before you run it, check the content and URL in the official AI-DLC README.",
+  "old": "On a Windows PC with an `AllSigned` or `Restricted` execution policy or a stopped-uninstall journal, run the README's one-line installer once, not the download-and-run recipe under Fresh install."
+ },
+ {
+  "claim_id": "how-to-use-11",
+  "field": "text.ja",
+  "new": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。2.11.4 より前は、読まないフラグが無視されてコマンドが実際に実行された(例: `rollback --dry-run`)。そのため、過去の `--dry-run` 付きの呼び出しは実際にはドライランではなかった可能性があり、過去の実行で何が行われたか確認する。ドライランに頼らず、そのフラグを外す。",
+  "old": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。"
+ },
+ {
+  "claim_id": "how-to-use-11",
+  "field": "text.en",
+  "new": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead. Before 2.11.4, a flag these commands do not read (for example `rollback --dry-run`) was ignored and the command ran, so an earlier `--dry-run` may not have been a dry run. Check what such calls did in your past runs, and remove the flag rather than rely on it for a dry run.",
+  "old": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead."
+ },
+ {
+  "claim_id": "how-to-use-15",
+  "field": "text.ja",
+  "new": "`aidlc doctor --json` を読むスクリプトでは `\"status\": \"warning\"` を受け入れ、変わらない `ok` か終了コードを読む。ここでの `ok` は JSON の `ok` フィールドのことである。成否は JSON の `ok` フィールドと終了コードで判定する。",
+  "old": "`aidlc doctor --json` を読むスクリプトでは `\"status\": \"warning\"` を受け入れ、変わらない `ok` か終了コードを読む。"
+ },
+ {
+  "claim_id": "how-to-use-15",
+  "field": "text.en",
+  "new": "Where a script reads `aidlc doctor --json`, accept `\"status\": \"warning\"` and read `ok` or the exit code, which are unchanged. Here `ok` means the JSON `ok` field. Judge success by the JSON `ok` field and the exit code.",
+  "old": "Where a script reads `aidlc doctor --json`, accept `\"status\": \"warning\"` and read `ok` or the exit code, which are unchanged."
+ },
+ {
+  "claim_id": "applicability-1",
+  "field": "text.ja",
+  "new": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドに `--help` や、そのコマンドが受け付けないオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合である。全体の一覧は 「互換性と制限事項」の節 を参照。",
+  "old": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドに `--help` や、そのコマンドが受け付けないオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合である。全体の一覧は Script compatibility を参照。"
+ },
+ {
+  "claim_id": "applicability-3",
+  "field": "text.ja",
+  "new": "チーム所有の Unit: 2.11.2 以前のバージョンは 2.11.3 以降から公開された Unit をマージできず、その pin が `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` のエラーで止まるため、リードは 2.11.2 以前に留まってはならない。2.11.3 と 2.11.4 は双方向で連携する。2.11.2 以前のチームリードがいる場合は、そのリードを先に 2.11.3 以降へ上げる。2.11.2 以前のリードは、2.11.3 以降から公開された Unit をマージできず、マージは `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` で止まる。2.11.3 と 2.11.4 は双方向で動作する。",
+  "old": "チーム所有の Unit: 2.11.2 以前のバージョンは 2.11.3 以降から公開された Unit をマージできず、その pin が `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` のエラーで止まるため、リードは 2.11.2 以前に留まってはならない。2.11.3 と 2.11.4 は双方向で連携する。"
+ },
+ {
+  "claim_id": "applicability-3",
+  "field": "text.en",
+  "new": "Team-owned Units: no lead stays on 2.11.2 or earlier, because that version cannot merge a Unit published from 2.11.3 or later and its pin stops with the error `Pinned candidate evidence is incomplete: Plan Approval fingerprint.`. Versions 2.11.3 and 2.11.4 work together both ways. Upgrade any team lead still on 2.11.2 or earlier. A lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later; the merge stops with `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` Versions 2.11.3 and 2.11.4 work together in both directions.",
+  "old": "Team-owned Units: no lead stays on 2.11.2 or earlier, because that version cannot merge a Unit published from 2.11.3 or later and its pin stops with the error `Pinned candidate evidence is incomplete: Plan Approval fingerprint.`. Versions 2.11.3 and 2.11.4 work together both ways."
+ },
+ {
+  "claim_id": "compatibility-1",
+  "field": "text.ja",
+  "new": "このリリースは互換性を「スクリプトにとって破壊的」と宣言している。スクリプトに関わる変更は 「互換性と制限事項」の節 にまとまっているため、CI や無人ジョブから AI-DLC コマンドを実行する前に、以下の項目を確認する。",
+  "old": "このリリースは互換性を「スクリプトにとって破壊的」と宣言している。スクリプトに関わる変更は Script compatibility にまとまっているため、CI や無人ジョブから AI-DLC コマンドを実行する前に、以下の項目を確認する。"
+ }
+]

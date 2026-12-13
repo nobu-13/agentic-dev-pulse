@@ -1,0 +1,62 @@
+[
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.ja",
+  "new": "承認とインタビュー回答のチェックポイントは、人間が操作した証拠に依存するようになった。CHANGELOG が挙げる理由は次のとおり。長いセッションの終盤で、自律的な IDE モード(Kiro IDE の autopilot で観測)のエージェントが、単一の未終了ターンの中でユーザー本人の承認や回答を偽造してワークフローを進められた。ゲートが渡された `--user-input` をそのまま受け入れていたためである(CHANGELOG が参照する issue #451)。",
+  "old": "承認とインタビュー回答のチェックポイントは、人間が操作した証拠に依存するようになった。CHANGELOG が挙げる理由は次のとおり。長いセッションの終盤で、自律的な IDE モード(Kiro IDE の autopilot で観測)のエージェントが、単一の未終了ターンの中でユーザー本人の承認や回答を偽造してワークフローを進められた。ゲートが渡された `--user-input` をそのまま受け入れていたためである(issue #451)。"
+ },
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.en",
+  "new": "The approval and interview-answer checkpoints now depend on proof that a human acted. The CHANGELOG gives the reason: deep into a long session, an agent in an autonomous IDE mode (observed on Kiro IDE with autopilot) could fabricate the user's approval or answer within one un-ended turn and advance the workflow, because the gate took the supplied --user-input as given (the issue the CHANGELOG cites: #451).",
+  "old": "The approval and interview-answer checkpoints now depend on proof that a human acted. The CHANGELOG gives the reason: deep into a long session, an agent in an autonomous IDE mode (observed on Kiro IDE with autopilot) could fabricate the user's approval or answer within one un-ended turn and advance the workflow, because the gate took the supplied --user-input as given (issue #451)."
+ },
+ {
+  "claim_id": "aws-developer-impact-1",
+  "field": "text.ja",
+  "new": "AWS 固有の変更ではありません。AWS 上の開発で AI-DLC を使う場合も、同じ条件で承認に人間の操作が必要になります。Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は、台帳に HUMAN_TURN が一度記録された後は拒否されます(空の台帳ではフェイルオープンです)。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture)に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。",
+  "old": "変更記録に AWS 固有の内容はありません。AI-DLC のワークフローで AWS の変更を扱う場合、Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は、台帳に HUMAN_TURN が一度記録された後は拒否されます(空の台帳ではフェイルオープンです)。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture) に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。"
+ },
+ {
+  "claim_id": "aws-developer-impact-1",
+  "field": "text.en",
+  "new": "This is not an AWS-specific change. When you use AI-DLC for AWS development, the same conditions apply and approvals need a human action. Approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused once a HUMAN_TURN has been recorded in the ledger (an empty ledger fails open). The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures (minimal test data) and disables the gate and the Kiro blocking together, so it is not a general workaround.",
+  "old": "The CHANGELOG has no AWS-specific content. If your AI-DLC workflow covers AWS changes, approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused once a HUMAN_TURN has been recorded in the ledger (an empty ledger fails open). The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures (minimal test data) and disables the gate and the Kiro blocking together, so it is not a general workaround."
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.ja",
+  "new": "長いセッションを自律的な IDE モードで実行し、承認やインタビュー回答を実際の人間の操作に結び付ける必要があるチーム(例: デプロイ前の確認チェックポイント)に役立つ可能性が高い。ここでの自律的な IDE モード(Kiro IDE の autopilot)と、確認の対象外とされる自律的な Construction(swarm / Bolt)は別の概念である。IDE の autopilot で Construction を自律実行した場合にこの保護がどうなるかは、CHANGELOG からは分からない。",
+  "old": "長いセッションを自律的な IDE モードで実行し、承認やインタビュー回答を実際の人間の操作に結び付ける必要があるチーム(例: デプロイ前の確認チェックポイント)に役立つ可能性が高い。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.en",
+  "new": "It is likely useful for teams that run long sessions in an autonomous IDE mode and need approvals and interview answers tied to a real human action, for example a confirmation checkpoint before deployment. The autonomous IDE mode here (Kiro IDE autopilot) is a different concept from the autonomous Construction (swarm / Bolt) that is exempt from this check. The CHANGELOG does not say how this protection behaves when Construction runs autonomously under autopilot.",
+  "old": "It is likely useful for teams that run long sessions in an autonomous IDE mode and need approvals and interview answers tied to a real human action, for example a confirmation checkpoint before deployment."
+ },
+ {
+  "claim_id": "security-considerations-1",
+  "field": "text.ja",
+  "new": "ゲートは、Conductor(コンダクター)が渡す `--user-input` だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。ここでの確認は HUMAN_TURN イベント(プロンプトの送信)の記録に基づく。CHANGELOG はこれを人間が操作した決定論的な証拠と呼ぶが、入力した人の本人確認までは述べていない。",
+  "old": "ゲートは、Conductor(コンダクター)が渡す `--user-input` だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。"
+ },
+ {
+  "claim_id": "security-considerations-1",
+  "field": "text.en",
+  "new": "The gate now additionally requires a HUMAN_TURN record in the ledger; the `--user-input` text supplied by the conductor alone is no longer enough. The check rests on a recorded HUMAN_TURN event (a prompt submission). The CHANGELOG calls this deterministic proof that a human acted, and does not say it verifies who typed.",
+  "old": "The gate now additionally requires a HUMAN_TURN record in the ledger; the `--user-input` text supplied by the conductor alone is no longer enough."
+ },
+ {
+  "claim_id": "security-considerations-2",
+  "field": "text.ja",
+  "new": "回避用環境変数、空の台帳でのフェイルオープン、自律的な Construction の対象外は、いずれもこの保護を回避する経路である。対話的な環境では回避用環境変数を設定しないほうがよいと考えられる。「回避する経路」という整理と、対話的な環境では設定しないほうがよいという助言は、この記事の判断であり、CHANGELOG の記述ではない。",
+  "old": "回避用環境変数、空の台帳でのフェイルオープン、自律的な Construction の対象外は、いずれもこの保護を回避する経路である。対話的な環境では回避用環境変数を設定しないほうがよいと考えられる。"
+ },
+ {
+  "claim_id": "security-considerations-2",
+  "field": "text.en",
+  "new": "The bypass variable, the fail-open on an empty ledger and the autonomous Construction exemption each skip this protection. It is probably better not to set the bypass variable in interactive environments. Calling these bypass routes, and the advice not to set the variable in interactive environments, are this article's judgment, not CHANGELOG statements.",
+  "old": "The bypass variable, the fail-open on an empty ledger and the autonomous Construction exemption each skip this protection. It is probably better not to set the bypass variable in interactive environments."
+ }
+]
