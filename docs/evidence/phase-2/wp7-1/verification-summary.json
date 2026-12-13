@@ -1,0 +1,81 @@
+{
+ "schema": "adp-wp-verification-summary/v1",
+ "wp": "wp7-1",
+ "title": "WP7.1 Integration and Hardening (A record ids, B permission and transport, C analysis quality, D backfill and operations, E synthetic E2E, F UI and browser, G corrections) and XR-2",
+ "data_origin": "SYNTHETIC",
+ "baseline_commit": "86fb45d501a1094baf903e2a5228a2d7bc921d7c",
+ "implementation_commits": {
+  "plan": "7fb0d02",
+  "A": "aed3c0a",
+  "B": "395649d",
+  "C": "3151443",
+  "D": "616d25f",
+  "F": ["d1f2100", "176ad7d"],
+  "E": "0e23de7",
+  "xr2_v1_fixes": "6ac5255"
+ },
+ "verified_code_head": "6ac5255b28cc9ffa21437dff5a7eebda021e5311",
+ "diff_86fb45d_to_6ac5255": {"files": 55, "insertions": 10001, "deletions": 197},
+ "tests": {
+  "python_baseline": {"passed": 2424, "skipped": 1, "subtests": 789},
+  "python_final": {"passed": 3228, "failed": 0, "skipped": 1, "subtests": 789, "added": 804},
+  "new_test_files_collected": {"test_adp_wp71_identity.py": 59, "test_adp_wp71_permission.py": 119, "test_adp_wp71_analysis.py": 412, "test_adp_wp71_ops.py": 161, "test_adp_wp71_e2e.py": 52},
+  "strict_evidence_guard": {"command": "ADP_EVIDENCE_STRICT=1 pytest tests/adp/test_adp_evidence_guard.py tests/adp/test_adp_evidence_guard_strict.py", "passed": 177},
+  "site_baseline_vitest": 403,
+  "site_final_vitest": {"passed": 499, "files": 29},
+  "site_build": "success, default build has no kiro/ directory",
+  "astro_check": "0 errors, 0 warnings",
+  "browser_acceptance": "461 of 461 checks passed on remote headless Chromium; see browser-acceptance.json"
+ },
+ "ci": {
+  "6ac5255": {"push_run": 49045276109, "pull_request_run": 49045281609, "jobs": {"python": "success", "site": "success"}},
+  "d1f2100": {"push_run": 49036857088, "pull_request_run": 49036861467, "conclusion": "success"},
+  "docs_commit": "recorded in the PR #18 comment after push (this file is part of that commit)"
+ },
+ "acceptance": {
+  "existing_python_regressions": 0,
+  "existing_subtest_regressions": 0,
+  "existing_site_test_regressions": 0,
+  "new_tests_pass_rate": "100%",
+  "strict_evidence_guard": "pass",
+  "synthetic_e2e": "pass",
+  "record_id_stability": "pass (documented batch limits D4, D16, D17)",
+  "unapproved_operations_permitted": 0,
+  "real_source_access": 0,
+  "sources_enabled": 0,
+  "phase0_phase1_evidence_changes": 0,
+  "aidlc_data_id_url_changes": 0,
+  "ci_python_and_site": "success at 6ac5255",
+  "xr2_critical_major": 0
+ },
+ "protected_paths_without_diff_86fb45d_to_6ac5255": ["data/", "docs/evidence/", "sources.json", "scripts/", ".github/", "packages/", "src/adp/gate.py", "src/adp/permission_gate.py", "src/adp/analysis.py", "src/adp/agentic.py", "src/adp/dual.py", "src/adp/cli.py", "docs/ops/scheduled-tasks/"],
+ "independent_review": {
+  "reviewer": "semantic_reviewer agent (separate from implementers; not human, not Architect)",
+  "xr2_v1": {"diff": "86fb45d..176ad7d", "verdict": "NEEDS_CHANGES", "critical": 0, "major": 1, "minor": 6},
+  "xr2_v2": {"diff": "176ad7d..6ac5255", "verdict": "APPROVED", "critical": 0, "major": 0, "minor": 3},
+  "records": ".agents/tasks/task-phase2-kiro-pipeline-wp2-wp7/2026-xr2-review-v1.md, -v2.md (outside the repository)"
+ },
+ "mutation_testing": {
+  "note": "hand-picked guard mutants only; not a repository mutation score",
+  "xr2_v1": {"mutants": 22, "killed": 18, "survived": 4, "survivors_fixed_with_tests": 3, "probably_equivalent": 1},
+  "xr2_v2": {"mutants": 11, "killed": 11}
+ },
+ "phase1_1": {
+  "branch": "feat/phase1.1-content-quality-hardening",
+  "head": "8c82fd2d2833f62d00cac60c99466827a96ce5c9",
+  "pr": 19,
+  "trial_merge": {"textual_conflicts": ["tests/adp/test_adp_technical_evidence_audit.py"], "after_union_resolution": {"passed": 3122, "failed": 12, "skipped": 2}},
+  "integration_verified": false,
+  "matrix": "docs/design/phase-2/wp7-1/phase1-1-conflict-matrix.md"
+ },
+ "residual_risks": [
+  "GA rules: labels before the claim, single-newline split in build_input, fail-closed false negatives (XR-2 v2 Minor 1 to 3); subject not matched to the item",
+  "record id batch dependence for URL change (D4, D17) and GUID regeneration (D16)",
+  "in-process Python can monkeypatch the gate, transport checks and test hook; pytest detection can be faked",
+  "approval record is a label check, not a signature",
+  "dry run: Quality Gate sees collection-level records; REVIEW verdict still completes; agents are stubs; GitHub adapter path not connected",
+  "Phase 1.1 integration not verified; 12 tests fail on a trial merge (guard, pins and audit assume a frozen tree)"
+ ],
+ "not_executed": ["real source access", "real model", "real backfill", "Scheduled Task registration", "publication or deployment", "WP8", "integration with Phase 1.1", "browser on real devices, Safari, Firefox, screen readers", "native review of Japanese wording"],
+ "h1": "UNAPPROVED"
+}
