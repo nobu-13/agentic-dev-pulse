@@ -49,12 +49,17 @@ jobs:
   python:
     runs-on: ubuntu-latest
     steps:
+      # Full history: a few tests read old commits. A required test that cannot run is a failure, not a skip (see conftest.py).
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: python3 -m pip install pytest
       - run: python3 -m pytest -q
+        env:
+          ADP_FAIL_ON_SKIP: "1"
   site:
     runs-on: ubuntu-latest
     defaults:

@@ -508,8 +508,7 @@ def test_legacy_prompt_contract_is_the_base_commit_and_is_not_rewritten():
     old = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3")
     for key, rel in GC.PROMPT_CONTRACT_FILES.items():
         text = _git("show", "%s:%s" % (old["commit"], rel))
-        if text is None:
-            pytest.skip("git history not available")
+        assert text is not None, "git history for %s is required (CI python job uses fetch-depth: 0)" % old["commit"]
         assert hashlib.sha256(text.encode("utf-8")).hexdigest() == old[key], rel
 
 
@@ -520,10 +519,9 @@ def test_scheduled_task_definitions_are_unchanged():
 
 
 def test_approved_records_are_unchanged_against_the_base_commit():
-    out = _git("diff", "--name-only", BASE_COMMIT, "--", "data/")
-    if out is None:
-        pytest.skip("git history not available")
-    assert out.strip() == ""
+    # Tree ID of data/ at BASE_COMMIT, pinned: no history needed, no skip in a shallow checkout.
+    assert (_git("rev-parse", "HEAD:data") or "").strip() == "79f51a892b2b4068a7b282eee72931156545cd63"
+    assert _git("diff", "--name-only", "HEAD", "--", "data/") == ""
     assert PC.check_published(DATA) == []
 
 

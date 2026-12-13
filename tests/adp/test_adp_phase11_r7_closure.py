@@ -175,15 +175,14 @@ def test_render_check_r7_measured_the_fixed_pages():
 def test_approved_data_and_registered_evidence_are_untouched():
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
-    base = "e2aea21c420b76867e6718f86115508d95a11359"
-    if git("rev-parse", "--verify", base + "^{commit}").returncode != 0:
-        # shallow checkout (actions/checkout default): fetch just the base commit. Its tree is enough for git diff.
-        fetched = git("fetch", "--no-tags", "--depth=1", "origin", base)
-        if git("rev-parse", "--verify", base + "^{commit}").returncode != 0:
-            detail = f"cannot fetch {base} from origin: {fetched.stderr.strip()}"
-            # no silent skip in CI: a missing base is a failure there
-            if os.environ.get("CI"):
-                pytest.fail(detail)
-            pytest.skip(detail)
-    assert git("diff", "--quiet", base, "--", "data/").returncode == 0
-    assert git("diff", "--quiet", base, "--", "docs/evidence/phase-0", "docs/evidence/phase-1").returncode == 0
+    # Tree IDs at the base commit e2aea21c420b76867e6718f86115508d95a11359, pinned: no history, no fetch, no skip in a shallow checkout.
+    pinned = {
+        "data": "79f51a892b2b4068a7b282eee72931156545cd63",
+        "docs/approvals": "2e9a2aba5d366d5b99c8bae174d3f7296e718c08",
+        "docs/evidence/phase-0": "1aa4e13eaba9dcf632cce27aad56426dc78742e0",
+        "docs/evidence/phase-1": "5bae4f4640c55a7dcf4e83664269b72c7f29d099",
+    }
+    for path, tree in pinned.items():
+        r = git("rev-parse", "HEAD:" + path)
+        assert r.returncode == 0 and r.stdout.strip() == tree, (path, r.stderr)
+    assert git("diff", "--quiet", "HEAD", "--", *pinned).returncode == 0

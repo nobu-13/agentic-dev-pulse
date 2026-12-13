@@ -55,3 +55,34 @@ describe("design tokens", () => {
     expect(css).not.toMatch(/@import/);
   });
 });
+
+describe("narrow screens (360px and 375px)", () => {
+  const rule = (sel: string) => [...global.matchAll(new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "g"))].map((m) => m[1]).join(" ");
+  const detail = read("src/components/DetailPage.astro");
+  const pkg = read("src/components/PackageDetailPage.astro");
+
+  it("stacks glossary term lists in one column by default and uses two columns only from 40rem", () => {
+    expect(rule(".kv-terms")).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/);
+    expect(rule(".kv-terms dd")).toContain("text-align: left");
+    expect(global).toMatch(/@media \(min-width: 40rem\) \{\s*\.kv-terms \{ grid-template-columns: minmax\(8rem, 14rem\) minmax\(0, 1fr\); \}/);
+  });
+  it("uses the stacked list for the package glossary and the article terms", () => {
+    expect(pkg).toMatch(/<dl class="kv kv-terms">\s*\n\s*\{glossary\.map/);
+    expect(detail).toMatch(/<dl class="kv kv-terms">\s*\n\s*\{termEntries\.map/);
+  });
+  it("keeps the search toggle at least 44px (var(--tap)) in both directions", () => {
+    expect(tokens).toMatch(/--tap:\s*2\.75rem/);
+    const r = rule(".search-toggle");
+    expect(r).toContain("min-width: var(--tap)");
+    expect(r).toContain("min-height: var(--tap)");
+  });
+  it("keeps the search input tap height and lets a tap on its icon reach the input", () => {
+    expect(rule('.global-search input[type="search"]')).toContain("min-height: var(--tap)");
+    expect(rule(".global-search .gs-icon")).toContain("pointer-events: none");
+  });
+  it("keeps clear space below the consent bar, above the iOS home indicator", () => {
+    expect(rule(".consent-bar")).toMatch(/inset-block-end:\s*0\.75rem/);
+    expect(global).toMatch(/\.consent-bar \{ inset-block-end: max\(1rem, env\(safe-area-inset-bottom\)\); \}/);
+    expect(global).toMatch(/html\[data-consent-open\] body \{ padding-block-end: 14rem; \}/);
+  });
+});

@@ -81,7 +81,7 @@ def test_r6_candidates_validate():
 
 
 def test_approved_records_are_byte_identical_to_base():
-    r = subprocess.run(["git", "diff", "--quiet", "e2aea21", "--", "data/"], cwd=ROOT)
-    if r.returncode not in (0, 1):
-        pytest.skip("base commit e2aea21 not available")
-    assert r.returncode == 0
+    # Tree ID of data/ at e2aea21, pinned: no history needed, no skip in a shallow checkout.
+    t = subprocess.run(["git", "rev-parse", "HEAD:data"], cwd=ROOT, capture_output=True, text=True)
+    assert t.stdout.strip() == "79f51a892b2b4068a7b282eee72931156545cd63", t.stderr
+    assert subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "data/"], cwd=ROOT).returncode == 0

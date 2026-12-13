@@ -198,8 +198,7 @@ def test_registration_results_prove_every_record():
 
 def test_evidence_artifact_hashes():
     path = os.path.join(EVD, "artifact-sha256.txt")
-    if not os.path.exists(path):
-        pytest.skip("artifact list is written with the final evidence commit")
+    assert os.path.exists(path), "artifact list is missing"
     listed = {}
     for line in open(path, encoding="utf-8"):
         h, name = line.rstrip("\n").split("  ", 1)
@@ -214,8 +213,7 @@ def test_closure_evidence_artifact_hashes():
     """The closure round (final publication integrity) adds files under closure/ and leaves the earlier files unchanged."""
     d = os.path.join(EVD, "closure")
     path = os.path.join(d, "artifact-sha256.txt")
-    if not os.path.exists(path):
-        pytest.skip("closure artifact list is written with the closure evidence commit")
+    assert os.path.exists(path), "closure artifact list is missing"
     listed = dict(reversed(line.rstrip("\n").split("  ", 1)) for line in open(path, encoding="utf-8"))
     assert sorted(listed) == sorted(f for f in os.listdir(d) if f != "artifact-sha256.txt")
     for name, h in listed.items():

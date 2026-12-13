@@ -45,12 +45,22 @@ def data(tmp_path):
     return str(d)
 
 
+# Tree IDs of these paths at the base commit e2aea21. Pinned so the check needs no history, no fetch and cannot skip in a shallow clone.
+BASE_TREE_IDS = {
+    "data": "79f51a892b2b4068a7b282eee72931156545cd63",
+    "docs/approvals": "2e9a2aba5d366d5b99c8bae174d3f7296e718c08",
+    "docs/evidence/phase-0": "1aa4e13eaba9dcf632cce27aad56426dc78742e0",
+    "docs/evidence/phase-1": "5bae4f4640c55a7dcf4e83664269b72c7f29d099",
+}
+
+
 def test_official_data_and_prior_evidence_unchanged_since_base():
-    if _git("cat-file", "-e", BASE + "^{commit}").returncode != 0:
-        pytest.skip("base commit %s is not in this (shallow) clone" % BASE)
-    paths = ["data", "docs/approvals", "docs/evidence/phase-0", "docs/evidence/phase-1"]
-    d = _git("diff", "--stat", BASE, "--", *paths)
-    assert d.stdout.strip() == "", d.stdout
+    paths = list(BASE_TREE_IDS)
+    for path, tree in BASE_TREE_IDS.items():
+        r = _git("rev-parse", "HEAD:" + path)
+        assert r.returncode == 0 and r.stdout.strip() == tree, (path, r.stdout, r.stderr)
+    d = _git("diff", "--stat", "HEAD", "--", *paths)
+    assert d.returncode == 0 and d.stdout.strip() == "", d.stdout
     # untracked files in the same trees count as a change too
     u = _git("ls-files", "--others", "--exclude-standard", "--", *paths)
     assert u.stdout.strip() == "", u.stdout

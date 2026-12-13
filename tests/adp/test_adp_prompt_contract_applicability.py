@@ -33,8 +33,7 @@ def test_v3_and_v3s_differ_in_bytes_and_publication_contract_not_in_wire_identif
 def test_v3s_instructions_only_append_to_v3_and_the_schema_change_is_additive():
     old = subprocess.run(["git", "-C", str(ROOT), "show", "%s:docs/ops/agentic-analysis-instructions.md" % V3["commit"]],
                          capture_output=True, text=True)
-    if old.returncode != 0:
-        pytest.skip("git history not available")
+    assert old.returncode == 0, "git history for %s is required (CI python job uses fetch-depth: 0)" % V3["commit"]
     new = (ROOT / "docs/ops/agentic-analysis-instructions.md").read_text(encoding="utf-8")
     assert new.startswith(old.stdout.rstrip("\n"))  # nothing of A to R was edited or removed
     assert len(new) > len(old.stdout)

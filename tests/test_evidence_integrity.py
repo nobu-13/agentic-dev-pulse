@@ -148,8 +148,7 @@ def test_unignored_pycache_is_checked_like_any_file(reg):
 
 
 def test_real_repository_passes():
-    if not (REPO / ".git").exists():
-        pytest.skip("no git metadata")
+    assert (REPO / ".git").exists(), "git metadata is required for this check"
     res = E.verify(str(REPO), base_ref=None, strict=False)
     assert res.ok, res.lines()
 
