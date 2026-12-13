@@ -239,6 +239,49 @@ def test_evidence_and_ledger_changed_together_is_caught_against_base(reg):
     assert verify(reg, base=None).ok  # alone the tree is self-consistent: the base branch is what protects it
 
 
+@pytest.fixture
+def overwritten_before_ledger(tmp_path):
+    """The f6ce96a push failure: evidence pushed at A, rewritten in place at B, then the ledger registered the rewritten blob at C."""
+    r = tmp_path / "repo"
+    r.mkdir()
+    git(r, "init", "-q", "-b", "main")
+    write(r, "docs/evidence/phase-0/a.txt", "phase0\n")
+    write(r, "docs/evidence/phase-1/sub/b.json", '{"b": 1}\n')
+    write(r, SLUG + "x.json", '{"x": 1}\n')
+    write(r, SLUG + "hashes.json", '{"count": 1}\n')
+    commit(r, "A: pushed evidence")
+    a = git(r, "rev-parse", "HEAD").stdout.strip()
+    write(r, SLUG + "hashes.json", '{"count": 2}\n')
+    commit(r, "B: rewrite in place")
+    run(r, sys.executable, str(REPO / "scripts" / "evidence_ledger.py"), "--root", str(r), "register", "--commit", "HEAD")
+    commit(r, "C: ledger candidate")
+    return r, a, git(r, "rev-parse", "HEAD").stdout.strip()
+
+
+def test_overwrite_before_registration_is_caught_against_the_push_base(overwritten_before_ledger):
+    r, a, c = overwritten_before_ledger
+    res = verify(r, base=a)
+    assert ("P11_BASE_MISMATCH", SLUG + "hashes.json") in [(code, p) for code, p, _ in res.violations]
+    assert verify(r, base=c).ok  # a later push base already contains the ledger: no overwrite since then
+
+
+def test_restoring_the_base_blob_after_registration_is_a_ledger_rewrite(overwritten_before_ledger):
+    r, a, c = overwritten_before_ledger
+    k = SLUG + "hashes.json"
+    write(r, k, '{"count": 1}\n')
+    d = ledger_doc(r)
+    d["registration"]["entries"][k] = E.blob_sha((r / k).read_bytes())
+    d["registration"]["tree"] = E.subtree_id(d["registration"]["entries"], E.P11_ROOT)
+    put_ledger(r, d)
+    an = anchor_doc(r)
+    an["phase11"]["registration_tree"] = d["registration"]["tree"]
+    put_anchor(r, an)
+    commit(r, "D: restore")
+    for base in (a, c):
+        codes = set(verify(r, base=base).codes())
+        assert {"LEDGER_ENTRY_CHANGED", "LEDGER_REGISTRATION_CHANGED"} <= codes, (base, codes)
+
+
 def test_simultaneous_change_without_base_is_incomplete_in_strict_mode(reg):
     res = E.verify(str(reg), base_ref=None, strict=True)
     assert "STRICT_BASE_REF_MISSING" in res.codes() and not res.ok
