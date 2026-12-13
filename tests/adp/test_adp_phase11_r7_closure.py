@@ -1,6 +1,7 @@
 """Phase 1.1 recovery r7: the 14 open fixable findings, the re-examined deferred findings, and the final states of all 530 findings."""
 import json
 import re
+import os
 import subprocess
 from pathlib import Path
 
@@ -158,6 +159,7 @@ def test_no_japanese_numeral_word_follows_a_stray_space_in_any_candidate():
 
 
 def test_render_check_r7_measured_the_fixed_pages():
+    """Checks recorded evidence only. It is NOT a regression guard for extract.ts/view.ts/load.ts; site/tests/r7-recovery.test.ts is."""
     m = json.loads((R7 / "render-check-r7.json").read_text(encoding="utf-8"))
     assert m["page_count"] == 83
     assert m["JA-006"]["ja_count_of_phrase"] == 1 and m["JA-006"]["en_count_of_phrase"] == 1
@@ -174,6 +176,9 @@ def test_approved_data_and_registered_evidence_are_untouched():
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
     if git("rev-parse", "--verify", "e2aea21^{commit}").returncode != 0:
-        pytest.skip("e2aea21 not available")
+        # no silent skip in CI: the workflow checks out with fetch-depth 0, so a missing base is a failure there
+        if os.environ.get("CI"):
+            pytest.fail("e2aea21 is not available in CI (shallow checkout?)")
+        pytest.skip("e2aea21 not available (shallow local checkout)")
     assert git("diff", "--quiet", "e2aea21", "--", "data/").returncode == 0
     assert git("diff", "--quiet", "e2aea21", "--", "docs/evidence/phase-0", "docs/evidence/phase-1").returncode == 0

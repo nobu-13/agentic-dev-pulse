@@ -6,6 +6,7 @@ The edits live in scripts/_r7/. Network (raw.githubusercontent.com at a pinned c
 Usage: python3 scripts/recovery_r7_candidates.py [--out DIR]
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -29,7 +30,10 @@ def main(argv):
     edits_batch2.apply(recs)
     for uid, r in sorted(recs.items()):
         if r.changed():
-            r.write(out)
+            d = out / uid
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "record.candidate.json").write_text(json.dumps(r.data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+            (d / "diff-vs-prior.json").write_text(json.dumps(r.log, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
             print("wrote", uid, len(r.log), "changes")
     return 0
 

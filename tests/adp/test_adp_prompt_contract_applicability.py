@@ -56,10 +56,11 @@ def test_bumping_the_identifier_alone_moves_stored_v3_records_to_the_loose_path(
     """Why a rename to v4 is unsafe here: the strict switch is an equality test against the current value, so v3 stamps fall out of it."""
     rec = {"source_metadata": {"analysis": {"origin": "AGENT_INFERENCE", "rules_prompt_version": V3["prompt_version"]}}}
     assert Q.is_strict_record(rec)
+    assert V3["prompt_version"] == AG.PROMPT_VERSION  # agentic strict switch (dual.py, workspace.py) is this equality, true before the bump
     monkeypatch.setattr(Q, "STRICT_PROMPT", V4)
     monkeypatch.setattr(AG, "PROMPT_VERSION", V4)
     assert not Q.is_strict_record(rec)  # the Gate would skip evidence.pinning, analysis.unknown_reason, analysis.aws_impact
-    assert ({"prompt_version": V3["prompt_version"]}.get("prompt_version") == AG.PROMPT_VERSION) is False  # agentic strict switch, same test
+    assert V3["prompt_version"] != AG.PROMPT_VERSION  # agentic strict switch is false for the stored v3 stamp after the bump
 
 
 def test_a_bump_without_a_registry_entry_is_detected(monkeypatch):
