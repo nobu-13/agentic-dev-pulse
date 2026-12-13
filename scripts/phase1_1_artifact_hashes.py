@@ -4,7 +4,8 @@
 Usage: python3 scripts/phase1_1_artifact_hashes.py write [--out NEW_FILE] | check [--hashes FILE]
 `write` never overwrites registered Evidence: the default target artifact-hashes.json is registered in the Phase 1.1 ledger, so a changed
 index must go to a new file name (`--out`, inside docs/evidence/phase-1.1/, e.g. content-quality-hardening-r2/artifact-hashes-r2.json).
-Rewriting the identical bytes is a no-op. `check` exits 1 if any file differs, is missing or is new.
+Rewriting the identical bytes is a no-op. `check` defaults to the current index (content-quality-hardening-r4/artifact-hashes-r4.json); older indexes are history
+and report MISMATCH by design. `check` exits 1 if any file differs, is missing or is new.
 The hash file itself is excluded (it cannot contain its own hash).
 """
 import hashlib
@@ -17,8 +18,10 @@ from _evidence_write import write_evidence  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DIRS = [ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening", ROOT / "docs" / "design" / "phase-1.1" / "content-quality-hardening"]
 EXTRA_DIRS = [ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r2",
-              ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r3"]  # successor evidence, hashed only by successor index files
-OUT = DIRS[0] / "artifact-hashes.json"
+              ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r3",
+              ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r4"]  # successor evidence, hashed only by successor index files
+OUT = DIRS[0] / "artifact-hashes.json"  # registered Evidence, never rewritten
+CURRENT = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening-r4" / "artifact-hashes-r4.json"  # default `check` target
 
 
 def collect(out=OUT):
@@ -41,7 +44,7 @@ def _opt(argv, name):
 
 def main(argv):
     cmd = argv[0] if argv else "check"
-    target = _opt(argv, "--out" if cmd == "write" else "--hashes") or OUT
+    target = _opt(argv, "--out" if cmd == "write" else "--hashes") or (OUT if cmd == "write" else CURRENT)
     evid_root = (ROOT / "docs" / "evidence" / "phase-1.1").resolve()
     if evid_root not in target.parents:
         sys.exit("refused: %s is outside docs/evidence/phase-1.1/" % target)

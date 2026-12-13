@@ -126,11 +126,25 @@ def test_append_new_evidence_is_allowed_and_ledger_only_grows(reg):
     assert len(ledger_doc(reg)["entries"]) == 1
 
 
-def test_pycache_pyc_is_tolerated_but_other_cache_content_is_not(reg):
-    write(reg, "docs/evidence/phase-1/__pycache__/m.cpython-311.pyc", "x")
+def test_ignored_untracked_pycache_is_tolerated(reg):
+    write(reg, ".gitignore", "__pycache__/\n")
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening/__pycache__/m.cpython-311.pyc", "x")
     assert verify(reg, base=None).ok
-    write(reg, "docs/evidence/phase-1/__pycache__/evil.json", "{}")
-    assert "UNEXPECTED_FILE" in verify(reg, base=None).codes()
+
+
+def test_tracked_pycache_cannot_bypass_the_ledger(reg):
+    """A force-added __pycache__ file used to be skipped by the working tree scan and passed without a ledger entry."""
+    write(reg, ".gitignore", "__pycache__/\n")
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening/__pycache__/x.pyc", "x")
+    commit(reg)  # git add -f: tracked although ignored
+    assert "UNLISTED_PHASE11_FILE" in verify(reg, base=None).codes()
+
+
+def test_unignored_pycache_is_checked_like_any_file(reg):
+    write(reg, "docs/evidence/phase-1.1/content-quality-hardening/__pycache__/x.pyc", "x")
+    assert "UNLISTED_PHASE11_FILE" in verify(reg, base=None).codes()
+    write(reg, "docs/evidence/phase-1/__pycache__/m.pyc", "x")
+    assert "FROZEN_TREE_MISMATCH" in verify(reg, base=None).codes()
 
 
 def test_real_repository_passes():

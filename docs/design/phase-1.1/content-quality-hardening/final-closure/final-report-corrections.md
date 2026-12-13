@@ -22,6 +22,6 @@
 | C10 | 11 節 13 | 「BLOCK 7 件 `MISSING_LANGUAGE_FIELD`」 | 0.4 節で BLOCK 0 になっている | BLOCK 7 件は解消済み。残るのは REVIEW 1 件 (D4) |
 | C11 | 0.2 節 | FIXED_IN_CODE 53、FIXED_IN_DOCS 1 | 最終クロージャで判定名を変えた | r2 の判定: FIXED_RECHECKED 54 (= 53 + 1)、FIXED_IN_CANDIDATE_RECHECKED 111、HUMAN_DECISION_REQUIRED 19、OPEN 346。件数は同じ |
 | C12 | 0.10 節 | pytest 2003 passed、Vitest 545 | 数が古い | 最終クロージャでの値は後継の 3 節 (pytest 2139 passed 前後、Vitest 552) |
-| C13 | 7 節、13 節 | 成果物ハッシュ `artifact-hashes.json` | FEAT-002 が登録前にその場で再生成し、`artifact-hashes-r2.json` は FEAT-005 の後の変更を含まない (`check` は MISMATCH) | 現行の索引は `content-quality-hardening-r3/artifact-hashes-r3.json`。古い 2 つは履歴 |
+| C13 | 7 節、13 節 | 成果物ハッシュ `artifact-hashes.json` | FEAT-002 が登録前にその場で再生成し、`artifact-hashes-r2.json` は FEAT-005 の後の変更を含まない (`check` は MISMATCH) | 現行の索引は `content-quality-hardening-r4/artifact-hashes-r4.json` (r3 は設計文書の訂正で不一致になったため置き換えた)。古い 3 つは履歴。登録済み `artifact-hashes.json` を書き換えたコミットは FEAT-002 ではなく `4742e3f` (WP1)。旧 blob `e53701c`、新 blob `a213ec9`。受け入れか戻すかは人の判断 (`content-quality-hardening-r4/review-correction-addendum-r4.md` の D18) |
 | C15 | 0.10 節 | `git diff --check e2aea21` は PASS | 現在のブランチでは `git diff --check e2aea21 HEAD` が終了コード 2 になる。原因は登録済みの 6 件の `.log` (astro と vitest が書いた行末の空白) で、これらは後から強制追加されて追跡対象になった | 登録済みのログは編集できないので、失敗をそのまま記録する。最終クロージャのコミット範囲 (`6b22219` 以降) と FEAT-006 の作業ツリーは終了コード 0 (`content-quality-hardening-r3/wp9-git-diff-check.txt`) |
 | C14 | 0.12 節 と 11 節 | 判断事項 1 から 19 | 重複と解消済みの項目が混ざっている | Human Review Package r3 (`content-quality-hardening-r3/human-review-package-r3.md`) の D1 から D19 に統合した。対応表はその 1 節 |

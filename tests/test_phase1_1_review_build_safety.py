@@ -228,3 +228,20 @@ def test_validate_out_unit_cases(world):
             m.validate_out(bad, root=repo, cwd=str(repo), home=str(world / "homedir"))
     ok = m.validate_out(str(world / "elsewhere" / "new"), root=repo, cwd=str(world), home=str(world / "nohome"))
     assert ok == world / "elsewhere" / "new"
+
+
+def test_swap_during_npm_build_is_detected_and_not_reported_as_ok(world):
+    """The build writes by path for a long time. A directory swapped for a link during it must fail the run (exit 2, no 'ok')."""
+    bindir = world / "fakebin"
+    bindir.mkdir()
+    npm = bindir / "npm"
+    npm.write_text('#!/bin/sh\nout="$(dirname "$ADP_OUT_DIR")"\nmv "$out" "$out.moved"\nln -s "%s" "$out"\n' % (world / "elsewhere"))
+    npm.chmod(0o755)
+    out = world / "elsewhere" / "swapped-out"
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", HOME=str(world / "homedir"), PATH="%s:%s" % (bindir, os.environ["PATH"]))
+    r = subprocess.run([sys.executable, str(world / "repo" / "scripts" / "phase1_1_review_build.py"), "--out", str(out)],
+                       cwd=str(world / "repo"), env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 2, (r.stdout, r.stderr)
+    assert "replaced during the build" in r.stderr
+    assert "review build ok" not in r.stdout
+    assert (world / "keep.txt").exists()

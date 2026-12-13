@@ -21,9 +21,13 @@ jobs:
         with:
           python-version: "3.11"
       # Rules of the base branch applied to this tree: a change that edits the validator and the ledger together cannot weaken this step.
-      # Skipped (with a notice) only while the base branch has no validator yet.
+      # Fails if the base ref itself is missing. Skipped (with a notice) only while the base ref exists but has no validator yet.
       - name: Evidence Integrity with the base branch validator
         run: |
+          if ! git rev-parse --verify --quiet "$BASE_REF^{commit}" >/dev/null; then
+            echo "::error::base ref $BASE_REF is not available in this checkout (for example after a force push); the base branch validator cannot run"
+            exit 1
+          fi
           if git cat-file -e "$BASE_REF:scripts/evidence_integrity_check.py" 2>/dev/null; then
             d="$RUNNER_TEMP/base-validator"
             mkdir -p "$d/scripts" "$d/src/adp"

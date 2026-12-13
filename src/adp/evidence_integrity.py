@@ -263,10 +263,8 @@ def scan_tree(root, rel, res):
             if e.is_symlink():
                 res.v("SYMLINK_OR_SPECIAL", r, "symbolic link")
             elif e.is_dir(follow_symlinks=False):
-                if e.name == "__pycache__":
-                    if any(not (f.name.endswith(".pyc") and f.is_file(follow_symlinks=False)) for f in os.scandir(e.path)):
-                        res.v("UNEXPECTED_FILE", r, "__pycache__ with non-.pyc content")
-                    continue  # untracked interpreter cache: the only tolerated, narrowly defined case
+                if e.name == "__pycache__" and _untracked_by_git(root, r):
+                    continue  # interpreter output git does not track and ignores; anything git tracks is always checked
                 rec(e.path, r)
             elif e.is_file(follow_symlinks=False):
                 m = e.stat(follow_symlinks=False).st_mode
@@ -279,6 +277,15 @@ def scan_tree(root, rel, res):
     elif os.path.isdir(base):
         rec(base, rel)
     return out
+
+
+def _untracked_by_git(root, rel):
+    """True only if git answers and reports no tracked file below rel and the directory is ignored. Any doubt (no git, error) is False."""
+    rc, tracked = _git(root, "ls-files", "--", rel)
+    if rc != 0 or tracked.strip():
+        return False
+    rc, ignored = _git(root, "check-ignore", "-q", "--", rel)
+    return rc == 0
 
 
 def _read(path):

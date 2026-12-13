@@ -191,7 +191,11 @@ def main(argv):
         except OutputRejected as e:
             print("refused --out %r: %s" % (args.out, e), file=sys.stderr)
             return 2
-        fd, ident = open_dir(out)
+        try:
+            fd, ident = open_dir(out)
+        except OSError as e:
+            print("refused --out %r: cannot open it safely (%s)" % (args.out, e), file=sys.stderr)
+            return 2
     else:
         try:
             out, fd, ident, token, tmp_base = make_owned_temp()
@@ -216,6 +220,9 @@ def main(argv):
             for k in ("ADP_REQUIRE_PUBLISHED", "ADP_PREVIEW_DEPLOY", "PUBLIC_GA_MEASUREMENT_ID", "ADP_SITE_URL"):
                 env.pop(k, None)
             rc = subprocess.run(["npm", "run", "build"], cwd=str(ROOT / "site"), env=env).returncode
+            if not still_same(out, ident):  # the build wrote by path for minutes: do not report success for a swapped directory
+                print("output directory was replaced during the build; the result is not trustworthy and was not reported as ok", file=sys.stderr)
+                return 2
             print("review build %s: %s" % ("ok" if rc == 0 else "FAILED", out / "dist"))
     finally:
         os.close(fd)
