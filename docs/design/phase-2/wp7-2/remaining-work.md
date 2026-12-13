@@ -2,6 +2,12 @@
 
 Status: list only. H-1 UNAPPROVED. WP8 NOT_APPROVED.
 
+## WP8 blockers (from the XR-3 v2 code review, verdict APPROVED; not a human or Architect approval)
+
+- BLOCKER: `run_dry` defaults to `strict_preview=False` and the CLI exposes it, so a preview is written on a REVIEW gate. Before WP8, flip the default to strict or forbid `run_dry` on any publication route, and add a test that fails if a non-test caller of `run_dry` appears. Only `run_publication_candidate` is strict today.
+- BLOCKER: `independent_reanalysis` is self-asserted by the input. The adapter cannot tell a real independent reanalysis from a caller setting `True`. Before WP8, the consuming stage must compare the reanalysis hash or record id against `previous["current_sha256"]`. Until then nothing may use the flag to release content.
+- Watch item: a first analysis with origin HAND_EDIT yields scenarios `["NEW", "HAND_EDIT"]`. A consumer that skips review on "NEW in scenarios" would mis-handle it. No such consumer exists in this diff.
+
 ## Technical (an agent may do after a human opens the work)
 
 - Wire `kiro_collect` into `run_dry` or a successor (decision 7).

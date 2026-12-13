@@ -19,3 +19,7 @@ Status: awaiting decisions. This file records no decision and approves nothing. 
 | 13 | XR-3 independent review | Name a reviewer | Reviewer who did not write the code | Pending |
 | 14 | Repository governance and reviewer naming | See `wp8-prep/repository-governance-proposal.md` | Follow the proposal | Open |
 | 15 | Reintegration into PR #18 | Follow `reintegration-runbook.md` | After items 8, 9, 11 | Phase 1.1 stays unintegrated |
+| 16 | WP8 blocker: `run_dry` default previews on REVIEW (XR-3 v2 code review, confirmed) | Flip the default to strict, or forbid `run_dry` on any publication route; add a test that fails on a non-test caller | Decide and implement before WP8 (extends item 3, which stays open) | WP8 cannot start |
+| 17 | WP8 blocker: self-asserted `independent_reanalysis` flag (XR-3 v2 code review) | Require the consuming stage to compare the reanalysis hash or record id against `previous["current_sha256"]` | Add as an explicit WP8 checklist item | WP8 cannot start; the flag must not release content |
+
+Note: the XR-3 v2 independent re-review verdict is APPROVED. It is a code-review verdict only, not a human approval and not an Architect approval. It does not close item 13 or items 16 and 17.

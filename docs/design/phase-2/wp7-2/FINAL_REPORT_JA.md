@@ -56,7 +56,7 @@ Phase 2 単体 (WP7.2-E 時点): 3398 合格。統合後 (パッチ適用ツリ�
 
 ## 12. XR-3
 
-作成時点では未実施 (pending)。`xr3-independent-review.md` は枠だけで、レビューが通ったとは主張しません。その後、レビュー結果 NEEDS_CHANGES (6 件) を受領し、修正を別コミットで反映しました (`independent_reanalysis` の厳格な真偽値化、初回 HAND_EDIT の扱い、既定モードのパッケージ注記、`write_package` の記述)。再レビューは未実施で、承認ではありません。
+作成時点では未実施 (pending)。`xr3-independent-review.md` は枠だけで、レビューが通ったとは主張しません。その後、レビュー結果 NEEDS_CHANGES (6 件) を受領し、修正を別コミットで反映しました (`independent_reanalysis` の厳格な真偽値化、初回 HAND_EDIT の扱い、既定モードのパッケージ注記、`write_package` の記述)。その後、独立した再レビュー (v2、`.agents/tasks/task-wp7-2-parallel-integration/2026-12-14-130000-review.md`、コミット 8b3dd43 対象) を受領し、判定は APPROVED です。これはコードレビューの判定であり、人の承認でも Architect の承認でもありません。H-1 は UNAPPROVED、WP8 は NOT_APPROVED のままです。再レビューは次の 2 点を未解決のまま受け入れており、どちらも WP8 blocker です (`remaining-work.md` と `human-decision-package.md` 参照): `run_dry` の既定が REVIEW でもプレビューを書くこと、`independent_reanalysis` が自己申告であること。
 
 ## 13. CI
 
