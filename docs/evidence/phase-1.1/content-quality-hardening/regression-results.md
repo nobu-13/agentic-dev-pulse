@@ -235,3 +235,33 @@ Same branch and environment as round 7. Details in `docs/design/phase-1.1/conten
 | Real browser | `site/tests/browser/search-history.playwright.mjs` | 16 passed, 0 failed; negative control 3 failed as expected |
 | Python tests | `python3 -m pytest -q` (committed tree) | 1949 passed, 1 skipped, 789 subtests passed (the report-only test rewrote `phase11-report-only-findings.json` identically, tree stayed clean) |
 | Whitespace | `git diff --check e2aea21` | clean, exit 0 |
+
+## Recovery final run (FEAT-005)
+
+Run date 2026-12-13, branch `feat/phase1.1-content-quality-hardening`, start HEAD `c7bb7ea` (FEAT-001 to FEAT-004 committed). Node 24 (CI uses Node 22, not run), `ASTRO_TELEMETRY_DISABLED=1`, writable `HOME`. This section supersedes the Round 7 figures above. Logs: `regression/final/`, `analytics/final-*.log`, `ui/phase11-acceptance/*-final.json`. The `.log` files are added with `git add -f` because `.gitignore` ignores `*.log` (R52).
+
+| Check | Command | Result | Log |
+|---|---|---|---|
+| Python tests | `pytest -q` | PASS: 2003 passed, 1 skipped, 789 subtests passed | `regression/final/pytest-full.log` |
+| Vitest | `cd site && npx vitest run` | PASS: 36 files, 545 tests | `regression/final/vitest.log` |
+| Astro check | `cd site && npx astro check` | PASS: 95 files, 0 errors, 0 warnings, 0 hints | `regression/final/astro-check.log` |
+| Official build | `ADP_REQUIRE_PUBLISHED=1 ADP_OUT_DIR=<scratch> npm run build` | PASS: 83 pages | `regression/final/build-official.log` |
+| Publication Gate | `python3 -m adp.cli publish-check --dir data` | PASS | `regression/final/publish-check.log` |
+| Approval check | `python3 -m adp.cli approval-check` | PASS (committed comment evidence) | `regression/final/approval-check.log` |
+| Run state | `python3 -m adp.cli run-state-verify --state-root evidence/runs --package aidlc` | PASS (no `evidence/runs` yet) | `regression/final/run-state-verify.log` |
+| Evidence integrity | `python3 -m adp.cli verify-refs --package aidlc --site-data data/site-data` | PASS: 660 MATCH, 7 NON_GIT | `regression/final/verify-refs.log` |
+| Whitespace | `git diff --check e2aea21` | PASS after adding `phase2-trial/.gitattributes` (`*.patch.txt -whitespace`: the patch files keep context lines that end in a space). The first run failed on the two patch files | `regression/final/git-diff-check.log` |
+| Artifact hashes | `python3 scripts/phase1_1_artifact_hashes.py check` | run after the final `write` before the commit; see the commit | |
+| Browser, official build | `phase11-acceptance.playwright.mjs`, 7 widths, EN and JA, headless Chrome 151 | PASS: 581 loads, overflow 0, console errors 0, status failures 0, tap target hits 0, JA residue 7 lines (1 string, a quoted UI label) | `ui/phase11-acceptance/official-final.json` |
+| Browser, banner on (dummy ID `G-TEST123456`, scratch build) | same script | hard checks PASS; the banner covers a control in the first viewport on 418 of 581 loads (design unchanged, human decision) | `ui/phase11-acceptance/official-data-banner-enabled-dummy-id-final.json` |
+| Analytics, stub tag | `analytics-privacy.playwright.mjs` | PASS: 26 passed, 0 failed. Negative control (`ADP_NEGATIVE_CONTROL=1`): 20 passed, 6 failed, exit 1 as expected | `analytics/final-default.log`, `analytics/final-negative-control.log` |
+| Search history | `search-history.playwright.mjs` | PASS: 16 passed, 0 failed | `analytics/final-search-history.log` |
+
+Pre-existing failures: none found. No test was failing, so no stash comparison was needed.
+
+### Not executed
+
+- CI on GitHub Actions (Node 22). `approval-check --live`. `deliver --execute`. A real Scheduled Task run.
+- The real Google tag and GA4 property settings (enhanced measurement site search, outbound clicks). The stub-tag run did not reproduce a search term in `dl`, `dr` or the Referer. That is a result about the stub path only, not proof that real GA4 does not receive the term.
+- Safari, Firefox, real devices, screen readers, colour contrast.
+- Independent re-audit and human approval. Docker build: the repository has no Dockerfile.

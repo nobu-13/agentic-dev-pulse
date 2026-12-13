@@ -1,6 +1,128 @@
 # 最終報告: Phase 1.1 コンテンツ品質・本番化強化
 
-作成: FEAT-006 (WP10 から WP13)。コードレビュー v3 (APPROVED) までの状態に更新した。本文と検証結果の数値は HEAD `62ec729` とこのコミットを含む現在のツリーの値で、末尾の独立レビュー第 1 回から第 6 回の追記は、その回の時点の値を履歴として残す。この報告は実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
+作成: FEAT-006 (WP10 から WP13)。回復作業 (FEAT-001 から FEAT-005) の最終結果は 0 節が最新で、以降の節は履歴である。コードレビュー v3 (APPROVED) までの状態に更新した。本文と検証結果の数値は HEAD `62ec729` とこのコミットを含む現在のツリーの値で、末尾の独立レビュー第 1 回から第 6 回の追記は、その回の時点の値を履歴として残す。この報告は実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
+
+## 0. 回復作業 (Recovery) の最終結果 (FEAT-001 から FEAT-005)
+
+この節が現在の状態で、以降の節のうち 530 件の判定、GO/NO-GO、リスク番号に関する記述と食い違う場合はこの節を優先する (以降の節は FEAT-006 時点の履歴で、食い違う箇所には 3 節と 12 節に訂正を入れた)。実装担当エージェントの自己申告であり、独立監査の結果ではない。実行していない項目は NOT_EXECUTED と書く。
+
+**判定: NO-GO。** 目標 (日本語 95、英語 95) は未達で、達成を示す独立再監査も実行していない。公開、マージ、本番反映の GO ではない。
+
+### 0.1 監査入力の完全性
+
+| 項目 | 結果 |
+|---|---|
+| 入力 | `FINAL_REPORT_JA.md` (427864 bytes) と `adp-en-audit-2026-12-12.md` (265234 bytes)。sha256 は `audit-input-manifest.json` と一致 (JA `32e5b3bd...8b01b`、EN `97c017d8...4167d`) |
+| 取得元 | 非公開リポジトリ `nobu-13/agentic-dev-pulse-private` のコミット `d11db4f` (読み取り専用)。原本は公開リポジトリに無い (`git ls-files` に監査原本なし) |
+| 抽出 | JA-001 から JA-310 と EN-001 から EN-220、合計 530 件、各 1 回、本文欠落なし (`audit-parse-result.json`、パーサ `scripts/phase1_1_audit_parse.py` は PASS) |
+
+### 0.2 530 件の最終判定
+
+UNVERIFIABLE は 0 件。以前の 527 件の UNVERIFIABLE は、原本を取得して全件を再判定したことで解消した (`finding-adjudication.md`、`unified-findings.json`、`remediation-matrix.json`)。
+
+| 判定 (verdict) | 件数 | 意味 |
+|---|---|---|
+| FIXED_IN_CODE | 53 | 監査時点のビルドに存在し、現在の公式ビルドに存在しない (コード修正) |
+| FIXED_IN_DOCS | 1 | JA-013。`range_sha256` の定義の文書化とテストのみ。承認済みデータは変更なし |
+| FIXED_IN_CANDIDATE | 111 | 候補ビルドでは解消。候補は未登録で公開されていない。人間の承認が必要 |
+| HUMAN_DECISION_REQUIRED | 19 | 既存の許可範囲外の情報源、または同意バナーの変更が必要 |
+| OPEN | 346 | 現在の公式ビルドと候補ビルドの両方に残る、または部分的にしか解消していない |
+| NOT_REPRODUCED / JUSTIFIED | 0 / 0 | |
+| UNVERIFIABLE | 0 | |
+| 合計 | 530 | |
+
+重大度別の未解決: HIGH は FIXED_IN_CANDIDATE 19 と HUMAN_DECISION_REQUIRED 5 で、OPEN の HIGH は 0 件。VERIFIED_FIXED は 0 件 (独立再監査が必要)。FIXED_IN_CODE 以外は実装担当者の確認で、独立した確認ではない。
+
+### 0.3 未解決の指摘と理由
+
+- HUMAN_DECISION_REQUIRED 19 件: 修正に `contents/CHANGELOG.md` の外の本文 (他のファイル、コミット差分、GitHub リリース本文) が必要で、`aidlc-release-notes` の利用許可が UNCONFIRMED (判断 H-1) であるため。HIGH の 5 件は JA-015、JA-026、JA-034、EN-004、EN-005。JA-007 は同意バナーの変更で人間の判断。
+- OPEN 346 件のうち 15 件は、この作業のどの機能も変更しないレンダラー、サイト項目 (404 ページ、sitemap、robots.txt、並び順、タップ領域 20 件など)。残りの 331 件は内容の指摘で、原文の語句が公式ビルドと候補の両方に残っている。解消には記録の再分析、新しい版の承認、または日本語の読み手の判断が要る。MEDIUM 178、LOW 153、SUGGESTION 15。
+- FIXED_IN_CANDIDATE 111 件は、候補の承認 (新しい Approval Manifest とレジストリ登録) まで公開ページに反映されない。理由と一覧は `finding-adjudication.md`。
+
+### 0.4 BLOCK 7 件の修正結果
+
+候補 34 件の報告のみの検査で出ていた BLOCK 7 件 (`MISSING_LANGUAGE_FIELD`) は、Metadata-only 記録に対するルール適用範囲の欠陥だった。ルールを緩めずに適用範囲を修正した。現在の報告のみの結果: **BLOCK 0、REVIEW 1** (`AWS_IMPACT_CLASS_MISMATCH`、`aidlc-tag-v2.1.5`。AWS クラスは人間の判断、`aws-impact-decisions.json`)。`phase11-report-only-findings.json` を参照。
+
+### 0.5 Publication Gate への接続
+
+`PHASE11_RULES` の BLOCK は `check_published` (publication-contract/2、`publication-contract.md`) に接続した。固定した旧版 34 件 (legacy pin) 以外の新しい版は、このルールで公開前に止まる。Quality Gate `adp.gate` (`adp-gate/2`) は未変更でこのルールを実行しない。承認済み 34 記事の約 120 件の主張は `basis_i18n.ja` を持たず、legacy pin を通してのみ公開される。古い承認は適合の証明ではない。`EVIDENCE_MUTATED` は `check_published` では実行しない (基準レコードが必要)。`publish-check` は PASSED (`regression/final/publish-check.log`)。
+
+### 0.6 日本語 `basis_i18n` 120 件の検証
+
+120 件を、英語の根拠、主張、固定コミットの CHANGELOG の該当行、適用範囲と条件に照らして 1 件ずつ読んだ。結果は OK 110、FIXED 9 (日本語を修正)、ESCALATE 1 (人間の判断)。**これは実装担当者のレビューで、独立した検証でも人間の検証でもない** (`basis-ja-review.json` の `independent_review` は NOT_DONE、`human_verified` は false)。である調とです・ます調の混在は文体の判断として人間に残した。
+
+### 0.7 スコア (同一の基準での前後)
+
+| | 日本語 | 英語 |
+|---|---|---|
+| 目標 | 95 | 95 |
+| 前 (元の監査の見出し値) | 74.6 | 82.1 |
+| 後 (修正後) | NOT_EXECUTED | NOT_EXECUTED |
+
+修正後のスコアは、独立再監査を元の監査と同じ基準で実行するまで付けない。値を推定しない。6.1 節の第 1 回から第 6 回の点数は減点方式の別の基準で、元の監査の値とは比べられず、ここの「後」には使わない。第 6 回の修正後も、その後の修正 (FEAT-003 と FEAT-004) も再採点していない。
+
+### 0.8 独立再監査
+
+結果: **(orchestrator が実行する独立レビュアーの結果をここに記入する。現在は NOT_EXECUTED)**。入力一式は 530 件の判定表、候補 34 件、`human-review-package/`、`artifact-hashes.json`。実装担当者は自分の作業を独立再監査として扱わない。
+
+### 0.9 Phase 2 互換性
+
+PR #18 (ブランチ `feat/phase2-kiro-information-pipeline`、観測した先頭は `2b78fb6`、指示書の `d1f2100` ではない) は**未変更**。隔離クローン (`/projects/sandbox/_p2_trial`、リポジトリ外) での試行: 修正なしで 8 件失敗、`evidence_guard` のパッチ (`phase2-trial/evidence-guard-phase11.patch.txt`) を当てて **5 件失敗、3438 件成功** (`phase2-trial/trial-results.json`)。残る 5 件は `evidence_guard` ではなく、Phase 2 計画の手順 7 (プロンプト契約の固定 1 件。パッチ案 `phase2-trial/step7-prompt-pins.patch.txt` で `test_adp_wp5_analysis.py` は 58 passed、そのファイルだけの実行で全体では未確認) と手順 8 (スクリプトの分類監査、4 件、未解決) に属する (`trial-results.json`)。結論: **非互換が残る**。解決方針 (A、B、C) は人間の判断 (`phase2-compatibility.md`)。
+
+### 0.10 ローカル検証 (FEAT-005 の実行結果)
+
+実行日 2026-12-13、ブランチ `feat/phase1.1-content-quality-hardening`、Node 24 (CI は Node 22)、`ASTRO_TELEMETRY_DISABLED=1`、書き込み可能な `HOME`。ログは `docs/evidence/phase-1.1/content-quality-hardening/regression/final/` と `analytics/final-*.log`。
+
+| 項目 | 結果 | ログ |
+|---|---|---|
+| pytest | PASS: 2003 passed、1 skipped、789 subtests passed | `regression/final/pytest-full.log` |
+| Vitest | PASS: 36 ファイル、545 テスト | `regression/final/vitest.log` |
+| astro check | PASS: 95 ファイル、0 errors、0 warnings、0 hints | `regression/final/astro-check.log` |
+| astro build (公式データ、`ADP_REQUIRE_PUBLISHED=1`) | PASS: 83 ページ | `regression/final/build-official.log` |
+| Publication Gate (`publish-check --dir data`) | PASS | `regression/final/publish-check.log` |
+| approval-check (コミット済みコメント) | PASS | `regression/final/approval-check.log` |
+| run-state-verify | PASS (`evidence/runs` はまだ無い) | `regression/final/run-state-verify.log` |
+| 証跡の整合 (`verify-refs`) | PASS: 660 MATCH、7 NON_GIT (GitHub Contents API を読む) | `regression/final/verify-refs.log` |
+| `git diff --check e2aea21` | PASS (パッチファイルの空白は `.gitattributes` で除外) | `regression/final/git-diff-check.log` |
+| 成果物ハッシュ | `scripts/phase1_1_artifact_hashes.py check`、コミット前に再生成 (7 節参照) | |
+| 実ブラウザ (headless Chrome 151、公式ビルド) | PASS: 581 ページ読み込み、はみ出し 0、コンソールエラー 0、HTTP 失敗 0、44 px 未満のタップ領域 0、日本語ページの英語残り 7 行 (1 文字列。引用 UI ラベル) | `ui/phase11-acceptance/official-final.json` |
+| 実ブラウザ (バナー有効、ダミー ID) | PASS (ハード検査)。バナーが最初のビューで操作要素を覆うのは 581 件中 418 件 (設計は未変更、人間の判断 R10、R30) | `ui/phase11-acceptance/official-data-banner-enabled-dummy-id-final.json` |
+| 分析通信 (スタブタグ) | PASS: 26 passed、0 failed。否定対照は想定どおり 6 件失敗 (終了コード 1)。検索履歴は 16 passed、0 failed | `analytics/final-default.log`、`final-negative-control.log`、`final-search-history.log` |
+| CI (GitHub Actions、Node 22) | NOT_EXECUTED (ローカルでは実行できない。push は orchestrator) | |
+| `approval-check --live` | NOT_EXECUTED | |
+| `deliver --execute`、実 Scheduled Task | NOT_EXECUTED | |
+| 実 Google タグ、GA4 の拡張計測 | NOT_EXECUTED | |
+| Safari、Firefox、実機、スクリーンリーダー | NOT_EXECUTED | |
+| Docker ビルド | 対象外 (Dockerfile なし) | |
+
+GA4 の検索語 (EN-001) について、再現できたものとできなかったものを分ける。**再現した**: 監査時点 (`e2aea21`) のビルドでは、検索語がアドレスと外部への Referer に含まれうる。現在のビルドでは、スタブタグ (Google のタグではない) の経路で、アドレス、`dl`、`dr`、Referer のどこにも合成検索語が出ない (取得した外部リクエストは少数の標本)。**再現できなかった**: 実際の Google タグと GA4 側の設定 (拡張計測のサイト内検索 `view_search_results`) では、検索語が送られるかどうかを観測していない。再現できないことは存在しない証明ではない。GA 管理者の事前確認が要る (R11、R47)。
+
+### 0.11 最終 HEAD
+
+直前のチェックポイントは `c7bb7ea` (FEAT-004)。この報告を含むチェックポイントのハッシュは報告自身に書けないため、コミット後に orchestrator が確認する。push していない。
+
+### 0.12 残リスクと人間の判断
+
+残リスクは `remaining-risks.md` の R1 から R51 (R1、R7、R8 は現在の状態に更新済み)。人間の判断が必要な事項は 11 節 (項目 8 の Phase 2 非互換、項目 9 の候補承認、項目 13 の報告のみ指摘の解消を含む) と、次の追加分:
+
+16. HUMAN_DECISION_REQUIRED 19 件の情報源 (`aidlc-release-notes` の許可、H-1)
+17. FEAT-004 の 2 回目の変更 (候補 12 件のコード修正と、候補 43 件の文言) の人間レビュー (R49、R50)
+18. 日本語 `basis_i18n` 120 件のうち ESCALATE 1 件と、文体の統一 (である調かです・ます調か)
+19. Phase 2 の手順 7、8 (プロンプト契約の固定、スクリプト監査の改訂) の扱い
+
+### 0.13 目標の達成状況と GO/NO-GO
+
+| 目標 | 状態 |
+|---|---|
+| 日本語 95 | 未達 (修正後 NOT_EXECUTED。直近の独立採点は候補 74、公開 39) |
+| 英語 95 | 未達 (修正後 NOT_EXECUTED。直近の独立採点は候補 83、公開 73) |
+| 530 件に最終判定 | 達成 (UNVERIFIABLE 0)。ただし VERIFIED_FIXED は 0 |
+| 独立再監査 | NOT_EXECUTED |
+| 人間の承認、登録、公開 | 未実施 (候補は未登録、`human_approved` は false) |
+| Phase 2 互換 | 未達 (5 テスト失敗が残る) |
+| CI | NOT_EXECUTED |
+
+すべての目標を満たしていないため **NO-GO**。
 
 ## 1. 基本情報
 
@@ -33,7 +155,9 @@
 | WP12 互換性 | Phase 2 (PR #18) は**非互換**。Scheduled Task はコード上の衝突なし、古い記述を 1 件修正 |
 | WP13 最終成果物 | この報告、`remediation-matrix.json`、`artifact-hashes.json`、`state.json` ほか |
 
-## 3. 530 件の判定
+## 3. 530 件の判定 (履歴: FEAT-006 時点。現在の値は 0.2 節)
+
+**この節の件数は古い (527 件 UNVERIFIABLE は原本の取得後に解消した)。現在の値は 0.2 節を参照。**
 
 判定 (adjudication) の件数:
 
@@ -179,7 +303,9 @@ v1 と v2 の指摘への対応は `code-review-response-v1.md` と `code-review
 14. GA4 拡張計測 (サイト内検索など) の設定確認。ID を有効にする前に GA 管理者が確認する
 15. 版順ソート (`version`、`version-asc`) と、メタデータのみのページの説明文を、テンプレート変更の承認に含めること
 
-## 12. 自己採点と判定
+## 12. 自己採点と判定 (履歴: FEAT-006 時点。現在の判定は 0.13 節の NO-GO)
+
+**この節の「GO」は FEAT-006 時点の限定付きの判定で、置き換えた。現在の判定は NO-GO (0.13 節)。**
 
 自己採点: 70 / 100 (変更なし。実装と回帰の完了度は高い。530 件の大半が未検証で、PR #18 と非互換で、コンテンツの独立レビューは 6 回とも NEEDS_CHANGES、目標 95 に届いていないため減点。コードレビュー v3 の APPROVED は点数に反映していない)。独立セッションの最新の候補スコアは日本語 74、英語 83 で、公開ビルドは日本語 39、英語 73。第 6 回の修正後のスコアは NOT_EXECUTED。
 

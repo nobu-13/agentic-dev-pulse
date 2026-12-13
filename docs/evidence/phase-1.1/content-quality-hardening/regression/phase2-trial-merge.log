@@ -1,0 +1,14 @@
+Read-only simulation of PR #18 (origin/feat/phase2-kiro-information-pipeline, head bb2325c) against this branch (e729ebc).
+Done in a throwaway local clone under /projects/sandbox/_f6/p2tree (outside the repository, deleted afterwards). Nothing was merged, cherry-picked or pushed in the repository or in PR #18.
+$ git merge --no-commit --no-ff origin/feat/phase2-kiro-information-pipeline
+Auto-merging tests/adp/test_adp_technical_evidence_audit.py
+CONFLICT (content): Merge conflict in tests/adp/test_adp_technical_evidence_audit.py
+Resolution used for the trial: take PR #18's version of that test file ("theirs").
+$ python3 -m pytest -q   (merged tree)
+FAILED tests/adp/test_adp_evidence_guard.py::test_meta_real_tree_has_no_violations
+FAILED tests/adp/test_adp_evidence_guard_strict.py::test_P07_real_tree_strict_check
+FAILED tests/adp/test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit
+3 failed, 2046 passed, 2 skipped, 789 subtests passed in 81.51s (0:01:21)
+Cause (all 3): evidence_guard code UNEXPECTED_FILE for every regular file under docs/evidence/phase-1.1/ (159 files at the time of the trial, plus PORCELAIN_PHASE1 for an untracked file).
+Second trial: adding "docs/evidence/phase-1.1/" to PHASE1_PREFIXES in the merged test file only fixes the old prefix assertion. Running tests/adp/test_adp_technical_evidence_audit.py alone still gives
+1 failed, 12 passed: the guard assertion reports UNEXPECTED_FILE for the phase-1.1 files (the guard docstring says phase1_prefixes "grants nothing any more").
