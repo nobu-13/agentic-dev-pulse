@@ -1,0 +1,202 @@
+{
+ "schema": "adp-phase1.1-aws-impact-evidence/v1",
+ "task": "FEAT-005",
+ "review_kind": "IMPLEMENTER_REVIEW",
+ "independent_review": "NOT_DONE",
+ "human_verified": false,
+ "source": "aws-impact-decisions.json (FEAT-004) and the approved records, read only",
+ "undecided": 3,
+ "items": [
+  {
+   "update_id": "aidlc-release-v0.1.8",
+   "claim_id": "aws-developer-impact-1",
+   "approved_value": {
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": null
+   },
+   "claim_text": {
+    "en": "The CHANGELOG lists a CodeBuild action update with a new trigger (#175) and forks skipping CodeBuild (#178). It does not say how these affect a user's environment. No behavior was run or tested for this item.",
+    "ja": "CHANGELOG は、CodeBuild のアクション更新とトリガー追加(#175)、およびフォークでの CodeBuild スキップ(#178)を挙げています。これらが利用者の環境にどう影響するかは書かれていません。この項目に関する動作確認は行っていません。"
+   },
+   "perspectives": [
+    "CI_CD"
+   ],
+   "evidence": [
+    {
+     "ref_id": "e7",
+     "path": "CHANGELOG.md",
+     "lines": [
+      11,
+      11
+     ],
+     "source_commit_sha": "9491deae33e697036d5c44d574c10d405f62e5f4",
+     "excerpt": "Update CodeBuild action version and add trigger (#175)",
+     "aws_terms": [
+      "CodeBuild"
+     ],
+     "range_sha256": "3ff6dc9b7263df3eade4339f0c158f0a3452ba303768c0777f727049fe96e8a5"
+    },
+    {
+     "ref_id": "e8",
+     "path": "CHANGELOG.md",
+     "lines": [
+      12,
+      12
+     ],
+     "source_commit_sha": "9491deae33e697036d5c44d574c10d405f62e5f4",
+     "excerpt": "forks skip codebuild (#178)",
+     "aws_terms": [
+      "CodeBuild"
+     ],
+     "range_sha256": "b03a3c287d0ef99d17c5f35a0f32f580a148e76ae42694390ba616f68a2bff86"
+    },
+    {
+     "ref_id": "r3",
+     "path": "CHANGELOG.md",
+     "lines": [
+      11,
+      11
+     ],
+     "source_commit_sha": "9491deae33e697036d5c44d574c10d405f62e5f4",
+     "excerpt": null,
+     "aws_terms": [
+      "CodeBuild"
+     ],
+     "range_sha256": "910412ce116fc6a1751f3681990c3dae52afbcdb0ac4244b17d626c4a178e7a1"
+    },
+    {
+     "ref_id": "r4",
+     "path": "CHANGELOG.md",
+     "lines": [
+      12,
+      12
+     ],
+     "source_commit_sha": "9491deae33e697036d5c44d574c10d405f62e5f4",
+     "excerpt": null,
+     "aws_terms": [
+      "CodeBuild"
+     ],
+     "range_sha256": "1f7c6ae1e3701ada73719228bc79821c1bd49d97a175eb8d22be03acf2f8edc4"
+    }
+   ],
+   "candidate_class_in_candidates": "UPSTREAM_REPO_CI_CD",
+   "options_for_a_person": [
+    "UPSTREAM_REPO_CI_CD",
+    "AWS_DEVELOPER_CONTEXT",
+    "UNDETERMINED"
+   ],
+   "implementer_reading": "The cited lines (L11 'Update CodeBuild action version and add trigger', L12 'forks skip codebuild') do not say whose CodeBuild it is. 'Forks skip codebuild' and the neighbouring workflow entries (tag-on-merge, security scanners, PR comment) point to the upstream repository's own CI, and nothing in the lines points to a user's AWS account. The claim text does not itself say 'upstream repository', so UPSTREAM_REPO_CI_CD is a reasoned reading and not a stated fact. A direct-impact badge is not supported by either reading. A person should confirm UPSTREAM_REPO_CI_CD or choose AWS_DEVELOPER_CONTEXT or UNDETERMINED.",
+   "confidence": "MEDIUM",
+   "change_candidate": {
+    "field": "claims[aws-developer-impact-1].aws_impact_class",
+    "status": "REVIEW_REQUIRED",
+    "applies_to": "a new revision of the candidate record; the approved record is not edited",
+    "note": "Choosing an option is a human decision. Until then the candidate keeps the value stated in aws-impact-decisions.json and the quality run keeps its REVIEW finding."
+   }
+  },
+  {
+   "update_id": "aidlc-release-v2.11.4",
+   "claim_id": "aws-developer-impact-1",
+   "approved_value": {
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": null
+   },
+   "claim_text": {
+    "en": "The `infra` plan now has Code Generation write the Terraform or CDK under your code plan approval, runs only static checks in Build and Test, and applies what you approved in Environment Provisioning.",
+    "ja": "`infra` プランでは、Code Generation が code plan の承認のもとで Terraform または CDK を書き、Build and Test は静的チェックだけを実行し、Environment Provisioning は承認された内容を適用する。"
+   },
+   "perspectives": [
+    "IAC",
+    "CLOUDFORMATION_CDK",
+    "HUMAN_GATE"
+   ],
+   "evidence": [
+    {
+     "ref_id": "r10",
+     "path": "CHANGELOG.md",
+     "lines": [
+      56,
+      56
+     ],
+     "source_commit_sha": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+     "excerpt": null,
+     "aws_terms": [
+      "CDK"
+     ],
+     "range_sha256": "111dc5af53dfbe621146d274437b02438e5281983c815206670f88d9c0b9ff37"
+    }
+   ],
+   "candidate_class_in_candidates": "NOT_STATED",
+   "options_for_a_person": [
+    "NOT_STATED",
+    "AWS_DEVELOPER_CONTEXT"
+   ],
+   "implementer_reading": "The line (L56) says the infra plan writes 'the Terraform or CDK', runs static checks, and 'applies what you approved' in Environment Provisioning. It names no AWS service or account. Terraform is not AWS-specific and 'CDK' alone does not say AWS CDK (the code treats CDK as a generic tool term). NOT_STATED matches what the source says and is the conservative class. Two things need a person: (1) whether 'CDK' in an AWS-oriented analysis section justifies AWS_DEVELOPER_CONTEXT; (2) the claim's perspectives list CLOUDFORMATION_CDK, which implies an AWS link that NOT_STATED does not. The candidate holds NOT_STATED until a person decides; it does not hold DIRECT.",
+   "confidence": "MEDIUM",
+   "change_candidate": {
+    "field": "claims[aws-developer-impact-1].aws_impact_class",
+    "status": "REVIEW_REQUIRED",
+    "applies_to": "a new revision of the candidate record; the approved record is not edited",
+    "note": "Choosing an option is a human decision. Until then the candidate keeps the value stated in aws-impact-decisions.json and the quality run keeps its REVIEW finding."
+   }
+  },
+  {
+   "update_id": "aidlc-tag-v2.1.5",
+   "claim_id": "aws-developer-impact-1",
+   "approved_value": {
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": null
+   },
+   "claim_text": {
+    "en": "The changed ANTHROPIC_DEFAULT_*_MODEL values are Bedrock model ID pins. The CHANGELOG states that the 1M context window requires Bedrock model access for those models.",
+    "ja": "変更された ANTHROPIC_DEFAULT_*_MODEL の値は Bedrock のモデルID固定です。CHANGELOGは、1Mコンテキストにはそれらのモデルに対するBedrockのモデルアクセスが必要だと述べています。"
+   },
+   "perspectives": [
+    "DEVELOPER_EXPERIENCE"
+   ],
+   "evidence": [
+    {
+     "ref_id": "e4",
+     "path": "CHANGELOG.md",
+     "lines": [
+      7,
+      7
+     ],
+     "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+     "excerpt": "The 1M-context window requires Bedrock model access for those models.",
+     "aws_terms": [
+      "Bedrock"
+     ],
+     "range_sha256": "3591009905ca68d53adf316c271f6ecb65bda67f425ffd77a208af4d3fb05b9b"
+    },
+    {
+     "ref_id": "r1",
+     "path": "CHANGELOG.md",
+     "lines": [
+      7,
+      7
+     ],
+     "source_commit_sha": "9b77786216ffe5b56561db1dd248ae1eaa7894b1",
+     "excerpt": null,
+     "aws_terms": [
+      "Bedrock"
+     ],
+     "range_sha256": "10913de252d5d9205d34b242d459978ee71d5ab918743a3f2d434c51eda58bac"
+    }
+   ],
+   "candidate_class_in_candidates": null,
+   "options_for_a_person": [
+    "DIRECT_USER_AWS_IMPACT",
+    "PRODUCT_AWS_DEPENDENCY"
+   ],
+   "implementer_reading": "The claim says the changed ANTHROPIC_DEFAULT_*_MODEL values are Bedrock model ID pins and the CHANGELOG says the 1M window needs Bedrock model access for those models. That is a requirement on the reader's own AWS account (model access), so a direct impact on a Bedrock user is defensible and the heuristic's PRODUCT_AWS_DEPENDENCY proposal was withdrawn in review round 1. The heuristic still reports AWS_IMPACT_CLASS_MISMATCH (REVIEW, not BLOCK) because the text has no effect keyword. This REVIEW is left visible on purpose: clearing it by editing the heuristic or the words would hide an open decision. A person should confirm DIRECT_USER_AWS_IMPACT for Bedrock users or choose PRODUCT_AWS_DEPENDENCY. The candidate keeps the approved legacy value meanwhile.",
+   "confidence": "MEDIUM",
+   "change_candidate": {
+    "field": "claims[aws-developer-impact-1].aws_impact_class",
+    "status": "REVIEW_REQUIRED",
+    "applies_to": "a new revision of the candidate record; the approved record is not edited",
+    "note": "Choosing an option is a human decision. Until then the candidate keeps the value stated in aws-impact-decisions.json and the quality run keeps its REVIEW finding."
+   }
+  }
+ ]
+}

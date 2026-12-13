@@ -20,6 +20,8 @@ _RULES = (
     ("である", "です"),
     ("ている", "ています"),
     ("しうる", "する可能性があります"),
+    ("含まない", "含みません"),
+    ("基づく", "基づきます"),
     ("れる", "れます"),
     ("する", "します"),
     ("した", "しました"),
@@ -46,7 +48,7 @@ def is_plain(sentence):
     core = _CODE.sub("", core).rstrip()
     if not core or core.endswith(_POLITE):
         return False
-    return core.endswith(tuple(r[0] for r in _RULES) + ("ない", "ある", "いる", "る", "た", "う", "だ"))
+    return core.endswith(tuple(r[0] for r in _RULES) + ("ない", "ある", "いる", "る", "た", "う", "だ", "く", "ぐ", "す", "つ", "ぬ", "ぶ", "む"))
 
 
 def plain_sentences(text):
