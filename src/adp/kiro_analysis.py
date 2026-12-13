@@ -142,6 +142,7 @@ CLAIM_LEAD_STRIP_RE = re.compile(r"\b" + _UNIVERSAL + r"|\b" + _TIME + r"\b|本�
 CLAIM_LEAD_QUALIFIER_RE = re.compile(r"\b(?:for|to|in|on|with|if|when|after|before|from|except|excluding|starting|beginning|via|through|under|"
                                      r"within|across|outside|unless|until|only|once)\b|で|向け|のみ|限定|において|に対して|にて|に|対象|以外|除|から|より|"
                                      r"だけ|一部", re.I)
+LABEL_PREFIX_RE = re.compile(r"^[^.!?。！？\n]{1,60}[:：]")  # WP7.2-C: a "label:" before the claim ("Tokyo:", "Pro plan:") is a scope cue
 # "AWS announced general availability of Kiro." / "General availability of Kiro was announced.": an object "of <name>" is not a
 # qualifier, as long as the name holds no qualifier word.
 _ANNOUNCED_GAP_RE = re.compile(r"\bgeneral availability\b([^.]{0,80}?)\b(?:is|was|has been)\s+announced\b", re.I)
@@ -228,8 +229,14 @@ def injection_flags(text):
     return sorted({pid for pid, rx in INJECTION_PATTERNS if rx.search(text or "")})
 
 
+_WRAP_RE = re.compile(r"(?<![.!?。！？:：;；])[ \t]*\n[ \t]*(?![-*+>#\u2022]|\d+[.)]\s|\n)")  # a single line wrap inside a sentence
+
+
 def _avail_sentences(text):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|(?<=[。！？])|\n+", text or "") if s.strip()]
+    # WP7.2-C (XR-2): a line wrapped qualifier ("... generally available\nfor Pro users.") belongs to its sentence. A blank line, a
+    # list marker, a heading or a line that ends with end punctuation still ends the sentence.
+    text = _WRAP_RE.sub(" ", text or "")
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|(?<=[。！？])|\n+", text) if s.strip()]
 
 
 def _claims(sent, allow):
@@ -255,6 +262,8 @@ def _qualified(sent, allow):
         return True
     for m in ms:
         lead, tail, body = sent[:m.start()], sent[m.end():], m.group(0)
+        if LABEL_PREFIX_RE.match(lead):  # "Tokyo: Kiro is generally available." scopes the claim by its label
+            return True
         if CLAIM_LEAD_QUALIFIER_RE.search(CLAIM_LEAD_STRIP_RE.sub(" ", lead)):
             return True
         gap = _ANNOUNCED_GAP_RE.search(body)
@@ -283,9 +292,33 @@ def _scope(sents, qualified=False):
     return "UNKNOWN" if kinds or generic else "NONE"
 
 
-def assess_availability(anchor_text, item_text=None):
+SUBJECT_NARROW_RE = re.compile(r"\b(?:cli|ide|sdk|api|plugin|extension|agent|autonomous|server|mcp|cloud|web|mobile|desktop|enterprise|pro|"
+                               r"for\s+\w+|powers?|hooks?|specs?|steering)\b", re.I)
+
+
+# WP7.2-C: a sentence right after the claim that starts with a qualifier ("For Pro users only.") narrows the claim.
+FOLLOW_QUALIFIER_RE = re.compile(r"^\W*(?:for|in(?!\s+addition)|on|only|except|excluding|limited|outside|currently|initially|at first|but|however|"
+                                 r"available\s+(?:only|to|in|for))\b|^\W*(?:ただし|現在は|当初|一部|対象)", re.I)
+
+
+def subject_matches(sent, allow, product):
+    """WP7.2-C: True when the subject (text before the allowlisted predicate) names `product` and nothing narrower ("Kiro CLI", "Kiro
+    for JetBrains"). A sentence about another product or a component does not support a claim about `product`."""
+    for m in allow.finditer(sent):
+        lead = sent[:m.start()]
+        i = lead.lower().find(product.lower())
+        if i < 0:
+            continue
+        rest = lead[i + len(product):]
+        if not SUBJECT_NARROW_RE.search(rest) and not re.search(r"\b(?:and|or|the)\s+\w+\s*$", rest, re.I):
+            return True
+    return False
+
+
+def assess_availability(anchor_text, item_text=None, product=None):
     """Positive-evidence availability decision. `anchor_text`: the verbatim quotes cited by the availability SOURCE_FACT.
     `item_text`: all source text of the item (bundle); contradiction and scope cues are searched there, across sentences.
+    `product` (optional, WP7.2-C): when given, a claim whose subject does not name exactly that product is not accepted (SUBJECT_MISMATCH).
     Returns {status, claim, scope, conflict, reasons}. status is GA or PREVIEW only for an unscoped, uncontradicted allowlist claim."""
     item = _avail_sentences(item_text if item_text is not None else anchor_text)
     claim_sents = _avail_sentences(anchor_text)
@@ -317,11 +350,16 @@ def assess_availability(anchor_text, item_text=None):
         claim, used = "PREVIEW", pv
     else:
         claim, used = "NONE", []
+    if product and claim in ("GA", "PREVIEW") and not any(subject_matches(x, {"GA": GA_ALLOW_RE, "PREVIEW": PREVIEW_ALLOW_RE}[claim], product)
+                                                          for x in used):
+        reasons.append("SUBJECT_MISMATCH")
+        return {"status": "UNKNOWN", "claim": "NONE", "scope": "NONE", "conflict": False, "reasons": reasons}
     scope = "NONE"
     if claim != "NONE":
         allow = {"GA": GA_ALLOW_RE, "PREVIEW": PREVIEW_ALLOW_RE}.get(claim)
         qualified = allow is not None and any(_qualified(s, allow) for s in used)
-        scope = _scope(used + [s for s in item if AVAIL_VOCAB_RE.search(s) and s not in used], qualified)
+        follow = [item[i + 1] for i, x in enumerate(item[:-1]) if x in used and FOLLOW_QUALIFIER_RE.match(item[i + 1])]
+        scope = _scope(used + [s for s in item if AVAIL_VOCAB_RE.search(s) and s not in used] + follow, qualified or bool(follow))
     status = claim if claim in ("GA", "PREVIEW") and scope == "NONE" else "UNKNOWN"
     if claim in ("GA", "PREVIEW") and scope != "NONE":
         reasons.append("SCOPED_" + claim)
