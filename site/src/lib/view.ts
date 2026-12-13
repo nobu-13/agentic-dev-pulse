@@ -91,9 +91,21 @@ export function sortRows<T extends { date: string | null; version: string | null
   return sort === "version" || sort === "version-asc" ? sortByVersion(rows, sort) : sortByDate(rows, sort);
 }
 
-/** Sort by published date with the documented rule of compareDates. Undated items come last in both directions. Ties keep the update_id order. */
-export function sortByDate<T extends { date: string | null; id: string }>(rows: T[], dir: SortDir): T[] {
-  return [...rows].sort((a, b) => compareDates(a.date, b.date, dir) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+/**
+ * Sort by published date with the documented rule of compareDates. Undated items come last in both directions (no date is invented for them).
+ * Among undated items the order follows their version in the same direction (newest: highest version first), so a Tag-only list reads v2.6.18 before
+ * v2.1.1 instead of in id order (JA-010). Ties keep the update_id order.
+ */
+export function sortByDate<T extends { date: string | null; id: string; version?: string | null }>(rows: T[], dir: SortDir): T[] {
+  return [...rows].sort((a, b) => {
+    const byDate = compareDates(a.date, b.date, dir);
+    if (byDate !== 0) return byDate;
+    if (!a.date && !b.date) {
+      const byVersion = compareVersions(a.version, b.version, dir);
+      if (byVersion !== 0) return byVersion;
+    }
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
 }
 
 export const PAGE_SIZE = 10;

@@ -149,7 +149,7 @@ export const dict: Record<Lang, Dict> = {
       prompt: "Prompt version", awsUnknown: "AWS impact: unknown", awsStated: "Impact stated (not classified)",
       filterState: "Analysis", related: "Related updates", noRelated: "No related updates.", sections: "Analysis sections",
       layer: {
-        quickTitle: "Quick summary", quickHelp: "The main points of this update. Each points at the detailed items below, which carry the evidence.",
+        quickTitle: "Quick summary", quickHelp: "The main points of this update. Each points at the detailed items below, which carry the evidence. The counts in the header cover only these key points; the technical analysis below has its own counts of all items.",
         detailNote: "Technical analysis follows. Evidence (short quotes and links to the pinned source lines) is shown under each item.",
         action: { REQUIRED: "Action required", RECOMMENDED: "Check recommended", NONE: "No action needed" }, goTo: "Details",
       },
@@ -344,7 +344,7 @@ export const dict: Record<Lang, Dict> = {
       prompt: "プロンプトのバージョン", awsUnknown: "AWS への影響: 不明", awsStated: "影響の記載あり(分類なし)",
       filterState: "分析", related: "関連する更新", noRelated: "関連する更新はありません。", sections: "分析の項目",
       layer: {
-        quickTitle: "クイックサマリー", quickHelp: "この更新の要点です。各項目は、根拠をもつ下の詳細項目を指しています。",
+        quickTitle: "クイックサマリー", quickHelp: "この更新の要点です。各項目は、根拠をもつ下の詳細項目を指しています。見出しの件数はこの要点だけの件数で、下の技術分析には全項目の件数があります。",
         detailNote: "以降が技術的な分析です。根拠(短い引用と、固定された情報源の行へのリンク)は各項目の下に表示します。",
         action: { REQUIRED: "対応が必要", RECOMMENDED: "確認を推奨", NONE: "対応は不要" }, goTo: "詳細",
       },

@@ -191,8 +191,12 @@ export function splitIntoSentences(text: string, minChars = 300, minParts = 3): 
   return text.length >= minChars && parts.length >= minParts ? parts : [text];
 }
 
-/** Drops points that say nearly the same as the lead sentence (character bigram overlap), so a card does not repeat itself. */
-export function withoutRepeats(lead: string | null, points: string[], threshold = 0.6): string[] {
+/**
+ * Drops points that say nearly the same as the lead sentence (character bigram overlap), so a card does not repeat itself.
+ * A point is also dropped when it is shorter than the lead and almost all of its bigrams occur in the lead (containment at least
+ * `contained`): "This release is breaking for scripts." after "AI-DLC 2.12.0 is breaking for scripts. ..." adds nothing (JA-006).
+ */
+export function withoutRepeats(lead: string | null, points: string[], threshold = 0.6, contained = 0.75): string[] {
   if (!lead) return points;
   const grams = (t: string) => {
     const n = t.replace(/[\s\p{P}]/gu, "").toLowerCase();
@@ -206,6 +210,7 @@ export function withoutRepeats(lead: string | null, points: string[], threshold 
     if (a.size === 0 || b.size === 0) return true;
     let inter = 0;
     for (const g of b) if (a.has(g)) inter++;
+    if (b.size < a.size && inter / b.size >= contained) return false;
     return (2 * inter) / (a.size + b.size) < threshold;
   });
 }
