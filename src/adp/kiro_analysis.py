@@ -388,9 +388,12 @@ def _require_permitted(source_ids, check, registry, now, label):
             raise AnalysisError("%s_NOT_PERMITTED: %s %s" % (label, sid, dec.code))
 
 
-def build_input(bundle_id, sources, registry, now=None):
+def build_input(bundle_id, sources, registry, now=None, product=None):
     """sources: [{source_id, locator, text}] synthetic only. The result marks all text as untrusted data.
-    PROCESS must be PERMITTED for every source in `registry` (permission_gate.process_allowed), or the bundle is refused."""
+    PROCESS must be PERMITTED for every source in `registry` (permission_gate.process_allowed), or the bundle is refused.
+    product (optional, WP7.2 completion): the product name the item is about. It is stored in the bundle (so it is covered by
+    bundle_sha256) only when given, and then every availability decision of the item (stub agents, validation, integration) passes it to
+    assess_availability, which rejects a GA / Preview claim whose subject is not exactly that product (SUBJECT_MISMATCH)."""
     if not bundle_id or not sources:
         raise AnalysisError("BUNDLE_EMPTY")
     seen = set()
@@ -404,6 +407,10 @@ def build_input(bundle_id, sources, registry, now=None):
         out.append({"source_id": sid, "locator": s.get("locator") or "synthetic", "text": s["text"],
                     "injection_flags": injection_flags(s["text"])})
     b = {"schema_version": INPUT_SCHEMA, "bundle_id": bundle_id, "synthetic": True, "untrusted_source_text": True, "sources": out}
+    if product is not None:
+        if not isinstance(product, str) or not product.strip():
+            raise AnalysisError("PRODUCT_INVALID")
+        b["product"] = product.strip()
     b["bundle_sha256"] = sha256_obj({k: v for k, v in b.items() if k != "bundle_sha256"})
     return b
 
@@ -569,14 +576,14 @@ def _validate(doc, bundle, e, errs):
         src = texts.get(a.get("source_id"), "")
         if len(src) > QUOTE_LIMIT and len(_norm(a.get("quote", ""))) * 2 > len(src):
             e("QUOTE_COVERS_MOST_OF_SOURCE", a.get("anchor_id"))  # review flag: reported, see split_review_flags
-    _check_availability(doc, stmts, verified, _item_text(bundle), e)
+    _check_availability(doc, stmts, verified, _item_text(bundle), e, bundle.get("product"))
     return sorted(set(errs))
 
 
 NO_CLAIM = {"status": "UNKNOWN", "claim": "NONE", "scope": "NONE", "conflict": False, "reasons": []}
 
 
-def _check_availability(doc, stmts, verified, item_text, e):
+def _check_availability(doc, stmts, verified, item_text, e, product=None):
     """The stated availability must equal what assess_availability derives from the cited verbatim anchors and the whole item.
     `claim` and `scope` are optional (documents written before WP7.1 have neither); when present they are checked too."""
     av = doc.get("availability")
@@ -595,7 +602,7 @@ def _check_availability(doc, stmts, verified, item_text, e):
         return
     res = NO_CLAIM
     if st.get("type") == "SOURCE_FACT":
-        res = assess_availability("\n".join(verified[r] for r in st.get("anchor_ids") or [] if r in verified), item_text)
+        res = assess_availability("\n".join(verified[r] for r in st.get("anchor_ids") or [] if r in verified), item_text, product)
     detail = "%s: status %s claim %s scope %s, derived %s/%s/%s" % (sid, status, claim, scope, res["status"], res["claim"], res["scope"])
     if status == "UNKNOWN":
         if st.get("type") == "UNKNOWN":
@@ -783,7 +790,7 @@ def stub_agent(role, bundle):
         lab = AXIS_LABEL[ax]
         if m:
             src, loc, q = m[0] if prof["pick"] == "first" else m[-1]
-            res = assess_availability(q, item) if ax == "availability_status" else None
+            res = assess_availability(q, item, bundle.get("product")) if ax == "availability_status" else None
             if res is not None and res["claim"] == "NONE":
                 m = []  # no positive allowlist claim (absent, negated, future, quoted, contradicted or conflicting): UNKNOWN, no anchor
         if m:
@@ -879,7 +886,7 @@ def integrate(a, b, bundle):
     res = NO_CLAIM
     if avail_stmt["type"] == "SOURCE_FACT":
         quote = "\n".join(_norm(anchors[r]["quote"]) for r in avail_stmt["anchor_ids"])
-        res = assess_availability(quote, _item_text(bundle))
+        res = assess_availability(quote, _item_text(bundle), bundle.get("product"))
         if res["claim"] == "NONE":
             res = NO_CLAIM
             avail_stmt.update({"type": "UNKNOWN", "unknown_reason": "CONFLICTING_SOURCES", "anchor_ids": []})

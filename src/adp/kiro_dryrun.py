@@ -30,7 +30,20 @@ Fixtures (all paths relative to fixtures_dir, never outside it). `dryrun.json` (
     transport        {url: [outcome, ...]}; outcome {"file": rel, "status": 200, "headers": {...}} | {"status": int} |
                      {"raise": "TimeoutError" | "ConnectionError" | "Interrupted"}
 Registry source ids must not exist in the repository sources.json and must not start with "kiro-"; every endpoint must be a
-reserved synthetic target (kiro_transport.reserved_target). Supported methods: OFFICIAL_FEED (RSS/Atom), PERMITTED_WEB (HTML).
+reserved synthetic target (kiro_transport.reserved_target). Supported methods: OFFICIAL_FEED (RSS/Atom), PERMITTED_WEB (HTML) and
+GITHUB_API (WP7.2 completion, Track B). A GITHUB_API source goes through the same steps 2 to 17 as the others; only the acquisition of
+step 4 differs: it calls kiro_collect.collect_github (the existing GitHub adapter, metadata only, no AI-DLC production client, no network), so
+tags, release metadata and fixed path file metadata, Link pagination, conditional GET (If-None-Match / If-Modified-Since, 304),
+403/429 with Retry-After and rate limit stops come from the one collection module. Its registry endpoints are relative API paths
+(`repos/example-org/example-repo/tags|releases|contents/<file>`), its budget `pages` are the https pin URLs of those endpoints
+(kiro_collect.pin_url), and its transport fixture keys are the relative paths (the query string is ignored for the lookup, so the
+outcomes of one path are the pages in order). Optional `"availability_products": {division: name}` makes step 12 pass the product name to the analysis (a GA or Preview claim must
+then name exactly that product). Optional `"conditional": true` in dryrun.json makes the synthetic transport answer 304
+for a matching validator. Every request is pinned (manifest input url = kiro_collect.request_pin_url). A file endpoint (`contents/`) is
+evidence only: its `Release status: <label> (product: <p>; version: <v>)` sentences feed kiro_release.derive for the record of that
+version and the file never becomes a record. A stop keeps the pages read so far in the run state; resuming the same run_id answers them
+from the state (kiro_collect `replay`), so no page is requested twice. There is no retry for a GITHUB_API source (a 5xx or timeout is a
+resumable stop).
 
 Output layout below out_dir:
     kiro-run/                   kiro_run_state root (lock, kiro-run-state.json) and bodies/<sha256>.body (acquired synthetic bodies)
@@ -66,12 +79,14 @@ import json
 import os
 import sys
 import tempfile
+import types
 from datetime import datetime, timezone
 
 from . import collection as C
 from . import division as DV
 from . import kiro_analysis as KA
 from . import kiro_backfill as KB
+from . import kiro_collect as KC
 from . import kiro_dedupe as D
 from . import kiro_division as KD
 from . import kiro_feed as KF
@@ -98,7 +113,8 @@ PACKAGE = "kiro"
 FIXTURES_FILE = "dryrun.json"
 PREVIEW_FILE = "kiro-view.synthetic.json"
 JA_TITLE_PREFIX = "合成データ（未翻訳）："
-METHOD_PARSER = {"OFFICIAL_FEED": "feed", "PERMITTED_WEB": "html"}
+METHOD_PARSER = {"OFFICIAL_FEED": "feed", "PERMITTED_WEB": "html", "GITHUB_API": "github"}
+GITHUB_KEEP_HEADERS = ("content-type", "link", "etag", "last-modified", "x-ratelimit-remaining", "x-ratelimit-reset", "retry-after")
 RAISABLE = {"TimeoutError": lambda: TimeoutError("synthetic timeout"), "ConnectionError": lambda: ConnectionError("synthetic"),
             "Interrupted": lambda: KB.Interrupted("synthetic interruption")}
 RETRYABLE_STATUS = KB.RETRYABLE_STATUS
@@ -325,6 +341,7 @@ def _step1(r, registry):
     if not isinstance(doc["transport"], dict):
         raise _Stop(1, "FIXTURE_SHAPE", "transport", "FAILED")
     r.registry, r.decl, r.budgets, r.approvals, r.cfg, r.limit, r.fixtures = registry, decl, by_src, approvals, cfg, lim, doc
+    r.division_of = {sid: div for div, d in cfg["divisions"].items() for sid in d["source_ids"]}
     r.log(1, sources=sorted(reg_ids), registry_fingerprint=KV.registry_fingerprint(registry, r.now),
           declaration_digest=decl.get("digest"), real_ids_checked=len(real_ids))
 
@@ -342,7 +359,8 @@ def _step2(r, st):
         b = r.budgets.get(sid)
         if b is None:
             raise _Stop(2, "BUDGET_MISSING", sid)
-        if sorted(b["pages"]) != sorted(plan.endpoints):
+        want = [KC.pin_url(e) for e in plan.endpoints] if plan.source["method"] == "GITHUB_API" else list(plan.endpoints)
+        if sorted(b["pages"]) != sorted(want):
             raise _Stop(2, "BUDGET_PAGES_MISMATCH", sid)
         day = r.now.strftime("%Y-%m-%d")
         if day < b["approved_on"]:
@@ -389,7 +407,7 @@ def _step3(r):
         seq = outs if isinstance(outs, list) else [outs]
         table[url] = [_outcome(r, o) for o in seq]
     try:
-        r.transport = KT.synthetic_transport(table, label="kiro-dryrun-" + r.run_id)
+        r.transport = KT.synthetic_transport(table, label="kiro-dryrun-" + r.run_id, conditional=r.fixtures.get("conditional") is True)
         KT.require_synthetic(r.transport)
     except KT.TransportError as e:
         raise _Stop(3, e.code, e.detail, "FAILED")
@@ -455,13 +473,138 @@ def _fetch(r, st, sid, plan, url):
         return resp
 
 
+def _github_replay(r, st, sid):
+    """{request url: (status, body, headers)} of the pages this run already fetched for `sid` (read back from the run state)."""
+    out = {}
+    for url, done in sorted(st["pages"].items()):
+        if not (isinstance(done, dict) and done.get("source_id") == sid and done.get("status") == "DONE" and done.get("run_id") == r.run_id
+                and done.get("request_url") == url):
+            continue
+        try:
+            with open(os.path.join(r.state_root, "bodies", done["body_sha256"] + ".body"), "rb") as f:
+                body = f.read()
+        except OSError:
+            raise _Stop(4, "STATE_BODY_MISSING", url, "FAILED")
+        if sha256_bytes(body) != done["body_sha256"]:
+            raise _Stop(4, "STATE_BODY_MISMATCH", url, "FAILED")
+        out[url] = (200, body, done.get("headers") or {})
+    return out
+
+
+def _github_conditional(r, st, plan):
+    """Conditional GET inputs: the verified pin of the last complete run and its cached body, for fixed path file endpoints only."""
+    try:
+        prev = _previous_manifest(r, st)
+    except _Stop:
+        prev = None  # step 8 refuses a bad previous manifest; here it only means no conditional request
+    old = {(p["source_id"], p["url"]): p for p in (prev or {}).get("inputs", [])}
+    cond = {}
+    for ep in plan.endpoints:
+        path = ep.split("?", 1)[0]
+        pin = old.get((plan.source_id, KC.pin_url(ep)))
+        if "/contents/" not in path or pin is None or not (pin.get("etag") or pin.get("last_modified")):
+            continue
+        try:
+            with open(os.path.join(r.state_root, "bodies", pin["content_sha256"] + ".body"), "rb") as f:
+                cond[path] = {"pin": pin, "body": f.read()}
+        except OSError:
+            continue
+    return cond
+
+
+def _github_save(r, st, sid, b, col):
+    """Pages read so far go into the run state (also when the collection stopped), so a resume does not request them again."""
+    bodies = os.path.join(r.state_root, "bodies")
+    os.makedirs(bodies, exist_ok=True)
+    for resp in col.responses:
+        url, body = resp["url"], resp["body"]
+        sha = sha256_bytes(body)
+        old = st["pages"].get(url)
+        if isinstance(old, dict) and old.get("status") == "DONE" and old.get("run_id") == r.run_id and old.get("body_sha256") == sha:
+            continue  # answered from the state: keep the first fetch time
+        with open(os.path.join(bodies, sha + ".body"), "wb") as f:
+            f.write(body)
+        hdr = {k: v for k, v in ((str(k).lower(), v) for k, v in resp["headers"].items()) if k in GITHUB_KEEP_HEADERS}
+        pin = col.pins.get(url.split("?", 1)[0]) if resp.get("reused_304") else None
+        if pin is not None:  # a 304 keeps the validators of the verified pin
+            hdr.update({k: v for k, v in (("etag", pin.get("etag")), ("last-modified", pin.get("last_modified"))) if v})
+        st["pages"][url] = {"status": "DONE", "run_id": r.run_id, "source_id": sid, "body_sha256": sha, "fetched_at": r.at,
+                            "etag": hdr.get("etag"), "last_modified": hdr.get("last-modified"), "http_status": 200,
+                            "request_url": url, "headers": hdr, "not_modified": bool(resp.get("reused_304")),
+                            "idempotency_key": RS.idempotency_key(sid, url, b["budget_id"])}
+
+
+def _github_stop(r, plan, col):
+    """The _Stop of an incomplete collection. 403/429 and an exhausted rate limit need a human decision, a transport fault or a 5xx can
+    resume, a gate refusal is a gate stop, anything else (parse error, redirect, 4xx, cap) fails. A limited scope is never complete."""
+    code, st_, kind = col.stop_code or "COLLECTION_INCOMPLETE", col.http_status, col.stop_kind
+    url = col.requests[-1] if col.requests else plan.endpoints[0]
+    if col.block or code == "RATE_LIMIT_EXHAUSTED":  # the Retry-After rule of acknowledge_block needs the raw header value
+        hdr = (col.block or {}).get("headers") or {}
+        return _Stop(4, "HTTP_%d" % st_ if col.block else code, url, "BLOCKED_ACCESS",
+                     {"url": url, "status": st_ if col.block else None, "retry_after": hdr.get("retry-after"), "blocked_at": r.at})
+    if kind == "SOURCE_NOT_ALLOWED":
+        return _Stop(4, code, "%s ACQUIRE refused during collection" % plan.source_id)
+    if code.startswith("TRANSPORT_") or (kind == "HTTP_ERROR" and isinstance(st_, int) and st_ >= 500):
+        return _Stop(4, code, "%s %s" % (plan.source_id, url), "INTERRUPTED")
+    if kind is None:  # SCOPE_LIMITED: the page limit of the budget ended an exhaustive read
+        return _Stop(4, code, "%s: the read is not exhaustive (page limit of the approved budget)" % plan.source_id, "BUDGET_EXHAUSTED")
+    return _Stop(4, code, "%s %s" % (plan.source_id, url), "FAILED")
+
+
+def _github_acquire(r, st, sid, plan):
+    """Step 4 for a GITHUB_API source: kiro_collect.collect_github (no second collector). Returns (entries, pages)."""
+    b = r.budgets[sid]
+    cnt = st["dryrun"]["budgets"][b["budget_id"]]
+    left = min(b["max_requests_total"] - cnt["requests_total"], b["max_requests_per_session"] - r.session[sid])
+    if left <= 0:
+        raise _Stop(4, "REQUEST_LIMIT_TOTAL" if b["max_requests_total"] <= cnt["requests_total"] else "REQUEST_LIMIT_SESSION", sid,
+                    "BUDGET_EXHAUSTED")
+    before = len(r.transport.calls)
+    try:
+        col = KC.collect_github(sid, r.transport, r.registry, r.now, mode="initial", max_pages=max(1, min(b["max_pages"], left)),
+                                replay=_github_replay(r, st, sid), conditional=_github_conditional(r, st, plan))
+    except AdapterError as e:
+        raise _Stop(4, e.message_code or e.kind, "%s ACQUIRE refused" % sid)
+    except KT.TransportError as e:
+        raise _Stop(4, e.code, sid, "FAILED")
+    except KC.CollectError as e:
+        raise _Stop(4, e.code, sid, "FAILED")
+    made = len(r.transport.calls) - before
+    cnt["requests_total"] += made
+    r.session[sid] += made
+    st["last_request"] = r.at
+    _github_save(r, st, sid, b, col)
+    if made > left:
+        raise _Stop(4, "REQUEST_LIMIT_SESSION", "%s %d > %d" % (sid, made, left), "BUDGET_EXHAUSTED")
+    if not col.complete:
+        stop = _github_stop(r, plan, col)
+        RS.save(r.state_root, st, r.now)  # the pages read so far stay in the state
+        raise stop
+    pages = {}
+    for resp in col.responses:
+        done = st["pages"][resp["url"]]
+        pages[KC.request_pin_url(resp["url"])] = (sid, resp["body"], dict(done, resumed=resp["url"] in col.replayed))
+    st["in_flight"] = None
+    RS.save(r.state_root, st, r.now)
+    r.github[sid] = {"scope": col.scope, "pages": col.pages, "replayed": sorted(col.replayed), "not_modified": sorted(col.reused_304),
+                     "requests": made, "observations": len(col.observations)}
+    return KC.record_entries(col, r.division_of.get(sid, "unclassified")), pages
+
+
 def _step4(r, st):
     raw, pages = [], {}
+    r.github = {}
     for sid, plan in sorted(r.plans.items()):
         method = plan.source["method"]
         b = r.budgets[sid]
         if len(plan.endpoints) > b["batch_size"]:
             raise _Stop(4, "BATCH_LIMIT", sid, "BUDGET_EXHAUSTED")
+        if method == "GITHUB_API":
+            entries, got = _github_acquire(r, st, sid, plan)
+            raw += entries
+            pages.update(got)
+            continue
         for url in plan.endpoints:
             done = st["pages"].get(url)
             if done and done.get("status") == "DONE" and done.get("run_id") == r.run_id:  # resume: no second request
@@ -497,7 +640,7 @@ def _step4(r, st):
     r.raw, r.pages = raw, pages
     r.counts["entries"] = len(raw)
     r.log(4, requests=list(r.transport.calls), pages={u: p[2]["body_sha256"] for u, p in sorted(pages.items())},
-          resumed=sorted(u for u, p in pages.items() if p[2].get("resumed")), entries=len(raw))
+          resumed=sorted(u for u, p in pages.items() if p[2].get("resumed")), entries=len(raw), github=r.github)
 
 
 def _step5(r):
@@ -505,11 +648,24 @@ def _step5(r):
         dec = PG.process_allowed(sid, r.registry, r.now)
         if not dec:
             raise _Stop(5, "PROCESS_NOT_PERMITTED", "%s %s" % (sid, dec.code))
-    r.prepared = [D.prepare(e) for e in KD.stable_order(r.raw)]
+    r.file_entries = [e for e in r.raw if e.kind == "github-file"]  # evidence for release_status, never a record of its own
+    r.raw = [e for e in r.raw if e.kind != "github-file"]
+    r.prepared = [_fold_file_evidence(r, D.prepare(e)) for e in KD.stable_order(r.raw)]
     by_div = {}
     for e in r.prepared:
         by_div[e.product] = by_div.get(e.product, 0) + 1
     r.log(5, entries=len(r.prepared), by_division=dict(sorted(by_div.items())))
+
+
+def _fold_file_evidence(r, e):
+    """A GitHub entry whose version a fixed path file states a release status for carries a note of that statement in its text (without
+    the statement form itself, so kiro_release still reads the file as the source). A changed statement then changes the record content
+    and the record is gated and analysed again; it can never keep a release_status the file no longer states."""
+    if e.kind != "github" or not e.version:
+        return e
+    notes = ["%s: %s" % (f.title, s.replace("Release status:", "release status =").rstrip("."))
+             for f in r.file_entries for s in KRL.sentences_for(f.text, e.product, e.version)]
+    return e.with_(text=e.text + " Evidence file " + "; ".join(notes) + ".") if notes else e
 
 
 def _map_path(r):
@@ -640,7 +796,12 @@ def _release_of(r, rec):
     """release_status of one record decided from an explicit source statement (kiro_release); unknown without one."""
     body = next((m for m in rec.members if m.has_body), rec.members[0])
     at_by_src = {p[0]: p[2]["fetched_at"] for u, p in r.pages.items()}
-    return KRL.derive(rec.members, rec.product, body.version, at_by_src)
+    members = list(rec.members)
+    for f in getattr(r, "file_entries", []):  # a fixed path file counts only for the record whose product and version it names
+        text = " ".join(KRL.sentences_for(f.text, rec.product, body.version))
+        if text:
+            members.append(types.SimpleNamespace(source_id=f.source_id, url=f.url, text=text))
+    return KRL.derive(members, rec.product, body.version, at_by_src)
 
 
 def _record_v2(r, rec, decision, prev):
@@ -847,6 +1008,13 @@ def _bundle_sources(rec):
     return out
 
 
+def _availability_product(r, rec):
+    """Product name for the availability subject check (kiro_analysis.assess_availability product=), from the optional fixture key
+    `availability_products` {division: product name}. None (no check, the WP7.1 behaviour) when the fixtures do not name one."""
+    names = r.fixtures.get("availability_products")
+    return names.get(rec.product) if isinstance(names, dict) else None
+
+
 def _step12(r):
     cap = min(b["max_analysis_per_session"] for b in r.budgets.values())
     if len(r.todo) > cap:
@@ -854,7 +1022,8 @@ def _step12(r):
     r.fresh = {}
     for rec in r.todo:
         try:
-            bundle = KA.build_input(rec.record_id, _bundle_sources(rec), r.registry, r.now)  # PROCESS gate at the call site
+            bundle = KA.build_input(rec.record_id, _bundle_sources(rec), r.registry, r.now,  # PROCESS gate at the call site
+                                    product=_availability_product(r, rec))
         except KA.AnalysisError as e:
             raise _Stop(12, str(e).split(":", 1)[0], str(e))
         a, b = KA.stub_agent("A", bundle), KA.stub_agent("B", bundle)

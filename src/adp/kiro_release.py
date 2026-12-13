@@ -52,6 +52,19 @@ def _statements(text):
     return out
 
 
+def scoped_statements(text):
+    """Release status sentences of `text` that name a version in their qualifier (the only ones a separate evidence file may carry:
+    a sentence without a version would apply to every record). Sentences in text order."""
+    return [sentence for sentence, label, q in _statements(text) if "version" in q]
+
+
+def sentences_for(text, product, version):
+    """Release status sentences of an evidence file that name exactly this product (when stated) and this version (normalized form,
+    for example `1.0.0` for the tag v1.0.0). Other sentences of the file are not evidence for this record."""
+    return [sentence for sentence, label, q in _statements(text)
+            if q.get("version") == str(version) and q.get("product", str(product)).lower() == str(product).lower()]
+
+
 def _unknown(code, detail=""):
     return {"release_status": "unknown", "basis": None, "code": code, "detail": detail}
 

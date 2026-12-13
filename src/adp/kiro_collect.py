@@ -7,8 +7,11 @@ There is no real transport, DNS or TLS in this module.
 
 collect_github(...)  -> Collection. `complete` is True only when the adapter scope is COMPLETE_HISTORY or INCREMENTAL_REACHED_KNOWN.
     A stop (403/429, timeout, invalid Link, cap, cycle, revoked permission, redirect, oversize, wrong content type) gives
-    complete=False, stop_code, and a `resume` record. Resume restarts from the first page (the adapter keeps no cursor): INFERENCE
-    that this is acceptable for the synthetic scale; the cost is repeated requests, never missing data.
+    complete=False, stop_code, and a `resume` record. The adapter keeps no cursor, so a resumed collection walks from the first page
+    again, but `replay` ({request url: (status, body, headers)} of pages already fetched in the same run, taken from
+    Collection.responses) answers those requests from memory after the ACQUIRE gate was re-checked: no page is requested twice.
+    WP7.2 completion: kiro_dryrun step 4 calls this function for GITHUB_API sources (the same path as the Feed and HTML sources);
+    `record_entries` turns the observations into entries with metadata-only text for normalization and the gate.
 fetch_conditional(...) -> Fetched. 304 is reused only with a verified pin, a request that carried validators, no body, a response
     validator that does not contradict the pin, and a cached body whose hash equals the pin.
 detect_updates(prior, observations, ...) -> UpdateReport. Reuses the existing decision names NEW, UNCHANGED, CONTENT_UPDATE (kiro_dryrun)
@@ -24,10 +27,12 @@ import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from . import kiro_backfill as KB
 from . import kiro_dedupe as D
 from . import kiro_feed as KF
 from . import kiro_html as KH
 from . import kiro_pinning as KP
+from . import kiro_release as KRL
 from . import kiro_transport as T
 from .adapters import EXHAUSTIVE_SCOPES, AdapterError, AdapterPartial, GitHubAdapter, resume_info
 from .kiro_feed import Entry
@@ -146,16 +151,24 @@ class _Reply:
 class _CheckedClient:
     """Client for GitHubAdapter: gate and transport via kiro_feed.request, response contract, cycle detection, single document 304."""
 
-    def __init__(self, plan, transport, registry, now, max_bytes, conditional):
+    def __init__(self, plan, transport, registry, now, max_bytes, conditional, replay=None):
         self.plan, self.transport, self.registry, self.now = plan, transport, registry, now
         self.max_bytes, self.conditional = max_bytes, conditional or {}
         self.seen, self.pins, self.bodies, self.reused, self.restricted = set(), {}, {}, [], None
+        self.replay, self.replayed, self.responses, self.restricted_headers = replay or {}, [], [], None
 
     def get(self, endpoint):
         if endpoint in self.seen:
             raise AdapterError("PARSE_ERROR", "CYCLIC_PAGINATION")
         self.seen.add(endpoint)
         path = _path_only(endpoint)
+        if endpoint in self.replay:  # fetched earlier in the same run: no second request, but the gate is checked again
+            KF.check_plan(self.plan, self.registry, self.now)
+            T.require_synthetic(self.transport)
+            st, body, hdr = self.replay[endpoint]
+            self.replayed.append(endpoint)
+            self.responses.append({"url": endpoint, "status": st, "body": bytes(body), "headers": dict(hdr)})
+            return _Reply(st, bytes(body), dict(hdr))
         if path in self.conditional and not path.endswith(("/tags", "/releases")):
             c = self.conditional[path]
             f = fetch_conditional(self.plan, self.transport, endpoint, self.registry, self.now, pin=c.get("pin"),
@@ -163,10 +176,14 @@ class _CheckedClient:
             self.pins[path], self.bodies[path] = f.pin, f.body
             if f.reused:
                 self.reused.append(path)
+            self.responses.append({"url": endpoint, "status": 200, "body": f.body, "headers": dict(f.headers), "reused_304": f.reused})
             return _Reply(200, f.body, f.headers)
         resp = check_response(KF.request(self.plan, self.transport, endpoint, self.registry, self.now, via="get"), self.max_bytes)
         if resp.status in (403, 429):  # the adapter guard stops here; keep when requests may resume (from `now`, never the wall clock)
             self.restricted = resume_info(resp.headers, int(self.now.timestamp()) if self.now else 0)
+            self.restricted_headers = _lower(resp.headers)
+        elif resp.status == 200:
+            self.responses.append({"url": endpoint, "status": 200, "body": bytes(resp.body), "headers": dict(resp.headers)})
         return resp
 
 
@@ -180,11 +197,15 @@ class Collection:
     stop_code: str = None
     http_status: int = None
     resume: dict = None
+    stop_kind: str = None  # AdapterError kind of the stop (SOURCE_NOT_ALLOWED, ACCESS_RESTRICTED, HTTP_ERROR, PARSE_ERROR, ...)
     requests: list = field(default_factory=list)
     pages: int = 0
     pins: dict = field(default_factory=dict)
     bodies: dict = field(default_factory=dict)
     reused_304: list = field(default_factory=list)
+    responses: list = field(default_factory=list)  # every 200 answer in request order: {url, status, body, headers[, reused_304]}
+    replayed: list = field(default_factory=list)  # request urls answered from `replay` (no transport call)
+    block: dict = None  # 403/429: {"status", "headers"} (lower case header names), for the Retry-After rule of the caller
 
 
 def _observations(cands):
@@ -192,14 +213,25 @@ def _observations(cands):
     for c in cands:
         e = Entry(c.source_id, "github", c.title, c.url, guid=None, url_scope="entry", date=c.published,
                   version=c.version or KH._tag_version(c.title), text="", has_body=False)
-        out.append({"key": D.entry_key(e), "ref": e.ref, "kind": c.kind, "fingerprint": c.content_sha256,
+        out.append({"key": D.entry_key(e), "ref": e.ref, "kind": c.kind, "fingerprint": c.content_sha256, "meta": _meta(c),
                     "fingerprint_class": "CONTENT" if c.kind in CONTENT_KINDS else "METADATA",
                     "title_sha256": e.content_sha256, "entry": e})
     return out
 
 
+def _meta(c):
+    """Metadata of one candidate for record_entries: no release notes, no README, no implementation body. `statements` are the
+    explicit `Release status:` sentences of a fixed path file (the only text of a file that is kept)."""
+    m = {"update_id": c.update_id, "title": c.title, "version": c.version, "published": c.published, "url": c.url,
+         "release_flag": c.release_status if c.kind == "release" else None, "commit_sha": c.commit_sha}
+    if c.kind == "file":
+        m["file_sha256"] = c.content_sha256
+        m["statements"] = KRL.scoped_statements(c.text)
+    return m
+
+
 def collect_github(source_id, transport, registry=None, now=None, *, mode="initial", max_pages=10, known_ids=None, per_page=None,
-                   max_bytes=MAX_BODY_BYTES, resume=None, conditional=None):
+                   max_bytes=MAX_BODY_BYTES, resume=None, conditional=None, replay=None):
     """Collect tag, release and fixed path file metadata of one registered GitHub source. Gate denial raises AdapterError
     (SOURCE_NOT_ALLOWED): that is a refusal, not a collection. Every other stop returns a Collection with complete=False."""
     plan = KF.plan_acquire(source_id, registry, now)
@@ -213,7 +245,7 @@ def collect_github(source_id, transport, registry=None, now=None, *, mode="initi
                 raise CollectError("RESUME_TIME_UNKNOWN", "no Retry-After or reset time; a human must allow the retry")
         elif now is None or now.timestamp() < at:
             raise CollectError("RESUME_TOO_EARLY", "not before epoch %s" % at)
-    client = _CheckedClient(plan, transport, registry, now, max_bytes, conditional)
+    client = _CheckedClient(plan, transport, registry, now, max_bytes, conditional, replay)
     adapter = GitHubAdapter(client, mode=mode, max_pages=max_pages, known_ids=known_ids, per_page=per_page)
     res, err = None, None
     try:
@@ -226,20 +258,65 @@ def collect_github(source_id, transport, registry=None, now=None, *, mode="initi
         err = AdapterError("PARSE_ERROR", e.code)
     except (TimeoutError, ConnectionError) as e:
         err = AdapterError("HTTP_ERROR", "TRANSPORT_" + type(e).__name__.upper())
+    except (OSError, T.TransportError, KB.Interrupted) as e:  # a transport fault is a stop with the pages read so far kept in `responses`
+        err = AdapterError("HTTP_ERROR", "TRANSPORT_" + type(e).__name__.upper())
     cands = res.candidates if res else []
     obs = _observations(cands)
     scope = res.scope if res and err is None else "INCOMPLETE"
     complete = err is None and scope in EXHAUSTIVE_SCOPES
     col = Collection(source_id, [o["entry"] for o in obs], obs, scope, complete, requests=list(res.requests) if res else [],
-                     pages=res.pages if res else 0, pins=client.pins, bodies=client.bodies, reused_304=client.reused)
+                     pages=res.pages if res else 0, pins=client.pins, bodies=client.bodies, reused_304=client.reused,
+                     responses=client.responses, replayed=client.replayed)
     if err is not None:
-        col.stop_code, col.http_status = err.message_code, err.http_status
+        col.stop_code, col.http_status, col.stop_kind = err.message_code, err.http_status, err.kind
         r = getattr(err, "resume", None) or (client.restricted if err.http_status in (403, 429) else None) or {}
         col.resume = {"source_id": source_id, "stop_code": err.message_code, "resume_at_epoch": r.get("resume_at_epoch"),
                       "resume_source": r.get("source", "UNKNOWN"), "restart": "FROM_FIRST_PAGE", "pages_read": col.pages}
+        if err.http_status in (403, 429) and client.restricted_headers is not None:
+            col.block = {"status": err.http_status, "headers": client.restricted_headers}
     elif not complete:
         col.stop_code = "SCOPE_" + scope  # LIMITED by max_pages or the request cap: not exhaustive
     return col
+
+
+def request_pin_url(url):
+    """https pin URL (no query) of one request. A page request keeps its query as a path label so every page has its own pin."""
+    base = pin_url(url)
+    q = url.split("?", 1)[1] if "?" in url else ""
+    return base + "/query/" + re.sub(r"[^A-Za-z0-9._-]", "_", q) if q else base
+
+
+def _sentences(kind, m):
+    if kind == "tag":
+        return ["GitHub tag %s points to commit %s." % (m["title"], m["commit_sha"] or "unknown")]
+    if kind == "release":
+        out = ["GitHub release %s, published %s." % (m["version"] or m["title"], m["published"] or "unknown")]
+        flag = m["release_flag"]  # only an explicit flag of the release is a statement; a plain published release says nothing
+        if flag in ("prerelease", "draft"):
+            out.append("Release status: %s." % flag)
+        return out
+    return ["GitHub file %s, sha256 %s." % (m["title"], m["file_sha256"])] + list(m.get("statements") or [])
+
+
+def record_entries(collection, product="unclassified"):
+    """Entries for normalization (kiro_dryrun step 5) from a Collection. Metadata only: the text is composed from tag name, commit,
+    release flags and dates, and file path and hash. A `Release status:` sentence appears only for an explicit prerelease or draft
+    flag of a release, or as a statement of a fixed path file that names a version (kind `github-file`, never a record by itself:
+    it is evidence for the release_status of the records it names). Tag and release of one key share one combined text, so a moved
+    tag changes the record content. `product` is the division the source is configured for (never guessed)."""
+    by_key = {}
+    for o in collection.observations:
+        if o["kind"] != "file":
+            by_key.setdefault(o["key"], {})[o["kind"]] = o["meta"]
+    out = []
+    for o in collection.observations:
+        e = o["entry"]
+        if o["kind"] == "file":
+            out.append(e.with_(kind="github-file", text=" ".join(_sentences("file", o["meta"])), product=product))
+            continue
+        text = " ".join(dict.fromkeys(x for k in sorted(by_key[o["key"]]) for x in _sentences(k, by_key[o["key"]][k])))
+        out.append(e.with_(text=text, has_body=False, product=product))
+    return out
 
 
 def merge_resumed(first, second):
