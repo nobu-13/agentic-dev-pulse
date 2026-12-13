@@ -218,6 +218,13 @@ def current_prompt_contract(root=None):
     return cur
 
 
+def prompt_contract_stamp(entry=None):
+    """The generation stamp written into source_metadata.analysis.prompt_contract: generation name plus the three pinned hashes."""
+    entry = entry or current_prompt_contract()
+    return {"generation": entry["generation"], "instructions_sha256": entry["instructions_sha256"],
+            "run_prompt_sha256": entry["run_prompt_sha256"], "output_schema_sha256": entry["output_schema_sha256"]}
+
+
 # --- Approval-registry binding of publication contracts (final closure WP3) ------------------------------------------------------
 # The fixed list above is no longer the only source of the legacy exemption. A revision is judged by publication-contract/1 only when BOTH hold:
 #   (a) it is pinned in the closed list (update_id, content_sha256, approved_review_digest), and

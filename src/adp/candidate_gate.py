@@ -48,6 +48,7 @@ def _verdict(checks):
 
 
 PROMPT_CHECK = "candidate.prompt_version"
+CONTRACT_CHECK = "candidate.prompt_contract"
 
 
 def prompt_version_problem(rec):
@@ -61,6 +62,32 @@ def prompt_version_problem(rec):
     got = {a.get("rules_prompt_version"), a.get("prompt_version")}
     if got != {Q.STRICT_PROMPT}:
         return "candidate prompt version %s is not the current %s" % (", ".join(sorted(str(x) for x in got)), Q.STRICT_PROMPT)
+    return None
+
+
+def prompt_contract_problem(rec):
+    """BLOCK reason when an agent-analyzed candidate does not carry the generation stamp of the CURRENT prompt contract, else None.
+    The stamp (source_metadata.analysis.prompt_contract: generation, instructions_sha256, run_prompt_sha256, output_schema_sha256) is written
+    by adp.agentic.ingest and by adp.revision_contract. It is compared with adp.generator_contracts.current_prompt_contract(), which itself
+    hashes the instruction text, the run prompt and the output schema on disk. A record stamped with an older generation (for example
+    prompt-contract-v3), a stamp with edited hashes, or no stamp is refused, so an output produced under another instruction text cannot
+    pass as current. The wire identifier is checked separately by candidate.prompt_version."""
+    a = ((rec.get("source_metadata") or {}).get("analysis") or {})
+    if a.get("origin") != "AGENT_INFERENCE" and not rec.get("model_claim") and "rules_prompt_version" not in a and "prompt_version" not in a:
+        return None
+    from . import generator_contracts as GC  # lazy: generator_contracts imports agentic, which imports this module
+    try:
+        cur = GC.current_prompt_contract()
+    except GC.ContractError as e:
+        return "the current prompt contract cannot be established (%s)" % e.code
+    stamp = a.get("prompt_contract")
+    if not isinstance(stamp, dict):
+        return "no prompt contract stamp (current generation is %s)" % cur["generation"]
+    want = GC.prompt_contract_stamp(cur)
+    if stamp != want:
+        if stamp.get("generation") != want["generation"]:
+            return "prompt contract generation %s is not the current %s" % (str(stamp.get("generation"))[:40], want["generation"])
+        return "prompt contract stamp hashes differ from the current %s" % want["generation"]
     return None
 
 
@@ -128,6 +155,8 @@ def phase11_checks(records, reg, base_records=None):
             by.setdefault(f["code"], []).append(f)
         why = prompt_version_problem(rec)
         out.append({"id": PROMPT_CHECK, "severity": G.BLOCK, "result": "FAILED" if why else "PASSED", "update_id": uid, "detail": why or ""})
+        why = prompt_contract_problem(rec)
+        out.append({"id": CONTRACT_CHECK, "severity": G.BLOCK, "result": "FAILED" if why else "PASSED", "update_id": uid, "detail": why or ""})
         codes = TREE_CODES + (("EVIDENCE_MUTATED",) if base is not None or unavailable else ())
         for code in codes:
             fs = by.get(code)
@@ -180,5 +209,8 @@ def _run_records(run_dir):
 
 def run_candidate_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None, base_records=None):
     """adp.gate.run_gate over run_dir, then the Phase 1.1 checks over the same stored records."""
+    from . import delivery as D
     gate_res = G.run_gate(run_dir, reg, config, published, open_prs, now)
-    return apply_phase11(gate_res, _run_records(run_dir), reg, base_records)
+    records = _run_records(run_dir)
+    # The result is bound to the records it judged (adp.delivery.bind_gate_result); adp.delivery.deliver refuses an unbound result.
+    return D.bind_gate_result(apply_phase11(gate_res, records, reg, base_records), records)

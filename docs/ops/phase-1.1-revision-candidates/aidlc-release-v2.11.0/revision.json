@@ -1,0 +1,969 @@
+{
+ "approval_state": "CANDIDATE_UNAPPROVED",
+ "artifact_sha256": "3b1ff148790adaf6ebf857fd4d51c3d10599f0d05a916cc955f4a3fe5745b07c",
+ "changes": [
+  {
+   "after": {
+    "en": "The rule that a plain `aidlc update` (without `--channel`) never installs an older release shows up when a stable-channel machine runs a newer preview: nothing changes and two ways on are named (`aidlc update --channel stable` or `aidlc config --channel preview`).",
+    "ja": "`--channel` なしの `aidlc update` が古いリリースを決してインストールしないという規則が現れるのは、stable チャンネルのマシンが新しいプレビューを実行している場合で、何も変更されず、次の 2 通りの方法(`aidlc update --channel stable` または `aidlc config --channel preview`)が示される。"
+   },
+   "before": {
+    "en": "The rule that a plain `aidlc update` (without `--channel`) never installs an older release shows up when a stable machine runs a newer preview: nothing changes and both ways on are named (`aidlc update --channel stable` or `aidlc config --channel preview`).",
+    "ja": "オプションなしの `aidlc update` が古いリリースを決してインストールしないという規則が現れるのは、安定版のマシンが新しいプレビューを実行している場合で、何も変更されず、先へ進む 2 通りの方法(`aidlc update --channel stable` または `aidlc config --channel preview`)が示される。"
+   },
+   "claim_id": "applicability-6",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Approving over a review that did not finish is not available when team memory locks Guard Policy strict. The single question for the per-Unit stage approvals applies only when Units are built one at a time with Unit checkpoints off.",
+    "ja": "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を1つの質問でまとめる動作は、Unit を1つずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
+   },
+   "before": {
+    "en": "Approving over a review that did not finish is not available when team memory locks Guard Policy strict. The single question for the per-Unit stage approvals applies only when Units are built one at a time with Unit checkpoints off.",
+    "ja": "チームメモリが Guard Policy を strict に固定している場合、未完了のレビューに対する承認はできない。Unit ごとのステージ承認を ひとつの質問でまとめる動作は、Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合にのみ適用される。"
+   },
+   "claim_id": "applicability-7",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Teams that use the `infra` scope for infrastructure work (including work on AWS) may see new work start with Guard Policy `off` instead of `strict`, and can no longer rely on the earlier default guard. This applies only when no team memory holds `Mode: strict`.",
+    "ja": "`infra` スコープをインフラ作業(AWS 上の作業を含む)に使うチームでは、新規作業が `strict` ではなく Guard Policy `off` で始まる可能性があり、以前の既定のガードには頼れなくなる。これはチームメモリに `Mode: strict` がない場合に限られる。"
+   },
+   "before": {
+    "en": "Teams that use the `infra` scope for AWS infrastructure work may see new work start with Guard Policy `off` instead of `strict`, and can no longer rely on the earlier default guard. This applies only when no team memory holds `Mode: strict`.",
+    "ja": "AWS のインフラ作業に `infra` スコープを使うチームでは、新規作業が `strict` ではなく Guard Policy `off` で始まる可能性があり、以前の既定のガードには頼れなくなる。これはチームメモリに `Mode: strict` がない場合に限られる。"
+   },
+   "claim_id": "aws-developer-impact-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states that infra was strict and the default is now off, and that a team memory with Mode: strict wins. Linking the infra scope to AWS infrastructure work is an assumption.",
+    "ja": "CHANGELOG は、infra が strict だったがデフォルトが off になったこと、Mode: strict を持つチームメモリが優先されることを述べている。infra スコープを AWS インフラ作業に結び付けるのは仮定である。"
+   },
+   "before": null,
+   "claim_id": "aws-developer-impact-1",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states the minimum Kiro versions for the kiro-ide install. That a team uses Kiro for AWS development is an assumption.",
+    "ja": "CHANGELOG は kiro-ide のインストールに必要な Kiro の最小バージョンを述べている。チームが AWS 開発に Kiro を使っているというのは仮定である。"
+   },
+   "before": null,
+   "claim_id": "aws-developer-impact-2",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG marks these three changes as breaking for scripts. Whether any AWS pipeline calls these commands is not stated and is assumed here.",
+    "ja": "CHANGELOG は、これら 3 つの変更をスクリプトにとって破壊的変更としている。AWS パイプラインがこれらのコマンドを呼び出しているかどうかは書かれておらず、ここでは仮定している。"
+   },
+   "before": null,
+   "claim_id": "aws-developer-impact-3",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "According to the CHANGELOG, the leaner defaults do not change approval gates or human-turn checks. They do change three things: Guard Policy is `off` and Collaborators is `off` outside `enterprise`, and `express` and `poc` ship with Plan Approval (the display of each code plan for approval) off. `/aidlc --plan-approval on` turns it on.",
+    "ja": "CHANGELOG によると、より軽い既定は承認ゲートと人間のターンの確認を変えない。変わるのは 3 点である。`enterprise` 以外では Guard Policy と Collaborators が `off` になり、`express` と `poc` では Plan Approval(各コードプランを承認用に表示すること)がオフで出荷される。`/aidlc --plan-approval on` でオンにできる。"
+   },
+   "before": {
+    "en": "The leaner defaults do not change approval gates or human-turn checks.",
+    "ja": "より軽い既定は、承認ゲートと人間のターンの確認を変えない。"
+   },
+   "claim_id": "constraints-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "On a stable-channel machine that runs a preview newer than any stable release, `aidlc update` changes nothing and names two ways on: `aidlc update --channel stable` or `aidlc config --channel preview`. The CHANGELOG does not state what each command does, in particular whether the first moves back to an older release.",
+    "ja": "stable チャンネルのマシンで、現在より古い安定版しかないプレビューを実行している場合、`aidlc update` は何も変更せず、次の 2 つの方法を示す: `aidlc update --channel stable` または `aidlc config --channel preview`。各コマンドの結果(特に前者が古い版へ戻す操作になるかどうか)は、CHANGELOG からは確認できない。"
+   },
+   "before": {
+    "en": "On a stable machine running a newer preview, move on with either `aidlc update --channel stable` or `aidlc config --channel preview`.",
+    "ja": "新しいプレビューを実行している安定版のマシンでは、`aidlc update --channel stable` または `aidlc config --channel preview` のどちらかで先へ進む。"
+   },
+   "claim_id": "how-to-use-10",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is a recommendation of this analysis, and which scripts use the call is not stated.",
+   "before": "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is the integration agent's recommendation, and which scripts use the call is not stated.",
+   "claim_id": "how-to-use-11",
+   "field": "basis",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states the retirement, the failure and the pointer to next. Changing scripts before updating is a recommendation of this analysis, and which scripts use the call is not stated.",
+    "ja": "CHANGELOG は廃止、失敗、next への案内を述べている。更新前にスクリプトを変更することはこの分析による推奨であり、どのスクリプトがその呼び出しを使っているかは書かれていない。"
+   },
+   "before": null,
+   "claim_id": "how-to-use-11",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states that composed plans write no scope file and that the save command writes one. Which scripts depend on the old behavior is not stated.",
+    "ja": "CHANGELOG は、composed プランがスコープファイルを書かず、save コマンドが書くと述べている。どのスクリプトが古い動作に依存しているかは書かれていない。"
+   },
+   "before": null,
+   "claim_id": "how-to-use-12",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Automation that runs the Windows install without a person may need to pass `-Yes` and stop relying on `AIDLC_ALLOW_ADMIN_INSTALL`. `-Yes` accepts the warning that the installer shows in a \"Run as administrator\" window. If you can, run the installer without administrator rights.",
+    "ja": "人手を介さずに Windows のインストールを実行する自動化では、`-Yes` を渡し、`AIDLC_ALLOW_ADMIN_INSTALL` に頼るのをやめる必要があるかもしれない。`-Yes` は、「管理者として実行」ウィンドウでインストーラーが出す警告を承諾する指定である。可能なら、管理者権限を使わずにインストーラーを実行する。"
+   },
+   "before": {
+    "en": "Automation that runs the Windows install without a person may need to pass `-Yes` and stop relying on `AIDLC_ALLOW_ADMIN_INSTALL`.",
+    "ja": "人手を介さずに Windows のインストールを実行する自動化では、`-Yes` を渡し、`AIDLC_ALLOW_ADMIN_INSTALL` に頼るのをやめる必要があるかもしれない。"
+   },
+   "claim_id": "how-to-use-13",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states that a non-interactive run stops unless it passes -Yes and that the variable is no longer read. Which automation is affected is not stated.",
+    "ja": "CHANGELOG は、非対話実行は -Yes を渡さない限り停止し、その変数はもう読まれないと述べている。どの自動化が影響を受けるかは書かれていない。"
+   },
+   "before": null,
+   "claim_id": "how-to-use-13",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states the version string the command reports. Using it as an update check is a consideration and not a statement of the source.",
+    "ja": "CHANGELOG はコマンドが報告するバージョン文字列を述べている。これを更新確認に使うことは検討事項であり、ソースの記述ではない。"
+   },
+   "before": null,
+   "claim_id": "how-to-use-14",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "To keep Guard Policy `strict` for scopes that were `strict` before, a team can hold `Mode: strict` in its team memory. The CHANGELOG does not say in which file or how to write `Mode: strict` in team memory.",
+    "ja": "以前 `strict` だったスコープで Guard Policy を `strict` のままにするには、チームメモリに `Mode: strict` を置く方法がある。チームメモリのどのファイルにどう `Mode: strict` を書くかは、CHANGELOG に記載がない。"
+   },
+   "before": {
+    "en": "To keep Guard Policy `strict` for scopes that were `strict` before, a team can hold `Mode: strict` in its team memory.",
+    "ja": "以前 `strict` だったスコープで Guard Policy を `strict` のままにするには、チームメモリに `Mode: strict` を置く方法がある。"
+   },
+   "claim_id": "how-to-use-15",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG says a team memory holding Mode: strict still wins over the new default. Using it as a way to keep the earlier behavior is a reading of that statement, not a documented procedure.",
+    "ja": "CHANGELOG は、Mode: strict を持つチームメモリが新しいデフォルトより優先されると述べている。これを以前の動作を保つ方法として使うのは、その記述の解釈であり、文書化された手順ではない。"
+   },
+   "before": null,
+   "claim_id": "how-to-use-15",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "If a tool runs no AI-DLC hooks, follow the one step for that tool that the first message shows.",
+    "ja": "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有の1つの手順に従う。"
+   },
+   "before": {
+    "en": "If a tool runs no AI-DLC hooks, follow the one step for that tool that the first message shows.",
+    "ja": "ツールが AI-DLC のフックを実行していない場合は、最初のメッセージが示すそのツール固有の ひとつの手順に従う。"
+   },
+   "claim_id": "how-to-use-5",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Outside `enterprise`, type `/aidlc --collaborators on` to bring the support agents back for one piece of work.",
+    "ja": "`enterprise` 以外でサポートエージェントを1つの作業に戻すには、`/aidlc --collaborators on` を入力する。"
+   },
+   "before": {
+    "en": "Outside `enterprise`, type `/aidlc --collaborators on` to bring the support agents back for one piece of work.",
+    "ja": "`enterprise` 以外でサポートエージェントを ひとつの作業に戻すには、`/aidlc --collaborators on` を入力する。"
+   },
+   "claim_id": "how-to-use-6",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "To switch a Kiro project between the two installs, run `aidlc config --harness kiro-ide` (or `--harness kiro`).",
+    "ja": "Kiro プロジェクトを2つのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
+   },
+   "before": {
+    "en": "To switch a Kiro project between the two installs, run `aidlc config --harness kiro-ide` (or `--harness kiro`).",
+    "ja": "Kiro プロジェクトを ふたつのインストール間で切り替えるには、`aidlc config --harness kiro-ide`(または `--harness kiro`)を実行する。"
+   },
+   "claim_id": "how-to-use-7",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not list what Guard Policy off skips. The Guard Policy entry of the official glossary (quoted on this site's package page) says the setting decides how far the guards stand aside: whether a changed input reopens its approval, and which fences hold.",
+   "before": "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not say what Guard Policy off skips in practice.",
+   "claim_id": "security-considerations-1",
+   "field": "basis",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Inferred from the stated change of default from strict to off and from the statement that a team memory with Mode: strict still wins. The CHANGELOG does not list what Guard Policy off skips. The Guard Policy entry of the official glossary (quoted on this site's package page) says the setting decides how far the guards stand aside: whether a changed input reopens its approval, and which fences hold.",
+    "ja": "strict から off へのデフォルト変更と、Mode: strict を持つチームメモリが引き続き優先されるという記述から推測したものである。Guard Policy off が何を省略するかは CHANGELOG に列挙されていない。公式用語集の Guard Policy の項(このサイトのパッケージページに引用)は、この設定が、ガードをどこまで効かせないでおくか(入力が変わったときに承認をやり直すか、どのフェンスが有効なままか)を決めるとしている。"
+   },
+   "before": null,
+   "claim_id": "security-considerations-1",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "claim_id": "security-considerations-5",
+    "evidence_refs": [
+     "r13"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "At a terminal, `aidlc uninstall` and `aidlc system versions prune` now say what they remove and proceed with no `[y/N]` question. Without a terminal they still need `--yes`.",
+     "ja": "端末では、`aidlc uninstall` と `aidlc system versions prune` は、削除対象を示したうえで `[y/N]` の質問なしに進むようになった。端末がない場合は、引き続き `--yes` が必要である。"
+    }
+   },
+   "before": null,
+   "claim_id": "security-considerations-5",
+   "field": "claim",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "claim_id": "security-considerations-6",
+    "evidence_refs": [
+     "r22",
+     "e25"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "On Windows, `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. A non-interactive run there stops unless it passes `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read.",
+     "ja": "Windows では、UAC 下の「管理者として実行」ウィンドウでの `install.ps1` は、拒否する代わりに警告して確認するようになった。そこでの非対話実行は `-Yes` を渡さない限り停止し、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった。"
+    }
+   },
+   "before": null,
+   "claim_id": "security-considerations-6",
+   "field": "claim",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Every question (stage gates, summary confirmations, Unit checkpoints, guard questions) reads the reply as the person wrote it. \"approved\", a number, or \"looks fine but rename the handler\" are each acted on as said, and each stored answer keeps the person's wording. A question can be answered from any chat. Selections from a Claude Code or Codex question box are stored as given, and one box can answer several questions. A reply that was already stored is not asked for again, and \"How would you like to answer them?\" comes up once per piece of work.",
+    "ja": "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(1つのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度だけ尋ねられる。"
+   },
+   "before": {
+    "en": "Every question (stage gates, summary confirmations, Unit checkpoints, guard questions) reads the reply as the person wrote it. \"approved\", a number, or \"looks fine but rename the handler\" are each acted on as said, and each stored answer keeps the person's wording. A question can be answered from any chat. Selections from a Claude Code or Codex question box are stored as given, and one box can answer several questions. A reply that was already stored is not asked for again, and \"How would you like to answer them?\" comes up once per piece of work.",
+    "ja": "返信は、すべての質問(ステージゲート、要約確認、Unit チェックポイント、ガード質問)で利用者自身の言葉として読まれる。\"approved\"、数字、\"looks fine but rename the handler\" はそれぞれ言葉どおりに処理され、記録される回答は利用者が書いた内容を保つ。質問はどのチャットからでも答えられ、Claude Code や Codex の質問ボックスでの選択はそのまま保持され(ひとつのボックスで複数の質問に答えられる)、すでに保持された返信は再度尋ねられず、\"How would you like to answer them?\" は作業ごとに一度だけ尋ねられる。"
+   },
+   "claim_id": "specific-changes-10",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "A bare `/aidlc` in a new session continues the work in progress and shows no Resume / Redo / Jump / Start Fresh menu. On a fresh clone it names the committed work and resumes it after a single answer. These requests take effect right away, each with a line that tells how to go back: `/aidlc --skip <stage>`, `--add <stage>`, a scope change, a Construction setting stated in chat (\"turn checkpoints off\", \"build one unit at a time\"), and settings typed over parked work. Settings typed together with new work go to the work the person picks, a reply answers only the question on screen, and a flag-like word inside a request (\"add a --version flag\") remains part of the request.",
+    "ja": "新しいセッションでの単独の `/aidlc` は、進行中の作業を続行し、Resume / Redo / Jump / Start Fresh のメニューは出ない。新しいクローンでは、コミット済みの作業を示して一度の回答で再開できる。次のものは直ちに実行され、それぞれ元に戻す方法を示す一行が付く: `/aidlc --skip <stage>`、`--add <stage>`、スコープ変更、チャットで述べた Construction の設定(\"turn checkpoints off\"、\"build one unit at a time\")、一時停止中の作業に対して入力した設定。新しい作業と一緒に入力した設定は利用者が選んだ作業に反映され、返信は画面上の質問にだけ答え、依頼文の中のフラグのような語(\"add a --version flag\")は依頼の一部のままになる。"
+   },
+   "before": {
+    "en": "A bare `/aidlc` in a new session continues the work in progress and shows no Resume / Redo / Jump / Start Fresh menu. On a fresh clone it names the committed work and resumes it after a single answer. These requests take effect right away, each with a line that tells how to go back: `/aidlc --skip <stage>`, `--add <stage>`, a scope change, a Construction setting stated in chat (\"turn checkpoints off\", \"build one unit at a time\"), and settings typed over parked work. Settings typed together with new work go to the work the person picks, a reply answers only the question on screen, and a flag-like word inside a request (\"add a --version flag\") remains part of the request.",
+    "ja": "新しいセッションでの単独の `/aidlc` は、進行中の作業を続行し、Resume / Redo / Jump / Start Fresh のメニューは出ない。新しいクローンでは、コミット済みの作業を示して 一度の回答で再開できる。次のものは直ちに実行され、それぞれ元に戻す方法を示す 一行が付く: `/aidlc --skip <stage>`、`--add <stage>`、スコープ変更、チャットで述べた Construction の設定(\"turn checkpoints off\"、\"build one unit at a time\")、一時停止中の作業に対して入力した設定。新しい作業と一緒に入力した設定は利用者が選んだ作業に反映され、返信は画面上の質問にだけ答え、依頼文の中のフラグのような語(\"add a --version flag\")は依頼の一部のままになる。"
+   },
+   "claim_id": "specific-changes-11",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "On Kiro, the `kiro-ide` install now covers Kiro IDE 1.x and the Kiro CLI v3 engine from a single `.kiro/` tree, and `aidlc config --harness kiro-ide` (or `--harness kiro`) moves a Kiro project between the two installs in place. On Kiro CLI, setup asks for the session model and stores it with the preset's effort in the personal Kiro settings, `/aidlc --doctor`, `--version` and `--help` work on a native install, and a reply typed to another agent points back to `/agent` and aidlc. On Kiro IDE, the first run guides the person through trusting the folder, reloading the window and picking the aidlc agent. A bare `/aidlc` that Kiro's menu turns into a specialist still starts AI-DLC, AI-DLC's own commands run with no approval card, and hook cards drop to a single card before a tool call and a single card after a shell command, with none for a read.",
+    "ja": "Kiro では、`kiro-ide` インストールが1つの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを2つのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help` が動作し、別のエージェントに入力した返信は戻る方法として `/agent` と aidlc を示す。Kiro IDE では、初回の実行でフォルダーの信頼、ウィンドウの再読み込み、aidlc エージェントの選択を案内し、Kiro のメニューで専門エージェントに変えられた単独の `/aidlc` でも AI-DLC が始まり、AI-DLC 自身のコマンドは承認カードなしで実行され、フックのカードはツール呼び出しの前に一枚、シェルコマンドの後に一枚となり、読み取りには出ない。"
+   },
+   "before": {
+    "en": "On Kiro, the `kiro-ide` install now covers Kiro IDE 1.x and the Kiro CLI v3 engine from a single `.kiro/` tree, and `aidlc config --harness kiro-ide` (or `--harness kiro`) moves a Kiro project between the two installs in place. On Kiro CLI, setup asks for the session model and stores it with the preset's effort in the personal Kiro settings, `/aidlc --doctor`, `--version` and `--help` work on a native install, and a reply typed to another agent points back to `/agent` and aidlc. On Kiro IDE, the first run guides the person through trusting the folder, reloading the window and picking the aidlc agent. A bare `/aidlc` that Kiro's menu turns into a specialist still starts AI-DLC, AI-DLC's own commands run with no approval card, and hook cards drop to a single card before a tool call and a single card after a shell command, with none for a read.",
+    "ja": "Kiro では、`kiro-ide` インストールが ひとつの `.kiro/` ツリーから Kiro IDE 1.x と Kiro CLI の v3 エンジンの両方に対応するようになり、`aidlc config --harness kiro-ide`(または `--harness kiro`)で Kiro プロジェクトを ふたつのインストール間でその場で切り替えられる。Kiro CLI では、setup がセッションモデルを尋ね、プリセットの effort と共に個人の Kiro 設定に保存し、ネイティブインストールでも `/aidlc --doctor`、`--version`、`--help` が動作し、別のエージェントに入力した返信は戻る方法として `/agent` と aidlc を示す。Kiro IDE では、初回の実行でフォルダーの信頼、ウィンドウの再読み込み、aidlc エージェントの選択を案内し、Kiro のメニューで専門エージェントに変えられた単独の `/aidlc` でも AI-DLC が始まり、AI-DLC 自身のコマンドは承認カードなしで実行され、フックのカードはツール呼び出しの前に 一枚、シェルコマンドの後に 一枚となり、読み取りには出ない。"
+   },
+   "claim_id": "specific-changes-14",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Codex CLI stops printing the \"Under-development features enabled\" warning at each start. Setup, doctor and the hooks-off stop give Codex's own trust step (type `/hooks`, press `t` to trust all, then Esc), and the hook trust that AI-DLC seeds now agrees with Codex's check. Replies and refusals refer to `$aidlc` and not `/aidlc`, an exhausted question box (the CHANGELOG does not say what runs out) never answers on the person's behalf, and Codex uses its own install in a project shared with another tool. On opencode, setup and refreshes touch only AI-DLC's entries in the team's `opencode.json`. The end-of-turn nudge and the `/aidlc` command text no longer appear in chat as the person's own words, a rejected command ends the turn, and a pasted request with quotes or line breaks starts the work in every shell.",
+    "ja": "Codex CLI は、起動のたびに \"Under-development features enabled\" の警告を出さなくなった。setup、doctor、フックがオフの場合の停止は Codex 自身の信頼手順(`/hooks` を入力し、`t` を押してすべて信頼し、Esc を押す)を示し、AI-DLC が事前設定するフックの信頼は Codex が確認する内容と一致するようになった。返信と拒否メッセージは `/aidlc` ではなく `$aidlc` を示し、使い切られた質問ボックス(何が尽きるかは CHANGELOG に書かれていない)が利用者に代わって回答することはなく、他のツールと共有するプロジェクトでは Codex は自身のインストールを使う。opencode では、setup とリフレッシュがチームの `opencode.json` に AI-DLC のエントリだけを追加し、ターン終了時の促しと `/aidlc` コマンドの文面が利用者の発言としてチャットに表示されなくなり、拒否されたコマンドはターンを終了し、引用符や改行を含む貼り付け依頼はどのシェルでも作業を開始する。"
+   },
+   "before": {
+    "en": "Codex CLI stops printing the \"Under-development features enabled\" warning at each start. Setup, doctor and the hooks-off stop give Codex's own trust step (type `/hooks`, press `t` to trust all, then Esc), and the hook trust that AI-DLC seeds now agrees with Codex's check. Replies and refusals refer to `$aidlc` and not `/aidlc`, an exhausted question box never answers on the person's behalf, and Codex uses its own install in a project shared with another tool. On opencode, setup and refreshes touch only AI-DLC's entries in the team's `opencode.json`. The end-of-turn nudge and the `/aidlc` command text no longer appear in chat as the person's own words, a rejected command ends the turn, and a pasted request with quotes or line breaks starts the work in every shell.",
+    "ja": "Codex CLI は、起動のたびに \"Under-development features enabled\" の警告を出さなくなった。setup、doctor、フックがオフの場合の停止は Codex 自身の信頼手順(`/hooks` を入力し、`t` を押してすべて信頼し、Esc を押す)を示し、AI-DLC が事前設定するフックの信頼は Codex が確認する内容と一致するようになった。返信と拒否メッセージは `/aidlc` ではなく `$aidlc` を示し、尽きた質問ボックスが利用者に代わって回答することはなく、他のツールと共有するプロジェクトでは Codex は自身のインストールを使う。opencode では、setup とリフレッシュがチームの `opencode.json` に AI-DLC のエントリだけを追加し、ターン終了時の促しと `/aidlc` コマンドの文面が利用者の発言としてチャットに表示されなくなり、拒否されたコマンドはターンを終了し、引用符や改行を含む貼り付け依頼はどのシェルでも作業を開始する。"
+   },
+   "claim_id": "specific-changes-15",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "On GitHub Copilot, AI-DLC's own commands need no Allow click in VS Code, each step fits VS Code's 20,000-character terminal result, a Windows project continues across VS Code's two drive-letter spellings, the chat advances after an approval, and stage runners start only on typed input. Cursor no longer discards the person's prompt, states once which work a chat is on, flags a project outside a git repository, and keeps background agents out of the foreground workflow. On Claude Code, generated stage and scope runners start only when typed, and a new chat receives the state of the work and an offer to rejoin it at session start.",
+    "ja": "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code のふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切り離す。Claude Code では、生成されるステージランナーとスコープランナーは入力されたときだけ起動し、新しいチャットはセッション開始時に作業の状態と作業へ戻る提案を受け取る。"
+   },
+   "before": {
+    "en": "On GitHub Copilot, AI-DLC's own commands need no Allow click in VS Code, each step fits VS Code's 20,000-character terminal result, a Windows project continues across VS Code's two drive-letter spellings, the chat advances after an approval, and stage runners start only on typed input. Cursor no longer discards the person's prompt, states once which work a chat is on, flags a project outside a git repository, and keeps background agents out of the foreground workflow. On Claude Code, generated stage and scope runners start only when typed, and a new chat receives the state of the work and an offer to rejoin it at session start.",
+    "ja": "GitHub Copilot では、VS Code で AI-DLC 自身のコマンドが Allow のクリックなしで実行され、すべてのステップが VS Code の 20,000 文字のターミナル結果に収まり、Windows プロジェクトは VS Code の ふた通りのドライブレター表記をまたいで続行でき、承認後にチャットが先へ進み、ステージランナーは利用者が入力したときだけ起動する。Cursor は利用者のプロンプトを破棄せず、チャットがどの作業にあるかを一度伝え、プロジェクトが git リポジトリの外にあることを知らせ、バックグラウンドエージェントをフォアグラウンドのワークフローから切り離す。Claude Code では、生成されるステージランナーとスコープランナーは入力されたときだけ起動し、新しいチャットはセッション開始時に作業の状態と作業へ戻る提案を受け取る。"
+   },
+   "claim_id": "specific-changes-16",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Long runs carry less. On Claude Code, Codex CLI, Kiro CLI, Kiro IDE and opencode, a step refers to rules the chat already holds rather than resending them, and each harness ships only its own tool instructions. Code Generation no longer runs the advisory linter and type-check sensors after every generated file (type-check still runs at Build and Test). Fewer reviews are refused: the engine keeps each stage's findings list, so a finding already decided is not reworded or asked again, an empty placeholder row or a stray `##` heading no longer forces a second review, and the traceability sensor no longer fails per-Unit stages in plans with no Units.",
+    "ja": "長い実行で運ぶ量が減った。Claude Code、Codex CLI、Kiro CLI、Kiro IDE、opencode では、ステップはチャットがすでに保持しているルールを再送せずに指し示し、各ハーネスは自身のツール指示だけを同梱し、Code Generation は生成ファイルごとに助言的な linter と型チェックのセンサー(自動で実行されるチェックを指す語。CHANGELOG は定義していない)を実行しなくなった(型チェックは Build and Test では引き続き実行される)。レビューの拒否も減った。エンジンが各ステージの所見リストを保持するため、決定済みの所見は言い換えられたり再度尋ねられたりせず、空のプレースホルダー行や紛れ込んだ `##` 見出しで 2 回目のレビューが強制されることはなくなり、トレーサビリティのセンサーは Unit のないプランで Unit 単位のステージを失敗させなくなった。"
+   },
+   "before": {
+    "en": "Long runs carry less. On Claude Code, Codex CLI, Kiro CLI, Kiro IDE and opencode, a step refers to rules the chat already holds rather than resending them, and each harness ships only its own tool instructions. Code Generation no longer runs the advisory linter and type-check sensors after every generated file (type-check still runs at Build and Test). Fewer reviews are refused: the engine keeps each stage's findings list, so a finding already decided is not reworded or asked again, an empty placeholder row or a stray `##` heading no longer forces a second review, and the traceability sensor no longer fails per-Unit stages in plans with no Units.",
+    "ja": "長い実行で運ぶ量が減った。Claude Code、Codex CLI、Kiro CLI、Kiro IDE、opencode では、ステップはチャットがすでに保持しているルールを再送せずに指し示し、各ハーネスは自身のツール指示だけを同梱し、Code Generation は生成ファイルごとに助言的な linter と型チェックのセンサーを実行しなくなった(型チェックは Build and Test では引き続き実行される)。レビューの拒否も減った。エンジンが各ステージの所見リストを保持するため、決定済みの所見は言い換えられたり再度尋ねられたりせず、空のプレースホルダー行や紛れ込んだ `##` 見出しで 2 回目のレビューが強制されることはなくなり、トレーサビリティのセンサーは Unit のないプランで Unit 単位のステージを失敗させなくなった。"
+   },
+   "claim_id": "specific-changes-17",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Construction now keeps completed work. Finished Units stay finished after a scope change, a switch between one-Unit-at-a-time and stage-by-stage building, checkpoints toggled on or off, a jump, or a redo of a single Unit step, and a jump back repeats only what the person named. Approval of a Unit survives a fresh clone, and an interrupted build resumes at the point where it stopped. The person may approve despite an unfinished review by answering `Approved. The <Stage> review did not finish.` (conditions are in the applicability items). With Units built one by one and Unit checkpoints off, a single question settles the per-Unit stage approvals that fall due after the last Unit.",
+    "ja": "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、1つの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は「対象となる人」の項にある。strict ロック下では、未完了のレビューを承認できない)。Unit を1つずつ構築し Unit チェックポイントをオフにしている場合は、最後の Unit の後に必要な Unit ごとのステージ承認が1つの質問でまとめて確認される。"
+   },
+   "before": {
+    "en": "Construction now keeps completed work. Finished Units stay finished after a scope change, a switch between one-Unit-at-a-time and stage-by-stage building, checkpoints toggled on or off, a jump, or a redo of a single Unit step, and a jump back repeats only what the person named. Approval of a Unit survives a fresh clone, and an interrupted build resumes at the point where it stopped. The person may approve despite an unfinished review by answering `Approved. The <Stage> review did not finish.` (conditions are in the applicability items). With Units built one by one and Unit checkpoints off, a single question settles the per-Unit stage approvals that fall due after the last Unit.",
+    "ja": "Construction は完了した作業を保持する。完了した Unit は、スコープ変更、Unit 単位とステージ単位の切り替え、チェックポイントのオン/オフ、ジャンプ、ひとつの Unit のステップのやり直しをまたいでも完了のままで、ジャンプで戻った場合は利用者が指定した部分だけがやり直される。承認済みの Unit は新しいクローンでも承認済みのままで、中断したビルドは止まった位置から再開する。未完了のレビューに対しても `Approved. The <Stage> review did not finish.` と答えれば承認できる(条件は適用条件の項目を参照)。Unit を ひとつずつ構築し Unit チェックポイントをオフにしている場合は、最後の Unit の後に必要な Unit ごとのステージ承認が ひとつの質問でまとめて確認される。"
+   },
+   "claim_id": "specific-changes-5",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "When a tool runs no AI-DLC hooks, the first message now stops and gives that tool's single step instead of letting approvals go unrecorded: in Codex type `/hooks` and trust all, in VS Code turn on Chat: Use Hooks for the folder, in Kiro CLI type `/agent` and pick aidlc, in Kiro IDE trust the folder and reload the window. Setup and doctor name the same step, and a Copilot chat says when the hooks have never run. Agents use their file tools for file work, and the new read-only `aidlc engine now`, `aidlc engine log answers --stage <slug>` and `aidlc engine audit history` replace `date -u` and hand-read audit files.",
+    "ja": "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の1つの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業にファイルツールを使い、新しい読み取り専用の `aidlc engine now`、`aidlc engine log answers --stage <slug>`、`aidlc engine audit history` が `date -u` や手作業での監査ファイル参照に代わる。"
+   },
+   "before": {
+    "en": "When a tool runs no AI-DLC hooks, the first message now stops and gives that tool's single step instead of letting approvals go unrecorded: in Codex type `/hooks` and trust all, in VS Code turn on Chat: Use Hooks for the folder, in Kiro CLI type `/agent` and pick aidlc, in Kiro IDE trust the folder and reload the window. Setup and doctor name the same step, and a Copilot chat says when the hooks have never run. Agents use their file tools for file work, and the new read-only `aidlc engine now`, `aidlc engine log answers --stage <slug>` and `aidlc engine audit history` replace `date -u` and hand-read audit files.",
+    "ja": "ツールが AI-DLC のフック(hooks)を実行していない場合、最初のメッセージで停止し、承認が記録されないまま進むのではなく、そのツール固有の ひとつの手順が示される。Codex では `/hooks` を入力してすべて信頼し、VS Code ではフォルダーで Chat: Use Hooks をオンにし、Kiro CLI では `/agent` を入力して aidlc を選び、Kiro IDE ではフォルダーを信頼してウィンドウを再読み込みする。setup と doctor も同じ手順を示し、Copilot のチャットはフックが一度も実行されていないことを伝える。エージェントはファイル作業にファイルツールを使い、新しい読み取り専用の `aidlc engine now`、`aidlc engine log answers --stage <slug>`、`aidlc engine audit history` が `date -u` や手作業での監査ファイル参照に代わる。"
+   },
+   "claim_id": "specific-changes-6",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Refreshes preserve the team's own files. `.claude/settings.json` retains the project's hooks, permissions and `statusLine`. A Codex refresh edits only AI-DLC's keys in `.codex/config.toml`, and `opencode.json` gains only AI-DLC's entries. AI-DLC's share of `.gitignore` becomes a single `# AI-DLC: local working files` block placed after the team's rules. Clones with Windows line endings stop reporting config conflicts, and a settings file saved with a byte order mark no longer halts `aidlc config`. The copy archive omits `.gitignore`, `AGENTS.md`, `opencode.json`, Claude Code's `.mcp.json` (a copy begins without MCP servers), Copilot's `.vscode/settings.json`, the team's memory files and `aidlc/active-space`, which means copying a newer release over a project leaves those files in place.",
+    "ja": "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる1つの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config の競合が報告されなくなり、バイトオーダーマーク付きで保存された設定ファイルで `aidlc config` が止まらなくなった。コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、Claude Code の `.mcp.json`(コピー直後は MCP サーバーなし)、Copilot の `.vscode/settings.json`、チームのメモリファイル、`aidlc/active-space` を含まないため、新しいリリースをプロジェクトに上書きコピーしてもそれらは保たれる。"
+   },
+   "before": {
+    "en": "Refreshes preserve the team's own files. `.claude/settings.json` retains the project's hooks, permissions and `statusLine`. A Codex refresh edits only AI-DLC's keys in `.codex/config.toml`, and `opencode.json` gains only AI-DLC's entries. AI-DLC's share of `.gitignore` becomes a single `# AI-DLC: local working files` block placed after the team's rules. Clones with Windows line endings stop reporting config conflicts, and a settings file saved with a byte order mark no longer halts `aidlc config`. The copy archive omits `.gitignore`, `AGENTS.md`, `opencode.json`, Claude Code's `.mcp.json` (a copy begins without MCP servers), Copilot's `.vscode/settings.json`, the team's memory files and `aidlc/active-space`, which means copying a newer release over a project leaves those files in place.",
+    "ja": "リフレッシュはチーム自身のファイルを保持する。`.claude/settings.json` ではプロジェクトの hooks、permissions、`statusLine` が残り、Codex のリフレッシュは `.codex/config.toml` の AI-DLC のキーだけを変更し、`opencode.json` には AI-DLC のエントリだけが追加される。`.gitignore` の AI-DLC 部分はチームのルールの後ろに置かれる ひとつの `# AI-DLC: local working files` ブロックになり、Windows の改行コードのクローンで config の競合が報告されなくなり、バイトオーダーマーク付きで保存された設定ファイルで `aidlc config` が止まらなくなった。コピー用アーカイブは `.gitignore`、`AGENTS.md`、`opencode.json`、Claude Code の `.mcp.json`(コピー直後は MCP サーバーなし)、Copilot の `.vscode/settings.json`、チームのメモリファイル、`aidlc/active-space` を含まないため、新しいリリースをプロジェクトに上書きコピーしてもそれらは保たれる。"
+   },
+   "claim_id": "specific-changes-8",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "A plain `aidlc update` will not install a release older than the running one, and update checks stay quick when `gh` is installed. At a terminal, `aidlc uninstall` and `aidlc system versions prune` describe what they will remove and go ahead without a `[y/N]` question. On Windows, a `bin\\aidlc` launcher with no extension lets Git Bash locate `aidlc`, and a machine moved back to 2.10.0 can move forward again. Locks left by a stopped command clear even if the PID was reused, transaction locking works on mounts lacking hard links, and Bolt worktrees work in repositories with submodules and beyond the Windows `MAX_PATH` limit. Because the question is gone at a terminal, a procedure that relied on that confirmation proceeds to delete as soon as `aidlc system versions prune` runs. Without a terminal, `--yes` is still required.",
+    "ja": "`--channel` なしの `aidlc update` は、実行中のものより古いリリースを決してインストールしない。`gh` がインストールされていても更新確認は速いままである。端末上では、`aidlc uninstall` と `aidlc system versions prune` は削除対象を示したうえで `[y/N]` の質問なしに進む。Windows では、拡張子のない `bin\\aidlc` ランチャーにより Git Bash が `aidlc` を見つけられ、2.10.0 に戻したマシンは再び先のバージョンへ切り替えられる。停止したコマンドが残したロックは PID が再利用されていても解除され、トランザクションのロックはハードリンクのないマウントでも動作し、Bolt のワークツリーはサブモジュールのあるリポジトリや Windows の `MAX_PATH` 制限を超える場合でも動作する。端末では確認の質問がなくなったため、以前の確認に頼っていた手順では、`aidlc system versions prune` を実行した時点で削除が進む。端末がない環境では、従来どおり `--yes` が必要である。"
+   },
+   "before": {
+    "en": "A plain `aidlc update` will not install a release older than the running one, and update checks stay quick when `gh` is installed. At a terminal, `aidlc uninstall` and `aidlc system versions prune` describe what they will remove and go ahead without a `[y/N]` question. On Windows, a `bin\\aidlc` launcher with no extension lets Git Bash locate `aidlc`, and a machine moved back to 2.10.0 can move forward again. Locks left by a stopped command clear even if the PID was reused, transaction locking works on mounts lacking hard links, and Bolt worktrees work in repositories with submodules and beyond the Windows `MAX_PATH` limit.",
+    "ja": "オプションなしの `aidlc update` は、実行中のものより古いリリースを決してインストールしない。`gh` がインストールされていても更新確認は速いままである。端末上では、`aidlc uninstall` と `aidlc system versions prune` は削除対象を示したうえで `[y/N]` の質問なしに進む。Windows では、拡張子のない `bin\\aidlc` ランチャーにより Git Bash が `aidlc` を見つけられ、2.10.0 に戻したマシンは再び先のバージョンへ切り替えられる。停止したコマンドが残したロックは PID が再利用されていても解除され、トランザクションのロックはハードリンクのないマウントでも動作し、Bolt のワークツリーはサブモジュールのあるリポジトリや Windows の `MAX_PATH` 制限を超える場合でも動作する。"
+   },
+   "claim_id": "specific-changes-9",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG does not say which guard behaviors Guard Policy `off` turns off or how it interacts with scope-specific sensors. It states only the change of default values. The Guard Policy entry of the official glossary (quoted on this site's package page) says the setting decides whether a changed input reopens its approval and which fences hold.",
+    "ja": "CHANGELOG は、Guard Policy `off` がどのガード動作を無効にするか、またスコープ固有のセンサーとどう相互作用するかを述べていない。述べているのは既定値の変更だけである。公式用語集の Guard Policy の項(このサイトのパッケージページに引用)は、この設定が、入力が変わったときに承認をやり直すか、どのフェンスが有効なままかを決めるとしている。"
+   },
+   "before": {
+    "en": "The CHANGELOG does not say which guard behaviors Guard Policy `off` turns off or how it interacts with scope-specific sensors. It states only the change of default values.",
+    "ja": "CHANGELOG は、Guard Policy `off` がどのガード動作を無効にするか、またスコープ固有のセンサーとどう相互作用するかを述べていない。述べているのは既定値の変更だけである。"
+   },
+   "claim_id": "unknowns-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG says Guard Policy and Collaborators are `off` on every shipped scope except `enterprise`, so `enterprise` is not `off` for them, but it does not give the value. It does not state the Plan Approval default of `enterprise` either.",
+    "ja": "CHANGELOG は、Guard Policy と Collaborators が `enterprise` を除く同梱スコープで `off` だと述べているため、`enterprise` ではこれらは `off` ではないが、その値は書かれていない。`enterprise` の Plan Approval の既定値も述べていない。"
+   },
+   "before": {
+    "en": "The CHANGELOG does not state the Plan Approval and Collaborators defaults of the `enterprise` scope. It names `enterprise` only as the exception.",
+    "ja": "CHANGELOG は `enterprise` スコープの Plan Approval と Collaborators の既定値を述べていない。`enterprise` は例外として挙げられているだけである。"
+   },
+   "claim_id": "unknowns-2",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states the resume, answer-from-any-chat and finished-Unit behaviors. Which teams benefit most is a consideration and not a statement of the source.",
+    "ja": "CHANGELOG は、再開、任意のチャットからの回答、完了した Unit の動作を述べている。どのチームが最も恩恵を受けるかは検討事項であり、ソースの記述ではない。"
+   },
+   "before": null,
+   "claim_id": "use-cases-1",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "AI-DLC v2.11.0: Three script-breaking changes, Guard Policy off outside enterprise",
+    "ja": "AI-DLC v2.11.0: スクリプトを壊す変更 3 件、enterprise 以外で Guard Policy は off"
+   },
+   "before": {
+    "en": "AI-DLC v2.11.0: Main technical changes",
+    "ja": "AI-DLC v2.11.0: 主な技術的変更"
+   },
+   "claim_id": null,
+   "field": "title",
+   "where": "record"
+  },
+  {
+   "after": {
+    "en": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and on Windows `install.ps1` in a \"Run as administrator\" window under UAC now warns and asks instead of refusing. Separately, at a terminal, `aidlc uninstall` and `aidlc system versions prune` no longer ask `[y/N]` before they remove anything. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only. This lowers the earlier `strict` default of `security-patch` and `infra`.",
+    "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が3つある：`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、Windows の `install.ps1` が UAC 下の「管理者として実行」ウィンドウで、拒否する代わりに警告して確認するようになったことである。これとは別に、端末では `aidlc uninstall` と `aidlc system versions prune` は削除の前に `[y/N]` の確認をしなくなった。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。これは `security-patch` と `infra` の以前の既定 `strict` を下げる変更である。"
+   },
+   "before": {
+    "en": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only.",
+    "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者向け変更をまとめたリリースである。以下の動作は CHANGELOG の記述どおりであり、実行して確認したものではない。`aidlc update` と `aidlc config --yes` で更新する。スクリプトを壊す変更が みっつある。`enterprise` 以外では、新規作業は Guard Policy `off` とリードエージェントのみで始まる。"
+   },
+   "claim_id": null,
+   "field": "summary",
+   "where": "record"
+  },
+  {
+   "after": [
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "how-to-use-1",
+      "how-to-use-2",
+      "how-to-use-3",
+      "how-to-use-4",
+      "compatibility-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Update with `aidlc update`, then run `aidlc config --yes` in each project (per harness when there are several). Open work carries on. A manual copy must replace the whole runtime tree and now needs Bun 1.3.8 or newer.",
+      "ja": "`aidlc update` で更新し、各プロジェクトで `aidlc config --yes` を実行する(複数ハーネスの場合はハーネスごと)。進行中の作業は続行される。手動コピーではランタイムツリー全体を置き換える必要があり、Bun 1.3.8 以降が必要になった。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-1",
+      "compatibility-2",
+      "compatibility-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC now warns and asks, so a non-interactive run needs `-Yes`, and `AIDLC_ALLOW_ADMIN_INSTALL` is no longer read.",
+      "ja": "スクリプトを壊す変更が3つある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` が警告して確認する方式に変わったこと(非対話実行には `-Yes` が必要で、`AIDLC_ALLOW_ADMIN_INSTALL` は読み取られなくなった)である。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-1",
+      "specific-changes-2",
+      "specific-changes-3",
+      "applicability-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off. The earlier default for `security-patch` and `infra` was `strict`, so they now start with a weaker guard unless team memory holds `Mode: strict`, which still takes precedence.",
+      "ja": "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。以前の既定は `security-patch` と `infra` が `strict` だったため、これらはチームメモリに `Mode: strict` がない限り、弱いガードで始まる。`Mode: strict` がある場合は、引き続きそちらが優先される。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "applicability-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "In-flight intents keep their recorded Guard Policy, sensors, learnings and summary confirmation. Plan Approval and Collaborators were never recorded, so they follow the new scope defaults: outside `enterprise`, the remaining stages run with the lead agent only unless `/aidlc --collaborators on` is typed.",
+      "ja": "進行中の intent は、記録済みの Guard Policy、センサー、学び、要約確認を保つ。Plan Approval と Collaborators は記録されていなかったため、新しいスコープの既定に従う。`enterprise` 以外では、`/aidlc --collaborators on` を入力しない限り、残りのステージはリードエージェントだけで実行される。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "security-considerations-1",
+      "aws-developer-impact-1"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "Teams that relied on the earlier `strict` default for `infra` or `security-patch` may get a weaker guard on new work and can decide whether to pin `Mode: strict`.",
+      "ja": "以前の既定 `strict` に頼っていた `infra` や `security-patch` のチームは、新規作業でガードが弱くなる可能性があり、`Mode: strict` を固定するかどうかを決められる。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-4",
+      "specific-changes-5",
+      "specific-changes-10"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The engine now asks for Plan Approval, replies are read in the person's own words, and Construction keeps finished Units.",
+      "ja": "Plan Approval はエンジンが尋ねるようになり、返信は利用者自身の言葉として読まれ、Construction は完了した Unit を保持する。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-6",
+      "applicability-3",
+      "security-considerations-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "A tool that runs no AI-DLC hooks now stops the first message with one step, and AI-DLC's own commands run without a permission prompt on Claude Code, Cursor, GitHub Copilot in VS Code, Kiro CLI and Kiro IDE (commands that change the machine's AI-DLC install still ask first).",
+      "ja": "AI-DLC のフックを実行していないツールは最初のメッセージで1つの手順を示して停止し、AI-DLC 自身のコマンドは Claude Code、Cursor、VS Code の GitHub Copilot、Kiro CLI、Kiro IDE で権限プロンプトなしに実行される(マシンの AI-DLC インストールを変えるコマンドは、引き続き先に確認が出る)。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "applicability-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "On Kiro, the `kiro-ide` install needs Kiro IDE 1.1.70 or newer, or Kiro CLI 2.24.1 or newer.",
+      "ja": "Kiro では、`kiro-ide` インストールに Kiro IDE 1.1.70 以降、または Kiro CLI 2.24.1 以降が必要である。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "security-considerations-5",
+      "security-considerations-6"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Two confirmations changed. At a terminal, `aidlc uninstall` and `aidlc system versions prune` no longer ask `[y/N]` before removing, and on Windows `install.ps1` in a \"Run as administrator\" window under UAC warns and asks instead of refusing.",
+      "ja": "確認の仕組みが 2 つ変わった。端末では、`aidlc uninstall` と `aidlc system versions prune` は削除の前に `[y/N]` の確認をしなくなり、Windows の `install.ps1` は UAC 下の「管理者として実行」ウィンドウで、拒否する代わりに警告して確認するようになった。"
+     }
+    }
+   ],
+   "before": [
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "how-to-use-1",
+      "how-to-use-2",
+      "how-to-use-3",
+      "how-to-use-4",
+      "compatibility-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Update with `aidlc update`, then run `aidlc config --yes` in each project (per harness when there are several). Open work carries on. A manual copy must replace the whole runtime tree and now needs Bun 1.3.8 or newer.",
+      "ja": "`aidlc update` で更新し、各プロジェクトで `aidlc config --yes` を実行する(複数ハーネスの場合はハーネスごと)。進行中の作業は続行される。手動コピーではランタイムツリー全体を置き換える必要があり、Bun 1.3.8 以降が必要になった。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-1",
+      "compatibility-2",
+      "compatibility-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` on Windows under UAC changed together with `-Yes` and `AIDLC_ALLOW_ADMIN_INSTALL`.",
+      "ja": "スクリプトを壊す変更が みっつある。`--reapprove` の廃止、構成プランがスコープファイルを書き出さなくなったこと、UAC 下の Windows `install.ps1` の変更(`-Yes` と `AIDLC_ALLOW_ADMIN_INSTALL` を含む)である。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-1",
+      "specific-changes-2",
+      "specific-changes-3",
+      "applicability-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Outside `enterprise`, new work starts leaner: Guard Policy `off`, `collaborators` `off` (lead agent only), and a Plan Approval setting that `express` and `poc` ship switched off.",
+      "ja": "`enterprise` 以外では、新規作業がより軽く始まる。Guard Policy は `off`、`collaborators` は `off`(リードエージェントのみ)で、Plan Approval の設定は `express` と `poc` ではオフで出荷される。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "applicability-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "In-flight intents keep their recorded Guard Policy and other settings, but Plan Approval and Collaborators follow the new scope defaults.",
+      "ja": "進行中の intent は記録済みの Guard Policy などの設定を保つが、Plan Approval と Collaborators は新しいスコープの既定に従う。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "security-considerations-1",
+      "aws-developer-impact-1"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "Teams that relied on the earlier `strict` default for `infra` or `security-patch` may get a weaker guard on new work and can decide whether to pin `Mode: strict`.",
+      "ja": "以前の既定 `strict` に頼っていた `infra` や `security-patch` のチームは、新規作業でガードが弱くなる可能性があり、`Mode: strict` を固定するかどうかを決められる。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-4",
+      "specific-changes-5",
+      "specific-changes-10"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The engine now asks for Plan Approval, replies are read in the person's own words, and Construction keeps finished Units.",
+      "ja": "Plan Approval はエンジンが尋ねるようになり、返信は利用者自身の言葉として読まれ、Construction は完了した Unit を保持する。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-6",
+      "applicability-3",
+      "security-considerations-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "A tool that runs no AI-DLC hooks now stops the first message with one step, and AI-DLC's own commands run without a permission prompt on the listed harnesses.",
+      "ja": "AI-DLC のフックを実行していないツールは最初のメッセージで ひとつの手順を示して停止し、AI-DLC 自身のコマンドは挙げられたハーネスで権限プロンプトなしに実行される。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "applicability-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "On Kiro, the `kiro-ide` install needs Kiro IDE 1.1.70 or newer, or Kiro CLI 2.24.1 or newer.",
+      "ja": "Kiro では、`kiro-ide` インストールに Kiro IDE 1.1.70 以降、または Kiro CLI 2.24.1 以降が必要である。"
+     }
+    }
+   ],
+   "claim_id": null,
+   "field": "quick_summary",
+   "where": "analysis"
+  },
+  {
+   "after": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2",
+     "applicability-3",
+     "applicability-4",
+     "applicability-5",
+     "applicability-6",
+     "applicability-7"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2",
+     "aws-developer-impact-3",
+     "aws-developer-impact-4"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2",
+     "compatibility-3",
+     "compatibility-4"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5",
+     "how-to-use-6",
+     "how-to-use-7",
+     "how-to-use-8",
+     "how-to-use-9",
+     "how-to-use-10",
+     "how-to-use-11",
+     "how-to-use-12",
+     "how-to-use-13",
+     "how-to-use-14",
+     "how-to-use-15"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2",
+     "security-considerations-3",
+     "security-considerations-4",
+     "security-considerations-5",
+     "security-considerations-6"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15",
+     "specific-changes-16",
+     "specific-changes-17",
+     "specific-changes-18"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3",
+     "unknowns-4"
+    ],
+    "use_cases": [
+     "use-cases-1",
+     "use-cases-2"
+    ]
+   },
+   "before": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2",
+     "applicability-3",
+     "applicability-4",
+     "applicability-5",
+     "applicability-6",
+     "applicability-7"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2",
+     "aws-developer-impact-3",
+     "aws-developer-impact-4"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2",
+     "compatibility-3",
+     "compatibility-4"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5",
+     "how-to-use-6",
+     "how-to-use-7",
+     "how-to-use-8",
+     "how-to-use-9",
+     "how-to-use-10",
+     "how-to-use-11",
+     "how-to-use-12",
+     "how-to-use-13",
+     "how-to-use-14",
+     "how-to-use-15"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2",
+     "security-considerations-3",
+     "security-considerations-4"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15",
+     "specific-changes-16",
+     "specific-changes-17",
+     "specific-changes-18"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3",
+     "unknowns-4"
+    ],
+    "use_cases": [
+     "use-cases-1",
+     "use-cases-2"
+    ]
+   },
+   "claim_id": null,
+   "field": "sections",
+   "where": "analysis"
+  }
+ ],
+ "claim_ids": [
+  "applicability-6",
+  "applicability-7",
+  "aws-developer-impact-1",
+  "aws-developer-impact-2",
+  "aws-developer-impact-3",
+  "constraints-1",
+  "how-to-use-10",
+  "how-to-use-11",
+  "how-to-use-12",
+  "how-to-use-13",
+  "how-to-use-14",
+  "how-to-use-15",
+  "how-to-use-5",
+  "how-to-use-6",
+  "how-to-use-7",
+  "security-considerations-1",
+  "security-considerations-5",
+  "security-considerations-6",
+  "specific-changes-10",
+  "specific-changes-11",
+  "specific-changes-14",
+  "specific-changes-15",
+  "specific-changes-16",
+  "specific-changes-17",
+  "specific-changes-5",
+  "specific-changes-6",
+  "specific-changes-8",
+  "specific-changes-9",
+  "unknowns-1",
+  "unknowns-2",
+  "use-cases-1"
+ ],
+ "contract": "adp-revision-contract/1",
+ "evidence_refs": [
+  "e10",
+  "e17",
+  "e21",
+  "e25",
+  "r10",
+  "r12",
+  "r13",
+  "r14",
+  "r15",
+  "r16",
+  "r17",
+  "r18",
+  "r19",
+  "r2",
+  "r20",
+  "r21",
+  "r22",
+  "r3",
+  "r5",
+  "r6",
+  "r7"
+ ],
+ "finding_ids": [
+  "D-001"
+ ],
+ "generator_contract": {
+  "bundle_fingerprint_sha256": "ed89a8c7d14e4ceced53010d5d87a81dd787836911e15608464eec4bc31ea33e",
+  "bundle_generation": "bundle-gen-1",
+  "integration_fingerprint_sha256": "43e869dd36f4604fac93ae7ac45b21e64ff6dd750431f9b98fb19f5c524e5296",
+  "integration_generation": "integration-gen-2",
+  "phase11_ruleset_sha256": "5985bb07992c745fbb722c84d08bebf57d0042146a831580f20486620535bea4",
+  "quality_gate_ruleset_sha256": "03b828e0765b17f20281ab5805d6cacbbf242bc80c0e2d55ada9747f239bd8be"
+ },
+ "input": {
+  "input_manifest_sha256": null,
+  "input_sha256": "2ccdeb4f9cbfa6726e9bdd43eb785dbf49d8dc3dc45b9d4aa59ce18b0c09207b"
+ },
+ "is_new_analysis": false,
+ "package": "aidlc",
+ "parent_content_sha256": "160dc98f3f0e7534899ab0601ec81fc264c7434691fb4781e93e177b787d939e",
+ "parent_output_sha256": "ef43cb9a60134f7b7ce4cf154c1f3dfb3cd37d9adab653c1220558898d1e09e8",
+ "parent_record_sha256": "e12f4fd5bde41e5df32e95f59abf16f22969c4565a50f0ec4afe029e3e5e0743",
+ "parent_review_digest": "a687257fc7a9458911c7133ebdb307b483b4311a816f24e97f249e98f6c6a4c8",
+ "prompt_contract": {
+  "generation": "prompt-contract-v3-s",
+  "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+  "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+  "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+ },
+ "rationale": {
+  "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
+ },
+ "revised_output_sha256": "33e7a78b39eac665e06edca93ef4479eeeae80dfbcc6a20279e38ef67d85924e",
+ "revision_hash": "a20d6ec1ed6e0690255ac375039ccbf373aebf0e046e528ddc7510e3299885ab",
+ "schema": "adp-revision/1",
+ "source_commit": "6a378b53c0a4fe0641ed7d8de8dfff94264d5b6a",
+ "update_id": "aidlc-release-v2.11.0",
+ "verification": {
+  "artifact_sha256": "3b1ff148790adaf6ebf857fd4d51c3d10599f0d05a916cc955f4a3fe5745b07c",
+  "blocking_checks": [],
+  "gate": "adp-candidate-gate/1",
+  "gate_result_sha256": "7d3d7529d5f47a0b71768693b92d2539264cce997485cbdd819898cd2ad9f632",
+  "review_checks": [
+   "content.enja_semantic_candidate",
+   "content.exception_missing_candidate",
+   "content.summary_mandatory_action_missing",
+   "quality.certainty_parity",
+   "quality.conditions",
+   "review.unknowns"
+  ],
+  "run_verdict": "REVIEW",
+  "verdict": "REVIEW"
+ }
+}

@@ -7,8 +7,20 @@ from adp_helpers import H
 
 UID = "syn-release-v1-0-0"
 CH = H("content")
-PASS = {"verdict": "PASS"}
-FILES = {"data/updates/%s/%s/data.json" % (UID, CH[:8]): b'{"a":1}', "evidence/%s/plan.json" % UID: b"{}"}
+REC = {"update_id": UID, "content_sha256": CH, "a": 1}
+FILES = {"data/updates/%s/%s/data.json" % (UID, CH[:8]): json.dumps(REC).encode(), "evidence/%s/plan.json" % UID: b"{}"}
+
+
+def sealed(verdict="PASS", rec=REC, checks=None):
+    """A gate result bound to `rec` the way adp.candidate_gate.run_candidate_gate binds it."""
+    if checks is None:
+        checks = [{"id": "schema.record", "severity": "BLOCK", "result": "FAILED" if verdict == "BLOCK" else "PASSED", "update_id": rec["update_id"], "detail": ""}]
+        if verdict == "REVIEW":
+            checks.append({"id": "review.unknowns", "severity": "REVIEW", "result": "FAILED", "update_id": rec["update_id"], "detail": ""})
+    return D.bind_gate_result({"verdict": verdict, "gate_version": "adp-gate/2", "checks": checks}, [rec])
+
+
+PASS = sealed("PASS")
 BR = branch_name(UID, CH)
 
 
@@ -62,9 +74,10 @@ def test_delivery_success_with_readback_and_single_pr():
 
 
 def test_review_verdict_may_deliver_block_may_not():
-    assert go(D.SimulatedRemote(), gate_result={"verdict": "REVIEW"})["state"] == "DELIVERED"
+    assert go(D.SimulatedRemote(), gate_result=sealed("REVIEW"))["state"] == "DELIVERED"
     r = D.SimulatedRemote()
-    for v in ("BLOCK", None, "PASSED"):
+    assert go(r, gate_result=sealed("BLOCK"))["state"] == "REFUSED_GATE"
+    for v in (None, "PASSED"):
         assert go(r, gate_result={"verdict": v})["state"] == "REFUSED_GATE"
     assert r.log == []
 
@@ -222,3 +235,56 @@ def test_ghapi_readback_roundtrip_via_fake():
                   "contents/data/a": (0, json.dumps({"content": content}).encode(), b"")})
     g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={})
     assert g.read_branch(BR) == {"data/a": b"hello"}
+
+
+# ------------------------------------------------------------- gate result binding (WP4: deliver() does not trust a caller supplied PASS)
+def refused(out, code):
+    return out["state"] == "REFUSED_GATE" and out["reason_code"] == code
+
+
+def test_spoofed_pass_without_binding_is_refused():
+    r = D.SimulatedRemote()
+    assert refused(go(r, gate_result={"verdict": "PASS"}), "GATE_NOT_BOUND")
+    assert refused(go(r, gate_result={"verdict": "PASS", "checks": [], "binding": {}}), "GATE_NOT_BOUND")
+    assert r.log == []
+
+
+def test_verdict_edited_to_pass_over_blocking_checks_is_refused():
+    r = D.SimulatedRemote()
+    res = sealed("BLOCK")
+    res["verdict"] = "PASS"
+    assert refused(go(r, gate_result=res), "GATE_VERDICT_NOT_FROM_CHECKS")
+    assert r.log == []
+
+
+def test_checks_edited_after_sealing_are_refused():
+    r = D.SimulatedRemote()
+    res = sealed("BLOCK")
+    for c in res["checks"]:
+        c["result"] = "PASSED"
+    res["verdict"] = "PASS"
+    assert refused(go(r, gate_result=res), "GATE_RESULT_TAMPERED")
+    assert r.log == []
+
+
+def test_pass_of_another_artifact_is_refused():
+    r = D.SimulatedRemote()
+    other = dict(REC, content_sha256=H("other"))
+    assert refused(go(r, gate_result=sealed("PASS", other)), "GATE_ARTIFACT_MISMATCH")
+    other_id = dict(REC, update_id="syn-release-v2-0-0")
+    assert refused(go(r, gate_result=sealed("PASS", other_id)), "GATE_ARTIFACT_MISMATCH")
+    assert r.log == []
+
+
+def test_record_changed_after_the_gate_ran_is_refused():
+    r = D.SimulatedRemote()
+    key = "data/updates/%s/%s/data.json" % (UID, CH[:8])
+    files = dict(FILES, **{key: json.dumps(dict(REC, a=2)).encode()})
+    assert refused(go(r, files=files), "GATE_ARTIFACT_MISMATCH")
+    files = {k: v for k, v in FILES.items() if k != key}
+    assert refused(go(r, files=files), "GATE_ARTIFACT_NOT_IN_FILES")
+    assert r.log == []
+
+
+def test_bound_pass_for_the_exact_artifact_is_accepted():
+    assert go(D.SimulatedRemote())["state"] == "DELIVERED"

@@ -1,0 +1,974 @@
+{
+ "approval_state": "CANDIDATE_UNAPPROVED",
+ "artifact_sha256": "0d8ca0701267c4bf324745111e57eda374f8a3ca5f4c66e831fa321f9647a089",
+ "changes": [
+  {
+   "after": {
+    "en": "Scripts are affected if they pass `--harness kiro` for Kiro CLI (V2), allow AI-DLC's commands by name in a `copilot -p` job, run `aidlc unit` commands with no agent, pass `--help` or an option a command does not take to `aidlc unit` or `aidlc system` commands, add a repository by name alone or onboard several knowledge documents in one command, read the `status` of `aidlc doctor --json`, or run unattended on the `infra` plan or with an agent that installs system packages on finished work. See Script compatibility for the full list.",
+    "ja": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドに `--help` や、そのコマンドが受け付けないオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合である。全体の一覧は 「互換性と制限事項」の節 を参照。"
+   },
+   "before": {
+    "en": "Scripts are affected if they pass `--harness kiro` for Kiro CLI (V2), allow AI-DLC's commands by name in a `copilot -p` job, run `aidlc unit` commands with no agent, pass `--help` or an option a command does not take to `aidlc unit` or `aidlc system` commands, add a repository by name alone or onboard several knowledge documents in one command, read the `status` of `aidlc doctor --json`, or run unattended on the `infra` plan or with an agent that installs system packages on finished work. See Script compatibility for the full list.",
+    "ja": "スクリプトが影響を受けるのは、Kiro CLI (V2) のために `--harness kiro` を渡す、`copilot -p` ジョブで AI-DLC のコマンドを名前で許可する、エージェントなしで `aidlc unit` コマンドを実行する、`aidlc unit` や `aidlc system` コマンドに `--help` や、そのコマンドが受け付けないオプションを渡す、名前だけでリポジトリを追加する、または 1 つのコマンドで複数のナレッジドキュメントを onboard する、`aidlc doctor --json` の `status` を読む、`infra` プランで、または完了した作業でシステムパッケージをインストールするエージェントとともに無人で実行する、のいずれかの場合である。全体の一覧は Script compatibility を参照。"
+   },
+   "claim_id": "applicability-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Team-owned Units: no lead stays on 2.11.2 or earlier, because that version cannot merge a Unit published from 2.11.3 or later and its pin stops with the error `Pinned candidate evidence is incomplete: Plan Approval fingerprint.`. Versions 2.11.3 and 2.11.4 work together both ways. Upgrade any team lead still on 2.11.2 or earlier. A lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later; the merge stops with `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` Versions 2.11.3 and 2.11.4 work together in both directions.",
+    "ja": "チーム所有の Unit: 2.11.2 以前のバージョンは 2.11.3 以降から公開された Unit をマージできず、その pin が `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` のエラーで止まるため、リードは 2.11.2 以前に留まってはならない。2.11.3 と 2.11.4 は双方向で連携する。2.11.2 以前のチームリードがいる場合は、そのリードを先に 2.11.3 以降へ上げる。2.11.2 以前のリードは、2.11.3 以降から公開された Unit をマージできず、マージは `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` で止まる。2.11.3 と 2.11.4 は双方向で動作する。"
+   },
+   "before": {
+    "en": "Team-owned Units: no lead stays on 2.11.2 or earlier, because that version cannot merge a Unit published from 2.11.3 or later and its pin stops with the error `Pinned candidate evidence is incomplete: Plan Approval fingerprint.`. Versions 2.11.3 and 2.11.4 work together both ways.",
+    "ja": "チーム所有の Unit: 2.11.2 以前のバージョンは 2.11.3 以降から公開された Unit をマージできず、その pin が `Pinned candidate evidence is incomplete: Plan Approval fingerprint.` のエラーで止まるため、リードは 2.11.2 以前に留まってはならない。2.11.3 と 2.11.4 は双方向で連携する。"
+   },
+   "claim_id": "applicability-3",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "A CI job or script that runs AI-DLC's `infra` plan unattended will see 15 stages instead of 13 and a code plan approval before any Terraform or CDK is written, so the job may stop at that approval. This concerns an AWS pipeline only if the Terraform or CDK it generates targets AWS, which the CHANGELOG does not say.",
+    "ja": "AI-DLC の `infra` プランを無人で動かす CI ジョブやスクリプトは、13 ステージではなく 15 ステージと、Terraform や CDK が書かれる前の code plan の承認に遭遇するため、ジョブはその承認で止まる可能性がある。AWS のパイプラインに関係するのは、生成される Terraform や CDK が AWS を対象とする場合だけで、それは CHANGELOG に書かれていない。"
+   },
+   "before": {
+    "en": "A CI job or script that drives AI-DLC's `infra` plan for AWS infrastructure code will see 15 stages instead of 13 and an extra code plan approval before IaC is written, so an unattended job may stop at that gate.",
+    "ja": "AWS のインフラコードのために AI-DLC の `infra` プランを動かす CI ジョブやスクリプトは、13 ステージではなく 15 ステージと、IaC が書かれる前の追加の code plan の承認に遭遇するため、無人ジョブはそのゲートで止まる可能性がある。"
+   },
+   "claim_id": "aws-developer-impact-2",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": "The CHANGELOG states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference.",
+   "before": "The changelog states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference.",
+   "claim_id": "aws-developer-impact-2",
+   "field": "basis",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG states the stage count change and the code plan approval for the `infra` plan and names CDK output; it does not describe AWS-specific pipelines, so applying it to an AWS pipeline is the analyst's inference.",
+    "ja": "CHANGELOG は `infra` プランのステージ数の変更とコードプランの承認を述べ、CDK 出力を挙げている。AWS 固有のパイプラインには言及していないため、AWS パイプラインに当てはめるのはこの分析の推論である。"
+   },
+   "before": null,
+   "claim_id": "aws-developer-impact-2",
+   "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it.",
+    "ja": "変更履歴の節は `infra` プラン以外に AWS サービスに関する変更を挙げていないため、これ以上の AWS への影響は述べられない。"
+   },
+   "before": {
+    "en": "The changelog section names no AWS service change beyond the `infra` plan, so no further AWS impact can be stated from it.",
+    "ja": "変更履歴の節は `infra` プラン以外に AWS サービスに関する変更を挙げていないため、これ以上の AWS への影響は述べられない。"
+   },
+   "claim_id": "aws-developer-impact-3",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The release declares its compatibility as breaking for scripts. Script-facing changes are listed under Script compatibility, so check the items below before running AI-DLC commands from CI or unattended jobs.",
+    "ja": "このリリースは互換性を「スクリプトにとって破壊的」と宣言している。スクリプトに関わる変更は 「互換性と制限事項」の節 にまとまっているため、CI や無人ジョブから AI-DLC コマンドを実行する前に、以下の項目を確認する。"
+   },
+   "before": {
+    "en": "The release declares its compatibility as breaking for scripts. Script-facing changes are listed under Script compatibility, so check the items below before running AI-DLC commands from CI or unattended jobs.",
+    "ja": "このリリースは互換性を「スクリプトにとって破壊的」と宣言している。スクリプトに関わる変更は Script compatibility にまとまっているため、CI や無人ジョブから AI-DLC コマンドを実行する前に、以下の項目を確認する。"
+   },
+   "claim_id": "compatibility-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The approval-card counts for Kiro (3 to 12 cards a run to none, 6 cards to 1) are figures from measured runs that the CHANGELOG mentions.",
+    "ja": "Kiro の承認カード数 (1 回あたり 3 から 12 枚から 0 枚、6 枚から 1 枚) は、変更履歴が挙げる計測した実行の数値である。"
+   },
+   "before": {
+    "en": "The approval-card counts for Kiro (3 to 12 cards a run to none, 6 cards to 1) come from measured runs the changelog mentions, so they describe those runs and do not promise the same counts in your project.",
+    "ja": "Kiro の承認カード数 (1 回あたり 3 から 12 枚から 0 枚、6 枚から 1 枚) は変更履歴が挙げる計測した実行に基づくため、それらの実行を示すものであり、利用者のプロジェクトで同じ数になることを約束するものではない。"
+   },
+   "claim_id": "constraints-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead. Before 2.11.4, a flag these commands do not read (for example `rollback --dry-run`) was ignored and the command ran, so an earlier `--dry-run` may not have been a dry run. Check what such calls did in your past runs, and remove the flag rather than rely on it for a dry run.",
+    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。2.11.4 より前は、読まないフラグが無視されてコマンドが実際に実行された(例: `rollback --dry-run`)。そのため、過去の `--dry-run` 付きの呼び出しは実際にはドライランではなかった可能性があり、過去の実行で何が行われたか確認する。ドライランに頼らず、そのフラグを外す。"
+   },
+   "before": {
+    "en": "In `aidlc unit` calls and in `aidlc system rollback`, `versions install` and `versions prune` calls, handle exit 2 for a word or flag the command does not take, and use `--help` or `-h` only to read usage. Before, such a word or flag was ignored and the command ran, so `--dry-run` never made a `rollback` call a dry run; a script that meant a dry run should drop the call instead.",
+    "ja": "`aidlc unit` の呼び出しと、`aidlc system rollback`、`versions install`、`versions prune` の呼び出しでは、コマンドが受け付けない単語やフラグに対する終了コード 2 を処理し、`--help` や `-h` は使い方を見るときだけ使う。以前はそのような単語やフラグが無視されてコマンドが実行されたため、`--dry-run` を付けても `rollback` の呼び出しはドライランにならなかった。ドライランのつもりだったスクリプトは、呼び出し自体をやめる。"
+   },
+   "claim_id": "how-to-use-11",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Where a script reads `aidlc doctor --json`, accept `\"status\": \"warning\"` and read `ok` or the exit code, which are unchanged. Here `ok` means the JSON `ok` field. Judge success by the JSON `ok` field and the exit code.",
+    "ja": "`aidlc doctor --json` を読むスクリプトでは `\"status\": \"warning\"` を受け入れ、変わらない `ok` か終了コードを読む。ここでの `ok` は JSON の `ok` フィールドのことである。成否は JSON の `ok` フィールドと終了コードで判定する。"
+   },
+   "before": {
+    "en": "Where a script reads `aidlc doctor --json`, accept `\"status\": \"warning\"` and read `ok` or the exit code, which are unchanged.",
+    "ja": "`aidlc doctor --json` を読むスクリプトでは `\"status\": \"warning\"` を受け入れ、変わらない `ok` か終了コードを読む。"
+   },
+   "claim_id": "how-to-use-15",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "On a Windows PC with an `AllSigned` or `Restricted` execution policy or a stopped-uninstall journal, run the README's one-line installer once, not the download-and-run recipe under Fresh install. On a PC with an AllSigned or Restricted policy, the policy refuses the download-and-run recipe, so use the one-line installer in the AI-DLC README. Before you run it, check the content and URL in the official AI-DLC README.",
+    "ja": "実行ポリシーが `AllSigned` または `Restricted` の Windows PC、または停止したアンインストールのジャーナルが残る PC では、README の 1 行インストーラーを 1 回実行する。Fresh install のダウンロードして実行する手順は使わない。AllSigned または Restricted のグループポリシーがある PC では、「ダウンロードして実行する」手順をポリシーが拒否するため、AI-DLC の README にある 1 行のインストーラーを使う。実行する前に、AI-DLC の公式 README の内容と URL を確認する。"
+   },
+   "before": {
+    "en": "On a Windows PC with an `AllSigned` or `Restricted` execution policy or a stopped-uninstall journal, run the README's one-line installer once, not the download-and-run recipe under Fresh install.",
+    "ja": "実行ポリシーが `AllSigned` または `Restricted` の Windows PC、または停止したアンインストールのジャーナルが残る PC では、README の 1 行インストーラーを 1 回実行する。Fresh install のダウンロードして実行する手順は使わない。"
+   },
+   "claim_id": "how-to-use-7",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": [
+    "r31",
+    "e5"
+   ],
+   "before": [
+    "r2",
+    "r31",
+    "e5"
+   ],
+   "claim_id": "specific-changes-1",
+   "field": "evidence_refs",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Side-by-side builds: a second Request Changes in a row at the batch checkpoint revises the plan with your new words, and a build cut off part way picks up where it stopped. A second chat leaves a build another chat started to that chat until you ask it to take over. The merge says it kept your change only once the Unit has landed. Under \"Continue automatically\" a landing the agent settled by hand reaches your next reply with its commit, `git show` and `git revert`.",
+    "ja": "並行ビルド(side-by-side): バッチのチェックポイントで 2 回続けて Request Changes すると、新しい言葉で計画が改訂され、途中で中断したビルドは止まった所から再開する。2 つ目のチャットは、別のチャットが始めたビルドを、利用者が引き継ぎを求めるまでそのチャットに任せる。マージが利用者の変更を保ったと述べるのは、Unit が land した後だけである。「Continue automatically」の下でエージェントが手作業で決着させた landing は、次の返信に commit、`git show`、`git revert` とともに届く。"
+   },
+   "before": {
+    "en": "Side-by-side builds: a second Request Changes in a row at the batch checkpoint revises the plan with your new words, and a build cut off part way picks up where it stopped. A second chat leaves a build another chat started to that chat until you ask it to take over. The merge says it kept your change only once the Unit has landed. Under \"Continue automatically\" a landing the agent settled by hand reaches your next reply with its commit, `git show` and `git revert`.",
+    "ja": "side-by-side ビルド: バッチのチェックポイントで 2 回続けて Request Changes すると、新しい言葉で計画が改訂され、途中で中断したビルドは止まった所から再開する。2 つ目のチャットは、別のチャットが始めたビルドを、利用者が引き継ぎを求めるまでそのチャットに任せる。マージが利用者の変更を保ったと述べるのは、Unit が land した後だけである。「Continue automatically」の下でエージェントが手作業で決着させた landing は、次の返信に commit、`git show`、`git revert` とともに届く。"
+   },
+   "claim_id": "specific-changes-28",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "On Kiro you approve fewer of AI-DLC's commands. The aidlc agent and its helpers use file tools to read and list files and an AI-DLC lookup instead of `git status` for a Unit's changed files. In measured runs the helpers' knowledge-folder listings went from 3 to 12 approval cards a run to none, and the git checks at Code Generation from 6 cards to 1. Each AI-DLC command runs on its own, and a side-by-side build asks for its verification command before its workers start.",
+    "ja": "Kiro では AI-DLC のコマンドの承認回数が減る。aidlc エージェントとヘルパーは、ファイルの読み取りと一覧にファイルツールを使い、Unit の変更ファイルの確認には `git status` の代わりに AI-DLC の照会を使う。計測した実行では、ヘルパーの knowledge フォルダ一覧は 1 回の実行あたり 3 から 12 枚の承認カードからゼロになり、Code Generation の git 確認は 6 枚から 1 枚になった。各 AI-DLC コマンドは単独で実行され、並行ビルド(side-by-side)はワーカー起動前に検証コマンドを確認する。"
+   },
+   "before": {
+    "en": "On Kiro you approve fewer of AI-DLC's commands. The aidlc agent and its helpers use file tools to read and list files and an AI-DLC lookup instead of `git status` for a Unit's changed files. In measured runs the helpers' knowledge-folder listings went from 3 to 12 approval cards a run to none, and the git checks at Code Generation from 6 cards to 1. Each AI-DLC command runs on its own, and a side-by-side build asks for its verification command before its workers start.",
+    "ja": "Kiro では AI-DLC のコマンドの承認回数が減る。aidlc エージェントとヘルパーは、ファイルの読み取りと一覧にファイルツールを使い、Unit の変更ファイルの確認には `git status` の代わりに AI-DLC の照会を使う。計測した実行では、ヘルパーの knowledge フォルダ一覧は 1 回の実行あたり 3 から 12 枚の承認カードからゼロになり、Code Generation の git 確認は 6 枚から 1 枚になった。各 AI-DLC コマンドは単独で実行され、side-by-side ビルドはワーカー起動前に検証コマンドを確認する。"
+   },
+   "claim_id": "specific-changes-3",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Team work reads its branch from one `- **Integration branch**: <name>` line under Way of Working, never from a sentence that also names the repositories. For work begun before this release the agent reads the words once before the first team step, records the line and says which branch and file (a team on `develop` stays on `develop`). Normally the agent reads the words once and records the line. A script that runs `aidlc unit` without an agent has to add the line itself first.",
+    "ja": "チーム作業はブランチを Way of Working の下の `- **Integration branch**: <name>` という 1 行から読み、リポジトリ名も含む文からは読まない。このリリース以前に開始した作業では、エージェントが最初のチームステップの前に文面を 1 回読み、その行を記録してどのブランチとファイルかを伝える (`develop` のチームは `develop` のままである)。通常はエージェントが 1 回だけ読んでこの行を記録する。エージェントなしで `aidlc unit` を実行するスクリプトでは、先に自分で行を追加する必要がある。"
+   },
+   "before": {
+    "en": "Team work reads its branch from one `- **Integration branch**: <name>` line under Way of Working, never from a sentence that also names the repositories. For work begun before this release the agent reads the words once before the first team step, records the line and says which branch and file (a team on `develop` stays on `develop`).",
+    "ja": "チーム作業はブランチを Way of Working の下の `- **Integration branch**: <name>` という 1 行から読み、リポジトリ名も含む文からは読まない。このリリース以前に開始した作業では、エージェントが最初のチームステップの前に文面を 1 回読み、その行を記録してどのブランチとファイルかを伝える (`develop` のチームは `develop` のままである)。"
+   },
+   "claim_id": "specific-changes-40",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Inception reads your team's documents in the knowledge base and puts the questions they already answer into one first question, each with its answer, document and a short quote, to confirm or change. What no document says, or two documents disagree on, is still asked, and a document you name when the work starts is filed for that work. The rule files each stage hands the agent leave out the template's comments, and a new project's rule files say your team's practice replaces a framework default. A new project's rule files also give `classic` no coverage floor and ask no trace to Ideation on plans that skip it.",
+    "ja": "Inception はナレッジベース内のチームのドキュメントを読み、それらが既に答えている質問を、回答、ドキュメント、短い引用を添えた 1 つの最初の質問にまとめ、確認または変更できるようにする。どのドキュメントも述べていない点や、2 つのドキュメントが食い違う点は引き続き質問され、作業開始時に指定したドキュメントはその作業用に保存される。各ステージがエージェントに渡すルールファイルはテンプレートのコメントを省き、新しいプロジェクトのルールファイルはチームのプラクティスがフレームワークの既定を置き換えると記す。新しいプロジェクトのルールファイルは、`classic` にカバレッジの下限を設けず、Ideation を飛ばすプランでは Ideation へのトレースを求めない。"
+   },
+   "before": {
+    "en": "Inception reads your team's documents in the knowledge base and puts the questions they already answer into one first question, each with its answer, document and a short quote, to confirm or change. What no document says, or two documents disagree on, is still asked, and a document you name when the work starts is filed for that work. The rule files each stage hands the agent leave out the template's comments, and a new project's rule files say your team's practice replaces a framework default. A new project's rule files also give `classic` no coverage floor and ask no trace to Ideation on plans that skip it.",
+    "ja": "Inception はナレッジベース内のチームのドキュメントを読み、それらが既に答えている質問を、回答、ドキュメント、短い引用を添えた 1 つの最初の質問にまとめ、確認または変更できるようにする。どのドキュメントも述べていない点や、2 つのドキュメントが食い違う点は引き続き質問され、作業開始時に指定したドキュメントはその作業用に保存される。各ステージがエージェントに渡すルールファイルはテンプレートのコメントを省き、新しいプロジェクトのルールファイルはチームのプラクティスがフレームワークの既定を置き換えると記す。 新しいプロジェクトのルールファイルは、`classic` にカバレッジの下限を設けず、Ideation を飛ばすプランでは Ideation へのトレースを求めない。"
+   },
+   "claim_id": "specific-changes-42",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The aidlc agent's skill ships as two files, so Kiro's 50,000-character limit on one resource file no longer cuts it. A message you type while Kiro CLI on its v3 engine works (\"stop for today\") is recorded as yours, and on a 200k model the chat-full line says a new chat on the same model will not help much. This \"a new chat will not help much\" message is by Kiro's count.",
+    "ja": "aidlc エージェントのスキルは 2 つのファイルで提供されるため、Kiro のリソースファイル 1 つあたり 50,000 文字の上限で切り捨てられなくなった。v3 エンジンの Kiro CLI が作業中に入力したメッセージ (\"stop for today\") は利用者の発言として記録され、200k モデルでは、同じモデルでの新しいチャットはあまり役に立たないとチャット満杯の行が伝える。この「新しいチャットは効果が小さい」という表示は、Kiro の数え方によるものである。"
+   },
+   "before": {
+    "en": "The aidlc agent's skill ships as two files, so Kiro's 50,000-character limit on one resource file no longer cuts it. A message you type while Kiro CLI on its v3 engine works (\"stop for today\") is recorded as yours, and on a 200k model the chat-full line says a new chat on the same model will not help much.",
+    "ja": "aidlc エージェントのスキルは 2 つのファイルで提供されるため、Kiro のリソースファイル 1 つあたり 50,000 文字の上限で切り捨てられなくなった。v3 エンジンの Kiro CLI が作業中に入力したメッセージ (\"stop for today\") は利用者の発言として記録され、200k モデルでは、同じモデルでの新しいチャットはあまり役に立たないとチャット満杯の行が伝える。"
+   },
+   "claim_id": "specific-changes-5",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "GitHub Copilot: on Copilot CLI on Linux and macOS, AI-DLC's routine commands and the record of your work run without a dialog (one release journey dropped from 22 or more dialogs to 2 or fewer), and your code, the rules files and commands that change things still ask. A stage document saved with `apply_patch` is now recorded, so its review starts, and the reviewer agents carry their review checklist as on other harnesses.",
+    "ja": "GitHub Copilot: Linux と macOS の Copilot CLI では、AI-DLC の定型コマンドと作業の記録はダイアログなしで通り (計測したリリース作業の例では、確認ダイアログが 22 回以上から 2 回以下になった)、利用者のコード、ルールファイル、変更を伴うコマンドは引き続き確認を求める。`apply_patch` で保存したステージドキュメントは記録されてレビューが始まり、レビュアーエージェントはレビューチェックリストを持つ。"
+   },
+   "before": {
+    "en": "GitHub Copilot: on Copilot CLI on Linux and macOS, AI-DLC's routine commands and the record of your work run without a dialog (one release journey dropped from 22 or more dialogs to 2 or fewer), and your code, the rules files and commands that change things still ask. A stage document saved with `apply_patch` is now recorded, so its review starts, and the reviewer agents carry their review checklist as on other harnesses.",
+    "ja": "GitHub Copilot: Linux と macOS の Copilot CLI では、AI-DLC の定型コマンドと作業の記録はダイアログなしで通り (リリースの一連の流れでダイアログが 22 回以上から 2 回以下になった)、利用者のコード、ルールファイル、変更を伴うコマンドは引き続き確認を求める。`apply_patch` で保存したステージドキュメントは記録されてレビューが始まり、レビュアーエージェントはレビューチェックリストを持つ。"
+   },
+   "claim_id": "specific-changes-65",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "claim_id": "specific-changes-69",
+    "evidence_refs": [
+     "r90"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "According to the CHANGELOG, `/aidlc --status` in work built one Unit at a time now says where each Unit stands and what comes next (for example `Unit 2 of 6: u1 done, u2 at Functional Design, ...`), instead of `0/6`.",
+     "ja": "CHANGELOG によると、Unit を 1 つずつ構築する作業での `/aidlc --status` は、`0/6` ではなく、各 Unit の状況と次に行うことを示すようになった(例: `Unit 2 of 6: u1 done, u2 at Functional Design, ...`)。"
+    }
+   },
+   "before": null,
+   "claim_id": "specific-changes-69",
+   "field": "claim",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "claim_id": "specific-changes-70",
+    "evidence_refs": [
+     "r91"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "According to the CHANGELOG, in a project set up for more than one harness, each harness's chat now gets its own steps (its hooks-off step, its way back, its clean-chat step), instead of the first setup's lines.",
+     "ja": "CHANGELOG によると、複数のハーネス向けに設定したプロジェクトでは、各ハーネスのチャットが、最初の設定の案内ではなく、そのハーネス自身の手順(フックを切る手順、戻す手順、クリーンなチャットの手順)を出すようになった。"
+    }
+   },
+   "before": null,
+   "claim_id": "specific-changes-70",
+   "field": "claim",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Whether the Kiro approval-card reductions hold in your project is not stated: the CHANGELOG gives figures from measured runs without the method.",
+    "ja": "Kiro の承認カード削減が利用者のプロジェクトで成り立つかは述べられていない。変更履歴は計測した実行の数値を挙げるが、方法は示していない。"
+   },
+   "before": {
+    "en": "Whether the Kiro approval-card reductions hold in your project is not stated: the changelog gives figures from measured runs without the method.",
+    "ja": "Kiro の承認カード削減が利用者のプロジェクトで成り立つかは述べられていない。変更履歴は計測した実行の数値を挙げるが、方法は示していない。"
+   },
+   "claim_id": "unknowns-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "Whether the Terraform or CDK that the `infra` plan writes is accepted by a given AWS account, region or organization policy cannot be determined from the CHANGELOG. The CHANGELOG also does not say whether that Terraform or CDK targets AWS or how Environment Provisioning applies it.",
+    "ja": "`infra` プランが書く Terraform や CDK が特定の AWS アカウント、リージョン、組織ポリシーで受け入れられるかは、変更履歴からは判断できない。変更履歴は、その Terraform や CDK が AWS を対象とするか、Environment Provisioning がどのように適用するかも述べていない。"
+   },
+   "before": {
+    "en": "Whether the Terraform or CDK that the `infra` plan writes is accepted by a given AWS account, region or organization policy cannot be determined from the changelog. The changelog also does not say whether that Terraform or CDK targets AWS or how Environment Provisioning applies it.",
+    "ja": "`infra` プランが書く Terraform や CDK が特定の AWS アカウント、リージョン、組織ポリシーで受け入れられるかは、変更履歴からは判断できない。 変更履歴は、その Terraform や CDK が AWS を対象とするか、Environment Provisioning がどのように適用するかも述べていない。"
+   },
+   "claim_id": "unknowns-2",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG does not list every word or option each `aidlc unit` verb rejects, so the full set of newly refused calls cannot be derived from it. This analysis read the CHANGELOG only and ran nothing.",
+    "ja": "変更履歴は各 `aidlc unit` の動詞が拒否する単語やオプションをすべて列挙していないため、新たに拒否される呼び出しの全体はそこから導けない。この分析は変更履歴だけを読み、何も実行していない。"
+   },
+   "before": {
+    "en": "The changelog does not list every word or option each `aidlc unit` verb rejects, so the full set of newly refused calls cannot be derived from it. This analysis read the changelog only and ran nothing.",
+    "ja": "変更履歴は各 `aidlc unit` の動詞が拒否する単語やオプションをすべて列挙していないため、新たに拒否される呼び出しの全体はそこから導けない。この分析は変更履歴だけを読み、何も実行していない。"
+   },
+   "claim_id": "unknowns-3",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "The CHANGELOG does not say how a third-party plugin other than test-pro behaves after this release beyond the listed plugin fixes.",
+    "ja": "変更履歴は、test-pro 以外のサードパーティプラグインが、挙げられたプラグイン修正以外でこのリリースの後にどう動作するかを述べていない。"
+   },
+   "before": {
+    "en": "The changelog does not say how a third-party plugin other than test-pro behaves after this release beyond the listed plugin fixes.",
+    "ja": "変更履歴は、test-pro 以外のサードパーティプラグインが、挙げられたプラグイン修正以外でこのリリースの後にどう動作するかを述べていない。"
+   },
+   "claim_id": "unknowns-4",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "A team that keeps its documents (Word, Excel, PDF) in the knowledge base gets one first Inception question that shows what those documents already answer, each with its answer, the document and a short quote, to confirm or change. What no document says, or two disagree on, is still asked.",
+    "ja": "ドキュメント (Word、Excel、PDF) をナレッジベースに置いているチームは、それらがすでに答えている内容を、答え、文書、短い引用つきで示す最初の Inception の質問を 1 つ受け取り、確認または変更できる。どの文書も述べていない点や、文書同士が食い違う点は、引き続き尋ねられる。"
+   },
+   "before": {
+    "en": "A team that keeps requirements in Word, Excel or PDF files can onboard them into the knowledge base, and Inception then asks only what those documents leave open or contradict.",
+    "ja": "要件を Word、Excel、PDF ファイルで管理しているチームは、それらをナレッジベースに onboard でき、Inception はそれらのドキュメントが答えていない点や矛盾している点だけを尋ねる。"
+   },
+   "claim_id": "use-cases-1",
+   "field": "text",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "en": "AI-DLC v2.11.4: Kiro merged into one harness, breaking for scripts",
+    "ja": "AI-DLC v2.11.4: Kiro を 1 つのハーネスに統合、スクリプトに破壊的な変更"
+   },
+   "before": {
+    "en": "AI-DLC v2.11.4: Main technical changes",
+    "ja": "AI-DLC v2.11.4: 主な技術的変更"
+   },
+   "claim_id": null,
+   "field": "title",
+   "where": "record"
+  },
+  {
+   "after": {
+    "en": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usage for `--help` or `-h` and reject unknown words and flags with exit 2 instead of running, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Scripts and machines that match the conditions in the \"Who this applies to\" section need action.",
+    "ja": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。「対象となる人」の項の条件に当てはまるスクリプトとコンピューターには、対応が必要である。"
+   },
+   "before": {
+    "en": "AI-DLC 2.11.4 merges Kiro into one harness (`--harness kiro`, with Kiro CLI (V2) as `--harness kiro-v2`) and is marked breaking for scripts: `aidlc unit` commands and the three system commands `aidlc system rollback`, `aidlc system versions install` and `aidlc system versions prune` print their usage for `--help` or `-h` and reject unknown words and flags with exit 2 instead of running, Copilot CLI commands run through `.aidlc/bin/aidlc-engine`, team work needs an Integration branch line, and the `infra` plan runs 15 stages. It also carries many gate, review, team Unit, knowledge base and harness fixes. Action is required for the affected scripts and PCs listed in the analysis.",
+    "ja": "AI-DLC 2.11.4 は Kiro を 1 つのハーネス (`--harness kiro`、Kiro CLI (V2) は `--harness kiro-v2`) に統合し、スクリプトにとって破壊的と明記されている。`aidlc unit` コマンドと、3 つの system コマンド(`aidlc system rollback`、`aidlc system versions install`、`aidlc system versions prune`)は、`--help` や `-h` では使い方を表示し、未知の単語とフラグは実行せずに終了コード 2 で拒否する。Copilot CLI のコマンドは `.aidlc/bin/aidlc-engine` を通じて実行され、チーム作業には Integration branch の行が必要で、`infra` プランは 15 ステージを実行する。ゲート、レビュー、チーム Unit、ナレッジベース、各ハーネスの修正も多数含まれる。影響を受けるスクリプトと PC には、この分析が挙げる対応が必要である。"
+   },
+   "claim_id": null,
+   "field": "summary",
+   "where": "record"
+  },
+  {
+   "after": [
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "specific-changes-1",
+      "applicability-2",
+      "compatibility-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Kiro is now one harness: `--harness kiro` serves Kiro IDE and Kiro CLI on its v3 engine, and Kiro CLI (V2) is `--harness kiro-v2`. A refresh keeps the harness a project has, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. On a Kiro CLI (V2) project, `--harness kiro` asks whether to switch `.kiro` to Kiro in place and with `--yes` it switches (`aidlc/` and open work are kept, and `--harness kiro-v2` switches back).",
+      "ja": "Kiro は 1 つのハーネスになり、`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。Kiro CLI (V2) のプロジェクトで `--harness kiro` を使うと、`.kiro` を Kiro へその場で切り替えるかを尋ね、`--yes` を付けると切り替わる(`aidlc/` と進行中の作業は保たれ、`--harness kiro-v2` で戻せる)。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-1",
+      "compatibility-6",
+      "compatibility-7",
+      "compatibility-8",
+      "compatibility-9",
+      "compatibility-12",
+      "compatibility-10",
+      "compatibility-11"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The release is breaking for scripts: `aidlc unit` commands and `aidlc system rollback`, `versions install` and `versions prune` print usage for `--help` or `-h` and reject unknown words and flags with exit 2, `add-repo` without `--url` clones nothing, batch `onboard` takes every path, `aidlc doctor --json` can say `\"status\": \"warning\"`, unattended runs now also hold a system package install the agent starts on finished or archived work, and the `infra` plan runs 15 stages instead of 13.",
+      "ja": "このリリースはスクリプトにとって破壊的である。`aidlc unit` コマンドと `aidlc system rollback`、`versions install`、`versions prune` は、`--help` や `-h` では使い方を表示し、未知の単語やフラグは終了コード 2 で拒否する。`--url` なしの `add-repo` は何もクローンせず、複数パスの `onboard` は全パスを受け付け、`aidlc doctor --json` は `\"status\": \"warning\"` を返すことがある。無人実行では、完了またはアーカイブ済みの作業でエージェントが開始するシステムパッケージのインストールも保留され、`infra` プランは 13 ではなく 15 ステージを実行する。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "applicability-4",
+      "compatibility-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job that allows only `shell(bun)` or `shell(aidlc)` needs `--allow-tool='shell(.aidlc/bin/aidlc-engine)'`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them (add `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` to keep them denied).",
+      "ja": "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`shell(bun)` または `shell(aidlc)` だけを許可する `copilot -p` ジョブには `--allow-tool='shell(.aidlc/bin/aidlc-engine)'` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない(止めるには `--deny-tool='shell(.aidlc/bin/aidlc-engine)'` を追加する)。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-5",
+      "applicability-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Team work needs a `- **Integration branch**: <name>` line, and a team lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later.",
+      "ja": "チーム作業には `- **Integration branch**: <name>` の行が必要で、2.11.2 以前のチームリードは 2.11.3 以降から公開された Unit をマージできない。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "applicability-5"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Two kinds of Windows PC (an `AllSigned` or `Restricted` execution policy, or a stopped-uninstall journal) cannot take 2.11.4 with `aidlc update` and need the README's one-line installer once.",
+      "ja": "2 種類の Windows PC (実行ポリシーが `AllSigned` または `Restricted`、または停止したアンインストールのジャーナルが残る PC) は `aidlc update` で 2.11.4 に更新できず、README の 1 行インストーラーを 1 回実行する必要がある。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-19",
+      "specific-changes-42",
+      "specific-changes-43",
+      "constraints-5",
+      "specific-changes-66",
+      "specific-changes-67"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The CHANGELOG gives some conditions for them: an existing project's rule files are kept as they are, so edit them to take the new wording, and files added to the knowledge base before are read at the next `/aidlc knowledge sync`. Read the detailed items for the fixes that touch your harness.",
+      "ja": "上記の手順のほかに、リリースには全ハーネスにわたる多数の修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) が含まれる。変更履歴はそれらについて条件を挙げている。既存プロジェクトのルールファイルはそのまま保たれるため、新しい文言を取り込むには編集が必要で、以前ナレッジベースに追加した文書は次の `/aidlc knowledge sync` で読まれる。使っているハーネスに関わる修正は、詳細項目を読んで確認すること。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "aws-developer-impact-2"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "An unattended CI job on the `infra` plan may stop at the new code plan approval. Whether this concerns an AWS pipeline depends on what the generated Terraform or CDK targets.",
+      "ja": "`infra` プランの無人 CI ジョブは、新しい code plan の承認で止まる可能性がある。AWS のパイプラインに関係するかどうかは、生成される Terraform や CDK が何を対象とするかによる。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "how-to-use-8",
+      "applicability-6"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The test-pro plugin, and a plugin that adds an output to Functional Design or Infrastructure Design or brings agents for Kiro, take this release's fixes only once built again with `aidlc plugin build <harness>` and installed again.",
+      "ja": "test-pro プラグイン、および Functional Design や Infrastructure Design に出力を追加する、または Kiro 向けのエージェントを持つプラグインは、`aidlc plugin build <harness>` で再ビルドして再インストールして初めて、このリリースの修正を受ける。"
+     }
+    }
+   ],
+   "before": [
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "specific-changes-1",
+      "applicability-2",
+      "compatibility-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Kiro is now one harness: `--harness kiro` serves Kiro IDE and Kiro CLI on its v3 engine, and Kiro CLI (V2) is `--harness kiro-v2`. A refresh keeps the harness a project has, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type.",
+      "ja": "Kiro は 1 つのハーネスになった。`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI を対象とし、Kiro CLI (V2) は `--harness kiro-v2` になる。リフレッシュはプロジェクトが持つハーネスを保つため、入力内容が変わるのは Kiro CLI (V2) のために `--harness kiro` を入力する人とスクリプトだけである。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-1",
+      "compatibility-6",
+      "compatibility-7",
+      "compatibility-8",
+      "compatibility-9",
+      "compatibility-12"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The release is breaking for scripts: `aidlc unit` commands and `aidlc system rollback`, `versions install` and `versions prune` print usage for `--help` or `-h` and reject unknown words and flags with exit 2, `add-repo` without `--url` clones nothing, batch `onboard` takes every path, and `aidlc doctor --json` can say `\"status\": \"warning\"`.",
+      "ja": "このリリースはスクリプトにとって破壊的である。`aidlc unit` コマンドと `aidlc system rollback`、`versions install`、`versions prune` は、`--help` や `-h` では使い方を表示し、未知の単語やフラグは終了コード 2 で拒否する。`--url` なしの `add-repo` は何もクローンせず、複数パスの `onboard` は全パスを受け付け、`aidlc doctor --json` は `\"status\": \"warning\"` を返すことがある。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "applicability-4",
+      "compatibility-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "On Copilot CLI, AI-DLC's commands run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job needs `--allow-tool`, and a deny on `shell(bun)` or `shell(aidlc)` no longer stops them.",
+      "ja": "Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通じて実行される。`copilot -p` ジョブには `--allow-tool` が必要で、`shell(bun)` や `shell(aidlc)` の deny はもはやそれらを止めない。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "compatibility-5",
+      "applicability-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Team work needs a `- **Integration branch**: <name>` line, and a team lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later.",
+      "ja": "チーム作業には `- **Integration branch**: <name>` の行が必要で、2.11.2 以前のチームリードは 2.11.3 以降から公開された Unit をマージできない。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "applicability-5"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Two kinds of Windows PC (an `AllSigned` or `Restricted` execution policy, or a stopped-uninstall journal) cannot take 2.11.4 with `aidlc update` and need the README's one-line installer once.",
+      "ja": "2 種類の Windows PC (実行ポリシーが `AllSigned` または `Restricted`、または停止したアンインストールのジャーナルが残る PC) は `aidlc update` で 2.11.4 に更新できず、README の 1 行インストーラーを 1 回実行する必要がある。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-19",
+      "specific-changes-42",
+      "specific-changes-66",
+      "specific-changes-67"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Besides the steps listed above, the release carries many fixes across all harnesses (gates, reviews, team Units, knowledge base, Windows, Cursor, Codex CLI). The changelog lists no separate step for them.",
+      "ja": "上記の手順のほかに、リリースには全ハーネスにわたる多数の修正 (ゲート、レビュー、チーム Unit、ナレッジベース、Windows、Cursor、Codex CLI) が含まれる。変更履歴はそれらに別の手順を挙げていない。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "aws-developer-impact-2"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "For AWS infrastructure code, an unattended CI job on the `infra` plan may stop at the new code plan approval.",
+      "ja": "AWS のインフラコードでは、`infra` プランの無人 CI ジョブが新しい code plan の承認で止まる可能性がある。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "how-to-use-8",
+      "applicability-6"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The test-pro plugin, and a plugin that adds an output to Functional Design or Infrastructure Design or brings agents for Kiro, take this release's fixes only once built again with `aidlc plugin build <harness>` and installed again.",
+      "ja": "test-pro プラグイン、および Functional Design や Infrastructure Design に出力を追加する、または Kiro 向けのエージェントを持つプラグインは、`aidlc plugin build <harness>` で再ビルドして再インストールして初めて、このリリースの修正を受ける。"
+     }
+    }
+   ],
+   "claim_id": null,
+   "field": "quick_summary",
+   "where": "analysis"
+  },
+  {
+   "after": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2",
+     "applicability-3",
+     "applicability-4",
+     "applicability-5",
+     "applicability-6",
+     "applicability-7"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2",
+     "aws-developer-impact-3"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2",
+     "compatibility-3",
+     "compatibility-4",
+     "compatibility-5",
+     "compatibility-6",
+     "compatibility-7",
+     "compatibility-8",
+     "compatibility-9",
+     "compatibility-10",
+     "compatibility-11",
+     "compatibility-12"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2",
+     "constraints-3",
+     "constraints-4",
+     "constraints-5"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5",
+     "how-to-use-6",
+     "how-to-use-7",
+     "how-to-use-8",
+     "how-to-use-9",
+     "how-to-use-10",
+     "how-to-use-11",
+     "how-to-use-12",
+     "how-to-use-13",
+     "how-to-use-14",
+     "how-to-use-15",
+     "how-to-use-16",
+     "how-to-use-17"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2",
+     "security-considerations-3",
+     "security-considerations-4",
+     "security-considerations-5",
+     "security-considerations-6"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15",
+     "specific-changes-16",
+     "specific-changes-17",
+     "specific-changes-18",
+     "specific-changes-19",
+     "specific-changes-20",
+     "specific-changes-21",
+     "specific-changes-22",
+     "specific-changes-23",
+     "specific-changes-24",
+     "specific-changes-25",
+     "specific-changes-26",
+     "specific-changes-27",
+     "specific-changes-28",
+     "specific-changes-29",
+     "specific-changes-30",
+     "specific-changes-31",
+     "specific-changes-32",
+     "specific-changes-33",
+     "specific-changes-34",
+     "specific-changes-35",
+     "specific-changes-36",
+     "specific-changes-37",
+     "specific-changes-38",
+     "specific-changes-39",
+     "specific-changes-40",
+     "specific-changes-41",
+     "specific-changes-42",
+     "specific-changes-43",
+     "specific-changes-44",
+     "specific-changes-45",
+     "specific-changes-46",
+     "specific-changes-47",
+     "specific-changes-48",
+     "specific-changes-49",
+     "specific-changes-50",
+     "specific-changes-51",
+     "specific-changes-52",
+     "specific-changes-53",
+     "specific-changes-54",
+     "specific-changes-55",
+     "specific-changes-56",
+     "specific-changes-57",
+     "specific-changes-58",
+     "specific-changes-59",
+     "specific-changes-60",
+     "specific-changes-61",
+     "specific-changes-62",
+     "specific-changes-63",
+     "specific-changes-64",
+     "specific-changes-65",
+     "specific-changes-66",
+     "specific-changes-67",
+     "specific-changes-68",
+     "specific-changes-69",
+     "specific-changes-70"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3",
+     "unknowns-4"
+    ],
+    "use_cases": [
+     "use-cases-1",
+     "use-cases-2",
+     "use-cases-3",
+     "use-cases-4"
+    ]
+   },
+   "before": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2",
+     "applicability-3",
+     "applicability-4",
+     "applicability-5",
+     "applicability-6",
+     "applicability-7"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2",
+     "aws-developer-impact-3"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2",
+     "compatibility-3",
+     "compatibility-4",
+     "compatibility-5",
+     "compatibility-6",
+     "compatibility-7",
+     "compatibility-8",
+     "compatibility-9",
+     "compatibility-10",
+     "compatibility-11",
+     "compatibility-12"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2",
+     "constraints-3",
+     "constraints-4",
+     "constraints-5"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5",
+     "how-to-use-6",
+     "how-to-use-7",
+     "how-to-use-8",
+     "how-to-use-9",
+     "how-to-use-10",
+     "how-to-use-11",
+     "how-to-use-12",
+     "how-to-use-13",
+     "how-to-use-14",
+     "how-to-use-15",
+     "how-to-use-16",
+     "how-to-use-17"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2",
+     "security-considerations-3",
+     "security-considerations-4",
+     "security-considerations-5",
+     "security-considerations-6"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15",
+     "specific-changes-16",
+     "specific-changes-17",
+     "specific-changes-18",
+     "specific-changes-19",
+     "specific-changes-20",
+     "specific-changes-21",
+     "specific-changes-22",
+     "specific-changes-23",
+     "specific-changes-24",
+     "specific-changes-25",
+     "specific-changes-26",
+     "specific-changes-27",
+     "specific-changes-28",
+     "specific-changes-29",
+     "specific-changes-30",
+     "specific-changes-31",
+     "specific-changes-32",
+     "specific-changes-33",
+     "specific-changes-34",
+     "specific-changes-35",
+     "specific-changes-36",
+     "specific-changes-37",
+     "specific-changes-38",
+     "specific-changes-39",
+     "specific-changes-40",
+     "specific-changes-41",
+     "specific-changes-42",
+     "specific-changes-43",
+     "specific-changes-44",
+     "specific-changes-45",
+     "specific-changes-46",
+     "specific-changes-47",
+     "specific-changes-48",
+     "specific-changes-49",
+     "specific-changes-50",
+     "specific-changes-51",
+     "specific-changes-52",
+     "specific-changes-53",
+     "specific-changes-54",
+     "specific-changes-55",
+     "specific-changes-56",
+     "specific-changes-57",
+     "specific-changes-58",
+     "specific-changes-59",
+     "specific-changes-60",
+     "specific-changes-61",
+     "specific-changes-62",
+     "specific-changes-63",
+     "specific-changes-64",
+     "specific-changes-65",
+     "specific-changes-66",
+     "specific-changes-67",
+     "specific-changes-68"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3",
+     "unknowns-4"
+    ],
+    "use_cases": [
+     "use-cases-1",
+     "use-cases-2",
+     "use-cases-3",
+     "use-cases-4"
+    ]
+   },
+   "claim_id": null,
+   "field": "sections",
+   "where": "analysis"
+  }
+ ],
+ "claim_ids": [
+  "applicability-1",
+  "applicability-3",
+  "aws-developer-impact-2",
+  "aws-developer-impact-3",
+  "compatibility-1",
+  "constraints-1",
+  "how-to-use-11",
+  "how-to-use-15",
+  "how-to-use-7",
+  "specific-changes-1",
+  "specific-changes-28",
+  "specific-changes-3",
+  "specific-changes-40",
+  "specific-changes-42",
+  "specific-changes-5",
+  "specific-changes-65",
+  "specific-changes-69",
+  "specific-changes-70",
+  "unknowns-1",
+  "unknowns-2",
+  "unknowns-3",
+  "unknowns-4",
+  "use-cases-1"
+ ],
+ "contract": "adp-revision-contract/1",
+ "evidence_refs": [
+  "e109",
+  "e5",
+  "e8",
+  "r1",
+  "r10",
+  "r11",
+  "r12",
+  "r16",
+  "r17",
+  "r20",
+  "r21",
+  "r22",
+  "r25",
+  "r31",
+  "r34",
+  "r4",
+  "r56",
+  "r6",
+  "r68",
+  "r70",
+  "r71",
+  "r90",
+  "r91"
+ ],
+ "finding_ids": [
+  "D-001"
+ ],
+ "generator_contract": {
+  "bundle_fingerprint_sha256": "ed89a8c7d14e4ceced53010d5d87a81dd787836911e15608464eec4bc31ea33e",
+  "bundle_generation": "bundle-gen-1",
+  "integration_fingerprint_sha256": "43e869dd36f4604fac93ae7ac45b21e64ff6dd750431f9b98fb19f5c524e5296",
+  "integration_generation": "integration-gen-2",
+  "phase11_ruleset_sha256": "5985bb07992c745fbb722c84d08bebf57d0042146a831580f20486620535bea4",
+  "quality_gate_ruleset_sha256": "03b828e0765b17f20281ab5805d6cacbbf242bc80c0e2d55ada9747f239bd8be"
+ },
+ "input": {
+  "input_manifest_sha256": null,
+  "input_sha256": "af7fa2dcb2ac4699556daf856f6ab019b2c52fec948e91e838c0e01b3a332016"
+ },
+ "is_new_analysis": false,
+ "package": "aidlc",
+ "parent_content_sha256": "d9f9242a6a25dadafbe3ecf22c65633e200152104c92e1ea12ec390c67f94f13",
+ "parent_output_sha256": "a728432ee7562959fdb4f24b3182f7aeaeb1932950be7ad0cdd47f0e370eb77e",
+ "parent_record_sha256": "9e40554eff8f2d611d51fa6f5eb238a5b14d4b4f7667faf3839003b2f8928c5b",
+ "parent_review_digest": "5bb6283d84665f821c6c688cfe6e3311ea55b09d4f4db566046f9827a861977b",
+ "prompt_contract": {
+  "generation": "prompt-contract-v3-s",
+  "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+  "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+  "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+ },
+ "rationale": {
+  "D-001": "The r7 edits changed agent text without recomputing the digest of the agent output, so the Gate check analysis.agentic reported a mismatch. The edited record is now declared as an edit (content_revision, is_new_analysis false), its digest is recomputed, the current prompt contract generation is stamped, and the Candidate Gate runs on the result."
+ },
+ "revised_output_sha256": "ca8af863844f9cf18865239d1e4668e11e50d6d9039ed3e82e05f5969b7e63f0",
+ "revision_hash": "b2f1c4c4e821ac8d4df0e305dea1cbd1b9159c4c84e03c4d3efbda742a5e9f35",
+ "schema": "adp-revision/1",
+ "source_commit": "61fdb122428d86b56b7e8d598787095f2c97d3e1",
+ "update_id": "aidlc-release-v2.11.4",
+ "verification": {
+  "artifact_sha256": "0d8ca0701267c4bf324745111e57eda374f8a3ca5f4c66e831fa321f9647a089",
+  "blocking_checks": [],
+  "gate": "adp-candidate-gate/1",
+  "gate_result_sha256": "96b8e3f39a09336ed232a0986f21c1f4e0c6d6e3366b12648814b05d114855a6",
+  "review_checks": [
+   "content.enja_semantic_candidate",
+   "content.summary_mandatory_action_missing",
+   "quality.certainty_parity",
+   "quality.conditions",
+   "review.unknowns"
+  ],
+  "run_verdict": "REVIEW",
+  "verdict": "REVIEW"
+ }
+}

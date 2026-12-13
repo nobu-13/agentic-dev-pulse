@@ -1233,6 +1233,10 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
             results.append({"update_id": uid, "result": "REJECTED", "errors": errs[:20]})
             continue
         rec = build_record_from_output(out, bundle, now)
+        # Prompt contract generation stamp (checked by candidate.prompt_contract). Written here and not in build_record_from_output, whose
+        # output hash is pinned by the Phase 2 golden test; the stamp is outside analysis_digest.
+        from . import generator_contracts as GC  # lazy: generator_contracts imports this module
+        rec["source_metadata"]["analysis"]["prompt_contract"] = GC.prompt_contract_stamp()
         if decorate is not None:
             decorate(rec, uid)
         records.append(rec)
