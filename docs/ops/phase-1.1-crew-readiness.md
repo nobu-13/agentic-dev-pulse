@@ -81,3 +81,21 @@ Commands:
 Tests (`tests/adp/test_phase1_1_crew_handoff.py`): `test_committed_outputs_match_provenance` always runs and fails on any changed, missing or unlisted output. `test_regeneration_from_private_inputs_is_byte_identical` (two regenerations) and `test_no_audit_line_is_committed_to_the_repository` need the private repository. Without the inputs they skip with the reason recorded in the skip message. CI cannot read the private repository, so both are in `conftest.ALLOWED_SKIPS`; a skip is never a pass of the regeneration check, and the hash test is the check that remains. In this session the inputs were present and both ran and passed.
 
 Audit text check: no line of 80 or more characters from either audit appears in any tracked or untracked text file of the repository (the second test automates this).
+
+## WP5 CI coverage
+
+Root `conftest.py` `ALLOWED_SKIPS` has four entries. A skip outside them fails the run when `ADP_FAIL_ON_SKIP=1`.
+
+| Allowed skip | Why it can skip | What runs instead |
+| --- | --- | --- |
+| `test_adp_backfill_wp6_evidence.py::test_source_measures_are_recomputed_when_the_work_tree_bundles_exist` | The 27-version work tree (`/projects/sandbox/adp-backfill-work`) is local-only and never committed | `test_source_measures_are_recomputed_from_a_synthetic_work_tree` always runs. It builds a work tree under `tmp_path` from the one committed bundle (v2.12.0) and recomputes the entry through the work-root branch of `cmd_source_measures`. `test_source_measures_fail_when_the_work_tree_bundle_is_missing` shows a missing bundle is an error, not a pass. `test_source_measures_agree_with_the_record_where_both_know_the_same_thing` also runs |
+| `test_preview_artifact.py::test_real_preview_build_passes_inspection` | Needs `site/node_modules` | The `site` job in `.github/workflows/build.yml` now runs it after `npm ci` with `ADP_REQUIRE_PREVIEW_BUILD=1` and `ADP_FAIL_ON_SKIP=1`. With that variable a missing `node_modules` is a failure. Checked locally by moving `node_modules` away: 1 failed. The python job still skips it (allowed), and the synthetic-site tests in the same file always run |
+| two private-input tests in `test_phase1_1_crew_handoff.py` | Need `nobu-13/agentic-dev-pulse-private`, which CI cannot read | `test_committed_outputs_match_provenance` (see WP4) |
+
+No gate or test was weakened. The CI change adds a step and does not remove one. It changes the root `conftest.py` and `build.yml`, which Phase 2 tests pin; see `docs/ops/phase-2-integration/phase2-acceptance-conditions.md`.
+
+Phase 2: PR #18 pins `build.yml` (S32) and the root `conftest.py` blob (S37). The first combined patch fails 6 tests on this HEAD. `phase2-integration-r3-r8-combined-r2.patch.txt` passes the full suite in a scratch worktree (3750 passed, 1 allowed skip). PR #18 was not modified.
+
+## WP6 Human decision package
+
+`docs/handoff/phase-1.1-crew/human-decision-package.md` lists nine decisions (D18, ledger trust anchor, D-004, H6, quality assessment contract, Release Notes, README, implementation files, official docs). Each has options, a recommendation, rationale, risk and the impact after approval. For README and implementation files it names the target files, the pinned commits (v1.0.0, v1.0.1, v2.8.0, v2.8.1), the license scope (root MIT-0) and the exceptions. The nested per-path license check is not done, so no "no exception" claim is made. `sources.json` is unchanged and no source was enabled. `provenance.json` was regenerated with `scripts/phase1_1_crew_handoff.py --write` (the authored file hashes changed; generated files are byte identical).

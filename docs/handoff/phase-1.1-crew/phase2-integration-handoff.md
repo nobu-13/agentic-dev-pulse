@@ -4,7 +4,8 @@ Source of truth: `docs/ops/phase-2-integration/integration-report.md`. Summary f
 
 | Item | State |
 |---|---|
-| Combined patch | `docs/ops/phase-2-integration/phase2-integration-r3-r8-combined.patch.txt` (10 files, sha256 `0147c3ea...`), applies cleanly to merge(`7bc73b5`, `2b78fb6`) with the `technical_evidence_audit` conflict resolved to the Phase 2 side |
+| Current patch | `docs/ops/phase-2-integration/phase2-integration-r3-r8-combined-r2.patch.txt` (10 files). It replaces the combined patch below for Phase 1.1 HEAD `f47d6a6` and later, because the earlier one no longer passes the pinned tests (root `conftest.py` pin, `build.yml` pin, script count). Acceptance conditions: `docs/ops/phase-2-integration/phase2-acceptance-conditions.md` |
+| Earlier combined patch | `docs/ops/phase-2-integration/phase2-integration-r3-r8-combined.patch.txt` (10 files, sha256 `0147c3ea...`), applies cleanly to merge(`7bc73b5`, `2b78fb6`) with the `technical_evidence_audit` conflict resolved to the Phase 2 side |
 | Linux trial | 3702 pytest collected, 0 failed, 2 exempt skips; vitest 685 passed (41 files); astro check 0 errors; build 19 pages; evidence-integrity PASSED for base `e2aea21` and `2b78fb6` |
 | H1 to H5, H7 | Resolved or confirmed in the report |
 | H6 ledger v2 parser | OPEN. Recommendation: option A (single v2 parser in `evidence_integrity`). Design: `docs/ops/phase-2-integration/h6-ledger-v2-analyzer-design.md`. Human decision |
