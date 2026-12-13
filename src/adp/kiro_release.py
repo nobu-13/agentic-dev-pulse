@@ -1,0 +1,128 @@
+"""Phase 2 WP7.2 Track E: evidence bound release_status for the Kiro pipeline (synthetic only, no network).
+
+The AI-DLC Quality Gate (gate.py) needs `release_status` to be something other than `unknown` (check review.unknown_status, REVIEW).
+It cannot know the status: only the source can. This module is the one place where the Kiro pipeline decides it, and it decides only
+from an explicit statement in the source text. Nothing is inferred (no "GA because the version is 1.x", no "stable because nothing says
+preview"), and no fixed value is set so that the gate passes. Without a usable statement the status is `unknown` and the gate says REVIEW.
+
+Statement grammar (one label form, case insensitive, in the plain text of a record member):
+
+    Release status: <label> [(product: <product>; version: <version>)]
+
+label     stable | general availability | generally available | ga          -> stable
+          preview | public preview | beta | prerelease | pre-release         -> prerelease
+          draft                                                             -> draft
+          any other label                                                   -> unknown, RELEASE_STATUS_INVALID
+The optional qualifier narrows the statement to a product and/or a version. A qualifier that names another product or version than the
+record's own means the statement does not apply here: unknown, RELEASE_STATUS_SCOPE_MISMATCH. Two members of one record that state
+different statuses are a contradiction: unknown, RELEASE_STATUS_CONTRADICTION, and the pipeline turns it into a BLOCK (`overlay_gate`).
+
+What is gate required and what is known when:
+    gate required           release_status in {stable, prerelease, draft} for PASS (unknown is REVIEW), schema enum membership
+    known at collection     the statement text, its anchor (source URL + sha256 of the sentence), the record's product and version,
+                            the retrieval time of the page that carried it (confirmed_at)
+    needs a human           anything the source does not state
+A decided status carries `basis` {source_id, anchor, statement, statement_sha256, product, version, scope, confirmed_at}. `verify_basis`
+checks that a record's status and basis still agree with the text, so evidence that was swapped after the fact is refused.
+"""
+import re
+
+from . import kiro_feed as KF
+from .util import sha256_text
+
+STATUSES = ("stable", "prerelease", "draft", "unknown")
+LABELS = {"stable": "stable", "general availability": "stable", "generally available": "stable", "ga": "stable",
+          "preview": "prerelease", "public preview": "prerelease", "beta": "prerelease", "prerelease": "prerelease",
+          "pre-release": "prerelease", "draft": "draft"}
+CONTRADICTION, INVALID, SCOPE_MISMATCH, NO_STATEMENT, NO_ANCHOR_CONTEXT = (
+    "RELEASE_STATUS_CONTRADICTION", "RELEASE_STATUS_INVALID", "RELEASE_STATUS_SCOPE_MISMATCH", "RELEASE_STATUS_NOT_STATED",
+    "RELEASE_STATUS_CONTEXT_MISSING")
+GATE_CHECK_CONTRADICTION = "release_status.contradiction"
+
+_STATEMENT = re.compile(r"release status:\s*([a-z][a-z -]*?)\s*(?:\(([^)]*)\))?\s*(?:\.|$)", re.I)
+_QUALIFIER = re.compile(r"\s*(product|version)\s*:\s*([^;]+?)\s*(?:;|$)", re.I)
+
+
+def _statements(text):
+    """[(sentence, label, {product, version})] for every release status sentence of `text` (plain text)."""
+    out = []
+    for m in _STATEMENT.finditer(text or ""):
+        q = {k.lower(): v.strip() for k, v in _QUALIFIER.findall(m.group(2) or "")}
+        out.append((m.group(0).strip(), m.group(1).strip().lower(), q))
+    return out
+
+
+def _unknown(code, detail=""):
+    return {"release_status": "unknown", "basis": None, "code": code, "detail": detail}
+
+
+def derive(members, product, version, confirmed_at_by_source):
+    """Decide the release_status of one record from its member texts. members: objects with source_id, url, text.
+    confirmed_at_by_source: {source_id: retrieval timestamp}. Returns {release_status, basis, code, detail}; basis is None unless the
+    status was decided from an explicit statement."""
+    found = []  # (member, sentence, status, qualifiers)
+    for m in members:
+        for sentence, label, q in _statements(KF.plain_text(m.text)):
+            if label not in LABELS:
+                return _unknown(INVALID, "label %r in %s" % (label[:40], m.source_id))
+            found.append((m, sentence, LABELS[label], q))
+    if not found:
+        return _unknown(NO_STATEMENT)
+    if len({f[2] for f in found}) > 1:
+        return _unknown(CONTRADICTION, ", ".join(sorted("%s=%s" % (f[0].source_id, f[2]) for f in found))[:200])
+    applicable = []
+    for m, sentence, status, q in found:
+        if ("product" in q and q["product"].lower() != str(product).lower()) or ("version" in q and q["version"] != str(version)):
+            continue
+        applicable.append((m, sentence, status, q))
+    if not applicable:
+        return _unknown(SCOPE_MISMATCH, "the statement names another product or version")
+    if not product or not version:
+        return _unknown(NO_ANCHOR_CONTEXT, "product or version of the record is unknown")
+    m, sentence, status, q = sorted(applicable, key=lambda f: (f[0].source_id, f[0].url))[0]
+    at = confirmed_at_by_source.get(m.source_id)
+    if not at:
+        return _unknown(NO_ANCHOR_CONTEXT, "no retrieval time for " + m.source_id)
+    scope = "; ".join("%s=%s" % (k, q[k]) for k in sorted(q)) or "record"
+    basis = {"source_id": m.source_id, "anchor": m.url, "statement": sentence, "statement_sha256": sha256_text(sentence),
+             "product": product, "version": version, "scope": scope, "confirmed_at": at}
+    return {"release_status": status, "basis": basis, "code": None, "detail": ""}
+
+
+def verify_basis(release_status, basis, members, product, version):
+    """Problems of a record's (release_status, basis) pair against the member texts (empty list = consistent).
+    unknown needs no basis; any other status needs a basis whose statement is still in the text of the named source and whose hash,
+    product and version match the record."""
+    if release_status not in STATUSES:
+        return ["RELEASE_STATUS_INVALID"]
+    if release_status == "unknown":
+        return [] if basis is None else ["RELEASE_STATUS_BASIS_UNEXPECTED"]
+    need = {"source_id", "anchor", "statement", "statement_sha256", "product", "version", "scope", "confirmed_at"}
+    if not isinstance(basis, dict) or set(basis) != need or not all(isinstance(basis[k], str) and basis[k] for k in need):
+        return ["RELEASE_STATUS_BASIS_MISSING"]
+    errs = []
+    if sha256_text(basis["statement"]) != basis["statement_sha256"]:
+        errs.append("RELEASE_STATUS_BASIS_HASH")
+    if basis["product"] != product or basis["version"] != version:
+        errs.append("RELEASE_STATUS_BASIS_TARGET")
+    texts = [KF.plain_text(m.text) for m in members if m.source_id == basis["source_id"] and m.url == basis["anchor"]]
+    got = {(sentence, LABELS.get(label)) for t in texts for sentence, label, _ in _statements(t)}
+    if (basis["statement"], release_status) not in got:
+        errs.append("RELEASE_STATUS_BASIS_NOT_IN_SOURCE")
+    return errs
+
+
+def overlay_gate(result, contradictions):
+    """Gate result with one BLOCK check per record whose sources contradict each other on release_status. The AI-DLC gate cannot see
+    this (the record only says unknown), so the Kiro pipeline adds it after the gate ran. Returns `result` itself when there is none.
+    A PARTIAL_SCOPE_DECLARED waiver does not apply: the check is added after the waivers and is not waivable."""
+    if not contradictions:
+        return result
+    out = dict(result)
+    checks = [dict(c) for c in result.get("checks", [])]
+    for uid, detail in sorted(contradictions.items()):
+        checks.append({"id": GATE_CHECK_CONTRADICTION, "severity": "BLOCK", "result": "FAILED", "update_id": uid, "detail": detail[:200]})
+    out["checks"] = checks
+    out["verdict"] = "BLOCK"
+    out["reason_codes"] = sorted(set(result.get("reason_codes", [])) | {GATE_CHECK_CONTRADICTION})
+    return out

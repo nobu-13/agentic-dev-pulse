@@ -21,6 +21,7 @@ from adp import kiro_revision_compat as RC
 from adp import permission_gate as PG
 from adp.registry import Registry
 from adp_helpers import NOW
+from kiro_release_fx import review_fx
 from kiro_synth_registry import synthetic_registry
 
 REPO = Path(__file__).resolve().parents[2]
@@ -378,8 +379,13 @@ def run(tmp_path, **kw):
     return out, DR.run_dry(str(fx(tmp_path)), str(out), now=RUN_NOW, run_id="run-001", **kw)
 
 
+def run_review(tmp_path, **kw):
+    out = tmp_path / "out"
+    return out, DR.run_dry(str(review_fx(tmp_path)), str(out), now=RUN_NOW, run_id="run-001", **kw)
+
+
 def test_strict_preview_refuses_review_with_diagnostics_and_a_private_package_and_no_preview(tmp_path):
-    out, res = run(tmp_path, strict_preview=True)
+    out, res = run_review(tmp_path, strict_preview=True)
     assert res["outcome"] == "REFUSED" and res["stop"]["step"] == 11 and res["stop"]["code"] == "GATE_REVIEW_REFUSED"
     assert res["preview"] is None and not (out / "preview").exists() and res["analysed"] == []
     p = json.loads((out / "private-review" / "run-001" / "human-review-package.json").read_text(encoding="utf-8"))
@@ -389,9 +395,11 @@ def test_strict_preview_refuses_review_with_diagnostics_and_a_private_package_an
     assert gate_result["scope_declaration"]["waived"], "PARTIAL_SCOPE_DECLARED waived the partial checks and still did not allow the preview"
 
 
-def test_default_run_keeps_the_legacy_review_behaviour_and_still_writes_a_package(tmp_path):
-    out, res = run(tmp_path)
-    assert res["outcome"] == "COMPLETED" and res["preview"]
+def test_default_run_refuses_review_and_still_writes_a_private_package(tmp_path):
+    """WP7.2 completion: the default used to continue on REVIEW and write a preview (legacy behaviour). It now refuses."""
+    out, res = run_review(tmp_path)
+    assert res["outcome"] == "REFUSED" and res["stop"]["code"] == "GATE_REVIEW_REFUSED" and res["preview"] is None
+    assert not (out / "preview").exists()
     p = json.loads((out / "private-review" / "run-001" / "human-review-package.json").read_text(encoding="utf-8"))
     assert p["state"] == "PENDING_HUMAN_REVIEW" and p["publishable"] is False
     assert not (REPO / "private-review").exists()

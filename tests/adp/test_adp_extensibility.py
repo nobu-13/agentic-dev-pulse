@@ -44,6 +44,7 @@ ALLOWED_KIRO = {
     # Phase 2 WP7.2 (additive): Kiro GitHub metadata collection, conditional GET and update detection; synthetic only
     "kiro_collect.py": "WP7.2-A/B: Kiro collection, conditional GET, update detection and trace (kiro_* imports, module docstring)",
     "kiro_review.py": "WP7.2-D: Kiro preview eligibility, gate artifact binding and Human Review Package (kiro_* imports, schema ids)",
+    "kiro_release.py": "WP7.2 completion Track E: evidence bound release_status for Kiro records (kiro_* imports, module docstring)",
     "kiro_revision_compat.py": "WP7.2-C: Kiro analysis revision compatibility and JA/EN parity stub (kiro_* imports, schema ids)",
 }
 

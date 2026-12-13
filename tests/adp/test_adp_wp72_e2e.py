@@ -28,6 +28,7 @@ from adp.util import canonical_json, sha256_bytes, sha256_text
 from test_adp_wp71_e2e import (BODY, ENDPOINTS, FEED_A, FEED_B, FX, NOW, PAGE_C, REPO, assert_digests, edit, fx as _fx, load, ok_run, reapprove,
                                rel, revoke, run, run_files, set_bodies, set_transport, state, step)
 import test_adp_wp72_collect as C
+from kiro_release_fx import review_fx
 from test_adp_wp72_review import FILES as GATE_FILES, bound, codes as binding_codes, gate as mk_gate, reg as rv_reg
 
 
@@ -360,7 +361,7 @@ def test_21_ja_en_mismatch_is_refused_in_the_pipeline_and_named_by_the_parity_st
 # ------------------------------------------------------------------------------------------------------------ 22. gate REVIEW
 def test_22_gate_review_the_candidate_path_refuses_and_writes_no_preview(tmp_path):
     out = tmp_path / "out"
-    res = DR.run_publication_candidate(str(_fx(tmp_path)), str(out), now=NOW, run_id="run-001")
+    res = DR.run_publication_candidate(str(review_fx(tmp_path)), str(out), now=NOW, run_id="run-001")
     assert res["outcome"] == "REFUSED" and res["stop"]["step"] == 11 and res["stop"]["code"] == "GATE_REVIEW_REFUSED"
     no_preview(out, res)
     assert res["analysed"] == [] and not (out / "kiro-analysis").exists()
@@ -371,10 +372,14 @@ def test_22_gate_review_the_candidate_path_refuses_and_writes_no_preview(tmp_pat
     assert str(e.value).startswith("STRICT_PREVIEW_REQUIRED") and not (tmp_path / "out-b").exists()
 
 
-def test_22b_the_legacy_default_of_run_dry_is_unchanged_and_documented(tmp_path):
-    """RESIDUAL RISK, not a pass: run_dry still writes a preview for a REVIEW gate (WP7.1 tests expect it). Only the candidate path refuses."""
-    d, out, res = ok_run(tmp_path)
-    assert json.loads(rel(out, "runs/run-001/gate-result.json"))["verdict"] == "REVIEW" and res["preview"]
+def test_22b_run_dry_default_now_refuses_review_like_the_candidate_path(tmp_path):
+    """WP7.2 completion: this test used to record the legacy residual risk (run_dry default wrote a preview for a REVIEW gate). The
+    default is now strict, so the same input is refused with GATE_REVIEW_REFUSED and no preview."""
+    out = tmp_path / "out"
+    res = run(review_fx(tmp_path), out)
+    assert json.loads(rel(out, "runs/run-001/gate-result.json"))["verdict"] == "REVIEW"
+    assert res["outcome"] == "REFUSED" and res["stop"]["code"] == "GATE_REVIEW_REFUSED"
+    no_preview(out, res)
 
 
 # ------------------------------------------------------------------------------------------------------------- 23. gate BLOCK
@@ -429,7 +434,7 @@ def test_25_stale_or_changed_approval_is_refused_and_a_hash_is_not_an_approval()
 # ------------------------------------------------------------------------------------------------- 26. human review package
 def test_26_human_review_package_is_private_pending_and_cannot_carry_approval(tmp_path):
     out = tmp_path / "out"
-    res = DR.run_publication_candidate(str(_fx(tmp_path)), str(out), now=NOW, run_id="run-001")
+    res = DR.run_publication_candidate(str(review_fx(tmp_path)), str(out), now=NOW, run_id="run-001")
     pf = out / "private-review" / "run-001" / "human-review-package.json"
     p = json.loads(pf.read_text(encoding="utf-8"))
     assert not str(pf.resolve()).startswith(str(REPO.resolve()))

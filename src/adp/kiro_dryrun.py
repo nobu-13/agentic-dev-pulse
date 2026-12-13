@@ -49,6 +49,13 @@ re-checked (digests, JA/EN pair, re-render) before use. `seen` / `analysed` are 
 Pins: a pin whose body is unchanged (kiro_pinning.compare UNCHANGED) keeps its first fetched_at, and the manifest generated_at is
 the latest pin time, so an identical re-run writes byte-identical inventory, manifest, analysis and preview files.
 
+Gate enforcement (WP7.2 completion): only a PASS gate verdict reaches analysis and the preview. `_enforce_gate` (step 11) and
+`_authorize_preview` (inside `_write_preview`, the only preview writer, right before the write) are the one mechanism; there is no
+switch. REVIEW, BLOCK, an unknown verdict, a missing gate result, a stale result, or a change of the gate artifacts, the manifest or the
+prompt generation after the gate all refuse the preview. A refusal still writes the gate result, the run evidence and a private Human
+Review Package (private-review/, never a preview). release_status of a record comes only from an explicit source statement
+(kiro_release); without one it is unknown and the gate says REVIEW.
+
 Known limits: min_delay_seconds of a budget is not applied (synthetic clock, no sleeping); the AI-DLC Quality Gate sees
 collection-level records (pipeline_stage COLLECTED) because it runs before analysis (step order 11 then 12); the analysis is
 checked by kiro_analysis.validate_analysis, check_rendered_pair and kiro_view.build_view instead. Agents are the deterministic
@@ -71,6 +78,7 @@ from . import kiro_feed as KF
 from . import kiro_html as KH
 from . import kiro_identity as KI
 from . import kiro_pinning as KP
+from . import kiro_release as KRL
 from . import kiro_review as KR
 from . import kiro_run_state as RS
 from . import kiro_scope as KS
@@ -215,6 +223,7 @@ class _Run:
         self.calls = []
         self.counts = {}
         self.info = {}
+        self.preview_authorized = False  # set only inside `_write_preview`, after `_authorize_preview` allowed the write
 
     def path(self, rel):
         p = _real(os.path.join(self.out, rel))
@@ -223,6 +232,8 @@ class _Run:
         return p
 
     def write(self, rel, data, record=True):
+        if rel.replace(os.sep, "/").startswith("preview/") and not self.preview_authorized:
+            raise DryRunError("PREVIEW_WRITE_UNAUTHORIZED", rel)  # the one preview writer is `_write_preview`
         p = self.path(rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=os.path.dirname(p))
@@ -625,8 +636,16 @@ def _report(r):
     return DV.evaluate(r.cfg, col, r.registry)
 
 
+def _release_of(r, rec):
+    """release_status of one record decided from an explicit source statement (kiro_release); unknown without one."""
+    body = next((m for m in rec.members if m.has_body), rec.members[0])
+    at_by_src = {p[0]: p[2]["fetched_at"] for u, p in r.pages.items()}
+    return KRL.derive(rec.members, rec.product, body.version, at_by_src)
+
+
 def _record_v2(r, rec, decision, prev):
     body = next((m for m in rec.members if m.has_body), rec.members[0])
+    rel = _release_of(r, rec)
     fetched = {u: p[2]["fetched_at"] for u, p in r.pages.items()}
     raw_by_src = {p[0]: p[2]["body_sha256"] for u, p in r.pages.items()}
     at_by_src = {p[0]: fetched[u] for u, p in r.pages.items()}
@@ -644,10 +663,11 @@ def _record_v2(r, rec, decision, prev):
         "canonical_key": canonical_key(body.url), "title": {"en": title, "ja": JA_TITLE_PREFIX + title},
         "summary": {"en": "Synthetic Kiro entry seen in %d source(s). Analysis is kept in the Kiro analysis document." % len(refs),
                     "ja": "合成データの Kiro 項目です（出典 %d 件）。分析は Kiro 分析文書にあります。" % len(refs)},
-        "primary_category": None, "related_categories": [], "version": body.version, "release_status": "unknown",
+        "primary_category": None, "related_categories": [], "version": body.version, "release_status": rel["release_status"],
         "published_date": {"value": dates[0], "precision": "day", "source": "source-stated"} if dates else None,
         "updated_date": None, "retrieved_at": max(x["retrieved_at"] for x in refs), "source_url": body.url, "source_type": "changelog_page",
-        "source_metadata": {"synthetic": True, "kiro_record_flags": list(rec.flags)}, "content_sha256": rec.content_sha256,
+        "source_metadata": {"synthetic": True, "kiro_record_flags": list(rec.flags), "release_status_basis": rel["basis"],
+                            "release_status_code": rel["code"]}, "content_sha256": rec.content_sha256,
         "claims": [], "flagged_claims": [], "evidence_references": [], "source_references": refs,
         "collection": {"status": "COLLECTION_PARTIAL", "failures": [], "auxiliary_failures": [], "disabled_sources": []},
         "analysis_level": 1, "pipeline_stage": "COLLECTED", "review_status": "REVIEW_REQUIRED",
@@ -706,17 +726,11 @@ def _step11(r, st):
     for rec in todo:
         r.write("%s/updates/%s.json" % (gdir, rec.record_id), _dump(_record_v2(r, rec, decisions[rec.record_id], prev[rec.record_id])))
     res = KS.run_gate_scoped(r.path(gdir), r.registry, r.decl, report, None, None, None, r.now)
+    res = KRL.overlay_gate(res, _release_contradictions(r))  # a contradiction between sources is a BLOCK the record cannot show
     r.write("runs/%s/gate-result.json" % r.run_id, _dump(res))
     files = _gate_files(r.path(gdir))
-    elig = KR.preview_eligibility(res)
-    if not elig["allowed"]:
-        # WP7.2-D: a private Human Review Package is written for every verdict that is not PASS. BLOCK and any unknown verdict always
-        # stop here. REVIEW stops here with GATE_REVIEW_REFUSED when strict_preview is on. The collection level gate of this dry run
-        # always ends in REVIEW (release_status unknown, see the known limits), so the default keeps the WP7.1 behaviour and only
-        # the package and the binding check at step 15 are added.
-        _review_package(r, res, files, [elig["code"]], decl=r.decl)
-        if r.strict_preview or elig["code"] != KR.GATE_REVIEW_REFUSED:
-            raise _Stop(11, elig["code"], ",".join(res.get("reason_codes", [])))
+    _enforce_gate(r, res, files, 11)  # PASS or a stop: the same function guards the preview write at step 15
+    _review_package(r, 11, res, files, [], decl=r.decl)  # private checklist for the PASS case too (never a preview, never site data)
     r.gate_res, r.gate_dir, r.gate_binding = res, gdir, KR.bind_gate(
         res, files, prompt_generation=PROMPT_GENERATION, evidence_sha256=r.manifest["manifest_sha256"], registry=r.registry,
         source_ids=_scope_source_ids(r.decl), now=r.now)
@@ -744,24 +758,74 @@ def _gate_files(gdir):
     return out
 
 
-def _review_package(r, res, files, codes, decl=None):
-    """Private Human Review Package for a refused gate (diagnostics only, state PENDING_HUMAN_REVIEW, never site data)."""
+def _release_contradictions(r):
+    return {x.record_id: _release_of(r, x)["detail"] for x in r.records if _release_of(r, x)["code"] == KRL.CONTRADICTION}
+
+
+def _review_package(r, step, res, files, codes, decl=None):
+    """Private Human Review Package for a refused gate (diagnostics only, state PENDING_HUMAN_REVIEW, never site data). It lives under
+    private-review/, is not a preview and is never public data. A package problem is logged and never turns into a preview."""
     try:
-        if not (r.strict_preview or codes != [KR.GATE_REVIEW_REFUSED]):
-            codes = []  # nothing was refused: the default mode continues to a synthetic preview
-        if r.strict_preview or codes:
-            note = "preview refused at step 11; no analysis and no preview were produced"
-        else:
-            note = ("gate verdict REVIEW; strict_preview is off, so the run continues to analysis and a preview is written for "
-                    "synthetic diagnostics only; this is not a publication path")
         art = KR.artifact_digest(files) if files else None
-        sids = _scope_source_ids(decl)
-        pkg = KR.build_package(r.run_id, res, refusal_codes=codes, artifact_sha256=art, source_ids=sids, registry=r.registry, now=r.now,
-                               notes=[note])
+        pkg = KR.build_package(r.run_id, res, refusal_codes=codes, artifact_sha256=art, source_ids=_scope_source_ids(decl),
+                               registry=r.registry, now=r.now,
+                               notes=[("gate verdict PASS; this package is the review checklist for the synthetic preview, it approves nothing"
+                                       if not codes else
+                                       "preview refused at step %d; no analysis and no preview were produced" % step if step == 11
+                                       else "preview refused at step %d; no preview was produced" % step)])
         r.write("%s/%s/%s" % (KR.PACKAGE_DIR, r.run_id, KR.PACKAGE_FILE), _dump(pkg))
-        r.log(11, "REFUSED", review_package="%s/%s/%s" % (KR.PACKAGE_DIR, r.run_id, KR.PACKAGE_FILE))
-    except KR.ReviewError as e:  # a package problem never turns into a preview
-        r.log(11, "REFUSED", review_package_error=e.code)
+        if codes:
+            r.log(step, "REFUSED", review_package="%s/%s/%s" % (KR.PACKAGE_DIR, r.run_id, KR.PACKAGE_FILE))
+    except KR.ReviewError as e:
+        if codes:
+            r.log(step, "REFUSED", review_package_error=e.code)
+
+
+def _enforce_gate(r, res, files, step):
+    """The one gate enforcement (WP7.2 completion). Only the verdict PASS continues: REVIEW is GATE_REVIEW_REFUSED, BLOCK is GATE_BLOCK,
+    an unknown verdict is GATE_VERDICT_UNKNOWN, a missing or malformed result is GATE_MISSING. PARTIAL_SCOPE_DECLARED never exempts
+    (kiro_review.preview_eligibility does not read it). There is no switch. A refusal writes a private Human Review Package and raises."""
+    elig = KR.preview_eligibility(res)
+    if not elig["allowed"]:
+        _review_package(r, step, res, files, [elig["code"]], decl=r.decl)
+        raise _Stop(step, elig["code"], ",".join(res.get("reason_codes", [])) if isinstance(res, dict) else "")
+
+
+def _authorize_preview(r):
+    """Immediately before the preview write: the gate result must be PASS and still bound to the files on disk now (artifact hashes),
+    the manifest on disk, the prompt generation, the registry and the permissions. Anything else raises _Stop. Nothing is swallowed."""
+    gate_res, binding = getattr(r, "gate_res", None), getattr(r, "gate_binding", None)
+    gdir = getattr(r, "gate_dir", None)
+    if gdir is None or not isinstance(gate_res, dict):
+        files, codes = {}, ["GATE_MISSING"]
+    else:
+        files = _gate_files(r.path(gdir))
+        try:  # the manifest and the gate result as stored on disk are what the binding speaks for
+            with open(r.path("runs/%s/input-manifest.json" % r.run_id), "rb") as f:
+                disk_manifest = json.loads(f.read().decode("utf-8"))
+            with open(r.path("runs/%s/gate-result.json" % r.run_id), "rb") as f:
+                disk_gate = json.loads(f.read().decode("utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            disk_manifest, disk_gate = None, None
+        ev = disk_manifest.get("manifest_sha256") if isinstance(disk_manifest, dict) and not KP.verify_manifest(disk_manifest) else None
+        ctx = dict(prompt_generation=PROMPT_GENERATION, evidence_sha256=ev, registry=r.registry, now=r.now)
+        codes = KR.authorize_preview(gate_res, binding, files, **ctx)["codes"]
+        if disk_gate != gate_res:
+            codes = sorted(set(codes) | {"GATE_RESULT_MISMATCH"})
+    if codes:
+        if isinstance(gate_res, dict):
+            _review_package(r, 15, gate_res, files, codes, decl=r.decl)
+        raise _Stop(15, "PREVIEW_BINDING_REFUSED" if gate_res is not None else "GATE_MISSING", ",".join(codes))
+
+
+def _write_preview(r, rel, data):
+    """The only writer of preview files. `_authorize_preview` runs here, right before the write, so no caller can skip it."""
+    _authorize_preview(r)
+    r.preview_authorized = True
+    try:
+        return r.write(rel, data)
+    finally:
+        r.preview_authorized = False
 
 
 def _store(rid):
@@ -895,18 +959,8 @@ def _step15(r):
                 raise _Stop(15, "PUBLISH_NOT_PERMITTED", "%s %s" % (sid, dec.code))
     if r.view.get("data_origin") != "SYNTHETIC":
         raise _Stop(15, "PREVIEW_NOT_SYNTHETIC", "", "FAILED")
-    # WP7.2-D: the gate result must still describe the files on disk, the manifest, the prompt generation, the registry and the permissions
-    ctx = dict(prompt_generation=PROMPT_GENERATION, evidence_sha256=r.manifest["manifest_sha256"], registry=r.registry, now=r.now)
-    gate_res, binding, files = getattr(r, "gate_res", None), getattr(r, "gate_binding", None), _gate_files(r.path(r.gate_dir))
-    if r.strict_preview or KR.preview_eligibility(gate_res)["allowed"]:
-        codes = KR.authorize_preview(gate_res, binding, files, **ctx)["codes"]
-    else:  # legacy REVIEW of the collection level gate (strict_preview off): the binding must still hold
-        codes = KR.verify_binding(binding, gate_res, files, **ctx) if isinstance(gate_res, dict) and gate_res.get("verdict") == "REVIEW" \
-            else ["GATE_MISSING"]
-    if codes:
-        raise _Stop(15, "PREVIEW_BINDING_REFUSED", ",".join(codes))
     rel = "preview/%s/%s" % (r.run_id, PREVIEW_FILE)
-    p = r.write(rel, _dump(r.view))
+    p = _write_preview(r, rel, _dump(r.view))
     if _inside(p, r.repo):
         raise DryRunError("ARTIFACT_PATH_INVALID", rel)
     r.preview = rel
@@ -950,12 +1004,17 @@ def _commit(r, st):
     st["dryrun"]["last_manifest_sha256"] = r.artifacts["runs/%s/input-manifest.json" % r.run_id]
 
 
-def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, strict_preview=False):
+def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, strict_preview=True):
     """Run the synthetic pipeline once. Returns the result dict (see `_result`). Raises DryRunError only when nothing can be
     recorded (output directory, environment, run id or time invalid). `registry`: None (the fixture registry), a Registry or a
     registry document; its source ids are checked like the fixture registry. `state`: optional Kiro run state root (a kiro-*
     directory below out_dir); default out_dir/kiro-run.
-    `strict_preview` (WP7.2-D): only a PASS gate verdict may reach analysis and preview; REVIEW stops with GATE_REVIEW_REFUSED."""
+    Only a PASS gate verdict reaches analysis and preview (`_enforce_gate`, `_authorize_preview`): REVIEW stops with
+    GATE_REVIEW_REFUSED, BLOCK, an unknown verdict and a missing gate result are refused too, and a preview is only written while the gate
+    result is still bound to the artifact, manifest and prompt generation. `strict_preview` is kept for callers of WP7.2-D: True is
+    the only accepted value and changes nothing; False raises DryRunError STRICT_PREVIEW_REQUIRED (there is no opt-out)."""
+    if strict_preview is not True:
+        raise DryRunError("STRICT_PREVIEW_REQUIRED", "the REVIEW refusal cannot be disabled")
     check_environment()
     out = check_out_dir(out_dir)
     if not isinstance(now, datetime) or now.tzinfo is None:
@@ -975,7 +1034,6 @@ def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, st
     except RS.KiroRunStateError as e:
         raise DryRunError(e.code)
     r = _Run(fx, out, now, run_id, state_root)
-    r.strict_preview = bool(strict_preview)
     r.store_index, r.fresh, r.preview, r.resumed = {}, {}, None, False
     stop, st, locked = None, None, False
     try:
@@ -1025,14 +1083,8 @@ def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, st
 
 
 def run_publication_candidate(fixtures_dir, out_dir, **kw):
-    """WP7.2-E: the Phase 2 simulated publication candidate path. The same pipeline as `run_dry`, but only a PASS gate verdict reaches
-    analysis and preview (strict_preview is always on and cannot be switched off here). REVIEW, BLOCK, an unknown verdict or a
-    missing gate result produce a private Human Review Package and no preview. `run_dry` keeps its WP7.1 default (existing tests).
-    The collection level gate of this synthetic pipeline ends in REVIEW (release_status unknown), so this entry point writes no preview
-    for the synthetic fixtures. Making that gate PASS needs a human decision (release status source), not a code change."""
-    if kw.get("strict_preview") is False:
-        raise DryRunError("STRICT_PREVIEW_REQUIRED", "the publication candidate path cannot disable the REVIEW refusal")
-    kw["strict_preview"] = True
+    """WP7.2-E: the Phase 2 simulated publication candidate path. Since the completion work `run_dry` enforces the same contract, so
+    this is a thin alias kept for existing callers. `strict_preview=False` is refused by `run_dry`."""
     return run_dry(fixtures_dir, out_dir, **kw)
 
 
@@ -1105,11 +1157,11 @@ def main(argv=None):
     ap.add_argument("--fixtures", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--run-id", default="kiro-dryrun-1")
-    ap.add_argument("--strict-preview", action="store_true", help="refuse a preview unless the gate verdict is PASS")
+    ap.add_argument("--strict-preview", action="store_true", help="accepted for compatibility; a preview is always refused unless the gate verdict is PASS")
     ap.add_argument("--now", type=_parse_now, default=None)
     a = ap.parse_args(argv)
     try:
-        res = run_dry(a.fixtures, a.out, now=a.now or datetime.now(timezone.utc), run_id=a.run_id, strict_preview=a.strict_preview)
+        res = run_dry(a.fixtures, a.out, now=a.now or datetime.now(timezone.utc), run_id=a.run_id)
     except DryRunError as e:
         print(json.dumps({"outcome": "REFUSED", "code": e.code, "detail": e.detail}))
         return 2

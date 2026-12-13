@@ -5,6 +5,8 @@ import json
 import pytest
 
 from adp import kiro_revision_compat as RC
+from kiro_release_fx import review_fx
+from adp import kiro_dryrun as DR
 from test_adp_wp72_review import C1, C2, RUN_NOW, run, st
 
 
@@ -41,22 +43,28 @@ def _package(out):
     return json.loads((out / "private-review" / "run-001" / "human-review-package.json").read_text(encoding="utf-8"))
 
 
-def test_default_mode_package_note_does_not_claim_the_preview_was_refused(tmp_path):
-    out, res = run(tmp_path)
-    assert res["preview"]
+def _run_review(tmp_path, **kw):
+    out = tmp_path / "out"
+    return out, DR.run_dry(str(review_fx(tmp_path)), str(out), now=RUN_NOW, run_id="run-001", **kw)
+
+
+def test_default_run_package_note_states_the_refusal(tmp_path):
+    """WP7.2 completion: before, the default-mode note said strict_preview was off and the preview was written. The default refuses now."""
+    out, res = _run_review(tmp_path)
+    assert res["preview"] is None
     notes = " ".join(_package(out)["notes"])
-    assert "no preview were produced" not in notes and "strict_preview is off" in notes
+    assert "no analysis and no preview were produced" in notes and "strict_preview is off" not in notes
 
 
 def test_strict_mode_package_note_still_states_the_refusal(tmp_path):
-    out, res = run(tmp_path, strict_preview=True)
+    out, res = _run_review(tmp_path, strict_preview=True)
     assert res["preview"] is None
     assert "no analysis and no preview were produced" in " ".join(_package(out)["notes"])
 
 
-def test_default_mode_package_lists_no_refusal_code_and_strict_mode_does(tmp_path):
-    out, _ = run(tmp_path)
-    assert _package(out)["preview_refusal_codes"] == []
+def test_default_and_strict_mode_package_list_the_refusal_code(tmp_path):
+    out, _ = _run_review(tmp_path)
+    assert _package(out)["preview_refusal_codes"] == ["GATE_REVIEW_REFUSED"]
     (tmp_path / "s").mkdir()
-    out2, _ = run(tmp_path / "s", strict_preview=True)
+    out2, _ = _run_review(tmp_path / "s", strict_preview=True)
     assert _package(out2)["preview_refusal_codes"] == ["GATE_REVIEW_REFUSED"]
