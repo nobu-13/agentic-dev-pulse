@@ -1,0 +1,97 @@
+{
+  "schema": "adp-phase1.1-aws-impact-decisions/v1",
+  "task": "FEAT-004",
+  "review_kind": "IMPLEMENTER_REVIEW",
+  "independent_review": "NOT_DONE: a separate fresh reviewer runs later; this file is not an independent verification",
+  "human_verified": false,
+  "method": "For each claim whose DIRECT_IMPACT declaration the keyword heuristic (src/adp/aws_impact.py suggest_class) contradicts, the claim text and the cited CHANGELOG lines at the pinned commit were read and the reader impact was reasoned from them, not taken from the heuristic. A decision is KEEP_PROPOSAL (the candidate's class stands), KEEP_APPROVED (the approved class stands, candidate changes nothing) or HUMAN_DECISION (a person must choose; the candidate holds the stated value meanwhile). The heuristic is a proposal source only. PHASE11_RULES were not changed.",
+  "taxonomy": "schemas/aws-impact-taxonomy.schema.json: DIRECT_USER_AWS_IMPACT, PRODUCT_AWS_DEPENDENCY, UPSTREAM_REPO_CI_CD, AWS_DEVELOPER_CONTEXT, NOT_STATED, UNDETERMINED",
+  "decisions": [
+    {
+      "update_id": "aidlc-release-v0.1.7",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": "UPSTREAM_REPO_CI_CD",
+      "decision": "KEEP_PROPOSAL",
+      "rationale": "The claim text names the upstream repository (awslabs/aidlc-workflows) and its own CodeBuild workflow, and says the CHANGELOG states no effect on cloud accounts or resources. The cited lines (L13, L16, L18, L36, L37) are workflow gating, artifact and release-PR changes of that repository. A reader running AI-DLC gets no change to their own AWS resources from these lines, so a direct-impact badge overstates. The text already limits the audience to people who run or maintain that CodeBuild evaluation.",
+      "confidence": "HIGH"
+    },
+    {
+      "update_id": "aidlc-release-v0.1.8",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": "UPSTREAM_REPO_CI_CD",
+      "decision": "HUMAN_DECISION",
+      "rationale": "The cited lines (L11 'Update CodeBuild action version and add trigger', L12 'forks skip codebuild') do not say whose CodeBuild it is. 'Forks skip codebuild' and the neighbouring workflow entries (tag-on-merge, security scanners, PR comment) point to the upstream repository's own CI, and nothing in the lines points to a user's AWS account. The claim text does not itself say 'upstream repository', so UPSTREAM_REPO_CI_CD is a reasoned reading and not a stated fact. A direct-impact badge is not supported by either reading. A person should confirm UPSTREAM_REPO_CI_CD or choose AWS_DEVELOPER_CONTEXT or UNDETERMINED.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "update_id": "aidlc-release-v2.10.0",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": "PRODUCT_AWS_DEPENDENCY",
+      "decision": "KEEP_PROPOSAL",
+      "rationale": "The line (L11) says configuration keeps the current provider unless Amazon Bedrock is explicitly selected. Bedrock is a provider option of the product. The claim states no effect on the reader's AWS account, identity or resources, so DIRECT_USER_AWS_IMPACT is not supported. The affected user is whoever chooses Bedrock as provider, which is a dependency, not an impact.",
+      "confidence": "HIGH"
+    },
+    {
+      "update_id": "aidlc-release-v2.9.0",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": "PRODUCT_AWS_DEPENDENCY",
+      "decision": "KEEP_PROPOSAL",
+      "rationale": "The line (L11) names Amazon Bedrock as a provider choice on other harnesses and says the aws-mcp region in .kiro/settings/mcp.json is kept as the project has it. Keeping a value unchanged is no new effect on the reader's AWS resources, and no AWS action is described. Product dependency on Bedrock and a preserved AWS MCP region setting is the accurate reading. If a person judges the preserved region to matter to Kiro users with an AWS account, AWS_DEVELOPER_CONTEXT is the alternative; DIRECT is still not supported.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "update_id": "aidlc-release-v2.11.4",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": "NOT_STATED",
+      "decision": "HUMAN_DECISION",
+      "rationale": "The line (L56) says the infra plan writes 'the Terraform or CDK', runs static checks, and 'applies what you approved' in Environment Provisioning. It names no AWS service or account. Terraform is not AWS-specific and 'CDK' alone does not say AWS CDK (the code treats CDK as a generic tool term). NOT_STATED matches what the source says and is the conservative class. Two things need a person: (1) whether 'CDK' in an AWS-oriented analysis section justifies AWS_DEVELOPER_CONTEXT; (2) the claim's perspectives list CLOUDFORMATION_CDK, which implies an AWS link that NOT_STATED does not. The candidate holds NOT_STATED until a person decides; it does not hold DIRECT.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "update_id": "aidlc-tag-v2.1.5",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": null,
+      "decision": "HUMAN_DECISION",
+      "rationale": "The claim says the changed ANTHROPIC_DEFAULT_*_MODEL values are Bedrock model ID pins and the CHANGELOG says the 1M window needs Bedrock model access for those models. That is a requirement on the reader's own AWS account (model access), so a direct impact on a Bedrock user is defensible and the heuristic's PRODUCT_AWS_DEPENDENCY proposal was withdrawn in review round 1. The heuristic still reports AWS_IMPACT_CLASS_MISMATCH (REVIEW, not BLOCK) because the text has no effect keyword. This REVIEW is left visible on purpose: clearing it by editing the heuristic or the words would hide an open decision. A person should confirm DIRECT_USER_AWS_IMPACT for Bedrock users or choose PRODUCT_AWS_DEPENDENCY. The candidate keeps the approved legacy value meanwhile.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "update_id": "aidlc-release-v2.11.1",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": null,
+      "decision": "KEEP_APPROVED",
+      "rationale": "Not flagged by the heuristic. Read anyway: Deployment Execution checks the AWS identity before it asks to deploy and does not deploy until the check passes. That is a stated effect on the reader's AWS deployment. DIRECT stands.",
+      "confidence": "HIGH"
+    },
+    {
+      "update_id": "aidlc-release-v2.11.2",
+      "claim_id": "aws-developer-impact-1",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": null,
+      "decision": "KEEP_APPROVED",
+      "rationale": "Not flagged. Read anyway: a Bedrock answer moves to a git-ignored file so the AWS profile no longer sits in the shared harness.json. That is a stated effect on where an AWS profile is stored. DIRECT stands.",
+      "confidence": "HIGH"
+    },
+    {
+      "update_id": "aidlc-release-v2.11.2",
+      "claim_id": "aws-developer-impact-2",
+      "approved_class": "DIRECT_IMPACT (legacy)",
+      "candidate_class": null,
+      "decision": "KEEP_APPROVED",
+      "rationale": "Not flagged. Read anyway: CI that took Bedrock settings from the committed project must set them in the shared settings file and a script that read the profile from harness.json must change. Both are stated effects on AWS credentials handling in the reader's pipeline. DIRECT stands.",
+      "confidence": "HIGH"
+    }
+  ],
+  "counts": {"decisions": 9, "KEEP_PROPOSAL": 3, "KEEP_APPROVED": 3, "HUMAN_DECISION": 3},
+  "remaining": [
+    "aidlc-tag-v2.1.5 keeps one AWS_IMPACT_CLASS_MISMATCH (REVIEW) in the report-only quality run by design until a person decides.",
+    "The legacy `classification` field of the five changed claims still reads DIRECT_IMPACT in the candidates. The renderer uses aws_impact_class first (site/src/lib/updates.ts impactBucket), so the page follows the new class. Changing the legacy field is a record change for a human to approve."
+  ]
+}

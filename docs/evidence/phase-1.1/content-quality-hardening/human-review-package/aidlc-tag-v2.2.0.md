@@ -1,9 +1,9 @@
 # aidlc-tag-v2.2.0 (REVIEW_REQUIRED)
 
 Old record hash: `fc2718d30c84c512f30b5eea491d6c8886cf632c5a51f558ecc85fa637a8d76e`
-New record hash: `9deed8eca81356e7d18787242647dd80d0c0a0a2429bf0fb7d8d56c48eea7942`
+New record hash: `055e80f30ada7c66f486a17c2c8f1546df195f0d8da096ad8feb9cd3a2b44738`
 Old approved review digest: `67f4ae66a187433f3c2f7162a4f7804a1246310e1011b4cdb02c6775b1bb2e51`
-New review digest: `9deed8eca81356e7d18787242647dd80d0c0a0a2429bf0fb7d8d56c48eea7942`
+New review digest: `055e80f30ada7c66f486a17c2c8f1546df195f0d8da096ad8feb9cd3a2b44738`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -16,9 +16,9 @@ Classification: renderer_fix, common_content, language_field_fix, title_fix, tex
 - Round 1 independent review text fixes (EN O-L6, JA P-07): literal sentence replacements that add nothing the record's own claims do not already state. Machine drafted, not verified.
 - Round 5 independent review text fixes (R5 EN C7, R5 JA C-L2, R5 JA C-L6, R5 JA C-M5, R5 JA C-M6): literal sentence replacements, one regex (決定的 to 決定論的), one claim kind change (v1.0.1 FACT to INFERENCE), one changed action label (v2.6.18), added claims and one added key point (v2.11.0 Security, v2.7.0 UNKNOWN) that add nothing the record's own claims or the pinned CHANGELOG lines named in them do not already state. Machine drafted, not verified.
 - Round 4 independent review text fixes (R4 EN S-7, R4 JA C4): literal sentence replacements, spelling and term fixes, three changed action labels (v2.8.0 two items, v2.2.0 one item) and one added evidence reference (v2.7.0 security-considerations-1 gains r5, an existing reference of the same record) that add nothing the record's own claims or cited CHANGELOG lines do not already state. Machine drafted, not verified.
-- Round 3 independent review text fixes (R3 EN C11, R3 EN C8, R3 JA S-L4, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
+- Round 3 independent review text fixes (R3 EN C11, R3 EN C8, R3 JA S-M1): literal sentence replacements, wording and spelling fixes, one changed action label (v2.1.6 Kiro hook) and one added UNKNOWN claim (v2.11.1) that add nothing the record's own claims do not already state. Machine drafted, not verified.
 
-Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-L4, R3-JA-S-M1, R4-EN-S-7, R4-JA-C4, R5-EN-C7, R5-JA-C-L2, R5-JA-C-L6, R5-JA-C-M5, R5-JA-C-M6
+Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3-EN-C11, R3-EN-C8, R3-JA-S-M1, R4-EN-S-7, R4-JA-C4, R5-EN-C7, R5-JA-C-L2, R5-JA-C-L6, R5-JA-C-M5, R5-JA-C-M6
 
 ## Approval needed
 
@@ -27,7 +27,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - Human review of the round 1, 2, 3, 4, 5 and 6 title and text fixes (machine drafted, EN and JA, not verified).
 - A new Approval Manifest entry and registry entry are needed before any publication. None is created here.
 
-## Diff (71 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
+## Diff (70 field changes; full list in candidates/aidlc-tag-v2.2.0/diff.json)
 
 - `/approval/approval_ref`: remove (approval and publication management metadata)
 - `/approval/approved_at`: remove (approval and publication management metadata)
@@ -38,11 +38,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/claims/12/basis_i18n/en`: add
   - new: "The CHANGELOG states the grant is unscoped and wider than the CLI sandbox. Applying that to AWS workspaces is the AI's reasoning; the source names no AWS service."
 - `/claims/12/basis_i18n/ja`: add
-  - new: "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。これを AWS ワークスペースに当てはめるのはこの分析の推論であり、ソースは AWS サービスを挙げていない。"
+  - new: "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。これを AWS ワークスペースに当てはめるのは、この分析の推論であり、ソースは AWS サービスを挙げていない。"
 - `/claims/13/basis_i18n/en`: add
   - new: "The CHANGELOG describes the composer, the per-SKIP rationale, the approval gate and the scan-report option. The lines contain no AWS-specific term, so the link to AWS work is the AI's inference."
 - `/claims/13/basis_i18n/ja`: add
-  - new: "CHANGELOG は、composer、SKIP ごとの理由、承認ゲート、スキャンレポートのオプションを説明している。これらの行には AWS 固有の語はなく、AWS 作業との結び付きはこの分析の推論である。"
+  - new: "CHANGELOG は、composer、SKIP ごとの理由、承認ゲート、スキャンレポートのオプションを説明している。これらの行には AWS 固有の語はなく、AWS 作業との結び付きは、この分析の推論である。"
 - `/claims/17/text/en`: change
   - old: "Step 1: upgrade by re-copying your `dist/<harness>/` shell into the project (see applicability-4 for who is affected)."
   - new: "Step 1: upgrade by re-copying your `dist/<harness>/` shell into the project (the \"Who this applies to\" section says who is affected)."
@@ -60,7 +60,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/claims/23/basis_i18n/en`: add
   - new: "The CHANGELOG says a maintainer compile still drops a composed grid entry and that the composer is told never to run it. The advice to maintainers is the AI's reading, not a statement of the source."
 - `/claims/23/basis_i18n/ja`: add
-  - new: "CHANGELOG は、メンテナーによるコンパイルが composed グリッドのエントリを引き続き削除すること、composer はそれを実行しないよう指示されていることを述べている。メンテナーへの助言はこの分析の解釈であり、ソースの記述ではない。"
+  - new: "CHANGELOG は、メンテナーによるコンパイルが composed グリッドのエントリを引き続き削除すること、composer はそれを実行しないよう指示されていることを述べている。メンテナーへの助言は、この分析の解釈であり、ソースの記述ではない。"
 - `/claims/27/text/ja`: change
   - old: "既存のプロジェクトはアップグレード手順の影響を受ける。CHANGELOG は、`dist/<harness>/` シェルをプロジェクトに再コピーするよう述べている。"
   - new: "既存のプロジェクトはアップグレード手順の影響を受ける。CHANGELOG は、`dist/<harness>/` のハーネスファイル一式をプロジェクトに再コピーするよう述べている。"
@@ -73,11 +73,11 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/claims/33/basis_i18n/en`: add
   - new: "The CHANGELOG states that the old default confirm is gone and that routing changed. Whether any user procedure depends on it is not stated, so the consequence is the AI's consideration."
 - `/claims/33/basis_i18n/ja`: add
-  - new: "CHANGELOG は、以前のデフォルト確認がなくなり、ルーティングが変わったと述べている。ユーザーの手順がそれに依存しているかどうかは書かれていないため、その結果はこの分析の検討事項である。"
+  - new: "CHANGELOG は、以前のデフォルト確認がなくなり、ルーティングが変わったと述べている。ユーザーの手順がそれに依存しているかどうかは書かれていないため、その結果は、この分析の検討事項である。"
 - `/claims/35/basis_i18n/en`: add
   - new: "The CHANGELOG states the new event and the count. Whether any consumer hard-codes the list is not in the sources, so this is the AI's consideration."
 - `/claims/35/basis_i18n/ja`: add
-  - new: "CHANGELOG は、新しいイベントとその数を述べている。その一覧をハードコードしている利用側があるかどうかはソースにないため、これはこの分析の検討事項である。"
+  - new: "CHANGELOG は、新しいイベントとその数を述べている。その一覧をハードコードしている利用側があるかどうかはソースにないため、これは、この分析の検討事項である。"
 - `/claims/37/text/ja`: change
   - old: "コンポーザーの Kiro エージェント設定は、2 つのスコープレジストリの書き込みパスを許可するサンドボックスを備える。一方、コンダクター自身のサンドボックスは、それらに今も書き込めない。"
   - new: "コンポーザーの Kiro エージェント設定は、2 つのスコープレジストリの書き込みパスを許可するサンドボックスを備える。一方、Conductor(コンダクター)自身のサンドボックスは、それらに今も書き込めない。"
@@ -90,7 +90,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
 - `/claims/39/basis_i18n/en`: add
   - new: "The CHANGELOG says the grant is unscoped and wider than the CLI sandbox. The recommendation to review is the AI's consideration, not a statement of the source."
 - `/claims/39/basis_i18n/ja`: add
-  - new: "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。確認を勧めることはこの分析の検討事項であり、ソースの記述ではない。"
+  - new: "CHANGELOG は、その権限付与にスコープがなく、CLI サンドボックスより広いと述べている。確認を勧めることは、この分析の検討事項であり、ソースの記述ではない。"
 - `/claims/4/text/ja`: change
   - old: "`aidlc-graph.ts` に `validate-grid` が加わり、任意の EXECUTE/SKIP グリッドを検証する。オプションは `--proposal <path>`、`--strict`、`--project-type <t>`、`--keywords <csv>` である。寛容モードは `validate-scope` と同様で、経路外の必須プロデューサーは助言扱いにとどまる。`--strict`(recompose モード)は、入力が得られない必須入力を強く拒否する。`--keywords` は、既存のスコープがすでに占有している付与キーワードを強く拒否し、既存側を
   - new: "`aidlc-graph.ts` に `validate-grid` が加わり、任意の EXECUTE/SKIP グリッドを検証する。オプションは `--proposal <path>`、`--strict`、`--project-type <t>`、`--keywords <csv>` である。寛容モードは `validate-scope` と同様で、経路外の必須プロデューサーは助言扱いにとどまる。`--strict`(recompose モード)は、必須入力を作るステージがなくなった状態(starved)の必須入力を強く拒否する。`--keywords` は、既存のスコープがすでに占有し
@@ -169,4 +169,4 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R1-EN-O-L6, R1-JA-P-07, R3
   - new: "R3 EN C11"
 - `/source_metadata/phase1_1_revision/round3_fixes/1`: add
   - new: "R3 EN C8"
-- ... 11 more in diff.json
+- ... 10 more in diff.json

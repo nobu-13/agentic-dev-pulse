@@ -1,9 +1,9 @@
 # aidlc-tag-v2.1.4 (REVIEW_REQUIRED)
 
 Old record hash: `be08c23b245d0ade1a044ee8bc7ebc4a2ecfd0cc66309ec7c1f246d4f7b4d4be`
-New record hash: `b010f297b2090203403c36a774da8808367f10dc10005ea892f491516dbf60ed`
+New record hash: `d72302a9d1bb383840fec741059452329ff702052d8754d0ba6f356f844c7860`
 Old approved review digest: `64f04aa980360164479901bb29a2aa2b6762b0d03dcbdaf0a1fde5c05831ed18`
-New review digest: `b010f297b2090203403c36a774da8808367f10dc10005ea892f491516dbf60ed`
+New review digest: `d72302a9d1bb383840fec741059452329ff702052d8754d0ba6f356f844c7860`
 
 Classification: renderer_fix, common_content, language_field_fix, title_fix, text_fix
 
@@ -57,7 +57,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, R1-TITLE, R3-JA-S-M1, R4-JA-C7, R6-P
 - `/claims/6/basis_i18n/en`: add
   - new: "The CHANGELOG tells CI and script users of --test-run to drive gates normally and names AIDLC_SKIP_ARTIFACT_GUARD=1 as the sole remaining artifact guard bypass, for synthetic CI runs against bare fixtures (minimal test data). It mentions no AWS service, so the link to AWS pipelines is an assumption
 - `/claims/6/basis_i18n/ja`: add
-  - new: "CHANGELOG は、--test-run を使う CI とスクリプトのユーザーに、ゲートを通常どおり動かすよう伝え、AIDLC_SKIP_ARTIFACT_GUARD=1 を、素の fixture に対する合成 CI 実行のための、残された唯一のアーティファクトガード回避手段として挙げている。AWS サービスには言及していないため、AWS パイプラインとの結び付きは仮定である。"
+  - new: "CHANGELOG は、--test-run を使う CI とスクリプトのユーザーに、ゲートを通常どおり動かすよう伝え、AIDLC_SKIP_ARTIFACT_GUARD=1 を、素の fixture(最小限のテストデータ)に対する合成 CI 実行のための、残された唯一のアーティファクトガード回避手段として挙げている。AWS サービスには言及していないため、AWS パイプラインとの結び付きは仮定である。"
 - `/claims/6/text/en`: change
   - old: "If AI-DLC runs unattended from a CI pipeline, including one used for AWS development, a pipeline that relied on `--test-run` to auto-approve gates must now drive the gates normally; the CHANGELOG names the SDK driver and the TUI driver for this. `AIDLC_SKIP_ARTIFACT_GUARD=1` is not a substitute for
   - new: "If AI-DLC runs unattended from a CI pipeline, including one used for AWS development, a pipeline that relied on `--test-run` to auto-approve gates must now drive the gates normally; the CHANGELOG names the SDK driver and the TUI driver for this. `AIDLC_SKIP_ARTIFACT_GUARD=1` is not a substitute for

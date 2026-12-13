@@ -1,9 +1,9 @@
 # aidlc-release-v0.1.7 (REVIEW_REQUIRED)
 
 Old record hash: `e835f5def162f723771039415ecfe28c82e50bc2e54b623673366238cab842ba`
-New record hash: `d17db387d10c2ca917f5fdccb5155a563bf7d65ca2e0517828cc11625deb1531`
+New record hash: `5bc2ad6256634340bde19457271880e7a307be029ba68e196554ee9fa2947a6d`
 Old approved review digest: `64cf5ed2e585f57b9c38a0998fe6a39bb8ea1abe80ccaf6cbc86378774381290`
-New review digest: `d17db387d10c2ca917f5fdccb5155a563bf7d65ca2e0517828cc11625deb1531`
+New review digest: `5bc2ad6256634340bde19457271880e7a307be029ba68e196554ee9fa2947a6d`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -43,7 +43,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R3-EN-C8, R4
 - `/claims/15/basis_i18n/en`: add
   - new: "The lines state that a local CodeBuild guide and --local-run-dir support were added. They do not describe what the option does, so a local check before opening a PR is a consideration, not a stated use."
 - `/claims/15/basis_i18n/ja`: add
-  - new: "これらの行には、ローカルの CodeBuild ガイドと --local-run-dir のサポートが追加されたと書かれている。このオプションが何をするかは書かれていないため、PR を開く前のローカル確認は、記載された用途ではなく検討事項である。"
+  - new: "これらの行には、CodeBuild をローカルで実行するための開発者ガイドと --local-run-dir のサポートが追加されたと書かれている。このオプションが何をするかは書かれていないため、PR を開く前のローカル確認は、記載された用途ではなく検討事項である。"
 - `/claims/16/basis_i18n/en`: add
   - new: "The CHANGELOG states the removal. Whether any process reads the artifact is not stated."
 - `/claims/16/basis_i18n/ja`: add

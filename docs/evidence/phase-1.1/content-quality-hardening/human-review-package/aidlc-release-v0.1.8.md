@@ -1,9 +1,9 @@
 # aidlc-release-v0.1.8 (REVIEW_REQUIRED)
 
 Old record hash: `5ecf481fcbe9f075b4e63dbed2f595212a2ff56ed6c2c58a94384c5c10b7686a`
-New record hash: `20ae8edd8a073e4633488f2b322ecd77ff829ac4dd91cd6c92df040162c396ae`
+New record hash: `f75b180c4a4accb503e268c34b15e32a6ceebae932ce39b1e485f75f24ff40a4`
 Old approved review digest: `68237148faab992dac11746fc2718ad26f5c3f65a3a0079c0af4fc65fd9e3b23`
-New review digest: `20ae8edd8a073e4633488f2b322ecd77ff829ac4dd91cd6c92df040162c396ae`
+New review digest: `f75b180c4a4accb503e268c34b15e32a6ceebae932ce39b1e485f75f24ff40a4`
 
 Classification: renderer_fix, common_content, language_field_fix, claim_fix, title_fix, text_fix
 
@@ -35,7 +35,7 @@ Finding IDs: RC-JA-ENGLISH, RC-STATUS-LINE, RC-AWS-BADGE, R1-TITLE, R5-EN-C12, R
 - `/claims/11/basis_i18n/en`: add
   - new: "The entry says manual steps are dropped (#109); what a user must do is not stated, so this is a suggested check."
 - `/claims/11/basis_i18n/ja`: add
-  - new: "この項目は手動手順が削除されたと述べている(#109)。ユーザーが何をすべきかは書かれていないため、これは推奨される確認である。"
+  - new: "この項目は、エージェント駆動のセットアップで手動手順をなくすと述べている(#109)。ユーザーが何をすべきかは書かれていないため、これは提案される確認である。"
 - `/claims/12/basis_i18n/en`: add
   - new: "The entry says prompts are presented in the user's conversation language (#177); the check is a suggestion derived from it, not a documented step."
 - `/claims/12/basis_i18n/ja`: add
