@@ -11,7 +11,7 @@ import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { analysisNoteLines } from "../lib/localize";
 import { typeDisplayName } from "../lib/display";
-import { glossaryText, isPartialQuote, loadGlossary, termHeading } from "../lib/glossary";
+import { glossaryText, isPartialQuote, loadGlossary, termHeading, termReading } from "../lib/glossary";
 import { loadMetadataOnlyEvidence, joinList } from "../lib/metadata-evidence";
 import { agenticSections, analysisState, articleTerms, awsImpactKey, changelogCoverage, claimLabel, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
@@ -78,6 +78,9 @@ const coverageText = coverage ? fmt(a.coverageLine, { first: coverage.first, las
 const articleText = [rec.summary.en, ...rec.claims.map((c) => c.text.en), ...quickSummary(detail).map((q) => q.text.en)].join("\n");
 const terms = hasGlossary && agentic ? articleTerms(articleText, glossaryAll.map((g) => g.term)) : { defined: [], undefinedTerms: [] };
 const termEntries = terms.defined.map((t) => glossaryAll.find((g) => g.term === t)!).filter(Boolean);
+// Standalone reading: the verified official one-line definition of the product, so a first-time reader knows what the article is about. Absent when the glossary has no verified entry.
+const overviewEntry = hasGlossary ? glossaryAll.find((g) => g.term === pkgName) ?? null : null;
+const overviewText = overviewEntry ? glossaryText(overviewEntry, lang) : null;
 const review = reviewKind(rec.review_status);
 const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? (metaOnly ? a.reviewApprovedMetadata : a.reviewApproved) : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
@@ -192,6 +195,15 @@ const crumbs = [
     </aside>
 
     <div class="article-main">
+      {agentic && overviewEntry && (
+        <section class="card section-card" id="about-product" aria-labelledby="about-h" data-section="product-overview">
+          <h2 id="about-h" class="card-title"><Icon name="book" size={20} />{a.aboutProduct}</h2>
+          <p><span lang={overviewText!.lang}><Inline text={overviewText!.text} /></span>{overviewText!.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+            {lang === "ja" && !overviewText!.fallback && !overviewEntry.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
+            {" "}<a class="text-link" href={overviewEntry.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a></p>
+          <p class="meta">{a.aboutProductNote}</p>
+        </section>
+      )}
       {agentic && quick.length > 0 && (
         <section class="card section-card card-accent" id="quick-summary" aria-labelledby="quick-h" data-layer="quick-summary">
           <div class="card-head">
@@ -235,6 +247,7 @@ const crumbs = [
             </ul>
             <p class="meta" data-layer="detail-note">{d.agentic.layer.detailNote} {a.technicalNote}</p>
             {coverageText && <p class="meta" data-source-coverage>{coverageText}</p>}
+            <p class="meta" data-source-scope-note>{a.sourceScopeNote}</p>
             {hasGlossary && <p class="meta" data-glossary-hint>{a.glossaryHint} <a class="text-link" href={href(lang, `packages/${rec.package}/`) + "#glossary"}>{a.glossaryLink}</a></p>}
             {(termEntries.length > 0 || terms.undefinedTerms.length > 0) && (
               <details class="more" data-article-terms>
@@ -245,7 +258,7 @@ const crumbs = [
                     <dl class="kv">
                       {termEntries.map((g) => { const x = glossaryText(g, lang); return (
                         <>
-                          <dt data-article-term={g.term}>{termHeading(g).official}</dt>
+                          <dt data-article-term={g.term}>{termHeading(g).official}{termReading(g, lang) && <span class="meta" data-term-reading> ({termReading(g, lang)})</span>}</dt>
                           <dd><span lang={x.lang}><Inline text={x.text} /></span>{isPartialQuote(g) && <span data-quote-cut> {d.ui.pkg.quoteCut}</span>}{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
                             {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
                             {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a>{termHeading(g).articleName && <><br /><span class="meta" data-article-name>({fmt(d.ui.pkg.articleNameAs, { name: g.term })})</span></>}</dd>

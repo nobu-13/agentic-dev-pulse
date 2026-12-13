@@ -78,7 +78,8 @@ describe("round 6: glossary headings are the official term names and cut quotes 
   it("marks every opening-only quote with an ellipsis and none of the whole entries", () => {
     const html = read(cand.out, "packages/aidlc/index.html");
     const cuts = count(html, /data-quote-cut/g);
-    expect(cuts).toBe(11);
+    // 11 entries before final closure (FEAT-005); +4 official opening sentences added there (Directive, Engine, Sensor, Worktree).
+    expect(cuts).toBe(15);
     expect(html).toContain("A [...] after a quote means that the official entry goes on");
     expect(read(cand.out, "ja/packages/aidlc/index.html")).toContain("引用の後ろの [...]");
   });

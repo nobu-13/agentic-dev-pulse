@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import Inline from "./Inline.astro";
-import { loadGlossary, glossaryText, isPartialQuote, termHeading } from "../lib/glossary";
+import { loadGlossary, glossaryText, isPartialQuote, termHeading, termReading } from "../lib/glossary";
 import { conditionLine, divisionNoteLine, pickLocalized } from "../lib/localize";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
@@ -173,7 +173,7 @@ const crumbs = [
           <dl class="kv">
             {glossary.map((g) => { const x = glossaryText(g, lang); return (
               <>
-                <dt data-glossary-term={g.term}>{termHeading(g).official}</dt>
+                <dt data-glossary-term={g.term}>{termHeading(g).official}{termReading(g, lang) && <span class="meta" data-term-reading> ({termReading(g, lang)})</span>}</dt>
                 <dd><span lang={x.lang}><Inline text={x.text} /></span>{isPartialQuote(g) && <span data-quote-cut> {p.quoteCut}</span>}{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
                   {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {p.jaUnreviewed}</span>}
                   {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{p.glossarySource}</a>{termHeading(g).articleName && <><br /><span class="meta" data-article-name>({fmt(p.articleNameAs, { name: g.term })})</span></>}</dd>

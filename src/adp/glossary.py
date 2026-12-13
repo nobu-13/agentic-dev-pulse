@@ -13,6 +13,7 @@ STATUSES = (VERIFIED, UNVERIFIED)
 QUOTE_SCOPES = ("ENTRY", "OPENING")
 REQUIRED_TERMS = ("AI-DLC", "Harness", "Unit", "Bolt", "Intent", "Scope", "Gate", "Guard Policy", "Phase", "Construction", "Conductor",
                   "Native Install", "Copy Channel")
+READING_STATUSES = ("REVIEW_REQUIRED", "REVIEWED")
 SCHEMA = "adp-glossary/v1"
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 
@@ -56,7 +57,11 @@ def validate(doc, required=REQUIRED_TERMS):
                 errs.append("%s: quote_scope must be one of %s (ENTRY: the whole official entry, OPENING: only its opening sentence or sentences)" % (t, ", ".join(QUOTE_SCOPES)))
             if e.get("definition_ja") and e.get("definition_ja_status") not in ("TRANSLATION_OF_OFFICIAL_UNREVIEWED", "REVIEWED"):
                 errs.append("%s: definition_ja needs definition_ja_status" % t)
+            if e.get("reading_ja") and e.get("reading_ja_status") not in READING_STATUSES:
+                errs.append("%s: reading_ja needs reading_ja_status (one of %s); a reading is a reader aid, never a definition" % (t, ", ".join(READING_STATUSES)))
         else:
+            if e.get("reading_ja"):
+                errs.append("%s: UNVERIFIED_DEFINITION must not carry a reading_ja" % t)
             if e.get("definition_en") or e.get("definition_ja"):
                 errs.append("%s: UNVERIFIED_DEFINITION must not carry a definition text" % t)
     for t in required:

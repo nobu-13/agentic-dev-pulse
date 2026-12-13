@@ -9,6 +9,8 @@ export interface GlossaryTerm {
   definitionEn: string;
   definitionJa: string | null;
   jaReviewed: boolean;
+  /** Katakana reading of the English term (reader aid, not a definition, not an official translation). Null when absent. */
+  readingJa: string | null;
   sourceUrl: string;
   observedInVersion: string;
   /** ENTRY: the quote is the whole official entry. OPENING: only its opening sentence(s); the official entry continues (round 6). */
@@ -33,6 +35,7 @@ export function parseGlossary(raw: unknown): GlossaryTerm[] {
     out.push({
       term: str(e.term), officialTerm: str(e.official_term) || str(e.term), definitionEn: def,
       definitionJa: str(e.definition_ja) || null, jaReviewed: e.definition_ja_status === "REVIEWED",
+      readingJa: str(e.reading_ja) || null,
       sourceUrl: url, observedInVersion: str(app.observed_in_version),
       quoteScope: e.quote_scope === "ENTRY" ? "ENTRY" : "OPENING",
     });
@@ -62,3 +65,6 @@ export const isPartialQuote = (t: GlossaryTerm): boolean => t.quoteScope !== "EN
 export function termHeading(t: GlossaryTerm): { official: string; articleName: string | null } {
   return { official: t.officialTerm, articleName: t.officialTerm !== t.term ? t.term : null };
 }
+
+/** The reading shown beside the English heading on a Japanese page, e.g. "ユニット". English pages and terms without a reading return null. */
+export const termReading = (t: GlossaryTerm, lang: Lang): string | null => (lang === "ja" ? t.readingJa : null);

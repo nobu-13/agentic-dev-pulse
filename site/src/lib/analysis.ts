@@ -179,7 +179,7 @@ const UNDEFINED_TERMS: [string, RegExp][] = [
   ["Stop hook", /\bStop hook\b|Stop フック/i], ["preToolUse", /\bpreToolUse\b/], ["unit-major", /\bunit-major\b/],
 ];
 
-const COMMON_WORDS = new Set(["Unit", "Scope", "Gate", "Claim", "Space", "Board", "Intent", "Fence", "Phase"]);
+const COMMON_WORDS = new Set(["Unit", "Scope", "Gate", "Claim", "Space", "Board", "Intent", "Fence", "Phase", "Engine", "Directive", "Sensor", "Worktree"]);
 
 /**
  * Words that are also ordinary English ("scope and details cannot be determined", "a phase of the project"). The glossary defines them as
