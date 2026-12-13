@@ -15,6 +15,7 @@ import os
 import tempfile
 
 from . import analysis as AN
+from . import candidate_gate as CG
 from . import delivery as D
 from . import gate as G
 from . import record as Rec
@@ -153,7 +154,9 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
     pub = {u: v for u, v in (published or {}).items()
            if not (u in delivering and v.get("content_sha256") == delivering[u].get("content_sha256"))}
     own = {branch_name(u, r["content_sha256"]) for u, r in delivering.items() if "content_sha256" in r}
-    gate = G.run_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now)
+    # Candidate Gate: Quality Gate plus publication-contract/2; correction candidates are compared with their approved base on main.
+    gate = CG.run_candidate_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now,
+                                 base_records=CG.base_records_from_main(remote, list(delivering.values())))
     res["gate_verdict"] = gate["verdict"]
     failed = False
     for uid, rec in loaded:

@@ -76,7 +76,10 @@ def build_record(m, decision, reg, collection, now, package_cfg, changelog=None,
             "ja": "CHANGELOG の該当節に互換性に関する行があります(根拠に引用)。"}})
         if _mentions_breaking(facts["compatibility"]):
             claims.append({"claim_id": "c4", "kind": "INFERENCE", "evidence_refs": ["e3"],
-                           "basis": "The compatibility line mentions breaking. The section body was not analyzed.", "text": {
+                           "basis": "The compatibility line mentions breaking. The section body was not analyzed.",
+                           # publication-contract/2 (adp.candidate_gate, MISSING_LANGUAGE_FIELD): a shown basis needs a Japanese text.
+                           "basis_i18n": {"en": "The compatibility line mentions breaking. The section body was not analyzed.",
+                                          "ja": "互換性に関する行が破壊的変更に言及しています。節の本文は分析していません。"}, "text": {
                 "en": "Users of this tool may need to read the CHANGELOG compatibility notes before upgrading.",
                 "ja": "利用者はアップグレード前に CHANGELOG の互換性に関する記述を確認する必要があるかもしれません。"}})
     claims.append({"claim_id": "c5", "kind": "UNKNOWN", "evidence_refs": [], "text": {

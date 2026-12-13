@@ -13,6 +13,7 @@ import re
 
 from . import adapters as A
 from . import analysis as AN
+from . import candidate_gate as CG
 from . import collection as C
 from . import coverage as COV
 from . import delivery as D
@@ -1247,7 +1248,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     for r in records:
         write_json(os.path.join(run_dir, "updates", r["update_id"] + ".json"), r)
     write_json(os.path.join(run_dir, "plan.json"), plan)
-    gate_res = G.run_gate(run_dir, reg, gate_cfg, published, open_prs, now)
+    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now)
     write_json(os.path.join(out_dir, "gate-result.json"), gate_res)
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:

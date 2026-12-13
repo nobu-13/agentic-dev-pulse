@@ -15,7 +15,7 @@ from adp import quality as Q
 from adp.cli import main as cli_main
 from adp.util import read_json, sha256_text, write_json
 from adp_helpers import NOW, FakeClient, file_resp, releases_resp, tags_resp
-from test_adp_agentic import CFG, FILE, QUALITY, REL, TAGS, _ingest, _loc, _out, _ref, _reg
+from test_adp_agentic import CFG, FILE, QUALITY, REL, TAGS, _ingest, _loc, _out, _out_c2, _ref, _reg
 
 DOC = "repos/example-org/example-repo/contents/docs/guide.md"
 GUIDE = "# Guide\n\nRun on AWS CodeBuild only when the stage is enabled.\nOther text.\n"
@@ -375,8 +375,9 @@ def test_condition_without_applicability_and_ja_en_markers_are_flagged_not_rejec
 
 def test_gate_reports_flags_as_review_not_block(tmp_path):
     reg, out, uid, b, _ = _prep(tmp_path)
-    o = _out(b)
+    o = _out_c2(b)
     o["fields"]["constraints"] = [{"kind": "INFERENCE", "basis": "reasoning", "evidence_refs": [_ref(b, "Compatibility")],
+                                   "basis_i18n": _loc("reasoning", "推論です。"),  # publication-contract/2 needs a Japanese basis
                                    "text": _loc("It may fail on old scripts.", "古いスクリプトで失敗します。")}]
     s = _ingest(tmp_path, reg, out, o)
     assert "quality.certainty_parity" in s["gate_reason_codes"] and s["gate_verdict"] == "REVIEW"

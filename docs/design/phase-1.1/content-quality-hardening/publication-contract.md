@@ -39,3 +39,9 @@ Pin key: `(update_id, content_sha256, approved_review_digest)`. The digest is re
 - Past evidence under `docs/evidence/phase-1/approved-content-registration/` was produced under contract 1. `scripts/approved_content_gate_verify.py` hides `PHASE11_*` codes in its negative cases so that evidence stays reproducible and unchanged.
 - Two existing tests changed meaning: an approved article edited with every marker digest recomputed used to pass `check_published` (documented limit); it now fails with `PHASE11_*` codes only, because the edit makes it a non-pinned revision. `approval-check` still refuses it too.
 - The shared test helper `make_record` now carries `basis_i18n` on its INFERENCE claim, and the delivery test adds it to the agent output. The shared `_out` fixture of `test_adp_agentic.py` was left alone because PR #18 pins its golden record hash.
+
+## Final closure update (WP3)
+
+- Candidate generation now runs the same rules: `adp.candidate_gate.run_candidate_gate` is called by `adp.pipeline.run_package`, `adp.agentic.ingest` and `adp.delivery_run.run_delivery`. A BLOCK finding stops the Draft PR (`REFUSED_GATE`). The Candidate Gate has no legacy exemption. `EVIDENCE_MUTATED` runs at the Draft PR step against the approved base read from main; `SOURCE_SCOPE_VIOLATION` runs there against the registry use scope.
+- The legacy exemption is now bound to the approval registry as well as the closed list: a revision is LEGACY only when it is pinned in `legacy_approved_revisions.json` and is an item of the registered approval whose manifest (`196c3197...`) is mapped to contract 1 (`GC.APPROVAL_PUBLICATION_CONTRACTS`). Every other approval is judged by contract 2.
+- Details and tests: `final-closure/quality-gate-enforcement.md`. The two limits above about `EVIDENCE_MUTATED` and `SOURCE_SCOPE_VIOLATION` still hold for `check_published` itself.

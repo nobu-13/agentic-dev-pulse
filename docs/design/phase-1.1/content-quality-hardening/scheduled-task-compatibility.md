@@ -32,3 +32,8 @@ The real Scheduled Task prompt in Kiro Web was NOT changed and was not read. If 
 
 - Human: when the Phase 1.1 candidates are approved they need a new Approval Manifest and registry entries; a scheduled run would then see them as published content (same content hash logic). No change to the task is needed for that.
 - If `PHASE11_RULES` are wired into the Gate, the generator contract generation changes, and `run-state` states persisted under the old generation would need the migration rules of `scheduled-run-state.md`. Not done, so not a current risk.
+
+## Final closure update (WP3, WP4)
+
+- The Phase 1.1 rules now run at candidate generation through `adp.candidate_gate`, which wraps the unchanged Quality Gate. `gate.py`, the generator contract generations and `adp-gate/2` are unchanged, so the open point above about migrating run states does not apply. The Scheduled Task definitions and the run prompt steps are unchanged; a BLOCK candidate ends step 12 with FAILED_VALIDATION (exit 1) and step 14 refuses it (REFUSED_GATE).
+- Prompt contract: the wire identifier stays `agentic-analysis-prompt/v3`; the Phase 1.1 semantic change is registered as prompt contract generation `prompt-contract-v3-s`. See `final-closure/prompt-contract-version.md`.

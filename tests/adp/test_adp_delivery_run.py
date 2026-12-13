@@ -13,7 +13,7 @@ from adp import publish_check as PC
 from adp import remote_state as RS
 from adp.util import read_json, write_json
 from adp_helpers import NOW
-from test_adp_agentic import CFG, QUALITY, _ingest, _out, _prepare
+from test_adp_agentic import CFG, QUALITY, _ingest, _out, _out_c2, _prepare
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
@@ -301,7 +301,7 @@ def test_local_and_remote_published_state_read_the_same_layout(tmp_path):
 def test_ingest_with_repo_reads_remote_state_not_local_data(tmp_path, monkeypatch, capsys):
     reg, out, uid, b = _prepare(tmp_path)
     os.makedirs(os.path.join(out, "analysis-output"))
-    write_json(os.path.join(out, "analysis-output", uid + ".json"), _out(b))
+    write_json(os.path.join(out, "analysis-output", uid + ".json"), _out_c2(b))
     seen = {}
     monkeypatch.setattr(cli.RS, "load_remote_state", lambda c, repo: seen.setdefault("st", {"published": {}, "open_prs": set()}))
     monkeypatch.setattr(cli.PL, "load_published", lambda d: pytest.fail("local data/ used although --repo was given"))
