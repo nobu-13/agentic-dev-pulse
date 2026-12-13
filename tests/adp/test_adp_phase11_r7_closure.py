@@ -175,10 +175,15 @@ def test_render_check_r7_measured_the_fixed_pages():
 def test_approved_data_and_registered_evidence_are_untouched():
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
-    if git("rev-parse", "--verify", "e2aea21^{commit}").returncode != 0:
-        # no silent skip in CI: the workflow checks out with fetch-depth 0, so a missing base is a failure there
-        if os.environ.get("CI"):
-            pytest.fail("e2aea21 is not available in CI (shallow checkout?)")
-        pytest.skip("e2aea21 not available (shallow local checkout)")
-    assert git("diff", "--quiet", "e2aea21", "--", "data/").returncode == 0
-    assert git("diff", "--quiet", "e2aea21", "--", "docs/evidence/phase-0", "docs/evidence/phase-1").returncode == 0
+    base = "e2aea21c420b76867e6718f86115508d95a11359"
+    if git("rev-parse", "--verify", base + "^{commit}").returncode != 0:
+        # shallow checkout (actions/checkout default): fetch just the base commit. Its tree is enough for git diff.
+        fetched = git("fetch", "--no-tags", "--depth=1", "origin", base)
+        if git("rev-parse", "--verify", base + "^{commit}").returncode != 0:
+            detail = f"cannot fetch {base} from origin: {fetched.stderr.strip()}"
+            # no silent skip in CI: a missing base is a failure there
+            if os.environ.get("CI"):
+                pytest.fail(detail)
+            pytest.skip(detail)
+    assert git("diff", "--quiet", base, "--", "data/").returncode == 0
+    assert git("diff", "--quiet", base, "--", "docs/evidence/phase-0", "docs/evidence/phase-1").returncode == 0
