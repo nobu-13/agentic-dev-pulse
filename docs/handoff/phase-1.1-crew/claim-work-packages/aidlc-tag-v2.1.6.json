@@ -1,0 +1,983 @@
+{
+ "packages": [
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "applicability-1",
+   "current_candidate": {
+    "claim_sha256": "6d5e8ca193f85560f408d5d6ce4453c7e82cbf4c3b6039cb0e4dde0e8c787014",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The check applies only after the first HUMAN_TURN is recorded. While the ledger is empty, nothing is refused (the check fails open), so existing flows are unaffected until then.",
+     "ja": "この確認は、最初の HUMAN_TURN が記録された後にだけ適用される。台帳が空の間は何も拒否されない(フェイルオープン。確認が働かないときに、止めずに通す動作)ため、それまで既存のフローは影響を受けない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 12,
+     "line_start": 12,
+     "locator": "CHANGELOG.md:section-line-7",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "7d19599593bfbfec68a6443dd19becd0a8adefc6887cdf2c3f14a467ee1dd9d6",
+     "ref_id": "e8",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 12,
+     "line_start": 12,
+     "locator": "CHANGELOG.md:L12-L12",
+     "path": "CHANGELOG.md",
+     "ref_id": "r5",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "aws-developer-impact-1",
+   "current_candidate": {
+    "claim_sha256": "84f3bb49e4dbd4b3334e2d38588e1119d2c6ead8eadc03ce2c4beec3e2e15c50",
+    "kind": "INFERENCE",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "This is not an AWS-specific change. When you use AI-DLC for AWS development, the same conditions apply and approvals need a human action. Approval checkpoints on Claude, Kiro IDE, Codex and Kiro CLI now need a real human prompt (except under autonomous Construction), and Kiro CLI and Kiro IDE additionally block tool calls while a gate is open and no human has acted. CI that drives approve or answer with no human turn is refused once a HUMAN_TURN has been recorded in the ledger (an empty ledger fails open). The bypass `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` is documented only for synthetic CI runs against bare fixtures (minimal test data) and disables the gate and the Kiro blocking together, so it is not a general workaround.",
+     "ja": "AWS 固有の変更ではありません。AWS 上の開発で AI-DLC を使う場合も、同じ条件で承認に人間の操作が必要になります。Claude、Kiro IDE、Codex、Kiro CLI の承認チェックポイントには、実際の人間のプロンプトが必要になりました(自律的な Construction を除く)。Kiro CLI と Kiro IDE では、ゲートが開いていて人間が操作していない間、ツール呼び出しもブロックされます。人間の操作なしで approve や answer を実行する CI は、台帳に HUMAN_TURN が一度記録された後は拒否されます(空の台帳ではフェイルオープンです)。回避用の `AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1` は最小限のテスト用データ(fixture)に対する模擬 CI 実行向けとしてだけ記載されており、ゲートと Kiro のブロックの両方を無効にするため、一般的な回避策ではありません。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 7,
+     "line_start": 7,
+     "locator": "CHANGELOG.md:L7-L7",
+     "path": "CHANGELOG.md",
+     "ref_id": "r1",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 11,
+     "line_start": 11,
+     "locator": "CHANGELOG.md:L11-L11",
+     "path": "CHANGELOG.md",
+     "ref_id": "r4",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:L13-L13",
+     "path": "CHANGELOG.md",
+     "ref_id": "r6",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "compatibility-2",
+   "current_candidate": {
+    "claim_sha256": "8934663e3a14d9b547cc243ad5a92f6aa995cfe1bb41d98e22a56c6569263633",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "v2.1.6 is a tag only. On 2026-12-13 the repository's GitHub Releases lookup for tag v2.1.6 returned \"not found\" (HTTP 404), so no GitHub Release was found for it. The linked page is the tag's commit page; by itself it does not show that no Release exists.",
+     "ja": "v2.1.6 はタグのみの版である。2026-12-13 に、リポジトリの GitHub Releases でタグ v2.1.6 を照会したところ「見つからない」(HTTP 404)で、GitHub Release は確認できなかった。リンク先はタグの commit ページで、それだけでは Release がないことは示せない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "locator": "github-tag-commit-metadata:status-and-date",
+     "ref_id": "e2",
+     "source_kind": "TAG_META"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "SCOPE_CHANGED",
+     "description": "The claim scope differs from the approved record."
+    },
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FULL_REANALYSIS",
+   "reanalysis_scope_description": "Independent analysis of the whole claim from the pinned source.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "constraints-1",
+   "current_candidate": {
+    "claim_sha256": "f4b55a54fba136fbc430da970d09b32fbc43a61e319f9e3b93af1d385bb47301",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The CHANGELOG describes the bypass as disabling the approve/answer gate and the Kiro preToolUse enforcement alike, so no human-presence check happens where it is set.",
+     "ja": "CHANGELOG は、回避用環境変数が approve/answer ゲートと Kiro の preToolUse による強制の両方を無効にすると説明しており、設定した環境では人間の在席確認は行われない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:section-line-8",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "b50d36a2f4a4041484ef72723884382c5bc71ba5c69ef51397c347215a2f56ea",
+     "ref_id": "e9",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:L13-L13",
+     "path": "CHANGELOG.md",
+     "ref_id": "r6",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "how-to-use-3",
+   "current_candidate": {
+    "claim_sha256": "cf5917d081e9c3c0025912b87c711db124f872e1b9fbee5c06f777e083bc6ff5",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "Step 3: only for synthetic CI (CI that exists only for testing) that drives approve/answer against bare fixtures (minimal test data) with no human turn, set AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1. It disables the approve/answer gate and the Kiro preToolUse enforcement, so do not set it where a person should approve.",
+     "ja": "手順 3: 人間の操作がなく最小限のテスト用データ(fixture) に対して approve/answer を実行する模擬 CI(テスト用の CI)の場合のみ、AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 を設定する。この変数は approve/answer ゲートと Kiro の preToolUse によるブロックを無効にするため、人間が承認すべき環境では設定しない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:section-line-8",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "b50d36a2f4a4041484ef72723884382c5bc71ba5c69ef51397c347215a2f56ea",
+     "ref_id": "e9",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:L13-L13",
+     "path": "CHANGELOG.md",
+     "ref_id": "r6",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "how-to-use-4",
+   "current_candidate": {
+    "claim_sha256": "4f4e68cc14bb2aeed08f48d2e65533e717fb71385f0869b78d2d76760755726e",
+    "kind": "INFERENCE",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "Step 4: if your own automation calls approve or answer, it may need to check the exit code. Without a real human action at the checkpoint the call is refused: it exits non-zero and leaves state unchanged. Do not make the automation imitate a human prompt to get past the gate. Let a person approve, and let the automation stop when it sees the refusal.",
+     "ja": "手順 4: 独自の自動化が approve や answer を呼び出す場合は、終了コードを確認する必要がある可能性がある。チェックポイントで本物の人間の操作がないと呼び出しは拒否され、非ゼロ終了になり、状態は変わらない。ゲートを通すために自動化で人間のプロンプトを模擬してはならない。承認は人間が行い、自動化は拒否を検知したら止まるようにする。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 9,
+     "line_start": 9,
+     "locator": "CHANGELOG.md:L9-L9",
+     "path": "CHANGELOG.md",
+     "ref_id": "r2",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "security-considerations-1",
+   "current_candidate": {
+    "claim_sha256": "2a225319f776665b668ef8aa224bc1c4322b232f6c110f8fece3ed4448968b90",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The gate now additionally requires a HUMAN_TURN record in the ledger; the `--user-input` text supplied by the conductor alone is no longer enough. The check rests on a recorded HUMAN_TURN event (a prompt submission). The CHANGELOG calls this deterministic proof that a human acted, and does not say it verifies who typed.",
+     "ja": "ゲートは、Conductor(コンダクター)が渡す `--user-input` だけでは通らず、台帳の HUMAN_TURN 記録も必要になった。ここでの確認は HUMAN_TURN イベント(プロンプトの送信)の記録に基づく。CHANGELOG はこれを人間が操作した決定論的な証拠と呼ぶが、入力した人の本人確認までは述べていない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 7,
+     "line_start": 7,
+     "locator": "CHANGELOG.md:L7-L7",
+     "path": "CHANGELOG.md",
+     "ref_id": "r1",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 9,
+     "line_start": 9,
+     "locator": "CHANGELOG.md:L9-L9",
+     "path": "CHANGELOG.md",
+     "ref_id": "r2",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_APPENDED",
+     "description": "Text was added to the approved English claim; check each added statement against the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "security-considerations-2",
+   "current_candidate": {
+    "claim_sha256": "b80d3feaff5d3c6a58b1b57009870291f65ac05276a4531b3266f1d86cf0fd51",
+    "kind": "INFERENCE",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The bypass variable, the fail-open on an empty ledger and the autonomous Construction exemption each skip this protection. It is probably better not to set the bypass variable in interactive environments. Calling these bypass routes, and the advice not to set the variable in interactive environments, are this article's judgment, not CHANGELOG statements.",
+     "ja": "回避用環境変数、空の台帳でのフェイルオープン、自律的な Construction の対象外は、いずれもこの保護を回避する経路である。対話的な環境では回避用環境変数を設定しないほうがよいと考えられる。「回避する経路」という整理と、対話的な環境では設定しないほうがよいという助言は、この記事の判断であり、CHANGELOG の記述ではない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 12,
+     "line_start": 12,
+     "locator": "CHANGELOG.md:section-line-7",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "7d19599593bfbfec68a6443dd19becd0a8adefc6887cdf2c3f14a467ee1dd9d6",
+     "ref_id": "e8",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 12,
+     "line_start": 12,
+     "locator": "CHANGELOG.md:L12-L12",
+     "path": "CHANGELOG.md",
+     "ref_id": "r5",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:L13-L13",
+     "path": "CHANGELOG.md",
+     "ref_id": "r6",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_APPENDED",
+     "description": "Text was added to the approved English claim; check each added statement against the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "specific-changes-1",
+   "current_candidate": {
+    "claim_sha256": "77c8b51be97df8d3cb11c0bc1fa415951b5cd4b1f92bde1fe110619426c669e5",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The approval and interview-answer checkpoints now depend on proof that a human acted. The CHANGELOG gives the reason: deep into a long session, an agent in an autonomous IDE mode (observed on Kiro IDE with autopilot) could fabricate the user's approval or answer within one un-ended turn and advance the workflow, because the gate took the supplied --user-input as given (the issue the CHANGELOG cites: #451).",
+     "ja": "承認とインタビュー回答のチェックポイントは、人間が操作した証拠に依存するようになった。CHANGELOG が挙げる理由は次のとおり。長いセッションの終盤で、自律的な IDE モード(Kiro IDE の autopilot で観測)のエージェントが、単一の未終了ターンの中でユーザー本人の承認や回答を偽造してワークフローを進められた。ゲートが渡された `--user-input` をそのまま受け入れていたためである(CHANGELOG が参照する issue #451)。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 7,
+     "line_start": 7,
+     "locator": "CHANGELOG.md:L7-L7",
+     "path": "CHANGELOG.md",
+     "ref_id": "r1",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "specific-changes-2",
+   "current_candidate": {
+    "claim_sha256": "1e74e4931c591b5d004415b8f8d59c73e7f77639a81d5519995ca2f181f55fac",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "A real human prompt is recorded as a HUMAN_TURN event in the audit ledger (the record of audit events). According to the CHANGELOG, aidlc-state.ts approve and aidlc-log.ts answer refuse to commit if no HUMAN_TURN was recorded, in ledger order, since the last gate resolution (GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED). A refusal exits non-zero and leaves state untouched. The ledger itself is the record: there is no marker file, turn counter or consumed flag.",
+     "ja": "実際の人間のプロンプトは、監査台帳(監査イベントの記録)に、人間の入力があったことを示す HUMAN_TURN イベントとして記録される。CHANGELOG によれば、aidlc-state.ts approve と aidlc-log.ts answer は、台帳の順序で直近のゲート解決(GATE_APPROVED / GATE_REJECTED / QUESTION_ANSWERED)以降に HUMAN_TURN が記録されていない場合、コミットを拒否する。拒否は非ゼロ終了で、状態は変更されない。台帳そのものが記録であり、マーカーファイル、ターンカウンタ、消費済みフラグはない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 9,
+     "line_start": 9,
+     "locator": "CHANGELOG.md:section-line-4",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "52c839d216ee8c2812b83ac41785c4bc5358dc12bcbc33b86c013fefa60fb3b4",
+     "ref_id": "e5",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 9,
+     "line_start": 9,
+     "locator": "CHANGELOG.md:L9-L9",
+     "path": "CHANGELOG.md",
+     "ref_id": "r2",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "specific-changes-5",
+   "current_candidate": {
+    "claim_sha256": "c6d63e5c3e8c4aee9d73be2570f24f759a6efb42a07501599b39ca684cb0f324",
+    "kind": "FACT",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "New bypass AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 is for synthetic CI runs (CI runs that exist only for testing) that drive transitions against bare fixtures (minimal test data) with no human turn. It disables the approve/answer gate and the Kiro preToolUse enforcement alike. It mirrors the existing AIDLC_SKIP_ARTIFACT_GUARD=1.",
+     "ja": "新しい回避用環境変数 AIDLC_SKIP_HUMAN_PRESENCE_GUARD=1 は、人間の操作がなく最小限のテスト用データ(fixture) に対して遷移を実行する模擬 CI(テスト用の CI)向けである。approve/answer ゲートと、Kiro の preToolUse によるブロックの両方を無効にする。既存の AIDLC_SKIP_ARTIFACT_GUARD=1 と同じ位置づけである。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:section-line-8",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "b50d36a2f4a4041484ef72723884382c5bc71ba5c69ef51397c347215a2f56ea",
+     "ref_id": "e9",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 13,
+     "line_start": 13,
+     "locator": "CHANGELOG.md:L13-L13",
+     "path": "CHANGELOG.md",
+     "ref_id": "r6",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "unknowns-2",
+   "current_candidate": {
+    "claim_sha256": "84678f8f6417fccc4475a83fa648d432dee820a5c1592796f0afb6486431f4f6",
+    "kind": "UNKNOWN",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "It is not known whether HUMAN_TURN is recorded on harnesses other than those named in the CHANGELOG (Claude, Kiro IDE, Codex, Kiro CLI), or whether any other harness has an enforcement equivalent to the preToolUse enforcement.",
+     "ja": "CHANGELOG に挙げられたハーネス(Claude、Kiro IDE、Codex、Kiro CLI)以外で HUMAN_TURN が記録されるか、また preToolUse による強制に相当する仕組みが他のハーネスにあるかは不明である。"
+    }
+   },
+   "evidence_refs": [],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "unknowns-4",
+   "current_candidate": {
+    "claim_sha256": "ef0722f895b491a79465f444c89d1c6716dedd98491e59bdaa8ef7e6df498ecb",
+    "kind": "UNKNOWN",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "The publication date is unknown. The CHANGELOG heading of this version shows 2026-07-03, but the CHANGELOG does not say that this is the publication date, and the tag has no GitHub Release date.",
+     "ja": "公開日は不明である。この版の CHANGELOG 見出しには 2026-07-03 とあるが、CHANGELOG はこれを公開日とは述べておらず、タグには GitHub Release の日付もない。"
+    }
+   },
+   "evidence_refs": [],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_EDITED",
+     "description": "English text of the claim differs from the approved record; check whether the edited statement is supported by the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  },
+  {
+   "acceptance_conditions": [
+    "Every FACT sentence has an evidence reference that supports it at the pinned commit (line and quote hash reproducible).",
+    "INFERENCE claims state their basis in both languages; UNKNOWN claims state why it cannot be determined from enabled sources.",
+    "Japanese and English carry the same meaning including negation and conditions; Japanese uses the polite form (desu/masu), written by hand per claim.",
+    "Condition words, scope and certainty are not stronger than the source.",
+    "The Quality Gate and Quality rules pass unchanged for the regenerated record."
+   ],
+   "claim_id": "use-cases-1",
+   "current_candidate": {
+    "claim_sha256": "8572073bec8d4d4748792a0d1648513b162966adbad67a01be67c13a0571c62f",
+    "kind": "INFERENCE",
+    "path": "docs/ops/phase-1.1-revision-candidates/aidlc-tag-v2.1.6/record.candidate.json",
+    "status": "UNDER_REVIEW_NOT_TRUTH",
+    "text": {
+     "en": "It is likely useful for teams that run long sessions in an autonomous IDE mode and need approvals and interview answers tied to a real human action, for example a confirmation checkpoint before deployment. The autonomous IDE mode here (Kiro IDE autopilot) is a different concept from the autonomous Construction (swarm / Bolt) that is exempt from this check. The CHANGELOG does not say how this protection behaves when Construction runs autonomously under autopilot.",
+     "ja": "長いセッションを自律的な IDE モードで実行し、承認やインタビュー回答を実際の人間の操作に結び付ける必要があるチーム(例: デプロイ前の確認チェックポイント)に役立つ可能性が高い。ここでの自律的な IDE モード(Kiro IDE の autopilot)と、確認の対象外とされる自律的な Construction(swarm / Bolt)は別の概念である。IDE の autopilot で Construction を自律実行した場合にこの保護がどうなるかは、CHANGELOG からは分からない。"
+    }
+   },
+   "evidence_refs": [
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 9,
+     "line_start": 9,
+     "locator": "CHANGELOG.md:section-line-4",
+     "path": "CHANGELOG.md",
+     "quote_sha256": "52c839d216ee8c2812b83ac41785c4bc5358dc12bcbc33b86c013fefa60fb3b4",
+     "ref_id": "e5",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    },
+    {
+     "blob_sha": "e638c2eb7716663b46c5f7640c681c609a530e15",
+     "line_end": 7,
+     "line_start": 7,
+     "locator": "CHANGELOG.md:L7-L7",
+     "path": "CHANGELOG.md",
+     "ref_id": "r1",
+     "source_commit_sha": "d341522e1491db4884e9127004c3882365229218",
+     "source_kind": "GIT_FILE"
+    }
+   ],
+   "finding_ids": [],
+   "problem": [
+    {
+     "code": "EN_TEXT_APPENDED",
+     "description": "Text was added to the approved English claim; check each added statement against the pinned source lines."
+    }
+   ],
+   "prohibitions": [
+    "Do not treat the current candidate text, the triage reasons or any earlier note as true; they are the subject of review.",
+    "Do not use or copy any audit original text; use derived IDs and your own wording.",
+    "Use only enabled sources (CHANGELOG at the pinned commit). Release notes, README, implementation files, official docs and Issue/PR are not enabled; if the claim needs one, report SOURCE_DECISION_NEEDED.",
+    "No bulk replace or mechanical conversion of Japanese register or sentences.",
+    "Do not edit approved records, hash-pinned directories, sources.json, the Quality Gate or tests.",
+    "Do not set approval state; every output stays CANDIDATE_UNAPPROVED."
+   ],
+   "reanalysis_scope": "FOCUSED_RECHECK",
+   "reanalysis_scope_description": "Independent check of only the edited or appended statements against the pinned lines; reanalyze the whole claim only if the check fails.",
+   "source_commit": {
+    "pinned": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ],
+    "tag_commit": [
+     "d341522e1491db4884e9127004c3882365229218"
+    ]
+   },
+   "update_id": "aidlc-tag-v2.1.6",
+   "usable_sources": [
+    "aidlc-git-files: CHANGELOG.md at the pinned commit (ELIGIBLE)",
+    "tag/commit metadata for date and status"
+   ],
+   "version": "v2.1.6"
+  }
+ ],
+ "schema": "adp-crew-claim-work-packages/1",
+ "update_id": "aidlc-tag-v2.1.6",
+ "version": "v2.1.6"
+}
