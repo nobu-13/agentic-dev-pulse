@@ -7,7 +7,9 @@ revision candidate: an input that carries a Phase 1.1 schema marker is refused (
 `classify_revision(previous, current)` maps the pair of two synthetic analysis states onto revision scenarios:
 NEW, CORRECTION_CANDIDATE, CLAIM_ADDED, CLAIM_REMOVED, CLAIM_TYPE_CHANGED, CLAIM_TEXT_CHANGED, SCOPE_CHANGED, EVIDENCE_CHANGED,
 PROMPT_CHANGED, HAND_EDIT. Any scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis` until the input says an
-independent reanalysis exists and it is a different, non hand edit analysis. The result is always `CANDIDATE_UNAPPROVED` with
+independent reanalysis exists (the boolean `independent_reanalysis` is exactly true) and the current analysis is not a hand edit. The flag is
+SELF-ASSERTED by the input: this module does not tie it to a distinct analysis hash or record id, so a later stage must verify it.
+A hand edit is a scenario even as a first analysis (previous is None). The result is always `CANDIDATE_UNAPPROVED` with
 `approval: None`: nothing here approves content, and an equal hash is never read as approval.
 
 `check_claim_parity` is a STRUCTURAL STUB. It compares what can be compared without understanding language: numbers, versions,
@@ -64,6 +66,8 @@ def _state(doc, label):
         if c["id"] in seen:
             raise CompatError("INPUT_MALFORMED", "%s: duplicate claim id %s" % (label, c["id"]))
         seen.add(c["id"])
+    if "independent_reanalysis" in doc and not isinstance(doc["independent_reanalysis"], bool):
+        raise CompatError("INPUT_MALFORMED", "%s: independent_reanalysis must be a boolean" % label)
     for k in ("scope_sha256", "evidence_sha256", "prompt_generation", "record_id"):
         if not isinstance(doc.get(k), str) or not doc[k]:
             raise CompatError("INPUT_MALFORMED", "%s: %s" % (label, k))
@@ -76,6 +80,8 @@ def classify_revision(previous, current):
     scen, details = [], {}
     if previous is None:
         scen.append("NEW")
+        if current["origin"] == "HAND_EDIT":
+            scen.append("HAND_EDIT")
         prev = {}
     else:
         prev = _state(previous, "previous")
@@ -99,7 +105,7 @@ def classify_revision(previous, current):
         else:
             scen.append("UNCHANGED")
     needs = bool(scen) and not set(scen) <= {"NEW", "UNCHANGED"}
-    reanalysed = bool(current.get("independent_reanalysis")) and current["origin"] == "AGENT_ANALYSIS"
+    reanalysed = current.get("independent_reanalysis") is True and current["origin"] == "AGENT_ANALYSIS"
     awaiting = needs and not reanalysed
     return {"schema_version": RESULT_SCHEMA, "synthetic": True, "record_id": current["record_id"], "scenarios": scen, "details": details,
             "state": CANDIDATE_STATE, "approval": None, "awaiting_independent_reanalysis": awaiting,

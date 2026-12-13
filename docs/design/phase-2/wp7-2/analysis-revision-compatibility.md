@@ -21,7 +21,7 @@ Module: `src/adp/kiro_revision_compat.py` (Phase 2 only). Tests: `tests/adp/test
 | HAND_EDIT | origin is HAND_EDIT |
 | CORRECTION_CANDIDATE | any claim change, evidence change or hand edit |
 
-Every scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis`. It clears only when the input states an independent reanalysis and the origin is `AGENT_ANALYSIS`. A hand edit never clears it. The result carries `state: CANDIDATE_UNAPPROVED` and `approval: null`. Nothing here approves content.
+Every scenario except NEW and UNCHANGED sets `awaiting_independent_reanalysis`. It clears only when `independent_reanalysis` is the boolean `true` and the origin is `AGENT_ANALYSIS`; any non-boolean value is refused with `INPUT_MALFORMED` (XR-3 review fix, 2026-12-14). A hand edit never clears it, and a first analysis with origin HAND_EDIT yields `NEW` plus `HAND_EDIT` and awaits reanalysis. The flag is self-asserted by the input: the adapter does not tie it to a distinct analysis hash or record id, so a later stage must verify it (open limit, NOT_EXECUTED). The result carries `state: CANDIDATE_UNAPPROVED` and `approval: null`. Nothing here approves content.
 
 ## 2. JA/EN contract checks (STRUCTURAL_STUB)
 

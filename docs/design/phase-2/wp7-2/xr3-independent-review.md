@@ -4,4 +4,6 @@ Status: PENDING. No independent reviewer has reviewed WP7.2. This file is a plac
 
 Scope to review: `src/adp/kiro_collect.py`, `kiro_review.py`, `kiro_revision_compat.py`, the changes in `kiro_analysis.py`, `kiro_dryrun.py`, `kiro_transport.py`, `kiro_feed.py`, the tests `test_adp_wp72_collect.py`, `test_adp_wp72_e2e.py` and the review package, mutation harness `docs/evidence/phase-2/wp7-2/kiro_mutation_check.py.txt`, and `phase1-1-isolated-integration-report.md`.
 
+Review result received 2026-12-14: verdict NEEDS_CHANGES (`.agents/tasks/task-wp7-2-parallel-integration/2026-12-14-120000-review.md`, six issues). The fixes are in the commit that follows it: strict boolean `independent_reanalysis`, first-analysis HAND_EDIT, truthful default-mode package note and codes, docs wording for `write_package`, and the default `run_dry` REVIEW preview recorded as a WP8 blocker. The reanalysis flag remains self-asserted (justified, not fixed). This is not an approval and no re-review has happened; the status above stays PENDING.
+
 Reviewer: not named. Date: none. Result: none. The author of the code must not be the reviewer. Findings, once they exist, go into a new dated file; this file is not to be edited into an approval.

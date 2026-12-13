@@ -56,7 +56,7 @@ Phase 2 単体 (WP7.2-E 時点): 3398 合格。統合後 (パッチ適用ツリ�
 
 ## 12. XR-3
 
-作成時点では未実施 (pending)。`xr3-independent-review.md` は枠だけで、レビューが通ったとは主張しません。
+作成時点では未実施 (pending)。`xr3-independent-review.md` は枠だけで、レビューが通ったとは主張しません。その後、レビュー結果 NEEDS_CHANGES (6 件) を受領し、修正を別コミットで反映しました (`independent_reanalysis` の厳格な真偽値化、初回 HAND_EDIT の扱い、既定モードのパッケージ注記、`write_package` の記述)。再レビューは未実施で、承認ではありません。
 
 ## 13. CI
 
@@ -84,7 +84,8 @@ H-1、権利根拠、情報源ごとの許可、レジストリ有効化、ト�
 
 ## 19. 残存リスク
 
-- `run_dry` の既定は、Gate が REVIEW でもプレビューを書く。厳格なのは `run_publication_candidate` のみ。
+- `run_dry` の既定は、Gate が REVIEW でもプレビューを書く。厳格なのは `run_publication_candidate` のみ。これは WP8 の blocker として記録する (既定を厳格に反転するか、公開経路から `run_dry` を使わないこと)。
+- 再分析フラグ (`independent_reanalysis`) は入力の自己申告で、別の分析ハッシュとの照合はない。後段で検証が必要。
 - RSS または HTML だけの変更は再分析されない (レコード本文は Atom から)。マニフェストは検知するが、分析は NO_UPDATES になる。
 - `kiro_collect` は `run_dry` の入力ではない。
 - 収集レベルの Gate は常に REVIEW のため、候補経路は合成データでプレビューを書かない。

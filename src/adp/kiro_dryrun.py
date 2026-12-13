@@ -747,10 +747,17 @@ def _gate_files(gdir):
 def _review_package(r, res, files, codes, decl=None):
     """Private Human Review Package for a refused gate (diagnostics only, state PENDING_HUMAN_REVIEW, never site data)."""
     try:
+        if not (r.strict_preview or codes != [KR.GATE_REVIEW_REFUSED]):
+            codes = []  # nothing was refused: the default mode continues to a synthetic preview
+        if r.strict_preview or codes:
+            note = "preview refused at step 11; no analysis and no preview were produced"
+        else:
+            note = ("gate verdict REVIEW; strict_preview is off, so the run continues to analysis and a preview is written for "
+                    "synthetic diagnostics only; this is not a publication path")
         art = KR.artifact_digest(files) if files else None
         sids = _scope_source_ids(decl)
         pkg = KR.build_package(r.run_id, res, refusal_codes=codes, artifact_sha256=art, source_ids=sids, registry=r.registry, now=r.now,
-                               notes=["preview refused at step 11; no analysis and no preview were produced"])
+                               notes=[note])
         r.write("%s/%s/%s" % (KR.PACKAGE_DIR, r.run_id, KR.PACKAGE_FILE), _dump(pkg))
         r.log(11, "REFUSED", review_package="%s/%s/%s" % (KR.PACKAGE_DIR, r.run_id, KR.PACKAGE_FILE))
     except KR.ReviewError as e:  # a package problem never turns into a preview
