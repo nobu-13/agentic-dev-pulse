@@ -21,7 +21,10 @@ SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
 
 def _ingested(tmp_path, real=False):
     reg, out, uid, b = _prepare(tmp_path)
-    s = _ingest(tmp_path, reg, out, _out(b))
+    o = _out(b)
+    for it in o["fields"]["applicability"]:  # publication contract 2 needs a Japanese basis for an INFERENCE that shows a basis
+        it["basis_i18n"] = {"en": it["basis"], "ja": "この行は破壊的変更だと述べています。"}
+    s = _ingest(tmp_path, reg, out, o)
     assert s["accepted"] == [uid]
     if real:  # the synthetic flag is a fixture detail; --execute refuses synthetic records
         p = os.path.join(out, "run", "updates", uid + ".json")

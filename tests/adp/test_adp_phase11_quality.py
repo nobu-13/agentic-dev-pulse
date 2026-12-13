@@ -178,7 +178,8 @@ def test_R_existing_parity_and_ref_checks_still_catch_swaps_and_bad_refs():
 
 
 def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking():
-    """Report-only (code review v2 issue 4). PHASE11_RULES are not wired into the Publication Gate (human decision), so this is NOT enforcement.
+    """Report over the candidates. Enforcement is in the Publication Gate (adp.publish_check, publication-contract/2, tests in
+    test_adp_phase11_gate_contract.py); this test only reports. The Quality Gate (adp.gate, adp-gate/2) is unchanged on purpose.
     It asserts that the reporter ran over every candidate listed in the article revision manifest (the count is read from the manifest, not
     hard-coded), that each candidate yielded a result, and that the findings were written to a deterministic evidence file. Finding counts
     are recorded, never asserted, so a finding cannot fail the test and the verdict of any record is not changed."""
@@ -205,7 +206,8 @@ def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking(
     assert len(per_candidate) == manifest["article_count"]
     report = {
         "mode": "report-only",
-        "enforced_by_gate": False,
+        "enforced_by_gate": False,  # adp.gate (Quality Gate, adp-gate/2) does not run PHASE11_RULES
+        "enforced_by_publication_gate": "adp-publication-contract/2",
         "candidates_checked": len(per_candidate),
         "manifest_article_count": manifest["article_count"],
         "totals": total,

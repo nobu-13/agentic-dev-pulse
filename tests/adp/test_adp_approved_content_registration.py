@@ -161,7 +161,11 @@ def test_edit_with_every_marker_digest_recomputed_is_caught_by_the_manifest_chec
     d = tree.detail(uid)
     tree.edit_marker(uid, lambda m: m.update(reviewed_record_sha256=PC.review_digest(d["record"]),
                                              approved_review_digest=PC.approved_review_digest(d["record"])))
-    assert codes(tree) == []  # documented limit of publish-check
+    # An edited record is no longer the pinned legacy revision, so contract 2 judges it (PHASE11_ codes only). Nothing else is refused: the
+    # remaining documented limit of publish-check, which the manifest check below closes.
+    pc = {c for c, _ in PC.check_published(tree.root, allow_any_dir=True)}
+    assert pc and all(c.startswith("PHASE11_") for c in pc)
+    assert codes(tree) == []  # GV.codes hides PHASE11_ codes to keep the contract-1 evidence reproducible
     assert ("APPROVED_DIGEST_NOT_IN_MANIFEST", uid) in GV.approval_set_problems(tree.root)
 
 

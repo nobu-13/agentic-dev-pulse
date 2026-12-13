@@ -96,7 +96,9 @@ class Tree:
 
 
 def codes(root):
-    return sorted({c for c, _ in PC.check_published(root, allow_any_dir=True)})
+    # This past evidence records the Gate as it was under publication-contract/1. Contract 2 adds PHASE11_* codes for revisions that are not
+    # pinned legacy revisions (an edited record is one); they are excluded here so the stored evidence stays reproducible and unchanged.
+    return sorted({c for c, _ in PC.check_published(root, allow_any_dir=True) if not c.startswith("PHASE11_")})
 
 
 # ------------------------------------------------------------------------------------------------ negative cases

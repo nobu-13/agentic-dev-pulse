@@ -284,6 +284,7 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
     _check_binding(it, d, rec, bad)
     _check_record_store(site, rec, bad)
+    _check_phase11(rec, approved_review_digest(rec), registry, bad)
     refs = rec.get("source_references") or []
     if not refs:
         bad("NO_SOURCES", "record has no source_references")
@@ -349,6 +350,31 @@ def _check_metadata_only(it, d, registry, seen, bad, snapshot=None, site=None):
             bad(code, detail)
     if site is not None and isinstance(mo.get("update_id"), str) and mo["update_id"] == uid:
         _check_record_store(site, mo, bad)
+    # contract 2 judges the contract record and the reader-facing record that the site renders from it
+    _check_phase11(mo, MO.approved_review_digest(mo), registry, bad, also=d.get("record"))
+
+
+def _approved_source_ids(registry):
+    return {s["source_id"] for s in registry.doc["sources"]
+            if s.get("eligibility_status") == "ELIGIBLE" and (s.get("publication_permission") or {}).get("state") == "GRANTED"}
+
+
+def _check_phase11(rec, digest, registry, bad, also=None):
+    """Publication contract 2 (adp.generator_contracts): the BLOCK findings of adp.quality.PHASE11_RULES are publication errors.
+    A revision pinned in the closed legacy list (publication-contract/1) is judged by the standard it was approved under. The pin binds
+    update_id, content_sha256 and the approved_review_digest RECOMPUTED from the record, never the marker's claim, so an edited record, a new
+    revision or a reused old approval is not legacy and is judged by contract 2. REVIEW findings (semantic candidates) are not errors here.
+    EVIDENCE_MUTATED needs the approved base record and is checked where a candidate is compared with it, not in this tree-only check."""
+    from . import generator_contracts as GC
+    from . import quality as Q
+    GC.require_phase11_rules_unweakened()
+    if GC.publication_contract_for(rec.get("update_id"), rec.get("content_sha256"), digest) == GC.PUBLICATION_CONTRACT_LEGACY:
+        return
+    approved = _approved_source_ids(registry)
+    for r in (rec,) + ((also,) if isinstance(also, dict) else ()):
+        for f in Q.phase11_findings(r, approved_source_ids=approved):
+            if f["severity"] == "BLOCK":
+                bad("PHASE11_" + f["code"], "%s: %s" % (f["where"], f["detail"]))
 
 
 def _check_record_store(site, rec, bad):

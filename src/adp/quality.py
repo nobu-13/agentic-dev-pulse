@@ -1004,11 +1004,23 @@ def _english_prose(text):
     return LR.is_english_prose(text)
 
 
+def is_metadata_only_record(rec):
+    """True for the Metadata-only contract record (record_kind METADATA_ONLY, analysis_state NOT_ANALYZED) that has no analysis content at all."""
+    return (rec.get("record_kind") == "METADATA_ONLY" and rec.get("analysis_state") == "NOT_ANALYZED"
+            and not rec.get("claims") and "summary" not in rec)
+
+
 def language_field_findings(rec):
     """BLOCK: a reader-facing text with no ja or no en, a ja equal to the en prose, or a ja that is English prose (unintended fallback).
     A claim `basis` shown to readers needs basis_i18n with a ja text, because the plain `basis` string has no language."""
     out = []
     for where, _kind, t, c in _all_texts(rec):
+        if t is None and where == "summary" and is_metadata_only_record(rec):
+            # A Metadata-only record carries no analysis prose by contract (adp.metadata_only): no summary, no claims, no Quick Summary. The
+            # reader-facing wording of its page is fixed template text with both languages in the site (labels, i18n), and the stored
+            # reason_not_analyzable.detail is data that the site never renders (it shows only the code). There is no localized text to be
+            # missing. A summary that IS present is still checked below, and an analyzed record without a summary is still a BLOCK.
+            continue
         if not isinstance(t, dict) or not (t.get("ja") or "").strip() or not (t.get("en") or "").strip():
             out.append(_p11("MISSING_LANGUAGE_FIELD", where, "ja or en text is missing or empty"))
             continue

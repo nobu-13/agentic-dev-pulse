@@ -1,0 +1,55 @@
+{
+ "after_evidence_guard_patch": {
+  "command": "git apply evidence-guard-phase11.patch.txt; python -m pytest -q",
+  "failed": [
+   "test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical",
+   "test_adp_wp6_audit.py::test_every_script_is_classified_exactly_once",
+   "test_adp_wp6_review_r1.py::test_every_script_is_classified_once_and_matches_the_static_scan",
+   "test_adp_wp6_review_r1.py::test_no_script_writes_to_phase_0_and_data_writers_are_known",
+   "test_adp_wp6_review_r1.py::test_audit_counts_follow_the_stated_rule"
+  ],
+  "new_tests": 18,
+  "remaining_failures_are": "steps 7 and 8 of the Phase 2 integration plan (prompt contract pins, script audit); not evidence_guard",
+  "result": "5 failed, 3438 passed, 2 skipped, 789 subtests passed"
+ },
+ "before_patch": {
+  "command": "python -m pytest -q",
+  "failed": [
+   "test_adp_evidence_guard.py::test_meta_real_tree_has_no_violations",
+   "test_adp_evidence_guard_strict.py::test_P07_real_tree_strict_check",
+   "test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit",
+   "test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical",
+   "test_adp_wp6_audit.py::test_every_script_is_classified_exactly_once",
+   "test_adp_wp6_review_r1.py::test_every_script_is_classified_once_and_matches_the_static_scan",
+   "test_adp_wp6_review_r1.py::test_no_script_writes_to_phase_0_and_data_writers_are_known",
+   "test_adp_wp6_review_r1.py::test_audit_counts_follow_the_stated_rule"
+  ],
+  "result": "8 failed, 3417 passed, 2 skipped, 789 subtests passed"
+ },
+ "collected": 3445,
+ "isolation": "clone of https://github.com/nobu-13/agentic-dev-pulse.git under /projects/sandbox/_p2_trial/repo (outside the repository); no push, no remote write; PR #18 not edited",
+ "merge": {
+  "resolution": "Phase 2 side verbatim (git checkout --ours), as in docs/design/phase-2/integration-readiness/conflict-resolution-plan.md step 5",
+  "textual_conflicts": [
+   "tests/adp/test_adp_technical_evidence_audit.py"
+  ]
+ },
+ "not_resolved": "The 4 script audit failures (step 8) were not fixed; they need a reviewed audit revision for 7 Phase 1.1 scripts plus scripts/phase1_1_legacy_revisions.py, a Phase 2 decision (script-classification.md).",
+ "patch_sha256": {
+  "evidence-guard-phase11.patch.txt": "26c6d23af73ea81be15a282534b5c8e970f95a62da30adf2620a25f590f606ec",
+  "step7-prompt-pins.patch.txt": "d3808bdc5f6d37fd5f832c361a7b768cae2fdf41a5cbd45bff52c8c573512e85"
+ },
+ "phase11_side": "snapshot commit of this branch working tree on top of c01ebed (code, tests, scripts, docs, data; not pushed)",
+ "pr18": {
+  "branch": "feat/phase2-kiro-information-pipeline",
+  "head_named_in_the_briefing": "d1f2100",
+  "head_observed_by_ls_remote_before_and_after": "2b78fb6ee82f0d950525d707b1ea9aa7d1966d7e",
+  "merge_base_with_main": "e2aea21c420b76867e6718f86115508d95a11359",
+  "note": "The PR #18 head moved from d1f2100 (briefing) and c22d28e (earlier docs) to 2b78fb6 by commits of its own branch (last commit 2026-12-13T01:17:28Z, before this trial). This work wrote nothing to PR #18; the head read by git ls-remote at the start and at the end of the trial is identical."
+ },
+ "schema": "adp-phase2-trial/v1",
+ "step7_pins_checked": {
+  "file": "step7-prompt-pins.patch.txt",
+  "result": "tests/adp/test_adp_wp5_analysis.py alone: 58 passed with the patch. Run on that file only, not on the whole suite."
+ }
+}

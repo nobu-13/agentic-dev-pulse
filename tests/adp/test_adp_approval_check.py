@@ -86,7 +86,11 @@ def test_body_and_all_marker_digests_recomputed_is_refused(data):
     store = os.path.join(data, "updates", uid)
     sub = os.listdir(store)[0]
     write_json(os.path.join(store, sub, "data.json"), rj(os.path.join(data, "site-data", "updates", uid + ".json"))["record"])
-    assert PC.check_published(data, allow_any_dir=True) == []  # the documented limit of publish-check
+    # The edited record is no longer the pinned legacy revision (its approved_review_digest changed), so publication contract 2 judges it. The
+    # only refusals are PHASE11_ findings that the old content has; the marker digests that were recomputed together still pass. Every code
+    # outside PHASE11_ stays absent, which is the remaining documented limit of publish-check: approval-check refuses the edit.
+    pc = {c for c, _ in PC.check_published(data, allow_any_dir=True)}
+    assert pc and all(c.startswith("PHASE11_") for c in pc)
     assert "APPROVED_CONTENT_MISMATCH" in codes(AC.check(data))
 
 

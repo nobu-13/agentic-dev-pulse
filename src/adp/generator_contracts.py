@@ -14,6 +14,8 @@ accepted only when a caller asks for generation-time verification explicitly. Th
 CURRENT entry equals what the code computes now, so a change of dual.REQUIREMENTS without a new generation entry is detected.
 """
 import copy
+import json
+import os
 
 from . import agentic as AG
 from . import dual as DU
@@ -124,3 +126,54 @@ def require_latest_quality_gate(gate_version=None, content_review=True, ruleset_
     if ruleset_sha256 is not None and ruleset_sha256 != quality_gate_ruleset_sha256():
         raise ContractError("QUALITY_GATE_DOWNGRADE", "the gate rule set is not the latest one")
     return {"gate_version": G.GATE_VERSION, "content_review": True, "ruleset_sha256": quality_gate_ruleset_sha256()}
+
+
+# --- Publication contract generations (Phase 1.1) ---------------------------------------------------------------------------------
+# Separate from the generator generations above: this one says which publication standard a record is judged by when the Publication
+# Gate (adp.publish_check.check_published) looks at it.
+#   publication-contract/1  The standard under which the 34 records in data/ were approved (before Phase 1.1). PHASE11_RULES did not exist.
+#                           It applies ONLY to the exact revisions pinned in `legacy_approved_revisions.json` (update_id, content_sha256 and
+#                           approved_review_digest). It is a closed list: nothing can be added by editing a record.
+#   publication-contract/2  PHASE11_RULES BLOCK findings are publication errors. Every revision that is not pinned, every new article and every
+#                           candidate is judged by it.
+# An approval of a revision under contract 1 is NOT proof that the revision conforms to contract 2: it only records that a human accepted that
+# exact revision under the older standard. It is honored for that exact revision and for no other (the marker digests bind it).
+PUBLICATION_CONTRACT_LEGACY = "adp-publication-contract/1"
+PUBLICATION_CONTRACT_CURRENT = "adp-publication-contract/2"
+LEGACY_REVISIONS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legacy_approved_revisions.json")
+# The pinned PHASE11_RULES: ids and severities. A test and `phase11_ruleset_sha256` make a weakened or removed rule visible.
+PINNED_PHASE11_RULES = {
+    "MISSING_LANGUAGE_FIELD": "BLOCK", "UNINTENDED_LANGUAGE_FALLBACK": "BLOCK", "INVALID_CLASSIFICATION": "BLOCK",
+    "SUMMARY_REFERENCE_MISMATCH": "BLOCK", "SOURCE_SCOPE_VIOLATION": "BLOCK", "UNAPPROVED_SOURCE_USE": "BLOCK", "EVIDENCE_MUTATED": "BLOCK",
+    "AWS_IMPACT_CLASS_MISMATCH": "REVIEW",
+}
+
+
+def phase11_ruleset_sha256():
+    return sha256_text(canonical_json({"contract": PUBLICATION_CONTRACT_CURRENT, "phase11_rules": dict(sorted(Q.PHASE11_RULES.items()))}))
+
+
+def require_phase11_rules_unweakened():
+    """Raises ContractError when PHASE11_RULES differs from the pinned ids and severities (a rule removed, added or downgraded needs a new
+    contract generation, not an edit)."""
+    if dict(Q.PHASE11_RULES) != PINNED_PHASE11_RULES:
+        raise ContractError("PHASE11_RULES_CHANGED", "PHASE11_RULES differs from the pinned rule set of %s" % PUBLICATION_CONTRACT_CURRENT)
+    return phase11_ruleset_sha256()
+
+
+def load_legacy_revisions(path=None):
+    """{(update_id, content_sha256, approved_review_digest)} of the revisions approved under publication-contract/1. Missing file: empty set."""
+    try:
+        with open(path or LEGACY_REVISIONS_PATH, encoding="utf-8") as f:
+            doc = json.load(f)
+    except FileNotFoundError:
+        return set()
+    if doc.get("contract") != PUBLICATION_CONTRACT_LEGACY:
+        raise ContractError("LEGACY_REVISIONS_INVALID", "unexpected contract in the legacy revision list")
+    return {(r["update_id"], r["content_sha256"], r["approved_review_digest"]) for r in doc.get("revisions", [])}
+
+
+def publication_contract_for(update_id, content_sha256, approved_review_digest, legacy=None):
+    """LEGACY only for a revision pinned in the closed legacy list; CURRENT for everything else (fail toward the stricter contract)."""
+    legacy = load_legacy_revisions() if legacy is None else legacy
+    return PUBLICATION_CONTRACT_LEGACY if (update_id, content_sha256, approved_review_digest) in legacy else PUBLICATION_CONTRACT_CURRENT

@@ -1004,6 +1004,10 @@ def build_record_from_output(out, bundle, now):
             cl = {"claim_id": cid, "kind": it["kind"], "text": it["text"], "evidence_refs": list(it.get("evidence_refs") or [])}
             if it.get("basis"):
                 cl["basis"] = it["basis"]
+            if it.get("basis_i18n"):
+                # Phase 1.1 root cause of MISSING_LANGUAGE_FIELD: the merge kept `basis` (a plain string with no language) and dropped the
+                # localized basis the agent output schema already allows, so a Japanese page showed the English basis.
+                cl["basis_i18n"] = copy.deepcopy(it["basis_i18n"])
             for k in ("classification", "contextual", "perspectives", "unknown_reason", "checked_sources", "scope"):
                 if it.get(k):
                     cl[k] = copy.deepcopy(it[k])
