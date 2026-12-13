@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Phase 1.1 unified findings scaffold: generate and validate (530 unique IDs: JA-001..JA-310, EN-001..EN-220).
 
-The audit reports are not on disk. Only headline facts are known, so every detail field is null or UNVERIFIABLE.
-Usage: python3 scripts/phase1_1_findings.py generate | validate
+The findings scaffold keeps detail fields null or UNVERIFIABLE until each finding is adjudicated. The audit input manifest
+records the real input hashes and per-finding block hashes, taken from audit-parse-result.json (scripts/phase1_1_audit_parse.py).
+The audit originals are private and are never stored in this repository.
+Usage: python3 scripts/phase1_1_findings.py generate | manifest | validate
 """
 import json
 import sys
@@ -11,6 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
 MANIFEST = EVID / "audit-input-manifest.json"
+PARSE_RESULT = EVID / "audit-parse-result.json"
+PRIVATE_COMMIT = "d11db4f800c854dceb3d6d287f322dce494e0ed6"
+PRIVATE_PATHS = {"JA": "audits/phase-1.1/FINAL_REPORT_JA.md", "EN": "audits/phase-1.1/adp-en-audit-2026-12-12.md"}
 FINDINGS = EVID / "unified-findings.json"
 JA_COUNT, EN_COUNT = 310, 220
 FIELDS = ["original_id", "language", "version", "claim_id", "severity", "confidence", "root_cause", "evidence",
@@ -47,19 +52,31 @@ def build_findings():
 
 
 def build_manifest():
+    parsed = json.loads(PARSE_RESULT.read_text(encoding="utf-8"))
+    assert parsed["status"] == "PASS", "audit-parse-result.json is not PASS"
     ids = {}
-    for fid in expected_ids():
-        ids[fid] = {"detail_availability": "UNVERIFIABLE",
-                    "note": "report not on disk; detail not reproducible from repo" if fid not in KNOWN else
-                    "headline known from briefing only: " + KNOWN[fid][0]}
+    for lang in ("JA", "EN"):
+        for f in parsed["inputs"][lang]["findings"]:
+            e = {"detail_availability": "PARSED_FROM_PRIVATE_INPUT", "severity": f["severity"], "confidence": f["confidence"],
+                 "line_start": f["line_start"], "line_end": f["line_end"], "block_sha256": f["block_sha256"]}
+            if f.get("original_id"):
+                e["per_article_original_id"] = f["original_id"]
+            if f["id"] in KNOWN:
+                e["headline_theme"] = KNOWN[f["id"]][0]
+            ids[f["id"]] = e
+    assert sorted(ids) == sorted(expected_ids())
+    inputs = []
+    for lang, score in (("JA", 74.6), ("EN", 82.1)):
+        v = parsed["inputs"][lang]
+        c = v["severity_counts"]
+        inputs.append({"file": v["file"], "on_disk": True, "size_bytes": v["size"], "sha256": v["sha256"], "language": lang,
+                       "private_repo": "nobu-13/agentic-dev-pulse-private", "private_commit": PRIVATE_COMMIT,
+                       "private_path": PRIVATE_PATHS[lang], "parsed_findings": v["count"],
+                       "headline": {"findings": v["count"], "score": score, **c}})
     return {
         "schema": "adp-phase1.1-audit-input-manifest/v1",
-        "inputs": [
-            {"file": "FINAL_REPORT_JA.md", "on_disk": False, "sha256": "NOT_AVAILABLE", "language": "JA",
-             "headline": {"findings": JA_COUNT, "score": 74.6, "HIGH": 20, "MEDIUM": 178, "LOW": 98, "SUGGESTION": 14}},
-            {"file": "adp-en-audit-2026-12-12.md", "on_disk": False, "sha256": "NOT_AVAILABLE", "language": "EN",
-             "headline": {"findings": EN_COUNT, "score": 82.1, "HIGH": 5, "MEDIUM": 102, "LOW": 109, "SUGGESTION": 4}},
-        ],
+        "parser": {"script": "scripts/phase1_1_audit_parse.py", "version": parsed["parser_version"], "status": parsed["status"]},
+        "inputs": inputs,
         "known_themes": [
             "EN-001 GA4 page_location carries ?q=",
             "AWS Direct impact badges contradict text (v0.1.7, v0.1.8, v2.11.4, JA-245)",
@@ -109,6 +126,9 @@ def main(argv):
     if cmd == "generate":
         EVID.mkdir(parents=True, exist_ok=True)
         FINDINGS.write_text(json.dumps(build_findings(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        MANIFEST.write_text(json.dumps(build_manifest(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return 0
+    if cmd == "manifest":
         MANIFEST.write_text(json.dumps(build_manifest(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return 0
     errs = validate()

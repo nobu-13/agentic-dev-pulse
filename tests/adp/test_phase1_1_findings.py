@@ -16,11 +16,15 @@ def test_unified_findings_has_530_unique_ids():
     assert len(data) == 530 and len({e["original_id"] for e in data}) == 530
 
 
-def test_manifest_covers_all_ids_and_marks_inputs_unavailable():
+def test_manifest_covers_all_ids_and_records_real_input_hashes():
     import json
     m = json.loads(F.MANIFEST.read_text(encoding="utf-8"))
     assert m["total_ids"] == 530 and set(m["ids"]) == set(F.expected_ids())
-    assert all(i["sha256"] == "NOT_AVAILABLE" for i in m["inputs"])
+    by = {i["language"]: i for i in m["inputs"]}
+    assert by["JA"]["sha256"].startswith("32e5b3bd") and by["JA"]["size_bytes"] == 427864 and by["JA"]["parsed_findings"] == 310
+    assert by["EN"]["sha256"].startswith("97c017d8") and by["EN"]["size_bytes"] == 265234 and by["EN"]["parsed_findings"] == 220
+    assert all(i["on_disk"] is True and i["private_commit"].startswith("d11db4f") for i in m["inputs"])
+    assert all(len(e["block_sha256"]) == 64 for e in m["ids"].values())
 
 
 def test_validate_detects_duplicate(tmp_path):
