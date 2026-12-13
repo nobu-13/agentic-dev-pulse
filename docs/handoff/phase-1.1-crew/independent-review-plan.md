@@ -13,12 +13,13 @@ Purpose: make sure the revised claims were not checked only by the party that wr
 | Group | Count | Review |
 |---|---|---|
 | FULL_REANALYSIS claims | 64 | 100 percent second-agent review against the pinned lines |
+| EVIDENCE_RECHECK claims promoted from the deterministic set | 153 | 100 percent check of every statement and reference (technical meaning, FACT / INFERENCE / UNKNOWN, evidence refs, applicability, safety, hand-written technical claims). No sampling. See `deterministic-classification.json` |
 | FOCUSED_RECHECK claims | 325 | 100 percent check of the edited or appended statements; for 25 percent (deterministic sample by claim ID hash, at least 3 per update) the whole claim is reviewed |
 | EVIDENCE_RECHECK claims | 3 | 100 percent check of each reference |
-| Deterministic items not packaged | 194 | Sample of 20 percent (at least 1 per update): confirm the triage reason is true (metadata only, Japanese only, or removal justified) by comparing with the approved record |
+| Deterministic style items not packaged | 41 of the 194 | Seeded 20 percent sample per update (16 items, at least 1 per update, `deterministic-classification.json` `sampled`): confirm the change is pure register or notation by comparing with the approved record. If the sample finds a technical defect, that style class (`STYLE_REGISTER` or `STYLE_NOTATION`) switches to a check of every item (`adp.crew_classification.escalate`). Sample state: NOT_VERIFIED |
 | Open findings in `claim-work-packages/open-findings.json` | 46 NEEDS_INDEPENDENT, 10 HANDED_OFF, 1 DEFERRED (see file) | Each needs a recorded verdict per finding ID |
 
-The 392 claims were not reduced. The tiers only bound how much of each claim is reanalyzed. If a tier check fails, the claim moves to FULL_REANALYSIS.
+The 392 independent claims were not reduced, and 153 of the 194 earlier deterministic fixes are now packages too (545 packages: 64 full, 325 focused, 156 evidence). The tiers only bound how much of each claim is reanalyzed. If a tier check fails, the claim moves to FULL_REANALYSIS.
 
 ## Verdicts
 

@@ -75,3 +75,64 @@ def test_validate_accepts_every_enum_value(tmp_path):
     p = tmp_path / "f.json"
     p.write_text(json.dumps(d))
     assert F.validate(p) == []
+
+
+# ---- finding status: D-001 and CANDIDATE_FIXED (crew readiness WP3) ----------------------------------------------------------------------
+def _status_doc():
+    import json
+    return json.loads((F.ROOT / "docs" / "ops" / "phase-1.1-semantic" / "finding-status.json").read_text(encoding="utf-8"))
+
+
+def test_d001_is_not_closed_and_separates_structural_from_semantic():
+    rows = {r["finding_id"]: r for r in _status_doc()["findings"]}
+    d = rows["D-001"]
+    assert d["status"] == "STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED"
+    assert d["structural_block"] == "RESOLVED" and d["semantic_quality"] == "UNVERIFIED"
+    assert d["independent_verification"] == "NONE" and d["severity"] == "HIGH"
+    assert "Closed in" not in d["note"] and "not a closed state" in d["note"]
+
+
+def test_no_finding_row_is_independently_verified_or_closed():
+    doc = _status_doc()
+    for r in doc["findings"] + doc["c_series"]:
+        assert r["independent_verification"] == "NONE", r["finding_id"]
+        assert r["status"] in doc["statuses"] and r["status"] != "CLOSED"
+    assert "STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED" in doc["statuses"]
+
+
+def test_candidate_fixed_means_candidate_exists_not_verified():
+    text = (F.ROOT / "docs" / "ops" / "phase-1.1-semantic" / "finding-status.md").read_text(encoding="utf-8")
+    assert "CANDIDATE_FIXED" in text and "not independently verified" in text
+    status_script = (F.ROOT / "scripts" / "phase1_1_semantic_status.py").read_text(encoding="utf-8")
+    assert "NOT independently verified" in status_script
+    assert "STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED" in status_script
+
+
+def _corrections():
+    import json
+    p = F.ROOT / "docs" / "ops" / "phase-1.1-semantic" / "finding-status-corrections.jsonl"
+    return [x for x in p.read_text(encoding="utf-8").splitlines()], [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()]
+
+
+def test_corrections_log_is_append_only_chain_and_records_d001():
+    import hashlib
+    lines, recs = _corrections()
+    assert [r["seq"] for r in recs] == list(range(1, len(recs) + 1))
+    assert recs[0]["prev_line_sha256"] is None
+    for i in range(1, len(lines)):
+        assert recs[i]["prev_line_sha256"] == hashlib.sha256(lines[i - 1].encode("utf-8")).hexdigest()
+    d = [r for r in recs if r["finding_id"] == "D-001"][0]
+    assert d["corrects"]["status"] == "CANDIDATE_FIXED" and d["new"]["status"] == "STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED"
+
+
+def test_append_corrections_adds_only_missing_records(tmp_path):
+    spec = importlib.util.spec_from_file_location("p11_status", F.ROOT / "scripts" / "phase1_1_semantic_status.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    p = tmp_path / "c.jsonl"
+    assert m.append_corrections(p) == ["COR-001", "COR-002"]
+    first = p.read_text(encoding="utf-8")
+    assert m.append_corrections(p) == [] and p.read_text(encoding="utf-8") == first
+    committed, _ = _corrections()
+    assert first.splitlines() == committed  # the committed log is exactly what the script produces
+

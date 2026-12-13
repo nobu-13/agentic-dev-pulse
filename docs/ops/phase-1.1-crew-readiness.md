@@ -27,3 +27,35 @@ Tests (`tests/adp/test_adp_revision_contract.py`): one negative test per case ab
 Candidates: the 27 files under `docs/ops/phase-1.1-revision-candidates/` were regenerated with `scripts/phase1_1_revision_candidates.py` (output compared byte for byte by `test_candidates_regenerate_identically`). The diff is the three new fields plus the resulting hash changes. Classification result: 27 of 27 `hand_edited_unverified`, none independently generated or verified. Approved data under `data/` and registered evidence are unchanged.
 
 Verification: `ADP_FAIL_ON_SKIP=1 python3 -m pytest -q` 2250 passed, 1 skipped (same private-input skip as WP0); `PYTHONPATH=src python3 -m adp.cli publish-check --dir data` PASSED.
+
+## WP2 Work package reclassification
+
+Problem: the 194 claims that `adp.reanalysis_triage` called deterministic were not packaged for the Crew and only 20 percent of them were to be sampled. The class included Japanese wording changes that alter terminology, English claims rewritten by hand from semantic items, hand-written INFERENCE bases and removed claims.
+
+Counts reproduced from the candidates, revisions and approved records: 586 changed claims = 64 full reanalysis + 328 focused recheck (325 focused + 3 evidence recheck) + 194 deterministic. `index.json` showed 392 packages (64 + 325 + 3).
+
+Rule (`src/adp/crew_classification.py`, driven by `scripts/phase1_1_crew_reclassify.py`; the later generator can import the module):
+
+- Every deterministic fix with a technical category goes to an all-item evidence check: technical meaning, FACT / INFERENCE / UNKNOWN, evidence reference, applicability, safety, hand-written technical claim. Each is promoted to an `EVIDENCE_RECHECK` package (problem code `PROMOTED_FROM_DETERMINISTIC`).
+- Only a pure style, notation or display change is sampled: Japanese register (plain form to desu/masu, spacing) or notation (ひとつ to 1つ, あなた to 利用者) with English, kind, evidence, basis and every ASCII identifier equal. Any added, removed or replaced word counts as a technical change (for example 複数選択式 to 選択式の質問, 決定的 to 決定論的).
+- The sample is seeded (`adp-phase1.1-crew-readiness-wp2-v1`) and drawn per update with ceil(20 percent), so every update with a style fix is sampled at least once. The sample state is NOT_VERIFIED: the classification does not check it. A technical defect in the sample switches that style class to every item (`escalate`).
+
+Result for the 194 (`docs/handoff/phase-1.1-crew/deterministic-classification.json`):
+
+| Class | Count |
+|---|---|
+| All-item evidence check | 153 (69 INFERENCE bases, 6 removals, 9 hand-written semantic rewrites, 69 Japanese wording changes) |
+| Style, sampled 20 percent | 41 (14 register, 27 notation), sample of 16 |
+
+Final Crew targets: 545 claim packages = 64 FULL_REANALYSIS + 325 FOCUSED_RECHECK + 156 EVIDENCE_RECHECK (3 original + 153 promoted). Total changed claims stay 586.
+
+Carried explicitly in `claim-work-packages/open-findings.json` (`carried`): A-015 (not done, glossary from the pinned tree), A-019 (deferred to site rendering), 57 open findings (46 NEEDS_INDEPENDENT, 10 HANDED_OFF_KIRO_CREW, 1 DEFERRED) and the 8 INFERENCE claims without a Japanese basis (A-021; all 8 are in claim packages). `index.json` candidate digests were refreshed because WP1 regenerated the candidate files.
+
+Japanese plain-form sentences (`japanese-register-targets.json`): the detector reports 1615. The exclusion rules (sentence ends inside a quote, code-only, heading, noun/counter ending, no Japanese text) match 0 of them: the detector only reports sentences ending in a kana verb or copula form, so quotes, code, headings and technical identifiers do not reach it. The correction target is 1615 sentences, split by claim state: 591 in independent packages, 217 in deterministic claims, 807 in claims unchanged from the approved record. Each is rewritten by hand; no bulk conversion.
+
+## WP3 Finding state
+
+- D-001 was recorded as `CANDIDATE_FIXED` with the note "Closed in FEAT-002". The 0 BLOCK result resolves the structural problem only. D-001 is now `STRUCTURAL_RESOLVED_SEMANTIC_UNVERIFIED` (`structural_block` RESOLVED, `semantic_quality` UNVERIFIED), severity HIGH.
+- `CANDIDATE_FIXED` means a fix candidate exists. It is not independently verified. Every finding row has `independent_verification: NONE`. Definitions are in `docs/ops/phase-1.1-semantic/finding-status.md`.
+- The earlier record is not overwritten. `docs/ops/phase-1.1-semantic/finding-status-corrections.jsonl` is an append-only, hash-chained log (COR-001 for D-001, COR-002 for the CANDIDATE_FIXED meaning). Registered Evidence and approved data are unchanged.
+- `awaiting_independent_verification` in `open-findings.json` lists the 11 candidate or structurally resolved findings. They are not counted as closed.

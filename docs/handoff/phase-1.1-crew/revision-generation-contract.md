@@ -4,7 +4,7 @@ Status: CONTRACT FOR CANDIDATES. Output is always `CANDIDATE_UNAPPROVED`. Nothin
 
 ## Inputs
 
-- `semantic-regeneration-targets.json` (27 updates) and `claim-work-packages/` (392 claims needing independent analysis, plus `open-findings.json`).
+- `semantic-regeneration-targets.json` (27 updates) and `claim-work-packages/` (392 claims needing independent analysis plus 153 deterministic fixes promoted to an all-item evidence check, 545 packages in total, plus `open-findings.json`; the 41 style-only fixes are sampled, see `deterministic-classification.json`).
 - The pinned Source Commit named in each package. Read only the sources listed in `source-coverage-manifest.json` as usable.
 - The current candidate text in a package is the object under review. It is not an answer key and not evidence.
 

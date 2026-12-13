@@ -26,6 +26,6 @@ Tested HEAD: `1383d3210071aa7fc38b8d8f718470b5f92d3b4b` (contains the WP11 hando
 
 ## Notes
 
-- Independent reanalysis has not been done. The 27 candidates are hand-edited (`revision-summary.json` reason), and the handoff package asks the Crew to analyze 392 claims independently (64 full, 325 focused recheck, 3 evidence recheck); 194 deterministic items are recorded with reasons and sampled in the review plan.
+- Independent reanalysis has not been done. The 27 candidates are hand-edited (`revision-summary.json` reason), and the handoff package asks the Crew to analyze 392 claims independently (64 full, 325 focused recheck, 3 evidence recheck). The 194 deterministic items were reclassified in crew readiness WP2: 153 became evidence-check packages (545 packages in total) and 41 style-only items are sampled (see `phase-1.1-crew-readiness.md`).
 - The approved site and data are unchanged. D18 and the ledger stay `CANDIDATE_UNAPPROVED`.
 - `/tmp` is cleared between tool calls in this sandbox, so the clean checkout and mutation clones were created and removed within single calls.
