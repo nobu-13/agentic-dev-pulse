@@ -6,7 +6,7 @@ Evidence references of type LINK carry `range_sha256`. It lets anyone check that
 
 Input: the file at the pinned commit (`source_commit_sha`), and the inclusive, 1-based line range `line_start` to `line_end` of the reference.
 
-1. Take the lines of the range. Lines are split on LF. A trailing CR or other whitespace is not part of a line (step 2).
+1. Take the lines of the range. Before splitting, every CRLF (`\r\n`) and every lone CR (`\r`) in the decoded file is folded into LF (`adp.pinning.raw_lines`), so a lone CR is a line break. Lines are then split on LF and numbered from 1 the way GitHub numbers them. Leftover whitespace in a line is handled in step 2.
 2. Strip leading and trailing whitespace from each line.
 3. **Drop every line that is empty after stripping.** Blank lines inside the range do not count.
 4. Join the remaining lines with one LF. There is no LF after the last line.
@@ -32,6 +32,10 @@ Related values in the same record, so they are not confused:
 ## What differs from a plain reading
 
 A reader who joins lines `start..end` with LF and hashes the result gets a different value whenever the range contains a blank line. It also differs if a trailing LF is added. The definition above is the only one that reproduces the stored values.
+
+## What the hash does not prove
+
+Because blank lines are dropped (step 3), the hash proves the non-blank text of the range, not the exact first and last line. Several ranges can produce one value. For the worked example below, the pinned file gives the same hash for L5-L8, L5-L9, L6-L8 and L6-L9 (checked over every start and end in L1 to L45, `ja-013-reproduction-r3.json`). The exact lines of a reference are bound by its `line_start` and `line_end` fields, not by `range_sha256` alone. A validator must check both.
 
 ## Worked example: aidlc-release-v2.11.5, reference r1 (`CHANGELOG.md:L6-L8`)
 

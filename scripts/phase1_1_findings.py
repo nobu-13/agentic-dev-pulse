@@ -7,6 +7,7 @@ The audit originals are private and are never stored in this repository.
 Usage: python3 scripts/phase1_1_findings.py generate | manifest | validate
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,7 +21,11 @@ FINDINGS = EVID / "unified-findings.json"
 JA_COUNT, EN_COUNT = 310, 220
 FIELDS = ["original_id", "language", "version", "claim_id", "severity", "confidence", "root_cause", "evidence",
           "reproduction_result", "adjudication", "remediation_id", "affected_files", "regression_test", "final_status",
-          "adjudication_detail", "status_detail"]
+          "adjudication_detail", "status_detail", "category", "summary", "verdict", "owner", "rationale", "evidence_refs", "input_block_sha256"]
+# WP1 verdicts (scripts/phase1_1_adjudicate.py). adjudication and final_status above stay the required vocabularies.
+VERDICTS = ("FIXED_IN_CODE", "FIXED_IN_DOCS", "FIXED_IN_CANDIDATE", "NOT_REPRODUCED", "JUSTIFIED", "HUMAN_DECISION_REQUIRED", "OPEN")
+# A finding may never be left unadjudicated only because the audit text was not available (the texts are parsed since WP0).
+MISSING_TEXT_RX = re.compile(r"audit (text|report)s? (is |are )?(missing|not on disk|not available)|only the ID is known|text not on disk", re.I)
 # Required vocabularies. Finer nuance goes in adjudication_detail and status_detail, never in these two fields.
 ADJUDICATIONS = ("CONFIRMED", "PARTIALLY_CONFIRMED", "NOT_CONFIRMED", "UNVERIFIABLE", "DUPLICATE")
 FINAL_STATUSES = ("FIXED", "VERIFIED_FIXED", "DEFERRED", "HUMAN_DECISION_REQUIRED", "NOT_APPLICABLE")
@@ -41,9 +46,9 @@ def build_findings():
         e = dict.fromkeys(FIELDS)
         e.update(original_id=fid, language="JA" if fid.startswith("JA") else "EN",
                  reproduction_result="NOT_EXECUTED", adjudication="UNVERIFIABLE", final_status="DEFERRED",
-                 adjudication_detail="audit text not on disk; only the ID is known",
-                 status_detail="OPEN_UNVERIFIED: the full audit text is needed before this finding can be adjudicated",
-                 affected_files=[], evidence=[])
+                 adjudication_detail="scaffold entry: not adjudicated yet (run scripts/phase1_1_adjudicate.py write)",
+                 status_detail="scaffold", affected_files=[], evidence=[], verdict="OPEN", owner="UNASSIGNED",
+                 rationale="scaffold entry, not adjudicated", evidence_refs=[])
         if fid in KNOWN:
             e["evidence"] = [{"kind": "orchestrator_briefing_headline", "text": KNOWN[fid][0]}]
             e["root_cause"] = KNOWN[fid][1] + " (hypothesis)"
@@ -106,7 +111,10 @@ def check_vocabulary(entries):
 
 
 def validate(path=FINDINGS):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return validate_entries(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def validate_entries(data):
     errs = check_vocabulary(data)
     got = [e.get("original_id") for e in data]
     if len(got) != len(set(got)):
@@ -118,6 +126,13 @@ def validate(path=FINDINGS):
     for e in data:
         if list(e) != FIELDS:
             errs.append("%s: fields differ" % e.get("original_id"))
+        if e.get("verdict") not in VERDICTS:
+            errs.append("%s: verdict %r not in %s" % (e.get("original_id"), e.get("verdict"), "/".join(VERDICTS)))
+        if not (e.get("rationale") or "").strip():
+            errs.append("%s: empty rationale" % e.get("original_id"))
+        text = " ".join(str(e.get(k) or "") for k in ("adjudication_detail", "status_detail", "rationale"))
+        if e.get("adjudication") == "UNVERIFIABLE" and MISSING_TEXT_RX.search(text):
+            errs.append("%s: UNVERIFIABLE because the audit text is missing (the texts are parsed; adjudicate it)" % e.get("original_id"))
     return errs
 
 
@@ -134,7 +149,7 @@ def main(argv):
     errs = validate()
     for e in errs:
         print("ERROR", e)
-    print("OK 530 unique IDs" if not errs else "FAILED")
+    print("OK 530 unique IDs, every entry adjudicated with a rationale" if not errs else "FAILED")
     return 1 if errs else 0
 
 

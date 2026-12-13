@@ -55,6 +55,16 @@ def test_definition_file_states_the_rule_a_reader_needs():
         assert needle in t, needle
 
 
+def test_definition_file_states_cr_folding_and_the_multi_range_limit():
+    t = open(os.path.join(EVID, "range-sha256-definition.md"), encoding="utf-8").read()
+    for needle in ("lone CR", "adp.pinning.raw_lines", "What the hash does not prove", "L5-L8, L5-L9, L6-L8 and L6-L9", "`line_start` and `line_end`"):
+        assert needle in t, needle
+    from adp import pinning
+    assert pinning.raw_lines(b"a\r\nb\rc\nd") == ["a", "b", "c", "d"]
+    rec = json.load(open(os.path.join(EVID, "ja-013-reproduction-r3.json"), encoding="utf-8"))
+    assert rec["classification"] == "SPEC_DOCUMENTATION_GAP" and rec["checks"]["range_blank_line_numbers"] == [7]
+
+
 def _data_files(uid):
     base = os.path.join(ROOT, "data", "updates", uid)
     return [os.path.join(base, d, "data.json") for d in sorted(os.listdir(base))]

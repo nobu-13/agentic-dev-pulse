@@ -1,6 +1,6 @@
 # Source coverage report (WP4)
 
-Status: evidence from the repository only. No source was enabled. The audit reports are not on disk, so what the auditors used and what EN-004, EN-005, JA-015, JA-026 and JA-034 say is UNVERIFIABLE (all five are `UNVERIFIABLE` / `DEFERRED` in `docs/evidence/phase-1.1/content-quality-hardening/unified-findings.json`). Nothing below is inferred from them.
+Status: evidence from the repository only. No source was enabled. WP1 (recovery) adjudicated EN-004, EN-005, JA-015, JA-026 and JA-034 from the parsed audit texts: all five are `HUMAN_DECISION_REQUIRED` in `docs/evidence/phase-1.1/content-quality-hardening/unified-findings.json`, because the information they ask for comes from a release body or from files other than `CHANGELOG.md` at the pinned commit (see `finding-adjudication.md`).
 
 ## Approved sources and what the published records used
 
@@ -46,6 +46,6 @@ Added in WP4 (en and ja): a line on the package page, "Analysis reads only the s
 
 | ID | Item | State |
 | --- | --- | --- |
-| EN-004, EN-005, JA-015, JA-026, JA-034 | Audit content not on disk (JA-026 and JA-034 relate to Bedrock per the orchestrator briefing) | UNVERIFIABLE |
+| EN-004, EN-005, JA-015, JA-026, JA-034 | Correction needs a release body or a non-CHANGELOG file at the pinned commit (JA-026 and JA-034: Bedrock prerequisites in tool READMEs) | HUMAN_DECISION_REQUIRED (H-1) |
 | SC-01 | Content of Release bodies for v2.8.0, v2.8.1, v2.8.2, v2.10.0 | UNKNOWN, needs the H-1 decision before it can be read |
 | SC-02 | Analysis from a later commit for the 7 Metadata-only entries | human policy decision, not taken |

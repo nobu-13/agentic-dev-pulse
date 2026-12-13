@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Phase 1.1 final status of the 530 unified findings and the remediation matrix.
 
-Reads unified-findings.json, applies the few statuses that have evidence in this repository, writes remediation-matrix.json.
-Nothing is marked VERIFIED_FIXED: no fix was confirmed by an independent audit, and the audit reports are not on disk.
+Reads unified-findings.json (written by scripts/phase1_1_adjudicate.py from the parsed private audit texts) and writes remediation-matrix.json.
+Nothing is marked VERIFIED_FIXED: no fix was confirmed by an independent re-audit.
 Usage: python3 scripts/phase1_1_remediation_matrix.py write | check
 """
 import collections
@@ -21,30 +21,6 @@ _F = importlib.util.module_from_spec(_spec)
 sys.modules.setdefault("phase1_1_findings", _F)
 _spec.loader.exec_module(_F)
 ADJUDICATIONS, FINAL_STATUSES = _F.ADJUDICATIONS, _F.FINAL_STATUSES
-
-# Final status of findings whose adjudication has repository evidence. Everything else stays UNVERIFIABLE / DEFERRED.
-# adjudication and final_status use only the required vocabularies; nuance is in adjudication_detail and status_detail.
-KNOWN = {
-    "EN-001": dict(reproduction_result="NOT_REPRODUCED", adjudication="NOT_CONFIRMED", remediation_id="RM-01", final_status="NOT_APPLICABLE",
-                   adjudication_detail="NOT_REPRODUCED for the query-string payload: dl and dr carried no query before or after. Real Google tag NOT_EXECUTED",
-                   status_detail="No change needed for the stated payload. A separate Referer header gap was found and FIXED under RM-01 (see remediation note)",
-                   regression_test="tests/adp (analytics) and site/tests analytics tests; browser: docs/evidence/phase-1.1/content-quality-hardening/analytics/after-default.log",
-                   affected_files=["site/src/layouts/Base.astro", "site/src/lib/analytics.ts", "site/src/scripts/analytics-client.ts"],
-                   evidence=[{"kind": "browser_reproduction", "text": "payload dl/dr carried no query in before and after runs; Referer header gap fixed; see analytics-privacy-report.md"}]),
-    "JA-013": dict(reproduction_result="REPRODUCED_UNDER_PLAIN_LF_JOIN", adjudication="CONFIRMED", remediation_id="RM-10", final_status="FIXED",
-                   adjudication_detail="CONFIRMED_REPRODUCIBILITY_DEFECT: reproduced with a plain LF join; not a content error, the stored hash is correct under the project definition (blank lines dropped)",
-                   status_detail="FIXED for documentation only (range-sha256-definition.md and a test); approved evidence and stored hash unchanged",
-                   regression_test="tests/adp/test_adp_phase11_range_hash_definition.py; ja-013-reproduction-r2.json; range-sha256-definition.md",
-                   affected_files=["src/adp/pinning.py", "docs/evidence/phase-1.1/content-quality-hardening/range-sha256-definition.md", "docs/evidence/phase-1.1/content-quality-hardening/ja-013-reproduction-r2.json"],
-                   evidence=[{"kind": "verify_refs", "text": "round 0: v2.11.5 r1 MATCH under the project definition; all 34 records: 660 MATCH, 7 NON_GIT (no git path)"},
-                             {"kind": "recomputation_round_2", "text": "range_sha256 drops blank lines. L6-L8 of the pinned CHANGELOG has a blank L7, so a plain LF join gives 8048f124... and the stored value 348f3469... is reproduced only by the project definition. Of 544 LINK range hashes, 543 reproduce either way and only v2.11.5 r1 differs. The definition is now written down (range-sha256-definition.md). Approved evidence is unchanged."}]),
-    "JA-245": dict(reproduction_result="NOT_EXECUTED", adjudication="PARTIALLY_CONFIRMED", remediation_id="RM-02", final_status="HUMAN_DECISION_REQUIRED",
-                   adjudication_detail="Only the headline is known (AWS Direct badge contradicts text). The repository shows the badge and text disagreement class on 5 articles (v0.1.7, v0.1.8, v2.9.0, v2.10.0, v2.11.4), but the report text of JA-245 is not on disk, so the exact article is not confirmed",
-                   status_detail="PROPOSED_PENDING_HUMAN_REVIEW: 5 candidate AWS impact class proposals exist, unregistered; a human must decide the classes",
-                   regression_test="tests/adp/test_adp_phase11_aws_impact.py, tests/adp/test_wp9_candidates.py",
-                   affected_files=["src/adp/aws_impact.py", "schemas/aws-impact-taxonomy.schema.json", "docs/evidence/phase-1.1/content-quality-hardening/candidates/"],
-                   evidence=[{"kind": "candidate", "text": "5 AWS impact class proposals in candidates (v0.1.7, v0.1.8, v2.9.0, v2.10.0, v2.11.4); the v2.1.5 proposal was withdrawn in round 1 (the claim states a Bedrock model access requirement). Page badge and counts follow aws_impact_class (round 1). Unregistered, human review required"}]),
-}
 
 REMEDIATIONS = [
     ("RM-01", "WP1", "Analytics privacy: Referrer-Policy meta and no-referrer tag script, origin-only external page_referrer", "RC-GA4-QUERY", ["EN-001"], "IMPLEMENTED_PENDING_HUMAN_REVIEW", "browser run on a stub tag with synthetic strings (Chrome 151); real Google tag NOT_EXECUTED. Referrer gap (EN-001 follow-up): FIXED"),
@@ -82,36 +58,41 @@ def load():
 
 
 def apply(findings):
-    for f in findings:
-        k = KNOWN.get(f["original_id"])
-        if k:
-            keep = [e for e in f["evidence"] if e["kind"] == "orchestrator_briefing_headline"]  # the original headline stays
-            f.update(k)
-            f["evidence"] = keep + k["evidence"]
+    """Statuses come from the WP1 adjudication in unified-findings.json; nothing is overridden here."""
     return findings
 
 
 def build():
     findings = apply(load())
-    rm_by_finding = {}
+    rm_by_finding = collections.defaultdict(list)
+    for f in findings:
+        if f.get("remediation_id"):
+            rm_by_finding[f["original_id"]].append(f["remediation_id"])
     for rid, _, _, _, fids, _, _ in REMEDIATIONS:
         for fid in fids:
-            rm_by_finding.setdefault(fid, []).append(rid)
+            if rid not in rm_by_finding[fid]:
+                rm_by_finding[fid].append(rid)
     entries = []
     for f in findings:
-        entries.append({"original_id": f["original_id"], "language": f["language"], "adjudication": f["adjudication"],
-                        "reproduction_result": f["reproduction_result"], "remediation_ids": rm_by_finding.get(f["original_id"], []),
-                        "final_status": f["final_status"],
-                        "adjudication_detail": f["adjudication_detail"], "status_detail": f["status_detail"],
-                        "note": "" if f["original_id"] in KNOWN else "finding detail not available (audit report not on disk); no remediation can be mapped and none is claimed"})
+        entries.append({"original_id": f["original_id"], "language": f["language"], "severity": f["severity"], "category": f["category"],
+                        "verdict": f["verdict"], "owner": f["owner"], "adjudication": f["adjudication"],
+                        "reproduction_result": f["reproduction_result"], "remediation_ids": sorted(rm_by_finding.get(f["original_id"], [])),
+                        "final_status": f["final_status"], "adjudication_detail": f["adjudication_detail"], "status_detail": f["status_detail"],
+                        "note": f["summary"]})
+    by_rm = collections.defaultdict(list)
+    for e in entries:
+        for r in e["remediation_ids"]:
+            by_rm[r].append(e["original_id"])
     return {
-        "schema": "adp-phase1.1-remediation-matrix/v1",
+        "schema": "adp-phase1.1-remediation-matrix/v2",
         "findings_total": len(entries),
         "verified_fixed": 0,
         "verified_fixed_note": "VERIFIED_FIXED is not used: no independent audit has re-run (post-fix score NOT_EXECUTED)",
+        "verdict_counts": dict(sorted(collections.Counter(e["verdict"] for e in entries).items())),
+        "owner_counts": dict(sorted(collections.Counter(str(e["owner"]) for e in entries if e["verdict"] in ("OPEN", "FIXED_IN_CANDIDATE", "HUMAN_DECISION_REQUIRED")).items())),
         "status_counts": dict(sorted(collections.Counter(e["final_status"] for e in entries).items())),
         "adjudication_counts": dict(sorted(collections.Counter(e["adjudication"] for e in entries).items())),
-        "remediations": [{"id": r[0], "wp": r[1], "description": r[2], "root_cause": r[3], "findings": r[4], "status": r[5], "evidence_or_limit": r[6]} for r in REMEDIATIONS],
+        "remediations": [{"id": r[0], "wp": r[1], "description": r[2], "root_cause": r[3], "findings": sorted(by_rm.get(r[0], [])), "status": r[5], "evidence_or_limit": r[6]} for r in REMEDIATIONS],
         "findings": entries,
     }
 
