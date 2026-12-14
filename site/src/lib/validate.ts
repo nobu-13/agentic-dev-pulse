@@ -21,6 +21,29 @@ function localizedErrors(v: unknown, path: string): string[] {
   return errs;
 }
 
+/**
+ * Type contract of claims[].contextual (same rules as adp.quality.contextual_type_findings). The page renders reasoning and
+ * assumed_aws_context as text and maps the two lists, so a list, number, boolean, null or nested object is refused here instead of
+ * being stringified. Omitting `contextual` is allowed; `contextual: null` is not.
+ */
+export function contextualErrors(c: Obj, path: string): string[] {
+  if (!("contextual" in c)) return [];
+  const ctx = c.contextual;
+  if (!isObj(ctx)) return [`${path}.contextual: must be an object`];
+  const errs: string[] = [];
+  for (const k of ["reasoning", "assumed_aws_context"]) {
+    if (!(k in ctx)) errs.push(`${path}.contextual.${k}: missing`);
+    else errs.push(...localizedErrors(ctx[k], `${path}.contextual.${k}`));
+  }
+  for (const k of ["applicability_conditions", "unverified_items"]) {
+    const v = ctx[k];
+    if (!(k in ctx)) errs.push(`${path}.contextual.${k}: missing`);
+    else if (!Array.isArray(v)) errs.push(`${path}.contextual.${k}: must be a list`);
+    else v.forEach((x, i) => errs.push(...localizedErrors(x, `${path}.contextual.${k}[${i}]`)));
+  }
+  return errs;
+}
+
 function dateErrors(v: unknown, path: string): string[] {
   if (v === null) return [];
   if (!isObj(v) || !isStr(v.value)) return [`${path}: must be null or an object with value`];
@@ -117,6 +140,7 @@ export function validateDetail(raw: unknown, item: IndexItem): string[] {
       if (!isObj(c) || !CLAIM_KINDS.includes(c.kind as string)) errs.push(`${id}.record.claims[${i}]: bad kind`);
       else {
         errs.push(...localizedErrors(c.text, `${id}.record.claims[${i}].text`));
+        errs.push(...contextualErrors(c, `${id}.record.claims[${i}]`));
         if (c.classification !== undefined && !IMPACT_CLASSES.includes(c.classification as string))
           errs.push(`${id}.record.claims[${i}].classification: invalid`);
         if (c.aws_impact_class !== undefined && !AWS_IMPACT_CLASSES.includes(c.aws_impact_class as string))

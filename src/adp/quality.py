@@ -1021,8 +1021,9 @@ def language_field_findings(rec):
             # reason_not_analyzable.detail is data that the site never renders (it shows only the code). There is no localized text to be
             # missing. A summary that IS present is still checked below, and an analyzed record without a summary is still a BLOCK.
             continue
-        if not isinstance(t, dict) or not (t.get("ja") or "").strip() or not (t.get("en") or "").strip():
-            out.append(_p11("MISSING_LANGUAGE_FIELD", where, "ja or en text is missing or empty"))
+        if not _is_localized_text(t):
+            # also refuses a list, number or other non-string en/ja instead of raising on .strip()
+            out.append(_p11("MISSING_LANGUAGE_FIELD", where, "ja or en text is missing, empty or not a string"))
             continue
         ja, en = t["ja"].strip(), t["en"].strip()
         if ja == en and _english_prose(en):
@@ -1032,7 +1033,57 @@ def language_field_findings(rec):
     for c in rec.get("claims") or []:
         if (c.get("basis") or "").strip() and not ((c.get("basis_i18n") or {}).get("ja") or "").strip():
             out.append(_p11("MISSING_LANGUAGE_FIELD", c.get("claim_id", "?"), "basis has no basis_i18n.ja (a Japanese page shows English)"))
+    out += contextual_type_findings(rec)
     return out
+
+
+def _is_localized_text(v):
+    """A reader-facing localized text: an object whose en and ja are non-empty strings. A list, a number, a boolean, null or a nested object
+    is not one, and it is never converted to a string (that would hide a malformed record)."""
+    return (isinstance(v, dict) and isinstance(v.get("en"), str) and isinstance(v.get("ja"), str)
+            and bool(v["en"].strip()) and bool(v["ja"].strip()))
+
+
+CONTEXTUAL_TEXT_KEYS = ("reasoning", "assumed_aws_context")
+CONTEXTUAL_LIST_KEYS = ("applicability_conditions", "unverified_items")
+
+
+def contextual_type_findings(rec):
+    """BLOCK (MISSING_LANGUAGE_FIELD): the type contract of claims[].contextual, which the site renders as reader-facing text
+    (site/src/lib/types.ts ContextualImpact, site/src/lib/validate.ts contextualErrors). When a claim carries `contextual`, it is an object
+    with reasoning and assumed_aws_context as {en, ja} strings and applicability_conditions and unverified_items as lists of {en, ja}
+    strings. An empty list is type-correct (its weakness is the REVIEW finding AWS_RELEVANCE_WEAK). Omitting `contextual` altogether stays
+    allowed (REVIEW only); `contextual: null` is not an omission and is refused."""
+    out = []
+    for c in rec.get("claims") or []:
+        if not isinstance(c, dict) or "contextual" not in c:
+            continue
+        w, ctx = c.get("claim_id", "?"), c.get("contextual")
+        if not isinstance(ctx, dict):
+            out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual must be an object, got %s" % type(ctx).__name__))
+            continue
+        for k in CONTEXTUAL_TEXT_KEYS:
+            if k not in ctx:
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s is missing" % k))
+            elif not _is_localized_text(ctx[k]):
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s must be {en, ja} non-empty strings, got %s" % (k, _type_shape(ctx[k]))))
+        for k in CONTEXTUAL_LIST_KEYS:
+            v = ctx.get(k)
+            if k not in ctx:
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s is missing" % k))
+            elif not isinstance(v, list):
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s must be a list of {en, ja}, got %s" % (k, _type_shape(v))))
+            else:
+                for i, x in enumerate(v):
+                    if not _is_localized_text(x):
+                        out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s[%d] must be {en, ja} non-empty strings, got %s" % (k, i, _type_shape(x))))
+    return out
+
+
+def _type_shape(v):
+    if isinstance(v, dict):
+        return "object{%s}" % ", ".join("%s: %s" % (k, type(x).__name__) for k, x in sorted(v.items(), key=lambda kv: str(kv[0])))
+    return "list" if isinstance(v, list) else type(v).__name__
 
 
 def classification_findings(rec):
