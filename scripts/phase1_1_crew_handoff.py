@@ -27,6 +27,7 @@ import glob
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -219,6 +220,39 @@ def generate(out_root, audit_root):
     mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+# TDC WP8: the salted digests above use a public, fixed salt, so anyone holding a candidate line can test whether it was in a private audit.
+# No new public digest is written: --write refuses a digest file that differs from the committed (frozen) one, and new digests go to a private
+# location as HMAC-SHA256 with a secret key (--private-digests). See docs/ops/phase-1.1-tdc/audit-digest-management.md.
+HMAC_KEY_ENV = "ADP_AUDIT_DIGEST_KEY"
+HMAC_MIN_KEY_BYTES = 32
+
+
+def hmac_line_digest(line, key):
+    import hmac
+    return hmac.new(key, line.strip().encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def private_hmac_digests(audit_root, key, key_id):
+    """HMAC-SHA256 digests of the pinned audit lines. Never written into the repository; the key never leaves the private environment."""
+    if not isinstance(key, bytes) or len(key) < HMAC_MIN_KEY_BYTES:
+        raise SystemExit("an HMAC key of at least %d bytes is required (environment %s)" % (HMAC_MIN_KEY_BYTES, HMAC_KEY_ENV))
+    out = {}
+    for rel in PINNED_INPUTS:
+        lines = [x.strip() for x in (Path(audit_root) / rel).read_text(encoding="utf-8").splitlines() if len(x.strip()) >= DIGEST_MIN_LEN]
+        out[rel] = sorted({hmac_line_digest(x, key) for x in lines})
+    return {"schema": "adp-audit-line-hmac/1", "algorithm": "HMAC-SHA256", "key_id": key_id, "min_line_chars": DIGEST_MIN_LEN, "files": out}
+
+
+def frozen_digest_problem(generated_root):
+    """None when the generated public digest file equals the committed one (frozen); else why it may not be written."""
+    new, old = generated_root / DIGEST_REL, ROOT / DIGEST_REL
+    if not old.is_file():
+        return "no committed %s: new public digests are not published (use --private-digests)" % DIGEST_REL
+    if not new.is_file() or new.read_bytes() != old.read_bytes():
+        return "%s would change: new public digests are not published (use --private-digests)" % DIGEST_REL
+    return None
+
+
 def line_digest(line):
     return hashlib.sha256((DIGEST_SALT + "\n" + line.strip()).encode("utf-8")).hexdigest()
 
@@ -348,8 +382,25 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--verify-committed", action="store_true")
+    mode.add_argument("--private-digests", metavar="FILE", help="write HMAC digests of the audit lines to FILE outside the repository (key in %s)" % HMAC_KEY_ENV)
     ap.add_argument("--audit-root", default=DEFAULT_AUDIT_ROOT)
+    ap.add_argument("--key-id", default="unnamed", help="label of the HMAC key (not the key) recorded in the private digest file")
     a = ap.parse_args(argv)
+    if a.private_digests:
+        dst = Path(a.private_digests).resolve()
+        if dst == ROOT or ROOT in dst.parents:
+            print("refused: --private-digests must be outside the repository", file=sys.stderr)
+            return 2
+        bad = check_inputs(a.audit_root)
+        if bad:
+            print("private inputs not usable: " + "; ".join(bad), file=sys.stderr)
+            return 2
+        key = os.environ.get(HMAC_KEY_ENV, "").encode("utf-8")
+        doc = private_hmac_digests(a.audit_root, key, a.key_id)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print("wrote private HMAC digests to %s" % dst)
+        return 0
     if a.verify_committed:
         bad = provenance_problems(ROOT)
         print("\n".join(bad) if bad else "committed outputs match provenance.json")
@@ -362,6 +413,10 @@ def main(argv=None):
     try:
         generate(tmp, a.audit_root)
         if a.write:
+            why = frozen_digest_problem(tmp)
+            if why:
+                print("refused: " + why, file=sys.stderr)
+                return 3
             for p in generated_files(tmp):
                 dst = ROOT / p.relative_to(tmp)
                 dst.parent.mkdir(parents=True, exist_ok=True)

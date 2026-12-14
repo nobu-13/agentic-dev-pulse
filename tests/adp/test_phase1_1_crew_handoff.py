@@ -8,6 +8,9 @@ private bundle cannot run in CI (nobu-13/agentic-dev-pulse-private is not readab
 import hashlib
 import importlib.util
 import json
+import shutil
+
+import pytest
 import subprocess
 import sys
 from pathlib import Path
@@ -98,3 +101,38 @@ def test_no_audit_line_is_committed_to_the_repository():
 def test_digest_scan_detects_a_copied_line(tmp_path):
     line = "x" * 100
     assert H.line_digest("  " + line + " ") == H.line_digest(line) and H.line_digest(line) != H.line_digest(line + "y")
+
+
+# ---- TDC WP8: no new public audit-line digests ---------------------------------------------------------------------------------------------
+
+def test_public_digest_file_is_frozen(tmp_path):
+    (tmp_path / H.HAND_REL).mkdir(parents=True)
+    # identical to the committed file: allowed (a --write that changes nothing)
+    shutil.copyfile(ROOT / H.DIGEST_REL, tmp_path / H.DIGEST_REL)
+    assert H.frozen_digest_problem(tmp_path) is None
+    # a changed digest set (for example a new audit) is refused
+    d = json.loads((ROOT / H.DIGEST_REL).read_text(encoding="utf-8"))
+    d["files"]["audits/phase-1.1/FINAL_REPORT_JA.md"].append("0" * 64)
+    (tmp_path / H.DIGEST_REL).write_text(json.dumps(d), encoding="utf-8")
+    assert "not published" in H.frozen_digest_problem(tmp_path)
+
+
+def test_private_hmac_digests_need_a_key_and_differ_from_the_public_salt(tmp_path):
+    for rel in H.PINNED_INPUTS:
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("y" * 100 + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        H.private_hmac_digests(tmp_path, b"short", "k")
+    key = b"k" * 32
+    doc = H.private_hmac_digests(tmp_path, key, "test-key")
+    h = doc["files"]["audits/phase-1.1/FINAL_REPORT_JA.md"][0]
+    assert h == H.hmac_line_digest("y" * 100, key) and h != H.line_digest("y" * 100)
+    assert H.hmac_line_digest("y" * 100, b"j" * 32) != h          # a different key gives other digests (rotation)
+    assert "key" not in json.dumps({k: v for k, v in doc.items() if k != "key_id"})
+
+
+def test_private_digests_are_refused_inside_the_repository(monkeypatch):
+    monkeypatch.setenv(H.HMAC_KEY_ENV, "k" * 32)
+    assert H.main(["--private-digests", str(ROOT / "docs" / "x.json")]) == 2
+    assert not (ROOT / "docs" / "x.json").exists()
