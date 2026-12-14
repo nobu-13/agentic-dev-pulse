@@ -63,6 +63,16 @@
         "source_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "decision": { "type": "string", "enum": ["NEW", "CONTENT_UPDATE", "UNCHANGED", "PENDING", "EXCLUDED"] },
         "reason_code": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        "identity_match": {
+          "type": "object",
+          "required": ["matched_update_id", "matched_record_kind", "evidence_state", "evidence_reasons"],
+          "properties": {
+            "matched_update_id": { "type": ["string", "null"] },
+            "matched_record_kind": { "type": "string", "enum": ["ANALYZED", "METADATA_ONLY", "UNKNOWN"] },
+            "evidence_state": { "type": "string", "enum": ["UNCHANGED", "CHANGED", "UNDETERMINABLE", "NOT_EVALUATED"] },
+            "evidence_reasons": { "type": "array", "items": { "type": "string" } }
+          }
+        },
         "dedupe": {
           "type": "object",
           "required": ["published", "open_pr", "orphan_branch"],

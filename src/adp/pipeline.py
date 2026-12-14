@@ -12,6 +12,7 @@ from . import collection as C
 from . import delivery as D
 from . import division as DV
 from . import gate as G
+from . import identity as ID
 from . import metrics as M
 from . import oplog as O
 from . import plan as P
@@ -63,7 +64,7 @@ def load_published(data_dir):
                 with open(f, encoding="utf-8") as fh:
                     versions.setdefault(uid, []).append(json.load(fh))
     heads = select_heads(versions)
-    return {uid: {"content_sha256": h["content_sha256"], "canonical_key": h.get("canonical_key")} for uid, h in heads.items()}
+    return {uid: ID.published_entry(h) for uid, h in heads.items()}
 
 
 def remote_branch_state(remote, candidates):
