@@ -1017,6 +1017,8 @@ def _authorize_preview(r):
         files, codes = {}, ["GATE_MISSING"]
     else:
         files = _gate_files(r.path(gdir))
+        if not any(n.startswith("updates/") for n in files):  # a gate over zero update files judged nothing: it authorizes no preview
+            raise _Stop(15, "PREVIEW_BINDING_REFUSED", "GATE_NO_UPDATE_FILES")
         try:  # the manifest and the gate result as stored on disk are what the binding speaks for
             with open(r.path("runs/%s/input-manifest.json" % r.run_id), "rb") as f:
                 disk_manifest = json.loads(f.read().decode("utf-8"))
@@ -1233,6 +1235,7 @@ def _step14(r, st):
         else:
             r.store_index[rid] = dict(index[rid], content_sha256=r.rev[rid])  # equal, or the legacy body hash migrated to the baseline
     r.view = view
+    r.last_preview = st["dryrun"].get("last_preview")
     r.log(14, items=len(view["items"]), pairs_checked=len(entries), view_sha256=sha256_text(canonical_json(view)))
 
 
@@ -1246,8 +1249,26 @@ def _step15(r):
                 raise _Stop(15, "PUBLISH_NOT_PERMITTED", "%s %s" % (sid, dec.code))
     if r.view.get("data_origin") != "SYNTHETIC":
         raise _Stop(15, "PREVIEW_NOT_SYNTHETIC", "", "FAILED")
+    data = _dump(r.view)
+    r.preview_sha256, r.preview_reused = sha256_bytes(data), False
+    if not r.fresh:  # NO_UPDATES (Track D): no Agent run, no new article, no new preview. An existing preview is reused, never regenerated
+        last = getattr(r, "last_preview", None)
+        if last is None:
+            r.log(15, preview=None, preview_reused=False, detail="no update and no earlier preview: nothing was written")
+            return
+        try:
+            with open(r.path(last["path"]), "rb") as f:
+                same_file = sha256_bytes(f.read()) == last["view_sha256"]
+        except (OSError, KeyError, TypeError):
+            same_file = False
+        if not same_file or last["view_sha256"] != r.preview_sha256:
+            # permission, scope or evidence changed what the view says, but no update exists to analyse and gate: a human decides
+            raise _Stop(15, "PREVIEW_CHANGED_WITHOUT_UPDATE", "the view differs from the preview of run %s" % last.get("run_id"))
+        r.preview, r.preview_reused = last["path"], True
+        r.log(15, preview=r.preview, preview_reused=True, new_previews=0, items=len(r.view["items"]))
+        return
     rel = "preview/%s/%s" % (r.run_id, PREVIEW_FILE)
-    p = _write_preview(r, rel, _dump(r.view))
+    p = _write_preview(r, rel, data)
     if _inside(p, r.repo):
         raise DryRunError("ARTIFACT_PATH_INVALID", rel)
     r.preview = rel
@@ -1289,6 +1310,8 @@ def _commit(r, st):
     st["dryrun"]["analysis"] = dict(st["dryrun"]["analysis"], **r.store_index)
     st["dryrun"]["observed"] = dict(st["dryrun"].get("observed", {}), **r.observed)
     st["dryrun"]["last_complete_run"] = r.run_id
+    if r.preview and getattr(r, "preview_sha256", None) and not getattr(r, "preview_reused", False):  # a NEW preview; a reused one stays as recorded
+        st["dryrun"]["last_preview"] = {"path": r.preview, "view_sha256": r.preview_sha256, "run_id": r.run_id}
     st["dryrun"]["last_manifest_sha256"] = r.artifacts["runs/%s/input-manifest.json" % r.run_id]
 
 
@@ -1422,7 +1445,8 @@ def _evidence(r, stop):
                              "removed_records": getattr(r, "removed_records", []),
                              "run_class": None if stop is None else UD.stop_class(stop.step, stop.code, stop.status)},
         "suppressed": sorted(x for x in records if x not in r.fresh) if stop is None else [],
-        "transport_calls": list(r.calls), "preview": r.preview, "identity_report": getattr(r, "id_report", None)}
+        "transport_calls": list(r.calls), "preview": r.preview, "preview_reused": bool(getattr(r, "preview_reused", False)),
+        "new_previews": 1 if (r.preview and not getattr(r, "preview_reused", False)) else 0, "identity_report": getattr(r, "id_report", None)}
     ev_dir = r.path("evidence")
     os.makedirs(ev_dir, exist_ok=True)
     n = 1 + sum(1 for f in os.listdir(ev_dir) if f.startswith(r.run_id + ".") and f.endswith(".json"))
