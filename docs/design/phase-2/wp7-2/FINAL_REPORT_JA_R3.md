@@ -88,3 +88,11 @@
 ## 9. 維持する未承認状態
 
 H-1、H6、D18、D-004、trust anchor、新しい品質評価契約、実 Transport、正式統合、公開は、すべて未承認のままです。WP7.2 は最終受入待ちで、WP8 には進みません。
+
+## 10. 追記: CI 失敗 (55c4bab) と修正
+
+- 事象: 55c4bab の CI python ジョブで `test_synthetic_pipeline_run_writes_only_below_its_output_directory` が `OSError: [Errno 39] Directory not empty` で失敗しました。
+- 原因: テストの書き込みスパイ (`write_log`) が `os.rmdir` / `os.unlink` を包み、相対パスに `os.path.realpath` を使っていました。テストは cwd を一時ディレクトリ内の sentinel に変更したまま `TemporaryDirectory` の後始末に入ります。`shutil.rmtree` が sentinel を先に削除すると cwd が消え、以降の相対パスで `os.getcwd()` が例外を出し、実際の削除が実行されず、最後に `Directory not empty` になります。発生は `scandir` の順序に依存し、CI のファイルシステムでのみ顕在化しました。
+- 修正 (コミット 0abea6c86ca768e1689fa944eca55616ed9c5691): スパイは `realpath` が失敗しても生の値を記録して実呼び出しを必ず行います。テスト側は後始末の前に cwd をリポジトリへ戻します。write-spy、tree-hash、ネットワーク禁止の検査は変更していません。Phase 0/1 の証跡、登録済み証跡、承認済み 34 件は変更していません。
+- 検証 (ローカル): 当該ファイルを 20 回連続実行して全件成功。全 Python 回帰は 3692 passed, 1 skipped, 789 subtests passed (strict 証跡ガードを含む)。
+- 新コミットの CI は未確認です (保留)。
