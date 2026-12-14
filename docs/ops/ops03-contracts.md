@@ -94,24 +94,50 @@ system max raises `ValueError`. It is never clamped silently.
   exceed the cap. The cap is applied at selection (`analyze-prepare`).
 - `analyze-prepare --session-cap` also passes the effective cap to `agentic.prepare`, which checks the chosen set
   (not only the requested count). Repeated `--select` values count once.
-- `plan.json` `limits.effective_session_cap` is informational evidence. No later stage reads or enforces it.
+- Scheduled path (A). `plan` and `analyze-prepare` accept `--scheduled-definition docs/ops/scheduled-tasks/<package>.json`.
+  The code then reads `session.session_cap` from that file (`limits.cap_from_definition`). A missing or unreadable file, a
+  definition of another package, a missing, non-integer, boolean, below 1 or above-system-max value exits 2. There is no
+  fallback to the system max. A `--session-cap` that differs from the definition value exits 2. Without
+  `--scheduled-definition` the run is a manual run: `--session-cap` if given, otherwise the system max (5), as before.
+  The two Scheduled Task definitions and `run-prompt.md` were not changed in this work package, so they do not pass the flag
+  yet. A scheduled run is held to 3 only if its commands carry `--scheduled-definition`; this is not guaranteed by the code.
+- Run set (A). With a session cap, `plan.json` still lists every candidate (`counts.to_process`) and adds
+  `limits.effective_session_cap`, `limits.effective_session_cap_source`, `limits.this_run` (at most the cap, newest stable
+  release first) and `limits.carried_over` (the other NEW/CONTENT_UPDATE ids, left for a later run). `analyze-prepare` writes
+  the chosen set as `this_run` and the unchosen ones as `carried_over`. `plan-summary.json` repeats both lists.
+- Independent check (D). `plan.verify_plan` and `run-state-decide` recompute the limits from the candidates: cap an integer
+  between 1 and the system max, `this_run` within the cap and made of NEW/CONTENT_UPDATE ids, every such id in `this_run` or
+  `carried_over`, no duplicates. `run-state-decide --scheduled-definition` also requires the plan cap to equal the
+  definition cap with source `SCHEDULED_SESSION_CAP` and an explicit `this_run`, and exits 2 (`PLAN_LIMITS_INVALID`) on a
+  missing, altered or inconsistent value, so no decision file is written. `this_run` candidates are the only ones decided
+  for analysis; carried-over ones become `SKIP_NOT_PLANNED` (`CARRIED_OVER_SESSION_CAP`). ANALYZE and RESUME items share
+  the same cap, so a resumed item uses one of the run's slots. More analysis bundles than the cap exits 2
+  (`SESSION_CAP_EXCEEDED`). Limits of this check: it reads the plan and bundle hashes, not the number of agent runs
+  that actually happen later, and a plan without `limits.this_run` under no expected cap (manual run) is not checked.
+- `analyze-prepare` writes `plan.json` `limits.effective_session_cap` for the chosen set; `run-state-decide` reads it.
 - `IdentityError` from the local published-state load stops `run`, `plan`, `analyze-prepare` and the other agentic
   commands with exit 2 and the reason code on stderr, as the remote path does with `IDENTITY_AMBIGUOUS`.
 
-Manual procedure: Metadata-only record plus later analyzed record on one `canonical_key` (human decision, no
-automation). When a release has a Metadata-only record and a later analyzed record is approved for the same
-`canonical_key`, `pub_keys` holds two published update_ids for that key. A tag candidate with a different update_id
-then stays PENDING `AMBIGUOUS_IDENTITY` on every run. This is fail-closed and nothing is published wrongly. To
-resolve it, a human reviews the pair, decides which record is authoritative, and retires or supersedes the other
-Metadata-only record through the normal reviewed change process (a committed edit to the records, not a tool
-action). Until then the PENDING entry is expected and can be ignored after the review is complete. No code
-resolves this automatically.
+Metadata-only record plus a later analyzed record on one `canonical_key`. `pub_keys` then holds two published
+update_ids for that key (compared with owner and repository names case-insensitive, tag case-sensitive). A tag candidate
+with a different update_id stays PENDING `AMBIGUOUS_IDENTITY` on every run. Nothing is analyzed, promoted or published
+automatically, and existing update_ids and approved content are not changed. No retire, withdraw or supersede mechanism
+exists for a Metadata-only record (`supersedes_content_sha256` chains versions of one update_id only), so there is no
+supported way to resolve the pair and none is documented. The PENDING entry does not create work (`to_process` stays 0 and
+the outcome is not UPDATES) and persists until a content lifecycle feature exists. That feature is out of scope here.
+
+An unreadable Metadata-only record (for example an `official_source.url` that is not a release tag or commit URL) stops the
+whole load with `AMBIGUOUS_IDENTITY` (exit 2). This is kept on purpose. The record's identity is unknown, so skipping it
+would let the matching Release look unpublished and be classified NEW. Scoping the stop to one candidate cannot be done
+safely without knowing which candidate the record belongs to. A published record whose own `canonical_key` disagrees
+with its `official_source.url` (tag URL form) is rejected the same way.
 
 Residual risks (not fixed here):
 
-- The cap is opt-in. A Scheduled Task run that omits `--session-cap` is held only to the system max (5, not 3).
-  The task definitions and `run-prompt.md` are out of scope for this work package, so the Scheduled Task prompt must
-  pass `--session-cap` (value of `session.session_cap`) until they are updated.
+- The cap is opt-in. A Scheduled Task run that passes neither `--scheduled-definition` nor `--session-cap` is held only to
+  the system max (5, not 3). The task definitions and `run-prompt.md` are out of scope for this work package, so their
+  commands must add `--scheduled-definition docs/ops/scheduled-tasks/<package>.json` (and the same flag on
+  `run-state-decide`) before the cap of 3 is code-enforced for scheduled runs. A manual run can always choose the manual path.
 - `IDENTITY_EVIDENCE_FETCH_FAILED` is chosen when a REQUIRED source is not OK or a source that supplied the
   candidate is not OK. Optional sources that failed do not count.
 - A release candidate whose tag is absent from the collected tags (for example beyond `--max-pages`) has no commit
@@ -143,3 +169,14 @@ pending), and `to_process` = NEW + CONTENT_UPDATE.
 
 Comparison with the Day 1 `plan.json` is NOT_VERIFIABLE: that file is unavailable, so no figure from it is asserted
 here or in tests. Verification uses synthetic fixtures only.
+
+## Target repository check (OPS-002)
+
+`scheduled-check` reads the fetch URL (`git remote get-url origin`) and every push URL (`git remote get-url --push --all
+origin`) itself, with `url.<base>.insteadOf` and `pushInsteadOf` already applied, and requires each one to be the tracker
+repository. Without a configured pushurl git pushes to the fetch URL, which is then the one checked. One foreign push URL
+among several fails. `--origin-url` is only an assertion that must equal the real fetch URL. An unreadable origin or push
+URL, several fetch URLs, or a `--repo-dir` that is not a git work tree is a failure, never a pass. Messages never print the
+URLs. A pass proves the configuration of the checked clone only, not the credentials or the remote server. Unit tests use
+throwaway repositories. In an environment whose origin is an internal gateway URL the check reports `FAILED_REPO_MISMATCH`
+by design.

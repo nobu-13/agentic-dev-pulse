@@ -249,13 +249,14 @@ def test_scheduled_definitions_prompt_and_cli_agree_on_target_and_failure_codes(
     assert "scheduled-check" in by["sha_check"]["action"] and "FAILED_REPO_MISMATCH" in by["sha_check"]["action"]
     for sid in ("collect", "analyze_prepare"):
         assert "remote published state unreadable" in by[sid]["action"] and by[sid]["failure_code"] == "FAILED_REMOTE_STATE"
-    SC_ORIG = SC.actual_origin
+    SC_ORIG, SC_PUSH = SC.actual_origin, SC.actual_push_urls
     SC.actual_origin = lambda cwd=None: "https://github.com/%s.git" % TRACKER
+    SC.actual_push_urls = lambda cwd=None: ["https://github.com/%s.git" % TRACKER]
     try:
         assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", TRACKER]) == 0
         assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", "awslabs/aidlc-workflows"]) == 2
     finally:
-        SC.actual_origin = SC_ORIG
+        SC.actual_origin, SC.actual_push_urls = SC_ORIG, SC_PUSH
     assert "FAILED_REPO_MISMATCH" in capsys.readouterr().err
 
 
@@ -388,8 +389,9 @@ def test_remote_state_failure_exits_2_with_the_message_the_run_prompt_names(cmd,
 
 # OPS-04 audit: --origin-url is an assertion about the real git origin, never a substitute for it
 
-def _origin(monkeypatch, real):
+def _origin(monkeypatch, real, pushes="same"):
     monkeypatch.setattr(SC, "actual_origin", lambda cwd=None: real)
+    monkeypatch.setattr(SC, "actual_push_urls", lambda cwd=None: ([real] if real else None) if pushes == "same" else pushes)
 
 
 def _check(*extra):

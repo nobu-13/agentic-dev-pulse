@@ -42,9 +42,54 @@ def build_aggregation(collection, plan):
             "to_process": by_decision["classes"]["NEW"] + by_decision["classes"]["CONTENT_UPDATE"]}
 
 
-def verify_aggregation(agg, plan):
-    """Recomputes every check from the numbers (stored flags are not trusted). Returns a list of (code, detail)."""
+def _count(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def _shape_errors(agg, plan):
+    """Structure and type problems of the inputs as [("AGG_MALFORMED", detail)]. Nothing is repaired or defaulted."""
     errs = []
+
+    def bad(detail):
+        errs.append(("AGG_MALFORMED", detail))
+    if not isinstance(agg, dict):
+        return [("AGG_MALFORMED", "aggregation is not an object")]
+    if not isinstance(plan, dict):
+        return [("AGG_MALFORMED", "plan is not an object")]
+    if not _count(agg.get("population")):
+        bad("population must be an integer >= 0")
+    if not _count(agg.get("to_process")):
+        bad("to_process must be an integer >= 0")
+    for name in ("by_kind", "by_decision"):
+        ax = agg.get(name)
+        if not isinstance(ax, dict):
+            bad("%s missing or not an object" % name)
+            continue
+        if not _count(ax.get("population")):
+            bad("%s.population must be an integer >= 0" % name)
+        cl = ax.get("classes")
+        if not isinstance(cl, dict) or not all(isinstance(k, str) and _count(v) for k, v in cl.items()):
+            bad("%s.classes must map names to integers >= 0" % name)
+    rc = agg.get("reason_codes")
+    if not isinstance(rc, dict) or not all(isinstance(k, str) and _count(v) for k, v in rc.items()):
+        bad("reason_codes must map names to integers >= 0")
+    cross = agg.get("cross")
+    if not isinstance(cross, dict) or not all(isinstance(r, dict) and all(_count(v) for v in r.values()) for r in cross.values()):
+        bad("cross must map kinds to rows of integers >= 0")
+    cands, counts = plan.get("candidates"), plan.get("counts")
+    if not isinstance(cands, list) or not all(isinstance(d, dict) and isinstance(d.get("update_id"), str) for d in cands):
+        bad("plan.candidates must be a list of objects with an update_id")
+    if not isinstance(counts, dict) or not all(_count(counts.get(k)) for k in ("candidates", "to_process") + tuple(k for k, _ in _COUNT_KEYS)):
+        bad("plan.counts must hold integers >= 0 for every count key")
+    return errs
+
+
+def verify_aggregation(agg, plan):
+    """Recomputes every check from the numbers (stored flags are not trusted). Returns a list of (code, detail).
+    A malformed input (missing field, wrong type, negative number) is reported as AGG_MALFORMED, never raised."""
+    errs = _shape_errors(agg, plan)
+    if errs:
+        return errs
     pop = agg["population"]
     ids = [d["update_id"] for d in plan["candidates"]]
     if len(ids) != len(set(ids)):  # recomputed from the plan, not from the stored 'exclusive' flag

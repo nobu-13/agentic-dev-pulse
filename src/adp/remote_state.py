@@ -10,7 +10,7 @@ import json
 import re
 
 from .adapters import AdapterError, get_all_pages, pace_client
-from .identity import IdentityError, published_entry
+from .identity import IdentityError, identity_key, published_entry
 
 BRANCH_PREFIX = "adp/"
 MAX_RECORD_BLOBS = 5000
@@ -116,7 +116,7 @@ def load_remote_state(client, repo, ref="main", max_pages=20):
     by_key = {}
     for uid, v in published.items():
         if v["canonical_key"]:
-            by_key.setdefault(v["canonical_key"], []).append(uid)
+            by_key.setdefault(identity_key(v["canonical_key"]), []).append(uid)
     dups = sorted(sorted(u) for u in by_key.values() if len(u) > 1)
 
     prs = _paged(client, "repos/%s/pulls?state=open" % repo, "open pull requests", max_pages)

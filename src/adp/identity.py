@@ -27,9 +27,40 @@ def _ambiguous(rec, why):
     return IdentityError("AMBIGUOUS_IDENTITY", "%s (%s)" % (rec.get("update_id"), why))
 
 
+def identity_key(key):
+    """Comparison form of a canonical_key: GitHub owner and repository names are case-insensitive, so they are lower-cased
+    for matching only. The tag stays case-sensitive. Stored keys and update ids are never rewritten."""
+    if not isinstance(key, str):
+        return key
+    try:
+        p = urlsplit(key)
+    except ValueError:
+        return key
+    m = _TAG_PATH.match(p.path) if p.scheme == "https" and p.netloc.lower() == "github.com" else None
+    if not m:
+        return key
+    return "https://github.com/%s/%s/releases/tag/%s" % (m.group(1).lower(), m.group(2).lower(), m.group(3))
+
+
+def _cross_check_official_source(rec, key):
+    """A record's own canonical_key must agree with its official_source.url when that is a release tag URL."""
+    src = rec.get("official_source")
+    url = src.get("url") if isinstance(src, dict) else None
+    if not isinstance(url, str) or not url:
+        return
+    try:
+        p = urlsplit(canonical_key(url))
+    except ValueError:
+        raise _ambiguous(rec, "official_source.url unparsable")
+    if p.scheme == "https" and p.netloc == "github.com" and _TAG_PATH.match(p.path) \
+            and identity_key(canonical_key(url)) != identity_key(key):
+        raise _ambiguous(rec, "canonical_key differs from official_source.url")
+
+
 def record_canonical_key(rec):
     """Returns (key, origin). origin: RECORD, DERIVED_FROM_OFFICIAL_SOURCE or ABSENT (legacy, non-Metadata-only)."""
     if rec.get("canonical_key"):
+        _cross_check_official_source(rec, rec["canonical_key"])
         return rec["canonical_key"], "RECORD"
     if rec.get("record_kind") != METADATA_ONLY:
         return None, "ABSENT"
