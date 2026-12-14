@@ -46,7 +46,20 @@
 
 XR-3 v2 の再レビュー (`.agents/tasks/task-wp7-2-parallel-integration/2026-12-14-130000-review.md`) の判定は APPROVED で、対象コミットは `8b3dd43` です。これはコードレビューの判定であり、人の承認でも Architect の承認でもありません。この記録は gitignore された `.agents/` 配下にあり、git からは再現できません。
 
-`8b3dd43` より後のコード (`ed1676c`、`27fe115`、`93bd6a7`、`f7e7f17`) は XR-3 v2 の対象外です。独立レビュー r3 (`independent-review-r3.md`) は未実施で、判定はありません。
+`8b3dd43` より後のコード (`ed1676c`、`27fe115`、`93bd6a7`、`f7e7f17`) は XR-3 v2 の対象外です。独立レビュー r3 (`independent-review-r3.md`) の判定は APPROVED (v1) です (Critical 0 件、Major 0 件、Minor 7 件)。レビューの範囲に限りがあります。(a) r3 のミューテーションハーネスはレビュー者が再実行していません (全 Python テスト 3586 passed は再実行)。(b) 最終コミットの CI は未確認です。(c) これはコードレビューであり、人の承認でも Architect の承認でもなく、再分析の独立性を証明するものでもありません。
+
+### 5.1 r3 の Minor 指摘と既知の制限
+
+Minor 5 (前の状態の record id の比較) は修正しました (`PREVIOUS_RECORD_ID_MISMATCH`、元に戻すと失敗するテストを追加)。他の 6 件は修正せず、次の既知の制限として記録します。詳細な理由は `independent-review-r3.md` にあります。
+
+修正後の確認: 全 Python テスト 3587 passed、1 skipped、789 subtests (ベースライン 3586 に追加テスト 1 件)、`test_adp_evidence_guard_strict.py` 95 passed、r3 ミューテーションハーネスを修正後に再実行して 45 件すべて KILLED (SURVIVED 0、NOT_APPLIED 0)。登録済みの証跡は変更していないため台帳への追記はありません。
+
+- Gate の PASS は今回分析した記録のみを対象とします。更新が 0 件でも PASS になり、変更のない項目の preview が書かれます (指摘 1)。内容が変わらず権限やスコープだけが変わった記録は step 15 が扱います。
+- GitHub のリクエスト予算は収集後に計上されます。アダプタの上限が残り予算を超えないことは保証していません (指摘 2、判断事項 20)。
+- 再分析レコードの `classify_revision` と `verify_reanalysis_record` は `run_dry` から呼ばれません。契約と検証のみです (指摘 3)。
+- 再分析の成果物は任意です。成果物が無ければ、2 つの revision hash と異なる任意の 64 桁 hex が通ります。`record_sha256` は鍵なしの自己 hash で、改ざん防止ではありません (指摘 4)。
+- e2e フィクスチャの本文は「public preview」と `Release status: stable.` を併記します。`release_status` と availability の主張は比較されません。Gate の PASS を availability の整合の証拠として読まないでください (指摘 6)。
+- 実ソースの多くは `Release status:` の文を持たず REVIEW になります。3586 件のテストの PASS は実ソースの証拠ではありません (指摘 7、判断事項 18)。
 
 ## 6. 隔離統合と npm ci、685 件の Vitest
 
@@ -82,7 +95,7 @@ FEAT-005 の失敗 1 件 (I-1) は、`revision_contract.py` が存在しない�
 | 10 | D18 (`artifact-hashes.json`) | 変化なし |
 | 11 | H3 `build.yml` 差分のレビュー | 変化なし |
 | 12 | H8 ブラウザ受入 | NOT_EXECUTED |
-| 13 | XR-3 の独立レビュー者の指名 | v2 は APPROVED (コードレビューのみ)。r3 は未実施 |
+| 13 | XR-3 の独立レビュー者の指名 | v2 は APPROVED (コードレビューのみ)。r3 は APPROVED (v1、ミューテーション再実行なし、CI 未確認) |
 | 14 | リポジトリのガバナンスとレビュー者の命名 | 変化なし |
 | 15 | PR #18 への再統合 | 変化なし。`reintegration-runbook.md` |
 | 16 | WP8 blocker: `run_dry` が REVIEW で preview を作る | コードでは解消。人の確認と WP8 チェックリスト化は未了 |

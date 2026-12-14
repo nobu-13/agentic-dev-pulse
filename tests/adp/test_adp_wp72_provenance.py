@@ -97,6 +97,14 @@ def test_a_record_for_another_record_id_is_rejected():
     assert res["reanalysis_record"]["status"] == "REJECTED" and res["independence"] == "NOT_PROVEN"
 
 
+def test_a_previous_state_of_another_record_id_is_rejected_even_when_hash_bound():
+    prev, cur = pair()
+    foreign_prev = dict(prev, record_id="kiro-ide-other")
+    r = rec(foreign_prev, cur)  # the record binds the foreign previous by its real hash, so only the id comparison can refuse it
+    assert RC.verify_reanalysis_record(r, foreign_prev, cur) == ["PREVIOUS_RECORD_ID_MISMATCH"]
+    assert RC.verify_reanalysis_record(rec(prev, cur), prev, cur) == []
+
+
 def test_an_old_revision_record_cannot_be_reused():
     prev, cur = pair()
     old = rec(prev, cur)

@@ -148,6 +148,8 @@ def verify_reanalysis_record(record, previous, current, artifact=None):
         codes.add("RECORD_HASH_MISMATCH")
     if record["record_id"] != current["record_id"]:
         codes.add("RECORD_ID_MISMATCH")
+    if previous is not None and previous["record_id"] != current["record_id"]:
+        codes.add("PREVIOUS_RECORD_ID_MISMATCH")  # a hash-bound previous state of another record is not this record's previous revision
     want_prev = NO_PREVIOUS if previous is None else revision_sha256(previous)
     if record["previous_revision_sha256"] != want_prev:
         codes.add("STALE_PREVIOUS_REVISION")
