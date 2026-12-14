@@ -108,9 +108,22 @@ def _sentences(members, product, version):
     return out
 
 
+_PRODUCT_SUBJECT = re.compile(r"^\W*(?:the\s+)?kiro\s+(\w+)\s+(?:is|are|was|were|has|have|remains?|stays?|becomes?|now)\b", re.I)
+
+
+def _product_subject(sentence, product):
+    """True when the sentence names this record's own Kiro product (`Kiro IDE`) directly as its grammatical subject ("Kiro IDE is in preview
+    mode."). A product name followed by a noun ("Kiro IDE spec editor ...") or a bare "Kiro" is not such a subject. The name alone decides
+    nothing about the feature: it only says the sentence speaks about this product, i.e. the record's release."""
+    m = _PRODUCT_SUBJECT.match(sentence)
+    return bool(m) and m.group(1).lower() == str(product).lower()
+
+
 def _subject(sentence, product, version):
     """feature | release | unclear: what a preview or GA marker is about. A sentence whose subject is only "the feature", "this feature"
     or "it" names nothing: the reader cannot tell whether it is the release, so it is unclear (REVIEW), not a named other feature."""
+    if _product_subject(sentence, product):
+        return "release"  # the product itself is the subject, whatever feature noun the predicate carries ("... in preview mode")
     if _GENERIC.search(sentence) and not _RELEASE.search(sentence):
         return "unclear"
     if _RELEASE.search(sentence) or (version and str(version) in sentence):

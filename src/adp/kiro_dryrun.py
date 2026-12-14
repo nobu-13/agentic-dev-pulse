@@ -1101,12 +1101,22 @@ def _claims_of(analysis):
     return out
 
 
-def _revision_state(rid, claims, obs):
-    # Limit: the prompt generation is the current contract constant for both states, so PROMPT_CHANGED cannot fire here. The pipeline does
-    # not claim to detect a prompt generation change in step 13 (classify_revision does at unit level); the observation does not store it.
+PROMPT_GENERATION_UNRECORDED = "UNRECORDED_PROMPT_GENERATION"  # stands for a stored analysis whose prompt generation is missing or invalid
+
+
+def _stored_prompt_generation(entry):
+    """Prompt generation recorded with a stored analysis (analysis index entry). A missing, empty or non-string value is never read as
+    the current generation: it becomes a sentinel that differs from it, so the revision is classified PROMPT_CHANGED (fail closed)."""
+    g = entry.get("prompt_generation") if isinstance(entry, dict) else None
+    return g if isinstance(g, str) and g.strip() else PROMPT_GENERATION_UNRECORDED
+
+
+def _revision_state(rid, claims, obs, prompt_generation=None):
+    # The prompt generation of the previous state is the one recorded with the stored analysis (analysis index), not the current constant,
+    # so a prompt generation change is classified PROMPT_CHANGED and needs an independent reanalysis. The current state uses the constant.
     return {"schema_version": RC.INPUT_SCHEMA, "synthetic": True, "record_id": rid, "claims": claims, "scope_sha256": obs["scope_sha256"],
-            "evidence_sha256": obs["evidence_sha256"], "prompt_generation": PROMPT_GENERATION, "origin": "AGENT_ANALYSIS",
-            "analysis_input_sha256": obs["input_sha256"]}
+            "evidence_sha256": obs["evidence_sha256"], "prompt_generation": PROMPT_GENERATION if prompt_generation is None else prompt_generation,
+            "origin": "AGENT_ANALYSIS", "analysis_input_sha256": obs["input_sha256"]}
 
 
 def _reanalysis_supplied(r, rid):
@@ -1136,7 +1146,8 @@ def _verify_revisions(r, st):
         if r.decisions.get(rid) == "CONTENT_UPDATE":
             if rid not in old or rid not in index:
                 raise _Stop(13, "REVISION_PREVIOUS_UNAVAILABLE", rid, "FAILED")  # no previous state to compare: cannot be classified
-            prev = _revision_state(rid, _claims_of(_read_store(r, rid, index[rid])["analysis"]), old[rid])
+            prev = _revision_state(rid, _claims_of(_read_store(r, rid, index[rid])["analysis"]), old[rid],
+                                   _stored_prompt_generation(index[rid]))
         record, artifact = _reanalysis_supplied(r, rid)
         try:
             res = RC.classify_revision(prev, cur, record, artifact, require_binding=True)
@@ -1196,6 +1207,9 @@ def _step14(r, st):
         else:
             if index.get(rid, {}).get("content_sha256") not in (r.rev[rid], r.migrated.get(rid, r.rev[rid])):
                 raise _Stop(14, "ANALYSIS_STORE_STALE", rid, "FAILED")
+            if _stored_prompt_generation(index[rid]) != PROMPT_GENERATION:  # an analysis made under another prompt generation is not reused
+                raise _Stop(14, "ANALYSIS_PROMPT_GENERATION_STALE", "%s %s != %s" % (rid, _stored_prompt_generation(index[rid]), PROMPT_GENERATION),
+                            "FAILED")
             docs = _read_store(r, rid, index[rid])
         for sid in sorted({m.source_id for m in rec.members}):  # a quote may be the text of any member copy: all must allow it
             dec = PG.redistribute_allowed(sid, r.registry, r.now)
@@ -1233,7 +1247,7 @@ def _step14(r, st):
                 data = _dump(docs[name])
                 r.write("%s/%s.json" % (_store(rid), name), data)
                 files[name] = sha256_bytes(data)
-            r.store_index[rid] = {"content_sha256": r.rev[rid], "files": files}
+            r.store_index[rid] = {"content_sha256": r.rev[rid], "files": files, "prompt_generation": PROMPT_GENERATION}
         else:
             r.store_index[rid] = dict(index[rid], content_sha256=r.rev[rid])  # equal, or the legacy body hash migrated to the baseline
     r.view = view
