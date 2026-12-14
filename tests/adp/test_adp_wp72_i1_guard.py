@@ -168,6 +168,10 @@ def write_log(monkeypatch):
     return log
 
 
+def contract_modules():
+    return {m for m in sys.modules if m.split(".")[-1] == "revision_contract"}
+
+
 def make_sentinel(base):
     """A tree that mimics the Phase 1.1 related files (contract module and revision candidate documents)."""
     (base / "src" / "adp").mkdir(parents=True)
@@ -183,6 +187,7 @@ def test_synthetic_compat_execution_leaves_phase11_sentinel_and_repository_tree_
         sentinel = make_sentinel(Path(tmp).resolve())
         s_before = tree_hash(sentinel, ("src", "docs"))
         r_before = tree_hash(ROOT, PHASE11_RELATED)
+        mods_before = contract_modules()  # in a merged tree other tests may already have imported the Phase 1.1 contract
         monkeypatch.chdir(sentinel)
         loaded = json.loads((sentinel / "docs" / "ops" / "phase-1.1-revision-candidates" / "syn-1" / "revision.json").read_text())
         write_log.clear()  # reads above are not writes; only the execution below is judged
@@ -194,7 +199,7 @@ def test_synthetic_compat_execution_leaves_phase11_sentinel_and_repository_tree_
         assert write_log == [], write_log
         assert tree_hash(sentinel, ("src", "docs")) == s_before
         assert tree_hash(ROOT, PHASE11_RELATED) == r_before
-        assert "adp.revision_contract" not in sys.modules and "revision_contract" not in sys.modules
+        assert contract_modules() == mods_before, "the execution imported the Phase 1.1 contract"
 
 
 def test_synthetic_pipeline_run_writes_only_below_its_output_directory(write_log, monkeypatch):
@@ -208,6 +213,7 @@ def test_synthetic_pipeline_run_writes_only_below_its_output_directory(write_log
         sentinel = make_sentinel(tmp / "phase11-sentinel")
         s_before = tree_hash(sentinel, ("src", "docs"))
         r_before = tree_hash(ROOT, PHASE11_RELATED)
+        mods_before = contract_modules()
         d = fx(tmp)
         out = tmp / "out"
         monkeypatch.chdir(sentinel)
@@ -222,4 +228,4 @@ def test_synthetic_pipeline_run_writes_only_below_its_output_directory(write_log
         assert outside == [], outside
         assert tree_hash(sentinel, ("src", "docs")) == s_before
         assert tree_hash(ROOT, PHASE11_RELATED) == r_before
-        assert "adp.revision_contract" not in sys.modules
+        assert contract_modules() == mods_before, "the run imported the Phase 1.1 contract"
