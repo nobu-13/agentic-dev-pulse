@@ -6,12 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 from adp import adapters as A
+from adp import collection as C
 from adp import identity as ID
 from adp import pipeline as PL
 from adp import plan as P
 from adp import remote_state as RS
 from adp.util import write_json
-from adp_helpers import H, jresp, releases_resp, tags_resp
+from adp_helpers import NOW, FakeClient, H, jresp, make_registry, make_source, releases_resp, tags_resp
 from test_adp_pagination import RemoteClient, b64, entry
 from test_adp_plan import REL, TAGS, collect, plan_for  # noqa: F401
 
@@ -276,3 +277,23 @@ def test_every_repo_metadata_only_record_derives_a_unique_key():
     assert all(keys) and len(keys) == len(set(keys))
     assert len(mos) == len([f for f in glob.glob(os.path.join(root, "updates", "*", "*", "data.json"))
                             if json.load(open(f, encoding="utf-8")).get("record_kind") == "METADATA_ONLY"])
+
+
+def test_unrelated_optional_source_failure_is_not_a_fetch_failure():
+    srcs = [make_source(), make_source(sid="syn-rel", endpoints=[REL]),
+            make_source(sid="syn-aux", role="AUXILIARY", endpoints=["repos/example-org/example-repo/contents/X.md"])]
+    ads = {"syn-tags": A.GitHubAdapter(FakeClient({TAGS: tags_resp("v1")})),
+           "syn-rel": A.GitHubAdapter(FakeClient({REL: releases_resp((VER, False, False))})),
+           "syn-aux": A.GitHubAdapter(FakeClient({"repos/example-org/example-repo/contents/X.md": A.Response(500)}))}
+    col = C.collect_package(make_registry(*srcs), "syn", ads, NOW)
+    assert any(o.source_id == "syn-aux" and o.status != "OK" for o in col.outcomes)
+    p = plan_for(col, published=pub(mo_rec()))
+    d = only(p, "release")
+    assert (d["decision"], d["reason_code"]) == ("PENDING", "IDENTITY_EVIDENCE_UNDETERMINABLE")
+
+
+def test_truncated_tag_list_is_persistently_pending_and_never_new():
+    col = collect("v1", releases=releases_resp((VER, False, False)))  # VER missing from the tag list (e.g. beyond max_pages)
+    for _ in range(2):  # same result every run: documented residual risk, never NEW
+        d = only(plan_for(col, published=pub(mo_rec())), "release")
+        assert (d["decision"], d["reason_code"]) == ("PENDING", "IDENTITY_EVIDENCE_UNDETERMINABLE")

@@ -36,7 +36,7 @@ def derive_outcome(package_state, required_statuses, counts, required_scopes=Non
     return "COLLECTION_FAILED"
 
 
-def _identity_decision(d, c, uids, published, tag_commits, any_source_failed):
+def _identity_decision(d, c, uids, published, tag_commits, fetch_failed):
     """Candidate not published under its own update_id but its canonical_key is published (OPS-001)."""
     if len(uids) > 1:
         d.update(decision="PENDING", reason_code="AMBIGUOUS_IDENTITY",
@@ -59,7 +59,7 @@ def _identity_decision(d, c, uids, published, tag_commits, any_source_failed):
     elif state == ID.CHANGED:
         d.update(decision="PENDING", reason_code="EVIDENCE_CHANGED_REVIEW_REQUIRED")
     else:
-        d.update(decision="PENDING", reason_code=("IDENTITY_EVIDENCE_FETCH_FAILED" if any_source_failed
+        d.update(decision="PENDING", reason_code=("IDENTITY_EVIDENCE_FETCH_FAILED" if fetch_failed
                                                    else "IDENTITY_EVIDENCE_UNDETERMINABLE"))
 
 
@@ -79,7 +79,10 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
     for m in collection.candidates:
         if m.candidate.kind == "tag" and m.candidate.commit_sha:
             tag_commits.setdefault(m.candidate.canonical_key, set()).add(m.candidate.commit_sha)
-    any_source_failed = any(o.status != "OK" for o in collection.outcomes)
+    # Only sources that can supply release/tag evidence count: REQUIRED sources, or a source that supplied the candidate itself.
+    # An unrelated optional (AUXILIARY) source failing is not a fetch failure of the identity evidence.
+    failed_sources = {o.source_id for o in collection.outcomes if o.status != "OK"}
+    required_failed = {o.source_id for o in collection.outcomes if o.status != "OK" and o.role == "REQUIRED"}
     release_versions = {m.candidate.version for m in collection.candidates if m.candidate.kind == "release" and m.candidate.version}
     cands = []
     for m in collection.candidates:
@@ -103,7 +106,8 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
         elif prev and prev["content_sha256"] == c.content_sha256:
             d.update(decision="UNCHANGED")
         elif not prev and c.canonical_key in pub_keys:
-            _identity_decision(d, c, pub_keys[c.canonical_key], published, tag_commits, any_source_failed)
+            _identity_decision(d, c, pub_keys[c.canonical_key], published, tag_commits,
+                              bool(required_failed | (failed_sources & set(m.source_ids))))
         elif br in open_prs:
             d.update(decision="PENDING", reason_code="OPEN_PR_EXISTS")
             d["dedupe"]["open_pr"] = br

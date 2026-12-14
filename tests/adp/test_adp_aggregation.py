@@ -110,8 +110,11 @@ def test_tampering_is_detected_per_code():
     t["by_kind"]["population"] += 1
     assert "AGG_POPULATION_MISMATCH" in _codes(t, plan)
     t = copy.deepcopy(agg)
-    t["by_decision"]["exclusive"] = False
-    assert "AGG_NOT_EXCLUSIVE" in _codes(t, plan)
+    t["by_decision"]["exclusive"] = False  # a stored flag is not trusted: nothing is wrong with the numbers
+    assert "AGG_NOT_EXCLUSIVE" not in _codes(t, plan)
+    dup = copy.deepcopy(plan)
+    dup["candidates"].append(copy.deepcopy(dup["candidates"][0]))  # duplicate update_id, recomputed from the plan
+    assert "AGG_NOT_EXCLUSIVE" in _codes(agg, dup)
     t = copy.deepcopy(agg)
     t["by_kind"]["classes"]["bogus"] = 1
     assert "AGG_NOT_EXCLUSIVE" in _codes(t, plan)

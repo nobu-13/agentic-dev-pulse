@@ -83,7 +83,25 @@ system max raises `ValueError`. It is never clamped silently.
   exceeds the effective cap. No `analysis-input` is written. Without `--session-cap` behavior is unchanged.
 - `plan-summary.json` keeps every existing key. `session_cap` stays the system max and is a legacy alias of
   `system_max_updates_per_session`. Additive keys: `system_max_updates_per_session`, `session_cap_requested`,
-  `effective_session_cap`, `effective_session_cap_source`.
+  `effective_session_cap`, `effective_session_cap_source`, `to_process_over_effective_cap`.
+- `plan.json` records `limits.effective_session_cap` (additive, optional). `plan` itself does not truncate
+  `to_process`: it lists every NEW/CONTENT_UPDATE candidate, and `to_process_over_effective_cap` tells how many
+  exceed the cap. The cap is applied at selection (`analyze-prepare`).
+- `analyze-prepare --session-cap` also passes the effective cap to `agentic.prepare`, which checks the chosen set
+  (not only the requested count). Repeated `--select` values count once.
+- `IdentityError` from the local published-state load stops `run`, `plan`, `analyze-prepare` and the other agentic
+  commands with exit 2 and the reason code on stderr, as the remote path does with `IDENTITY_AMBIGUOUS`.
+
+Residual risks (not fixed here):
+
+- The cap is opt-in. A Scheduled Task run that omits `--session-cap` is held only to the system max (5, not 3).
+  The task definitions and `run-prompt.md` are out of scope for this work package, so the Scheduled Task prompt must
+  pass `--session-cap` (value of `session.session_cap`) until they are updated.
+- `IDENTITY_EVIDENCE_FETCH_FAILED` is chosen when a REQUIRED source is not OK or a source that supplied the
+  candidate is not OK. Optional sources that failed do not count.
+- A release candidate whose tag is absent from the collected tags (for example beyond `--max-pages`) has no commit
+  evidence and stays PENDING `IDENTITY_EVIDENCE_UNDETERMINABLE` on every run. It is never NEW. This was not checked
+  against a real run (no network use in this work); raise `--max-pages` or review the PENDING entry.
 
 ## Aggregation contract (OPS-005)
 
@@ -101,7 +119,8 @@ added together.
 Also reported: a `cross` table (kind x decision), `reason_codes` of EXCLUDED and PENDING (sums to excluded plus
 pending), and `to_process` = NEW + CONTENT_UPDATE.
 
-`verify_aggregation(agg, plan)` recomputes from the numbers and returns `(code, detail)` pairs:
+`verify_aggregation(agg, plan)` recomputes from the numbers (duplicate `update_id` is recomputed from
+`plan.candidates`; the stored `exclusive` flag is informational only) and returns `(code, detail)` pairs:
 `AGG_POPULATION_MISMATCH`, `AGG_NOT_EXCLUSIVE`, `AGG_SUM_MISMATCH`, `AGG_COUNTS_DISAGREE_WITH_PLAN`,
 `AGG_CROSS_MISMATCH`.
 

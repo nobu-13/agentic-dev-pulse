@@ -96,6 +96,8 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
                             max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
     finally:
         store.cleanup()
+    cap_fields = LIM.summary_fields(cfg["max_updates_per_session"], session_cap)
+    plan["limits"]["effective_session_cap"] = cap_fields["effective_session_cap"]  # OPS-003: recorded, not applied to to_process
     os.makedirs(out_dir, exist_ok=True)
     write_json(os.path.join(out_dir, "plan.json"), plan)
     to_process = [d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")]
@@ -105,7 +107,8 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
                "session_cap": cfg["max_updates_per_session"], "disabled_sources": col.disabled(),
                "required_failures": col.failures("REQUIRED"), "registry_overrides": overrides or [],
                "published_origin": published_origin, "template_records_written": 0, "remote_writes": 0}
-    summary.update(LIM.summary_fields(cfg["max_updates_per_session"], session_cap))  # OPS-003 (session_cap above = legacy alias)
+    summary.update(cap_fields)  # OPS-003 (session_cap above = legacy alias)
+    summary["to_process_over_effective_cap"] = max(0, len(to_process) - cap_fields["effective_session_cap"])
     summary.update(AGGR.summary_fields(col, plan))  # OPS-005
     if divisions is not None:
         summary["divisions"] = divisions

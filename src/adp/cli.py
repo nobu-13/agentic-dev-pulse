@@ -19,6 +19,7 @@ from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
 from . import dual as DU
+from . import identity as ID
 from . import coverage as COV
 from . import workspace as WS
 from . import pinning as PIN
@@ -341,7 +342,9 @@ def main(argv=None):
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
         target = "REAL_REMOTE_READ_ONLY:" + a.repo
     if published is None:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     adapters = PL.github_adapters(reg, a.package, client, a.mode, a.max_pages, set(published))
     try:
         s = PL.run_package(reg, cfg, gate_cfg, adapters, now, a.out, remote=remote,
@@ -355,6 +358,15 @@ def main(argv=None):
     print("package=%s state=%s outcome=%s gate=%s delivery=%s records=%d" % (
         s["package"], s["package_state"], s["outcome"], s["gate_verdict"], s["delivery"], len(s["records"])))
     return 0
+
+
+def _load_published(a):
+    """Local published state, or None after printing the identity stop code (clean exit 2 instead of a traceback)."""
+    try:
+        return PL.load_published(a.data_dir)
+    except ID.IdentityError as e:
+        print("published state unreadable: reason_code=%s (%s)" % (e.code, e), file=sys.stderr)
+        return None
 
 
 def _plan(a, now):
@@ -382,7 +394,9 @@ def _plan(a, now):
         published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
         origin = "REMOTE_MAIN:%s" % a.repo
     if published is None:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
                      overrides=overrides, published_origin=origin, session_cap=a.session_cap)
@@ -671,6 +685,7 @@ def _agentic(a, now):
         try:
             effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
             if a.session_cap is not None:
+                a.select = list(dict.fromkeys(a.select)) if a.select else a.select  # repeated --select values count once
                 LIM.check_selection(len(a.select) if a.select else a.latest_stable, effective)
         except ValueError as e:
             print("analyze-prepare refused: %s" % e, file=sys.stderr)
@@ -688,12 +703,14 @@ def _agentic(a, now):
                 return 2
             published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
         if published is None:
-            published = PL.load_published(a.data_dir)
+            published = _load_published(a)
+            if published is None:
+                return 2
         adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                            published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement)
+                           overrides=overrides, supplements=a.supplement, session_cap=effective if a.session_cap is not None else None)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2
@@ -710,7 +727,9 @@ def _agentic(a, now):
         published, open_prs, origin = st["published"], st["open_prs"], "REMOTE_MAIN:%s" % a.repo
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
     else:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     if a.cmd == "dual-ingest":
         try:
             s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,

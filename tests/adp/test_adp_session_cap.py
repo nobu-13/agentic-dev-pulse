@@ -114,3 +114,41 @@ def test_cli_without_session_cap_is_unchanged(tmp_path, wired):
     out = str(tmp_path / "n")
     assert cli.main(["analyze-prepare", "--package", "syn", "--out", out, "--latest-stable", "4"]) == 0
     assert len(_inputs(out)) == 4
+
+
+def test_plan_json_records_effective_cap_and_overflow(tmp_path):
+    out = str(tmp_path / "p")
+    s = PL.plan_only(_reg(), CFG, _adapters(), NOW, out, synthetic=True, session_cap=3)
+    plan = read_json(os.path.join(out, "plan.json"))
+    assert plan["limits"]["effective_session_cap"] == 3
+    assert len(s["to_process"]) > 3 and s["to_process_over_effective_cap"] == len(s["to_process"]) - 3
+    s2 = PL.plan_only(_reg(), CFG, _adapters(), NOW, str(tmp_path / "q"), synthetic=True)
+    assert s2["to_process_over_effective_cap"] == max(0, len(s2["to_process"]) - 5)
+
+
+def test_agentic_checks_the_chosen_set_against_the_effective_cap(tmp_path):
+    from adp import agentic as AG
+    with pytest.raises(AG.AgenticError, match="exceeds the session limit 2"):
+        AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "a"), latest_stable=3, synthetic=True, session_cap=2)
+    assert not os.path.exists(str(tmp_path / "a" / "analysis-input"))
+    AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "b"), latest_stable=3, synthetic=True, session_cap=3)
+
+
+def test_cli_duplicate_select_ids_count_once(tmp_path, wired):
+    sel = ["--select", "syn-release-v1.6.0", "--select", "syn-release-v1.6.0", "--select", "syn-release-v1.5.0"]
+    out = str(tmp_path / "d")
+    assert cli.main(["analyze-prepare", "--package", "syn", "--session-cap", "2", "--out", out] + sel) == 0
+    assert len(_inputs(out)) == 2
+
+
+@pytest.mark.parametrize("cmd", ["plan", "analyze-prepare"])
+def test_cli_identity_error_is_a_clean_stop(tmp_path, wired, monkeypatch, capsys, cmd):
+    from adp import identity as ID
+
+    def boom(d):
+        raise ID.IdentityError("AMBIGUOUS_IDENTITY", "syn-metadata-only-v1 (x)")
+    monkeypatch.setattr(cli.PL, "load_published", boom)
+    out = str(tmp_path / "e")
+    assert cli.main([cmd, "--package", "syn", "--out", out]) == 2
+    assert "AMBIGUOUS_IDENTITY" in capsys.readouterr().err
+    assert not os.path.exists(os.path.join(out, "plan.json"))

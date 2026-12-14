@@ -1136,7 +1136,7 @@ def build_supplements(pin, parsed, now):
 
 
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
-            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None):
+            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None, session_cap=None):
     """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model.
     supplements: ["PATH@<40 hex commit or release>[:START-END]", ...] bounded extra primary sources (see pinning.py)."""
     parsed = []
@@ -1164,8 +1164,9 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
         chosen = select_candidates(col, plan, select, latest_stable)
-        if len(chosen) > cfg["max_updates_per_session"]:
-            raise AgenticError("selection exceeds max_updates_per_session=%d" % cfg["max_updates_per_session"])
+        cap = session_cap or cfg["max_updates_per_session"]
+        if len(chosen) > cap:
+            raise AgenticError("selection of %d exceeds the session limit %d" % (len(chosen), cap))
         plan = narrow_plan(plan, set(chosen), "NOT_SELECTED_FOR_AGENTIC_ANALYSIS")
         plan["limits"]["max_updates_per_session"] = cfg["max_updates_per_session"]
         by_id = {m.update_id: m for m in col.candidates}

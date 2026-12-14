@@ -46,13 +46,16 @@ def verify_aggregation(agg, plan):
     """Recomputes every check from the numbers (stored flags are not trusted). Returns a list of (code, detail)."""
     errs = []
     pop = agg["population"]
+    ids = [d["update_id"] for d in plan["candidates"]]
+    if len(ids) != len(set(ids)):  # recomputed from the plan, not from the stored 'exclusive' flag
+        errs.append(("AGG_NOT_EXCLUSIVE", "duplicate update_id in plan.candidates"))
     for name in ("by_kind", "by_decision"):
         ax = agg[name]
         if ax["population"] != pop or pop != plan["counts"]["candidates"]:
             errs.append(("AGG_POPULATION_MISMATCH", "%s: axis %s, aggregation %s, plan %s" % (
                 name, ax["population"], pop, plan["counts"]["candidates"])))
         known = KINDS if name == "by_kind" else DECISIONS
-        if not ax["exclusive"] or any(k not in known for k in ax["classes"]):
+        if any(k not in known for k in ax["classes"]):
             errs.append(("AGG_NOT_EXCLUSIVE", name))
         if sum(ax["classes"].values()) != ax["population"]:
             errs.append(("AGG_SUM_MISMATCH", "%s: classes sum %d, population %d" % (name, sum(ax["classes"].values()), ax["population"])))
