@@ -311,7 +311,7 @@ def _body_items(out):
     for f, lst in (out.get("fields") or {}).items():
         for i, it in enumerate(lst or []):
             items.append(("%s[%d]" % (f, i), "layer2", it.get("text")))
-            c = it.get("contextual") or {}
+            c = it.get("contextual") if isinstance(it.get("contextual"), dict) else {}  # malformed: BLOCKed by contextual_type_findings
             for k in ("reasoning", "assumed_aws_context"):
                 if c.get(k):
                     items.append(("%s[%d].%s" % (f, i, k), "layer2", c[k]))
@@ -774,7 +774,7 @@ def aws_relevance_findings(rec):
             miss.append("kind is not INFERENCE")
         if not (c.get("basis") or "").strip():
             miss.append("basis")
-        ctx = c.get("contextual") or {}
+        ctx = c.get("contextual") if isinstance(c.get("contextual"), dict) else {}  # malformed: BLOCKed by contextual_type_findings
         for k, name in (("assumed_aws_context", "premises (assumed_aws_context)"), ("reasoning", "reasoning"),
                         ("unverified_items", "unverified items"), ("applicability_conditions", "scope (applicability_conditions)")):
             if not ctx.get(k):

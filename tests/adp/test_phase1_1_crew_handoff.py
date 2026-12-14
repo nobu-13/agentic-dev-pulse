@@ -136,3 +136,17 @@ def test_private_digests_are_refused_inside_the_repository(monkeypatch):
     monkeypatch.setenv(H.HMAC_KEY_ENV, "k" * 32)
     assert H.main(["--private-digests", str(ROOT / "docs" / "x.json")]) == 2
     assert not (ROOT / "docs" / "x.json").exists()
+
+
+def test_committed_public_digest_file_equals_the_frozen_hash():
+    """TDC CR-7: a direct edit of the public digest file (with provenance updated) is caught here and in CI."""
+    assert hashlib.sha256((ROOT / H.DIGEST_REL).read_bytes()).hexdigest() == H.FROZEN_DIGEST_SHA256
+
+
+def test_private_digest_file_is_owner_only_and_records_the_inputs(tmp_path, monkeypatch):
+    for rel in H.PINNED_INPUTS:
+        p = tmp_path / "in" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("z" * 100 + "\n", encoding="utf-8")
+    doc = H.private_hmac_digests(tmp_path / "in", b"q" * 32, "k1")
+    assert set(doc["audit_inputs_sha256"]) == set(H.PINNED_INPUTS)

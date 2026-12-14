@@ -8,7 +8,9 @@
 
 | 結合するもの | 確認の方法 |
 | --- | --- |
-| 承認方式 | `docs/governance/trust-anchor-policy.json` の `method` が `GITHUB_PR_REVIEW` |
+| 承認方式 | **base branch の** `docs/governance/trust-anchor-policy.json` の `method` が `GITHUB_PR_REVIEW`。policy は変更中の tree からは読まない (同じ変更で承認者を追加しても通らない)。`--base-ref` がない検証では承認済みアンカーを通さない (`ANCHOR_APPROVAL_NEEDS_BASE`) |
+| リポジトリ | 承認ファイルの `repository` が policy の `repository` と一致し、結合ブロックに `Repository:` 行がある (fork など別リポジトリのレビューは流用できない) |
+| マージ | レビューした PR が merged で、その merge commit がアンカーの `main_commit` |
 | 承認者 | policy の `approvers` にあり、`agent_accounts` にない。レビューの user が `User`、association が OWNER / MEMBER / COLLABORATOR |
 | 承認の種類 | レビューの `state` が `APPROVED`。GitHub は PR 作成者自身の承認レビューを受け付けない (自己承認の防止) |
 | 承認参照先 | `docs/governance/trust-anchor-approval.json` の review id と URL がレビューと一致し、アンカーの `approval.record` とも一致 |
@@ -19,9 +21,11 @@
 | Ledger Hash | `reviewed_commit` 時点の `docs/evidence/ledgers/phase-1.1.json` の SHA-256 が結合値 |
 | Evidence Tree | `reviewed_commit` 時点の `docs/evidence` の tree id が結合値 |
 
-レビューは既定ではコミットされた写し (承認ファイルの `review_evidence`) から読み、`scripts/evidence_integrity_check.py --live-anchor` では GitHub API から読み直す。読めなければ失敗する。
+レビューは既定ではコミットされた写し (承認ファイルの `review_evidence`) から読み、`scripts/evidence_integrity_check.py --live-anchor` では GitHub API からレビューと PR を読み直す。読めなければ失敗する。CI の「validator of this tree」手順は `--live-anchor` で実行する (job に `pull-requests: read` を追加)。アンカーが CANDIDATE の間は API を呼ばない。
 
-Negative Test (`tests/test_evidence_integrity.py` の `test_d004_*`、すべて合成リポジトリ): 文字列だけの承認、架空の参照先、存在しない参照先、Agent アカウントの承認、Bot、許可されていない承認者、APPROVED 以外のレビュー、別 Commit へのレビュー、承認対象 Commit の差し替え、Ledger Hash の差し替え (結合値の書き換えを含む)、本文の改変、別用途の承認の流用、アンカー承認欄の不一致、`main_commit` の不正、承認後のアンカーと Ledger の同時改変、git なしでの検証、未承認 Ledger。合計 20 件、すべて拒否されることを確認した。既存の 52 件も通る (承認済みアンカーを使う既存テストは、結合した合成承認を使うよう補助関数を置き換えた)。
+**D-004 の実効性の限界 (独立コードレビュー CR-1 を受けて明記)**: 検証器は承認の偽造、流用、差し替えを拒否するが、検証器、policy、Workflow を同じ変更で書き換えることは検証器自身では防げない。base branch の検証器が base の policy を使うので、1 つの PR で承認者の追加と承認を同時に行うことはできない。しかし policy の変更を先にマージすることは、5 節の設定 (CODEOWNERS、承認専用アカウントの必須レビュー、Required Status Checks) がない限り止められない。**5 節の設定が入るまで、D-004 は「検証の実装」であって「保護の強制」ではない。**
+
+Negative Test (`tests/test_evidence_integrity.py` の `test_d004_*`、すべて合成リポジトリ): 1 つの変更での自己完結した偽造 (policy への承認者追加、承認ファイル、レビューの写し、アンカー)、base なしの検証、別リポジトリのレビュー、未マージの PR、別の PR 番号、文字列だけの承認、架空の参照先、存在しない参照先、Agent アカウントの承認、Bot、許可されていない承認者、APPROVED 以外のレビュー、別 Commit へのレビュー、承認対象 Commit の差し替え、Ledger Hash の差し替え (結合値の書き換えを含む)、本文の改変、別用途の承認の流用、アンカー承認欄の不一致、`main_commit` の不正、承認後のアンカーと Ledger の同時改変、git なしでの検証、未承認 Ledger。合計 25 件、すべて拒否されることを確認した。既存の 52 件も通る (承認済みアンカーを使う既存テストは、結合した合成承認を使うよう補助関数を置き換えた)。
 
 `VALIDATOR_FILES` に `src/adp/anchor_approval.py` を加え、CI の「base branch validator」手順も base にこのファイルがあればコピーする。
 
@@ -93,6 +97,7 @@ This approves only the evidence trust anchor and the Phase 1.1 ledger registrati
 ADP-TRUST-ANCHOR-APPROVAL v1
 Purpose: evidence-trust-anchor
 Contract: adp-evidence-trust-anchor/v1
+Repository: nobu-13/agentic-dev-pulse
 Reviewed-Commit: <40 hex>
 Anchor-SHA256: <64 hex>
 Ledger-SHA256: <64 hex>

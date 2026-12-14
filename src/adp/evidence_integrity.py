@@ -333,6 +333,10 @@ class _GitView:
         rc, out = _git(self.root, "rev-parse", "--verify", "--quiet", "%s:%s" % (ref, path))
         return out.strip().decode() if rc == 0 else None
 
+    def is_commit(self, ref):
+        rc, _ = _git(self.root, "rev-parse", "--verify", "--quiet", ref + "^{commit}")
+        return rc == 0
+
     def is_ancestor(self, a, b):
         rc, _ = _git(self.root, "merge-base", "--is-ancestor", a, b)
         return rc == 0
@@ -420,7 +424,10 @@ def verify(root, base_ref=None, strict=None, use_git=True, require_approved_anch
                 res.v("ANCHOR_APPROVAL_UNVERIFIED", ANCHOR_PATH, "an approved anchor needs git to verify its approval binding")
             else:
                 src = anchor_review_source or AA.offline_review_source(lambda p: _read_text(root, p))
-                for code, detail in AA.check(anchor, lambda p: _read_text(root, p), _GitView(root), canonical_json, P11_LEDGER, src):
+                gv = _GitView(root)
+                base_ok = bool(base_ref) and gv.is_commit(base_ref)
+                rb = (lambda p: gv.show(base_ref, p)) if base_ok else None
+                for code, detail in AA.check(anchor, lambda p: _read_text(root, p), gv, canonical_json, P11_LEDGER, src, read_base=rb):
                     res.v(code, ANCHOR_PATH, detail)
         if anchor is not None and anchor["status"] != "APPROVED":
             if require_approved_anchor:

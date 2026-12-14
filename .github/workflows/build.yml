@@ -11,6 +11,10 @@ permissions:
 jobs:
   evidence-integrity:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # read the pull request review that approves the trust anchor (D-004); nothing is written
+      pull-requests: read
     env:
       BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
     steps:
@@ -43,7 +47,10 @@ jobs:
             echo "::notice::base branch has no evidence validator yet (bootstrap); the validator of this tree is the only check"
           fi
       - name: Evidence Integrity with the validator of this tree
-        run: python3 scripts/evidence_integrity_check.py --base-ref "$BASE_REF"
+        # --live-anchor: an approved trust anchor's review is re-read from GitHub (D-004); a candidate anchor makes no request
+        run: python3 scripts/evidence_integrity_check.py --base-ref "$BASE_REF" --live-anchor
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Quality Gate (publication gate and approval check)
         run: |
           python3 -m adp.cli publish-check --dir data

@@ -202,3 +202,17 @@ def test_all_27_candidates_and_34_approved_records_pass_the_type_contract():
     for p in approved:
         with open(p, encoding="utf-8") as f:
             assert Q.contextual_type_findings(json.load(f)["record"]) == [], p
+
+
+@pytest.mark.parametrize("value", [[LOC], "text", 3, True])
+def test_full_candidate_gate_blocks_a_malformed_contextual_object_without_an_exception(reg, value):
+    """TDC CR-3: other gate checks read contextual too; a non-object must give the structured BLOCK, never an AttributeError."""
+    rec, i = _sample()
+
+    def mutate(m):
+        m["claims"][i]["contextual"] = copy.deepcopy(value)
+
+    assert Q.aws_relevance_findings(_resealed(rec, mutate)) is not None
+    g = RC.run_gate_on([_resealed(rec, mutate)], reg)
+    assert g["verdict"] == "BLOCK"
+    assert "phase11.missing_language_field" in [c["id"] for c in g["checks"] if c["result"] == "FAILED" and c["severity"] == "BLOCK"]

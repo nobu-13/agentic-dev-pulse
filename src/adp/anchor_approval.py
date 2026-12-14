@@ -61,20 +61,26 @@ def anchor_sha256(anchor, canonical_json):
     return sha256_text(canonical_json(candidate_form(anchor)))
 
 
-def binding_block(reviewed_commit, anchor_hash, ledger_hash, evidence_tree):
+def binding_block(reviewed_commit, anchor_hash, ledger_hash, evidence_tree, repository):
     """The text a reviewer puts in the review body (exact lines)."""
-    return "\n".join([BLOCK_HEAD, "Purpose: %s" % PURPOSE, "Contract: %s" % CONTRACT, "Reviewed-Commit: %s" % reviewed_commit,
+    return "\n".join([BLOCK_HEAD, "Purpose: %s" % PURPOSE, "Contract: %s" % CONTRACT, "Repository: %s" % repository, "Reviewed-Commit: %s" % reviewed_commit,
                       "Anchor-SHA256: %s" % anchor_hash, "Ledger-SHA256: %s" % ledger_hash, "Evidence-Tree: %s" % evidence_tree])
 
 
 def live_review_source(token=None):
-    def fetch(doc):
-        url = "https://api.github.com/repos/%s/pulls/%d/reviews/%d" % (doc["repository"], int(doc["pull_number"]), int(doc["review_id"]))
+    def get(url):
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "adp-anchor-approval"})
         if token:
             req.add_header("Authorization", "Bearer " + token)
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode("utf-8"))
+
+    def fetch(doc):
+        base = "https://api.github.com/repos/%s/pulls/%d" % (doc["repository"], int(doc["pull_number"]))
+        rv = get("%s/reviews/%d" % (base, int(doc["review_id"])))
+        pr = get(base)
+        rv["pull"] = {"number": pr.get("number"), "merged": pr.get("merged"), "merge_commit_sha": pr.get("merge_commit_sha")}
+        return rv
     return fetch
 
 
@@ -86,21 +92,24 @@ def offline_review_source(read_file):
     return fetch
 
 
-def check(anchor, read_file, git, canonical_json, ledger_path, review_source=None):
-    """Problems [(code, detail)] of an APPROVED anchor. read_file(path) -> text or None (working tree). git: object with
-    show(ref, path) -> text or None, tree(ref, path) -> tree id or None, is_ancestor(a, b) -> bool, head() -> sha."""
+def check(anchor, read_file, git, canonical_json, ledger_path, review_source=None, read_base=None):
+    """Problems [(code, detail)] of an APPROVED anchor. read_file(path) -> text or None (working tree). read_base(path) -> text or None at the
+    base branch (None when there is no base): the policy is read from the BASE, so a change cannot add its own approver (TDC CR-1).
+    git: object with show(ref, path) -> text or None, tree(ref, path) -> tree id or None, is_ancestor(a, b) -> bool, head() -> sha."""
     out = []
 
     def bad(code, detail):
         out.append((code, detail))
 
+    if read_base is None:
+        return [("ANCHOR_APPROVAL_NEEDS_BASE", "an approved anchor is verified only against the policy of the base branch (--base-ref)")]
     try:
-        pol = json.loads(read_file(POLICY_PATH) or "null")
+        pol = json.loads(read_base(POLICY_PATH) or "null")
         doc = json.loads(read_file(APPROVAL_PATH) or "null")
     except ValueError as e:
         return [("ANCHOR_APPROVAL_INVALID", "policy or approval file is not JSON: %s" % e)]
-    if not isinstance(pol, dict) or pol.get("schema") != POLICY_SCHEMA or pol.get("method") != METHOD:
-        return [("ANCHOR_APPROVAL_POLICY", "%s missing or not %s with method %s" % (POLICY_PATH, POLICY_SCHEMA, METHOD))]
+    if not isinstance(pol, dict) or pol.get("schema") != POLICY_SCHEMA or pol.get("method") != METHOD or not pol.get("repository"):
+        return [("ANCHOR_APPROVAL_POLICY", "%s at the base branch is missing or not %s with method %s and a repository" % (POLICY_PATH, POLICY_SCHEMA, METHOD))]
     if not isinstance(doc, dict) or set(doc) != APPROVAL_KEYS or doc.get("schema") != APPROVAL_SCHEMA:
         return [("ANCHOR_APPROVAL_MISSING", "status APPROVED needs %s (%s) with exactly its keys" % (APPROVAL_PATH, APPROVAL_SCHEMA))]
     if doc["method"] != METHOD or doc["purpose"] != PURPOSE or doc["contract"] != CONTRACT:
@@ -111,6 +120,8 @@ def check(anchor, read_file, git, canonical_json, ledger_path, review_source=Non
     for k in ("anchor_sha256", "ledger_sha256", "review_body_sha256"):
         if not HEX64.match(str(doc[k])):
             bad("ANCHOR_APPROVAL_INVALID", "%s must be 64 hex" % k)
+    if doc["repository"] != pol["repository"]:
+        bad("ANCHOR_APPROVAL_REPOSITORY", "the approval names %s, the policy pins %s" % (doc["repository"], pol["repository"]))
     if out:
         return out
     # who: the policy decides; an account that an agent can use never approves
@@ -147,7 +158,7 @@ def check(anchor, read_file, git, canonical_json, ledger_path, review_source=Non
         bad("ANCHOR_REVIEW_TIME", "submitted_at differs from approved_at")
     if rv.get("commit_id") != doc["reviewed_commit"]:
         bad("ANCHOR_REVIEW_COMMIT", "the review was given on %s, not on the reviewed commit" % str(rv.get("commit_id"))[:12])
-    if binding_block(doc["reviewed_commit"], doc["anchor_sha256"], doc["ledger_sha256"], doc["evidence_tree"]) not in body:
+    if binding_block(doc["reviewed_commit"], doc["anchor_sha256"], doc["ledger_sha256"], doc["evidence_tree"], doc["repository"]) not in body:
         bad("ANCHOR_REVIEW_BINDING", "review body does not carry the binding block with these values")
     # what was approved, recomputed at the reviewed commit
     rc = doc["reviewed_commit"]
@@ -174,4 +185,7 @@ def check(anchor, read_file, git, canonical_json, ledger_path, review_source=Non
     mc = ap.get("main_commit")
     if not (isinstance(mc, str) and HEX40.match(mc)) or not git.is_ancestor(mc, head) or not git.is_ancestor(rc, mc):
         bad("ANCHOR_MAIN_COMMIT", "main_commit must be a 40 hex commit in HEAD's history that contains the reviewed commit")
+    pull = rv.get("pull") or {}
+    if str(pull.get("number")) != str(doc["pull_number"]) or pull.get("merged") is not True or pull.get("merge_commit_sha") != mc:
+        bad("ANCHOR_PULL_NOT_MERGED", "the reviewed pull request is not merged, or its merge commit is not the anchor's main_commit")
     return out

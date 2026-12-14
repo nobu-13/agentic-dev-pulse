@@ -183,3 +183,19 @@ def test_existing_entries_are_byte_identical_to_the_pre_tdc_registry(doc):
     old = json.loads(r.stdout)
     assert [s for s in doc["sources"] if s["source_id"] != SID] == old["sources"]
     assert doc["schema_version"] == old["schema_version"]
+
+
+def test_repository_reference_without_a_registered_source_is_refused(reg):
+    """TDC CR-5: a reference with a path or a commit must name a registered source, or no scope applies to it."""
+    for e in ({"ref_id": "x", "path": "docs/other.md"}, {"ref_id": "x", "path": "README.md", "source_id": "nope"},
+              {"ref_id": "x", "source_commit_sha": "1" * 40}, {"ref_id": "x", "source_id": SID}):
+        fs = CG.scope_findings({"evidence_references": [e]}, reg)
+        assert [f["code"] for f in fs] == ["SOURCE_SCOPE_VIOLATION"], e
+    assert CG.scope_findings({"evidence_references": [{"ref_id": "m", "url": "https://example.test/", "source_kind": "RELEASE_META"}]}, reg) == []
+
+
+def test_pinned_reference_must_carry_the_pinned_content_hash(src, reg):
+    pin = _pin(src, "README.md", "2556c507")
+    rec = _ref(pin)
+    del rec["evidence_references"][0]["source_content_sha256"]
+    assert [f["code"] for f in CG.scope_findings(rec, reg)] == ["SOURCE_SCOPE_VIOLATION"]

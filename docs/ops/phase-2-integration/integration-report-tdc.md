@@ -34,7 +34,7 @@ git apply <phase2-integration-tdc.patch.txt> && git add -A                      
 | `tests/adp/wp6_script_scan.py` | 直接の書き込みが option-only のパスだけのスクリプトも、兄弟スクリプトへの委譲を検査する | TDC の `--private-digests` (リポジトリ外への出力) が `phase1_1_crew_handoff` の委譲された `data/` 書き込みを隠していた。走査器の盲点で、件数は変わらない |
 | `site/tests/browser/kiro-acceptance.playwright.mjs` (H8) | キーボードの最後の Enter が処理されるまで待つ | 5 節 |
 
-テストの削除や緩和はしていない。
+テストの削除はしていない。前回の r2 patch から引き継いだ再固定・範囲変更 (独立コードレビュー CR-8 の指摘で列挙): S37 は root の `conftest.py` を固定 blob に限って許す (以前は存在自体を禁止)、wp6 の期待件数 (スクリプト数 73、not_frozen 39 など。Phase 1.1 のスクリプト追加による)、`test_approved_records_untouched` から `docs/evidence/phase-2` を除外、wp6 走査器の FROZEN の判定。TDC で加えたのは上の表の変更だけで、wp6 走査器の変更は検査を広げる方向。GA4 の有効状態のビルド検査 8 件は停止中は skip され、再有効化までその経路は検査されない。
 
 ## 結果 (macOS、Python 3.12.14、Node 22.24.0)
 

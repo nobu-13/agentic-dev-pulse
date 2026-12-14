@@ -99,6 +99,13 @@ def scope_findings(rec, reg):
     out = []
     for e in rec.get("evidence_references") or []:
         path, sid = e.get("path"), e.get("source_id")
+        if (path or e.get("source_commit_sha")) and not (sid and reg.has(sid)):
+            # TDC CR-5: a repository reference must name a registered source, or no registry scope would apply to it
+            out.append(Q._p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"), "repository reference without a registered source_id"))
+            continue
+        if sid and reg.has(sid) and PIN.source_pins(reg.get(sid)) is not None and not path:
+            out.append(Q._p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"), "reference to the pinned source %s has no path" % sid))
+            continue
         if not path:
             continue
         try:
@@ -114,7 +121,7 @@ def scope_findings(rec, reg):
             pins = PIN.source_pins(reg.get(sid))
             if pins is not None:  # a pinned source: the exact (path, commit, blob) of the reference must be a pin
                 pin = pins.get((path, e.get("source_commit_sha")))
-                if pin is None or pin["blob_sha"] != e.get("blob_sha") or (e.get("source_content_sha256") not in (None, pin["content_sha256"])):
+                if pin is None or pin["blob_sha"] != e.get("blob_sha") or e.get("source_content_sha256") != pin["content_sha256"]:
                     out.append(Q._p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"),
                                       "%s at %s is not a pinned file of source %s" % (path, str(e.get("source_commit_sha"))[:8], sid)))
     return out

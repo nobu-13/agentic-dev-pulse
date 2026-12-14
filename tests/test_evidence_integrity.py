@@ -66,10 +66,11 @@ def approve(root, **over):
     tree = git(root, "rev-parse", "HEAD:docs/evidence").stdout.strip()
     ah = AA.anchor_sha256(json.loads(old), E.canonical_json)
     lh = AA.sha256_text(led)
-    body = "I approve the evidence trust anchor.\n\n" + AA.binding_block(head, ah, lh, tree) + "\n"
+    body = "I approve the evidence trust anchor.\n\n" + AA.binding_block(head, ah, lh, tree, "o/r") + "\n"
     url = "https://github.com/o/r/pull/7#pullrequestreview-99"
     review = {"id": 99, "html_url": url, "state": "APPROVED", "user": {"login": "human-reviewer", "type": "User"}, "author_association": "COLLABORATOR",
-              "body": body, "submitted_at": "2026-01-01T00:00:00Z", "commit_id": head}
+              "body": body, "submitted_at": "2026-01-01T00:00:00Z", "commit_id": head,
+              "pull": {"number": 7, "merged": True, "merge_commit_sha": head}}
     review.update(over.pop("review", {}))
     doc = {"schema": AA.APPROVAL_SCHEMA, "method": AA.METHOD, "purpose": AA.PURPOSE, "contract": AA.CONTRACT, "repository": "o/r", "pull_number": 7,
            "review_id": 99, "approval_ref": url, "approver_login": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z",
@@ -77,7 +78,7 @@ def approve(root, **over):
            "reviewed_commit": head, "anchor_sha256": ah, "ledger_sha256": lh, "evidence_tree": tree, "review_evidence": "docs/governance/trust-anchor-review.json"}
     over.pop("doc_body", None)
     doc.update(over.pop("doc", {}))
-    policy = {"schema": AA.POLICY_SCHEMA, "method": AA.METHOD, "approvers": ["human-reviewer"], "agent_accounts": ["agent-bot"]}
+    policy = {"schema": AA.POLICY_SCHEMA, "method": AA.METHOD, "repository": "o/r", "approvers": ["human-reviewer"], "agent_accounts": ["agent-bot"]}
     policy.update(over.pop("policy", {}))
     write(root, AA.POLICY_PATH, json.dumps(policy))
     write(root, AA.APPROVAL_PATH, json.dumps(doc))
@@ -264,8 +265,8 @@ def test_evidence_and_ledger_changed_together_is_caught_against_base(reg):
     commit(reg)
     codes = verify(reg).codes()
     assert {"LEDGER_ENTRY_CHANGED", "LEDGER_REGISTRATION_CHANGED", "P11_BASE_MISMATCH", "ANCHOR_CHANGED_VS_BASE"} <= set(codes)
-    # D-004: the bound anchor approval no longer matches the rewritten anchor, so the tree alone already fails; the base branch adds the rest
-    assert "ANCHOR_SWAPPED" in verify(reg, base=None).codes()
+    # D-004: the bound anchor approval no longer matches the rewritten anchor (ANCHOR_SWAPPED), in addition to the base branch checks
+    assert "ANCHOR_SWAPPED" in verify(reg).codes()
 
 
 @pytest.fixture
@@ -512,7 +513,8 @@ def test_candidate_cannot_carry_approval_fields_and_approved_needs_them(reg):
 def test_require_approved_anchor_flag_fails_candidates(reg):
     assert "ANCHOR_UNAPPROVED" in verify(reg, base=None, require_approved_anchor=True).codes()
     approve(reg)
-    assert verify(reg, base=None, require_approved_anchor=True).ok
+    commit(reg, "approve")
+    assert verify(reg, require_approved_anchor=True).ok
 
 
 def test_registration_cannot_be_generated_twice(reg):
@@ -641,7 +643,7 @@ def test_real_phase2_ledger_v1_parses_when_object_is_available():
 def _codes_after(reg, **over):
     approve(reg, **over)
     commit(reg, "approve")
-    return set(verify(reg, base=None).codes())
+    return set(verify(reg).codes())  # base main = this commit: the policy committed with it is the base policy
 
 
 def test_d004_a_bound_review_approval_passes(reg):
@@ -654,7 +656,8 @@ def test_d004_string_presence_alone_no_longer_approves(reg):
     a["approval"] = {"approved_by": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z", "record": "test-record", "main_commit": None}
     put_anchor(reg, a)
     commit(reg)
-    assert "ANCHOR_APPROVAL_POLICY" in verify(reg, base=None).codes() or "ANCHOR_APPROVAL_MISSING" in verify(reg, base=None).codes()
+    codes = verify(reg).codes()
+    assert "ANCHOR_APPROVAL_POLICY" in codes or "ANCHOR_APPROVAL_MISSING" in codes
 
 
 @pytest.mark.parametrize("over,code", [
@@ -685,7 +688,7 @@ def test_d004_ledger_hash_rebound_without_a_new_review_is_refused(reg):
     d["ledger_sha256"] = "4" * 64   # attacker edits the bound hash; the review body still names the reviewed hash
     write(reg, AA.APPROVAL_PATH, json.dumps(d))
     commit(reg)
-    codes = verify(reg, base=None).codes()
+    codes = verify(reg).codes()
     assert "ANCHOR_REVIEW_BINDING" in codes and "ANCHOR_LEDGER_MISMATCH" in codes
 
 
@@ -696,7 +699,7 @@ def test_d004_anchor_and_ledger_rewritten_together_after_approval_are_refused(re
     a["frozen"]["phase-1"] = {"tree": "5" * 40, "file_count": 1}
     put_anchor(reg, a)
     commit(reg)
-    assert "ANCHOR_SWAPPED" in verify(reg, base=None).codes()
+    assert "ANCHOR_SWAPPED" in verify(reg).codes()
 
 
 def test_d004_an_unapproved_ledger_stays_candidate_and_strict_flag_fails_it(reg):
@@ -716,3 +719,37 @@ def test_d004_real_repository_policy_admits_no_approver_and_names_the_shared_acc
     assert pol["approvers"] == [] and "nobu-13" in pol["agent_accounts"] and pol["method"] == AA.METHOD
     assert json.loads((REPO / ANCHOR).read_text(encoding="utf-8"))["status"] == "CANDIDATE_UNAPPROVED"
     assert not (REPO / AA.APPROVAL_PATH).exists()
+
+
+def test_d004_cr1_a_change_cannot_add_its_own_approver(reg):
+    """A fully self-consistent forged approval in one change (policy with a new approver, approval file, review copy, anchor) is refused:
+    the policy is read from the base branch, which has no such approver."""
+    branch(reg)  # main (the base) has no policy
+    approve(reg)
+    commit(reg, "forged approval in one change")
+    codes = set(verify(reg).codes())
+    assert "ANCHOR_APPROVAL_POLICY" in codes  # the base has no policy at all
+    # the base has a policy, but the change adds itself as approver
+    git(reg, "checkout", "-q", "main")
+    from adp import anchor_approval as AA
+    write(reg, AA.POLICY_PATH, json.dumps({"schema": AA.POLICY_SCHEMA, "method": AA.METHOD, "repository": "o/r", "approvers": [], "agent_accounts": ["agent-bot"]}))
+    commit(reg, "base policy, no approver")
+    branch(reg, "pr-forge")
+    approve(reg)
+    commit(reg, "forged")
+    assert "ANCHOR_APPROVER_NOT_ALLOWED" in verify(reg).codes()
+
+
+def test_d004_cr1_an_approved_anchor_needs_a_base(reg):
+    approve(reg)
+    commit(reg, "approve")
+    assert "ANCHOR_APPROVAL_NEEDS_BASE" in verify(reg, base=None).codes()
+
+
+@pytest.mark.parametrize("over,code", [
+    ({"doc": {"repository": "fork/r"}}, "ANCHOR_APPROVAL_REPOSITORY"),                                        # a review in another repository
+    ({"review": {"pull": {"number": 7, "merged": False, "merge_commit_sha": None}}}, "ANCHOR_PULL_NOT_MERGED"),
+    ({"review": {"pull": {"number": 8, "merged": True}}}, "ANCHOR_PULL_NOT_MERGED"),
+])
+def test_d004_cr2_repository_and_merged_pull_request_are_bound(reg, over, code):
+    assert code in _codes_after(reg, **over)

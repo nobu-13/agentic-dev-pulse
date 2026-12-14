@@ -368,6 +368,10 @@ def _check_phase11(rec, digest, registry, bad, also=None):
     from . import generator_contracts as GC
     from . import quality as Q
     GC.require_phase11_rules_unweakened()
+    # TDC CR-4: the type contract of claims[].contextual holds for legacy-pinned records too (it cannot change a legacy pin)
+    for r in (rec,) + ((also,) if isinstance(also, dict) else ()):
+        for f in Q.contextual_type_findings(r):
+            bad("PHASE11_" + f["code"], "%s: %s" % (f["where"], f["detail"]))
     if GC.publication_contract_for(rec.get("update_id"), rec.get("content_sha256"), digest) == GC.PUBLICATION_CONTRACT_LEGACY:
         return
     from . import candidate_gate as CG

@@ -224,6 +224,7 @@ def generate(out_root, audit_root):
 # No new public digest is written: --write refuses a digest file that differs from the committed (frozen) one, and new digests go to a private
 # location as HMAC-SHA256 with a secret key (--private-digests). See docs/ops/phase-1.1-tdc/audit-digest-management.md.
 HMAC_KEY_ENV = "ADP_AUDIT_DIGEST_KEY"
+FROZEN_DIGEST_SHA256 = "663c7714b375f8ce7157b947ff9fb64ea36689497fe93e2320a70a63b5078255"  # sha256 of the committed (frozen) public digest file; tests and --write compare with it
 HMAC_MIN_KEY_BYTES = 32
 
 
@@ -240,7 +241,8 @@ def private_hmac_digests(audit_root, key, key_id):
     for rel in PINNED_INPUTS:
         lines = [x.strip() for x in (Path(audit_root) / rel).read_text(encoding="utf-8").splitlines() if len(x.strip()) >= DIGEST_MIN_LEN]
         out[rel] = sorted({hmac_line_digest(x, key) for x in lines})
-    return {"schema": "adp-audit-line-hmac/1", "algorithm": "HMAC-SHA256", "key_id": key_id, "min_line_chars": DIGEST_MIN_LEN, "files": out}
+    return {"schema": "adp-audit-line-hmac/1", "algorithm": "HMAC-SHA256", "key_id": key_id, "min_line_chars": DIGEST_MIN_LEN, "files": out,
+            "audit_inputs_sha256": {rel: hashlib.sha256((Path(audit_root) / rel).read_bytes()).hexdigest() for rel in PINNED_INPUTS}}
 
 
 def frozen_digest_problem(generated_root):
@@ -248,6 +250,8 @@ def frozen_digest_problem(generated_root):
     new, old = generated_root / DIGEST_REL, ROOT / DIGEST_REL
     if not old.is_file():
         return "no committed %s: new public digests are not published (use --private-digests)" % DIGEST_REL
+    if hashlib.sha256(old.read_bytes()).hexdigest() != FROZEN_DIGEST_SHA256:
+        return "the committed %s differs from the frozen sha256: it was edited (no new public digests)" % DIGEST_REL
     if not new.is_file() or new.read_bytes() != old.read_bytes():
         return "%s would change: new public digests are not published (use --private-digests)" % DIGEST_REL
     return None
@@ -398,7 +402,10 @@ def main(argv=None):
         key = os.environ.get(HMAC_KEY_ENV, "").encode("utf-8")
         doc = private_hmac_digests(a.audit_root, key, a.key_id)
         dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        fd = os.open(str(dst), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # owner only
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        os.chmod(str(dst), 0o600)
         print("wrote private HMAC digests to %s" % dst)
         return 0
     if a.verify_committed:
