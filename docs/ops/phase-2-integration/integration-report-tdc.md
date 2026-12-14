@@ -69,4 +69,4 @@ git apply <phase2-integration-tdc.patch.txt> && git add -A                      
 ## 6. 検証済みの HEAD
 
 - Phase 2: `2fcc4ec` で検証した。この後に PR #18 が進んだ場合は、新しい HEAD で再試験が必要。
-- Phase 1.1: `bc51855` で検証した。この後の TDC の commit は文書と記録だけで、統合に関わるコードは変わっていない (最終報告で確認)。
+- Phase 1.1: `bc51855` で検証した (独立コードレビューの修正を含む commit。`scripts/phase1_1_crew_handoff.py`、`sources.json`、`provenance.json`、候補の revision の変更はこの commit に含まれる)。後続の `63faaca` はこの文書と patch ファイルだけを変更した。それ以降の commit も文書と記録だけで、統合に関わるコードは変わっていない (`git diff --stat bc51855 <最終 HEAD> -- src scripts tests site .github sources.json` で確認)。
