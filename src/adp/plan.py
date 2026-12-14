@@ -1,5 +1,6 @@
 """Change detection and plan.json (adp-plan/v1)."""
 from . import identity as ID
+from . import limits as LIM
 from . import schema
 from .util import branch_name, iso
 
@@ -50,7 +51,7 @@ def _identity_decision(d, c, uids, published, tag_commits, fetch_failed):
                  identity_match={"matched_update_id": uid, "matched_record_kind": "ANALYZED",
                                  "evidence_state": "NOT_EVALUATED", "evidence_reasons": []})
         return
-    commits = tag_commits.get(c.canonical_key, set())
+    commits = tag_commits.get(ID.identity_key(c.canonical_key), set())
     state, reasons = ID.compare_metadata_only_evidence(entry, c, next(iter(commits)) if len(commits) == 1 else None)
     d["identity_match"] = {"matched_update_id": uid, "matched_record_kind": ID.METADATA_ONLY,
                            "evidence_state": state, "evidence_reasons": reasons}
@@ -74,11 +75,11 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
     pub_keys = {}
     for uid, v in sorted(published.items()):
         if v.get("canonical_key"):
-            pub_keys.setdefault(v["canonical_key"], []).append(uid)
+            pub_keys.setdefault(ID.identity_key(v["canonical_key"]), []).append(uid)
     tag_commits = {}
     for m in collection.candidates:
         if m.candidate.kind == "tag" and m.candidate.commit_sha:
-            tag_commits.setdefault(m.candidate.canonical_key, set()).add(m.candidate.commit_sha)
+            tag_commits.setdefault(ID.identity_key(m.candidate.canonical_key), set()).add(m.candidate.commit_sha)
     # Only sources that can supply release/tag evidence count: REQUIRED sources, or a source that supplied the candidate itself.
     # An unrelated optional (AUXILIARY) source failing is not a fetch failure of the identity evidence.
     failed_sources = {o.source_id for o in collection.outcomes if o.status != "OK"}
@@ -105,8 +106,8 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
             d.update(decision="EXCLUDED", reason_code="PRERELEASE_EXCLUDED_MVP")
         elif prev and prev["content_sha256"] == c.content_sha256:
             d.update(decision="UNCHANGED")
-        elif not prev and c.canonical_key in pub_keys:
-            _identity_decision(d, c, pub_keys[c.canonical_key], published, tag_commits,
+        elif not prev and ID.identity_key(c.canonical_key) in pub_keys:
+            _identity_decision(d, c, pub_keys[ID.identity_key(c.canonical_key)], published, tag_commits,
                               bool(required_failed | (failed_sources & set(m.source_ids))))
         elif br in open_prs:
             d.update(decision="PENDING", reason_code="OPEN_PR_EXISTS")
@@ -184,6 +185,7 @@ def verify_plan(plan):
     pend = {d["update_id"] for d in cands if d["decision"] == "PENDING" and d.get("reason_code") == "SESSION_LIMIT"}
     if pend != set(lim["deferred"]):
         errs.append(("DEFERRED_MISMATCH", "limits.deferred does not match SESSION_LIMIT candidates"))
+    errs += LIM.check_plan_limits(plan)
     for d in cands:
         if d["decision"] == "CONTENT_UPDATE" and not d.get("previous_content_sha256"):
             errs.append(("CONTENT_UPDATE_NO_PREVIOUS", d["update_id"]))

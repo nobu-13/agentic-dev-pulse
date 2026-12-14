@@ -97,10 +97,20 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     finally:
         store.cleanup()
     cap_fields = LIM.summary_fields(cfg["max_updates_per_session"], session_cap)
-    plan["limits"]["effective_session_cap"] = cap_fields["effective_session_cap"]  # OPS-003: recorded, not applied to to_process
+    plan["limits"]["effective_session_cap"] = cap_fields["effective_session_cap"]
+    plan["limits"]["effective_session_cap_source"] = cap_fields["effective_session_cap_source"]
+    to_process = [d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")]
+    this_run, carried_over = None, []
+    if session_cap is not None:
+        # OPS-003: the plan lists every candidate (to_process) but only this_run is the work of this run. Newest stable
+        # release first, as analyze-prepare chooses. carried_over stays NEW/CONTENT_UPDATE and is picked up by a later run.
+        by_id = {m.update_id: m.candidate for m in col.candidates}
+        stable = sorted((u for u in to_process if by_id[u].kind == "release" and by_id[u].release_status == "stable"),
+                        key=lambda u: (by_id[u].published or "", u), reverse=True)
+        this_run, carried_over = LIM.plan_run_split(to_process, stable, cap_fields["effective_session_cap"])
+        plan["limits"]["this_run"], plan["limits"]["carried_over"] = this_run, carried_over
     os.makedirs(out_dir, exist_ok=True)
     write_json(os.path.join(out_dir, "plan.json"), plan)
-    to_process = [d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")]
     summary = {"schema_version": "adp-plan-summary/v1", "package": pid, "session_id": sid, "generated_at": iso(now),
                "data_origin": "SYNTHETIC" if synthetic else "REAL", "package_state": plan["package_state"],
                "outcome": plan["outcome"], "counts": plan["counts"], "to_process": to_process,
@@ -109,6 +119,8 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
                "published_origin": published_origin, "template_records_written": 0, "remote_writes": 0}
     summary.update(cap_fields)  # OPS-003 (session_cap above = legacy alias)
     summary["to_process_over_effective_cap"] = max(0, len(to_process) - cap_fields["effective_session_cap"])
+    if this_run is not None:
+        summary["this_run"], summary["carried_over"] = this_run, carried_over
     summary.update(AGGR.summary_fields(col, plan))  # OPS-005
     if divisions is not None:
         summary["divisions"] = divisions

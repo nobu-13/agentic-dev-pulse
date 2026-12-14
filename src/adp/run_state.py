@@ -31,6 +31,7 @@ import re
 
 from . import dual as DU
 from . import input_manifest as IM
+from . import limits as LIM
 from . import publish_check as PC
 from .util import canonical_json, iso, read_json, sha256_bytes
 
@@ -376,7 +377,7 @@ def delivery_files(state_root, package, update_id, content_sha256):
     return out
 
 
-def decide(plan, state_root, bundle_hashes=None, open_pr_branches=()):
+def decide(plan, state_root, bundle_hashes=None, open_pr_branches=(), expected_cap=None):
     """Per candidate action for a Scheduled Task run. plan: plan.json (adp-plan/v1). bundle_hashes: {update_id: input_sha256 of the bundle that
     analyze-prepare just built} (optional, compared with the stored manifest). open_pr_branches: names of open PR branches (read only), so that
     a candidate whose update_id has any open PR, whatever its hash, is not analyzed again.
@@ -386,6 +387,13 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=()):
     and for ANALYZE. Outcome: NO_AI_ANALYSIS, AI_ANALYSIS_NEEDED, or STOPPED (collection failed, or an item stopped and nothing else needs AI)."""
     package = plan.get("package")
     bundle_hashes = bundle_hashes or {}
+    # OPS-003 D: the plan's own limits are re-checked here, independent of how the plan was built. expected_cap is the cap read
+    # from the scheduled definition. A missing, altered or inconsistent limit stops the run before any AI role is chosen.
+    limit_errs = LIM.check_plan_limits(plan, expected_cap)
+    if limit_errs:
+        raise RunStateError("PLAN_LIMITS_INVALID", "; ".join("%s %s" % e for e in limit_errs)[:300])
+    lim = plan.get("limits") or {}
+    this_run = set(lim["this_run"]) if "this_run" in lim else None
     open_ids = {b.split("/")[1] for b in open_pr_branches if isinstance(b, str) and b.startswith("adp/") and b.count("/") == 2}
     items = []
     for c in plan.get("candidates", []):
@@ -404,6 +412,9 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=()):
             continue
         if c["decision"] not in ("NEW", "CONTENT_UPDATE"):
             it.update(action="SKIP_NOT_PLANNED", detail=c.get("reason_code"))
+            continue
+        if this_run is not None and uid not in this_run:
+            it.update(action="SKIP_NOT_PLANNED", detail="CARRIED_OVER_SESSION_CAP")
             continue
         if uid in open_ids:
             it.update(action="SKIP_OPEN_PR", detail="an open PR exists for this update_id with another content hash")
@@ -431,6 +442,11 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=()):
             it.update(action="RESUME", needs_ai=any(x in ("AGENT_A", "AGENT_B", "INTEGRATION", "PREPARE") for x in na), next_actions=na)
     stopped = [i for i in items if i["action"].startswith("STOP")]
     needs_ai = [i for i in items if i["needs_ai"]]
+    cap = lim.get("effective_session_cap")
+    if cap is not None and len(needs_ai) > cap:  # ANALYZE and RESUME items share the same per-run cap (cumulative)
+        raise RunStateError("SESSION_CAP_EXCEEDED", "%d items need AI, effective cap %d" % (len(needs_ai), cap))
+    if cap is not None and len(bundle_hashes) > cap:
+        raise RunStateError("SESSION_CAP_EXCEEDED", "%d bundles built, effective cap %d" % (len(bundle_hashes), cap))
     if plan.get("outcome") == "COLLECTION_FAILED":
         outcome = "STOPPED"
     elif needs_ai:
@@ -444,4 +460,5 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=()):
         counts[i["action"]] = counts.get(i["action"], 0) + 1
     return {"schema_version": DECISION_SCHEMA, "package": package, "plan_outcome": plan.get("outcome"), "outcome": outcome, "counts": counts,
             "analyze_or_resume": [i["update_id"] for i in needs_ai], "deliver_only": [i["update_id"] for i in items if i["action"] == "DELIVER_ONLY"],
-            "stopped": [i["update_id"] for i in stopped], "items": items}
+            "stopped": [i["update_id"] for i in stopped], "items": items,
+            "effective_session_cap": cap, "carried_over": sorted(lim.get("carried_over") or [])}

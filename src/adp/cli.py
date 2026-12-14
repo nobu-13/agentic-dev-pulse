@@ -93,6 +93,10 @@ def main(argv=None):
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
+    pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
+                    "Unreadable, wrong package or invalid value exits 2 (no fallback to the system max). A different --session-cap exits 2. "
+                    "Without it the run is a manual run: --session-cap or the system max applies")
     pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
     pr.add_argument("--package", required=True)
     pr.add_argument("--out", required=True)
@@ -100,6 +104,10 @@ def main(argv=None):
     pr.add_argument("--latest-stable", type=int, default=1)
     pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
                     "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
+    pr.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
+                    "Unreadable, wrong package or invalid value exits 2 (no fallback to the system max). A different --session-cap exits 2. "
+                    "Without it the run is a manual run: --session-cap or the system max applies")
     pr.add_argument("--data-dir", default="data")
     pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
                     "branches (read-only) so already proposed updates are not analyzed again")
@@ -232,12 +240,16 @@ def main(argv=None):
     sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     sc.add_argument("--repo", required=True)
+    sc.add_argument("--repo-dir", default=None, help="git work tree whose origin is checked (default: the current directory); must be inside a git work tree")
     sc.add_argument("--origin-url", default=None, help="optional assertion: must equal the real `git remote get-url origin` of the current directory, which the check reads itself")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
     rd.add_argument("--bundle-dir", default=None, help="the --out directory of analyze-prepare: stored manifest hashes are compared with the bundles built now")
     rd.add_argument("--open-pr-branch", action="append", default=None, help="open PR branch name (repeatable, read only)")
+    rd.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: the plan must carry exactly the session.session_cap of this definition (source SCHEDULED_SESSION_CAP, explicit this_run list), "
+                    "and no more than that many items may need AI (cumulative, resumed items included); otherwise exit 2")
     rd.add_argument("--out", default=None, help="write run-decision.json here")
     rp = sub.add_parser("run-state-persist", help="Scheduled Task: copy the manifest, outputs, record and gate result of one update into the committed run state (never overwrites different bytes)")
     rp.add_argument("--package", required=True)
@@ -261,7 +273,7 @@ def main(argv=None):
         return _run_state(a)
     if a.cmd == "scheduled-check":
         try:
-            probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url)
+            probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
         except (OSError, ValueError) as e:
             probs = ["definition unreadable: %s" % str(e)[:80]]
         for p in probs:
@@ -369,6 +381,22 @@ def _load_published(a):
         return None
 
 
+def _resolve_session_cap(a, cfg):
+    """OPS-003 A: the session cap of this run. With --scheduled-definition it comes from the definition and a conflicting
+    --session-cap is refused. Raises ValueError (caller exits 2). None: manual run without an explicit cap (system max)."""
+    path = getattr(a, "scheduled_definition", None)
+    if path is None:
+        return a.session_cap
+    try:
+        definition = read_json(path)
+    except (OSError, ValueError) as e:
+        raise ValueError("scheduled definition unreadable (%s)" % type(e).__name__)
+    cap = LIM.cap_from_definition(definition, cfg["id"], cfg["max_updates_per_session"])
+    if a.session_cap is not None and a.session_cap != cap:
+        raise ValueError("--session-cap %s differs from the definition's session_cap %s" % (a.session_cap, cap))
+    return cap
+
+
 def _plan(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -379,7 +407,8 @@ def _plan(a, now):
         print("--max-pages must be at least 1", file=sys.stderr)
         return 2
     try:
-        LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
+        session_cap = _resolve_session_cap(a, cfg)
+        LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
     except ValueError as e:
         print("--session-cap: %s" % e, file=sys.stderr)
         return 2
@@ -399,7 +428,7 @@ def _plan(a, now):
             return 2
     adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
-                     overrides=overrides, published_origin=origin, session_cap=a.session_cap)
+                     overrides=overrides, published_origin=origin, session_cap=session_cap)
     print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
     return 0
 
@@ -449,7 +478,12 @@ def _run_state(a):
                     bp = os.path.join(a.bundle_dir, "analysis-input", c["update_id"] + ".json")
                     if os.path.isfile(bp):
                         bundles[c["update_id"]] = AG.input_sha256(read_json(bp))
-            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or ())
+            expected = None
+            if a.scheduled_definition:
+                pkg = plan.get("package")
+                cfg_d, _ = load_package(pkg, Registry.load(now=utc_now()))
+                expected = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg_d)
+            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or (), expected)
             if a.out:
                 write_json(a.out, res)
             print("run-state package=%s outcome=%s counts=%s" % (res["package"], res["outcome"], json.dumps(res["counts"], sort_keys=True)))
@@ -683,10 +717,11 @@ def _agentic(a, now):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
             return 2
         try:
-            effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
+            session_cap = _resolve_session_cap(a, cfg)
+            effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
             if a.select:
                 a.select = list(dict.fromkeys(a.select))  # repeated --select values count once
-                if a.session_cap is not None:
+                if session_cap is not None:
                     LIM.check_selection(len(a.select), effective)
             # --latest-stable is an upper bound only; prepare checks the chosen set against the effective cap
         except ValueError as e:
@@ -712,7 +747,7 @@ def _agentic(a, now):
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                            published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement, session_cap=effective if a.session_cap is not None else None)
+                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2
