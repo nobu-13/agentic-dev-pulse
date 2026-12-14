@@ -202,6 +202,17 @@ def test_a_product_name_followed_by_a_noun_is_not_a_product_subject():
     assert r["release_status"] == "unknown" and r["code"] == KRL.AMBIGUOUS
 
 
+@pytest.mark.parametrize("sentence", ["Kiro IDE has beta support for hooks.", "Kiro IDE now offers a preview of the spec editor.",
+                                      "Kiro IDE is adding a preview panel for hooks.", "Kiro IDE gets a beta tool."])
+def test_product_name_with_a_non_copular_predicate_is_not_a_release_marker(sentence):
+    """Review v1 Major: only "<product> is/are/... <status wording>" is a product subject. Other predicates about a feature never
+    become a BLOCK; with a stable statement the unclear subject is REVIEW, and the code is never CONTRADICTION."""
+    assert not KRL._product_subject(sentence, "ide")
+    r = derive("Kiro IDE 1.2.0 adds templates. %s Release status: stable." % sentence)
+    assert r["release_status"] != "stable" or r["code"] is None
+    assert r["code"] != KRL.CONTRADICTION
+
+
 def test_feature_preview_and_product_preview_are_not_mixed():
     feature = "The spec template editor is in public preview."
     assert derive("%s Release status: stable." % feature)["release_status"] == "stable"

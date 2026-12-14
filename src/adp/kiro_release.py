@@ -108,7 +108,9 @@ def _sentences(members, product, version):
     return out
 
 
-_PRODUCT_SUBJECT = re.compile(r"^\W*(?:the\s+)?kiro\s+(\w+)\s+(?:is|are|was|were|has|have|remains?|stays?|becomes?|now)\b", re.I)
+_PRODUCT_SUBJECT = re.compile(
+    r"^\W*(?:the\s+)?kiro\s+(\w+)\s+(?:is|are|was|were|remains?|stays?|becomes?)\s+(?:(?:still|now|currently|officially|not|yet|no\s+longer)\s+)*"
+    r"(?:in|a|an|generally|general|available|released|beta|preview|public|pre-?release|ga)\b", re.I)
 
 
 def _product_subject(sentence, product):
