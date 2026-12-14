@@ -115,11 +115,19 @@ def make_reanalysis_record(previous, current, *, reviewer_identity, verdict, rea
     return rec
 
 
-def verify_reanalysis_record(record, previous, current, artifact=None):
+ARTIFACT_BINDING = (("record_id", "record_id"), ("previous_revision_sha256", "previous_revision_sha256"),
+                    ("current_revision_sha256", "current_revision_sha256"), ("analysis_input_sha256", "analysis_input_sha256"),
+                    ("evidence_sha256", "evidence_sha256"), ("prompt_contract_version", "prompt_contract_version"))
+
+
+def verify_reanalysis_record(record, previous, current, artifact=None, require_binding=False):
     """Returns a sorted list of rejection codes (empty: the record is hash bound to exactly this record id and this pair of revisions).
     An empty list is NOT a proof of independence: the reviewer is self-reported and there is no trust anchor (see module doc).
     `previous`/`current` are validated input states (previous may be None); `artifact`, when given, is the object whose canonical JSON
-    must hash to reanalysis_artifact_sha256."""
+    must hash to reanalysis_artifact_sha256. The artifact is MANDATORY (ARTIFACT_MISSING): a 64 hex string in the record proves nothing until
+    it is recomputed from the actual artifact. An artifact that names a record id, revision, analysis input, evidence or prompt generation
+    must name the ones of this pair (ARTIFACT_STALE: reuse of an artifact made for another revision). `require_binding` (the pipeline) also
+    demands that the artifact names all of them (ARTIFACT_UNBOUND)."""
     _state(current, "current")
     if previous is not None:
         _state(previous, "previous")
@@ -165,8 +173,23 @@ def verify_reanalysis_record(record, previous, current, artifact=None):
         codes.add("PROMPT_CONTRACT_MISMATCH")
     if record["reanalysis_artifact_sha256"] in (want_prev, record["current_revision_sha256"]):
         codes.add("ARTIFACT_NOT_DISTINCT")  # the artifact is the previous or the current analysis itself, not a separate reanalysis
-    if artifact is not None and sha256_text(canonical_json(artifact)) != record["reanalysis_artifact_sha256"]:
-        codes.add("ARTIFACT_HASH_MISMATCH")
+    if artifact is None:
+        codes.add("ARTIFACT_MISSING")
+    else:
+        try:
+            if sha256_text(canonical_json(artifact)) != record["reanalysis_artifact_sha256"]:
+                codes.add("ARTIFACT_HASH_MISMATCH")
+        except (TypeError, ValueError):
+            codes.add("ARTIFACT_HASH_MISMATCH")
+        if not isinstance(artifact, dict):
+            codes.add("ARTIFACT_UNBOUND")
+        else:
+            for ak, rk in ARTIFACT_BINDING:
+                if ak not in artifact:
+                    if require_binding:
+                        codes.add("ARTIFACT_UNBOUND")
+                elif artifact[ak] != record[rk]:
+                    codes.add("ARTIFACT_STALE")
     if current["origin"] != "AGENT_ANALYSIS":
         codes.add("HAND_EDIT_NOT_REANALYSIS")
     return sorted(codes)
@@ -213,7 +236,7 @@ def phase11_compat(doc):
             "independence_verified": False}
 
 
-def classify_revision(previous, current, reanalysis_record=None, artifact=None):
+def classify_revision(previous, current, reanalysis_record=None, artifact=None, require_binding=False):
     """previous: input state or None (first analysis). current: input state. reanalysis_record: optional `adp-kiro-reanalysis-record/v1`.
     Returns the compatibility result (no I/O)."""
     cur = _state(current, "current")
@@ -248,7 +271,7 @@ def classify_revision(previous, current, reanalysis_record=None, artifact=None):
     awaiting = needs  # never cleared here: neither the boolean nor a hash bound record proves an independent reanalysis
     record = {"status": "ABSENT", "codes": []}
     if reanalysis_record is not None:
-        codes = verify_reanalysis_record(reanalysis_record, None if previous is None else previous, current, artifact) if needs \
+        codes = verify_reanalysis_record(reanalysis_record, None if previous is None else previous, current, artifact, require_binding) if needs \
             else ["REANALYSIS_NOT_REQUIRED"]
         record = {"status": "REJECTED" if codes else ("HASH_BOUND" if reanalysis_record["verdict"] == "CONFIRMED" else "HASH_BOUND_NOT_CONFIRMED"),
                   "codes": codes}

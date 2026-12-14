@@ -355,7 +355,10 @@ def test_file_is_a_pinned_input_but_never_a_record_and_a_statement_change_update
     assert len(r1["record_ids"]) == 3
     set_file_statements(d, "Release status: prerelease (product: ide; version: 1.1.0). Release status: stable (product: ide; version: 1.0.0).")
     r2 = run(d, out, "run-002", NOW + DAY)
-    assert r2["outcome"] == "COMPLETED", r2["stop"]
+    # FEAT-003 (Track B) changed this expectation. Before: outcome COMPLETED (the evidence change was analysed again and previewed with no
+    # reanalysis check). After: the release status is evidence, EVIDENCE_CHANGED needs a verified independent reanalysis record, none is
+    # supplied, so the run stops at step 13 (REVISION_REANALYSIS_UNVERIFIED) and writes no preview. The record level assertions are kept.
+    assert r2["outcome"] == "REFUSED" and r2["stop"]["step"] == 13 and r2["stop"]["code"] == "REVISION_REANALYSIS_UNVERIFIED", r2["stop"]
     assert [r for r, v in r2["decisions"].items() if v == "CONTENT_UPDATE"] == [ids["v1.1.0"]]
     assert step(r2, 8)["changes"]["https://github-api.example/" + FILE] == "CONTENT_CHANGED"
     u = updates(out, "run-002")["v1.1.0"]

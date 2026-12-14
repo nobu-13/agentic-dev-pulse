@@ -94,6 +94,7 @@ from . import kiro_html as KH
 from . import kiro_identity as KI
 from . import kiro_pinning as KP
 from . import kiro_release as KRL
+from . import kiro_revision_compat as RC
 from . import kiro_review as KR
 from . import kiro_run_state as RS
 from . import kiro_scope as KS
@@ -1086,14 +1087,76 @@ def _step12(r):
     r.log(12, analysed=sorted(r.fresh), suppressed=sorted(x.record_id for x in r.records if x.record_id not in r.fresh))
 
 
-def _step13(r):
+REANALYSIS_DIR = "reanalysis"  # fixtures_dir/reanalysis/<record id>.json: {"synthetic": true, "record": ..., "artifact": ...}
+
+
+def _claims_of(analysis):
+    """Claims of one integrated analysis document in the revision compatibility shape (id, type, English text)."""
+    out = []
+    for x in analysis.get("statements", []):
+        t = x.get("text")
+        out.append({"id": str(x["id"]), "type": x["type"], "text": t.get("en", "") if isinstance(t, dict) else str(t or "")})
+    return out
+
+
+def _revision_state(rid, claims, obs):
+    return {"schema_version": RC.INPUT_SCHEMA, "synthetic": True, "record_id": rid, "claims": claims, "scope_sha256": obs["scope_sha256"],
+            "evidence_sha256": obs["evidence_sha256"], "prompt_generation": PROMPT_GENERATION, "origin": "AGENT_ANALYSIS",
+            "analysis_input_sha256": obs["input_sha256"]}
+
+
+def _reanalysis_supplied(r, rid):
+    """(record, artifact) from the fixture directory, or (None, None). Anything unreadable is treated as not supplied."""
+    p = os.path.join(r.fixtures_dir, REANALYSIS_DIR, rid + ".json")
+    if _inside(_real(p), r.fixtures_dir) and os.path.isfile(p):
+        try:
+            doc = read_json(p)
+        except (OSError, ValueError):
+            return None, None
+        if isinstance(doc, dict) and doc.get("synthetic") is True:
+            return doc.get("record"), doc.get("artifact")
+    return None, None
+
+
+def _verify_revisions(r, st):
+    """Every analysed record goes through `classify_revision` before any preview. A record that needs an independent reanalysis (a claim,
+    evidence or prompt change, see kiro_revision_compat) must come with a reanalysis record AND its artifact, and the record is verified
+    by `verify_reanalysis_record` (hashes recomputed from the artifact). There is no bypass and no flag: a missing, forged, tampered or stale
+    record stops the run (REVISION_REANALYSIS_UNVERIFIED). A record that verifies is hash bound only: with no approved trust anchor the
+    independence stays BLOCKED_NO_TRUST_ANCHOR, so the run stops too (REVISION_INDEPENDENCE_BLOCKED). The self asserted boolean is never set."""
+    old, index = st["dryrun"].get("observed", {}), st["dryrun"].get("analysis", {})
+    results = {}
+    for rid in sorted(r.fresh):
+        cur = _revision_state(rid, _claims_of(r.fresh[rid]["analysis"]), r.observed[rid])
+        prev = None
+        if r.decisions.get(rid) == "CONTENT_UPDATE":
+            if rid not in old or rid not in index:
+                raise _Stop(13, "REVISION_PREVIOUS_UNAVAILABLE", rid, "FAILED")  # no previous state to compare: cannot be classified
+            prev = _revision_state(rid, _claims_of(_read_store(r, rid, index[rid])["analysis"]), old[rid])
+        record, artifact = _reanalysis_supplied(r, rid)
+        try:
+            res = RC.classify_revision(prev, cur, record, artifact, require_binding=True)
+        except RC.CompatError as e:
+            raise _Stop(13, "REVISION_CLASSIFICATION_FAILED", "%s %s" % (rid, e.code), "FAILED")
+        results[rid] = res
+        if not res["awaiting_independent_reanalysis"]:
+            continue
+        rr = res["reanalysis_record"]
+        if rr["status"] != "HASH_BOUND":
+            codes = rr["codes"] or ["REANALYSIS_RECORD_ABSENT"]
+            raise _Stop(13, "REVISION_REANALYSIS_UNVERIFIED", "%s %s: %s" % (rid, ",".join(res["scenarios"]), ",".join(codes)))
+        raise _Stop(13, "REVISION_INDEPENDENCE_BLOCKED", "%s %s" % (rid, res["independence_blocker"]))
+    return {rid: {"scenarios": x["scenarios"], "independence": x["independence"]} for rid, x in results.items()}
+
+
+def _step13(r, st):
     for rid, docs in sorted(r.fresh.items()):
         final, comparison = KA.integrate(docs["agent-a"], docs["agent-b"], docs["bundle"])
         errs = KA.validate_analysis(final, docs["bundle"])
         if errs:
             raise _Stop(13, "ANALYSIS_INVALID", "%s %s %s" % (rid, errs[0][0], errs[0][1]), "FAILED")
         docs["analysis"], docs["comparison"] = final, comparison
-    r.log(13, integrated=sorted(r.fresh))
+    r.log(13, integrated=sorted(r.fresh), revisions=_verify_revisions(r, st))
 
 
 def _read_store(r, rid, index):
@@ -1281,7 +1344,7 @@ def run_dry(fixtures_dir, out_dir, *, now, run_id, registry=None, state=None, st
             _step10(r)
             _step11(r, st)
             _step12(r)
-            _step13(r)
+            _step13(r, st)
             _step14(r, st)
             _step15(r)
         except _Stop as s:

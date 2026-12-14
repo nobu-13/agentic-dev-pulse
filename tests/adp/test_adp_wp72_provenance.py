@@ -51,7 +51,7 @@ def test_flipping_the_boolean_does_not_change_the_revision_hash():
     prev, cur = pair()
     assert RC.revision_sha256(cur) == RC.revision_sha256(dict(cur, independent_reanalysis=True))
     r = rec(prev, cur)
-    assert RC.verify_reanalysis_record(r, prev, dict(cur, independent_reanalysis=True)) == []
+    assert RC.verify_reanalysis_record(r, prev, dict(cur, independent_reanalysis=True), ARTIFACT) == []
 
 
 # --------------------------------------------------------------------------------------------------------- valid record
@@ -69,7 +69,7 @@ def test_a_bound_record_is_hash_bound_but_independence_stays_blocked():
 @pytest.mark.parametrize("verdict", ["CHANGES_REQUESTED", "REJECTED"])
 def test_a_bound_record_with_a_negative_verdict_is_not_confirmed(verdict):
     prev, cur = pair()
-    res = RC.classify_revision(prev, cur, rec(prev, cur, verdict=verdict))
+    res = RC.classify_revision(prev, cur, rec(prev, cur, verdict=verdict), ARTIFACT)
     assert res["reanalysis_record"]["status"] == "HASH_BOUND_NOT_CONFIRMED" and res["independence"] == "NOT_PROVEN"
 
 
@@ -77,7 +77,7 @@ def test_a_first_analysis_record_binds_the_zero_previous_hash():
     cur = st([C1], origin="HAND_EDIT", analysis_input_sha256=INPUT)
     r = rec(None, cur)
     assert r["previous_revision_sha256"] == RC.NO_PREVIOUS
-    assert RC.verify_reanalysis_record(r, None, cur) == ["HAND_EDIT_NOT_REANALYSIS"]
+    assert RC.verify_reanalysis_record(r, None, cur, ARTIFACT) == ["HAND_EDIT_NOT_REANALYSIS"]
 
 
 def test_a_record_for_an_unchanged_revision_is_not_required():
@@ -101,8 +101,8 @@ def test_a_previous_state_of_another_record_id_is_rejected_even_when_hash_bound(
     prev, cur = pair()
     foreign_prev = dict(prev, record_id="kiro-ide-other")
     r = rec(foreign_prev, cur)  # the record binds the foreign previous by its real hash, so only the id comparison can refuse it
-    assert RC.verify_reanalysis_record(r, foreign_prev, cur) == ["PREVIOUS_RECORD_ID_MISMATCH"]
-    assert RC.verify_reanalysis_record(rec(prev, cur), prev, cur) == []
+    assert RC.verify_reanalysis_record(r, foreign_prev, cur, ARTIFACT) == ["PREVIOUS_RECORD_ID_MISMATCH"]
+    assert RC.verify_reanalysis_record(rec(prev, cur), prev, cur, ARTIFACT) == []
 
 
 def test_an_old_revision_record_cannot_be_reused():
@@ -146,7 +146,7 @@ def test_the_artifact_must_match_and_be_distinct():
 def test_an_unbound_analysis_input_is_rejected():
     prev, cur = st([C1]), st([C1, C2])
     r = rec(prev, cur, analysis_input_sha256=INPUT)
-    assert RC.verify_reanalysis_record(r, prev, cur) == ["ANALYSIS_INPUT_UNBOUND"]
+    assert RC.verify_reanalysis_record(r, prev, cur, ARTIFACT) == ["ANALYSIS_INPUT_UNBOUND"]
 
 
 def test_a_hand_edit_is_never_a_reanalysis():
