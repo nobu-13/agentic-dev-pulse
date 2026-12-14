@@ -222,5 +222,22 @@ def test_phase11_revision_documents_at_cdfc918_are_compatible_read_only():
         if doc["independent_verification"]["state"] != "VERIFIED":
             assert "reviewer.identity" in r["null_fields"] and r["independence"] == "NOT_PROVEN", p
         assert r["independence_verified"] is False and r["ingested"] is False
-    # the Phase 1.1 contract files are not part of this branch's working tree, so nothing here can change them
-    assert not (ROOT / "src" / "adp" / "revision_contract.py").exists()
+
+
+def test_revision_compat_has_no_phase11_contract_dependency_and_cannot_write_files():
+    # Merge-stable read-only guard (replaces the former "revision_contract.py does not exist" check, which failed on any merge with
+    # Phase 1.1 where that file legitimately exists). The compat module must neither depend on the Phase 1.1 contract module nor
+    # contain any way to write files, so it cannot create or change Phase 1.1 documents.
+    import ast
+    tree = ast.parse((ROOT / "src" / "adp" / "kiro_revision_compat.py").read_text(encoding="utf-8"))
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            imported.add(node.module or "")
+            imported.update((node.module or "") + "." + a.name for a in node.names)
+    assert not any("revision_contract" in m for m in imported), imported
+    assert not any(m.split(".")[0] in ("subprocess", "shutil", "os", "pathlib", "tempfile", "io") for m in imported), imported
+    called = {n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", "") for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    assert not (called & {"open", "write", "write_text", "write_bytes", "unlink", "remove", "rename", "replace", "mkdir", "makedirs", "system", "run"}), called
