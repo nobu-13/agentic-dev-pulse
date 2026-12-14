@@ -110,8 +110,8 @@ describe("round 3: rendered candidate build", () => {
       expect(en, id).not.toMatch(/^(None shown|None)$/);
       expect(ja, id).not.toMatch(/^なし$/);
     }
-    expect(/data-status="aws">([^<]*)</.exec(page("updates/aidlc-release-v1.0.0/index.html"))![1]).toBe("Cannot determine from the source");
-    expect(/data-status="aws">([^<]*)</.exec(page("ja/updates/aidlc-release-v1.0.0/index.html"))![1]).toBe("一次情報から判断できない");
+    expect(/data-status="aws">([^<]*)</.exec(page("updates/aidlc-release-v1.0.0/index.html"))![1]).toBe("Cannot determine from the sources read"); // TDC A-008: scoped to the sources read, not "primary sources"
+    expect(/data-status="aws">([^<]*)</.exec(page("ja/updates/aidlc-release-v1.0.0/index.html"))![1]).toBe("読んだ情報源からは判断できない");
   });
   it("says there is no CHANGELOG file for v0.1.0 and v0.1.1 and no section for v0.1.2", () => {
     for (const v of ["0.1.0", "0.1.1"]) {

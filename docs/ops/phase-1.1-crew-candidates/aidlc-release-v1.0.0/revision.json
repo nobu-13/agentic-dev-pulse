@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "bf80cb3d2f9ce4cee753aebe5d1eb703794032a9f9a45887a704d9bb86c66729",
+ "artifact_sha256": "3cc6713c89ed8c2f4984fcd66b510d0683a17baca4a3ef987c581a125799f7c7",
  "changes": [
   {
    "after": "INFERENCE",
@@ -74,8 +74,8 @@
   },
   {
    "after": {
-    "en": "No line of the 1.0.0 section mentions AWS or an AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from the CHANGELOG. This is silence, not a statement of no AWS impact. Whether the resiliency extension or the new tools have any AWS connection is not stated and would need a source beyond the CHANGELOG.",
-    "ja": "このセクションのどの行も、AWS や AWS のサービスに触れていません。resiliency 拡張機能 (#265) が何を対象とするのか、AWS のワークロードに関係するのかは、CHANGELOG からは判断できません。これは記載がないということであり、AWS への影響がないという意味ではありません。resiliency 拡張機能やツールが AWS と関係を持つかどうかは書かれておらず、CHANGELOG 以外の情報源が必要です。"
+    "en": "No line of the 1.0.0 section mentions AWS or an AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from the CHANGELOG. This is silence, not a statement of no AWS impact. The README at the same commit states an AWS Bedrock dependency for the Design Reviewer (see the next item); for the resiliency extension and the traceability tool, no AWS connection was found in the sources read.",
+    "ja": "このセクションのどの行も、AWS や AWS のサービスに触れていません。resiliency 拡張機能 (#265) が何を対象とするのか、AWS のワークロードに関係するのかは、CHANGELOG からは判断できません。これは記載がないということであり、AWS への影響がないという意味ではありません。同じコミットの README は Design Reviewer が AWS Bedrock を使うと述べています(次の項目を参照)。resiliency 拡張機能と traceability ツールについては、読んだ情報源に AWS との関係は見つかりませんでした。"
    },
    "before": {
     "en": "The CHANGELOG names no AWS service. What the resiliency extension (#265) covers, and whether it relates to AWS workloads, cannot be determined from it.",
@@ -86,7 +86,7 @@
    "where": "claim"
   },
   {
-   "after": "The resiliency extension entry is a title only, and other sources are not approved evidence, so this cannot be determined.",
+   "after": "The CHANGELOG lines of 1.0.0 contain no AWS term. The README at the same commit was read for the Design Reviewer and the extension disclaimers only.",
    "before": null,
    "claim_id": "aws-developer-impact-1",
    "field": "basis",
@@ -94,8 +94,8 @@
   },
   {
    "after": {
-    "en": "The resiliency extension entry is a title only, and other sources are not approved evidence, so this cannot be determined.",
-    "ja": "該当行は見出しのみで、ほかの情報源は根拠として認められていません。"
+    "en": "The CHANGELOG lines of 1.0.0 contain no AWS term. The README at the same commit was read for the Design Reviewer and the extension disclaimers only.",
+    "ja": "1.0.0 の CHANGELOG の行には AWS に関する語がありません。同じコミットの README は、Design Reviewer と拡張機能の免責事項の箇所だけを読みました。"
    },
    "before": null,
    "claim_id": "aws-developer-impact-1",
@@ -104,7 +104,8 @@
   },
   {
    "after": [
-    "changelog"
+    "changelog",
+    "s1"
    ],
    "before": [
     "changelog",
@@ -116,8 +117,8 @@
   },
   {
    "after": {
-    "en": "The CHANGELOG gives no statement or grounds linking any other listed change to AWS development. This is silence, not a statement of no AWS impact.",
-    "ja": "CHANGELOG は、挙げられているほかの変更を AWS 開発と結びつける記述も根拠も示していません。これは記載がないということであり、AWS への影響がないという意味ではありません。"
+    "en": "Apart from the Design Reviewer, the CHANGELOG gives no statement or grounds linking any other listed change to AWS development. This is silence, not a statement of no AWS impact.",
+    "ja": "Design Reviewer を除き、CHANGELOG は、挙げられているほかの変更を AWS 開発と結びつける記述も根拠も示していません。これは記載がないということであり、AWS への影響がないという意味ではありません。"
    },
    "before": {
     "en": "The CHANGELOG gives no statement or clear grounds linking any listed change to AWS development.",
@@ -154,6 +155,26 @@
    ],
    "claim_id": "aws-developer-impact-2",
    "field": "checked_sources",
+   "where": "claim"
+  },
+  {
+   "after": {
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "claim_id": "aws-developer-impact-3",
+    "classification": "DIRECT_IMPACT",
+    "evidence_refs": [
+     "p1"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The README at the v1.0.0 tag commit describes the AIDLC Design Reviewer, which this release adds (#152), as an experimental AI-powered design review tool that analyzes AIDLC design artifacts using Claude models via AWS Bedrock. The CHANGELOG line itself does not mention AWS. Behavior in an AWS environment was not verified.",
+     "ja": "v1.0.0 のタグのコミットにある README は、このリリースで追加された AIDLC Design Reviewer (#152) を、AWS Bedrock を通じて Claude のモデルを使い AIDLC の設計成果物を分析する、実験的な AI による設計レビューのツールとして説明しています。CHANGELOG の行自体は AWS に触れていません。AWS 環境での動作は確認していません。"
+    }
+   },
+   "before": null,
+   "claim_id": "aws-developer-impact-3",
+   "field": "claim",
    "where": "claim"
   },
   {
@@ -610,8 +631,8 @@
   },
   {
    "after": {
-    "en": "Under Features, the section lists \"add new resiliency extension (#265)\": a new resiliency extension was added. The line does not define what an \"extension\" is here. The CHANGELOG does not state what the extension covers, whether it is opt-in or enabled by default, or whether it concerns AWS workloads.",
-    "ja": "Features の見出しの下に「`add new resiliency extension (#265)`」が挙がっており、新しい resiliency 拡張機能が追加されました。この行は、ここでの「拡張機能」が何を指すのかを定義していません。拡張機能が何を対象とするのか、opt-in か既定で有効か、AWS のワークロードに関係するのかは書かれていません。"
+    "en": "Under Features, the section lists \"add new resiliency extension (#265)\": a new resiliency extension was added. The CHANGELOG line does not define the extension, whether it is opt-in or enabled by default, or whether it concerns AWS workloads. The README at the v1.0.0 tag commit says the resiliency extension rules are a directional set of best practices for building resilient workloads within AI-DLC workflows, and that each organization should build, customize and thoroughly test its own resiliency rules before deploying in production; it says the same of the security extension rules.",
+    "ja": "Features の見出しの下に「`add new resiliency extension (#265)`」が挙がっており、新しい resiliency 拡張機能が追加されました。CHANGELOG の行は、拡張機能の定義、opt-in か既定で有効か、AWS のワークロードに関係するのかを述べていません。v1.0.0 のタグのコミットにある README は、resiliency 拡張機能のルールは AI-DLC のワークフローで回復力のあるワークロードを作るための方向性を示すベストプラクティスであり、各組織が本番に導入する前に自分たちの resiliency のルールを作成、調整し、十分にテストするよう述べています。security 拡張機能のルールについても同じことを述べています。"
    },
    "before": {
     "en": "The CHANGELOG lists a new resiliency extension (#265).",
@@ -624,7 +645,8 @@
   {
    "after": [
     "cw2",
-    "e25"
+    "e25",
+    "p2"
    ],
    "before": [
     "e25",
@@ -1079,12 +1101,13 @@
      "action_needed": "NONE",
      "claim_ids": [
       "aws-developer-impact-1",
-      "aws-developer-impact-2"
+      "aws-developer-impact-2",
+      "aws-developer-impact-3"
      ],
      "kind": "UNKNOWN",
      "text": {
-      "en": "The CHANGELOG does not mention AWS; whether the resiliency extension relates to AWS workloads is not stated. This is silence, not a statement of no impact.",
-      "ja": "CHANGELOG は AWS に触れておらず、resiliency 拡張機能が AWS のワークロードに関係するかどうかも書かれていません。これは記載がないということであり、影響がないという意味ではありません。"
+      "en": "The CHANGELOG does not mention AWS. The README at the same commit says the Design Reviewer (#152) uses Claude models via AWS Bedrock, so that tool depends on AWS; whether the resiliency extension relates to AWS workloads is not stated. Behavior in an AWS environment was not verified.",
+      "ja": "CHANGELOG は AWS に触れていません。同じコミットの README は、Design Reviewer (#152) が AWS Bedrock を通じて Claude のモデルを使うと述べており、このツールは AWS に依存します。resiliency 拡張機能が AWS のワークロードに関係するかどうかは書かれていません。AWS 環境での動作は確認していません。"
      }
     }
    ],
@@ -1187,7 +1210,8 @@
     ],
     "aws_developer_impact": [
      "aws-developer-impact-1",
-     "aws-developer-impact-2"
+     "aws-developer-impact-2",
+     "aws-developer-impact-3"
     ],
     "compatibility": [
      "compatibility-1",
@@ -1290,6 +1314,7 @@
   "applicability-2",
   "aws-developer-impact-1",
   "aws-developer-impact-2",
+  "aws-developer-impact-3",
   "compatibility-1",
   "compatibility-2",
   "constraints-1",
@@ -1337,6 +1362,8 @@
   "e21",
   "e24",
   "e25",
+  "p1",
+  "p2",
   "r1",
   "r15",
   "r16",
@@ -1352,10 +1379,11 @@
  ],
  "finding_ids": [
   "A-007",
+  "B-004",
   "D-001",
   "JA-026"
  ],
- "generation_path": "AGENT_GENERATED",
+ "generation_path": "HAND_EDITED",
  "generator_contract": {
   "bundle_fingerprint_sha256": "ed89a8c7d14e4ceced53010d5d87a81dd787836911e15608464eec4bc31ea33e",
   "bundle_generation": "bundle-gen-1",
@@ -1365,9 +1393,9 @@
   "quality_gate_ruleset_sha256": "03b828e0765b17f20281ab5805d6cacbbf242bc80c0e2d55ada9747f239bd8be"
  },
  "independent_verification": {
-  "by": "Kiro Crew technical reviewer run(s) ede1d76d0971a19b+rebind:3d642f49e4ebe64a and security reviewer run(s) 1ad6d0fcc0fb68cf+rebind:3d642f49e4ebe64a (crew-internal review, not the final acceptance audit)",
-  "state": "VERIFIED",
-  "verified_artifact_sha256": "bf80cb3d2f9ce4cee753aebe5d1eb703794032a9f9a45887a704d9bb86c66729"
+  "by": null,
+  "state": "NONE",
+  "verified_artifact_sha256": null
  },
  "input": {
   "input_manifest_sha256": "d8c67f49b70bbbd98c8f0450a7898e3140232bfacc4f82f879c96835caf50b99",
@@ -1385,25 +1413,27 @@
   "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
- "provenance_class": "agent_generated_verified",
+ "provenance_class": "hand_edited_unverified",
  "rationale": {
-  "A-007": "Same point as JA-026; needs a source beyond the CHANGELOG.",
+  "A-007": "Same point as JA-026; needs a source beyond the CHANGELOG. | TDC: pinned root README at the v1.0.0 tag commit: Design Reviewer uses Claude models via AWS Bedrock (DIRECT, PRODUCT_AWS_DEPENDENCY)",
+  "B-004": "TDC: pinned README at the v1.0.0 tag commit: security and resiliency extension disclaimers",
   "D-001": "Semantic regeneration by the Phase 1.1 Kiro Crew from independent analyses of the pinned CHANGELOG section.",
-  "JA-026": "The concern is how the resiliency extension relates to AWS. The CHANGELOG line is a title only, so the answer needs a source beyond it. The structure keeps the item UNKNOWN and states the silence."
+  "JA-026": "The concern is how the resiliency extension relates to AWS. The CHANGELOG line is a title only, so the answer needs a source beyond it. The structure keeps the item UNKNOWN and states the silence. | TDC: same as A-007 (original Japanese audit ID)"
  },
- "revised_output_sha256": "88eb8db69bd135dbb59ae2b6b50174cfe86aee00c530dde34ed1c2f41fabd38f",
- "revision_hash": "73b18811daa8ceeca9182c6d7e94eb2871c1149cb05c1b2a7703d1c7bdc2efe5",
+ "revised_output_sha256": "b8c95732a56089acd39d53f7a5c766c34655b703560867220db3b1b79ec3ce5f",
+ "revision_hash": "14c8bd0b69fe424eedecfcdca011c098cc5af995affc5514ee6616e286e8183f",
  "schema": "adp-revision/1",
  "source_commit": "31edd1622284dbcf6c75cd1460f831523b6f2972",
  "update_id": "aidlc-release-v1.0.0",
  "verification": {
-  "artifact_sha256": "bf80cb3d2f9ce4cee753aebe5d1eb703794032a9f9a45887a704d9bb86c66729",
+  "artifact_sha256": "3cc6713c89ed8c2f4984fcd66b510d0683a17baca4a3ef987c581a125799f7c7",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "f7df06f876ca301276c5e26705284351791678f8fd8cd9794e1bae63f998f336",
+  "gate_result_sha256": "eeadca916a67803863e9575c031f4919147862cc141268ece02d6c17d6b491f6",
   "review_checks": [
    "content.enja_semantic_candidate",
    "quality.certainty_parity",
+   "quality.conditions",
    "review.unknowns"
   ],
   "run_verdict": "REVIEW",

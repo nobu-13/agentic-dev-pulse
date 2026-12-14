@@ -13,6 +13,8 @@ export interface GlossaryTerm {
   readingJa: string | null;
   sourceUrl: string;
   observedInVersion: string;
+  /** Commit the official quote was read at (40 hex), or "" (TDC A-015: shown with the term, so the reader sees which version it is from). */
+  sourceCommit: string;
   /** ENTRY: the quote is the whole official entry. OPENING: only its opening sentence(s); the official entry continues (round 6). */
   quoteScope: "ENTRY" | "OPENING";
 }
@@ -36,7 +38,7 @@ export function parseGlossary(raw: unknown): GlossaryTerm[] {
       term: str(e.term), officialTerm: str(e.official_term) || str(e.term), definitionEn: def,
       definitionJa: str(e.definition_ja) || null, jaReviewed: e.definition_ja_status === "REVIEWED",
       readingJa: str(e.reading_ja) || null,
-      sourceUrl: url, observedInVersion: str(app.observed_in_version),
+      sourceUrl: url, observedInVersion: str(app.observed_in_version), sourceCommit: /^[0-9a-f]{40}$/.test(str(src.commit)) ? str(src.commit) : "",
       quoteScope: e.quote_scope === "ENTRY" ? "ENTRY" : "OPENING",
     });
   }

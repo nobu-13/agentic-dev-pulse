@@ -58,27 +58,19 @@
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
   },
   {
-   "aws_impact_class": "NOT_STATED",
-   "basis": "Both lines are titles only, so anything further about AWS cannot be determined from the CHANGELOG.",
-   "basis_i18n": {
-    "en": "Both lines are titles only, so anything further about AWS cannot be determined from the CHANGELOG.",
-    "ja": "2 行とも見出しのみです。AWS についてこれ以上のことを知るには README や実装が必要ですが、それらは参照できる情報源に含まれていません。"
-   },
-   "checked_sources": [
-    "changelog"
-   ],
+   "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
    "claim_id": "aws-developer-impact-1",
-   "classification": "UNKNOWN",
+   "classification": "DIRECT_IMPACT",
    "evidence_refs": [
     "r1",
-    "r2"
+    "r2",
+    "p1"
    ],
-   "kind": "UNKNOWN",
+   "kind": "FACT",
    "text": {
-    "en": "Neither the Code Reviewer line nor the Codex index line in the 1.0.1 section mentions AWS, an AWS service or an AWS-oriented path. The CHANGELOG is silent on AWS here; that is not a statement that there is no AWS impact. Whether the Code Reviewer tool has any AWS connection is not stated in the CHANGELOG and would need a source beyond it.",
-    "ja": "CHANGELOG の 2 つの項目はどちらも、AWS、AWS のサービス、AWS 向けのパスに触れていません。これは CHANGELOG が AWS について何も述べていないということであり、AWS への影響がないと述べているわけではありません。Code Reviewer ツールが AWS と関係を持つかどうかは CHANGELOG に書かれておらず、CHANGELOG 以外の情報源が必要です。"
-   },
-   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    "en": "The README of the AIDLC Code Reviewer at the v1.0.1 tag commit (`scripts/aidlc-codereview/README.md`), the tool this release adds (#282), lists AWS credentials with Amazon Bedrock access as a prerequisite for its AI-powered analysis, next to Python 3.11 or later. Neither CHANGELOG line of 1.0.1 mentions AWS. Behavior in an AWS environment was not verified.",
+    "ja": "このリリースで追加された AIDLC Code Reviewer (#282) の README (v1.0.1 のタグのコミットの `scripts/aidlc-codereview/README.md`) は、Python 3.11 以降と並んで、AI による分析のために Amazon Bedrock へのアクセス権がある AWS の認証情報を前提条件に挙げています。1.0.1 の CHANGELOG のどちらの行も AWS に触れていません。AWS 環境での動作は確認していません。"
+   }
   },
   {
    "basis": "The 1.0.1 section contains no compatibility wording, so compatibility cannot be determined from the CHANGELOG.",
@@ -322,6 +314,32 @@
    "unit_ids": [],
    "update_id": "aidlc-release-v1.0.1",
    "url": "https://github.com/awslabs/aidlc-workflows/blob/e49341dbeb8af82758dd85e96ed7fe9bcf38a447/CHANGELOG.md#L7"
+  },
+  {
+   "aws_terms": [
+    "AWS",
+    "Amazon",
+    "Bedrock"
+   ],
+   "blob_sha": "36bfcce610312492f4a8b59cc52bd71c4ed911c6",
+   "condition_words": [],
+   "line_end": 27,
+   "line_start": 23,
+   "locator": "scripts/aidlc-codereview/README.md:L23-L27",
+   "note": "README (TDC WP4): prerequisites of the AIDLC Code Reviewer at the v1.0.1 tag commit.",
+   "path": "scripts/aidlc-codereview/README.md",
+   "range_sha256": "ddd9d3238e7c949a2cef93222226587687ddf0b5886b46a9e634d466a1302ec5",
+   "ref_id": "p1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "e49341dbeb8af82758dd85e96ed7fe9bcf38a447",
+   "source_content_sha256": "d5d290268e58c0a03a0711d942086659de93287b04e3aae3ec936efc18ab678b",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s1",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v1.0.1",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/e49341dbeb8af82758dd85e96ed7fe9bcf38a447/scripts/aidlc-codereview/README.md#L23-L27"
   }
  ],
  "flagged_claims": [],
@@ -352,7 +370,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "0d8657d7e4e32e0b84faae97ced499c9e90c110cd2dea1569c1dc683368e412d",
+   "output_sha256": "2060de3cc72d760b6ff34d109b67bc43f811c6e342a26867a5dc9b11ddccdec0",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -404,8 +422,8 @@
      ],
      "kind": "UNKNOWN",
      "text": {
-      "en": "The CHANGELOG does not mention AWS and says nothing on compatibility or prerequisites. This is silence, not a statement of no impact.",
-      "ja": "CHANGELOG は AWS に触れておらず、互換性や前提条件についても何も述べていません。これは記載がないということであり、影響がないという意味ではありません。"
+      "en": "The CHANGELOG does not mention AWS. The Code Reviewer's README at the same commit lists AWS credentials with Amazon Bedrock access as a prerequisite, so the tool depends on AWS. Behavior in an AWS environment was not verified, and the CHANGELOG says nothing on compatibility.",
+      "ja": "CHANGELOG は AWS に触れていません。同じコミットにある Code Reviewer の README は、Amazon Bedrock へのアクセス権がある AWS の認証情報を前提条件に挙げており、このツールは AWS に依存します。AWS 環境での動作は確認しておらず、CHANGELOG は互換性について何も述べていません。"
      }
     }
    ],
@@ -514,10 +532,11 @@
    },
    "finding_ids": [
     "A-008",
+    "B-004",
     "D-001",
     "JA-034"
    ],
-   "generation_path": "AGENT_GENERATED",
+   "generation_path": "HAND_EDITED",
    "human_approved": false,
    "is_new_analysis": false,
    "kind": "CREW_SEMANTIC_REGENERATION",
@@ -528,7 +547,7 @@
    },
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "0d8657d7e4e32e0b84faae97ced499c9e90c110cd2dea1569c1dc683368e412d"
+   "revised_output_sha256": "2060de3cc72d760b6ff34d109b67bc43f811c6e342a26867a5dc9b11ddccdec0"
   },
   "data_origin": "REAL",
   "dual_analysis": {
@@ -786,7 +805,8 @@
   "repository": "awslabs/aidlc-workflows",
   "source_labels": [
    "release-metadata",
-   "changelog"
+   "changelog",
+   "s1"
   ],
   "unofficial": true
  },
@@ -814,13 +834,26 @@
    "role": "AUXILIARY",
    "source_id": "aidlc-git-files",
    "url": "https://github.com/awslabs/aidlc-workflows/blob/e49341dbeb8af82758dd85e96ed7fe9bcf38a447/CHANGELOG.md"
+  },
+  {
+   "blob_sha": "36bfcce610312492f4a8b59cc52bd71c4ed911c6",
+   "commit_sha": "e49341dbeb8af82758dd85e96ed7fe9bcf38a447",
+   "content_sha256": "d5d290268e58c0a03a0711d942086659de93287b04e3aae3ec936efc18ab678b",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "scripts/aidlc-codereview/README.md",
+   "raw_sha256": "d5d290268e58c0a03a0711d942086659de93287b04e3aae3ec936efc18ab678b",
+   "retrieved_at": "2026-12-14T12:23:28Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/e49341dbeb8af82758dd85e96ed7fe9bcf38a447/scripts/aidlc-codereview/README.md"
   }
  ],
  "source_type": "github_release",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.1",
  "summary": {
-  "en": "The 1.0.1 section lists two items: a Features entry (AIDLC Code Reviewer tool added, #282) and a Documentation entry (OpenAI Codex added to the Platform-Specific Setup index, #453). Both entries are single title lines. The CHANGELOG gives no behavior, usage, audience, prerequisites or settings for the tool. It does not mention AWS, compatibility or security, and states none of these as absent or present. The CHANGELOG states no action for readers.",
-  "ja": "1.0.1 のセクションには 2 件の項目があります。Features の「AIDLC Code Reviewer ツールの追加」(#282) と、Documentation の「OpenAI Codex を Platform-Specific Setup の索引に追加」(#453) です。どちらも見出し 1 行だけの記載で、ツールの動作、使い方、対象読者、前提条件、設定は CHANGELOG に書かれていません。CHANGELOG は AWS、互換性、セキュリティに触れておらず、いずれについても「ある」「ない」とは述べていません。利用者に向けた対応の記載はありません。"
+  "en": "The 1.0.1 section lists two items: a Features entry (AIDLC Code Reviewer tool added, #282) and a Documentation entry (OpenAI Codex added to the Platform-Specific Setup index, #453). Both entries are single title lines, and the CHANGELOG gives no behavior, usage, audience or settings for the tool. The Code Reviewer's own README at the v1.0.1 tag commit lists AWS credentials with Amazon Bedrock access as a prerequisite for its AI-powered analysis. The CHANGELOG does not mention AWS, compatibility or security, and states no action for readers.",
+  "ja": "1.0.1 のセクションには 2 件の項目があります。Features の「AIDLC Code Reviewer ツールの追加」(#282) と、Documentation の「OpenAI Codex を Platform-Specific Setup の索引に追加」(#453) です。どちらも見出し 1 行だけの記載で、ツールの動作、使い方、対象読者、設定は CHANGELOG に書かれていません。v1.0.1 のタグのコミットにある Code Reviewer 自身の README は、AI による分析のために Amazon Bedrock へのアクセス権がある AWS の認証情報を前提条件に挙げています。CHANGELOG は AWS、互換性、セキュリティに触れておらず、利用者に向けた対応の記載はありません。"
  },
  "synthetic": false,
  "title": {

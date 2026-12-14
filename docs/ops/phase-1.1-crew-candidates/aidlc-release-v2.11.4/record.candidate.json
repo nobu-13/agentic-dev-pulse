@@ -648,8 +648,8 @@
    ],
    "kind": "FACT",
    "text": {
-    "en": "`/aidlc-issue-report` replaces names, company and project details and what you wrote with labels, asks you to read its cover first, and never sends anything.",
-    "ja": "`/aidlc-issue-report` は、名前、会社やプロジェクトの詳細、利用者が書いた内容をラベルに置き換えます。最初にその表紙を読むよう求め、何も送信しません。CHANGELOG は、機微な詳細がすべて置き換えられるとは述べておらず、名前、会社やプロジェクトの詳細、利用者が書いた内容がラベルに置き換えられ、最初に表紙を読むよう求める、と述べています。"
+    "en": "`/aidlc-issue-report` replaces names, company and project details and what you wrote with labels, asks you to read its cover first, and never sends anything. The CHANGELOG lists only these kinds of detail and does not say that every sensitive detail is replaced.",
+    "ja": "`/aidlc-issue-report` は、名前、会社やプロジェクトの詳細、利用者が書いた内容をラベルに置き換え、最初にその表紙を読むよう求め、何も送信しません。CHANGELOG が挙げているのはこれらの種類の詳細だけで、機微な詳細がすべて置き換えられるとは述べていません。"
    }
   },
   {
@@ -4304,7 +4304,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "55f70ab928ddea8fa156022fb898a1da6a817843346152e01f449dfec43851d5",
+   "output_sha256": "2cdf586c4c5cae01fd7aab47a4ae1442f87db5784771d899b00b7fc81f0e82b2",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -4444,8 +4444,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "Other changes: fewer approval cards on Kiro (figures from measured runs), long pasted requests reach the work whole, Inception reads team documents and the knowledge base reads Word, Excel and PDF files, plugins can add commands and house rules, `/aidlc-issue-report` gathers a run's leftovers with sensitive details replaced by labels, and many gate, review, team Unit and harness fixes. An existing project's rule files are kept as they are.",
-      "ja": "そのほかの変更として、Kiro での承認カードの減少 (実測の実行の数字)、長く貼り付けたリクエストが全体として作業に届くこと、Inception がチームのドキュメントを読み、ナレッジベースが Word、Excel、PDF のファイルを読むこと、プラグインがコマンドと house rules を追加できること、`/aidlc-issue-report` が、実行が残したものを機微な情報をラベルに置き換えて集めること、ゲート、レビュー、チーム Unit、ハーネスに関する多くの修正があります。既存のプロジェクトのルールファイルは、そのまま保たれます。"
+      "en": "Other changes: fewer approval cards on Kiro (figures from measured runs), long pasted requests reach the work whole, Inception reads team documents and the knowledge base reads Word, Excel and PDF files, plugins can add commands and house rules, `/aidlc-issue-report` gathers a run's leftovers with names, company and project details and what you wrote replaced by labels, and many gate, review, team Unit and harness fixes. An existing project's rule files are kept as they are.",
+      "ja": "そのほかの変更として、Kiro での承認カードの減少 (実測の実行の数字)、長く貼り付けたリクエストが全体として作業に届くこと、Inception がチームのドキュメントを読み、ナレッジベースが Word、Excel、PDF のファイルを読むこと、プラグインがコマンドと house rules を追加できること、`/aidlc-issue-report` が、実行が残したものを、名前、会社やプロジェクトの詳細、利用者が書いた内容をラベルに置き換えて集めること、ゲート、レビュー、チーム Unit、ハーネスに関する多くの修正があります。既存のプロジェクトのルールファイルは、そのまま保たれます。"
      }
     }
    ],
@@ -4741,9 +4741,12 @@
     "A-004",
     "C-016",
     "C-017",
-    "D-001"
+    "D-001",
+    "RVS-3",
+    "RVT-3",
+    "RVT-4"
    ],
-   "generation_path": "AGENT_GENERATED",
+   "generation_path": "HAND_EDITED",
    "human_approved": false,
    "is_new_analysis": false,
    "kind": "CREW_SEMANTIC_REGENERATION",
@@ -4754,7 +4757,7 @@
    },
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "55f70ab928ddea8fa156022fb898a1da6a817843346152e01f449dfec43851d5"
+   "revised_output_sha256": "2cdf586c4c5cae01fd7aab47a4ae1442f87db5784771d899b00b7fc81f0e82b2"
   },
   "data_origin": "REAL",
   "dual_analysis": {
@@ -6693,8 +6696,8 @@
  "source_type": "github_release",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.4",
  "summary": {
-  "en": "`--harness kiro` now serves Kiro IDE and Kiro CLI on its v3 engine; Kiro CLI (V2) is `--harness kiro-v2`. A refresh keeps the project's harness, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. The release is labelled breaking for scripts, with conditions. On Copilot CLI, `copilot -p` jobs and deny rules on AI-DLC's commands need `.aidlc/bin/aidlc-engine`. The `infra` plan now runs Code Generation, which writes Terraform or CDK under your code plan approval, and Build and Test (15 stages instead of 13), so an unattended run on that plan is affected. A lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later. `/aidlc-issue-report` replaces sensitive details with labels. The CHANGELOG section does not mention AWS.",
-  "ja": "Kiro は 1 つのハーネスになり、`--harness kiro` は Kiro IDE と v3 エンジンの Kiro CLI、Kiro CLI (V2) は `--harness kiro-v2` です。リフレッシュではハーネスが維持されるため、Kiro CLI (V2) のために `--harness kiro` と入力している人やスクリプトだけが入力を変えます。このリリースはスクリプトにとって破壊的と表示されています。Copilot CLI では AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通り、deny と allow にこのパスが必要です。チーム作業は統合ブランチを `- **Integration branch**: <name>` の 1 行から読みます。Inception はナレッジベースのチームのドキュメントを読み、プラグインはコマンドと house rules を追加でき、`/aidlc-issue-report` は機微な情報をラベルに置き換えて診断情報を集めます。2 種類の Windows PC は README の 1 行インストーラーが一度必要です。CHANGELOG のこのセクションは AWS に言及しておらず、`infra` プランは、利用者のコード計画の承認のもとで Terraform または CDK を書き出す Code Generation と Build and Test を実行する(13 ステージではなく 15 ステージ)ようになり、このプランを無人で実行する場合は影響を受けます。"
+  "en": "`--harness kiro` now sets up one install that serves Kiro IDE and Kiro CLI on its v3 engine; Kiro CLI (V2) is `--harness kiro-v2`. A refresh keeps the project's Kiro harness, so only people and scripts that type `--harness kiro` for Kiro CLI (V2) change what they type. The release is labeled breaking for scripts, under the conditions the CHANGELOG lists. On Copilot CLI, AI-DLC's commands now run through `.aidlc/bin/aidlc-engine`: a `copilot -p` job that allows exactly `shell(bun)` or `shell(aidlc)` must also allow that path, and a team that denies `shell(bun)` or `shell(aidlc)` to keep AI-DLC's commands from running must deny that path too. The `infra` plan now runs 15 stages instead of 13, adding Code Generation, which writes Terraform or CDK under your code plan approval, and Build and Test, so an unattended run on that plan is affected. In team work, a lead on 2.11.2 or earlier cannot merge a Unit published from 2.11.3 or later, and the integration branch is read only from one `- **Integration branch**: <name>` line. Two kinds of Windows PC need the README's one-line installer once. `/aidlc-issue-report` gathers what a run left behind, with names, company and project details and what you wrote replaced by labels. The CHANGELOG section does not mention AWS.",
+  "ja": "`--harness kiro` は、Kiro IDE と v3 エンジンの Kiro CLI の両方に使う 1 つのインストールを設定するようになり、Kiro CLI (V2) は `--harness kiro-v2` になりました。リフレッシュではプロジェクトの Kiro のハーネスが維持されるため、Kiro CLI (V2) のために `--harness kiro` と入力している人やスクリプトだけが入力を変えます。このリリースは、CHANGELOG が挙げる条件のもとで、スクリプトにとって破壊的と表示されています。Copilot CLI では、AI-DLC のコマンドが `.aidlc/bin/aidlc-engine` を通るようになりました。`shell(bun)` または `shell(aidlc)` だけを許可している `copilot -p` のジョブはこのパスも許可する必要があり、AI-DLC のコマンドを止めるために `shell(bun)` または `shell(aidlc)` を拒否しているチームはこのパスも拒否する必要があります。`infra` プランは 13 ではなく 15 のステージを実行するようになり、利用者のコード計画の承認のもとで Terraform または CDK を書き出す Code Generation と、Build and Test が加わりました。このプランを無人で実行する場合は影響を受けます。チーム作業では、2.11.2 以前のリードは 2.11.3 以降で公開された Unit をマージできず、統合ブランチは `- **Integration branch**: <name>` の 1 行からだけ読まれます。2 種類の Windows PC は、README の 1 行のインストーラーが一度必要です。`/aidlc-issue-report` は、実行が残したものを、名前、会社やプロジェクトの詳細、利用者が書いた内容をラベルに置き換えて集めます。CHANGELOG のこのセクションは AWS に言及していません。"
  },
  "synthetic": false,
  "title": {

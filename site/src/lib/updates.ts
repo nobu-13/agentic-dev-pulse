@@ -149,6 +149,8 @@ export interface ChangeCounts {
   direct: number;
   contextual: number;
   unknown: number;
+  /** Claims of class PRODUCT_AWS_DEPENDENCY (TDC WP4). Not part of the three displayed counts. */
+  dependency?: number;
 }
 
 /**
@@ -160,6 +162,7 @@ export function impactBucket(c: Pick<Claim, "classification" | "aws_impact_class
   if (c.aws_impact_class) {
     switch (c.aws_impact_class) {
       case "DIRECT_USER_AWS_IMPACT": return "direct";
+      // PRODUCT_AWS_DEPENDENCY (the product uses an AWS service, no stated effect on the user's AWS resources) is counted separately by dependencyCount.
       case "AWS_DEVELOPER_CONTEXT": return "contextual";
       case "UNDETERMINED": return "unknown";
       default: return null;
@@ -174,7 +177,8 @@ export function changeCounts(detail: Pick<Detail, "record"> | undefined): Change
   const claims: Claim[] = detail.record.claims;
   if (claims.every((c) => !c.classification)) return null;
   const n = (k: "direct" | "contextual" | "unknown") => claims.filter((c) => c.classification && impactBucket(c) === k).length;
-  return { direct: n("direct"), contextual: n("contextual"), unknown: n("unknown") };
+  const dependency = claims.filter((c) => c.aws_impact_class === "PRODUCT_AWS_DEPENDENCY").length;
+  return { direct: n("direct"), contextual: n("contextual"), unknown: n("unknown"), ...(dependency > 0 ? { dependency } : {}) };
 }
 
 export interface UpdateRow {

@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "ec3936e4790f82209bdf5ec9cded4eae6b6efcd662c01b858fb3dae107bac961",
+ "artifact_sha256": "15c859cda61b31f2c75bfc4dbb4cbca3928ddd6e4e6c0dc46e5da5edb9c0ead5",
  "changes": [
   {
    "after": {
@@ -1499,8 +1499,8 @@
   },
   {
    "after": {
-    "en": "AI-DLC 2.11.0 rolls up changes since 2.10.0, as the CHANGELOG describes them; not run. Upgrade: `aidlc update`, then `aidlc config --yes` per project; manual copies need Bun 1.3.8+. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only; `Mode: strict` in team memory still wins, and the CHANGELOG does not say what `off` skips. Three changes break scripts: `--reapprove` retired, no scope file from a composed plan, and `install.ps1` under UAC warns and asks. Gates and human-turn checks are stated unchanged for the leaner start. `aidlc uninstall` and `prune` skip `[y/N]` at a terminal. `kiro-ide` needs Kiro IDE 1.1.70+ or Kiro CLI 2.24.1+. No line mentions AWS; that is not a statement of no AWS impact.",
-    "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者に見える変更をまとめたリリースで、挙動は CHANGELOG の記述であり実行して確認したものではありません。CHANGELOG はアップグレードに `aidlc update` と各プロジェクトでの `aidlc config --yes` を案内し、手動コピーは `runtime/<harness>/` 全体の置き換えと Bun 1.3.8 以降が必要です。`enterprise` 以外では新しい作業は Guard Policy `off`、リードエージェントのみで始まり、`Mode: strict` のチームメモリは優先され、`off` が何を省略するかは述べられていません。スクリプトに対する破壊的変更が 3 つあります。`kiro-ide` インストールは Kiro IDE 1.1.70 以降または Kiro CLI 2.24.1 以降が必要です。AWS への言及はなく、影響がないという意味ではありません。"
+    "en": "AI-DLC 2.11.0 rolls up the user-visible changes since 2.10.0; the behavior below is as the CHANGELOG describes it and was not run. Upgrade: `aidlc update`, then `aidlc config --yes` in each project; manual copies replace the whole `runtime/<harness>/` tree and need Bun 1.3.8 or later. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only; `Mode: strict` in team memory still wins, and the CHANGELOG does not say what `off` skips. Approval gates and human-turn checks are stated unchanged for the leaner start. Three changes break scripts: `--reapprove` is retired, a composed plan writes no scope file, and `install.ps1` under UAC warns and asks instead of refusing. At a terminal, `aidlc uninstall` and `aidlc system versions prune` proceed with no `[y/N]` question; without a terminal they still need `--yes`. A `kiro-ide` install needs Kiro IDE 1.1.70 or later or Kiro CLI 2.24.1 or later. No line mentions AWS; that is not a statement of no AWS impact.",
+    "ja": "AI-DLC 2.11.0 は 2.10.0 以降の利用者に見える変更をまとめたリリースです。以下の挙動は CHANGELOG の記述であり、実行して確認したものではありません。アップグレードは `aidlc update` と、各プロジェクトでの `aidlc config --yes` です。手動コピーでは `runtime/<harness>/` 全体を置き換え、Bun 1.3.8 以降が必要です。`enterprise` 以外では、新しい作業は Guard Policy `off` で、リードエージェントだけで始まります。チームメモリの `Mode: strict` は引き続き優先され、`off` が何を省略するかは述べられていません。より軽い開始でも、承認ゲートと human-turn チェックは変わらないと述べられています。スクリプトに対する破壊的変更は 3 つで、`--reapprove` の廃止、composed plan がスコープファイルを書かなくなること、UAC 配下の `install.ps1` が拒否ではなく警告して確認を求めることです。ターミナルでは、`aidlc uninstall` と `aidlc system versions prune` は `[y/N]` の確認なしに進みます。ターミナルがない場合は引き続き `--yes` が必要です。`kiro-ide` のインストールには、Kiro IDE 1.1.70 以降または Kiro CLI 2.24.1 以降が必要です。AWS への言及はありませんが、これは AWS への影響がないという意味ではありません。"
    },
    "before": {
     "en": "AI-DLC 2.11.0 rolls up user-facing changes since 2.10.0. The behavior below is as the CHANGELOG describes it and was not run. Update with `aidlc update` and `aidlc config --yes`. Three changes break scripts. Outside `enterprise`, new work starts with Guard Policy `off` and the lead agent only.",
@@ -1992,9 +1992,10 @@
   "A-009",
   "C-006",
   "C-007",
-  "D-001"
+  "D-001",
+  "RVS-2"
  ],
- "generation_path": "AGENT_GENERATED",
+ "generation_path": "HAND_EDITED",
  "generator_contract": {
   "bundle_fingerprint_sha256": "ed89a8c7d14e4ceced53010d5d87a81dd787836911e15608464eec4bc31ea33e",
   "bundle_generation": "bundle-gen-1",
@@ -2005,7 +2006,7 @@
  },
  "independent_verification": {
   "by": null,
-  "state": "PENDING",
+  "state": "NONE",
   "verified_artifact_sha256": null
  },
  "input": {
@@ -2024,23 +2025,24 @@
   "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
- "provenance_class": "agent_generated_unverified",
+ "provenance_class": "hand_edited_unverified",
  "rationale": {
   "A-009": "The structure for constraints-1 drops the count and the exhaustive list. It states the unchanged-gates sentence as belonging to the leaner-start line (L9), lists that line's changes, and sets the Guard Policy change (L24) apart as a separate change whose effect on approvals the CHANGELOG does not state.",
   "C-006": "The source verb for opencode is `add only AI-DLC's entries` (L21) and `gets only AI-DLC's entries` (L18). The EN candidate's broader 'touch' is not in the source, so the meaning of specific-changes-15 uses the source verb and forbids touch/update/remove readings; both editors write the same scope.",
   "C-007": "The strict-lock condition is now part of specific-changes-5 itself, and the quoted sentence is stated as shown in the line, with the open question of who types it recorded as unknown. The cross-reference to another section is gone, so JA and EN carry the same set.",
-  "D-001": "Semantic regeneration by the Phase 1.1 Kiro Crew from independent analyses of the pinned CHANGELOG section."
+  "D-001": "Semantic regeneration by the Phase 1.1 Kiro Crew from independent analyses of the pinned CHANGELOG section.",
+  "RVS-2": "security review FAIL: JA dropped the no-prompt uninstall/prune point, unchanged gates and the three script-breaking changes"
  },
- "revised_output_sha256": "3b751aa2871ea8de320c128cda5523845db8f3e81f80f220d1e8280d7687f522",
- "revision_hash": "301d9168a31f25958348e548407d111347e983cba5f8e616bb720bc8e1c1a85c",
+ "revised_output_sha256": "6fa8b82ff45a30682a62365bb9daa1e4921d541adbd701ae0736ba2ea3cb697a",
+ "revision_hash": "8e28959648bc79a80cf3647eee2c1d2da59725831049dd859ac0118f6333727f",
  "schema": "adp-revision/1",
  "source_commit": "6a378b53c0a4fe0641ed7d8de8dfff94264d5b6a",
  "update_id": "aidlc-release-v2.11.0",
  "verification": {
-  "artifact_sha256": "ec3936e4790f82209bdf5ec9cded4eae6b6efcd662c01b858fb3dae107bac961",
+  "artifact_sha256": "15c859cda61b31f2c75bfc4dbb4cbca3928ddd6e4e6c0dc46e5da5edb9c0ead5",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "185211c1b156d025e3605b0547877cdfd0fee241d9df119a544fbc815b279a2f",
+  "gate_result_sha256": "31782d19fb5647a9c6c7e2b18e947313d6c6e7b3c4fc5341c76149389819598b",
   "review_checks": [
    "content.enja_semantic_candidate",
    "quality.certainty_parity",

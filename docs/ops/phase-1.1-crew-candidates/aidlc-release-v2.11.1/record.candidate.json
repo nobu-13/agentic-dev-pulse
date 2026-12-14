@@ -509,8 +509,8 @@
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The Code Generation approval question now opens when the code lives where the project's own git does not see it: a worktree in a child folder or under `.worktrees/`; a worktree of an outside repo placed in a gitignored folder inside the project; a clone; a submodule; a monorepo package; a junction or link to a checkout elsewhere; a worktree added after the work started; or code committed before the records. Where the review cannot see the code (e.g. `.claude/worktrees/<name>`, a place outside the project, another drive), the question says once `AI-DLC found no source changes under <where it looked>`, and the person approves as usual or asks for changes, instead of a refusal with no way on. Two exceptions: under strict or relaxed Guard Policy the first report is refused once with the way on, and the next opens the same question; the refusal stays where nobody would answer the gate (autonomous Construction, presence check off, unattended run). The approval gate is not skipped.",
-    "ja": "Code Generation の承認の質問は、プロジェクト自身の git から見えない場所にコードがある場合にも開くようになりました。対象は、子フォルダーまたは `.worktrees/` 以下のワークツリー、プロジェクト外にあるリポジトリのワークツリーをプロジェクト内の gitignore 済みフォルダーに置いたもの、クローン、サブモジュール、モノレポのパッケージ、別の場所のチェックアウトへのジャンクションまたはリンク、作業開始後に追加されたワークツリー、記録より前にコミットされたコードです。レビューがコードを見られない場合(`.claude/worktrees/<name>` のようなハーネスのフォルダー内のワークツリー、プロジェクト外、別のドライブ)は、質問が `AI-DLC found no source changes under <where it looked>` と 1 回だけ表示し、利用者は通常どおり承認するか、変更を依頼します。先へ進む方法のない拒否にはなりません。承認のゲートは省略されず、判断は引き続き人が行います。"
+    "en": "The Code Generation approval question now opens when the code lives where the project's own git does not see it: a worktree in a child folder or under `.worktrees/`; a worktree of an outside repo placed in a gitignored folder inside the project; a clone; a submodule; a monorepo package; a junction or link to a checkout elsewhere; a worktree added after the work started; or code committed before the records. Where the review cannot see the code (a worktree in a harness folder such as `.claude/worktrees/<name>`, outside the project, or on another drive), the question says once `AI-DLC found no source changes under <where it looked>`, and the person approves as usual or asks for changes, instead of a refusal with no way on. Under strict or relaxed, the agent's first report is refused once with the way on, and its next report opens the same question. The refusal stays only where nobody would answer the gate (autonomous Construction, the presence check off, an unattended run).",
+    "ja": "Code Generation の承認の質問は、プロジェクト自身の git から見えない場所にコードがある場合にも開くようになりました。対象は、子フォルダーまたは `.worktrees/` 以下のワークツリー、プロジェクト外にあるリポジトリのワークツリーをプロジェクト内の gitignore 済みフォルダーに置いたもの、クローン、サブモジュール、モノレポのパッケージ、別の場所のチェックアウトへのジャンクションまたはリンク、作業開始後に追加されたワークツリー、記録より前にコミットされたコードです。レビューがコードを見られない場合(`.claude/worktrees/<name>` のようなハーネスのフォルダー内のワークツリー、プロジェクト外、別のドライブ)は、質問が `AI-DLC found no source changes under <where it looked>` と 1 回だけ表示し、利用者は通常どおり承認するか、変更を依頼します。先へ進む方法のない拒否にはなりません。strict または relaxed では、エージェントの最初の報告は先へ進む方法を示して 1 回拒否され、次の報告で同じ質問が開きます。拒否が残るのは、ゲートに答える人がいない場合(自律的な Construction、在席確認がオフ、無人実行)だけです。"
    }
   },
   {
@@ -2302,7 +2302,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "c4c6ba01df1855c16baf8a45aa67c18f26d042b5b69c62f58f7f8603957a88ed",
+   "output_sha256": "470f9f72c2c338669ddfc5e7973d74d75e64c156ef6ba1d83bdbbbbfe4067b60",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -2635,9 +2635,11 @@
     "C-008",
     "C-009",
     "C-010",
-    "D-001"
+    "D-001",
+    "RVT-1",
+    "RVT-2"
    ],
-   "generation_path": "AGENT_GENERATED",
+   "generation_path": "HAND_EDITED",
    "human_approved": false,
    "is_new_analysis": false,
    "kind": "CREW_SEMANTIC_REGENERATION",
@@ -2648,7 +2650,7 @@
    },
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "c4c6ba01df1855c16baf8a45aa67c18f26d042b5b69c62f58f7f8603957a88ed"
+   "revised_output_sha256": "470f9f72c2c338669ddfc5e7973d74d75e64c156ef6ba1d83bdbbbbfe4067b60"
   },
   "data_origin": "REAL",
   "dual_analysis": {
@@ -3747,8 +3749,8 @@
  "source_type": "github_release",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.1",
  "summary": {
-  "en": "AI-DLC 2.11.1 is labeled 'breaking for scripts': `aidlc plugin validate` and `build` now exit 1 for a plugin whose stage names another plugin's stage or agent without that plugin in `dependencies`, and the CHANGELOG changes how scripts install plugin build output and run `marketplace add`. Upgrade: the CHANGELOG says `aidlc update`, then `aidlc config --yes` in each project. Also new: `--allow-root`, a project `.env` no longer reaching the engine, and prompts instead of refusals for a push or recursive delete on Kiro CLI and Kiro IDE. Deployment Execution checks the AWS identity first when the AWS CLI is installed (AWS-environment behavior not verified).",
-  "ja": "2.11.1 は CHANGELOG で「breaking for scripts」と表記され、プラグインを検証、ビルド、インストールするスクリプトに関する 3 つの項目があります。`aidlc plugin validate` と `aidlc plugin build` は、他のプラグインのステージやエージェントを `dependencies` なしで指定するプラグインに対して exit 1 になります。アップグレードは `aidlc update` と、各プロジェクトでの `aidlc config --yes` で、作業中の内容は引き継がれ、新しいカタログの手順があるのは Claude Code または Codex でプラグインを利用する人だけです。Code Generation の承認の質問は、ワークツリーやクローンなど、プロジェクト自身の git から見えない場所のコードにも開きます。`--allow-root` のオプトイン、プロジェクトの `.env` がエンジンに渡らなくなること、Kiro CLI と Kiro IDE での push と再帰的な削除の確認は、更新前に確認する価値があります。AWS CLI がある場合、Deployment Execution はデプロイを尋ねる前に AWS ID を確認しますが、詳細と AWS 環境での動作は書かれておらず、確認もされていません。2.11.0 でビルドしたプラグインは、作者の再ビルドと利用者の再導入まで、Cursor と Kiro IDE で PATH 上の Bun が必要なままです。"
+  "en": "AI-DLC 2.11.1 is labeled 'breaking for scripts', with three items for scripts that validate, build or install plugins: `aidlc plugin validate` and `aidlc plugin build` now exit 1 for a plugin whose stage names another plugin's stage or agent without that plugin in `dependencies`; a plugin build names the host plugin and its catalogue differently, so a script that installs the output as `aidlc-<name>@aidlc-plugins` must change; and a plugin's own folder no longer carries a `marketplace.json`. Upgrade: `aidlc update`, then `aidlc config --yes` in each project; open work carries on, and the new catalogue step is only for people who use AI-DLC plugins in Claude Code or Codex. Code Generation's approval question now also opens for code that the project's own git does not see, such as a worktree or a clone. Also new: an opt-in `--allow-root`, a project `.env` no longer reaching the engine, and a prompt instead of a refusal for a push or a recursive delete on Kiro CLI and Kiro IDE. A plugin built with 2.11.0 still needs Bun on PATH in Cursor and Kiro IDE until its author rebuilds it and the person reinstalls it. When the AWS CLI is installed, Deployment Execution checks the AWS identity before it asks to deploy; the CHANGELOG gives no further detail, and behavior in an AWS environment was not verified.",
+  "ja": "AI-DLC 2.11.1 は CHANGELOG で「breaking for scripts」と表記され、プラグインを検証、ビルド、インストールするスクリプトに関する 3 つの項目があります。`aidlc plugin validate` と `aidlc plugin build` は、他のプラグインのステージやエージェントを `dependencies` なしで指定するプラグインに対して exit 1 になります。プラグインのビルドはホストのプラグインとカタログの名前の付け方が変わったため、出力を `aidlc-<name>@aidlc-plugins` としてインストールするスクリプトは変更が必要です。また、プラグイン自身のフォルダーには `marketplace.json` が含まれなくなりました。アップグレードは `aidlc update` と、各プロジェクトでの `aidlc config --yes` です。作業中の内容は引き継がれ、新しいカタログの手順が必要なのは Claude Code または Codex で AI-DLC のプラグインを利用する人だけです。Code Generation の承認の質問は、ワークツリーやクローンなど、プロジェクト自身の git から見えない場所のコードにも開くようになりました。ほかに、`--allow-root` のオプトイン、プロジェクトの `.env` がエンジンに渡らなくなること、Kiro CLI と Kiro IDE で push と再帰的な削除が拒否ではなく確認になることが加わりました。2.11.0 でビルドしたプラグインは、作者が再ビルドし、利用者が再導入するまで、Cursor と Kiro IDE で PATH 上の Bun が必要なままです。AWS CLI がインストールされている場合、Deployment Execution はデプロイを尋ねる前に AWS の ID を確認します。CHANGELOG にそれ以上の詳細はなく、AWS 環境での動作は確認していません。"
  },
  "synthetic": false,
  "title": {

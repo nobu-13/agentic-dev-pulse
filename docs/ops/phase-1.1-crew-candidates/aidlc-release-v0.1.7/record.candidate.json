@@ -5,13 +5,15 @@
   {
    "claim_id": "applicability-1",
    "evidence_refs": [
-    "cw1"
+    "cw1",
+    "p1",
+    "p2"
    ],
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The CHANGELOG's CodeBuild gate names the 'codebuild' label and aidlc-rules paths. The automatic label applies to PRs that touch aidlc-rules/. The gate entry does not say the gate is limited to PRs, and the CHANGELOG does not say how the label and the paths combine.",
-    "ja": "CHANGELOG によると、ゲートには「codebuild」ラベルと aidlc-rules のパスが挙げられており、自動ラベル付けは aidlc-rules/ に触れる PR に適用されます。該当する項目は、このゲートが PR に限られるとは書いていません。ラベル名は CHANGELOG の表記です。"
+    "en": "The CHANGELOG's CodeBuild gate names the 'codebuild' label and aidlc-rules paths, and the automatic label applies to PRs that touch aidlc-rules/. In the workflow file at the v0.1.7 tag commit, the label condition applies only to pull requests: a push to `main`, a `v*` tag and a manual run have no label condition.",
+    "ja": "CHANGELOG によると、ゲートには「codebuild」ラベルと aidlc-rules のパスが挙げられており、自動ラベル付けは aidlc-rules/ に触れる PR に適用されます。v0.1.7 のタグのコミットにあるワークフローのファイルでは、ラベルの条件はプルリクエストにだけ適用され、`main` への push、`v*` タグ、手動の実行にはラベルの条件がありません。"
    }
   },
   {
@@ -83,22 +85,21 @@
    }
   },
   {
-   "basis": "The CHANGELOG gate entry gives only 'gate CodeBuild on 'codebuild' label + aidlc-rules paths' and no rule for combining them.",
+   "basis": "The workflow file at the v0.1.7 tag commit limits the pull_request trigger to aidlc-rules/** (lines 5-15) and gives the build job the condition 'not a pull request, or the PR has the rules label' (lines 124-126). Reading the two together as 'both needed for a PR build' is a reading of the GitHub Actions configuration; the workflow was not run.",
    "basis_i18n": {
-    "en": "The CHANGELOG gate entry gives only 'gate CodeBuild on 'codebuild' label + aidlc-rules paths' and no rule for combining them.",
-    "ja": "CHANGELOG の「+」だけでは、両方が必要か片方で足りるかを決められません。"
+    "en": "The workflow file at the v0.1.7 tag commit limits the pull_request trigger to aidlc-rules/** (lines 5-15) and gives the build job the condition 'not a pull request, or the PR has the rules label' (lines 124-126). Reading the two together as 'both needed for a PR build' is a reading of the GitHub Actions configuration; the workflow was not run.",
+    "ja": "v0.1.7 のタグのコミットにあるワークフローのファイルは、pull_request のトリガーを aidlc-rules/** に限り(5 から 15 行目)、ビルドのジョブに「プルリクエストではない、または PR に rules ラベルがある」という条件を付けています(124 から 126 行目)。この 2 つを合わせて「PR のビルドには両方が必要」と読むのは GitHub Actions の設定の読み取りであり、ワークフローは実行していません。"
    },
-   "checked_sources": [
-    "changelog"
-   ],
    "claim_id": "constraints-1",
-   "evidence_refs": [],
-   "kind": "UNKNOWN",
+   "evidence_refs": [
+    "p1",
+    "p2"
+   ],
+   "kind": "INFERENCE",
    "text": {
-    "en": "Whether the codebuild label and the aidlc-rules paths must both hold, or either is enough, cannot be determined from the CHANGELOG. The CHANGELOG writes them joined with '+'.",
-    "ja": "「codebuild」ラベルと aidlc-rules のパスの両方が成り立つ必要があるのか、どちらか一方で足りるのかは、CHANGELOG からは判断できません。CHANGELOG は両者を「+」でつないで書いています。"
-   },
-   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    "en": "This is an inference from the workflow file at the v0.1.7 tag commit: for a pull request, both conditions are needed, because the pull_request trigger fires only for changes under `aidlc-rules/**` and the build job then runs only when the PR has the `rules` label. The CHANGELOG itself writes the two joined with '+' and does not say how they combine.",
+    "ja": "v0.1.7 のタグのコミットにあるワークフローのファイルからの推論です。プルリクエストでは両方の条件が必要と考えられます。pull_request のトリガーは `aidlc-rules/**` の変更に対してだけ発生し、そのうえでビルドのジョブは PR に `rules` ラベルがある場合にだけ動くためです。CHANGELOG 自体は 2 つを「+」でつないで書いており、組み合わせ方は述べていません。"
+   }
   },
   {
    "basis": "The CHANGELOG item on `report-bundle` states the removal. Whether anything reads the artifact is not stated, so the check applies only under that condition.",
@@ -173,12 +174,14 @@
    },
    "claim_id": "how-to-use-5",
    "evidence_refs": [
-    "r16"
+    "r16",
+    "p2",
+    "p3"
    ],
    "kind": "INFERENCE",
    "text": {
-    "en": "On a PR that changes aidlc-rules/, you can check whether the label the CHANGELOG calls 'codebuild' was applied. The label name is the CHANGELOG's wording.",
-    "ja": "aidlc-rules/ を変更する PR では、CHANGELOG が「codebuild」と呼ぶラベルが付いたかどうかを確認できます。ラベル名は CHANGELOG の表記です。"
+    "en": "On a PR that changes aidlc-rules/, you can check whether the label was applied. The CHANGELOG calls it 'codebuild', but the workflow files at the v0.1.7 tag commit use `rules` for the label and `codebuild` for the GitHub environment.",
+    "ja": "aidlc-rules/ を変更する PR では、ラベルが付いたかどうかを確認できます。CHANGELOG はこのラベルを「codebuild」と呼んでいますが、v0.1.7 のタグのコミットにあるワークフローのファイルでは、ラベルは `rules`、`codebuild` は GitHub environment の名前です。"
    }
   },
   {
@@ -202,25 +205,29 @@
   {
    "claim_id": "specific-changes-1",
    "evidence_refs": [
-    "cw1"
+    "cw1",
+    "p1",
+    "p2",
+    "p3"
    ],
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "The CHANGELOG lists two items. CodeBuild is gated on the 'codebuild' label plus aidlc-rules paths (#150). PRs that touch aidlc-rules/ are labeled automatically with the codebuild label (#158). The label name 'codebuild' is the CHANGELOG's wording. The CHANGELOG does not say whether the label and the paths must both hold or either is enough, whether the gate applies to PRs only or also to other triggers, or whether that name is the one actually used.",
-    "ja": "CHANGELOG には 2 つの項目があります。1 つは、CodeBuild を「codebuild」ラベルと aidlc-rules のパスでゲートすること(#150)です。もう 1 つは、aidlc-rules/ に触れる PR に codebuild ラベルを自動で付けること(#158)です。「codebuild」というラベル名は CHANGELOG の表記であり、実際に使われている名前かどうかは確認されていません。ラベルとパスの両方が必要なのか片方で足りるのか、ゲートが PR だけに適用されるのかは書かれていません。"
+    "en": "The CHANGELOG lists two items. CodeBuild is gated on the 'codebuild' label plus aidlc-rules paths (#150). PRs that touch aidlc-rules/ are labeled automatically with the codebuild label (#158). In the files at the v0.1.7 tag commit, the names differ: `.github/labeler.yml` gives the label `rules` to a PR that changes `aidlc-rules/**`, and in `.github/workflows/codebuild.yml` the build job runs for a pull request only when the PR has the `rules` label, while `codebuild` is the name of the job's GitHub environment. The pull_request trigger is limited to changes under `aidlc-rules/**`; a push to `main`, a `v*` tag and a manual run (`workflow_dispatch`) start the job with no label condition. This is what the files say; the workflow was not run.",
+    "ja": "CHANGELOG には 2 つの項目があります。1 つは、CodeBuild を「codebuild」ラベルと aidlc-rules のパスでゲートすること(#150)です。もう 1 つは、aidlc-rules/ に触れる PR に codebuild ラベルを自動で付けること(#158)です。v0.1.7 のタグのコミットにあるファイルでは、名前が異なります。`.github/labeler.yml` は `aidlc-rules/**` を変更する PR に `rules` というラベルを付け、`.github/workflows/codebuild.yml` では、プルリクエストのビルドのジョブは PR に `rules` ラベルがある場合にだけ動き、`codebuild` はジョブの GitHub environment の名前です。pull_request のトリガーは `aidlc-rules/**` の変更に限られ、`main` への push、`v*` タグ、手動の実行(`workflow_dispatch`)はラベルの条件なしでジョブを開始します。これはファイルの記述であり、ワークフローを実行して確認したものではありません。"
    }
   },
   {
    "claim_id": "specific-changes-2",
    "evidence_refs": [
-    "cw3"
+    "cw3",
+    "p4"
    ],
    "kind": "FACT",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "Under Bug Fixes, the CHANGELOG lists 'add required environmental github token' (#137) and 'Add security extension disclaimer' (#134). The lines do not say which workflow needs the token, what it is for, which permissions it needs, who supplies it or where it is set, and they do not say what the security extension is or what the disclaimer says.",
-    "ja": "CHANGELOG は Bug Fixes の項目として、「add required environmental github token」(#137)と「Add security extension disclaimer」(#134)を挙げています。トークンをどのワークフローが必要とするのか、何のためか、どの権限が要るのか、誰がどこで設定するのかは書かれていません。免責事項の内容も書かれていません。"
+    "en": "Under Bug Fixes, the CHANGELOG lists 'add required environmental github token' (#137) and 'Add security extension disclaimer' (#134). The README at the v0.1.7 tag commit has an important note: the security extension rules are a directional reference for building security rules within AI-DLC workflows, and each organization should build, customize and thoroughly test its own security rules before deploying in production workflows. The lines do not say which workflow needs the token, what it is for, which permissions it needs, who supplies it or where it is set.",
+    "ja": "CHANGELOG は Bug Fixes の項目として、「add required environmental github token」(#137)と「Add security extension disclaimer」(#134)を挙げています。v0.1.7 のタグのコミットにある README には重要な注記があり、security extension のルールは AI-DLC のワークフローでセキュリティのルールを作るための方向性を示す参考であり、各組織が本番のワークフローに導入する前に、自分たちのセキュリティのルールを作成、調整し、十分にテストするよう述べています。トークンをどのワークフローが必要とするのか、何のためか、どの権限が要るのか、誰がどこで設定するのかは書かれていません。"
    }
   },
   {
@@ -381,20 +388,21 @@
    }
   },
   {
-   "basis": "The CHANGELOG items on the token and the disclaimer give only the item titles (#137, #134) and no description.",
+   "basis": "The CHANGELOG item on the token gives only its title (#137) and no description; the README at the same commit does not describe the token in the lines read.",
    "basis_i18n": {
-    "en": "The CHANGELOG items on the token and the disclaimer give only the item titles (#137, #134) and no description.",
-    "ja": "CHANGELOG は項目名を挙げるだけで、これらの詳細を書いていません。"
+    "en": "The CHANGELOG item on the token gives only its title (#137) and no description; the README at the same commit does not describe the token in the lines read.",
+    "ja": "CHANGELOG のトークンの項目は見出し(#137)だけで説明がなく、同じコミットの README の読んだ範囲にもトークンの説明はありません。"
    },
    "checked_sources": [
-    "changelog"
+    "changelog",
+    "s3"
    ],
    "claim_id": "unknowns-1",
    "evidence_refs": [],
    "kind": "UNKNOWN",
    "text": {
-    "en": "The purpose of the required GitHub token, the workflows it applies to, its permissions, and the content of the security extension disclaimer cannot be determined from the CHANGELOG.",
-    "ja": "必須とされた GitHub トークンの目的、適用されるワークフロー、必要な権限、そして security extension の免責事項の内容は、CHANGELOG からは判断できません。"
+    "en": "The purpose of the required GitHub token, the workflows it applies to and its permissions cannot be determined from the CHANGELOG. The content of the security extension disclaimer is in the README at the same commit (see the specific change on it).",
+    "ja": "必須とされた GitHub トークンの目的、適用されるワークフロー、必要な権限は、CHANGELOG からは判断できません。security extension の免責事項の内容は、同じコミットの README にあります(該当する具体的な変更を参照)。"
    },
    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
   },
@@ -1092,6 +1100,101 @@
    "unit_ids": [],
    "update_id": "aidlc-release-v0.1.7",
    "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L30"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "condition_words": [],
+   "line_end": 20,
+   "line_start": 3,
+   "locator": ".github/workflows/codebuild.yml:L3-L20",
+   "note": "Implementation (TDC WP4): triggers of the CodeBuild workflow at the v0.1.7 tag commit.",
+   "path": ".github/workflows/codebuild.yml",
+   "range_sha256": "71ace98d837bcb76d52437047c146b33932d4ad33b3de664fc17c7a9ca54b196",
+   "ref_id": "p1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s1",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml#L3-L20"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "condition_words": [
+    "if"
+   ],
+   "line_end": 127,
+   "line_start": 123,
+   "locator": ".github/workflows/codebuild.yml:L123-L127",
+   "note": "Implementation (TDC WP4): condition and environment of the build job.",
+   "path": ".github/workflows/codebuild.yml",
+   "range_sha256": "69f693c9035b28f72c2fd53ce39fc437b15bbde7997447ad9102e8ef793d82f7",
+   "ref_id": "p2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s1",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml#L123-L127"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "5eb6caa8a63ae41ca7b22dd9320af40e20ea9edf",
+   "condition_words": [],
+   "line_end": 6,
+   "line_start": 4,
+   "locator": ".github/labeler.yml:L4-L6",
+   "note": "Implementation (TDC WP4): the label the automatic labeling gives to PRs touching aidlc-rules/.",
+   "path": ".github/labeler.yml",
+   "range_sha256": "6f0ac1ab4cb1f7312574c1128cd2e8f5ca67a177f67b52089b64fa6e31d504e3",
+   "ref_id": "p3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s2",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/labeler.yml#L4-L6"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "cc0f2433a65af56008cccf49be3c0f4f1b9b6374",
+   "condition_words": [
+    "before",
+    "provided"
+   ],
+   "line_end": 554,
+   "line_start": 553,
+   "locator": "README.md:L553-L554",
+   "note": "README (TDC WP4): the security extension disclaimer at the v0.1.7 tag commit.",
+   "path": "README.md",
+   "range_sha256": "a0a56ec06d7b0e61e0e71ce59798e90014b7365330c03c48be3b578e322a65d2",
+   "ref_id": "p4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s3",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/README.md#L553-L554"
   }
  ],
  "flagged_claims": [],
@@ -1122,7 +1225,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "65812f33e4d52c2f57fc1fd0a3d140db1376387c8ed93d85575c04e9b62e084f",
+   "output_sha256": "0c627e063b0985682c0c968e6fe63c23c0528a2908a045238530264b54ad3cd0",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -1140,8 +1243,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "The CHANGELOG lists CodeBuild gated on the 'codebuild' label plus aidlc-rules paths (#150), and PRs that touch aidlc-rules/ labeled automatically (#158). It does not say how the label and the paths combine, and the label name here is the CHANGELOG's wording.",
-      "ja": "CHANGELOG によると、CodeBuild は「codebuild」ラベルと aidlc-rules のパスでゲートされ(#150)、aidlc-rules/ に触れる PR にはラベルが自動で付きます(#158)。ラベルとパスの組み合わせ方は書かれていません。ラベル名は CHANGELOG の表記です。"
+      "en": "The CHANGELOG lists CodeBuild gated on a label plus aidlc-rules paths (#150), and PRs that touch aidlc-rules/ labeled automatically (#158), and names the label 'codebuild'. In the workflow files at the v0.1.7 tag commit, a pull request builds only when it changes aidlc-rules/ and has the `rules` label, which the automatic labeling gives; a push to main, a `v*` tag or a manual run has no label condition. This is what the files say; the workflow was not run.",
+      "ja": "CHANGELOG によると、CodeBuild はラベルと aidlc-rules のパスでゲートされ(#150)、aidlc-rules/ に触れる PR にはラベルが自動で付きます(#158)。CHANGELOG はラベルを「codebuild」と書いています。v0.1.7 のタグのコミットにあるワークフローのファイルでは、プルリクエストがビルドされるのは aidlc-rules/ を変更し、自動ラベル付けが付ける `rules` ラベルがある場合だけで、main への push、`v*` タグ、手動の実行にはラベルの条件がありません。これはファイルの記述であり、ワークフローを実行して確認したものではありません。"
      }
     },
     {
@@ -1152,8 +1255,8 @@
      ],
      "kind": "FACT",
      "text": {
-      "en": "The CHANGELOG lists a required environmental GitHub token (#137) and a security extension disclaimer (#134). It does not describe the token's purpose, workflows, permissions or who supplies it, nor the disclaimer's content.",
-      "ja": "必須の環境用 GitHub トークン(#137)と security extension の免責事項(#134)が追加されました。トークンの目的、ワークフロー、権限、設定する人、そして免責事項の内容は書かれていません。"
+      "en": "The CHANGELOG lists a required environmental GitHub token (#137) and a security extension disclaimer (#134). The README at the same commit says the security extension rules are a directional reference that each organization should build, customize and test before production use. The token's purpose, workflows, permissions and who supplies it are not described.",
+      "ja": "必須の環境用 GitHub トークン(#137)と security extension の免責事項(#134)が追加されました。同じコミットの README は、security extension のルールは方向性を示す参考であり、本番で使う前に各組織が作成、調整し、十分にテストするよう述べています。トークンの目的、ワークフロー、権限、設定する人は書かれていません。"
      }
     },
     {
@@ -1369,10 +1472,11 @@
    },
    "finding_ids": [
     "A-006",
+    "B-004",
     "D-001",
     "JA-015"
    ],
-   "generation_path": "AGENT_GENERATED",
+   "generation_path": "HAND_EDITED",
    "human_approved": false,
    "is_new_analysis": false,
    "kind": "CREW_SEMANTIC_REGENERATION",
@@ -1383,7 +1487,7 @@
    },
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "65812f33e4d52c2f57fc1fd0a3d140db1376387c8ed93d85575c04e9b62e084f"
+   "revised_output_sha256": "0c627e063b0985682c0c968e6fe63c23c0528a2908a045238530264b54ad3cd0"
   },
   "data_origin": "REAL",
   "dual_analysis": {
@@ -1800,7 +1904,10 @@
   "repository": "awslabs/aidlc-workflows",
   "source_labels": [
    "release-metadata",
-   "changelog"
+   "changelog",
+   "s1",
+   "s2",
+   "s3"
   ],
   "unofficial": true
  },
@@ -1828,18 +1935,57 @@
    "role": "AUXILIARY",
    "source_id": "aidlc-git-files",
    "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md"
+  },
+  {
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": ".github/workflows/codebuild.yml",
+   "raw_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "retrieved_at": "2026-12-14T12:23:19Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml"
+  },
+  {
+   "blob_sha": "5eb6caa8a63ae41ca7b22dd9320af40e20ea9edf",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": ".github/labeler.yml",
+   "raw_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "retrieved_at": "2026-12-14T12:23:21Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/labeler.yml"
+  },
+  {
+   "blob_sha": "cc0f2433a65af56008cccf49be3c0f4f1b9b6374",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "README.md",
+   "raw_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "retrieved_at": "2026-12-14T12:23:22Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/README.md"
   }
  ],
  "source_type": "github_release",
  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v0.1.7",
  "summary": {
-  "en": "AI-DLC v0.1.7 mostly changes the repository's own CI: CodeBuild gating on the 'codebuild' label plus aidlc-rules paths, release-PR triggering through aidlc-rules/VERSION, artifact settings, and fork-PR comment handling. Two removals may matter to setups that depend on them: the retention-days limit and `report-bundle`. The CHANGELOG does not call either breaking. An Evaluation & Reporting Framework, a trend reporting package, a trend report pipeline, a local CodeBuild guide and `--local-run-dir` support were added. A required environmental GitHub token and a security extension disclaimer were also added, and the CHANGELOG does not describe their purpose or content. The CHANGELOG does not say whether projects that only consume aidlc-rules are affected, or whether the dependency bumps are security fixes.",
-  "ja": "v0.1.7 の変更は、主にこのリポジトリ自身の CI に関するものです。CodeBuild を「codebuild」ラベルと aidlc-rules のパスでゲートすること、リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動すること、アーティファクトの設定、フォーク PR でのコメント処理が含まれます。retention-days の上限と report-bundle のセカンダリアーティファクトの 2 つが削除されており、これらに依存する環境では影響があるかもしれません。CHANGELOG はこれを破壊的変更とは記していません。Evaluation & Reporting Framework、トレンドレポートパッケージ、トレンドレポートのパイプライン、CodeBuild のローカル実行ガイド、`--local-run-dir` のサポートが追加されました。必須の環境用 GitHub トークンと security extension の免責事項も追加されましたが、目的や内容は書かれていません。aidlc-rules を利用するだけのプロジェクトへの影響と、依存関係の更新が脆弱性対応かどうかは、CHANGELOG からは判断できません。"
+  "en": "AI-DLC v0.1.7 mostly changes the repository's own CI: CodeBuild gating by a label plus aidlc-rules paths, release-PR triggering through aidlc-rules/VERSION, artifact settings, and fork-PR comment handling. The CHANGELOG names the label 'codebuild'; in the workflow files at the v0.1.7 tag commit, the label that lets a pull request build is `rules`, and `codebuild` is the name of the job's GitHub environment. Two removals may matter to setups that depend on them: the retention-days limit and `report-bundle`. The CHANGELOG does not call either breaking. An Evaluation & Reporting Framework, a trend reporting package, a trend report pipeline, a local CodeBuild guide and `--local-run-dir` support were added. A required environmental GitHub token and a security extension disclaimer were also added; the README at the same commit says the security extension rules are a directional reference to customize and test before production, and the token's purpose is not described. The CHANGELOG does not say whether projects that only consume aidlc-rules are affected, or whether the dependency bumps are security fixes.",
+  "ja": "v0.1.7 の変更は、主にこのリポジトリ自身の CI に関するものです。ラベルと aidlc-rules のパスによる CodeBuild のゲート、リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動すること、アーティファクトの設定、フォーク PR でのコメント処理が含まれます。CHANGELOG はラベルを「codebuild」と書いていますが、v0.1.7 のタグのコミットにあるワークフローのファイルでは、プルリクエストでビルドを動かすラベルは `rules` で、`codebuild` はジョブの GitHub environment の名前です。retention-days の上限と report-bundle のセカンダリアーティファクトの 2 つが削除されており、これらに依存する環境では影響があるかもしれません。CHANGELOG はこれを破壊的変更とは記していません。Evaluation & Reporting Framework、トレンドレポートパッケージ、トレンドレポートのパイプライン、CodeBuild のローカル実行ガイド、`--local-run-dir` のサポートが追加されました。必須の環境用 GitHub トークンと security extension の免責事項も追加されました。同じコミットの README は、security extension のルールは方向性を示す参考であり、本番の前に各組織で調整してテストするよう述べています。トークンの目的は書かれていません。aidlc-rules を利用するだけのプロジェクトへの影響と、依存関係の更新が脆弱性対応かどうかは、CHANGELOG からは判断できません。"
  },
  "synthetic": false,
  "title": {
-  "en": "AI-DLC v0.1.7: CodeBuild runs gated on the 'codebuild' label and aidlc-rules paths (per the CHANGELOG; how the two conditions combine is not stated)",
-  "ja": "AI-DLC v0.1.7: CodeBuild を「codebuild」ラベルと aidlc-rules のパスでゲート(CHANGELOG による。2 つの条件の組み合わせ方は不明)"
+  "en": "AI-DLC v0.1.7: CodeBuild runs gated by label and aidlc-rules paths, release and artifact changes in the repository's own CI",
+  "ja": "AI-DLC v0.1.7: ラベルと aidlc-rules のパスによる CodeBuild のゲート、リポジトリ自身の CI のリリースとアーティファクトの変更"
  },
  "update_id": "aidlc-release-v0.1.7",
  "updated_date": null,

@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "4885c73ce5adb44ac95eabceb21332e50d9f6667be675406908facde756148e2",
+ "artifact_sha256": "2c99c987f588149e83cda38b2632d3396c1df5d8576e93972d07df90a3cd7bd4",
  "changes": [
   {
    "after": {
@@ -445,6 +445,25 @@
   },
   {
    "after": {
+    "claim_id": "specific-changes-13",
+    "evidence_refs": [
+     "p1",
+     "p2"
+    ],
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The README at the v0.1.8 tag commit has a section 'Experimental: AI-Assisted Setup (Release Download)'. It calls the approach an experimental workflow, currently validated with Kiro, Claude Code, Cursor and Antigravity, and says it requires an agent with shell access. The prompt it gives has the agent find the latest release through the GitHub API with `curl`, download the zip into a temporary folder, extract it there with `unzip -o`, copy `aidlc-rules/` into `.aidlc` at the project root and delete the temporary zip and folder with `rm -rf`. The README does not describe an approval step before these commands.",
+     "ja": "v0.1.8 のタグのコミットにある README には、「Experimental: AI-Assisted Setup (Release Download)」という節があります。この節はこの方法を実験的なワークフローと呼び、現時点で Kiro、Claude Code、Cursor、Antigravity で確認されているとし、シェルへのアクセスがあるエージェントが必要だと述べています。示されているプロンプトはエージェントに、GitHub API から `curl` で最新のリリースを探し、zip を一時フォルダーにダウンロードしてそこに `unzip -o` で展開し、`aidlc-rules/` をプロジェクトのルートの `.aidlc` にコピーして、一時的な zip とフォルダーを `rm -rf` で削除させます。README は、これらのコマンドの前の承認の手順を述べていません。"
+    }
+   },
+   "before": null,
+   "claim_id": "specific-changes-13",
+   "field": "claim",
+   "where": "claim"
+  },
+  {
+   "after": {
     "en": "Under Bug Fixes, the section lists \"present extension opt-in prompts in user's conversation language (#177)\": extension opt-in prompts are presented in the user's conversation language. The CHANGELOG does not state which extensions and which languages are covered, or how the conversation language is determined.",
     "ja": "Bug Fixes の見出しの下に「`present extension opt-in prompts in user's conversation language (#177)`」が挙がっており、拡張機能の opt-in プロンプトが利用者の会話の言語で表示されます。対象となる拡張機能と言語、会話の言語をどう決めるのかは書かれていません。"
    },
@@ -641,8 +660,8 @@
   },
   {
    "after": {
-    "en": "The steps of agent-driven setup, which manual steps become unnecessary, what the agent runs and with which permissions or approvals cannot be determined from the CHANGELOG. No approval or permission behavior is stated.",
-    "ja": "エージェント主導のセットアップ (#109) の手順、どの手動の手順が不要になるのか、エージェントが何を実行するのか、どの権限や承認が必要なのかは、CHANGELOG からは判断できません。承認や権限の動作は書かれていません。"
+    "en": "Which manual steps become unnecessary and which permissions or approvals agent-driven setup (#109) uses cannot be determined from the CHANGELOG. The README at the same commit gives an experimental setup prompt and its commands (see the specific change on it); whether that section is what #109 added is a reading, since the CHANGELOG line does not name it.",
+    "ja": "エージェント主導のセットアップ (#109) で、どの手動の手順が不要になるのか、どの権限や承認が使われるのかは、CHANGELOG からは判断できません。同じコミットの README には実験的なセットアップのプロンプトとそのコマンドがあります(該当する具体的な変更を参照)。ただし、CHANGELOG の行はその節を名指ししていないため、その節が #109 で追加されたものだというのは読み取りです。"
    },
    "before": {
     "en": "The steps of agent-driven setup and which manual steps become unnecessary cannot be determined from the CHANGELOG (#109).",
@@ -653,7 +672,16 @@
    "where": "claim"
   },
   {
-   "after": "The entry for #109 is a title only.",
+   "after": [
+    "p1"
+   ],
+   "before": [],
+   "claim_id": "unknowns-1",
+   "field": "evidence_refs",
+   "where": "claim"
+  },
+  {
+   "after": "The CHANGELOG line (#109) is a title only. The README section at the same commit describes an AI-assisted setup but is not linked from the CHANGELOG line.",
    "before": null,
    "claim_id": "unknowns-1",
    "field": "basis",
@@ -661,12 +689,24 @@
   },
   {
    "after": {
-    "en": "The entry for #109 is a title only.",
-    "ja": "該当行は見出しのみです。"
+    "en": "The CHANGELOG line (#109) is a title only. The README section at the same commit describes an AI-assisted setup but is not linked from the CHANGELOG line.",
+    "ja": "CHANGELOG の行 (#109) は見出しだけです。同じコミットの README の節は AI によるセットアップを説明していますが、CHANGELOG の行からは参照されていません。"
    },
    "before": null,
    "claim_id": "unknowns-1",
    "field": "basis_i18n",
+   "where": "claim"
+  },
+  {
+   "after": [
+    "changelog",
+    "s1"
+   ],
+   "before": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-1",
+   "field": "checked_sources",
    "where": "claim"
   },
   {
@@ -788,15 +828,15 @@
   {
    "after": [
     {
-     "action_needed": "NONE",
+     "action_needed": "RECOMMENDED",
      "claim_ids": [
       "specific-changes-1",
       "unknowns-1"
      ],
      "kind": "FACT",
      "text": {
-      "en": "Agent-driven setup was added (#109), with the stated aim of dropping the manual steps. The CHANGELOG does not say what the agent runs or which permissions and approvals apply.",
-      "ja": "エージェント主導のセットアップが追加されました (#109)。CHANGELOG は手動の手順をなくすことを目的として挙げています。エージェントが何を実行するのか、どの権限や承認が適用されるのかは書かれていません。"
+      "en": "Agent-driven setup was added (#109), with the stated aim of dropping the manual steps. The README at the v0.1.8 tag commit has an experimental AI-assisted setup section: the agent needs shell access, and the prompt has it download the latest release with `curl`, extract it with `unzip` into a temporary folder, copy the rules into the project and delete the temporary files with `rm -rf`. The CHANGELOG line does not name that section, and no approval step is described.",
+      "ja": "エージェント主導のセットアップが追加されました (#109)。CHANGELOG は手動の手順をなくすことを目的として挙げています。v0.1.8 のタグのコミットにある README には、実験的な AI によるセットアップの節があります。エージェントにはシェルへのアクセスが必要で、プロンプトはエージェントに、`curl` で最新のリリースを取得し、`unzip` で一時フォルダーに展開し、ルールをプロジェクトにコピーして、一時ファイルを `rm -rf` で削除させます。CHANGELOG の行はこの節を名指ししておらず、承認の手順も書かれていません。"
      }
     },
     {
@@ -976,6 +1016,7 @@
     ],
     "specific_changes": [
      "specific-changes-1",
+     "specific-changes-13",
      "specific-changes-2",
      "specific-changes-3",
      "specific-changes-4",
@@ -1059,6 +1100,7 @@
   "specific-changes-10",
   "specific-changes-11",
   "specific-changes-12",
+  "specific-changes-13",
   "specific-changes-2",
   "specific-changes-3",
   "specific-changes-4",
@@ -1085,6 +1127,8 @@
   "cw9",
   "e7",
   "e8",
+  "p1",
+  "p2",
   "r1",
   "r2",
   "r5",
@@ -1093,9 +1137,10 @@
   "r8"
  ],
  "finding_ids": [
+  "B-004",
   "D-001"
  ],
- "generation_path": "AGENT_GENERATED",
+ "generation_path": "HAND_EDITED",
  "generator_contract": {
   "bundle_fingerprint_sha256": "ed89a8c7d14e4ceced53010d5d87a81dd787836911e15608464eec4bc31ea33e",
   "bundle_generation": "bundle-gen-1",
@@ -1105,9 +1150,9 @@
   "quality_gate_ruleset_sha256": "03b828e0765b17f20281ab5805d6cacbbf242bc80c0e2d55ada9747f239bd8be"
  },
  "independent_verification": {
-  "by": "Kiro Crew technical reviewer run(s) ede1d76d0971a19b+rebind:3d642f49e4ebe64a+ad462e225b4597fa+6cf5a0ab4408d612 and security reviewer run(s) 1ad6d0fcc0fb68cf+rebind:3d642f49e4ebe64a+ad462e225b4597fa+4b7e350872f82096 (crew-internal review, not the final acceptance audit)",
-  "state": "VERIFIED",
-  "verified_artifact_sha256": "4885c73ce5adb44ac95eabceb21332e50d9f6667be675406908facde756148e2"
+  "by": null,
+  "state": "NONE",
+  "verified_artifact_sha256": null
  },
  "input": {
   "input_manifest_sha256": "d8c67f49b70bbbd98c8f0450a7898e3140232bfacc4f82f879c96835caf50b99",
@@ -1125,23 +1170,25 @@
   "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
- "provenance_class": "agent_generated_verified",
+ "provenance_class": "hand_edited_unverified",
  "rationale": {
+  "B-004": "TDC: pinned README at the v0.1.8 tag commit: experimental AI-assisted setup, shell access, curl/unzip/rm -rf; quick summary action no longer 'none'",
   "D-001": "Semantic regeneration by the Phase 1.1 Kiro Crew from independent analyses of the pinned CHANGELOG section."
  },
- "revised_output_sha256": "7fd24fd5cd0a14be24b8b38987a04a1e68c7bfc4d8f30d84a345d333d453d108",
- "revision_hash": "3f534ced36c88ba158249ae54517f612b4bd23b2b028c1abeb856182cdd43f96",
+ "revised_output_sha256": "4b5ce764a6c433a845d8076520b4960e3fed2553c7a9ed8b8f96a2736c76c2cf",
+ "revision_hash": "5a9d31fc9cd1204d14dc9de3ea933cdbf4b1a429dfe511250bae7fd60529ff8d",
  "schema": "adp-revision/1",
  "source_commit": "9491deae33e697036d5c44d574c10d405f62e5f4",
  "update_id": "aidlc-release-v0.1.8",
  "verification": {
-  "artifact_sha256": "4885c73ce5adb44ac95eabceb21332e50d9f6667be675406908facde756148e2",
+  "artifact_sha256": "2c99c987f588149e83cda38b2632d3396c1df5d8576e93972d07df90a3cd7bd4",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "f4380d55bc0b1dd561ee86a3d22029f7d3d4ae82b5698c5cb6c57f89ebf5bf27",
+  "gate_result_sha256": "775cb2f75f0b701a98aa1e3e0a2fc0a913993c0e30764779bb4e6e279d076c06",
   "review_checks": [
    "content.enja_semantic_candidate",
    "quality.certainty_parity",
+   "quality.conditions",
    "review.unknowns"
   ],
   "run_verdict": "REVIEW",

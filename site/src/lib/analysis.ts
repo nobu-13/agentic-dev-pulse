@@ -102,7 +102,7 @@ export function claimLabel(claimId: string, sectionLabels: Record<string, string
 
 export const claimText = (c: Claim, lang: Lang): string => (c.text as Localized)[lang];
 
-export type AwsImpactKey = "na" | "direct" | "contextual" | "undetermined" | "notStated" | "stated" | "unknown";
+export type AwsImpactKey = "na" | "direct" | "dependency" | "contextual" | "undetermined" | "notStated" | "stated" | "unknown";
 
 /**
  * Which AWS developer impact label an update gets. Direct impact beats contextual (inference only). A classified record with
@@ -110,9 +110,10 @@ export type AwsImpactKey = "na" | "direct" | "contextual" | "undetermined" | "no
  * at all in those buckets says "notStated" (the source states no effect). The label never says "none": a missing statement
  * is not a statement of absence. An older record without classification can only say whether an impact was stated at all.
  */
-export function awsImpactKey(state: string, counts: { direct: number; contextual: number; unknown?: number } | null, stated: boolean): AwsImpactKey {
+export function awsImpactKey(state: string, counts: { direct: number; contextual: number; unknown?: number; dependency?: number } | null, stated: boolean): AwsImpactKey {
   if (state !== "ANALYZED") return "na";
-  if (counts) return counts.direct > 0 ? "direct" : counts.contextual > 0 ? "contextual" : (counts.unknown ?? 0) > 0 ? "undetermined" : "notStated";
+  // TDC WP4: a stated product dependency on an AWS service (PRODUCT_AWS_DEPENDENCY, a FACT) is not "not stated"; it ranks below a direct impact.
+  if (counts) return counts.direct > 0 ? "direct" : (counts.dependency ?? 0) > 0 ? "dependency" : counts.contextual > 0 ? "contextual" : (counts.unknown ?? 0) > 0 ? "undetermined" : "notStated";
   return stated ? "stated" : "unknown";
 }
 
