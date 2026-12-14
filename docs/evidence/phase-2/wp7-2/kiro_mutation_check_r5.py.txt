@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""WP7.2 final delta (R4) mutation check, harness r5. It runs the 84 mutations of kiro_mutation_check_r4.py.txt unchanged (that file is loaded
+and not modified) and adds mutations for the controls of the final delta: the prompt generation recorded with a stored analysis and read
+back at step 13 and step 14, the stale-generation refusal, the fail-closed sentinel, and the product-name subject rule of the release
+status check. Same non-mutating rules as r4 (copies in a temp directory, one textual mutation, at least one named test must fail).
+Usage: python3 docs/evidence/phase-2/wp7-2/kiro_mutation_check_r5.py.txt [--json OUT.json]   (OUT must be outside the repository)"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NS = {"__file__": os.path.join(HERE, "kiro_mutation_check_r4.py.txt"), "__name__": "kiro_mutation_check_r4"}
+with open(NS["__file__"], encoding="utf-8") as f:
+    exec(compile(f.read(), NS["__file__"], "exec"), NS)
+
+T, D, REL = NS["T"], NS["D"], NS["REL"]
+DELTA_TESTS = [T + "test_adp_wp72_delta.py"]
+NEW = [
+    ("step 13 previous state uses the stored generation", D, "_stored_prompt_generation(index[rid]))\n        record, artifact",
+     "None)\n        record, artifact", DELTA_TESTS),
+    ("stored generation falls back to the sentinel, never the current one", D, "return g if isinstance(g, str) and g.strip() else PROMPT_GENERATION_UNRECORDED",
+     "return g if isinstance(g, str) and g.strip() else PROMPT_GENERATION", DELTA_TESTS),
+    ("stored generation must be a non empty string", D, "return g if isinstance(g, str) and g.strip() else", "return g if g else", DELTA_TESTS),
+    ("analysis index records the prompt generation", D, '"files": files, "prompt_generation": PROMPT_GENERATION}', '"files": files}', DELTA_TESTS),
+    ("step 14 refuses an analysis of another generation", D, "if _stored_prompt_generation(index[rid]) != PROMPT_GENERATION:", "if False:", DELTA_TESTS),
+    ("current revision state uses the current generation", D, '"prompt_generation": PROMPT_GENERATION if prompt_generation is None else prompt_generation,',
+     '"prompt_generation": PROMPT_GENERATION if prompt_generation is None else PROMPT_GENERATION,', DELTA_TESTS),
+    ("product-name subject is a release subject", REL, '    if _product_subject(sentence, product):\n        return "release"', '    if False:\n        return "release"', DELTA_TESTS),
+    ("product-name subject must be this record's product", REL, "return bool(m) and m.group(1).lower() == str(product).lower()", "return bool(m)", DELTA_TESTS),
+    ("product-name subject allows only copular verbs", REL, r"(?:is|are|was|were|remains?|stays?|becomes?)\s+(?:(?:still",
+     r"(?:is|are|was|were|has|have|remains?|stays?|becomes?)\s+(?:(?:still", DELTA_TESTS),
+    ("product-name subject needs status wording after the verb", REL, r'r"(?:in|a|an|generally|general|available|released|beta|preview|public|pre-?release|ga)\b", re.I)',
+     r'r"\w+\b", re.I)', DELTA_TESTS),
+    ("no keyword feature sentence is unclear (REVIEW)", REL, '    if _FEATURE.search(sentence):\n        return "feature"\n    return "unclear"',
+     '    return "feature"', DELTA_TESTS),
+]
+NS["MUTATIONS"] = NS["MUTATIONS"] + NEW
+NS["ALL_TESTS"] = sorted(set(NS["ALL_TESTS"] + DELTA_TESTS))
+if __name__ == "__main__":
+    sys.exit(NS["main"]())
