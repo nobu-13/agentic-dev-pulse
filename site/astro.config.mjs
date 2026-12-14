@@ -26,7 +26,10 @@ const analyticsAsset = {
   name: "adp-analytics-asset",
   hooks: {
     "astro:build:done": async ({ dir }) => {
+      // Suspension (src/config/analytics-suspension.json, the same file lib/analytics.ts reads): fail closed on anything but false.
+      const suspension = JSON.parse(fs.readFileSync(new URL("./src/config/analytics-suspension.json", import.meta.url), "utf8"));
       const eligible =
+        suspension.suspended === false &&
         /^G-[A-Z0-9]{6,12}$/.test((process.env.PUBLIC_GA_MEASUREMENT_ID || "").trim()) &&
         process.env.ADP_REQUIRE_PUBLISHED === "1" &&
         process.env.ADP_PREVIEW_DEPLOY !== "1";

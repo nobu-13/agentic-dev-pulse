@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import {
   ALLOWED_PARAMS,
+  ANALYTICS_SUSPENDED,
+  CONSENT_VERSION,
   CONSENT_KEY,
   MEASUREMENT_ID_RE,
   EVENT,
@@ -32,7 +34,33 @@ const FAKE_ID = "G-FAKETEST01";
 
 const goodIndex = { published: true, preview_not_published: false, data_origin: "REAL", items: [{ review_status: "PUBLISHED", data_origin: "REAL" }] };
 const official = (over: Partial<EnableInput> = {}): EnableInput => ({
-  id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index: goodIndex, ...over,
+  id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index: goodIndex, suspended: false, ...over,
+});
+
+// TDC WP1: GA4 is suspended until the privacy defects are fixed and a human decides to re-enable it.
+describe("analytics suspension", () => {
+  const suspensionFile = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src/config/analytics-suspension.json"), "utf8"));
+  it("is in force in this tree and fails closed", () => {
+    expect(suspensionFile.suspended).toBe(true);
+    expect(ANALYTICS_SUSPENDED).toBe(true);
+    expect(suspensionFile.reenable_requires.join(" ")).toMatch(/human decision/);
+    expect(suspensionFile.reenable_requires.join(" ")).toMatch(/real-tag check/);
+  });
+  it("turns analytics off for an otherwise valid official build, by default and when asked", () => {
+    const { suspended: _, ...noFlag } = official();
+    for (const input of [noFlag, official({ suspended: true })]) {
+      const d = decideAnalytics(input);
+      expect(d).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
+    }
+  });
+  it("astro.config.mjs reads the same file and requires suspended === false before writing the client bundle", () => {
+    const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
+    expect(cfg).toContain('"./src/config/analytics-suspension.json"');
+    expect(cfg).toContain("suspension.suspended === false &&");
+  });
+  it("keeps the consent version at 1 while suspended (re-enabling must raise it so earlier choices are asked again)", () => {
+    expect(CONSENT_VERSION).toBe(1);
+  });
 });
 
 describe("decideAnalytics enable matrix", () => {
@@ -204,7 +232,7 @@ describe("astro.config.mjs asset condition", () => {
     expect(cfg).toContain('process.env.ADP_PREVIEW_DEPLOY !== "1"');
   });
   it("decideAnalytics refuses every case the asset condition refuses", () => {
-    const base = { id: "G-ABC123XYZ", dev: false, previewDeploy: false, requirePublished: true } as const;
+    const base = { id: "G-ABC123XYZ", dev: false, previewDeploy: false, requirePublished: true, suspended: false } as const;
     const ix = { published: true, preview_not_published: false, data_origin: "REAL", items: [] } as never;
     expect(decideAnalytics({ ...base, index: ix }).enabled).toBe(true);
     expect(decideAnalytics({ ...base, id: "G-bad", index: ix }).enabled).toBe(false);
@@ -262,13 +290,15 @@ function publishedDir(): string {
   return dir;
 }
 
-const MARKERS = ["googletagmanager", "google-analytics", "adp-analytics", "adp-consent", "data-adp-consent", "consent-bar", "gtag"];
+// "adp-analytics.js" (not "adp-analytics"): the suspended Privacy Notice names the stored key adp-analytics-consent in its text.
+const MARKERS = ["googletagmanager", "google-analytics", "adp-analytics.js", "adp-consent", "data-adp-consent", "consent-bar", "gtag"];
 const htmlOf = (b: BuildResult) => htmlFiles(b.out).map((f) => ({ f, html: fs.readFileSync(f, "utf8") }));
 function expectNoAnalytics(b: BuildResult) {
   expect(b.status, b.log).toBe(0);
   for (const { f, html } of htmlOf(b)) for (const m of MARKERS) expect(html, `${m} in ${f}`).not.toContain(m);
   expect(fs.existsSync(path.join(b.out, "adp-analytics.js"))).toBe(false);
   expect(walk(b.out).some((f) => /analytics/i.test(path.basename(f)))).toBe(false);
+  for (const { f, html } of htmlOf(b)) expect(html, f).not.toMatch(/<script[^>]*analytics/i);
 }
 
 let noId: BuildResult;
@@ -301,7 +331,30 @@ describe("built site, analytics disabled", () => {
   });
 });
 
-describe("built site, official build with a test ID", () => {
+describe("built site, official build with a test ID while analytics is suspended", () => {
+  it("builds and has no analytics at all (no Google URL, no consent bar, no client bundle)", () => expectNoAnalytics(idPublished));
+  it("the Privacy page says analytics is suspended and not active, in both languages, with no settings control", () => {
+    const en = read(idPublished.out, "privacy/index.html");
+    const ja = read(idPublished.out, "ja/privacy/index.html");
+    for (const h of [en, ja]) {
+      expect(h).toContain("data-adp-analytics-suspended");
+      expect(h).not.toContain("data-adp-consent-settings");
+      expect(h).not.toContain("data-adp-consent=");
+      // the notice must not keep the claims the real-tag check disproved
+      expect(h).not.toContain("without any query string or fragment");
+      expect(h).not.toContain("クエリ文字列とフラグメントを除いた");
+    }
+    expect(en).toContain("Analytics is not active");
+    expect(en).toContain("Google Analytics was suspended");
+    expect(en).toContain("_ga cookies");
+    expect(ja).toContain("アクセス解析は有効ではありません");
+    expect(ja).toContain("Google Analytics は停止しています");
+    expect(ja).toContain("_ga の Cookie");
+  });
+});
+
+// These tests describe the enabled state. They run again automatically once the suspension is lifted.
+describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID", () => {
   const pages = () => htmlOf(idPublished);
   it("builds", () => expect(idPublished.status, idPublished.log).toBe(0));
   it("static HTML has no Google URL and no inline analytics code before consent", () => {

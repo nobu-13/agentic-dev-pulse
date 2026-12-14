@@ -58,7 +58,7 @@ export interface Dict {
   about: { title: string; body: string[]; coverageNo: string; coverageYes: string; sources: string; sourcesBody: string; policy: string; policyBody: string[] };
   privacy: {
     title: string; body: string[];
-    thirdParty: PrivacySection; analyticsOff: PrivacySection; analytics: PrivacySection[]; contact: PrivacySection;
+    thirdParty: PrivacySection; analyticsOff: PrivacySection; analyticsSuspended: PrivacySection; analytics: PrivacySection[]; contact: PrivacySection;
     links: { intro: string; policy: string; partner: string; safeguarding: string; cookies: string; optout: string };
   };
   corrections: { title: string; body: string[]; link: string; linkOff: string };
@@ -208,6 +208,15 @@ export const dict: Record<Lang, Dict> = {
         h: "Analytics",
         p: [
           "Analytics is not active on this version of the site. No Google Analytics script is loaded, no analytics cookies are set and no analytics data is sent. The site does not set any other cookies either.",
+        ],
+      },
+      analyticsSuspended: {
+        h: "Analytics",
+        p: [
+          "Analytics is not active on this version of the site. Google Analytics was suspended because a check found that the Google tag sent the full page address with its query string (for example words in a search link and utm parameters) and the full address of the previous page, which this notice had said would not be sent.",
+          "While analytics is suspended, no Google Analytics script is loaded, no analytics data is sent and no analytics cookies are set, whatever you chose before. No consent banner or analytics settings control is shown, because there is nothing to accept. The site does not set any other cookies.",
+          "If you accepted analytics on an earlier version of the site, the _ga cookies that the Google tag set then can stay in your browser until they expire or you delete them in your browser settings. This version of the site does not read them or send them anywhere. Your earlier choice also stays in this browser's local storage under the key adp-analytics-consent and is not used. Data that was already sent to Google is not deleted by the suspension.",
+          "Analytics will be turned on again only after the problem is fixed and checked with the real Google tag, and after a maintainer decides to do so. This notice will be updated before that, and you will be asked for your consent again.",
         ],
       },
       analytics: [
@@ -403,6 +412,15 @@ export const dict: Record<Lang, Dict> = {
         h: "アクセス解析",
         p: [
           "このバージョンのサイトでは、アクセス解析は有効ではありません。Google Analytics のスクリプトは読み込まれず、解析用の Cookie も設定されず、解析データも送信されません。その他の Cookie も設定しません。",
+        ],
+      },
+      analyticsSuspended: {
+        h: "アクセス解析",
+        p: [
+          "このバージョンのサイトでは、アクセス解析は有効ではありません。Google Analytics は停止しています。確認の結果、Google タグがクエリ文字列 (検索リンクの語や utm パラメーターなど) を含むページのアドレス全体と、移動元ページのアドレス全体を送信していたことが分かりました。これは、このお知らせで送信しないと説明していた内容です。",
+          "停止中は、以前にどちらを選んだかに関係なく、Google Analytics のスクリプトは読み込まれず、解析データも送信されず、解析用の Cookie も設定されません。同意するものがないため、同意のバナーとアクセス解析の設定は表示しません。その他の Cookie も設定しません。",
+          "以前のバージョンのサイトでアクセス解析に同意した場合、そのときに Google タグが設定した _ga の Cookie は、有効期限が切れるか、ブラウザの設定で削除するまでブラウザに残ることがあります。このバージョンのサイトは、その Cookie を読み取ることも、どこかへ送信することもありません。以前の選択も、このブラウザのローカルストレージの adp-analytics-consent というキーに残りますが、使用しません。すでに Google に送信されたデータは、停止によって削除されることはありません。",
+          "アクセス解析を再開するのは、問題を修正し、実際の Google タグで確認し、管理者が再開を決めた後に限ります。その前にこのお知らせを更新し、改めて同意をお願いします。",
         ],
       },
       analytics: [
