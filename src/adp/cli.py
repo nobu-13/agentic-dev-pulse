@@ -13,6 +13,7 @@ import sys
 from . import adapters as A
 from . import backfill as BF
 from . import input_manifest as IM
+from . import limits as LIM
 from . import inventory as INV
 from . import agentic as AG
 from . import delivery as D
@@ -90,11 +91,14 @@ def main(argv=None):
     pl.add_argument("--data-dir", default="data")
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
+    pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
     pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
     pr.add_argument("--package", required=True)
     pr.add_argument("--out", required=True)
     pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
     pr.add_argument("--latest-stable", type=int, default=1)
+    pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
+                    "--latest-stable or the number of --select values above it exits 2")
     pr.add_argument("--data-dir", default="data")
     pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
                     "branches (read-only) so already proposed updates are not analyzed again")
@@ -362,6 +366,11 @@ def _plan(a, now):
     if a.max_pages < 1:
         print("--max-pages must be at least 1", file=sys.stderr)
         return 2
+    try:
+        LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
+    except ValueError as e:
+        print("--session-cap: %s" % e, file=sys.stderr)
+        return 2
     client = A.GhApiClient(include_headers=True)
     published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
     if a.repo:
@@ -376,7 +385,7 @@ def _plan(a, now):
         published = PL.load_published(a.data_dir)
     adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
-                     overrides=overrides, published_origin=origin)
+                     overrides=overrides, published_origin=origin, session_cap=a.session_cap)
     print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
     return 0
 
@@ -658,6 +667,13 @@ def _agentic(a, now):
     if a.cmd == "analyze-prepare":
         if a.max_pages < 1 or a.latest_stable < 1:
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
+            return 2
+        try:
+            effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
+            if a.session_cap is not None:
+                LIM.check_selection(len(a.select) if a.select else a.latest_stable, effective)
+        except ValueError as e:
+            print("analyze-prepare refused: %s" % e, file=sys.stderr)
             return 2
         if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
             print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)

@@ -7,12 +7,14 @@ import json
 import os
 
 from . import adapters as A
+from . import aggregation as AGGR
 from . import analysis as AN
 from . import collection as C
 from . import delivery as D
 from . import division as DV
 from . import gate as G
 from . import identity as ID
+from . import limits as LIM
 from . import metrics as M
 from . import oplog as O
 from . import plan as P
@@ -81,7 +83,7 @@ def remote_branch_state(remote, candidates):
 
 
 def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, orphan_branches=None, session_id=None,
-              synthetic=False, overrides=None, published_origin="LOCAL_DATA_DIR"):
+              synthetic=False, overrides=None, published_origin="LOCAL_DATA_DIR", session_cap=None):
     """Collect and plan only (Scheduled Task steps 5 and 6). Builds no update record, so the DETERMINISTIC_TEMPLATE path
     is not reachable from here, and nothing is delivered. Writes plan.json and plan-summary.json to out_dir."""
     pid = cfg["id"]
@@ -103,6 +105,8 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
                "session_cap": cfg["max_updates_per_session"], "disabled_sources": col.disabled(),
                "required_failures": col.failures("REQUIRED"), "registry_overrides": overrides or [],
                "published_origin": published_origin, "template_records_written": 0, "remote_writes": 0}
+    summary.update(LIM.summary_fields(cfg["max_updates_per_session"], session_cap))  # OPS-003 (session_cap above = legacy alias)
+    summary.update(AGGR.summary_fields(col, plan))  # OPS-005
     if divisions is not None:
         summary["divisions"] = divisions
         summary["update_review"] = DV.update_review(divisions, plan)

@@ -62,3 +62,50 @@ Each such candidate carries `identity_match` (`matched_update_id`, `matched_reco
 - Renamed or transferred repositories: the key follows the URL recorded in the record and the candidate.
 - Tag candidates for tags that were deleted and recreated with the same name and commit.
 - Behavior against live GitHub data. Verification uses synthetic fixtures and the committed records only.
+
+## Session limits (OPS-003)
+
+Two limits exist and keep different values.
+
+| Limit | Owner | Value | Meaning |
+| --- | --- | --- | --- |
+| `max_updates_per_session` | `packages/<id>/package.json` | 5 | System limit. `AG.prepare` refuses a larger selection. |
+| `session_cap` | `docs/ops/scheduled-tasks/<id>.json` (`session.session_cap`) | 3 | Per-run analysis limit of the Scheduled Task. |
+
+Neither file is changed. `adp.limits.effective_session_cap(system_max, session_cap=None)` returns
+`(effective, source)`: the session cap with source `SCHEDULED_SESSION_CAP` when one is given, otherwise the system
+max with source `SYSTEM_MAX`. A session cap that is not an integer >= 1 (booleans and strings included) or is above the
+system max raises `ValueError`. It is never clamped silently.
+
+- `plan` and `analyze-prepare` accept `--session-cap N`. The scheduled process passes the definition value, for
+  example `analyze-prepare --latest-stable 3 --session-cap 3`.
+- `analyze-prepare` exits 2 before collecting anything when `--latest-stable`, or the number of `--select` values,
+  exceeds the effective cap. No `analysis-input` is written. Without `--session-cap` behavior is unchanged.
+- `plan-summary.json` keeps every existing key. `session_cap` stays the system max and is a legacy alias of
+  `system_max_updates_per_session`. Additive keys: `system_max_updates_per_session`, `session_cap_requested`,
+  `effective_session_cap`, `effective_session_cap_source`.
+
+## Aggregation contract (OPS-005)
+
+`adp.aggregation.build_aggregation(collection, plan)` writes the additive key `aggregation` (and `aggregation_check`,
+`OK` or a list of error codes) to `plan-summary.json`. Plan decisions, their order and `counts` are unchanged.
+
+Both axes cover the same population: all collected candidates. They are two views of that population and are never
+added together.
+
+| Axis | Classes | Population | Exclusivity | Sum check |
+| --- | --- | --- | --- | --- |
+| `by_kind` | release, tag, file | all candidates | each candidate in one class, no duplicate `update_id`, no unknown class | classes sum to the population |
+| `by_decision` | NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED | all candidates | same | classes sum to the population and equal `plan.counts` |
+
+Also reported: a `cross` table (kind x decision), `reason_codes` of EXCLUDED and PENDING (sums to excluded plus
+pending), and `to_process` = NEW + CONTENT_UPDATE.
+
+`verify_aggregation(agg, plan)` recomputes from the numbers and returns `(code, detail)` pairs:
+`AGG_POPULATION_MISMATCH`, `AGG_NOT_EXCLUSIVE`, `AGG_SUM_MISMATCH`, `AGG_COUNTS_DISAGREE_WITH_PLAN`,
+`AGG_CROSS_MISMATCH`.
+
+### NOT_VERIFIABLE
+
+Comparison with the Day 1 `plan.json` is NOT_VERIFIABLE: that file is unavailable, so no figure from it is asserted
+here or in tests. Verification uses synthetic fixtures only.
