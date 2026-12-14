@@ -99,7 +99,7 @@ def main(argv=None):
     pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
     pr.add_argument("--latest-stable", type=int, default=1)
     pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
-                    "--latest-stable or the number of --select values above it exits 2")
+                    "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
     pr.add_argument("--data-dir", default="data")
     pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
                     "branches (read-only) so already proposed updates are not analyzed again")

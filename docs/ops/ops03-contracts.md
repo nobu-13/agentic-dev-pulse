@@ -79,8 +79,13 @@ system max raises `ValueError`. It is never clamped silently.
 
 - `plan` and `analyze-prepare` accept `--session-cap N`. The scheduled process passes the definition value, for
   example `analyze-prepare --latest-stable 3 --session-cap 3`.
-- `analyze-prepare` exits 2 before collecting anything when `--latest-stable`, or the number of `--select` values,
-  exceeds the effective cap. No `analysis-input` is written. Without `--session-cap` behavior is unchanged.
+- `analyze-prepare` with `--session-cap` exits 2 before collecting anything when the number of `--select` values
+  exceeds the effective cap. `--latest-stable N` is an upper bound only and is not pre-checked: `agentic.prepare`
+  checks the chosen set after collection and exits 2 when it is larger than the effective cap. No `analysis-input`
+  is written in either case. Without `--session-cap` the system max applies.
+- The cap rejects, it never truncates. For example `--latest-stable 3 --session-cap 1` with 3 stable candidates
+  exits 2 (there is no silent clamp to 1). Lower `--latest-stable` or use `--select` to choose the set.
+  A `--latest-stable` value larger than the cap exits 2 only if more candidates than the cap are actually chosen.
 - `plan-summary.json` keeps every existing key. `session_cap` stays the system max and is a legacy alias of
   `system_max_updates_per_session`. Additive keys: `system_max_updates_per_session`, `session_cap_requested`,
   `effective_session_cap`, `effective_session_cap_source`, `to_process_over_effective_cap`.
@@ -89,8 +94,18 @@ system max raises `ValueError`. It is never clamped silently.
   exceed the cap. The cap is applied at selection (`analyze-prepare`).
 - `analyze-prepare --session-cap` also passes the effective cap to `agentic.prepare`, which checks the chosen set
   (not only the requested count). Repeated `--select` values count once.
+- `plan.json` `limits.effective_session_cap` is informational evidence. No later stage reads or enforces it.
 - `IdentityError` from the local published-state load stops `run`, `plan`, `analyze-prepare` and the other agentic
   commands with exit 2 and the reason code on stderr, as the remote path does with `IDENTITY_AMBIGUOUS`.
+
+Manual procedure: Metadata-only record plus later analyzed record on one `canonical_key` (human decision, no
+automation). When a release has a Metadata-only record and a later analyzed record is approved for the same
+`canonical_key`, `pub_keys` holds two published update_ids for that key. A tag candidate with a different update_id
+then stays PENDING `AMBIGUOUS_IDENTITY` on every run. This is fail-closed and nothing is published wrongly. To
+resolve it, a human reviews the pair, decides which record is authoritative, and retires or supersedes the other
+Metadata-only record through the normal reviewed change process (a committed edit to the records, not a tool
+action). Until then the PENDING entry is expected and can be ignored after the review is complete. No code
+resolves this automatically.
 
 Residual risks (not fixed here):
 
