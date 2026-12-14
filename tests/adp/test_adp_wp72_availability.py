@@ -17,7 +17,8 @@ from adp import kiro_release as KRL
 from kiro_release_fx import copy_fx, rewrite
 from test_adp_wp71_e2e import NOW, rel
 
-FEATURE = "The feature is in public preview."
+FEATURE = "The spec template editor is in public preview."  # a clearly named feature (the shared fixture text)
+OLD_FEATURE = "The feature is in public preview."  # the former fixture text: names no subject, so it cannot be told from the release
 
 
 @pytest.fixture(autouse=True)
@@ -51,6 +52,29 @@ STABLE = "Kiro IDE 1.2.0 adds templates. Release status: stable."
 
 
 # ---------------------------------------------------------------------------------------------------------------- derive
+@pytest.mark.parametrize("sentence", ["The feature is in public preview.", "This feature is in public preview.", "It is in public preview.",
+                                      "This is in beta."])
+def test_unspecified_subject_preview_with_stable_is_review_never_pass(sentence):
+    r = derive("Kiro IDE 1.2.0 adds templates. %s Release status: stable." % sentence)
+    assert r["release_status"] == "unknown" and r["code"] == KRL.AMBIGUOUS and r["basis"] is None
+
+
+def test_unspecified_subject_ga_with_prerelease_is_review():
+    r = derive("The feature is generally available. Release status: preview.")
+    assert r["release_status"] == "unknown" and r["code"] == KRL.AMBIGUOUS
+
+
+def test_named_other_feature_marker_is_ignored():
+    for s in ("The spec template editor is in public preview.", "Spec templates are in beta.", "The headless build command is in preview."):
+        assert derive("Kiro IDE 1.2.0 adds templates. %s Release status: stable." % s)["release_status"] == "stable"
+
+
+def test_the_release_itself_in_preview_with_stable_is_block():
+    for s in ("The release is in public preview.", "This release is in public preview.", "Kiro IDE 1.2.0 is in public preview."):
+        r = derive("Kiro IDE 1.2.0 adds templates. %s Release status: stable." % s)
+        assert r["release_status"] == "unknown" and r["code"] == KRL.CONTRADICTION
+
+
 def test_the_shared_fixture_feature_level_preview_stays_decided_stable():
     r = derive("Kiro IDE 1.2.0 adds templates. %s It requires a paid plan. Release status: stable." % FEATURE)
     assert r["release_status"] == "stable" and r["code"] is None and r["basis"]
@@ -163,6 +187,26 @@ def test_fixture_with_unclear_subject_preview_is_review_and_writes_no_preview(tm
     res = go(d, out)
     assert gate(out)["verdict"] == "REVIEW" and res["stop"]["code"] == "GATE_REVIEW_REFUSED" and res["preview"] is None
     assert not (out / "preview").exists()
+
+
+def test_original_fixture_sentence_pair_is_review_with_zero_previews(tmp_path):
+    """Old fixture text "The feature is in public preview." + "Release status: stable." must not PASS."""
+    d = copy_fx(tmp_path)
+    rewrite(d, lambda t: t.replace(FEATURE, OLD_FEATURE))
+    out = tmp_path / "out"
+    res = go(d, out)
+    assert gate(out)["verdict"] == "REVIEW" and res["stop"]["code"] == "GATE_REVIEW_REFUSED"
+    assert res["preview"] is None and res["new_previews"] == 0 and res["analysed"] == []
+    assert not (out / "preview").exists() and not list(out.rglob("kiro-view.synthetic.json"))
+
+
+def test_release_itself_variant_of_the_original_pair_is_block_with_zero_previews(tmp_path):
+    d = copy_fx(tmp_path)
+    rewrite(d, lambda t: t.replace(FEATURE, "The release is in public preview."))
+    out = tmp_path / "out"
+    res = go(d, out)
+    assert gate(out)["verdict"] == "BLOCK" and KRL.GATE_CHECK_CONTRADICTION in gate(out)["reason_codes"]
+    assert res["preview"] is None and res["new_previews"] == 0 and not (out / "preview").exists()
 
 
 def test_the_shared_fixture_still_reaches_pass(tmp_path):

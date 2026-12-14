@@ -78,6 +78,8 @@ _GA = re.compile(r"\b(generally available|general availability|ga)\b", re.I)
 _RETIRED = re.compile(r"\b(?:has been|was|is|been|now) (?:retired|removed|discontinued|shut down)\b|\bend of life\b", re.I)
 _DEPRECATED = re.compile(r"\bdeprecat\w*", re.I)
 _FEATURE = re.compile(r"\b(features?|capabilit\w+|functionality|options?|settings?|commands?|tools?|integrations?|modes?|templates?)\b", re.I)
+_GENERIC = re.compile(r"^\s*(?:(?:the|this|that)\s+(?:new\s+)?(?:features?|capabilit\w+|functionality|options?|settings?|commands?|tools?|integrations?|modes?|templates?)"
+                      r"|it|this|that)\b", re.I)
 _RELEASE = re.compile(r"\b(this|the) (?:release|version|product|build)\b", re.I)
 _VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 _KIRO_PRODUCT = re.compile(r"\bkiro\s+(ide|cli|web|desktop|cloud|autonomous|powers)\b", re.I)
@@ -107,7 +109,10 @@ def _sentences(members, product, version):
 
 
 def _subject(sentence, product, version):
-    """feature | release | unclear: what a preview or GA marker is about."""
+    """feature | release | unclear: what a preview or GA marker is about. A sentence whose subject is only "the feature", "this feature"
+    or "it" names nothing: the reader cannot tell whether it is the release, so it is unclear (REVIEW), not a named other feature."""
+    if _GENERIC.search(sentence) and not _RELEASE.search(sentence):
+        return "unclear"
     if _FEATURE.search(sentence):
         return "feature"
     if _RELEASE.search(sentence) or (version and str(version) in sentence):

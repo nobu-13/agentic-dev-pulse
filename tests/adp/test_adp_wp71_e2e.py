@@ -700,7 +700,7 @@ def _regenerate(target):  # pragma: no cover - maintenance helper
     srcs = [("syn-feed-a", "OFFICIAL_FEED", FEED_A), ("syn-feed-b", "OFFICIAL_FEED", FEED_B), ("syn-page-c", "PERMITTED_WEB", PAGE_C)]
     entries = {
         "e1": ("Kiro IDE 1.2.0 adds spec templates", "1-2-0", "2026-03-01", "Sun, 01 Mar 2026 09:00:00 GMT",
-               "Kiro IDE 1.2.0 introduces spec templates for teams. The feature is in public preview. It requires a paid plan. "
+               "Kiro IDE 1.2.0 introduces spec templates for teams. The spec template editor is in public preview. It requires a paid plan. "
                "To use it, open the spec panel and run the template command."),
         "e2": ("Kiro IDE 1.3.0 changes the default steering location", "1-3-0", "2026-04-15", "Wed, 15 Apr 2026 09:00:00 GMT",
                "Kiro IDE 1.3.0 changed the default steering file location. Existing projects remain compatible and no migration is "
