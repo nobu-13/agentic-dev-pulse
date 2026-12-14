@@ -76,7 +76,7 @@ index 88aa328..5656b6c 100644
  }
  ```
 diff --git a/site/tests/browser/kiro-acceptance.playwright.mjs b/site/tests/browser/kiro-acceptance.playwright.mjs
-index cc74b0a..0050e60 100644
+index cc74b0a..6c89f71 100644
 --- a/site/tests/browser/kiro-acceptance.playwright.mjs
 +++ b/site/tests/browser/kiro-acceptance.playwright.mjs
 @@ -297,6 +297,9 @@ export async function runAcceptance(page, data, router) {
@@ -85,7 +85,7 @@ index cc74b0a..0050e60 100644
            await page.keyboard.press("Enter");
 +          // TDC WP10: wait until the key has been handled on this page, so a late Enter cannot reach the next page (the global search form)
 +          // while page.goto runs; without this wait the run fails with "navigation interrupted by /updates/?q=" in Chromium and WebKit.
-+          await page.waitForFunction(() => { const b = document.querySelector("[data-pv-filter] button[aria-pressed=true]"); return !!b && b.getAttribute("data-division") === "all"; }, null, { timeout: 5000 }).catch(() => {});
++          if (typeof page.waitForFunction === "function") await page.waitForFunction(() => { const b = document.querySelector("[data-pv-filter] button[aria-pressed=true]"); return !!b && b.getAttribute("data-division") === "all"; }, null, { timeout: 5000 }).catch(() => {});
            const s = await page.evaluate(filterState);
            add("filter back to All by keyboard " + tag, s.visibleDivisions.length === exp.items && s.pressed.join() === "all", s);
          }
@@ -380,7 +380,7 @@ index 0000000..39bdec8
 +    assert "TOO_LARGE" in codes(scheck(repo, manifest))
 +    assert G.P11_MAX_FILE_BYTES == 4 * 1024 * 1024 and G.MAX_FILE_BYTES == 1024 * 1024
 diff --git a/tests/adp/test_adp_evidence_guard_strict.py b/tests/adp/test_adp_evidence_guard_strict.py
-index 30ce337..614597c 100644
+index 30ce337..ea6843e 100644
 --- a/tests/adp/test_adp_evidence_guard_strict.py
 +++ b/tests/adp/test_adp_evidence_guard_strict.py
 @@ -25,7 +25,8 @@ P1_OTHER = "docs/evidence/phase-1/technical-evidence-audit/b.txt"
@@ -404,7 +404,7 @@ index 30ce337..614597c 100644
          assert not (d / "conftest.py").exists(), d
      assert not list(ROOT.glob("tests/**/conftest.py")) and not list(ROOT.glob("scripts/**/conftest.py"))
      mutate = re.compile(r"environ\.(clear|pop|update|setdefault)\(|del\s+os\.environ|os\.(putenv|unsetenv)\(|environ\[[^]]+\]\s*=|"
-@@ -627,9 +632,24 @@ def test_S32_ci_fetches_full_history_for_the_python_job_only():
+@@ -627,9 +632,33 @@ def test_S32_ci_fetches_full_history_for_the_python_job_only():
      py, site = _job(text, "python"), _job(text, "site")
      assert re.search(r"- uses: actions/checkout@v6\n\s+with:\n\s+fetch-depth: 0\n", py), py
      assert "fetch-depth" not in site
@@ -425,6 +425,15 @@ index 30ce337..614597c 100644
 +                  "            fi\n"):
 +        assert before.count(added) == 1, added
 +        before = before.replace(added, "")
++    # Phase 1.1 TDC (D-004, CR-1): the evidence-integrity job reads the approving review (pull-requests: read) and runs the tree validator
++    # with --live-anchor; both are reverted to the pinned form here, each exactly once
++    perm = ("    permissions:\n      contents: read\n      # read the pull request review that approves the trust anchor (D-004); nothing is written\n"
++            "      pull-requests: read\n")
++    live = ("        # --live-anchor: an approved trust anchor's review is re-read from GitHub (D-004); a candidate anchor makes no request\n"
++            "        run: python3 scripts/evidence_integrity_check.py --base-ref \"$BASE_REF\" --live-anchor\n"
++            "        env:\n          GITHUB_TOKEN: ${{ github.token }}\n")
++    assert before.count(perm) == 1 and before.count(live) == 1
++    before = before.replace(perm, "").replace(live, "        run: python3 scripts/evidence_integrity_check.py --base-ref \"$BASE_REF\"\n")
      assert git_blob_sha(before.encode("utf-8")) == PINNED_BUILD_YML_BEFORE, "build.yml changed beyond the fetch-depth lines"
 -    assert text.count("fetch-depth") == 1
 +    assert text.count("fetch-depth") == 2  # python job and the Phase 1.1 evidence-integrity job

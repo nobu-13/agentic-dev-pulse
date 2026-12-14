@@ -6,20 +6,20 @@
 
 | 項目 | 値 |
 | --- | --- |
-| Phase 1.1 側 | `phase1.1-regen` の `a0a7d08` (TDC WP1 から WP8 を含む) |
+| Phase 1.1 側 | `phase1.1-regen` の `bc51855` (TDC WP1 から WP8 と独立コードレビューの修正を含む。最初の試験は `a0a7d08` で行い、修正後にこの commit でやり直した) |
 | Phase 2 側 (固定、読み取りのみ) | PR #18 `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` (2026-12-14 20:54 JST に取得。前回確認の `cc7a64f` から 21 commit 進んでいた) |
 | マージの衝突 | `tests/adp/test_adp_technical_evidence_audit.py` の 1 件。前回と同じく Phase 2 側を採用 |
-| マージ直後の tree | `1fa872b40e220dacb0d77f0c42c6ab31fe37c2c4` |
-| Patch | `phase2-integration-tdc.patch.txt` (sha256 `14dc25d8d9d0ac7c8eddaf6f3d5d583ae3c433ed3a1b920d7af0658757b87588`、12 ファイル) |
-| Patch 適用後の tree | `601164f2262820d4b7c2cb65451adcce62eadff6` (別の worktree で再現し、同じ tree id になった) |
+| マージ直後の tree | `f64f21107f536789285af9658edaa2eb7a461761` |
+| Patch | `phase2-integration-tdc.patch.txt` (sha256 `b9705f3e8701cee5bd72745c0cb3e49f13cbf1cba091be51220e3fe03ec206db`、12 ファイル) |
+| Patch 適用後の tree | `ab06f4f683172f31aef6ca7713ae86eadfc05354` (別の worktree で再現し、同じ tree id になった) |
 
 再現手順:
 
 ```
-git worktree add --detach ../trial a0a7d08 && cd ../trial
+git worktree add --detach ../trial bc51855 && cd ../trial
 git merge --no-commit --no-ff 2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001
-git checkout --theirs tests/adp/test_adp_technical_evidence_audit.py && git add -A   # write-tree: 1fa872b4...
-git apply <phase2-integration-tdc.patch.txt> && git add -A                          # write-tree: 601164f2...
+git checkout --theirs tests/adp/test_adp_technical_evidence_audit.py && git add -A   # write-tree: f64f2110...
+git apply <phase2-integration-tdc.patch.txt> && git add -A                          # write-tree: ab06f4f6...
 ```
 
 ## Patch の内容
@@ -30,9 +30,9 @@ git apply <phase2-integration-tdc.patch.txt> && git add -A                      
 | --- | --- | --- |
 | `tests/adp/test_adp_semantic_claim.py` | r2 の `:(exclude)docs/evidence/phase-2` を TDC 版に移植 | 上記 |
 | `tests/adp/test_h6_single_ledger_parser.py` (新規) | H6 案 A のテスト 5 件 | 4 節 |
-| `tests/adp/test_adp_evidence_guard_strict.py` (S32) | build.yml の既知の追加に、TDC の 4 行 (base 検証器と一緒に `anchor_approval.py` をコピー) を加える。固定 blob `4ba23f92...` は変えない | D-004 で CI を変更したため |
+| `tests/adp/test_adp_evidence_guard_strict.py` (S32) | build.yml の既知の追加に、TDC の変更 (base 検証器と一緒に `anchor_approval.py` をコピーする 4 行、evidence-integrity job の `pull-requests: read`、tree 検証器の `--live-anchor` と `GITHUB_TOKEN`) を加え、それぞれ 1 回だけ現れることを確認して元の形に戻す。固定 blob `4ba23f92...` は変えない | D-004 で CI を変更したため |
 | `tests/adp/wp6_script_scan.py` | 直接の書き込みが option-only のパスだけのスクリプトも、兄弟スクリプトへの委譲を検査する | TDC の `--private-digests` (リポジトリ外への出力) が `phase1_1_crew_handoff` の委譲された `data/` 書き込みを隠していた。走査器の盲点で、件数は変わらない |
-| `site/tests/browser/kiro-acceptance.playwright.mjs` (H8) | キーボードの最後の Enter が処理されるまで待つ | 5 節 |
+| `site/tests/browser/kiro-acceptance.playwright.mjs` (H8) | キーボードの最後の Enter が処理されるまで待つ (`page.waitForFunction` がない偽のページでは待たない。`tests/kiro-harness.test.ts` の偽ページで 2 件失敗したため) | 5 節 |
 
 テストの削除はしていない。前回の r2 patch から引き継いだ再固定・範囲変更 (独立コードレビュー CR-8 の指摘で列挙): S37 は root の `conftest.py` を固定 blob に限って許す (以前は存在自体を禁止)、wp6 の期待件数 (スクリプト数 73、not_frozen 39 など。Phase 1.1 のスクリプト追加による)、`test_approved_records_untouched` から `docs/evidence/phase-2` を除外、wp6 走査器の FROZEN の判定。TDC で加えたのは上の表の変更だけで、wp6 走査器の変更は検査を広げる方向。GA4 の有効状態のビルド検査 8 件は停止中は skip され、再有効化までその経路は検査されない。
 
@@ -41,7 +41,7 @@ git apply <phase2-integration-tdc.patch.txt> && git add -A                      
 | 確認 | 結果 |
 | --- | --- |
 | git apply | PASS (2 つの worktree で同じ tree) |
-| Python 全テスト (`ADP_FAIL_ON_SKIP=1`) | 4,394 件中 4,391 passed、3 skipped、3 failed。失敗 3 件は大文字と小文字を区別しないファイルシステムでだけ起きる既知のもの (`test_N07` の `Phase-2`、`test_N19`、`replace_with_same_name_other_case`) |
+| Python 全テスト (`ADP_FAIL_ON_SKIP=1`) | 4,410 件中 4,404 passed、3 skipped、3 failed。失敗 3 件は大文字と小文字を区別しないファイルシステムでだけ起きる既知のもの (`test_N07` の `Phase-2`、`test_N19`、`replace_with_same_name_other_case`) |
 | 上の 3 件を含む evidence guard と H6 のテスト (case-sensitive APFS、`--basetemp` をその上に置く) | 209 passed |
 | npm ci | PASS |
 | Vitest | 43 files、756 passed、8 skipped (GA4 有効状態の検査。停止中は意図的に skip) |
@@ -69,4 +69,4 @@ git apply <phase2-integration-tdc.patch.txt> && git add -A                      
 ## 6. 検証済みの HEAD
 
 - Phase 2: `2fcc4ec` で検証した。この後に PR #18 が進んだ場合は、新しい HEAD で再試験が必要。
-- Phase 1.1: `a0a7d08` で検証した。その後の TDC の commit は文書と最終検証の記録だけで、統合に関わるコードは変わっていない (最終報告で確認)。
+- Phase 1.1: `bc51855` で検証した。この後の TDC の commit は文書と記録だけで、統合に関わるコードは変わっていない (最終報告で確認)。
