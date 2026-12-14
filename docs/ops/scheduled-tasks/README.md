@@ -15,7 +15,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | # | Step id | Flow step | What |
 |---|---|---|---|
 | 1 | clone | | Fresh clone every run. |
-| 2 | sha_check | | `git rev-parse HEAD` and `origin/main`. A mismatch stops (`FAILED_SHA_MISMATCH`). Then `adp.cli scheduled-check` verifies that `--repo` and the clone origin are the tracker repository of the definition (`FAILED_REPO_MISMATCH`). |
+| 2 | sha_check | | `git rev-parse HEAD` and `origin/main`. A mismatch stops (`FAILED_SHA_MISMATCH`). Then `adp.cli scheduled-check` verifies that `--repo` and the clone origin are the tracker repository of the definition (`FAILED_REPO_MISMATCH`). The check runs `git remote get-url origin` itself. `--origin-url` is only an assertion that must equal that real origin; it never substitutes for it. If the origin cannot be read, or is a proxy URL that is not the tracker repository, the check fails. |
 | 3 | registry_check | | Preflight tests (`FAILED_PREFLIGHT`), read `sources.json`. A disabled REQUIRED source ends the run as NOT_ENABLED. |
 | 4 | remote_state | | `git fetch`, read `data/`, open PR and orphan branch sets (read only). |
 | 5 | collect | 1 | `python3 -m adp.cli plan --package <id> --out <dir> --repo <owner/name> --data-dir data`. Deterministic. No update record is built. |

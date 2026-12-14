@@ -1070,6 +1070,7 @@ def narrow_plan(plan, keep, reason):
 def select_candidates(collection, plan, select=None, latest_stable=1):
     todo = {d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")}
     if select:
+        select = list(dict.fromkeys(select))  # repeated values count once
         bad = [s for s in select if s not in todo]
         if bad:
             raise AgenticError("not a NEW/CONTENT_UPDATE candidate: %s" % ", ".join(bad))
@@ -1173,6 +1174,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
             raise AgenticError("selection of %d exceeds the session limit %d" % (len(chosen), cap))
         plan = narrow_plan(plan, set(chosen), "NOT_SELECTED_FOR_AGENTIC_ANALYSIS")
         plan["limits"]["max_updates_per_session"] = cfg["max_updates_per_session"]
+        plan["limits"]["effective_session_cap"] = cap  # carried so later stages can see the cap that was applied
         by_id = {m.update_id: m for m in col.candidates}
         cl = next((m.candidate for m in col.candidates
                    if m.candidate.kind == "file" and m.candidate.title == cfg.get("changelog_file", "CHANGELOG.md")), None)

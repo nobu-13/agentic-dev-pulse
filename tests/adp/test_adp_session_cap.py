@@ -100,7 +100,7 @@ def test_cli_analyze_prepare_session_cap_end_to_end(tmp_path, wired, capsys):
     assert len(_inputs(out)) == 3
     over = str(tmp_path / "over")
     assert cli.main(base + ["--out", over, "--latest-stable", "4"]) == 2
-    assert "exceeds the effective session cap 3" in capsys.readouterr().err
+    assert "selection of 4 exceeds the session limit 3" in capsys.readouterr().err
     assert _inputs(over) == [] and not os.path.exists(os.path.join(over, "analysis-input"))
     sel = [a for v in VERSIONS[:4] for a in ("--select", "syn-release-%s" % v)]
     sel_out = str(tmp_path / "sel")
@@ -158,3 +158,27 @@ def test_agentic_prepare_rejects_a_session_cap_above_the_system_max(tmp_path):
     from adp import agentic as AG
     with pytest.raises(AG.AgenticError):
         AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "x"), latest_stable=1, session_cap=CFG["max_updates_per_session"] + 1)
+
+
+def test_analyze_prepare_plan_records_effective_cap(tmp_path):
+    from adp import agentic as AG
+    AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "a"), latest_stable=1, synthetic=True, session_cap=3)
+    lim = read_json(str(tmp_path / "a" / "plan.json"))["limits"]
+    assert lim["effective_session_cap"] == 3 and lim["max_updates_per_session"] == CFG["max_updates_per_session"]
+    AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "b"), latest_stable=1, synthetic=True)
+    assert read_json(str(tmp_path / "b" / "plan.json"))["limits"]["effective_session_cap"] == CFG["max_updates_per_session"]
+
+
+def test_latest_stable_is_ignored_by_the_cli_check_when_select_is_given(tmp_path, wired):
+    out2 = str(tmp_path / "o2")
+    # --select given: latest-stable is ignored, so one selected id fits a cap of 1
+    assert cli.main(["analyze-prepare", "--package", "syn", "--out", out2, "--session-cap", "1", "--latest-stable", "3",
+                     "--select", "syn-release-v1.6.0"]) == 0
+    assert len(_inputs(out2)) == 1
+
+
+def test_select_duplicates_count_once_without_a_session_cap(tmp_path):
+    from adp import agentic as AG
+    sel = ["syn-release-v1.6.0", "syn-release-v1.6.0"]
+    AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "d"), select=sel, synthetic=True)
+    assert len(_inputs(str(tmp_path / "d"))) == 1

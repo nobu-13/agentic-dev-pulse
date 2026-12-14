@@ -684,9 +684,11 @@ def _agentic(a, now):
             return 2
         try:
             effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], a.session_cap)
-            if a.session_cap is not None:
-                a.select = list(dict.fromkeys(a.select)) if a.select else a.select  # repeated --select values count once
-                LIM.check_selection(len(a.select) if a.select else a.latest_stable, effective)
+            if a.select:
+                a.select = list(dict.fromkeys(a.select))  # repeated --select values count once
+                if a.session_cap is not None:
+                    LIM.check_selection(len(a.select), effective)
+            # --latest-stable is an upper bound only; prepare checks the chosen set against the effective cap
         except ValueError as e:
             print("analyze-prepare refused: %s" % e, file=sys.stderr)
             return 2
