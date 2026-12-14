@@ -495,7 +495,7 @@
    "basis": "Line 123 says a script reading `./repos.json` finds nothing once the refresh has moved it. Line 24 gives the move rules. Line 128 says a script reading the old paths of AI-DLC's own files finds nothing. The advice to change the scripts is a reading of these lines; the CHANGELOG does not give it.",
    "basis_i18n": {
     "en": "Line 123 says a script reading `./repos.json` finds nothing once the refresh has moved it. Line 24 gives the move rules. Line 128 says a script reading the old paths of AI-DLC's own files finds nothing. The advice to change the scripts is a reading of these lines; the CHANGELOG does not give it.",
-    "ja": "推論: CHANGELOG は、更新後に `./repos.json` を読むスクリプトは何も見つけられなくなること、古いパスを読むスクリプトも何も見つけられなくなることを述べています。ルートの `repos.json` は引き続き読み込まれ、git が追跡していないものは更新時に `aidlc/` へ移り、追跡されているものは更新のコミットに同意したときに移ります。固定されたプロジェクトではエンジンのファイルは元の場所に残ります。スクリプトを変更すべきだという助言は読み取りであり、CHANGELOG は AI-DLC の内部ファイルの場所に依存することを勧めてはいません。"
+    "ja": "CHANGELOG の 123 行目は、更新で移動した後に `./repos.json` を読むスクリプトは何も見つけられないと述べ、24 行目は移動の規則を述べ、128 行目は AI-DLC 自身のファイルを古いパスで読むスクリプトは何も見つけられないと述べています。スクリプトを変更するという助言はこれらの行の読み取りであり、CHANGELOG はその助言をしていません。"
    },
    "claim_id": "how-to-use-3",
    "evidence_refs": [
@@ -506,8 +506,8 @@
    "kind": "INFERENCE",
    "scope": "CHANGED_IN_VERSION",
    "text": {
-    "en": "This is an inference. Scripts that read `./repos.json` may need to read `aidlc/repos.json` instead, and scripts that read AI-DLC's own files at the top of `aidlc/` may need to read `aidlc/.aidlc-engine/`. A root `repos.json` is still read; releases before 2.12 read only the root file. The refresh moves a root `repos.json` that git does not track into `aidlc/`, and one that git tracks moves only when you say yes to committing the update. AI-DLC's own files at the top of `aidlc/` move into `aidlc/.aidlc-engine/` the first time AI-DLC runs in the project. A pinned project keeps those files where they are. The files under `aidlc/.aidlc-engine/` are AI-DLC's own internal files, and the CHANGELOG does not say that they are a stable interface for scripts.",
-    "ja": "`./repos.json` を読むスクリプトは `aidlc/repos.json` を読む必要があるかもしれません。また、`aidlc/` の最上位にある AI-DLC 自身のファイルを読むスクリプトは `aidlc/.aidlc-engine/` を読む必要があるかもしれません。ルートの `repos.json` は引き続き読まれ、2.12 より前のリリースはルートのファイルだけを読みます。git が追跡していないルートの `repos.json` は更新時に `aidlc/` へ移り、追跡されているものは更新のコミットを承諾したときにだけ移ります。`aidlc/` の最上位にある AI-DLC 自身のファイルは、プロジェクトで AI-DLC が初めて動くときに `aidlc/.aidlc-engine/` へ移り、固定されたプロジェクトではそれらのファイルは元の場所に残ります。`aidlc/.aidlc-engine/` のファイルは AI-DLC 自身の内部ファイルであり、CHANGELOG は、それらがスクリプト向けの安定したインターフェースだとは述べていません。"
+    "en": "This is an inference. Scripts that read `./repos.json` may need to read `aidlc/repos.json` instead, and scripts that read the git-ignored working files AI-DLC keeps at the top of `aidlc/` (`.aidlc-sessions/`, `.aidlc-clone-id`, the claim and Unit files, `aidlc/active-memory/`) may need to read `aidlc/.aidlc-engine/`. A root `repos.json` is still read; releases before 2.12 read only the root file. The refresh moves a root `repos.json` that git does not track into `aidlc/`, and one that git tracks moves only when you say yes to committing the update. Those git-ignored files move into `aidlc/.aidlc-engine/` the first time AI-DLC runs in the project. A pinned project keeps those files where they are. The files under `aidlc/.aidlc-engine/` are AI-DLC's own internal files, and the CHANGELOG does not say that they are a stable interface for scripts.",
+    "ja": "`./repos.json` を読むスクリプトは `aidlc/repos.json` を読む必要があるかもしれません。また、`aidlc/` の最上位にある、git が無視する AI-DLC の作業用ファイル(`.aidlc-sessions/`、`.aidlc-clone-id`、claim と Unit のファイル、`aidlc/active-memory/`)を読むスクリプトは `aidlc/.aidlc-engine/` を読む必要があるかもしれません。ルートの `repos.json` は引き続き読まれ、2.12 より前のリリースはルートのファイルだけを読みます。git が追跡していないルートの `repos.json` は更新時に `aidlc/` へ移り、追跡されているものは更新のコミットを承諾したときにだけ移ります。これらの git が無視するファイルは、プロジェクトで AI-DLC が初めて動くときに `aidlc/.aidlc-engine/` へ移り、固定されたプロジェクトではそれらのファイルは元の場所に残ります。`aidlc/.aidlc-engine/` のファイルは AI-DLC 自身の内部ファイルであり、CHANGELOG は、それらがスクリプト向けの安定したインターフェースだとは述べていません。"
    }
   },
   {
@@ -4005,7 +4005,7 @@
    },
    "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
    "origin": "AGENT_INFERENCE",
-   "output_sha256": "40a76eb28d6cb798b7ef1a4581c460cdb4806d882bcec6a3cb3668debe2887e3",
+   "output_sha256": "dc537185aae74521e19a470b40657b85bf68fd5cc6eccc5d8feb0d6d285b7e71",
    "prompt_contract": {
     "generation": "prompt-contract-v3-s",
     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -4405,7 +4405,7 @@
    },
    "reanalysis_run": false,
    "review_status": "REVIEW_REQUIRED",
-   "revised_output_sha256": "40a76eb28d6cb798b7ef1a4581c460cdb4806d882bcec6a3cb3668debe2887e3"
+   "revised_output_sha256": "dc537185aae74521e19a470b40657b85bf68fd5cc6eccc5d8feb0d6d285b7e71"
   },
   "data_origin": "REAL",
   "dual_analysis": {

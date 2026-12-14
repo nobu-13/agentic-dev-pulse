@@ -1,54 +1,66 @@
 {
- "artifact_sha256": "ec3936e4790f82209bdf5ec9cded4eae6b6efcd662c01b858fb3dae107bac961",
- "note": "reviewer notes are shown with em-dashes replaced by commas (repository text rule)",
+ "artifact_sha256": "a8ff23f44c6a196006c638b9582f011616a27c87ec15d6cd61f8ffd8fd882c9e",
+ "note": "TDC delta review: changed items reviewed by separate tech and security runs (rounds TDC-1/TDC-2); unchanged items carried from review.pre-tdc.json (same text). Reviewer notes are in their own words.",
  "reviews": {
   "sec": {
    "counts": {
-    "FAIL": 1,
-    "PASS": 67,
-    "PASS_WITH_NOTE": 6
+    "PASS_WITH_NOTE": 7
    },
    "items": [
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Says such automation 'may need to pass `-Yes`', which skips the elevated-install confirmation. Both languages carry the scope (non-interactive run in an elevated UAC window) and the risk (an elevated install goes ahead without a person) and say the CHANGELOG does not recommend it, so this is a documented bypass with scope and risk, not advice to force through.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-13"
     },
     {
      "fix": "Add 'except `enterprise`' to both languages.",
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Neither language says that `enterprise` is excluded from the move to `off` (L24: 'every shipped scope except `enterprise`'). 'The remaining shipped scopes' / ほかの同梱スコープ can read as including `enterprise`. JA and EN agree with each other.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "security-considerations-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds that elevated installs are no longer refused (refuse → warn and ask) and that the CHANGELOG does not recommend elevated installs; EN lacks both sentences. Accurate to L28.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "security-considerations-6"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "JA adds that the Codex trust-all step is shown by the tool and not recommended by the CHANGELOG; EN lacks it. Cautionary, no contradiction.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-15"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds a characterisation EN lacks: approving over an unfinished review bypasses that review with the person's approval, and a strict team-memory lock prevents it. Consistent with L13; cautionary only.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "specific-changes-5"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds that two of the steps are trust steps the tool shows and that the CHANGELOG does not recommend trusting; EN lacks this here (how-to-use-5 carries it in both languages). Cautionary, no contradiction.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "specific-changes-6"
     },
     {
-     "fix": null,
-     "problem": "JA adds that the Codex trust-all step is shown by the tool and not recommended by the CHANGELOG; EN lacks it. Cautionary, no contradiction.",
+     "fix": "Optionally add: security-patch and infra were strict and now default to off.",
+     "problem": "Accurate to L6, L9, L19-L20, L24-L28; EN/JA agree; not-run caveat, no-[y/N] at a terminal, -Yes for non-interactive, AIDLC_ALLOW_ADMIN_INSTALL removal and 'no AWS mention is not no impact' are present. Minor: it does not say that security-patch and infra scopes were strict before and are now off (L24), which a security reader may care about.",
+     "round": "TDC-2",
+     "run_id": "acdbeb744e2f77fa",
      "verdict": "PASS_WITH_NOTE",
-     "where": "specific-changes-15"
-    },
-    {
-     "fix": "Add to JA: スクリプトに対する破壊的変更は、`--reapprove` の廃止、composed plan がスコープファイルを書かなくなること、UAC 配下の `install.ps1` が警告して確認を求めることの 3 つです。より軽い開始でも、承認ゲートと human-turn チェックは変わらないと述べられています。ターミナルでは `aidlc uninstall` と `prune` は `[y/N]` の確認なしに進みます。",
-     "problem": "JA drops three points that EN states: (1) `aidlc uninstall` and `aidlc system versions prune` proceed with no `[y/N]` question at a terminal (L19, deletion without a confirmation prompt); (2) approval gates and human-turn checks are stated unchanged for the leaner start (L9); (3) what the three script-breaking changes are (JA says only 'there are three'). (1) and (2) are safety-relevant, so the JA reader of the summary is not told that uninstall/prune no longer ask, while the EN reader is.",
-     "verdict": "FAIL",
      "where": "summary"
     }
    ],
@@ -56,85 +68,119 @@
   },
   "tech": {
    "counts": {
-    "PASS": 60,
-    "PASS_WITH_NOTE": 12
+    "PASS": 1,
+    "PASS_WITH_NOTE": 11
    },
    "items": [
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Inference that passing `-Yes` lets an elevated install proceed without a person; compatibility-3 says the CHANGELOG does not say what `-Yes` accepts. Labelled as inference, consistent with L28.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "aws-developer-impact-3"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds sentences EN lacks ('`--yes` は引用されたコマンドの一部です' and the print-what-changed-and-undo sentence). The round-1 defect is fixed: the JA sentence now carries the L17 condition (while work is open).",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-2"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds that replacing only part of the tree is not described as acceptable; EN lacks it. Consistent with L6.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-4"
     },
     {
-     "fix": "Add 'except `enterprise`' to the sentence about the other shipped scopes.",
-     "problem": "EN says 'the remaining shipped scopes go from relaxed to off' without the `enterprise` exception that line 24 states (JA has the same omission); the `enterprise` default is not stated to change.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "security-considerations-1"
-    },
-    {
      "fix": null,
-     "problem": "JA adds an interpretive sentence about the safety handling moving from refusal to warning; not in L28; EN lacks it.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "security-considerations-6"
-    },
-    {
-     "fix": null,
-     "problem": "L24 '(the others relaxed)' may or may not include `enterprise`; the claim says 'the other shipped scopes'. The claim does state the CHANGELOG gives no `enterprise` value.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "specific-changes-1"
-    },
-    {
-     "fix": null,
-     "problem": "JA adds an interpretive sentence about approving over an unfinished review; EN lacks it; consistent with L13.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "specific-changes-5"
-    },
-    {
-     "fix": null,
-     "problem": "JA adds sentences on trust steps and 'prevents approvals going unrecorded'; EN lacks them. Not contradicted by L16.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "specific-changes-6"
-    },
-    {
-     "fix": null,
-     "problem": "Title omits that the default applies to new work only (existing intents keep their recorded Guard Policy) and that `Mode: strict` in team memory still wins.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "title"
-    },
-    {
-     "fix": null,
-     "problem": "JA omits the three breaking changes by name, the gates-unchanged statement and the uninstall/prune `[y/N]` change that EN includes.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "summary"
-    },
-    {
-     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Labelled FACT but cites aws-developer-impact-3, an INFERENCE claim; the QS text itself states only facts.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "quick_summary[1]"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Labelled FACT but cites aws-developer-impact-2, an INFERENCE claim; the QS text itself states only facts.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "quick_summary[6]"
+    },
+    {
+     "fix": "Add 'except `enterprise`' to the sentence about the other shipped scopes.",
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "EN says 'the remaining shipped scopes go from relaxed to off' without the `enterprise` exception that line 24 states (JA has the same omission); the `enterprise` default is not stated to change.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "security-considerations-1"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "JA adds an interpretive sentence about the safety handling moving from refusal to warning; not in L28; EN lacks it.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "security-considerations-6"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "L24 '(the others relaxed)' may or may not include `enterprise`; the claim says 'the other shipped scopes'. The claim does state the CHANGELOG gives no `enterprise` value.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-1"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "JA adds an interpretive sentence about approving over an unfinished review; EN lacks it; consistent with L13.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-5"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "JA adds sentences on trust steps and 'prevents approvals going unrecorded'; EN lacks them. Not contradicted by L16.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-6"
+    },
+    {
+     "fix": null,
+     "problem": "Matches L6,L9,L19,L20,L24-28; UAC non-interactive -Yes and AIDLC_ALLOW_ADMIN_INSTALL now present in EN and JA; no AWS term in body (line 3 is repo name only).",
+     "round": "TDC-2",
+     "run_id": "db9012c0490d6ddb",
+     "verdict": "PASS",
+     "where": "summary"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "Title omits that the default applies to new work only (existing intents keep their recorded Guard Policy) and that `Mode: strict` in team memory still wins.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "title"
     }
    ],
    "reviewer": "tech"
   }
+ },
+ "tdc_runs": {
+  "sec": [
+   "a985f0c40449f28c",
+   "acdbeb744e2f77fa"
+  ],
+  "tech": [
+   "bb5a58a8bd5d156d",
+   "db9012c0490d6ddb"
+  ]
  },
  "update_id": "aidlc-release-v2.11.0"
 }

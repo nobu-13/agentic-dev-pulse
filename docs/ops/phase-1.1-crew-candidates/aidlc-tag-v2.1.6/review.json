@@ -1,111 +1,147 @@
 {
- "artifact_sha256": "df59b78a6b4869374002210df2eed5d1701498a5c8ac374ef349bc8575e10cbd",
- "note": "reviewer notes are shown with em-dashes replaced by commas (repository text rule)",
+ "artifact_sha256": "ae354530c62a37de32b60e0520986e6bfec747d948de98822d93a75de7e99d71",
+ "note": "TDC delta review: changed items reviewed by separate tech and security runs (rounds TDC-1/TDC-2); unchanged items carried from review.pre-tdc.json (same text). Reviewer notes are in their own words.",
  "reviews": {
   "sec": {
    "counts": {
-    "FAIL": 1,
-    "PASS": 32,
+    "PASS": 1,
     "PASS_WITH_NOTE": 5
    },
    "items": [
     {
-     "fix": "JA: drop '、拒否への対処方法ではありません' and end with 'このバイパスはゲートと Kiro のブロックをどちらも無効にします。CHANGELOG はそれ以外の用途を述べていません。' (matching EN).",
-     "problem": "JA only: 'このバイパスは…無効にするもので、拒否への対処方法ではありません' states flatly that the bypass is not a remedy for a refusal. EN has no such sentence, and L7/L13 say only that the variable is for synthetic CI against bare fixtures with no human turn (the same unsupported reading round 1 removed elsewhere). JA/EN meaning difference on a bypass.",
-     "verdict": "FAIL",
+     "fix": null,
+     "problem": "Matches L7, L9-L13: HUMAN_TURN gate, four harnesses, Kiro preToolUse block, empty ledger fails open, autonomous Construction exempt, bypass env var disables both gate and Kiro blocking. EN hedged ('can be expected'); EN/JA agree; INFERENCE fits.",
+     "round": "TDC-2",
+     "run_id": "acdbeb744e2f77fa",
+     "verdict": "PASS",
      "where": "aws-developer-impact-1"
     },
     {
      "fix": "Either drop the JA sentence or add to EN: The CHANGELOG does not list the bypass as a way to handle a refusal.",
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds 'このバイパスは、拒否への対処方法として挙げられているわけではありません' (not listed as a remedy), which EN lacks. The sentence is accurate to L13 (the variable is listed only for synthetic CI), so no wrong statement, but the languages differ.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "compatibility-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA keeps '範囲（合成 CI）とリスク（…）が示された文書化されたバイパス'; EN dropped that sentence. The risk is the stated effect at L13 (disables the gate and the Kiro floors), which both languages give, so the safety meaning is the same.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-3"
     },
     {
+     "fix": "EN: The CHANGELOG describes this as deterministic proof that a real human acted; it does not say it verifies who acted.",
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "EN attributes 'not an identity check' to the CHANGELOG's description; L7 says only 'deterministic proof that a real human acted'. JA states it as a plain statement. Not unsafe (it lowers, not raises, the trust placed in the check); security-considerations-1 phrases it correctly.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "quick_summary[0]"
+    },
+    {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "'The check is a recorded prompt event, not an identity check' is a reading of L7/L10 (a real human prompt records HUMAN_TURN); the claim also says the CHANGELOG does not say it verifies who typed. Same in both languages.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "security-considerations-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Same as how-to-use-3: JA has the scope/risk sentence, EN says only 'a documented bypass for synthetic CI'. Effect (disables the gate and floors) is in both.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "specific-changes-5"
-    },
-    {
-     "fix": "EN: The CHANGELOG describes this as deterministic proof that a real human acted; it does not say it verifies who acted.",
-     "problem": "EN attributes 'not an identity check' to the CHANGELOG's description; L7 says only 'deterministic proof that a real human acted'. JA states it as a plain statement. Not unsafe (it lowers, not raises, the trust placed in the check); security-considerations-1 phrases it correctly.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "quick_summary[0]"
     }
    ],
    "reviewer": "sec"
   },
   "tech": {
    "counts": {
-    "FAIL": 1,
-    "PASS": 28,
+    "PASS": 1,
     "PASS_WITH_NOTE": 7
    },
    "items": [
     {
-     "fix": "Delete the JA sentence '拒否への対処方法ではありません' (keep: the bypass disables the gate and the Kiro blocking, and is documented for synthetic CI runs against bare fixtures).",
-     "problem": "JA states 'このバイパスはゲートと Kiro のブロックをどちらも無効にするもので、拒否への対処方法ではありません' as flat fact; EN has no such sentence, L13 does not say the bypass is not a remedy for a refusal, and the claim's basis does not disclose it as a reading. This is the round-1 unsupported statement, removed in EN but left in JA, so JA and EN differ.",
-     "verdict": "FAIL",
+     "fix": null,
+     "problem": "INFERENCE fits; matches L7,L9-L13; conditions (empty ledger fail-open, autonomous exempt, bypass) kept; EN/JA hedge now aligned.",
+     "round": "TDC-2",
+     "run_id": "db9012c0490d6ddb",
+     "verdict": "PASS",
      "where": "aws-developer-impact-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds 'このバイパスは、拒否への対処方法として挙げられているわけではありません' (not listed as a remedy), which EN lacks; true of L13 as an absence statement.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "compatibility-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "'a copy over existing project files can overwrite them' is general knowledge, not in L7, inside a FACT.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Round-1 'not a fix for a refusal' is gone. JA still says the scope and 'risk' are 'shown' (範囲…とリスク…が示された); L13 states only that the variable disables the gate, so the risk framing is derived. EN lacks the sentence.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "how-to-use-3"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
+     "problem": "EN attributes 'not an identity check' to the CHANGELOG ('The CHANGELOG describes this as ... not an identity check'); L7 says only deterministic proof that a real human acted.",
+     "round": "PRE_TDC_CARRIED",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "quick_summary[0]"
+    },
+    {
+     "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "'not an identity check' is the writer's wording; L7 says only deterministic proof that a real human acted. Both languages now state it as the writer's reading next to 'does not say it verifies who typed'.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "security-considerations-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "JA adds '承認のゲートは、ワークフローの進行を守るものです。', which EN lacks and L7 does not state.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "specific-changes-1"
     },
     {
      "fix": null,
+     "note_carried": "text unchanged since the pre-TDC artifact",
      "problem": "Round-1 defect fixed in EN. JA keeps the sentence saying scope and risk are 'shown' (derived framing); EN lacks it.",
+     "round": "PRE_TDC_CARRIED",
      "verdict": "PASS_WITH_NOTE",
      "where": "specific-changes-5"
-    },
-    {
-     "fix": null,
-     "problem": "EN attributes 'not an identity check' to the CHANGELOG ('The CHANGELOG describes this as ... not an identity check'); L7 says only deterministic proof that a real human acted.",
-     "verdict": "PASS_WITH_NOTE",
-     "where": "quick_summary[0]"
     }
    ],
    "reviewer": "tech"
   }
+ },
+ "tdc_runs": {
+  "sec": [
+   "a985f0c40449f28c",
+   "acdbeb744e2f77fa"
+  ],
+  "tech": [
+   "bb5a58a8bd5d156d",
+   "db9012c0490d6ddb"
+  ]
  },
  "update_id": "aidlc-tag-v2.1.6"
 }

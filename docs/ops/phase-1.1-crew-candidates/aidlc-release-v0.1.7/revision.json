@@ -1,6 +1,6 @@
 {
  "approval_state": "CANDIDATE_UNAPPROVED",
- "artifact_sha256": "b7f57d997b9a379520fe5d68b6a3c9eaccfa6a64187b2c8059eb85efc4b00c32",
+ "artifact_sha256": "e338b278a14c905b86ba3e9e977125141adedc8c51db0a9dc8e1fa8a9978207f",
  "changes": [
   {
    "after": {
@@ -817,7 +817,7 @@
   },
   {
    "after": {
-    "en": "AI-DLC v0.1.7 mostly changes the repository's own CI: CodeBuild gating by a label plus aidlc-rules paths, release-PR triggering through aidlc-rules/VERSION, artifact settings, and fork-PR comment handling. The CHANGELOG names the label 'codebuild'; in the workflow files at the v0.1.7 tag commit, the label that lets a pull request build is `rules`, and `codebuild` is the name of the job's GitHub environment. Two removals may matter to setups that depend on them: the retention-days limit and `report-bundle`. The CHANGELOG does not call either breaking. An Evaluation & Reporting Framework, a trend reporting package, a trend report pipeline, a local CodeBuild guide and `--local-run-dir` support were added. A required environmental GitHub token and a security extension disclaimer were also added; the README at the same commit says the security extension rules are a directional reference to customize and test before production, and the token's purpose is not described. The CHANGELOG does not say whether projects that only consume aidlc-rules are affected, or whether the dependency bumps are security fixes.",
+    "en": "AI-DLC v0.1.7 mostly changes the repository's own CI: CodeBuild gating by a label plus aidlc-rules paths, release-PR triggering through aidlc-rules/VERSION, artifact settings, and fork-PR comment handling. The CHANGELOG names the label 'codebuild'; in the workflow files at the v0.1.7 tag commit, the label that lets a pull request build is `rules`, and `codebuild` is the name of the job's GitHub environment. Two removals may matter to setups that depend on them: the retention-days limit and the `report-bundle` secondary artifact. The CHANGELOG does not call either breaking. An Evaluation & Reporting Framework, a trend reporting package, a trend report pipeline, a local CodeBuild guide and `--local-run-dir` support were added. A required environmental GitHub token and a security extension disclaimer were also added; the README at the same commit says the security extension rules are a directional reference to customize and test before production, and the token's purpose is not described. The CHANGELOG does not say whether projects that only consume aidlc-rules are affected, or whether the dependency bumps are security fixes.",
     "ja": "v0.1.7 の変更は、主にこのリポジトリ自身の CI に関するものです。ラベルと aidlc-rules のパスによる CodeBuild のゲート、リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動すること、アーティファクトの設定、フォーク PR でのコメント処理が含まれます。CHANGELOG はラベルを「codebuild」と書いていますが、v0.1.7 のタグのコミットにあるワークフローのファイルでは、プルリクエストでビルドを動かすラベルは `rules` で、`codebuild` はジョブの GitHub environment の名前です。retention-days の上限と report-bundle のセカンダリアーティファクトの 2 つが削除されており、これらに依存する環境では影響があるかもしれません。CHANGELOG はこれを破壊的変更とは記していません。Evaluation & Reporting Framework、トレンドレポートパッケージ、トレンドレポートのパイプライン、CodeBuild のローカル実行ガイド、`--local-run-dir` のサポートが追加されました。必須の環境用 GitHub トークンと security extension の免責事項も追加されました。同じコミットの README は、security extension のルールは方向性を示す参考であり、本番の前に各組織で調整してテストするよう述べています。トークンの目的は書かれていません。aidlc-rules を利用するだけのプロジェクトへの影響と、依存関係の更新が脆弱性対応かどうかは、CHANGELOG からは判断できません。"
    },
    "before": {
@@ -1164,9 +1164,9 @@
   "quality_gate_ruleset_sha256": "03b828e0765b17f20281ab5805d6cacbbf242bc80c0e2d55ada9747f239bd8be"
  },
  "independent_verification": {
-  "by": null,
-  "state": "NONE",
-  "verified_artifact_sha256": null
+  "by": "crew-internal TDC reviewers tech bb5a58a8bd5d156d+db9012c0490d6ddb, sec a985f0c40449f28c+acdbeb744e2f77fa",
+  "state": "VERIFIED",
+  "verified_artifact_sha256": "e338b278a14c905b86ba3e9e977125141adedc8c51db0a9dc8e1fa8a9978207f"
  },
  "input": {
   "input_manifest_sha256": "d8c67f49b70bbbd98c8f0450a7898e3140232bfacc4f82f879c96835caf50b99",
@@ -1184,23 +1184,23 @@
   "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
   "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
  },
- "provenance_class": "hand_edited_unverified",
+ "provenance_class": "hand_edited_verified",
  "rationale": {
   "A-006": "Same issue as JA-015, same handling. Severity stays HIGH, not lowered. | TDC: pinned implementation files (codebuild.yml, labeler.yml at the v0.1.7 tag commit): label is `rules`, `codebuild` is the environment; PR-only label condition; title and quick summary no longer state the CHANGELOG label as fact",
   "B-004": "TDC: pinned README at the v0.1.7 tag commit: content of the security extension disclaimer",
   "D-001": "Semantic regeneration by the Phase 1.1 Kiro Crew from independent analyses of the pinned CHANGELOG section.",
   "JA-015": "Whether the label name in the CHANGELOG is the one actually used cannot be settled from the CHANGELOG. The claims attribute the name to the CHANGELOG, drop the PR-only reading of the gate, and mark the name unverified. Stating the correct name needs approval of an implementation source. Severity stays HIGH. | TDC: same as A-006 (original Japanese audit ID)"
  },
- "revised_output_sha256": "0c627e063b0985682c0c968e6fe63c23c0528a2908a045238530264b54ad3cd0",
- "revision_hash": "0ee3f0daa7a0dd5b166fae0a0c337134a8b69207af20d6766bf621c15c8bdf97",
+ "revised_output_sha256": "40a1532ef2fa0171b20a39a4606d32d5039cc8d70bea8d9354aa6e4c2830796e",
+ "revision_hash": "b19fe68cf09a36431fc671f691d9e1c29477ccd0aebf51da623d877ada2de01f",
  "schema": "adp-revision/1",
  "source_commit": "2556c507641656290e66399d1b52e676e28c44c0",
  "update_id": "aidlc-release-v0.1.7",
  "verification": {
-  "artifact_sha256": "b7f57d997b9a379520fe5d68b6a3c9eaccfa6a64187b2c8059eb85efc4b00c32",
+  "artifact_sha256": "e338b278a14c905b86ba3e9e977125141adedc8c51db0a9dc8e1fa8a9978207f",
   "blocking_checks": [],
   "gate": "adp-candidate-gate/1",
-  "gate_result_sha256": "70c8ced79c9a8d558a29baa3e23dc6e9743abb3acef419ea25f8ef5d27808b7c",
+  "gate_result_sha256": "e6466e585f42e1722b542d75d9c6fcfa520fa2fe08b9ea6d5a342e90881a1811",
   "review_checks": [
    "quality.certainty_parity",
    "quality.conditions",
