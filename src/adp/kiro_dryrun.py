@@ -1102,6 +1102,8 @@ def _claims_of(analysis):
 
 
 def _revision_state(rid, claims, obs):
+    # Limit: the prompt generation is the current contract constant for both states, so PROMPT_CHANGED cannot fire here. The pipeline does
+    # not claim to detect a prompt generation change in step 13 (classify_revision does at unit level); the observation does not store it.
     return {"schema_version": RC.INPUT_SCHEMA, "synthetic": True, "record_id": rid, "claims": claims, "scope_sha256": obs["scope_sha256"],
             "evidence_sha256": obs["evidence_sha256"], "prompt_generation": PROMPT_GENERATION, "origin": "AGENT_ANALYSIS",
             "analysis_input_sha256": obs["input_sha256"]}

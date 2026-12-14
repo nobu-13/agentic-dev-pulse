@@ -75,6 +75,19 @@ def test_the_release_itself_in_preview_with_stable_is_block():
         assert r["release_status"] == "unknown" and r["code"] == KRL.CONTRADICTION
 
 
+@pytest.mark.parametrize("sentence", ["This release is in preview mode.", "Kiro IDE 1.2.0 is in preview, with a new settings panel.",
+                                      "The release is in beta and adds a command."])
+def test_release_level_preview_sentence_with_a_feature_noun_is_still_a_contradiction(sentence):
+    """Review finding I-1 (final hardening v1): a feature noun (mode, settings, command) must not hide a release level marker."""
+    r = derive("Kiro IDE 1.2.0 adds templates. %s Release status: stable." % sentence)
+    assert r["release_status"] == "unknown" and r["code"] == KRL.CONTRADICTION
+
+
+def test_feature_noun_sentence_naming_neither_release_nor_version_stays_a_feature():
+    r = derive("Kiro IDE 1.2.0 adds templates. The preview mode is in public preview. Release status: stable.")
+    assert r["release_status"] == "stable" and r["code"] is None
+
+
 def test_the_shared_fixture_feature_level_preview_stays_decided_stable():
     r = derive("Kiro IDE 1.2.0 adds templates. %s It requires a paid plan. Release status: stable." % FEATURE)
     assert r["release_status"] == "stable" and r["code"] is None and r["basis"]

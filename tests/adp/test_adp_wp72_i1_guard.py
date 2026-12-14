@@ -9,6 +9,7 @@ Neither part is a proof of a write prohibition. A run that writes nothing shows 
 """
 import ast
 import builtins
+import io
 import hashlib
 import json
 import os
@@ -158,6 +159,14 @@ def write_log(monkeypatch):
             log.append(("open", os.path.realpath(str(file))))
         return real_open(file, mode, *a, **k)
     monkeypatch.setattr(builtins, "open", spy_open)
+    monkeypatch.setattr(io, "open", spy_open)
+    real_os_open = os.open
+
+    def spy_os_open(path, flags, *a, **k):
+        if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC):
+            log.append(("os.open", os.path.realpath(str(path))))
+        return real_os_open(path, flags, *a, **k)
+    monkeypatch.setattr(os, "open", spy_os_open)
     for name in ("replace", "rename", "remove", "unlink", "rmdir", "mkdir", "makedirs", "symlink", "link", "truncate", "chmod", "utime"):
         real = getattr(os, name)
 

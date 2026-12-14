@@ -113,10 +113,10 @@ def _subject(sentence, product, version):
     or "it" names nothing: the reader cannot tell whether it is the release, so it is unclear (REVIEW), not a named other feature."""
     if _GENERIC.search(sentence) and not _RELEASE.search(sentence):
         return "unclear"
+    if _RELEASE.search(sentence) or (version and str(version) in sentence):
+        return "release"  # naming the release or its version wins over a feature noun ("this release is in preview mode")
     if _FEATURE.search(sentence):
         return "feature"
-    if _RELEASE.search(sentence) or (version and str(version) in sentence):
-        return "release"
     return "unclear"
 
 
