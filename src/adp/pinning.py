@@ -115,6 +115,15 @@ def source_path_scope(source):
     return list(fe["use_scope_paths"]) if isinstance(fe, dict) and "use_scope_paths" in fe else None
 
 
+def source_pins(source):
+    """{(path, commit): pin} of the registry entry's exact pins (final_eligibility.use_scope_pins), or None when it declares none. A source with
+    pins may be read only at a pinned (path, commit), and the bytes read must equal the pinned blob SHA and content SHA-256."""
+    fe = source.get("final_eligibility")
+    if not isinstance(fe, dict) or "use_scope_pins" not in fe:
+        return None
+    return {(p["path"], p["commit"]): p for p in fe["use_scope_pins"]}
+
+
 def allowed_path(source, repo, path, prefixes, exact_paths=()):
     """The registry decides: the path is an exact endpoint of the (eligible) source, or lies under a path prefix that the
     package configuration lists for it (scope of the eligibility decision, e.g. docs/), or is one of the package's
@@ -138,6 +147,12 @@ def fetch_pinned_file(client, source, repo, path, commit_sha, prefixes=(), exact
     if not COMMIT_RE.match(commit_sha or ""):
         raise PinError("commit must be a full 40 hex SHA")
     ep = allowed_path(source, repo, path, prefixes, exact_paths)
+    pins = source_pins(source)
+    pin = None
+    if pins is not None:  # refused before any request: only a pinned (path, commit) of this source may be read
+        pin = pins.get((path, commit_sha))
+        if pin is None:
+            raise PinError("%s at %s is not a pinned file of source %s" % (path, commit_sha[:8], source.get("source_id")))
     guard = A.EndpointGuard(client, {**source, "endpoints": list(source["endpoints"]) + [ep]})
     resp = guard.get("%s?ref=%s" % (ep, commit_sha))
     d = resp.json()
@@ -149,6 +164,8 @@ def fetch_pinned_file(client, source, repo, path, commit_sha, prefixes=(), exact
     blob = git_blob_sha(raw)
     if not isinstance(d.get("sha"), str) or d["sha"] != blob:
         raise PinError("blob sha reported by the API is missing or differs from the content read")
+    if pin is not None and (blob != pin["blob_sha"] or hashlib.sha256(raw).hexdigest() != pin["content_sha256"]):
+        raise PinError("%s at %s differs from its pin (blob or content SHA-256); stop and re-check the pin" % (path, commit_sha[:8]))
     text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     return PinnedFile(repo, path, commit_sha, blob, hashlib.sha256(raw).hexdigest(), text, resp.status)
 

@@ -35,6 +35,25 @@
         "layers": { "type": "object", "required": ["license_grant", "service_terms", "project_decision"], "properties": { "license_grant": { "type": "string" }, "service_terms": { "type": "string" }, "project_decision": { "type": "string" } } },
         "use_scope": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "use_scope_paths": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$" } },
+        "use_scope_pins": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "commit", "kind", "blob_sha", "content_sha256", "license", "purpose", "findings"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$" },
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+              "version": { "type": "string" },
+              "kind": { "type": "string", "enum": ["README", "IMPLEMENTATION"] },
+              "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+              "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "license": { "type": "object", "required": ["spdx", "basis"], "properties": { "spdx": { "type": "string", "minLength": 1 }, "basis": { "type": "string", "minLength": 1 }, "third_party": { "type": "string" } } },
+              "purpose": { "type": "string", "minLength": 1 },
+              "findings": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            }
+          }
+        },
         "exclusions": { "type": "array", "items": { "type": "string" } },
         "redistribution": { "type": "object", "required": ["license_scope", "project_policy"], "properties": { "license_scope": { "type": "string" }, "project_policy": { "type": "string" } } },
         "limits": { "type": "object", "required": ["scheduled_run", "historical_backfill"], "properties": { "scheduled_run": { "type": "object" }, "historical_backfill": { "type": "object" } } },

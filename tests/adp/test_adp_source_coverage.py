@@ -73,7 +73,7 @@ def test_finding_needs_name_sources():
 
 
 def test_nothing_is_enabled():
-    assert SP.enabled_source_ids(SRC) == ["aidlc-git-files", "aidlc-release-meta", "aidlc-tags"]
+    assert SP.enabled_source_ids(SRC) == ["aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"]  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
     prop = read_json(DIR / "registry-proposal.json")
     assert all(e["enabled"] is False for e in prop["entries"])
     assert {e["source_id"] for e in prop["entries"]} - {s["source_id"] for s in SRC["sources"]} == {"aidlc-readme-pinned", "aidlc-implementation-pinned"}

@@ -110,6 +110,13 @@ def scope_findings(rec, reg):
             scope = PIN.source_path_scope(reg.get(sid))
             if scope is not None and path not in scope:
                 out.append(Q._p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"), "path %s is outside the use scope of source %s" % (path, sid)))
+                continue
+            pins = PIN.source_pins(reg.get(sid))
+            if pins is not None:  # a pinned source: the exact (path, commit, blob) of the reference must be a pin
+                pin = pins.get((path, e.get("source_commit_sha")))
+                if pin is None or pin["blob_sha"] != e.get("blob_sha") or (e.get("source_content_sha256") not in (None, pin["content_sha256"])):
+                    out.append(Q._p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"),
+                                      "%s at %s is not a pinned file of source %s" % (path, str(e.get("source_commit_sha"))[:8], sid)))
     return out
 
 

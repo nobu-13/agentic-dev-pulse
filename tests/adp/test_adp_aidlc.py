@@ -109,7 +109,7 @@ def test_packages_load_and_aidlc_policy_is_exclude_mvp():
     assert cfg["whole_product_coverage"] is False
     kcfg, kgate = load_package("kiro", reg)
     assert kcfg["prerelease_policy"] == "UNDECIDED"
-    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_package_validation_rejects_bad_configs(tmp_path):
@@ -144,7 +144,7 @@ def test_kiro_official_site_enabled_is_rejected():
 def test_local_enable_is_in_memory_and_only_github_eligible():
     doc = read_json(REPO_ROOT / "sources.json")
     reg, enabled = PL.local_enable(doc, "aidlc", NOW)
-    assert sorted(enabled) == ["aidlc-git-files", "aidlc-release-meta", "aidlc-tags"]
+    assert sorted(enabled) == ["aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"]  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
     assert not reg.get("aidlc-release-notes")["enabled"] and not reg.get("aidlc-pages")["enabled"]
     assert read_json(REPO_ROOT / "sources.json") == doc  # local_enable works on a copy
     _, none = PL.local_enable(doc, "kiro", NOW)

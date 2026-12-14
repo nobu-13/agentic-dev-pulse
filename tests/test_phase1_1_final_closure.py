@@ -63,7 +63,8 @@ def test_human_decision_rows_stay_pending_and_no_source_is_enabled(out):
     hd = [r for r in doc["findings"] if r["prior_verdict"] == "HUMAN_DECISION_REQUIRED"]
     assert len(hd) == 19 and all(r["handling_state"] == "HUMAN_JUDGMENT_PENDING" for r in hd)
     enabled = {x["source_id"] for x in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"] if x["enabled"]}
-    assert enabled == {"aidlc-git-files", "aidlc-tags", "aidlc-release-meta"}  # no source was activated by this work
+    # no source was activated by this work; aidlc-pinned-files was added later by TDC (2026-12-14, decisions 6 and 7)
+    assert enabled - {"aidlc-pinned-files"} == {"aidlc-git-files", "aidlc-tags", "aidlc-release-meta"}
 
 
 def test_open_classification_adds_up(out):

@@ -370,9 +370,11 @@ def _check_phase11(rec, digest, registry, bad, also=None):
     GC.require_phase11_rules_unweakened()
     if GC.publication_contract_for(rec.get("update_id"), rec.get("content_sha256"), digest) == GC.PUBLICATION_CONTRACT_LEGACY:
         return
+    from . import candidate_gate as CG
     approved = _approved_source_ids(registry)
     for r in (rec,) + ((also,) if isinstance(also, dict) else ()):
-        for f in Q.phase11_findings(r, approved_source_ids=approved):
+        # the registry use scope (exact paths, and exact pins where a source declares them) holds at publication too (TDC WP4)
+        for f in Q.phase11_findings(r, approved_source_ids=approved) + CG.scope_findings(r, registry):
             if f["severity"] == "BLOCK":
                 bad("PHASE11_" + f["code"], "%s: %s" % (f["where"], f["detail"]))
 

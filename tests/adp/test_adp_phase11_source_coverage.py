@@ -13,7 +13,9 @@ BASELINE_ENABLED = ["aidlc-git-files", "aidlc-release-meta", "aidlc-tags"]
 
 
 def test_R_no_source_was_enabled_in_phase_1_1():
-    assert SP.enabled_source_ids(SRC) == BASELINE_ENABLED
+    # TDC (2026-12-14, human decisions 6 and 7) added exactly one source: aidlc-pinned-files, README and implementation files at exact pins
+    # (tests/adp/test_pinned_files_source.py). The Release Notes entry below stays disabled.
+    assert SP.enabled_source_ids(SRC) == sorted(BASELINE_ENABLED + ["aidlc-pinned-files"])
     assert ENTRY["enabled"] is False and ENTRY["automation_permission"]["state"] == "UNCONFIRMED"
 
 

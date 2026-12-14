@@ -154,9 +154,14 @@ def test_candidates_regenerate_identically(tmp_path):
 
 
 def test_approved_records_untouched():
-    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "data", "docs/evidence", "docs/approvals", "sources.json"], cwd=REPO_ROOT,
+    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "data", "docs/evidence", "docs/approvals"], cwd=REPO_ROOT,
                        capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == ""
+    # sources.json: the only change since b45371c is the added aidlc-pinned-files entry (TDC 2026-12-14, decisions 6 and 7)
+    old = subprocess.run(["git", "show", "b45371c:sources.json"], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert old.returncode == 0
+    cur = json.loads((REPO_ROOT / "sources.json").read_text(encoding="utf-8"))
+    assert [s for s in cur["sources"] if s["source_id"] != "aidlc-pinned-files"] == json.loads(old.stdout)["sources"]
 
 
 # ---- triage -------------------------------------------------------------------------------------------------------------------------------

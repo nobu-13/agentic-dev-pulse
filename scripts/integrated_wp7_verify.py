@@ -334,7 +334,8 @@ def build_offline():
             rows.append(metadata_only_row(v, wp5[v], inv[v], reg, old))
     ids = [r["update_id"] for r in rows]
     digests = [r["revised"]["review_digest"] for r in rows]
-    en = {s["source_id"]: bool(s["enabled"]) for s in reg.sources("aidlc")}
+    # The registry state at evaluated_at (NOW): a source enabled later (aidlc-pinned-files, 2026-12-14) is not part of this record.
+    en = {s["source_id"]: bool(s["enabled"]) and str(s.get("enabled_at") or "") <= NOW[:10] for s in reg.sources("aidlc")}
     summary = {
         "candidates": len(rows), "analyzed": sum(r["kind"] == "ANALYZED" for r in rows), "metadata_only": sum(r["kind"] == "METADATA_ONLY" for r in rows),
         "tag_only": sum(r["tag_only"] for r in rows), "unique_update_ids": len(set(ids)) == len(ids), "unique_review_digests": len(set(digests)) == len(digests),

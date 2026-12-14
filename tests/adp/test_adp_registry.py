@@ -16,14 +16,15 @@ def codes(d, now=NOW):
 
 def test_real_registry_loads_and_only_the_three_activated_sources_are_enabled():
     reg = Registry.load()
-    assert len(reg.sources()) == 17
+    assert len(reg.sources()) == 18  # + aidlc-pinned-files (TDC 2026-12-14)
     on = {s["source_id"] for s in reg.sources() if s["enabled"]}
-    assert on == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
+    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
     assert all(s["enabled_by"] is None and s["verified_by"] is None for s in reg.sources() if s["source_id"] not in on)
     for sid in on:  # a role label, never an invented person; the approval is a chat approval, not GitHub-verified
         s = reg.get(sid)
-        assert s["enabled_by"].startswith("ROLE:project-lead") and s["verified_at"] == s["enabled_at"] == "2026-12-11"
-        assert s["final_eligibility"]["approval"]["github_verified"] is False and len(s["final_eligibility"]["approval"]["items"]) == 8
+        day, n_items = ("2026-12-14", 4) if sid == "aidlc-pinned-files" else ("2026-12-11", 8)
+        assert s["enabled_by"].startswith("ROLE:project-lead") and s["verified_at"] == s["enabled_at"] == day
+        assert s["final_eligibility"]["approval"]["github_verified"] is False and len(s["final_eligibility"]["approval"]["items"]) == n_items
     assert reg.packages() == ["aidlc", "kiro"]
 
 
@@ -218,7 +219,7 @@ def test_activated_entries_use_the_agreed_basis_and_never_claim_written_permissi
 def test_other_sources_stay_disabled_and_release_notes_stay_out():
     reg = Registry.load()
     for s in reg.sources():
-        if s["source_id"] not in THREE:
+        if s["source_id"] not in THREE + ("aidlc-pinned-files",):  # pinned README/implementation files only (TDC 2026-12-14)
             assert s["enabled"] is False, s["source_id"]
     assert reg.get("aidlc-release-notes")["eligibility_status"] == "CONDITIONAL"
     assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")
