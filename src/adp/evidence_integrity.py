@@ -31,7 +31,7 @@ LEDGER_V1 = "adp-evidence-ledger/v1"
 LEDGER_V2 = "adp-evidence-ledger/v2"
 ANCHOR_SCHEMA = "adp-evidence-trust-anchor/v1"
 EVIDENCE_ROOT = "docs/evidence"
-VALIDATOR_FILES = ("src/adp/evidence_integrity.py", "scripts/evidence_integrity_check.py", "scripts/evidence_ledger.py")
+VALIDATOR_FILES = ("src/adp/evidence_integrity.py", "src/adp/anchor_approval.py", "scripts/evidence_integrity_check.py", "scripts/evidence_ledger.py")
 
 SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
 COMPONENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -311,6 +311,37 @@ def _git(root, *args):
     return p.returncode, p.stdout
 
 
+def _read_text(root, rel):
+    p = os.path.join(root, *rel.split("/"))
+    if not os.path.isfile(p) or os.path.islink(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+class _GitView:
+    """Read-only git access for adp.anchor_approval."""
+
+    def __init__(self, root):
+        self.root = root
+
+    def show(self, ref, path):
+        b = _show(self.root, ref, path)
+        return b.decode("utf-8") if isinstance(b, (bytes, bytearray)) else b
+
+    def tree(self, ref, path):
+        rc, out = _git(self.root, "rev-parse", "--verify", "--quiet", "%s:%s" % (ref, path))
+        return out.strip().decode() if rc == 0 else None
+
+    def is_ancestor(self, a, b):
+        rc, _ = _git(self.root, "merge-base", "--is-ancestor", a, b)
+        return rc == 0
+
+    def head(self):
+        rc, out = _git(self.root, "rev-parse", "HEAD")
+        return out.strip().decode() if rc == 0 else ""
+
+
 def _show(root, ref, path):
     rc, out = _git(root, "show", "%s:%s" % (ref, path))
     return out if rc == 0 else None
@@ -365,8 +396,9 @@ def parse_anchor(data):
 
 # ---------------------------------------------------------------- verification
 
-def verify(root, base_ref=None, strict=None, use_git=True, require_approved_anchor=False):
-    """Verify the evidence tree under `root`. Returns a Result. `base_ref` is the branch the change will merge into."""
+def verify(root, base_ref=None, strict=None, use_git=True, require_approved_anchor=False, anchor_review_source=None):
+    """Verify the evidence tree under `root`. Returns a Result. `base_ref` is the branch the change will merge into.
+    anchor_review_source: how an APPROVED anchor's GitHub review is read (adp.anchor_approval); default the committed copy."""
     strict = strict_from_env() if strict is None else strict
     res = Result(strict)
     ev = os.path.join(root, *EVIDENCE_ROOT.split("/"))
@@ -381,6 +413,15 @@ def verify(root, base_ref=None, strict=None, use_git=True, require_approved_anch
         probs, anchor = parse_anchor(adata)
         for p in probs:
             res.v("ANCHOR_INVALID", ANCHOR_PATH, p)
+        if anchor is not None and anchor["status"] == "APPROVED":
+            # D-004: an approval is valid only as a protected human approval bound to the anchor, ledger and evidence tree
+            from . import anchor_approval as AA
+            if not use_git:
+                res.v("ANCHOR_APPROVAL_UNVERIFIED", ANCHOR_PATH, "an approved anchor needs git to verify its approval binding")
+            else:
+                src = anchor_review_source or AA.offline_review_source(lambda p: _read_text(root, p))
+                for code, detail in AA.check(anchor, lambda p: _read_text(root, p), _GitView(root), canonical_json, P11_LEDGER, src):
+                    res.v(code, ANCHOR_PATH, detail)
         if anchor is not None and anchor["status"] != "APPROVED":
             if require_approved_anchor:
                 res.v("ANCHOR_UNAPPROVED", ANCHOR_PATH, "the trust anchor is a candidate; a human must approve it")

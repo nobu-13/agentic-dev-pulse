@@ -54,10 +54,39 @@ def put_anchor(root, doc):
     (Path(root) / ANCHOR).write_text(E.canonical_json(doc), encoding="utf-8")
 
 
-def approve(root):
+def approve(root, **over):
+    """A bound approval (D-004): synthetic policy, approval file and review copy for the candidate anchor at HEAD. over: fields to forge."""
+    from adp import anchor_approval as AA
+    if git(root, "show", "HEAD:" + ANCHOR, check=False).returncode or git(root, "status", "--porcelain", "--", ANCHOR, LEDGER).stdout.strip():
+        git(root, "add", "-A", "-f", "docs")
+        git(root, "commit", "-q", "-m", "candidate anchor reviewed for approval")
+    head = git(root, "rev-parse", "HEAD").stdout.strip()
+    old = git(root, "show", "HEAD:" + ANCHOR).stdout
+    led = git(root, "show", "HEAD:" + LEDGER).stdout
+    tree = git(root, "rev-parse", "HEAD:docs/evidence").stdout.strip()
+    ah = AA.anchor_sha256(json.loads(old), E.canonical_json)
+    lh = AA.sha256_text(led)
+    body = "I approve the evidence trust anchor.\n\n" + AA.binding_block(head, ah, lh, tree) + "\n"
+    url = "https://github.com/o/r/pull/7#pullrequestreview-99"
+    review = {"id": 99, "html_url": url, "state": "APPROVED", "user": {"login": "human-reviewer", "type": "User"}, "author_association": "COLLABORATOR",
+              "body": body, "submitted_at": "2026-01-01T00:00:00Z", "commit_id": head}
+    review.update(over.pop("review", {}))
+    doc = {"schema": AA.APPROVAL_SCHEMA, "method": AA.METHOD, "purpose": AA.PURPOSE, "contract": AA.CONTRACT, "repository": "o/r", "pull_number": 7,
+           "review_id": 99, "approval_ref": url, "approver_login": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z",
+           "review_body_sha256": AA.sha256_text(review["body"] if "body" not in over.get("doc_body", {}) else over["doc_body"]["body"]),
+           "reviewed_commit": head, "anchor_sha256": ah, "ledger_sha256": lh, "evidence_tree": tree, "review_evidence": "docs/governance/trust-anchor-review.json"}
+    over.pop("doc_body", None)
+    doc.update(over.pop("doc", {}))
+    policy = {"schema": AA.POLICY_SCHEMA, "method": AA.METHOD, "approvers": ["human-reviewer"], "agent_accounts": ["agent-bot"]}
+    policy.update(over.pop("policy", {}))
+    write(root, AA.POLICY_PATH, json.dumps(policy))
+    write(root, AA.APPROVAL_PATH, json.dumps(doc))
+    write(root, "docs/governance/trust-anchor-review.json", json.dumps(review))
     a = anchor_doc(root)
     a["status"] = "APPROVED"
-    a["approval"] = {"approved_by": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z", "record": "test-record", "main_commit": None}
+    a["approval"] = {"approved_by": doc["approver_login"], "approved_at": doc["approved_at"], "record": doc["approval_ref"], "main_commit": head}
+    a["approval"].update(over.pop("anchor_approval", {}))
+    assert not over, over
     put_anchor(root, a)
 
 
@@ -235,7 +264,8 @@ def test_evidence_and_ledger_changed_together_is_caught_against_base(reg):
     commit(reg)
     codes = verify(reg).codes()
     assert {"LEDGER_ENTRY_CHANGED", "LEDGER_REGISTRATION_CHANGED", "P11_BASE_MISMATCH", "ANCHOR_CHANGED_VS_BASE"} <= set(codes)
-    assert verify(reg, base=None).ok  # alone the tree is self-consistent: the base branch is what protects it
+    # D-004: the bound anchor approval no longer matches the rewritten anchor, so the tree alone already fails; the base branch adds the rest
+    assert "ANCHOR_SWAPPED" in verify(reg, base=None).codes()
 
 
 @pytest.fixture
@@ -545,7 +575,8 @@ def test_validator_edit_is_reported_and_base_copy_still_rejects(tmp_path):
     assert own.returncode == 0  # the residual risk: the PR's own validator is not trustworthy
     assert E.validator_changes(str(r), "main") == ["scripts/evidence_integrity_check.py"]
     base_copy = tmp_path / "base-validator"
-    for f in ("scripts/evidence_integrity_check.py", "src/adp/evidence_integrity.py", "src/adp/__init__.py"):
+    # the same files the CI step copies from the base branch (.github/workflows/build.yml), the anchor approval check included
+    for f in ("scripts/evidence_integrity_check.py", "src/adp/evidence_integrity.py", "src/adp/anchor_approval.py", "src/adp/__init__.py"):
         out = git(r, "show", "main:" + f).stdout
         write(base_copy, f, out)
     p = run(r, sys.executable, str(base_copy / "scripts/evidence_integrity_check.py"), "--root", str(r), "--base-ref", "main", check=False)
@@ -603,3 +634,85 @@ def test_real_phase2_ledger_v1_parses_when_object_is_available():
         pytest.skip("Phase 2 commit not available")
     probs, flat, _ = E.parse_ledger(p.stdout, E.P2_LEDGER)
     assert probs == [] and len(flat) >= 30
+
+
+# ---------------------------------------------------------------- D-004: protected human approval of the trust anchor (TDC WP5.2)
+
+def _codes_after(reg, **over):
+    approve(reg, **over)
+    commit(reg, "approve")
+    return set(verify(reg, base=None).codes())
+
+
+def test_d004_a_bound_review_approval_passes(reg):
+    assert _codes_after(reg) == set()
+
+
+def test_d004_string_presence_alone_no_longer_approves(reg):
+    a = anchor_doc(reg)
+    a["status"] = "APPROVED"
+    a["approval"] = {"approved_by": "human-reviewer", "approved_at": "2026-01-01T00:00:00Z", "record": "test-record", "main_commit": None}
+    put_anchor(reg, a)
+    commit(reg)
+    assert "ANCHOR_APPROVAL_POLICY" in verify(reg, base=None).codes() or "ANCHOR_APPROVAL_MISSING" in verify(reg, base=None).codes()
+
+
+@pytest.mark.parametrize("over,code", [
+    ({"review": {"html_url": "https://github.com/o/r/pull/7#pullrequestreview-1"}}, "ANCHOR_REVIEW_REF_MISMATCH"),            # fictitious ref
+    ({"doc": {"review_evidence": "docs/governance/missing.json"}}, "ANCHOR_REVIEW_UNAVAILABLE"),                               # ref that does not exist
+    ({"review": {"user": {"login": "agent-bot", "type": "User"}}, "doc": {"approver_login": "agent-bot"},
+      "policy": {"approvers": ["human-reviewer", "agent-bot"]}}, "ANCHOR_SELF_APPROVAL"),                                      # an agent account approves
+    ({"review": {"user": {"login": "human-reviewer", "type": "Bot"}}}, "ANCHOR_REVIEW_AUTHOR"),                                 # a bot
+    ({"review": {"user": {"login": "someone", "type": "User"}}, "doc": {"approver_login": "someone"}}, "ANCHOR_APPROVER_NOT_ALLOWED"),
+    ({"review": {"state": "COMMENTED"}}, "ANCHOR_REVIEW_NOT_APPROVED"),
+    ({"review": {"commit_id": "1" * 40}}, "ANCHOR_REVIEW_COMMIT"),                                                            # review on another commit
+    ({"doc": {"reviewed_commit": "1" * 40}}, "ANCHOR_REVIEWED_STATE"),                                                         # approval target swapped
+    ({"doc": {"ledger_sha256": "2" * 64}}, "ANCHOR_REVIEW_BINDING"),                                                           # ledger hash swapped
+    ({"doc_body": {"body": "edited"}}, "ANCHOR_REVIEW_BODY_CHANGED"),                                                          # review body edited
+    ({"doc": {"purpose": "content-publication"}}, "ANCHOR_APPROVAL_PURPOSE"),                                                  # another approval reused
+    ({"anchor_approval": {"approved_by": "someone-else"}}, "ANCHOR_APPROVAL_MISMATCH"),
+    ({"anchor_approval": {"main_commit": "3" * 40}}, "ANCHOR_MAIN_COMMIT"),
+])
+def test_d004_forged_or_unbound_approvals_are_refused(reg, over, code):
+    assert code in _codes_after(reg, **over)
+
+
+def test_d004_ledger_hash_rebound_without_a_new_review_is_refused(reg):
+    approve(reg)
+    commit(reg, "approve")
+    from adp import anchor_approval as AA
+    d = json.loads((reg / AA.APPROVAL_PATH).read_text(encoding="utf-8"))
+    d["ledger_sha256"] = "4" * 64   # attacker edits the bound hash; the review body still names the reviewed hash
+    write(reg, AA.APPROVAL_PATH, json.dumps(d))
+    commit(reg)
+    codes = verify(reg, base=None).codes()
+    assert "ANCHOR_REVIEW_BINDING" in codes and "ANCHOR_LEDGER_MISMATCH" in codes
+
+
+def test_d004_anchor_and_ledger_rewritten_together_after_approval_are_refused(reg):
+    approve(reg)
+    commit(reg, "approve")
+    a = anchor_doc(reg)
+    a["frozen"]["phase-1"] = {"tree": "5" * 40, "file_count": 1}
+    put_anchor(reg, a)
+    commit(reg)
+    assert "ANCHOR_SWAPPED" in verify(reg, base=None).codes()
+
+
+def test_d004_an_unapproved_ledger_stays_candidate_and_strict_flag_fails_it(reg):
+    assert "ANCHOR_UNAPPROVED" in verify(reg, base=None, require_approved_anchor=True).codes()
+    assert verify(reg, base=None).ok  # candidate: notice only, no approval is assumed
+
+
+def test_d004_approval_cannot_be_verified_without_git(reg):
+    approve(reg)
+    commit(reg, "approve")
+    assert "ANCHOR_APPROVAL_UNVERIFIED" in E.verify(str(reg), base_ref=None, strict=False, use_git=False).codes()
+
+
+def test_d004_real_repository_policy_admits_no_approver_and_names_the_shared_account():
+    from adp import anchor_approval as AA
+    pol = json.loads((REPO / AA.POLICY_PATH).read_text(encoding="utf-8"))
+    assert pol["approvers"] == [] and "nobu-13" in pol["agent_accounts"] and pol["method"] == AA.METHOD
+    assert json.loads((REPO / ANCHOR).read_text(encoding="utf-8"))["status"] == "CANDIDATE_UNAPPROVED"
+    assert not (REPO / AA.APPROVAL_PATH).exists()

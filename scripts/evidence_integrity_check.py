@@ -18,8 +18,14 @@ def main(argv=None):
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="repository to check (default: this repository)")
     ap.add_argument("--base-ref", default=None, help="base branch ref, e.g. origin/main")
     ap.add_argument("--require-approved-anchor", action="store_true", help="fail while the trust anchor is a candidate")
+    ap.add_argument("--live-anchor", action="store_true", help="read an approved anchor's GitHub review from the API (GITHUB_TOKEN) instead of the committed copy")
     a = ap.parse_args(argv)
-    res = E.verify(a.root, base_ref=a.base_ref, require_approved_anchor=a.require_approved_anchor)
+    src = None
+    if a.live_anchor:
+        import os
+        from adp import anchor_approval as AA
+        src = AA.live_review_source(os.environ.get("GITHUB_TOKEN"))
+    res = E.verify(a.root, base_ref=a.base_ref, require_approved_anchor=a.require_approved_anchor, anchor_review_source=src)
     if a.base_ref:
         ch = E.validator_changes(a.root, a.base_ref)
         if ch:

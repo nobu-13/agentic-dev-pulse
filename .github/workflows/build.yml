@@ -33,6 +33,10 @@ jobs:
             mkdir -p "$d/scripts" "$d/src/adp"
             git show "$BASE_REF:scripts/evidence_integrity_check.py" > "$d/scripts/evidence_integrity_check.py"
             git show "$BASE_REF:src/adp/evidence_integrity.py" > "$d/src/adp/evidence_integrity.py"
+            # the anchor approval check (D-004) is part of the base validator once the base has it
+            if git cat-file -e "$BASE_REF:src/adp/anchor_approval.py" 2>/dev/null; then
+              git show "$BASE_REF:src/adp/anchor_approval.py" > "$d/src/adp/anchor_approval.py"
+            fi
             : > "$d/src/adp/__init__.py"
             python3 "$d/scripts/evidence_integrity_check.py" --root "$GITHUB_WORKSPACE" --base-ref "$BASE_REF"
           else
