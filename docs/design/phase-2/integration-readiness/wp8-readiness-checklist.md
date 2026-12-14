@@ -49,6 +49,12 @@ Owner values: **Owner** = the human repository owner. **Second human** = a perso
 | T15 | Dry-run known limits addressed for a real run: `min_delay_seconds` applied with a real clock; the identity map saved at step 7 even when a later step refuses | Implementer | NOT_DONE | `src/adp/kiro_dryrun.py` docstring "Known limits"; `wp7-1/synthetic-e2e-report.md` last paragraph |
 | T16 | Budget model accepts GitHub sources (relative `repos/...` paths; today `validate_budget` requires `https://` pages) | Implementer | NOT_DONE | `src/adp/kiro_backfill.py` `validate_budget` (VERIFIED) |
 | T17 | Full test suite green on the integration branch (WP7.1 recorded 3228 passed, 1 skipped at `6ac5255`; not re-run here) | Implementer | UNKNOWN | `wp7-1/xr2-review.md`; this session ran 265 targeted tests, all passed |
+| T18 | Safe re-analysis path when the Prompt generation is updated (extract affected Records, re-analyse under the new generation, Revision Provenance, no reuse of old approvals, old Artifacts kept). Human decision item 21 | Implementer + Owner | NOT_DONE | `wp7-2/human-decision-package.md` item 21; `wp7-2/deferred-risk-register.md` R2 |
+| T19 | Binding of the Prompt generation value to the Artifact Hash; Gate and approval bound to the new hash | Implementer + Reviewer | NOT_DONE | `wp7-2/deferred-risk-register.md` R3 |
+| T20 | Independence of re-analysis verified through an approved trust anchor (until then independence is not proven) | Owner + Reviewer | NOT_DONE (anchor unapproved) | `wp7-2/deferred-risk-register.md` R4 |
+| T21 | Verification that writes Evidence (for example `approved_content_build_verify.py`) runs only in an isolated worktree | Implementer | NOT_DONE | `wp7-2/CLOSEOUT_REPORT_JA.md` section 5 |
+| T22 | Full regression (Python, Site, mutation) after the Phase 1.1 formal integration | Implementer | NOT_DONE | `wp7-2/CLOSEOUT_REPORT_JA.md` section 4 |
+| T23 | Browser acceptance in the final integrated environment (macOS and Windows stay NOT_EXECUTED) | Owner + Implementer | NOT_DONE | `wp7-2/deferred-risk-register.md` R5, R6 |
 
 ## 3. Operational
 
@@ -75,7 +81,7 @@ Owner values: **Owner** = the human repository owner. **Second human** = a perso
 
 ## 5. Start condition
 
-WP8 may start only when H1, H2, H3, H5, H6, T1, T3, T7, T8, O1, O2, O4 and E1 are `DONE`, and every other item is `DONE` or explicitly accepted by the Owner as a recorded residual risk. Today none of the required items is `DONE`. WP8 cannot start.
+WP8 may start only when H1, H2, H3, H5, H6, T1, T3, T7, T8, O1, O2, O4, E1 and T18 to T23 are `DONE`, and every other item is `DONE` or explicitly accepted by the Owner as a recorded residual risk. Today none of the required items is `DONE`. WP8 cannot start.
 
 ## 6. Where the wp8-prep drafts are outdated by WP7.1
 
