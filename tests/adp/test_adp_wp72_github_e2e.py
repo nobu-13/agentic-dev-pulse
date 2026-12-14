@@ -631,7 +631,8 @@ def test_request_budget_of_the_session_stops_a_github_source(tmp_path):
     reapprove(d)
     out = tmp_path / "out"
     res = run(d, out)
-    assert res["outcome"] == "REFUSED" and res["stop"]["state_status"] == "BUDGET_EXHAUSTED" and res["stop"]["code"] in ("SCOPE_LIMITED", "REQUEST_LIMIT_SESSION")
+    assert res["outcome"] == "REFUSED" and res["stop"]["state_status"] == "BUDGET_EXHAUSTED" and res["stop"]["code"] in ("SCOPE_LIMITED", "REQUEST_LIMIT_SESSION", "REQUEST_BUDGET_EXCEEDED")
+    assert len(res["transport_calls"]) <= 3  # WP7.2 Track A: enforced before each request
     no_preview(out, res)
 
 

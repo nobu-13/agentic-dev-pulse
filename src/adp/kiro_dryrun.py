@@ -548,6 +548,8 @@ def _github_stop(r, plan, col):
         return _Stop(4, code, "%s ACQUIRE refused during collection" % plan.source_id)
     if code.startswith("TRANSPORT_") or (kind == "HTTP_ERROR" and isinstance(st_, int) and st_ >= 500):
         return _Stop(4, code, "%s %s" % (plan.source_id, url), "INTERRUPTED")
+    if code == KC.BUDGET_EXCEEDED:  # the Request Budget ended the read before any further request was issued
+        return _Stop(4, code, "%s: the approved request budget is used up; the collection is incomplete" % plan.source_id, "BUDGET_EXHAUSTED")
     if kind is None:  # SCOPE_LIMITED: the page limit of the budget ended an exhaustive read
         return _Stop(4, code, "%s: the read is not exhaustive (page limit of the approved budget)" % plan.source_id, "BUDGET_EXHAUSTED")
     return _Stop(4, code, "%s %s" % (plan.source_id, url), "FAILED")
@@ -562,18 +564,21 @@ def _github_acquire(r, st, sid, plan):
         raise _Stop(4, "REQUEST_LIMIT_TOTAL" if b["max_requests_total"] <= cnt["requests_total"] else "REQUEST_LIMIT_SESSION", sid,
                     "BUDGET_EXHAUSTED")
     before = len(r.transport.calls)
-    try:
+    col = None
+    try:  # the Request Budget is enforced inside the collection BEFORE each request; `left` already holds the cumulative consumption
         col = KC.collect_github(sid, r.transport, r.registry, r.now, mode="initial", max_pages=max(1, min(b["max_pages"], left)),
-                                replay=_github_replay(r, st, sid), conditional=_github_conditional(r, st, plan))
+                                replay=_github_replay(r, st, sid), conditional=_github_conditional(r, st, plan),
+                                request_budget=KC.RequestBudget(left))
     except AdapterError as e:
         raise _Stop(4, e.message_code or e.kind, "%s ACQUIRE refused" % sid)
     except KT.TransportError as e:
         raise _Stop(4, e.code, sid, "FAILED")
     except KC.CollectError as e:
         raise _Stop(4, e.code, sid, "FAILED")
-    made = len(r.transport.calls) - before
-    cnt["requests_total"] += made
-    r.session[sid] += made
+    finally:  # every request that reached the transport is consumption, whatever its outcome or whether the collection raised
+        made = len(r.transport.calls) - before
+        cnt["requests_total"] += made
+        r.session[sid] += made
     st["last_request"] = r.at
     _github_save(r, st, sid, b, col)
     if made > left:

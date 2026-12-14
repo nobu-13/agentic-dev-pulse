@@ -214,6 +214,12 @@ class EndpointGuard:
         self.max_requests = source["rate_limit"]["self_imposed"]["max_requests_per_run"]
         self.min_interval_s = source["rate_limit"]["self_imposed"].get("min_interval_s", 0)
 
+    def budget_exhausted(self):
+        """True when the client owns a request budget and nothing is left of it."""
+        rem = getattr(self.client, "budget_remaining", None)
+        left = rem() if rem is not None else None
+        return left is not None and left <= 0
+
     def get(self, endpoint):
         if _path_only(endpoint) not in self.allowed:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "ENDPOINT_NOT_IN_REGISTRY")
@@ -223,6 +229,9 @@ class EndpointGuard:
             raise err
         if len(self.requests) >= self.max_requests:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXCEEDED")
+        pre = getattr(self.client, "check_budget", None)  # a client that owns a request budget refuses BEFORE the request is recorded
+        if pre is not None:
+            pre(endpoint)
         self.requests.append(_path_only(endpoint))
         pace_client(self.client, self.min_interval_s)  # production clients wait here; synthetic test clients have no pace() and do not wait
         resp = self.client.get(endpoint)
@@ -387,7 +396,7 @@ class GitHubAdapter:
                 return out, "COMPLETE_HISTORY", pages
             if stop_at_known and any(c.update_id in self.known_ids for c in page):
                 return out, "INCREMENTAL_REACHED_KNOWN", pages
-            if pages >= self.max_pages or len(guard.requests) >= guard.max_requests:
+            if pages >= self.max_pages or len(guard.requests) >= guard.max_requests or guard.budget_exhausted():
                 return out, "LIMITED", pages
             if _rate_remaining(resp.headers) == 0:
                 raise AdapterPartial("ACCESS_RESTRICTED", "RATE_LIMIT_EXHAUSTED", resp.status,

@@ -24,6 +24,7 @@ import json
 import os
 import re
 import tempfile
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -49,6 +50,34 @@ ACTIONABLE = (NEW, CONTENT_UPDATE)  # these (and only these) require Agent A/B
 CONTENT_KINDS = ("tag", "file")  # a moved tag commit or a changed file is content; release flags and dates are metadata
 TRACE_SCHEMA = "adp-kiro-collection-trace/v1"
 _CT_RE = re.compile(r"^\s*([a-z0-9.+-]+/[a-z0-9.+-]+)\s*(;.*)?$", re.I)
+
+
+BUDGET_EXCEEDED = "REQUEST_BUDGET_EXCEEDED"
+
+
+class RequestBudget:
+    """Request Budget of one collection (optionally shared by threads). `used` is cumulative: a resumed collection starts with the
+    requests already issued. reserve() is atomic, so concurrent collections sharing one budget can never issue more than `limit`."""
+
+    def __init__(self, limit, used=0):
+        if not (isinstance(limit, int) and not isinstance(limit, bool) and limit >= 0 and isinstance(used, int) and used >= 0):
+            raise CollectError("BUDGET_INVALID", "limit and used must be non-negative integers")
+        self.limit, self.used, self._lock = limit, used, threading.Lock()
+
+    def remaining(self):
+        with self._lock:
+            return max(0, self.limit - self.used)
+
+    def reserve(self):
+        with self._lock:
+            if self.used >= self.limit:
+                return False
+            self.used += 1
+            return True
+
+    def release(self):
+        with self._lock:
+            self.used = max(0, self.used - 1)
 
 
 class CollectError(ValueError):
@@ -151,11 +180,37 @@ class _Reply:
 class _CheckedClient:
     """Client for GitHubAdapter: gate and transport via kiro_feed.request, response contract, cycle detection, single document 304."""
 
-    def __init__(self, plan, transport, registry, now, max_bytes, conditional, replay=None):
+    def __init__(self, plan, transport, registry, now, max_bytes, conditional, replay=None, budget=None):
         self.plan, self.transport, self.registry, self.now = plan, transport, registry, now
+        self.budget, self.issued = budget, 0  # `issued`: requests of this run that reached the transport (304, 403, 429 and failures too)
         self.max_bytes, self.conditional = max_bytes, conditional or {}
         self.seen, self.pins, self.bodies, self.reused, self.restricted = set(), {}, {}, [], None
         self.replay, self.replayed, self.responses, self.restricted_headers = replay or {}, [], [], None
+
+    def budget_remaining(self):
+        return None if self.budget is None else self.budget.remaining()
+
+    def check_budget(self, endpoint):
+        """Pre-check called by the adapter guard before a request is recorded. A replayed page needs no request."""
+        if self.budget is not None and endpoint not in self.replay and self.budget.remaining() <= 0:
+            raise AdapterError("ENDPOINT_NOT_ALLOWED", BUDGET_EXCEEDED)
+
+    def _issue(self, fn):
+        """Reserve one unit of the budget BEFORE the call. The unit stays spent whatever the answer is. It is given back only when the
+        gate refused before the transport was touched (a synthetic transport with a `calls` list shows that)."""
+        if self.budget is not None and not self.budget.reserve():
+            raise AdapterError("ENDPOINT_NOT_ALLOWED", BUDGET_EXCEEDED)
+        count = lambda: len(self.transport.calls) if isinstance(getattr(self.transport, "calls", None), list) else None  # noqa: E731
+        before = count()  # `calls` is a copy on every read, so it is read again after the call
+        try:
+            return fn()
+        finally:
+            after = count()
+            if before is not None and after == before:
+                if self.budget is not None:
+                    self.budget.release()
+            else:
+                self.issued += (after - before) if before is not None else 1
 
     def get(self, endpoint):
         if endpoint in self.seen:
@@ -171,14 +226,15 @@ class _CheckedClient:
             return _Reply(st, bytes(body), dict(hdr))
         if path in self.conditional and not path.endswith(("/tags", "/releases")):
             c = self.conditional[path]
-            f = fetch_conditional(self.plan, self.transport, endpoint, self.registry, self.now, pin=c.get("pin"),
-                                  cached_body=c.get("body"), max_bytes=self.max_bytes)
+            f = self._issue(lambda: fetch_conditional(self.plan, self.transport, endpoint, self.registry, self.now, pin=c.get("pin"),
+                                                      cached_body=c.get("body"), max_bytes=self.max_bytes))
             self.pins[path], self.bodies[path] = f.pin, f.body
             if f.reused:
                 self.reused.append(path)
             self.responses.append({"url": endpoint, "status": 200, "body": f.body, "headers": dict(f.headers), "reused_304": f.reused})
             return _Reply(200, f.body, f.headers)
-        resp = check_response(KF.request(self.plan, self.transport, endpoint, self.registry, self.now, via="get"), self.max_bytes)
+        resp = check_response(self._issue(lambda: KF.request(self.plan, self.transport, endpoint, self.registry, self.now, via="get")),
+                              self.max_bytes)
         if resp.status in (403, 429):  # the adapter guard stops here; keep when requests may resume (from `now`, never the wall clock)
             self.restricted = resume_info(resp.headers, int(self.now.timestamp()) if self.now else 0)
             self.restricted_headers = _lower(resp.headers)
@@ -205,6 +261,7 @@ class Collection:
     reused_304: list = field(default_factory=list)
     responses: list = field(default_factory=list)  # every 200 answer in request order: {url, status, body, headers[, reused_304]}
     replayed: list = field(default_factory=list)  # request urls answered from `replay` (no transport call)
+    requests_issued: int = 0  # cumulative requests that reached the transport (including those of the resume record)
     block: dict = None  # 403/429: {"status", "headers"} (lower case header names), for the Retry-After rule of the caller
 
 
@@ -231,9 +288,12 @@ def _meta(c):
 
 
 def collect_github(source_id, transport, registry=None, now=None, *, mode="initial", max_pages=10, known_ids=None, per_page=None,
-                   max_bytes=MAX_BODY_BYTES, resume=None, conditional=None, replay=None):
+                   max_bytes=MAX_BODY_BYTES, resume=None, conditional=None, replay=None, request_budget=None):
     """Collect tag, release and fixed path file metadata of one registered GitHub source. Gate denial raises AdapterError
-    (SOURCE_NOT_ALLOWED): that is a refusal, not a collection. Every other stop returns a Collection with complete=False."""
+    (SOURCE_NOT_ALLOWED): that is a refusal, not a collection. Every other stop returns a Collection with complete=False.
+    request_budget: None (only the registry cap), an int (total cap; the requests_issued of `resume` are already spent) or a shared
+    RequestBudget. It is enforced BEFORE each request: nothing left means no request, the stop is REQUEST_BUDGET_EXCEEDED (complete=False)
+    and the pagination ends when the budget does. The effective page cap is min(max_pages, remaining)."""
     plan = KF.plan_acquire(source_id, registry, now)
     T.require_synthetic(transport)
     if resume is not None:
@@ -245,7 +305,12 @@ def collect_github(source_id, transport, registry=None, now=None, *, mode="initi
                 raise CollectError("RESUME_TIME_UNKNOWN", "no Retry-After or reset time; a human must allow the retry")
         elif now is None or now.timestamp() < at:
             raise CollectError("RESUME_TOO_EARLY", "not before epoch %s" % at)
-    client = _CheckedClient(plan, transport, registry, now, max_bytes, conditional, replay)
+    prior = int(resume.get("requests_issued") or 0) if resume is not None else 0
+    budget = request_budget if isinstance(request_budget, RequestBudget) else (
+        None if request_budget is None else RequestBudget(request_budget, prior))
+    if budget is not None:
+        max_pages = max(1, min(max_pages, budget.remaining())) if budget.remaining() > 0 else max_pages
+    client = _CheckedClient(plan, transport, registry, now, max_bytes, conditional, replay, budget)
     adapter = GitHubAdapter(client, mode=mode, max_pages=max_pages, known_ids=known_ids, per_page=per_page)
     res, err = None, None
     try:
@@ -266,12 +331,13 @@ def collect_github(source_id, transport, registry=None, now=None, *, mode="initi
     complete = err is None and scope in EXHAUSTIVE_SCOPES
     col = Collection(source_id, [o["entry"] for o in obs], obs, scope, complete, requests=list(res.requests) if res else [],
                      pages=res.pages if res else 0, pins=client.pins, bodies=client.bodies, reused_304=client.reused,
-                     responses=client.responses, replayed=client.replayed)
+                     responses=client.responses, replayed=client.replayed, requests_issued=prior + client.issued)
     if err is not None:
         col.stop_code, col.http_status, col.stop_kind = err.message_code, err.http_status, err.kind
         r = getattr(err, "resume", None) or (client.restricted if err.http_status in (403, 429) else None) or {}
         col.resume = {"source_id": source_id, "stop_code": err.message_code, "resume_at_epoch": r.get("resume_at_epoch"),
-                      "resume_source": r.get("source", "UNKNOWN"), "restart": "FROM_FIRST_PAGE", "pages_read": col.pages}
+                      "resume_source": r.get("source", "UNKNOWN"), "restart": "FROM_FIRST_PAGE", "pages_read": col.pages,
+                      "requests_issued": col.requests_issued}
         if err.http_status in (403, 429) and client.restricted_headers is not None:
             col.block = {"status": err.http_status, "headers": client.restricted_headers}
     elif not complete:
@@ -329,7 +395,8 @@ def merge_resumed(first, second):
             seen.add(k)
             out.append(o)
     return Collection(second.source_id, [o["entry"] for o in out], out, second.scope, second.complete, second.stop_code,
-                      second.http_status, second.resume, second.requests, second.pages)
+                      second.http_status, second.resume, second.requests, second.pages,
+                      requests_issued=second.requests_issued)
 
 
 # ------------------------------------------------------------------------------------------------- update detection
