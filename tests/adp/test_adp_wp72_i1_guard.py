@@ -148,6 +148,16 @@ PHASE11_RELATED = ("src", "schemas", "scripts", "data/site-data", "docs/ops", "d
 WRITE_MODES = set("wax+")
 
 
+def _real_or_raw(x):
+    """realpath of a recorded target. A relative path is resolved against the current directory; when that directory has already been
+    removed (TemporaryDirectory cleanup while the spy is still installed) os.getcwd() raises, and an exception inside the spy would abort
+    shutil.rmtree before the real call, leaving the directory not empty. The raw value is recorded instead and the real call always runs."""
+    try:
+        return os.path.realpath(str(x))
+    except OSError:
+        return str(x)
+
+
 @pytest.fixture
 def write_log(monkeypatch):
     """Records every file open for writing and every path-changing os call during one synthetic execution."""
@@ -156,7 +166,7 @@ def write_log(monkeypatch):
 
     def spy_open(file, mode="r", *a, **k):
         if isinstance(mode, str) and WRITE_MODES & set(mode) and not isinstance(file, int):
-            log.append(("open", os.path.realpath(str(file))))
+            log.append(("open", _real_or_raw(file)))
         return real_open(file, mode, *a, **k)
     monkeypatch.setattr(builtins, "open", spy_open)
     monkeypatch.setattr(io, "open", spy_open)
@@ -164,14 +174,14 @@ def write_log(monkeypatch):
 
     def spy_os_open(path, flags, *a, **k):
         if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC):
-            log.append(("os.open", os.path.realpath(str(path))))
+            log.append(("os.open", _real_or_raw(path)))
         return real_os_open(path, flags, *a, **k)
     monkeypatch.setattr(os, "open", spy_os_open)
     for name in ("replace", "rename", "remove", "unlink", "rmdir", "mkdir", "makedirs", "symlink", "link", "truncate", "chmod", "utime"):
         real = getattr(os, name)
 
         def spy(*a, _real=real, _name=name, **k):
-            log.append((_name, [os.path.realpath(str(x)) for x in a[:2] if isinstance(x, (str, bytes, os.PathLike))]))
+            log.append((_name, [_real_or_raw(x) for x in a[:2] if isinstance(x, (str, bytes, os.PathLike))]))
             return _real(*a, **k)
         monkeypatch.setattr(os, name, spy)
     return log
@@ -209,6 +219,7 @@ def test_synthetic_compat_execution_leaves_phase11_sentinel_and_repository_tree_
         assert tree_hash(sentinel, ("src", "docs")) == s_before
         assert tree_hash(ROOT, PHASE11_RELATED) == r_before
         assert contract_modules() == mods_before, "the execution imported the Phase 1.1 contract"
+        monkeypatch.chdir(ROOT)  # leave the temp tree before TemporaryDirectory removes it
 
 
 def test_synthetic_pipeline_run_writes_only_below_its_output_directory(write_log, monkeypatch):
@@ -238,3 +249,4 @@ def test_synthetic_pipeline_run_writes_only_below_its_output_directory(write_log
         assert tree_hash(sentinel, ("src", "docs")) == s_before
         assert tree_hash(ROOT, PHASE11_RELATED) == r_before
         assert contract_modules() == mods_before, "the run imported the Phase 1.1 contract"
+        monkeypatch.chdir(ROOT)  # leave the temp tree before TemporaryDirectory removes it
