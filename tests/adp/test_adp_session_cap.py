@@ -152,3 +152,9 @@ def test_cli_identity_error_is_a_clean_stop(tmp_path, wired, monkeypatch, capsys
     assert cli.main([cmd, "--package", "syn", "--out", out]) == 2
     assert "AMBIGUOUS_IDENTITY" in capsys.readouterr().err
     assert not os.path.exists(os.path.join(out, "plan.json"))
+
+
+def test_agentic_prepare_rejects_a_session_cap_above_the_system_max(tmp_path):
+    from adp import agentic as AG
+    with pytest.raises(AG.AgenticError):
+        AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "x"), latest_stable=1, session_cap=CFG["max_updates_per_session"] + 1)

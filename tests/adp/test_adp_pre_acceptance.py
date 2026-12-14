@@ -249,8 +249,13 @@ def test_scheduled_definitions_prompt_and_cli_agree_on_target_and_failure_codes(
     assert "scheduled-check" in by["sha_check"]["action"] and "FAILED_REPO_MISMATCH" in by["sha_check"]["action"]
     for sid in ("collect", "analyze_prepare"):
         assert "remote published state unreadable" in by[sid]["action"] and by[sid]["failure_code"] == "FAILED_REMOTE_STATE"
-    assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", TRACKER]) == 0
-    assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", "awslabs/aidlc-workflows"]) == 2
+    SC_ORIG = SC.actual_origin
+    SC.actual_origin = lambda cwd=None: "https://github.com/%s.git" % TRACKER
+    try:
+        assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", TRACKER]) == 0
+        assert cli.main(["scheduled-check", "--definition", str(SCHED / (pkg + ".json")), "--repo", "awslabs/aidlc-workflows"]) == 2
+    finally:
+        SC.actual_origin = SC_ORIG
     assert "FAILED_REPO_MISMATCH" in capsys.readouterr().err
 
 
@@ -379,3 +384,40 @@ def test_remote_state_failure_exits_2_with_the_message_the_run_prompt_names(cmd,
     err = capsys.readouterr().err
     assert "remote published state unreadable" in err and "REMOTE_STATE_READ_FAILED" in err
     assert not (tmp_path / "o").exists()  # nothing written, no fallback to local data
+
+
+# OPS-04 audit: --origin-url is an assertion about the real git origin, never a substitute for it
+
+def _origin(monkeypatch, real):
+    monkeypatch.setattr(SC, "actual_origin", lambda cwd=None: real)
+
+
+def _check(*extra):
+    return cli.main(["scheduled-check", "--definition", str(SCHED / "aidlc.json"), "--repo", TRACKER] + list(extra))
+
+
+def test_scheduled_check_does_not_trust_a_claimed_origin_url(monkeypatch, capsys):
+    good = "https://github.com/%s.git" % TRACKER
+    _origin(monkeypatch, "https://proxy.example/x/y")
+    assert _check("--origin-url", good) == 2  # claim differs from the real origin
+    assert _check() == 2  # real origin is not the tracker
+    _origin(monkeypatch, "https://github.com/awslabs/aidlc-workflows.git")
+    assert _check("--origin-url", "https://github.com/awslabs/aidlc-workflows.git") == 2
+    _origin(monkeypatch, good)
+    assert _check("--origin-url", good) == 0 and _check() == 0
+    assert _check("--origin-url", "git@github.com:%s.git" % TRACKER) == 2  # claim must equal what git reports
+    assert "does not match the actual git origin" in capsys.readouterr().err
+
+
+def test_scheduled_check_never_passes_without_a_readable_origin(monkeypatch, capsys):
+    _origin(monkeypatch, None)
+    assert _check() == 2 and _check("--origin-url", "https://github.com/%s.git" % TRACKER) == 2
+    assert "PASSED" not in capsys.readouterr().out
+
+
+def test_actual_origin_reads_git_origin(tmp_path):
+    import subprocess
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert SC.actual_origin(str(tmp_path)) is None
+    subprocess.run(["git", "-C", str(tmp_path), "remote", "add", "origin", "https://example.org/a/b.git"], check=True)
+    assert SC.actual_origin(str(tmp_path)) == "https://example.org/a/b.git"

@@ -19,6 +19,7 @@ from . import delivery as D
 from . import delivery_run as DR
 from . import division as DV
 from . import gate as G
+from . import limits as LIM
 from . import pinning as PIN
 from . import plan as P
 from . import quality as Q
@@ -1164,7 +1165,10 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
         chosen = select_candidates(col, plan, select, latest_stable)
-        cap = session_cap or cfg["max_updates_per_session"]
+        try:
+            cap, _src = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
+        except ValueError as e:
+            raise AgenticError(str(e))
         if len(chosen) > cap:
             raise AgenticError("selection of %d exceeds the session limit %d" % (len(chosen), cap))
         plan = narrow_plan(plan, set(chosen), "NOT_SELECTED_FOR_AGENTIC_ANALYSIS")

@@ -232,7 +232,7 @@ def main(argv=None):
     sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     sc.add_argument("--repo", required=True)
-    sc.add_argument("--origin-url", default=None, help="output of `git remote get-url origin`")
+    sc.add_argument("--origin-url", default=None, help="optional assertion: must equal the real `git remote get-url origin` of the current directory, which the check reads itself")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -261,7 +261,7 @@ def main(argv=None):
         return _run_state(a)
     if a.cmd == "scheduled-check":
         try:
-            probs = SC.verify_target_file(a.definition, a.repo, a.origin_url)
+            probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url)
         except (OSError, ValueError) as e:
             probs = ["definition unreadable: %s" % str(e)[:80]]
         for p in probs:
