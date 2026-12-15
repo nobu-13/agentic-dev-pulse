@@ -466,3 +466,29 @@ def test_synthetic_future_analyzed_approval(tmp_path):
     d["labels"]["analysis"]["quick_summary"][0]["text"]["en"] = "Do nothing."
     write_json(str(dp), d)
     assert "SITE_DATA_NOT_FROM_RECORD" in codes(run())
+
+
+# 3b. relabelling one of the registered items as PR_MERGE or ref-less must not skip the registry check
+def _relabel(data, uid, drop_ref_only):
+    def rec(r):
+        r["approval"] = dict(r["approval"], approved_by=PC.MERGE_ACTOR, approval_ref=PC.MERGE_REF)
+
+    def mark(m, r):
+        d = PC.approved_review_digest(r)
+        m.update(reviewed_record_sha256=PC.review_digest(r), approved_review_digest=d)
+        if drop_ref_only:
+            m.pop("approval_ref", None)
+        else:
+            m.update(reviewed_by=PC.MERGE_ACTOR, approval_ref=PC.MERGE_REF, approval_mode=PC.MERGE_MODE)
+    _edit_detail_and_index(data, uid, rec, mark)
+
+
+@pytest.mark.parametrize("drop_ref_only", [False, True])
+def test_registered_item_relabelled_as_merge_gated_is_refused(data, drop_ref_only):
+    uid = _first_analyzed(data)
+    _relabel(data, uid, drop_ref_only)
+    assert "REGISTERED_ITEM_RELABELLED" in codes(AC.check(data))
+
+
+def test_new_merge_gated_item_is_still_skipped(data):
+    assert "REGISTERED_ITEM_RELABELLED" not in codes(AC.check(data))

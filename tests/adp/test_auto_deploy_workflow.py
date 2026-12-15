@@ -141,3 +141,10 @@ def test_smoke_check_retries_then_passes_or_fails():
 
 def test_smoke_cli_refuses_non_https():
     assert DG.main(["smoke", "--url", "http://example.invalid/"]) == 1
+
+
+def test_build_diff_protects_approved_records_and_auto_deploy_relies_on_build():
+    b = ALL["build.yml"]
+    assert "--diff-filter=MDRT" in b and "data/site-data/updates" in b and "data/updates" in b
+    a = ALL["auto-deploy-pages.yml"]
+    assert "approval-check" not in a and "workflows: [build]" in a.replace('"', "").replace("'", "")

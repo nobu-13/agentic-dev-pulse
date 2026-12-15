@@ -128,6 +128,21 @@ def _expected_site(rec):
             det = json.load(f)
     return idx["items"][0], det
 
+def _registered_ids(reg, root, approvals):
+    """update_ids named by any registered manifest (read directly, so an entry that fails verification still covers its items)."""
+    ids = set()
+    for e in reg["approvals"]:
+        items = (approvals.get(e.get("approval_ref")) or (None, None))[1]
+        if items:
+            ids.update(items)
+            continue
+        try:
+            ids.update(i["update_id"] for i in _load(os.path.join(root, e["manifest"])).get("items", []))
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return ids
+
+
 def _entry_problems(e, root, git, comment, bad):
     """Validate one registry entry. Returns {update_id: manifest item} when usable, else None."""
     aid = e.get("approval_id", "?")
@@ -242,10 +257,15 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
     if index.get("whole_product_coverage") is not False or index.get("unofficial") is not True:
         bad("INDEX_CLAIM", "index whole_product_coverage must be false and unofficial true")
     now = datetime.now(timezone.utc)
+    registered_ids = _registered_ids(reg, root, approvals)
     for it in index.get("items", []):
         uid = it.get("update_id")
         m = it.get("human_review") or {}
         ref = m.get("approval_ref")
+        if uid in registered_ids and ((PC.is_merge_marker(m) and PC._human_marker_ok(m)) or (ref in (None, "") and PC._human_marker_ok(m))):
+            # An item covered by a registered approval cannot move to merge-gated or ref-less by editing its marker (relabel bypass).
+            bad("REGISTERED_ITEM_RELABELLED", "%s: covered by a registered approval, so its marker must keep that approval_ref (no PR_MERGE or ref-less marker)" % uid)
+            continue
         if PC.is_merge_marker(m) and PC._human_marker_ok(m):
             # merge-gated item: approval is the merge of the reviewed PR; publish-check allows it only in the main context
             continue

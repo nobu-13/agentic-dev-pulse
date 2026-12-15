@@ -11,7 +11,8 @@ permissions:
 jobs:
   publication-check:
     # Mandatory machine checks of the publication boundary. Approval is the human merge of a reviewed PR (no ledger, no trust anchor,
-    # no approval comment lookup). Protected history (approved records and Phase 0/1 evidence) may not be edited or deleted by a PR.
+    # no approval comment lookup). Protected history (Phase 0/1 evidence, the approval registry and the approved records
+    # under data/ that were already on the base) may not be edited or deleted by a PR.
     runs-on: ubuntu-latest
     env:
       # Merge-gated items count as approved only on main (reaching main is the human merge); a PR validates them and reports PENDING_MERGE.
@@ -30,7 +31,7 @@ jobs:
             echo "::error::base ref $BASE_REF is not available in this checkout"
             exit 1
           fi
-          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json)"
+          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json data/site-data/updates data/updates)"
           if [ -n "$changed" ]; then
             echo "::error::protected files were modified, renamed or deleted:"
             echo "$changed"
