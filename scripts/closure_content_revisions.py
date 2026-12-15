@@ -17,6 +17,8 @@ Batch 2 (--batch 2, reopened items of the final closure, explicit task instructi
 NA-001/NA-002/JA-132 (v2.8.0, v2.8.1, v2.8.2 install guidance), NC-001 (v2.12.0), NA-004/NB-005/B-004 (v1.0.0, v0.1.8), NA-008 (v2.7.0),
 NA-005 (v2.11.1) and NA-013 (Metadata-only versions). Base: the batch 1 candidate when the update has one, else the Kiro Crew candidate (read only).
 The README of v2.12.0 is not a pinned file of aidlc-pinned-files, so it is not cited; NC-001 uses the CHANGELOG only.
+Batch 3 (--batch 3, final release prep, WP1): B-004 of v0.1.8 on top of the batch 2 candidate; written to a new directory because stored batch 1 and 2 candidates are
+legacy stamped (prompt-contract-v3-s) and are never rewritten. The batch 3 candidate is stamped with the CURRENT generation and verifies without the legacy registry.
 Output (unpinned, derived only): docs/ops/phase-1.1-closure-revision-candidates/<update_id>/{record.candidate.json,revision.json} and
 closure-summary.json. Append-only: refuses a non-empty output directory.
 Usage: python3 scripts/closure_content_revisions.py [--out DIR]
@@ -621,11 +623,79 @@ def write_metadata_only(out, fetch=fetch_changelog):
     return rows
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------------
+# Batch 3 (final release prep, WP1): limited fixes on top of the latest candidate; a new directory, nothing stored is rewritten
+# ---------------------------------------------------------------------------------------------------------------------------------------
+DEFAULT_OUT3 = ROOT / "docs" / "ops" / "phase-1.1-final-release-candidates"
+BATCH2 = DEFAULT_OUT2
+
+V018_SUM_EN_OLD = "what the agent runs and with which permissions or approvals is not stated."
+V018_SUM_EN_NEW = ("the CHANGELOG does not say what the agent runs or with which permissions or approvals. The README at the same commit labels an experimental "
+                   "AI-assisted setup that needs an agent with shell access, and its prompt has the agent run `curl`, `unzip -o` and `rm -rf` with no approval step described.")
+V018_SUM_JA_OLD = "エージェントが何を実行するのか、どのような権限や承認が必要なのかは書かれていません。"
+V018_SUM_JA_NEW = ("CHANGELOG には、エージェントが何を実行するのか、どのような権限や承認が必要なのかは書かれていません。同じコミットの README は、実験的な AI 支援セットアップを挙げ、"
+                   "シェルへのアクセスがあるエージェントが必要で、そのプロンプトはエージェントに `curl`、`unzip -o`、`rm -rf` を実行させ、承認の手順は述べていません。")
+V018_CLAIM_EN_OLD = " The README does not describe an approval step before these commands."
+V018_CLAIM_EN_NEW = V018_CLAIM_EN_OLD + " The prompt fetches whichever release is the latest when it runs, which is not necessarily 0.1.8."
+V018_CLAIM_JA_OLD = "README は、これらのコマンドの前の承認の手順を述べていません。"
+V018_CLAIM_JA_NEW = V018_CLAIM_JA_OLD + "このプロンプトは、実行した時点で最新のリリースを取得するため、0.1.8 とは限りません。"
+
+
+def edit3_v018(rec):
+    s = rec["summary"]
+    s["en"] = replace_once(s["en"], V018_SUM_EN_OLD, V018_SUM_EN_NEW, "v0.1.8 summary en")
+    s["ja"] = replace_once(s["ja"], V018_SUM_JA_OLD, V018_SUM_JA_NEW, "v0.1.8 summary ja")
+    t = claim(rec, "specific-changes-13")["text"]
+    t["en"] = replace_once(t["en"], V018_CLAIM_EN_OLD, V018_CLAIM_EN_NEW, "v0.1.8 specific-changes-13 en")
+    t["ja"] = replace_once(t["ja"], V018_CLAIM_JA_OLD, V018_CLAIM_JA_NEW, "v0.1.8 specific-changes-13 ja")
+    return rec
+
+
+PLAN3 = {
+    "aidlc-release-v0.1.8": {
+        "B-004": "The summary said the CHANGELOG does not state the permissions or approvals of agent-driven setup, without the README caution of the same pinned commit "
+                 "(README.md L735-L755, evidence p1 and p2, already cited by specific-changes-13): an experimental workflow that needs an agent with shell access, whose prompt "
+                 "runs curl, unzip -o and rm -rf and describes no approval step. Both languages of the summary now carry it, and specific-changes-13 says the prompt fetches the "
+                 "latest release when it runs, not necessarily 0.1.8. No new source and no new evidence reference."},
+}
+EDITS3 = {"aidlc-release-v0.1.8": edit3_v018}
+
+
+def edit3(uid, rec):
+    return EDITS3[uid](copy.deepcopy(rec))
+
+
+def main3(out):
+    if out.exists() and any(out.iterdir()):
+        print("refusing: %s is not empty (append-only)" % out, file=sys.stderr)
+        return 2
+    reg = R.Registry.load()
+    summary = {"schema": "adp-closure-revision-summary/3", "generated_for": "final release prep WP1", "revisions": [], "blocked": []}
+    for uid, rationale in sorted(PLAN3.items()):
+        base = json.loads((BATCH2 / uid / "record.candidate.json").read_text(encoding="utf-8"))
+        res = RC.generate_revision(parent_of(uid), edit3(uid, base), sorted(rationale), rationale, reg, NOW)
+        v = res["revision"]["verification"]
+        row = {"update_id": uid, "base": "closure-r2", "finding_ids": sorted(rationale), "verdict": v["verdict"], "blocking_checks": v["blocking_checks"],
+               "review_checks": v["review_checks"], "revision_hash": res["revision"]["revision_hash"], "artifact_sha256": res["revision"]["artifact_sha256"],
+               "claim_ids": res["revision"]["claim_ids"], "delta_vs_base": field_delta(base, res["candidate"])}
+        if res["proceed"]:
+            RC.write_revision(str(out), res)
+            summary["revisions"].append(row)
+        else:
+            summary["blocked"].append(row)
+        print(uid, v["verdict"], v["blocking_checks"], v["review_checks"])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "closure-summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0 if not summary["blocked"] else 1
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
-    ap.add_argument("--batch", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--batch", type=int, choices=(1, 2, 3), default=1)
     args = ap.parse_args(argv)
+    if args.batch == 3:
+        return main3(Path(args.out or DEFAULT_OUT3))
     if args.batch == 2:
         return main2(Path(args.out or DEFAULT_OUT2))
     out = Path(args.out or DEFAULT_OUT)
