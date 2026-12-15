@@ -3,6 +3,7 @@ import ast
 import copy
 import glob
 import hashlib
+import shutil
 import json
 import os
 import subprocess
@@ -290,7 +291,7 @@ def ready(pkg, repo, tmp_path):
 
 
 def dpaths(files, uid):
-    return HD.update_paths(uid, [p[len("delivery/"):] for p in files if p.startswith("delivery/")])
+    return sorted(p[len("delivery/%s/" % uid):] for p in files if p.startswith("delivery/%s/" % uid))
 
 
 def copy_in(repo, files, uid, skip=(), swap=None):
@@ -299,7 +300,7 @@ def copy_in(repo, files, uid, skip=(), swap=None):
             continue
         fp = repo / p
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_bytes(b"swapped" if p == swap else files["delivery/" + p])
+        fp.write_bytes(b"swapped" if p == swap else files["delivery/%s/%s" % (uid, p)])
 
 
 def dcheck(ready_, mode="pre-commit", **kw):
@@ -562,3 +563,112 @@ def test_handoff_pack_to_stdout_streams_the_archive_and_logs_to_stderr(run, tmp_
     assert b"handoff-pack OK" not in cap.out and b"handoff-pack OK" in cap.err
     assert ("archive_sha256=%s" % sha(cap.out)).encode() in cap.err and cap.out[257:262] == b"ustar"  # the tar bytes went to stdout
     assert not os.path.exists("-")
+
+
+# ------------------------------------------------------------------------------------------------ several updates in one archive
+UID2 = "syn-release-v2.0.0"
+
+
+@pytest.fixture
+def multi(run, tmp_path, repo, monkeypatch):
+    """Two accepted updates: the ManFlow update and a synthesized second one (copied run files, its own record and hash)."""
+    out = str(tmp_path / "run2")
+    shutil.copytree(run.out, out)
+    for d in ("analysis-input", "analysis-output-a", "analysis-output-b", "integration-input", "integration-output"):
+        shutil.copy(os.path.join(out, d, run.uid + ".json"), os.path.join(out, d, UID2 + ".json"))
+    rec1 = read_json(os.path.join(out, "run", "updates", run.uid + ".json"))
+    rec2 = copy.deepcopy(rec1)
+    rec2["update_id"], rec2["content_sha256"] = UID2, "e" * 64
+    rec2["discussion"]["key"] = UID2
+    write_json(os.path.join(out, "run", "updates", UID2 + ".json"), rec2)
+    real = H.DR.load_accepted
+
+    def accepted(d):
+        summ, _ = real(d)
+        return summ, [(run.uid, rec1), (UID2, rec2)]
+    monkeypatch.setattr(H.DR, "load_accepted", accepted)
+    monkeypatch.setattr(H.DR, "record_problems", lambda *a, **k: [])
+    main_index = {"items": [], "total": 0}
+    pp, tp = str(tmp_path / "mplan.json"), str(tmp_path / "mtrust.json")
+    from test_adp_handoff import trust_rec
+    write_json(pp, plan_of(cand(run.uid, run.h), cand(UID2, "e" * 64)))
+    write_json(tp, trust_rec())
+    files, man, _ = H.build_handoff(out, pp, tp, PKG, C, RID, "2026-12-09T00:00:00Z", head_after=C, profile_sha256="b" * 64, profile_id="p1")
+    v = tmp_path / "mverified"
+    rep = check(tmp_path, files, name="multi.tar", out_dir=str(v), expect_package=PKG)
+    return run, files, str(v), rep, man, repo
+
+
+def multi_report(man):
+    return {"schema": HR.REPORT_SCHEMA, "handoff_manifest_sha256": man["manifest_sha256"], "provenance_manifest_sha256": man["provenance_manifest_sha256"],
+            "original_trust_state": man["trust_state"], "overall": HR.OVERALL_MATCHED, "refetched_at": "2026-12-09T00:00:00Z", "environment_claim": None}
+
+
+def uid_files(files, uid):
+    pre = "delivery/%s/" % uid
+    return {p[len(pre):]: b for p, b in files.items() if p.startswith(pre)}
+
+
+def test_multi_update_archive_verifies_and_each_update_passes_delivery_check(multi):
+    run, files, v, rep, man, repo = multi
+    assert rep["verdict"] == "HANDOFF_CONSISTENT", rep["problems"]
+    assert {d["update_id"] for d in man["delivery"]} == {run.uid, UID2} and set(man["delivery"][0]) == {"update_id", "repo_path", "archive_path"}
+    for uid in (run.uid, UID2):
+        mine = uid_files(files, uid)
+        idx = json.loads(mine["data/site-data/index.json"])
+        assert [i["update_id"] for i in idx["items"] if i["update_id"] in (run.uid, UID2)] == [uid]  # main index plus this item only
+        clone = repo.parent / ("clone-" + uid)
+        shutil.copytree(repo, clone)
+        for p, b in mine.items():
+            (clone / p).parent.mkdir(parents=True, exist_ok=True)
+            (clone / p).write_bytes(b)
+        res = HD.delivery_check(v, rep, multi_report(man), str(clone), DEFINITION, "pre-commit", update_id=uid)
+        assert res["verdict"] == "DELIVERY_READY_FOR_HUMAN", res["problems"]
+        assert res["plan"]["branch"] == branch_name(uid, res["plan"]["content_sha256"])
+        # the other update's set is not this update's delivery set
+        other = HD.delivery_check(v, rep, multi_report(man), str(repo), DEFINITION, "pre-commit", update_id=uid)
+        assert "DELIVERY_TARGET_MISMATCH" in codes(other)
+
+
+def test_multi_update_requires_an_update_id(multi):
+    run, files, v, rep, man, repo = multi
+    res = HD.delivery_check(v, rep, multi_report(man), str(repo), DEFINITION, "pre-commit")
+    assert res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED"
+
+
+def test_cli_delivery_check_without_update_id_exits_2_on_a_multi_update_archive(multi, tmp_path, capsys):
+    run, files, v, rep, man, repo = multi
+    hp, rp = tmp_path / "h.json", tmp_path / "r.json"
+    write_json(str(hp), rep)
+    write_json(str(rp), multi_report(man))
+    args = ["delivery-check", "--verified-dir", v, "--handoff-report", str(hp), "--refetch-report", str(rp), "--repo-dir", str(repo),
+            "--definition", DEFINITION, "--mode", "pre-commit", "--out-dir", str(tmp_path / "plan-out")]
+    assert cli.main(args) == 2
+    assert not os.path.exists(str(tmp_path / "plan-out"))
+
+
+def test_cross_update_delivery_files_are_rejected(multi, tmp_path):
+    run, files, v, rep, man, repo = multi
+    from test_adp_handoff import reseal
+    a_rec = "data/updates/%s/%s/data.json" % (run.uid, run.h[:8])
+
+    def move_into_b(f):  # A's record file placed under B's set
+        f["delivery/%s/%s" % (UID2, a_rec)] = f.pop("delivery/%s/%s" % (run.uid, a_rec))
+
+    def man_move(m):
+        for d in m["delivery"]:
+            if d["repo_path"] == a_rec:
+                d["update_id"], d["archive_path"] = UID2, "delivery/%s/%s" % (UID2, a_rec)
+        for x in m["files"]:
+            if x["path"] == "delivery/%s/%s" % (run.uid, a_rec):
+                x["path"] = "delivery/%s/%s" % (UID2, a_rec)
+        m["files"].sort(key=lambda x: x["path"])
+    swapped = reseal(files, files_edit=move_into_b, man_edit=man_move)
+    assert "DELIVERY_TARGET_MISMATCH" in check(tmp_path, swapped, name="x1.tar")["problems"]
+    # B's record file swapped for A's bytes and A's update id relabelled
+    relabel = reseal(files, man_edit=lambda m: [d.update(update_id=UID2) for d in m["delivery"] if d["update_id"] == run.uid][:1])
+    assert "DELIVERY_TARGET_MISMATCH" in check(tmp_path, relabel, name="x2.tar")["problems"]
+    # B's site detail file replaced with A's
+    a_det, b_det = "data/site-data/updates/%s.json" % run.uid, "data/site-data/updates/%s.json" % UID2
+    sw = reseal(files, files_edit=lambda f: f.update({"delivery/%s/%s" % (UID2, b_det): f["delivery/%s/%s" % (run.uid, a_det)]}))
+    assert "DELIVERY_TARGET_MISMATCH" in check(tmp_path, sw, name="x3.tar")["problems"]

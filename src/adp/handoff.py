@@ -4,6 +4,11 @@ What the archive is. A plain, uncompressed, deterministic POSIX tar with the art
 the Human Review Package (review/review-package.md: per update the Record Hash, the Review Digest, the gate result and the fixed notes), the
 Trust Provenance (adp-trust-provenance/v1, unchanged) and the delivery candidate files exactly as `deliver` would put them in the PR.
 
+Delivery sets. Delivery is one PR per update, so the archive holds one delivery set per update under delivery/<update_id>/<repo path>, and the
+manifest `delivery` entries are {update_id, repo_path, archive_path}. Each set is built as delivery_run.run_delivery builds the PR of that update
+alone (the same main index for every update, so every set has the main index plus only its own item). The schema name adp-handoff-manifest/v1 is
+kept on purpose: nothing was released with the earlier flat delivery/<repo path> layout.
+
 Who runs what.
   Stage 1 (the gateway sandbox, a gateway clone, no write access): `handoff-pack` reads local files only and writes the archive. It reads no remote.
   Stage 2 (the human Mac): `handoff-verify` inspects the archive in memory first, verifies it deterministically and only then extracts the
@@ -84,7 +89,7 @@ _PATTERNS = ((re.compile(r"^run/analysis-input/%s\.json$" % _UID), "INPUT_BUNDLE
              (re.compile(r"^run/integration-output/%s\.json$" % _UID), "INTEGRATION_OUTPUT"),
              (re.compile(r"^run/records/%s\.json$" % _UID), "RECORD"),
              (re.compile(r"^run/input-manifests/%s\.input-manifest\.json$" % _UID), "INPUT_MANIFEST"),
-             (re.compile(r"^delivery/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"), "DELIVERY_FILE"))
+             (re.compile(r"^delivery/%s(/[A-Za-z0-9._-]+)+$" % _UID), "DELIVERY_FILE"))
 _PER_UPDATE = (("run/analysis-input/%s.json", "INPUT_BUNDLE"), ("run/analysis-output-a/%s.json", "AGENT_A_OUTPUT"),
                ("run/analysis-output-b/%s.json", "AGENT_B_OUTPUT"), ("run/integration-input/%s.json", "INTEGRATION_INPUT"),
                ("run/integration-output/%s.json", "INTEGRATION_OUTPUT"), ("run/records/%s.json", "RECORD"))
@@ -103,6 +108,10 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _dpath(uid, repo_path):
+    return "delivery/%s/%s" % (uid, repo_path)
+
+
 def kind_of(path):
     """Kind of an archive path, or None when the path is not in the allowlisted layout. REVIEW_DIGEST and RUN_STATE are delivered run state files."""
     if path in _FIXED:
@@ -111,7 +120,7 @@ def kind_of(path):
         if rx.match(path):
             if kind == "DELIVERY_FILE":
                 base = path.rsplit("/", 1)[-1]
-                if path.startswith("delivery/evidence/runs/") and base in ("review-digest.json", "state.json"):
+                if re.match(r"^delivery/%s/evidence/runs/" % _UID, path) and base in ("review-digest.json", "state.json"):
                     return "REVIEW_DIGEST" if base == "review-digest.json" else "RUN_STATE"
             return kind
     return None
@@ -201,7 +210,7 @@ def build_handoff(run_dir, plan_path, trust_record_path, package, target_commit,
              "trust/trust-record.json": _jbytes(trust_record_path)}
     if decision_path:
         files["run/run-decision.json"] = _jbytes(decision_path)
-    records, updates = {}, []
+    records, updates, dsets = {}, [], {}
     for uid, rec in loaded:
         probs = DR.record_problems(rec, uid, False, run_dir, True)
         if probs:
@@ -228,14 +237,15 @@ def build_handoff(run_dir, plan_path, trust_record_path, package, target_commit,
             D._check_files(dfiles)
         except (D.DeliveryError, RS.RunStateError) as e:
             raise HandoffError("DELIVERY_REFUSED", "%s:%s" % (uid, getattr(e, "code", "BAD_INPUT")))
+        dsets[uid] = sorted(dfiles)
         for rp, data in dfiles.items():
-            files["delivery/" + rp] = data
+            files[_dpath(uid, rp)] = data
     files["review/review-package.md"] = _review_package(run_id, package, commit, trust["trust_state"], gate_q, records)
 
     prov = TR.build_provenance_manifest(trust, dict(files), run_id, created_at, TR.TRACKER_SLUG, repo_numeric_id, commit, head, head_after,
                                         profile_sha256=profile_sha256, profile_id=profile_id)
-    delivery = sorted(({"repo_path": p[len("delivery/"):], "archive_path": p} for p in files if p.startswith("delivery/")),
-                      key=lambda d: d["repo_path"])
+    delivery = sorted(({"update_id": uid, "repo_path": rp, "archive_path": _dpath(uid, rp)}
+                       for uid, (_r, _b) in records.items() for rp in dsets[uid]), key=lambda d: (d["update_id"], d["repo_path"]))
     entries = []
     for p in sorted(files):
         k = kind_of(p)
@@ -366,61 +376,63 @@ def _structure_ok(m):
     q = m.get("quality_gate")
     return (isinstance(m.get("updates"), list) and all(strs(u, ("update_id", "content_sha256")) for u in m["updates"])
             and isinstance(m.get("files"), list) and all(strs(f, ("path", "kind", "visibility")) for f in m["files"])
-            and isinstance(m.get("delivery"), list) and all(strs(d, ("repo_path", "archive_path")) for d in m["delivery"])
+            and isinstance(m.get("delivery"), list) and all(strs(d, ("update_id", "repo_path", "archive_path")) for d in m["delivery"])
             and isinstance(q, dict) and isinstance(q.get("verdict"), str) and isinstance(q.get("reason_codes"), list)
             and all(isinstance(m.get(k), str) for k in ("repository", "target_commit", "run_id", "package", "trust_state",
                                                           "plan_sha256", "provenance_path", "provenance_manifest_sha256"))
             and (m.get("decision_sha256") is None or isinstance(m.get("decision_sha256"), str)))
 
 
+def _allowed_shapes(uid, h8, package):
+    """The repo paths a delivery set of one update may contain: its record, its site detail file, the shared index and its run state."""
+    return (re.compile(r"^data/updates/%s/%s/data\.json$" % (re.escape(uid), h8)), re.compile(r"^data/site-data/updates/%s\.json$" % re.escape(uid)),
+            re.compile(r"^evidence/runs/%s/%s/%s/[A-Za-z0-9._-]+$" % (re.escape(package), re.escape(uid), h8)))
+
+
 def _delivery_problems(man, files, records, probs):
+    """One delivery set per update. Each set is exactly the allowed shapes for that update_id and content_sha256, nothing of another update."""
     uids = {u["update_id"] for u in man["updates"]}
     listed = man["delivery"]
-    paths = [d["repo_path"] for d in listed]
-    if len(set(paths)) != len(paths):
+    keys = [(d["update_id"], d["repo_path"]) for d in listed]
+    if len(set(keys)) != len(keys) or any(u not in uids for u, _ in keys):
         probs.add("DELIVERY_TARGET_MISMATCH")
     archived = {p for p in files if p.startswith("delivery/")}
-    if {d["archive_path"] for d in listed} != archived or any(d["archive_path"] != "delivery/" + d["repo_path"] for d in listed):
+    if {d["archive_path"] for d in listed} != archived or any(d["archive_path"] != _dpath(d["update_id"], d["repo_path"]) for d in listed):
         probs.add("DELIVERY_TARGET_MISMATCH")
-    bad = set()
-    for rp in paths:
-        low = rp.lower()
-        if any(low.startswith(f) for f in FORBIDDEN_TARGETS):
-            bad.add(rp)
-            continue
-        try:
-            D._check_files({rp: b""})
-        except D.DeliveryError:
-            bad.add(rp)
-            continue
-        hit = None
-        for i, rx in enumerate(_DELIVERY_RE):
-            mt = rx.match(rp)
-            if mt:
-                hit = (i, mt)
-                break
-        if hit is None and rp != DR.SITE_INDEX_PATH:
-            bad.add(rp)
-        elif hit and hit[0] == 2:
-            if hit[1].group(1) != man["package"] or hit[1].group(2) not in uids:
-                bad.add(rp)
-        elif hit and hit[1].group(1) not in uids:
-            bad.add(rp)
+    sets = {u: set() for u in uids}
+    for u, rp in keys:
+        if u in sets:
+            sets[u].add(rp)
+    bad = False
+    for u, rps in sets.items():
+        rec = records.get(u)
+        h8 = (rec.get("content_sha256", "") if isinstance(rec, dict) else "")[:8]
+        shapes = _allowed_shapes(u, h8, man["package"])
+        for rp in rps:
+            low = rp.lower()
+            try:
+                D._check_files({rp: b""})
+            except D.DeliveryError:
+                bad = True
+                continue
+            if any(low.startswith(f) for f in FORBIDDEN_TARGETS) or (rp != DR.SITE_INDEX_PATH and not any(rx.match(rp) for rx in shapes)):
+                bad = True
     if bad:
         probs.add("DELIVERY_TARGET_MISMATCH")
     for uid, rec in records.items():
         h8 = rec.get("content_sha256", "")[:8]
+        mine = sets.get(uid, set())
         want = {"data/updates/%s/%s/data.json" % (uid, h8), "data/site-data/updates/%s.json" % uid, DR.SITE_INDEX_PATH}
-        if not want <= set(paths):
+        if not want <= mine:
             probs.add("DELIVERY_TARGET_MISMATCH")
             continue
-        if files.get("delivery/" + "data/updates/%s/%s/data.json" % (uid, h8)) != DR._bytes(rec) \
+        if files.get(_dpath(uid, "data/updates/%s/%s/data.json" % (uid, h8))) != DR._bytes(rec) \
                 or files.get("run/records/%s.json" % uid) != DR._bytes(rec):
             probs.add("DELIVERY_TARGET_MISMATCH")
-        detail = _load(files, "delivery/data/site-data/updates/%s.json" % uid)
-        index = _load(files, "delivery/" + DR.SITE_INDEX_PATH)
+        detail = _load(files, _dpath(uid, "data/site-data/updates/%s.json" % uid))
+        index = _load(files, _dpath(uid, DR.SITE_INDEX_PATH))
         items = [i for i in (index or {}).get("items", []) if isinstance(i, dict) and i.get("update_id") == uid] if isinstance(index, dict) else None
-        if not isinstance(detail, dict) or not items or len(items) != 1:
+        if not isinstance(detail, dict) or not items or len(items) != 1 or (detail.get("record") or {}).get("update_id") != uid:
             probs.add("DELIVERY_TARGET_MISMATCH")
             continue
         for obj in (detail, items[0]):

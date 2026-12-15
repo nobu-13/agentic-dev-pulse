@@ -303,7 +303,7 @@ def main(argv=None):
     hr.add_argument("--environment-label", default=None, help="operator declared label of this machine; recorded as REPORTED, never trusted")
     hr.add_argument("--report", required=True, help="new file for the independent verification report (separate from the original provenance)")
     hr.add_argument("--files-dir", default=None, help="test seam: read files from <DIR>/<commit>/<path> and API lists from <DIR>/api/ instead of GitHub")
-    dc = sub.add_parser("delivery-check", help="Human Mac: READ-ONLY check of your own clone before you commit and open the PR yourself (candidate B). Exit 0 DELIVERY_READY_FOR_HUMAN, 1 BLOCKED_*, 2 cannot start. Writes nothing to the clone, never changes the Write Gate")
+    dc = sub.add_parser("delivery-check", help="Human Mac: READ-ONLY check of your own clone before you commit and open the PR yourself (candidate B). Exit 0 DELIVERY_READY_FOR_HUMAN, 1 BLOCKED_*, 2 cannot start (also a missing or unknown --update-id). Writes nothing to the clone, never changes the Write Gate")
     dc.add_argument("--verified-dir", required=True)
     dc.add_argument("--handoff-report", required=True)
     dc.add_argument("--refetch-report", required=True)
@@ -682,6 +682,8 @@ def _delivery_check(a):
     for code, detail in res["problems"]:
         print("problem %s: %s" % (code, detail))
     print("write_gate=%s human_gate=%s" % (res["write_gate"], res["human_gate"]))
+    if res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED":
+        return 2  # one PR per update: without a valid --update-id there is no delivery set to check
     plan = res["plan"]
     if plan and a.out_dir:
         try:

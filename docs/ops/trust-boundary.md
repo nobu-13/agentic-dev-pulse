@@ -100,7 +100,7 @@ and `handoff-refetch` write their own report files (`adp-handoff-verify/v1`, `ad
 
 Implemented in WP-OPS-05.5 (runbook: `docs/ops/human-handoff-runbook.md`):
 
-- `handoff-pack` (Stage 1, gateway): one deterministic tar of the dual run, the Human Review Package, the delivery candidate files and the Trust Provenance. Local files only. `--out -` streams the archive to stdout for `| gpg --encrypt`.
+- `handoff-pack` (Stage 1, gateway): one deterministic tar of the dual run, the Human Review Package, the delivery candidate files (one set per update under `delivery/<update_id>/`, one PR per update) and the Trust Provenance. Local files only. `--out -` streams the archive to stdout for `| gpg --encrypt`.
 - `handoff-verify` (Mac): safe in-memory inspection, then extraction of verified bytes to a new directory. Consistency only, not authenticity.
 - `handoff-refetch` (Mac): independent GET-only refetch of the primary sources (CHANGELOG at the pinned commit, tag commit, Release metadata, evidence quotes and line hashes, permalinks, `content_sha256`, claim to evidence links). Differences in fetch time or transport are reported as info; every other difference needs a human decision. A fetch failure is `NOT_VERIFIED`, never a match. It refuses an environment that looks like a gateway (`ENVIRONMENT_NOT_CANONICAL`, a heuristic, not proof).
 - `delivery-check` (Mac, candidate B): a read-only check of the human's own clone against the fixed delivery files. The human commits, opens the PR and merges with normal GitHub tooling. No code path here writes to a remote.

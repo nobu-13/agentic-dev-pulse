@@ -74,13 +74,6 @@ def _git_text(args, cwd):
     return out.decode("utf-8", "replace") if code == 0 else None
 
 
-def update_paths(uid, repo_paths):
-    """The delivery paths that belong to one update (the shared site index is part of every update's set)."""
-    pat = re.compile(r"^evidence/runs/[^/]+/%s/" % re.escape(uid))
-    return sorted(p for p in repo_paths if p == DR.SITE_INDEX_PATH or p.startswith("data/updates/%s/" % uid)
-                  or p == "data/site-data/updates/%s.json" % uid or pat.match(p))
-
-
 def human_commands(branch, uid, paths, delivery_dir, repo_dir, title, body_file):
     q = shlex.quote
     sub = {"branch": q(branch), "update_id": q(uid), "paths": " ".join(q(p) for p in paths), "delivery_dir": q(delivery_dir),
@@ -145,8 +138,8 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
         add("UPDATE_ID_REQUIRED", "--update-id must name one of the %d update(s) of the archive (one PR per update)" % len(uids))
         return _result(problems, None)
     rec = json.loads(files["run/records/%s.json" % uid].decode("utf-8"))
-    delivery = {d["repo_path"]: files[d["archive_path"]] for d in man["delivery"]}
-    want_paths = update_paths(uid, delivery)
+    delivery = {d["repo_path"]: files[d["archive_path"]] for d in man["delivery"] if d["update_id"] == uid}
+    want_paths = sorted(delivery)
     fixed = {p: hashlib.sha256(delivery[p]).hexdigest() for p in want_paths}
     branch = branch_name(uid, rec["content_sha256"])
 
@@ -237,5 +230,5 @@ def plan_document(plan, verified_dir, repo_dir, body_file):
             "pr_title": plan["pr_title"], "files": plan["files"], "handoff_manifest_sha256": plan["handoff_manifest_sha256"],
             "verdict": READY, "write_gate": "BLOCKED (unchanged)", "human_gate": "REQUIRED",
             "commands_note": "TEXT ONLY. Python never runs these. The human runs them in their own clone.",
-            "commands": human_commands(plan["branch"], plan["update_id"], paths, os.path.join(os.path.abspath(verified_dir), "delivery"),
+            "commands": human_commands(plan["branch"], plan["update_id"], paths, os.path.join(os.path.abspath(verified_dir), "delivery", plan["update_id"]),
                                        os.path.abspath(repo_dir), plan["pr_title"], body_file)}

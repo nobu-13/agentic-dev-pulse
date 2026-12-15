@@ -148,7 +148,7 @@ def test_run_state_files_are_part_of_the_delivery_set(run, tmp_path):
     files, man, _ = pack(run, tmp_path, state_dir=run.root)
     kinds = {f["kind"] for f in man["files"]}
     assert {"REVIEW_DIGEST", "RUN_STATE"} <= kinds
-    assert any(p.startswith("delivery/evidence/runs/%s/%s/" % (PKG, run.uid)) for p in files)
+    assert any(p.startswith("delivery/%s/evidence/runs/%s/%s/" % (run.uid, PKG, run.uid)) for p in files)
     assert check(tmp_path, files)["problems"] == []
 
 
@@ -333,21 +333,23 @@ def test_hostile_archive_writes_nothing(packed, tmp_path):
 
 # ------------------------------------------------------------------------------------------------ delivery targets
 
-def with_delivery(files, rp, data, man_extra=True):
+def with_delivery(files, rp, data, man_extra=True, uid=None):
+    uid = uid or next(iter(json.loads(files[MAN])["updates"]))["update_id"]
+
     def fe(f):
-        f["delivery/" + rp] = data
+        f["delivery/%s/%s" % (uid, rp)] = data
 
     def me(m):
         if man_extra:
-            m["files"].append({"path": "delivery/" + rp, "kind": "DELIVERY_FILE", "visibility": "PUBLIC_CANDIDATE"})
+            m["files"].append({"path": "delivery/%s/%s" % (uid, rp), "kind": "DELIVERY_FILE", "visibility": "PUBLIC_CANDIDATE"})
             m["files"].sort(key=lambda x: x["path"])
-            m["delivery"].append({"repo_path": rp, "archive_path": "delivery/" + rp})
+            m["delivery"].append({"update_id": uid, "repo_path": rp, "archive_path": "delivery/%s/%s" % (uid, rp)})
     return reseal(files, man_edit=me, files_edit=fe)
 
 
 def test_delivery_target_swap(packed, tmp_path):
     run, files, man, _ = packed
-    rec_path = "delivery/data/updates/%s/%s/data.json" % (run.uid, run.h[:8])
+    rec_path = "delivery/%s/data/updates/%s/%s/data.json" % (run.uid, run.uid, run.h[:8])
     swapped = reseal(files, files_edit=lambda f: f.update({rec_path: f[rec_path].replace(b"REVIEW_REQUIRED", b"REVIEW_REQUIRE_")}))
     assert "DELIVERY_TARGET_MISMATCH" in codes(tmp_path, swapped)
     for rp in ("data/updates/syn-other-x/12345678/data.json", "docs/approvals/registry.json", ".github/workflows/x.yml", "src/adp/x.py",
@@ -357,15 +359,15 @@ def test_delivery_target_swap(packed, tmp_path):
     assert "DELIVERY_TARGET_MISMATCH" in codes(tmp_path, reseal(files, man_edit=lambda m: m["delivery"].pop()))
     assert "DELIVERY_TARGET_MISMATCH" in codes(tmp_path, reseal(files, man_edit=lambda m: m["delivery"][0].update(repo_path="data/site-data/other.json")))
     # a record target without its site files is incomplete
-    gone = reseal(files, files_edit=lambda f: f.pop("delivery/data/site-data/index.json"),
-                  man_edit=lambda m: (m["files"].__setitem__(slice(None), [x for x in m["files"] if x["path"] != "delivery/data/site-data/index.json"]),
+    gone = reseal(files, files_edit=lambda f: f.pop("delivery/%s/data/site-data/index.json" % run.uid),
+                  man_edit=lambda m: (m["files"].__setitem__(slice(None), [x for x in m["files"] if x["path"] != "delivery/%s/data/site-data/index.json" % run.uid]),
                                       m["delivery"].__setitem__(slice(None), [x for x in m["delivery"] if x["repo_path"] != "data/site-data/index.json"])))
     assert "DELIVERY_TARGET_MISMATCH" in codes(tmp_path, gone)
 
 
 def test_human_review_marker_in_archive_is_rejected(packed, tmp_path):
     run, files, _, _ = packed
-    rec_path = "delivery/data/updates/%s/%s/data.json" % (run.uid, run.h[:8])
+    rec_path = "delivery/%s/data/updates/%s/%s/data.json" % (run.uid, run.uid, run.h[:8])
 
     def fe(f):
         rec = json.loads(f["run/records/%s.json" % run.uid])
@@ -376,9 +378,9 @@ def test_human_review_marker_in_archive_is_rejected(packed, tmp_path):
     assert "HUMAN_REVIEW_MARKER_PRESENT" in probs
 
     def fe2(f):
-        d = json.loads(f["delivery/data/site-data/updates/%s.json" % run.uid])
+        d = json.loads(f["delivery/%s/data/site-data/updates/%s.json" % (run.uid, run.uid)])
         d["review_status"] = "PUBLISHED"
-        f["delivery/data/site-data/updates/%s.json" % run.uid] = H._dumps(d)
+        f["delivery/%s/data/site-data/updates/%s.json" % (run.uid, run.uid)] = H._dumps(d)
     assert "NOT_REVIEW_REQUIRED" in codes(tmp_path, reseal(files, files_edit=fe2))
 
 
