@@ -26,7 +26,6 @@ from . import plan as P
 from . import quality as Q
 from . import schema
 from . import sitedata as S
-from . import verification_receipt as VR
 from .util import canonical_json, iso, normalize_text, read_json, sha256_text, write_json
 
 INPUT_SCHEMA = "adp-agentic-input/v1"
@@ -1244,13 +1243,6 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     output_subdir and decorate are used by the dual-agent flow (adp.dual): the final analysis is read from another directory and
     decorate(record, update_id) may add a block to source_metadata. The defaults keep the single-agent flow unchanged."""
     _require_current_prompt_contract()
-    if VR.is_bound(out_dir):  # a directory bound to a run decision: only the dual path, with a valid receipt and a post-run binding, ingests
-        if output_subdir == "analysis-output":
-            raise AgenticError("verification receipt required: a directory bound to a run decision is not ingested as a single-agent result")
-        try:
-            VR.require(out_dir)
-        except VR.ReceiptError as e:
-            raise AgenticError("verification receipt required: %s" % e)
     plan0 = read_json(os.path.join(out_dir, "plan.json"))
     in_dir = os.path.join(out_dir, "analysis-input")
     results, records, bundles = [], [], {}

@@ -29,7 +29,6 @@ from . import agentic as AG
 from . import integration_checks as IC
 from . import schema
 from . import urlcheck
-from . import verification_receipt as VR
 from .util import canonical_json, iso, read_json, sha256_text, write_json
 
 MANIFEST_SCHEMA = "adp-dual-run/v1"
@@ -186,11 +185,6 @@ def dual_prepare(out_dir, now, dual_run_id=None):
            "runs": {r: {"run_id": "%s-%s" % (rid, r.lower()), "role": r, "status": "PLANNED", "session_ref": None, "registered_at": None,
                         "failure": None, "outputs": {}} for r in ROLES},
            "independence": copy.deepcopy(INDEPENDENCE)}
-    if os.path.isfile(os.path.join(out_dir, VR.MARKER_FILE)):  # bound to a run decision: the manifest names the binding, so deleting the marker is detected
-        try:
-            man[VR.MANIFEST_BINDING_KEY] = VR.read_binding(out_dir)["binding_sha256"]
-        except VR.ReceiptError as e:
-            raise DualError("run binding unreadable, dual-prepare refused: %s" % e)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
     return man
 
@@ -207,7 +201,7 @@ def _labels(man, role=None):
     return out
 
 
-def _revise_run(out_dir, role, man, now, session_ref, reason, pre_write=None):
+def _revise_run(out_dir, role, man, now, session_ref, reason):
     """Re-register a COMPLETED run after a deterministic validator pass found errors in its own output (validator-feedback
     revision, not an independent re-analysis). The previous registration is appended to run["revisions"] and never overwritten."""
     run = man["runs"][role]
@@ -265,8 +259,6 @@ def _revise_run(out_dir, role, man, now, session_ref, reason, pre_write=None):
                                                          "outputs": copy.deepcopy(run["outputs"])},
                                             "session_ref": ref, "revised_at": iso(now), "kind": "VALIDATOR_FEEDBACK_REVISION"})
     run.update(session_ref=ref, registered_at=iso(now), outputs=outs)
-    if pre_write is not None:
-        pre_write(man)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
     return man
 
@@ -281,12 +273,8 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
     run = man["runs"][role]
     if revision and status != "COMPLETED":
         raise DualError("--revision is only valid with --status COMPLETED")
-    receipt, key = _receipt_gate(out_dir, man, role, run, revision)
     if revision:
-        man = _revise_run(out_dir, role, man, now, session_ref, reason,
-                          pre_write=lambda m: _record_postrun(out_dir, receipt, key, role, "COMPLETED", m, now))
-        _consume_key(out_dir, receipt, key, now)
-        return man
+        return _revise_run(out_dir, role, man, now, session_ref, reason)
     if run["status"] != "PLANNED":
         raise DualError("run %s is already registered as %s" % (run["run_id"], run["status"]))
     if role == "INTEGRATION" and not all(man["runs"][r]["status"] == "COMPLETED" for r in ("A", "B")):
@@ -311,43 +299,8 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
         if not outs:
             raise DualError("no output file found for run %s (register it as FAILED instead)" % run["run_id"])
         run.update(status="COMPLETED", session_ref=(session_ref or None), registered_at=iso(now), outputs=outs)
-    _record_postrun(out_dir, receipt, key, role, status, man, now)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
-    _consume_key(out_dir, receipt, key, now)
     return man
-
-
-def _receipt_gate(out_dir, man, role, run, revision):
-    """A directory bound to a decision (analyze-prepare --run-decision) registers a run only against a valid, unused verification
-    receipt whose targets cover every update of the run. Returns (receipt or None, consumption key). Not bound: (None, None)."""
-    try:
-        receipt = VR.require(out_dir)
-        if receipt is None:
-            return None, None
-        key = "register:%s" % role + (":revision:%d" % (len(run.get("revisions", [])) + 1) if revision else "")
-        VR.require_unused(out_dir, receipt, key)
-        extra = sorted(set(man["updates"]) - {x["update_id"] for x in receipt["targets"]})
-        if extra:
-            raise VR.ReceiptError("RECEIPT_TARGET_NOT_APPROVED", "not a target of the receipt: %s" % ", ".join(extra[:3]))
-    except VR.ReceiptError as e:
-        raise DualError("verification receipt required: %s" % e)
-    return receipt, key
-
-
-def _record_postrun(out_dir, receipt, key, role, status, man, now):
-    """Write order of a registration: post-run record, then manifest, then consumption. The output hashes are computed from the in-memory
-    manifest before it is written. A crash after the post-run record leaves the role PLANNED and the key unused, so the registration is
-    simply repeated (postrun_problems reads the LAST entry of a role). A crash after the manifest write leaves the key unused, which is
-    harmless: the role is already registered and a second registration is refused."""
-    if receipt is None:
-        return
-    outs = {u: o["output_sha256"] for u, o in (man["runs"][role].get("outputs") or {}).items()} if status == "COMPLETED" else {}
-    VR.record_postrun(out_dir, receipt, role, status, outs, now, key)
-
-
-def _consume_key(out_dir, receipt, key, now):
-    if receipt is not None:
-        VR.consume(out_dir, receipt, key, now)
 
 
 # ------------------------------------------------------------------------------------------------- helpers
@@ -554,10 +507,6 @@ def dual_integration_prepare(out_dir, now):
     """Write integration-input/<uid>.json for every bundle whose A and B are complete and valid. Returns the per-update results.
     An update with any problem gets no integration input (never a single-agent fallback)."""
     man = load_manifest(out_dir)
-    try:
-        VR.require(out_dir)
-    except VR.ReceiptError as e:
-        raise DualError("verification receipt required: %s" % e)
     results = []
     for uid, bundle in _bundles(out_dir).items():
         inp, errs = build_integration_input(out_dir, uid, bundle, man)
@@ -821,10 +770,6 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, input_manifest_dir=None, **kw)
     Quality Gate, delivery dry run, site preview). Updates with any problem produce no record. Returns the ingest summary with
     a `dual` block. The caller treats any refused update as a failed run."""
     man = load_manifest(out_dir)
-    try:
-        VR.ingest_check(out_dir, man)
-    except VR.ReceiptError as e:
-        raise DualError("verification receipt required: %s" % e)
     bundles = _bundles(out_dir)
     final_dir = os.path.join(out_dir, FINAL_DIR)
     os.makedirs(final_dir, exist_ok=True)
