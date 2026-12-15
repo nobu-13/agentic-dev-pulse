@@ -33,7 +33,7 @@ Fifteen of the failures occur in both trials. Trial B has one more (`test_hardco
 | 4 | `test_adp_evidence_guard_strict.py::test_P07_real_tree_strict_check` | same as 3 | old ledger dependency | same as 3 |
 | 5 | `test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit` | `PHASE1_PREFIXES` does not list `docs/evidence/ledgers/phase-1.1.json` and `trust-anchor.json` | old ledger dependency | same as 3 |
 | 6 | `test_adp_evidence_guard_strict.py::test_S32_ci_fetches_full_history_for_the_python_job_only` | the test pins the whole text of `build.yml` apart from the `fetch-depth` lines | excess fixed hash (a pinned file) | pin only what the test is about: `fetch-depth` in the python job |
-| 7 | `test_adp_evidence_guard_strict.py::test_S37_nothing_in_the_test_run_can_switch_strict_mode_off` | the repository root has a `conftest.py` (PR #19) and the test forbids one | PR conflict, not caused by simplification | allow the root `conftest.py` that sets only `ADP_FAIL_ON_SKIP`, or check that it does not touch `ADP_EVIDENCE_STRICT`, `CI`, `GITHUB_ACTIONS` |
+| 7 | `test_adp_evidence_guard_strict.py::test_S37_nothing_in_the_test_run_can_switch_strict_mode_off` | the repository root has a `conftest.py` (PR #19) and the test forbids one | PR conflict, not caused by simplification | allow the root `conftest.py` that sets only `ADP_FAIL_ON_SKIP`, or check that it does not touch `ADP_EVIDENCE_STRICT`, `CI`, `GITHUB_ACTIONS`. Since the trial, `tests/adp/conftest.py` also exists (see "Changes since the trial"); the test forbids a conftest in `tests/adp` too |
 | 8 | `test_adp_ops_integration_negatives.py::test_no_python_module_launches_an_ai_run_...` | the new module `src/adp/evidence_guard.py` starts git processes and is not in the allowlist | obsolete baseline-diff (allowlist) | add `evidence_guard.py`; the test already checks that every call is git |
 | 9 | `test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical` | pins the git blob id of `src/adp/agentic.py` | excess fixed hash, old prompt generation dependency | delete the blob pin; the prompt contract is checked by `tests/adp/test_adp_generator_contracts.py` |
 | 10 | `test_adp_wp6_audit.py::test_every_script_is_classified_exactly_once` | the script inventory (`scripts/`) differs from the PR #18 audit | obsolete baseline-diff | regenerate the script classification on the merged tree |
@@ -44,6 +44,17 @@ Fifteen of the failures occur in both trials. Trial B has one more (`test_hardco
 | 15 | `test_adp_wp71_ops.py::test_kiro_task_aidlc_run_state_references_match_the_audit` | JSON path references of the prompt differ after the prompt edit | old prompt generation dependency | compare against the current prompt, or retire the check and keep `tests/adp/test_adp_run_state.py::test_prompt_names_real_commands_and_flags_and_registers_nothing` |
 
 No failure was classified "real defect" and none is a "retired contract dependency" (no PR #18 test imports a retired module: `verification_receipt`, `anchor_approval`, `evidence_integrity`).
+
+## Changes since the trial
+
+The trial ran on `56a0800`. Phase 1.1 final release prep added the following afterwards. None of it changes the 15 failures above or adds a new failing class on the simplified branch alone. Only the first item adds a second reason to a failure that is already listed.
+
+| Change | Effect on a PR #18 merge |
+|---|---|
+| `tests/adp/conftest.py` (commit `e5a676d`): an autouse fixture that removes `GITHUB_ACTIONS`, `GITHUB_REF`, `GITHUB_EVENT_NAME`, `GITHUB_BASE_REF`, `GITHUB_HEAD_REF` through `monkeypatch.delenv` | Row 7 (`test_S37...`) forbids any `conftest.py` under `tests/adp`, so it fails for this file as well as for the root one. The fixture is needed by the main-context guard tests, so keep it. Change the PR #18 test to allow these two conftest files. Its second rule (no `delenv` line that names `GITHUB_ACTIONS`) is not triggered, because the fixture loops over a list of names |
+| `.github/workflows/build.yml` edits (`3a19f2e`, 5 lines) | Row 6 already pins the whole text of the file and fails; apply the row 6 fix and the pin no longer matters |
+| `docs/ops/scheduled-tasks/{aidlc,kiro}.json` and `run-prompt.md` edited again (`3a19f2e`) | Rows 14 and 15 already fail for this file and are fixed the same way |
+| `src/adp/approval_check.py` (20 lines), `scripts/closure_content_revisions.py` (+72 lines, no new script file), new tests, new candidate set `docs/ops/phase-1.1-final-release-candidates/` | The script inventory has the same files (rows 10 to 13 unchanged). The candidate set is under `docs/ops`, not `docs/evidence`, so rows 1 to 5 are unchanged. No PR #18 test was re-run on `HEAD`: this table is a static review, not a measurement |
 
 ## Steps for the merger
 
