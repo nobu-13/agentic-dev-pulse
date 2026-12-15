@@ -146,3 +146,50 @@ Required actions (Option A kept, existing generations and Evidence untouched):
 - After both are merged in the recommended order, rerun the full suite, `publish-check`, `approval-check`, `scheduled-check` (expect `FAILED_REPO_MISMATCH` outside the real clone), `run-state-verify` on real state, and the strict Evidence guard with full git history.
 
 No PR, branch or Evidence file was changed. All trial worktrees and temporary refs were removed.
+
+## WP-OPS-05.5.1 re-trial (local, read-only)
+
+This section records a fresh integration trial. It is separate from the safety verification of this branch (handoff module audit and limited fixes, recorded in `docs/ops/human-handoff-runbook.md` and `docs/ops/trust-boundary.md`). Nothing here changes the code of this branch.
+
+Method: PR heads were fetched read-only into throwaway local refs (`refs/adp-tmp/pr19`, `refs/adp-tmp/pr18`). Each combination was merged with `git merge --no-commit --no-ff` into its own detached worktree created from this branch HEAD `87235aac0d75cb8e1f5d324c44da8192021616f1`. Nothing was committed in the worktrees. The full `pytest`, `publish-check`, `approval-check` and `scheduled-check` ran once per combination. Merges were then aborted, the worktrees and the temporary refs were removed, and the main worktree HEAD and status were confirmed unchanged. Nothing was pushed or merged into a real branch, and the PR heads were not modified. Raw logs are kept outside the repository.
+
+SHAs:
+- This branch HEAD: `87235aac0d75cb8e1f5d324c44da8192021616f1`.
+- PR #19 head `849cdd2842a850ae269c9a38e62f84200c0996c9` (base `main` `28a5a86`). It moved since the previous trial (`34fbe617a8ed9fa690ea4e610ebc39aaf19c7032`).
+- PR #18 head `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` (merge base `e2aea21c420b76867e6718f86115508d95a11359`). Unchanged since the previous trial.
+- Baseline of this branch alone: 2420 passed, 2 skipped.
+
+| Combination | Text merge | Full pytest (one run) | publish-check / approval-check | scheduled-check |
+|---|---|---|---|---|
+| branch + #19 | clean | 306 failed, 158 errors, 2767 passed, 2 skipped | PASSED / PASSED | FAILED_REPO_MISMATCH (kept) |
+| branch + #18 | clean | 3 failed, 4354 passed, 2 skipped | PASSED / PASSED | FAILED_REPO_MISMATCH (kept) |
+| branch + #19 + #18 | text conflict in `tests/adp/test_adp_technical_evidence_audit.py` (octopus merge refused) | probe: 320 failed, 158 errors, 4690 passed, 2 skipped | PASSED / PASSED | FAILED_REPO_MISMATCH (kept) |
+
+The three-way probe took the conflicted file from PR #18's side. That is a probe to count failures, not a proposed resolution. Other files merged without text conflicts. In every combination the check commands pass, so the incompatibilities are in the test contracts, not in the publish or approval checks.
+
+### Text conflicts versus contract incompatibilities
+
+Text conflicts: only `tests/adp/test_adp_technical_evidence_audit.py` in the three-way combination (both PRs edit `test_past_evidence_is_byte_identical_to_the_baseline_commit`). The two pairwise merges are clean.
+
+Contract incompatibilities:
+
+- Branch + #19: the large majority of the failures and errors carry `PROMPT_CONTRACT_STALE`. `run-prompt.md` of this branch differs from the `run_prompt_sha256` pinned by the CURRENT entry of `PROMPT_CONTRACTS` in PR #19. The handoff fixtures build a dual run, so `test_adp_handoff.py` (44 errors) and `test_adp_handoff_refetch.py` (64 errors, 2 failures) fail for the same reason, not because of the handoff code. Also affected: `test_adp_run_state.py` (33 errors), `test_adp_input_manifest.py`, `test_adp_dual.py` (65 failures), `test_adp_agentic.py` (37 failures), `test_adp_ops044_target_integrity.py` and other suites that use the Prompt Contract.
+  - Two failures in the PR #19 combination do not show `PROMPT_CONTRACT_STALE` in their own traceback. `test_adp_final_closure_candidate_gate.py::test_scheduled_task_definitions_are_unchanged` fails because PR #19 pins the sha256 of `aidlc.json` and `kiro.json`, which this branch changes (expected under Option A). `test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit` reports `A docs/evidence/ledgers/phase-1.1.json` as an unexpected change under `docs/evidence`. The cause was not isolated in this trial (UNRESOLVED, see below).
+- Branch + #18 (3 failures, all pins, not handoff code):
+  - `test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical`: the `src/adp/agentic.py` blob pin (PR #18 pins the base blob). This branch changes `agentic.py` relative to the base blob pinned by PR #18.
+  - `test_adp_wp71_ops.py::test_kiro_task_stays_not_registered_disabled_and_unchanged`: pinned sha256 of `kiro.json`.
+  - `test_adp_wp71_ops.py::test_kiro_task_aidlc_run_state_references_match_the_audit`: audited reference set of `kiro.json`.
+- Branch + #19 + #18: the failures above plus the Evidence guard and Phase 2 script count tests: `test_adp_evidence_guard.py::test_meta_real_tree_has_no_violations`, `test_adp_evidence_guard_strict.py` (`test_S32_ci_fetches_full_history_for_the_python_job_only`, `test_S37_nothing_in_the_test_run_can_switch_strict_mode_off`, `test_P07_real_tree_strict_check`), `test_adp_semantic_claim.py::test_approved_records_untouched`, `test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit`, `test_adp_wp6_audit.py` (2 tests), `test_adp_wp6_review_r1.py` (3 tests). These match the known Evidence guard and static-scan gaps described earlier in this document. Some strict-guard failures may depend on git history in a throwaway worktree, which was not separated out.
+
+### Decisions kept
+
+- Prompt Contract versioning stays Option A: PR #19 appends a new generation after rebasing, keeps old entries and old Evidence names, and updates its definition pin test only through that generation.
+- No hash was re-pinned. The Evidence guard was not loosened. No Evidence file was edited. `data/`, `docs/evidence/` and `docs/approvals/` are unchanged on this branch (diff against `28a5a86` is empty).
+
+### Unresolved items
+
+- Whether PR #19 alone (after its own new generation) passes with this branch: not tried here, because that requires a change on PR #19.
+- The cause of the `docs/evidence/ledgers/phase-1.1.json` failure in `test_past_evidence_is_byte_identical_to_the_baseline_commit` for branch + #19 was not isolated.
+- The extension of the Evidence guard for the Phase 1.1 paths, the `agentic.py` blob and `kiro.json` pins, and the Phase 2 script counts remain deliberate, human-approved changes on PR #18.
+- Real data and a real gateway are not involved. Everything here is NOT_VERIFIABLE against production.
+- Each result is one local run. The three-way count depends on the probe choice above.
