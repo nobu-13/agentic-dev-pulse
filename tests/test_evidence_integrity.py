@@ -630,12 +630,51 @@ def test_phase2_ledger_is_enforced_when_present(reg):
     assert "UNLISTED_PHASE2_FILE" in verify(reg, base=None).codes()
 
 
+FIXTURE_DIR = REPO / "tests" / "fixtures" / "phase2-ledger-v1"
+
+
+def _fixture_problems(data, prov):
+    """Problems of fixture bytes against their recorded provenance (size, SHA-256, Git blob SHA). Empty: byte-exact."""
+    import hashlib
+    out = []
+    if len(data) != prov["size"]:
+        out.append("size")
+    if hashlib.sha256(data).hexdigest() != prov["sha256"]:
+        out.append("sha256")
+    if E.blob_sha(data) != prov["blob_sha"]:
+        out.append("blob_sha")
+    return out
+
+
 def test_real_phase2_ledger_v1_parses_when_object_is_available():
-    p = subprocess.run(["git", "-C", str(REPO), "show", "2b78fb6:docs/evidence/phase-2/ledger.json"], capture_output=True)
-    if p.returncode != 0:
-        pytest.skip("Phase 2 commit not available")
-    probs, flat, _ = E.parse_ledger(p.stdout, E.P2_LEDGER)
+    """The real PR #18 Ledger v1 is pinned as a byte-exact fixture, so the parse check never depends on the external commit object.
+    When the commit object is present locally, the fixture is also compared with it byte for byte. A missing object is not a skip."""
+    prov = json.loads((FIXTURE_DIR / "provenance.json").read_text(encoding="utf-8"))
+    data = (FIXTURE_DIR / "ledger.json").read_bytes()
+    assert prov["repo"] == "nobu-13/agentic-dev-pulse" and prov["path"] == E.P2_LEDGER and len(prov["commit"]) == 40 and prov["commit"].startswith("2b78fb6")
+    assert _fixture_problems(data, prov) == []
+    probs, flat, _ = E.parse_ledger(data, E.P2_LEDGER)
     assert probs == [] and len(flat) >= 30
+    p = subprocess.run(["git", "-C", str(REPO), "show", "%s:%s" % (prov["commit"], prov["path"])], capture_output=True)
+    if p.returncode == 0:  # the commit object is available: it must equal the fixture
+        assert p.stdout == data
+        assert E.parse_ledger(p.stdout, E.P2_LEDGER)[0] == []
+
+
+def test_phase2_ledger_fixture_tamper_is_detected():
+    prov = json.loads((FIXTURE_DIR / "provenance.json").read_text(encoding="utf-8"))
+    data = (FIXTURE_DIR / "ledger.json").read_bytes()
+    assert _fixture_problems(data, prov) == []
+    assert _fixture_problems(data + b"\n", prov) == ["size", "sha256", "blob_sha"]
+    same_size = data.replace(b"a", b"b", 1)
+    assert len(same_size) == len(data) and _fixture_problems(same_size, prov) == ["sha256", "blob_sha"]
+    assert _fixture_problems(data.replace(b"\n", b"\r\n"), prov)  # line ending conversion
+
+
+def test_phase2_ledger_fixture_provenance_is_complete():
+    prov = json.loads((FIXTURE_DIR / "provenance.json").read_text(encoding="utf-8"))
+    for k in ("repo", "commit", "path", "blob_sha", "sha256", "size", "retrieval_method"):
+        assert prov.get(k), k
 
 
 # ---------------------------------------------------------------- D-004: protected human approval of the trust anchor (TDC WP5.2)
