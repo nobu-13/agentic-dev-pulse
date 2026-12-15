@@ -12,6 +12,7 @@ Status: status note, not a formal contract. The A+D run-prompt change (OPS-008) 
 | OPS-006 | Phase A verification prompts S01 to S04 | Prepared, NOT_EXECUTED | `phase-a-prompts.md`. A human registers and runs them. |
 | OPS-007 | Run lifecycle design | Design only (PROPOSED) | `run-lifecycle-design.md`, including watcher failure, least privilege, private record store, read/write separation, credential protection, monitoring vs pipeline failure. No implementation. |
 | OPS-008 | run-prompt revision (A+D) | APPLIED (A+D only) | `run-prompt-revision-proposal.md`. Steps 5 to 7 of `run-prompt.md` pass `--scheduled-definition`. The other revision items in that document stay PROPOSED and are not applied. |
+| OPS-008 (dependency) | PR #19 prompt contract | OPEN, human decision | The formal contract edit makes PR #19 fail `PROMPT_CONTRACT_STALE` after a merge. Options A, B, C and the details are in `phase2-integration-handover.md`. The hotfix branch does not change PR #19 or any evidence. |
 | OPS-009 | Integration order OPS, PR #19, PR #18 | Handover written | `docs/ops/phase2-integration-handover.md`. PRs unchanged. Known incompatibility: PR #18 pins the blob SHA of `src/adp/agentic.py` and its Evidence guard conflicts with PR #19. Order: OPS hotfix, PR #19, PR #18 after an integration fix. No simple re-pin. |
 | OPS-010 | Persistence of deliverables | Sanitized public copies saved locally | This directory. Private audit material is not tracked. |
 

@@ -14,6 +14,25 @@ Status: PROPOSED (handover note, not a formal contract). Nothing here changes PR
 - The Evidence guard that PR #18 adds conflicts with PR #19: both edit the same assertion in `tests/adp/test_adp_technical_evidence_audit.py`, and the guard does not know the Phase 1.1 evidence paths and ledgers from PR #19. The guard must be extended deliberately. It must not be loosened to make tests pass.
 - Recommended order: OPS hotfix, then PR #19, then PR #18 after the integration fix. PR #18 and PR #19 are not modified by the OPS branch.
 
+## Known incompatibility of Phase 1.1 PR #19 with the formal contract edit (newly found)
+
+Found by local trial merges in temporary worktrees (since removed). Nothing was kept, and neither PR #19 nor any evidence was changed.
+
+- PR #19 head `45f7323a29ac11fe5db8c8df8db0c5e24b7e06f4`. The earlier hotfix HEAD `65fcddd` (before the formal contract edit of `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json`, `kiro.json`) merged with PR #19 cleanly: 2581 passed, 2 skipped.
+- The current hotfix branch merged with PR #19 has no textual conflicts, but 84 tests fail and 33 error (2485 passed).
+- Cause: `PROMPT_CONTRACTS` in `src/adp/generator_contracts.py` of PR #19 has a CURRENT entry, `prompt-contract-v3-s`, that pins `run_prompt_sha256` (`cc1ca518...`, the sha256 of the `run-prompt.md` bytes in PR #19). After the merge, `run-prompt.md` differs, so `current_prompt_contract()` raises `PROMPT_CONTRACT_STALE` ("docs/ops/scheduled-tasks/run-prompt.md changed without a new prompt contract generation").
+- That CURRENT `run_prompt_sha256` is stamped into 112 committed PR #19 files: `docs/ops/phase-1.1-crew-candidates/*`, `docs/ops/phase-1.1-revision-candidates/*`, two `docs/evidence/phase-1.1` files and three phase-2-integration patch texts.
+- Trial only: replacing the pinned hash with the merged file's hash leaves 7 failures: `tests/adp/test_adp_final_closure_candidate_gate.py::test_scheduled_task_definitions_are_unchanged` (PR #19 pins the scheduled definitions), `tests/adp/test_adp_semantic_claim.py::test_candidates_regenerate_identically`, and five cases of `tests/adp/test_contextual_type_contract.py::test_candidate_gate_blocks_a_resealed_malformed_candidate`.
+- Therefore a simple re-pin of the hash is forbidden (Evidence pinned SHA) and also insufficient.
+
+Integration options (human decision required; no option is chosen here):
+
+- A. Keep the formal contract edit in the OPS hotfix. When PR #19 is rebased after the hotfix, PR #19 registers a new prompt contract generation under its own generator-contracts rule (append a new entry, keep the old ones, old evidence keeps the old generation name) and updates its definition pin test. PR #19 also decides whether its unmerged candidates are regenerated or stay bound to the older generation. This is a PR #19-side change and needs human approval.
+- B. Reorder: merge PR #19 first, and the OPS hotfix adds the new prompt contract generation. This changes the recommended order and needs human approval.
+- C. Drop the formal contract edit from the hotfix. This re-opens the state of cap enforcement merged without the formal contract, which was to be avoided.
+
+The recommended order (1. OPS hotfix, 2. PR #19, 3. PR #18) is kept. The OPS hotfix branch itself does not change PR #19 or any evidence.
+
 ## Method of the local recheck
 
 Heads read with `git ls-remote origin 'refs/pull/*/head'`: PR #19 `45f7323a29ac11fe5db8c8df8db0c5e24b7e06f4`, PR #18 `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001`. Both PR refs were fetched read-only. Each combination was merged into a temporary detached worktree created from the OPS branch HEAD `35ee34748daad920a145af51f298f356e720a29e`, tested with the full `pytest`, and the worktrees and temporary refs were then removed. No branch was changed. Merge base of OPS, #19 and #18 is `e2aea21c420b76867e6718f86115508d95a11359`.
