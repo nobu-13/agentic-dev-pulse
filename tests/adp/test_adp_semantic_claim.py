@@ -146,11 +146,29 @@ def test_candidates_stay_unapproved_and_gate_clean():
 
 
 def test_candidates_regenerate_identically(tmp_path):
+    """The stored candidates were written under prompt-contract-v3-s. They regenerate byte-identically under that generation (verified against
+    its pinned commit). Nothing is rewritten: the current generation is covered by the next test."""
     out = tmp_path / "out"
-    r = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "phase1_1_revision_candidates.py"), "--out", str(out)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "phase1_1_revision_candidates.py"), "--out", str(out),
+                        "--generation", "prompt-contract-v3-s"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     for f in CAND.rglob("*.json"):
         assert (out / f.relative_to(CAND)).read_bytes() == f.read_bytes(), f
+
+
+def test_candidates_regenerate_under_the_current_generation_with_a_new_stamp_only(tmp_path):
+    """Without --generation the same inputs yield CURRENT-generation candidates: a new artifact set whose stamp differs from the stored legacy
+    one and which passes the Candidate Gate. The stored candidates stay legacy evidence."""
+    out = tmp_path / "out"
+    r = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "phase1_1_revision_candidates.py"), "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    from adp import generator_contracts as GC
+    cur = GC.prompt_contract_stamp(GC.current_prompt_contract())
+    for f in sorted(CAND.glob("*/record.candidate.json")):
+        old = json.loads(f.read_text(encoding="utf-8"))["source_metadata"]["analysis"]["prompt_contract"]
+        new = json.loads((out / f.relative_to(CAND)).read_text(encoding="utf-8"))["source_metadata"]["analysis"]["prompt_contract"]
+        assert old["generation"] == "prompt-contract-v3-s" and new == cur and old != new
+    assert json.loads((out / "revision-summary.json").read_text(encoding="utf-8"))["batch_gate"]["block_checks"] == []
 
 
 def test_approved_records_untouched():

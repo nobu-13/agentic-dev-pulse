@@ -13,9 +13,11 @@ New analyses use the CURRENT generation only (the strict path of adp.input_manif
 accepted only when a caller asks for generation-time verification explicitly. The registry is data about the code: a test pins that the
 CURRENT entry equals what the code computes now, so a change of dual.REQUIREMENTS without a new generation entry is detected.
 """
+import contextlib
 import copy
 import json
 import os
+import threading
 
 from . import agentic as AG
 from . import dual as DU
@@ -189,16 +191,106 @@ PROMPT_CONTRACTS = (
      "output_schema_sha256": "933745eeabe086babb2e2078828277756ec39f15b2334aced550e574ea691f04",
      "publication_contract": PUBLICATION_CONTRACT_LEGACY,
      "note": "Instructions A to R as approved in Phase 1. The 34 approved records and their evidence were produced under it."},
-    {"generation": "prompt-contract-v3-s", "status": CURRENT, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
+    {"generation": "prompt-contract-v3-s", "status": LEGACY, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
      "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
      "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e",
      "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
      "publication_contract": PUBLICATION_CONTRACT_CURRENT,
      "note": "Phase 1.1: section S appended (additive), basis_i18n and aws_impact_class optional in the schema. Applies to every new and correction "
              "candidate through adp.candidate_gate. Candidate for the wire identifier v4 once the human reviewer accepts the migration plan."},
+    {"generation": "prompt-contract-v3-t", "status": CURRENT, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
+     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+     "run_prompt_sha256": "d6d5d3eb652c7e3b631e1631455c55a7e368c99f50951badaeeda1e25cf4b89d",
+     "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+     "publication_contract": PUBLICATION_CONTRACT_CURRENT,
+     "note": "OPS Hotfix (PR #20): the scheduled run prompt and both scheduled task definitions changed (session cap enforced by the code through "
+             "--scheduled-definition, run-targets-verify, TARGET_SHA). Instructions and output schema are those of prompt-contract-v3-s. The wire "
+             "identifier stays agentic-analysis-prompt/v3 (Option A)."},
 )
 PROMPT_CONTRACT_FILES = {"instructions_sha256": "docs/ops/agentic-analysis-instructions.md", "run_prompt_sha256": "docs/ops/scheduled-tasks/run-prompt.md",
                          "output_schema_sha256": "schemas/agentic-analysis.schema.json"}
+
+
+# Scheduled task definitions bound per generation (the JSON files drive the scheduled run: session cap, targets, stop conditions). A change of
+# either file without a new generation entry is PROMPT_CONTRACT_STALE for the CURRENT generation. The values of an older generation stay as
+# they were when it was current (2821a058 / e16d429f at 34fbe617, PR #19) and are verified against that commit, never against the disk.
+SCHEDULED_DEFINITION_PINS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scheduled_definition_pins.json")
+
+
+def _load_pin_file():
+    with open(SCHEDULED_DEFINITION_PINS_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+SCHEDULED_DEFINITION_PINS = _load_pin_file()["generations"]  # {generation: {relative path: content sha256}}
+_HISTORICAL_BLOBS = _load_pin_file()["historical_blobs"]  # {generation: {relative path: git blob sha at the pinned commit}}
+# CURRENT -> LEGACY transition of prompt-contract-v3-s (a distinct record; the entry above keeps its hashes). prompt-contract-v3-s was the
+# CURRENT generation in PR #19 (34fbe617). Its run prompt was changed by the OPS Hotfix (PR #20), so it no longer matches the disk. Its
+# bytes are pinned by git blob SHA and content SHA-256 at the commit where it was current.
+PROMPT_CONTRACT_TRANSITIONS = (
+    {"generation": "prompt-contract-v3-s", "from_status": "CURRENT", "to_status": "LEGACY", "superseded_by": "prompt-contract-v3-t",
+     "reason": "run-prompt.md and both scheduled task definition files changed by the OPS Hotfix; instructions and schema unchanged"},
+)
+# Historical generations are verified against these pins in git history (or a fixture holding the same bytes), never against the disk. A
+# pin that cannot be read is a failure (fail closed). Verification of a legacy generation never makes it CURRENT.
+HISTORICAL_PINS = {
+    "prompt-contract-v3": {"commit": "e2aea21c420b76867e6718f86115508d95a11359"},
+    "prompt-contract-v3-s": {
+        "commit": "34fbe617a8ed9fa690ea4e610ebc39aaf19c7032",
+        "blobs": _HISTORICAL_BLOBS["prompt-contract-v3-s"]},
+}
+
+
+def _git_blob(repo, commit, rel):
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, rel)], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _git_blob_sha(data):
+    import hashlib
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def verify_historical_generation(generation, repo=None, fixture_dir=None):
+    """Verify a LEGACY prompt contract generation against its pinned commit (git object) or a fixture directory with the same relative paths.
+    Returns {"generation", "verified": True, "source": "git"|"fixture", "files": {...}}. Raises ContractError HISTORICAL_UNAVAILABLE when the
+    bytes cannot be read and HISTORICAL_MISMATCH when a content SHA-256 or blob SHA differs. The CURRENT generation is refused here: it is
+    verified by current_prompt_contract. The result carries no authority to prepare, generate, run or deliver."""
+    import hashlib
+    entry = next((p for p in PROMPT_CONTRACTS if p["generation"] == generation), None)
+    if entry is None:
+        raise ContractError("HISTORICAL_UNKNOWN_GENERATION", str(generation)[:40])
+    if entry["status"] != LEGACY:
+        raise ContractError("HISTORICAL_NOT_LEGACY", "%s is not a legacy generation" % generation)
+    pin = HISTORICAL_PINS.get(generation)
+    if not pin:
+        raise ContractError("HISTORICAL_UNAVAILABLE", "no historical pin for %s" % generation)
+    repo = repo or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    wants = {PROMPT_CONTRACT_FILES[k]: entry[k] for k in PROMPT_CONTRACT_FILES}
+    wants.update(SCHEDULED_DEFINITION_PINS.get(generation, {}))
+    out = {}
+    for rel, want in sorted(wants.items()):
+        if fixture_dir is not None:
+            try:
+                with open(os.path.join(fixture_dir, rel), "rb") as f:
+                    data = f.read()
+            except OSError:
+                data = None
+        else:
+            data = _git_blob(repo, pin["commit"], rel)
+        if data is None:
+            raise ContractError("HISTORICAL_UNAVAILABLE", "%s at %s cannot be read" % (rel, pin["commit"][:8]))
+        if hashlib.sha256(data).hexdigest() != want:
+            raise ContractError("HISTORICAL_MISMATCH", "%s does not match the pinned content SHA-256 of %s" % (rel, generation))
+        blob = pin.get("blobs", {}).get(rel)
+        if blob is not None and _git_blob_sha(data) != blob:
+            raise ContractError("HISTORICAL_MISMATCH", "%s does not match the pinned blob SHA of %s" % (rel, generation))
+        out[rel] = {"content_sha256": want, "blob_sha": _git_blob_sha(data)}
+    return {"generation": generation, "verified": True, "source": "fixture" if fixture_dir is not None else "git", "commit": pin["commit"], "files": out}
 
 
 def current_prompt_contract(root=None):
@@ -215,12 +307,70 @@ def current_prompt_contract(root=None):
         with open(os.path.join(root, rel), "rb") as f:
             if hashlib.sha256(f.read()).hexdigest() != cur[key]:
                 raise ContractError("PROMPT_CONTRACT_STALE", "%s changed without a new prompt contract generation" % rel)
+    pins = SCHEDULED_DEFINITION_PINS.get(cur["generation"]) or {}
+    if not pins:
+        raise ContractError("PROMPT_CONTRACT_STALE", "no scheduled task definition pins for %s" % cur["generation"])
+    for rel, want in sorted(pins.items()):
+        try:
+            with open(os.path.join(root, rel), "rb") as f:
+                got = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            got = None
+        if got != want:
+            raise ContractError("PROMPT_CONTRACT_STALE", "%s changed without a new prompt contract generation" % rel)
     return cur
+
+
+def require_current_prompt_contract(root=None):
+    """Entry check of every path that creates or moves new work (prepare, analyze-ingest, scheduled run, delivery): the CURRENT generation
+    must be intact. Raises ContractError (PROMPT_CONTRACT_STALE and others); never relaxed for a legacy generation."""
+    return current_prompt_contract(root)
+
+
+def stamp_problem(stamp, entry=None):
+    """Why a generation stamp is not the CURRENT one (unknown, forged, altered, older generation), or None. Pure comparison."""
+    entry = entry or current_prompt_contract()
+    want = prompt_contract_stamp(entry)  # explicit entry: never the historical context
+    if not isinstance(stamp, dict):
+        return "no prompt contract stamp (current generation is %s)" % entry["generation"]
+    if stamp == want:
+        return None
+    known = {p["generation"] for p in PROMPT_CONTRACTS}
+    if stamp.get("generation") not in known:
+        return "unknown prompt contract generation %s" % str(stamp.get("generation"))[:40]
+    if stamp.get("generation") != want["generation"]:
+        return "prompt contract generation %s is not the current %s" % (str(stamp.get("generation"))[:40], want["generation"])
+    return "prompt contract stamp hashes differ from the current %s" % want["generation"]
+
+
+_HISTORICAL = threading.local()
+
+
+@contextlib.contextmanager
+def historical_verification(generation, repo=None, fixture_dir=None):
+    """Generation-time verification context of ONE legacy generation (for tools and tests that reproduce or verify stored legacy artifacts).
+    The generation is verified against its pinned commit first (verify_historical_generation: fail closed). Inside the block only
+    `verification_entry()` and the default stamp of `prompt_contract_stamp()` follow the legacy generation; `current_prompt_contract`,
+    `require_current_prompt_contract` and `stamp_problem` (used by prepare, analyze-ingest, scheduled run and delivery) ignore it, so a
+    legacy verification can never make the legacy generation current. Not nestable."""
+    verify_historical_generation(generation, repo, fixture_dir)
+    if getattr(_HISTORICAL, "entry", None) is not None:
+        raise ContractError("HISTORICAL_CONTEXT_NESTED", "a historical verification context is already active")
+    _HISTORICAL.entry = next(p for p in PROMPT_CONTRACTS if p["generation"] == generation)
+    try:
+        yield _HISTORICAL.entry
+    finally:
+        _HISTORICAL.entry = None
+
+
+def verification_entry():
+    """The entry artifacts are verified against: the legacy generation inside `historical_verification`, otherwise the CURRENT one."""
+    return getattr(_HISTORICAL, "entry", None) or current_prompt_contract()
 
 
 def prompt_contract_stamp(entry=None):
     """The generation stamp written into source_metadata.analysis.prompt_contract: generation name plus the three pinned hashes."""
-    entry = entry or current_prompt_contract()
+    entry = entry or verification_entry()
     return {"generation": entry["generation"], "instructions_sha256": entry["instructions_sha256"],
             "run_prompt_sha256": entry["run_prompt_sha256"], "output_schema_sha256": entry["output_schema_sha256"]}
 

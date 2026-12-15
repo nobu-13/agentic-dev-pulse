@@ -39,6 +39,10 @@ def _sample():
             rec = json.load(f)
         for i, c in enumerate(rec.get("claims") or []):
             if c.get("classification") == "CONTEXTUAL_IMPACT" and isinstance(c.get("contextual"), dict):
+                # The stored candidate is a legacy-generation artifact (prompt-contract-v3-s) and stays untouched on disk. This test is about the
+                # type contract, so the in-memory copy carries the CURRENT generation stamp, as a candidate written today would.
+                from adp import generator_contracts as GC
+                rec["source_metadata"]["analysis"]["prompt_contract"] = GC.prompt_contract_stamp(GC.current_prompt_contract())
                 return rec, i
     pytest.skip("no candidate with a CONTEXTUAL_IMPACT claim")
 

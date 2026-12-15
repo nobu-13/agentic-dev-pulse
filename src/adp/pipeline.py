@@ -135,6 +135,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
                 open_prs=None, orphan_branches=None, refresh_mode="initial", max_pages=None,
                 published_origin="LOCAL_DATA_DIR"):
     """Returns the run summary (also written to out_dir/run-summary.json)."""
+    from . import generator_contracts as GC  # lazy: generator_contracts imports agentic, which imports this module
+    GC.require_current_prompt_contract()
     pid = cfg["id"]
     store = C.PrivateStore()
     try:

@@ -288,6 +288,11 @@ def main(argv=None):
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
         except (OSError, ValueError) as e:
             probs = ["definition unreadable: %s" % str(e)[:80]]
+        try:
+            from . import generator_contracts as GC
+            GC.require_current_prompt_contract()
+        except GC.ContractError as e:
+            probs.append("prompt contract: %s" % e)
         for p in probs:
             print("scheduled-check %s: %s" % (SC.FAILURE_CODE, p), file=sys.stderr)
         print("scheduled-check %s" % ("FAILED (%d problem(s))" % len(probs) if probs else "PASSED"))

@@ -1142,6 +1142,14 @@ def build_supplements(pin, parsed, now):
     return out
 
 
+def _require_current_prompt_contract():
+    from . import generator_contracts as GC  # lazy: generator_contracts imports this module
+    try:
+        GC.require_current_prompt_contract()
+    except GC.ContractError as e:
+        raise AgenticError(str(e))
+
+
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
             orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None, session_cap=None, expected_hashes=None):
     """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model.
@@ -1149,6 +1157,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     required, latest_stable is not used) and each must be a NEW/CONTENT_UPDATE candidate of the plan built now with the same content hash;
     otherwise AgenticError before any bundle is written. Another candidate is never substituted.
     supplements: ["PATH@<40 hex commit or release>[:START-END]", ...] bounded extra primary sources (see pinning.py)."""
+    _require_current_prompt_contract()  # new work only under the CURRENT prompt contract generation (PROMPT_CONTRACT_STALE otherwise)
     parsed = []
     for a in supplements or []:
         try:
@@ -1233,6 +1242,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     export a site data preview. Rejected or missing outputs are recorded and produce no record.
     output_subdir and decorate are used by the dual-agent flow (adp.dual): the final analysis is read from another directory and
     decorate(record, update_id) may add a block to source_metadata. The defaults keep the single-agent flow unchanged."""
+    _require_current_prompt_contract()
     plan0 = read_json(os.path.join(out_dir, "plan.json"))
     in_dir = os.path.join(out_dir, "analysis-input")
     results, records, bundles = [], [], {}
@@ -1259,7 +1269,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
         # Prompt contract generation stamp (checked by candidate.prompt_contract). Written here and not in build_record_from_output, whose
         # output hash is pinned by the Phase 2 golden test; the stamp is outside analysis_digest.
         from . import generator_contracts as GC  # lazy: generator_contracts imports this module
-        rec["source_metadata"]["analysis"]["prompt_contract"] = GC.prompt_contract_stamp()
+        rec["source_metadata"]["analysis"]["prompt_contract"] = GC.prompt_contract_stamp(GC.current_prompt_contract())
         if decorate is not None:
             decorate(rec, uid)
         records.append(rec)

@@ -119,6 +119,9 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
         errs.append("NOT_VALIDATED_AGENT_ANALYSIS")  # a template record is never delivered
     if a.get("output_sha256") != AN.analysis_digest(rec):
         errs.append("ANALYSIS_DIGEST_MISMATCH")
+    from . import candidate_gate as CGX
+    if CGX.prompt_contract_problem(rec, strict=True):
+        errs.append("PROMPT_CONTRACT_STAMP")  # unknown, forged, altered, older or missing generation stamp
     if rec.get("review_status") != "REVIEW_REQUIRED":
         errs.append("NOT_REVIEW_REQUIRED")  # the agent never delivers an approved or published record
     if execute and rec.get("synthetic"):
@@ -149,6 +152,12 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         return finish("REFUSED", EXIT_CANNOT_START)
     if not loaded:
         return finish("NOTHING_TO_DELIVER", EXIT_FAILED)
+    from . import generator_contracts as GC  # lazy: generator_contracts imports agentic
+    try:
+        GC.require_current_prompt_contract()
+    except GC.ContractError as e:
+        res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": e.code, "branch": None})
+        return finish("REFUSED", EXIT_CANNOT_START)
     # Gate again over the stored run directory: it proves the records still equal what the validator accepted.
     delivering = {uid: r for uid, r in loaded if isinstance(r, dict)}
     pub = {u: v for u, v in (published or {}).items()

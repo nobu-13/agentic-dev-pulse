@@ -18,6 +18,7 @@ from adp import quality as Q
 ROOT = Path(__file__).resolve().parents[2]
 V3 = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3")
 V3S = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3-s")
+V3T = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3-t")
 V4 = "agentic-analysis-prompt/v4"
 
 
@@ -27,7 +28,18 @@ def test_v3_and_v3s_differ_in_bytes_and_publication_contract_not_in_wire_identif
         assert V3[key] != V3S[key], key
     assert V3["publication_contract"] == GC.PUBLICATION_CONTRACT_LEGACY
     assert V3S["publication_contract"] == GC.PUBLICATION_CONTRACT_CURRENT
-    assert (V3["status"], V3S["status"]) == (GC.LEGACY, GC.CURRENT)
+    assert (V3["status"], V3S["status"], V3T["status"]) == (GC.LEGACY, GC.LEGACY, GC.CURRENT)
+    assert V3["output_schema_sha256"] != V3S["output_schema_sha256"]
+
+
+def test_v3t_changes_only_the_run_prompt_against_v3s():
+    """The OPS Hotfix changed the run prompt and the scheduled definitions. Instructions, schema and wire identifier are those of v3-s."""
+    assert V3T["prompt_version"] == V3S["prompt_version"] == "agentic-analysis-prompt/v3"
+    assert V3T["instructions_sha256"] == V3S["instructions_sha256"] and V3T["output_schema_sha256"] == V3S["output_schema_sha256"]
+    assert V3T["run_prompt_sha256"] != V3S["run_prompt_sha256"]
+    assert V3S["run_prompt_sha256"] == "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"  # old hash never re-pinned
+    t = GC.PROMPT_CONTRACT_TRANSITIONS[0]
+    assert (t["generation"], t["from_status"], t["to_status"], t["superseded_by"]) == ("prompt-contract-v3-s", "CURRENT", "LEGACY", "prompt-contract-v3-t")
 
 
 def test_v3s_instructions_only_append_to_v3_and_the_schema_change_is_additive():
@@ -88,10 +100,11 @@ def test_the_candidate_gate_closes_the_old_stamp_bypass_independent_of_the_gate_
 
 def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tmp_path):
     import shutil
-    for rel in GC.PROMPT_CONTRACT_FILES.values():
+    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"])
+    for rel in files:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
-    for rel in GC.PROMPT_CONTRACT_FILES.values():
+    for rel in files:
         p = tmp_path / rel
         orig = p.read_bytes()
         p.write_bytes(orig + b"\n ")
@@ -99,4 +112,4 @@ def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tm
             GC.current_prompt_contract(str(tmp_path))
         assert e.value.code == "PROMPT_CONTRACT_STALE", rel
         p.write_bytes(orig)
-    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3S["generation"]
+    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3T["generation"]

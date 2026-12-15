@@ -65,7 +65,7 @@ def prompt_version_problem(rec):
     return None
 
 
-def prompt_contract_problem(rec):
+def prompt_contract_problem(rec, strict=False):
     """BLOCK reason when an agent-analyzed candidate does not carry the generation stamp of the CURRENT prompt contract, else None.
     The stamp (source_metadata.analysis.prompt_contract: generation, instructions_sha256, run_prompt_sha256, output_schema_sha256) is written
     by adp.agentic.ingest and by adp.revision_contract. It is compared with adp.generator_contracts.current_prompt_contract(), which itself
@@ -77,18 +77,10 @@ def prompt_contract_problem(rec):
         return None
     from . import generator_contracts as GC  # lazy: generator_contracts imports agentic, which imports this module
     try:
-        cur = GC.current_prompt_contract()
+        cur = GC.current_prompt_contract() if strict else GC.verification_entry()
     except GC.ContractError as e:
         return "the current prompt contract cannot be established (%s)" % e.code
-    stamp = a.get("prompt_contract")
-    if not isinstance(stamp, dict):
-        return "no prompt contract stamp (current generation is %s)" % cur["generation"]
-    want = GC.prompt_contract_stamp(cur)
-    if stamp != want:
-        if stamp.get("generation") != want["generation"]:
-            return "prompt contract generation %s is not the current %s" % (str(stamp.get("generation"))[:40], want["generation"])
-        return "prompt contract stamp hashes differ from the current %s" % want["generation"]
-    return None
+    return GC.stamp_problem(a.get("prompt_contract"), cur)
 
 
 def scope_findings(rec, reg):

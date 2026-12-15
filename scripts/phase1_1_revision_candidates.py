@@ -99,9 +99,20 @@ def semantic_findings(semantic, uid):
 
 
 def main(argv):
+    """--generation prompt-contract-v3-s reproduces the stored candidates under the legacy generation they were written under (verified
+    against its pinned commit, adp.generator_contracts.historical_verification). Default: the CURRENT generation, whose output is new work."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(DEFAULT_OUT))
-    out = Path(ap.parse_args(argv).out)
+    ap.add_argument("--generation", default=None, help="legacy prompt contract generation to reproduce (reproduction only)")
+    args = ap.parse_args(argv)
+    if args.generation is None:
+        return _run(Path(args.out))
+    from adp import generator_contracts as GC
+    with GC.historical_verification(args.generation):
+        return _run(Path(args.out))
+
+
+def _run(out):
     if out.exists() and any(out.iterdir()):
         print("refusing: %s is not empty (append-only)" % out, file=sys.stderr)
         return 2

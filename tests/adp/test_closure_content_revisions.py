@@ -9,11 +9,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+from adp import legacy_verification as LV  # noqa: E402
 from adp import revision_contract as RC  # noqa: E402
 import closure_content_revisions as CC  # noqa: E402
 
 OUT = ROOT / "docs" / "ops" / "phase-1.1-closure-revision-candidates"
 UIDS = sorted(CC.PLAN)
+
+
+def _verify_as_stored(doc, parent, cand, set_id):
+    """A stored closure revision was written under prompt-contract-v3-s. It verifies under that generation through the closed legacy registry
+    (pinned commit, exact binding). Under the CURRENT generation the only problem is the stale stamp, and it is never excepted."""
+    assert RC.verify_revision(doc, parent, cand) == ["PROMPT_CONTRACT_STALE"]
+    return LV.verify_legacy_revision(cand, doc, parent, set_id)
 
 
 def load(uid):
@@ -28,7 +36,7 @@ def claim(rec, cid):
 @pytest.mark.parametrize("uid", UIDS)
 def test_revision_verifies_against_approved_parent(uid):
     cand, doc = load(uid)
-    assert RC.verify_revision(doc, CC.parent_of(uid), cand) == []
+    assert _verify_as_stored(doc, CC.parent_of(uid), cand, "closure-r1") == []
     assert doc["approval_state"] == "CANDIDATE_UNAPPROVED"
     assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand
     assert doc["independent_verification"]["state"] == "NONE"
@@ -135,7 +143,7 @@ def quick_texts(rec):
 @pytest.mark.parametrize("uid", UIDS2)
 def test_batch2_revision_verifies_against_approved_parent(uid):
     cand, doc = load2(uid)
-    assert RC.verify_revision(doc, CC.parent_of(uid), cand) == []
+    assert _verify_as_stored(doc, CC.parent_of(uid), cand, "closure-r2") == []
     assert doc["approval_state"] == "CANDIDATE_UNAPPROVED"
     assert cand["review_status"] == "REVIEW_REQUIRED" and "approval" not in cand
     assert doc["independent_verification"]["state"] == "NONE"
