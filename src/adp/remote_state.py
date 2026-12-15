@@ -10,6 +10,7 @@ import json
 import re
 
 from .adapters import AdapterError, get_all_pages, pace_client
+from .identity import IdentityError, identity_key, published_entry
 
 BRANCH_PREFIX = "adp/"
 MAX_RECORD_BLOBS = 5000
@@ -100,8 +101,10 @@ def load_remote_state(client, repo, ref="main", max_pages=20):
         heads = select_heads(versions)
     except ValueError as e:
         raise RemoteStateError("SUPERSEDES_CHAIN_BROKEN", str(e))
-    published = {uid: {"content_sha256": h["content_sha256"], "canonical_key": h.get("canonical_key")}
-                 for uid, h in heads.items()}
+    try:
+        published = {uid: published_entry(h) for uid, h in heads.items()}
+    except IdentityError as e:
+        raise RemoteStateError("IDENTITY_AMBIGUOUS", str(e))
     chains = {}
     for uid, vs in versions.items():
         by_hash = {v["content_sha256"]: v for v in vs}
@@ -113,7 +116,7 @@ def load_remote_state(client, repo, ref="main", max_pages=20):
     by_key = {}
     for uid, v in published.items():
         if v["canonical_key"]:
-            by_key.setdefault(v["canonical_key"], []).append(uid)
+            by_key.setdefault(identity_key(v["canonical_key"]), []).append(uid)
     dups = sorted(sorted(u) for u in by_key.values() if len(u) > 1)
 
     prs = _paged(client, "repos/%s/pulls?state=open" % repo, "open pull requests", max_pages)

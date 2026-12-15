@@ -20,6 +20,7 @@ from . import delivery as D
 from . import delivery_run as DR
 from . import division as DV
 from . import gate as G
+from . import limits as LIM
 from . import pinning as PIN
 from . import plan as P
 from . import quality as Q
@@ -1074,6 +1075,7 @@ def narrow_plan(plan, keep, reason):
 def select_candidates(collection, plan, select=None, latest_stable=1):
     todo = {d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")}
     if select:
+        select = list(dict.fromkeys(select))  # repeated values count once
         bad = [s for s in select if s not in todo]
         if bad:
             raise AgenticError("not a NEW/CONTENT_UPDATE candidate: %s" % ", ".join(bad))
@@ -1141,8 +1143,11 @@ def build_supplements(pin, parsed, now):
 
 
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
-            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None):
+            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None, session_cap=None, expected_hashes=None):
     """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model.
+    expected_hashes: {update_id: candidate content sha256} approved by run-state-decide. When given, exactly these ids are prepared (select is
+    required, latest_stable is not used) and each must be a NEW/CONTENT_UPDATE candidate of the plan built now with the same content hash;
+    otherwise AgenticError before any bundle is written. Another candidate is never substituted.
     supplements: ["PATH@<40 hex commit or release>[:START-END]", ...] bounded extra primary sources (see pinning.py)."""
     parsed = []
     for a in supplements or []:
@@ -1168,11 +1173,29 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
                             max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
+        if expected_hashes is not None:
+            if not select:
+                raise AgenticError("expected_hashes needs an explicit selection")
+            now_todo = {d["update_id"]: d["content_sha256"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")}
+            for uid in dict.fromkeys(select):
+                if uid not in expected_hashes or uid not in now_todo:
+                    raise AgenticError("%s is not an approved NEW/CONTENT_UPDATE candidate of the plan built now" % uid)
+                if now_todo[uid] != expected_hashes[uid]:
+                    raise AgenticError("%s changed after run-state-decide (content hash differs from the approved one)" % uid)
         chosen = select_candidates(col, plan, select, latest_stable)
-        if len(chosen) > cfg["max_updates_per_session"]:
-            raise AgenticError("selection exceeds max_updates_per_session=%d" % cfg["max_updates_per_session"])
+        try:
+            cap, _src = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
+        except ValueError as e:
+            raise AgenticError(str(e))
+        if len(chosen) > cap:
+            raise AgenticError("selection of %d exceeds the session limit %d" % (len(chosen), cap))
+        todo_before = [d["update_id"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")]
         plan = narrow_plan(plan, set(chosen), "NOT_SELECTED_FOR_AGENTIC_ANALYSIS")
         plan["limits"]["max_updates_per_session"] = cfg["max_updates_per_session"]
+        plan["limits"]["effective_session_cap"] = cap  # read back by run-state-decide, which checks it against the definition
+        plan["limits"]["effective_session_cap_source"] = _src
+        plan["limits"]["this_run"] = list(chosen)
+        plan["limits"]["carried_over"] = sorted(set(todo_before) - set(chosen))
         by_id = {m.update_id: m for m in col.candidates}
         cl = next((m.candidate for m in col.candidates
                    if m.candidate.kind == "file" and m.candidate.title == cfg.get("changelog_file", "CHANGELOG.md")), None)
