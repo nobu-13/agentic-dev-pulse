@@ -6,9 +6,9 @@ Status: proposal, not approved. Implementation: `src/adp/quality_contract_v2.py`
 
 | Layer | Question | Rule | Result |
 | --- | --- | --- | --- |
-| 1 Safety gate | Is there a defect that no score may offset? | Any open CRITICAL or HIGH finding, any open safety finding of MEDIUM or above, any fabricated analysis | FAIL (forced). Layers 2 and 3 are not evaluated for the verdict |
-| 2 Acceptance | Is the work good enough to accept? | Weighted score of at least 90 and every axis of at least 70 | ACCEPTED, or NOT_ACCEPTED (needs work, not a forced fail) |
-| 3 Continuous goals | Where should quality go next? | Score target 95, axis target 85 | Reported only. Never changes the verdict |
+| 1 Safety gate | Is there a defect that no score may offset? | Any open CRITICAL or HIGH finding, any open safety finding of MEDIUM or above, any fabricated analysis, major semantic mismatch, Quality Gate BLOCK, Evidence Integrity violation | FAIL (forced). Layers 2 and 3 are not evaluated for the verdict |
+| 2 Independent acceptance | Is the work good enough to accept? | All eight conditions measured and satisfied (technical accuracy, mandatory audit scope complete, source eligibility, Revision Provenance, CI success, Human Gate effective, required environment verified, Phase 2 compatible), weighted score of at least 90 and every axis of at least 70. A condition that is false or not measured, or an unmeasured score, is NOT_ACCEPTED | ACCEPTED, or NOT_ACCEPTED (needs work, not a forced fail) |
+| 3 Continuous goals | Where should quality go next? | Old score target 95, new score target 90, axis target 85, and JA/EN naturalness, readability, practical value, UI/UX. An unmeasured value is None, never 0 | Reported only. Never changes the verdict |
 
 Rubrics (TECHNICAL, METADATA), axes and weights are those of v1.
 
@@ -28,3 +28,7 @@ v1 reported a pure score miss and a safety defect with the same FAIL, so a reade
    Findings are validated strictly: severity is case-normalized and must be CRITICAL, HIGH, MEDIUM, LOW or INFO; a missing or unknown severity, or a non-bool `open` or `safety`, raises ValueError instead of passing the safety gate.
 2. v1 results and old contract results stay as they are. They are never converted into v2 results.
 3. An assessment names its contract version. Only assessments made after adoption use v2. No existing audit is re-scored by this change.
+
+## Adoption state (final defect closure, C5)
+
+`ADOPTION["approved"]` stays False. The reason, the Layer 2 additions and the tests are in `../phase-1.1-final-defect-closure/quality-contract-v2-adoption-report.md`.
