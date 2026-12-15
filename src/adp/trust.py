@@ -285,7 +285,7 @@ def _id_failure_state(id_state):
 
 
 def evaluate_read_gate(definition, repo, cwd, pinned_commit=None, repo_id_pin=None, profile_path=None,
-                       delivery_mode="DRY_RUN", env=None, fetch_id_fn=None, run=default_run):
+                       delivery_mode="DRY_RUN", env=None, fetch_id_fn=None, run=default_run, profile_sha256=None):
     """Read Gate record. Verdicts: PASS_CANONICAL, PASS_UNATTESTED (never the plain word PASS), FAIL_<trust state>.
     A read pass never implies a write pass: write_gate is always BLOCKED here."""
     env = os.environ if env is None else env
@@ -293,7 +293,7 @@ def evaluate_read_gate(definition, repo, cwd, pinned_commit=None, repo_id_pin=No
     mode = delivery_mode
     writes_env = env.get(WRITE_ENV) == "1"
     base = {"delivery_mode": mode, "remote_writes_env_set": writes_env, "id_state": None, "integrity": None,
-            "profile_id": None, "human_approved_profile": False}
+            "profile_id": None, "human_approved_profile": False, "profile_sha256": None}
     problems = SC.verify_actual_origin(definition, repo, None, cwd)
     if not problems:
         id_state = repo_identity_state(fetch_id_fn, repo_id_pin)
@@ -315,6 +315,17 @@ def evaluate_read_gate(definition, repo, cwd, pinned_commit=None, repo_id_pin=No
     if profile is None:
         return _fail("UNKNOWN_GATEWAY", pprobs, **base)
     base["profile_id"], base["human_approved_profile"] = profile["profile_id"], True
+    try:
+        with open(profile_path, "rb") as f:
+            base["profile_sha256"] = sha256_hex(f.read())
+    except OSError:
+        return _fail("UNKNOWN_GATEWAY", ["PROFILE_UNREADABLE"], **base)
+    if profile_sha256 is not None and base["profile_sha256"] != str(profile_sha256).lower():
+        return _fail("UNKNOWN_GATEWAY", ["PROFILE_SHA256_MISMATCH"], **base)
+    if pinned_commit is not None and str(pinned_commit).lower() != profile["pinned_commit"].lower():
+        return _fail("CODE_INTEGRITY_MISMATCH", ["PINNED_COMMIT_MISMATCH"], **base)
+    if repo_id_pin is not None and repo_id_pin != profile["repo_numeric_id"]:
+        return _fail("IDENTITY_MISMATCH", ["REPO_ID_PIN_MISMATCH"], **base)
     if not gateway_urls_match(profile, cwd):
         return _fail("UNKNOWN_GATEWAY", ["PROFILE_URL_MISMATCH"], **base)
     id_state = repo_identity_state(fetch_id_fn, profile["repo_numeric_id"])

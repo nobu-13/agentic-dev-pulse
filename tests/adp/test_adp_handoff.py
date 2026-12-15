@@ -31,7 +31,7 @@ def sha(b):
 def trust_rec(state="UNATTESTED_GATEWAY_APPROVED", head=C):
     ok = state == "CANONICAL_GITHUB"
     return {"trust_state": state, "verdict": "PASS_CANONICAL" if ok else "PASS_UNATTESTED", "write_gate": "BLOCKED", "id_state": "ID_MATCH",
-            "integrity": {"head": head, "ok": True}, "delivery_mode": "DRY_RUN", "profile_id": None if ok else "p1", "reasons": []}
+            "integrity": {"head": head, "ok": True}, "delivery_mode": "DRY_RUN", "profile_id": None if ok else "p1", "profile_sha256": None if ok else "b" * 64, "reasons": []}
 
 
 def pack(run, tmp_path, state="UNATTESTED_GATEWAY_APPROVED", head=C, **kw):
@@ -571,12 +571,17 @@ def test_cli_pack_and_verify_round_trip(run, clone, tmp_path, capsys):
     d, head = clone
     pp, tp, pf = str(tmp_path / "plan.json"), str(tmp_path / "trust.json"), str(tmp_path / "profile.json")
     write_json(pp, plan_of(cand(run.uid, run.h)))
-    write_json(tp, trust_rec(head=head))
     write_json(pf, {"profile_id": "p1"})
+    psha = sha(open(pf, "rb").read())
+    rec = trust_rec(head=head)
+    rec["profile_sha256"] = psha
+    write_json(tp, rec)
     out = str(tmp_path / "arch" / "h.tar")
     base = ["handoff-pack", "--run-dir", run.out, "--plan", pp, "--trust-record", tp, "--package", PKG, "--target-commit", head,
             "--repo-id-pin", str(RID), "--manifest-dir", run.mdir, "--profile", pf, "--repo-dir", str(d)]
-    assert cli.main(base + ["--out", out]) == 0
+    assert cli.main(base + ["--profile-sha256", "c" * 64, "--out", str(tmp_path / "bad.tar")]) == 2  # expected value differs
+    assert not os.path.exists(str(tmp_path / "bad.tar"))
+    assert cli.main(base + ["--profile-sha256", psha, "--out", out]) == 0
     printed = capsys.readouterr().out
     assert sha(open(out, "rb").read()) in printed and str(d) not in printed and oct(os.stat(out).st_mode & 0o777) == "0o600"
     assert cli.main(base + ["--out", out]) == 2  # never overwrites
@@ -592,6 +597,9 @@ def test_cli_pack_and_verify_round_trip(run, clone, tmp_path, capsys):
     assert cli.main(v + ["--report", rep]) == 2  # report is never overwritten
     assert cli.main(["handoff-verify", "--archive", out, "--expect-repo-id", str(RID), "--expect-commit", "b" * 40]) == 1
     assert "COMMIT_MISMATCH" in capsys.readouterr().out
+    assert cli.main(v + ["--expect-profile-sha256", psha]) == 0
+    assert cli.main(v + ["--expect-profile-sha256", "c" * 64]) == 1
+    assert "PROFILE_SHA256_MISMATCH" in capsys.readouterr().out
     assert cli.main(["handoff-verify", "--archive", out, "--expect-repo-id", str(RID), "--expect-commit", "xyz"]) == 2
     assert cli.main(["handoff-verify", "--archive", out, "--expect-repo-id", str(RID), "--expect-commit", head, "--max-entries", "2"]) == 1
 
@@ -610,3 +618,35 @@ def test_handoff_module_has_no_network_or_write_gate_use():
     src = open(H.__file__, encoding="utf-8").read()
     assert "evaluate_write_gate(" not in src and "import urllib" not in src and "subprocess" not in src and "socket" not in src
     assert "tf.extractall(" not in src and "tf.extract(" not in src
+
+
+# ------------------------------------------------------------------------------------------------ WP-OPS-05.5.3 profile binding and update set
+
+def test_pack_refuses_profile_sha256_that_differs_from_trust_record_or_expected(run, tmp_path):
+    for kw in ({"profile_sha256": "c" * 64}, {"expected_profile_sha256": "c" * 64}):
+        with pytest.raises(H.HandoffError) as ei:
+            pack(run, tmp_path, **kw)
+        assert ei.value.code == "PROFILE_SHA256_MISMATCH"
+    pack(run, tmp_path, expected_profile_sha256="b" * 64)  # matching expected value passes
+
+
+def test_pack_refuses_decision_update_set_mismatch(run, tmp_path):
+    for ids, partial, ok in ((["other-update"], False, False), ([run.uid, "other-update"], False, False),
+                             ([run.uid, "other-update"], True, True), (["other-update"], True, False), ([run.uid], False, True)):
+        dp = str(tmp_path / "decision.json")
+        write_json(dp, {"analyze_or_resume": ids})
+        if ok:
+            pack(run, tmp_path, decision_path=dp, partial=partial)
+        else:
+            with pytest.raises(H.HandoffError) as ei:
+                pack(run, tmp_path, decision_path=dp, partial=partial)
+            assert ei.value.code == "UPDATE_SET_MISMATCH"
+
+
+def test_verify_expect_profile_sha256(packed, tmp_path):
+    _run, files, _man, _prov = packed
+    ap = str(tmp_path / "a.tar")
+    open(ap, "wb").write(H.write_archive(files))
+    assert H.verify_handoff(ap, RID, C, expect_profile_sha256="b" * 64)["problems"] == []
+    assert "PROFILE_SHA256_MISMATCH" in H.verify_handoff(ap, RID, C, expect_profile_sha256="c" * 64)["problems"]
+    assert "PROFILE_SHA256_MISMATCH" in H.verify_handoff(ap, RID, C, expect_profile_sha256="zz")["problems"]

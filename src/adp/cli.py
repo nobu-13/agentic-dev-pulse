@@ -263,6 +263,7 @@ def main(argv=None):
     tc.add_argument("--profile", default=None, help="human-approved gateway isolation profile (adp-gateway-profile/v1) outside the clone; without it only GitHub origins pass")
     tc.add_argument("--repo-id-pin", type=int, default=None, help="pinned numeric repository ID for the canonical path (the gateway path takes it from the profile)")
     tc.add_argument("--pinned-commit", default=None, help="40 hex commit the clone HEAD must equal; required for PASS_CANONICAL (without it: FAIL_CODE_INTEGRITY_MISMATCH, reason PIN_UNSET). The gateway path takes it from the profile")
+    tc.add_argument("--profile-sha256", default=None, help="sha256 (64 hex) of the profile file that a human supplied; on the gateway path the trust check fails when the file differs. The gateway path also fails when --pinned-commit or --repo-id-pin differ from the profile")
     tc.add_argument("--delivery-mode", default="DRY_RUN", help="DRY_RUN (default) or EXECUTE; EXECUTE never passes on the gateway path")
     tc.add_argument("--out", default=None, help="write the trust record as JSON to this path")
     tv = sub.add_parser("trust-provenance-verify", help="Trust Provenance: offline verification of a trust-provenance.json against its artifacts (exit 0 consistent, 2 otherwise)")
@@ -282,6 +283,8 @@ def main(argv=None):
     hp.add_argument("--manifest-dir", default=None)
     hp.add_argument("--state-dir", default=None)
     hp.add_argument("--profile", default=None, help="gateway profile file; its sha256 goes into profile_sha256")
+    hp.add_argument("--profile-sha256", default=None, help="expected sha256 (64 hex) of the profile file; refused when it differs from the file or from the sha256 in the trust record")
+    hp.add_argument("--partial", action="store_true", help="the run dir may cover only some ids of the decision (for example one RESUME directory); without it the archive ids must equal analyze_or_resume of --decision")
     hp.add_argument("--repo-dir", default=None, help="clone whose HEAD is read before and after and whose data/site-data/index.json is the main index (default: cwd)")
     hp.add_argument("--out", required=True, help="new archive path; refused if it exists or lies inside the clone work tree")
     hv = sub.add_parser("handoff-verify", help="Human Mac: safe deterministic verification of a handoff archive (exit 0 consistent, 1 rejected, 2 cannot start). Not a publication approval, not a Write Gate pass")
@@ -291,6 +294,7 @@ def main(argv=None):
     hv.add_argument("--expect-run-id", default=None)
     hv.add_argument("--expect-update-id", action="append", default=None)
     hv.add_argument("--expect-package", default=None)
+    hv.add_argument("--expect-profile-sha256", default=None, help="64 hex sha256 of the gateway profile the human approved; rejected when the archive records another value")
     hv.add_argument("--out-dir", default=None, help="new directory for the verified files; written only when verification passes")
     hv.add_argument("--report", default=None, help="new file for the verification report (separate from the original provenance)")
     hv.add_argument("--max-entries", type=int, default=None)
@@ -526,7 +530,8 @@ def _trust_check(a):
         print("write_gate=BLOCKED")
         return 2
     rec = TR.evaluate_read_gate(definition, a.repo, a.repo_dir, pinned_commit=a.pinned_commit, repo_id_pin=a.repo_id_pin,
-                                profile_path=a.profile, delivery_mode=a.delivery_mode)
+                                profile_path=a.profile, delivery_mode=a.delivery_mode,
+                                profile_sha256=a.profile_sha256)
     print("trust_state=%s id_state=%s verdict=%s reasons=%s" % (
         rec["trust_state"], rec.get("id_state"), rec["verdict"], ",".join(rec["reasons"]) or "-"))
     print("api_endpoint=NOT_VERIFIABLE (the gh API real connection target cannot be confirmed)")
@@ -554,6 +559,8 @@ def _handoff_pack(a):
         ip = os.path.join(repo_dir, "data", "site-data", "index.json")
         main_index = read_json(ip) if os.path.isfile(ip) else None
         psha = pid = None
+        if a.profile_sha256 is not None and not TR.SHA256_RE.match(str(a.profile_sha256).lower()):
+            raise HO.HandoffError("PROFILE_SHA256_MISMATCH")
         if a.profile:
             with open(a.profile, "rb") as f:
                 psha = sha256_bytes(f.read())
@@ -561,7 +568,8 @@ def _handoff_pack(a):
         # head_after is read again after every input file was read by build_handoff
         files, man, _prov = HO.build_handoff(a.run_dir, a.plan, a.trust_record, a.package, a.target_commit, a.repo_id_pin, iso(utc_now()),
                                              decision_path=a.decision, manifest_dir=a.manifest_dir, state_dir=a.state_dir, main_index=main_index,
-                                             head_after=before, profile_sha256=psha, profile_id=pid)
+                                             head_after=before, profile_sha256=psha, profile_id=pid,
+                                             expected_profile_sha256=a.profile_sha256, partial=a.partial)
         if head() != before:
             raise HO.HandoffError("HEAD_CHANGED")
         data = HO.write_archive(files)
@@ -591,7 +599,7 @@ def _handoff_verify(a):
         return 2
     lim = HO.make_limits(a.max_entries, a.max_file_bytes, a.max_total_bytes)
     rep = HO.verify_handoff(a.archive, a.expect_repo_id, a.expect_commit, a.expect_run_id, a.expect_update_id, a.expect_package,
-                            a.out_dir, lim)
+                            a.out_dir, lim, expect_profile_sha256=a.expect_profile_sha256)
     if a.report:
         try:
             HO.write_new_file(a.report, (json.dumps(rep, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))

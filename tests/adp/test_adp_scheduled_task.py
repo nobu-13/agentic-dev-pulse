@@ -26,7 +26,7 @@ AFTER_NO_UPDATES = ["analyze_prepare", "agent_a", "agent_b", "verify_agents", "i
                     "delivery", "human_gate"]
 FAILURE_CODES = ["FAILED_SHA_MISMATCH", "FAILED_REPO_MISMATCH", "FAILED_PREFLIGHT", "NOT_ENABLED", "FAILED_REMOTE_STATE",
                  "COLLECTION_FAILED", "FAILED_SUBAGENT_UNAVAILABLE", "FAILED_AGENT_A", "FAILED_AGENT_B", "FAILED_VERIFICATION",
-                 "FAILED_INTEGRATION", "FAILED_VALIDATION", "TEMPLATE_ONLY_RESULT", "FAILED_DELIVERY"]
+                 "FAILED_INTEGRATION", "FAILED_VALIDATION", "TEMPLATE_ONLY_RESULT", "FAILED_DELIVERY", "FAILED_TRUST", "FAILED_HANDOFF"]
 
 REL = "repos/example-org/example-repo/releases"
 TAGS = "repos/example-org/example-repo/tags"
@@ -393,3 +393,16 @@ def test_readme_states_cap_is_code_enforced_and_manual_path_limit():
     assert "Code enforcement: steps 5, 6 and 7 pass `--scheduled-definition" in text
     assert "手動経路" in text and "system maximum is 5" in text
     assert "SKIP_NOT_PLANNED" in text and "CARRIED_OVER_SESSION_CAP" in text
+
+
+def test_run_prompt_read_gate_precedes_pytest_and_state_stays_outside_clone():
+    text = _prompt_block()
+    assert text.index("RUN PARAMETERS") < text.index("You are the Kiro Agent")
+    steps = _prompt_steps()
+    assert "EXPECTED_COMMIT" in steps[2] and "scheduled-check" in steps[2] and "trust-check" in steps[2] and "PROFILE_SHA256" in steps[2]
+    assert "pytest" not in steps[2] and "pytest" in steps[3]
+    assert "--state-root evidence/runs" not in text and "--state-dir evidence/runs" not in text
+    assert "--state-root <WORK>/state" in steps[4] and "--state-dir <WORK>/state" in steps[14]
+    assert "--profile-sha256" in steps[14] and "--out -" in steps[14] and "HANDOFF_NOT_CREATED" in steps[14]
+    for d in _defs().values():
+        assert d["run_state"]["state_root"] == "evidence/runs" and d["run_state"]["work_state_root"] == "<work>/state"

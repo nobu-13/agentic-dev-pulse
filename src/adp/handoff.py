@@ -169,7 +169,8 @@ def _review_package(run_id, package, target_commit, trust_state, gate, records):
 
 
 def build_handoff(run_dir, plan_path, trust_record_path, package, target_commit, repo_numeric_id, created_at, decision_path=None,
-                  manifest_dir=None, state_dir=None, main_index=None, head_after=None, profile_sha256=None, profile_id=None):
+                  manifest_dir=None, state_dir=None, main_index=None, head_after=None, profile_sha256=None, profile_id=None,
+                  expected_profile_sha256=None, partial=False):
     """Returns (files, manifest, provenance): files is {archive path: bytes} including handoff-manifest.json and trust-provenance.json.
     head_after: HEAD of the clone read again by the caller after the files were read. Raises HandoffError(code) on every refusal."""
     commit = str(target_commit or "").lower()
@@ -189,6 +190,12 @@ def build_handoff(run_dir, plan_path, trust_record_path, package, target_commit,
         raise HandoffError("HEAD_CHANGED")
     if trust["trust_state"] == "UNATTESTED_GATEWAY_APPROVED" and not profile_sha256:
         raise HandoffError("PROFILE_REQUIRED")
+    if trust["trust_state"] == "UNATTESTED_GATEWAY_APPROVED":
+        recorded = trust.get("profile_sha256")
+        if recorded != profile_sha256 or (expected_profile_sha256 is not None and str(expected_profile_sha256).lower() != profile_sha256):
+            raise HandoffError("PROFILE_SHA256_MISMATCH")
+    elif expected_profile_sha256 is not None:
+        raise HandoffError("PROFILE_SHA256_MISMATCH")
     gate_bytes = _jbytes(os.path.join(run_dir, "gate-result.json"))
     gate = json.loads(gate_bytes)
     if not isinstance(gate, dict) or gate.get("verdict") not in GATE_OK:
@@ -212,6 +219,12 @@ def build_handoff(run_dir, plan_path, trust_record_path, package, target_commit,
              "trust/trust-record.json": _jbytes(trust_record_path)}
     if decision_path:
         files["run/run-decision.json"] = _jbytes(decision_path)
+    if decision_path:
+        dec_ids = (read_json(decision_path) or {}).get("analyze_or_resume")
+        got_ids = [uid for uid, _r in loaded]
+        if not isinstance(dec_ids, list) or len(set(got_ids)) != len(got_ids) \
+                or (set(got_ids) != set(dec_ids) if not partial else not set(got_ids) <= set(dec_ids)):
+            raise HandoffError("UPDATE_SET_MISMATCH")
     records, updates, dsets = {}, [], {}
     for uid, rec in loaded:
         probs = DR.record_problems(rec, uid, False, run_dir, True)
@@ -442,7 +455,7 @@ def _delivery_problems(man, files, records, probs):
 
 
 def verify_handoff(archive_path, expect_repo_id, expect_commit, expect_run_id=None, expect_update_ids=None, expect_package=None,
-                   out_dir=None, limits=None):
+                   out_dir=None, limits=None, expect_profile_sha256=None):
     """Deterministic verification. Returns a report dict; problems are sorted codes and expected failures never raise. With out_dir, the verified
     bytes are written there only when there is no problem (see extract_verified)."""
     probs = set()
@@ -464,6 +477,8 @@ def verify_handoff(archive_path, expect_repo_id, expect_commit, expect_run_id=No
     probs.update(iprobs)
     if not iprobs and "BAD_PIN" not in probs:
         _verify_files(files, expect_repo_id, commit, expect_run_id, expect_update_ids, expect_package, probs, report)
+        if expect_profile_sha256 is not None:
+            _profile_sha_problems(files, expect_profile_sha256, probs)
     report["problems"] = sorted(probs)
     if not probs:
         report["verdict"] = VERDICT_CONSISTENT
@@ -475,6 +490,15 @@ def verify_handoff(archive_path, expect_repo_id, expect_commit, expect_run_id=No
             except OSError:
                 report["problems"], report["verdict"] = ["EXTRACT_FAILED"], VERDICT_REJECTED
     return report
+
+
+def _profile_sha_problems(files, expected, probs):
+    """The profile sha256 in the provenance manifest and in the trust record must both equal the value the human expects."""
+    exp = str(expected).lower()
+    prov, tr = _load(files, PROVENANCE_FILE), _load(files, "trust/trust-record.json")
+    if not TR.SHA256_RE.match(exp) or not isinstance(prov, dict) or prov.get("profile_sha256") != exp \
+            or (isinstance(tr, dict) and tr.get("profile_sha256") not in (None, exp)):
+        probs.add("PROFILE_SHA256_MISMATCH")
 
 
 def _verify_files(files, repo_id, commit, run_id, update_ids, package, probs, report):

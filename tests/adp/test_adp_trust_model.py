@@ -579,6 +579,35 @@ def test_cli_trust_check_gateway_profile_and_out(tmp_path, gitenv, clone, capsys
     assert json.loads(out.read_text())["trust_state"] == "UNATTESTED_GATEWAY_APPROVED"
 
 
+def _sha(path):
+    import hashlib
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def test_gateway_profile_sha256_binding_and_cli_pins(tmp_path, gitenv, clone):
+    prof = gateway(tmp_path, gitenv, clone)
+    r = read(clone, profile_path=prof, profile_sha256=_sha(prof))
+    assert r["verdict"] == "PASS_UNATTESTED" and r["profile_sha256"] == _sha(prof)
+    assert read(clone, profile_path=prof)["profile_sha256"] == _sha(prof)  # recorded even when not asserted
+    r = read(clone, profile_path=prof, profile_sha256="c" * 64)
+    assert r["verdict"] == "FAIL_UNKNOWN_GATEWAY" and r["reasons"] == ["PROFILE_SHA256_MISMATCH"]
+    r = read(clone, profile_path=prof, pinned_commit="d" * 40)
+    assert r["verdict"] == "FAIL_CODE_INTEGRITY_MISMATCH" and r["reasons"] == ["PINNED_COMMIT_MISMATCH"]
+    r = read(clone, profile_path=prof, pinned_commit=head(clone), repo_id_pin=1)
+    assert r["verdict"] == "FAIL_IDENTITY_MISMATCH" and r["reasons"] == ["REPO_ID_PIN_MISMATCH"]
+    r = read(clone, profile_path=prof, pinned_commit=head(clone), repo_id_pin=T.TRACKER_REPO_ID, profile_sha256=_sha(prof))
+    assert r["verdict"] == "PASS_UNATTESTED"
+
+
+def test_cli_trust_check_profile_sha256_mismatch_exits_2(tmp_path, gitenv, clone, capsys, monkeypatch):
+    prof = gateway(tmp_path, gitenv, clone)
+    monkeypatch.setattr(T, "default_fetch_id", lambda slug, client=None: ok_id)
+    base = ["trust-check", "--definition", _definition_file(tmp_path), "--repo", SLUG, "--repo-dir", str(clone), "--profile", prof]
+    assert cli.main(base + ["--profile-sha256", "c" * 64]) == 2
+    assert "PROFILE_SHA256_MISMATCH" in capsys.readouterr().out
+    assert cli.main(base + ["--profile-sha256", _sha(prof), "--pinned-commit", head(clone)]) == 0
+
+
 def test_cli_trust_check_without_profile_on_gateway_exits_2(tmp_path, gitenv, clone, capsys):
     gateway(tmp_path, gitenv, clone)
     code = cli.main(["trust-check", "--definition", _definition_file(tmp_path), "--repo", SLUG, "--repo-dir", str(clone)])
