@@ -165,7 +165,7 @@ class Runner:
 
 def test_ghapi_update_of_existing_file_sends_blob_sha_and_new_files_do_not():
     run = Runner()
-    g = D.GhApiRemote("o/r", run, enabled=True, env={D.WRITE_ENV: "1"})
+    g = D.GhApiRemote("o/r", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     br = "adp/syn-release-v1.0.0/abcd1234"
     g.write_branch(br, {"data/site-data/index.json": b"{}", "data/updates/x/abcd1234/data.json": b"{}"})
     puts = [c for c in (" ".join(a) for a in run.calls) if "--method PUT" in c]

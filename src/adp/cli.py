@@ -28,6 +28,7 @@ from . import publish_check as PC
 from . import remote_state as RS
 from . import run_state as RUNS
 from . import scheduled as SC
+from . import trust as TR
 from .package import load_package
 from .registry import Registry
 from .util import iso, read_json, sha256_bytes, utc_now, write_json
@@ -252,6 +253,21 @@ def main(argv=None):
     sc.add_argument("--repo", required=True)
     sc.add_argument("--repo-dir", default=None, help="git work tree whose origin is checked (default: the current directory); must be inside a git work tree")
     sc.add_argument("--origin-url", default=None, help="optional assertion: must equal the real `git remote get-url origin` of the current directory, which the check reads itself")
+    tc = sub.add_parser("trust-check", help="Trust Model: read gate for the clone (PASS_CANONICAL or PASS_UNATTESTED, exit 0; otherwise exit 2). The write gate is always BLOCKED or NOT_VERIFIABLE here")
+    tc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
+    tc.add_argument("--repo", required=True)
+    tc.add_argument("--repo-dir", default=None, help="git work tree to check (default: the current directory)")
+    tc.add_argument("--profile", default=None, help="human-approved gateway isolation profile (adp-gateway-profile/v1) outside the clone; without it only GitHub origins pass")
+    tc.add_argument("--repo-id-pin", type=int, default=None, help="pinned numeric repository ID for the canonical path (the gateway path takes it from the profile)")
+    tc.add_argument("--pinned-commit", default=None, help="40 hex commit the clone HEAD must equal (the gateway path takes it from the profile)")
+    tc.add_argument("--delivery-mode", default="DRY_RUN", help="DRY_RUN (default) or EXECUTE; EXECUTE never passes on the gateway path")
+    tc.add_argument("--out", default=None, help="write the trust record as JSON to this path")
+    tv = sub.add_parser("trust-provenance-verify", help="Trust Provenance: offline verification of a trust-provenance.json against its artifacts (exit 0 consistent, 2 otherwise)")
+    tv.add_argument("--manifest", required=True)
+    tv.add_argument("--artifact-root", required=True)
+    tv.add_argument("--pinned-commit", required=True)
+    tv.add_argument("--repo-id-pin", type=int, required=True)
+    tv.add_argument("--profile", default=None, help="optional profile file whose sha256 must equal profile_sha256")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -292,6 +308,10 @@ def main(argv=None):
             print("scheduled-check %s: %s" % (SC.FAILURE_CODE, p), file=sys.stderr)
         print("scheduled-check %s" % ("FAILED (%d problem(s))" % len(probs) if probs else "PASSED"))
         return 2 if probs else 0
+    if a.cmd == "trust-check":
+        return _trust_check(a)
+    if a.cmd == "trust-provenance-verify":
+        return _trust_provenance_verify(a)
     if a.cmd == "verify-refs":
         return _verify_refs(a)
     if a.cmd == "analysis-size":
@@ -445,6 +465,58 @@ def _plan(a, now):
     return 0
 
 
+def _trust_check(a):
+    try:
+        definition = read_json(a.definition)
+    except (OSError, ValueError):
+        print("trust_state=UNKNOWN_GATEWAY verdict=FAIL_UNKNOWN_GATEWAY reason=DEFINITION_UNREADABLE")
+        print("write_gate=BLOCKED")
+        return 2
+    rec = TR.evaluate_read_gate(definition, a.repo, a.repo_dir, pinned_commit=a.pinned_commit, repo_id_pin=a.repo_id_pin,
+                                profile_path=a.profile, delivery_mode=a.delivery_mode)
+    print("trust_state=%s id_state=%s verdict=%s reasons=%s" % (
+        rec["trust_state"], rec.get("id_state"), rec["verdict"], ",".join(rec["reasons"]) or "-"))
+    print("api_endpoint=NOT_VERIFIABLE (the gh API real connection target cannot be confirmed)")
+    print("write_gate=%s" % rec["write_gate"])
+    if a.out:
+        write_json(a.out, rec)
+    return 0 if rec["verdict"] in TR.READ_PASS else 2
+
+
+def _trust_provenance_verify(a):
+    try:
+        manifest = read_json(a.manifest)
+        psha = None
+        if a.profile:
+            with open(a.profile, "rb") as f:
+                psha = sha256_bytes(f.read())
+    except (OSError, ValueError):
+        print("trust-provenance-verify FAILED problems=MANIFEST_UNREADABLE")
+        return 2
+    probs = TR.verify_provenance_manifest(manifest, a.artifact_root, a.pinned_commit, a.repo_id_pin, psha)
+    print("trust-provenance-verify %s" % ("FAILED problems=" + ",".join(probs) if probs else "PASSED"))
+    return 2 if probs else 0
+
+
+def _write_authorization(a):
+    """Write Gate verdict for a real --execute. The actual origin (fetch and every push URL) must be the tracker
+    repository, read from the definition in the repository root (fail closed when unreadable). The gh API real
+    connection target cannot be confirmed, so the verdict is never WRITE_CONDITIONS_MET today."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        definition = read_json(os.path.join(root, "docs", "ops", "scheduled-tasks", "%s.json" % a.package))
+        problems = SC.verify_actual_origin(definition, a.repo, None, None)
+    except (OSError, ValueError):
+        return "BLOCKED"
+    if problems:
+        return "BLOCKED"
+    record = {"trust_state": "CANONICAL_GITHUB", "verdict": "PASS_CANONICAL"}
+    conditions = {"canonical_fetch_url": True, "canonical_push_urls": True, "delivery_mode": "EXECUTE",
+                  "writes_env": os.environ.get(D.WRITE_ENV), "execute_flag": True,
+                  "api_endpoint_verification": TR.real_api_endpoint_verification()}
+    return TR.evaluate_write_gate(record, conditions)
+
+
 def _deliver(a, now):
     """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
     Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
@@ -456,6 +528,13 @@ def _deliver(a, now):
         print("package=%s delivery=REFUSED reason_code=REMOTE_WRITES_NOT_ENABLED (--execute needs %s=1; nothing was written)" % (
             a.package, D.WRITE_ENV), file=sys.stderr)
         return 2
+    write_auth = None
+    if a.execute:
+        write_auth = _write_authorization(a)
+        if write_auth != "WRITE_CONDITIONS_MET":
+            print("package=%s delivery=REFUSED reason_code=WRITE_GATE_BLOCKED (write gate %s; nothing was written)" % (
+                a.package, write_auth), file=sys.stderr)
+            return 2
     client = A.GhApiClient(include_headers=True)
     try:
         st = RS.load_remote_state(client, a.repo)
@@ -463,7 +542,8 @@ def _deliver(a, now):
         print("package=%s state=FAILED reason_code=%s (remote published state unreadable, nothing delivered)" % (a.package, e.code), file=sys.stderr)
         return 2
     # Reads need enabled=True. Writes are possible only with --execute (the env check above already passed).
-    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {})
+    extra = {"write_authorization": write_auth} if write_auth is not None else {}
+    remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {}, **extra)
     try:
         base_tip = remote.main_tip()
         res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package)
