@@ -113,3 +113,22 @@ def test_cli_default_refuses_merge_items_and_main_accepts(tmp_path, monkeypatch,
     assert "MERGE_APPROVAL_CONTEXT" in capsys.readouterr().err
     cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests", "--merge-context", "main"])
     assert "MERGE_APPROVAL_CONTEXT" not in capsys.readouterr().err
+
+
+def test_production_like_env_through_check_published_and_cli(tmp_path, monkeypatch, capsys):
+    """The conftest fixture clears GITHUB_*. Here the runner env is set explicitly: a PR or feature-branch run that asks for
+    --merge-context main is refused end to end, and only a push to refs/heads/main accepts a merge-gated item."""
+    root = merge_tree(tmp_path)
+    monkeypatch.setenv("ADP_TEST_ALLOW_ANY_DIR", "1")
+    for ref, event in (("refs/pull/19/merge", "pull_request"), ("refs/heads/feat/phase1.1-content-quality-hardening", "push")):
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        monkeypatch.setenv("GITHUB_REF", ref)
+        monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+        assert "MERGE_APPROVAL_CONTEXT" in codes(root, "main"), ref
+        cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests", "--merge-context", "main"])
+        assert "MERGE_APPROVAL_CONTEXT" in capsys.readouterr().err, ref
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+    assert "MERGE_APPROVAL_CONTEXT" not in codes(root, "main")
+    cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests", "--merge-context", "main"])
+    assert "MERGE_APPROVAL_CONTEXT" not in capsys.readouterr().err
