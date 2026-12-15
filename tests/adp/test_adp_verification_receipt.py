@@ -263,7 +263,8 @@ def test_n15_legacy_verification_path_cannot_bypass(tmp_path, wired, monkeypatch
         if p.exists():
             assert "verification_receipt" not in p.read_text(encoding="utf-8")  # it can neither issue nor satisfy a receipt
     for p in (ROOT / "src" / "adp").glob("*.py"):
-        if p.name not in ("legacy_verification.py", "legacy_candidate_revalidation.py"):
+        # candidate_lineage.py is the offline lineage checker; test_adp_candidate_lineage pins that no other module imports it
+        if p.name not in ("legacy_verification.py", "legacy_candidate_revalidation.py", "candidate_lineage.py"):
             assert "legacy_verification" not in p.read_text(encoding="utf-8")
     c = _ctx(tmp_path, monkeypatch, verify=False)
     with GC.historical_verification("prompt-contract-v3-s"):  # a legacy verification context does not open the receipt requirement

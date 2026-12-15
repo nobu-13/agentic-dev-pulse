@@ -106,7 +106,8 @@ def test_legacy_verification_is_isolated_from_new_work_paths():
     users = []
     for p in (ROOT / "src" / "adp").glob("*.py"):
         text = p.read_text(encoding="utf-8")
-        if p.name != "legacy_verification.py" and ("legacy_verification" in text or "legacy_verification_registry" in text):
+        # candidate_lineage.py is the offline lineage checker; test_adp_candidate_lineage pins that no other module imports it
+        if p.name not in ("legacy_verification.py", "candidate_lineage.py") and ("legacy_verification" in text or "legacy_verification_registry" in text):
             users.append(p.name)
     assert users == []  # prepare, agentic, pipeline, run_state, delivery_run, cli, scheduled never import it
     from adp import cli
