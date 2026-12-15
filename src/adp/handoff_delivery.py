@@ -7,7 +7,7 @@ verification stays NOT_VERIFIABLE. Nothing here approves anything: the verdict D
 are exactly the independently verified files and that the checks listed below passed. The Human Gate and the Quality Gate are untouched.
 
 Git access is limited to an argv allowlist (rev-parse, status --porcelain, diff --name-only, cat-file blob) run with GIT_OPTIONAL_LOCKS=0 so
-that not even the index is refreshed. Everything else (including any command that could change the clone or a remote) is refused.
+that not even the index is refreshed. Refs are never options: --base is validated once (BASE_REF_INVALID, no git call) and every ref argv uses --end-of-options. Everything else (including any command that could change the clone or a remote) is refused.
 The origin check reuses scheduled.verify_actual_origin (fetch URL and every push URL must be the tracker repository).
 """
 import hashlib
@@ -30,13 +30,18 @@ MODES = ("pre-commit", "post-commit")
 # Priority of the block codes in the headline verdict; every problem is still listed.
 BLOCK_ORDER = ("REPORT_BINDING", "HANDOFF_NOT_CONSISTENT", "HUMAN_GATE_MARKER", "QUALITY_GATE_NOT_PASSED", "HUMAN_DECISION_REQUIRED",
                "ORIGIN_NOT_TRACKER", "UPDATE_ID_REQUIRED", "REPO_UNREADABLE", "BASE_NOT_ORIGIN_MAIN", "PROTECTED_PATH_CHANGED",
-               "DELIVERY_TARGET_MISMATCH", "BASE_INDEX_DIFFERS", "BRANCH_NAME_MISMATCH")
+               "DELIVERY_TARGET_MISMATCH", "BASE_INDEX_DIFFERS", "BRANCH_NAME_MISMATCH", "BASE_REF_INVALID")
 _GIT_ENV = {"GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
-_REF = r"[A-Za-z0-9._/@^~-]{1,200}"
+# A ref or revision is never an option: first character alphanumeric, so nothing that starts with '-' (or '.', '/', '^', '~', '@') can pass.
+_REF = r"[A-Za-z0-9][A-Za-z0-9._/@^~-]{0,199}"
+# Base ref given by the human: stricter still, no '..', no '@{', no trailing '.lock' or '/', no whitespace or control characters.
+_BASE_REF_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
 _ALLOWED_ARGV = (
-    re.compile(r"^git rev-parse (--abbrev-ref )?%s$" % _REF),
+    re.compile(r"^git rev-parse HEAD$"),
+    re.compile(r"^git rev-parse --abbrev-ref HEAD$"),
+    re.compile(r"^git rev-parse --verify --end-of-options %s$" % _REF),
     re.compile(r"^git status --porcelain --untracked-files=all$"),
-    re.compile(r"^git diff --name-only %s\.\.\.%s$" % (_REF, _REF)),
+    re.compile(r"^git diff --name-only --end-of-options %s\.\.\.%s$" % (_REF, _REF)),
     re.compile(r"^git cat-file blob %s:[A-Za-z0-9._/-]{1,200}$" % _REF),
 )
 
@@ -54,6 +59,15 @@ HUMAN_COMMAND_TEMPLATES = (
 
 class GitRefused(Exception):
     pass
+
+
+def base_ref_problem(base_ref):
+    """True when base_ref is not an acceptable --base value (checked before any git call)."""
+    if not isinstance(base_ref, str) or not _BASE_REF_RE.fullmatch(base_ref):  # fullmatch: '$' would accept a trailing newline
+        return True
+    if re.fullmatch(r"[0-9a-fA-F]+", base_ref) and len(base_ref) != 40:
+        return True  # hex-only names are commit ids and must be complete; anything else is ambiguous with an abbreviated id
+    return ".." in base_ref or base_ref.endswith(("/", ".lock", ".")) or "//" in base_ref or "@{" in base_ref
 
 
 def git_readonly(args, cwd):
@@ -108,6 +122,8 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
     Raises RF.RefetchError when the verified directory cannot be read at all. Read-only on repo_dir."""
     if mode not in MODES:
         raise ValueError("mode")
+    if base_ref_problem(base_ref):
+        return _result([("BASE_REF_INVALID", "--base is not a plain ref name or 40-hex commit")], None)
     files, man, hprobs = RF.load_verified(verified_dir)
     problems = []
 
@@ -155,7 +171,7 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
         add("REPO_UNREADABLE", "repo dir is not a git work tree")
         return _result(problems, None)
     head = _git_text(["git", "rev-parse", "HEAD"], repo_dir)
-    base = _git_text(["git", "rev-parse", base_ref], repo_dir)
+    base = _git_text(["git", "rev-parse", "--verify", "--end-of-options", base_ref], repo_dir)
     status = _git_text(["git", "status", "--porcelain", "--untracked-files=all"], repo_dir)
     if None in (head, base, status):
         add("REPO_UNREADABLE", "HEAD, %s or status could not be read" % base_ref)
@@ -167,7 +183,7 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
     else:
         if status.strip():
             add("DELIVERY_TARGET_MISMATCH", "the work tree is not clean after the commit")
-        diff = _git_text(["git", "diff", "--name-only", "%s...HEAD" % base_ref], repo_dir)
+        diff = _git_text(["git", "diff", "--name-only", "--end-of-options", "%s...HEAD" % base_ref], repo_dir)
         if diff is None:
             add("REPO_UNREADABLE", "diff against %s could not be read" % base_ref)
             return _result(problems, None)

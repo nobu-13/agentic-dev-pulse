@@ -41,8 +41,10 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import stat
 import tarfile
+import tempfile
 import unicodedata
 
 from . import delivery as D
@@ -585,28 +587,75 @@ def _verify_files(files, repo_id, commit, run_id, update_ids, package, probs, re
 
 
 # ------------------------------------------------------------------ writing results
+def _fsync_dir(path):
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def extract_verified(files, out_dir):
-    """Write verified in-memory bytes to a NEW directory (mode 0700) outside any git work tree. Raises OSError (also for refusals)."""
+    """Write verified in-memory bytes to a NEW directory (mode 0700) outside any git work tree. Raises OSError (also for refusals).
+    All-or-nothing: the files are written into a private temp directory next to out_dir (same parent, mode 0700, O_EXCL|O_NOFOLLOW, fsync) and
+    only then renamed to out_dir, which is claimed with an exclusive mkdir first, so an out_dir created meanwhile is refused and never
+    replaced. On any failure the temp directory (and an empty claimed out_dir) is removed; out_dir content that existed before is never touched.
+    The parent is resolved once; every later step uses the resolved path. Limit: POSIX has no no-replace directory rename, so the claim
+    by mkdir is what keeps the final rename from replacing someone else's directory."""
     out_dir = os.path.abspath(out_dir)
     if os.path.lexists(out_dir):
         raise FileExistsError("OUT_DIR_EXISTS")
     if is_inside_git_repo(out_dir):
         raise PermissionError("OUT_DIR_IN_WORK_TREE")
+    seen = set()
+    for rel in files:  # defence in depth: the same name rules as inspect_archive
+        if path_problem(rel):
+            raise OSError("UNSAFE_NAME")
+        key = unicodedata.normalize("NFC", rel).casefold()
+        if key in seen:
+            raise OSError("DUPLICATE_PATH")
+        seen.add(key)
     os.makedirs(os.path.dirname(out_dir), exist_ok=True)
-    os.mkdir(out_dir, 0o700)
-    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
-    for rel in sorted(files):
-        cur = out_dir
-        parts = rel.split("/")
-        for part in parts[:-1]:
-            cur = os.path.join(cur, part)
-            if not os.path.lexists(cur):
-                os.mkdir(cur, 0o700)
-            if stat.S_ISLNK(os.lstat(cur).st_mode) or not os.path.isdir(cur):
-                raise OSError("UNSAFE_COMPONENT")
-        fd = os.open(os.path.join(cur, parts[-1]), flags, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(files[rel])
+    parent = os.path.realpath(os.path.dirname(out_dir))
+    if is_inside_git_repo(parent):
+        raise PermissionError("OUT_DIR_IN_WORK_TREE")
+    final = os.path.join(parent, os.path.basename(out_dir))
+    tmp = tempfile.mkdtemp(prefix=".%s.tmp-" % os.path.basename(out_dir), dir=parent)
+    claimed = False
+    try:
+        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+        dirs = {tmp}
+        for rel in sorted(files):
+            cur = tmp
+            parts = rel.split("/")
+            for part in parts[:-1]:
+                cur = os.path.join(cur, part)
+                if not os.path.lexists(cur):
+                    os.mkdir(cur, 0o700)
+                if stat.S_ISLNK(os.lstat(cur).st_mode) or not os.path.isdir(cur):
+                    raise OSError("UNSAFE_COMPONENT")
+                dirs.add(cur)
+            fd = os.open(os.path.join(cur, parts[-1]), flags, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(files[rel])
+                f.flush()
+                os.fsync(f.fileno())
+        for d in sorted(dirs, key=len, reverse=True):
+            _fsync_dir(d)
+        os.mkdir(final, 0o700)  # exclusive claim: FileExistsError when out_dir appeared meanwhile
+        claimed = True
+        os.rename(tmp, final)
+        claimed = False
+        _fsync_dir(parent)
+    except BaseException:
+        if claimed:
+            try:
+                os.rmdir(final)  # only ever our own, still empty claim
+            except OSError:
+                pass
+        if os.path.isdir(tmp) and not os.path.islink(tmp):
+            shutil.rmtree(tmp, ignore_errors=True)  # the temp directory only; rmtree does not follow symlinks
+        raise
 
 
 def write_new_file(path, data, mode=0o600):

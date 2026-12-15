@@ -509,11 +509,11 @@ def test_extract_verified_creates_files_exclusively(tmp_path, monkeypatch):
         if str(path).endswith("plan.json") and not os.path.lexists(path):
             with open(path, "wb") as f:  # a file appears between the check and the create
                 f.write(b"planted")
-        return real_open(path, flags, mode)
+        return real_open(path, flags, mode, **kw)
     monkeypatch.setattr(os, "open", racing)
     with pytest.raises(FileExistsError):
         H.extract_verified({"run/plan.json": b"{}"}, str(out))
-    assert (out / "run" / "plan.json").read_bytes() == b"planted"
+    assert not out.exists() and os.listdir(tmp_path) == []  # atomic: the failed attempt leaves neither out_dir nor a temp directory
 
 
 def test_extract_verified_refuses_a_symlink_component(tmp_path):

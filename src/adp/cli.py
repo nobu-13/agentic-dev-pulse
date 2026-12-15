@@ -669,6 +669,9 @@ def _delivery_check(a):
     if a.out_dir and (os.path.lexists(a.out_dir) or is_inside_git_repo(os.path.abspath(a.out_dir))):
         print("delivery-check cannot start: --out-dir must be a new directory outside any git work tree")
         return 2
+    if HD.base_ref_problem(a.base):
+        print("delivery-check cannot start: BASE_REF_INVALID (--base must be a plain ref name or a 40-hex commit)")
+        return 2
     hrep, rrep = _read_report(a.handoff_report), _read_report(a.refetch_report)
     if hrep is None or rrep is None:
         print("delivery-check cannot start: a report is unreadable")
