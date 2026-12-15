@@ -400,7 +400,7 @@ def test_run_prompt_read_gate_precedes_pytest_and_state_stays_outside_clone():
     assert text.index("RUN PARAMETERS") < text.index("You are the Kiro Agent")
     steps = _prompt_steps()
     assert "EXPECTED_COMMIT" in steps[2] and "scheduled-check" in steps[2] and "trust-check" in steps[2] and "PROFILE_SHA256" in steps[2]
-    assert "pytest" not in steps[2] and "pytest" in steps[3]
+    assert "python3 -m pytest" not in steps[2] and "python3 -m pytest" in steps[3]
     assert "--state-root evidence/runs" not in text and "--state-dir evidence/runs" not in text
     assert "--state-root <WORK>/state" in steps[4] and "--state-dir <WORK>/state" in steps[14]
     assert "--profile-sha256" in steps[14] and "--out -" in steps[14] and "HANDOFF_NOT_CREATED" in steps[14]
