@@ -144,7 +144,7 @@ def correction_md(doc, old, mapping, extra):
           "- closure r1 canonical: %d (v2.11.4, tag-v2.1.4); r2 canonical: %d; closure r1 for v1.0.0 and v2.11.1 are HISTORICAL_REVISION ancestors of r2 (r2 declares them as base and keeps their edits)."
           % (extra["canonical_by_set"].get(CL.R1, 0), extra["canonical_by_set"].get(CL.R2, 0)),
           "- the %d revision-candidates are HISTORICAL_REVISION ancestors (the pre-Crew line). No candidate is SUPERSEDED: every candidate of an update is on one line." % len(extra["rev_set"]),
-          "- the fixes of every ancestor are checked per claim (an ancestor change that the head lacks is a LOST_FIXED_FINDING); the registry has no such case.", "",
+          "- the fixes of every ancestor are checked per claim (an ancestor change that the head lacks is a LOST_FIXED_FINDING); the registry has no such case at label and claim level. This is not a text-level proof that the Phase 1 fixes survive in the updates whose canonical candidate lacks the Phase 1 fix labels (see the section on Phase 1 fix labels).", "",
           "## Old to new correspondence", "",
           "Counts of the earlier class against the new state (one row per candidate is in `canonical-candidate-registry.json` under `correction.old_to_new`):", ""]
     cnt = {}
@@ -162,7 +162,7 @@ def correction_md(doc, old, mapping, extra):
           "- `tests/adp/test_adp_candidate_lineage.py` rejects: a stale candidate chosen as latest, a parent hash mismatch, a Revision Hash mismatch, a lost fixed finding, duplicate canonical candidates, a",
           "  wrong SUPERSEDED (including the Crew case above), a forged generation, overwritten past evidence and a reused old approval.",
           "- the registry is checked against the repository by that test, so a later edit of a candidate or of the registry fails.", "",
-          "No candidate is CONFLICT_UNRESOLVED: %d of %d updates have exactly one canonical candidate." % (sum(1 for e in doc["updates"] if not e["conflict"]), len(doc["updates"])), ""]
+          "No candidate is CONFLICT_UNRESOLVED: %d of %d updates have exactly one canonical candidate (the line is determined). Whether the Phase 1 fixes survive is not verified for the updates without the Phase 1 fix labels." % (sum(1 for e in doc["updates"] if not e["conflict"]), len(doc["updates"])), ""]
     return "\n".join(L)
 
 

@@ -51,3 +51,5 @@ copy, the verdict is REVIEW for all 66.
 | `prompt-contract-v3-u` | CURRENT | files on disk, `scheduled_definition_pins.json` | see `src/adp/generator_contracts.py` |
 
 No value of v3, v3-s or v3-t was changed. The stored legacy revalidation artifact `current-contract-gate.json` still names v3-t as the CURRENT generation of the time it was produced. Details: `docs/ops/phase-1.1-final-defect-closure/verification-receipt-spec.md`.
+
+Review iteration 1 (unpushed): the run prompt of `prompt-contract-v3-u` gained `--state-root evidence/runs` on `run-targets-verify` and `run-receipt-check`, and `--scheduled-definition` on `run-receipt-check`. `v3-u` was never pushed, so its entry and pins (run prompt, `aidlc.json`, `kiro.json`) were updated in place. The `v3-t` pin at `849cdd2842a850ae269c9a38e62f84200c0996c9` and its blobs are untouched.

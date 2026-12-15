@@ -32,7 +32,7 @@ All candidates of an update name the same approved parent record (Parent Record 
 - 27 Crew candidates are the base of the lineage (human decision) and stay on it. 17 of them have no closure edit and are the canonical candidate; 10 are HISTORICAL_REVISION ancestors of a closure head.
 - closure r1 canonical: 2 (v2.11.4, tag-v2.1.4); r2 canonical: 8; closure r1 for v1.0.0 and v2.11.1 are HISTORICAL_REVISION ancestors of r2 (r2 declares them as base and keeps their edits).
 - the 27 revision-candidates are HISTORICAL_REVISION ancestors (the pre-Crew line). No candidate is SUPERSEDED: every candidate of an update is on one line.
-- the fixes of every ancestor are checked per claim (an ancestor change that the head lacks is a LOST_FIXED_FINDING); the registry has no such case.
+- the fixes of every ancestor are checked per claim (an ancestor change that the head lacks is a LOST_FIXED_FINDING); the registry has no such case at label and claim level. This is not a text-level proof that the Phase 1 fixes survive in the updates whose canonical candidate lacks the Phase 1 fix labels (see the section on Phase 1 fix labels).
 
 ## Old to new correspondence
 
@@ -64,4 +64,4 @@ and the file hashes of `baseline.json`. Under a current stamp the Record Hash, R
   wrong SUPERSEDED (including the Crew case above), a forged generation, overwritten past evidence and a reused old approval.
 - the registry is checked against the repository by that test, so a later edit of a candidate or of the registry fails.
 
-No candidate is CONFLICT_UNRESOLVED: 34 of 34 updates have exactly one canonical candidate.
+No candidate is CONFLICT_UNRESOLVED: 34 of 34 updates have exactly one canonical candidate (the line is determined). Whether the Phase 1 fixes survive is not verified for the updates without the Phase 1 fix labels.

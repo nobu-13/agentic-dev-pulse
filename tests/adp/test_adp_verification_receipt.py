@@ -115,7 +115,8 @@ def test_p2_valid_resume_receipt_binds_the_run_state(tmp_path, wired, monkeypatc
     # N20: the committed run state changes after the receipt was issued
     (sd / RS.STATE_FILE).write_text('{"stage": "INGESTED"}', encoding="utf-8")
     assert "RECEIPT_RUN_STATE_CHANGED" in VR.check(rdir, state_root=str(tmp_path / "state"))[1]
-    assert "RECEIPT_STATE_UNCHECKED" in VR.check(rdir)[1]  # a bound state cannot be skipped by omitting the state root
+    # without a state root the later stages do not compare the state (it advances during the run); only run-receipt-check does
+    assert "RECEIPT_STATE_UNCHECKED" not in VR.check(rdir)[1] and "RECEIPT_RUN_STATE_CHANGED" not in VR.check(rdir)[1]
 
 
 def test_p3_multiple_targets_within_the_cap(tmp_path, wired, monkeypatch):
@@ -435,3 +436,98 @@ def test_prompt_generation_v3u_follows_the_v3s_to_v3t_pattern_and_keeps_old_pins
     assert GC.HISTORICAL_PINS["prompt-contract-v3-t"]["commit"] == "849cdd2842a850ae269c9a38e62f84200c0996c9"
     assert set(GC.HISTORICAL_PINS["prompt-contract-v3-t"]["blobs"]) == {*GC.PROMPT_CONTRACT_FILES.values(), *GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"]}
     assert GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"]["docs/ops/scheduled-tasks/aidlc.json"].startswith("d14f2c7e")
+
+
+# ------------------------------------------------------------------------------------------------ review iteration 1
+
+def _delete_marker(c):
+    os.remove(os.path.join(c.out, VR.MARKER_FILE))
+
+
+def test_r1_deleting_the_marker_after_dual_prepare_does_not_unbind_the_directory(tmp_path, wired, monkeypatch):
+    c = _ctx(tmp_path, monkeypatch)
+    man = DU.load_manifest(c.out)
+    assert man[VR.MANIFEST_BINDING_KEY] == VR.read_binding(c.out)["binding_sha256"]
+    _register(c.out, "A")
+    _delete_marker(c)
+    assert VR.is_bound(c.out) and "RECEIPT_BINDING_UNREADABLE" in _codes(c)
+    _outputs(c.out, "B")
+    with pytest.raises(DU.DualError) as e:
+        DU.register_run(c.out, "B", "COMPLETED", NOW, "ref-B")
+    assert "verification receipt required" in str(e.value)
+    with pytest.raises(DU.DualError):
+        DU.dual_integration_prepare(c.out, NOW)
+    with pytest.raises(DU.DualError):
+        DU.dual_ingest(None, None, None, c.out, NOW)
+    with pytest.raises(AG.AgenticError):
+        AG.ingest(None, None, None, c.out, NOW, output_subdir="dual-final")
+    assert VR.delivery_problems(c.out, c.ids[0]) == ["RECEIPT_BINDING_UNREADABLE"]
+    assert cli.main(["run-receipt-check", "--out", c.out]) == 1
+
+
+def test_r2_a_marker_other_than_the_one_dual_prepare_recorded_is_refused(tmp_path, wired, monkeypatch):
+    c = _ctx(tmp_path, monkeypatch)
+    m = VR.read_binding(c.out)
+    m.pop("binding_sha256")
+    m["created_at"] = "2001-01-01T00:00:00Z"
+    Path(c.out, VR.MARKER_FILE).write_text(json.dumps(VR._with_hash(m, "binding_sha256")), encoding="utf-8")
+    assert _codes(c) == ["RECEIPT_BINDING_CHANGED"]
+
+
+def test_r3_resume_with_state_root_through_register_ingest_and_delivery(tmp_path, wired, monkeypatch):
+    rid = "syn-release-v1.4.0"
+    _resume(monkeypatch, [rid])
+    d, plan, dec, decision = _plan_decide(tmp_path, monkeypatch, _ad(V[:3], stable=V[:3]))
+    assert _prepare(tmp_path, d, dec) == 0
+    assert _prepare(tmp_path, d, dec, "--select", rid, out="resume/" + rid) == 0
+    h = next(i for i in decision["items"] if i["update_id"] == rid)["candidate_content_sha256"]
+    sd = Path(RS.item_dir(str(tmp_path / "state"), "syn", rid, h))
+    sd.mkdir(parents=True)
+    (sd / RS.STATE_FILE).write_text('{"stage": "AGENTS_DONE"}', encoding="utf-8")
+    rdir = str(tmp_path / "resume" / rid)
+    assert cli.main(["dual-prepare", "--out", str(tmp_path / "prep")]) == 0
+    assert cli.main(["dual-prepare", "--out", rdir]) == 0
+    assert cli.main(["run-targets-verify", "--decision", dec, "--plan", plan, "--scheduled-definition", d, "--analyze-dir", str(tmp_path / "prep"),
+                     "--resume-root", str(tmp_path / "resume"), "--state-root", str(tmp_path / "state")]) == 0
+    rc = ["run-receipt-check", "--out", rdir, "--decision", dec, "--plan", plan, "--state-root", str(tmp_path / "state"), "--scheduled-definition", d]
+    assert cli.main(rc) == 0
+    for role in ("A", "B", "INTEGRATION"):  # the register stage passes no state root and is not refused
+        _register(rdir, role)
+    man = DU.load_manifest(rdir)
+    assert VR.ingest_check(rdir, man) is not None
+    assert VR.delivery_problems(rdir, rid) == []
+    (sd / RS.STATE_FILE).write_text('{"stage": "INGESTED"}', encoding="utf-8")  # the pre-run check with the state root detects a change
+    assert cli.main(rc) == 1
+    assert VR.delivery_problems(rdir, rid) == []  # the state advances during the run, so later stages do not compare it
+
+
+def test_r4_run_receipt_check_compares_the_cap_with_the_definition(tmp_path, wired, monkeypatch):
+    c = _ctx(tmp_path, monkeypatch)
+    assert cli.main(["run-receipt-check", "--out", c.out, "--decision", c.dec, "--plan", c.plan, "--scheduled-definition", c.d]) == 0
+    assert "RECEIPT_CAP_MISMATCH" in _codes(c, expected_cap=2)
+    m = VR.read_binding(c.out)
+    m.pop("binding_sha256")
+    m["session_cap"] = 9  # a binding above the system maximum is never valid, whatever the decision says
+    Path(c.out, VR.MARKER_FILE).write_text(json.dumps(VR._with_hash(m, "binding_sha256")), encoding="utf-8")
+    man = DU.load_manifest(c.out)
+    man[VR.MANIFEST_BINDING_KEY] = VR.read_binding(c.out)["binding_sha256"]
+    Path(c.out, DU.MANIFEST_FILE).write_text(json.dumps(man), encoding="utf-8")
+    assert "RECEIPT_CAP_MISMATCH" in _codes(c)
+
+
+def test_r5_registration_write_order_leaves_a_recoverable_state(tmp_path, wired, monkeypatch):
+    c = _ctx(tmp_path, monkeypatch)
+    _outputs(c.out, "A")
+    real = VR.record_postrun
+    monkeypatch.setattr(VR, "record_postrun", lambda *a, **k: (_ for _ in ()).throw(OSError("crash")))
+    with pytest.raises(OSError):
+        DU.register_run(c.out, "A", "COMPLETED", NOW, "ref-A")
+    assert DU.load_manifest(c.out)["runs"]["A"]["status"] == "PLANNED"  # nothing half registered
+    monkeypatch.setattr(VR, "record_postrun", real)
+    DU.register_run(c.out, "A", "COMPLETED", NOW, "ref-A")  # the retry succeeds
+    _outputs(c.out, "B")
+    monkeypatch.setattr(VR, "consume", lambda *a, **k: (_ for _ in ()).throw(OSError("crash")))
+    with pytest.raises(OSError):
+        DU.register_run(c.out, "B", "COMPLETED", NOW, "ref-B")  # crash after manifest and post-run record
+    man = DU.load_manifest(c.out)
+    assert man["runs"]["B"]["status"] == "COMPLETED" and VR.postrun_problems(c.out, _receipt(c), man) == []

@@ -36,7 +36,7 @@ The receipt is issued before any role starts, so it cannot hold an AI output has
 3. Each directory that holds targets must carry a `run-binding.json` whose `decision_sha256` equals the decision given to the command.
 4. Only then the receipt is built and written. An error while writing removes every receipt again and exits 2.
 
-Exit codes are unchanged: 0 ok, 1 mismatch, 2 invalid input. A new option `--state-root` binds the RESUME state.
+Exit codes are unchanged: 0 ok, 1 mismatch, 2 invalid input. A new option `--state-root` binds the RESUME state. The run prompt passes `--state-root evidence/runs` to `run-targets-verify` and to `run-receipt-check`.
 
 ## Check (every later stage)
 
@@ -47,11 +47,13 @@ Exit codes are unchanged: 0 ok, 1 mismatch, 2 invalid input. A new option `--sta
 | `decision_sha256`, `run_id`, `plan_sha256` | the decision copy and plan hash in `run-binding.json` (whose own `binding_sha256` and `run_id` are recomputed), optionally the decision file and plan file given to `run-receipt-check` |
 | targets, `execution_mode`, `expected_hash`, `session_cap` | `run_state.validate_decision` on the decision copy, with the cap from the binding |
 | `input_bundle_sha256`, `version`, `source_id`, `source_commit`, `expected_hash` | the bundles in `analysis-input/` on disk |
-| `run_state_sha256` | `state.json` under `--state-root` (a bound state cannot be skipped by omitting the root) |
+| `run_state_sha256` | `state.json` under `--state-root`. Compared only when a state root is given, which the pre-run `run-receipt-check` does. The later stages (register, integration prepare, ingest, deliver) pass no state root and do not compare it, because the committed state advances during the run (role checkpoints). A bound state is therefore verified before the roles start, not afterwards |
+| binding marker | `run-binding.json`. `dual-prepare` records its `binding_sha256` in `dual-run-manifest.json` (`run_binding_sha256`). From then on a directory is bound when the marker exists or the manifest names a binding; a missing marker is `RECEIPT_BINDING_UNREADABLE` and a different marker is `RECEIPT_BINDING_CHANGED` |
+| session cap | the binding's cap must be an integer from 1 to 5 (system maximum), else `RECEIPT_CAP_MISMATCH`. `run-receipt-check --scheduled-definition` also compares it with the definition's `session_cap` |
 | `prompt_generation_id`, `generator_contract` | `generator_contracts.current_prompt_contract()`, which itself checks the pinned file hashes |
 | freshness | `issued_at` must not precede the binding's `created_at`; `order` is a positive integer |
 
-Problem codes: `RECEIPT_MISSING`, `RECEIPT_UNREADABLE`, `RECEIPT_SCHEMA`, `RECEIPT_TAMPERED`, `RECEIPT_RESULT_NOT_PASS`, `RECEIPT_BINDING_INVALID`, `RECEIPT_OTHER_RUN`, `RECEIPT_DECISION_MISMATCH`, `RECEIPT_DECISION_CHANGED`, `RECEIPT_PLAN_MISMATCH`, `RECEIPT_DECISION_INVALID`, `RECEIPT_CAP_MISMATCH`, `RECEIPT_CAP_EXCEEDED`, `RECEIPT_PROMPT_GENERATION_MISMATCH`, `RECEIPT_PROMPT_GENERATION_STALE`, `RECEIPT_ORDER`, `RECEIPT_STALE`, `RECEIPT_TARGET_SET_MISMATCH`, `RECEIPT_MODE_MISMATCH`, `RECEIPT_EXPECTED_HASH_MISMATCH`, `RECEIPT_TARGET_NOT_APPROVED`, `RECEIPT_INPUT_MISSING`, `RECEIPT_INPUT_MISMATCH`, `RECEIPT_VERSION_MISMATCH`, `RECEIPT_SOURCE_MISMATCH`, `RECEIPT_RUN_STATE_CHANGED`, `RECEIPT_STATE_UNCHECKED`, `RECEIPT_ILLEGAL_OUTPUT_BINDING`, `RECEIPT_REUSED`, `RECEIPT_POSTRUN_*`.
+Problem codes: `RECEIPT_MISSING`, `RECEIPT_UNREADABLE`, `RECEIPT_SCHEMA`, `RECEIPT_TAMPERED`, `RECEIPT_RESULT_NOT_PASS`, `RECEIPT_BINDING_INVALID`, `RECEIPT_BINDING_UNREADABLE`, `RECEIPT_BINDING_CHANGED`, `RECEIPT_OTHER_RUN`, `RECEIPT_DECISION_MISMATCH`, `RECEIPT_DECISION_CHANGED`, `RECEIPT_PLAN_MISMATCH`, `RECEIPT_DECISION_INVALID`, `RECEIPT_CAP_MISMATCH`, `RECEIPT_CAP_EXCEEDED`, `RECEIPT_PROMPT_GENERATION_MISMATCH`, `RECEIPT_PROMPT_GENERATION_STALE`, `RECEIPT_ORDER`, `RECEIPT_STALE`, `RECEIPT_TARGET_SET_MISMATCH`, `RECEIPT_MODE_MISMATCH`, `RECEIPT_EXPECTED_HASH_MISMATCH`, `RECEIPT_TARGET_NOT_APPROVED`, `RECEIPT_INPUT_MISSING`, `RECEIPT_INPUT_MISMATCH`, `RECEIPT_VERSION_MISMATCH`, `RECEIPT_SOURCE_MISMATCH`, `RECEIPT_RUN_STATE_CHANGED`, `RECEIPT_ILLEGAL_OUTPUT_BINDING`, `RECEIPT_REUSED`, `RECEIPT_POSTRUN_*`.
 
 ## Enforcement points
 
@@ -86,3 +88,7 @@ Single use is per stage key. Registering a role consumes `register:<ROLE>` (a re
 ## Prompt generation
 
 The receipt step changes `run-prompt.md`, `aidlc.json` and `kiro.json`. That is a semantic contract change, so `prompt-contract-v3-u` is CURRENT and `prompt-contract-v3-t` is LEGACY, pinned at commit `849cdd2842a850ae269c9a38e62f84200c0996c9`. No hash of v3, v3-s or v3-t changed. The Scheduled Task settings themselves are not changed.
+
+## Registration write order (review iteration 1)
+
+`dual-register-run` writes the post-run record first, then `dual-run-manifest.json`, then the consumption record. A crash after the post-run record leaves the role PLANNED with the key unused, so the registration is repeated and the post-run check reads the last entry of a role. A crash after the manifest write leaves the key unused, which is harmless because a second registration of the role is refused. No state exists in which a COMPLETED role lacks its post-run entry (`test_r5_registration_write_order_leaves_a_recoverable_state`).

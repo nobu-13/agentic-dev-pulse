@@ -2,7 +2,7 @@
 
 Tool: `python scripts/receipt_mutation_check.py [--work DIR] [--json FILE]`. It copies the repository (without `site/`, `.agents/` and caches) to a scratch directory outside the working tree, checks that `tests/adp/test_adp_verification_receipt.py` passes there, applies each mutant by one exact text replacement (a replacement that does not match exactly once aborts), runs the tests, and restores the file. The working tree is not touched. Exit 0 only when every mutant is killed.
 
-Result of the run for this commit: baseline 33 passed in the copy; 19 mutants, 19 killed, restored copy passes.
+Result of the run for this commit: baseline 38 passed in the copy; 22 mutants, 22 killed (review iteration 1 added M13, M13b, M14), restored copy passes.
 
 | Mutant | Required area | Killed by (first tests) |
 |---|---|---|
@@ -25,5 +25,8 @@ Result of the run for this commit: baseline 33 passed in the copy; 19 mutants, 1
 | M10 post-run binding names this receipt | output binding | `test_n21` |
 | M11 no output key in the receipt | output binding | `test_n21` |
 | M12 earlier receipt removed at the start of verify | failed verification | `test_n3`, `test_n17` |
+| M13 marker deletion keeps the directory bound (the manifest names the binding) | marker bypass | `test_r1` |
+| M13b the marker must be the one `dual-prepare` recorded | marker bypass | `test_r2` |
+| M14 cap ceiling of the binding | cap | `test_r4` |
 
 Survivors: none. Limits of the method: a mutant is killed by any failing test, including a test that fails because the mutation breaks setup (M1 fails 21 tests for that reason); the single-test kills (M2b, M4, M4b, M5, M8, M9) are the precise ones. Mutations that disable two redundant layers at once were not tried.

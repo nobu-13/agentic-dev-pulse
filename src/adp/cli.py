@@ -139,7 +139,8 @@ def main(argv=None):
     rc.add_argument("--out", required=True, help="the --out directory of analyze-prepare (analyze dir or <resume-root>/<update_id>)")
     rc.add_argument("--decision", default=None, help="run-decision.json: also compare its hash with the receipt")
     rc.add_argument("--plan", default=None, help="plan.json: also compare its hash with the receipt")
-    rc.add_argument("--state-root", default=None, help="committed run state root, needed when the receipt binds a RESUME state")
+    rc.add_argument("--state-root", default=None, help="committed run state root: compares the RESUME state.json hash the receipt binds (the later stages do not, the state advances during the run)")
+    rc.add_argument("--scheduled-definition", default=None, metavar="PATH", help="also compare the session cap of the binding with the definition's session_cap")
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -825,8 +826,10 @@ def _run_targets_verify(a):
         return 1
     try:
         bound = [d for d in out_dirs if VR.is_bound(d)]
+        if not bound:  # unreachable while the binding check above holds; kept so that OK is never printed without a written receipt
+            raise ValueError("no bound directory to write a receipt into")
         receipt = VR.build_receipt(decision, targets, bundle_paths, RUNS.plan_sha256(plan), cap, utc_now(),
-                                   order=VR.next_order(bound[0], VR.run_id_for(decision)) if bound else 1, state_root=a.state_root)
+                                   order=VR.next_order(bound[0], VR.run_id_for(decision)), state_root=a.state_root)
         for d in bound:
             VR.write_receipt(d, receipt)
     except (OSError, ValueError, KeyError, GC.ContractError) as e:
@@ -849,7 +852,16 @@ def _run_receipt_check(a):
     if not VR.is_bound(a.out):
         print("run-receipt-check NOT_BOUND: %s has no run binding (not a directory of analyze-prepare --run-decision)" % a.out, file=sys.stderr)
         return 1
-    r, probs = VR.check(a.out, decision=decision, plan_sha=plan_sha, state_root=a.state_root)
+    expected_cap = None
+    if getattr(a, "scheduled_definition", None):
+        try:
+            pkg = VR.read_binding(a.out)["package"]
+            cfg, _ = load_package(pkg, Registry.load(now=utc_now()))
+            expected_cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
+        except (OSError, ValueError, VR.ReceiptError) as e:
+            print("run-receipt-check INVALID INPUT: scheduled definition (%s)" % str(e)[:160], file=sys.stderr)
+            return 2
+    r, probs = VR.check(a.out, decision=decision, plan_sha=plan_sha, state_root=a.state_root, expected_cap=expected_cap)
     for p in probs:
         print("run-receipt-check REFUSED: %s" % p, file=sys.stderr)
     if probs:

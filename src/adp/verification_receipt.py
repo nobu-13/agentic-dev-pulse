@@ -26,6 +26,9 @@ RECEIPT_FILE = "verification-receipt.json"
 MARKER_FILE = "run-binding.json"
 CONSUMPTION_FILE = "verification-receipt-consumption.jsonl"
 POSTRUN_FILE = "verification-postrun.jsonl"
+MANIFEST_FILE = "dual-run-manifest.json"
+MANIFEST_BINDING_KEY = "run_binding_sha256"
+SYSTEM_MAX_SESSION_CAP = 5  # packages/<id>/package.json max_updates_per_session; a binding above it is never valid
 MODES = ("ANALYZE", "RESUME")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 # Keys that would bind an AI output artifact into the pre-generation receipt (refused anywhere in the receipt).
@@ -110,8 +113,19 @@ def _read_lines(path):
 
 # ---------------------------------------------------------------------------------------------- run binding marker
 
+def manifest_binding_sha256(out_dir):
+    """The binding hash that dual-prepare recorded in dual-run-manifest.json, or None (no manifest, unreadable, or never bound)."""
+    try:
+        v = read_json(os.path.join(out_dir, MANIFEST_FILE)).get(MANIFEST_BINDING_KEY)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return v if isinstance(v, str) else None
+
+
 def is_bound(out_dir):
-    return os.path.isfile(os.path.join(out_dir, MARKER_FILE))
+    """True when run-binding.json exists OR the dual manifest names a binding. Deleting the marker of a directory that dual-prepare already
+    bound therefore keeps the directory bound, and check() then refuses it (RECEIPT_BINDING_UNREADABLE)."""
+    return os.path.isfile(os.path.join(out_dir, MARKER_FILE)) or manifest_binding_sha256(out_dir) is not None
 
 
 def write_binding(out_dir, decision, session_cap, selected, now):
@@ -227,6 +241,9 @@ def check(out_dir, decision=None, plan_sha=None, state_root=None, expected_cap=N
         return r, ["RECEIPT_TAMPERED"]
     if r.get("result") != "PASS":
         probs.append("RECEIPT_RESULT_NOT_PASS")
+    named = manifest_binding_sha256(out_dir)
+    if named is not None and named != marker["binding_sha256"]:
+        return r, ["RECEIPT_BINDING_CHANGED"]  # the marker is not the one dual-prepare recorded
     dec = marker["decision"]
     if decision_sha256(dec) != marker["decision_sha256"] or run_id_for(dec) != marker["run_id"] or dec.get("plan_sha256") != marker["plan_sha256"]:
         return r, ["RECEIPT_BINDING_INVALID"]
@@ -240,11 +257,13 @@ def check(out_dir, decision=None, plan_sha=None, state_root=None, expected_cap=N
         probs.append("RECEIPT_DECISION_CHANGED")
     if plan_sha is not None and plan_sha != r["plan_sha256"]:
         probs.append("RECEIPT_PLAN_MISMATCH")
+    cap = marker["session_cap"]
+    if not isinstance(cap, int) or isinstance(cap, bool) or not 1 <= cap <= SYSTEM_MAX_SESSION_CAP:
+        return r, probs + ["RECEIPT_CAP_MISMATCH"]
     try:
         want = RUNS.validate_decision(dec, marker["package"], marker["session_cap"])
     except ValueError:
         return r, probs + ["RECEIPT_DECISION_INVALID"]
-    cap = marker["session_cap"]
     if expected_cap is not None and expected_cap != cap:
         probs.append("RECEIPT_CAP_MISMATCH")
     if r["session_cap"] != cap or r["package"] != marker["package"]:
@@ -279,9 +298,9 @@ def check(out_dir, decision=None, plan_sha=None, state_root=None, expected_cap=N
             if x["expected_hash"] != h:
                 probs.append("RECEIPT_EXPECTED_HASH_MISMATCH")
         if x["run_state_sha256"] is not None:
-            if state_root is None:
-                probs.append("RECEIPT_STATE_UNCHECKED")
-            else:
+            # Without a state root the run state is not compared. The committed state advances legitimately during the run
+            # (role checkpoints), so only the pre-run run-receipt-check, which gets --state-root, compares it.
+            if state_root is not None:
                 try:
                     if state_sha256(state_root, r["package"], uid, x["expected_hash"]) != x["run_state_sha256"]:
                         probs.append("RECEIPT_RUN_STATE_CHANGED")

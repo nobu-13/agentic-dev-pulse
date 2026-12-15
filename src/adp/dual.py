@@ -186,6 +186,11 @@ def dual_prepare(out_dir, now, dual_run_id=None):
            "runs": {r: {"run_id": "%s-%s" % (rid, r.lower()), "role": r, "status": "PLANNED", "session_ref": None, "registered_at": None,
                         "failure": None, "outputs": {}} for r in ROLES},
            "independence": copy.deepcopy(INDEPENDENCE)}
+    if os.path.isfile(os.path.join(out_dir, VR.MARKER_FILE)):  # bound to a run decision: the manifest names the binding, so deleting the marker is detected
+        try:
+            man[VR.MANIFEST_BINDING_KEY] = VR.read_binding(out_dir)["binding_sha256"]
+        except VR.ReceiptError as e:
+            raise DualError("run binding unreadable, dual-prepare refused: %s" % e)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
     return man
 
@@ -202,7 +207,7 @@ def _labels(man, role=None):
     return out
 
 
-def _revise_run(out_dir, role, man, now, session_ref, reason):
+def _revise_run(out_dir, role, man, now, session_ref, reason, pre_write=None):
     """Re-register a COMPLETED run after a deterministic validator pass found errors in its own output (validator-feedback
     revision, not an independent re-analysis). The previous registration is appended to run["revisions"] and never overwritten."""
     run = man["runs"][role]
@@ -260,6 +265,8 @@ def _revise_run(out_dir, role, man, now, session_ref, reason):
                                                          "outputs": copy.deepcopy(run["outputs"])},
                                             "session_ref": ref, "revised_at": iso(now), "kind": "VALIDATOR_FEEDBACK_REVISION"})
     run.update(session_ref=ref, registered_at=iso(now), outputs=outs)
+    if pre_write is not None:
+        pre_write(man)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
     return man
 
@@ -276,8 +283,9 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
         raise DualError("--revision is only valid with --status COMPLETED")
     receipt, key = _receipt_gate(out_dir, man, role, run, revision)
     if revision:
-        man = _revise_run(out_dir, role, man, now, session_ref, reason)
-        _bind_postrun(out_dir, receipt, key, role, "COMPLETED", man, now)
+        man = _revise_run(out_dir, role, man, now, session_ref, reason,
+                          pre_write=lambda m: _record_postrun(out_dir, receipt, key, role, "COMPLETED", m, now))
+        _consume_key(out_dir, receipt, key, now)
         return man
     if run["status"] != "PLANNED":
         raise DualError("run %s is already registered as %s" % (run["run_id"], run["status"]))
@@ -303,8 +311,9 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
         if not outs:
             raise DualError("no output file found for run %s (register it as FAILED instead)" % run["run_id"])
         run.update(status="COMPLETED", session_ref=(session_ref or None), registered_at=iso(now), outputs=outs)
+    _record_postrun(out_dir, receipt, key, role, status, man, now)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
-    _bind_postrun(out_dir, receipt, key, role, status, man, now)
+    _consume_key(out_dir, receipt, key, now)
     return man
 
 
@@ -325,13 +334,20 @@ def _receipt_gate(out_dir, man, role, run, revision):
     return receipt, key
 
 
-def _bind_postrun(out_dir, receipt, key, role, status, man, now):
-    """After the manifest froze the output hashes: record them in the post-run record that names the receipt, and consume the key."""
+def _record_postrun(out_dir, receipt, key, role, status, man, now):
+    """Write order of a registration: post-run record, then manifest, then consumption. The output hashes are computed from the in-memory
+    manifest before it is written. A crash after the post-run record leaves the role PLANNED and the key unused, so the registration is
+    simply repeated (postrun_problems reads the LAST entry of a role). A crash after the manifest write leaves the key unused, which is
+    harmless: the role is already registered and a second registration is refused."""
     if receipt is None:
         return
     outs = {u: o["output_sha256"] for u, o in (man["runs"][role].get("outputs") or {}).items()} if status == "COMPLETED" else {}
     VR.record_postrun(out_dir, receipt, role, status, outs, now, key)
-    VR.consume(out_dir, receipt, key, now)
+
+
+def _consume_key(out_dir, receipt, key, now):
+    if receipt is not None:
+        VR.consume(out_dir, receipt, key, now)
 
 
 # ------------------------------------------------------------------------------------------------- helpers

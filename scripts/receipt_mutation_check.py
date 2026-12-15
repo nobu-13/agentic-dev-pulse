@@ -43,6 +43,9 @@ MUTANTS = [
     ("M9 receipt hash (tamper) check", [(VR, 'if not _hash_ok(r, "receipt_sha256"):', "if False:")]),
     ("M10 post-run binding of outputs", [(VR, "        if last.get(\"receipt_sha256\") != receipt[\"receipt_sha256\"] or last.get(\"run_id\") != receipt[\"run_id\"]:", "        if False:")]),
     ("M11 no output hash in the pre-generation receipt", [(VR, "    if _contains_output_key(r):", "    if False:")]),
+    ("M13 marker deletion keeps the directory bound (manifest names the binding)", [(VR, "    return os.path.isfile(os.path.join(out_dir, MARKER_FILE)) or manifest_binding_sha256(out_dir) is not None", "    return os.path.isfile(os.path.join(out_dir, MARKER_FILE))")]),
+    ("M13b marker must be the one dual-prepare recorded", [(VR, "if named is not None and named != marker[\"binding_sha256\"]:", "if False:")]),
+    ("M14 binding cap ceiling", [(VR, "    if not isinstance(cap, int) or isinstance(cap, bool) or not 1 <= cap <= SYSTEM_MAX_SESSION_CAP:", "    if False:")]),
     ("M12 failed verification revokes the receipt", [(CLI, "    for d in out_dirs:\n        VR.revoke(d)\n    try:\n        plan = read_json(a.plan)", "    try:\n        plan = read_json(a.plan)")]),
 ]
 

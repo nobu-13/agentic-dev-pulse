@@ -208,7 +208,7 @@ PROMPT_CONTRACTS = (
              "identifier stays agentic-analysis-prompt/v3 (Option A)."},
     {"generation": "prompt-contract-v3-u", "status": CURRENT, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
      "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
-     "run_prompt_sha256": "cc9d7664c113e688f515319b153c380451ab4df2c5fb6c94d7d4e461c87709b6",
+     "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e",
      "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
      "publication_contract": PUBLICATION_CONTRACT_CURRENT,
      "note": "Phase 1.1 final defect closure (C1): run-targets-verify issues a verification receipt, run-receipt-check is a pre-run step, and the "

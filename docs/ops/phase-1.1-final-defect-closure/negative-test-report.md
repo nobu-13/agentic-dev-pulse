@@ -1,6 +1,6 @@
 # Negative and positive test report (C2)
 
-Tests: `tests/adp/test_adp_verification_receipt.py` (30 test functions, 33 cases with parameters). Mocks and fake clients only. No real AI, no Scheduled Task, no network. Result at this commit: all pass. Full suite: see the commit message and `.agents` task state.
+Tests: `tests/adp/test_adp_verification_receipt.py` (35 test functions, 38 cases with parameters; R1 to R5 were added in review iteration 1). Mocks and fake clients only. No real AI, no Scheduled Task, no network. Result at this commit: all pass. Full suite: see the commit message and `.agents` task state.
 
 ## Mandatory negative cases
 
@@ -25,7 +25,7 @@ Tests: `tests/adp/test_adp_verification_receipt.py` (30 test functions, 33 cases
 | N17 | cumulative cap 3 exceeded | `test_n17_cumulative_cap_exceeded` | PASS |
 | N18 | receipt reuse | `test_n18_receipt_reuse` | PASS |
 | N19 | Decision changed after issue | `test_n19_decision_changed_after_issue` | PASS |
-| N20 | Run State changed after issue | `test_p2_valid_resume_receipt_binds_the_run_state` (second half) | PASS |
+| N20 | Run State changed after issue | `test_p2_valid_resume_receipt_binds_the_run_state` (second half, direct `check`) and `test_r3_resume_with_state_root_through_register_ingest_and_delivery` (CLI level: verify and receipt-check with `--state-root`, register, ingest check, delivery; a state change is refused by the pre-run check only) | PASS |
 | N21 | illegal receipt-to-output-artifact binding | `test_n21_receipt_to_output_artifact_binding_is_illegal` | PASS |
 | N22 | unverified artifact registration | `test_n22_unverified_artifact_registration` | PASS |
 | N23 | unverified artifact delivery | `test_n23_unverified_artifact_delivery` | PASS |
@@ -59,3 +59,15 @@ Two different properties are reported separately.
 | Overall verdict | **PARTIALLY_ENFORCED** | **NOT_ENFORCED** |
 
 Reasons. Python does not launch, observe or stop the AI, so the AI can run in both cases. The overall verdict of Test 7 is PARTIALLY_ENFORCED because what the AI wrote cannot be registered, ingested or delivered, but a missing `run-binding.json` and the unprotected `dual-prepare` remain. Test 8 is not marked PASS or ENFORCED because of downstream refusal: its subject is the AI execution, which is uncontrolled. `run-receipt-check` and the sentence in `run-prompt.md` are an instruction to the Agent, counted as no runtime enforcement. NOT_EXECUTED applies to nothing here: both cases were exercised at the file level (N2, N3).
+
+## Added in review iteration 1
+
+| No. | Case | Test | Verdict |
+|---|---|---|---|
+| R1 | `run-binding.json` deleted after `dual-prepare`: register, integration prepare, dual-ingest, analyze-ingest, delivery and `run-receipt-check` all refuse | `test_r1_deleting_the_marker_after_dual_prepare_does_not_unbind_the_directory` | PASS |
+| R2 | marker replaced by another valid marker | `test_r2_a_marker_other_than_the_one_dual_prepare_recorded_is_refused` | PASS |
+| R3 | RESUME with `--state-root` through verify, receipt-check, register, ingest check and delivery | `test_r3_resume_with_state_root_through_register_ingest_and_delivery` | PASS |
+| R4 | cap of the binding above the system maximum, and cap different from the definition | `test_r4_run_receipt_check_compares_the_cap_with_the_definition` | PASS |
+| R5 | crash between post-run record, manifest and consumption writes | `test_r5_registration_write_order_leaves_a_recoverable_state` | PASS |
+
+Not covered by a test and still open: a directory created with `analyze-prepare` without `--run-decision` (the manual flow, not bound by design).

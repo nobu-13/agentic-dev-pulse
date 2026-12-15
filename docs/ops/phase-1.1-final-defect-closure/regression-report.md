@@ -55,3 +55,7 @@ Merge of PR #18 head `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` into `23908c31ac
 ## Not executed
 
 macOS, Windows, other Python and Node versions, H8 browser acceptance (Chromium, Firefox, WebKit), Remote CI for the final HEAD, any Scheduled Task, any real AI analysis, independent review.
+
+## Re-measure after review iteration 1
+
+Measured in the working tree of the iteration commit (not a clean clone): Python `ADP_FAIL_ON_SKIP=1 ADP_REQUIRE_PREVIEW_BUILD=1 python3 -m pytest -q`: **2919 passed, 1 skipped**, 789 subtests passed (2914 plus the 5 tests R1 to R5; the skip is the same allowlisted local-only skip). `scripts/receipt_mutation_check.py`: 22 mutants, 22 killed. The iteration changed no file under `site/`, `data/`, `docs/evidence/` or the Phase 0 and 1 evidence; Vitest, Astro Check and the builds were therefore not re-run and keep the numbers above (measured at `23908c3`). `git diff --check`: no problem.
