@@ -74,3 +74,39 @@ def test_results_say_the_contract_is_not_adopted():
     for findings in ([], [{"severity": "HIGH"}]):
         r = QC.assess("TECHNICAL", PERFECT, findings)
         assert r["adopted"] is False and r["reference_only"] is True
+
+
+# ---- HD-V2-ADOPTION: the approved three layers (OPS integration)
+
+LAYER1_COUNTERS = [("semantic_mismatches", "major semantic mismatch"), ("quality_gate_blocks", "Quality Gate BLOCK"),
+                   ("evidence_integrity_violations", "Evidence Integrity violation")]
+
+
+@pytest.mark.parametrize("finding", [{"severity": "CRITICAL"}, {"severity": "HIGH"}, {"severity": "MEDIUM", "safety": True}])
+def test_a_serious_defect_is_never_offset_by_any_score_or_goal(finding):
+    for rubric, axes in QC.AXES.items():
+        r = QC.assess(rubric, {k: 100 for k in axes}, [finding])
+        assert r["score"] == 100 and r["verdict"] == "FAIL" and r["forced_fail"] and r["layer"] == 1
+        assert r["goals"]["score_target"]["met"] and r["goals"]["new_score_target"]["met"]  # every Layer 3 goal met, still FAIL
+
+
+@pytest.mark.parametrize("counter,label", LAYER1_COUNTERS)
+def test_each_remaining_layer1_condition_forces_a_fail_at_a_perfect_score(counter, label):
+    r = QC.assess("TECHNICAL", PERFECT, **{counter: 1})
+    assert r["verdict"] == "FAIL" and r["forced_fail"] and r["layer"] == 1 and any(label in x for x in r["reasons"])
+    assert QC.assess("TECHNICAL", PERFECT, **{counter: 0})["verdict"] == "ACCEPTED"
+
+
+@pytest.mark.parametrize("counter,label", LAYER1_COUNTERS)
+@pytest.mark.parametrize("bad", [-1, 1.5, True, "1", None])
+def test_layer1_counters_reject_malformed_values_instead_of_passing(counter, label, bad):
+    with pytest.raises(ValueError):
+        QC.assess("TECHNICAL", PERFECT, **{counter: bad})
+
+
+def test_layer3_reports_the_old_95_and_the_new_90_target_and_never_changes_the_verdict():
+    r = QC.assess("TECHNICAL", {k: 92 for k in T})
+    assert r["goals"]["score_target"] == {"target": 95, "met": False} and r["goals"]["new_score_target"] == {"target": 90, "met": True}
+    assert r["verdict"] == "ACCEPTED"
+    low = QC.assess("TECHNICAL", {k: 89 for k in T})
+    assert low["goals"]["new_score_target"]["met"] is False and low["verdict"] == "NOT_ACCEPTED" and not low["forced_fail"]  # by the Layer 2 threshold, not Layer 3
