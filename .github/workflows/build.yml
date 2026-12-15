@@ -14,6 +14,8 @@ jobs:
     # no approval comment lookup). Protected history (approved records and Phase 0/1 evidence) may not be edited or deleted by a PR.
     runs-on: ubuntu-latest
     env:
+      # Merge-gated items count as approved only on main (reaching main is the human merge); a PR validates them and reports PENDING_MERGE.
+      MERGE_CONTEXT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || 'pr' }}
       BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
     steps:
       - uses: actions/checkout@v6
@@ -36,7 +38,7 @@ jobs:
           fi
       - name: Publication gate and approval check
         run: |
-          python3 -m adp.cli publish-check --dir data
+          python3 -m adp.cli publish-check --dir data --merge-context "$MERGE_CONTEXT"
           python3 -m adp.cli approval-check
         env:
           PYTHONPATH: src

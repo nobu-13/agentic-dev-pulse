@@ -243,6 +243,8 @@ def main(argv=None):
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
     pc.add_argument("--inventory-snapshot", default=None, help="optional: an inventory snapshot; the version, commit and classification of Metadata-only items are cross-checked against it")
+    pc.add_argument("--merge-context", choices=PC.MERGE_CONTEXTS, default=None,
+                    help="main: merge-gated items (approval_mode PR_MERGE) count as approved (deploy job, push to main); pr: they are validated and reported as pending; default: they are refused")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     ac = sub.add_parser("approval-check", help="deploy gate: every item of data/site-data must be covered by a registered human approval")
     ac.add_argument("--live", action="store_true", help="read the approval comments from the GitHub REST API (deploy workflow); default: committed evidence copy")
@@ -329,9 +331,12 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 print("publish-check REJECTED SNAPSHOT_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
                 return 1
-        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap)
+        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap, merge_context=a.merge_context)
         for code, detail in errs:
             print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        if a.merge_context == "pr" and not errs:
+            for uid in PC.pending_merge_ids(a.dir):
+                print("publish-check PENDING_MERGE %s: valid, approved only by the human merge into main" % uid)
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
         return 1 if errs else 0
     now = utc_now()

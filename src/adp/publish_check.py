@@ -79,6 +79,38 @@ def _human_marker_ok(m):
 
 PUBLISHABLE_STATES = ("APPROVED", "PUBLISHED")
 
+# Merge-gated approval (Option B). An item introduced by a reviewed PR carries a marker with approval_mode PR_MERGE. The marker is a claim
+# written before review; the approval is the human merge into main. So it is accepted only in the explicit context "main" (deploy job,
+# push to main), never by default and never as approved on a PR branch ("pr" validates every content rule and reports the item as
+# pending). The 34 earlier approved items keep their registered approvals and never use this mode.
+MERGE_MODE = "PR_MERGE"
+MERGE_ACTOR = "github-pr-merge"
+MERGE_REF = "pr-merge"
+MERGE_CONTEXTS = ("main", "pr")
+
+
+def is_merge_marker(m):
+    return isinstance(m, dict) and m.get("approval_mode") == MERGE_MODE
+
+
+def merge_context_problem(context, env=None):
+    """None when PR_MERGE items may count as approved in this context. On GitHub Actions the ref must really be refs/heads/main."""
+    env = os.environ if env is None else env
+    if context not in MERGE_CONTEXTS:
+        return "merge-gated items need an explicit context (main or pr); none was given"
+    if context == "main" and env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REF") != "refs/heads/main":
+        return "context main was requested but GITHUB_REF is %r, not refs/heads/main" % (env.get("GITHUB_REF"),)
+    return None
+
+
+def pending_merge_ids(data_dir):
+    """Update ids whose approval is the merge itself (used to report 'pending merge' on a PR)."""
+    try:
+        idx = _load(os.path.join(data_dir, SITE_SUBDIR, "index.json"))
+    except (OSError, ValueError):
+        return []
+    return sorted(it["update_id"] for it in idx.get("items", []) if isinstance(it, dict) and is_merge_marker(it.get("human_review")))
+
 
 def review_digest(rec):
     """sha256 over the canonical JSON of the whole record (existing canonical_json). A reviewer records it in the marker."""
@@ -166,7 +198,7 @@ def _check_withdrawal(index, site, previous_index=None):
     return errs
 
 
-def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None):
+def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None, merge_context=None):
     """Returns a list of (code, detail). Empty means the tree is publishable.
     previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items.
     inventory_snapshot: optional inventory snapshot dict; Metadata-only facts are cross-checked against it."""
@@ -210,7 +242,7 @@ def check_published(data_dir, registry=None, allow_any_dir=False, previous_index
         errs.append(("WITHDRAWAL_WITH_ITEMS", "withdrawn_all/withdrawal is set but items are listed"))
     seen = set()
     for pos, it in enumerate(items):
-        errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot))
+        errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot, merge_context))
     errs.extend(_check_secrets(site))
     return errs
 
@@ -246,7 +278,7 @@ def _check_secrets(site):
     return errs
 
 
-def _check_item(site, it, pos, registry, seen, snapshot=None):
+def _check_item(site, it, pos, registry, seen, snapshot=None, merge_context=None):
     if not isinstance(it, dict) or not isinstance(it.get("update_id"), str):
         return [("ITEM_SHAPE", "items[%d]" % pos)]
     uid = it["update_id"]
@@ -277,6 +309,13 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         d = _load(f)
     except ValueError:
         return errs + [("DETAIL_UNREADABLE", uid)]
+    if is_merge_marker(it.get("human_review")) or is_merge_marker(d.get("human_review") if isinstance(d, dict) else None):
+        if _looks_metadata_only(it, d):
+            bad("MERGE_MODE_UNSUPPORTED", "merge-gated approval is defined for analyzed records only")
+        problem = merge_context_problem(merge_context)
+        if problem:
+            bad("MERGE_APPROVAL_CONTEXT", problem)
+        _check_merge_marker(it, d, bad)
     if _looks_metadata_only(it, d):
         _check_metadata_only(it, d, registry, seen, bad, snapshot, site)
         return errs
@@ -332,6 +371,18 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         if s["publication_permission"]["state"] != "GRANTED":
             bad("PUBLICATION_NOT_GRANTED", sid)
     return errs
+
+
+def _check_merge_marker(it, d, bad):
+    """Shape of a merge-gated marker: the same marker in index and detail, the fixed actor and reference, an APPROVED record whose
+    approval block names the same actor. Digest binding is the ordinary check; nothing here is a signature or a registry."""
+    rec = d.get("record") if isinstance(d, dict) and isinstance(d.get("record"), dict) else {}
+    ap = rec.get("approval") if isinstance(rec.get("approval"), dict) else {}
+    for label, m in (("index", it.get("human_review")), ("detail", d.get("human_review") if isinstance(d, dict) else None)):
+        if not (is_merge_marker(m) and m.get("reviewed_by") == MERGE_ACTOR and m.get("approval_ref") == MERGE_REF):
+            bad("MERGE_MARKER_SHAPE", "%s marker must be approval_mode %s, reviewed_by %s and approval_ref %s" % (label, MERGE_MODE, MERGE_ACTOR, MERGE_REF))
+    if rec.get("review_status") != "APPROVED" or ap.get("approved_by") != MERGE_ACTOR or ap.get("approval_ref") != MERGE_REF:
+        bad("MERGE_MARKER_SHAPE", "a merge-gated record is APPROVED with approval.approved_by %s and approval_ref %s" % (MERGE_ACTOR, MERGE_REF))
 
 
 def _looks_metadata_only(it, d):

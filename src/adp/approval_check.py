@@ -246,6 +246,9 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         uid = it.get("update_id")
         m = it.get("human_review") or {}
         ref = m.get("approval_ref")
+        if PC.is_merge_marker(m) and PC._human_marker_ok(m):
+            # merge-gated item: approval is the merge of the reviewed PR; publish-check allows it only in the main context
+            continue
         if ref in (None, "") and PC._human_marker_ok(m):
             # Option B: a new item carries no registry reference. Its approval is the human merge of the reviewed PR into main (GitHub PR review
             # + branch protection, outside the files). Content rules are enforced by publish-check; nothing needs a registry entry.
