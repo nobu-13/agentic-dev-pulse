@@ -15,7 +15,7 @@ Only step 15 of the prompt (and the same sentence in the `Human Gate` action of 
 
 ## Known gap (not hidden)
 
-The merge-gated publication rule (`approval_mode: PR_MERGE`, see AUTOMATED_DEPLOYMENT_RUNBOOK.md) is implemented in `publish-check` and covered by tests. A deterministic producer that writes the PR_MERGE marker into a delivery PR is not part of this change. Until it exists, a delivery PR carries unreviewed drafts (no marker), which `publish-check` refuses, so a scheduled run cannot publish anything by itself. The task must not write the marker (prompt rule: never write a `human_review` marker).
+The merge-gated publication rule (`approval_mode: PR_MERGE`, see AUTOMATED_DEPLOYMENT_RUNBOOK.md) is implemented in `publish-check` and covered by tests. The deterministic delivery code (`adp.delivery_run.build_files`, never the AI) writes the PR_MERGE marker, the `github-pr-merge` approval block and the digests into every delivery PR. On the PR branch `publish-check --merge-context pr` prints PENDING_MERGE, without a context it refuses (MERGE_APPROVAL_CONTEXT), and on main (`--merge-context main`) it passes. The delivery refuses AI output that already carries `approval`, `publication` or `human_review` (APPROVAL_IN_AI_OUTPUT). The task itself must not write the marker (prompt rule: never write a `human_review` marker).
 
 ## Human steps to update the real task
 

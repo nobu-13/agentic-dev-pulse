@@ -188,6 +188,12 @@ def test_publish_check_refuses_an_injected_approved_marker_without_digests(tmp_p
 
 def test_pipeline_code_never_writes_human_review():
     # Static check: no module that builds records or deliveries assigns a human_review marker.
-    for mod in ("agentic.py", "delivery_run.py", "pipeline.py", "analysis.py"):
+    # delivery_run.py is the one deterministic writer of the PR_MERGE marker (merge_marker); the AI-reachable modules write none.
+    for mod in ("agentic.py", "pipeline.py", "analysis.py"):
         text = (ROOT / "src" / "adp" / mod).read_text(encoding="utf-8")
         assert not re.search(r"""\[['"]human_review['"]\]\s*=|["']human_review["']\s*:\s*\{""", text), mod
+
+
+def test_only_delivery_run_writes_a_human_review_and_only_as_pr_merge():
+    text = (ROOT / "src" / "adp" / "delivery_run.py").read_text(encoding="utf-8")
+    assert text.count('["human_review"] =') == 1 and "merge_marker(rec)" in text and "approval_mode" in text and "PC.MERGE_MODE" in text

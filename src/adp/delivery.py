@@ -255,7 +255,11 @@ def gate_binding_problem(gate_result, update_id, content_sha256, files):
         rec = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError, AttributeError):
         return "GATE_ARTIFACT_MISMATCH"
-    if not isinstance(rec, dict) or record_artifact_sha256(rec) != art.get("record_sha256"):
+    if not isinstance(rec, dict):
+        return "GATE_ARTIFACT_MISMATCH"
+    # The gate judged the REVIEW_REQUIRED record; delivery then adds the merge-gated approval block. Only that is undone here.
+    from .publish_check import approval_target  # lazy: publish_check imports far more than delivery needs
+    if record_artifact_sha256(rec) != art.get("record_sha256") and record_artifact_sha256(approval_target(rec)) != art.get("record_sha256"):
         return "GATE_ARTIFACT_MISMATCH"
     return None
 
