@@ -68,6 +68,14 @@ If `handoff-refetch` reports `HUMAN_DECISION_REQUIRED`, a primary source differs
 | `handoff-refetch` | Your fetch path and the gateway's agree on the CHANGELOG at the pinned commit, the tag commit, the Release metadata, quotes, line hashes, permalinks, `content_sha256` and claim to evidence links | That your environment is authentic. The API endpoint stays `NOT_VERIFIABLE (operator environment, not proven by code)`. `--environment-label` is only REPORTED. The environment checks (`ENVIRONMENT_NOT_CANONICAL`) are heuristics |
 | `delivery-check` | The files in your clone are exactly the verified delivery files (sha256), the changes touch only the update's paths, `origin` fetch and push URLs are the tracker repository, the base index is the one the gateway merged into, the branch name follows `util.branch_name` | Approval, publication, a Write Gate pass, or that the content is correct |
 
+### Guarantee scope of the reports
+
+The two reports (`adp-handoff-verify/v1`, `adp-independent-verification/v1`) are unsigned JSON. Their binding to the archive (`handoff_manifest_sha256`) detects an accidental mismatch only. Anyone with write access to the verified directory and the reports can forge all of them consistently, and no code here can tell. The real independent verification is: you re-run `handoff-verify` (with your `--expect-*` pins on the original archive) and `handoff-refetch` yourself on the trusted Mac, and you confirm the result as a human.
+
+What `delivery-check` does recompute, and never takes from the report text: the consistency of the verified directory (from its own bytes), the set of update ids of the refetch report against the manifest (no missing, duplicate or unknown id), the exact set of checks and every status of every update, the `counts`, the `overall` (a report that says `INDEPENDENTLY_MATCHED` while a check is not `MATCH` is `BLOCKED_REPORT_BINDING`), and `package`, `run_id`, `target_commit`, `schema`, `api_endpoint`, `write_gate=BLOCKED`, `publication_approval=NONE`. A refetch of only some updates (`PARTIAL`) is possible but is never delivery ready (`BLOCKED_HUMAN_DECISION_REQUIRED`). One failing update blocks every update of the archive.
+
+`DELIVERY_READY_FOR_HUMAN` is never a publication approval, never changes the Write Gate and never promotes anything automatically. The `delivery-check` output repeats this in its `note=` line.
+
 The Mac-side results are separate files. The original `trust-provenance.json` is never rewritten and `trust_state` is never promoted by a Mac-side run.
 
 ## Time target
