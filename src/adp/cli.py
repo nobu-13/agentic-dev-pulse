@@ -8,6 +8,7 @@ import argparse
 import glob
 import json
 import os
+import shlex
 import sys
 
 from . import adapters as A
@@ -292,7 +293,7 @@ def main(argv=None):
     hv.add_argument("--expect-repo-id", type=int, required=True)
     hv.add_argument("--expect-commit", required=True)
     hv.add_argument("--expect-run-id", default=None)
-    hv.add_argument("--expect-update-id", action="append", default=None)
+    hv.add_argument("--expect-update-id", action="append", default=None, help="the update id(s) the archive must hold, exactly (set equality): repeat the flag or give a comma list; a multi-update archive needs all of its ids")
     hv.add_argument("--expect-package", default=None)
     hv.add_argument("--expect-profile-sha256", default=None, help="64 hex sha256 of the gateway profile the human approved; rejected when the archive records another value")
     hv.add_argument("--out-dir", default=None, help="new directory for the verified files; written only when verification passes")
@@ -315,7 +316,7 @@ def main(argv=None):
     dc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     dc.add_argument("--mode", required=True, choices=HD.MODES)
     dc.add_argument("--update-id", default=None, help="one PR per update; required when the archive holds several")
-    dc.add_argument("--base", default="origin/main")
+    dc.add_argument("--base", default="origin/main", help="the fetched base: pass the 40-hex commit of origin/main (git rev-parse origin/main after git fetch origin main); printed as base= in the output")
     dc.add_argument("--out-dir", default=None, help="new directory (outside any git work tree) for pr-body.md and delivery-plan.json")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
@@ -598,7 +599,13 @@ def _handoff_verify(a):
         print("handoff-verify cannot start: --report must be a new file outside any git work tree")
         return 2
     lim = HO.make_limits(a.max_entries, a.max_file_bytes, a.max_total_bytes)
-    rep = HO.verify_handoff(a.archive, a.expect_repo_id, a.expect_commit, a.expect_run_id, a.expect_update_id, a.expect_package,
+    expect_ids = None
+    if a.expect_update_id is not None:
+        expect_ids = [x.strip() for v in a.expect_update_id for x in v.split(",")]
+        if not all(expect_ids):
+            print("handoff-verify cannot start: --expect-update-id has an empty id")
+            return 2
+    rep = HO.verify_handoff(a.archive, a.expect_repo_id, a.expect_commit, a.expect_run_id, expect_ids, a.expect_package,
                             a.out_dir, lim, expect_profile_sha256=a.expect_profile_sha256)
     if a.report:
         try:
@@ -677,6 +684,9 @@ def _delivery_check(a):
     if a.out_dir and (os.path.lexists(a.out_dir) or is_inside_git_repo(os.path.abspath(a.out_dir))):
         print("delivery-check cannot start: --out-dir must be a new directory outside any git work tree")
         return 2
+    if a.mode == "plan" and not a.out_dir:
+        print("delivery-check cannot start: --mode plan needs --out-dir (pr-body.md and delivery-plan.json)")
+        return 2
     if HD.base_ref_problem(a.base):
         print("delivery-check cannot start: BASE_REF_INVALID (--base must be a plain ref name or a 40-hex commit)")
         return 2
@@ -693,6 +703,8 @@ def _delivery_check(a):
     for code, detail in res["problems"]:
         print("problem %s: %s" % (code, detail))
     print("write_gate=%s human_gate=%s" % (res["write_gate"], res["human_gate"]))
+    if a.mode != "plan":
+        print("base=%s base_sha=%s%s" % (a.base, res["base_sha"], " commit=%s" % res["head_sha"] if a.mode == "post-commit" and not res["problems"] else ""))
     print("note=" + res["note"])
     if res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED":
         return 2  # one PR per update: without a valid --update-id there is no delivery set to check
@@ -701,13 +713,21 @@ def _delivery_check(a):
         try:
             body = os.path.join(os.path.abspath(a.out_dir), "pr-body.md")
             HO.write_new_file(body, HD.pr_body_text(plan).encode("utf-8"), 0o600)
-            doc = HD.plan_document(plan, a.verified_dir, a.repo_dir, body)
+            q = shlex.quote
+            opts = " ".join("%s %s" % (k, q(os.path.abspath(v))) for k, v in (
+                ("--verified-dir", a.verified_dir), ("--handoff-report", a.handoff_report), ("--refetch-report", a.refetch_report),
+                ("--repo-dir", a.repo_dir), ("--definition", a.definition))) + " --update-id " + q(plan["update_id"])
+            doc = HD.plan_document(plan, a.verified_dir, a.repo_dir, body, opts)
             HO.write_new_file(os.path.join(os.path.abspath(a.out_dir), "delivery-plan.json"),
                               (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"), 0o600)
         except OSError:
             print("delivery-check cannot write the out dir")
             return 2
         print("branch=%s files=%d" % (plan["branch"], len(plan["files"])))
+        if a.mode == "plan":
+            print("files: " + " ".join(f["path"] for f in plan["files"]))
+            for c in doc["commands"]:
+                print("  " + c)
         print("pr-body.md and delivery-plan.json written to the out dir. The commands in delivery-plan.json are text for you to run yourself.")
     return 0 if not res["problems"] else 1
 

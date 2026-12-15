@@ -351,8 +351,8 @@ def test_ready_post_commit_and_plan_text(ready, tmp_path):
     doc = HD.plan_document(plan, v, str(repo), str(tmp_path / "pr-body.md"))
     assert doc["branch"] == branch and doc["write_gate"] == "BLOCKED (unchanged)" and doc["human_gate"] == "REQUIRED"
     cmds = doc["commands"]
-    assert cmds[0].startswith("git switch -c %s origin/main" % branch) and any(c.startswith("git push -u origin ") for c in cmds)
-    assert any(c.startswith("gh pr create --base main --head %s --title" % branch) and "--body-file" in c for c in cmds)
+    assert cmds[0] == "git fetch origin main" and any(c.startswith("git switch -c %s " % branch) for c in cmds) and any(c.startswith("git push origin ") and c.endswith(":refs/heads/%s" % branch) for c in cmds)
+    assert any(c.startswith("gh pr create --draft --base main --head %s --title" % branch) and "--body-file" in c for c in cmds)
     body = HD.pr_body_text(plan)
     assert body.startswith("Update: `%s`" % run.uid) and "trust_state as recorded: `UNATTESTED_GATEWAY_APPROVED`" in body
     assert "handoff_manifest_sha256" in body and "INDEPENDENTLY_MATCHED" in body
@@ -1021,3 +1021,79 @@ def test_report_claiming_match_over_a_mismatch_reports_both_binding_and_human_de
         r["updates"][1]["checks"]["TAG_COMMIT"]["status"] = "CONTENT_MISMATCH"
     codes_ = [c for c, d in _rp(multi, edit)]
     assert "REPORT_BINDING" in codes_ and "HUMAN_DECISION_REQUIRED" in codes_
+
+
+# ------------------------------------------------------------------------------------------------ FEAT-003: order, base, multi id
+def _dc_args(v, hp, rp, repo, mode, *more):
+    return ["delivery-check", "--verified-dir", v, "--handoff-report", str(hp), "--refetch-report", str(rp), "--repo-dir", str(repo),
+            "--definition", DEFINITION, "--mode", mode, *more]
+
+
+def test_plan_mode_gives_branch_files_and_ordered_commands_before_any_copy(ready, tmp_path, capsys):
+    run, files, v, hrep, rrep, repo, man = ready
+    hp, rp, out = tmp_path / "h.json", tmp_path / "r.json", tmp_path / "planout"
+    write_json(str(hp), hrep)
+    write_json(str(rp), rrep)
+    git(repo, "status")
+    before = snapshot(repo)
+    assert cli.main(_dc_args(v, hp, rp, repo, "plan", "--out-dir", str(out))) == 0  # nothing copied into the clone yet
+    text = capsys.readouterr().out
+    assert "delivery-check DELIVERY_READY_FOR_HUMAN" in text and "branch=%s" % branch_name(run.uid, run.h) in text and "base_sha" not in text
+    assert snapshot(repo) == before
+    cmds = read_json(str(out / "delivery-plan.json"))["commands"]
+    head = [c.split()[0:3] for c in cmds]
+    order = [next(i for i, c in enumerate(cmds) if c.startswith(pre) or pre in c) for pre in (
+        "git fetch origin main", "BASE=$(", "git switch -c", "tar -C", "--mode pre-commit", "git add", "git commit", "--mode post-commit",
+        "git push origin", "gh pr create --draft")]
+    assert order == sorted(order) and len(set(order)) == 10, head
+    pre = cmds[order[4]]
+    assert '--base "$BASE"' in pre and "--update-id" in pre and "--refetch-report" in pre and "<same" not in pre  # real options, not a placeholder
+    assert "--out-dir" not in pre
+    assert "-u" not in cmds[order[8]].split() and ":refs/heads/%s" % branch_name(run.uid, run.h) in cmds[order[8]]
+    for f in read_json(str(out / "delivery-plan.json"))["files"]:
+        assert f["path"] in cmds[order[3]]
+    assert cli.main(_dc_args(v, hp, rp, repo, "plan")) == 2  # needs --out-dir
+
+
+def test_plan_mode_is_blocked_when_the_reports_are_not_bound(ready, tmp_path):
+    run, files, v, hrep, rrep, repo, man = ready
+    res = HD.delivery_check(v, dict(hrep, handoff_manifest_sha256="0" * 64), rrep, str(repo), DEFINITION, "plan")
+    assert "REPORT_BINDING" in codes(res) and res["plan"] is None
+
+
+def test_delivery_check_prints_the_base_and_the_commit_to_push(ready, tmp_path, capsys):
+    run, files, v, hrep, rrep, repo, man = ready
+    hp, rp = tmp_path / "h.json", tmp_path / "r.json"
+    write_json(str(hp), hrep)
+    write_json(str(rp), rrep)
+    base = git(repo, "rev-parse", "origin/main")
+    git(repo, "switch", "-q", "-c", branch_name(run.uid, run.h), base)
+    copy_in(repo, files, run.uid)
+    assert cli.main(_dc_args(v, hp, rp, repo, "pre-commit", "--base", base)) == 0
+    text = capsys.readouterr().out
+    assert "base=%s base_sha=%s" % (base, base) in text and "commit=" not in text
+    git(repo, "add", *dpaths(files, run.uid))
+    git(repo, "commit", "-q", "-m", "x")
+    sha = git(repo, "rev-parse", "HEAD")
+    assert cli.main(_dc_args(v, hp, rp, repo, "post-commit", "--base", base)) == 0
+    assert "base=%s base_sha=%s commit=%s" % (base, base, sha) in capsys.readouterr().out
+    (repo / "dirty.txt").write_text("x")
+    assert cli.main(_dc_args(v, hp, rp, repo, "post-commit", "--base", base)) == 1
+    assert "commit=" not in capsys.readouterr().out
+
+
+def _verify_args(tmp_path, archive, uids, name):
+    return ["handoff-verify", "--archive", str(archive), "--expect-repo-id", str(RID), "--expect-commit", C, "--expect-package", PKG,
+            "--out-dir", str(tmp_path / name), "--report", str(tmp_path / (name + ".json"))] + uids
+
+
+def test_cli_handoff_verify_accepts_every_id_as_repeated_flags_or_a_comma_list(multi, tmp_path, capsys):
+    run, files, v, rep, man, repo = multi
+    arc = tmp_path / "multi.tar"
+    assert arc.exists()
+    u1, u2 = run.uids
+    assert cli.main(_verify_args(tmp_path, arc, ["--expect-update-id", u1, "--expect-update-id", u2], "o1")) == 0
+    assert cli.main(_verify_args(tmp_path, arc, ["--expect-update-id", "%s,%s" % (u1, u2)], "o2")) == 0
+    assert cli.main(_verify_args(tmp_path, arc, ["--expect-update-id", u1], "o3")) == 1  # the set must equal the archive set
+    assert "UPDATE_ID_MISMATCH" in capsys.readouterr().out
+    assert cli.main(_verify_args(tmp_path, arc, ["--expect-update-id", "%s," % u1], "o4")) == 2

@@ -33,7 +33,9 @@ VERDICT_NOTE = ("Not a publication approval. Reports are unsigned, so this check
                 "directory. Re-run handoff-verify and handoff-refetch on the trusted Mac and confirm as a human.")
 READY = "DELIVERY_READY_FOR_HUMAN"
 PROTECTED = ("docs/approvals/", "docs/evidence/", "src/", ".github/")
-MODES = ("pre-commit", "post-commit")
+# "plan" reads only the verified directory and the two reports (no git call, no clone access): the branch name, the file list and the commands
+# are known BEFORE pre-commit, so nothing in the order of the runbook refers to a result that only exists after the copy.
+MODES = ("plan", "pre-commit", "post-commit")
 # Priority of the block codes in the headline verdict; every problem is still listed.
 BLOCK_ORDER = ("REPORT_BINDING", "HANDOFF_NOT_CONSISTENT", "HUMAN_GATE_MARKER", "QUALITY_GATE_NOT_PASSED", "HUMAN_DECISION_REQUIRED",
                "ORIGIN_NOT_TRACKER", "UPDATE_ID_REQUIRED", "REPO_UNREADABLE", "BASE_NOT_ORIGIN_MAIN", "PROTECTED_PATH_CHANGED",
@@ -54,13 +56,16 @@ _ALLOWED_ARGV = (
 
 # The exact human commands, as TEXT only. Python never runs them. Placeholders are filled by human_commands().
 HUMAN_COMMAND_TEMPLATES = (
-    "git switch -c {branch} origin/main",
+    "git fetch origin main",
+    "BASE=$(git rev-parse --verify origin/main)   # the fetched base commit; every delivery-check below gets it as --base",
+    "git switch -c {branch} \"$BASE\"",
     "tar -C {delivery_dir} -cf - {paths} | tar -C {repo_dir} -xf -",
+    "PYTHONPATH=src python3 -m adp.cli delivery-check --mode pre-commit --base \"$BASE\" {check_opts}",
     "git add {paths}",
     "git commit -m {commit_message}",
-    "PYTHONPATH=src python3 -m adp.cli delivery-check --mode post-commit --update-id {update_id} <same --verified-dir, --handoff-report, --refetch-report, --repo-dir and --definition options as before>",
-    "git push -u origin {branch}",
-    "gh pr create --base main --head {branch} --title {title} --body-file {body_file}",
+    "PYTHONPATH=src python3 -m adp.cli delivery-check --mode post-commit --base \"$BASE\" {check_opts}   # prints commit=<sha>",
+    "git push origin <COMMIT_SHA printed by post-commit>:refs/heads/{branch}",
+    "gh pr create --draft --base main --head {branch} --title {title} --body-file {body_file}",
 )
 
 
@@ -95,10 +100,12 @@ def _git_text(args, cwd):
     return out.decode("utf-8", "replace") if code == 0 else None
 
 
-def human_commands(branch, uid, paths, delivery_dir, repo_dir, title, body_file):
+def human_commands(branch, uid, paths, delivery_dir, repo_dir, title, body_file, check_opts=None):
     q = shlex.quote
+    if check_opts is None:
+        check_opts = "--update-id %s <same --verified-dir, --handoff-report, --refetch-report, --repo-dir and --definition options as before>" % q(uid)
     sub = {"branch": q(branch), "update_id": q(uid), "paths": " ".join(q(p) for p in paths), "delivery_dir": q(delivery_dir),
-           "repo_dir": q(repo_dir), "commit_message": q(title), "title": q(title), "body_file": q(body_file)}
+           "repo_dir": q(repo_dir), "check_opts": check_opts, "commit_message": q(title), "title": q(title), "body_file": q(body_file)}
     return [t.format(**sub) for t in HUMAN_COMMAND_TEMPLATES]
 
 
@@ -125,6 +132,14 @@ def _base_index_problem(base_text, delivery_index, uid):
 
 
 def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, definition_path, mode, update_id=None, base_ref="origin/main"):
+    """See _delivery_check. The result also names the commits that were read: base_sha (what --base resolved to) and head_sha (HEAD), or None."""
+    seen = {}
+    res = _delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, definition_path, mode, update_id, base_ref, seen)
+    res["base_sha"], res["head_sha"] = seen.get("base"), seen.get("head")
+    return res
+
+
+def _delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, definition_path, mode, update_id, base_ref, seen):
     """Returns a result dict: verdict (DELIVERY_READY_FOR_HUMAN or BLOCKED_<CODE>), problems [(code, detail)], and, when ready, the plan.
     Raises RF.RefetchError when the verified directory cannot be read at all. Read-only on repo_dir."""
     if mode not in MODES:
@@ -170,6 +185,16 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
     fixed = {p: hashlib.sha256(delivery[p]).hexdigest() for p in want_paths}
     branch = branch_name(uid, rec["content_sha256"])
 
+    def make_plan():
+        gate = json.loads(files["run/gate-result.json"].decode("utf-8"))
+        return {"update_id": uid, "branch": branch, "content_sha256": rec["content_sha256"], "mode": mode, "pr_title": DR.pr_title(rec),
+                "pr_body": DR.pr_body(rec, gate, {p: delivery[p] for p in want_paths}), "files": [{"path": p, "sha256": fixed[p]} for p in want_paths],
+                "handoff_manifest_sha256": sha, "trust_state": man["trust_state"], "refetch_overall": refetch_report["overall"],
+                "refetched_at": refetch_report.get("refetched_at"), "environment_claim": refetch_report.get("environment_claim")}
+
+    if mode == "plan":  # no git, no clone access: only the verified directory and the two reports
+        return _result(problems, None if problems else make_plan())
+
     # origin: fetch URL and every push URL must be the tracker repository
     try:
         definition = read_json(definition_path)
@@ -184,6 +209,7 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
     head = _git_text(["git", "rev-parse", "HEAD"], repo_dir)
     base = _git_text(["git", "rev-parse", "--verify", "--end-of-options", base_ref], repo_dir)
     status = _git_text(["git", "status", "--porcelain", "--untracked-files=all"], repo_dir)
+    seen["base"], seen["head"] = (base or "").strip() or None, (head or "").strip() or None
     if None in (head, base, status):
         add("REPO_UNREADABLE", "HEAD, %s or status could not be read" % base_ref)
         return _result(problems, None)
@@ -224,13 +250,7 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
     code, blob = git_readonly(["git", "cat-file", "blob", "%s:%s" % (base_ref, DR.SITE_INDEX_PATH)], repo_dir)
     if _base_index_problem(blob.decode("utf-8", "replace") if code == 0 else "", delivery[DR.SITE_INDEX_PATH], uid):
         add("BASE_INDEX_DIFFERS", "data/site-data/index.json at %s differs from the index the gateway merged into" % base_ref)
-    plan = None
-    if not problems:
-        gate = json.loads(files["run/gate-result.json"].decode("utf-8"))
-        plan = {"update_id": uid, "branch": branch, "content_sha256": rec["content_sha256"], "mode": mode, "pr_title": DR.pr_title(rec),
-                "pr_body": DR.pr_body(rec, gate, {p: delivery[p] for p in want_paths}), "files": [{"path": p, "sha256": fixed[p]} for p in want_paths],
-                "handoff_manifest_sha256": sha, "trust_state": man["trust_state"], "refetch_overall": refetch_report["overall"],
-                "refetched_at": refetch_report.get("refetched_at"), "environment_claim": refetch_report.get("environment_claim")}
+    plan = None if problems else make_plan()
     return _result(problems, plan)
 
 
@@ -252,11 +272,11 @@ def pr_body_text(plan):
         "- handoff_manifest_sha256: `%s`" % plan["handoff_manifest_sha256"], ""])
 
 
-def plan_document(plan, verified_dir, repo_dir, body_file):
+def plan_document(plan, verified_dir, repo_dir, body_file, check_opts=None):
     paths = [f["path"] for f in plan["files"]]
     return {"schema": PLAN_SCHEMA, "update_id": plan["update_id"], "branch": plan["branch"], "content_sha256": plan["content_sha256"],
             "pr_title": plan["pr_title"], "files": plan["files"], "handoff_manifest_sha256": plan["handoff_manifest_sha256"],
             "verdict": READY, "write_gate": "BLOCKED (unchanged)", "human_gate": "REQUIRED",
             "commands_note": "TEXT ONLY. Python never runs these. The human runs them in their own clone.",
             "commands": human_commands(plan["branch"], plan["update_id"], paths, os.path.join(os.path.abspath(verified_dir), "delivery", plan["update_id"]),
-                                       os.path.abspath(repo_dir), plan["pr_title"], body_file)}
+                                       os.path.abspath(repo_dir), plan["pr_title"], body_file, check_opts)}
