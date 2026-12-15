@@ -141,3 +141,47 @@ def test_an_unregistered_candidate_of_a_registered_set_is_not_verifiable():
     new["update_id"] = "aidlc-release-v99.0.0"
     with pytest.raises(LV.LegacyError):
         LV.lookup(LV.binding_of(new, doc, "closure-r2"))
+
+
+# ---- 15 (analyzed path) and 19 (Git target swap): paths the mutation run showed were not covered
+
+def test_two_analyzed_items_for_one_version_are_refused(tmp_path):
+    from test_adp_publish_check import codes as pc_codes, write_tree as pc_tree
+    a = pc_tree(tmp_path / "a", uid="syn-release-v1-0-0")
+    assert "DUPLICATE_VERSION" not in pc_codes(a)
+    b = pc_tree(tmp_path / "b", uid="syn-release-v1-0-0-b")
+    ia = json.loads((Path(a) / "site-data" / "index.json").read_text(encoding="utf-8"))
+    ib = json.loads((Path(b) / "site-data" / "index.json").read_text(encoding="utf-8"))
+    detail_b = json.loads((Path(b) / "site-data" / "updates" / "syn-release-v1-0-0-b.json").read_text(encoding="utf-8"))
+    detail_b["record"]["version"] = json.loads((Path(a) / "site-data" / "updates" / "syn-release-v1-0-0.json").read_text(encoding="utf-8"))["record"]["version"]
+    ia["items"].append(ib["items"][0])
+    (Path(a) / "site-data" / "index.json").write_text(json.dumps(ia), encoding="utf-8")
+    (Path(a) / "site-data" / "updates" / "syn-release-v1-0-0-b.json").write_text(json.dumps(detail_b), encoding="utf-8")
+    assert "DUPLICATE_VERSION" in pc_codes(a)
+
+
+def test_git_target_swapped_to_another_repository_or_the_upstream_is_refused():
+    from adp import scheduled as SC
+    d = json.loads((SCHED / "aidlc.json").read_text(encoding="utf-8"))
+    tracker, upstream = d["repository"]["tracker"], d["repository"].get("upstream")
+    assert SC.verify_target(d, tracker) == []
+    assert SC.verify_target(d, "other-owner/other-repo")
+    if upstream:
+        assert any("upstream" in p for p in SC.verify_target(d, upstream))
+    swapped = copy.deepcopy(d)
+    swapped["repository"]["clone"] = "git clone https://github.com/other-owner/other-repo.git"
+    assert SC.verify_target(swapped, tracker)
+
+
+def test_a_claimed_origin_cannot_stand_in_for_the_real_git_origin(tmp_path, monkeypatch):
+    import os
+    import subprocess
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    from adp import scheduled as SC
+    tracker = json.loads((SCHED / "aidlc.json").read_text(encoding="utf-8"))["repository"]["tracker"]
+    good = "https://github.com/%s.git" % tracker
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "remote", "add", "origin", good], check=True)
+    assert SC.verify_actual_origin_file(str(SCHED / "aidlc.json"), tracker, good, str(tmp_path)) == []
+    assert SC.verify_actual_origin_file(str(SCHED / "aidlc.json"), tracker, "https://github.com/other/repo.git", str(tmp_path))
