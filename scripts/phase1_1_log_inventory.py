@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adp import evidence_integrity as E  # noqa: E402
+from adp import gate as G  # noqa: E402
 from _evidence_write import write_evidence  # noqa: E402
 
 SRC = "docs/evidence/phase-1.1/content-quality-hardening"
@@ -41,10 +41,10 @@ def build():
         text = data.decode("utf-8", errors="replace")
         lines = text.splitlines()
         rows.append({
-            "path": rel, "sha256": hashlib.sha256(data).hexdigest(), "git_blob": E.blob_sha(data), "bytes": len(data), "lines": len(lines),
+            "path": rel, "sha256": hashlib.sha256(data).hexdigest(), "git_blob": hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(), "bytes": len(data), "lines": len(lines),
             "recorded_command": next((l[2:].strip() for l in lines if l.startswith("$ ")), None),
             "pass_lines": sum(1 for l in lines if l.startswith("PASS")), "fail_lines": sum(1 for l in lines if l.startswith("FAIL")),
-            "secret_pattern_hits": sum(len(r.findall(text)) for r in E.SECRET_RES),
+            "secret_pattern_hits": sum(len(r.findall(text)) for r in G.SECRET_RES),
             "local_absolute_path_mentions": len(ABS_PATH_RE.findall(text)),
             "synthetic_canary_strings": len(CANARY_RE.findall(text)),
             "tracked_in_git": git("ls-files", "--error-unmatch", rel).returncode == 0,

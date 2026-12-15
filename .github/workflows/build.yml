@@ -9,12 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  evidence-integrity:
+  publication-check:
+    # Mandatory machine checks of the publication boundary. Approval is the human merge of a reviewed PR (no ledger, no trust anchor,
+    # no approval comment lookup). Protected history (approved records and Phase 0/1 evidence) may not be edited or deleted by a PR.
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      # read the pull request review that approves the trust anchor (D-004); nothing is written
-      pull-requests: read
     env:
       BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
     steps:
@@ -24,34 +22,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      # Rules of the base branch applied to this tree: a change that edits the validator and the ledger together cannot weaken this step.
-      # Fails if the base ref itself is missing. Skipped (with a notice) only while the base ref exists but has no validator yet.
-      - name: Evidence Integrity with the base branch validator
+      - name: Protected history is not edited or deleted
         run: |
           if ! git rev-parse --verify --quiet "$BASE_REF^{commit}" >/dev/null; then
-            echo "::error::base ref $BASE_REF is not available in this checkout (for example after a force push); the base branch validator cannot run"
+            echo "::error::base ref $BASE_REF is not available in this checkout"
             exit 1
           fi
-          if git cat-file -e "$BASE_REF:scripts/evidence_integrity_check.py" 2>/dev/null; then
-            d="$RUNNER_TEMP/base-validator"
-            mkdir -p "$d/scripts" "$d/src/adp"
-            git show "$BASE_REF:scripts/evidence_integrity_check.py" > "$d/scripts/evidence_integrity_check.py"
-            git show "$BASE_REF:src/adp/evidence_integrity.py" > "$d/src/adp/evidence_integrity.py"
-            # the anchor approval check (D-004) is part of the base validator once the base has it
-            if git cat-file -e "$BASE_REF:src/adp/anchor_approval.py" 2>/dev/null; then
-              git show "$BASE_REF:src/adp/anchor_approval.py" > "$d/src/adp/anchor_approval.py"
-            fi
-            : > "$d/src/adp/__init__.py"
-            python3 "$d/scripts/evidence_integrity_check.py" --root "$GITHUB_WORKSPACE" --base-ref "$BASE_REF"
-          else
-            echo "::notice::base branch has no evidence validator yet (bootstrap); the validator of this tree is the only check"
+          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json)"
+          if [ -n "$changed" ]; then
+            echo "::error::protected files were modified, renamed or deleted:"
+            echo "$changed"
+            exit 1
           fi
-      - name: Evidence Integrity with the validator of this tree
-        # --live-anchor: an approved trust anchor's review is re-read from GitHub (D-004); a candidate anchor makes no request
-        run: python3 scripts/evidence_integrity_check.py --base-ref "$BASE_REF" --live-anchor
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Quality Gate (publication gate and approval check)
+      - name: Publication gate and approval check
         run: |
           python3 -m adp.cli publish-check --dir data
           python3 -m adp.cli approval-check
