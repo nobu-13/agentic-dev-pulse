@@ -603,42 +603,117 @@ def test_handoff_pack_to_stdout_streams_the_archive_and_logs_to_stderr(run, tmp_
 
 
 # ------------------------------------------------------------------------------------------------ several updates in one archive
-UID2 = "syn-release-v2.0.0"
+class MRun:
+    """A real dual run with several accepted updates (one per changelog section): real bundles, input manifests, records and delivery files."""
+
+    def __init__(self, tmp_path, n):
+        from adp import agentic as AG
+        from adp import dual as DU
+        from adp import input_manifest as IM
+        from adp import pinning as PIN
+        from adp_helpers import file_resp, make_registry  # noqa: F401
+        from test_adp_agentic import FILE, _reg
+        from test_adp_dual import _agent, _integration, _write
+        from test_adp_input_manifest import CommitClient
+        vers = ["1.%d.0" % i for i in range(n, 0, -1)]
+        sec = "\n\n".join("## [%s] - 2026-12-%02d\n\nCompatibility: breaking for scripts\n\nUses the Amazon Bedrock runtime now" % (v, 30 - i)
+                           for i, v in enumerate(vers))
+        self.text = "# Changelog\n\n%s\n\n## [1.0.0] - 2026-11-01\n\nold\n" % sec
+        self.reg, self.tags, self.rels = _reg(), tags_resp(*["v" + v for v in vers]), releases_resp(*[("v" + v, False, False) for v in vers])
+        client = FakeClient({TAGS: self.tags, REL: self.rels, FILE: file_resp("CHANGELOG.md", self.text)})
+        ad = {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
+        self.out, self.mdir = str(tmp_path / "mout"), str(tmp_path / "mmanifests")
+        summ = AG.prepare(self.reg, CFG, QUALITY, ad, NOW, self.out, synthetic=False, latest_stable=n)
+        self.uids = sorted(summ["selected"])
+        assert len(self.uids) == n
+        man = DU.dual_prepare(self.out, NOW)
+        bundles = {u: read_json(os.path.join(self.out, "analysis-input", u + ".json")) for u in self.uids}
+        self.commits = {u: b["changelog_section"]["commit_sha"] for u, b in bundles.items()}
+        assert len(set(self.commits.values())) == n  # every update is pinned to its own commit
+        ags = {u: (_agent(b, man, "A"), _agent(b, man, "B")) for u, b in bundles.items()}
+        for u, (a, b) in ags.items():
+            _write(self.out, "A", u, a)
+            _write(self.out, "B", u, b)
+        DU.register_run(self.out, "A", "COMPLETED", NOW, "session-a")
+        DU.register_run(self.out, "B", "COMPLETED", NOW, "session-b")
+        assert {r["result"] for r in DU.dual_integration_prepare(self.out, NOW)["results"]} == {"READY"}
+        man2 = DU.load_manifest(self.out)
+        for u, b in bundles.items():
+            inp = read_json(os.path.join(self.out, "integration-input", u + ".json"))
+            _write(self.out, "INTEGRATION", u, _integration(b, man2, ags[u][0], ags[u][1], inp))
+        DU.register_run(self.out, "INTEGRATION", "COMPLETED", NOW, "session-i")
+        os.makedirs(self.mdir)
+        for u, b in bundles.items():
+            c = b["changelog_section"]
+            pf = PIN.fetch_pinned_file(CommitClient({c["commit_sha"]: self.text}), self.reg.get("syn-files"), c["repo"], c["path"], c["commit_sha"])
+            write_json(IM.manifest_path(self.mdir, u), IM.bind_outputs(IM.build_manifest(b, pf, self.reg, CFG, QUALITY), self.out))
+        assert sorted(DU.dual_ingest(self.reg, CFG, QUALITY, self.out, NOW)["accepted"]) == self.uids
+        write_json(os.path.join(self.out, "gate-result.json"), {"verdict": "REVIEW", "reason_codes": []})
+        self.uid = self.uids[0]
+        self.hashes = {u: read_json(os.path.join(self.out, "run", "updates", u + ".json"))["content_sha256"] for u in self.uids}
+
+
+class MNet:
+    """GET-only fake for an MRun. texts: {commit: changelog text}, drop: commits that answer 404, rels: another release list page."""
+
+    def __init__(self, m, texts=None, drop=(), rels=None, tags=None):
+        from test_adp_input_manifest import CommitClient
+        files = {c: (texts or {}).get(c, m.text) for c in m.commits.values() if c not in drop}
+        self.cc, self.fc = CommitClient(files), FakeClient({TAGS: tags or m.tags, REL: rels or m.rels})
+
+    def get(self, endpoint):
+        return self.cc.get(endpoint) if "/contents/" in endpoint else self.fc.get(endpoint)
+
+
+def mrefetch(m, v, net=None, **kw):
+    return HR.independent_refetch(v, net or MNet(m), m.reg, CFG, QUALITY, NOW, **kw)
+
+
+def mpack(m, tmp_path):
+    from test_adp_handoff import trust_rec
+    pp, tp = str(tmp_path / "mplan.json"), str(tmp_path / "mtrust.json")
+    write_json(pp, plan_of(*[cand(u, m.hashes[u]) for u in m.uids]))
+    write_json(tp, trust_rec())
+    return H.build_handoff(m.out, pp, tp, PKG, C, RID, "2026-12-09T00:00:00Z", manifest_dir=m.mdir, head_after=C, profile_sha256="b" * 64, profile_id="p1")
+
+
+def _multi(n, tmp_path, repo):
+    m = MRun(tmp_path, n)
+    files, man, _ = mpack(m, tmp_path)
+    v = tmp_path / "mverified"
+    rep = check(tmp_path, files, name="multi.tar", out_dir=str(v), expect_package=PKG)
+    assert rep["verdict"] == "HANDOFF_CONSISTENT", rep["problems"]
+    assert [u["update_id"] for u in man["updates"]] == m.uids
+    return m, files, str(v), rep, man, repo
 
 
 @pytest.fixture
-def multi(run, tmp_path, repo, monkeypatch):
-    """Two accepted updates: the ManFlow update and a synthesized second one (copied run files, its own record and hash)."""
-    out = str(tmp_path / "run2")
-    shutil.copytree(run.out, out)
-    for d in ("analysis-input", "analysis-output-a", "analysis-output-b", "integration-input", "integration-output"):
-        shutil.copy(os.path.join(out, d, run.uid + ".json"), os.path.join(out, d, UID2 + ".json"))
-    rec1 = read_json(os.path.join(out, "run", "updates", run.uid + ".json"))
-    rec2 = copy.deepcopy(rec1)
-    rec2["update_id"], rec2["content_sha256"] = UID2, "e" * 64
-    rec2["discussion"]["key"] = UID2
-    write_json(os.path.join(out, "run", "updates", UID2 + ".json"), rec2)
-    real = H.DR.load_accepted
-
-    def accepted(d):
-        summ, _ = real(d)
-        return summ, [(run.uid, rec1), (UID2, rec2)]
-    monkeypatch.setattr(H.DR, "load_accepted", accepted)
-    monkeypatch.setattr(H.DR, "record_problems", lambda *a, **k: [])
-    main_index = {"items": [], "total": 0}
-    pp, tp = str(tmp_path / "mplan.json"), str(tmp_path / "mtrust.json")
-    from test_adp_handoff import trust_rec
-    write_json(pp, plan_of(cand(run.uid, run.h), cand(UID2, "e" * 64)))
-    write_json(tp, trust_rec())
-    files, man, _ = H.build_handoff(out, pp, tp, PKG, C, RID, "2026-12-09T00:00:00Z", head_after=C, profile_sha256="b" * 64, profile_id="p1")
-    v = tmp_path / "mverified"
-    rep = check(tmp_path, files, name="multi.tar", out_dir=str(v), expect_package=PKG)
-    return run, files, str(v), rep, man, repo
+def multi(tmp_path, repo):
+    return _multi(2, tmp_path, repo)
 
 
-def multi_report(man):
-    return {"schema": HR.REPORT_SCHEMA, "handoff_manifest_sha256": man["manifest_sha256"], "provenance_manifest_sha256": man["provenance_manifest_sha256"],
-            "original_trust_state": man["trust_state"], "overall": HR.OVERALL_MATCHED, "refetched_at": "2026-12-09T00:00:00Z", "environment_claim": None}
+@pytest.fixture
+def multi3(tmp_path, repo):
+    return _multi(3, tmp_path, repo)
+
+
+def uid_files(files, uid):
+    pre = "delivery/%s/" % uid
+    return {p[len(pre):]: b for p, b in files.items() if p.startswith(pre)}
+
+
+def clone_with(repo, files, uid):
+    clone = repo.parent / ("clone-%d-%s" % (len(os.listdir(str(repo.parent))), uid))
+    shutil.copytree(repo, clone)
+    for p, b in uid_files(files, uid).items():
+        (clone / p).parent.mkdir(parents=True, exist_ok=True)
+        (clone / p).write_bytes(b)
+    return clone
+
+
+def mcheck(multi_, rrep, uid, clone=None, hrep=None):
+    m, files, v, rep, man, repo = multi_
+    return HD.delivery_check(v, hrep or rep, rrep, str(clone or clone_with(repo, files, uid)), DEFINITION, "pre-commit", update_id=uid)
 
 
 def uid_files(files, uid):
@@ -648,28 +723,24 @@ def uid_files(files, uid):
 
 def test_multi_update_archive_verifies_and_each_update_passes_delivery_check(multi):
     run, files, v, rep, man, repo = multi
-    assert rep["verdict"] == "HANDOFF_CONSISTENT", rep["problems"]
-    assert {d["update_id"] for d in man["delivery"]} == {run.uid, UID2} and set(man["delivery"][0]) == {"update_id", "repo_path", "archive_path"}
-    for uid in (run.uid, UID2):
-        mine = uid_files(files, uid)
-        idx = json.loads(mine["data/site-data/index.json"])
-        assert [i["update_id"] for i in idx["items"] if i["update_id"] in (run.uid, UID2)] == [uid]  # main index plus this item only
-        clone = repo.parent / ("clone-" + uid)
-        shutil.copytree(repo, clone)
-        for p, b in mine.items():
-            (clone / p).parent.mkdir(parents=True, exist_ok=True)
-            (clone / p).write_bytes(b)
-        res = HD.delivery_check(v, rep, multi_report(man), str(clone), DEFINITION, "pre-commit", update_id=uid)
+    uid2 = run.uids[1]
+    assert {d["update_id"] for d in man["delivery"]} == set(run.uids) and set(man["delivery"][0]) == {"update_id", "repo_path", "archive_path"}
+    rrep = mrefetch(run, v)
+    assert rrep["overall"] == "INDEPENDENTLY_MATCHED" and [u["update_id"] for u in rrep["updates"]] == run.uids
+    for uid in run.uids:
+        idx = json.loads(uid_files(files, uid)["data/site-data/index.json"])
+        assert [i["update_id"] for i in idx["items"] if i["update_id"] in run.uids] == [uid]  # main index plus this item only
+        res = mcheck(multi, rrep, uid)
         assert res["verdict"] == "DELIVERY_READY_FOR_HUMAN", res["problems"]
         assert res["plan"]["branch"] == branch_name(uid, res["plan"]["content_sha256"])
         # the other update's set is not this update's delivery set
-        other = HD.delivery_check(v, rep, multi_report(man), str(repo), DEFINITION, "pre-commit", update_id=uid)
+        other = HD.delivery_check(v, rep, rrep, str(clone_with(repo, files, uid2 if uid == run.uid else run.uid)), DEFINITION, "pre-commit", update_id=uid)
         assert "DELIVERY_TARGET_MISMATCH" in codes(other)
 
 
 def test_multi_update_requires_an_update_id(multi):
     run, files, v, rep, man, repo = multi
-    res = HD.delivery_check(v, rep, multi_report(man), str(repo), DEFINITION, "pre-commit")
+    res = HD.delivery_check(v, rep, mrefetch(run, v), str(repo), DEFINITION, "pre-commit")
     assert res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED"
 
 
@@ -677,7 +748,7 @@ def test_cli_delivery_check_without_update_id_exits_2_on_a_multi_update_archive(
     run, files, v, rep, man, repo = multi
     hp, rp = tmp_path / "h.json", tmp_path / "r.json"
     write_json(str(hp), rep)
-    write_json(str(rp), multi_report(man))
+    write_json(str(rp), mrefetch(run, v))
     args = ["delivery-check", "--verified-dir", v, "--handoff-report", str(hp), "--refetch-report", str(rp), "--repo-dir", str(repo),
             "--definition", DEFINITION, "--mode", "pre-commit", "--out-dir", str(tmp_path / "plan-out")]
     assert cli.main(args) == 2
@@ -686,6 +757,9 @@ def test_cli_delivery_check_without_update_id_exits_2_on_a_multi_update_archive(
 
 def test_cross_update_delivery_files_are_rejected(multi, tmp_path):
     run, files, v, rep, man, repo = multi
+    UID2 = run.uids[1]
+    run.uid = run.uids[0]
+    run.h = run.hashes[run.uid]
     from test_adp_handoff import reseal
     a_rec = "data/updates/%s/%s/data.json" % (run.uid, run.h[:8])
 
@@ -709,3 +783,192 @@ def test_cross_update_delivery_files_are_rejected(multi, tmp_path):
     a_det, b_det = "data/site-data/updates/%s.json" % run.uid, "data/site-data/updates/%s.json" % UID2
     sw = reseal(files, files_edit=lambda f: f.update({"delivery/%s/%s" % (UID2, b_det): f["delivery/%s/%s" % (run.uid, a_det)]}))
     assert "DELIVERY_TARGET_MISMATCH" in check(tmp_path, sw, name="x3.tar")["problems"]
+
+
+# ------------------------------------------------------------------------------------------------ report binding, real code path
+@pytest.mark.parametrize("fixture_name,n", [("multi", 2), ("multi3", 3)])
+def test_all_updates_match_and_every_update_is_delivery_ready(request, fixture_name, n):
+    m, files, v, rep, man, repo = request.getfixturevalue(fixture_name)
+    rrep = mrefetch(m, v)
+    assert len(rrep["updates"]) == n and rrep["overall"] == "INDEPENDENTLY_MATCHED"
+    assert rrep["counts"] == {"MATCH": 7 * n} and HR.report_problems(rrep, man) == []
+    for uid in m.uids:
+        assert mcheck((m, files, v, rep, man, repo), rrep, uid)["verdict"] == "DELIVERY_READY_FOR_HUMAN"
+
+
+def other_than(m, bad):
+    return [u for u in m.uids if u != bad]
+
+
+def test_one_update_with_a_release_metadata_difference_blocks_every_delivery(multi3):
+    m, files, v, rep, man, repo = multi3
+    bad = m.uids[1]
+    body = json.loads(m.rels.body)
+    next(r for r in body if r["tag_name"] == "v" + bad.rsplit("-v", 1)[1])["published_at"] = "2026-12-31T00:00:00Z"
+    rrep = mrefetch(m, v, MNet(m, rels=jresp(body)))
+    by = {u["update_id"]: u["checks"] for u in rrep["updates"]}
+    assert by[bad]["RELEASE_METADATA"]["status"] == "CONTENT_MISMATCH"
+    assert all(c["status"] == "MATCH" for u in other_than(m, bad) for c in by[u].values())
+    assert rrep["overall"] == "HUMAN_DECISION_REQUIRED"
+    for uid in m.uids:  # partial success is never overall success, also not for the update that matched
+        assert mcheck(multi3, rrep, uid)["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED"
+
+
+def test_one_update_with_a_changed_source_line_has_its_own_evidence_mismatch(multi):
+    m, files, v, rep, man, repo = multi
+    text = m.text.replace("Compatibility: breaking for scripts", "Compatibility: not breaking", 1)  # the first section only
+    assert text != m.text
+    first = max(m.uids)  # newest version has the first section of the file
+    rrep = mrefetch(m, v, MNet(m, texts={m.commits[first]: text}))
+    by = {u["update_id"]: u["checks"] for u in rrep["updates"]}
+    assert by[first]["EVIDENCE_REFS"]["status"] == "CONTENT_MISMATCH" and by[first]["CHANGELOG_REBUILD"]["status"] == "CONTENT_MISMATCH"
+    other = [u for u in m.uids if u != first][0]
+    assert {c["status"] for c in by[other].values()} == {"MATCH"}
+    assert rrep["overall"] == "HUMAN_DECISION_REQUIRED" and mcheck(multi, rrep, other)["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED"
+
+
+def test_one_update_with_a_failed_primary_source_fetch_is_not_matched(multi3):
+    m, files, v, rep, man, repo = multi3
+    bad = m.uids[2]
+    rrep = mrefetch(m, v, MNet(m, drop=[m.commits[bad]]))  # the pinned commit of one update answers 404
+    by = {u["update_id"]: u["checks"] for u in rrep["updates"]}
+    assert by[bad]["CHANGELOG_REBUILD"]["status"] == "FETCH_FAILED" and by[bad]["EVIDENCE_REFS"]["status"] == "FETCH_FAILED"
+    assert all(c["status"] == "MATCH" for u in other_than(m, bad) for c in by[u].values())
+    assert rrep["overall"] == "NOT_VERIFIED"
+    assert mcheck(multi3, rrep, m.uids[0])["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED"
+
+
+def test_partial_refetch_is_marked_partial_and_never_delivery_ready(multi):
+    m, files, v, rep, man, repo = multi
+    rrep = mrefetch(m, v, update_ids=[m.uids[0]])
+    assert [u["update_id"] for u in rrep["updates"]] == [m.uids[0]] and rrep["counts"] == {"MATCH": 7}
+    assert rrep["overall"] == "PARTIAL"
+    for uid in m.uids:
+        res = mcheck(multi, rrep, uid)
+        assert res["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED" and any("partial" in d for _c, d in res["problems"])
+    # the same body claiming a full match is a forgery: the claim is not trusted
+    forged = dict(rrep, overall="INDEPENDENTLY_MATCHED")
+    assert mcheck(multi, forged, m.uids[0])["verdict"] != "DELIVERY_READY_FOR_HUMAN"
+    assert "HUMAN_DECISION_REQUIRED" in codes(mcheck(multi, forged, m.uids[0]))
+
+
+def test_report_with_a_missing_duplicated_unknown_or_relabelled_update_is_rejected(multi):
+    m, files, v, rep, man, repo = multi
+    full = mrefetch(m, v)
+    a = m.uids[0]
+    claim = lambda r: dict(r, overall="INDEPENDENTLY_MATCHED")  # noqa: E731
+    cases = {
+        "subset": dict(full, updates=full["updates"][:1], counts={"MATCH": 7}),
+        "duplicate": dict(full, updates=[full["updates"][0], copy.deepcopy(full["updates"][0])]),
+        "unknown id": dict(full, updates=[full["updates"][0], dict(copy.deepcopy(full["updates"][1]), update_id="syn-release-v9.9.9")]),
+        "second relabelled as the first": dict(full, updates=[full["updates"][0], dict(copy.deepcopy(full["updates"][1]), update_id=a)]),
+        "empty": dict(full, updates=[], counts={}),
+    }
+    for name, r in cases.items():
+        res = mcheck(multi, claim(r), a)
+        assert res["verdict"] != "DELIVERY_READY_FOR_HUMAN", name
+        assert {"REPORT_BINDING", "HUMAN_DECISION_REQUIRED"} & codes(res), name
+    assert "REPORT_BINDING" in codes(mcheck(multi, cases["duplicate"], a))
+    assert "REPORT_BINDING" in codes(mcheck(multi, cases["unknown id"], a))
+    assert "REPORT_BINDING" in codes(mcheck(multi, cases["second relabelled as the first"], a))
+    assert mcheck(multi, full, a)["verdict"] == "DELIVERY_READY_FOR_HUMAN"
+
+
+def test_swapped_update_ids_move_a_failure_to_the_wrong_update_but_stay_a_block(multi):
+    m, files, v, rep, man, repo = multi
+    a, b = m.uids
+    body = json.loads(m.rels.body)
+    next(r for r in body if r["tag_name"] == "v" + b.rsplit("-v", 1)[1])["published_at"] = "2026-12-31T00:00:00Z"
+    rrep = mrefetch(m, v, MNet(m, rels=jresp(body)))
+    assert rrep["overall"] == "HUMAN_DECISION_REQUIRED"
+    swapped = copy.deepcopy(rrep)
+    swapped["updates"][0]["update_id"], swapped["updates"][1]["update_id"] = b, a
+    assert mcheck(multi, swapped, a)["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED"  # still not a match: overall is recomputed from all checks
+    assert mcheck(multi, dict(swapped, overall="INDEPENDENTLY_MATCHED"), a)["verdict"] == "BLOCKED_REPORT_BINDING"
+
+
+def test_overall_matched_with_a_check_that_is_not_match_is_a_binding_failure(multi):
+    m, files, v, rep, man, repo = multi
+    rrep = mrefetch(m, v)
+    for st in ("CONTENT_MISMATCH", "FETCH_FAILED", "NOT_CHECKED", "SOMETHING_ELSE"):
+        forged = copy.deepcopy(rrep)
+        forged["updates"][1]["checks"]["TAG_COMMIT"]["status"] = st
+        assert mcheck(multi, forged, m.uids[0])["verdict"] == "BLOCKED_REPORT_BINDING", st
+    forged = copy.deepcopy(rrep)
+    forged["updates"][0]["checks"].pop("EVIDENCE_REFS")
+    assert mcheck(multi, forged, m.uids[0])["verdict"] == "BLOCKED_REPORT_BINDING"
+    forged = copy.deepcopy(rrep)
+    forged["updates"][0]["checks"]["EXTRA"] = {"status": "MATCH"}
+    assert mcheck(multi, forged, m.uids[0])["verdict"] == "BLOCKED_REPORT_BINDING"
+    assert mcheck(multi, dict(rrep, counts={"MATCH": 1}), m.uids[0])["verdict"] == "BLOCKED_REPORT_BINDING"
+
+
+@pytest.mark.parametrize("field,value", [("package", "other"), ("run_id", "run-x"), ("target_commit", "b" * 40), ("schema", "adp-other/v1"),
+                                          ("api_endpoint", "VERIFIED"), ("write_gate", "OPEN"), ("publication_approval", "GRANTED")])
+def test_refetch_report_identity_and_fixed_fields_must_equal_the_manifest(multi, field, value):
+    m, files, v, rep, man, repo = multi
+    assert man["package"] == "syn" and man["run_id"] and man["target_commit"] == C
+    res = mcheck(multi, dict(mrefetch(m, v), **{field: value}), m.uids[0])
+    assert res["verdict"] == "BLOCKED_REPORT_BINDING"
+
+
+def test_handoff_report_header_must_match_the_manifest(multi):
+    m, files, v, rep, man, repo = multi
+    rrep = mrefetch(m, v)
+    for k, val in (("provenance_manifest_sha256", "3" * 64), ("schema", "adp-other/v1"), ("write_gate", "OPEN"), ("publication_approval", "GRANTED")):
+        assert mcheck(multi, rrep, m.uids[0], hrep=dict(rep, **{k: val}))["verdict"] == "BLOCKED_REPORT_BINDING", k
+
+
+def test_handoff_report_verdict_is_not_trusted_alone(multi):
+    """Altered verdict with the same manifest hash: a REJECTED report is blocked, and a forged CONSISTENT one does not hide a tampered directory."""
+    m, files, v, rep, man, repo = multi
+    rrep = mrefetch(m, v)
+    assert "HANDOFF_NOT_CONSISTENT" in codes(mcheck(multi, rrep, m.uids[0], hrep=dict(rep, verdict="HANDOFF_REJECTED")))
+    assert "HANDOFF_NOT_CONSISTENT" in codes(mcheck(multi, rrep, m.uids[0], hrep=dict(rep, problems=["X"])))
+    p = os.path.join(v, "run", "records", m.uids[0] + ".json")
+    with open(p, "ab") as f:
+        f.write(b" ")
+    res = mcheck(multi, rrep, m.uids[0], hrep=rep)  # the report still says HANDOFF_CONSISTENT; the directory is re-verified from its bytes
+    assert "HANDOFF_NOT_CONSISTENT" in codes(res) and res["verdict"] != "DELIVERY_READY_FOR_HUMAN"
+
+
+def test_update_id_that_is_not_in_the_manifest_is_refused(multi):
+    m, files, v, rep, man, repo = multi
+    res = HD.delivery_check(v, rep, mrefetch(m, v), str(repo), DEFINITION, "pre-commit", update_id="syn-release-v9.9.9")
+    assert res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED" and res["plan"] is None
+
+
+def test_duplicated_update_in_the_manifest_is_rejected_by_handoff_verify(multi, tmp_path):
+    from test_adp_handoff import reseal
+    m, files, v, rep, man, repo = multi
+    dup = reseal(files, man_edit=lambda mm: mm["updates"].append(copy.deepcopy(mm["updates"][0])))
+    r = check(tmp_path, dup, name="dup.tar")
+    assert r["verdict"] == "HANDOFF_REJECTED" and r["problems"]
+
+
+def test_manifest_quality_gate_failure_is_rejected_by_handoff_verify(multi, tmp_path):
+    from test_adp_handoff import reseal
+    m, files, v, rep, man, repo = multi
+    bad = reseal(files, man_edit=lambda mm: mm["quality_gate"].update(verdict="FAIL"))
+    assert check(tmp_path, bad, name="qg.tar")["verdict"] == "HANDOFF_REJECTED"
+
+
+def test_manifest_swapped_in_the_verified_dir_is_rederived_and_rejected(multi, tmp_path):
+    """load_verified re-derives manifest_sha256 and cross-checks the manifest with provenance, dual run manifest and files. A manifest edit,
+    with or without a recomputed hash, is found. OUT OF SCOPE (documented in trust-boundary.md): a forger who rewrites the whole directory
+    consistently (every file, provenance and manifest). Only handoff-verify of the original archive with the --expect-* pins on the trusted Mac helps."""
+    from test_adp_handoff import reseal
+    m, files, v, rep, man, repo = multi
+    rrep = mrefetch(m, v)
+    mp = os.path.join(v, H.MANIFEST_FILE)
+    good = open(mp, "rb").read()
+    edited = json.loads(good)
+    edited["run_id"] = "run-forged"
+    with open(mp, "wb") as f:  # hash not recomputed
+        f.write(H._dumps(edited))
+    assert "HANDOFF_NOT_CONSISTENT" in codes(mcheck(multi, rrep, m.uids[0]))
+    forged = reseal(files, man_edit=lambda mm: mm.update(run_id="run-forged"))  # hash recomputed, other files untouched
+    with open(mp, "wb") as f:
+        f.write(forged[H.MANIFEST_FILE])
+    res = mcheck(multi, rrep, m.uids[0])
+    assert res["verdict"] != "DELIVERY_READY_FOR_HUMAN" and {"HANDOFF_NOT_CONSISTENT", "REPORT_BINDING"} & codes(res)
