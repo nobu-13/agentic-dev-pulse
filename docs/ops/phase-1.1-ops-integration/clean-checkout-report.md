@@ -1,6 +1,6 @@
 # OPS integration: Clean Checkout Reproducibility Report
 
-Tested commit: `df25312c12825bc3f3a3e6b2e50f35fc520bc6dc` (last code commit of the OPS integration). The commit that adds this file and the other FEAT-004 documents changes only files under `docs/ops/phase-1.1-ops-integration/`; the full pytest run was repeated on that final commit in a second fresh clone (see the last section).
+Tested commit: `df25312c12825bc3f3a3e6b2e50f35fc520bc6dc` (last code commit of the OPS integration). The later FEAT-004 commits change only files under `docs/ops/phase-1.1-ops-integration/` and remove one blank line at the end of `tests/adp/test_phase1_1_findings.py`; the full pytest run was repeated on the final commit in a second fresh clone (see the last section).
 
 Checkout: `git clone` of the local repository into `/projects/sandbox/adp-p11-clean` (outside the work tree), detached at the tested commit. The clone has no local `pr-18` or `pr-19` branch, only `origin/*` refs, like a CI checkout with `fetch-depth: 0`.
 
@@ -32,6 +32,7 @@ Environment: Linux 6.1 (x86_64), Python 3.11.15, pytest 9.2.0, git 2.50.1, Node 
 | OPS Runtime negative tests | PASS | ops044, session cap, ops041, ops integration negatives, run state: 213 passed |
 | Mutation runner (`scripts/ops_integration_mutations.py`) | as before | 24 killed, 2 survivors M09b and M13b (redundant second layers, see `mutation-report.md`). Exit 1 because of the survivors |
 | The 130 historical CI failures | PASS | the 130 node ids of the failed CI run: 130 passed |
+| `git diff --check` | PASS for the OPS integration commits | `644cf37b..HEAD` is clean. `origin/main...HEAD` still reports trailing whitespace and blank lines at EOF in 9 raw tool logs under `docs/evidence/phase-1.1/` (PR #19). They are registered in the Phase 1.1 ledger and must not change; editing them would be `PHASE11_MODIFIED`. The one non-evidence case (`tests/adp/test_phase1_1_findings.py`) was fixed |
 
 ### scheduled-check
 
