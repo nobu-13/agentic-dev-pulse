@@ -164,21 +164,17 @@ def test_unknown_forged_altered_and_missing_stamps_are_rejected():
     assert "not the current" in GC.stamp_problem(dict(cur, generation=V3S))
 
 
-def test_a_changed_scheduled_definition_without_a_new_generation_is_stale(tmp_path):
-    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS[V3U])
+def test_a_changed_scheduled_definition_is_not_a_contract_change(tmp_path):
+    files = list(GC.PROMPT_CONTRACT_FILES.values()) + ["docs/ops/scheduled-tasks/aidlc.json", "docs/ops/scheduled-tasks/kiro.json"]
     for rel in files:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
-    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U
-    for rel in GC.SCHEDULED_DEFINITION_PINS[V3U]:
+    for rel in files[3:]:
         p = tmp_path / rel
         doc = json.loads(p.read_text(encoding="utf-8"))
         doc["session"]["session_cap"] = 5
         p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        with pytest.raises(GC.ContractError) as e:
-            GC.current_prompt_contract(str(tmp_path))
-        assert e.value.code == "PROMPT_CONTRACT_STALE"
-        shutil.copy(ROOT / rel, p)
+    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U  # the cap is enforced by the code (limits.py), not by a file hash
 
 
 def test_new_work_entry_points_refuse_a_stale_contract(monkeypatch):

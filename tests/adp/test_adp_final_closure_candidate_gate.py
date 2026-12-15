@@ -492,16 +492,19 @@ def test_prompt_contract_current_entry_matches_the_files_and_the_wire_identifier
     assert Q.STRICT_PROMPT == __import__("adp.agentic", fromlist=["x"]).PROMPT_VERSION
 
 
-def test_prompt_contract_detects_a_changed_instruction_text(tmp_path):
-    for rel in list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"]):
+def test_editing_prompt_and_instruction_text_breaks_nothing(tmp_path):
+    """Architecture simplification (Option B): the prompt, the instruction text and the scheduled definitions are ordinary Git-tracked text.
+    An edit needs no new generation, no re-stamp and no pin. The files still have to parse (a broken definition is a real defect)."""
+    for rel in list(GC.PROMPT_CONTRACT_FILES.values()) + ["docs/ops/scheduled-tasks/aidlc.json", "docs/ops/scheduled-tasks/kiro.json"]:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
+        p = tmp_path / rel
+        if rel.endswith(".md"):
+            p.write_text(p.read_text(encoding="utf-8") + "\nNew rule.\n", encoding="utf-8")
     assert GC.current_prompt_contract(str(tmp_path))["generation"] == "prompt-contract-v3-u"
-    p = tmp_path / "docs/ops/agentic-analysis-instructions.md"
-    p.write_text(p.read_text(encoding="utf-8") + "\nNew rule.\n", encoding="utf-8")
-    with pytest.raises(GC.ContractError) as e:
-        GC.current_prompt_contract(str(tmp_path))
-    assert e.value.code == "PROMPT_CONTRACT_STALE"
+    assert (ROOT / "docs/ops/scheduled-tasks/run-prompt.md").read_text(encoding="utf-8").strip()
+    for rel in ("docs/ops/scheduled-tasks/aidlc.json", "docs/ops/scheduled-tasks/kiro.json", "schemas/agentic-analysis.schema.json"):
+        assert isinstance(json.loads((ROOT / rel).read_text(encoding="utf-8")), dict), rel
 
 
 def test_legacy_prompt_contract_is_the_base_commit_and_is_not_rewritten():
@@ -526,8 +529,7 @@ def test_scheduled_task_definitions_are_unchanged():
     assert mid["docs/ops/scheduled-tasks/aidlc.json"] == "d14f2c7ecb96f361b4c4b9e5a68f0a9bfd8d38f99789c873e9fb7d4ce0b0e007"
     assert mid["docs/ops/scheduled-tasks/kiro.json"] == "5c42e03f86297db155a9aadb42c3dfa030c507d4f0ee9a703a2cff94556066f8"
     assert GC.verify_historical_generation("prompt-contract-v3-t")["verified"] is True  # git objects at 849cdd28
-    new = GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"]
-    assert new != mid and new != old and {k: sha(k) for k in new} == new
+    assert "prompt-contract-v3-u" not in GC.SCHEDULED_DEFINITION_PINS  # the CURRENT generation has no definition pin any more
 
 
 def test_approved_records_are_unchanged_against_the_base_commit():

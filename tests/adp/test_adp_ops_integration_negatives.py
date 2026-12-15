@@ -77,18 +77,19 @@ def test_run_targets_verify_exits_nonzero_for_missing_and_unreadable_inputs(tmp_
 # ---- 11: old prompt generation cap bypass
 
 @pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
-def test_a_definition_with_another_session_cap_matches_no_generation_pin(pkg):
+def test_the_definition_keeps_cap_three_and_invalid_caps_are_refused(pkg):
+    """The session cap 3 is held by the definition content and the code (no hash pin of the file): the definition says 3, a cap above the
+    system maximum or a non-integer is refused by LIM.cap_from_definition, and the effective cap never exceeds the system maximum."""
     rel = "docs/ops/scheduled-tasks/%s.json" % pkg
     raw = (ROOT / rel).read_bytes()
-    pins = {g: PINS["generations"][g][rel] for g in PINS["generations"]}
-    assert hashlib.sha256(raw).hexdigest() == pins[GC.current_prompt_contract()["generation"]]
     d = json.loads(raw)
-    for bad in (4, 5):  # inside the system maximum, so only the pin can stop them
+    assert LIM.cap_from_definition(d, pkg, 5) == 3
+    assert LIM.cap_from_definition(d, pkg, 3) == 3
+    for bad in (4, 5):
         m = copy.deepcopy(d)
         m["session"]["session_cap"] = bad
-        assert LIM.cap_from_definition(m, pkg, 5) == bad
-        mb = (json.dumps(m, indent=2) + "\n").encode()
-        assert all(hashlib.sha256(mb).hexdigest() != h for h in pins.values())
+        with pytest.raises(ValueError):
+            LIM.cap_from_definition(m, pkg, 3)  # above the system maximum of 3
     for bad in (0, -1, True, "3", None, 6):
         m = copy.deepcopy(d)
         m["session"]["session_cap"] = bad

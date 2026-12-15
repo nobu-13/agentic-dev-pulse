@@ -99,9 +99,9 @@ def test_the_candidate_gate_closes_the_old_stamp_bypass_independent_of_the_gate_
     assert CG.prompt_version_problem(rec(V3S["prompt_version"]))  # after a bump a v3 stamp is refused as a new candidate
 
 
-def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tmp_path):
+def test_a_text_edit_needs_no_new_generation_for_each_former_pinned_file(tmp_path):
     import shutil
-    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"])
+    files = list(GC.PROMPT_CONTRACT_FILES.values()) + ["docs/ops/scheduled-tasks/aidlc.json", "docs/ops/scheduled-tasks/kiro.json"]
     for rel in files:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
@@ -109,8 +109,6 @@ def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tm
         p = tmp_path / rel
         orig = p.read_bytes()
         p.write_bytes(orig + b"\n ")
-        with pytest.raises(GC.ContractError) as e:
-            GC.current_prompt_contract(str(tmp_path))
-        assert e.value.code == "PROMPT_CONTRACT_STALE", rel
+        assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U["generation"], rel
         p.write_bytes(orig)
     assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U["generation"]

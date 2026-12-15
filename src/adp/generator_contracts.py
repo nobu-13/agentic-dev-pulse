@@ -219,9 +219,8 @@ PROMPT_CONTRACT_FILES = {"instructions_sha256": "docs/ops/agentic-analysis-instr
                          "output_schema_sha256": "schemas/agentic-analysis.schema.json"}
 
 
-# Scheduled task definitions bound per generation (the JSON files drive the scheduled run: session cap, targets, stop conditions). A change of
-# either file without a new generation entry is PROMPT_CONTRACT_STALE for the CURRENT generation. The values of an older generation stay as
-# they were when it was current (2821a058 / e16d429f at 34fbe617, PR #19) and are verified against that commit, never against the disk.
+# Scheduled task definition hashes of the LEGACY generations only (read-only history, used by verify_historical_generation against the pinned
+# commit, never against the disk). The CURRENT generation has no definition pin: editing a definition needs no new generation.
 SCHEDULED_DEFINITION_PINS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scheduled_definition_pins.json")
 
 
@@ -308,30 +307,15 @@ def verify_historical_generation(generation, repo=None, fixture_dir=None):
 
 
 def current_prompt_contract(root=None):
-    """The CURRENT prompt contract entry, after checking that the files hash to its pinned values and that the wire identifier matches."""
-    import hashlib
-    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    """The CURRENT prompt contract entry, after checking that the wire identifier matches. Since the architecture simplification (Option B) the
+    run prompt, the scheduled task definitions and the instruction text are NOT hash-pinned on disk: a prompt edit is an ordinary Git change and
+    needs no new generation. The CURRENT entry is a frozen stamp label that old and new artifacts carry; `root` is kept for callers and unused."""
     cur = [p for p in PROMPT_CONTRACTS if p["status"] == CURRENT]
     if len(cur) != 1:
         raise ContractError("PROMPT_CONTRACT_REGISTRY_INVALID", "exactly one CURRENT prompt contract is required")
     cur = cur[0]
     if cur["prompt_version"] != AG.PROMPT_VERSION or Q.STRICT_PROMPT != AG.PROMPT_VERSION:
         raise ContractError("PROMPT_CONTRACT_STALE", "PROMPT_VERSION or STRICT_PROMPT differs from the CURRENT prompt contract")
-    for key, rel in PROMPT_CONTRACT_FILES.items():
-        with open(os.path.join(root, rel), "rb") as f:
-            if hashlib.sha256(f.read()).hexdigest() != cur[key]:
-                raise ContractError("PROMPT_CONTRACT_STALE", "%s changed without a new prompt contract generation" % rel)
-    pins = SCHEDULED_DEFINITION_PINS.get(cur["generation"]) or {}
-    if not pins:
-        raise ContractError("PROMPT_CONTRACT_STALE", "no scheduled task definition pins for %s" % cur["generation"])
-    for rel, want in sorted(pins.items()):
-        try:
-            with open(os.path.join(root, rel), "rb") as f:
-                got = hashlib.sha256(f.read()).hexdigest()
-        except OSError:
-            got = None
-        if got != want:
-            raise ContractError("PROMPT_CONTRACT_STALE", "%s changed without a new prompt contract generation" % rel)
     return cur
 
 
