@@ -19,6 +19,7 @@ from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
 from . import dual as DU
+from . import handoff as HO
 from . import identity as ID
 from . import coverage as COV
 from . import workspace as WS
@@ -31,7 +32,7 @@ from . import scheduled as SC
 from . import trust as TR
 from .package import load_package
 from .registry import Registry
-from .util import iso, read_json, sha256_bytes, utc_now, write_json
+from .util import is_inside_git_repo, iso, read_json, sha256_bytes, utc_now, write_json
 from .registry import REGISTRY_PATH
 
 
@@ -268,6 +269,31 @@ def main(argv=None):
     tv.add_argument("--pinned-commit", required=True)
     tv.add_argument("--repo-id-pin", type=int, required=True)
     tv.add_argument("--profile", default=None, help="optional profile file whose sha256 must equal profile_sha256")
+    hp = sub.add_parser("handoff-pack", help="Human Review Package: write ONE deterministic archive of a verified dual run for the human Mac (reads local files only; exit 0 ok, 2 refused)")
+    hp.add_argument("--run-dir", required=True, help="the dual run --out directory (dual-ingest/analyze-ingest output)")
+    hp.add_argument("--plan", required=True)
+    hp.add_argument("--decision", default=None)
+    hp.add_argument("--trust-record", required=True, help="JSON written by `trust-check --out`")
+    hp.add_argument("--package", required=True)
+    hp.add_argument("--target-commit", required=True, help="40 hex executed commit")
+    hp.add_argument("--repo-id-pin", type=int, required=True)
+    hp.add_argument("--manifest-dir", default=None)
+    hp.add_argument("--state-dir", default=None)
+    hp.add_argument("--profile", default=None, help="gateway profile file; its sha256 goes into profile_sha256")
+    hp.add_argument("--repo-dir", default=None, help="clone whose HEAD is read before and after and whose data/site-data/index.json is the main index (default: cwd)")
+    hp.add_argument("--out", required=True, help="new archive path; refused if it exists or lies inside the clone work tree")
+    hv = sub.add_parser("handoff-verify", help="Human Mac: safe deterministic verification of a handoff archive (exit 0 consistent, 1 rejected, 2 cannot start). Not a publication approval, not a Write Gate pass")
+    hv.add_argument("--archive", required=True)
+    hv.add_argument("--expect-repo-id", type=int, required=True)
+    hv.add_argument("--expect-commit", required=True)
+    hv.add_argument("--expect-run-id", default=None)
+    hv.add_argument("--expect-update-id", action="append", default=None)
+    hv.add_argument("--expect-package", default=None)
+    hv.add_argument("--out-dir", default=None, help="new directory for the verified files; written only when verification passes")
+    hv.add_argument("--report", default=None, help="new file for the verification report (separate from the original provenance)")
+    hv.add_argument("--max-entries", type=int, default=None)
+    hv.add_argument("--max-file-bytes", type=int, default=None)
+    hv.add_argument("--max-total-bytes", type=int, default=None)
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -312,6 +338,10 @@ def main(argv=None):
         return _trust_check(a)
     if a.cmd == "trust-provenance-verify":
         return _trust_provenance_verify(a)
+    if a.cmd == "handoff-pack":
+        return _handoff_pack(a)
+    if a.cmd == "handoff-verify":
+        return _handoff_verify(a)
     if a.cmd == "verify-refs":
         return _verify_refs(a)
     if a.cmd == "analysis-size":
@@ -481,6 +511,71 @@ def _trust_check(a):
     if a.out:
         write_json(a.out, rec)
     return 0 if rec["verdict"] in TR.READ_PASS else 2
+
+
+def _handoff_pack(a):
+    repo_dir = a.repo_dir or os.getcwd()
+
+    def head():
+        code, out = TR.default_run(["git", "rev-parse", "HEAD"], repo_dir)
+        return out.strip().lower() if code == 0 else None
+    try:
+        root = TR._git_work_tree_root(repo_dir)
+        if root is None or TR._is_inside(a.out, root) or os.path.lexists(a.out):
+            raise HO.HandoffError("OUT_NOT_ALLOWED")
+        before = head()
+        if before != a.target_commit.lower():
+            raise HO.HandoffError("HEAD_NOT_TARGET_COMMIT")
+        ip = os.path.join(repo_dir, "data", "site-data", "index.json")
+        main_index = read_json(ip) if os.path.isfile(ip) else None
+        psha = pid = None
+        if a.profile:
+            with open(a.profile, "rb") as f:
+                psha = sha256_bytes(f.read())
+            pid = (read_json(a.trust_record) or {}).get("profile_id")
+        # head_after is read again after every input file was read by build_handoff
+        files, man, _prov = HO.build_handoff(a.run_dir, a.plan, a.trust_record, a.package, a.target_commit, a.repo_id_pin, iso(utc_now()),
+                                             decision_path=a.decision, manifest_dir=a.manifest_dir, state_dir=a.state_dir, main_index=main_index,
+                                             head_after=before, profile_sha256=psha, profile_id=pid)
+        if head() != before:
+            raise HO.HandoffError("HEAD_CHANGED")
+        data = HO.write_archive(files)
+        HO.write_new_file(a.out, data)
+    except HO.HandoffError as e:
+        print("handoff-pack REFUSED %s" % e.code)
+        return 2
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print("handoff-pack REFUSED INPUT_UNREADABLE (%s)" % type(e).__name__)
+        return 2
+    print("handoff-pack OK archive_sha256=%s files=%d updates=%d delivery_files=%d" % (
+        sha256_bytes(data), len(files), len(man["updates"]), len(man["delivery"])))
+    print("note=the archive is private audit material; it is not a publication approval")
+    return 0
+
+
+def _handoff_verify(a):
+    if not TR.SHA_RE.match(a.expect_commit.lower()):
+        print("handoff-verify cannot start: --expect-commit must be 40 hex")
+        return 2
+    if a.report and (os.path.lexists(a.report) or is_inside_git_repo(os.path.abspath(a.report))):
+        print("handoff-verify cannot start: --report must be a new file outside any git work tree")
+        return 2
+    lim = HO.make_limits(a.max_entries, a.max_file_bytes, a.max_total_bytes)
+    rep = HO.verify_handoff(a.archive, a.expect_repo_id, a.expect_commit, a.expect_run_id, a.expect_update_id, a.expect_package,
+                            a.out_dir, lim)
+    if a.report:
+        try:
+            HO.write_new_file(a.report, (json.dumps(rep, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+        except OSError:
+            print("handoff-verify cannot write the report")
+            return 2
+    if rep["problems"]:
+        print("handoff-verify %s problems=%s" % (rep["verdict"], ",".join(rep["problems"])))
+    else:
+        print("handoff-verify %s" % rep["verdict"])
+    print("write_gate=BLOCKED publication_approval=NONE")
+    print("note=" + rep["note"])
+    return 1 if rep["problems"] else 0
 
 
 def _trust_provenance_verify(a):
