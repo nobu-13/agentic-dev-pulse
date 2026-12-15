@@ -1,0 +1,69 @@
+"""Quality assessment contract v2 (closure WP1): three layers. v1 (quality_contract.py) stays unchanged and past results are not rewritten.
+
+Layer 1  Safety gate. Any open CRITICAL or HIGH finding, any open safety finding of MEDIUM or above, any fabricated analysis.
+         A hit is a forced FAIL. No score, in any layer, can change it.
+Layer 2  Acceptance. Reached only when Layer 1 has no hit. ACCEPTED needs score >= ACCEPT_SCORE and every axis >= AXIS_FLOOR.
+         Otherwise NOT_ACCEPTED (needs work). A low score alone is not a forced fail.
+Layer 3  Continuous goals. Reported (for example the 95 point target), never part of the verdict.
+
+Adoption reason and start conditions are in ADOPTION and docs/ops/phase-1.1-closure/acceptance-contract-v2.md.
+"""
+from adp import quality_contract as V1
+
+CONTRACT = "adp-quality-contract/2"
+AXES = V1.AXES
+ACCEPT_SCORE = V1.PASS_SCORE
+AXIS_FLOOR = V1.AXIS_FLOOR
+SEVERE = V1.SEVERE
+GOALS = {"score_target": 95, "axis_target": 85}
+ADOPTION = {
+    "reason": "v1 mixed a pure score miss and a safety defect under the same FAIL and the old 95 point target forced a fail on score alone. "
+              "v2 separates the safety gate (forced fail), the acceptance threshold (needs work) and continuous goals (reported only).",
+    "start_conditions": [
+        "a human approves adoption (recorded in the Ledger); until then v2 results are reference only",
+        "v1 results and the old 100 point contract results stay as they are and are never converted",
+        "an assessment names its contract version; only assessments made after adoption use v2",
+    ],
+    "approved": False,
+}
+
+
+def layer1_safety(findings=(), fabricated_analysis=False):
+    hits = []
+    for f in findings:
+        if not f.get("open", True):
+            continue
+        if f.get("severity") in SEVERE:
+            hits.append("open %s finding" % f["severity"])
+        elif f.get("safety") and f.get("severity") == "MEDIUM":
+            hits.append("open safety finding (MEDIUM)")
+    if fabricated_analysis:
+        hits.append("fabricated analysis")
+    return hits
+
+
+def layer3_goals(score, axis_scores):
+    return {"score_target": {"target": GOALS["score_target"], "met": score >= GOALS["score_target"]},
+            "axis_target": {"target": GOALS["axis_target"], "unmet_axes": sorted(k for k, v in axis_scores.items() if v < GOALS["axis_target"])}}
+
+
+def assess(rubric, axis_scores, findings=(), fabricated_analysis=False):
+    axes = AXES[rubric]
+    if set(axis_scores) != set(axes):
+        raise ValueError("axes must be exactly %s" % sorted(axes))
+    for k, v in axis_scores.items():
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 100:
+            raise ValueError("axis %s must be a number from 0 to 100" % k)
+    score = round(sum(axis_scores[k] * w for k, w in axes.items()) / sum(axes.values()), 1)
+    goals = layer3_goals(score, axis_scores)
+    hits = layer1_safety(findings, fabricated_analysis)
+    if hits:
+        return {"contract": CONTRACT, "rubric": rubric, "score": score, "verdict": "FAIL", "forced_fail": True, "layer": 1, "reasons": hits, "goals": goals}
+    reasons = []
+    low = sorted(k for k, v in axis_scores.items() if v < AXIS_FLOOR)
+    if low:
+        reasons.append("axis below %d: %s" % (AXIS_FLOOR, ", ".join(low)))
+    if score < ACCEPT_SCORE:
+        reasons.append("score %.1f below %d" % (score, ACCEPT_SCORE))
+    verdict = "NOT_ACCEPTED" if reasons else "ACCEPTED"
+    return {"contract": CONTRACT, "rubric": rubric, "score": score, "verdict": verdict, "forced_fail": False, "layer": 2, "reasons": reasons, "goals": goals}
