@@ -150,4 +150,3 @@ def test_append_corrections_adds_only_missing_records(tmp_path):
     assert m.append_corrections(p) == [] and p.read_text(encoding="utf-8") == first
     committed, _ = _corrections()
     assert first.splitlines() == committed  # the committed log is exactly what the script produces
-
