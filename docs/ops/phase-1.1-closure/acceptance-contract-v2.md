@@ -24,6 +24,7 @@ v1 reported a pure score miss and a safety defect with the same FAIL, so a reade
 
 ## Start conditions
 
-1. A human approves adoption and the Ledger records it. Until then v2 output is reference only (`ADOPTION["approved"]` is False).
+1. A human approves adoption and the Ledger records it. Until then v2 output is reference only (`ADOPTION["approved"]` is False). Every result carries `adopted` and `reference_only` so a consumer can tell.
+   Findings are validated strictly: severity is case-normalized and must be CRITICAL, HIGH, MEDIUM, LOW or INFO; a missing or unknown severity, or a non-bool `open` or `safety`, raises ValueError instead of passing the safety gate.
 2. v1 results and old contract results stay as they are. They are never converted into v2 results.
 3. An assessment names its contract version. Only assessments made after adoption use v2. No existing audit is re-scored by this change.

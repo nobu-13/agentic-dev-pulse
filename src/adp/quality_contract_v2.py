@@ -28,14 +28,31 @@ ADOPTION = {
 }
 
 
+SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO")
+
+
+def _checked(f):
+    """(severity, is_open, is_safety) of one finding. Malformed findings raise ValueError, never pass silently."""
+    if not isinstance(f, dict):
+        raise ValueError("finding must be an object")
+    sev = f.get("severity")
+    if not isinstance(sev, str) or sev.strip().upper() not in SEVERITIES:
+        raise ValueError("finding severity must be one of %s" % ", ".join(SEVERITIES))
+    for key in ("open", "safety"):
+        if key in f and not isinstance(f[key], bool):
+            raise ValueError("finding %s must be a bool" % key)
+    return sev.strip().upper(), f.get("open", True), f.get("safety", False)
+
+
 def layer1_safety(findings=(), fabricated_analysis=False):
     hits = []
     for f in findings:
-        if not f.get("open", True):
+        sev, is_open, is_safety = _checked(f)
+        if not is_open:
             continue
-        if f.get("severity") in SEVERE:
-            hits.append("open %s finding" % f["severity"])
-        elif f.get("safety") and f.get("severity") == "MEDIUM":
+        if sev in SEVERE:
+            hits.append("open %s finding" % sev)
+        elif is_safety and sev == "MEDIUM":
             hits.append("open safety finding (MEDIUM)")
     if fabricated_analysis:
         hits.append("fabricated analysis")
@@ -58,7 +75,7 @@ def assess(rubric, axis_scores, findings=(), fabricated_analysis=False):
     goals = layer3_goals(score, axis_scores)
     hits = layer1_safety(findings, fabricated_analysis)
     if hits:
-        return {"contract": CONTRACT, "rubric": rubric, "score": score, "verdict": "FAIL", "forced_fail": True, "layer": 1, "reasons": hits, "goals": goals}
+        return {"contract": CONTRACT, "adopted": ADOPTION["approved"], "reference_only": not ADOPTION["approved"], "rubric": rubric, "score": score, "verdict": "FAIL", "forced_fail": True, "layer": 1, "reasons": hits, "goals": goals}
     reasons = []
     low = sorted(k for k, v in axis_scores.items() if v < AXIS_FLOOR)
     if low:
@@ -66,4 +83,4 @@ def assess(rubric, axis_scores, findings=(), fabricated_analysis=False):
     if score < ACCEPT_SCORE:
         reasons.append("score %.1f below %d" % (score, ACCEPT_SCORE))
     verdict = "NOT_ACCEPTED" if reasons else "ACCEPTED"
-    return {"contract": CONTRACT, "rubric": rubric, "score": score, "verdict": verdict, "forced_fail": False, "layer": 2, "reasons": reasons, "goals": goals}
+    return {"contract": CONTRACT, "adopted": ADOPTION["approved"], "reference_only": not ADOPTION["approved"], "rubric": rubric, "score": score, "verdict": verdict, "forced_fail": False, "layer": 2, "reasons": reasons, "goals": goals}

@@ -54,3 +54,23 @@ def test_adoption_is_recorded_and_not_yet_approved():
 def test_invalid_axis_scores_are_refused(bad):
     with pytest.raises(ValueError):
         QC.assess("TECHNICAL", bad)
+
+
+@pytest.mark.parametrize("finding", [{"severity": "critical"}, {"severity": " High "}, {"severity": "medium", "safety": True}])
+def test_severity_is_case_normalized_and_still_fails(finding):
+    r = QC.assess("TECHNICAL", PERFECT, [finding])
+    assert r["verdict"] == "FAIL" and r["forced_fail"]
+
+
+@pytest.mark.parametrize("finding", [{}, {"severity": None}, {"severity": "SEVERE"}, {"severity": 3}, "HIGH",
+                                     {"severity": "HIGH", "open": None}, {"severity": "HIGH", "open": 0},
+                                     {"severity": "MEDIUM", "safety": 1}])
+def test_malformed_findings_are_refused_not_accepted(finding):
+    with pytest.raises(ValueError):
+        QC.assess("TECHNICAL", PERFECT, [finding])
+
+
+def test_results_say_the_contract_is_not_adopted():
+    for findings in ([], [{"severity": "HIGH"}]):
+        r = QC.assess("TECHNICAL", PERFECT, findings)
+        assert r["adopted"] is False and r["reference_only"] is True
