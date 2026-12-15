@@ -48,13 +48,13 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 | Outcome | Action |
 |---|---|
 | UPDATES, gate PASS or REVIEW | Branch and Pull Request. Never push to main. |
-| UPDATES, gate BLOCK | No PR. Failure Issue. |
+| UPDATES, gate BLOCK | No PR. Failure report (local file only). |
 | NO_UPDATES | Log and credit record only. No analysis (no Agent A, Agent B or Integration Agent). Valid only if state is COMPLETE and all REQUIRED sources are OK. |
-| COLLECTION_FAILED | Failure Issue. A REQUIRED source failure is never NO_UPDATES. |
+| COLLECTION_FAILED | Failure report (local file only). A REQUIRED source failure is never NO_UPDATES. |
 | Partial (some REQUIRED failed) | Same as COLLECTION_FAILED. AUXILIARY failures are logged only. |
 | NOT_ENABLED | Log only. |
 
-`plan`, `analyze-prepare` or `dual-ingest` exiting 2 with `remote published state unreadable` is `FAILED_REMOTE_STATE`: failure Issue, log, credit record. No analysis and no fallback to the local `data/`.
+`plan`, `analyze-prepare` or `dual-ingest` exiting 2 with `remote published state unreadable` is `FAILED_REMOTE_STATE`: failure report (local file), log, credit record. No analysis and no fallback to the local `data/`.
 
 ## Delivery step (step 14)
 
@@ -77,7 +77,7 @@ Synthetic dry-run evidence: `docs/evidence/phase-1/quality-integration/scheduled
 
 ## Failure logging
 
-Use `adp.oplog.render_run_log` and `render_failure_issue`. They print whitelisted codes only and redact secrets, e-mail addresses and local paths. Never paste source text, tokens or an environment dump into a log or Issue.
+Use `adp.oplog.render_run_log` and `render_failure_issue`. They print whitelisted codes only and redact secrets, e-mail addresses and local paths. Never paste source text, tokens or an environment dump into a log or failure report.
 
 ## Recovery
 
@@ -108,9 +108,9 @@ This section is the hub for daily operation and maintenance with Kiro Web and Gi
 |---|---|---|---|
 | 1 | Register a Scheduled Task | After all of: (a) Draft PR #16 reviewed and merged by a human, because every run clones the default branch and `sha_check` compares `HEAD` with `origin/main`, so a task cannot use code that is not on `main`; (b) the Ruleset recheck, `docs/ops/ruleset-recheck.md`, all rows PASS; (c) a reviewed PR that enables only the sources of one package (for AI-DLC: `aidlc-tags` and `aidlc-release-meta` are REQUIRED; set `enabled`, `enabled_at`, `enabled_by` yourself, never an agent). Then in Kiro Web create the task, paste `run-prompt.md` with `<PACKAGE>` and `<OWNER/NAME>` replaced, and take the schedule from the definition (`aidlc.json` proposes `0 21 * * *` UTC; final value is yours). Keep `DELIVERY_MODE: DRY_RUN`. The Kiro Web screens and field names are UNKNOWN to this repository | `aidlc.json`, `kiro.json`, `run-prompt.md`. Do not register `kiro.json` (it fails daily until the package definition is decided) |
 | 2 | First run | Start it once by hand if Kiro Web offers that (UNKNOWN), or wait for the schedule. Expect `UPDATES` because `data/` holds no published record yet; at most 3 updates are analyzed (`session_cap`) by Agent A, Agent B and the Integration Agent. If the platform cannot start separate sub-agent runs, expect `FAILED_SUBAGENT_UNAVAILABLE` (UNVERIFIED until this first run), the rest stay PENDING. Read the final output line, `plan-summary.json`, `ingest-summary.json`, `delivery-result.json` (`DRY_RUN_OK` per update). Nothing is written to GitHub in dry run | Steps 5 to 15 |
-| 3 | Regular run | Once a day at most. Look at the run log and credit record, not at every file. A human acts only on a failure Issue, a Pull Request, or a state that repeats | Steps 16, 17 |
+| 3 | Regular run | Once a day at most. Look at the run log and credit record, not at every file. A human acts only on a failure report, a Pull Request, or a state that repeats | Steps 16, 17 |
 | 4 | No new information | Valid only when the package state is COMPLETE and every REQUIRED source is OK (`NO_UPDATES`). The run writes the log and the credit record and ends; no PR, no Issue. If `NO_UPDATES` appears while a REQUIRED source is disabled or failed, that is a defect; stop the task | Outcome table above |
-| 5 | Collection failed | A failure Issue is opened by the run (`render_failure_issue`). Read the code (`FAILED_SHA_MISMATCH`, `FAILED_REPO_MISMATCH`, `FAILED_PREFLIGHT`, `NOT_ENABLED`, `FAILED_REMOTE_STATE`, `COLLECTION_FAILED`, `FAILED_SUBAGENT_UNAVAILABLE`, `FAILED_AGENT_A`, `FAILED_AGENT_B`, `FAILED_VERIFICATION`, `FAILED_INTEGRATION`, `FAILED_VALIDATION`, `TEMPLATE_ONLY_RESULT`, `FAILED_DELIVERY`). HTTP 403 and 429 are never retried or worked around; treat them as a trigger to re-evaluate the source. After three consecutive failures review the source. Re-running is safe | Recovery below |
+| 5 | Collection failed | The run renders a failure report (`render_failure_issue`, rendering only) into `<WORK>/failure-report.md` and the final report. It never opens an Issue; a human may do so by hand. Read the code (`FAILED_SHA_MISMATCH`, `FAILED_REPO_MISMATCH`, `FAILED_PREFLIGHT`, `NOT_ENABLED`, `FAILED_REMOTE_STATE`, `COLLECTION_FAILED`, `FAILED_SUBAGENT_UNAVAILABLE`, `FAILED_AGENT_A`, `FAILED_AGENT_B`, `FAILED_VERIFICATION`, `FAILED_INTEGRATION`, `FAILED_VALIDATION`, `TEMPLATE_ONLY_RESULT`, `FAILED_DELIVERY`). HTTP 403 and 429 are never retried or worked around; treat them as a trigger to re-evaluate the source. After three consecutive failures review the source. Re-running is safe | Recovery below |
 | 6 | Review the analysis | Open the delivery PR. The record is `AGENT_INFERENCE`, `REVIEW_REQUIRED`, `human_review` absent. Check FACT quotes against the upstream release (the validator check and the Integration Agent's re-verification are AI checks, not a human fact check), the INFERENCE and UNKNOWN labels, ja/en agreement, and that no AWS-environment verification is claimed. Use the table method of `docs/evidence/phase-1/operational-readiness/aidlc-final/review-table.md` | `docs/ops/agentic-analysis-instructions.md`, `docs/design/phase-1/pre-acceptance/quote-policy.md` |
 | 7 | Check and merge the PR | One PR per update with three files (`data/updates/<id>/<hash8>/data.json`, `data/site-data/updates/<id>.json`, `data/site-data/index.json`). Add the reviewer edits (they are manual), run `PYTHONPATH=src python3 -m adp.cli publish-check` on the branch (must print PASSED), then merge under branch protection. Two open delivery PRs conflict on `index.json`: merge one, then re-run the task for the other. Merge equals publication of the data, not of the site. Agents never approve or merge | `docs/ops/publication-boundary.md` |
 | 8 | Update published data | Data changes only by a merged PR. A real PR needs a human who changed `DELIVERY_MODE` to `EXECUTE`, set `ADP_ENABLE_REMOTE_WRITES=1` in the task environment, and confirmed that the Kiro Web agent may create branches and PRs (UNKNOWN). The real GitHub PR path has never run | Delivery step above |
@@ -134,3 +134,7 @@ Package-specific data lives in `sources.json`, `packages/<id>/` and `docs/ops/sc
 ## Reproducible Input Manifest and run state (WP8)
 
 Every run starts from a fresh clone, so nothing in a temp directory of an earlier run is used. Step 6 runs `adp.cli run-state-decide`: with nothing new or changed (published content hash, open PR or orphan branch, deferred, or complete committed state) the outcome is NO_AI_ANALYSIS and no role starts. A new update gets a Reproducible Input Manifest right after `dual-prepare` and a checkpoint after each registered role (`run-state-persist`). A resumed update is rebuilt from its manifest (`manifest-rebuild`, `run-state-restore`) and runs only the roles still missing. `dual-ingest` runs with `--input-manifest-dir`. `deliver --state-dir evidence/runs` puts the persisted state into the delivery PR. No failure code was added: a corrupt or stale state stops with `FAILED_VALIDATION`. Nothing here registers a Scheduled Task. See `docs/ops/scheduled-run-state.md`.
+
+## READ_ONLY_POLICY (WP-OPS-05.3)
+
+Under `DELIVERY_MODE: DRY_RUN` and under any provisional or unattested gateway path the run makes no Git push, no GitHub API POST, PUT, PATCH or DELETE, no Issue, Pull Request, comment or review creation or update, no branch creation or deletion, no workflow change or dispatch, no GitHub Integration direct operation, and no sub-agent does any of these. This is a policy, not a platform permission: `READ_ONLY_PERMISSION` cannot be guaranteed because the GitHub App has read and write permission. Application code enforces it only for `adp.cli` paths. Post-run GET checks only detect observable changes and are not proof that no remote write happened. See `docs/ops/trust-boundary.md`.

@@ -1,0 +1,93 @@
+# Trust boundary (WP-OPS-05.3)
+
+This page states what the trust code in `src/adp/trust.py` proves, what it does not prove, and where code enforcement ends.
+No real gateway host, address or fixed value is stored in the repository. Examples use synthetic names only.
+
+## Trust states
+
+| State | Meaning | Read verdict | Write Gate |
+| --- | --- | --- | --- |
+| `CANONICAL_GITHUB` | Fetch URL and every push URL match the tracker repository, repository ID matches the pin, code integrity passes (when a pin is given). | `PASS_CANONICAL` | Evaluated, see below |
+| `ATTESTED_GATEWAY` | Declared only. No attestation mechanism exists. Never returned, and a profile or manifest claiming it is rejected (`ATTESTATION_NOT_AVAILABLE`). | none | `BLOCKED` |
+| `UNATTESTED_GATEWAY_APPROVED` | A human approved a gateway isolation profile, every check passed, `DELIVERY_MODE` is `DRY_RUN` and `ADP_ENABLE_REMOTE_WRITES` is not `1`. | `PASS_UNATTESTED` (never the plain word PASS) | always `BLOCKED` |
+| `UNKNOWN_GATEWAY` | No valid approved profile, or the URLs do not match it. | `FAIL_UNKNOWN_GATEWAY` | `BLOCKED` |
+| `IDENTITY_MISMATCH` | Repository ID is not `ID_MATCH` (mismatch, missing, pin unset). | `FAIL_IDENTITY_MISMATCH` | `BLOCKED` |
+| `ENDPOINT_UNREADABLE` | The repository ID could not be fetched. | `FAIL_ENDPOINT_UNREADABLE` | `BLOCKED` |
+| `CODE_INTEGRITY_MISMATCH` | HEAD differs from the pin, shallow clone, `git fsck` failure or dirty tree. | `FAIL_CODE_INTEGRITY_MISMATCH` | `BLOCKED` |
+
+`scheduled-check` is unchanged. In a gateway environment it still reports `FAILED_REPO_MISMATCH`. The profile never turns that
+into a pass. `trust-check` is the separate command that records a provisional read path.
+
+## Gateway isolation profile (`adp-gateway-profile/v1`)
+
+A JSON file passed with `--profile`. It must live outside the git work tree of the checked clone (a path inside the clone, a
+symlink into it, a missing or unreadable file, invalid JSON, unknown keys, wrong types, `human_approved` that is not literally
+`true`, an empty `approval_ref` or a state other than approved all fail closed as `UNKNOWN_GATEWAY`).
+
+Fields: `schema`, `profile_id`, `human_approved` (`true`), `approval_ref`, `scheme` (`https`), `host_sha256` (sha256 of the lowercase
+host), `port` (integer), `repo_path_prefix`, the repository slug, `repo_numeric_id`, `pinned_commit` (40 hex) and optional
+`expected_node_id` (auxiliary only, never a trust anchor). URL parsing is strict: no userinfo, query, fragment, control
+characters, percent-encoding, backslash, `..`, empty segments, uppercase or IDN host tricks. Scheme, host hash, port and the
+exact path `<prefix>/<slug>` (optionally `.git`) must match for the one fetch URL and for every push URL.
+
+## What the Read Gate guarantees and does not guarantee
+
+- A match between configured URLs and the profile shows the configuration of the checked clone only. It is not evidence that
+  the communication partner is authentic.
+- The host hash is an identifier of a configured host, not proof of authenticity.
+- A matching repository numeric ID is not proof that the endpoint is GitHub. A gateway can answer with any ID.
+- A fixed commit SHA does not prove the git binary, Python, the runtime or the agent. Several SHAs obtained from the same
+  gateway are not independent verification.
+- A read pass never implies a write pass.
+
+## Write Gate
+
+`evaluate_write_gate` returns `BLOCKED`, `NOT_VERIFIABLE` or `WRITE_CONDITIONS_MET`. It is `BLOCKED` whenever the trust state is
+not `CANONICAL_GITHUB`. For the canonical state every condition must be explicitly true: trusted human environment (human flag),
+canonical fetch and push URLs, `ID_MATCH`, API endpoint verification `VERIFIED`, a human approval reference, target commit and
+file list, `DELIVERY_MODE` `EXECUTE`, `ADP_ENABLE_REMOTE_WRITES=1`, the `--execute` flag, a quality gate of PASS or REVIEW and an
+approved human gate. `NOT_VERIFIABLE` is treated as blocked and is never converted to a pass. The real CLI always reports the
+API endpoint as `NOT_VERIFIABLE`, because the real connection target of `gh api` cannot be confirmed, so a real `--execute`
+cannot pass the Write Gate from this code.
+
+## READ_ONLY_POLICY and READ_ONLY_PERMISSION
+
+`READ_ONLY_POLICY` is a rule: under `DRY_RUN` and under any provisional or unattested gateway path, no push, no POST, PUT, PATCH or
+DELETE, no Issue, PR, comment or review creation or update, no branch creation or deletion, no workflow change or dispatch, no
+GitHub Integration direct operation, and none of these by a sub-agent. `READ_ONLY_PERMISSION` would be a platform permission
+that makes writes impossible. It cannot be guaranteed, because the GitHub App has read and write permission. The policy is
+never described as a permission.
+
+Post-run GET checks only detect observable changes. They are not proof that no remote write happened (a write that was
+reverted, or one done through a path that the checks do not read, stays invisible).
+
+## Enforcement scope
+
+| Inside application code (`adp.cli` paths) | Outside application code (policy and operator only) |
+| --- | --- |
+| `GhApiClient` runs `gh api --method GET` only, and `adapters.read_only_runner` refuses any other method, request fields and `git push`. | An agent that runs `gh`, `git` or the GitHub Integration directly. |
+| `GhApiRemote` refuses writes without `ADP_ENABLE_REMOTE_WRITES=1` and a `WRITE_CONDITIONS_MET` authorization. | A sub-agent that ignores the prompt. |
+| `deliver --execute` runs the actual-origin check and the Write Gate before any remote call. | Credentials held by the platform, and what the gateway forwards. |
+| A test pins the write-method literals in `src/adp` to the two `delivery.py` call sites. | Git hooks, other tools and the platform itself. |
+
+Failure reports are rendered by `adp.oplog.render_failure_issue` and written locally only. No code path posts them.
+
+## Runtime dependencies
+
+CI and the runtime install only `pytest` with pip. Nothing here assumes a dynamic install. `src/adp` uses the standard library.
+
+## Trust Provenance (`adp-trust-provenance/v1`)
+
+A run-level file (for example `trust-provenance.json`) with the trust state, read verdict, `write_gate`, repository, numeric ID,
+ID state, pinned commit, `head_before`, `head_after`, profile ID and hash, delivery mode, artifact hashes, a manifest hash over
+the canonical JSON of the other fields and a fixed authenticity note. `trust-provenance-verify` returns problem codes
+(missing or tampered artifact, HEAD change, profile mismatch, `WRITE_GATE_NOT_BLOCKED`, `UNATTESTED_IN_TRUSTED_PATH` for an
+unattested artifact under `data/`, `docs/evidence/`, `docs/approvals/` or `evidence/`, and others). Limit: a manifest from an
+unattested path does not prove authenticity. It records provenance. It is not an attestation.
+
+## Handoff
+
+Not done here, left to later work packages:
+
+- WP-OPS-05.5: transfer of a Human Review Package, an independent Mac-side refetch of the evidence, and `handoff-verify`.
+- WP-OPS-05.6: later hardening items of the trust boundary work.

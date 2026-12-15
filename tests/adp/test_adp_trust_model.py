@@ -603,12 +603,15 @@ def test_scheduled_origin_regex_is_unchanged():
 
 
 # ---------------------------------------------------------------- contract documents (synthetic)
-def _contract_root(tmp_path, steps=("a", "b"), prompt="DRY_RUN", extra=""):
+RO_TEXT = " READ_ONLY_POLICY is not a platform permission"
+
+
+def _contract_root(tmp_path, steps=("a", "b"), prompt="DRY_RUN" + RO_TEXT, extra=""):
     base = tmp_path / "croot" / "docs" / "ops" / "scheduled-tasks"
     base.mkdir(parents=True)
     (base / "run-prompt.md").write_text(prompt)
     for n in ("aidlc.json", "kiro.json"):
-        (base / n).write_text(json.dumps({"note": "DRY_RUN" + extra, "steps": [{"id": s} for s in steps]}))
+        (base / n).write_text(json.dumps({"note": "DRY_RUN" + RO_TEXT + extra, "steps": [{"id": s} for s in steps]}))
     return str(tmp_path / "croot")
 
 
@@ -618,7 +621,7 @@ def test_contract_documents_consistent(tmp_path):
 
 def test_contract_documents_problems(tmp_path):
     assert any("FAILURE_ISSUE" in p for p in T.check_contract_documents(_contract_root(tmp_path, extra=" open a failure Issue")))
-    assert any("NO_DRY_RUN" in p for p in T.check_contract_documents(_contract_root(tmp_path / "b", prompt="x")))
+    assert any("NO_DRY_RUN" in p for p in T.check_contract_documents(_contract_root(tmp_path / "b", prompt="x" + RO_TEXT)))
     assert T.check_contract_documents(str(tmp_path / "empty"))
 
 

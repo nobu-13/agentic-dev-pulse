@@ -107,3 +107,16 @@ Files touched on the OPS branch:
 Effect on PR #19 (prompt-contract pin): the hashes of `run-prompt.md` and its twins change. The pinned hashes were not updated here. A human decides whether and how to re-pin, under the conditions already listed in this document.
 
 Effect on PR #18 (Phase 2): `agentic.py` changes again, so the pinned `agentic.py` blob SHA differs once more (same re-pin conditions as above). Further `cli.py`, `run_state.py` and `agentic.py` edits in #18 will conflict textually in `analyze-prepare`, `prepare` and `decide`/`validate_decision`. Resolve by keeping both sets of changes and rerun the full suite and `scheduled-check`.
+
+## WP-OPS-05.3 (trust boundary): files that affect PR #18 and PR #19
+
+Branch `fix/ops-gateway-trust-boundary`. PR #18 and PR #19 were not modified, and nothing was pushed or merged.
+
+Files changed on this branch (since `28a5a86`): `src/adp/trust.py` (new), `src/adp/adapters.py` (read-only guard), `src/adp/delivery.py` (`write_authorization`), `src/adp/cli.py` (`trust-check`, `trust-provenance-verify`, `--execute` Write Gate), `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json`, `kiro.json`, `docs/ops/scheduled-tasks/README.md`, `docs/ops/ops03-contracts.md`, `docs/ops/publication-runbook.md`, `docs/ops/trust-boundary.md` (new), this file, and tests (`test_adp_trust_model.py`, `test_adp_ops053_contract.py`, and call-site updates in the delivery, delivery-run and aidlc tests).
+
+Prompt Contract Option A (documentation only here, because `main` has no `PROMPT_CONTRACTS`; that table lives in PR #19):
+- The bytes of `run-prompt.md`, `aidlc.json` and `kiro.json` change again (failure Issue instructions removed, READ_ONLY_POLICY added). After PR #19 is rebased onto this change, its `PROMPT_CONTRACTS` entry marked CURRENT (`run_prompt_sha256`) and the PR #19 test that pins the `aidlc.json` and `kiro.json` hashes will fail. That failure is expected.
+- Integration requirement: keep every existing generation entry and the old evidence names unchanged. Append a NEW prompt-contract generation in the Phase 1.1 line of PR #19 with the new hashes, and update the definition pin test only through that deliberate new generation. Do not replace hashes in place, and do not change the hashes stamped in old evidence.
+- This branch does not touch any Evidence pinned value (`data/`, `docs/evidence`, `docs/approvals` are unchanged, see the check below).
+
+PR #18 (pinned `agentic.py` blob): `git diff --stat 28a5a86 -- src/adp/agentic.py` is empty, so this change does not touch `agentic.py` and the pinned blob is unaffected by it. The Evidence guard needs no change. New files (`src/adp/trust.py`, tests) and the new CLI commands may change script or static-scan counts that PR #18 pins. This was NOT_VERIFIED: no merge with PR #18 was tried here.

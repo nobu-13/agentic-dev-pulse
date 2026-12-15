@@ -192,3 +192,24 @@ URL, several fetch URLs, or a `--repo-dir` that is not a git work tree is a fail
 URLs. A pass proves the configuration of the checked clone only, not the credentials or the remote server. Unit tests use
 throwaway repositories. In an environment whose origin is an internal gateway URL the check reports `FAILED_REPO_MISMATCH`
 by design.
+
+## Trust boundary and read-only policy (WP-OPS-05.3)
+
+The trust model, the gateway isolation profile, the Read Gate, the Write Gate and the Trust Provenance manifest are described in
+[`trust-boundary.md`](trust-boundary.md). Contract points that the scheduled documents (`run-prompt.md`, `aidlc.json`,
+`kiro.json`, `README.md`) now share:
+
+- Under `DELIVERY_MODE: DRY_RUN` and under any provisional or unattested gateway path, `READ_ONLY_POLICY` applies: no Git
+  push, no GitHub API POST, PUT, PATCH or DELETE, no Issue, Pull Request, comment or review creation or update, no branch
+  creation or deletion, no workflow change or dispatch, no GitHub Integration direct operation, and none of these by a
+  sub-agent.
+- It is a policy, not a platform permission. `READ_ONLY_PERMISSION` cannot be guaranteed because the GitHub App has read and
+  write permission. Application code enforces the policy only on `adp.cli` paths (`GhApiClient` accepts GET only through
+  `adapters.read_only_runner`, `GhApiRemote` refuses writes without a passed Write Gate). Nothing outside `adp.cli`
+  (an agent using `gh`, `git` or the GitHub Integration directly) is stopped by code.
+- Post-run GET checks only detect observable changes. They are not proof that no remote write happened.
+- A failure never opens, creates or updates an Issue, comment or review. `adp.oplog.render_failure_issue` only renders the
+  failure report (the name is kept for compatibility). The report goes into `<WORK>/failure-report.md`, the run log and the
+  final report. A human may open an Issue by hand.
+- `trust.check_contract_documents` checks these rules on the real documents and is covered by
+  `tests/adp/test_adp_ops053_contract.py`.

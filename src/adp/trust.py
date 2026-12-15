@@ -30,6 +30,7 @@ import re
 import subprocess
 
 from . import scheduled as SC
+from .adapters import assert_read_only_args, read_only_runner  # noqa: F401 (READ_ONLY_POLICY guard, re-exported)
 
 TRUST_STATES = ("CANONICAL_GITHUB", "ATTESTED_GATEWAY", "UNATTESTED_GATEWAY_APPROVED", "UNKNOWN_GATEWAY",
                 "IDENTITY_MISMATCH", "ENDPOINT_UNREADABLE", "CODE_INTEGRITY_MISMATCH")
@@ -49,7 +50,7 @@ AUTHENTICITY_NOTE = ("A manifest produced on an unattested path does not prove a
 PROFILE_KEYS = {"schema", "profile_id", "state", "human_approved", "approval_ref", "scheme", "host_sha256", "port",
                 "repo_path_prefix", "repository", "repo_numeric_id", "pinned_commit", "expected_node_id"}
 PROFILE_REQUIRED = PROFILE_KEYS - {"expected_node_id"}
-FAILURE_ISSUE_PHRASES = ("failure Issue", "render_failure_issue")
+FAILURE_ISSUE_PHRASES = ("failure Issue",)
 
 
 def sha256_hex(data):
@@ -225,8 +226,8 @@ def head_unchanged(before, after):
 
 def check_contract_documents(root):
     """Problems (list of codes) in the formal contract documents: run-prompt.md and the two package definitions
-    (every other *.json in the scheduled-tasks directory) must exist, parse, name the same step ids, state DRY_RUN, and
-    none may instruct a failure Issue."""
+    (every other *.json in the scheduled-tasks directory) must exist, parse, name the same step ids, state DRY_RUN, state the
+    READ_ONLY_POLICY with its limit (not a platform permission), and none may instruct a failure Issue."""
     base = os.path.join(root, "docs", "ops", "scheduled-tasks")
     probs, texts, steps = [], {}, {}
     try:
@@ -254,6 +255,8 @@ def check_contract_documents(root):
             probs.append("CONTRACT_NO_DRY_RUN:" + name)
         if any(ph in text for ph in FAILURE_ISSUE_PHRASES):
             probs.append("CONTRACT_FAILURE_ISSUE:" + name)
+        if "READ_ONLY_POLICY" not in text or "not a platform permission" not in text:
+            probs.append("CONTRACT_NO_READ_ONLY_POLICY:" + name)
     return probs
 
 
