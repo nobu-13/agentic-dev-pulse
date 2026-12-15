@@ -1,0 +1,143 @@
+"""OPS integration: negative tests that were missing for the 20 mandatory cases (docs/ops/phase-1.1-ops-integration/negative-test-map.md).
+
+Only gaps are tested here. The other cases are covered by existing tests listed in the map. Nothing here starts a scheduled task or an AI analysis.
+"""
+import ast
+import copy
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from adp import candidate_gate as CG
+from adp import delivery_run as DR
+from adp import generator_contracts as GC
+from adp import legacy_verification as LV
+from adp import limits as LIM
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "src" / "adp"
+SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
+PROMPT = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
+PINS = json.loads((SRC / "scheduled_definition_pins.json").read_text(encoding="utf-8"))
+
+
+# ---- 7 and 8: run-targets-verify absent or failed, versus the AI launch path.
+# Finding (documented in the map): no Python module starts an AI run. The AI roles are started by the scheduled-task agent that follows
+# run-prompt.md, so the only runtime parts are the exit codes of run-targets-verify (tested in test_adp_ops044_target_integrity.py) and the
+# prompt order. These tests pin both facts; they do not claim a code level block, because there is none.
+
+def _subprocess_users():
+    users = {}
+    for p in sorted(SRC.glob("*.py")):
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.value.id in ("subprocess", "os"):
+                if n.func.attr in ("run", "Popen", "call", "check_call", "check_output", "system", "popen", "execv", "execvp", "spawnv"):
+                    first = n.args[0] if n.args else None
+                    users.setdefault(p.name, []).append(ast.dump(first)[:200] if first is not None else "")
+    return users
+
+
+def test_no_python_module_launches_an_ai_run_so_the_launch_gate_is_the_prompt_order_and_the_exit_codes():
+    users = _subprocess_users()
+    # every process start in the package is git or the adapters' own fetch helper; none can start an analysis role
+    assert set(users) <= {"adapters.py", "approval_check.py", "evidence_integrity.py", "generator_contracts.py", "scheduled.py"}, users
+    for name, calls in users.items():
+        if name != "adapters.py":
+            assert all("git" in c for c in calls), (name, calls)
+    text = " ".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.py"))
+    assert not re.search(r"kiro-cli|claude\s+-p", text, re.I)
+
+
+def test_prompt_orders_target_verification_before_delegation_and_every_role_and_stops_on_failure():
+    i_verify = PROMPT.index("run-targets-verify --decision")
+    i_deleg = PROMPT.index("Delegation check:")
+    i_a = PROMPT.index("8. Agent A:")
+    assert i_verify < i_deleg < i_a
+    seg = PROMPT[i_verify:i_deleg]
+    assert "before any role starts" in PROMPT[i_verify - 300:i_verify]
+    assert "Exit 1 stops with FAILED_VALIDATION" in seg and "exit 2 stops with FAILED_PREFLIGHT" in seg and "END" in seg
+    for pkg in ("aidlc", "kiro"):
+        d = json.loads((SCHED / (pkg + ".json")).read_text(encoding="utf-8"))
+        flat = json.dumps(d)
+        assert "run-targets-verify" in flat
+
+
+def test_run_targets_verify_exits_nonzero_for_missing_and_unreadable_inputs(tmp_path, capsys):
+    from adp import cli
+    rc = cli.main(["run-targets-verify", "--decision", str(tmp_path / "none.json"), "--plan", str(tmp_path / "none-plan.json"),
+                   "--scheduled-definition", str(SCHED / "aidlc.json"), "--analyze-dir", str(tmp_path / "a")])
+    assert rc == 2  # a run that never got a verified decision is never exit 0
+    assert "INVALID" in capsys.readouterr().err
+
+
+# ---- 11: old prompt generation cap bypass
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_a_definition_with_another_session_cap_matches_no_generation_pin(pkg):
+    rel = "docs/ops/scheduled-tasks/%s.json" % pkg
+    raw = (ROOT / rel).read_bytes()
+    pins = {g: PINS["generations"][g][rel] for g in PINS["generations"]}
+    assert hashlib.sha256(raw).hexdigest() == pins[GC.current_prompt_contract()["generation"]]
+    d = json.loads(raw)
+    for bad in (4, 5):  # inside the system maximum, so only the pin can stop them
+        m = copy.deepcopy(d)
+        m["session"]["session_cap"] = bad
+        assert LIM.cap_from_definition(m, pkg, 5) == bad
+        mb = (json.dumps(m, indent=2) + "\n").encode()
+        assert all(hashlib.sha256(mb).hexdigest() != h for h in pins.values())
+    for bad in (0, -1, True, "3", None, 6):
+        m = copy.deepcopy(d)
+        m["session"]["session_cap"] = bad
+        with pytest.raises(ValueError):
+            LIM.cap_from_definition(m, pkg, 5)
+
+
+def test_a_legacy_generation_stamp_cannot_start_new_work_with_the_old_cap_rules(monkeypatch):
+    legacy = {"generation": "prompt-contract-v3-s"}
+    cur = GC.prompt_contract_stamp(GC.current_prompt_contract())
+    assert GC.stamp_problem(dict(cur, generation="prompt-contract-v3-s")) and GC.stamp_problem(dict(cur, generation="prompt-contract-v3"))
+    assert legacy["generation"] != GC.current_prompt_contract()["generation"]
+
+
+# ---- 12: verification-only registry to new execution bypass
+
+def _registered_candidate():
+    uid, path, cand, doc = LV.load_set("closure-r2")[0]
+    return uid, cand, doc
+
+
+def test_a_registered_legacy_candidate_is_still_refused_by_the_strict_current_path():
+    uid, cand, doc = _registered_candidate()
+    LV.lookup(LV.binding_of(cand, doc, "closure-r2"))  # it is registered (verification only)
+    assert CG.prompt_contract_problem(cand, strict=True)  # delivery and new execution still refuse its generation
+    assert "PROMPT_CONTRACT_STAMP" in DR.record_problems(cand, uid, False)
+
+
+def test_registry_membership_never_changes_the_current_generation_or_the_strict_check_outside_the_historical_context():
+    uid, cand, doc = _registered_candidate()
+    before = GC.current_prompt_contract()["generation"]
+    LV.lookup(LV.binding_of(cand, doc, "closure-r2"))
+    assert GC.current_prompt_contract()["generation"] == before == GC.verification_entry()["generation"]
+    assert CG.prompt_contract_problem(cand)  # outside the historical context the legacy stamp is a problem for the gate as well
+
+
+# ---- 16 and 17 variants at the delivery edge
+
+def test_a_forged_current_stamp_on_a_legacy_candidate_is_not_registered_even_with_valid_current_hashes():
+    uid, cand, doc = _registered_candidate()
+    forged = copy.deepcopy(cand)
+    forged["source_metadata"]["analysis"]["prompt_contract"] = GC.prompt_contract_stamp(GC.current_prompt_contract())
+    with pytest.raises(LV.LegacyError):
+        LV.lookup(LV.binding_of(forged, doc, "closure-r2"))
+
+
+def test_an_unregistered_candidate_of_a_registered_set_is_not_verifiable():
+    uid, cand, doc = _registered_candidate()
+    new = copy.deepcopy(cand)
+    new["update_id"] = "aidlc-release-v99.0.0"
+    with pytest.raises(LV.LegacyError):
+        LV.lookup(LV.binding_of(new, doc, "closure-r2"))
