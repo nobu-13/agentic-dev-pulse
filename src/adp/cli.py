@@ -472,6 +472,8 @@ def _run_state(a):
     try:
         if a.cmd == "run-state-decide":
             plan = read_json(a.plan)
+            if not isinstance(plan, dict):
+                raise ValueError("plan must be a JSON object")
             bundles = {}
             if a.bundle_dir:
                 for c in plan.get("candidates", []):

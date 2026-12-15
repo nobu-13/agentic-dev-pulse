@@ -443,3 +443,18 @@ def test_cli_run_state_decide_rejects_a_bad_plan_package_with_exit_2_and_no_deci
     assert not os.path.exists(dec)
     err = capsys.readouterr().err
     assert "run-state-decide failed" in err and "Traceback" not in err
+
+
+@pytest.mark.parametrize("with_bundle_dir", [False, True])
+def test_cli_run_state_decide_rejects_a_non_object_plan_with_exit_2_and_no_decision(tmp_path, wired, with_bundle_dir, capsys):
+    plan_path = str(tmp_path / "list-plan.json")
+    Path(plan_path).write_text("[]", encoding="utf-8")
+    dec = str(tmp_path / "dec.json")
+    argv = ["run-state-decide", "--plan", plan_path, "--state-root", str(tmp_path / "state"), "--out", dec,
+            "--scheduled-definition", _defn(tmp_path, cap=3)]
+    if with_bundle_dir:
+        argv += ["--bundle-dir", str(tmp_path)]
+    assert cli.main(argv) == 2
+    assert not os.path.exists(dec)
+    err = capsys.readouterr().err
+    assert "run-state-decide failed" in err and "Traceback" not in err
