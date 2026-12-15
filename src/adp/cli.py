@@ -749,6 +749,12 @@ def _run_targets_verify(a):
     if decision["plan_sha256"] != RUNS.plan_sha256(plan):
         problems.append("the decision belongs to another plan (plan_sha256 differs)")
     analyze, resume = targets["analyze"], targets["resume"]
+    now_hashes = {c.get("update_id"): c.get("content_sha256") for c in plan.get("candidates") or [] if isinstance(c, dict)}
+    for uid, h in sorted({**analyze, **resume}.items()):
+        if uid not in now_hashes:
+            problems.append("%s of the decision is not a candidate of the plan" % uid)
+        elif now_hashes[uid] != h:
+            problems.append("%s: the decision's content hash differs from the plan's candidate" % uid)
     if set(analyze) & set(resume):
         problems.append("an id is both ANALYZE and RESUME")
     if len(set(analyze) | set(resume)) > cap:

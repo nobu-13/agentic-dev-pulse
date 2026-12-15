@@ -479,3 +479,36 @@ def test_carried_over_resumable_items_do_not_count_or_run(tmp_path, monkeypatch)
 def test_zero_zero_is_no_ai_analysis(tmp_path):
     res = RS.decide(_plan(tmp_path, 0), str(tmp_path / "state"), expected_cap=3)
     assert res["outcome"] == "NO_AI_ANALYSIS" and res["analyze_or_resume"] == []
+
+
+# ---------------------------------------------------------------- review follow-ups
+
+def test_resume_only_decision_follows_the_documented_step_7_sequence(tmp_path, wired, monkeypatch):
+    """Documented step 7 for a decision without ANALYZE items: skip the main analyze-prepare and dual-prepare, prepare each
+    RESUME id with --select, then run-targets-verify. No ANALYZE bundle directory exists or is needed."""
+    ids = _ids(V[:3])
+    d, plan, dec, decision = _resume_run(tmp_path, monkeypatch, ids)
+    assert not [i for i in decision["items"] if i["action"] == "ANALYZE"]
+    for uid in ids:
+        assert _prepare(tmp_path, d, dec, "--select", uid, out="resume/" + uid) == 0
+    assert not (tmp_path / "prep").exists()
+    assert _verify(tmp_path, d, plan, dec, resume=str(tmp_path / "resume")) == 0
+    for rel in ("docs/ops/scheduled-tasks/run-prompt.md", "docs/ops/scheduled-tasks/aidlc.json", "docs/ops/scheduled-tasks/kiro.json"):
+        text = (Path(__file__).resolve().parents[2] / rel).read_text(encoding="utf-8")
+        assert "only when the decision has at least one ANALYZE item" in text
+        assert "FAILED_PREFLIGHT, and a candidate that `changed after run-state-decide`" in text
+
+
+def test_verify_cross_checks_the_decision_items_against_the_plan(tmp_path, wired, monkeypatch):
+    d, plan, dec, decision = _plan_decide(tmp_path, monkeypatch, _ad(V[:3], stable=V[:3]))
+    assert _prepare(tmp_path, d, dec) == 0
+    assert _verify(tmp_path, d, plan, dec) == 0
+    p = json.loads(Path(plan).read_text(encoding="utf-8"))
+    for c in p["candidates"]:
+        if c["update_id"] == decision["analyze_or_resume"][0]:
+            c["content_sha256"] = "4" * 64
+    other = tmp_path / "plan-other.json"
+    other.write_text(json.dumps(p), encoding="utf-8")
+    # a plan whose hash is not recorded in the decision is already refused; with the hash re-bound the item mismatch must still fail
+    dec2 = _tamper(tmp_path, decision, lambda x: x.__setitem__("plan_sha256", RS.plan_sha256(p)), "rebound.json")
+    assert _verify(tmp_path, d, str(other), dec2) == 1
