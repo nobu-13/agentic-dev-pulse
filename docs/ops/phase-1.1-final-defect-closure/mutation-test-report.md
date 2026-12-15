@@ -30,3 +30,7 @@ Result of the run for this commit: baseline 38 passed in the copy; 22 mutants, 2
 | M14 cap ceiling of the binding | cap | `test_r4` |
 
 Survivors: none. Limits of the method: a mutant is killed by any failing test, including a test that fails because the mutation breaks setup (M1 fails 21 tests for that reason); the single-test kills (M2b, M4, M4b, M5, M8, M9) are the precise ones. Mutations that disable two redundant layers at once were not tried.
+
+## Re-run at review iteration 2
+
+`python scripts/receipt_mutation_check.py` was run in the foreground at commit `40ba285` (wall time 1 min 17 s). Output summary: `baseline: 38 passed in 3.04s`, every mutant M1 to M14 (including M1b, M2b, M4b, M6b, M7b to M7d, M13, M13b) reported KILLED, `restored copy: 38 passed in 3.00s`, final line `22 mutants, 22 killed`. The author's figure is now re-confirmed.

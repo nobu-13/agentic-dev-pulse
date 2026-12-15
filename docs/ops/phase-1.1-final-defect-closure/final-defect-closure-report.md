@@ -72,7 +72,7 @@ OPS_INTEGRATION を PASS にできない理由は、AI 起動が制御できな�
 
 30. H8 引き継ぎ: `h8-crew-handoff.md`。H8 は **NOT_EXECUTED**。過去の 203/203 (Chromium 158、Firefox 162、WebKit WPE 27.2) は統合後の状態としては数えません。macOS の Tab の確認は未了のままです。
 31. Phase 2 の隔離統合: `phase2-integration-report.md`。PR #18 の最新 head `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` を `gh api` で再確認。以前のパッチは現在の HEAD に適用できず (`test_adp_semantic_claim.py:154`)、非公開の作業領域も存在しないため、PR #18 の head とこのブランチから作り直しました。統合ツリー `3dae1e6533ae86277b2002b0b6ede66d757ade84` (`23908c31ac32` 時点)。
-32. 統合ツリーの結果 (レビュー対応前の `23908c3` で測定、レビュー対応で `dual.py` の blob が `166b573d` に変わったため固定値の再測定が必要。以前の表は `dual.py` と `analysis.py` の blob 名が入れ替わっていたため訂正し、正しくは `analysis.py` は `aacdbf17`): Python 4834 件通過、**16 件失敗** (固定値と許可リストのテスト。補正パッチ未作成のため)、Vitest 756 件通過、Astro Check エラー 0、ビルド 19 ページ。固定値は更新していません。PR #18 は変更していません。
+32. 統合ツリーの結果 (レビュー対応前の `23908c3` で測定、レビュー対応で `dual.py` の blob が `859a7605` (`40ba285` で `git hash-object` により測定。以降のコミットは `src/adp/dual.py` を変更しない) に変わったため固定値の再測定が必要。以前の表は `dual.py` と `analysis.py` の blob 名が入れ替わっていたため訂正し、正しくは `analysis.py` は `aacdbf17`): Python 4834 件通過、**16 件失敗** (固定値と許可リストのテスト。補正パッチ未作成のため)、Vitest 756 件通過、Astro Check エラー 0、ビルド 19 ページ。固定値は更新していません。PR #18 は変更していません。
 
 ### 回帰とガバナンス (C7.1、C7.3)
 
