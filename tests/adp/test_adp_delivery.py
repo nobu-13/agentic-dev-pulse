@@ -72,6 +72,8 @@ def test_review_verdict_may_deliver_block_may_not():
 @pytest.mark.parametrize("files", [
     {}, {"main.txt": b"x"}, {"data/../x": b"x"}, {"/data/x": b"x"}, {"data/x y": b"x"}, {"data/x": "text-not-bytes"},
     {"evidence/../../etc/passwd": b"x"}, {"data//x": b"x"},
+    {"docs/approvals/registry.json": b"x"}, {"docs/evidence/phase-1/x.json": b"x"}, {"src/adp/x.py": b"x"},
+    {".github/workflows/x.yml": b"x"},
 ])
 def test_bad_file_sets_refused(files):
     r = D.SimulatedRemote()

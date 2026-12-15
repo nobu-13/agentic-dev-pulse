@@ -215,6 +215,12 @@ def test_trust_state_cannot_be_promoted_by_self_declaration(packed, tmp_path):
     assert "TRUST_STATE_MISMATCH" in codes(tmp_path, both)
 
 
+def test_trust_state_mismatch_between_provenance_and_manifest_alone(packed, tmp_path):
+    _, files, _, _ = packed
+    only_prov = reseal(files, prov_edit=lambda p: p.update(trust_state="CANONICAL_GITHUB"))  # manifest and trust record keep UNATTESTED
+    assert "TRUST_STATE_MISMATCH" in codes(tmp_path, only_prov)
+
+
 def test_unattested_artifact_in_trusted_path_is_rejected(tmp_path):
     prov = TR.build_provenance_manifest(trust_rec(), {"data/updates/x/data.json": b"1", "evidence/runs/p/x": b"2", "delivery/data/x.json": b"3"},
                                         "r", CREATED, TR.TRACKER_SLUG, RID, C, C, C, "b" * 64, "p1")
@@ -480,6 +486,34 @@ def test_out_dir_exists_or_in_work_tree(packed, tmp_path):
     (wt / ".git").mkdir(parents=True)
     rep = check(tmp_path, files, out_dir=str(wt / "o"))
     assert "OUT_DIR_IN_WORK_TREE" in rep["problems"] and not (wt / "o").exists() and rep["verdict"] == "HANDOFF_REJECTED"
+
+
+def test_extract_verified_refuses_an_existing_directory_and_a_work_tree(tmp_path):
+    existing = tmp_path / "exists"
+    existing.mkdir()
+    with pytest.raises(FileExistsError):
+        H.extract_verified({"run/plan.json": b"{}"}, str(existing))
+    assert list(existing.iterdir()) == []
+    wt = tmp_path / "wt"
+    (wt / ".git").mkdir(parents=True)
+    with pytest.raises(PermissionError):
+        H.extract_verified({"run/plan.json": b"{}"}, str(wt / "o"))
+    assert not (wt / "o").exists()
+
+
+def test_extract_verified_creates_files_exclusively(tmp_path, monkeypatch):
+    out = tmp_path / "o"
+    real_open = os.open
+
+    def racing(path, flags, mode=0o777, **kw):
+        if str(path).endswith("plan.json") and not os.path.lexists(path):
+            with open(path, "wb") as f:  # a file appears between the check and the create
+                f.write(b"planted")
+        return real_open(path, flags, mode)
+    monkeypatch.setattr(os, "open", racing)
+    with pytest.raises(FileExistsError):
+        H.extract_verified({"run/plan.json": b"{}"}, str(out))
+    assert (out / "run" / "plan.json").read_bytes() == b"planted"
 
 
 def test_extract_verified_refuses_a_symlink_component(tmp_path):

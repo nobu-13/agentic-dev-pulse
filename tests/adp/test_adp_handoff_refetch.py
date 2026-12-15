@@ -148,6 +148,16 @@ def test_quote_edited_in_the_record_is_a_mismatch(pkg):
     assert r["status"] == "CONTENT_MISMATCH" and r["code"] == "QUOTE_NOT_IN_LINE"
 
 
+@pytest.mark.parametrize("field,value,code", [("blob_sha", "0" * 40, "BLOB_MISMATCH"), ("source_line_sha256", "0" * 64, "HASH_MISMATCH")])
+def test_changed_blob_sha_or_line_hash_in_the_record_is_a_mismatch(pkg, field, value, code):
+    run, files, v, hrep, man = pkg
+    inp = json.loads(files["run/input-manifests/%s.input-manifest.json" % run.uid])
+    rec = json.loads(files["run/records/%s.json" % run.uid])
+    rec["evidence_references"][0][field] = value
+    r = HR._check_evidence(rec, inp, Net(run), run.reg, CFG)
+    assert r["status"] == "CONTENT_MISMATCH" and r["code"] == code
+
+
 def test_claim_ref_missing_from_evidence_is_a_mismatch(pkg):
     run, files, v, hrep, man = pkg
     rec = json.loads(files["run/records/%s.json" % run.uid])
@@ -396,6 +406,26 @@ def test_protected_path_change(ready):
     assert r["verdict"] == "BLOCKED_PROTECTED_PATH_CHANGED" and "DELIVERY_TARGET_MISMATCH" in codes(r)
 
 
+def test_protected_path_change_is_found_whatever_the_case(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    (repo / "Docs" / "Approvals").mkdir(parents=True)
+    (repo / "Docs" / "Approvals" / "registry.json").write_text("{}")
+    assert "PROTECTED_PATH_CHANGED" in codes(dcheck(ready))
+
+
+def test_symlink_as_delivery_file_is_a_mismatch(ready, tmp_path):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    target = next(p for p in dpaths(files, run.uid) if p.startswith("data/updates/"))
+    outside = tmp_path / "same-bytes.json"
+    outside.write_bytes(files["delivery/%s/%s" % (run.uid, target)])
+    os.remove(repo / target)
+    os.symlink(str(outside), str(repo / target))
+    r = dcheck(ready)
+    assert r["verdict"] == "BLOCKED_DELIVERY_TARGET_MISMATCH" and any(target in d for _, d in r["problems"])
+
+
 def test_head_not_at_origin_main(ready):
     run, files, v, hrep, rrep, repo, man = ready
     (repo / "other.txt").write_text("o")
@@ -442,6 +472,13 @@ def test_reports_bound_to_another_archive_block(ready):
     assert dcheck(ready, hrep=dict(hrep, handoff_manifest_sha256="1" * 64))["verdict"] == "BLOCKED_REPORT_BINDING"
     bad = dict(hrep, verdict="HANDOFF_REJECTED", problems=["X"])
     assert "HANDOFF_NOT_CONSISTENT" in codes(dcheck(ready, hrep=bad))
+
+
+def test_refetch_report_bound_to_another_provenance_or_trust_state_blocks(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    assert dcheck(ready, rrep=dict(rrep, provenance_manifest_sha256="2" * 64))["verdict"] == "BLOCKED_REPORT_BINDING"
+    assert dcheck(ready, rrep=dict(rrep, original_trust_state="CANONICAL_GITHUB"))["verdict"] == "BLOCKED_REPORT_BINDING"
 
 
 def test_quality_gate_block_blocks(run, tmp_path, repo):
