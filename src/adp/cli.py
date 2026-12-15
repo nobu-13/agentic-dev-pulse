@@ -13,11 +13,13 @@ import sys
 from . import adapters as A
 from . import backfill as BF
 from . import input_manifest as IM
+from . import limits as LIM
 from . import inventory as INV
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
 from . import dual as DU
+from . import identity as ID
 from . import coverage as COV
 from . import workspace as WS
 from . import pinning as PIN
@@ -90,11 +92,26 @@ def main(argv=None):
     pl.add_argument("--data-dir", default="data")
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
+    pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
+    pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
+                    "Unreadable, wrong package or invalid value exits 2 (no fallback to the system max). A different --session-cap exits 2. "
+                    "Without it the run is a manual run: --session-cap or the system max applies")
     pr = sub.add_parser("analyze-prepare", help="collect, plan and write analysis-input/<update_id>.json for the Kiro agent")
     pr.add_argument("--package", required=True)
     pr.add_argument("--out", required=True)
     pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
-    pr.add_argument("--latest-stable", type=int, default=1)
+    pr.add_argument("--latest-stable", type=int, default=None, help="manual runs only: newest N stable releases (default 1). Not allowed with --run-decision")
+    pr.add_argument("--run-decision", default=None, metavar="PATH",
+                    help="Scheduled Task run: the run-decision.json of run-state-decide. Required with --scheduled-definition. Without --select the targets are all "
+                    "ANALYZE ids of the decision; --select must name ids of analyze_or_resume. A candidate that is not in the decision or whose content hash "
+                    "changed exits 2 and nothing is prepared. Never reselects")
+    pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
+                    "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
+    pr.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
+                    "Unreadable, wrong package or invalid value exits 2 (no fallback to the system max). A different --session-cap exits 2. "
+                    "Without it the run is a manual run: --session-cap or the system max applies")
     pr.add_argument("--data-dir", default="data")
     pr.add_argument("--repo", default=None, help="owner/name; read the remote main published state, open PRs and orphan "
                     "branches (read-only) so already proposed updates are not analyzed again")
@@ -109,6 +126,12 @@ def main(argv=None):
                     "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
                     "git-files source and the package's supplement_path_prefixes and exact supplement_paths" % (
                         PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILES_CEILING, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
+    rt = sub.add_parser("run-targets-verify", help="Scheduled Task: verify that the prepared bundles are exactly the targets run-state-decide approved (exit 0 ok, 1 mismatch, 2 invalid input)")
+    rt.add_argument("--decision", required=True, help="run-decision.json")
+    rt.add_argument("--plan", required=True, help="the plan.json that run-state-decide read")
+    rt.add_argument("--scheduled-definition", required=True, metavar="PATH")
+    rt.add_argument("--analyze-dir", required=True, help="the --out directory of analyze-prepare for the ANALYZE items")
+    rt.add_argument("--resume-root", default=None, help="directory holding <update_id>/analysis-input/<update_id>.json of the RESUME items")
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -227,12 +250,16 @@ def main(argv=None):
     sc = sub.add_parser("scheduled-check", help="verify that --repo and the clone origin are the tracker repository of a Scheduled Task definition")
     sc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     sc.add_argument("--repo", required=True)
-    sc.add_argument("--origin-url", default=None, help="output of `git remote get-url origin`")
+    sc.add_argument("--repo-dir", default=None, help="git work tree whose origin is checked (default: the current directory); must be inside a git work tree")
+    sc.add_argument("--origin-url", default=None, help="optional assertion: must equal the real `git remote get-url origin` of the current directory, which the check reads itself")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
     rd.add_argument("--bundle-dir", default=None, help="the --out directory of analyze-prepare: stored manifest hashes are compared with the bundles built now")
     rd.add_argument("--open-pr-branch", action="append", default=None, help="open PR branch name (repeatable, read only)")
+    rd.add_argument("--scheduled-definition", default=None, metavar="PATH",
+                    help="Scheduled Task run: the plan must carry exactly the session.session_cap of this definition (source SCHEDULED_SESSION_CAP, explicit this_run list), "
+                    "and no more than that many items may need AI (cumulative, resumed items included); otherwise exit 2")
     rd.add_argument("--out", default=None, help="write run-decision.json here")
     rp = sub.add_parser("run-state-persist", help="Scheduled Task: copy the manifest, outputs, record and gate result of one update into the committed run state (never overwrites different bytes)")
     rp.add_argument("--package", required=True)
@@ -254,9 +281,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
         return _run_state(a)
+    if a.cmd == "run-targets-verify":
+        return _run_targets_verify(a)
     if a.cmd == "scheduled-check":
         try:
-            probs = SC.verify_target_file(a.definition, a.repo, a.origin_url)
+            probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
         except (OSError, ValueError) as e:
             probs = ["definition unreadable: %s" % str(e)[:80]]
         for p in probs:
@@ -337,7 +366,9 @@ def main(argv=None):
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
         target = "REAL_REMOTE_READ_ONLY:" + a.repo
     if published is None:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     adapters = PL.github_adapters(reg, a.package, client, a.mode, a.max_pages, set(published))
     try:
         s = PL.run_package(reg, cfg, gate_cfg, adapters, now, a.out, remote=remote,
@@ -353,6 +384,31 @@ def main(argv=None):
     return 0
 
 
+def _load_published(a):
+    """Local published state, or None after printing the identity stop code (clean exit 2 instead of a traceback)."""
+    try:
+        return PL.load_published(a.data_dir)
+    except ID.IdentityError as e:
+        print("published state unreadable: reason_code=%s (%s)" % (e.code, e), file=sys.stderr)
+        return None
+
+
+def _resolve_session_cap(a, cfg):
+    """OPS-003 A: the session cap of this run. With --scheduled-definition it comes from the definition and a conflicting
+    --session-cap is refused. Raises ValueError (caller exits 2). None: manual run without an explicit cap (system max)."""
+    path = getattr(a, "scheduled_definition", None)
+    if path is None:
+        return a.session_cap
+    try:
+        definition = read_json(path)
+    except (OSError, ValueError) as e:
+        raise ValueError("scheduled definition unreadable (%s)" % type(e).__name__)
+    cap = LIM.cap_from_definition(definition, cfg["id"], cfg["max_updates_per_session"])
+    if a.session_cap is not None and a.session_cap != cap:
+        raise ValueError("--session-cap %s differs from the definition's session_cap %s" % (a.session_cap, cap))
+    return cap
+
+
 def _plan(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -361,6 +417,12 @@ def _plan(a, now):
     cfg, _ = load_package(a.package, reg)
     if a.max_pages < 1:
         print("--max-pages must be at least 1", file=sys.stderr)
+        return 2
+    try:
+        session_cap = _resolve_session_cap(a, cfg)
+        LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
+    except ValueError as e:
+        print("--session-cap: %s" % e, file=sys.stderr)
         return 2
     client = A.GhApiClient(include_headers=True)
     published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
@@ -373,10 +435,12 @@ def _plan(a, now):
         published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
         origin = "REMOTE_MAIN:%s" % a.repo
     if published is None:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
-                     overrides=overrides, published_origin=origin)
+                     overrides=overrides, published_origin=origin, session_cap=session_cap)
     print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
     return 0
 
@@ -420,13 +484,24 @@ def _run_state(a):
     try:
         if a.cmd == "run-state-decide":
             plan = read_json(a.plan)
+            if not isinstance(plan, dict):
+                raise ValueError("plan must be a JSON object")
             bundles = {}
             if a.bundle_dir:
                 for c in plan.get("candidates", []):
                     bp = os.path.join(a.bundle_dir, "analysis-input", c["update_id"] + ".json")
                     if os.path.isfile(bp):
                         bundles[c["update_id"]] = AG.input_sha256(read_json(bp))
-            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or ())
+            expected = None
+            if a.scheduled_definition:
+                pkg = plan.get("package") if isinstance(plan, dict) else None
+                if not isinstance(pkg, str) or not pkg.strip():
+                    raise ValueError("plan has no valid package (a non-empty string is required with --scheduled-definition)")
+                cfg_d, _ = load_package(pkg, Registry.load(now=utc_now()))
+                if cfg_d.get("id") != pkg:
+                    raise ValueError("plan package %r does not match the loaded package %r" % (pkg, cfg_d.get("id")))
+                expected = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg_d)
+            res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or (), expected)
             if a.out:
                 write_json(a.out, res)
             print("run-state package=%s outcome=%s counts=%s" % (res["package"], res["outcome"], json.dumps(res["counts"], sort_keys=True)))
@@ -649,6 +724,77 @@ def _dual_local(a, now):
     return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
 
 
+def _decision_for(a, cfg_pkg, cfg):
+    """(validated decision targets, session cap) for --decision/--run-decision with a scheduled definition. Raises ValueError or RunStateError."""
+    cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
+    decision = read_json(getattr(a, "run_decision", None) or a.decision)
+    return RUNS.validate_decision(decision, cfg_pkg, cap), decision, cap
+
+
+def _run_targets_verify(a):
+    """Exit 0: the bundles equal the approved targets. 1: mismatch. 2: decision, plan or definition unreadable or invalid. Local files only."""
+    try:
+        plan = read_json(a.plan)
+        decision = read_json(a.decision)
+        pkg = decision.get("package") if isinstance(decision, dict) else None
+        if not isinstance(pkg, str) or not isinstance(plan, dict) or plan.get("package") != pkg:
+            raise ValueError("decision and plan do not name the same package")
+        cfg, _ = load_package(pkg, Registry.load(now=utc_now()))
+        a.run_decision = None
+        targets, decision, cap = _decision_for(a, pkg, cfg)
+    except (OSError, ValueError) as e:  # RunStateError is a ValueError
+        print("run-targets-verify INVALID: %s" % str(e)[:200], file=sys.stderr)
+        return 2
+    problems = []
+    if decision["plan_sha256"] != RUNS.plan_sha256(plan):
+        problems.append("the decision belongs to another plan (plan_sha256 differs)")
+    analyze, resume = targets["analyze"], targets["resume"]
+    now_hashes = {c.get("update_id"): c.get("content_sha256") for c in plan.get("candidates") or [] if isinstance(c, dict)}
+    for uid, h in sorted({**analyze, **resume}.items()):
+        if uid not in now_hashes:
+            problems.append("%s of the decision is not a candidate of the plan" % uid)
+        elif now_hashes[uid] != h:
+            problems.append("%s: the decision's content hash differs from the plan's candidate" % uid)
+    if set(analyze) & set(resume):
+        problems.append("an id is both ANALYZE and RESUME")
+    if len(set(analyze) | set(resume)) > cap:
+        problems.append("more targets than the session cap %d" % cap)
+
+    def check_bundle(path, uid, expected_sha):
+        try:
+            b = read_json(path)
+        except (OSError, ValueError):
+            problems.append("bundle of %s unreadable" % uid)
+            return
+        if not isinstance(b, dict) or b.get("update_id") != uid:
+            problems.append("bundle %s.json carries another update_id" % uid)
+        elif (b.get("candidate") or {}).get("content_sha256") != expected_sha:
+            problems.append("bundle of %s has a different content hash than the decision" % uid)
+
+    adir = os.path.join(a.analyze_dir, "analysis-input")
+    have = sorted(f[:-5] for f in os.listdir(adir) if f.endswith(".json")) if os.path.isdir(adir) else []
+    if set(have) != set(analyze):
+        problems.append("analyze bundles %s differ from the approved ANALYZE ids %s" % (have, sorted(analyze)))
+    for uid in sorted(set(have) & set(analyze)):
+        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid])
+    rdirs = sorted(d for d in os.listdir(a.resume_root) if os.path.isdir(os.path.join(a.resume_root, d))) if a.resume_root and os.path.isdir(a.resume_root) else []
+    if set(rdirs) != set(resume):
+        problems.append("resume directories %s differ from the approved RESUME ids %s" % (rdirs, sorted(resume)))
+    for uid in sorted(resume):
+        bp = os.path.join(a.resume_root or "", uid, "analysis-input", uid + ".json")
+        if os.path.isfile(bp):
+            check_bundle(bp, uid, resume[uid])
+        else:
+            problems.append("resume bundle of %s is missing" % uid)
+        rin = os.path.join(a.resume_root or "", uid, "analysis-input")
+        if os.path.isdir(rin) and sorted(os.listdir(rin)) != [uid + ".json"]:
+            problems.append("resume directory of %s holds another bundle" % uid)
+    for p in problems:
+        print("run-targets-verify MISMATCH: %s" % p, file=sys.stderr)
+    print("run-targets-verify %s analyze=%d resume=%d" % ("FAILED (%d problem(s))" % len(problems) if problems else "OK", len(analyze), len(resume)))
+    return 1 if problems else 0
+
+
 def _agentic(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -656,8 +802,48 @@ def _agentic(a, now):
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
     if a.cmd == "analyze-prepare":
-        if a.max_pages < 1 or a.latest_stable < 1:
+        if a.max_pages < 1 or (a.latest_stable is not None and a.latest_stable < 1):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
+            return 2
+        expected_hashes = None
+        if a.scheduled_definition and not a.run_decision:
+            print("analyze-prepare refused: a scheduled run needs --run-decision (the targets are the ones run-state-decide approved, never reselected)", file=sys.stderr)
+            return 2
+        if a.run_decision and not a.scheduled_definition:
+            print("analyze-prepare refused: --run-decision needs --scheduled-definition", file=sys.stderr)
+            return 2
+        if a.run_decision and a.latest_stable is not None:
+            print("analyze-prepare refused: --latest-stable must not be combined with --run-decision", file=sys.stderr)
+            return 2
+        if a.latest_stable is None:
+            a.latest_stable = 1
+        if a.run_decision:
+            try:
+                targets, decision, _cap = _decision_for(a, cfg["id"], cfg)
+                allowed = {**targets["analyze"], **targets["resume"]}
+                if a.select:
+                    a.select = list(dict.fromkeys(a.select))
+                    out_of = [u for u in a.select if u not in allowed]
+                    if out_of:
+                        raise ValueError("not in analyze_or_resume of the decision: %s" % ", ".join(out_of))
+                else:
+                    a.select = list(targets["analyze"])
+                    if not a.select:
+                        raise ValueError("the decision has no ANALYZE item (RESUME items need --select <update_id>)")
+                expected_hashes = {u: allowed[u] for u in a.select}
+            except (OSError, ValueError) as e:  # RunStateError is a ValueError
+                print("analyze-prepare refused: %s" % str(e)[:200], file=sys.stderr)
+                return 2
+        try:
+            session_cap = _resolve_session_cap(a, cfg)
+            effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
+            if a.select:
+                a.select = list(dict.fromkeys(a.select))  # repeated --select values count once
+                if session_cap is not None:
+                    LIM.check_selection(len(a.select), effective)
+            # --latest-stable is an upper bound only; prepare checks the chosen set against the effective cap
+        except ValueError as e:
+            print("analyze-prepare refused: %s" % e, file=sys.stderr)
             return 2
         if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
             print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
@@ -672,12 +858,15 @@ def _agentic(a, now):
                 return 2
             published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
         if published is None:
-            published = PL.load_published(a.data_dir)
+            published = _load_published(a)
+            if published is None:
+                return 2
         adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                            published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement)
+                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None,
+                           expected_hashes=expected_hashes)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2
@@ -694,7 +883,9 @@ def _agentic(a, now):
         published, open_prs, origin = st["published"], st["open_prs"], "REMOTE_MAIN:%s" % a.repo
         remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env={})
     else:
-        published = PL.load_published(a.data_dir)
+        published = _load_published(a)
+        if published is None:
+            return 2
     if a.cmd == "dual-ingest":
         try:
             s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
