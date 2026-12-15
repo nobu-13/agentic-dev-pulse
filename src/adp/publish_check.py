@@ -49,6 +49,7 @@ against an inventory snapshot when one is given (`inventory_snapshot`, CLI `--in
 """
 import json
 import os
+import re
 
 from . import metadata_only as MO
 from . import record as Rec
@@ -210,6 +211,38 @@ def check_published(data_dir, registry=None, allow_any_dir=False, previous_index
     seen = set()
     for pos, it in enumerate(items):
         errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot))
+    errs.extend(_check_secrets(site))
+    return errs
+
+
+# Personal data pattern for published text: an e-mail address. git@host (ssh remotes) and noreply addresses are not personal data.
+EMAIL_RE = re.compile(r"(?<![\w.+-])(?!git@)[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+
+
+def secret_or_pii_hits(text):
+    """Labels of the secret and personal data patterns found in text. The secret patterns are those of the Quality Gate raw-text check."""
+    from . import gate as G
+    hits = ["secret" for r in G.SECRET_RES if r.search(text)]
+    if EMAIL_RE.search(text):
+        hits.append("email")
+    return hits
+
+
+def _check_secrets(site):
+    """Mandatory secret and personal data scan over every published site-data file (same patterns as the Quality Gate raw-text check)."""
+    errs = []
+    for root, _dirs, files in os.walk(site):
+        for fn in sorted(files):
+            if not fn.endswith(".json"):
+                continue
+            p = os.path.join(root, fn)
+            try:
+                with open(p, encoding="utf-8") as f:
+                    hits = secret_or_pii_hits(f.read())
+            except (OSError, UnicodeDecodeError):
+                continue
+            for h in sorted(set(hits)):
+                errs.append(("SECRET_OR_PII", "%s: %s-like string in published data" % (os.path.relpath(p, site), h)))
     return errs
 
 

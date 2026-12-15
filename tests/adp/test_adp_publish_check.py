@@ -255,3 +255,15 @@ def test_local_dry_run_index_or_detail_is_rejected(tmp_path):
     root = write_tree(tmp_path / "c", lambda index, item, detail, rec: (index.update(local_dry_run=False, registry_overrides=[]),
                                                                        detail["labels"].update(local_dry_run=False)))
     assert codes(root) == set()
+
+
+def test_a_secret_or_an_email_in_published_data_is_refused(tmp_path):
+    import shutil
+    assert PC.secret_or_pii_hits("ssh git@github.com:o/r.git, noreply 1+u@users.noreply.github.com") == []
+    assert PC.secret_or_pii_hits("contact maintainer@example.org") == ["email"]
+    assert PC.secret_or_pii_hits("token ghp_" + "a" * 30) == ["secret"]
+    d = tmp_path / "data"
+    shutil.copytree(Path(__file__).resolve().parents[2] / "data", d)
+    p = d / "site-data" / "index.json"
+    p.write_text(p.read_text(encoding="utf-8").replace('"items"', '"note": "mail me at someone@example.org", "items"', 1), encoding="utf-8")
+    assert "SECRET_OR_PII" in {c for c, _ in PC.check_published(str(d), allow_any_dir=True)}

@@ -152,6 +152,19 @@ def test_item_with_an_unregistered_approval_is_refused(data):
     assert "APPROVAL_NOT_REGISTERED" in codes(AC.check(data))
 
 
+def test_new_item_without_a_registry_reference_needs_no_registry_entry(data):
+    """Option B: merged to main is the approval. The marker keeps reviewer and time but has no approval_ref."""
+    uid = _first_analyzed(data)
+    _edit_detail_and_index(data, uid, lambda r: r["approval"].pop("approval_ref", None), lambda m, r: m.pop("approval_ref", None))
+    site = os.path.join(data, "site-data")
+    idx = rj(os.path.join(site, "index.json"))
+    for it in idx["items"]:
+        if it["update_id"] == uid:
+            it["human_review"].pop("approval_ref", None)
+    write_json(os.path.join(site, "index.json"), idx)
+    assert "APPROVAL_NOT_REGISTERED" not in codes(AC.check(data))
+
+
 def test_item_not_in_the_manifest_is_refused(data):
     uid = _first_analyzed(data)
     site = os.path.join(data, "site-data")

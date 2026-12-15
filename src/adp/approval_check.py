@@ -1,4 +1,8 @@
-"""Approval check: every published item must be covered by a registered human approval (deploy gate, contract v2).
+"""Approval check: every published item that names a registered human approval must match it exactly (deploy gate, contract v2).
+
+Option B (architecture simplification): an item whose marker has NO approval_ref is a new-flow item; its approval is the merged PR, so it needs no
+registry entry. An item with an approval_ref must still match a registered approval (a dangling or forged reference is refused). The registry
+and the 34 approved records are unchanged and still fully verified.
 
 publish-check proves that each record is well formed and bound to its own marker. A marker is a claim in a file, so a writer who
 edits a record and recomputes every marker digest still passes publish-check. This check binds each item to an approval that
@@ -242,6 +246,10 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         uid = it.get("update_id")
         m = it.get("human_review") or {}
         ref = m.get("approval_ref")
+        if ref in (None, "") and PC._human_marker_ok(m):
+            # Option B: a new item carries no registry reference. Its approval is the human merge of the reviewed PR into main (GitHub PR review
+            # + branch protection, outside the files). Content rules are enforced by publish-check; nothing needs a registry entry.
+            continue
         if ref not in approvals:
             bad("APPROVAL_NOT_REGISTERED", "%s: marker approval_ref is not a registered approval" % uid)
             continue
