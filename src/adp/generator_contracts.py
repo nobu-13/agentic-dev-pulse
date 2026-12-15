@@ -219,6 +219,9 @@ PROMPT_CONTRACT_FILES = {"instructions_sha256": "docs/ops/agentic-analysis-instr
                          "output_schema_sha256": "schemas/agentic-analysis.schema.json"}
 
 
+# Architecture simplification (Option B): the CURRENT entry above is a frozen stamp label (wire id v3 kept). Its three hashes identify the stamp that
+# existing candidates and new analyses carry; they are NOT compared with the files on disk, so a prompt edit never needs a new generation. Old
+# generations stay readable (stamp_problem, verify_historical_generation against git). No generation per prompt edit is created any more.
 # Scheduled task definition hashes of the LEGACY generations only (read-only history, used by verify_historical_generation against the pinned
 # commit, never against the disk). The CURRENT generation has no definition pin: editing a definition needs no new generation.
 SCHEDULED_DEFINITION_PINS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scheduled_definition_pins.json")

@@ -1,5 +1,8 @@
 """Canonical candidate lineage (Phase 1.1 final defect closure, C3).
 
+LEGACY, read-only (architecture simplification, Option B): no production path imports this module; it documents and re-checks the stored
+historical candidate sets. New work does not use a lineage; Git history and the PR are the lineage.
+
 Several candidate sets exist for the same approved update. This module decides, from the repository content only (never from a directory name,
 a modification time or the order of a list), which one is the single formal review candidate of each update_id, and checks that decision.
 

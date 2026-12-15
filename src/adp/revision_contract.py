@@ -1,5 +1,8 @@
 """Revision generation contract (Phase 1.1 semantic closure, WP3).
 
+LEGACY, read-only (architecture simplification, Option B): no production path imports this module. New revisions are ordinary Git commits
+reviewed in a PR. It stays only because the frozen legacy reader re-verifies the stored historical revision candidates with it.
+
 A revision candidate is a limited edit of a parent record. This module is the only supported way to turn an edited record into a
 candidate that can be shown for human review. It never bypasses a hash check; every step recomputes instead of trusting a stored value.
 
