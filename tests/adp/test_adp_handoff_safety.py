@@ -222,3 +222,12 @@ def test_extract_refuses_work_tree_parent_without_leftovers(tmp_path):
     with pytest.raises(PermissionError):
         H.extract_verified(FILES, str(wt / "sub" / "o"))
     assert listing(wt) == [".git"]
+
+
+def test_interrupt_during_write_leaves_nothing(tmp_path):
+    """Cleanup also runs for BaseException (KeyboardInterrupt), not only for Exception."""
+    out = tmp_path / "o"
+    with um.patch("os.fsync", side_effect=KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            H.extract_verified(FILES, str(out))
+    assert listing(tmp_path) == []

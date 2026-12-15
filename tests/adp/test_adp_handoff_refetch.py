@@ -972,3 +972,52 @@ def test_manifest_swapped_in_the_verified_dir_is_rederived_and_rejected(multi, t
         f.write(forged[H.MANIFEST_FILE])
     res = mcheck(multi, rrep, m.uids[0])
     assert res["verdict"] != "DELIVERY_READY_FOR_HUMAN" and {"HANDOFF_NOT_CONSISTENT", "REPORT_BINDING"} & codes(res)
+
+
+# ---- report_problems unit checks (WP-OPS-05.5.1 mutation follow-up): each rule must fail on its own, with counts kept consistent
+
+def _rp(multi_, edit):
+    m, files, v, rep, man, repo = multi_
+    rrep = copy.deepcopy(mrefetch(m, v))
+    edit(rrep, m)
+    rrep["counts"] = HR._counts_of(rrep["updates"])
+    return HR.report_problems(rrep, man)
+
+
+def test_report_problems_is_empty_for_an_unchanged_report(multi):
+    assert _rp(multi, lambda r, m: None) == []
+
+
+def test_report_update_not_in_the_manifest_is_a_binding_failure_on_its_own(multi):
+    def edit(r, m):
+        extra = copy.deepcopy(r["updates"][0])
+        extra["update_id"] = "syn-release-v9.9.9"
+        r["updates"].append(extra)
+    probs = _rp(multi, edit)
+    assert [c for c, d in probs] == ["REPORT_BINDING"] and "not in the manifest" in probs[0][1]
+
+
+def test_duplicated_report_update_id_is_a_binding_failure_on_its_own(multi):
+    probs = _rp(multi, lambda r, m: r["updates"].append(copy.deepcopy(r["updates"][0])))
+    assert [c for c, d in probs] == ["REPORT_BINDING"] and "duplicated" in probs[0][1]
+
+
+@pytest.mark.parametrize("how", ["missing_check", "extra_check", "unknown_status"])
+def test_report_checks_must_be_the_exact_known_set(multi, how):
+    def edit(r, m):
+        checks = r["updates"][0]["checks"]
+        if how == "missing_check":
+            checks.pop("EVIDENCE_REFS")
+        elif how == "extra_check":
+            checks["EXTRA"] = {"status": "MATCH"}
+        else:
+            checks["TAG_COMMIT"]["status"] = "SOMETHING_ELSE"
+    probs = _rp(multi, edit)
+    assert [c for c, d in probs] == ["REPORT_BINDING"] and "exactly the expected set" in probs[0][1]
+
+
+def test_report_claiming_match_over_a_mismatch_reports_both_binding_and_human_decision(multi):
+    def edit(r, m):
+        r["updates"][1]["checks"]["TAG_COMMIT"]["status"] = "CONTENT_MISMATCH"
+    codes_ = [c for c, d in _rp(multi, edit)]
+    assert "REPORT_BINDING" in codes_ and "HUMAN_DECISION_REQUIRED" in codes_
