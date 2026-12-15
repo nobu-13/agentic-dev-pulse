@@ -15,6 +15,8 @@ sys.path[:0] = [str(ROOT / "scripts")]
 REVAL = ROOT / "docs" / "ops" / "phase-1.1-legacy-revalidation"
 CANDIDATE_DIRS = ["docs/ops/phase-1.1-crew-candidates", "docs/ops/phase-1.1-revision-candidates", "docs/ops/phase-1.1-closure-revision-candidates",
                   "docs/ops/phase-1.1-closure-revision-candidates-r2"]
+# PR #19 head commit (an ancestor of this branch). A commit id, not the local ref name "pr-19", which a CI checkout does not have.
+PR19 = "34fbe617a8ed9fa690ea4e610ebc39aaf19c7032"
 
 
 def _git(*a):
@@ -130,12 +132,12 @@ def test_historical_pin_unavailable_fails_closed(tmp_path):
 
 
 def test_stored_candidates_are_unchanged_against_pr19():
-    r = _git("diff", "--stat", "pr-19", "HEAD", "--", *CANDIDATE_DIRS)
+    r = _git("diff", "--stat", PR19, "HEAD", "--", *CANDIDATE_DIRS)
     assert r.returncode == 0 and r.stdout.strip() == ""
 
 
 def test_old_generation_entries_are_byte_identical_to_pr19():
-    old = _git("show", "pr-19:src/adp/generator_contracts.py").stdout
+    old = _git("show", f"{PR19}:src/adp/generator_contracts.py").stdout
     new = (ROOT / "src" / "adp" / "generator_contracts.py").read_text(encoding="utf-8")
     start = old.index('    {"generation": "prompt-contract-v3", "status"')
     tail = 'once the human reviewer accepts the migration plan."},\n'
