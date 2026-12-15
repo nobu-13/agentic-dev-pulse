@@ -6,7 +6,13 @@ Status: PROPOSED (handover note, not a formal contract). Nothing here changes PR
 
 1. OPS hotfix branch (`fix/ops-scheduled-pipeline-integrity`).
 2. Phase 1.1 PR #19.
-3. Phase 2 PR #18, after it receives an update commit (agreed).
+3. Phase 2 PR #18, only after an integration fix commit is made on PR #18 (agreed). PR #18 is not merged as it stands.
+
+## Known incompatibility of PR #18 (stated plainly)
+
+- PR #18 pins the git blob SHA of `src/adp/agentic.py`. The OPS hotfix and PR #19 both change that file, so the pin no longer matches once either is merged first. A simple update of the pinned SHA is not an accepted fix. Re-pinning is allowed only under the conditions in "Conditions to re-pin the blob SHA" below.
+- The Evidence guard that PR #18 adds conflicts with PR #19: both edit the same assertion in `tests/adp/test_adp_technical_evidence_audit.py`, and the guard does not know the Phase 1.1 evidence paths and ledgers from PR #19. The guard must be extended deliberately. It must not be loosened to make tests pass.
+- Recommended order: OPS hotfix, then PR #19, then PR #18 after the integration fix. PR #18 and PR #19 are not modified by the OPS branch.
 
 ## Method of the local recheck
 

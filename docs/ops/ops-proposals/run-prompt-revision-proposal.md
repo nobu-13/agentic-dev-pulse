@@ -1,12 +1,12 @@
 # run-prompt.md revision proposal (OPS-008, A+D)
 
-Status: PROPOSED. This is not applied. `docs/ops/scheduled-tasks/run-prompt.md` and `docs/ops/scheduled-tasks/*.json` are unchanged by this document, and no scheduled-task setting was changed. A human applies the proposal and updates the Scheduled Task.
+Status: A+D (item 1, section 1) is APPLIED in this PR: steps 5, 6 and 7 of `docs/ops/scheduled-tasks/run-prompt.md` pass `--scheduled-definition`. The other items in section 2 remain PROPOSED and are not applied. The `docs/ops/scheduled-tasks/*.json` definitions are unchanged, and no scheduled-task setting was changed by this document. A human still registers or updates the Scheduled Task from the repository prompt; this repository change does not alter a registered task.
 
 ## 0. Current state, stated plainly
 
-Until a human applies this proposal, the formal `run-prompt.md` does not pass `--scheduled-definition`. A scheduled run built from the current prompt is therefore **not code-enforced to the session cap of 3**. The code supports it (`--scheduled-definition` on `plan`, `analyze-prepare` and `run-state-decide`, see `docs/ops/ops03-contracts.md`), but the cap is enforced only if the commands carry the flag. Without the flag the run is a manual run: an explicit `--session-cap` if given, otherwise the system maximum (`max_updates_per_session`, 5). The current prompt's `--latest-stable 3` only limits the selection and is not a cap check.
+Before A+D, the formal `run-prompt.md` did not pass `--scheduled-definition`, so a scheduled run was **not code-enforced to the session cap of 3**. With A+D applied, steps 5, 6 and 7 carry the flag and the cap is enforced by the code on that path (`--scheduled-definition` on `plan`, `analyze-prepare` and `run-state-decide`, see `docs/ops/ops03-contracts.md`). Without the flag a run is a manual run: an explicit `--session-cap` if given, otherwise the system maximum (`max_updates_per_session`, 5). The prompt's `--latest-stable 3` only limits the selection and is not a cap check. A Scheduled Task that a human registered from an older prompt text keeps the old behavior until a human updates it.
 
-The prompt-side change below (item 1) closes this gap once applied.
+The prompt-side change below (item 1) closed this gap; it is kept here as the record of what was applied.
 
 ## 1. A+D change: pass the definition to three commands (required)
 
@@ -56,11 +56,11 @@ Method: `git fetch origin pull/19/head`, then diff `run-prompt.md` against base 
 
 Re-checked for the new head (`git diff -U0`): PR #19 changes `run-prompt.md` in one hunk only, at line 94 inside `## Notes` (the source-enable state and a scope sentence). It does not touch steps 5, 6 or 7 or `DELIVERY_MODE`. The A+D edit is in steps 5 to 7, so a line-level conflict is not expected. Re-run the diff before applying, since the head can move again.
 
-Recommendation: do not edit the formal `run-prompt.md` on the OPS branch now, because that would collide with PR #19's file. Apply this proposal on top of main after PR #19 merges, or keep the edit limited to steps 5 to 7.
+Outcome: the edit was made in steps 5 to 7 only, so it stays line-separate from the PR #19 hunk. Re-run the diff when the integration order is executed (see `docs/ops/phase2-integration-handover.md`).
 
 ## 4. Not applied by this document
 
-- No edit of `run-prompt.md` or `docs/ops/scheduled-tasks/*.json`.
+- No edit of `run-prompt.md` beyond steps 5 to 7 (A+D), and no edit of `docs/ops/scheduled-tasks/*.json`. Items in section 2 are not applied.
 - No registration, change or execution of a Scheduled Task.
 - No change of `adp-run-state/v1` or `adp-credit-record/v1`.
 - No exception to HARD RULES and no new outcome value.

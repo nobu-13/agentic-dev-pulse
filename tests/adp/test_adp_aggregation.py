@@ -133,6 +133,43 @@ def test_tampering_is_detected_per_code():
     assert "AGG_COUNTS_DISAGREE_WITH_PLAN" in _codes(t, plan)
 
 
+def test_cross_table_row_and_column_sums_are_checked_independently():
+    plan, agg = _fixture()
+    cross = agg["cross"]
+    kinds = [k for k in cross if cross[k]]
+    assert len(kinds) >= 2
+    # Move one count between decisions inside a kind row: the row sum is unchanged, only the decision columns break.
+    k = next(k for k in kinds if any(cross[k].values()))
+    d1 = next(d for d in sorted(cross[k]) if cross[k][d] > 0)
+    d2 = next(d for d in sorted(cross[k]) if d != d1)
+    t = copy.deepcopy(agg)
+    t["cross"][k][d1] -= 1
+    t["cross"][k][d2] += 1
+    msgs = [m for c, m in AGG.verify_aggregation(t, plan) if c == "AGG_CROSS_MISMATCH"]
+    assert msgs and all(m.startswith("decision ") for m in msgs)
+    # Move one count between kinds inside a decision column: the column sum is unchanged, only the kind rows break.
+    k1, d = next((k2, d) for k2 in kinds for d in sorted(cross[k2]) if cross[k2][d] > 0)
+    k2 = next(x for x in kinds if x != k1)
+    t = copy.deepcopy(agg)
+    t["cross"][k1][d] -= 1
+    t["cross"][k2][d] += 1
+    msgs = [m for c, m in AGG.verify_aggregation(t, plan) if c == "AGG_CROSS_MISMATCH"]
+    assert msgs and all(m.startswith("kind ") for m in msgs)
+
+
+def test_reason_code_sum_must_equal_excluded_plus_pending():
+    col = _col([("v1.3.0", False, False), ("v1.2.0", False, False), ("v1.1.0", False, False)])
+    plan = _plan(col, max_updates=2)
+    agg = AGG.build_aggregation(col, plan)
+    assert AGG.verify_aggregation(agg, plan) == []
+    t = copy.deepcopy(agg)
+    t["reason_codes"]["PENDING:SESSION_LIMIT"] += 1
+    assert _codes(t, plan) == {"AGG_SUM_MISMATCH"}
+    t = copy.deepcopy(agg)
+    t["reason_codes"]["PENDING:SESSION_LIMIT"] -= 1
+    assert _codes(t, plan) == {"AGG_SUM_MISMATCH"}
+
+
 def test_axes_are_not_interchangeable():
     plan, agg = _fixture()
     t = copy.deepcopy(agg)

@@ -130,6 +130,14 @@ def test_compare_evidence_table():
     assert cmp(e2, cand("tag", "unknown", "a" * 40), None)[0] == "UNCHANGED"
 
 
+def test_compare_evidence_record_without_commit_is_undeterminable_not_changed():
+    cmp = ID.compare_metadata_only_evidence
+    for missing in (None, ""):
+        e = dict(ID.published_entry(mo_rec(commit="a" * 40, cls="FORMAL_RELEASE")), commit_sha=missing)
+        assert cmp(e, cand("release"), "b" * 40) == ("UNDETERMINABLE", ["RECORD_COMMIT_MISSING"])
+        assert cmp(e, cand("tag", "unknown", "a" * 40), None) == ("UNDETERMINABLE", ["RECORD_COMMIT_MISSING"])
+
+
 # ---- plan decisions
 def test_release_candidate_with_metadata_only_record_is_excluded_not_new():
     col = collect(VER, releases=releases_resp((VER, False, False)))
