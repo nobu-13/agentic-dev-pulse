@@ -685,6 +685,7 @@ def _delivery_check(a):
     for code, detail in res["problems"]:
         print("problem %s: %s" % (code, detail))
     print("write_gate=%s human_gate=%s" % (res["write_gate"], res["human_gate"]))
+    print("note=" + res["note"])
     if res["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED":
         return 2  # one PR per update: without a valid --update-id there is no delivery set to check
     plan = res["plan"]

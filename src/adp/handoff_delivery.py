@@ -8,6 +8,11 @@ are exactly the independently verified files and that the checks listed below pa
 
 Git access is limited to an argv allowlist (rev-parse, status --porcelain, diff --name-only, cat-file blob) run with GIT_OPTIONAL_LOCKS=0 so
 that not even the index is refreshed. Refs are never options: --base is validated once (BASE_REF_INVALID, no git call) and every ref argv uses --end-of-options. Everything else (including any command that could change the clone or a remote) is refused.
+Guarantee scope: the two reports are unsigned JSON. Their hash binding detects accidental mismatch only. delivery_check recomputes what it can
+(consistency of the verified directory, set of update ids, every check status, counts, identity fields) and never trusts the 'overall' or
+'verdict' fields alone, but a forger who can write the verified directory and both reports can still produce consistent files. Independent
+verification means re-running handoff-verify and handoff-refetch yourself on the trusted Mac, and a human confirming. DELIVERY_READY_FOR_HUMAN is
+never a publication approval and nothing promotes it automatically.
 The origin check reuses scheduled.verify_actual_origin (fetch URL and every push URL must be the tracker repository).
 """
 import hashlib
@@ -24,6 +29,8 @@ from . import scheduled as SC
 from .util import branch_name, canonical_json, is_inside_git_repo, read_json
 
 PLAN_SCHEMA = "adp-delivery-plan/v1"
+VERDICT_NOTE = ("Not a publication approval. Reports are unsigned, so this check detects mistakes, not a forger with write access to the verified "
+                "directory. Re-run handoff-verify and handoff-refetch on the trusted Mac and confirm as a human.")
 READY = "DELIVERY_READY_FOR_HUMAN"
 PROTECTED = ("docs/approvals/", "docs/evidence/", "src/", ".github/")
 MODES = ("pre-commit", "post-commit")
@@ -137,13 +144,17 @@ def delivery_check(verified_dir, handoff_report, refetch_report, repo_dir, defin
         add("REPORT_BINDING", "a report is not bound to this handoff manifest")
     if not isinstance(handoff_report, dict) or handoff_report.get("verdict") != HO.VERDICT_CONSISTENT or handoff_report.get("problems"):
         add("HANDOFF_NOT_CONSISTENT", "handoff-verify report is not HANDOFF_CONSISTENT")
+    elif handoff_report.get("schema") != HO.REPORT_SCHEMA or handoff_report.get("provenance_manifest_sha256") != man["provenance_manifest_sha256"] \
+            or handoff_report.get("write_gate") != "BLOCKED" or handoff_report.get("publication_approval") != "NONE":
+        add("REPORT_BINDING", "handoff-verify report header differs from the manifest")
     if not isinstance(refetch_report, dict) or refetch_report.get("schema") != RF.REPORT_SCHEMA:
         add("REPORT_BINDING", "not an independent verification report")
     elif refetch_report.get("provenance_manifest_sha256") != man["provenance_manifest_sha256"] \
             or refetch_report.get("original_trust_state") != man["trust_state"]:
         add("REPORT_BINDING", "refetch report names another provenance or trust state")
-    elif refetch_report.get("overall") != RF.OVERALL_MATCHED:
-        add("HUMAN_DECISION_REQUIRED", "independent refetch overall is %s" % refetch_report.get("overall"))
+    else:
+        for code, detail in RF.report_problems(refetch_report, man):
+            add(code, detail)
     if man["quality_gate"]["verdict"] not in HO.GATE_OK:
         add("QUALITY_GATE_NOT_PASSED", man["quality_gate"]["verdict"])
     uids = [u["update_id"] for u in man["updates"]]
@@ -228,7 +239,8 @@ def _result(problems, plan):
     verdict = READY
     if codes:
         verdict = "BLOCKED_" + next((b for b in BLOCK_ORDER if b in codes), codes[0])
-    return {"verdict": verdict, "problems": problems, "plan": plan, "write_gate": "BLOCKED (unchanged)", "human_gate": "REQUIRED"}
+    return {"verdict": verdict, "problems": problems, "plan": plan, "write_gate": "BLOCKED (unchanged)", "human_gate": "REQUIRED",
+            "note": VERDICT_NOTE}
 
 
 def pr_body_text(plan):

@@ -18,6 +18,12 @@ Result classes. MATCH. NON_ESSENTIAL differences (fetch time, transport hash, HT
 CONTENT_MISMATCH is a real difference (blob SHA, hash, range, tag commit, quote, permalink, claim link) and needs a human decision.
 FETCH_FAILED and NOT_CHECKED mean the check could not be done. Overall INDEPENDENTLY_MATCHED needs every check of every update to MATCH.
 
+Guarantee scope of the report. The report is unsigned JSON. Its hash binding (handoff_manifest_sha256) detects an accidental mismatch of files
+only. Someone who can write the verified directory and the reports can forge all of them, and nothing in this module can tell. Independent
+verification means re-running handoff-verify and handoff-refetch yourself on the trusted Mac and confirming the result as a human.
+report_problems() recomputes everything it can from the report body (never the 'overall' field) and compares it with the manifest; that
+catches wrong, partial, duplicated or hand-edited reports, not a consistent forgery.
+
 What this does not do: it never re-analyzes, never replaces evidence, never rewrites an archived file or the original trust provenance
 and never promotes trust_state. The report is a separate file. A match shows that two fetch paths agree. It does not prove that the human
 environment is authentic: the API endpoint stays NOT_VERIFIABLE and the Write Gate is not touched by anything here.
@@ -41,6 +47,7 @@ from .util import iso, utc_now
 REPORT_SCHEMA = "adp-independent-verification/v1"
 MATCH, CONTENT_MISMATCH, FETCH_FAILED, NOT_CHECKED = "MATCH", "CONTENT_MISMATCH", "FETCH_FAILED", "NOT_CHECKED"
 OVERALL_MATCHED, OVERALL_DECISION, OVERALL_NOT_VERIFIED = "INDEPENDENTLY_MATCHED", "HUMAN_DECISION_REQUIRED", "NOT_VERIFIED"
+OVERALL_PARTIAL = "PARTIAL"  # every covered check matched, but not every update of the manifest was refetched
 CHECKS = ("CHANGELOG_REBUILD", "TAG_COMMIT", "RELEASE_METADATA", "EVIDENCE_REFS", "REFERENCE_URLS", "CONTENT_SHA256", "EVIDENCE_ASSOCIATION")
 API_ENDPOINT = "NOT_VERIFIABLE (operator environment, not proven by code)"
 MATCH_NOTE = ("A match shows agreement between two fetch paths. It does not show that the human environment is authentic, and it is not a "
@@ -329,6 +336,66 @@ def overall_of(updates):
     return OVERALL_MATCHED
 
 
+def _counts_of(updates):
+    counts = {}
+    for u in updates:
+        for c in u["checks"].values():
+            counts[c["status"]] = counts.get(c["status"], 0) + 1
+    return counts
+
+
+def report_problems(report, man):
+    """[(code, detail)] for a refetch report checked against the manifest of the verified directory. Codes: REPORT_BINDING (the report does not
+    describe this archive or contradicts itself) and HUMAN_DECISION_REQUIRED (the report is consistent but not a full match). An empty list means
+    only: the report body is well formed, covers exactly the manifest updates, every check is MATCH, and the header fields are as expected.
+    The 'overall' and 'counts' fields are never trusted, they are recomputed from the checks. Unsigned reports can still be forged as a whole."""
+    out = []
+
+    def bind(detail):
+        out.append(("REPORT_BINDING", detail))
+
+    if not isinstance(report, dict):
+        return [("REPORT_BINDING", "not an independent verification report")]
+    for key, want in (("schema", REPORT_SCHEMA), ("api_endpoint", API_ENDPOINT), ("write_gate", "BLOCKED"), ("publication_approval", "NONE")):
+        if report.get(key) != want:
+            bind("report field %s is not the expected value" % key)
+    for key in ("package", "run_id", "target_commit"):
+        if report.get(key) != man.get(key):
+            bind("report %s differs from the manifest" % key)
+    ups = report.get("updates")
+    if not isinstance(ups, list) or not all(isinstance(u, dict) and isinstance(u.get("update_id"), str) and isinstance(u.get("checks"), dict) for u in ups):
+        bind("report updates are malformed")
+        return out
+    ids, want_ids = [u["update_id"] for u in ups], [u["update_id"] for u in man["updates"]]
+    if len(set(ids)) != len(ids):
+        bind("a report update_id is duplicated")
+    if set(ids) - set(want_ids):
+        bind("report names %d update_id(s) that are not in the manifest" % len(set(ids) - set(want_ids)))
+    well_formed = True
+    for u in ups:
+        if set(u["checks"]) != set(CHECKS) or not all(isinstance(c, dict) and c.get("status") in (MATCH, CONTENT_MISMATCH, FETCH_FAILED, NOT_CHECKED)
+                                                       for c in u["checks"].values()):
+            bind("checks of %s are not exactly the expected set with known statuses" % u["update_id"][:60])
+            well_formed = False
+    if not well_formed:
+        return out
+    missing = set(want_ids) - set(ids)
+    recomputed = overall_of(ups)
+    if recomputed == OVERALL_MATCHED and missing:
+        recomputed = OVERALL_PARTIAL
+    if report.get("counts") != _counts_of(ups):
+        bind("report counts do not equal the counts of its checks")
+    if report.get("overall") == OVERALL_MATCHED and recomputed != OVERALL_MATCHED:
+        bind("report says %s but its checks give %s" % (OVERALL_MATCHED, recomputed))
+    if report.get("overall") != OVERALL_MATCHED:
+        out.append(("HUMAN_DECISION_REQUIRED", "independent refetch overall is %s" % str(report.get("overall"))[:40]))
+    if missing:
+        out.append(("HUMAN_DECISION_REQUIRED", "partial refetch: %d update(s) of the manifest are not covered" % len(missing)))
+    elif recomputed != OVERALL_MATCHED:
+        out.append(("HUMAN_DECISION_REQUIRED", "recomputed overall of the checks is %s" % recomputed))
+    return out
+
+
 def independent_refetch(verified_dir, client, reg, cfg, gate_cfg, now=None, environment_label=None, update_ids=None):
     """Report dict (adp-independent-verification/v1). Reads files of the verified directory and the primary sources only. Raises RefetchError
     when the directory is not a consistent handoff extraction (nothing is fetched then)."""
@@ -360,14 +427,14 @@ def independent_refetch(verified_dir, client, reg, cfg, gate_cfg, now=None, envi
             "EVIDENCE_ASSOCIATION": _check_association(uid, rec, files),
         }
         updates.append({"update_id": uid, "checks": checks})
-    counts = {}
-    for u in updates:
-        for c in u["checks"].values():
-            counts[c["status"]] = counts.get(c["status"], 0) + 1
+    counts = _counts_of(updates)
+    overall = overall_of(updates)
+    if overall == OVERALL_MATCHED and len(updates) < len(man["updates"]):
+        overall = OVERALL_PARTIAL  # a partial refetch is never an overall success
     return {"schema": REPORT_SCHEMA, "handoff_manifest_sha256": man["manifest_sha256"],
             "provenance_manifest_sha256": man["provenance_manifest_sha256"], "original_trust_state": man["trust_state"],
             "original_provenance_trust_state": prov.get("trust_state"), "package": man["package"], "run_id": man["run_id"],
-            "target_commit": man["target_commit"], "overall": overall_of(updates), "counts": counts, "updates": updates,
+            "target_commit": man["target_commit"], "overall": overall, "counts": counts, "updates": updates,
             "refetched_at": iso(now), "api_endpoint": API_ENDPOINT,
             "environment_claim": {"label": environment_label, "status": "REPORTED"},
             "write_gate": "BLOCKED", "publication_approval": "NONE", "note": MATCH_NOTE}
