@@ -198,7 +198,7 @@ PROMPT_CONTRACTS = (
      "publication_contract": PUBLICATION_CONTRACT_CURRENT,
      "note": "Phase 1.1: section S appended (additive), basis_i18n and aws_impact_class optional in the schema. Applies to every new and correction "
              "candidate through adp.candidate_gate. Candidate for the wire identifier v4 once the human reviewer accepts the migration plan."},
-    {"generation": "prompt-contract-v3-t", "status": CURRENT, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
+    {"generation": "prompt-contract-v3-t", "status": LEGACY, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
      "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
      "run_prompt_sha256": "d6d5d3eb652c7e3b631e1631455c55a7e368c99f50951badaeeda1e25cf4b89d",
      "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
@@ -206,6 +206,14 @@ PROMPT_CONTRACTS = (
      "note": "OPS Hotfix (PR #20): the scheduled run prompt and both scheduled task definitions changed (session cap enforced by the code through "
              "--scheduled-definition, run-targets-verify, TARGET_SHA). Instructions and output schema are those of prompt-contract-v3-s. The wire "
              "identifier stays agentic-analysis-prompt/v3 (Option A)."},
+    {"generation": "prompt-contract-v3-u", "status": CURRENT, "prompt_version": "agentic-analysis-prompt/v3", "commit": None,
+     "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+     "run_prompt_sha256": "cc9d7664c113e688f515319b153c380451ab4df2c5fb6c94d7d4e461c87709b6",
+     "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+     "publication_contract": PUBLICATION_CONTRACT_CURRENT,
+     "note": "Phase 1.1 final defect closure (C1): run-targets-verify issues a verification receipt, run-receipt-check is a pre-run step, and the "
+             "later stages of a bound run directory refuse a missing or invalid receipt. The run prompt and both scheduled task definitions changed. "
+             "Instructions and output schema are those of prompt-contract-v3-s and v3-t. The wire identifier stays agentic-analysis-prompt/v3 (Option A)."},
 )
 PROMPT_CONTRACT_FILES = {"instructions_sha256": "docs/ops/agentic-analysis-instructions.md", "run_prompt_sha256": "docs/ops/scheduled-tasks/run-prompt.md",
                          "output_schema_sha256": "schemas/agentic-analysis.schema.json"}
@@ -230,6 +238,8 @@ _HISTORICAL_BLOBS = _load_pin_file()["historical_blobs"]  # {generation: {relati
 PROMPT_CONTRACT_TRANSITIONS = (
     {"generation": "prompt-contract-v3-s", "from_status": "CURRENT", "to_status": "LEGACY", "superseded_by": "prompt-contract-v3-t",
      "reason": "run-prompt.md and both scheduled task definition files changed by the OPS Hotfix; instructions and schema unchanged"},
+    {"generation": "prompt-contract-v3-t", "from_status": "CURRENT", "to_status": "LEGACY", "superseded_by": "prompt-contract-v3-u",
+     "reason": "run-prompt.md and both scheduled task definition files changed for the verification receipt step; instructions and schema unchanged"},
 )
 # Historical generations are verified against these pins in git history (or a fixture holding the same bytes), never against the disk. A
 # pin that cannot be read is a failure (fail closed). Verification of a legacy generation never makes it CURRENT.
@@ -238,6 +248,10 @@ HISTORICAL_PINS = {
     "prompt-contract-v3-s": {
         "commit": "34fbe617a8ed9fa690ea4e610ebc39aaf19c7032",
         "blobs": _HISTORICAL_BLOBS["prompt-contract-v3-s"]},
+    # prompt-contract-v3-t was CURRENT from the OPS Hotfix (PR #20) until the verification receipt step; its bytes are the ones of this commit.
+    "prompt-contract-v3-t": {
+        "commit": "849cdd2842a850ae269c9a38e62f84200c0996c9",
+        "blobs": _HISTORICAL_BLOBS["prompt-contract-v3-t"]},
 }
 
 

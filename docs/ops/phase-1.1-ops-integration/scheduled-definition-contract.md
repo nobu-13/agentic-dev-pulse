@@ -38,3 +38,7 @@ No Python code starts the AI roles. They are started by the scheduled-task agent
 ## Verification in this feature
 
 `scheduled-check` passed for both definitions in a clean clone with the real GitHub origin, and was refused with the sandbox gateway origin and with a foreign `--repo` (`clean-checkout-report.md`). The definitions were read only.
+
+## Update: verification receipt (prompt-contract-v3-u)
+
+Rules 5 and 6 above were enforced only by the exit codes of `run-targets-verify`. Since `prompt-contract-v3-u`, `run-targets-verify` also writes `verification-receipt.json`, `analyze-prepare --run-decision` writes `run-binding.json`, and `dual-register-run`, `dual-integration-prepare`, `dual-ingest`, `analyze-ingest` and `deliver` refuse a bound directory without a valid receipt. The step list gains `run-receipt-check` before the delegation check. The session cap of 3 and both definitions' settings are unchanged. The AI launch is still not controlled by Python. See `docs/ops/phase-1.1-final-defect-closure/verification-receipt-spec.md`.

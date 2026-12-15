@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 V3 = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3")
 V3S = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3-s")
 V3T = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3-t")
+V3U = next(p for p in GC.PROMPT_CONTRACTS if p["generation"] == "prompt-contract-v3-u")
 V4 = "agentic-analysis-prompt/v4"
 
 
@@ -28,7 +29,7 @@ def test_v3_and_v3s_differ_in_bytes_and_publication_contract_not_in_wire_identif
         assert V3[key] != V3S[key], key
     assert V3["publication_contract"] == GC.PUBLICATION_CONTRACT_LEGACY
     assert V3S["publication_contract"] == GC.PUBLICATION_CONTRACT_CURRENT
-    assert (V3["status"], V3S["status"], V3T["status"]) == (GC.LEGACY, GC.LEGACY, GC.CURRENT)
+    assert (V3["status"], V3S["status"], V3T["status"], V3U["status"]) == (GC.LEGACY, GC.LEGACY, GC.LEGACY, GC.CURRENT)
     assert V3["output_schema_sha256"] != V3S["output_schema_sha256"]
 
 
@@ -100,7 +101,7 @@ def test_the_candidate_gate_closes_the_old_stamp_bypass_independent_of_the_gate_
 
 def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tmp_path):
     import shutil
-    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"])
+    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"])
     for rel in files:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
@@ -112,4 +113,4 @@ def test_a_text_edit_without_a_new_generation_is_refused_for_each_pinned_file(tm
             GC.current_prompt_contract(str(tmp_path))
         assert e.value.code == "PROMPT_CONTRACT_STALE", rel
         p.write_bytes(orig)
-    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3T["generation"]
+    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U["generation"]

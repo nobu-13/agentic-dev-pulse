@@ -86,7 +86,7 @@ def _doc(**over):
 
 
 @pytest.mark.parametrize("over", [{"update_id": "*"}, {"record_hash": "*"}, {"source_commit": ""}, {"evidence_hash": "ab*"},
-                                  {"generation_id": "prompt-contract-v3-t"}, {"generation_id": "prompt-contract-v9"}, {"set": "all"},
+                                  {"generation_id": "prompt-contract-v3-u"}, {"generation_id": "prompt-contract-v9"}, {"set": "all"},
                                   {"review_digest": LV.NOT_APPLICABLE}, {"content_sha256": "abc"}])
 def test_wildcards_blanks_and_current_generation_entries_are_refused(over):
     with pytest.raises(LV.LegacyError):
@@ -118,7 +118,7 @@ def test_verification_does_not_create_a_current_stamp_or_change_the_current_gene
     uid, path, cand, doc = LV.load_set(sid)[0]
     parent = json.loads(next((ROOT / "data" / "updates" / uid).glob("*/data.json")).read_text(encoding="utf-8"))
     assert LV.verify_legacy_revision(cand, doc, parent, sid) == []
-    assert GC.verification_entry()["generation"] == "prompt-contract-v3-t" == GC.current_prompt_contract()["generation"]
+    assert GC.verification_entry()["generation"] == "prompt-contract-v3-u" == GC.current_prompt_contract()["generation"]
     assert cand["source_metadata"]["analysis"]["prompt_contract"]["generation"] == "prompt-contract-v3-s"
 
 
@@ -148,9 +148,19 @@ def test_old_generation_entries_are_byte_identical_to_pr19():
 
 def test_revalidation_artifacts_are_reproducible_and_classify_every_candidate(tmp_path):
     import legacy_candidate_revalidation as LR
+    # The stored current-contract-gate.json names prompt-contract-v3-t as the CURRENT generation of the time it was produced. It is frozen
+    # evidence and is not rewritten for prompt-contract-v3-u. Every other artifact is reproduced byte for byte. For the gate file, the stored
+    # generation is checked and the per-candidate verdicts are compared with a run under the real CURRENT generation.
     assert LR.main(["--out", str(tmp_path / "o")]) == 0
+    frozen = REVAL / "current-contract-gate.json"
     for f in sorted(REVAL.glob("*.json")):
-        assert (tmp_path / "o" / f.name).read_bytes() == f.read_bytes(), f.name
+        if f.name != frozen.name:
+            assert (tmp_path / "o" / f.name).read_bytes() == f.read_bytes(), f.name
+    old_gate = json.loads(frozen.read_text(encoding="utf-8"))
+    new_gate = json.loads((tmp_path / "o" / frozen.name).read_text(encoding="utf-8"))
+    assert old_gate["current_generation"] == "prompt-contract-v3-t" and new_gate["current_generation"] == GC.current_prompt_contract()["generation"]
+    key = lambda g: [(r["update_id"], r["applies"], [c["id"] for c in r["as_stored"]["block_checks"]] if r["applies"] else None) for r in g["rows"]]  # noqa: E731
+    assert key(old_gate) == key(new_gate)
     m = json.loads((REVAL / "candidate-migration-matrix.json").read_text(encoding="utf-8"))
     assert m["total_candidates"] == 73 and sum(m["counts"].values()) == 73
     assert {r["class"] for r in m["rows"]} <= set(m["classes"]) and set(m["classes"]) == set(LR.CLASSES)

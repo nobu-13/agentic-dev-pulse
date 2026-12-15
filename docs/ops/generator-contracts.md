@@ -42,3 +42,7 @@ and `docs/ops/prompt-contract-generation-registry.md`.
 
 The CURRENT to LEGACY transition of v3-s is recorded in `PROMPT_CONTRACT_TRANSITIONS`. No hash of an older entry was changed or re-pinned.
 Scheduled definition pins live per generation in `src/adp/scheduled_definition_pins.json` (v3-s: `2821a058` and `e16d429f`; v3-t: `d14f2c7e` and `5c42e03f`).
+
+## Update: prompt-contract-v3-u
+
+The table above lists `prompt-contract-v3-t` as CURRENT; that was true until the verification receipt step. `prompt-contract-v3-t` is now LEGACY (pinned at commit `849cdd28`, run prompt `d6d5d3eb...` unchanged) and `prompt-contract-v3-u` is CURRENT with the same instructions and schema. Scheduled definition pins: v3-t `d14f2c7e` and `5c42e03f` stay as they were; v3-u pins are in `src/adp/scheduled_definition_pins.json`. The verification receipt is described in `docs/ops/phase-1.1-final-defect-closure/verification-receipt-spec.md`.

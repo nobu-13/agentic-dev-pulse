@@ -29,6 +29,7 @@ from . import agentic as AG
 from . import integration_checks as IC
 from . import schema
 from . import urlcheck
+from . import verification_receipt as VR
 from .util import canonical_json, iso, read_json, sha256_text, write_json
 
 MANIFEST_SCHEMA = "adp-dual-run/v1"
@@ -271,10 +272,13 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
         raise DualError("role must be one of %s and status COMPLETED or FAILED" % ", ".join(ROLES))
     man = load_manifest(out_dir)
     run = man["runs"][role]
+    if revision and status != "COMPLETED":
+        raise DualError("--revision is only valid with --status COMPLETED")
+    receipt, key = _receipt_gate(out_dir, man, role, run, revision)
     if revision:
-        if status != "COMPLETED":
-            raise DualError("--revision is only valid with --status COMPLETED")
-        return _revise_run(out_dir, role, man, now, session_ref, reason)
+        man = _revise_run(out_dir, role, man, now, session_ref, reason)
+        _bind_postrun(out_dir, receipt, key, role, "COMPLETED", man, now)
+        return man
     if run["status"] != "PLANNED":
         raise DualError("run %s is already registered as %s" % (run["run_id"], run["status"]))
     if role == "INTEGRATION" and not all(man["runs"][r]["status"] == "COMPLETED" for r in ("A", "B")):
@@ -300,7 +304,34 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
             raise DualError("no output file found for run %s (register it as FAILED instead)" % run["run_id"])
         run.update(status="COMPLETED", session_ref=(session_ref or None), registered_at=iso(now), outputs=outs)
     write_json(os.path.join(out_dir, MANIFEST_FILE), man)
+    _bind_postrun(out_dir, receipt, key, role, status, man, now)
     return man
+
+
+def _receipt_gate(out_dir, man, role, run, revision):
+    """A directory bound to a decision (analyze-prepare --run-decision) registers a run only against a valid, unused verification
+    receipt whose targets cover every update of the run. Returns (receipt or None, consumption key). Not bound: (None, None)."""
+    try:
+        receipt = VR.require(out_dir)
+        if receipt is None:
+            return None, None
+        key = "register:%s" % role + (":revision:%d" % (len(run.get("revisions", [])) + 1) if revision else "")
+        VR.require_unused(out_dir, receipt, key)
+        extra = sorted(set(man["updates"]) - {x["update_id"] for x in receipt["targets"]})
+        if extra:
+            raise VR.ReceiptError("RECEIPT_TARGET_NOT_APPROVED", "not a target of the receipt: %s" % ", ".join(extra[:3]))
+    except VR.ReceiptError as e:
+        raise DualError("verification receipt required: %s" % e)
+    return receipt, key
+
+
+def _bind_postrun(out_dir, receipt, key, role, status, man, now):
+    """After the manifest froze the output hashes: record them in the post-run record that names the receipt, and consume the key."""
+    if receipt is None:
+        return
+    outs = {u: o["output_sha256"] for u, o in (man["runs"][role].get("outputs") or {}).items()} if status == "COMPLETED" else {}
+    VR.record_postrun(out_dir, receipt, role, status, outs, now, key)
+    VR.consume(out_dir, receipt, key, now)
 
 
 # ------------------------------------------------------------------------------------------------- helpers
@@ -507,6 +538,10 @@ def dual_integration_prepare(out_dir, now):
     """Write integration-input/<uid>.json for every bundle whose A and B are complete and valid. Returns the per-update results.
     An update with any problem gets no integration input (never a single-agent fallback)."""
     man = load_manifest(out_dir)
+    try:
+        VR.require(out_dir)
+    except VR.ReceiptError as e:
+        raise DualError("verification receipt required: %s" % e)
     results = []
     for uid, bundle in _bundles(out_dir).items():
         inp, errs = build_integration_input(out_dir, uid, bundle, man)
@@ -770,6 +805,10 @@ def dual_ingest(reg, cfg, gate_cfg, out_dir, now, input_manifest_dir=None, **kw)
     Quality Gate, delivery dry run, site preview). Updates with any problem produce no record. Returns the ingest summary with
     a `dual` block. The caller treats any refused update as a failed run."""
     man = load_manifest(out_dir)
+    try:
+        VR.ingest_check(out_dir, man)
+    except VR.ReceiptError as e:
+        raise DualError("verification receipt required: %s" % e)
     bundles = _bundles(out_dir)
     final_dir = os.path.join(out_dir, FINAL_DIR)
     os.makedirs(final_dir, exist_ok=True)

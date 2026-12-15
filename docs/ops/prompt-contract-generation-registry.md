@@ -40,3 +40,14 @@ It records the verification generation separately from the stamped generation. N
 Gate result under the current contract for the 66 analyzed candidates as stored: BLOCK, with `candidate.prompt_contract` as the only BLOCK check. The
 cause is the stored `prompt-contract-v3-s` stamp, which is not the current generation. No exception was added. With the current stamp on an in-memory
 copy, the verdict is REVIEW for all 66.
+
+## prompt-contract-v3-u (verification receipt, Phase 1.1 final defect closure)
+
+`prompt-contract-v3-u` is the CURRENT generation. `prompt-contract-v3-t` moved to LEGACY by the transition recorded in `PROMPT_CONTRACT_TRANSITIONS`. Only the run prompt and the two scheduled definitions changed (receipt step); instructions and output schema equal v3-s and v3-t. The wire identifier stays `agentic-analysis-prompt/v3`.
+
+| Generation | Status | Pinned at | Run prompt SHA-256 |
+|---|---|---|---|
+| `prompt-contract-v3-t` | LEGACY | `849cdd2842a850ae269c9a38e62f84200c0996c9` (content SHA-256 and git blob SHAs of instructions, run prompt, schema, `aidlc.json`, `kiro.json`) | `d6d5d3eb...` |
+| `prompt-contract-v3-u` | CURRENT | files on disk, `scheduled_definition_pins.json` | see `src/adp/generator_contracts.py` |
+
+No value of v3, v3-s or v3-t was changed. The stored legacy revalidation artifact `current-contract-gate.json` still names v3-t as the CURRENT generation of the time it was produced. Details: `docs/ops/phase-1.1-final-defect-closure/verification-receipt-spec.md`.

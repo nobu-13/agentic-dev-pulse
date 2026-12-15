@@ -129,6 +129,8 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     if out_dir is not None:
         from . import dual as DU  # a dual-agent run directory delivers only fully verified dual artifacts
         errs += DU.delivery_problems(out_dir, uid, rec, expect_dual)
+        from . import verification_receipt as VR  # a directory bound to a run decision delivers only receipt-covered, post-run bound artifacts
+        errs += VR.delivery_problems(out_dir, uid)
     return errs
 
 

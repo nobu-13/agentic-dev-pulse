@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
 DEFS = {p: json.loads((SCHED / (p + ".json")).read_text(encoding="utf-8")) for p in ("aidlc", "kiro")}
 PROMPT = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
-V3S, V3T = "prompt-contract-v3-s", "prompt-contract-v3-t"
+V3S, V3T, V3U = "prompt-contract-v3-s", "prompt-contract-v3-t", "prompt-contract-v3-u"
 
 
 @pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
@@ -72,10 +72,11 @@ def test_stop_conditions_and_the_human_approval_boundary():
 
 def test_exactly_one_current_generation_and_v3s_is_legacy_with_its_old_hashes():
     byid = {p["generation"]: p for p in GC.PROMPT_CONTRACTS}
-    assert [g for g, p in byid.items() if p["status"] == GC.CURRENT] == [V3T]
+    assert [g for g, p in byid.items() if p["status"] == GC.CURRENT] == [V3U]
+    assert byid[V3T]["status"] == GC.LEGACY and byid[V3T]["run_prompt_sha256"].startswith("d6d5d3eb")  # v3-t hashes never re-pinned
     assert byid[V3S]["status"] == GC.LEGACY and byid[V3S]["run_prompt_sha256"].startswith("cc1ca518")
     assert byid["prompt-contract-v3"]["run_prompt_sha256"].startswith("46d6077b")
-    assert GC.current_prompt_contract()["generation"] == V3T
+    assert GC.current_prompt_contract()["generation"] == V3U
 
 
 def test_legacy_generations_verify_from_git_and_never_from_the_disk():
@@ -83,8 +84,11 @@ def test_legacy_generations_verify_from_git_and_never_from_the_disk():
     r = GC.verify_historical_generation(V3S)
     assert r["verified"] and r["commit"] == "34fbe617a8ed9fa690ea4e610ebc39aaf19c7032"
     assert r["files"]["docs/ops/scheduled-tasks/run-prompt.md"]["blob_sha"] == "5780fac243597bd5759cc1eb27486bc08602875d"
+    t = GC.verify_historical_generation(V3T)  # LEGACY since the verification receipt step: verified at its pinned commit
+    assert t["verified"] and t["commit"] == "849cdd2842a850ae269c9a38e62f84200c0996c9"
+    assert t["files"]["docs/ops/scheduled-tasks/run-prompt.md"]["blob_sha"] == "b3639e9838f4dd81d617ea3b77cbf483fb72ba9a"
     with pytest.raises(GC.ContractError) as e:  # the CURRENT generation is not verified through the legacy path
-        GC.verify_historical_generation(V3T)
+        GC.verify_historical_generation(V3U)
     assert e.value.code == "HISTORICAL_NOT_LEGACY"
     with pytest.raises(GC.ContractError) as e:
         GC.verify_historical_generation("prompt-contract-v9")
@@ -118,8 +122,8 @@ def test_a_fixture_with_the_pinned_bytes_verifies_and_an_altered_one_does_not(tm
 def test_a_legacy_verification_never_enables_the_legacy_generation_for_new_work():
     with GC.historical_verification(V3S) as entry:
         assert entry["generation"] == V3S and GC.verification_entry()["generation"] == V3S
-        assert GC.current_prompt_contract()["generation"] == V3T  # prepare, ingest, scheduled run and delivery still require this
-        assert GC.require_current_prompt_contract()["generation"] == V3T
+        assert GC.current_prompt_contract()["generation"] == V3U  # prepare, ingest, scheduled run and delivery still require this
+        assert GC.require_current_prompt_contract()["generation"] == V3U
         legacy_stamp = GC.prompt_contract_stamp()
         assert legacy_stamp["generation"] == V3S
         assert GC.stamp_problem(legacy_stamp)  # a legacy stamp is still not the current one
@@ -129,7 +133,7 @@ def test_a_legacy_verification_never_enables_the_legacy_generation_for_new_work(
         assert CG.prompt_contract_problem(rec) is None  # the gate sees the verification generation (reproduction only)
         assert CG.prompt_contract_problem(rec, strict=True)  # delivery never does
         assert "PROMPT_CONTRACT_STAMP" in DR.record_problems(rec, "x", False)
-    assert GC.verification_entry()["generation"] == V3T
+    assert GC.verification_entry()["generation"] == V3U
 
 
 def test_the_historical_context_is_not_nestable_and_refuses_the_current_generation():
@@ -139,7 +143,7 @@ def test_the_historical_context_is_not_nestable_and_refuses_the_current_generati
                 pass
         assert e.value.code == "HISTORICAL_CONTEXT_NESTED"
     with pytest.raises(GC.ContractError):
-        with GC.historical_verification(V3T):
+        with GC.historical_verification(V3U):
             pass
 
 
@@ -161,12 +165,12 @@ def test_unknown_forged_altered_and_missing_stamps_are_rejected():
 
 
 def test_a_changed_scheduled_definition_without_a_new_generation_is_stale(tmp_path):
-    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS[V3T])
+    files = list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS[V3U])
     for rel in files:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
-    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3T
-    for rel in GC.SCHEDULED_DEFINITION_PINS[V3T]:
+    assert GC.current_prompt_contract(str(tmp_path))["generation"] == V3U
+    for rel in GC.SCHEDULED_DEFINITION_PINS[V3U]:
         p = tmp_path / rel
         doc = json.loads(p.read_text(encoding="utf-8"))
         doc["session"]["session_cap"] = 5

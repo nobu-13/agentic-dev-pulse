@@ -487,16 +487,16 @@ def test_mutant_prompt_check_removed_is_detected(tmp_path, monkeypatch):
 # ================================================================== WP4: prompt contract generations
 def test_prompt_contract_current_entry_matches_the_files_and_the_wire_identifier():
     cur = GC.current_prompt_contract()
-    assert cur["generation"] == "prompt-contract-v3-t" and cur["prompt_version"] == "agentic-analysis-prompt/v3"
+    assert cur["generation"] == "prompt-contract-v3-u" and cur["prompt_version"] == "agentic-analysis-prompt/v3"
     assert [p["status"] for p in GC.PROMPT_CONTRACTS].count(GC.CURRENT) == 1
     assert Q.STRICT_PROMPT == __import__("adp.agentic", fromlist=["x"]).PROMPT_VERSION
 
 
 def test_prompt_contract_detects_a_changed_instruction_text(tmp_path):
-    for rel in list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"]):
+    for rel in list(GC.PROMPT_CONTRACT_FILES.values()) + list(GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"]):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
-    assert GC.current_prompt_contract(str(tmp_path))["generation"] == "prompt-contract-v3-t"
+    assert GC.current_prompt_contract(str(tmp_path))["generation"] == "prompt-contract-v3-u"
     p = tmp_path / "docs/ops/agentic-analysis-instructions.md"
     p.write_text(p.read_text(encoding="utf-8") + "\nNew rule.\n", encoding="utf-8")
     with pytest.raises(GC.ContractError) as e:
@@ -521,10 +521,13 @@ def test_scheduled_task_definitions_are_unchanged():
     assert old == {"docs/ops/scheduled-tasks/aidlc.json": "2821a058de1e3002d460e3df98f895f50a0c44497108f9509ba6364050bdd6bc",
                    "docs/ops/scheduled-tasks/kiro.json": "e16d429ffbb098842ebe9c716147e38f6e12148fc4564c73f7be5a35ca100e2b"}
     assert GC.verify_historical_generation("prompt-contract-v3-s")["verified"] is True  # git objects at 34fbe617
-    new = GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"]
-    assert new != old and {k: sha(k) for k in new} == new
-    assert new["docs/ops/scheduled-tasks/aidlc.json"] == "d14f2c7ecb96f361b4c4b9e5a68f0a9bfd8d38f99789c873e9fb7d4ce0b0e007"
-    assert new["docs/ops/scheduled-tasks/kiro.json"] == "5c42e03f86297db155a9aadb42c3dfa030c507d4f0ee9a703a2cff94556066f8"
+    mid = GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-t"]  # LEGACY since the verification receipt step: values unchanged, verified in git
+    assert mid != old
+    assert mid["docs/ops/scheduled-tasks/aidlc.json"] == "d14f2c7ecb96f361b4c4b9e5a68f0a9bfd8d38f99789c873e9fb7d4ce0b0e007"
+    assert mid["docs/ops/scheduled-tasks/kiro.json"] == "5c42e03f86297db155a9aadb42c3dfa030c507d4f0ee9a703a2cff94556066f8"
+    assert GC.verify_historical_generation("prompt-contract-v3-t")["verified"] is True  # git objects at 849cdd28
+    new = GC.SCHEDULED_DEFINITION_PINS["prompt-contract-v3-u"]
+    assert new != mid and new != old and {k: sha(k) for k in new} == new
 
 
 def test_approved_records_are_unchanged_against_the_base_commit():

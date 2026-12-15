@@ -27,7 +27,9 @@ from . import pipeline as PL
 from . import publish_check as PC
 from . import remote_state as RS
 from . import run_state as RUNS
+from . import generator_contracts as GC
 from . import scheduled as SC
+from . import verification_receipt as VR
 from .package import load_package
 from .registry import Registry
 from .util import iso, read_json, sha256_bytes, utc_now, write_json
@@ -132,6 +134,12 @@ def main(argv=None):
     rt.add_argument("--scheduled-definition", required=True, metavar="PATH")
     rt.add_argument("--analyze-dir", required=True, help="the --out directory of analyze-prepare for the ANALYZE items")
     rt.add_argument("--resume-root", default=None, help="directory holding <update_id>/analysis-input/<update_id>.json of the RESUME items")
+    rt.add_argument("--state-root", default=None, help="committed run state root: the receipt then binds the state.json hash of every RESUME item")
+    rc = sub.add_parser("run-receipt-check", help="Scheduled Task: check the verification receipt of a run directory before any role starts (exit 0 valid, 1 missing, invalid or mismatched, 2 unreadable input). Python does not start or stop an AI role")
+    rc.add_argument("--out", required=True, help="the --out directory of analyze-prepare (analyze dir or <resume-root>/<update_id>)")
+    rc.add_argument("--decision", default=None, help="run-decision.json: also compare its hash with the receipt")
+    rc.add_argument("--plan", default=None, help="plan.json: also compare its hash with the receipt")
+    rc.add_argument("--state-root", default=None, help="committed run state root, needed when the receipt binds a RESUME state")
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -283,6 +291,8 @@ def main(argv=None):
         return _run_state(a)
     if a.cmd == "run-targets-verify":
         return _run_targets_verify(a)
+    if a.cmd == "run-receipt-check":
+        return _run_receipt_check(a)
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
@@ -737,7 +747,13 @@ def _decision_for(a, cfg_pkg, cfg):
 
 
 def _run_targets_verify(a):
-    """Exit 0: the bundles equal the approved targets. 1: mismatch. 2: decision, plan or definition unreadable or invalid. Local files only."""
+    """Exit 0: the bundles equal the approved targets and a verification receipt was written. 1: mismatch. 2: decision, plan or definition
+    unreadable or invalid, or the receipt could not be issued. Local files only. Any earlier receipt of the directories is removed first,
+    so a failed or interrupted verification leaves none."""
+    rdirs0 = sorted(d for d in os.listdir(a.resume_root) if os.path.isdir(os.path.join(a.resume_root, d))) if a.resume_root and os.path.isdir(a.resume_root) else []
+    out_dirs = [a.analyze_dir] + [os.path.join(a.resume_root, d) for d in rdirs0]
+    for d in out_dirs:
+        VR.revoke(d)
     try:
         plan = read_json(a.plan)
         decision = read_json(a.decision)
@@ -794,10 +810,52 @@ def _run_targets_verify(a):
         rin = os.path.join(a.resume_root or "", uid, "analysis-input")
         if os.path.isdir(rin) and sorted(os.listdir(rin)) != [uid + ".json"]:
             problems.append("resume directory of %s holds another bundle" % uid)
+    bundle_paths = {u: os.path.join(adir, u + ".json") for u in analyze}
+    bundle_paths.update({u: os.path.join(a.resume_root or "", u, "analysis-input", u + ".json") for u in resume})
+    for d in ([a.analyze_dir] if analyze else []) + [os.path.join(a.resume_root or "", u) for u in sorted(resume)]:
+        try:  # the directory must have been bound to THIS decision by analyze-prepare --run-decision
+            if VR.read_binding(d)["decision_sha256"] != VR.decision_sha256(decision):
+                problems.append("%s is bound to another decision" % d)
+        except VR.ReceiptError as e:
+            problems.append("%s has no valid run binding (%s)" % (d, e.code))
     for p in problems:
         print("run-targets-verify MISMATCH: %s" % p, file=sys.stderr)
-    print("run-targets-verify %s analyze=%d resume=%d" % ("FAILED (%d problem(s))" % len(problems) if problems else "OK", len(analyze), len(resume)))
-    return 1 if problems else 0
+    if problems:
+        print("run-targets-verify FAILED (%d problem(s)) analyze=%d resume=%d" % (len(problems), len(analyze), len(resume)))
+        return 1
+    try:
+        bound = [d for d in out_dirs if VR.is_bound(d)]
+        receipt = VR.build_receipt(decision, targets, bundle_paths, RUNS.plan_sha256(plan), cap, utc_now(),
+                                   order=VR.next_order(bound[0], VR.run_id_for(decision)) if bound else 1, state_root=a.state_root)
+        for d in bound:
+            VR.write_receipt(d, receipt)
+    except (OSError, ValueError, KeyError, GC.ContractError) as e:
+        for d in out_dirs:
+            VR.revoke(d)
+        print("run-targets-verify INVALID: receipt not issued (%s)" % str(e)[:160], file=sys.stderr)
+        return 2
+    print("run-targets-verify OK analyze=%d resume=%d receipt_sha256=%s run_id=%s" % (len(analyze), len(resume), receipt["receipt_sha256"], receipt["run_id"]))
+    return 0
+
+
+def _run_receipt_check(a):
+    """Pre-run check for the Agent. It reports; it does not start or stop any AI role (Python cannot)."""
+    try:
+        decision = read_json(a.decision) if a.decision else None
+        plan_sha = RUNS.plan_sha256(read_json(a.plan)) if a.plan else None
+    except (OSError, ValueError) as e:
+        print("run-receipt-check INVALID INPUT: %s" % str(e)[:160], file=sys.stderr)
+        return 2
+    if not VR.is_bound(a.out):
+        print("run-receipt-check NOT_BOUND: %s has no run binding (not a directory of analyze-prepare --run-decision)" % a.out, file=sys.stderr)
+        return 1
+    r, probs = VR.check(a.out, decision=decision, plan_sha=plan_sha, state_root=a.state_root)
+    for p in probs:
+        print("run-receipt-check REFUSED: %s" % p, file=sys.stderr)
+    if probs:
+        return 1
+    print("run-receipt-check OK run_id=%s receipt_sha256=%s targets=%d" % (r["run_id"], r["receipt_sha256"], len(r["targets"])))
+    return 0
 
 
 def _agentic(a, now):
@@ -811,6 +869,7 @@ def _agentic(a, now):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
             return 2
         expected_hashes = None
+        bind = None
         if a.scheduled_definition and not a.run_decision:
             print("analyze-prepare refused: a scheduled run needs --run-decision (the targets are the ones run-state-decide approved, never reselected)", file=sys.stderr)
             return 2
@@ -836,6 +895,7 @@ def _agentic(a, now):
                     if not a.select:
                         raise ValueError("the decision has no ANALYZE item (RESUME items need --select <update_id>)")
                 expected_hashes = {u: allowed[u] for u in a.select}
+                bind = (decision, _cap)
             except (OSError, ValueError) as e:  # RunStateError is a ValueError
                 print("analyze-prepare refused: %s" % str(e)[:200], file=sys.stderr)
                 return 2
@@ -875,6 +935,12 @@ def _agentic(a, now):
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2
+        if bind is not None:  # bind the directory to the decision: later stages now need the receipt of run-targets-verify
+            try:
+                VR.write_binding(a.out, bind[0], bind[1], s["selected"], now)
+            except OSError as e:
+                print("analyze-prepare failed: run binding not written (%s)" % type(e).__name__, file=sys.stderr)
+                return 2
         print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
         return 0
     remote, open_prs, origin = None, None, "LOCAL_DATA_DIR"

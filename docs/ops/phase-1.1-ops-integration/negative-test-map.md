@@ -37,3 +37,7 @@ A missing or failed verification is not blocked by code at the point where the r
 ## Defects found while mapping
 
 * `LIM.cap_from_definition` accepted `"session_cap": null` and returned None, which `effective_session_cap` treats as "no cap" (system max 5). A scheduled definition with a null cap therefore ran with 5. Fixed in commit fe67fd0 (validator) with a regression case in ops041::test_cap_from_definition_rejects_bad_definitions.
+
+## Update: cases 7 and 8 after the verification receipt
+
+The limit stated above (a missing or failed verification is not blocked by code) holds for the AI launch only. For artifacts, a bound directory now refuses registration, integration, ingest and delivery without a valid receipt. Case 7 (`run-targets-verify` not executed): PARTIALLY_ENFORCED. Case 8 (AI execution after a failed verification): NOT_ENFORCED, because Python cannot prevent an AI launch and downstream refusal is not counted as launch control. AI_LAUNCH_PREVENTION is NOT_ENFORCED; UNVERIFIED_ARTIFACT_ACCEPTANCE_PREVENTION is ENFORCED for bound directories. The 25 mandatory cases and 5 positive cases are in `docs/ops/phase-1.1-final-defect-closure/negative-test-report.md`.

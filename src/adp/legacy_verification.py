@@ -1,7 +1,7 @@
 """Closed legacy verification registry and revalidation of legacy candidates under the current contract.
 
-Why this exists: the Phase 1.1 candidates were written and stamped under prompt-contract-v3-s. The CURRENT generation is prompt-contract-v3-t
-(OPS Hotfix). A v3-s stamp is correctly refused by the Candidate Gate for new work. The stored candidates are historical evidence and are never
+Why this exists: the Phase 1.1 candidates were written and stamped under prompt-contract-v3-s. The CURRENT generation is prompt-contract-v3-u
+(verification receipt step). A v3-s stamp is correctly refused by the Candidate Gate for new work. The stored candidates are historical evidence and are never
 rewritten, so they need a generation-time verification that is
 
   * closed:    only the exact artifacts listed in `legacy_verification_registry.json` are verified. An entry binds update_id, source_commit,
