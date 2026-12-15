@@ -91,9 +91,23 @@ Self-consistency only: `id_state`, `repo_numeric_id` and `manifest_sha256` are v
 recompute them, so `PASSED` is not independent proof. The CLI prints this. Limit: a manifest from an
 unattested path does not prove authenticity. It records provenance. It is not an attestation.
 
+Since WP-OPS-05.5 `handoff-pack` builds the provenance from the real archive bytes (`trust.build_provenance_manifest` over every file of the
+Human Review Package), so the manifest is bound to actual artifacts. The result of the Mac-side checks is never merged into it: `handoff-verify`
+and `handoff-refetch` write their own report files (`adp-handoff-verify/v1`, `adp-independent-verification/v1`), the original
+`trust-provenance.json` and its `trust_state` stay byte-identical, and the Mac reports copy the original `trust_state` without promoting it.
+
 ## Handoff
 
-Not done here, left to later work packages:
+Implemented in WP-OPS-05.5 (runbook: `docs/ops/human-handoff-runbook.md`):
 
-- WP-OPS-05.5: transfer of a Human Review Package, an independent Mac-side refetch of the evidence, and `handoff-verify`.
+- `handoff-pack` (Stage 1, gateway): one deterministic tar of the dual run, the Human Review Package, the delivery candidate files and the Trust Provenance. Local files only. `--out -` streams the archive to stdout for `| gpg --encrypt`.
+- `handoff-verify` (Mac): safe in-memory inspection, then extraction of verified bytes to a new directory. Consistency only, not authenticity.
+- `handoff-refetch` (Mac): independent GET-only refetch of the primary sources (CHANGELOG at the pinned commit, tag commit, Release metadata, evidence quotes and line hashes, permalinks, `content_sha256`, claim to evidence links). Differences in fetch time or transport are reported as info; every other difference needs a human decision. A fetch failure is `NOT_VERIFIED`, never a match. It refuses an environment that looks like a gateway (`ENVIRONMENT_NOT_CANONICAL`, a heuristic, not proof).
+- `delivery-check` (Mac, candidate B): a read-only check of the human's own clone against the fixed delivery files. The human commits, opens the PR and merges with normal GitHub tooling. No code path here writes to a remote.
+
+Unchanged by 05.5: `evaluate_write_gate`, `real_api_endpoint_verification` (always `NOT_VERIFIABLE`) and `cli._write_authorization`. `deliver --execute` still ends with `WRITE_GATE_BLOCKED`. A self-declared human environment (`--environment-label`) is recorded as REPORTED and opens nothing.
+
+Left to later work:
+
 - WP-OPS-05.6: later hardening items of the trust boundary work.
+- Stage 3 (automatic delivery) and a verified API endpoint (candidate A) are out of scope. GitHub Actions as another trust boundary (candidate C) is a design evaluation only.

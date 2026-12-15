@@ -478,6 +478,10 @@ def _verify_files(files, repo_id, commit, run_id, update_ids, package, probs, re
         probs.add("UNKNOWN_FIELD")
     if man.get("schema") != MANIFEST_SCHEMA:
         probs.add("BAD_SCHEMA")
+    if isinstance(man.get("manifest_sha256"), str):
+        report["handoff_manifest_sha256"] = man["manifest_sha256"]  # binds later reports to this exact archive
+    if isinstance(man.get("provenance_manifest_sha256"), str):
+        report["provenance_manifest_sha256"] = man["provenance_manifest_sha256"]
     if "manifest_sha256" in man and man["manifest_sha256"] != TR._manifest_hash(man):
         probs.add("MANIFEST_HASH_MISMATCH")
     if "MISSING_FIELD" in probs or not _structure_ok(man):

@@ -20,6 +20,8 @@ from . import delivery as D
 from . import delivery_run as DR
 from . import dual as DU
 from . import handoff as HO
+from . import handoff_delivery as HD
+from . import handoff_refetch as HR
 from . import identity as ID
 from . import coverage as COV
 from . import workspace as WS
@@ -294,6 +296,23 @@ def main(argv=None):
     hv.add_argument("--max-entries", type=int, default=None)
     hv.add_argument("--max-file-bytes", type=int, default=None)
     hv.add_argument("--max-total-bytes", type=int, default=None)
+    hr = sub.add_parser("handoff-refetch", help="Human Mac: independent refetch of the primary sources named by a verified handoff (GET only). Exit 0 INDEPENDENTLY_MATCHED, 1 HUMAN_DECISION_REQUIRED or NOT_VERIFIED, 2 cannot start. Not an approval, not a Write Gate pass")
+    hr.add_argument("--verified-dir", required=True, help="handoff-verify --out-dir")
+    hr.add_argument("--handoff-report", required=True, help="handoff-verify --report (must say HANDOFF_CONSISTENT for the same archive)")
+    hr.add_argument("--package", required=True)
+    hr.add_argument("--environment-label", default=None, help="operator declared label of this machine; recorded as REPORTED, never trusted")
+    hr.add_argument("--report", required=True, help="new file for the independent verification report (separate from the original provenance)")
+    hr.add_argument("--files-dir", default=None, help="test seam: read files from <DIR>/<commit>/<path> and API lists from <DIR>/api/ instead of GitHub")
+    dc = sub.add_parser("delivery-check", help="Human Mac: READ-ONLY check of your own clone before you commit and open the PR yourself (candidate B). Exit 0 DELIVERY_READY_FOR_HUMAN, 1 BLOCKED_*, 2 cannot start. Writes nothing to the clone, never changes the Write Gate")
+    dc.add_argument("--verified-dir", required=True)
+    dc.add_argument("--handoff-report", required=True)
+    dc.add_argument("--refetch-report", required=True)
+    dc.add_argument("--repo-dir", required=True, help="your own clone of the tracker repository")
+    dc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
+    dc.add_argument("--mode", required=True, choices=HD.MODES)
+    dc.add_argument("--update-id", default=None, help="one PR per update; required when the archive holds several")
+    dc.add_argument("--base", default="origin/main")
+    dc.add_argument("--out-dir", default=None, help="new directory (outside any git work tree) for pr-body.md and delivery-plan.json")
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -342,6 +361,10 @@ def main(argv=None):
         return _handoff_pack(a)
     if a.cmd == "handoff-verify":
         return _handoff_verify(a)
+    if a.cmd == "handoff-refetch":
+        return _handoff_refetch(a)
+    if a.cmd == "delivery-check":
+        return _delivery_check(a)
     if a.cmd == "verify-refs":
         return _verify_refs(a)
     if a.cmd == "analysis-size":
@@ -515,13 +538,15 @@ def _trust_check(a):
 
 def _handoff_pack(a):
     repo_dir = a.repo_dir or os.getcwd()
+    to_stdout = a.out == "-"
+    log = sys.stderr if to_stdout else sys.stdout
 
     def head():
         code, out = TR.default_run(["git", "rev-parse", "HEAD"], repo_dir)
         return out.strip().lower() if code == 0 else None
     try:
         root = TR._git_work_tree_root(repo_dir)
-        if root is None or TR._is_inside(a.out, root) or os.path.lexists(a.out):
+        if root is None or (not to_stdout and (TR._is_inside(a.out, root) or os.path.lexists(a.out))):
             raise HO.HandoffError("OUT_NOT_ALLOWED")
         before = head()
         if before != a.target_commit.lower():
@@ -540,16 +565,20 @@ def _handoff_pack(a):
         if head() != before:
             raise HO.HandoffError("HEAD_CHANGED")
         data = HO.write_archive(files)
-        HO.write_new_file(a.out, data)
+        if to_stdout:
+            sys.stdout.buffer.write(data)  # for `| gpg --encrypt`: no plaintext archive on disk; every message goes to stderr
+            sys.stdout.buffer.flush()
+        else:
+            HO.write_new_file(a.out, data)
     except HO.HandoffError as e:
-        print("handoff-pack REFUSED %s" % e.code)
+        print("handoff-pack REFUSED %s" % e.code, file=log)
         return 2
     except (OSError, ValueError, KeyError, TypeError) as e:
-        print("handoff-pack REFUSED INPUT_UNREADABLE (%s)" % type(e).__name__)
+        print("handoff-pack REFUSED INPUT_UNREADABLE (%s)" % type(e).__name__, file=log)
         return 2
     print("handoff-pack OK archive_sha256=%s files=%d updates=%d delivery_files=%d" % (
-        sha256_bytes(data), len(files), len(man["updates"]), len(man["delivery"])))
-    print("note=the archive is private audit material; it is not a publication approval")
+        sha256_bytes(data), len(files), len(man["updates"]), len(man["delivery"])), file=log)
+    print("note=the archive is private audit material; it is not a publication approval", file=log)
     return 0
 
 
@@ -576,6 +605,97 @@ def _handoff_verify(a):
     print("write_gate=BLOCKED publication_approval=NONE")
     print("note=" + rep["note"])
     return 1 if rep["problems"] else 0
+
+
+def _read_report(path):
+    try:
+        d = read_json(path)
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _new_report_path_ok(path):
+    return not (os.path.lexists(path) or is_inside_git_repo(os.path.abspath(path)))
+
+
+def _handoff_refetch(a):
+    """Exit 0: INDEPENDENTLY_MATCHED. Exit 1: HUMAN_DECISION_REQUIRED or NOT_VERIFIED. Exit 2: cannot start. GET only; nothing is written
+    except the new --report file."""
+    if not _new_report_path_ok(a.report):
+        print("handoff-refetch cannot start: --report must be a new file outside any git work tree")
+        return 2
+    env = HR.environment_problems()
+    if env:
+        print("handoff-refetch REFUSED ENVIRONMENT_NOT_CANONICAL (%s); this is a heuristic check, not proof of a trusted environment" % ",".join(env))
+        return 2
+    try:
+        _files, man, probs = HR.load_verified(a.verified_dir)
+    except HR.RefetchError as e:
+        print("handoff-refetch cannot start: %s" % e.code)
+        return 2
+    rep_in = _read_report(a.handoff_report)
+    if probs or not HR.report_bound_to(rep_in, man["manifest_sha256"]) or rep_in.get("verdict") != HO.VERDICT_CONSISTENT or rep_in.get("problems"):
+        print("handoff-refetch cannot start: HANDOFF_NOT_VERIFIED")
+        return 2
+    if man["package"] != a.package:
+        print("handoff-refetch cannot start: PACKAGE_MISMATCH")
+        return 2
+    now = utc_now()
+    reg = Registry.load(now=now)
+    cfg, gate_cfg = load_package(a.package, reg)
+    client = HR.files_dir_client(a.files_dir) if a.files_dir else A.GhApiClient(include_headers=True)
+    try:
+        rep = HR.independent_refetch(a.verified_dir, client, reg, cfg, gate_cfg, now, a.environment_label)
+        HO.write_new_file(a.report, (json.dumps(rep, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+    except HR.RefetchError as e:
+        print("handoff-refetch cannot start: %s" % e.code)
+        return 2
+    except OSError:
+        print("handoff-refetch cannot write the report")
+        return 2
+    for u in rep["updates"]:
+        for name, c in u["checks"].items():
+            print("handoff-refetch %s %s %s%s" % (u["update_id"], name, c["status"], " " + c["code"] if c["code"] else ""))
+    print("handoff-refetch %s counts=%s" % (rep["overall"], json.dumps(rep["counts"], sort_keys=True)))
+    print("write_gate=BLOCKED (unchanged) api_endpoint=%s" % rep["api_endpoint"])
+    print("note=" + rep["note"])
+    return 0 if rep["overall"] == HR.OVERALL_MATCHED else 1
+
+
+def _delivery_check(a):
+    """Read-only on --repo-dir. Exit 0: DELIVERY_READY_FOR_HUMAN. Exit 1: BLOCKED_*. Exit 2: cannot start. Nothing here runs a git write,
+    a push or a PR command; the commands are printed as text for the human."""
+    if a.out_dir and (os.path.lexists(a.out_dir) or is_inside_git_repo(os.path.abspath(a.out_dir))):
+        print("delivery-check cannot start: --out-dir must be a new directory outside any git work tree")
+        return 2
+    hrep, rrep = _read_report(a.handoff_report), _read_report(a.refetch_report)
+    if hrep is None or rrep is None:
+        print("delivery-check cannot start: a report is unreadable")
+        return 2
+    try:
+        res = HD.delivery_check(a.verified_dir, hrep, rrep, a.repo_dir, a.definition, a.mode, a.update_id, a.base)
+    except HR.RefetchError as e:
+        print("delivery-check cannot start: %s" % e.code)
+        return 2
+    print("delivery-check %s" % res["verdict"])
+    for code, detail in res["problems"]:
+        print("problem %s: %s" % (code, detail))
+    print("write_gate=%s human_gate=%s" % (res["write_gate"], res["human_gate"]))
+    plan = res["plan"]
+    if plan and a.out_dir:
+        try:
+            body = os.path.join(os.path.abspath(a.out_dir), "pr-body.md")
+            HO.write_new_file(body, HD.pr_body_text(plan).encode("utf-8"), 0o600)
+            doc = HD.plan_document(plan, a.verified_dir, a.repo_dir, body)
+            HO.write_new_file(os.path.join(os.path.abspath(a.out_dir), "delivery-plan.json"),
+                              (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"), 0o600)
+        except OSError:
+            print("delivery-check cannot write the out dir")
+            return 2
+        print("branch=%s files=%d" % (plan["branch"], len(plan["files"])))
+        print("pr-body.md and delivery-plan.json written to the out dir. The commands in delivery-plan.json are text for you to run yourself.")
+    return 0 if not res["problems"] else 1
 
 
 def _trust_provenance_verify(a):

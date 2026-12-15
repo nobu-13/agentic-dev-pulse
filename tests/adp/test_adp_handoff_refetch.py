@@ -1,0 +1,564 @@
+"""Stage 2 on the human Mac: handoff-refetch and delivery-check (WP-OPS-05.5). tmp_path only, synthetic fixtures, no network, no remote write."""
+import ast
+import copy
+import glob
+import hashlib
+import json
+import os
+import subprocess
+
+import pytest
+
+from adp import adapters as A
+from adp import cli
+from adp import delivery as D
+from adp import handoff as H
+from adp import handoff_delivery as HD
+from adp import handoff_refetch as HR
+from adp import trust as TR
+from adp.util import branch_name, read_json, write_json
+from adp_helpers import NOW, FakeClient, jresp, releases_resp, tags_resp
+from test_adp_agentic import CFG, FILE, QUALITY, REL, TAGS
+from test_adp_handoff import C, RID, check, pack, sha  # noqa: F401
+from test_adp_run_state import PKG, cand, plan_of, run  # noqa: F401 (run is a fixture)
+
+SLUG = "nobu-13/agentic-dev-pulse"
+GH = "https://github.com/%s.git" % SLUG
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEFINITION = os.path.join(ROOT, "docs", "ops", "scheduled-tasks", "aidlc.json")
+
+
+class Net:
+    """GET-only fake: contents come from per-commit files, tags and releases from FakeClient routes."""
+
+    def __init__(self, run, text=None, tags=None, rels=None, fail=None):
+        self.run, self.text, self.fail, self.calls = run, text if text is not None else run.text, fail, []
+        self.fc = FakeClient({TAGS: tags or tags_resp("v1.1.0"), REL: rels or releases_resp(("v1.1.0", False, False))})
+
+    def get(self, endpoint):
+        self.calls.append(endpoint)
+        if self.fail:
+            if isinstance(self.fail, int):
+                return A.Response(self.fail, b"{}")
+            raise self.fail
+        if "/contents/" in endpoint:
+            return self.run.client(**{}).get(endpoint) if self.text == self.run.text else \
+                type(self.run.client())({self.run.bundle["changelog_section"]["commit_sha"]: self.text}).get(endpoint)
+        return self.fc.get(endpoint)
+
+
+@pytest.fixture
+def pkg(run, tmp_path):
+    """(run, files, verified_dir, handoff_report, manifest)."""
+    files, man, _prov = pack(run, tmp_path)
+    v = tmp_path / "verified"
+    rep = check(tmp_path, files, out_dir=str(v), expect_package=PKG)
+    assert rep["verdict"] == "HANDOFF_CONSISTENT", rep
+    return run, files, str(v), rep, man
+
+
+def refetch(run, v, net=None, **kw):
+    return HR.independent_refetch(v, net or Net(run), run.reg, CFG, QUALITY, NOW, **kw)
+
+
+def status(rep, name, i=0):
+    return rep["updates"][i]["checks"][name]["status"]
+
+
+def codes_of(rep, name, i=0):
+    return rep["updates"][i]["checks"][name]["code"]
+
+
+def tree_bytes(path):
+    out = {}
+    for d, _dirs, fs in os.walk(path):
+        for f in fs:
+            p = os.path.join(d, f)
+            with open(p, "rb") as fh:
+                out[os.path.relpath(p, path)] = fh.read()
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ independent refetch
+def test_primary_source_match_is_independently_matched(pkg):
+    run, files, v, hrep, man = pkg
+    before = tree_bytes(v)
+    rep = refetch(run, v, environment_label="mac-test")
+    assert rep["schema"] == "adp-independent-verification/v1" and rep["overall"] == "INDEPENDENTLY_MATCHED", rep["updates"]
+    assert {c["status"] for c in rep["updates"][0]["checks"].values()} == {"MATCH"}
+    assert set(rep["updates"][0]["checks"]) == set(HR.CHECKS)
+    assert rep["handoff_manifest_sha256"] == man["manifest_sha256"] == hrep["handoff_manifest_sha256"]
+    assert rep["provenance_manifest_sha256"] == man["provenance_manifest_sha256"]
+    assert rep["original_trust_state"] == man["trust_state"] == "UNATTESTED_GATEWAY_APPROVED"  # copied, never promoted
+    assert rep["api_endpoint"].startswith("NOT_VERIFIABLE") and rep["environment_claim"] == {"label": "mac-test", "status": "REPORTED"}
+    assert rep["write_gate"] == "BLOCKED" and rep["publication_approval"] == "NONE" and "authentic" in rep["note"]
+    assert tree_bytes(v) == before  # the original provenance and every archived file stay byte-identical
+
+
+def test_only_fetch_time_and_transport_differ_stays_matched_with_info(pkg):
+    run, files, v, hrep, man = pkg
+    rels = releases_resp(("v1.1.0", False, False), ("v1.0.0", False, False))  # another list page: transport bytes differ
+    rep = refetch(run, v, Net(run, rels=rels))
+    assert rep["overall"] == "INDEPENDENTLY_MATCHED"
+    infos = [i for c in rep["updates"][0]["checks"].values() for i in c["info"]]
+    assert {i["field"] for i in infos} >= {"fetched_at"} and all(i["class"] == "NON_ESSENTIAL" for i in infos)
+
+
+def test_changed_changelog_bytes_need_a_human_decision(pkg):
+    run, files, v, hrep, man = pkg
+    rep = refetch(run, v, Net(run, text=run.text.replace("Compatibility: breaking", "Compatibility: not breaking")))
+    assert rep["overall"] == "HUMAN_DECISION_REQUIRED"
+    assert status(rep, "CHANGELOG_REBUILD") == "CONTENT_MISMATCH" and codes_of(rep, "CHANGELOG_REBUILD") == "BLOB_SHA_MISMATCH"
+    assert status(rep, "EVIDENCE_REFS") == "CONTENT_MISMATCH"  # the quoted line is no longer in the source
+
+
+@pytest.mark.parametrize("fail", [A.AdapterError("NETWORK", "GH_API_FAILED"), 403, 500])
+def test_fetch_failure_is_never_matched(pkg, fail):
+    run, files, v, hrep, man = pkg
+    rep = refetch(run, v, Net(run, fail=fail))
+    assert rep["overall"] == "NOT_VERIFIED"
+    assert status(rep, "CHANGELOG_REBUILD") == "FETCH_FAILED" and status(rep, "TAG_COMMIT") == "FETCH_FAILED"
+    assert "MATCH" not in {status(rep, n) for n in ("CHANGELOG_REBUILD", "TAG_COMMIT", "RELEASE_METADATA", "EVIDENCE_REFS")}
+    assert rep["original_trust_state"] == "UNATTESTED_GATEWAY_APPROVED"  # a failed refetch never promotes gateway data
+
+
+def test_tag_pointing_to_another_commit(pkg):
+    run, files, v, hrep, man = pkg
+    other = jresp([{"name": "v1.1.0", "commit": {"sha": "d" * 40}}])
+    rep = refetch(run, v, Net(run, tags=other))
+    assert status(rep, "TAG_COMMIT") == "CONTENT_MISMATCH" and codes_of(rep, "TAG_COMMIT") == "TAG_COMMIT_MISMATCH"
+    assert rep["overall"] == "HUMAN_DECISION_REQUIRED"
+
+
+def test_release_metadata_change_is_a_content_mismatch(pkg):
+    run, files, v, hrep, man = pkg
+    changed = jresp([{"tag_name": "v1.1.0", "name": "v1.1.0", "published_at": "2026-12-02T00:00:00Z", "prerelease": False, "draft": False,
+                      "html_url": "https://github.com/example-org/example-repo/releases/tag/v1.1.0"}])
+    rep = refetch(run, v, Net(run, rels=changed))
+    assert status(rep, "RELEASE_METADATA") == "CONTENT_MISMATCH" and codes_of(rep, "RELEASE_METADATA") == "RELEASE_METADATA_HASH_MISMATCH"
+
+
+def test_quote_edited_in_the_record_is_a_mismatch(pkg):
+    run, files, v, hrep, man = pkg
+    inp = json.loads(files["run/input-manifests/%s.input-manifest.json" % run.uid])
+    rec = json.loads(files["run/records/%s.json" % run.uid])
+    rec["evidence_references"][0]["excerpt"] = "Compatibility: fully compatible"
+    r = HR._check_evidence(rec, inp, Net(run), run.reg, CFG)
+    assert r["status"] == "CONTENT_MISMATCH" and r["code"] == "QUOTE_NOT_IN_LINE"
+
+
+def test_claim_ref_missing_from_evidence_is_a_mismatch(pkg):
+    run, files, v, hrep, man = pkg
+    rec = json.loads(files["run/records/%s.json" % run.uid])
+    rec["evidence_references"] = []
+    r = HR._check_association(run.uid, rec, files)
+    assert r["status"] == "CONTENT_MISMATCH" and r["code"] == "EVIDENCE_LINK_MISMATCH"
+    assert HR._check_association(run.uid, json.loads(files["run/records/%s.json" % run.uid]), files)["status"] == "MATCH"
+
+
+def test_permalink_and_content_hash_mismatches(pkg):
+    run, files, v, hrep, man = pkg
+    inp = json.loads(files["run/input-manifests/%s.input-manifest.json" % run.uid])
+    rec = json.loads(files["run/records/%s.json" % run.uid])
+    assert HR._check_urls(rec, inp)["status"] == "MATCH"
+    bad = copy.deepcopy(rec)
+    bad["evidence_references"][0]["url"] = bad["evidence_references"][0]["url"].replace("CHANGELOG.md", "README.md")
+    assert HR._check_urls(bad, inp)["code"] == "PERMALINK_MISMATCH"
+    bad["evidence_references"][0]["url"] = "https://github.com/example-org/example-repo/blob/main/CHANGELOG.md#L5"  # a branch URL is not pinned
+    assert HR._check_urls(bad, inp)["code"] == "PERMALINK_MISMATCH"
+    rec2 = dict(rec, content_sha256="0" * 64)
+    assert HR._check_content_hash(run.uid, rec2, man, inp, files)["code"] == "CONTENT_SHA256_MISMATCH"
+    assert HR._check_content_hash(run.uid, rec, man, inp, files)["status"] == "MATCH"
+
+
+def test_missing_input_manifest_is_not_checked_not_matched(run, tmp_path):
+    files, man, _p = pack(run, tmp_path, manifest_dir=None)
+    v = tmp_path / "v2"
+    assert check(tmp_path, files, out_dir=str(v))["problems"] == []
+    rep = refetch(run, str(v))
+    assert status(rep, "CHANGELOG_REBUILD") == "NOT_CHECKED" and codes_of(rep, "CHANGELOG_REBUILD") == "INPUT_MANIFEST_MISSING"
+    assert rep["overall"] == "NOT_VERIFIED"
+
+
+def test_edited_verified_dir_is_refused_before_any_fetch(pkg):
+    run, files, v, hrep, man = pkg
+    p = os.path.join(v, "run", "records", run.uid + ".json")
+    with open(p, "ab") as f:
+        f.write(b" ")
+    net = Net(run)
+    with pytest.raises(HR.RefetchError) as ei:
+        refetch(run, v, net)
+    assert ei.value.code == "VERIFIED_DIR_INCONSISTENT" and net.calls == []
+
+
+def test_overall_rule():
+    mk = lambda *s: [{"checks": {str(i): {"status": x} for i, x in enumerate(s)}}]  # noqa: E731
+    assert HR.overall_of(mk("MATCH", "MATCH")) == "INDEPENDENTLY_MATCHED"
+    assert HR.overall_of(mk("MATCH", "FETCH_FAILED")) == "NOT_VERIFIED"
+    assert HR.overall_of(mk("NOT_CHECKED")) == "NOT_VERIFIED"
+    assert HR.overall_of(mk("FETCH_FAILED", "CONTENT_MISMATCH")) == "HUMAN_DECISION_REQUIRED"
+    assert HR.overall_of([]) == "NOT_VERIFIED"
+
+
+@pytest.mark.parametrize("name,value", [("GH_HOST", "gateway.invalid"), ("GH_ENTERPRISE_TOKEN", "x"), ("GITHUB_API_URL", "https://gateway.invalid/api"),
+                                        ("GH_API_URL", "https://gateway.invalid/api"), (D.WRITE_ENV, "1")])
+def test_environment_fail_closed(pkg, tmp_path, monkeypatch, capsys, name, value):
+    run, files, v, hrep, man = pkg
+    for n in ("GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_API_URL", "GH_API_URL", D.WRITE_ENV):
+        monkeypatch.delenv(n, raising=False)
+    monkeypatch.setenv(name, value)
+    hp = str(tmp_path / "hrep.json")
+    write_json(hp, hrep)
+    code = cli.main(["handoff-refetch", "--verified-dir", v, "--handoff-report", hp, "--package", PKG, "--report", str(tmp_path / "rout" / "r.json")])
+    out = capsys.readouterr().out
+    assert code == 2 and "ENVIRONMENT_NOT_CANONICAL" in out and value not in out
+    assert not os.path.exists(str(tmp_path / "rout"))
+
+
+def test_environment_github_com_is_accepted():
+    assert HR.environment_problems({"GH_HOST": "github.com", "GITHUB_API_URL": "https://api.github.com"}) == []
+    assert HR.environment_problems({}) == []
+
+
+def test_cli_refetch_end_to_end_with_files_dir(pkg, tmp_path, monkeypatch, capsys):
+    run, files, v, hrep, man = pkg
+    for n in ("GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_API_URL", "GH_API_URL", D.WRITE_ENV):
+        monkeypatch.delenv(n, raising=False)
+    monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: run.reg))
+    monkeypatch.setattr(cli, "load_package", lambda *a: (CFG, QUALITY))
+    fd = tmp_path / "files"
+    commit = run.bundle["changelog_section"]["commit_sha"]
+    (fd / commit).mkdir(parents=True)
+    (fd / commit / "CHANGELOG.md").write_text(run.text)
+    (fd / "api").mkdir()
+    (fd / "api" / (TAGS.replace("/", "__") + ".json")).write_bytes(tags_resp("v1.1.0").body)
+    (fd / "api" / (REL.replace("/", "__") + ".json")).write_bytes(releases_resp(("v1.1.0", False, False)).body)
+    hp, rp = str(tmp_path / "hrep.json"), str(tmp_path / "rout" / "r.json")
+    write_json(hp, hrep)
+    args = ["handoff-refetch", "--verified-dir", v, "--handoff-report", hp, "--package", PKG, "--report", rp, "--files-dir", str(fd),
+            "--environment-label", "mac"]
+    assert cli.main(args) == 0
+    out = capsys.readouterr().out
+    assert "INDEPENDENTLY_MATCHED" in out and "write_gate=BLOCKED (unchanged)" in out and "NOT_VERIFIABLE" in out
+    assert read_json(rp)["overall"] == "INDEPENDENTLY_MATCHED"
+    assert cli.main(args) == 2  # the report is never overwritten
+    # a handoff report for another archive is refused
+    other = dict(hrep, handoff_manifest_sha256="0" * 64)
+    write_json(str(tmp_path / "h2.json"), other)
+    assert cli.main(args[:4] + [str(tmp_path / "h2.json")] + args[5:8] + [str(tmp_path / "rout" / "r2.json")] + args[9:]) == 2
+    assert "HANDOFF_NOT_VERIFIED" in capsys.readouterr().out
+    # a missing file in the files dir is a fetch failure: exit 1, never matched
+    os.remove(str(fd / commit / "CHANGELOG.md"))
+    assert cli.main(args[:8] + [str(tmp_path / "rout" / "r3.json")] + args[9:]) == 1
+    assert read_json(str(tmp_path / "rout" / "r3.json"))["overall"] == "NOT_VERIFIED"
+
+
+# ------------------------------------------------------------------------------------------------ delivery-check
+def git(cwd, *args):
+    r = subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+@pytest.fixture
+def gitenv(tmp_path, monkeypatch):
+    cfg = tmp_path / "gitconfig"
+    cfg.write_text("[user]\n\tname = t\n\temail = t@example.invalid\n[init]\n\tdefaultBranch = main\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(cfg))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.delenv(D.WRITE_ENV, raising=False)
+
+
+@pytest.fixture
+def repo(tmp_path, gitenv):
+    d = tmp_path / "myclone"
+    d.mkdir()
+    git(d, "init", "-q")
+    git(d, "remote", "add", "origin", GH)  # fixture repo in tmp_path only
+    (d / "README.md").write_text("x\n")
+    git(d, "add", "README.md")
+    git(d, "commit", "-q", "-m", "base")
+    git(d, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return d
+
+
+@pytest.fixture
+def ready(pkg, repo, tmp_path):
+    run, files, v, hrep, man = pkg
+    rrep = refetch(run, v)
+    return run, files, v, hrep, rrep, repo, man
+
+
+def dpaths(files, uid):
+    return HD.update_paths(uid, [p[len("delivery/"):] for p in files if p.startswith("delivery/")])
+
+
+def copy_in(repo, files, uid, skip=(), swap=None):
+    for p in dpaths(files, uid):
+        if p in skip:
+            continue
+        fp = repo / p
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_bytes(b"swapped" if p == swap else files["delivery/" + p])
+
+
+def dcheck(ready_, mode="pre-commit", **kw):
+    run, files, v, hrep, rrep, repo, man = ready_
+    return HD.delivery_check(v, kw.get("hrep", hrep), kw.get("rrep", rrep), str(repo), DEFINITION, mode)
+
+
+def codes(res):
+    return {c for c, _ in res["problems"]}
+
+
+def snapshot(repo):
+    return tree_bytes(str(repo)), git(repo, "status", "--porcelain", "--untracked-files=all")
+
+
+def test_ready_pre_commit_and_no_write_to_the_clone(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    git(repo, "status")  # refresh the index once, then compare
+    before = snapshot(repo)
+    res = dcheck(ready)
+    assert res["problems"] == [] and res["verdict"] == "DELIVERY_READY_FOR_HUMAN", res["problems"]
+    assert res["write_gate"] == "BLOCKED (unchanged)" and res["human_gate"] == "REQUIRED"
+    assert res["verdict"] not in ("PASS", "APPROVED", "WRITE_CONDITIONS_MET")
+    assert snapshot(repo) == before  # bytes of every file (also under .git) and git status unchanged
+
+
+def test_ready_post_commit_and_plan_text(ready, tmp_path):
+    run, files, v, hrep, rrep, repo, man = ready
+    branch = branch_name(run.uid, run.h)
+    git(repo, "switch", "-q", "-c", branch, "origin/main")
+    copy_in(repo, files, run.uid)
+    git(repo, "add", *dpaths(files, run.uid))
+    git(repo, "commit", "-q", "-m", "x")
+    res = dcheck(ready, "post-commit")
+    assert res["problems"] == [] and res["verdict"] == "DELIVERY_READY_FOR_HUMAN"
+    plan = res["plan"]
+    doc = HD.plan_document(plan, v, str(repo), str(tmp_path / "pr-body.md"))
+    assert doc["branch"] == branch and doc["write_gate"] == "BLOCKED (unchanged)" and doc["human_gate"] == "REQUIRED"
+    cmds = doc["commands"]
+    assert cmds[0].startswith("git switch -c %s origin/main" % branch) and any(c.startswith("git push -u origin ") for c in cmds)
+    assert any(c.startswith("gh pr create --base main --head %s --title" % branch) and "--body-file" in c for c in cmds)
+    body = HD.pr_body_text(plan)
+    assert body.startswith("Update: `%s`" % run.uid) and "trust_state as recorded: `UNATTESTED_GATEWAY_APPROVED`" in body
+    assert "handoff_manifest_sha256" in body and "INDEPENDENTLY_MATCHED" in body
+
+
+def test_cli_delivery_check_writes_only_the_out_dir(ready, tmp_path, capsys):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    hp, rp, out = str(tmp_path / "h.json"), str(tmp_path / "r.json"), str(tmp_path / "outdir")
+    write_json(hp, hrep)
+    write_json(rp, rrep)
+    git(repo, "status")
+    before = snapshot(repo)
+    args = ["delivery-check", "--verified-dir", v, "--handoff-report", hp, "--refetch-report", rp, "--repo-dir", str(repo),
+            "--definition", DEFINITION, "--mode", "pre-commit"]
+    assert cli.main(args + ["--out-dir", out]) == 0
+    text = capsys.readouterr().out
+    assert "delivery-check DELIVERY_READY_FOR_HUMAN" in text and "write_gate=BLOCKED (unchanged) human_gate=REQUIRED" in text
+    assert sorted(os.listdir(out)) == ["delivery-plan.json", "pr-body.md"]
+    assert read_json(os.path.join(out, "delivery-plan.json"))["schema"] == "adp-delivery-plan/v1"
+    assert snapshot(repo) == before
+    assert cli.main(args + ["--out-dir", out]) == 2  # never overwrites
+    assert cli.main(args + ["--out-dir", str(repo / "o")]) == 2  # not inside a work tree
+    (repo / "extra.txt").write_text("e")
+    assert cli.main(args) == 1
+    assert "BLOCKED_DELIVERY_TARGET_MISMATCH" in capsys.readouterr().out
+
+
+def test_extra_swapped_and_missing_file(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    paths = dpaths(files, run.uid)
+    copy_in(repo, files, run.uid, skip=(paths[0],))
+    assert dcheck(ready)["verdict"] == "BLOCKED_DELIVERY_TARGET_MISMATCH"  # missing file
+    copy_in(repo, files, run.uid)
+    (repo / "stray.json").write_text("{}")
+    r = dcheck(ready)
+    assert r["verdict"] == "BLOCKED_DELIVERY_TARGET_MISMATCH" and any("extra: 1" in d for _, d in r["problems"])
+    os.remove(repo / "stray.json")
+    swap = next(p for p in paths if p.startswith("data/updates/"))
+    copy_in(repo, files, run.uid, swap=swap)
+    r = dcheck(ready)
+    assert r["verdict"] == "BLOCKED_DELIVERY_TARGET_MISMATCH" and any(swap in d for _, d in r["problems"])
+
+
+def test_protected_path_change(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    (repo / "docs" / "approvals").mkdir(parents=True)
+    (repo / "docs" / "approvals" / "registry.json").write_text("{}")
+    r = dcheck(ready)
+    assert r["verdict"] == "BLOCKED_PROTECTED_PATH_CHANGED" and "DELIVERY_TARGET_MISMATCH" in codes(r)
+
+
+def test_head_not_at_origin_main(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    (repo / "other.txt").write_text("o")
+    git(repo, "add", "other.txt")
+    git(repo, "commit", "-q", "-m", "ahead")
+    copy_in(repo, files, run.uid)
+    assert dcheck(ready)["verdict"] == "BLOCKED_BASE_NOT_ORIGIN_MAIN"
+
+
+def test_base_index_that_moved_is_blocked(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    (repo / "data" / "site-data").mkdir(parents=True)
+    write_json(str(repo / "data" / "site-data" / "index.json"), {"items": [{"update_id": "someone-else", "x": 1}]})
+    git(repo, "add", "data")
+    git(repo, "commit", "-q", "-m", "main moved")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    copy_in(repo, files, run.uid)
+    assert dcheck(ready)["verdict"] == "BLOCKED_BASE_INDEX_DIFFERS"
+
+
+def test_post_commit_wrong_branch_name_and_dirty_tree(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    git(repo, "switch", "-q", "-c", "adp/wrong/branch", "origin/main")
+    copy_in(repo, files, run.uid)
+    git(repo, "add", *dpaths(files, run.uid))
+    git(repo, "commit", "-q", "-m", "x")
+    assert dcheck(ready, "post-commit")["verdict"] == "BLOCKED_BRANCH_NAME_MISMATCH"
+    (repo / "dirty.txt").write_text("d")
+    assert "DELIVERY_TARGET_MISMATCH" in codes(dcheck(ready, "post-commit"))
+
+
+def test_refetch_not_matched_blocks_delivery(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    for overall in ("HUMAN_DECISION_REQUIRED", "NOT_VERIFIED"):
+        r = dcheck(ready, rrep=dict(rrep, overall=overall))
+        assert r["verdict"] == "BLOCKED_HUMAN_DECISION_REQUIRED"
+
+
+def test_reports_bound_to_another_archive_block(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    assert dcheck(ready, rrep=dict(rrep, handoff_manifest_sha256="1" * 64))["verdict"] == "BLOCKED_REPORT_BINDING"
+    assert dcheck(ready, hrep=dict(hrep, handoff_manifest_sha256="1" * 64))["verdict"] == "BLOCKED_REPORT_BINDING"
+    bad = dict(hrep, verdict="HANDOFF_REJECTED", problems=["X"])
+    assert "HANDOFF_NOT_CONSISTENT" in codes(dcheck(ready, hrep=bad))
+
+
+def test_quality_gate_block_blocks(run, tmp_path, repo):
+    files, man, _p = pack(run, tmp_path)
+    files = dict(files)
+    files["run/gate-result.json"] = b'{"verdict": "BLOCK", "reason_codes": ["X"]}'
+    v = tmp_path / "vq"
+    H.extract_verified(files, str(v))  # a forger bypassing handoff-verify
+    rrep = {"schema": HR.REPORT_SCHEMA, "handoff_manifest_sha256": man["manifest_sha256"], "provenance_manifest_sha256": man["provenance_manifest_sha256"],
+            "original_trust_state": man["trust_state"], "overall": "INDEPENDENTLY_MATCHED"}
+    r = HD.delivery_check(str(v), {"verdict": "HANDOFF_CONSISTENT", "problems": [], "handoff_manifest_sha256": man["manifest_sha256"]}, rrep,
+                          str(repo), DEFINITION, "pre-commit")
+    assert r["verdict"].startswith("BLOCKED_") and r["verdict"] != "DELIVERY_READY_FOR_HUMAN"
+
+
+def test_record_with_human_review_marker_is_blocked(run, tmp_path, repo):
+    """Unproven artifact publication attempt: a record that already carries human_review, in a re-forged and re-sealed archive."""
+    from test_adp_handoff import reseal
+    files, man, _p = pack(run, tmp_path)
+
+    def edit(f):
+        rec = json.loads(f["run/records/%s.json" % run.uid])
+        rec["human_review"] = {"decision": "APPROVED", "reviewed_by": "someone"}
+        b = (json.dumps(rec, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+        f["run/records/%s.json" % run.uid] = b
+    forged = reseal(files, files_edit=edit)
+    v = tmp_path / "vf"
+    H.extract_verified(forged, str(v))
+    m2 = json.loads(forged[H.MANIFEST_FILE])
+    rrep = {"schema": HR.REPORT_SCHEMA, "handoff_manifest_sha256": m2["manifest_sha256"], "provenance_manifest_sha256": m2["provenance_manifest_sha256"],
+            "original_trust_state": m2["trust_state"], "overall": "INDEPENDENTLY_MATCHED"}
+    r = HD.delivery_check(str(v), {"verdict": "HANDOFF_CONSISTENT", "problems": [], "handoff_manifest_sha256": m2["manifest_sha256"]}, rrep,
+                          str(repo), DEFINITION, "pre-commit")
+    assert r["verdict"] != "DELIVERY_READY_FOR_HUMAN" and r["problems"]
+
+
+def test_origin_not_the_tracker_is_blocked(ready, tmp_path):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    git(repo, "remote", "set-url", "origin", "https://gateway.invalid/git/other/x.git")  # fixture repo in tmp_path
+    r = dcheck(ready)
+    assert r["verdict"] == "BLOCKED_ORIGIN_NOT_TRACKER" and "gateway.invalid" not in json.dumps(r["problems"])
+
+
+def test_update_id_is_required_and_checked(ready):
+    run, files, v, hrep, rrep, repo, man = ready
+    r = HD.delivery_check(v, hrep, rrep, str(repo), DEFINITION, "pre-commit", update_id="not-an-update")
+    assert r["verdict"] == "BLOCKED_UPDATE_ID_REQUIRED"
+
+
+def test_git_runner_allowlist_refuses_writes(repo):
+    for argv in (["git", "push", "origin", "main"], ["git", "commit", "-m", "x"], ["git", "config", "user.name", "x"],
+                 ["git", "remote", "set-url", "origin", "https://x.invalid/a/b.git"], ["git", "fetch", "origin", "+a:b"],
+                 ["git", "-c", "core.x=y", "status", "--porcelain", "--untracked-files=all"], ["git", "status"],
+                 ["git", "diff", "--output=/tmp/x", "a...b"], ["git", "update-ref", "refs/heads/x", "HEAD"], ["sh", "-c", "git push"],
+                 ["git", "rev-parse", "HEAD; touch /tmp/x"]):
+        with pytest.raises(HD.GitRefused):
+            HD.git_readonly(argv, str(repo))
+    code, out = HD.git_readonly(["git", "rev-parse", "HEAD"], str(repo))
+    assert code == 0 and len(out.strip()) == 40
+
+
+# ------------------------------------------------------------------------------------------------ Write Gate stays closed
+def test_write_gate_still_blocked_after_a_ready_delivery_check(ready, monkeypatch, tmp_path, capsys):
+    run, files, v, hrep, rrep, repo, man = ready
+    copy_in(repo, files, run.uid)
+    assert dcheck(ready)["verdict"] == "DELIVERY_READY_FOR_HUMAN"
+    monkeypatch.setenv(D.WRITE_ENV, "1")
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(cli.RS, "load_remote_state", lambda *a, **k: pytest.fail("remote read before the write gate"))
+    monkeypatch.setattr(cli, "load_package", lambda *a: ({}, {}))
+    monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: object()))
+    assert cli.main(["deliver", "--package", "aidlc", "--out", str(tmp_path), "--repo", SLUG, "--execute"]) == 2
+    assert "WRITE_GATE_BLOCKED" in capsys.readouterr().err
+    assert cli._write_authorization(type("A", (), {"package": "aidlc", "repo": SLUG})()) != "WRITE_CONDITIONS_MET"
+    assert TR.real_api_endpoint_verification() == "NOT_VERIFIABLE"
+    assert TR.evaluate_write_gate({"trust_state": "CANONICAL_GITHUB", "verdict": "PASS_CANONICAL"},
+                                  {"api_endpoint_verification": "NOT_VERIFIABLE", "delivery_mode": "EXECUTE"}) != "WRITE_CONDITIONS_MET"
+
+
+def test_handoff_modules_contain_no_write_path():
+    """No HTTP write method, push, PR or branch write call in src/adp/handoff*.py outside comments, docstrings and the human command text."""
+    import re
+    tokens = re.compile(r"\b(POST|PUT|PATCH|DELETE)\b|push|create_pr|write_branch")
+    for path in sorted(glob.glob(os.path.join(ROOT, "src", "adp", "handoff*.py"))):
+        src = open(path, encoding="utf-8").read()
+        tree = ast.parse(src)
+        skip = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)) and node.body and isinstance(node.body[0], ast.Expr) \
+                    and isinstance(getattr(node.body[0], "value", None), ast.Constant) and isinstance(node.body[0].value.value, str):
+                skip.update(range(node.body[0].lineno, node.body[0].end_lineno + 1))
+            if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "HUMAN_COMMAND_TEMPLATES" for t in node.targets):
+                skip.update(range(node.lineno, node.end_lineno + 1))
+        for i, line in enumerate(src.splitlines(), 1):
+            code = line.split("#", 1)[0]
+            if i not in skip and tokens.search(code):
+                pytest.fail("%s:%d contains a write token: %s" % (os.path.basename(path), i, line.strip()[:80]))
+    # the refetch path only ever reads: the production client is GhApiClient (GET only), checked by its own tests
+    assert "GhApiClient" in open(os.path.join(ROOT, "src", "adp", "cli.py"), encoding="utf-8").read()
+
+
+def test_handoff_pack_to_stdout_streams_the_archive_and_logs_to_stderr(run, tmp_path, gitenv, capfdbinary):
+    d = tmp_path / "clone2"
+    d.mkdir()
+    git(d, "init", "-q")
+    (d / "f").write_text("x")
+    git(d, "add", "f")
+    git(d, "commit", "-q", "-m", "c")
+    head = git(d, "rev-parse", "HEAD")
+    pp, tp = str(tmp_path / "plan.json"), str(tmp_path / "trust.json")
+    write_json(pp, plan_of(cand(run.uid, run.h)))
+    from test_adp_handoff import trust_rec
+    write_json(tp, trust_rec("CANONICAL_GITHUB", head))
+    args = ["handoff-pack", "--run-dir", run.out, "--plan", pp, "--trust-record", tp, "--package", PKG, "--target-commit", head,
+            "--repo-id-pin", str(RID), "--manifest-dir", run.mdir, "--repo-dir", str(d), "--out", "-"]
+    assert cli.main(args) == 0
+    cap = capfdbinary.readouterr()
+    assert b"handoff-pack OK" not in cap.out and b"handoff-pack OK" in cap.err
+    assert ("archive_sha256=%s" % sha(cap.out)).encode() in cap.err and cap.out[257:262] == b"ustar"  # the tar bytes went to stdout
+    assert not os.path.exists("-")
