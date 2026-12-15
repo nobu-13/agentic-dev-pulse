@@ -423,3 +423,23 @@ def test_unreadable_metadata_only_record_still_stops_the_whole_load(tmp_path):
     (root / "data.json").write_text(json.dumps(rec), encoding="utf-8")
     with pytest.raises(ID.IdentityError):  # never skipped: ignoring it could turn an existing Release into NEW
         PL.load_published(str(tmp_path))
+
+
+@pytest.mark.parametrize("bad", ["__missing__", None, "", "  ", 3, ["syn"], {"a": 1}, True, "other", "no-such-package"])
+def test_cli_run_state_decide_rejects_a_bad_plan_package_with_exit_2_and_no_decision(tmp_path, wired, bad, capsys):
+    out = str(tmp_path / "plan")
+    assert cli.main(["plan", "--package", "syn", "--out", out, "--scheduled-definition", _defn(tmp_path, cap=3)]) == 0
+    plan = read_json(os.path.join(out, "plan.json"))
+    if bad == "__missing__":
+        plan.pop("package")
+    else:
+        plan["package"] = bad
+    plan_path = str(tmp_path / "bad-plan.json")
+    Path(plan_path).write_text(json.dumps(plan), encoding="utf-8")
+    dec = str(tmp_path / "dec.json")
+    rc = cli.main(["run-state-decide", "--plan", plan_path, "--state-root", str(tmp_path / "state"), "--out", dec,
+                   "--scheduled-definition", _defn(tmp_path, cap=3, name="ok.json")])
+    assert rc == 2
+    assert not os.path.exists(dec)
+    err = capsys.readouterr().err
+    assert "run-state-decide failed" in err and "Traceback" not in err

@@ -480,8 +480,12 @@ def _run_state(a):
                         bundles[c["update_id"]] = AG.input_sha256(read_json(bp))
             expected = None
             if a.scheduled_definition:
-                pkg = plan.get("package")
+                pkg = plan.get("package") if isinstance(plan, dict) else None
+                if not isinstance(pkg, str) or not pkg.strip():
+                    raise ValueError("plan has no valid package (a non-empty string is required with --scheduled-definition)")
                 cfg_d, _ = load_package(pkg, Registry.load(now=utc_now()))
+                if cfg_d.get("id") != pkg:
+                    raise ValueError("plan package %r does not match the loaded package %r" % (pkg, cfg_d.get("id")))
                 expected = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg_d)
             res = RUNS.decide(plan, a.state_root, bundles, a.open_pr_branch or (), expected)
             if a.out:
