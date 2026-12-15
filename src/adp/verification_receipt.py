@@ -431,4 +431,3 @@ def delivery_problems(out_dir, uid):
     except (OSError, ValueError, KeyError, TypeError):
         return ["RECEIPT_POSTRUN_UNREADABLE"]
     return probs[:1]
-
