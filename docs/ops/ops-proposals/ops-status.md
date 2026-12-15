@@ -44,6 +44,14 @@ Scope: a limited check, not a mutation testing program. Each of 20 single revert
 - 3 changes were first not detected (missing record commit in the Metadata-only comparison, the row sums and the reason code sum of the aggregation check). Focused tests were added and these 3 are now detected.
 - Not detected means only that no test in the selected set failed. It is not a proof that other defects are absent.
 
+## Handoff safety mutation check (local, WP-OPS-05.5.1, one run)
+
+Scope: a limited check, not a mutation testing program. Each of 32 single reverting changes to `handoff_delivery.py`, `handoff.py` and `handoff_refetch.py` was applied in an isolated temporary worktree (removed afterwards). Covered controls: `--base` validation, leading `-` refusal and `--end-of-options`, temp-directory-then-rename extraction, cleanup on failure, `O_NOFOLLOW` and name recheck in `extract_verified`, report update-set equality, per-check recomputation of the overall result, report identity (package, run_id, target_commit), duplicate detection.
+
+- 31 changes make at least one test fail. 5 of them were first not detected (cleanup on `BaseException`, report update id not in the manifest, exact check set, recomputed non-match as human decision, duplicated report update id). Focused tests were added and these 5 are now detected.
+- 1 change is an equivalent change: dropping `O_NOFOLLOW`. Files are created with `O_CREAT|O_EXCL` in a fresh private directory, and `O_EXCL` already refuses a symlink at the final component. The flag stays as defence in depth.
+- Not detected means only that no test in the selected set failed. It is not a proof that other defects are absent. The per-mutation list is in private audit storage (`mutation-results.txt`).
+
 ## Command checks on the working tree (local, WP-OPS-05.5 run)
 
 - Full `pytest`: 2305 passed, 2 skipped before this documentation change (one run).
