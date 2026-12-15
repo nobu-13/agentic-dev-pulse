@@ -401,7 +401,7 @@ def test_write_gate_blocked_for_every_other_state(state):
 
 
 def test_read_pass_does_not_imply_write_pass(clone):
-    r = read(clone, repo_id_pin=T.TRACKER_REPO_ID)
+    r = read(clone, repo_id_pin=T.TRACKER_REPO_ID, pinned_commit=head(clone))
     assert r["verdict"] == "PASS_CANONICAL" and r["write_gate"] == "BLOCKED"
     assert T.evaluate_write_gate(r, {}) == "BLOCKED"
 
@@ -636,3 +636,81 @@ def test_src_has_no_gateway_registration_or_internal_host():
 def test_profile_fixtures_only_under_tmp(tmp_path, gitenv, clone):
     prof = gateway(tmp_path, gitenv, clone)
     assert os.path.realpath(prof).startswith(os.path.realpath(str(tmp_path)))
+
+
+# ---------------------------------------------------------------- review v1 regressions
+def test_canonical_without_pin_is_not_a_pass(clone):
+    r = read(clone, repo_id_pin=T.TRACKER_REPO_ID)
+    assert r["verdict"] == "FAIL_CODE_INTEGRITY_MISMATCH" and r["reasons"] == ["PIN_UNSET"] and r["integrity"] is None
+
+
+def test_cli_trust_check_canonical_without_pin_exits_2(tmp_path, clone, capsys, monkeypatch):
+    monkeypatch.setattr(T, "default_fetch_id", lambda slug, client=None: ok_id)
+    args = ["trust-check", "--definition", _definition_file(tmp_path), "--repo", SLUG, "--repo-dir", str(clone),
+            "--repo-id-pin", str(T.TRACKER_REPO_ID)]
+    assert cli.main(args) == 2 and "PIN_UNSET" in capsys.readouterr().out
+    assert cli.main(args + ["--pinned-commit", head(clone)]) == 0
+
+
+@pytest.mark.parametrize("path", ["./data/updates/x.json", "data//x.json", "Data/updates/x.json", "docs/./evidence/a.json",
+                                  "DOCS/Approvals/r.json", "./evidence/runs/a.json", "a/../data/x.json", "data\\x.json"])
+def test_provenance_trusted_path_spellings(tmp_path, path):
+    m, _ = _manifest(tmp_path, state="UNATTESTED_GATEWAY_APPROVED", paths=("out/a.json",))
+    t = _resign(dict(copy.deepcopy(m), artifacts=[{"path": path, "sha256": T.sha256_hex(b"z")}]))
+    assert "UNATTESTED_IN_TRUSTED_PATH" in verify(t, {path: b"z"})
+    assert T._in_trusted_dir(path)
+
+
+def test_provenance_untrusted_path_is_not_flagged():
+    assert not T._in_trusted_dir("out/data/a.json") and not T._in_trusted_dir("database/a.json")
+
+
+def test_provenance_read_verdict_and_delivery_mode_are_validated(tmp_path):
+    m, root = _manifest(tmp_path, state="UNATTESTED_GATEWAY_APPROVED")
+    t = _resign(dict(copy.deepcopy(m), read_verdict="PASS"))
+    assert verify(t, root) == ["BAD_READ_VERDICT"]
+    t = _resign(dict(copy.deepcopy(m), read_verdict="PASS_CANONICAL"))
+    assert verify(t, root) == ["BAD_READ_VERDICT"]
+    t = _resign(dict(copy.deepcopy(m), delivery_mode="EXECUTE"))
+    assert verify(t, root) == ["BAD_DELIVERY_MODE"]
+    c, croot = _manifest(tmp_path)
+    assert verify(_resign(dict(copy.deepcopy(c), read_verdict="PASS")), croot) == ["BAD_READ_VERDICT"]
+    assert verify(_resign(dict(copy.deepcopy(c), delivery_mode="x")), croot) == ["BAD_DELIVERY_MODE"]
+
+
+def test_provenance_canonical_write_gate_cannot_be_open(tmp_path):
+    c, root = _manifest(tmp_path)
+    assert verify(_resign(dict(copy.deepcopy(c), write_gate="WRITE_CONDITIONS_MET")), root) == ["WRITE_GATE_NOT_BLOCKED"]
+    assert verify(_resign(dict(copy.deepcopy(c), write_gate="NOT_VERIFIABLE")), root) == []
+    rec = {"trust_state": "CANONICAL_GITHUB", "verdict": "PASS_CANONICAL", "write_gate": "WRITE_CONDITIONS_MET"}
+    built = T.build_provenance_manifest(rec, {}, "r", "t", SLUG, T.TRACKER_REPO_ID, PIN, PIN, PIN)
+    assert built["write_gate"] == "BLOCKED"
+
+
+def test_cli_provenance_verify_prints_authenticity_limit(tmp_path, capsys):
+    m, root = _manifest(tmp_path)
+    mp = tmp_path / "trust-provenance.json"
+    mp.write_text(json.dumps(m))
+    assert cli.main(["trust-provenance-verify", "--manifest", str(mp), "--artifact-root", root, "--pinned-commit", PIN,
+                     "--repo-id-pin", str(T.TRACKER_REPO_ID)]) == 0
+    assert "not independent proof" in capsys.readouterr().out
+
+
+def test_write_authorization_is_blocked_not_not_verifiable(tmp_path, monkeypatch):
+    import types
+    monkeypatch.setenv(D.WRITE_ENV, "1")
+    monkeypatch.setattr(SC, "verify_actual_origin", lambda *a, **k: [])
+    assert cli._write_authorization(types.SimpleNamespace(package="aidlc", repo=SLUG)) == "BLOCKED"
+    assert "always BLOCKED" in cli._write_authorization.__doc__
+
+
+@pytest.mark.parametrize("text", ["open an Issue for it", "create an Issue", "run gh issue create", "POST repos/o/r/issues"])
+def test_contract_check_catches_issue_instructions(tmp_path, text):
+    import shutil
+    root = tmp_path / "root"
+    shutil.copytree(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "ops", "scheduled-tasks"),
+                    root / "docs" / "ops" / "scheduled-tasks")
+    assert T.check_contract_documents(str(root)) == []
+    p = root / "docs" / "ops" / "scheduled-tasks" / "run-prompt.md"
+    p.write_text(p.read_text() + "\n" + text + "\n")
+    assert T.check_contract_documents(str(root)) == ["CONTRACT_FAILURE_ISSUE:run-prompt.md"]

@@ -86,6 +86,17 @@ class Rec:
     ["gh", "api", "--method", "GET", "-f", "a=b", "repos/o/r"],
     ["gh", "api", "--method"],
     ["git", "push", "origin", "main"],
+    ["gh", "api", "-XPOST", "repos/o/r"],
+    ["gh", "api", "-XPUT", "repos/o/r"],
+    ["gh", "api", "-fa=b", "repos/o/r"],
+    ["gh", "api", "-Fa=b", "repos/o/r"],
+    ["gh", "api", "-ifa=b", "repos/o/r"],
+    ["gh", "api", "--field=a=b", "repos/o/r"],
+    ["gh", "api", "--raw-field=a=b", "repos/o/r"],
+    ["gh", "api", "--input=f", "repos/o/r"],
+    ["gh", "api", "--method", "post", "repos/o/r"],
+    ["gh", "api", "-X"],
+    ["gh", "api", "repos/o/r", "--method=PATCH"],
 ])
 def test_guard_refuses_writes(args):
     rec = Rec()
@@ -94,6 +105,17 @@ def test_guard_refuses_writes(args):
     assert rec.calls == []
     with pytest.raises(A.AdapterError):
         T.assert_read_only_args(args)
+
+
+@pytest.mark.parametrize("args", [
+    ["gh", "api", "repos/o/r"],
+    ["gh", "api", "-XGET", "repos/o/r"],
+    ["gh", "api", "-X", "get", "repos/o/r"],
+    ["gh", "api", "--method=GET", "-H", "Accept: x", "repos/o/r"],
+    ["gh", "api", "-i", "--paginate", "repos/o/r"],
+])
+def test_guard_allows_read_forms(args):
+    assert A.assert_read_only_args(args) == args
 
 
 def test_guard_allows_get_and_ghapiclient_only_issues_get():
@@ -135,3 +157,11 @@ def test_only_known_write_method_literals_exist_in_src():
     for line in text.splitlines():
         if pat.search(line):
             assert "write=True" in line, line
+
+
+@pytest.mark.parametrize("name", ["run-prompt.md", "aidlc.json", "kiro.json", "README.md"])
+def test_execute_is_documented_as_always_stopped_by_the_write_gate(name):
+    t = _text(name)
+    assert "WRITE_GATE_BLOCKED" in t and "DRY_RUN" in t
+    if name != "README.md":
+        assert "human decision" in t or "needs a human decision" in t

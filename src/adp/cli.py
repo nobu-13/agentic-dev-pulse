@@ -253,13 +253,13 @@ def main(argv=None):
     sc.add_argument("--repo", required=True)
     sc.add_argument("--repo-dir", default=None, help="git work tree whose origin is checked (default: the current directory); must be inside a git work tree")
     sc.add_argument("--origin-url", default=None, help="optional assertion: must equal the real `git remote get-url origin` of the current directory, which the check reads itself")
-    tc = sub.add_parser("trust-check", help="Trust Model: read gate for the clone (PASS_CANONICAL or PASS_UNATTESTED, exit 0; otherwise exit 2). The write gate is always BLOCKED or NOT_VERIFIABLE here")
+    tc = sub.add_parser("trust-check", help="Trust Model: read gate for the clone (PASS_CANONICAL or PASS_UNATTESTED, exit 0; otherwise exit 2). PASS_CANONICAL needs --pinned-commit and a passed code integrity check. The write gate printed here is always BLOCKED")
     tc.add_argument("--definition", required=True, help="docs/ops/scheduled-tasks/<package>.json")
     tc.add_argument("--repo", required=True)
     tc.add_argument("--repo-dir", default=None, help="git work tree to check (default: the current directory)")
     tc.add_argument("--profile", default=None, help="human-approved gateway isolation profile (adp-gateway-profile/v1) outside the clone; without it only GitHub origins pass")
     tc.add_argument("--repo-id-pin", type=int, default=None, help="pinned numeric repository ID for the canonical path (the gateway path takes it from the profile)")
-    tc.add_argument("--pinned-commit", default=None, help="40 hex commit the clone HEAD must equal (the gateway path takes it from the profile)")
+    tc.add_argument("--pinned-commit", default=None, help="40 hex commit the clone HEAD must equal; required for PASS_CANONICAL (without it: FAIL_CODE_INTEGRITY_MISMATCH, reason PIN_UNSET). The gateway path takes it from the profile")
     tc.add_argument("--delivery-mode", default="DRY_RUN", help="DRY_RUN (default) or EXECUTE; EXECUTE never passes on the gateway path")
     tc.add_argument("--out", default=None, help="write the trust record as JSON to this path")
     tv = sub.add_parser("trust-provenance-verify", help="Trust Provenance: offline verification of a trust-provenance.json against its artifacts (exit 0 consistent, 2 otherwise)")
@@ -495,13 +495,17 @@ def _trust_provenance_verify(a):
         return 2
     probs = TR.verify_provenance_manifest(manifest, a.artifact_root, a.pinned_commit, a.repo_id_pin, psha)
     print("trust-provenance-verify %s" % ("FAILED problems=" + ",".join(probs) if probs else "PASSED"))
+    print("note=self-consistency only: id_state, repo_numeric_id and manifest_sha256 are values inside the manifest "
+          "and are not independent proof of authenticity or of who the communication partner was")
     return 2 if probs else 0
 
 
 def _write_authorization(a):
     """Write Gate verdict for a real --execute. The actual origin (fetch and every push URL) must be the tracker
     repository, read from the definition in the repository root (fail closed when unreadable). The gh API real
-    connection target cannot be confirmed, so the verdict is never WRITE_CONDITIONS_MET today."""
+    connection target cannot be confirmed, and the trusted-human, approval reference, target commit, file list, quality
+    gate and human gate conditions are not supplied here, so the verdict is always BLOCKED today (never
+    WRITE_CONDITIONS_MET, and not NOT_VERIFIABLE either: that needs every other condition to hold)."""
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     try:
         definition = read_json(os.path.join(root, "docs", "ops", "scheduled-tasks", "%s.json" % a.package))

@@ -7,7 +7,7 @@ No real gateway host, address or fixed value is stored in the repository. Exampl
 
 | State | Meaning | Read verdict | Write Gate |
 | --- | --- | --- | --- |
-| `CANONICAL_GITHUB` | Fetch URL and every push URL match the tracker repository, repository ID matches the pin, code integrity passes (when a pin is given). | `PASS_CANONICAL` | Evaluated, see below |
+| `CANONICAL_GITHUB` | Fetch URL and every push URL match the tracker repository, repository ID matches the pin, code integrity passes. A pin is required: without `--pinned-commit` the result is `FAIL_CODE_INTEGRITY_MISMATCH` with reason `PIN_UNSET`, never `PASS_CANONICAL`. | `PASS_CANONICAL` | Evaluated, see below |
 | `ATTESTED_GATEWAY` | Declared only. No attestation mechanism exists. Never returned, and a profile or manifest claiming it is rejected (`ATTESTATION_NOT_AVAILABLE`). | none | `BLOCKED` |
 | `UNATTESTED_GATEWAY_APPROVED` | A human approved a gateway isolation profile, every check passed, `DELIVERY_MODE` is `DRY_RUN` and `ADP_ENABLE_REMOTE_WRITES` is not `1`. | `PASS_UNATTESTED` (never the plain word PASS) | always `BLOCKED` |
 | `UNKNOWN_GATEWAY` | No valid approved profile, or the URLs do not match it. | `FAIL_UNKNOWN_GATEWAY` | `BLOCKED` |
@@ -48,7 +48,9 @@ canonical fetch and push URLs, `ID_MATCH`, API endpoint verification `VERIFIED`,
 file list, `DELIVERY_MODE` `EXECUTE`, `ADP_ENABLE_REMOTE_WRITES=1`, the `--execute` flag, a quality gate of PASS or REVIEW and an
 approved human gate. `NOT_VERIFIABLE` is treated as blocked and is never converted to a pass. The real CLI always reports the
 API endpoint as `NOT_VERIFIABLE`, because the real connection target of `gh api` cannot be confirmed, so a real `--execute`
-cannot pass the Write Gate from this code.
+cannot pass the Write Gate from this code. In the real CLI the other conditions (approval reference, target commit, file list, quality
+gate, human gate) are not supplied either, so the actual result is `BLOCKED`, and `deliver --execute` always stops with
+`WRITE_GATE_BLOCKED` (exit 2, human decision required). `NOT_VERIFIABLE` appears only when every other condition holds.
 
 ## READ_ONLY_POLICY and READ_ONLY_PERMISSION
 
@@ -82,7 +84,11 @@ A run-level file (for example `trust-provenance.json`) with the trust state, rea
 ID state, pinned commit, `head_before`, `head_after`, profile ID and hash, delivery mode, artifact hashes, a manifest hash over
 the canonical JSON of the other fields and a fixed authenticity note. `trust-provenance-verify` returns problem codes
 (missing or tampered artifact, HEAD change, profile mismatch, `WRITE_GATE_NOT_BLOCKED`, `UNATTESTED_IN_TRUSTED_PATH` for an
-unattested artifact under `data/`, `docs/evidence/`, `docs/approvals/` or `evidence/`, and others). Limit: a manifest from an
+unattested artifact under `data/`, `docs/evidence/`, `docs/approvals/` or `evidence/`, and others). The verifier also rejects a read verdict that does not match the trust state (`BAD_READ_VERDICT`), a delivery mode
+other than `DRY_RUN` on an unattested manifest (`BAD_DELIVERY_MODE`) and a canonical `write_gate` other than `BLOCKED` or
+`NOT_VERIFIABLE`. Artifact paths are normalised (empty and `.` segments, case, backslashes) before the trusted-directory check.
+Self-consistency only: `id_state`, `repo_numeric_id` and `manifest_sha256` are values inside the manifest and anyone can
+recompute them, so `PASSED` is not independent proof. The CLI prints this. Limit: a manifest from an
 unattested path does not prove authenticity. It records provenance. It is not an attestation.
 
 ## Handoff

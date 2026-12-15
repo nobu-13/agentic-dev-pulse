@@ -26,13 +26,36 @@ def assert_read_only_args(args):
     if "push" in args and args and args[0] in ("git", "git.exe"):
         raise AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
     if args[:2] == ["gh", "api"]:
-        for i, a in enumerate(args):
-            if a in ("--method", "-X") and (i + 1 >= len(args) or args[i + 1].upper() != "GET"):
-                raise AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
-            if a.startswith("--method=") and a.split("=", 1)[1].upper() != "GET":
-                raise AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
-            if a in ("-f", "-F", "--field", "--raw-field", "--input"):
-                raise AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
+        refuse = AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
+        i = 2
+        while i < len(args):
+            a = args[i]
+            i += 1
+            if a == "--":
+                break
+            if a.startswith("--"):
+                name, eq, val = a.partition("=")
+                if name in ("--field", "--raw-field", "--input"):
+                    raise refuse
+                if name == "--method":
+                    if not eq:
+                        val, i = (args[i] if i < len(args) else ""), i + 1
+                    if val.upper() != "GET":
+                        raise refuse
+            elif a.startswith("-") and len(a) > 1:
+                # short option cluster, e.g. -X POST, -XPOST, -fa=b, -Fa=b, -ifa=b. Value-taking options end the scan.
+                for j, ch in enumerate(a[1:], 1):
+                    if ch in "fF":
+                        raise refuse
+                    if ch == "X":
+                        val = a[j + 1:]
+                        if not val:
+                            val, i = (args[i] if i < len(args) else ""), i + 1
+                        if val.upper() != "GET":
+                            raise refuse
+                        break
+                    if ch in "HqtpR":
+                        break
     return args
 
 

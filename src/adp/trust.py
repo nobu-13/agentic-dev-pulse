@@ -26,6 +26,7 @@ Problem texts never contain URLs or hosts.
 import hashlib
 import json
 import os
+import posixpath
 import re
 import subprocess
 
@@ -50,7 +51,12 @@ AUTHENTICITY_NOTE = ("A manifest produced on an unattested path does not prove a
 PROFILE_KEYS = {"schema", "profile_id", "state", "human_approved", "approval_ref", "scheme", "host_sha256", "port",
                 "repo_path_prefix", "repository", "repo_numeric_id", "pinned_commit", "expected_node_id"}
 PROFILE_REQUIRED = PROFILE_KEYS - {"expected_node_id"}
-FAILURE_ISSUE_PHRASES = ("failure Issue",)
+FAILURE_ISSUE_PHRASES = ("failure Issue", "gh issue", "/issues")
+FAILURE_ISSUE_RE = re.compile(r"\b(?:open|opens|create|creates|file|files|post|posts|raise|raises)\s+(?:an?\s+)?(?:\w+\s+)?issue\b",
+                              re.IGNORECASE)
+
+
+HUMAN_ISSUE_RE = re.compile(r"\bhuman\s+(?:may|can|should)\s+(?:open|create|file)\s+an?\s+issue\b", re.IGNORECASE)
 
 
 def sha256_hex(data):
@@ -253,7 +259,8 @@ def check_contract_documents(root):
     for name, text in texts.items():
         if "DRY_RUN" not in text:
             probs.append("CONTRACT_NO_DRY_RUN:" + name)
-        if any(ph in text for ph in FAILURE_ISSUE_PHRASES):
+        scan = HUMAN_ISSUE_RE.sub("", text)  # a human opening an Issue by hand is allowed wording
+        if any(ph in scan for ph in FAILURE_ISSUE_PHRASES) or FAILURE_ISSUE_RE.search(scan):
             probs.append("CONTRACT_FAILURE_ISSUE:" + name)
         if "READ_ONLY_POLICY" not in text or "not a platform permission" not in text:
             probs.append("CONTRACT_NO_READ_ONLY_POLICY:" + name)
@@ -293,11 +300,12 @@ def evaluate_read_gate(definition, repo, cwd, pinned_commit=None, repo_id_pin=No
         base["id_state"] = id_state
         if id_state != "ID_MATCH":
             return _fail(_id_failure_state(id_state), [id_state], **base)
-        if pinned_commit is not None:
-            integ = check_code_integrity(cwd, pinned_commit, run)
-            base["integrity"] = integ
-            if not integ["ok"]:
-                return _fail("CODE_INTEGRITY_MISMATCH", [k for k, v in integ["checks"].items() if v != "PASS"], **base)
+        if pinned_commit is None:
+            return _fail("CODE_INTEGRITY_MISMATCH", ["PIN_UNSET"], **base)  # no integrity check, no canonical pass
+        integ = check_code_integrity(cwd, pinned_commit, run)
+        base["integrity"] = integ
+        if not integ["ok"]:
+            return _fail("CODE_INTEGRITY_MISMATCH", [k for k, v in integ["checks"].items() if v != "PASS"], **base)
         r = _record("CANONICAL_GITHUB", "PASS_CANONICAL", **base)
         r["note"] = "configuration URL match does not prove the communication partner"
         return r
@@ -374,6 +382,17 @@ MANIFEST_KEYS = ("schema", "run_id", "created_at", "trust_state", "read_verdict"
                  "profile_sha256", "delivery_mode", "artifacts", "authenticity_note", "manifest_sha256")
 
 
+MANIFEST_WRITE_GATES = ("BLOCKED", "NOT_VERIFIABLE")  # the read gate never opens the write gate
+EXPECTED_READ_VERDICT = {"CANONICAL_GITHUB": "PASS_CANONICAL", "UNATTESTED_GATEWAY_APPROVED": "PASS_UNATTESTED"}
+
+
+def _in_trusted_dir(path):
+    """True when path, after removing empty and '.' segments, resolving '..' and ignoring case and backslashes,
+    lies in or equals a trusted directory."""
+    p = posixpath.normpath(path.replace("\\", "/").lower()).lstrip("/")
+    return any(p == t.rstrip("/") or p.startswith(t) for t in TRUSTED_DIRS)
+
+
 def _manifest_hash(m):
     return sha256_hex(canonical_json({k: v for k, v in m.items() if k != "manifest_sha256"}))
 
@@ -388,7 +407,8 @@ def build_provenance_manifest(read_record, artifacts, run_id, created_at, reposi
     state = read_record["trust_state"]
     m = {"schema": PROVENANCE_SCHEMA, "run_id": run_id, "created_at": created_at, "trust_state": state,
          "read_verdict": read_record["verdict"],
-         "write_gate": "BLOCKED" if state != "CANONICAL_GITHUB" else read_record.get("write_gate", "BLOCKED"),
+         "write_gate": read_record.get("write_gate") if state == "CANONICAL_GITHUB"
+         and read_record.get("write_gate") in MANIFEST_WRITE_GATES else "BLOCKED",
          "repository": repository, "repo_numeric_id": repo_numeric_id, "id_state": read_record.get("id_state"),
          "pinned_commit": pinned_commit, "head_before": head_before, "head_after": head_after,
          "profile_id": None if state == "CANONICAL_GITHUB" else profile_id, "profile_sha256": profile_sha256,
@@ -425,6 +445,13 @@ def verify_provenance_manifest(manifest, artifact_root, pinned_commit, repo_id_p
         probs.add("HEAD_CHANGED")
     if state != "CANONICAL_GITHUB" and manifest.get("write_gate") != "BLOCKED":
         probs.add("WRITE_GATE_NOT_BLOCKED")
+    if state == "CANONICAL_GITHUB" and manifest.get("write_gate") not in MANIFEST_WRITE_GATES:
+        probs.add("WRITE_GATE_NOT_BLOCKED")
+    if state in EXPECTED_READ_VERDICT and manifest.get("read_verdict") != EXPECTED_READ_VERDICT[state]:
+        probs.add("BAD_READ_VERDICT")
+    mode = manifest.get("delivery_mode")
+    if mode not in ("DRY_RUN", "EXECUTE") or (state == "UNATTESTED_GATEWAY_APPROVED" and mode != "DRY_RUN"):
+        probs.add("BAD_DELIVERY_MODE")
     if profile_sha256 is not None and manifest.get("profile_sha256") != profile_sha256:
         probs.add("PROFILE_MISMATCH")
     if state == "UNATTESTED_GATEWAY_APPROVED" and not manifest.get("profile_sha256"):
@@ -438,7 +465,7 @@ def verify_provenance_manifest(manifest, artifact_root, pinned_commit, repo_id_p
             probs.add("UNKNOWN_FIELD")
             continue
         path = a["path"]
-        if state != "CANONICAL_GITHUB" and any(path.startswith(t) for t in TRUSTED_DIRS):
+        if state != "CANONICAL_GITHUB" and _in_trusted_dir(path):
             probs.add("UNATTESTED_IN_TRUSTED_PATH")
         got = _artifact_sha(artifact_root, path)
         if got is None:
