@@ -34,6 +34,6 @@ After a partial failure, `run-state-persist` (run after each registered role) le
 
 ## Limits (stated, not hidden)
 
-- The run cannot push. A checkpoint after a failure reaches the repository only when a human commits it through a reviewed PR. Complete runs travel in the delivery PR (`deliver --state-dir`, paths under `evidence/runs/`, inside the existing allowlist). Whether a Kiro Web Scheduled Task may write a state branch is UNKNOWN and NOT_EXECUTED.
+- The run cannot push. A checkpoint after a failure reaches the repository only when a human commits it through a reviewed PR. Complete runs travel in the encrypted handoff archive (`handoff-pack --state-dir`, paths under `evidence/runs/`, inside the existing allowlist); the run opens no PR, and a human commits them on the Mac through a reviewed Draft PR. The run state itself lives in `<WORK>/state`, outside the clone, so `CLEAN_TREE` stays true. Whether a Kiro Web Scheduled Task may write a state branch is UNKNOWN and NOT_EXECUTED.
 - `DELIVER_ONLY` is reported; delivery of a complete committed state without a run directory is not automated.
 - Whether sub-agent delegation works in a Scheduled Task stays UNVERIFIED. Nothing here relaxes a hash check or the Publication Gate; all records stay REVIEW_REQUIRED.

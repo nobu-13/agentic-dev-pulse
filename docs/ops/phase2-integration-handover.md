@@ -193,3 +193,20 @@ Contract incompatibilities:
 - The extension of the Evidence guard for the Phase 1.1 paths, the `agentic.py` blob and `kiro.json` pins, and the Phase 2 script counts remain deliberate, human-approved changes on PR #18.
 - Real data and a real gateway are not involved. Everything here is NOT_VERIFIABLE against production.
 - Each result is one local run. The three-way count depends on the probe choice above.
+
+## WP-OPS-05.5.3 (operability): new Prompt Contract generation for the successors
+
+WP-OPS-05.5.3 changes the bytes of `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json` and `kiro.json` again (Read Gate placement in step 2, run state in `<WORK>/state`, RESUME directories, encrypted Handoff as the end of Stage 1, outcomes `SUCCESS_HANDOFF_READY`, `FAILED`, `NO_UPDATES`, `INCOMPLETE`, failure codes `FAILED_TRUST` and `FAILED_HANDOFF`, corrected sources statement). This is a new Prompt Contract generation after WP-OPS-05.5.3. Prompt Contract Option A still applies: the successors append a new generation, keep the old entries and old Evidence names.
+
+What the successors must update (not done on this branch):
+
+- PR #19: the `PROMPT_CONTRACTS` entry must pin the new `run_prompt_sha256`, and the pinned sha256 of `aidlc.json` and `kiro.json` (and the tests that read them) must follow the new bytes.
+- PR #18: the pinned sha256 of `kiro.json` (`test_adp_wp71_ops.py`) and the audited reference set of `kiro.json` must follow the new bytes.
+- Evidence hashes are NOT modified. No file under `docs/evidence/` is edited and no past Evidence hash is re-pinned; only the new generation is added.
+
+File overlaps with this branch (expect text conflicts or pin failures when rebasing):
+
+- PR #19: `docs/ops/scheduled-tasks/aidlc.json`, `kiro.json`, `run-prompt.md`, `src/adp/cli.py`, `src/adp/delivery.py`, and three test files that pin prompt or definition bytes.
+- PR #18: `src/adp/adapters.py`.
+
+Real data and a real gateway are not involved. This note is NOT_VERIFIABLE against production.

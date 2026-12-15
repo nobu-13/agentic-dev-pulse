@@ -146,7 +146,7 @@
     {
       "id": "human_gate",
       "flow_step": 11,
-      "action": "Human Gate: nothing in this run approves anything. Every record stays an unreviewed draft with fact_accuracy UNCONFIRMED_PENDING_HUMAN_REVIEW and no `human_review` marker. A human reviews the PR (or, in a dry run, the next real delivery), checks the FACT quotes against the upstream release, and decides. Report REVIEW_REQUIRED in the final output. Dual analysis does not replace the human review."
+      "action": "Human Gate: nothing in this run approves anything. Every record stays an unreviewed draft with fact_accuracy UNCONFIRMED_PENDING_HUMAN_REVIEW and no `human_review` marker. A human on the Mac verifies the handoff archive and creates the Draft PR from it (`docs/ops/human-handoff-runbook.md`); the run itself ends at the handoff and opens no PR. The human reviews that PR, checks the FACT quotes against the upstream release, and decides. Report REVIEW_REQUIRED in the final output. Dual analysis does not replace the human review."
     },
     {
       "id": "log",
@@ -160,7 +160,7 @@
     }
   ],
   "outcome_rules": {
-    "UPDATES": "Gate PASS or REVIEW: deliver through a branch and a Pull Request (never push to main). Gate BLOCK: no PR, failure report.",
+    "UPDATES": "Gate PASS or REVIEW: Stage 1 ends with the encrypted Handoff archive (SUCCESS_HANDOFF_READY; the run opens no branch and no PR; never push to main). A human on the Mac verifies the archive and creates the Draft PR. Gate BLOCK: no handoff, failure report.",
     "NO_UPDATES": "Allowed only when package_state is COMPLETE and every REQUIRED source is OK. Write the log and credit record, make no PR, no Issue, and run no analysis (no Agent A, Agent B or Integration Agent).",
     "COLLECTION_FAILED": "A REQUIRED source failure is never NO_UPDATES. Write the failure report with render_failure_issue into <work>/failure-report.md (rendering only, no Issue is opened). Do not retry HTTP 403 or 429.",
     "PARTIAL": "If some REQUIRED sources failed, the package is not COMPLETE. Treat as COLLECTION_FAILED. AUXILIARY failures are logged and do not block.",
@@ -296,7 +296,7 @@
       "persisted files are never rewritten",
       "a published, open-PR or complete update is never analyzed again",
       "a corrupt or stale state stops the update (FAILED_VALIDATION)",
-      "checkpoints are committed by a human through a reviewed PR after a failure; complete runs travel in the delivery PR (--state-dir)"
+      "checkpoints are committed by a human through a reviewed PR after a failure; complete runs travel in the encrypted handoff archive (handoff-pack --state-dir); a human commits them on the Mac through a reviewed Draft PR"
     ],
     "doc": "docs/ops/scheduled-run-state.md",
     "work_state_root": "<work>/state",
