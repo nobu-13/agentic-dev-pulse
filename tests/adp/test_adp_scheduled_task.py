@@ -328,3 +328,58 @@ def test_cli_exposes_plan_and_agentic_commands_but_scheduled_flow_does_not_use_r
 def test_deploy_workflow_runs_publish_check_before_build():
     wf = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
     assert wf.index("adp.cli publish-check") < wf.index("npm run build")
+
+
+# OPS Hotfix: the formal run-prompt passes the definition to the code, so the cap of 3 is enforced on the scheduled path.
+def _prompt_commands():
+    text = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
+    cmds = []
+    for m in re.finditer(r"python3 -m adp\.cli ([a-z][a-z-]*)([^`]*)`", text):
+        cmds.append((m.group(1), m.group(2)))
+    return text, cmds
+
+
+@pytest.mark.parametrize("cmd", ["plan", "run-state-decide", "analyze-prepare"])
+def test_run_prompt_passes_scheduled_definition(cmd):
+    _, cmds = _prompt_commands()
+    found = [args for c, args in cmds if c == cmd]
+    assert found
+    for args in found:
+        assert "--scheduled-definition docs/ops/scheduled-tasks/<PACKAGE>.json" in args
+        assert "--session-cap" not in args
+
+
+def test_run_prompt_options_exist_in_cli_parser(capsys):
+    _, cmds = _prompt_commands()
+    helps = {}
+    for c, args in cmds:
+        if c not in helps:
+            with pytest.raises(SystemExit) as e:
+                cli.main([c, "--help"])
+            assert e.value.code == 0
+            helps[c] = capsys.readouterr().out
+        for opt in re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", args):
+            assert opt in helps[c], "%s does not accept %s" % (c, opt)
+
+
+def test_run_prompt_records_target_sha_and_stops_on_unreadable_definition():
+    text, _ = _prompt_commands()
+    assert "TARGET_SHA" in text and "git rev-parse HEAD" in text
+    assert "FAILED_PREFLIGHT" in text and "missing, unreadable" in text
+    assert "target commit SHA (TARGET_SHA)" in text.split("OUTPUT:")[1]
+
+
+@pytest.mark.parametrize("pkg", ["aidlc", "kiro"])
+def test_definition_cap_is_3_within_system_max(pkg):
+    d = _defs()[pkg]
+    pc = json.loads((ROOT / "packages" / pkg / "package.json").read_text(encoding="utf-8"))
+    assert d["session"]["session_cap"] == 3 <= pc["max_updates_per_session"] == 5
+    assert "carried over" in d["session"]["cap_rule"] and "SESSION_LIMIT" in d["session"]["cap_rule"]
+
+
+def test_readme_states_cap_is_code_enforced_and_manual_path_limit():
+    text = (SCHED / "README.md").read_text(encoding="utf-8")
+    assert "not code-enforced" not in text and "not enforced" not in text
+    assert "Code enforcement: steps 5, 6 and 7 pass `--scheduled-definition" in text
+    assert "手動経路" in text and "system maximum is 5" in text
+    assert "SKIP_NOT_PLANNED" in text and "CARRIED_OVER_SESSION_CAP" in text

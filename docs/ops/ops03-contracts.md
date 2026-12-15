@@ -99,8 +99,8 @@ system max raises `ValueError`. It is never clamped silently.
   definition of another package, a missing, non-integer, boolean, below 1 or above-system-max value exits 2. There is no
   fallback to the system max. A `--session-cap` that differs from the definition value exits 2. Without
   `--scheduled-definition` the run is a manual run: `--session-cap` if given, otherwise the system max (5), as before.
-  The two Scheduled Task definitions and `run-prompt.md` were not changed in this work package, so they do not pass the flag
-  yet. A scheduled run is held to 3 only if its commands carry `--scheduled-definition`; this is not guaranteed by the code.
+  `run-prompt.md` and the scheduled-tasks README now pass the flag on `plan`, `run-state-decide` and `analyze-prepare` (OPS Hotfix),
+  so the cap of 3 is code-enforced on the scheduled path.
 - Run set (A). With a session cap, `plan.json` still lists every candidate (`counts.to_process`) and adds
   `limits.effective_session_cap`, `limits.effective_session_cap_source`, `limits.this_run` (at most the cap, newest stable
   release first) and `limits.carried_over` (the other NEW/CONTENT_UPDATE ids, left for a later run). `analyze-prepare` writes
@@ -134,10 +134,8 @@ with its `official_source.url` (tag URL form) is rejected the same way.
 
 Residual risks (not fixed here):
 
-- The cap is opt-in. A Scheduled Task run that passes neither `--scheduled-definition` nor `--session-cap` is held only to
-  the system max (5, not 3). The task definitions and `run-prompt.md` are out of scope for this work package, so their
-  commands must add `--scheduled-definition docs/ops/scheduled-tasks/<package>.json` (and the same flag on
-  `run-state-decide`) before the cap of 3 is code-enforced for scheduled runs. A manual run can always choose the manual path.
+- The cap is enforced on the scheduled path only through `--scheduled-definition`, which `run-prompt.md` now passes. A run
+  that omits the flag is a manual run, held only to the system max (5). A manual run can always choose the manual path.
 - `IDENTITY_EVIDENCE_FETCH_FAILED` is chosen when a REQUIRED source is not OK or a source that supplied the
   candidate is not OK. Optional sources that failed do not count.
 - A release candidate whose tag is absent from the collected tags (for example beyond `--max-pages`) has no commit
