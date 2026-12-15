@@ -2,68 +2,36 @@ diff --git a/docs/design/phase-2/wp6/script-audit-r2.md b/docs/design/phase-2/wp
 index 5656b6c..a239ee9 100644
 --- a/docs/design/phase-2/wp6/script-audit-r2.md
 +++ b/docs/design/phase-2/wp6/script-audit-r2.md
-@@ -126,7 +126,8 @@ The test reads these two blocks.
-   "phase1_1_ja013_verify",
-   "phase1_1_review_build",
-   "phase1_1_semantic_status",
+@@ -129 +129,2 @@ The test reads these two blocks.
 -  "phase1_1_wp0_manifest"
 +  "phase1_1_wp0_manifest",
 +  "closure_content_revisions"
-  ],
-  "D_no_frozen_write": [
-   "backfill_gate_rerun",
-@@ -184,12 +185,12 @@ The test reads these two blocks.
-   "approved_content_register"
-  ],
-  "counts": {
+@@ -187,2 +188,2 @@ The test reads these two blocks.
 -  "scripts": 73,
 -  "with_write_construct": 60,
 +  "scripts": 74,
 +  "with_write_construct": 61,
-   "frozen_destination_direct": 31,
-   "frozen_destination_indirect": 2,
-   "frozen_destination_total": 33,
+@@ -192 +193 @@ The test reads these two blocks.
 -  "not_frozen": 39
 +  "not_frozen": 40
-  }
- }
- ```
 diff --git a/tests/adp/test_adp_wp6_audit.py b/tests/adp/test_adp_wp6_audit.py
 index 0d958b2..5b6f3dc 100644
 --- a/tests/adp/test_adp_wp6_audit.py
 +++ b/tests/adp/test_adp_wp6_audit.py
-@@ -21,7 +21,7 @@ def test_every_script_is_classified_exactly_once():
-     listed = [n for v in c.values() for n in v]
-     actual = sorted(p.stem for p in (REPO / "scripts").glob("*.py"))
-     assert sorted(listed) == actual and len(set(listed)) == len(listed)
+@@ -24 +24 @@ def test_every_script_is_classified_exactly_once():
 -    assert len(actual) == 73
 +    assert len(actual) == 74
- 
- 
- def test_unwritten_class_has_no_write_constructs():
 diff --git a/tests/adp/test_adp_wp6_review_r1.py b/tests/adp/test_adp_wp6_review_r1.py
 index 36de5da..84e29bc 100644
 --- a/tests/adp/test_adp_wp6_review_r1.py
 +++ b/tests/adp/test_adp_wp6_review_r1.py
-@@ -212,7 +212,7 @@ def h(args):
- def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
-     classes, meta = audit_blocks()
-     listed = [n for v in classes.values() for n in v]
+@@ -215 +215 @@ def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
 -    assert sorted(listed) == sorted(scan) and len(set(listed)) == len(listed) == 73
 +    assert sorted(listed) == sorted(scan) and len(set(listed)) == len(listed) == 74
-     flag_guarded, indirect = meta["flag_guarded"], meta["indirect_via_caller"]
-     for n in classes["A_fixed_frozen_destination"]:
-         if n in indirect:
-@@ -270,9 +270,9 @@ def test_audit_counts_follow_the_stated_rule(scan):
-     classes, meta = audit_blocks()
-     with_sink = [n for n, r in scan.items() if r["sinks"]]
-     direct = [n for n, r in scan.items() if r["fixed"] or r["via_option"]]
+@@ -273,3 +273,3 @@ def test_audit_counts_follow_the_stated_rule(scan):
 -    assert (len(scan), len(with_sink), len(direct), len(meta["indirect_via_caller"])) == (73, 60, 31, 2)
 -    assert meta["counts"] == {"scripts": 73, "with_write_construct": 60, "frozen_destination_direct": 31, "frozen_destination_indirect": 2,
 -                              "frozen_destination_total": 33, "not_frozen": 39}
 +    assert (len(scan), len(with_sink), len(direct), len(meta["indirect_via_caller"])) == (74, 61, 31, 2)
 +    assert meta["counts"] == {"scripts": 74, "with_write_construct": 61, "frozen_destination_direct": 31, "frozen_destination_indirect": 2,
 +                              "frozen_destination_total": 33, "not_frozen": 40}
-     assert sum(len(v) for k, v in classes.items() if k[0] in "AB") == 33
-     text = AUDIT.read_text(encoding="utf-8")
-     assert "\u2014" not in text and "Changed: nothing under `scripts/`." in text

@@ -12,7 +12,7 @@ Status: trial result. Nothing was pushed to PR #18. The integration commits exis
 | Tree after the merge | `9d79282bdaf0d5ce05930ea6c90bae9fa2fa1e97` |
 | Patch 1 | `docs/ops/phase-2-integration/phase2-integration-tdc.patch.txt` (sha256 `b9705f3e8701cee5bd72745c0cb3e49f13cbf1cba091be51220e3fe03ec206db`), applies cleanly |
 | Tree after patch 1 | `9584a4dc0a2c814ce378e9a5eeac1e18876ae4f8` |
-| Patch 2 | `phase2-integration-closure.patch.txt` in this directory (sha256 `1b955b59f9e3cc08c0a379be74d1c48e1a9d58a5b8360b0039b087eac92507da`, 3 files) |
+| Patch 2 | `phase2-integration-closure.patch.txt` in this directory (sha256 `efb6b22b4728ecb3e1d556dc781bbbd10a281290ae53c7c7f71646c4c666284e`, 3 files, written without context lines so that it carries no whitespace-only lines; apply it with `--unidiff-zero`) |
 | Tree after patch 2 | `d742cee8e472e3036f4d3104e467dcef3a2c13b3` |
 
 Reproduction:
@@ -22,7 +22,7 @@ git worktree add --detach ../trial 73c213d && cd ../trial
 git merge --no-commit --no-ff 2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001
 git checkout --theirs tests/adp/test_adp_technical_evidence_audit.py && git add -A   # write-tree: 9d79282b...
 git apply docs/ops/phase-2-integration/phase2-integration-tdc.patch.txt && git add -A  # write-tree: 9584a4dc...
-git show closure/phase1.1-final:docs/ops/phase-1.1-closure/phase2-integration-closure.patch.txt | git apply && git add -A  # write-tree: d742cee8...
+git show closure/phase1.1-final:docs/ops/phase-1.1-closure/phase2-integration-closure.patch.txt | git apply --unidiff-zero && git add -A  # write-tree: d742cee8...
 ```
 
 The trial base is `73c213d`, the commit before this document and patch 2 were added. On a later commit of the branch the tree ids differ by these two files only.
