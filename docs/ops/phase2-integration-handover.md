@@ -95,3 +95,15 @@ Never replace the pinned SHA by simply copying the new value. Re-pin only when a
 ## Not done
 
 No change to PR #18 or PR #19, no merge into any branch, no resolution of the conflict in the repository, no change to the pinned SHA.
+
+## WP-OPS-04.4 (scheduled target integrity): files that affect PR #18 and PR #19
+
+WP-OPS-04.4 binds the scheduled `analyze-prepare` to the targets approved by `run-state-decide` and verifies them with `run-targets-verify` before any AI role starts. Nothing in PR #18 or PR #19 was changed.
+
+Files touched on the OPS branch:
+- `src/adp/agentic.py` (`prepare` takes `expected_hashes`), `src/adp/cli.py` (`analyze-prepare --run-decision`, new `run-targets-verify`), `src/adp/run_state.py` (`validate_decision`, `plan_sha256`, `DUPLICATE_CANDIDATE`).
+- `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json`, `kiro.json` (step 7 uses `--run-decision` and `run-targets-verify`, no `--latest-stable`), `README.md`, `docs/ops/ops03-contracts.md`, `docs/ops/scheduled-run-state.md`.
+
+Effect on PR #19 (prompt-contract pin): the hashes of `run-prompt.md` and its twins change. The pinned hashes were not updated here. A human decides whether and how to re-pin, under the conditions already listed in this document.
+
+Effect on PR #18 (Phase 2): `agentic.py` changes again, so the pinned `agentic.py` blob SHA differs once more (same re-pin conditions as above). Further `cli.py`, `run_state.py` and `agentic.py` edits in #18 will conflict textually in `analyze-prepare`, `prepare` and `decide`/`validate_decision`. Resolve by keeping both sets of changes and rerun the full suite and `scheduled-check`.

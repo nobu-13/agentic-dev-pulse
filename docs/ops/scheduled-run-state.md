@@ -24,6 +24,10 @@ Bundles are not persisted (they hold source excerpts). They are rebuilt with `ma
 
 Per candidate of `plan.json`: `SKIP_PUBLISHED` (same content hash on main), `SKIP_OPEN_PR` (open PR branch, also an open PR of the same update_id with another hash), `SKIP_ORPHAN_BRANCH`, `SKIP_NOT_PLANNED` (excluded or over the session cap), `DELIVER_ONLY` (state complete), `RESUME` (roles still missing), `ANALYZE` (nothing stored), `STOP_STATE_CORRUPT`, `STOP_STATE_STALE` (the bundle built now differs from the stored manifest at the same content hash). Outcome `NO_AI_ANALYSIS` when no candidate needs a role. A failed collection or a stopped item never becomes NO_AI_ANALYSIS and never triggers a silent re-analysis.
 
+## Target integrity
+
+The decision is the only source of the targets. `analyze-prepare --scheduled-definition` requires `--run-decision` (no `--latest-stable`), prepares the ANALYZE ids (or the `--select` ids that are in `analyze_or_resume`) and fails before writing a bundle when a candidate changed or vanished since the decision. `run-state-decide` records `plan_sha256`. Before any role starts, `run-targets-verify` checks that the ANALYZE bundles and RESUME directories equal the decision (ids, `candidate.content_sha256`, cap, plan hash). Exit 1 or 2 stops the run; the set is never widened or reselected.
+
 ## Resume
 
 After a partial failure, `run-state-persist` (run after each registered role) leaves the stage and `next_actions` in `state.json`. A later run restores the dual run directory with `run-state-restore` (same dual run id, stored outputs registered with their session labels) and starts only the missing roles. A and B stay independent; the Integration role needs both.

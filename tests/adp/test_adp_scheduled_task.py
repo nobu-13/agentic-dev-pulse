@@ -72,7 +72,8 @@ def test_definition_no_updates_session_cap_and_history(pkg):
     pc = read_json(str(ROOT / "packages" / pkg / "package.json"))
     cap = d["session"]["session_cap"]
     assert isinstance(cap, int) and 1 <= cap <= pc["max_updates_per_session"]
-    assert "--latest-stable %d" % cap in next(s["action"] for s in d["steps"] if s["id"] == "analyze_prepare")
+    act = next(s["action"] for s in d["steps"] if s["id"] == "analyze_prepare")
+    assert "--run-decision <work>/run-decision.json" in act and "run-targets-verify" in act and "--latest-stable" not in act
     assert "before analyze-prepare" in d["session"]["no_updates_rule"]
     assert cap == 3 and pc["max_updates_per_session"] == 5
     assert "No all-history" in d["session"]["history_rule"] and "never re-analyzed" in d["session"]["history_rule"]
@@ -95,7 +96,7 @@ def test_run_prompt_is_paste_ready_and_consistent():
     for n in range(1, 18):
         assert re.search(r"^%d\. " % n, t, re.M), n
     for needle in ("git rev-parse origin/main", "adp.cli plan", "adp.cli analyze-prepare", "adp.cli dual-prepare", "adp.cli dual-register-run",
-                   "adp.cli dual-integration-prepare", "adp.cli dual-ingest", "NO_UPDATES", "Do not run steps 7 to 15", "--latest-stable 3", "TEMPLATE_ONLY_RESULT",
+                   "adp.cli dual-integration-prepare", "adp.cli dual-ingest", "NO_UPDATES", "Do not run steps 7 to 15", "--run-decision <WORK>/run-decision.json", "run-targets-verify", "TEMPLATE_ONLY_RESULT",
                    "Never call `python3 -m adp.cli run`", "NOT_MEASURED", "Never push to main", "never approve or merge"):
         assert needle in t, needle
     assert "python3 -m adp.cli run --package" not in t
@@ -347,6 +348,15 @@ def test_run_prompt_passes_scheduled_definition(cmd):
     for args in found:
         assert "--scheduled-definition docs/ops/scheduled-tasks/<PACKAGE>.json" in args
         assert "--session-cap" not in args
+
+
+def test_scheduled_step_7_never_reselects_with_latest_stable():
+    text = (SCHED / "run-prompt.md").read_text(encoding="utf-8")
+    step7 = text.split("\n7. ")[1].split("\n8. ")[0]
+    assert "--latest-stable" not in step7 and "--select <update_id> --run-decision" in step7
+    assert step7.index("run-targets-verify") < step7.index("Delegation check:")
+    assert "FAILED_VALIDATION" in step7 and "FAILED_PREFLIGHT" in step7 and "never reselect" in step7
+    assert "--latest-stable" not in (SCHED / "README.md").read_text(encoding="utf-8").split("| 7 | analyze_prepare")[1].split("\n")[0]
 
 
 def test_run_prompt_options_exist_in_cli_parser(capsys):

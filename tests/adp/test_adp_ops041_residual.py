@@ -45,6 +45,15 @@ def _adapters_n(n):
     return {s: A.GitHubAdapter(client) for s in ("syn-tags", "syn-rel", "syn-files")}
 
 
+def _decision(tmp_path, d, name="dec"):
+    """plan -> run-state-decide under definition d; returns the run-decision.json path (the scheduled analyze-prepare needs it)."""
+    plan_dir, dec = str(tmp_path / (name + "-plan")), str(tmp_path / (name + ".json"))
+    assert cli.main(["plan", "--package", "syn", "--out", plan_dir, "--scheduled-definition", d]) == 0
+    assert cli.main(["run-state-decide", "--plan", os.path.join(plan_dir, "plan.json"), "--state-root", str(tmp_path / (name + "-state")),
+                     "--scheduled-definition", d, "--out", dec]) == 0
+    return dec
+
+
 # ---------------------------------------------------------------- OPS-003 A: cap comes from the definition
 
 
@@ -67,11 +76,13 @@ def test_cap_from_definition_rejects_bad_definitions(definition):
 @pytest.mark.parametrize("cmd", ["plan", "analyze-prepare"])
 def test_scheduled_definition_failures_exit_2_without_fallback_to_the_system_max(tmp_path, wired, capsys, cmd):
     out = str(tmp_path / "o")
+    # a valid decision, so that the exit 2 below comes from the definition and not from the missing decision
+    extra = ["--run-decision", _decision(tmp_path, _defn(tmp_path, name="good.json"))] if cmd == "analyze-prepare" else []
     for path in (str(tmp_path / "missing.json"), _defn(tmp_path, cap=0), _defn(tmp_path, cap=6, name="a.json"),
                  _defn(tmp_path, package="kiro", name="b.json")):
-        assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", path]) == 2
+        assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", path] + extra) == 2
     (tmp_path / "bad.json").write_text("{not json", encoding="utf-8")
-    assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", str(tmp_path / "bad.json")]) == 2
+    assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", str(tmp_path / "bad.json")] + extra) == 2
     assert not os.path.exists(os.path.join(out, "plan.json")) and not os.path.exists(os.path.join(out, "analysis-input"))
     assert "--session-cap:" in capsys.readouterr().err or cmd == "analyze-prepare"
 
@@ -82,7 +93,8 @@ def test_conflicting_session_cap_with_definition_is_refused(tmp_path, wired, cmd
     out = str(tmp_path / "o")
     assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", d, "--session-cap", "5"]) == 2
     assert not os.path.exists(os.path.join(out, "plan.json"))
-    assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", d, "--session-cap", "3"]) == 0
+    extra = ["--run-decision", _decision(tmp_path, d)] if cmd == "analyze-prepare" else []
+    assert cli.main([cmd, "--package", "syn", "--out", out, "--scheduled-definition", d, "--session-cap", "3"] + extra) == 0
 
 
 def test_plan_under_definition_separates_all_candidates_this_run_and_carried_over(tmp_path, wired):
@@ -107,8 +119,9 @@ def test_manual_plan_has_no_this_run_and_uses_the_system_max(tmp_path, wired):
 
 def test_analyze_prepare_under_definition_records_this_run(tmp_path, wired):
     out = str(tmp_path / "a")
-    assert cli.main(["analyze-prepare", "--package", "syn", "--out", out, "--latest-stable", "3",
-                     "--scheduled-definition", _defn(tmp_path, cap=3)]) == 0
+    d = _defn(tmp_path, cap=3)
+    assert cli.main(["analyze-prepare", "--package", "syn", "--out", out, "--run-decision", _decision(tmp_path, d),
+                     "--scheduled-definition", d]) == 0
     plan = read_json(os.path.join(out, "plan.json"))
     assert sorted(plan["limits"]["this_run"]) == [f[:-5] for f in _inputs(out)]
     assert len(plan["limits"]["this_run"]) == 3 and len(plan["limits"]["carried_over"]) == 2

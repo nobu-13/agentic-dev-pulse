@@ -394,6 +394,9 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=(), expected_c
         raise RunStateError("PLAN_LIMITS_INVALID", "; ".join("%s %s" % e for e in limit_errs)[:300])
     lim = plan.get("limits") or {}
     this_run = set(lim["this_run"]) if "this_run" in lim else None
+    cand_ids = [c.get("update_id") for c in plan.get("candidates", [])]
+    if len(cand_ids) != len(set(cand_ids)):
+        raise RunStateError("DUPLICATE_CANDIDATE", "the plan lists an update_id more than once")
     open_ids = {b.split("/")[1] for b in open_pr_branches if isinstance(b, str) and b.startswith("adp/") and b.count("/") == 2}
     items = []
     for c in plan.get("candidates", []):
@@ -461,4 +464,51 @@ def decide(plan, state_root, bundle_hashes=None, open_pr_branches=(), expected_c
     return {"schema_version": DECISION_SCHEMA, "package": package, "plan_outcome": plan.get("outcome"), "outcome": outcome, "counts": counts,
             "analyze_or_resume": [i["update_id"] for i in needs_ai], "deliver_only": [i["update_id"] for i in items if i["action"] == "DELIVER_ONLY"],
             "stopped": [i["update_id"] for i in stopped], "items": items,
-            "effective_session_cap": cap, "carried_over": sorted(lim.get("carried_over") or [])}
+            "effective_session_cap": cap, "carried_over": sorted(lim.get("carried_over") or []),
+            "plan_sha256": plan_sha256(plan)}
+
+
+def plan_sha256(plan):
+    """sha256 of the canonical JSON of a plan. The decision records it, so a decision cannot be reused with another plan."""
+    return sha256_bytes(canonical_json(plan).encode("utf-8"))
+
+
+def validate_decision(decision, package, expected_cap=None):
+    """Check a run-decision.json before any target is prepared from it. Raises RunStateError('DECISION_INVALID', ...).
+    Returns {'analyze': {update_id: candidate content sha256}, 'resume': {...}} for the items that need an AI role."""
+    def bad(why):
+        raise RunStateError("DECISION_INVALID", why)
+    if not isinstance(decision, dict):
+        bad("decision is not an object")
+    if decision.get("schema_version") != DECISION_SCHEMA:
+        bad("schema_version")
+    if decision.get("package") != package:
+        bad("package %r is not %r" % (decision.get("package"), package))
+    if decision.get("outcome") != "AI_ANALYSIS_NEEDED":
+        bad("outcome %r" % (decision.get("outcome"),))
+    items = decision.get("items")
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        bad("items")
+    ids = [i.get("update_id") for i in items]
+    if not all(isinstance(u, str) and ID_RE.match(u) for u in ids) or len(ids) != len(set(ids)):
+        bad("items have a missing, malformed or duplicate update_id")
+    aor = decision.get("analyze_or_resume")
+    if not isinstance(aor, list) or len(aor) != len(set(aor)):
+        bad("analyze_or_resume is not a list without duplicates")
+    ai = [i for i in items if i.get("needs_ai") is True and i.get("action") in ("ANALYZE", "RESUME")]
+    if sorted(aor) != sorted(i["update_id"] for i in ai):
+        bad("analyze_or_resume differs from the items that need AI")
+    for i in ai:
+        if not isinstance(i.get("candidate_content_sha256"), str) or not SHA_RE.match(i["candidate_content_sha256"]):
+            bad("candidate_content_sha256 of %s" % i["update_id"])
+    cap = decision.get("effective_session_cap")
+    if not isinstance(cap, int) or isinstance(cap, bool) or cap < 1:
+        bad("effective_session_cap")
+    if expected_cap is not None and cap != expected_cap:
+        bad("effective_session_cap %r differs from the definition's %r" % (cap, expected_cap))
+    if len(aor) > cap or not aor:
+        bad("%d items need AI, cap %d" % (len(aor), cap))
+    if not isinstance(decision.get("plan_sha256"), str) or not SHA_RE.match(decision["plan_sha256"]):
+        bad("plan_sha256")
+    return {"analyze": {i["update_id"]: i["candidate_content_sha256"] for i in ai if i["action"] == "ANALYZE"},
+            "resume": {i["update_id"]: i["candidate_content_sha256"] for i in ai if i["action"] == "RESUME"}}

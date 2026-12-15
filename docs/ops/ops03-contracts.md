@@ -78,7 +78,8 @@ max with source `SYSTEM_MAX`. A session cap that is not an integer >= 1 (boolean
 system max raises `ValueError`. It is never clamped silently.
 
 - `plan` and `analyze-prepare` accept `--session-cap N`. The scheduled process passes the definition value, for
-  example `analyze-prepare --latest-stable 3 --session-cap 3`.
+  example `analyze-prepare --latest-stable 3 --session-cap 3` on the manual path. The scheduled path does not use
+  `--latest-stable` (see Target integrity below).
 - `analyze-prepare` with `--session-cap` exits 2 before collecting anything when the number of `--select` values
   exceeds the effective cap. `--latest-stable N` is an upper bound only and is not pre-checked: `agentic.prepare`
   checks the chosen set after collection and exits 2 when it is larger than the effective cap. No `analysis-input`
@@ -115,6 +116,19 @@ system max raises `ValueError`. It is never clamped silently.
   (`SESSION_CAP_EXCEEDED`). Limits of this check: it reads the plan and bundle hashes, not the number of agent runs
   that actually happen later, and a plan without `limits.this_run` under no expected cap (manual run) is not checked.
 - `analyze-prepare` writes `plan.json` `limits.effective_session_cap` for the chosen set; `run-state-decide` reads it.
+- Target integrity (OPS-004.4). `--latest-stable` picks only stable releases, so it could differ from the ids that
+  `run-state-decide` approved (non-stable ids in `this_run`, or a newer stable release that appears after the plan).
+  On the scheduled path `analyze-prepare` therefore requires `--run-decision <run-decision.json>` together with
+  `--scheduled-definition` and rejects `--latest-stable` (exit 2). `RUNS.validate_decision` checks the decision
+  (schema, package, outcome AI_ANALYSIS_NEEDED, unique ids, `analyze_or_resume` equal to the items that need AI,
+  cap equal to the definition cap, at most cap ids, ANALYZE and RESUME disjoint, content hashes). Without `--select`
+  the targets are the ANALYZE ids; `--select` must name ids of `analyze_or_resume` (RESUME ids included). `agentic.prepare`
+  receives the approved content hashes and raises before writing any bundle when a target is no longer a
+  NEW/CONTENT_UPDATE candidate or its content hash changed. No other candidate is substituted. `run-state-decide`
+  also records `plan_sha256` and rejects duplicate candidate ids (`DUPLICATE_CANDIDATE`).
+  `run-targets-verify --decision --plan --scheduled-definition --analyze-dir [--resume-root]` runs before any role
+  starts: exit 0 ok, 1 on an extra or missing bundle, a different content hash, a decision of another plan or more
+  targets than the cap, 2 on an invalid decision or unreadable input. The manual path is unchanged.
 - `IdentityError` from the local published-state load stops `run`, `plan`, `analyze-prepare` and the other agentic
   commands with exit 2 and the reason code on stderr, as the remote path does with `IDENTITY_AMBIGUOUS`.
 

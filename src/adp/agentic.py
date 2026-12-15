@@ -1138,8 +1138,11 @@ def build_supplements(pin, parsed, now):
 
 
 def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stable=1, published=None, open_prs=None,
-            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None, session_cap=None):
+            orphan_branches=None, synthetic=False, session_id=None, max_input_chars=None, overrides=None, supplements=None, session_cap=None, expected_hashes=None):
     """Collect, plan, pick candidates and write analysis-input/<update_id>.json. Calls no model.
+    expected_hashes: {update_id: candidate content sha256} approved by run-state-decide. When given, exactly these ids are prepared (select is
+    required, latest_stable is not used) and each must be a NEW/CONTENT_UPDATE candidate of the plan built now with the same content hash;
+    otherwise AgenticError before any bundle is written. Another candidate is never substituted.
     supplements: ["PATH@<40 hex commit or release>[:START-END]", ...] bounded extra primary sources (see pinning.py)."""
     parsed = []
     for a in supplements or []:
@@ -1165,6 +1168,15 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
                             max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
+        if expected_hashes is not None:
+            if not select:
+                raise AgenticError("expected_hashes needs an explicit selection")
+            now_todo = {d["update_id"]: d["content_sha256"] for d in plan["candidates"] if d["decision"] in ("NEW", "CONTENT_UPDATE")}
+            for uid in dict.fromkeys(select):
+                if uid not in expected_hashes or uid not in now_todo:
+                    raise AgenticError("%s is not an approved NEW/CONTENT_UPDATE candidate of the plan built now" % uid)
+                if now_todo[uid] != expected_hashes[uid]:
+                    raise AgenticError("%s changed after run-state-decide (content hash differs from the approved one)" % uid)
         chosen = select_candidates(col, plan, select, latest_stable)
         try:
             cap, _src = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)

@@ -101,7 +101,11 @@ def main(argv=None):
     pr.add_argument("--package", required=True)
     pr.add_argument("--out", required=True)
     pr.add_argument("--select", action="append", default=None, help="update_id to analyze (repeatable); default: latest stable")
-    pr.add_argument("--latest-stable", type=int, default=1)
+    pr.add_argument("--latest-stable", type=int, default=None, help="manual runs only: newest N stable releases (default 1). Not allowed with --run-decision")
+    pr.add_argument("--run-decision", default=None, metavar="PATH",
+                    help="Scheduled Task run: the run-decision.json of run-state-decide. Required with --scheduled-definition. Without --select the targets are all "
+                    "ANALYZE ids of the decision; --select must name ids of analyze_or_resume. A candidate that is not in the decision or whose content hash "
+                    "changed exits 2 and nothing is prepared. Never reselects")
     pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
                     "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
     pr.add_argument("--scheduled-definition", default=None, metavar="PATH",
@@ -122,6 +126,12 @@ def main(argv=None):
                     "commit); a supplement is read only at that release's commit. Allowed paths: the registry endpoints of the "
                     "git-files source and the package's supplement_path_prefixes and exact supplement_paths" % (
                         PIN.SUPPLEMENT_MAX_FILES, PIN.SUPPLEMENT_MAX_FILES_CEILING, PIN.SUPPLEMENT_MAX_FILE_CHARS, PIN.SUPPLEMENT_MAX_TOTAL_CHARS))
+    rt = sub.add_parser("run-targets-verify", help="Scheduled Task: verify that the prepared bundles are exactly the targets run-state-decide approved (exit 0 ok, 1 mismatch, 2 invalid input)")
+    rt.add_argument("--decision", required=True, help="run-decision.json")
+    rt.add_argument("--plan", required=True, help="the plan.json that run-state-decide read")
+    rt.add_argument("--scheduled-definition", required=True, metavar="PATH")
+    rt.add_argument("--analyze-dir", required=True, help="the --out directory of analyze-prepare for the ANALYZE items")
+    rt.add_argument("--resume-root", default=None, help="directory holding <update_id>/analysis-input/<update_id>.json of the RESUME items")
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -271,6 +281,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
         return _run_state(a)
+    if a.cmd == "run-targets-verify":
+        return _run_targets_verify(a)
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
@@ -712,6 +724,71 @@ def _dual_local(a, now):
     return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
 
 
+def _decision_for(a, cfg_pkg, cfg):
+    """(validated decision targets, session cap) for --decision/--run-decision with a scheduled definition. Raises ValueError or RunStateError."""
+    cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
+    decision = read_json(getattr(a, "run_decision", None) or a.decision)
+    return RUNS.validate_decision(decision, cfg_pkg, cap), decision, cap
+
+
+def _run_targets_verify(a):
+    """Exit 0: the bundles equal the approved targets. 1: mismatch. 2: decision, plan or definition unreadable or invalid. Local files only."""
+    try:
+        plan = read_json(a.plan)
+        decision = read_json(a.decision)
+        pkg = decision.get("package") if isinstance(decision, dict) else None
+        if not isinstance(pkg, str) or not isinstance(plan, dict) or plan.get("package") != pkg:
+            raise ValueError("decision and plan do not name the same package")
+        cfg, _ = load_package(pkg, Registry.load(now=utc_now()))
+        a.run_decision = None
+        targets, decision, cap = _decision_for(a, pkg, cfg)
+    except (OSError, ValueError) as e:  # RunStateError is a ValueError
+        print("run-targets-verify INVALID: %s" % str(e)[:200], file=sys.stderr)
+        return 2
+    problems = []
+    if decision["plan_sha256"] != RUNS.plan_sha256(plan):
+        problems.append("the decision belongs to another plan (plan_sha256 differs)")
+    analyze, resume = targets["analyze"], targets["resume"]
+    if set(analyze) & set(resume):
+        problems.append("an id is both ANALYZE and RESUME")
+    if len(set(analyze) | set(resume)) > cap:
+        problems.append("more targets than the session cap %d" % cap)
+
+    def check_bundle(path, uid, expected_sha):
+        try:
+            b = read_json(path)
+        except (OSError, ValueError):
+            problems.append("bundle of %s unreadable" % uid)
+            return
+        if not isinstance(b, dict) or b.get("update_id") != uid:
+            problems.append("bundle %s.json carries another update_id" % uid)
+        elif (b.get("candidate") or {}).get("content_sha256") != expected_sha:
+            problems.append("bundle of %s has a different content hash than the decision" % uid)
+
+    adir = os.path.join(a.analyze_dir, "analysis-input")
+    have = sorted(f[:-5] for f in os.listdir(adir) if f.endswith(".json")) if os.path.isdir(adir) else []
+    if set(have) != set(analyze):
+        problems.append("analyze bundles %s differ from the approved ANALYZE ids %s" % (have, sorted(analyze)))
+    for uid in sorted(set(have) & set(analyze)):
+        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid])
+    rdirs = sorted(d for d in os.listdir(a.resume_root) if os.path.isdir(os.path.join(a.resume_root, d))) if a.resume_root and os.path.isdir(a.resume_root) else []
+    if set(rdirs) != set(resume):
+        problems.append("resume directories %s differ from the approved RESUME ids %s" % (rdirs, sorted(resume)))
+    for uid in sorted(resume):
+        bp = os.path.join(a.resume_root or "", uid, "analysis-input", uid + ".json")
+        if os.path.isfile(bp):
+            check_bundle(bp, uid, resume[uid])
+        else:
+            problems.append("resume bundle of %s is missing" % uid)
+        rin = os.path.join(a.resume_root or "", uid, "analysis-input")
+        if os.path.isdir(rin) and sorted(os.listdir(rin)) != [uid + ".json"]:
+            problems.append("resume directory of %s holds another bundle" % uid)
+    for p in problems:
+        print("run-targets-verify MISMATCH: %s" % p, file=sys.stderr)
+    print("run-targets-verify %s analyze=%d resume=%d" % ("FAILED (%d problem(s))" % len(problems) if problems else "OK", len(analyze), len(resume)))
+    return 1 if problems else 0
+
+
 def _agentic(a, now):
     reg = Registry.load(now=now)
     overrides = []
@@ -719,9 +796,38 @@ def _agentic(a, now):
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
     if a.cmd == "analyze-prepare":
-        if a.max_pages < 1 or a.latest_stable < 1:
+        if a.max_pages < 1 or (a.latest_stable is not None and a.latest_stable < 1):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
             return 2
+        expected_hashes = None
+        if a.scheduled_definition and not a.run_decision:
+            print("analyze-prepare refused: a scheduled run needs --run-decision (the targets are the ones run-state-decide approved, never reselected)", file=sys.stderr)
+            return 2
+        if a.run_decision and not a.scheduled_definition:
+            print("analyze-prepare refused: --run-decision needs --scheduled-definition", file=sys.stderr)
+            return 2
+        if a.run_decision and a.latest_stable is not None:
+            print("analyze-prepare refused: --latest-stable must not be combined with --run-decision", file=sys.stderr)
+            return 2
+        if a.latest_stable is None:
+            a.latest_stable = 1
+        if a.run_decision:
+            try:
+                targets, decision, _cap = _decision_for(a, cfg["id"], cfg)
+                allowed = {**targets["analyze"], **targets["resume"]}
+                if a.select:
+                    a.select = list(dict.fromkeys(a.select))
+                    out_of = [u for u in a.select if u not in allowed]
+                    if out_of:
+                        raise ValueError("not in analyze_or_resume of the decision: %s" % ", ".join(out_of))
+                else:
+                    a.select = list(targets["analyze"])
+                    if not a.select:
+                        raise ValueError("the decision has no ANALYZE item (RESUME items need --select <update_id>)")
+                expected_hashes = {u: allowed[u] for u in a.select}
+            except (OSError, ValueError) as e:  # RunStateError is a ValueError
+                print("analyze-prepare refused: %s" % str(e)[:200], file=sys.stderr)
+                return 2
         try:
             session_cap = _resolve_session_cap(a, cfg)
             effective, _ = LIM.effective_session_cap(cfg["max_updates_per_session"], session_cap)
@@ -753,7 +859,8 @@ def _agentic(a, now):
         try:
             s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                            published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None)
+                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None,
+                           expected_hashes=expected_hashes)
         except AG.AgenticError as e:
             print("analyze-prepare failed: %s" % e, file=sys.stderr)
             return 2
