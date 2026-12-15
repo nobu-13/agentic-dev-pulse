@@ -72,7 +72,9 @@ The Mac-side results are separate files. The original `trust-provenance.json` is
 
 ## Time target
 
-The target is under 5 minutes of machine and command time per delivery preparation, excluding your technical review. This is a target, not a claim. Measured machine time: `<to be filled from the timing rehearsal (FEAT-004)>`.
+The target is under 5 minutes of machine and command time per delivery preparation, excluding your technical review. This is a target, not a claim. Measured machine time (one rehearsal, 5 repetitions, synthetic data, offline, the fetch is served from local files): `handoff-pack` median 0.023 s, `handoff-verify` 0.012 s, `handoff-refetch` 0.021 s, `delivery-check` pre-commit 0.023 s and post-commit 0.032 s. The sum of these commands has a median of 0.11 s (max 0.13 s).
+
+NOT_MEASURED: the real network refetch from GitHub, the time to copy files and run `git` commands, and your reading, typing and technical review time. The 5-minute target is therefore not proven. Measure it on a real Delivery preparation before claiming it.
 
 ## Delivery candidates (WP-OPS-05.5 section 10)
 

@@ -112,11 +112,37 @@ Effect on PR #18 (Phase 2): `agentic.py` changes again, so the pinned `agentic.p
 
 Branch `fix/ops-gateway-trust-boundary`. PR #18 and PR #19 were not modified, and nothing was pushed or merged.
 
-Files changed on this branch (since `28a5a86`): `src/adp/trust.py` (new), `src/adp/adapters.py` (read-only guard), `src/adp/delivery.py` (`write_authorization`), `src/adp/cli.py` (`trust-check`, `trust-provenance-verify`, `--execute` Write Gate), `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json`, `kiro.json`, `docs/ops/scheduled-tasks/README.md`, `docs/ops/ops03-contracts.md`, `docs/ops/publication-runbook.md`, `docs/ops/trust-boundary.md` (new), this file, and tests (`test_adp_trust_model.py`, `test_adp_ops053_contract.py`, and call-site updates in the delivery, delivery-run and aidlc tests).
+Files changed on this branch (since `28a5a86`): `src/adp/trust.py` (new), `src/adp/adapters.py` (read-only guard), `src/adp/delivery.py` (`write_authorization`), `src/adp/cli.py` (`trust-check`, `trust-provenance-verify`, `--execute` Write Gate), `docs/ops/scheduled-tasks/run-prompt.md`, `aidlc.json`, `kiro.json`, `docs/ops/scheduled-tasks/README.md`, `docs/ops/ops03-contracts.md`, `docs/ops/publication-runbook.md`, `docs/ops/trust-boundary.md` (new), this file, and tests (`test_adp_trust_model.py`, `test_adp_ops053_contract.py`, and call-site updates in the delivery, delivery-run and aidlc tests). WP-OPS-05.5 adds `src/adp/handoff.py`, `src/adp/handoff_refetch.py`, `src/adp/handoff_delivery.py`, the CLI commands `handoff-pack`, `handoff-verify`, `handoff-refetch` and `delivery-check` in `src/adp/cli.py`, `docs/ops/human-handoff-runbook.md`, `tests/adp/test_adp_handoff.py`, `tests/adp/test_adp_handoff_refetch.py`, and changes step 14 of `run-prompt.md`, `aidlc.json` and `kiro.json`.
 
 Prompt Contract Option A (documentation only here, because `main` has no `PROMPT_CONTRACTS`; that table lives in PR #19):
 - The bytes of `run-prompt.md`, `aidlc.json` and `kiro.json` change again (failure Issue instructions removed, READ_ONLY_POLICY added). After PR #19 is rebased onto this change, its `PROMPT_CONTRACTS` entry marked CURRENT (`run_prompt_sha256`) and the PR #19 test that pins the `aidlc.json` and `kiro.json` hashes will fail. That failure is expected.
 - Integration requirement: keep every existing generation entry and the old evidence names unchanged. Append a NEW prompt-contract generation in the Phase 1.1 line of PR #19 with the new hashes, and update the definition pin test only through that deliberate new generation. Do not replace hashes in place, and do not change the hashes stamped in old evidence.
 - This branch does not touch any Evidence pinned value (`data/`, `docs/evidence`, `docs/approvals` are unchanged, see the check below).
 
-PR #18 (pinned `agentic.py` blob): `git diff --stat 28a5a86 -- src/adp/agentic.py` is empty, so this change does not touch `agentic.py` and the pinned blob is unaffected by it. The Evidence guard needs no change. New files (`src/adp/trust.py`, tests) and the new CLI commands may change script or static-scan counts that PR #18 pins. This was NOT_VERIFIED: no merge with PR #18 was tried here.
+PR #18 (pinned `agentic.py` blob): `git diff --stat 28a5a86 -- src/adp/agentic.py` is empty, so this change does not touch `agentic.py` and the pinned blob is unaffected by it. The Evidence guard needs no change. New files (`src/adp/trust.py`, tests) and the new CLI commands may change script or static-scan counts that PR #18 pins. This was first NOT_VERIFIED. The trial below tried it (WP-OPS-05.5).
+
+## WP-OPS-05.3 + 05.5 integration trial (local, read-only)
+
+Method: PR heads read with `gh api --method GET`. PR refs were fetched into throwaway local refs, each combination was merged into a temporary detached worktree created from this branch HEAD `51810c4c8543cbfbf9aa2d449cdc4d31af9006df`, the full `pytest` ran once per combination, and then every worktree and temporary ref was removed. Nothing was pushed, merged into a real branch, or written to a PR. Raw logs are kept in private audit storage, not in the repository.
+
+Heads used: PR #19 `34fbe617a8ed9fa690ea4e610ebc39aaf19c7032` (moved: earlier trials used `45f7323a29ac11fe5db8c8df8db0c5e24b7e06f4`), PR #18 `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` (unchanged).
+
+| Combination | Merge | Full pytest (one run) | `test_adp_handoff*.py` alone |
+|---|---|---|---|
+| 05.3/05.5 + #19 | clean | 96 failed, 116 errors, 2820 passed, 2 skipped | 8 passed, 82 errors |
+| 05.3/05.5 + #18 | clean | 3 failed, 4239 passed, 2 skipped | 90 passed |
+| 05.3/05.5 + #19 + #18 | conflict in `tests/adp/test_adp_technical_evidence_audit.py` | probe, see below: 109 failed, 116 errors, 4744 passed, 2 skipped | 8 passed, 82 errors |
+
+Baseline of this branch alone: 2305 passed, 2 skipped.
+
+Classification:
+- PR #19: every failure and error traces to `PROMPT_CONTRACT_STALE` (193 error lines in the log). `run-prompt.md` differs from the `run_prompt_sha256` pinned by the CURRENT entry of `PROMPT_CONTRACTS` in PR #19. The fixtures of the 05.5 handoff tests build a dual run, so they error for the same reason: the 05.5 code itself is not at fault. Probe only (not a proposal): with PR #19's own `run-prompt.md` restored in the throwaway worktree, the failures fell from 212 to 17. The 17 are the tests that compare `run-prompt.md` with this branch's `aidlc.json` and `kiro.json`, and the `trust_model` and Prompt Contract checks, which is the expected mismatch.
+- PR #18: 1 known failure (`test_aidlc_prompt_contract_files_are_byte_identical`, the `agentic.py` blob pin) and 2 new ones in `test_adp_wp71_ops.py`: `test_kiro_task_stays_not_registered_disabled_and_unchanged` pins the sha256 of `kiro.json`, and `test_kiro_task_aidlc_run_state_references_match_the_audit` pins the audited references (this branch adds `run-state-decide` in `$.session.cap_rule` and step 6). Both follow from the earlier edits of `kiro.json`, same class as the Prompt Contract pin. Not caused by the 05.5 handoff code, and PR #18 files were not touched.
+- Three-way: the conflict is the known one in `test_past_evidence_is_byte_identical_to_the_baseline_commit`. The probe took the conflicted file from PR #18's side (a probe to count failures, not a resolution). It adds the known Evidence guard and Phase 2 script count failures (`test_adp_evidence_guard.py`, `test_adp_evidence_guard_strict.py`, `test_adp_semantic_claim.py::test_approved_records_untouched`, `test_adp_technical_evidence_audit.py`, `test_adp_wp6_audit.py`, `test_adp_wp6_review_r1.py`) on top of the two sets above. No new failure comes from the 05.5 code. 05.5 adds no script under `scripts/`.
+
+Required actions (Option A kept, existing generations and Evidence untouched):
+- PR #19: when rebased onto this branch, append a NEW prompt contract generation for the changed `run-prompt.md`, `aidlc.json` and `kiro.json`. Keep every old entry and the hashes in old Evidence. Update the definition pin test only through that new generation. Do not replace hashes in place.
+- PR #18: the integration fix commit also has to deal with the `kiro.json` sha256 pin and the audited reference set in `test_adp_wp71_ops.py` (deliberate, reviewed update, same conditions as for the blob SHA), in addition to the `agentic.py` blob pin and the Evidence guard extension described above.
+- After both are merged in the recommended order, rerun the full suite, `publish-check`, `approval-check`, `scheduled-check` (expect `FAILED_REPO_MISMATCH` outside the real clone), `run-state-verify` on real state, and the strict Evidence guard with full git history.
+
+No PR, branch or Evidence file was changed. All trial worktrees and temporary refs were removed.
