@@ -1,0 +1,133 @@
+# WP8-B pilot plan
+
+Status: **DRAFT. NOT APPROVED. NOT EXECUTED.** H-1, the WP8 Budget and source enablement are all **unapproved**. Writing this plan approves nothing. It is a design document, not evidence.
+
+Audience: the human project owner. It extends `wp8-prep/pilot-run-plan.md` with the WP8-A implementation in place (`integration/wp8a-handoff.md`).
+
+## 1. Principles
+
+- The first pilot is **1 source and 1 analysis**. Nothing larger starts until a human reviews that result.
+- Every claim below about a source basis is read from `sources.json`. Where the file says `UNCONFIRMED`, this plan says unconfirmed.
+- A source without a confirmed public ToS, license or official-doc basis stays `enabled: false`.
+- The Kiro inquiry reply is **not** a stop condition for the pilot on a source whose basis is already confirmed by a human. Silence from Kiro is **never** permission, and it never turns an unconfirmed source into a permitted one.
+- A real Agent launch, real GitHub calls and real HTTPS are unverified (WP8-A tested them only with injected fakes). The pilot is the first real test of each.
+
+## 2. Source candidates and basis checks
+
+State in `sources.json` today. All Kiro sources are disabled. "Agent-proposed" means a draft basis that no human has verified.
+
+| Source | Kind | Acquire / Process / Publish in the file | Status | Basis check before enabling |
+|---|---|---|---|---|
+| `kiro-crew-git-tags` | GitHub API, required | GRANTED (service terms) / GRANTED (no restriction found, an inference) / same | ELIGIBLE, agent-proposed | Human reads GitHub API terms and confirms the repository is public. Confirm that "no restriction found" is accepted as the basis for facts-only metadata (tag name, SHA) |
+| `kiro-crew-release-meta` | GitHub API, required | same as above | ELIGIBLE, agent-proposed | Same as above. Release body must not be read |
+| `kiro-crew-git-files` | GitHub API, auxiliary | GRANTED (service terms) / GRANTED (license) / GRANTED (license) | ELIGIBLE, agent-proposed | Human confirms the Apache-2.0 LICENSE file and its scope (CHANGELOG.md, README.md only) |
+| `kiro-changelog-feed` | Official feed, required | UNCONFIRMED all stages | CONDITIONAL | Public site terms, robots status and any feed terms must be found and read. Not confirmed today |
+| `kiro-changelog-page` | Web page, required | UNCONFIRMED all stages | CONDITIONAL | Same as the feed |
+| `kiro-blog-feed` | Official feed, auxiliary | UNCONFIRMED all stages | CONDITIONAL | Same as the feed |
+| `kiro-crew-release-notes` | GitHub API, auxiliary | UNCONFIRMED all stages | CONDITIONAL | Release body license scope is unclear. Stays disabled |
+| `kiro-docs` | Web page | NOT_GRANTED, out of MVP scope | EXCLUDED | None. Not a candidate |
+| `kiro-github-issues` | GitHub API | NOT_GRANTED, out of MVP scope | EXCLUDED | None. No repository license, third-party content |
+| `kiro-github-other` | GitHub API | NOT_GRANTED, out of MVP scope | EXCLUDED | None. No repository license |
+
+The `source_id` values are those in `sources.json`. REDISTRIBUTE is `UNCONFIRMED` for every Kiro source, which is acceptable only because the plan never redistributes raw source text.
+
+## 3. Stage judgement (ACQUIRE / PROCESS / PUBLISH / REDISTRIBUTE)
+
+| Stage | Meaning in this pilot | Judgement |
+|---|---|---|
+| ACQUIRE | Read-only GET of the listed endpoint | Possible only for the three `kiro-crew-*` GitHub API sources, and only after a human verifies and enables one. Feeds and pages: not possible, basis unconfirmed |
+| PROCESS | AI analysis by agents, no external LLM API, no model training | Same candidates as ACQUIRE. Needs the PROCESS state to be `GRANTED` after human verification |
+| PUBLISH | AI-written summary, quote of at most 200 characters, permalink | Not decided in the pilot. The pilot output is a Draft PR only, and publication is a separate human decision (`wp8-prep/publication-readiness-checklist.md`) |
+| REDISTRIBUTE | Raw source text in the public repo | Not done. Unconfirmed everywhere, so nothing is redistributed |
+
+`permission_gate` must return `PERMITTED` for each stage in use. Any other result is a stop.
+
+## 4. Recommended order
+
+1. `kiro-crew-git-tags`. One request lists tags. Facts only, smallest scope. This is the first pilot source.
+2. `kiro-crew-release-meta`. Same API family, metadata only.
+3. `kiro-crew-git-files`. Two files, Apache-2.0, needs the license check.
+4. `kiro-changelog-feed`, `kiro-changelog-page`, `kiro-blog-feed`. Only after a human finds and records a public basis. Until then they stay disabled, and the plan does not move past step 3.
+5. `kiro-crew-release-notes`. Only after its release-body scope is resolved.
+6. `kiro-docs`, `kiro-github-issues`, `kiro-github-other`. Excluded.
+
+Each step needs its own human decision. A step never starts because the previous one succeeded.
+
+## 5. Request Budget
+
+Budget values are proposals for the human to set. The code stops on exhaustion (`net_transport.Budget`, `kiro_backfill.validate_budget`).
+
+| Item | Proposal |
+|---|---|
+| First pilot (`kiro-crew-git-tags`) | 3 requests maximum for the run: 1 expected (one page of tags), 2 spare for a second page or a redirect |
+| Per run cap | 10 requests, serial, at least 1 s apart |
+| Per source per day | 20 requests |
+| Retries | None automatic. 403 or 429 stops the source until a human clears it |
+
+## 6. AI usage and credit estimates
+
+These are **estimates**, not measurements. No real Agent run has happened, and Kiro credit pricing is not known to this repository.
+
+| Item | Estimate |
+|---|---|
+| Agents per analysis | 3 runs (Agent A, Agent B, Integration) |
+| First pilot | 1 analysis, so 3 agent runs. Credit cost: unknown, to be measured and recorded by the human after the run |
+| Cap per daily run | 3 analyses (9 agent runs), 1 Draft PR, as in the production flow |
+| Ceiling for the pilot | A human sets a credit ceiling before the run. If the usage display exceeds it, stop |
+
+## 7. Counts and frequency
+
+| Item | Value |
+|---|---|
+| Sources in the first pilot | 1 |
+| Analyses in the first pilot | 1 |
+| Draft PRs in the first pilot | at most 1 (none if the result is NO_UPDATES) |
+| Runs | One manual run, human present. No Scheduled Task. `kiro.json` stays `NOT_REGISTERED` |
+| Next runs | One manual run per decision. A daily schedule is a separate approval after at least 3 reviewed manual runs |
+
+## 8. Stop conditions
+
+Stop and do not retry until a human clears the cause:
+
+- HTTP 403 or 429.
+- A gate result other than `PERMITTED` for any stage.
+- Request budget exceeded, or unexpected extra paths in a delivery (`FAILED_READBACK`).
+- Incomplete collection, prompt generation mismatch (`ANALYSIS_PROMPT_GENERATION_STALE`, `RESUME_PROMPT_GENERATION_MISMATCH`), or an agent that fails to launch.
+- An unverified FACT, a ja/en mismatch, Quality REVIEW or BLOCK, or an artifact hash mismatch.
+- An objection from a rights holder or a terms change.
+- An open Kiro `adp/` Draft PR (carry-over, no new delivery).
+- The credit ceiling is reached.
+
+A reply to the Kiro inquiry is not on this list. A missing reply is not on it either, and it grants nothing.
+
+## 9. JA/EN human review procedure
+
+1. Open the Draft PR. Read the English and Japanese text side by side.
+2. Check each FACT against the pinned source permalink. A FACT that cannot be checked is removed or marked as inference.
+3. Check that the JA and EN texts say the same thing, that no quote exceeds 200 characters and that no raw source text is present.
+4. Check that no claim exceeds the source (no invented dates, versions or intent).
+5. Record the result in the PR as approve, request changes or reject. Only a human merge approves the content. Agents never mark `HUMAN_APPROVED`.
+
+## 10. Production integration and recovery
+
+Integration:
+
+- Run `python3 -m adp.kiro_pipeline` by hand in `DRY_RUN` first and read the plan. EXECUTE is refused while the source is disabled, so enabling the one source is a separate human edit of `sources.json` with its approval record.
+- The pipeline writes only the Kiro run state and a Draft PR. Default AI-DLC runs are unchanged.
+- Delivery execution is new in WP8-B and unverified. The first delivery is watched by a human.
+
+Recovery:
+
+- Set the source back to `enabled: false` and close the Draft PR. Nothing is deleted and no history is rewritten.
+- A stopped run resumes from its run state. A prompt generation mismatch re-targets the analysis into a new directory and keeps the old ones.
+- A bad published record is handled by the rollback plan (`wp8-prep/rollback-plan.md`) and a correction PR.
+
+## 11. Approval status
+
+| Item | Status |
+|---|---|
+| H-1 | UNAPPROVED |
+| WP8 Budget | UNAPPROVED |
+| Source enablement | UNAPPROVED. All 10 Kiro sources are `enabled: false` |
+| Real Agent launch, real GitHub, real HTTPS | UNVERIFIED |
+| Scheduled Task registration | NOT_REGISTERED |

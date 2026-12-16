@@ -4,7 +4,7 @@ Design, review and readiness documents of Phase 2 (Kiro information pipeline). E
 
 ## Status of the Kiro modules in this repository
 
-`kiro_run_state` and the `kiro_analysis` stub agents are synthetic-only. They are not connected to production until WP8:
+WP8-A is implemented: the Kiro pipeline is connected through one explicit path (`src/adp/kiro_pipeline.py`, run by hand, `DRY_RUN` by default) and stays disabled. Nothing real has run. See `integration/wp8a-handoff.md` and `wp8b-pilot-plan.md` (draft, unapproved). The statements below still hold for `kiro_run_state` and the `kiro_analysis` stub agents, which are synthetic-only and are not read or written by the production path:
 
 - `src/adp/kiro_run_state.py` (schema `adp-kiro-run-state/v1`) is not read or written by the production CLI, the Scheduled Task or the Runtime and Delivery Gates. The production run state is `src/adp/run_state.py` (`adp-run-state/v1`, `evidence/runs`).
 - `src/adp/kiro_analysis.py` holds deterministic stub agents (Agent A, Agent B, Integration). Their output is marked `synthetic: true` and `ai_generated: false`, and the production output validation refuses it. A stub result is never a real agent analysis.

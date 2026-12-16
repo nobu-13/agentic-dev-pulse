@@ -155,3 +155,5 @@ Every run starts from a fresh clone, so nothing in a temp directory of an earlie
 ## READ_ONLY_POLICY (WP-OPS-05.3)
 
 Under `DELIVERY_MODE: DRY_RUN` and under any provisional or unattested gateway path the run makes no Git push, no GitHub API POST, PUT, PATCH or DELETE, no Issue, Pull Request, comment or review creation or update, no branch creation or deletion, no workflow change or dispatch, no GitHub Integration direct operation, and no sub-agent does any of these. This is a policy, not a platform permission: `READ_ONLY_PERMISSION` cannot be guaranteed because the GitHub App has read and write permission. Application code enforces it only for `adp.cli` paths. Post-run GET checks only detect observable changes and are not proof that no remote write happened. See `docs/ops/trust-boundary.md`.
+
+Note: `kiro.json` stays `NOT_REGISTERED` and `enabled: false`. `tests/adp/test_adp_wp71_ops.py` asserts that it is not in the registered list. This checks the static repository definitions only and cannot prove what is registered in Kiro Web. WP8-A connected the Kiro pipeline through an explicit manual path (`adp.kiro_pipeline`), not through a Scheduled Task.
