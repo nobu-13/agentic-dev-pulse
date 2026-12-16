@@ -12,7 +12,6 @@ Usage:
 Exit 0 and a classification are written when the computations ran. Exit 2 if the upstream clone cannot supply the pinned objects.
 """
 import argparse
-import glob
 import hashlib
 import json
 import subprocess
@@ -22,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from adp import pinning as PIN  # noqa: E402
+from adp import publish_check as PC  # noqa: E402
 
 PINNED = "30d674ed196c7051222130ce344bf513c82eff2b"
 PATH = "CHANGELOG.md"
@@ -95,7 +95,7 @@ def search_l1_to_l45(lines):
 def population(up):
     """Every LINK reference with a range_sha256 in the registered records, recomputed from the pinned commit."""
     cache, rows = {}, []
-    for f in sorted(glob.glob(str(ROOT / "data" / "updates" / "*" / "*" / "data.json"))):
+    for f in PC.registered_revision_paths(str(ROOT / "data")):
         d = json.load(open(f, encoding="utf-8"))
         for r in d.get("evidence_references", []):
             if r.get("reference_type") != "LINK" or not r.get("range_sha256"):
@@ -142,7 +142,7 @@ def main(argv=None):
     pop = population(up)
     ok = [r for r in pop if r["status"] == "OK"]
     only_diff = [r for r in ok if not r["plain"]]
-    stored_in_records = sorted({r["range_sha256"] for f in glob.glob(str(ROOT / "data" / "updates" / RECORD / "*" / "data.json"))
+    stored_in_records = sorted({r["range_sha256"] for f in PC.registered_revision_paths(str(ROOT / "data"), RECORD)
                                 for r in json.load(open(f, encoding="utf-8")).get("evidence_references", []) if r.get("ref_id") == REF_ID})
     checks = {
         "pinned_commit_resolves": commit == PINNED,

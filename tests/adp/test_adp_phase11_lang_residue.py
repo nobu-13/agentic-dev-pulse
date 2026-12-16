@@ -53,7 +53,14 @@ def test_R_origins_classify_basis_and_note():
 
 def test_R_approved_site_data_has_no_untranslated_pairs():
     """The approved data has ja text for every localized pair. English in JA pages came from English-only fields, not from these pairs."""
+    # The registered approved revisions (adp_helpers.registered_era_details). The merge-gated content updates quote three product
+    # messages verbatim inside 「」 in the Japanese text (v2.11.1, v2.11.2, v2.12.0); they are listed, not translated.
+    from adp_helpers import registered_era_details
     hits = []
-    for f in sorted((REPO_ROOT / "data/site-data/updates").glob("*.json")):
-        hits += L.scan_localized(json.loads(f.read_text(encoding="utf-8")), f.name)
+    for name, d in registered_era_details():
+        hits += L.scan_localized(d, name)
     assert hits == []
+    now = []
+    for f in sorted((REPO_ROOT / "data/site-data/updates").glob("*.json")):
+        now += [h["where"] for h in L.scan_localized(json.loads(f.read_text(encoding="utf-8")), f.name)]
+    assert sorted(now) == ["aidlc-release-v2.11.1.json", "aidlc-release-v2.11.2.json", "aidlc-release-v2.12.0.json"]

@@ -97,11 +97,14 @@ def test_ordinary_marker_does_not_need_a_context(tmp_path):
 
 
 def test_existing_approved_items_pass_unchanged():
-    # the 34 approved items of data/ keep their registered approval; none of them uses the merge mode
+    # Since the final publication closure (FEAT-004) the 27 analyzed items are merge-gated content updates of their registered approvals;
+    # the 7 metadata-only items keep their registered approval. The default context refuses the merge mode, main accepts it.
     registered_approval_only()
     idx = json.loads((Path(__file__).resolve().parents[2] / "data" / "site-data" / "index.json").read_text(encoding="utf-8"))
-    assert idx["items"] and not any(PC.is_merge_marker(i.get("human_review")) for i in idx["items"])
-    assert cli.main(["publish-check"]) == 0
+    merge = [i for i in idx["items"] if PC.is_merge_marker(i.get("human_review"))]
+    assert len(idx["items"]) == 34 and len(merge) == 27 and all(i.get("record_kind") != "METADATA_ONLY" for i in merge)
+    assert cli.main(["publish-check"]) == 1
+    assert cli.main(["publish-check", "--merge-context", "main"]) == 0
 
 
 def test_cli_default_refuses_merge_items_and_main_accepts(tmp_path, monkeypatch, capsys):

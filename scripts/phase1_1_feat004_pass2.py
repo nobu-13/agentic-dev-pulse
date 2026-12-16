@@ -17,7 +17,6 @@ Usage:
   python3 scripts/phase1_1_feat004_pass2.py check                                                         # offline: re-verifies the candidate entries
 """
 import argparse
-import glob
 import html
 import json
 import re
@@ -27,6 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from adp import publish_check as PC  # noqa: E402
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
 OUT = EVID / "feat004-pass2.json"
 RM = "RM-23"
@@ -148,7 +149,7 @@ RECHECKED = {
 
 
 def sha_files(uid):
-    ap = glob.glob(str(ROOT / "data" / "updates" / uid / "*" / "data.json"))
+    ap = PC.registered_revision_paths(str(ROOT / "data"), uid)
     return ap[0] if ap else None
 
 

@@ -15,6 +15,7 @@ from adp import approval_check as AC
 from adp import metadata_only as MO
 from adp import publish_check as PC
 from adp.util import REPO_ROOT, write_json
+from adp_helpers import registered_era_data
 
 ROOT = str(REPO_ROOT)
 DATA = os.path.join(ROOT, "data")
@@ -32,9 +33,8 @@ def codes(errs):
 
 @pytest.fixture
 def data(tmp_path):
-    d = tmp_path / "data"
-    shutil.copytree(DATA, d)
-    return str(d)
+    # the registered-approval mechanics are exercised on the data of the registered revision era (adp_helpers.registered_era_data)
+    return registered_era_data(tmp_path)
 
 
 @pytest.fixture
@@ -64,9 +64,11 @@ def _edit_detail_and_index(data, uid, fn_rec, fn_marker):
 
 
 # 1. the 34 approved items pass, offline (committed comment evidence) and against the registry
-def test_repository_data_passes():
+def test_repository_data_passes(tmp_path):
     assert AC.check(DATA) == []
-    assert PC.check_published(DATA) == []
+    assert PC.check_published(DATA, merge_context="main") == []
+    era = registered_era_data(tmp_path)
+    assert AC.check(era) == [] and PC.check_published(era, allow_any_dir=True) == []
 
 
 # 2. body and every marker digest changed together: publish-check passes, approval-check refuses

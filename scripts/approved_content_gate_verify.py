@@ -29,7 +29,7 @@ from adp.util import write_json  # noqa: E402
 
 EVD = os.path.join(ROOT, "docs/evidence/phase-1/approved-content-registration")
 OUT = os.path.join(EVD, "publication-gate-results.json")
-DATA = os.path.join(ROOT, "data")
+REPO_DATA = DATA = os.path.join(ROOT, "data")
 QG_AFTER = os.path.join(ROOT, "docs/evidence/phase-1/integrated-content-improvement/quality-gate-after.json")
 SAFETY = ("DANGEROUS_RECOMMENDATION", "PROTECTION_DISABLE_RECOMMENDATION")
 
@@ -287,7 +287,8 @@ CASES = [
 ]
 
 
-def run_case(fn, data_dir=DATA):
+def run_case(fn, data_dir=None):
+    data_dir = data_dir or DATA
     tmp = tempfile.mkdtemp()
     try:
         root = os.path.join(tmp, "data")
@@ -300,8 +301,9 @@ def run_case(fn, data_dir=DATA):
 
 # ------------------------------------------------------------------------------------------------ positive checks
 
-def approval_set_problems(data_dir=DATA, manifest=None):
+def approval_set_problems(data_dir=None, manifest=None):
     """data/ against the approval manifest: exactly its items, bound by approved_review_digest, and no other PR #16 approval."""
+    data_dir = data_dir or DATA
     man = manifest or rj(os.path.join(EVD, "approval-manifest.json"))
     ref = rj(os.path.join(EVD, "approval-comment.json"))["html_url"]
     want = {i["update_id"]: i for i in man["items"]}
@@ -342,7 +344,7 @@ def _vs_qa(per, qa):
 
 
 def build():
-    errs = PC.check_published(DATA)
+    errs = PC.check_published(DATA, allow_any_dir=os.path.realpath(DATA) != os.path.realpath(REPO_DATA))
     t = Tree(DATA)
     idx = t.index()
     reg = rj(os.path.join(EVD, "registration-results.json"))
@@ -397,7 +399,10 @@ def build():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--data", default=REPO_DATA, help="data/ tree of the registered revision era to verify (default: the repository data/)")
     a = ap.parse_args()
+    global DATA
+    DATA = a.data
     doc = build()
     ok = (doc["publish_check"]["result"] == "PASSED" and not doc["approval_set"]["problems"]
           and doc["negative_cases"]["refused"] == doc["negative_cases"]["total"])

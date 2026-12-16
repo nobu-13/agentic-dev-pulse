@@ -211,8 +211,12 @@ def test_japanese_targets_file_states_the_actual_target_count():
     assert sum(s["by_claim_state"].values()) == s["correction_targets"]
 
 
-def test_reclassify_script_is_idempotent_with_committed_outputs():
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "phase1_1_crew_reclassify.py"), "--check"], cwd=ROOT, capture_output=True, text=True)
-    assert r.returncode == 0
-    got = json.loads(r.stdout)
+def test_reclassify_script_is_idempotent_with_committed_outputs(monkeypatch, capsys):
+    # the script is hash-pinned (provenance); it reads the registered approved revisions, not the merge-gated content updates
+    sys.path[:0] = [str(ROOT / "scripts")]
+    import phase1_1_crew_reclassify as CR
+    from adp_helpers import RegisteredGlob
+    monkeypatch.setattr(CR, "glob", RegisteredGlob())
+    assert CR.main(["--check"]) in (0, None)
+    got = json.loads(capsys.readouterr().out)
     assert got == _load(HAND / "deterministic-classification.json")["counts"]

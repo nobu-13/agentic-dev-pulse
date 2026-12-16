@@ -268,7 +268,7 @@ def test_cli_publish_check_rejects_unapproved_and_accepts_nothing_for_the_repo(t
     monkeypatch.setenv("ADP_TEST_ALLOW_ANY_DIR", "1")
     assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1
     # the repository has no data/site-data (fails closed), or exactly the approved registration (passes)
-    assert cli.main(["publish-check"]) == (0 if registered_approval_only() else 1)
+    assert cli.main(["publish-check", "--merge-context", "main"]) == (0 if registered_approval_only() else 1)
     capsys.readouterr()
     bad = tmp_path / "missing.json"
     assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests", "--inventory-snapshot", str(bad)]) == 1

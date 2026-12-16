@@ -16,7 +16,6 @@ Usage:
   python3 scripts/phase1_1_basis_review.py write    # rebuilds the file (needs the approved records in data/updates and git history for ja_before)
   python3 scripts/phase1_1_basis_review.py check    # offline: validates the committed file against candidates/basis-ja-drafts.json
 """
-import glob
 import json
 import re
 import subprocess
@@ -26,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _evidence_write import write_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from adp import publish_check as PC  # noqa: E402
 EVID = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
 DRAFTS = EVID / "candidates" / "basis-ja-drafts.json"
 OUT = EVID / "basis-ja-review.json"
@@ -77,7 +78,7 @@ def mech(en, ja):
 def uses_of(basis_list):
     """{english basis: [{update_id, claim_id, kind, refs:[{ref_id, line_start, line_end}]}]} from the approved records (read only)."""
     out = {}
-    for f in sorted(glob.glob(str(ROOT / "data" / "updates" / "*" / "*" / "data.json"))):
+    for f in PC.registered_revision_paths(str(ROOT / "data")):
         p = Path(f)
         rec = json.loads(p.read_text(encoding="utf-8"))
         refs = {e.get("ref_id"): e for e in rec.get("evidence_references") or []}
@@ -93,7 +94,7 @@ def uses_of(basis_list):
 def candidate_ja():
     """{approved English basis: {"en": set, "ja": set}} of the basis_i18n values on the candidate claims that replace the approved claims carrying that basis."""
     out = {}
-    for f in sorted(glob.glob(str(ROOT / "data" / "updates" / "*" / "*" / "data.json"))):
+    for f in PC.registered_revision_paths(str(ROOT / "data")):
         rec = json.loads(Path(f).read_text(encoding="utf-8"))
         cpath = EVID / "candidates" / rec["update_id"] / "record.candidate.json"
         cand = {c["claim_id"]: c for c in json.loads(cpath.read_text(encoding="utf-8")).get("claims") or []}

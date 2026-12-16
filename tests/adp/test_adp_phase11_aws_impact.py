@@ -7,6 +7,7 @@ import pytest
 from adp import aws_impact as A
 from adp import schema
 from adp.util import REPO_ROOT
+from adp_helpers import registered_era_record
 
 
 def _claim(text, cls="DIRECT_IMPACT", refs=("r1",), **kw):
@@ -19,8 +20,10 @@ def _refs(excerpt="CodeBuild", terms=("CodeBuild",), path="CHANGELOG.md"):
     return {"r1": {"ref_id": "r1", "excerpt": excerpt, "aws_terms": list(terms), "path": path}}
 
 
+# Since the final publication closure (FEAT-004) the analyzed items are merge-gated content updates; the R_ audits of the approved
+# records describe the registered approved revisions (adp_helpers.registered_era_record).
 def _rec(rid):
-    return json.loads((REPO_ROOT / "data/site-data/updates" / (rid + ".json")).read_text(encoding="utf-8"))["record"]
+    return registered_era_record(rid)
 
 
 def test_P_direct_with_user_effect_passes():

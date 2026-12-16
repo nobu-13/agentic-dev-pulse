@@ -20,7 +20,6 @@ How the line is decided:
     canonical candidate and no fixed finding regressed in the Crew finding status. Otherwise the update is CONFLICT_UNRESOLVED with the reason.
 Nothing is rewritten and no article is regenerated. The module reads the repository; it writes nothing.
 """
-import glob
 import hashlib
 import json
 import os
@@ -53,10 +52,10 @@ def _read(root, rel):
 
 
 def approved_records(root=None):
-    """{update_id: approved record} from data/updates (read only)."""
+    """{update_id: registered approved record} from data/updates (read only; merge-gated content updates are not parents)."""
     root = root or LV.ROOT
     out = {}
-    for p in sorted(glob.glob(os.path.join(root, "data", "updates", "*", "*", "data.json"))):
+    for p in PC.registered_revision_paths(os.path.join(root, "data")):
         with open(p, encoding="utf-8") as f:
             r = json.load(f)
         out[r["update_id"]] = r

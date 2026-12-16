@@ -7,12 +7,15 @@ import pytest
 
 from adp import quality as Q
 from adp.util import REPO_ROOT
+from adp_helpers import registered_era_details, registered_era_record
 
 APPROVED = {"aidlc-git-files", "aidlc-tags", "aidlc-release-meta"}
 
 
+# Since the final publication closure (FEAT-004) the analyzed items are merge-gated content updates; the R_ audits of the approved
+# records describe the registered approved revisions (adp_helpers.registered_era_record).
 def _rec(rid="aidlc-release-v2.11.4"):
-    return json.loads((REPO_ROOT / "data/site-data/updates" / (rid + ".json")).read_text(encoding="utf-8"))["record"]
+    return registered_era_record(rid)
 
 
 def _codes(findings):
@@ -68,11 +71,13 @@ def test_R_basis_without_ja_is_flagged_and_with_basis_i18n_is_clean():
 
 def test_R_audit_defect_95_english_only_basis_strings_are_all_detected():
     n = 0
-    for f in sorted((REPO_ROOT / "data/site-data/updates").glob("*.json")):
-        rec = json.loads(f.read_text(encoding="utf-8"))["record"]
-        n += sum(1 for p in Q.language_field_findings(rec) if p["code"] == "MISSING_LANGUAGE_FIELD" and "basis_i18n" in p["detail"])
-    assert n == sum(1 for f in (REPO_ROOT / "data/site-data/updates").glob("*.json")
-                    for c in json.loads(f.read_text(encoding="utf-8"))["record"].get("claims") or [] if (c.get("basis") or "").strip())
+    era = registered_era_details()
+    for _, d in era:
+        n += sum(1 for p in Q.language_field_findings(d["record"]) if p["code"] == "MISSING_LANGUAGE_FIELD" and "basis_i18n" in p["detail"])
+    assert n == sum(1 for _, d in era for c in d["record"].get("claims") or [] if (c.get("basis") or "").strip())
+    # the merge-gated content updates fixed it: no English-only basis is left
+    assert not [p for f in (REPO_ROOT / "data/site-data/updates").glob("*.json")
+                for p in Q.language_field_findings(json.loads(f.read_text(encoding="utf-8"))["record"]) if p["code"] == "MISSING_LANGUAGE_FIELD"]
 
 
 # --- classification
@@ -139,9 +144,12 @@ def test_B_source_checks_run_only_when_the_approved_set_is_given():
 
 
 def test_R_approved_records_use_only_approved_sources():
+    for name, d in registered_era_details():
+        assert Q.source_use_findings(d["record"], APPROVED) == [], name
+    # the content updates also cite README at a pinned commit (aidlc-pinned-files, GRANTED in sources.json on 2026-12-14)
     for f in sorted((REPO_ROOT / "data/site-data/updates").glob("*.json")):
         rec = json.loads(f.read_text(encoding="utf-8"))["record"]
-        assert Q.source_use_findings(rec, APPROVED) == [], f.name
+        assert Q.source_use_findings(rec, APPROVED | {"aidlc-pinned-files"}) == [], f.name
 
 
 # --- evidence mutation

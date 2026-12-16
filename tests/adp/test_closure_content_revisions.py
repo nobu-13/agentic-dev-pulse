@@ -10,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 from adp import legacy_verification as LV  # noqa: E402
+from adp import publish_check as PC  # noqa: E402
 from adp import revision_contract as RC  # noqa: E402
 import closure_content_revisions as CC  # noqa: E402
 
@@ -118,7 +119,7 @@ def test_generator_refuses_a_non_empty_output_directory():
 
 def test_approved_records_are_untouched_by_the_candidates():
     for uid in UIDS:
-        files = glob.glob(str(ROOT / "data" / "updates" / uid / "*" / "data.json"))
+        files = PC.registered_revision_paths(str(ROOT / "data"), uid)
         assert len(files) == 1
         _, doc = load(uid)
         assert Path(files[0]).parent.name == doc["parent_content_sha256"][:8]

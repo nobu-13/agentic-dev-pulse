@@ -172,9 +172,14 @@ def test_candidates_regenerate_under_the_current_generation_with_a_new_stamp_onl
 
 
 def test_approved_records_untouched():
-    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "data", "docs/evidence", "docs/approvals"], cwd=REPO_ROOT,
+    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "docs/evidence", "docs/approvals"], cwd=REPO_ROOT,
                        capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == ""
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_ref
+    e = subprocess.run(["git", "diff", "--stat", "b45371c", registered_era_ref(), "--", "data"], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert e.returncode == 0 and e.stdout.strip() == "" and data_changes_beyond_content_updates() == []
     # sources.json: the only change since b45371c is the added aidlc-pinned-files entry (TDC 2026-12-14, decisions 6 and 7)
     old = subprocess.run(["git", "show", "b45371c:sources.json"], cwd=REPO_ROOT, capture_output=True, text=True)
     assert old.returncode == 0

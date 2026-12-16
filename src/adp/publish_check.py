@@ -89,6 +89,21 @@ MERGE_REF = "pr-merge"
 MERGE_CONTEXTS = ("main", "pr")
 
 
+def registered_revision_paths(data_dir, uid="*"):
+    """Sorted data/updates/<uid>/<hash8>/data.json paths of the registered approved revisions: every stored record except the
+    merge-gated content updates (approval_ref pr-merge) that supersede them. Historical candidates name these records as their parent."""
+    import glob
+    out = []
+    for p in sorted(glob.glob(os.path.join(data_dir, "updates", uid, "*", "data.json"))):
+        try:
+            rec = _load(p)
+        except ValueError:
+            rec = None
+        if not (isinstance(rec, dict) and (rec.get("approval") or {}).get("approval_ref") == MERGE_REF):
+            out.append(p)
+    return out
+
+
 def is_merge_marker(m):
     return isinstance(m, dict) and m.get("approval_mode") == MERGE_MODE
 
@@ -639,8 +654,8 @@ def _check_one_update(data_dir, root, rel, base_ref, uid, base_text, cur_text, r
         if rec.get(k) != parent.get(k):
             bad("UPDATE_IDENTITY_CHANGED", "%s differs from the published record" % k)
     ids = lambda r: sorted({s.get("source_id") for s in r.get("source_references") or [] if isinstance(s, dict)})
-    if ids(rec) != ids(parent):
-        bad("UPDATE_IDENTITY_CHANGED", "source_references source_id set differs from the published record")
+    if not set(ids(parent)) <= set(ids(rec)):  # an update may add sources (more evidence); it may not drop or replace one
+        bad("UPDATE_IDENTITY_CHANGED", "source_references source_id set lost a source of the published record")
     phash, sup = parent.get("content_sha256"), rec.get("supersedes_content_sha256")
     store = "%s/updates/%s" % (rel, uid)
     if sup != phash:

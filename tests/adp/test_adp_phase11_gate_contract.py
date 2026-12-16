@@ -4,7 +4,6 @@ Contract 2: everything else. An old approval is not proof of conformance to cont
 import copy
 import json
 import os
-import shutil
 
 import pytest
 
@@ -13,6 +12,7 @@ from adp import metadata_only as MO
 from adp import publish_check as PC
 from adp import quality as Q
 from adp.util import REPO_ROOT, write_json
+from adp_helpers import registered_era_data
 
 ROOT = str(REPO_ROOT)
 DATA = os.path.join(ROOT, "data")
@@ -26,9 +26,13 @@ def rj(p):
 
 @pytest.fixture
 def data(tmp_path):
-    d = tmp_path / "data"
-    shutil.copytree(DATA, d)
-    return str(d)
+    # the pinned legacy contract concerns the registered approved revisions (adp_helpers.registered_era_data)
+    return registered_era_data(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def era(tmp_path_factory):
+    return registered_era_data(tmp_path_factory.mktemp("era"))
 
 
 def _codes(data):
@@ -44,16 +48,24 @@ def _analyzed(data):
 
 
 # --- P: the existing approved articles stay publishable under their original contract
-def test_P_existing_approved_articles_still_publish():
-    assert PC.check_published(DATA) == []
+def test_P_existing_approved_articles_still_publish(era):
+    assert PC.check_published(era, allow_any_dir=True) == []
+    assert PC.check_published(DATA, merge_context="main") == []
 
 
-def test_P_all_34_approved_revisions_are_pinned_legacy_and_the_digest_is_recomputed():
+def test_P_the_merge_gated_content_updates_meet_contract_2():
+    for it in rj(os.path.join(DATA, "site-data", "index.json"))["items"]:
+        d = rj(_detail(DATA, it["update_id"]))
+        if "metadata_only_record" not in d:
+            assert PC.is_merge_marker(d["human_review"]) and not [f for f in Q.phase11_findings(d["record"]) if f["severity"] == "BLOCK"]
+
+
+def test_P_all_34_approved_revisions_are_pinned_legacy_and_the_digest_is_recomputed(era):
     legacy = GC.load_legacy_revisions()
-    idx = rj(os.path.join(DATA, "site-data", "index.json"))
+    idx = rj(os.path.join(era, "site-data", "index.json"))
     assert len(legacy) == len(idx["items"]) == 34
     for it in idx["items"]:
-        d = rj(_detail(DATA, it["update_id"]))
+        d = rj(_detail(era, it["update_id"]))
         if "metadata_only_record" in d:
             rec, dig = d["metadata_only_record"], MO.approved_review_digest(d["metadata_only_record"])
         else:
@@ -61,11 +73,11 @@ def test_P_all_34_approved_revisions_are_pinned_legacy_and_the_digest_is_recompu
         assert GC.publication_contract_for(rec["update_id"], rec["content_sha256"], dig, legacy) == GC.PUBLICATION_CONTRACT_LEGACY
 
 
-def test_P_old_approval_is_not_proof_of_conformance_and_is_recorded_as_such():
+def test_P_old_approval_is_not_proof_of_conformance_and_is_recorded_as_such(era):
     """The approved analyzed records do not meet contract 2 (claims without basis_i18n.ja). They publish only because they are pinned."""
     nonconforming = 0
-    for it in rj(os.path.join(DATA, "site-data", "index.json"))["items"]:
-        d = rj(_detail(DATA, it["update_id"]))
+    for it in rj(os.path.join(era, "site-data", "index.json"))["items"]:
+        d = rj(_detail(era, it["update_id"]))
         if "metadata_only_record" in d:
             continue
         if any(f["severity"] == "BLOCK" for f in Q.phase11_findings(d["record"])):

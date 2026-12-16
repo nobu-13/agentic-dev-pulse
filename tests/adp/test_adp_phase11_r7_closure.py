@@ -182,6 +182,10 @@ def test_approved_data_and_registered_evidence_are_untouched():
         "docs/evidence/phase-0": "1aa4e13eaba9dcf632cce27aad56426dc78742e0",
         "docs/evidence/phase-1": "5bae4f4640c55a7dcf4e83664269b72c7f29d099",
     }
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_tree
+    assert registered_era_tree() == pinned.pop("data") and data_changes_beyond_content_updates() == []
     for path, tree in pinned.items():
         r = git("rev-parse", "HEAD:" + path)
         assert r.returncode == 0 and r.stdout.strip() == tree, (path, r.stderr)

@@ -10,7 +10,6 @@ Usage: python3 scripts/phase1_1_revision_candidates.py [--out DIR]
 """
 import argparse
 import copy
-import glob
 import json
 import sys
 from datetime import datetime, timezone
@@ -19,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import recovery_r7_review_build as RR  # noqa: E402
+from adp import publish_check as PC  # noqa: E402
 from adp import registry as R  # noqa: E402
 from adp import revision_contract as RC  # noqa: E402
 from adp import reanalysis_triage as TR  # noqa: E402
@@ -56,7 +56,7 @@ BASE_RATIONALE = ("The r7 edits changed agent text without recomputing the diges
 
 
 def parent_of(uid):
-    files = glob.glob(str(ROOT / "data" / "updates" / uid / "*" / "data.json"))
+    files = PC.registered_revision_paths(str(ROOT / "data"), uid)
     if len(files) != 1:
         raise SystemExit("%s: expected exactly one approved record, found %d" % (uid, len(files)))
     return json.loads(Path(files[0]).read_text(encoding="utf-8"))

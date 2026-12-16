@@ -229,13 +229,14 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--now", help="registration time (UTC, YYYY-MM-DDTHH:MM:SSZ)")
     g.add_argument("--check", action="store_true")
+    ap.add_argument("--data", default=DATA, help="with --check: data/ tree of the registered revision era to compare (default: the repository data/)")
     a = ap.parse_args()
     if a.check:
         prev = rj(RESULTS)
         tmp = tempfile.mkdtemp()
         try:
             res = build(os.path.join(tmp, "data"), prev["registered_at"])
-            same_data = tree_bytes(os.path.join(tmp, "data")) == tree_bytes(DATA)
+            same_data = tree_bytes(os.path.join(tmp, "data")) == tree_bytes(a.data)
             same_res = res == prev
         finally:
             shutil.rmtree(tmp)

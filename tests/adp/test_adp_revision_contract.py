@@ -26,7 +26,7 @@ RATIONALE = {"D-001": "digest recomputed after a limited edit"}
 
 
 def _parent():
-    (f,) = glob.glob(str(REPO_ROOT / "data" / "updates" / UID / "*" / "data.json"))
+    (f,) = PC.registered_revision_paths(str(REPO_ROOT / "data"), UID)
     with open(f, encoding="utf-8") as fh:
         return json.load(fh)
 

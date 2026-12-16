@@ -82,6 +82,8 @@ def test_r6_candidates_validate():
 
 def test_approved_records_are_byte_identical_to_base():
     # Tree ID of data/ at e2aea21, pinned: no history needed, no skip in a shallow checkout.
-    t = subprocess.run(["git", "rev-parse", "HEAD:data"], cwd=ROOT, capture_output=True, text=True)
-    assert t.stdout.strip() == "79f51a892b2b4068a7b282eee72931156545cd63", t.stderr
-    assert subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "data/"], cwd=ROOT).returncode == 0
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_tree
+    assert registered_era_tree() == "79f51a892b2b4068a7b282eee72931156545cd63"
+    assert data_changes_beyond_content_updates() == []

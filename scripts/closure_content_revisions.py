@@ -25,7 +25,6 @@ Usage: python3 scripts/closure_content_revisions.py [--out DIR]
 """
 import argparse
 import copy
-import glob
 import json
 import sys
 from datetime import datetime, timezone
@@ -33,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src")]
+from adp import publish_check as PC  # noqa: E402
 from adp import registry as R  # noqa: E402
 from adp import revision_contract as RC  # noqa: E402
 
@@ -131,7 +131,7 @@ def delta_vs_crew(crew, cand):
 
 
 def parent_of(uid):
-    files = glob.glob(str(ROOT / "data" / "updates" / uid / "*" / "data.json"))
+    files = PC.registered_revision_paths(str(ROOT / "data"), uid)
     if len(files) != 1:
         raise SystemExit("%s: expected exactly one approved record, found %d" % (uid, len(files)))
     return json.loads(Path(files[0]).read_text(encoding="utf-8"))
@@ -611,7 +611,7 @@ def write_metadata_only(out, fetch=fetch_changelog):
     rows = []
     for v in MO_VERSIONS:
         uid = "aidlc-metadata-only-" + v
-        files = glob.glob(str(ROOT / "data" / "updates" / uid / "*" / "data.json"))
+        files = PC.registered_revision_paths(str(ROOT / "data"), uid)
         if len(files) != 1:
             raise SystemExit("%s: expected exactly one approved record" % uid)
         doc = build_metadata_only(v, json.loads(Path(files[0]).read_text(encoding="utf-8")), fetch)

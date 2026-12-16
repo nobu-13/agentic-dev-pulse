@@ -4,7 +4,6 @@ import glob
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -40,9 +39,9 @@ def codes(errs):
 
 @pytest.fixture
 def data(tmp_path):
-    d = tmp_path / "data"
-    shutil.copytree(DATA, d)
-    return str(d)
+    # the WP9 checks concern the registered approvals, so they run on the data of the registered revision era (adp_helpers)
+    from adp_helpers import registered_era_data
+    return registered_era_data(tmp_path)
 
 
 # Tree IDs of these paths at the base commit e2aea21. Pinned so the check needs no history, no fetch and cannot skip in a shallow clone.
@@ -55,8 +54,13 @@ BASE_TREE_IDS = {
 
 
 def test_official_data_and_prior_evidence_unchanged_since_base():
-    paths = list(BASE_TREE_IDS)
-    for path, tree in BASE_TREE_IDS.items():
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_tree
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    assert registered_era_tree() == BASE_TREE_IDS["data"] and data_changes_beyond_content_updates() == []
+    paths = [p for p in BASE_TREE_IDS if p != "data"]
+    for path in paths:
+        tree = BASE_TREE_IDS[path]
         r = _git("rev-parse", "HEAD:" + path)
         assert r.returncode == 0 and r.stdout.strip() == tree, (path, r.stdout, r.stderr)
     d = _git("diff", "--stat", "HEAD", "--", *paths)
@@ -95,8 +99,10 @@ def test_old_hash_matches_the_approved_record_and_candidate_is_a_separate_revisi
         assert not a["candidate_record"].startswith("data/")
 
 
-def test_candidates_are_not_in_site_data_or_registry():
-    site = os.path.join(DATA, "site-data")
+def test_candidates_are_not_in_site_data_or_registry(data):
+    # Until the final publication closure (FEAT-004) published the canonical candidates as merge-gated content updates, no WP9
+    # candidate was in the site data; the registry never holds one.
+    site = os.path.join(data, "site-data")
     for f in glob.glob(os.path.join(site, "**", "*.json"), recursive=True):
         text = open(f, encoding="utf-8").read()
         assert "REVIEW_REQUIRED" not in rj(f).get("review_status", "") and "phase1_1_revision" not in text, f
@@ -105,6 +111,7 @@ def test_candidates_are_not_in_site_data_or_registry():
     for a in rj(MANIFEST)["articles"]:
         assert a["new_review_digest"] not in reg and a["candidate_record"] not in reg
     assert not any(a for a in glob.glob(os.path.join(DATA, "updates", "*", "*", "*")) if "candidate" in a)
+    assert not any(a for a in glob.glob(os.path.join(data, "updates", "*", "*", "*")) if "candidate" in os.path.relpath(a, data))
 
 
 def test_every_english_only_basis_has_a_marked_japanese_draft():

@@ -15,7 +15,6 @@ evidence only after a source license check, re-analysis only where nothing else 
 Nothing is approved here: no HUMAN_APPROVED, no approval marker, no registry entry. Usage: python3 scripts/phase1_1_wp9_candidates.py
 """
 import copy
-import glob
 import json
 import sys
 from pathlib import Path
@@ -46,7 +45,7 @@ COMMON_NOTE = ("Shared content (glossary packages/aidlc/glossary.json, analysis 
 
 def load_records():
     out = {}
-    for f in sorted(glob.glob(str(ROOT / "data" / "updates" / "*" / "*" / "data.json"))):
+    for f in PC.registered_revision_paths(str(ROOT / "data")):
         p = Path(f)
         out[p.parent.parent.name] = (p, json.loads(p.read_text(encoding="utf-8")))
     return out

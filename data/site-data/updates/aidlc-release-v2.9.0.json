@@ -1,12 +1,13 @@
 {
   "human_review": {
-    "approval_ref": "https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439",
-    "approved_review_digest": "bacc26cf4dfec7dbe92544aceb12ba6874523c0836359d279b3d74cb812233ef",
+    "approval_mode": "PR_MERGE",
+    "approval_ref": "pr-merge",
+    "approved_review_digest": "e70adc8a0dcd50fcc07c38b3c03f09413429f38d72989c776512bd91faafec23",
     "decision": "APPROVED",
-    "reviewed_at": "2026-12-11T22:47:20Z",
-    "reviewed_by": "nobu-13",
-    "reviewed_content_sha256": "8cd3d9c920f583e846dc6f8015f4333476d46dfca61878538e095a0f9d23ac3d",
-    "reviewed_record_sha256": "33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698"
+    "reviewed_at": "2026-12-12T00:00:00Z",
+    "reviewed_by": "github-pr-merge",
+    "reviewed_content_sha256": "b8fd7c4f78d3d1dcbd5f38a4676d2a3c8219b372632c902cfc5eb09994c91021",
+    "reviewed_record_sha256": "8d321036dc195b04765f4cf31bae89c6f46f8e817d9453356d0c281641fa1b6e"
   },
   "labels": {
     "analysis": {
@@ -20,7 +21,13 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "b6ee76908fd4490b39a351ca69e8253860a0e4d2730007a34b6108b80cbcceeb",
+      "output_sha256": "f91e71d70eb11ba0d9036d4c8016c01d27e3d73ce025d357b007128c8af02b85",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-s",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+      },
       "prompt_version": "agentic-analysis-prompt/v3",
       "quick_summary": [
         {
@@ -28,12 +35,13 @@
           "claim_ids": [
             "how-to-use-1",
             "how-to-use-2",
-            "how-to-use-3"
+            "how-to-use-3",
+            "how-to-use-9"
           ],
           "kind": "FACT",
           "text": {
-            "en": "To update, run `aidlc update`, then `aidlc config --yes` in each project. Manual-copy users must replace the whole `runtime/<harness>/` tree.",
-            "ja": "更新するには `aidlc update` を実行し、その後各プロジェクトで `aidlc config --yes` を実行します。手動コピーの利用者は `runtime/<harness>/` ツリー全体を置き換える必要があります。"
+            "en": "Everyone upgrading: the CHANGELOG says to run `aidlc update`, then `aidlc config --yes` in each project. For manual-copy users it says to replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.9.0.tar.gz`.",
+            "ja": "CHANGELOG の Upgrade は、`aidlc update` を実行し、その後に各プロジェクトで `aidlc config --yes` を実行するよう案内しています。手動コピーの利用者は、`aidlc-copy-runtime-2.9.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換えるとしています。"
           }
         },
         {
@@ -41,25 +49,26 @@
           "claim_ids": [
             "specific-changes-5",
             "applicability-2",
-            "how-to-use-4"
+            "how-to-use-4",
+            "how-to-use-5"
           ],
           "kind": "FACT",
           "text": {
-            "en": "Breaking for scripts: the `change-control` route is removed and unknown `config-change` flags fail.",
-            "ja": "スクリプトにとって破壊的変更です。`change-control` ルートは削除され、未知の `config-change` フラグは失敗します。"
+            "en": "Scripts that call the standalone `aidlc-utility.ts change-control` route or pass unknown `config-change` flags: the route is removed and unknown flags now fail. The CHANGELOG names no replacement route.",
+            "ja": "スクリプトに対する破壊的変更として、単独の `aidlc-utility.ts change-control` ルートが削除され、未知の `config-change` フラグは失敗するようになりました。対象は、これらを使うスクリプトです。代わりとなるルートは記載されていません。"
           }
         },
         {
-          "action_needed": "RECOMMENDED",
+          "action_needed": "NONE",
           "claim_ids": [
             "specific-changes-3",
-            "applicability-1",
-            "how-to-use-6"
+            "how-to-use-6",
+            "applicability-1"
           ],
           "kind": "FACT",
           "text": {
-            "en": "New Classic intents default to the 18-stage v1 flow. Existing intents keep their recorded graph, and the `workshop` scope gives the previous graph.",
-            "ja": "新規の Classic intent は 18 ステージの v1 フローが既定です。既存の intent は記録済みのグラフを保ち、従来のグラフには `workshop` scope を使います。"
+            "en": "Users of Classic scope: new Classic intents use the 18-stage v1 flow through Build and Test with the new ceremony defaults. Existing Classic intents keep their recorded graph, and the CHANGELOG says to use the `workshop` scope when the previous graph with CI Pipeline and Operation stages is required.",
+            "ja": "新しい Classic intent は、新しいセレモニーのデフォルトで、Build and Test までの 18 ステージの v1 フローを使います。既存の Classic intent は記録されたグラフを維持します。CI Pipeline と Operation ステージを含む以前のグラフが必要な場合、CHANGELOG は `workshop` スコープを挙げています。"
           }
         },
         {
@@ -67,27 +76,24 @@
           "claim_ids": [
             "specific-changes-6",
             "applicability-3",
-            "constraints-3",
             "aws-developer-impact-1"
           ],
           "kind": "FACT",
           "text": {
-            "en": "Kiro CLI and Kiro IDE ask no provider question and refuse provider flags. Other harnesses choose Amazon Bedrock or `unchanged`.",
-            "ja": "Kiro CLI と Kiro IDE ではプロバイダーの質問はなく、プロバイダーフラグは拒否されます。それ以外のハーネスでは Amazon Bedrock か `unchanged` を選びます。"
+            "en": "Kiro CLI and Kiro IDE users: no provider question is asked and provider flags are refused. Other harnesses offer Amazon Bedrock or `unchanged`. The `aws-mcp` region in `.kiro/settings/mcp.json` is kept as the project has it across refreshes.",
+            "ja": "Kiro CLI と Kiro IDE ではプロバイダーの質問がなく、プロバイダーフラグは拒否されます。それ以外のハーネスでは Amazon Bedrock か `unchanged` を選べます。`.kiro/settings/mcp.json` の `aws-mcp` リージョンは、リフレッシュしても維持されます。"
           }
         },
         {
           "action_needed": "RECOMMENDED",
           "claim_ids": [
-            "applicability-4",
-            "specific-changes-10",
-            "specific-changes-9",
-            "specific-changes-8"
+            "constraints-90",
+            "constraints-3"
           ],
-          "kind": "FACT",
+          "kind": "INFERENCE",
           "text": {
-            "en": "Reviews created before 2.9.0 report `unverifiable` until the next per-Unit review. New commands are `aidlc attest resolve` and `anchor`, intent archiving and `orchestrate wait`.",
-            "ja": "2.9.0 より前に作られたレビューは、次の Unit 単位のレビューまで `unverifiable` と報告されます。新しいコマンドは `aidlc attest resolve` と `anchor`、intent のアーカイブ、`orchestrate wait` です。"
+            "en": "Automation that passes provider flags to Kiro CLI or Kiro IDE may fail, because the CHANGELOG says provider flags are refused there. Checking such automation is a precaution of this analysis.",
+            "ja": "Kiro CLI や Kiro IDE ではプロバイダーフラグが拒否されるため、そこへフラグを渡す自動化を確認することを勧めます。"
           }
         },
         {
@@ -98,8 +104,22 @@
           ],
           "kind": "FACT",
           "text": {
-            "en": "Construction autonomy can be granted and revoked, but the first approval, plan approval and failure stops stay human-owned.",
-            "ja": "Construction の自律実行は付与も取り消しもできますが、最初の承認、計画承認、失敗時の停止は人間が担います。"
+            "en": "Teams using Construction autonomy: it can be granted or revoked on demand, and the first Construction approval, Code Generation Plan Approval and failure stops remain human-owned.",
+            "ja": "Construction の自律性はオンデマンドで付与も取り消しもできますが、最初の Construction 承認、Code Generation Plan Approval、失敗時の停止は人が担当し続けます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-9",
+            "specific-changes-10",
+            "specific-changes-8",
+            "applicability-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "New commands: `/aidlc intent archive` and `/aidlc intent unarchive`, `aidlc attest resolve` and `aidlc attest anchor`, and `aidlc engine orchestrate wait`. Reviews created before 2.9.0 report `unverifiable` until the next per-Unit review.",
+            "ja": "新しいコマンド: `/aidlc intent archive` と `unarchive`、`aidlc attest resolve` と `anchor`、`aidlc engine orchestrate wait`。2.9.0 より前に作成されたレビューは、次の Unit ごとのレビューまで `unverifiable` と報告されます。"
           }
         },
         {
@@ -110,8 +130,8 @@
           ],
           "kind": "INFERENCE",
           "text": {
-            "en": "Teams whose new Classic intents need the CI Pipeline and Operation stages should use the `workshop` scope, and scripts that call `aidlc-utility.ts change-control` or pass unknown `config-change` flags must be updated; this may matter for teams that rely on the default Classic flow or on scripts for AWS CI or operations.",
-            "ja": "新しい Classic intent で CI Pipeline と Operation のステージが必要なチームは `workshop` scope を使い、`aidlc-utility.ts change-control` を呼ぶスクリプトや未知の `config-change` フラグを渡すスクリプトは更新が必要です。AWS の CI や運用を Classic の標準フローやスクリプトに頼っているチームには、関係する可能性があります。"
+            "en": "Teams that relied on the CI Pipeline and Operation stages, or that run scripts using the removed route, are the ones likely to notice these changes. The CHANGELOG does not say whether any of this involves AWS.",
+            "ja": "CI Pipeline ステージと Operation ステージに依存していたチームや、削除されたルートを使うスクリプトを運用するチームは、影響に気づく可能性が高いと考えられます。CHANGELOG は、これらに AWS が関わるかどうかを述べていません。"
           }
         }
       ],
@@ -137,7 +157,8 @@
         "constraints": [
           "constraints-1",
           "constraints-2",
-          "constraints-3"
+          "constraints-3",
+          "constraints-90"
         ],
         "how_to_use": [
           "how-to-use-1",
@@ -147,7 +168,8 @@
           "how-to-use-5",
           "how-to-use-6",
           "how-to-use-7",
-          "how-to-use-8"
+          "how-to-use-8",
+          "how-to-use-9"
         ],
         "security_considerations": [
           "security-considerations-1",
@@ -173,7 +195,9 @@
         "unknowns": [
           "unknowns-1",
           "unknowns-2",
-          "unknowns-3"
+          "unknowns-3",
+          "unknowns-90",
+          "unknowns-91"
         ],
         "use_cases": [
           "use-cases-1",
@@ -193,199 +217,91 @@
   "record": {
     "analysis_level": 3,
     "approval": {
-      "approval_ref": "https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439",
-      "approved_at": "2026-12-11T22:47:20Z",
-      "approved_by": "nobu-13"
+      "approval_ref": "pr-merge",
+      "approved_at": "2026-12-12T00:00:00Z",
+      "approved_by": "github-pr-merge"
     },
     "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.9.0",
     "claims": [
       {
-        "claim_id": "specific-changes-1",
+        "claim_id": "applicability-1",
         "evidence_refs": [
-          "r1"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "2.9.0 rolls up the user-visible changes merged since 2.8.2: the Classic scope v1 ceremony model, commit provenance, intent archiving, on-demand Construction autonomy, review-loop corrections and the native preview release channel.",
-          "ja": "2.9.0 は 2.8.2 以降に取り込まれたユーザー向け変更をまとめたリリースです。対象は Classic scope の v1 ceremony モデル、コミットの来歴(provenance)、intent のアーカイブ、オンデマンドの Construction 自律実行、レビューループの修正、ネイティブのプレビューリリースチャネルです。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-2",
-        "evidence_refs": [
-          "r2"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`aidlc version` reports `2.9.0` on 7 harnesses: Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode.",
-          "ja": "`aidlc version` は 7 個のハーネス(Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencode)で `2.9.0` を報告します。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-3",
-        "evidence_refs": [
+          "e4",
           "r3"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "New Classic intents use an 18-stage v1 flow that ends at Build and Test. The defaults are 1 approval per stage, 1 advisory review pass where configured, sensors and learnings enabled, and summary confirmation disabled.",
-          "ja": "新規の Classic intent は Build and Test までの 18 ステージの v1 フローを使います。既定値は、ステージごとに承認 1 回、設定されている場合は助言的レビュー 1 回、sensors と learnings は有効、summary confirmation は無効です。"
+          "en": "New Classic intents get the new 18-stage defaults. Existing in-flight Classic intents keep their recorded stage graph, and the CHANGELOG says the new ceremony defaults apply immediately where noted below it. It does not list which defaults apply immediately.",
+          "ja": "新しい Classic intent には、新しい 18 ステージのデフォルトが適用されます。進行中の既存の Classic intent は、記録されたステージグラフを維持します。CHANGELOG によると、新しいセレモニーのデフォルトは、以下に記載された箇所ですぐに適用されます。どのデフォルトがすぐに適用されるのかは、列挙されていません。"
         }
       },
       {
-        "claim_id": "specific-changes-4",
+        "claim_id": "applicability-2",
         "evidence_refs": [
-          "r4"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Ceremony is owned by the scope and can be changed per intent with `--sensors`, `--learnings` and `--summary-confirmation`. `aidlc engine config set` applies depth, testing, review, change-control and ceremony settings as one transaction.",
-          "ja": "ceremony は scope が持ち、intent ごとに `--sensors`、`--learnings`、`--summary-confirmation` で変更できます。`aidlc engine config set` は depth、testing、review、change-control、ceremony の各設定を 単一のトランザクションとして適用します。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-5",
-        "evidence_refs": [
-          "r4",
           "e7"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Breaking for scripts, as the CHANGELOG states: the standalone `aidlc-utility.ts change-control` route is removed, and unknown `config-change` flags now fail instead of being ignored.",
-          "ja": "CHANGELOG によれば、スクリプトにとって破壊的変更です。単独の `aidlc-utility.ts change-control` ルートは削除され、未知の `config-change` フラグは無視されず失敗するようになりました。"
+          "en": "The breaking change affects scripts that call the removed `change-control` route or pass unknown `config-change` flags.",
+          "ja": "破壊的変更の対象は、削除された `change-control` ルートを呼び出すスクリプトと、未知の `config-change` フラグを渡すスクリプトです。"
         }
       },
       {
-        "claim_id": "specific-changes-6",
+        "claim_id": "applicability-3",
         "evidence_refs": [
-          "r5",
           "e8"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "`aidlc config` now resolves provider choices per harness. On Kiro CLI and Kiro IDE, model access comes with Kiro, so the first-run wizard and `aidlc config providers` say so and ask nothing. Other harnesses offer Amazon Bedrock or `unchanged`, which keeps the current provider.",
-          "ja": "`aidlc config` はプロバイダーの選択をハーネスごとに解決するようになりました。Kiro CLI と Kiro IDE ではモデルアクセスが Kiro に含まれるため、初回ウィザードと `aidlc config providers` はその旨を表示し、何も尋ねません。他のハーネスでは Amazon Bedrock または現在のプロバイダーを保つ `unchanged` を選べます。"
+          "en": "Provider handling differs by harness: Kiro CLI and Kiro IDE ask nothing, while on the other harnesses the choices are Amazon Bedrock or `unchanged`, which keeps the current provider.",
+          "ja": "プロバイダーの扱いはハーネスごとに異なります。Kiro CLI と Kiro IDE ではプロバイダーの質問がなく、それ以外のハーネスでは Amazon Bedrock か `unchanged`（現在のプロバイダーを維持）を選びます。CHANGELOG は Amazon Bedrock を選択肢として挙げています。"
         }
       },
       {
-        "claim_id": "specific-changes-7",
+        "claim_id": "applicability-4",
         "evidence_refs": [
-          "r5"
+          "e11"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "The `balanced` preset now records medium effort for deciding, reviewing and writing up.",
-          "ja": "`balanced` プリセットは、判断、レビュー、まとめの各作業の effort を medium として記録するようになりました。"
+          "en": "Reviews created before 2.9.0 have no committed source evidence, so they report `unverifiable` until the next per-Unit review. The CHANGELOG does not name the command that reports it.",
+          "ja": "2.9.0 より前に作成されたレビューにはコミット済みのソース証拠がないため、次の Unit ごとのレビューまで `unverifiable` と報告されます。これを報告するコマンドは、この行には記載されていません。"
         }
       },
       {
-        "claim_id": "specific-changes-8",
-        "evidence_refs": [
-          "r6"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`aidlc engine orchestrate wait` is added as a wait for collaborators, artifacts or reviews. Record-level engine files now live under `<record>/.aidlc-engine/`.",
-          "ja": "`aidlc engine orchestrate wait` が追加され、協力エージェント、成果物、レビューを待てます。レコード単位のエンジンファイルは `<record>/.aidlc-engine/` の下に置かれるようになりました。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-9",
-        "evidence_refs": [
-          "r7"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`/aidlc intent archive <name>` retires an unfinished intent while keeping its record and audit trail. `/aidlc intent unarchive <name>` restores it, and `intent list --all` includes archived intents.",
-          "ja": "`/aidlc intent archive <name>` は未完了の intent を、レコードと監査証跡を残したまま退役させます。`/aidlc intent unarchive <name>` で復元でき、`intent list --all` はアーカイブ済みの intent も含めて表示します。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-10",
-        "evidence_refs": [
-          "r8"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`aidlc attest resolve` maps a commit or diff range to reviewed Units and reports one of `verified`, `drifted`, `unattested`, `unverifiable`, `indeterminate` or `excluded`. `aidlc attest anchor` records commit pointers in the audit trail.",
-          "ja": "`aidlc attest resolve` はコミットまたは差分範囲をレビュー済み Unit に対応付け、`verified`、`drifted`、`unattested`、`unverifiable`、`indeterminate`、`excluded` のいずれかを報告します。`aidlc attest anchor` は監査証跡にコミットポインターを記録します。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-11",
+        "claim_id": "applicability-5",
         "evidence_refs": [
           "r9"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Construction autonomy can be granted or revoked on demand. The choice persists in older records that did not already contain the state field.",
-          "ja": "Construction の自律実行は、必要に応じて付与も取り消しもできます。この選択は、状態フィールドをまだ持っていなかった古いレコードにも保存されます。"
+          "en": "The Construction autonomy choice persists in older records that did not already contain the state field.",
+          "ja": "状態フィールドをまだ含んでいなかった古い記録でも、自律性の選択は保持されます。"
         }
       },
       {
-        "claim_id": "specific-changes-12",
-        "evidence_refs": [
-          "r10"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Advisory review retries after a rejected gate now use the engine's current ordinal, which avoids false `REVIEW_BUDGET_EXHAUSTED` dead ends. Review bookkeeping stays in review records and audit data and does not become artifact content or new reviewer findings.",
-          "ja": "ゲートが却下された後の助言的レビューの再試行は、エンジンの現在の序数を使うようになり、誤った `REVIEW_BUDGET_EXHAUSTED` の行き止まりを避けられます。レビューの管理情報はレビュー記録と監査データに留まり、成果物の内容や新しいレビュー指摘にはなりません。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-13",
-        "evidence_refs": [
-          "r11"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Kiro IDE read tools remain available during Code Generation Plan Approval recovery.",
-          "ja": "Kiro IDE の読み取りツールは、Code Generation Plan Approval の復旧中も引き続き使えます。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-14",
-        "evidence_refs": [
-          "r12"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Stable and preview packaging now ships the native `aidlc-runtime-2.9.0.tar.gz` asset and the Bun-based manual-copy `aidlc-copy-runtime-2.9.0.tar.gz` asset separately. Versioned installers install the release that carries them, previews included, and several changed `main` commits can publish previews on the same UTC date.",
-          "ja": "安定版とプレビューのパッケージングでは、ネイティブの `aidlc-runtime-2.9.0.tar.gz` と、Bun ベースの手動コピー用 `aidlc-copy-runtime-2.9.0.tar.gz` が別のアセットになりました。バージョン付きインストーラーは、プレビューを含め、それが同梱されたリリースをインストールします。変更のあった複数の `main` コミットが同じ UTC 日付にプレビューを公開することもできます。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-15",
+        "claim_id": "applicability-6",
         "evidence_refs": [
           "r13"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Repository maintainers can run an adversarial AI pull-request review workflow on same-repository PRs, with prompt-injection, security and project-aligned review passes plus deterministic publication validation.",
-          "ja": "リポジトリのメンテナーは、同一リポジトリの PR に対して敵対的 AI プルリクエストレビューのワークフローを実行できます。プロンプトインジェクション、セキュリティ、プロジェクト整合のレビューパスと、決定的な公開検証を備えます。"
+          "en": "The adversarial AI pull-request review workflow is for repository maintainers and covers same-repository PRs.",
+          "ja": "敵対的 PR レビューのワークフローは、リポジトリのメンテナー向けで、同一リポジトリの PR を対象にしています。"
         }
       },
       {
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
         "claim_id": "aws-developer-impact-1",
         "classification": "DIRECT_IMPACT",
         "evidence_refs": [
-          "r5"
+          "e8"
         ],
         "kind": "FACT",
         "perspectives": [
@@ -393,33 +309,42 @@
         ],
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Amazon Bedrock is named as a provider choice on the harnesses other than Kiro CLI and Kiro IDE. On those 2 harnesses no provider answer is asked, and the `aws-mcp` region in `.kiro/settings/mcp.json` is kept as the project has it across refreshes.",
-          "ja": "Amazon Bedrock は、Kiro CLI と Kiro IDE 以外のハーネスで選べるプロバイダーとして挙げられています。この 2 つのハーネスではプロバイダーの回答は求められず、`.kiro/settings/mcp.json` の `aws-mcp` リージョンは更新を通じてプロジェクトの値のまま保たれます。"
+          "en": "Amazon Bedrock is named as a provider choice on the harnesses other than Kiro CLI and Kiro IDE. On Kiro CLI and Kiro IDE no provider answer is asked, and the `aws-mcp` region in `.kiro/settings/mcp.json` is kept as the project has it across refreshes. The CHANGELOG does not state Bedrock credentials, region or cost, and does not say what `aws-mcp` is.",
+          "ja": "Kiro CLI と Kiro IDE 以外のハーネスでは、Amazon Bedrock がプロバイダーの選択肢として挙げられています。Kiro CLI と Kiro IDE ではプロバイダーの回答を求められず、`.kiro/settings/mcp.json` の `aws-mcp` リージョンは、リフレッシュしてもプロジェクトにある状態のまま維持されます。CHANGELOG は Amazon Bedrock と `aws-mcp` リージョン設定に言及し、これらのプロバイダーとリフレッシュの動作を述べています。Bedrock の認証情報、リージョン、コストは記載されておらず、`aws-mcp` が何であるかも記載されていません。"
         }
       },
       {
-        "basis": "The CHANGELOG says new Classic intents run 18 stages through Build and Test and that the `workshop` scope is needed for the earlier graph with CI Pipeline and Operation stages. Whether a given AWS team depends on those stages is an assumption about its setup.",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "basis": "The CHANGELOG says new Classic intents run 18 stages through Build and Test and that `workshop` is needed for the previous graph with CI Pipeline and Operation stages. Whether a team depends on those stages is an assumption about its setup.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says new Classic intents run 18 stages through Build and Test and that `workshop` is needed for the previous graph with CI Pipeline and Operation stages. Whether a team depends on those stages is an assumption about its setup.",
+          "ja": "CHANGELOG は、新しい Classic intent が Build and Test までの 18 ステージで動くこと、CI Pipeline と Operation ステージを含む以前のグラフには `workshop` スコープが必要なことを述べています。チームがそれらのステージに依存しているかどうかは、各チームの構成についての想定です。"
+        },
         "claim_id": "aws-developer-impact-2",
         "classification": "CONTEXTUAL_IMPACT",
         "contextual": {
           "applicability_conditions": [
             {
-              "en": "Applies only to newly created Classic intents. Existing intents keep their recorded graph.",
-              "ja": "新規に作る Classic intent のみが対象です。既存の intent は記録済みのグラフを保ちます。"
+              "en": "New Classic intents are affected; existing intents keep their recorded graph.",
+              "ja": "新しい Classic intent の場合のみ。既存の intent は記録されたグラフを維持します。"
+            },
+            {
+              "en": "Teams are affected if they relied on the CI Pipeline and Operation stages.",
+              "ja": "CI Pipeline ステージと Operation ステージに依存していたチームの場合のみ。"
             }
           ],
           "assumed_aws_context": {
-            "en": "Assumes a team that handles AWS delivery steps such as CodePipeline or CloudFormation through the AI-DLC CI Pipeline and Operation stages.",
-            "ja": "CodePipeline や CloudFormation などの AWS デリバリー工程を、AI-DLC の CI Pipeline と Operation ステージで扱っているチームを想定しています。"
+            "en": "A team that uses the default Classic flow in AWS delivery work.",
+            "ja": "AWS のデリバリー作業でデフォルトの Classic フローを使うチームを想定しています。"
           },
           "reasoning": {
-            "en": "The new default flow ends at Build and Test, so AWS developers who used Classic for deployment-related stages may need another route or the `workshop` scope.",
-            "ja": "新しい標準フローは Build and Test で終わるため、デプロイ関連の工程を Classic に頼っていた AWS 開発者は、別の手段か `workshop` scope が必要になる可能性があります。"
+            "en": "The CHANGELOG says new Classic intents run 18 stages through Build and Test and that `workshop` is needed for the graph with CI Pipeline and Operation stages. Whether a team on AWS depends on them is its own setup.",
+            "ja": "CHANGELOG は、新しい Classic intent が Build and Test までの 18 ステージで動くこと、CI Pipeline と Operation ステージを含むグラフには `workshop` スコープが必要なことを述べています。AWS 上のチームがそれらに依存しているかどうかは、そのチームの構成によります。"
           },
           "unverified_items": [
             {
-              "en": "The content of each stage and the behavior in an AWS environment are unverified.",
-              "ja": "各ステージの内容と AWS 環境での動作は未確認です。"
+              "en": "What the CI Pipeline and Operation stages do, and whether they touch AWS services, is not stated.",
+              "ja": "CI Pipeline ステージと Operation ステージが何をするのか、AWS サービスに関わるのかどうかは、記載されていません。"
             }
           ]
         },
@@ -433,38 +358,42 @@
         ],
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Teams that relied on the CI Pipeline and Operation stages of the default Classic flow for AWS delivery may be affected, because new Classic intents no longer include them. The `workshop` scope gives the previous graph.",
-          "ja": "AWS 向けのデリバリーで Classic 標準フローの CI Pipeline と Operation ステージを使っていたチームは、新規の Classic intent がそれらを含まなくなるため、影響を受ける可能性があります。従来のグラフには `workshop` scope を使います。"
+          "en": "New Classic intents no longer contain the CI Pipeline and Operation stages that the earlier default Classic flow had, so teams that depended on them, AWS delivery teams among them, may be affected. The previous graph is available through the `workshop` scope. What those stages do, and which AWS services they touch, is not stated in the CHANGELOG.",
+          "ja": "デフォルトの Classic フローの CI Pipeline ステージと Operation ステージに依存していたチーム（AWS のデリバリーを行うチームを含む）は、新しい Classic intent にそれらのステージが含まれなくなるため、影響を受ける可能性があります。以前のグラフは `workshop` スコープで利用できます。これらのステージが何をするのか、どの AWS サービスに関わるのかは記載されていません。"
         }
       },
       {
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
         "basis": "The CHANGELOG says the route is removed and unknown flags now fail. It does not say whether any AWS automation calls them.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the route is removed and unknown flags now fail. It does not say whether any AWS automation calls them.",
+          "ja": "CHANGELOG は、ルートが削除されたことと、未知のフラグが失敗するようになったことを述べています。AWS の自動化がそれらを呼び出しているかどうかは述べていません。"
+        },
         "claim_id": "aws-developer-impact-3",
         "classification": "CONTEXTUAL_IMPACT",
         "contextual": {
           "applicability_conditions": [
             {
-              "en": "Applies only when a script calls the removed route or passes an unknown `config-change` flag.",
-              "ja": "スクリプトが削除されたルートを呼ぶか、未知の `config-change` フラグを渡す場合のみ該当します。"
+              "en": "A script calls the removed route or passes an unknown `config-change` flag.",
+              "ja": "スクリプトが削除されたルートを呼び出す場合、または未知の config-change フラグを渡す場合のみ。"
             }
           ],
           "assumed_aws_context": {
-            "en": "Assumes an AWS team that wraps AI-DLC commands in deployment or operations scripts.",
-            "ja": "AI-DLC のコマンドをデプロイや運用のスクリプトで包んでいる AWS チームを想定しています。"
+            "en": "Scripts used for AWS deployment or operations.",
+            "ja": "AWS のデプロイや運用に使われるスクリプトを想定しています。"
           },
           "reasoning": {
-            "en": "A removed route and stricter flag handling break callers, and AWS deployment or operations scripts are one place such callers may exist.",
-            "ja": "ルートの削除とフラグ処理の厳格化は呼び出し側を壊すため、AWS のデプロイや運用のスクリプトはそのような呼び出し側が存在し得る場所の 1 つです。"
+            "en": "The CHANGELOG removes the route and makes unknown flags fail. It does not say whether any AWS automation calls them.",
+            "ja": "CHANGELOG はルートを削除し、未知のフラグを失敗させます。AWS の自動化がそれらを呼び出しているかどうかは、記載されていません。"
           },
           "unverified_items": [
             {
-              "en": "Whether any AWS script of a given team calls these, and the behavior in an AWS environment, are unverified.",
-              "ja": "特定のチームの AWS 向けスクリプトがこれらを呼んでいるか、また AWS 環境での動作は未確認です。"
+              "en": "Whether any AWS-related script uses them is not stated.",
+              "ja": "AWS に関連するスクリプトがそれらを使っているかどうかは、記載されていません。"
             }
           ]
         },
         "evidence_refs": [
-          "r4",
           "e7"
         ],
         "kind": "INFERENCE",
@@ -474,224 +403,32 @@
         ],
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Scripts that automate AWS deployment or operations and call `aidlc-utility.ts change-control` may stop working after the update. Unknown `config-change` flags also fail.",
-          "ja": "AWS のデプロイや運用を自動化し、`aidlc-utility.ts change-control` を呼ぶスクリプトは、更新後に動かなくなる可能性があります。未知の `config-change` フラグも失敗します。"
+          "en": "Scripts, including scripts for AWS deployment or operations, that call `aidlc-utility.ts change-control` may stop working after the update. Unknown `config-change` flags also fail. The CHANGELOG does not say whether such scripts are used for AWS.",
+          "ja": "`aidlc-utility.ts change-control` を呼び出すスクリプトは、AWS のデプロイや運用向けのものを含め、アップデート後に動かなくなる可能性があります。未知の `config-change` フラグも失敗します。そのようなスクリプトが AWS に使われているかどうかは、記載されていません。"
         }
       },
       {
-        "basis": "Derived from the stated behavior of mapping a commit or range to reviewed Units and recording commit pointers in the audit trail.",
-        "claim_id": "use-cases-1",
-        "evidence_refs": [
-          "r8"
-        ],
-        "kind": "INFERENCE",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`aidlc attest resolve` and `aidlc attest anchor` can be used to check whether a commit or diff range has been reviewed.",
-          "ja": "`aidlc attest resolve` と `aidlc attest anchor` は、コミットや差分範囲がレビュー済みかを確認する用途に使えます。"
-        }
-      },
-      {
-        "basis": "Derived from the statement that archiving retires an unfinished intent without deleting its record or audit trail.",
-        "claim_id": "use-cases-2",
-        "evidence_refs": [
-          "r7"
-        ],
-        "kind": "INFERENCE",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`intent archive` suits unfinished intents that are no longer needed but whose records should be kept.",
-          "ja": "`intent archive` は、不要になったがレコードは残したい未完了の intent に向いています。"
-        }
-      },
-      {
-        "basis": "Derived from the description of a bounded read-only wait for collaborators, artifacts or reviews.",
-        "claim_id": "use-cases-3",
+        "claim_id": "compatibility-1",
         "evidence_refs": [
           "r6"
         ],
-        "kind": "INFERENCE",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "`orchestrate wait` can be used to wait for parallel collaborators or reviews to finish without changing state.",
-          "ja": "`orchestrate wait` は、並列の協力エージェントやレビューの完了を、状態を変えずに待つ用途に使えます。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-1",
-        "evidence_refs": [
-          "r1",
-          "e4"
-        ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "To update, run `aidlc update`.",
-          "ja": "更新するには `aidlc update` を実行します。"
+          "en": "Record-level engine files now live under `<record>/.aidlc-engine/`, and existing records stay readable through legacy-path fallbacks.",
+          "ja": "記録レベルのエンジンファイルは `<record>/.aidlc-engine/` の下に置かれるようになりましたが、既存の記録は従来パスへのフォールバックにより引き続き読み取れます。"
         }
       },
       {
-        "claim_id": "how-to-use-2",
+        "claim_id": "compatibility-2",
         "evidence_refs": [
-          "r1",
-          "e4"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Then run `aidlc config --yes` in each project to refresh its harness runtime.",
-          "ja": "その後、各プロジェクトで `aidlc config --yes` を実行してハーネスのランタイムを更新します。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-3",
-        "evidence_refs": [
-          "r1"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "If you install by manual copy, replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.9.0.tar.gz`.",
-          "ja": "手動コピーでインストールする場合は、`aidlc-copy-runtime-2.9.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換えます。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-4",
-        "evidence_refs": [
-          "r4",
-          "e7"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Check scripts and CI jobs for calls to the removed `aidlc-utility.ts change-control` route. The CHANGELOG says `aidlc engine config set` applies change-control settings together with other settings, but it does not say this replaces the route (see the unknowns).",
-          "ja": "スクリプトや CI ジョブに、削除された `aidlc-utility.ts change-control` ルートの呼び出しがないか確認します。CHANGELOG は `aidlc engine config set` が change-control 設定を他の設定とまとめて適用すると述べていますが、これがそのルートの代替だとは述べていません(未確定事項を参照)。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-5",
-        "evidence_refs": [
-          "r4",
-          "e7"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Check scripts that call `config-change` for flags it does not know. In 2.9.0 such flags fail instead of being ignored.",
-          "ja": "`config-change` を呼ぶスクリプトに、未知のフラグがないか確認します。2.9.0 ではそのようなフラグは無視されず失敗します。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-6",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "If you need the previous Classic graph with the CI Pipeline and Operation stages, use the `workshop` scope.",
-          "ja": "CI Pipeline と Operation ステージを含む従来の Classic グラフが必要な場合は、`workshop` scope を使います。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-7",
-        "evidence_refs": [
-          "r5"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "To clear a provider record that an earlier build left on Kiro CLI or Kiro IDE, run `aidlc config providers --reset --yes`. The record is ignored in any case.",
-          "ja": "以前のビルドが Kiro CLI または Kiro IDE に残したプロバイダー記録を消すには、`aidlc config providers --reset --yes` を実行します。記録はいずれにせよ無視されます。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-8",
-        "evidence_refs": [
-          "r8",
-          "e11"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "When you run `aidlc attest resolve` on reviews created before 2.9.0, expect `unverifiable` until the next per-Unit review.",
-          "ja": "2.9.0 より前に作られたレビューに `aidlc attest resolve` を実行する場合は、次の Unit 単位のレビューまで `unverifiable` になることを想定します。"
-        }
-      },
-      {
-        "claim_id": "applicability-1",
-        "evidence_refs": [
-          "r1",
-          "r3"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "New Classic intents get the new 18-stage defaults. Existing in-flight Classic intents keep their recorded stage graph, and the new ceremony defaults apply immediately where the CHANGELOG notes it.",
-          "ja": "新規の Classic intent には新しい 18 ステージの既定値が適用されます。進行中の既存 Classic intent は記録済みのステージグラフを保ち、新しい ceremony の既定値は CHANGELOG が記す箇所で直ちに適用されます。"
-        }
-      },
-      {
-        "claim_id": "applicability-2",
-        "evidence_refs": [
-          "r4",
-          "e7"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The breaking change affects scripts that call the removed `change-control` route or pass unknown `config-change` flags.",
-          "ja": "破壊的変更の影響を受けるのは、削除された `change-control` ルートを呼ぶスクリプト、または未知の `config-change` フラグを渡すスクリプトです。"
-        }
-      },
-      {
-        "claim_id": "applicability-3",
-        "evidence_refs": [
-          "r5",
           "e8"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Provider handling differs by harness: Kiro CLI and Kiro IDE ask nothing, while the other harnesses choose Amazon Bedrock or `unchanged`.",
-          "ja": "プロバイダーの扱いはハーネスごとに異なります。Kiro CLI と Kiro IDE では何も尋ねられず、他のハーネスでは Amazon Bedrock か `unchanged` を選びます。"
-        }
-      },
-      {
-        "claim_id": "applicability-4",
-        "evidence_refs": [
-          "r8",
-          "e11"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Reviews created before 2.9.0 have no committed source evidence, so they report `unverifiable` until the next per-Unit review.",
-          "ja": "2.9.0 より前に作られたレビューにはコミット済みのソース証跡がないため、次の Unit 単位のレビューまで `unverifiable` と報告されます。"
-        }
-      },
-      {
-        "claim_id": "applicability-5",
-        "evidence_refs": [
-          "r9"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The autonomy choice persists in older records that did not already contain the state field.",
-          "ja": "自律実行の選択は、状態フィールドをまだ持っていなかった古いレコードにも保存されます。"
-        }
-      },
-      {
-        "claim_id": "applicability-6",
-        "evidence_refs": [
-          "r13"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The adversarial PR review workflow is for repository maintainers and covers same-repository PRs only.",
-          "ja": "敵対的 PR レビューのワークフローはリポジトリのメンテナー向けで、対象は同一リポジトリの PR のみです。"
+          "en": "On Kiro CLI and Kiro IDE, a provider record left by an earlier build is ignored. The CHANGELOG says `aidlc config providers --reset --yes` clears it.",
+          "ja": "Kiro CLI と Kiro IDE では、以前のビルドが残したプロバイダー記録は無視されます。`aidlc config providers --reset --yes` でその記録を消去できます。"
         }
       },
       {
@@ -703,7 +440,7 @@
         "scope": "CHANGED_IN_VERSION",
         "text": {
           "en": "Even when Construction autonomy is granted, the first Construction approval, Code Generation Plan Approval and failure stops remain human-owned.",
-          "ja": "Construction の自律実行を付与した場合でも、最初の Construction 承認、Code Generation Plan Approval、失敗時の停止は人間が担います。"
+          "ja": "Construction の自律性が付与されていても、最初の Construction 承認、Code Generation Plan Approval、失敗時の停止は人が担当します。"
         }
       },
       {
@@ -715,44 +452,169 @@
         "scope": "CHANGED_IN_VERSION",
         "text": {
           "en": "`aidlc engine orchestrate wait` is read-only and its wait is bounded.",
-          "ja": "`aidlc engine orchestrate wait` は読み取り専用で、待機時間には上限があります。"
+          "ja": "`aidlc engine orchestrate wait` は読み取り専用で、待機には上限があります。"
         }
       },
       {
         "claim_id": "constraints-3",
         "evidence_refs": [
-          "r5",
           "e8"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
           "en": "Provider flags are refused on Kiro CLI and Kiro IDE.",
-          "ja": "Kiro CLI と Kiro IDE ではプロバイダーフラグは拒否されます。"
+          "ja": "Kiro CLI と Kiro IDE では、プロバイダーフラグは拒否されます。"
         }
       },
       {
-        "claim_id": "compatibility-1",
+        "basis": "The CHANGELOG says provider flags are refused on Kiro CLI and Kiro IDE. A script that passes them would see them refused. This is an inference.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says provider flags are refused on Kiro CLI and Kiro IDE. A script that passes them would see them refused. This is an inference.",
+          "ja": "CHANGELOG は、Kiro CLI と Kiro IDE ではプロバイダーフラグが拒否されると述べています。フラグを渡すスクリプトは拒否されるはず、という推論です。"
+        },
+        "claim_id": "constraints-90",
         "evidence_refs": [
-          "r6"
+          "e8"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Automation that passes provider flags to Kiro CLI or Kiro IDE may fail, so checking it is prudent.",
+          "ja": "Kiro CLI や Kiro IDE にプロバイダーフラグを渡す自動化は失敗する可能性があるため、確認することを勧めます。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-1",
+        "evidence_refs": [
+          "e4"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Existing records stay readable through legacy-path fallbacks even though record-level engine files now live under `<record>/.aidlc-engine/`.",
-          "ja": "レコード単位のエンジンファイルが `<record>/.aidlc-engine/` の下に置かれるようになっても、既存のレコードは旧パスへのフォールバックで引き続き読めます。"
+          "en": "To update, the CHANGELOG says to run `aidlc update`.",
+          "ja": "CHANGELOG は、アップデートに `aidlc update` を実行するよう案内しています。"
         }
       },
       {
-        "claim_id": "compatibility-2",
+        "claim_id": "how-to-use-2",
         "evidence_refs": [
-          "r5"
+          "e4"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "On Kiro CLI and Kiro IDE, a provider record left by an earlier build is ignored. `aidlc config providers --reset --yes` clears it.",
-          "ja": "Kiro CLI と Kiro IDE では、以前のビルドが残したプロバイダー記録は無視されます。`aidlc config providers --reset --yes` で消去できます。"
+          "en": "After that, the CHANGELOG says to run `aidlc config --yes` in each project to refresh its harness runtime.",
+          "ja": "CHANGELOG は、その後、各プロジェクトで `aidlc config --yes` を実行してハーネスのランタイムをリフレッシュするよう案内しています。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-3",
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "For manual-copy installs, the CHANGELOG says to replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.9.0.tar.gz`. It does not say whether your own changes inside the tree are kept.",
+          "ja": "CHANGELOG によると、手動コピーの利用者は、`aidlc-copy-runtime-2.9.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換える必要があります。ツリー内の利用者自身の変更が保持されるかどうかは記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the route is removed. A script that calls it will break, so checking for calls is a precaution of this analysis.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the route is removed. A script that calls it will break, so checking for calls is a precaution of this analysis.",
+          "ja": "CHANGELOG は、このルートが削除されたと述べています。呼び出すスクリプトは壊れるため、呼び出しの有無を確認するのが妥当、という推論です。"
+        },
+        "claim_id": "how-to-use-4",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Scripts and CI jobs that call the removed `aidlc-utility.ts change-control` route will break, so checking them for such calls is prudent. The CHANGELOG names no replacement route.",
+          "ja": "削除された `aidlc-utility.ts change-control` ルートを呼び出していないか、スクリプトと CI ジョブを確認することを勧めます。置き換え先のルートは記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says unknown `config-change` flags now fail instead of being ignored. Scripts that relied on the old behavior will now fail.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says unknown `config-change` flags now fail instead of being ignored. Scripts that relied on the old behavior will now fail.",
+          "ja": "CHANGELOG は、未知の config-change フラグが無視されずに失敗するようになったと述べています。以前の動作に頼っていたスクリプトは今後失敗する、という推論です。"
+        },
+        "claim_id": "how-to-use-5",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Scripts that call `config-change` with flags it does not know will now fail instead of having those flags ignored, so checking them is prudent. The CHANGELOG does not name the parent command of `config-change`.",
+          "ja": "`config-change` を呼び出すスクリプトに、それが認識しないフラグがないか確認することを勧めます。2.9.0 では、そのようなフラグは無視されずに失敗します。`config-change` の親コマンドは記載されていません。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-6",
+        "evidence_refs": [
+          "r3"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "If the previous Classic graph with the CI Pipeline and Operation stages is required, the CHANGELOG says to use the `workshop` scope.",
+          "ja": "CI Pipeline ステージと Operation ステージを含む以前の Classic グラフが必要な場合、CHANGELOG は `workshop` スコープを挙げています。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the record is ignored and that the command clears it. Running the command is therefore optional.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the record is ignored and that the command clears it. Running the command is therefore optional.",
+          "ja": "CHANGELOG は、記録が無視されることと、コマンドで消去できることを述べています。実行は任意、という推論です。"
+        },
+        "claim_id": "how-to-use-7",
+        "evidence_refs": [
+          "e8"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "On Kiro CLI or Kiro IDE, a provider record left by an earlier build is ignored. Running `aidlc config providers --reset --yes` would clear it if you want it removed. The CHANGELOG does not say to run it.",
+          "ja": "Kiro CLI または Kiro IDE では、以前のビルドが残したプロバイダー記録は無視されます。その記録を消したい場合は、`aidlc config providers --reset --yes` で消去できます。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says reviews created before 2.9.0 have no committed source evidence and report `unverifiable` until the next per-Unit review, in the sentence after the `aidlc attest resolve` statuses. Linking it to that command is a reading of that adjacency.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says reviews created before 2.9.0 have no committed source evidence and report `unverifiable` until the next per-Unit review, in the sentence after the `aidlc attest resolve` statuses. Linking it to that command is a reading of that adjacency.",
+          "ja": "CHANGELOG は、2.9.0 より前のレビューにコミット済みのソース証拠がなく、次の Unit ごとのレビューまで `unverifiable` と報告されると、resolve のステータスを述べた文の次の文で述べています。resolve コマンドと結び付けたのは、この並びからの読み取りです。"
+        },
+        "claim_id": "how-to-use-8",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "When you check reviews created before 2.9.0 with `aidlc attest resolve`, `unverifiable` is the expected status until the next per-Unit review. The CHANGELOG does not name the command that reports it.",
+          "ja": "2.9.0 より前に作成されたレビューを `aidlc attest resolve` で確認する場合、次の Unit ごとのレビューまでは `unverifiable` と報告されると考えられます。この状態を報告するコマンドは、この行には記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says to replace the complete tree. A complete replacement overwrites local edits, and the caution is this analysis.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says to replace the complete tree. A complete replacement overwrites local edits, and the caution is this analysis.",
+          "ja": "CHANGELOG は、ツリー全体を置き換えるよう述べています。全体を置き換えればローカルの編集は上書きされる、という推論に基づく注意で、CHANGELOG の記述ではありません。"
+        },
+        "claim_id": "how-to-use-9",
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Replacing the complete `runtime/<harness>/` tree may overwrite changes you made inside it. If you edited files there, keeping a copy first is a precaution of this analysis. The CHANGELOG gives no backup instruction.",
+          "ja": "`runtime/<harness>/` ツリー全体を置き換えると、そのツリー内で行った変更が上書きされる可能性があります。ツリー内のファイルを編集している場合は、先にコピーを保管しておくことを勧めます。CHANGELOG はバックアップの手順を示していません。"
         }
       },
       {
@@ -764,7 +626,7 @@
         "scope": "CHANGED_IN_VERSION",
         "text": {
           "en": "During Code Generation Plan Approval recovery on Kiro IDE, the write, shell, MCP and delegated mutation paths stay guarded.",
-          "ja": "Kiro IDE の Code Generation Plan Approval 復旧中も、書き込み、シェル、MCP、委任された変更の各経路はガードされたままです。"
+          "ja": "Kiro IDE の Code Generation Plan Approval の復旧中も、書き込み、シェル、MCP、委任された変更のパスはガードされたままです。"
         }
       },
       {
@@ -775,11 +637,196 @@
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "The maintainer workflow includes prompt-injection and security review passes.",
-          "ja": "メンテナー向けワークフローには、プロンプトインジェクションとセキュリティのレビューパスが含まれます。"
+          "en": "The maintainer review workflow includes prompt-injection and security review passes. The CHANGELOG does not say what the prompt-injection and security review passes guarantee or catch.",
+          "ja": "メンテナー向けのワークフローには、プロンプトインジェクションとセキュリティのレビューパスが含まれます。これらのレビューパスが何を保証し、何を検出するかは、CHANGELOG に記載がありません。"
         }
       },
       {
+        "claim_id": "specific-changes-1",
+        "evidence_refs": [
+          "e4"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "2.9.0 rolls up the user-visible changes merged since 2.8.2, including the Classic scope v1 ceremony model, commit provenance, intent archiving, on-demand Construction autonomy, review-loop corrections and the native preview release channel.",
+          "ja": "2.9.0 は、2.8.2 以降にマージされた利用者に見える変更をまとめたもので、Classic スコープの v1 セレモニーモデル、コミットの来歴、intent のアーカイブ、オンデマンドの Construction 自律性、レビューループの修正、ネイティブのプレビューリリースチャネルが含まれます。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-2",
+        "evidence_refs": [
+          "r2"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc version` reports `2.9.0` on Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode.",
+          "ja": "`aidlc version` は、Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencode で `2.9.0` を報告します。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-3",
+        "evidence_refs": [
+          "r3"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "New Classic intents use the 18-stage v1 flow through Build and Test, with one approval per stage, one advisory review pass where configured, sensors and learnings enabled, and summary confirmation disabled. Existing Classic intents keep their recorded graph; the CHANGELOG says to use the `workshop` scope when the previous Classic graph with CI Pipeline and Operation stages is required. The CHANGELOG does not list the 18 stages or say what sensors and learnings do.",
+          "ja": "新しい Classic intent は、Build and Test までの 18 ステージの v1 フローを使い、ステージごとに承認が 1 回、設定されている場合は助言的なレビューパスが 1 回あり、センサーとラーニングが有効、サマリー確認が無効になります。既存の Classic intent は記録されたグラフを維持します。`workshop` スコープは、CI Pipeline と Operation ステージを含む以前の Classic グラフが必要な場合のものです。18 ステージは列挙されておらず、センサーとラーニングが何をするのかも記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-4",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Ceremony is scope-owned and can be changed per intent with `--sensors`, `--learnings` and `--summary-confirmation`. `aidlc engine config set` applies depth, testing, review, change-control and ceremony settings as one transaction. The CHANGELOG does not state the flag value syntax.",
+          "ja": "セレモニーはスコープが管理し、intent ごとに `--sensors`、`--learnings`、`--summary-confirmation` で変更できます。`aidlc engine config set` は、深さ、テスト、レビュー、変更管理、セレモニーの設定を 1 つのトランザクションとして適用します。フラグの値の書き方は記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-5",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Breaking for scripts: the standalone `aidlc-utility.ts change-control` route is removed, and unknown `config-change` flags now fail instead of being ignored. This affects scripts that call the route or pass unknown `config-change` flags. The CHANGELOG names no replacement for the removed route and does not name the parent command of `config-change`.",
+          "ja": "スクリプトに対する破壊的変更として、単独の `aidlc-utility.ts change-control` ルートが削除され、未知の `config-change` フラグは無視されずに失敗するようになりました。削除されたルートの代わりとなるものは記載されておらず、`config-change` の親コマンドも記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-6",
+        "evidence_refs": [
+          "e8"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc config` now resolves provider choices per harness. Kiro CLI and Kiro IDE need no provider answer because model access comes with Kiro: the first-run wizard and `aidlc config providers` state that and ask nothing, and provider flags are refused there. Other harnesses offer Amazon Bedrock or `unchanged`, which keeps the current provider. The CHANGELOG does not say what Amazon Bedrock access requires, such as credentials, region or cost.",
+          "ja": "`aidlc config` は、プロバイダーの選択肢をハーネスごとに解決するようになりました。Kiro CLI と Kiro IDE では、モデルアクセスが Kiro に含まれるためプロバイダーの回答は不要で、初回起動のウィザードと `aidlc config providers` はその旨を表示して何も尋ねず、プロバイダーフラグは拒否されます。それ以外のハーネスでは Amazon Bedrock か、現在のプロバイダーを維持する `unchanged` を選べます。Amazon Bedrock のアクセスに何が必要か（認証情報、リージョン、コスト）は記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-7",
+        "evidence_refs": [
+          "e8"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The `balanced` preset now records medium deciding, reviewing and writing-up effort. The CHANGELOG does not state the previous values or what effort controls.",
+          "ja": "`balanced` プリセットは、判断、レビュー、まとめ作成の effort を medium として記録するようになりました。以前の値と、effort が何を制御するのかは記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-8",
+        "evidence_refs": [
+          "r6"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc engine orchestrate wait` provides a bounded, read-only wait for collaborators, artifacts or reviews. Record-level engine files now live under `<record>/.aidlc-engine/`. The CHANGELOG does not state the bound of the wait.",
+          "ja": "`aidlc engine orchestrate wait` は、協力者、成果物、レビューに対する、上限付きの読み取り専用の待機を提供します。記録レベルのエンジンファイルは `<record>/.aidlc-engine/` の下に置かれるようになりました。待機の上限は記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-9",
+        "evidence_refs": [
+          "r7"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`/aidlc intent archive <name>` retires an unfinished intent without deleting its record or audit trail. `/aidlc intent unarchive <name>` restores it, and `intent list --all` includes archived intents.",
+          "ja": "`/aidlc intent archive <name>` は、未完了の intent を、その記録と監査証跡を削除せずに退役させます。`/aidlc intent unarchive <name>` はそれを復元し、`intent list --all` はアーカイブされた intent も含めて表示します。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-10",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc attest resolve` maps a commit or diff range to reviewed Units and reports one of `verified`, `drifted`, `unattested`, `unverifiable`, `indeterminate` or `excluded`. `aidlc attest anchor` records commit pointers in the audit trail. The CHANGELOG does not say what each of the six statuses means beyond the names.",
+          "ja": "`aidlc attest resolve` は、コミットまたは差分範囲をレビュー済みの Unit に対応付け、`verified`、`drifted`、`unattested`、`unverifiable`、`indeterminate`、`excluded` のいずれかを報告します。`aidlc attest anchor` は、コミットのポインターを監査証跡に記録します。6 つのステータスがそれぞれ何を意味するかは、名前以外には記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-11",
+        "evidence_refs": [
+          "r9"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Construction autonomy can be granted or revoked on demand. The choice persists in older records that did not already contain the state field, while the first Construction approval, Code Generation Plan Approval and failure stops remain human-owned. The CHANGELOG does not say how autonomy is granted or revoked, by whom, or what it covers beyond those three stops.",
+          "ja": "Construction の自律性は、オンデマンドで付与も取り消しもできます。状態フィールドをまだ含んでいなかった古い記録でも、その選択は保持されます。最初の Construction 承認、Code Generation Plan Approval、失敗時の停止は、人が担当し続けます。自律性をどのように付与・取り消すのか、誰が行うのかは記載されていません。この 3 つの停止以外に、自律性がどのゲートに影響するのかも記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-12",
+        "evidence_refs": [
+          "r10"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Advisory review retries now use the engine's current ordinal after a rejected gate, avoiding false `REVIEW_BUDGET_EXHAUSTED` dead ends. Review bookkeeping stays in review records and audit data instead of becoming artifact content or new reviewer findings.",
+          "ja": "助言的なレビューの再試行は、ゲートが却下された後、エンジンの現在の序数を使うようになり、誤った `REVIEW_BUDGET_EXHAUSTED` の行き止まりを避けられます。レビューの記録は、成果物の内容や新しいレビュアーの指摘になることなく、レビュー記録と監査データに残ります。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-13",
+        "evidence_refs": [
+          "r11"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "On Kiro IDE, read tools remain available during Code Generation Plan Approval recovery while write, shell, MCP and delegated mutation paths stay guarded.",
+          "ja": "Kiro IDE の読み取りツールは、Code Generation Plan Approval の復旧中も利用でき、書き込み、シェル、MCP、委任された変更のパスはガードされたままです。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-14",
+        "evidence_refs": [
+          "r12"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Stable and preview release packaging now separates the native `aidlc-runtime-2.9.0.tar.gz` asset from the Bun-based `aidlc-copy-runtime-2.9.0.tar.gz` manual-copy asset. Versioned installers install the release that carries them, including previews, and multiple changed `main` commits can publish previews on the same UTC date.",
+          "ja": "安定版とプレビュー版のリリースパッケージは、ネイティブの `aidlc-runtime-2.9.0.tar.gz` アセットと、Bun ベースの手動コピー用の `aidlc-copy-runtime-2.9.0.tar.gz` アセットを分けるようになりました。バージョン付きインストーラーは、プレビューを含め、自身が付属するリリースをインストールします。変更が入った複数の `main` コミットが、同じ UTC の日付にプレビューを公開できます。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-15",
+        "evidence_refs": [
+          "r13"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Repository maintainers can run the adversarial AI pull-request review workflow for same-repository PRs, with prompt-injection, security and project-aligned review passes plus deterministic publication validation. The CHANGELOG does not say which repository the workflow belongs to, how to run it, or what it guarantees.",
+          "ja": "リポジトリのメンテナーは、同一リポジトリの PR に対して、敵対的な AI プルリクエストレビューのワークフローを実行できます。プロンプトインジェクション、セキュリティ、プロジェクトに沿ったレビューパスと、決定的な公開検証が含まれます。このワークフローがどのリポジトリのものか、どう実行するのか、何を保証するのかは記載されていません。"
+        }
+      },
+      {
+        "basis": "The section states the removal and names no replacement.",
+        "basis_i18n": {
+          "en": "The section states the removal and names no replacement.",
+          "ja": "このセクションに代わりのコマンドの記載がなく、一次情報からは判断できません。"
+        },
         "checked_sources": [
           "changelog"
         ],
@@ -788,11 +835,16 @@
         "kind": "UNKNOWN",
         "text": {
           "en": "The CHANGELOG does not determine which command a script should use in place of the removed `change-control` route.",
-          "ja": "削除された `change-control` ルートの代わりにスクリプトがどのコマンドを使うべきかは、CHANGELOG からは確定できません。"
+          "ja": "削除された `change-control` ルートの代わりにスクリプトがどのコマンドを使うべきかは、CHANGELOG からは判断できません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
       },
       {
+        "basis": "The section names these items without defining them.",
+        "basis_i18n": {
+          "en": "The section names these items without defining them.",
+          "ja": "このセクションに該当の記載がなく、一次情報からは判断できません。"
+        },
         "checked_sources": [
           "changelog"
         ],
@@ -800,24 +852,115 @@
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "The list of the 18 stages and the content of each stage cannot be determined from this CHANGELOG section.",
-          "ja": "18 ステージの一覧と各ステージの内容は、この CHANGELOG セクションからは確定できません。"
+          "en": "The list of the 18 stages and the content of each stage cannot be determined from this CHANGELOG section. The definitions of ceremony, effort, sensors, learnings and summary confirmation are also not given in this section.",
+          "ja": "18 ステージの一覧と各ステージの内容は、この CHANGELOG のセクションからは判断できません。セレモニー、effort、センサー、ラーニング、サマリー確認の定義も、このセクションには記載されていません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
       },
       {
+        "basis": "The section describes the workflow and the autonomy choice in one sentence each without these details.",
+        "basis_i18n": {
+          "en": "The section describes the workflow and the autonomy choice in one sentence each without these details.",
+          "ja": "このセクションに該当の記載がなく、一次情報からは判断できません。"
+        },
         "checked_sources": [
-          "changelog",
-          "release-metadata"
+          "changelog"
         ],
         "claim_id": "unknowns-3",
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "How each change behaves in an AWS environment, concrete AWS use cases, and the detailed behavior of the adversarial PR review workflow cannot be determined from the fetched sources.",
-          "ja": "各変更が AWS 環境でどう動作するか、AWS での具体的な利用例、敵対的 PR レビューのワークフローの詳細な動作は、取得した情報源からは確定できません。"
+          "en": "The detailed behavior of the adversarial PR review workflow cannot be determined from this CHANGELOG section. Who grants or revokes Construction autonomy, with which command and with what exact scope, also cannot be determined from it. Beyond Amazon Bedrock and the `aws-mcp` region setting, the section does not describe behavior in an AWS environment.",
+          "ja": "敵対的 PR レビューのワークフローの詳しい動作は、この CHANGELOG のセクションからは判断できません。Construction の自律性を誰が、どのコマンドで、どの範囲で付与・取り消すのかも判断できません。Amazon Bedrock と `aws-mcp` リージョン設定を除くと、このセクションは AWS 環境での動作を記載していません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "basis": "The section names Amazon Bedrock and the `aws-mcp` region without describing them.",
+        "basis_i18n": {
+          "en": "The section names Amazon Bedrock and the `aws-mcp` region without describing them.",
+          "ja": "このセクションに該当の記載がなく、一次情報からは判断できません。"
+        },
+        "checked_sources": [
+          "changelog"
+        ],
+        "claim_id": "unknowns-90",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The section does not say what Amazon Bedrock needs (credentials, region, cost) or what `aws-mcp` is.",
+          "ja": "Amazon Bedrock に何が必要か（認証情報、リージョン、コスト）と、`aws-mcp` が何であるかは、このセクションに記載されていません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "basis": "The section gives the upgrade steps without a rollback path.",
+        "basis_i18n": {
+          "en": "The section gives the upgrade steps without a rollback path.",
+          "ja": "手順は述べられていますが、ロールバックの経路は記載されておらず、一次情報からは判断できません。"
+        },
+        "checked_sources": [
+          "changelog"
+        ],
+        "claim_id": "unknowns-91",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The section does not describe how to roll back after `aidlc update`, `aidlc config --yes` or a manual runtime replacement.",
+          "ja": "`aidlc update`、`aidlc config --yes`、手動でのランタイム置き換えの後にロールバックする方法は、このセクションに記載されていません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "basis": "The CHANGELOG says `resolve` maps a commit or diff range to reviewed Units and reports a status, and that `anchor` records commit pointers in the audit trail. The use is this analysis.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says `resolve` maps a commit or diff range to reviewed Units and reports a status, and that `anchor` records commit pointers in the audit trail. The use is this analysis.",
+          "ja": "CHANGELOG は、resolve がコミットまたは差分範囲をレビュー済みの Unit に対応付けてステータスを報告すること、anchor がコミットのポインターを監査証跡に記録することを述べています。"
+        },
+        "claim_id": "use-cases-1",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc attest resolve` and `aidlc attest anchor` can be used to check whether a commit or diff range has been reviewed. The CHANGELOG does not say what each status means.",
+          "ja": "`aidlc attest resolve` と `aidlc attest anchor` は、コミットまたは差分範囲がレビュー済みかどうかを確認するのに使えると考えられます。各ステータスの意味は記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says archiving retires an unfinished intent without deleting its record or audit trail. The use is this analysis.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says archiving retires an unfinished intent without deleting its record or audit trail. The use is this analysis.",
+          "ja": "CHANGELOG は、アーカイブが未完了の intent を、その記録と監査証跡を削除せずに退役させると述べています。"
+        },
+        "claim_id": "use-cases-2",
+        "evidence_refs": [
+          "r7"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`intent archive` suits unfinished intents that are no longer needed but whose records should be kept.",
+          "ja": "`intent archive` は、不要になったが記録は残したい未完了の intent に向いていると考えられます。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG describes a bounded read-only wait for collaborators, artifacts or reviews. The use is this analysis.",
+        "basis_i18n": {
+          "en": "The CHANGELOG describes a bounded read-only wait for collaborators, artifacts or reviews. The use is this analysis.",
+          "ja": "CHANGELOG は、協力者、成果物、レビューに対する、上限付きの読み取り専用の待機を述べています。その使い方は本分析です。"
+        },
+        "claim_id": "use-cases-3",
+        "evidence_refs": [
+          "r6"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`aidlc engine orchestrate wait` can be used to wait for collaborators, artifacts or reviews to finish without changing state. The CHANGELOG does not state the bound of the wait.",
+          "ja": "`orchestrate wait` は、状態を変えずに、協力者、成果物、レビューの完了を待つのに使えると考えられます。待機の上限は記載されていません。"
+        }
       }
     ],
     "collection": {
@@ -831,7 +974,7 @@
       "failures": [],
       "status": "COMPLETE"
     },
-    "content_sha256": "8cd3d9c920f583e846dc6f8015f4333476d46dfca61878538e095a0f9d23ac3d",
+    "content_sha256": "b8fd7c4f78d3d1dcbd5f38a4676d2a3c8219b372632c902cfc5eb09994c91021",
     "discussion": {
       "discussion_id": null,
       "key": "aidlc-release-v2.9.0",
@@ -1308,7 +1451,13 @@
         },
         "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
         "origin": "AGENT_INFERENCE",
-        "output_sha256": "b6ee76908fd4490b39a351ca69e8253860a0e4d2730007a34b6108b80cbcceeb",
+        "output_sha256": "f91e71d70eb11ba0d9036d4c8016c01d27e3d73ce025d357b007128c8af02b85",
+        "prompt_contract": {
+          "generation": "prompt-contract-v3-s",
+          "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+          "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+          "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+        },
         "prompt_version": "agentic-analysis-prompt/v3",
         "quick_summary": [
           {
@@ -1316,12 +1465,13 @@
             "claim_ids": [
               "how-to-use-1",
               "how-to-use-2",
-              "how-to-use-3"
+              "how-to-use-3",
+              "how-to-use-9"
             ],
             "kind": "FACT",
             "text": {
-              "en": "To update, run `aidlc update`, then `aidlc config --yes` in each project. Manual-copy users must replace the whole `runtime/<harness>/` tree.",
-              "ja": "更新するには `aidlc update` を実行し、その後各プロジェクトで `aidlc config --yes` を実行します。手動コピーの利用者は `runtime/<harness>/` ツリー全体を置き換える必要があります。"
+              "en": "Everyone upgrading: the CHANGELOG says to run `aidlc update`, then `aidlc config --yes` in each project. For manual-copy users it says to replace the complete `runtime/<harness>/` tree from `aidlc-copy-runtime-2.9.0.tar.gz`.",
+              "ja": "CHANGELOG の Upgrade は、`aidlc update` を実行し、その後に各プロジェクトで `aidlc config --yes` を実行するよう案内しています。手動コピーの利用者は、`aidlc-copy-runtime-2.9.0.tar.gz` から `runtime/<harness>/` ツリー全体を置き換えるとしています。"
             }
           },
           {
@@ -1329,25 +1479,26 @@
             "claim_ids": [
               "specific-changes-5",
               "applicability-2",
-              "how-to-use-4"
+              "how-to-use-4",
+              "how-to-use-5"
             ],
             "kind": "FACT",
             "text": {
-              "en": "Breaking for scripts: the `change-control` route is removed and unknown `config-change` flags fail.",
-              "ja": "スクリプトにとって破壊的変更です。`change-control` ルートは削除され、未知の `config-change` フラグは失敗します。"
+              "en": "Scripts that call the standalone `aidlc-utility.ts change-control` route or pass unknown `config-change` flags: the route is removed and unknown flags now fail. The CHANGELOG names no replacement route.",
+              "ja": "スクリプトに対する破壊的変更として、単独の `aidlc-utility.ts change-control` ルートが削除され、未知の `config-change` フラグは失敗するようになりました。対象は、これらを使うスクリプトです。代わりとなるルートは記載されていません。"
             }
           },
           {
-            "action_needed": "RECOMMENDED",
+            "action_needed": "NONE",
             "claim_ids": [
               "specific-changes-3",
-              "applicability-1",
-              "how-to-use-6"
+              "how-to-use-6",
+              "applicability-1"
             ],
             "kind": "FACT",
             "text": {
-              "en": "New Classic intents default to the 18-stage v1 flow. Existing intents keep their recorded graph, and the `workshop` scope gives the previous graph.",
-              "ja": "新規の Classic intent は 18 ステージの v1 フローが既定です。既存の intent は記録済みのグラフを保ち、従来のグラフには `workshop` scope を使います。"
+              "en": "Users of Classic scope: new Classic intents use the 18-stage v1 flow through Build and Test with the new ceremony defaults. Existing Classic intents keep their recorded graph, and the CHANGELOG says to use the `workshop` scope when the previous graph with CI Pipeline and Operation stages is required.",
+              "ja": "新しい Classic intent は、新しいセレモニーのデフォルトで、Build and Test までの 18 ステージの v1 フローを使います。既存の Classic intent は記録されたグラフを維持します。CI Pipeline と Operation ステージを含む以前のグラフが必要な場合、CHANGELOG は `workshop` スコープを挙げています。"
             }
           },
           {
@@ -1355,27 +1506,24 @@
             "claim_ids": [
               "specific-changes-6",
               "applicability-3",
-              "constraints-3",
               "aws-developer-impact-1"
             ],
             "kind": "FACT",
             "text": {
-              "en": "Kiro CLI and Kiro IDE ask no provider question and refuse provider flags. Other harnesses choose Amazon Bedrock or `unchanged`.",
-              "ja": "Kiro CLI と Kiro IDE ではプロバイダーの質問はなく、プロバイダーフラグは拒否されます。それ以外のハーネスでは Amazon Bedrock か `unchanged` を選びます。"
+              "en": "Kiro CLI and Kiro IDE users: no provider question is asked and provider flags are refused. Other harnesses offer Amazon Bedrock or `unchanged`. The `aws-mcp` region in `.kiro/settings/mcp.json` is kept as the project has it across refreshes.",
+              "ja": "Kiro CLI と Kiro IDE ではプロバイダーの質問がなく、プロバイダーフラグは拒否されます。それ以外のハーネスでは Amazon Bedrock か `unchanged` を選べます。`.kiro/settings/mcp.json` の `aws-mcp` リージョンは、リフレッシュしても維持されます。"
             }
           },
           {
             "action_needed": "RECOMMENDED",
             "claim_ids": [
-              "applicability-4",
-              "specific-changes-10",
-              "specific-changes-9",
-              "specific-changes-8"
+              "constraints-90",
+              "constraints-3"
             ],
-            "kind": "FACT",
+            "kind": "INFERENCE",
             "text": {
-              "en": "Reviews created before 2.9.0 report `unverifiable` until the next per-Unit review. New commands are `aidlc attest resolve` and `anchor`, intent archiving and `orchestrate wait`.",
-              "ja": "2.9.0 より前に作られたレビューは、次の Unit 単位のレビューまで `unverifiable` と報告されます。新しいコマンドは `aidlc attest resolve` と `anchor`、intent のアーカイブ、`orchestrate wait` です。"
+              "en": "Automation that passes provider flags to Kiro CLI or Kiro IDE may fail, because the CHANGELOG says provider flags are refused there. Checking such automation is a precaution of this analysis.",
+              "ja": "Kiro CLI や Kiro IDE ではプロバイダーフラグが拒否されるため、そこへフラグを渡す自動化を確認することを勧めます。"
             }
           },
           {
@@ -1386,8 +1534,22 @@
             ],
             "kind": "FACT",
             "text": {
-              "en": "Construction autonomy can be granted and revoked, but the first approval, plan approval and failure stops stay human-owned.",
-              "ja": "Construction の自律実行は付与も取り消しもできますが、最初の承認、計画承認、失敗時の停止は人間が担います。"
+              "en": "Teams using Construction autonomy: it can be granted or revoked on demand, and the first Construction approval, Code Generation Plan Approval and failure stops remain human-owned.",
+              "ja": "Construction の自律性はオンデマンドで付与も取り消しもできますが、最初の Construction 承認、Code Generation Plan Approval、失敗時の停止は人が担当し続けます。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-9",
+              "specific-changes-10",
+              "specific-changes-8",
+              "applicability-4"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "New commands: `/aidlc intent archive` and `/aidlc intent unarchive`, `aidlc attest resolve` and `aidlc attest anchor`, and `aidlc engine orchestrate wait`. Reviews created before 2.9.0 report `unverifiable` until the next per-Unit review.",
+              "ja": "新しいコマンド: `/aidlc intent archive` と `unarchive`、`aidlc attest resolve` と `anchor`、`aidlc engine orchestrate wait`。2.9.0 より前に作成されたレビューは、次の Unit ごとのレビューまで `unverifiable` と報告されます。"
             }
           },
           {
@@ -1398,8 +1560,8 @@
             ],
             "kind": "INFERENCE",
             "text": {
-              "en": "Teams whose new Classic intents need the CI Pipeline and Operation stages should use the `workshop` scope, and scripts that call `aidlc-utility.ts change-control` or pass unknown `config-change` flags must be updated; this may matter for teams that rely on the default Classic flow or on scripts for AWS CI or operations.",
-              "ja": "新しい Classic intent で CI Pipeline と Operation のステージが必要なチームは `workshop` scope を使い、`aidlc-utility.ts change-control` を呼ぶスクリプトや未知の `config-change` フラグを渡すスクリプトは更新が必要です。AWS の CI や運用を Classic の標準フローやスクリプトに頼っているチームには、関係する可能性があります。"
+              "en": "Teams that relied on the CI Pipeline and Operation stages, or that run scripts using the removed route, are the ones likely to notice these changes. The CHANGELOG does not say whether any of this involves AWS.",
+              "ja": "CI Pipeline ステージと Operation ステージに依存していたチームや、削除されたルートを使うスクリプトを運用するチームは、影響に気づく可能性が高いと考えられます。CHANGELOG は、これらに AWS が関わるかどうかを述べていません。"
             }
           }
         ],
@@ -1425,7 +1587,8 @@
           "constraints": [
             "constraints-1",
             "constraints-2",
-            "constraints-3"
+            "constraints-3",
+            "constraints-90"
           ],
           "how_to_use": [
             "how-to-use-1",
@@ -1435,7 +1598,8 @@
             "how-to-use-5",
             "how-to-use-6",
             "how-to-use-7",
-            "how-to-use-8"
+            "how-to-use-8",
+            "how-to-use-9"
           ],
           "security_considerations": [
             "security-considerations-1",
@@ -1461,7 +1625,9 @@
           "unknowns": [
             "unknowns-1",
             "unknowns-2",
-            "unknowns-3"
+            "unknowns-3",
+            "unknowns-90",
+            "unknowns-91"
           ],
           "use_cases": [
             "use-cases-1",
@@ -1510,23 +1676,52 @@
       },
       "changelog_section_found": true,
       "content_revision": {
-        "base_output_sha256": "3d12267d312f8ae7a81b656ea0a8e119c0437c11985002c44679807d42eb071f",
-        "base_record_file": "docs/evidence/phase-1/reproducible-recovery/batches/batch-R4/v2.9.0/record.json",
-        "base_record_file_sha256": "73bb06cc511b5d76be98ed4c11e40c4d372bfbba15825fadc1853288dfad8b72",
-        "base_review_digest": "edea6a55135fb78a5d2108593bb18ac8a3adbabdd4b05550201fccccf00720a0",
-        "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.9.0/change-log.json",
-        "edits": 4,
+        "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+        "base_output_sha256": "08827bfae4e20e4a079f0937023c22f8880a3dde4030c1d705ad16a326a12ed2",
+        "crew_runs": {
+          "analysis_A": {
+            "model": "Auto",
+            "output_sha256": "2e2af5f1c3089b6a779336fa319a6c3d8953815eab6c09636458463b1fd1e173",
+            "run_id": "8c0635792224409e"
+          },
+          "analysis_B": {
+            "model": "deepseek-3.2",
+            "output_sha256": "7b90725f8a3ec1d587789d8570acfd7c87cdce7c27faaf9c45e3aa2d4519c36b",
+            "run_id": "4676547ccb50b006-partial+2ffe3cdec32e4c5d"
+          },
+          "en_editor": {
+            "model": "Auto",
+            "output_sha256": "783721e423ae5dfba745f0703864bf9d95290ff8a105c95d31f91f83578a5ab4",
+            "run_id": "d590cffe92b91645+080d7f164ca69f7a+dac2bff8e5038afe+1264ce92f2cab880"
+          },
+          "integration": {
+            "model": "Auto",
+            "output_sha256": "6e32e9a568416e1a87e21cf40a0d49e02316beef7233623fb9dac931d7a44280",
+            "run_id": "2cf43ecb42ff1b6b+172838e83d42ed88"
+          },
+          "ja_editor": {
+            "model": "Auto",
+            "output_sha256": "166959a17b981140268199bf91ac616a1b622d8f201db482d301c7d411f8dae3",
+            "run_id": "612c692f30e2d170+ae80d2e8711e1b17+2072575de4ab4b12"
+          }
+        },
         "finding_ids": [
-          "INT-109",
-          "INT-113"
+          "C-028",
+          "D-001",
+          "RVS-6"
         ],
+        "generation_path": "HAND_EDITED",
         "human_approved": false,
         "is_new_analysis": false,
-        "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
+        "kind": "CREW_SEMANTIC_REGENERATION",
+        "previous_candidate": {
+          "artifact_sha256": "594e640a92844772b8735759908da1260568900658581ac5bad4485a87422f14",
+          "provenance_class": "hand_edited_unverified",
+          "revision_hash": "1aa2f2a52ccde4603ad2e4611ee920af0d3c220ae57eed5b564328cc9f31fc3d"
+        },
         "reanalysis_run": false,
         "review_status": "REVIEW_REQUIRED",
-        "revised_output_sha256": "b6ee76908fd4490b39a351ca69e8253860a0e4d2730007a34b6108b80cbcceeb",
-        "revision": "integrated-content-improvement/FEAT-003"
+        "revised_output_sha256": "f91e71d70eb11ba0d9036d4c8016c01d27e3d73ce025d357b007128c8af02b85"
       },
       "data_origin": "REAL",
       "dual_analysis": {
@@ -1928,6 +2123,48 @@
         "status": "INTEGRATED_VALIDATED",
         "unresolved_non_severe": []
       },
+      "phase1_1_revision": {
+        "base_record_review_digest": "33ea98d7a9a59036146d67c7a5c6af6ea953ec0c06ae302dbd9aba1b3a70e698",
+        "feat004_fixes": [
+          "F4 JA-150"
+        ],
+        "heuristic_fields": [
+          "claims[].aws_impact_class"
+        ],
+        "human_approved": false,
+        "is_new_analysis": false,
+        "kind": "REMEDIATION_CANDIDATE",
+        "machine_drafted_fields": [
+          "claims[].basis_i18n.ja",
+          "title",
+          "summary",
+          "quick_summary",
+          "claims[].text"
+        ],
+        "reanalysis_run": false,
+        "review_round": "independent-review-round-6",
+        "review_status": "REVIEW_REQUIRED",
+        "revision": "phase-1.1/WP9",
+        "round1_fixes": [
+          "EN O-L1 title"
+        ],
+        "round2_fixes": [
+          "R2 EN 25"
+        ],
+        "round3_fixes": [
+          "R3 JA S-L4"
+        ],
+        "round4_fixes": [],
+        "round5_fixes": [
+          "R5 EN C12",
+          "R5 JA C-M5"
+        ],
+        "round6_fixes": [
+          "R6 EN 13",
+          "R6 JA X-9",
+          "R6 PAR O-3"
+        ]
+      },
       "provenance": {
         "pin_status": "PINNED",
         "repository": "awslabs/aidlc-workflows",
@@ -2062,13 +2299,14 @@
     "source_type": "github_release",
     "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.9.0",
     "summary": {
-      "en": "AI-DLC 2.9.0 rolls up the user-visible changes since 2.8.2. New Classic intents default to an 18-stage v1 flow. Scripts face a breaking change: the `aidlc-utility.ts change-control` route is removed and unknown `config-change` flags now fail. After updating, run `aidlc config --yes` in each project. Kiro CLI and Kiro IDE no longer ask for a provider choice.",
-      "ja": "AI-DLC 2.9.0 は 2.8.2 以降のユーザー向け変更をまとめたリリースです。新規の Classic intent は 18 ステージの v1 フローが既定になります。スクリプトには破壊的変更があり、`aidlc-utility.ts change-control` ルートは削除され、未知の `config-change` フラグは失敗するようになりました。更新後は各プロジェクトで `aidlc config --yes` を実行します。Kiro CLI と Kiro IDE ではプロバイダーの選択が不要になりました。"
+      "en": "AI-DLC 2.9.0 rolls up the changes merged since 2.8.2: the Classic scope v1 ceremony model, commit provenance, intent archiving, on-demand Construction autonomy, review-loop corrections and the native preview release channel. New Classic intents use an 18-stage v1 flow through Build and Test; existing intents keep their recorded graph, and the `workshop` scope gives the previous graph. Breaking for scripts: the standalone `aidlc-utility.ts change-control` route is removed and unknown `config-change` flags now fail. Kiro CLI and Kiro IDE need no provider answer, while other harnesses offer Amazon Bedrock or `unchanged`. The CHANGELOG says to run `aidlc update`, then `aidlc config --yes` in each project.",
+      "ja": "2.9.0 は、2.8.2 以降の変更（Classic の v1 セレモニーモデル、コミットの来歴、intent のアーカイブ、オンデマンドの Construction 自律性、レビューループの修正、ネイティブのプレビューチャネル）をまとめたものです。新しい Classic intent は Build and Test までの 18 ステージの v1 フローを使い、既存の intent は記録されたグラフを維持し、`workshop` で以前のグラフを使えます。スクリプトに対する破壊的変更として、`aidlc-utility.ts change-control` ルートが削除され、未知の `config-change` フラグは失敗します。Kiro CLI と Kiro IDE ではプロバイダーの回答が不要で、それ以外のハーネスでは Amazon Bedrock か `unchanged` を選べます。CHANGELOG の Upgrade は、`aidlc update` を実行し、各プロジェクトで `aidlc config --yes` を実行するよう案内しており、手動コピーの利用者は `runtime/<harness>/` ツリー全体を置き換えるとしています。"
     },
+    "supersedes_content_sha256": "8cd3d9c920f583e846dc6f8015f4333476d46dfca61878538e095a0f9d23ac3d",
     "synthetic": false,
     "title": {
-      "en": "AI-DLC v2.9.0: Main technical changes",
-      "ja": "AI-DLC v2.9.0: 主な技術的変更"
+      "en": "AI-DLC v2.9.0: 18-stage v1 flow for new Classic intents, and the `change-control` route removed (breaking for scripts)",
+      "ja": "AI-DLC v2.9.0: 新しい Classic intent は 18 ステージの v1 フロー、`change-control` ルートの削除（スクリプトに対する破壊的変更）"
     },
     "update_id": "aidlc-release-v2.9.0",
     "updated_date": null,

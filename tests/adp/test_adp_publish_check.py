@@ -70,7 +70,7 @@ def test_evidence_dir_rejected_even_with_test_flag(tmp_path):
 
 
 def test_repo_data_dir_without_site_data_rejected():
-    assert {c for c, _ in PC.check_published(str(ROOT / "data"))} <= {"NO_PUBLISHED_INDEX"}
+    assert {c for c, _ in PC.check_published(str(ROOT / "data"), merge_context="main")} <= {"NO_PUBLISHED_INDEX"}
 
 
 def test_missing_preview_flag_but_review_required_rejected(tmp_path):
@@ -125,7 +125,7 @@ def test_cli_exit_codes(tmp_path, capsys, monkeypatch):
     assert cli.main(["publish-check", "--dir", str(tmp_path)]) == 1
     assert "NOT_CANONICAL_DIR" in capsys.readouterr().err
     # repo data/ has no published site data (fails closed), or exactly the approved registration (passes)
-    assert cli.main(["publish-check"]) == (0 if registered_approval_only() else 1)
+    assert cli.main(["publish-check", "--merge-context", "main"]) == (0 if registered_approval_only() else 1)
     capsys.readouterr()
     root = write_tree(tmp_path / "ok")
     assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1  # flag alone is ignored

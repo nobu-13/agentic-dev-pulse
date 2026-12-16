@@ -24,6 +24,7 @@ from adp import pipeline as PL
 from adp import publish_check as PC
 from adp import quality as Q
 from adp.util import read_json, write_json
+from adp_helpers import registered_era_data
 from adp_helpers import NOW, FakeClient, file_resp, make_plan, make_record, make_registry, make_source, releases_resp, tags_resp, write_run
 from test_adp_agentic import CFG, QUALITY, _ingest, _out, _out_c2, _prepare
 
@@ -228,7 +229,7 @@ def _write(p, doc):
 
 def test_an_approved_legacy_revision_resubmitted_as_a_candidate_gets_no_exemption(tmp_path):
     """The exact approved revision is LEGACY at publish time, but as a candidate it is judged by contract 2 (no exemption in generation)."""
-    uid, p = _analyzed_detail(DATA)
+    uid, p = _analyzed_detail(registered_era_data(tmp_path))  # the registered revisions (adp_helpers)
     rec = read_json(p)["record"]
     assert GC.publication_contract_for(uid, rec["content_sha256"], PC.approved_review_digest(rec)) == GC.PUBLICATION_CONTRACT_LEGACY
     blocking = [f for f in Q.phase11_findings(rec, approved_source_ids=set()) if f["severity"] == "BLOCK"]
@@ -246,8 +247,7 @@ def test_new_revision_reusing_an_old_approval_digest_is_not_legacy():
 
 
 def test_edited_approved_record_with_recomputed_markers_is_refused_at_publish(tmp_path):
-    data = str(tmp_path / "data")
-    shutil.copytree(DATA, data)
+    data = registered_era_data(tmp_path)  # the registered revisions (adp_helpers)
     uid, p = _analyzed_detail(data)
     d = read_json(p)
     d["record"]["summary"]["en"] += " Edited."
@@ -448,8 +448,7 @@ def test_mutant_pipeline_using_the_bare_quality_gate_is_detected(tmp_path, monke
 
 
 def test_mutant_legacy_exemption_everywhere_is_detected(tmp_path, monkeypatch):
-    data = str(tmp_path / "data")
-    shutil.copytree(DATA, data)
+    data = registered_era_data(tmp_path)  # the registered revisions (adp_helpers)
     uid, p = _analyzed_detail(data)
     d = read_json(p)
     d["record"]["summary"]["en"] += " Edited."
@@ -534,9 +533,12 @@ def test_scheduled_task_definitions_are_unchanged():
 
 def test_approved_records_are_unchanged_against_the_base_commit():
     # Tree ID of data/ at BASE_COMMIT, pinned: no history needed, no skip in a shallow checkout.
-    assert (_git("rev-parse", "HEAD:data") or "").strip() == "79f51a892b2b4068a7b282eee72931156545cd63"
-    assert _git("diff", "--name-only", "HEAD", "--", "data/") == ""
-    assert PC.check_published(DATA) == []
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_tree
+    assert registered_era_tree() == "79f51a892b2b4068a7b282eee72931156545cd63"
+    assert data_changes_beyond_content_updates() == []
+    assert PC.check_published(DATA, merge_context="main") == []
 
 
 def test_phase2_golden_bundle_and_record_hashes_still_hold(tmp_path):

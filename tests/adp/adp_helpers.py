@@ -155,3 +155,111 @@ def registered_approval_only():
     errs = AC.check(data)
     assert errs == [], "data/site-data holds items without a registered human approval: %s" % errs[:3]
     return True
+
+
+# ------------------------------------------------------------------------------------------------ registered revision era
+# Since the final publication closure (FEAT-004) the 27 analyzed items in data/ are merge-gated content updates of their registered
+# approved revisions (data/updates/<id>/<parent8>/data.json stays). Tests of the registered-approval mechanics (and audits of the
+# registered revisions) run on the data/ tree of the last commit before the first content update.
+
+def registered_era_ref():
+    """Git ref of the newest commit whose data/ holds only registered approved revisions (HEAD while the update is not committed)."""
+    import subprocess
+    from adp import publish_check as PC
+    from adp.util import REPO_ROOT
+    root = str(REPO_ROOT)
+    data = os.path.join(root, "data")
+    allp = sorted(p for p in __import__("glob").glob(os.path.join(data, "updates", "*", "*", "data.json")))
+    upd = sorted(set(allp) - set(PC.registered_revision_paths(data)))
+    if not upd:
+        return "HEAD"
+    rel = os.path.relpath(upd[0], root)
+    out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%H", "HEAD", "--", rel], cwd=root, capture_output=True, text=True,
+                         check=True).stdout.split()
+    return (out[-1] + "^") if out else "HEAD"
+
+
+def registered_era_data(dest):
+    """Writes the registered-era data/ tree to dest/data and returns that path."""
+    import io
+    import subprocess
+    import tarfile
+    from adp.util import REPO_ROOT
+    blob = subprocess.run(["git", "archive", "--format=tar", registered_era_ref(), "data"], cwd=str(REPO_ROOT), capture_output=True,
+                          check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(blob)) as t:
+        t.extractall(str(dest), filter="data")
+    return os.path.join(str(dest), "data")
+
+
+class RegisteredGlob:
+    """Stand-in for the glob module inside a hash-pinned historical script (monkeypatch.setattr(script, "glob", RegisteredGlob())): data/updates
+    matches are limited to the registered approved revisions, as the script saw them when its evidence was written."""
+
+    def glob(self, pattern, *a, **kw):
+        import glob as _g
+        from adp import publish_check as PC
+        got = _g.glob(pattern, *a, **kw)
+        merge_gated = {p for p in got if p.endswith("data.json") and os.sep + "updates" + os.sep in p and os.path.isfile(p)
+                       and p not in PC.registered_revision_paths(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(p)))),
+                                                                 os.path.basename(os.path.dirname(os.path.dirname(p))))}
+        return [p for p in got if p not in merge_gated]
+
+
+def data_changes_beyond_content_updates():
+    """Changes of data/ (working tree) against the registered revision era other than merge-gated content updates: an added
+    data/updates/<id>/<hash8>/data.json that is a PR_MERGE record superseding the era record of <id>, the site-data detail of such an id
+    and the index. Returns a list of 'STATUS path' strings; empty means every registered revision and every other file is unchanged."""
+    import json
+    import subprocess
+    from adp import publish_check as PC
+    from adp.util import REPO_ROOT
+    root = str(REPO_ROOT)
+    era = registered_era_ref()
+    out = subprocess.run(["git", "diff", "--name-status", "--no-renames", era, "--", "data/"], cwd=root, capture_output=True, text=True,
+                         check=True).stdout.splitlines()
+    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", "data/"], cwd=root, capture_output=True, text=True,
+                               check=True).stdout.splitlines()
+    rows = [ln.split("\t", 1) for ln in out] + [["A", p] for p in untracked]
+    updated, bad = set(), []
+    for st, p in rows:
+        parts = p.split("/")
+        if st == "A" and len(parts) == 5 and parts[:2] == ["data", "updates"] and parts[4] == "data.json":
+            with open(os.path.join(root, p), encoding="utf-8") as f:
+                rec = json.load(f)
+            sup = str(rec.get("supersedes_content_sha256") or "")
+            era_parent = subprocess.run(["git", "cat-file", "-e", "%s:data/updates/%s/%s/data.json" % (era, parts[2], sup[:8])], cwd=root).returncode == 0
+            if (rec.get("approval") or {}).get("approval_ref") == PC.MERGE_REF and sup and era_parent and parts[3] == rec["content_sha256"][:8]:
+                updated.add(parts[2])
+                continue
+        if st == "M" and p.startswith("data/site-data/updates/") or (st == "M" and p == "data/site-data/index.json"):
+            continue
+        bad.append("%s %s" % (st, p))
+    for st, p in rows:
+        if st == "M" and p.startswith("data/site-data/updates/") and p[len("data/site-data/updates/"):-5] not in updated:
+            bad.append("%s %s" % (st, p))
+    return bad
+
+
+def registered_era_tree(path="data"):
+    import subprocess
+    from adp.util import REPO_ROOT
+    return subprocess.run(["git", "rev-parse", "%s:%s" % (registered_era_ref(), path)], cwd=str(REPO_ROOT), capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def registered_era_details():
+    """[(file name, site-data detail)] of data/site-data/updates at the registered revision era, read from git (sorted by name)."""
+    import json
+    import subprocess
+    from adp.util import REPO_ROOT
+    ref, root = registered_era_ref(), str(REPO_ROOT)
+    names = subprocess.run(["git", "ls-tree", "--name-only", ref, "data/site-data/updates/"], cwd=root, capture_output=True, text=True,
+                           check=True).stdout.split()
+    return [(os.path.basename(n), json.loads(subprocess.run(["git", "show", "%s:%s" % (ref, n)], cwd=root, capture_output=True, check=True).stdout))
+            for n in sorted(names) if n.endswith(".json")]
+
+
+def registered_era_record(uid):
+    """The record of the site-data detail of uid at the registered revision era (the registered approved revision)."""
+    return dict(registered_era_details())[uid + ".json"]["record"]

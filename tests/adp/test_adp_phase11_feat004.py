@@ -4,8 +4,10 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from adp.util import REPO_ROOT
+from adp import publish_check as PC
 
 EVID = REPO_ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening"
 
@@ -49,7 +51,7 @@ def test_B_every_candidate_basis_ja_is_one_of_the_reviewed_drafts():
     by_en = {p["en"]: i for i, p in enumerate(drafts)}
     rev = {it["index"]: it for it in load("basis-ja-review.json")["items"]}
     n = 0
-    for f in sorted((REPO_ROOT / "data" / "updates").glob("*/*/data.json")):
+    for f in (Path(p) for p in PC.registered_revision_paths(str(REPO_ROOT / "data"))):
         a = json.loads(f.read_text(encoding="utf-8"))
         cand = {c["claim_id"]: c for c in json.loads((EVID / "candidates" / a["update_id"] / "record.candidate.json").read_text(encoding="utf-8")).get("claims") or []}
         for c in a.get("claims") or []:

@@ -1,0 +1,1336 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-12T00:00:00Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.0",
+  "claims": [
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If your workflow records were made with 2.7.2, the CHANGELOG says existing 2.7.2 workflow records require no migration.",
+        "ja": "CHANGELOG によると、既存の 2.7.2 のワークフロー記録に移行は不要です。対象は 2.7.2 で作成された記録です。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "If you upgrade from an earlier release, the CHANGELOG requires that the upgrade still apply every intervening **Upgrade**, **Breaking** and migration note. The sentence follows the 2.7.2 statement and names no cutoff version.",
+        "ja": "CHANGELOG によると、それ以前のリリースからアップグレードする場合は、途中のすべての Upgrade、Breaking、移行に関する注記を引き続き適用するものとされています。この文は 2.7.2 についての記述に続くもので、起点となるバージョンは示されていません。"
+      }
+    },
+    {
+      "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+      "basis": "None of the lines in the 2.8.0 section mentions AWS. A CI/CD job, which a reader may run on AWS, that pins the AI-DLC version or an asset name shaped like `aidlc-runtime-X.Y.Z.tar.gz` would have to point those references at 2.8.0 and `aidlc-runtime-2.8.0.tar.gz`. The CHANGELOG lists no further CI or script change. The AWS connection comes from the reader's own context rather than from the CHANGELOG. The CHANGELOG cannot tell whether other sources describe AWS-related behavior of this release, and behavior in any particular AWS service or environment was not checked.",
+      "basis_i18n": {
+        "en": "None of the lines in the 2.8.0 section mentions AWS. A CI/CD job, which a reader may run on AWS, that pins the AI-DLC version or an asset name shaped like `aidlc-runtime-X.Y.Z.tar.gz` would have to point those references at 2.8.0 and `aidlc-runtime-2.8.0.tar.gz`. The CHANGELOG lists no further CI or script change. The AWS connection comes from the reader's own context rather than from the CHANGELOG. The CHANGELOG cannot tell whether other sources describe AWS-related behavior of this release, and behavior in any particular AWS service or environment was not checked.",
+        "ja": "推論の根拠は、CI やスクリプトの破壊的変更が新しいバージョンとアセット名を選ぶこと以外にないという記述と、アセット名の形式を示す記述です。個々のパイプラインがそれらを固定しているかどうかは書かれていません。AWS の特定のサービスや環境での動作は確認していません。"
+      },
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "The pipeline pins the version or the `aidlc-runtime-X.Y.Z.tar.gz` asset name.",
+            "ja": "パイプラインがバージョン、または `aidlc-runtime-X.Y.Z.tar.gz` 形式のアセット名を固定している場合のみ。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "An AWS-hosted build or deployment pipeline fetches the installer or archive by name and version.",
+          "ja": "AWS 上のビルドまたはデプロイのパイプラインが、インストーラーやアーカイブを名前とバージョンで取得している状況を想定しています。"
+        },
+        "reasoning": {
+          "en": "The CHANGELOG names the new version and asset name as the CI/scripts item; a pipeline that pins them would update those two references.",
+          "ja": "CHANGELOG は CI やスクリプトの項目として新しいバージョンとアセット名を挙げており、それらを固定しているパイプラインは 2 つの参照を更新することになると考えられます。"
+        },
+        "unverified_items": [
+          {
+            "en": "The CHANGELOG lines mention no AWS service or AWS-oriented path.",
+            "ja": "CHANGELOG のこのセクションは、AWS のサービスや AWS 向けのパスに触れていません。"
+          },
+          {
+            "en": "Behavior in specific AWS services or environments.",
+            "ja": "AWS の特定のサービスや環境での動作。"
+          },
+          {
+            "en": "Where a given pipeline pins the version.",
+            "ja": "個々のパイプラインがどこでバージョンを固定しているか。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "e4",
+        "e7",
+        "e8"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "CI_CD",
+        "REPRODUCIBILITY"
+      ],
+      "text": {
+        "en": "No line of the 2.8.0 section mentions AWS. If a CI/CD job, which a reader may run on AWS, pins the AI-DLC version or an asset name of the form `aidlc-runtime-X.Y.Z.tar.gz`, those references would need to select 2.8.0 and `aidlc-runtime-2.8.0.tar.gz`. The CHANGELOG lists no other CI or script change. The AWS link comes from the reader's own context, not from the CHANGELOG. Whether other sources describe AWS-related behavior of this release is not determined from the CHANGELOG, and behavior in any specific AWS service or environment was not checked.",
+        "ja": "このセクションのどの行も AWS に触れていません。AWS 上で動かしている CI/CD ジョブが AI-DLC のバージョンやアセット名 `aidlc-runtime-X.Y.Z.tar.gz` を固定している場合、それらの参照は 2.8.0 と `aidlc-runtime-2.8.0.tar.gz` を選ぶ形に更新することになると考えられます。CHANGELOG は CI やスクリプトについて、これ以外の変更を挙げていません。AWS との関わりは読者自身の状況によるもので、CHANGELOG によるものではありません。対象は、バージョンまたは `aidlc-runtime-X.Y.Z.tar.gz` 形式のアセット名を固定しているパイプラインです。"
+      }
+    },
+    {
+      "aws_impact_class": "NOT_STATED",
+      "basis": "The section contains no AWS wording, and other sources are not approved evidence, so this cannot be determined from the CHANGELOG.",
+      "basis_i18n": {
+        "en": "The section contains no AWS wording, and other sources are not approved evidence, so this cannot be determined from the CHANGELOG.",
+        "ja": "このセクションには AWS に関する記述がなく、ほかの情報源は根拠として認められていません。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "perspectives": [
+        "CI_CD",
+        "REPRODUCIBILITY"
+      ],
+      "text": {
+        "en": "The 2.8.0 section does not mention AWS. Whether another source, for example a release page, says more about AWS-related behavior is not determined here, so the absence of such content is not claimed. This is silence, not a statement of no AWS impact.",
+        "ja": "2.8.0 のセクションは AWS に触れていません。ほかの情報源 (たとえばリリースページ) が AWS に関する動作についてさらに述べているかどうかはここでは判断しておらず、そのような記載がないとも主張しません。これは記載がないということであり、AWS への影響がないという意味ではありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For CI/scripts, the CHANGELOG states: \"Breaking changes for CI/scripts: none beyond selecting the new `2.8.0` version and asset name.\" That statement is scoped to CI/scripts and does not mention the requirement to apply intervening notes when upgrading from earlier releases.",
+        "ja": "CHANGELOG によると、CI やスクリプトの破壊的変更は、新しい `2.8.0` のバージョンとアセット名を選ぶこと以外にはありません。この記述は CI やスクリプトを対象としています。例外として挙がっているのは、新しいバージョンとアセット名を選ぶことです。以前のリリースからのアップグレードで途中の注記を適用するという条件は、この行には含まれていません。"
+      }
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e4",
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG says release assets use the `aidlc-runtime-X.Y.Z.tar.gz` naming contract, so the 2.8.0 archive is `aidlc-runtime-2.8.0.tar.gz`. The 2.7.2 section of the same CHANGELOG already describes this naming contract, so it is not new in 2.8.0.",
+        "ja": "CHANGELOG によると、リリースアセットは `aidlc-runtime-X.Y.Z.tar.gz` の形式に従うため、2.8.0 のアーカイブは `aidlc-runtime-2.8.0.tar.gz` です。この命名規則自体は 2.7.2 から存在しています。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e4",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The breaking-change statement is scoped to CI/scripts, and the no-migration statement to 2.7.2 workflow records. For other consumers or versions the section makes no such statement, apart from its instruction to apply intervening notes when upgrading from earlier releases.",
+        "ja": "破壊的変更についての記述は CI やスクリプトを対象とし、移行不要という記述は 2.7.2 のワークフロー記録を対象としています。ほかの利用者やバージョンについては、このセクションにそのような記述はありません。ただし、以前のリリースからアップグレードする場合は途中の注記を適用するという記述があります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Under **Upgrade**, the CHANGELOG says to use `install.sh --version 2.8.0` when upgrading to 2.8.0. It lists this as one of three alternatives, with the PowerShell installer and replacing a manual copy. This is the upgrade procedure written for 2.8.0 at that release, not a current recommendation. The 2.8.0 CHANGELOG does not say whether installing 2.8.0 is safe today.",
+        "ja": "CHANGELOG の Upgrade は、シェルのインストーラーとして `install.sh --version 2.8.0` の利用を案内しています。これは 2.8.0 へアップグレードする際の 3 つの方法のうちの 1 つで、ほかは PowerShell のインストーラーと手動コピーの置き換えです。これは 2.8.0 のリリース時点で書かれたアップグレード手順であり、現在の推奨ではありません。2.8.0 の CHANGELOG は、現時点で 2.8.0 をインストールしても安全かどうかを述べていません。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Under **Upgrade**, the CHANGELOG says to use `install.ps1 -Version 2.8.0` when upgrading to 2.8.0. It lists this as one of three alternatives, with the shell installer and replacing a manual copy. This is the upgrade procedure written for 2.8.0 at that release, not a current recommendation. The 2.8.0 CHANGELOG does not say whether installing 2.8.0 is safe today.",
+        "ja": "CHANGELOG の Upgrade は、PowerShell のインストーラーとして `install.ps1 -Version 2.8.0` の利用を案内しています。これは 2.8.0 へアップグレードする際の 3 つの方法のうちの 1 つです。これは 2.8.0 のリリース時点で書かれたアップグレード手順であり、現在の推奨ではありません。2.8.0 の CHANGELOG は、現時点で 2.8.0 をインストールしても安全かどうかを述べていません。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For an installation made by manual copy, the CHANGELOG says under **Upgrade** to replace the copy with `runtime/<harness>/` from `aidlc-runtime-2.8.0.tar.gz`. It lists this as one of three alternatives. Replacing a copy overwrites that copy, and the CHANGELOG says nothing about backup, rollback or keeping local changes.",
+        "ja": "CHANGELOG の Upgrade は、手動コピーを `aidlc-runtime-2.8.0.tar.gz` の `runtime/<harness>/` で置き換えるよう案内しています。手動コピーでインストールした場合の方法で、3 つの方法のうちの 1 つです。コピーの置き換えは、そのコピーを上書きします。この行はバックアップ、ロールバック、ローカルの変更の保持について何も述べていません。ローカルのカスタマイズが置き換え後も残るかどうかは書かれていません。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "When upgrading from an earlier release, the CHANGELOG requires that the upgrade still apply every intervening **Upgrade**, **Breaking** and migration note listed below it. Those notes are in other versions' sections, outside the 2.8.0 section. The sentence follows the 2.7.2 statement and names no cutoff version, so the first release counted as earlier is not named.",
+        "ja": "CHANGELOG によると、それ以前のリリースからアップグレードする場合は、CHANGELOG の下に並ぶ途中のすべての Upgrade、Breaking、移行に関する注記を引き続き適用するものとされています。これらの注記は、このセクションではなくほかのバージョンのセクションにあります。この文は 2.7.2 についての記述に続くもので、起点となるバージョンは示されていません。「それ以前」に数えられる最初のリリースは書かれておらず、途中の注記の内容もこのセクションの外にあります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "e4",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For CI and scripts that reference the version or the asset name, the CHANGELOG lists as the breaking item that they select the new `2.8.0` version and asset name (`aidlc-runtime-2.8.0.tar.gz`), with no other breaking change. It lists this as a breaking item and does not phrase an instruction.",
+        "ja": "CHANGELOG は、CI やスクリプトの破壊的変更を、新しい `2.8.0` のバージョンとアセット名 (`aidlc-runtime-2.8.0.tar.gz`) を選ぶこと以外にはないと記載しています。この行は破壊的変更の項目として挙げているもので、指示の形では書かれていません。バージョンやアセット名を参照している CI やスクリプトに関係します。"
+      }
+    },
+    {
+      "basis": "The section names the replacement without further detail, so this cannot be determined from the CHANGELOG.",
+      "basis_i18n": {
+        "en": "The section names the replacement without further detail, so this cannot be determined from the CHANGELOG.",
+        "ja": "置き換えについての記述は詳細を伴っていません。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Whether replacing a manual copy preserves local customizations, and whether backup or rollback applies, is not stated in the 2.8.0 section. Replacement overwrites the existing copy.",
+        "ja": "手動コピーの置き換えでローカルのカスタマイズが保持されるかどうか、バックアップやロールバックが適用できるかどうかは、このセクションに書かれていません。置き換えは既存のコピーを上書きし、バックアップやロールバックについては何も述べられていません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "The section names the flow without describing its mechanics, so these details cannot be determined from the 2.8.0 section.",
+      "basis_i18n": {
+        "en": "The section names the flow without describing its mechanics, so these details cannot be determined from the 2.8.0 section.",
+        "ja": "該当行はフローの名前を挙げているだけで、仕組みには触れていません。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The 2.8.0 section says that installers and archives include the 2.7.2 tag-bound provenance and verification flow. It gives no concrete steps, verification command, signature method, failure behavior or security assessment of this release. The 2.7.2 section of the same CHANGELOG describes tag checks and optional attestation verification; that is earlier context, not a 2.8.0 statement.",
+        "ja": "2.8.0 のセクションは、インストーラーとアーカイブに 2.7.2 のタグに紐づく来歴と検証のフローが含まれると述べているだけです。具体的な手順、検証コマンド、署名の方法、失敗時の動作、このリリースのセキュリティ評価は書かれていません。同じ CHANGELOG の 2.7.2 のセクションには、タグの確認と任意の証明の検証についての記述がありますが、それは既存の背景であり、2.8.0 についての記述ではありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "The line on the Solo Code Generation fix describes the hook behavior and does not call it a security change or name the approver. The 2.7.1 section calls the workarounds no longer needed. Checking the approval flow and the variable is a suggestion derived from those lines.",
+      "basis_i18n": {
+        "en": "The line on the Solo Code Generation fix describes the hook behavior and does not call it a security change or name the approver. The 2.7.1 section calls the workarounds no longer needed. Checking the approval flow and the variable is a suggestion derived from those lines.",
+        "ja": "推論の根拠は、Stop フックの動作だけを述べた行です。この行は修正をセキュリティ上の変更とは呼ばず、承認者も示していません。2.7.1 のセクションは回避策がもう不要だと述べています。確認は、そこから導いた提案です。"
+      },
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e6",
+        "r6"
+      ],
+      "kind": "INFERENCE",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "This is advice, not a CHANGELOG instruction. Because the Plan Approval fix concerns approval authority at turn boundaries, a team that gates work on Plan Approval may want to check after upgrading that its approval flow behaves as expected. The 2.7.1 section of the CHANGELOG says `AIDLC_DISABLE_PLAN_APPROVAL_GUARD=1` and driving the workflow as team-owned are no longer needed as workarounds for the deadlock, so a reader who had set that variable may want to check whether it is still set. The variable is a documented workaround, not a fix. The CHANGELOG does not describe what it does beyond being a workaround, nor its risks, nor whether 2.8.0 still honors it, nor the approver or the effect on the approval boundary.",
+        "ja": "これは CHANGELOG の案内ではなく、助言です。修正はターンの境界での承認の権限に関わるため、Plan Approval で作業を管理しているチームは、アップグレード後に承認のフローが想定どおりに動くかを確認してもよいでしょう。2.7.1 のセクションは、デッドロックの回避策としての `AIDLC_DISABLE_PLAN_APPROVAL_GUARD=1` と、チーム所有としてワークフローを進めることはもう不要だと述べています。この変数を設定していた読者は、まだ設定されたままかどうかを確認してもよいでしょう。CHANGELOG は、この変数が回避策であること以外に何をするのかも、そのリスクも説明していません。Plan Approval で作業を管理しているチームと、`AIDLC_DISABLE_PLAN_APPROVAL_GUARD=1` を設定していたチームに関係します。この変数はデッドロックに対する文書化された回避策であって修正方法ではなく、勧めるものではありません。変数の動作とリスクは説明されていません。2.8.0 がこの変数を今も受け付けるかどうかは書かれておらず、承認者や承認の境界への影響も説明されていません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "cw1",
+        "e4"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The CHANGELOG says AI-DLC 2.8.0 consolidates the 2.7.x release cycle into a new minor baseline without changing runtime behavior from 2.7.2. The no-behavior-change statement is relative to 2.7.2. The section does not detail what the 2.7.x releases contain.",
+        "ja": "CHANGELOG によると、AI-DLC 2.8.0 は 2.7.x のリリースサイクルを新しいマイナーのベースラインに統合したもので、ランタイムの動作は 2.7.2 から変わっていません。動作が変わっていないという記述は 2.7.2 を基準としています。2.7.x の各リリースの内容は、このセクションには詳しく書かれていません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "r2"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`aidlc version` now reports `2.8.0` on Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode. Behavior on harnesses not listed is not stated.",
+        "ja": "`aidlc version` は、Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencode の 7 つのハーネスで `2.8.0` を報告するようになりました。記載のないハーネスでの動作は書かれていません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e6",
+        "cw2"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Solo Code Generation includes the 2.7.1 Plan Approval deadlock fix, so the Stop hook no longer invalidates approval authority at turn boundaries. The fix dates from 2.7.1, whose section describes a deadlock on solo (non-team) workflows; 2.8.0 includes it. The CHANGELOG gives no assessment of whether this strengthens, weakens or leaves unchanged the human approval boundary, does not say how long approval authority lasts, and does not state what else can invalidate it.",
+        "ja": "Solo Code Generation には 2.7.1 の Plan Approval デッドロックの修正が含まれており、Stop フックはターンの境界で承認の権限を無効にしなくなりました。この修正は 2.7.1 のもので、2.7.1 のセクションはソロ、つまりチームではないワークフローでのデッドロックを説明しています。2.8.0 はそれを含んでいます。この変更は承認の権限と Stop フックに関わりますが、CHANGELOG は、人による承認の境界が強まるのか、弱まるのか、変わらないのかを評価しておらず、承認の権限がどれだけ続くのかも述べていません。ほかに何が承認の権限を無効にしうるのかは書かれていません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "The CHANGELOG says native installers and release archives include the 2.7.2 tag-bound provenance and verification flow, which has existed since 2.7.2, and that release assets use the `aidlc-runtime-X.Y.Z.tar.gz` naming contract. The 2.8.0 section does not state what exactly is verified or what happens when verification fails.",
+        "ja": "ネイティブのインストーラーとリリースアーカイブには、2.7.2 のタグに紐づく来歴と検証のフローが含まれます。これは 2.7.2 から存在しています。リリースアセットは `aidlc-runtime-X.Y.Z.tar.gz` の命名規則に従います。何が検証されるのか、検証に失敗したときにどうなるのかは、このセクションに書かれていません。"
+      }
+    },
+    {
+      "basis": "The 2.8.0 section summarizes 2.7.x in one sentence, so the contents of those releases are outside its scope.",
+      "basis_i18n": {
+        "en": "The 2.8.0 section summarizes 2.7.x in one sentence, so the contents of those releases are outside its scope.",
+        "ja": "2.8.0 のセクションは 2.7.x を 1 文でまとめています。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The 2.8.0 section names the 2.7.1 fix and the 2.7.2 flow but does not detail what the 2.7.x releases contain. The 2.7.2, 2.7.1 and 2.7.0 sections appear in the same CHANGELOG file and are other versions' text, used here as earlier context.",
+        "ja": "2.8.0 のセクションが挙げているのは 2.7.1 の修正と 2.7.2 のフローだけで、2.7.x の各リリースの内容は詳しく書かれていません。2.7.2、2.7.1、2.7.0 のセクションは同じ CHANGELOG ファイルにありますが、ほかのバージョンの記述であり、ここでは既存の背景として使っています。"
+      },
+      "unknown_reason": "OUT_OF_SCOPE"
+    },
+    {
+      "basis": "The CHANGELOG says runtime behavior is unchanged from 2.7.2 and that 2.7.2 records need no migration, so for 2.7.2 users this is a version alignment.",
+      "basis_i18n": {
+        "en": "The CHANGELOG says runtime behavior is unchanged from 2.7.2 and that 2.7.2 records need no migration, so for 2.7.2 users this is a version alignment.",
+        "ja": "推論の根拠は、ランタイムの動作が 2.7.2 から変わらず、2.7.2 の記録に移行が不要だという記述です。そのため 2.7.2 を使っている利用者にとっては、バージョンをそろえる作業になります。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e4"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "This move suits teams already on 2.7.2 that want the 2.8.0 baseline without a runtime behavior change. The CHANGELOG describes no usage scenario.",
+        "ja": "ランタイムの動作を変えずに 2.8.0 のベースラインにそろえたい、すでに 2.7.2 を使っているチームに向いた移行だと考えられます。CHANGELOG は利用場面を述べていません。対象は 2.7.2 を使っているチームです。動作が変わらないという記述は 2.7.2 を基準としています。"
+      }
+    },
+    {
+      "basis": "Scope statement. The Release Notes are not an enabled source, so nothing here comes from them and nothing is asserted about them.",
+      "basis_i18n": {
+        "en": "Scope statement. The Release Notes are not an enabled source, so nothing here comes from them and nothing is asserted about them.",
+        "ja": "範囲の説明です。Release Notes は有効な情報源ではないため、ここにある内容はそこから得たものではなく、その内容についての主張もしていません。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-91",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "This analysis is based on the CHANGELOG section for 2.8.0 at the pinned commit. The GitHub Release Notes text was not read, so what it says cannot be determined here, and the missing AWS mention in the CHANGELOG does not show that AWS is unaffected.",
+        "ja": "この分析は、固定したコミットにある 2.8.0 の CHANGELOG セクションに基づいています。GitHub の Release Notes の本文は読んでいないため、そこに何が書かれているかはここでは判断できません。また、CHANGELOG に AWS の記載がないことは、AWS への影響がないことを示すものではありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "The statement about 2.11.3 comes from CHANGELOG.md L16 at commit a8721be3631e6a254cf524ea57e5932aa56b4149 (blob d23f72d3), a later commit than the one pinned for 2.8.0. It is not an evidence reference of this record and is not mixed with it.",
+      "basis_i18n": {
+        "en": "The statement about 2.11.3 comes from CHANGELOG.md L16 at commit a8721be3631e6a254cf524ea57e5932aa56b4149 (blob d23f72d3), a later commit than the one pinned for 2.8.0. It is not an evidence reference of this record and is not mixed with it.",
+        "ja": "2.11.3 についての記述は、コミット a8721be3631e6a254cf524ea57e5932aa56b4149 の CHANGELOG.md L16(blob d23f72d3)によるもので、2.8.0 で固定したコミットよりも後のものです。この記録の根拠参照ではなく、混ぜていません。"
+      },
+      "checked_sources": [
+        "changelog"
+      ],
+      "claim_id": "unknowns-92",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The 2.8.0 CHANGELOG does not say whether it is safe to install 2.8.0 today, and this article did not check it, so the version-pinned install commands are not advice to install 2.8.0. A later release's CHANGELOG (2.11.3, read separately and not the pinned source of this article, L16) says that the native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497 in the Brotli decoder bundled in Bun, and that a native `aidlc` 2.11.2 or earlier has the affected decoder built in. That CHANGELOG says to run `aidlc update`. Read the newest release article before installing.",
+        "ja": "2.8.0 の CHANGELOG は、現時点で 2.8.0 をインストールしても安全かどうかを述べておらず、この記事でも確認していません。そのため、バージョンを指定するインストールコマンドは、2.8.0 のインストールを勧めるものではありません。後のリリースの CHANGELOG(2.11.3、別に読んだもので、この記事の固定した情報源ではありません。L16)は、ネイティブ `aidlc` が Bun 1.4.4 でビルドされ、Bun に同梱された Brotli デコーダーの CVE-2026-111497 が修正されたこと、また 2.11.2 以前のネイティブ `aidlc` には影響を受けるデコーダーが組み込まれていることを述べています。その CHANGELOG は `aidlc update` の実行を案内しています。インストールする前に、最新のリリースの記事を読んでください。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "aidlc-github-atom",
+      "aidlc-pages",
+      "aidlc-release-notes",
+      "aidlc-third-party"
+    ],
+    "failures": [],
+    "status": "COMPLETE"
+  },
+  "content_sha256": "ce9bbdb74c48f5bb4d240e2073e9df8739fb7b4886b4fd8792b359ebe2ac3738",
+  "discussion": {
+    "discussion_id": null,
+    "key": "aidlc-release-v2.8.0",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [
+        "from 2",
+        "require"
+      ],
+      "excerpt": "Existing 2.7.2 workflow records require no migration.",
+      "file_line": 6,
+      "line_end": 6,
+      "line_start": 6,
+      "locator": "CHANGELOG.md:section-line-2",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "2307ea71078201535f6b930abe9cbb275aa0f131d13a1b371615b85fab8b8f86",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "bbef90098e81856d2600cdebeaef1bd35c0a39c3c5248619c315d69caf2a06e9",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L6"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "excerpt": "the Stop hook no longer invalidates approval authority at turn boundaries",
+      "file_line": 9,
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:section-line-5",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "56efa13e0ac6cdfb87a4aa2ef92be247583833b3f9e78810192f307232c449c2",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "dd05f54bec4e3e0ad846a59c730c4f66ccc8cb4a2f928acbfa4a68650b06174f",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "excerpt": "release assets use the `aidlc-runtime-X.Y.Z.tar.gz` naming contract",
+      "file_line": 10,
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:section-line-6",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "7db06c04b817351af954c436ac185462ce41b4f96f6fc0415e3776ecd9cbe588",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "23367679d5677235ae6a047d7219baa671fcebdca4315f4d2274d144d4c4079c",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "excerpt": "none beyond selecting the new `2.8.0` version and asset name",
+      "file_line": 11,
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:section-line-7",
+      "path": "CHANGELOG.md",
+      "quote_sha256": "f4025023a313ff66e0bd84d0bd7be6e90d8aedad456595ae04745d476c377593",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "source_line_sha256": "aac47a17aea6422c67175ea1d82ac7c03c43dfb1d2e14778d6f1cd3c2428df03",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [
+        "from 2",
+        "require"
+      ],
+      "line_end": 6,
+      "line_start": 6,
+      "locator": "CHANGELOG.md:L6-L6",
+      "note": "Release overview, upgrade commands, migration note",
+      "path": "CHANGELOG.md",
+      "range_sha256": "bbef90098e81856d2600cdebeaef1bd35c0a39c3c5248619c315d69caf2a06e9",
+      "ref_id": "r1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u2"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L6"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 8,
+      "line_start": 8,
+      "locator": "CHANGELOG.md:L8-L8",
+      "note": "Version reporting on seven harnesses",
+      "path": "CHANGELOG.md",
+      "range_sha256": "f1d5297af004065e0b131cdb5153392216bb6dc98045188a2c81d255e7c7948d",
+      "ref_id": "r2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u3"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L8"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 9,
+      "line_start": 9,
+      "locator": "CHANGELOG.md:L9-L9",
+      "note": "Plan Approval deadlock fix",
+      "path": "CHANGELOG.md",
+      "range_sha256": "dd05f54bec4e3e0ad846a59c730c4f66ccc8cb4a2f928acbfa4a68650b06174f",
+      "ref_id": "r3",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u4"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L9"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 10,
+      "line_start": 10,
+      "locator": "CHANGELOG.md:L10-L10",
+      "note": "Provenance flow and asset naming",
+      "path": "CHANGELOG.md",
+      "range_sha256": "23367679d5677235ae6a047d7219baa671fcebdca4315f4d2274d144d4c4079c",
+      "ref_id": "r4",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u5"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L10"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 11,
+      "line_start": 11,
+      "locator": "CHANGELOG.md:L11-L11",
+      "note": "Breaking-change statement for CI and scripts",
+      "path": "CHANGELOG.md",
+      "range_sha256": "aac47a17aea6422c67175ea1d82ac7c03c43dfb1d2e14778d6f1cd3c2428df03",
+      "ref_id": "r5",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [
+        "u6"
+      ],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L11"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 27,
+      "line_start": 27,
+      "locator": "CHANGELOG.md:L27-L27",
+      "path": "CHANGELOG.md",
+      "range_sha256": "dce3f9a065021cb6c4adc7bdcc72905aa568dfa40ed3e471cd9f06f399466d1b",
+      "ref_id": "r6",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L27"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [],
+      "line_end": 4,
+      "line_start": 4,
+      "locator": "CHANGELOG.md:L4-L4",
+      "path": "CHANGELOG.md",
+      "range_sha256": "31b7b31b2c840a84b615d9522e2a914e748dc770a891ad6307a1bda4cc4ed633",
+      "ref_id": "cw1",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L4"
+    },
+    {
+      "aws_terms": [],
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "condition_words": [
+        "before",
+        "only",
+        "required"
+      ],
+      "line_end": 24,
+      "line_start": 24,
+      "locator": "CHANGELOG.md:L24-L24",
+      "path": "CHANGELOG.md",
+      "range_sha256": "c2c3755f92cdd29563616888e06c4ce23d2eb3cbc7d344dfd1b0c75fac2c2e81",
+      "ref_id": "cw2",
+      "reference_type": "LINK",
+      "repo": "awslabs/aidlc-workflows",
+      "source_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "source_content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "source_id": "aidlc-git-files",
+      "source_kind": "GIT_FILE",
+      "source_label": "changelog",
+      "unit_ids": [],
+      "update_id": "aidlc-release-v2.8.0",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md#L24"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "aidlc",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+  "published_date": {
+    "precision": "day",
+    "source": "github.published_at",
+    "value": "2026-09-08"
+  },
+  "related_categories": [],
+  "release_status": "stable",
+  "retrieved_at": "2026-12-11T07:46:40Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "1c7b6973d1c92469cfb5d10a881f80267391991e14d483a6e53da28579f9e405",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "62d8eac7bc81163f5d5d2a4ec19d1f829de9168dd9f6c8e2ab24b8eb02005c6d",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-s",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "unknowns-91"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "Scope: this analysis is based on the CHANGELOG section for 2.8.0 at the pinned commit. It does not cover the whole of the GitHub Release Notes, so what the Release Notes say is not shown here. The missing AWS mention in the CHANGELOG does not show that AWS is unaffected.",
+            "ja": "分析の範囲: この分析は、固定したコミットにある 2.8.0 の CHANGELOG セクションに基づいています。GitHub の Release Notes 全体は対象としていないため、Release Notes に書かれている内容はここでは示されません。CHANGELOG に AWS の記載がないことは、AWS への影響がないことを示すものではありません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "2.8.0 consolidates 2.7.x into a new minor baseline without changing runtime behavior from 2.7.2. The CHANGELOG says existing 2.7.2 workflow records need no migration.",
+            "ja": "2.8.0 は 2.7.x を新しいマイナーのベースラインに統合したもので、ランタイムの動作は 2.7.2 から変わっていません。既存の 2.7.2 のワークフロー記録に移行は不要とされています。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-1",
+            "how-to-use-2",
+            "how-to-use-3",
+            "how-to-use-6"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "When upgrading to 2.8.0, the CHANGELOG says to use one of three paths: `install.sh --version 2.8.0`, `install.ps1 -Version 2.8.0`, or replacing a manual copy with `runtime/<harness>/` from `aidlc-runtime-2.8.0.tar.gz`. Manual replacement overwrites the copy; the CHANGELOG does not address backup or local changes. This is the upgrade procedure written for 2.8.0 at that release, not a current recommendation. The 2.8.0 CHANGELOG does not say whether installing 2.8.0 is safe today.",
+            "ja": "CHANGELOG は 2.8.0 へのアップグレード方法として 3 つを挙げています。`install.sh --version 2.8.0`、`install.ps1 -Version 2.8.0`、または手動コピーを `aidlc-runtime-2.8.0.tar.gz` の `runtime/<harness>/` で置き換える方法です。手動での置き換えはそのコピーを上書きします。バックアップやローカルの変更については書かれていません。これは 2.8.0 のリリース時点で書かれたアップグレード手順であり、現在の推奨ではありません。2.8.0 の CHANGELOG は、現時点で 2.8.0 をインストールしても安全かどうかを述べていません。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "how-to-use-4",
+            "applicability-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "If you upgrade from an earlier release, the CHANGELOG says you must still apply every intervening Upgrade, Breaking and migration note. It names no cutoff version.",
+            "ja": "CHANGELOG によると、それ以前のリリースからアップグレードする場合は、途中のすべての Upgrade、Breaking、移行に関する注記を引き続き適用するものとされています。起点となるバージョンは示されていません。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-5",
+            "compatibility-1",
+            "compatibility-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "If CI or scripts reference the version or asset name, the CHANGELOG lists selecting `2.8.0` and `aidlc-runtime-2.8.0.tar.gz` as the breaking item for CI/scripts. It lists no other CI/script breaking change, and it phrases this as a listed item, not an instruction.",
+            "ja": "CI やスクリプトがバージョンやアセット名を参照している場合、選ぶのは `2.8.0` と `aidlc-runtime-2.8.0.tar.gz` です。CHANGELOG は CI やスクリプトの破壊的変更として、これ以外は挙げていません。これは挙げられている項目であり、指示ではありません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`aidlc version` reports `2.8.0` on Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro CLI, Kiro IDE and opencode.",
+            "ja": "`aidlc version` は Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro CLI、Kiro IDE、opencode で `2.8.0` を報告するようになりました。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-3",
+            "security-considerations-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "2.8.0 includes the 2.7.1 Plan Approval deadlock fix: the Stop hook no longer invalidates approval authority at turn boundaries. The CHANGELOG makes no assessment of the approval boundary. Teams that gate work on Plan Approval may check their flow after upgrading; the CHANGELOG does not tell them to. The 2.7.1 section describes the `AIDLC_DISABLE_PLAN_APPROVAL_GUARD=1` workaround as no longer needed; it is a workaround, not a fix.",
+            "ja": "2.8.0 には 2.7.1 の Plan Approval デッドロックの修正が含まれ、Stop フックはターンの境界で承認の権限を無効にしなくなりました。CHANGELOG は承認の境界についての評価を示していません。Plan Approval で作業を管理しているチームは、アップグレード後に自分たちのフローを確認してもよいでしょう。これは CHANGELOG の案内ではありません。`AIDLC_DISABLE_PLAN_APPROVAL_GUARD=1` は 2.7.1 で回避策としてもう不要になったと説明されており、修正方法として扱うものではありません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-4",
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The CHANGELOG says installers and release archives include the 2.7.2 tag-bound provenance and verification flow. The 2.8.0 section gives no steps or failure behavior.",
+            "ja": "インストーラーとリリースアーカイブには、2.7.2 のタグに紐づく来歴と検証のフローが含まれます。このセクションには手順も失敗時の動作も書かれていません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-1",
+            "aws-developer-impact-2"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "The 2.8.0 section does not mention AWS. A pipeline that pins the version or asset name would update those references; the link to AWS comes from the reader's own context.",
+            "ja": "CHANGELOG のこのセクションは AWS に触れていません。バージョンやアセット名を固定しているパイプラインでは、それらの参照を更新することになりますが、AWS との関わりは読者自身の状況によるものです。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-91",
+          "unknowns-92"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 5,
+      "dispositions": [],
+      "in_unanalyzed_chunks": 0,
+      "minor": 0,
+      "not_analyzed": 0,
+      "units_total": 5,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1022,
+        "first_line": 4,
+        "last_line": 11,
+        "lines": 6
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+        "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1022,
+        "first_line": 4,
+        "last_line": 12,
+        "nonblank_lines": 6
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "content_revision": {
+      "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+      "base_output_sha256": "410263f8b5119f3a7eb53650882534953f371399d412c2659047812faac752b4",
+      "crew_runs": {
+        "analysis_A": {
+          "model": "Auto",
+          "output_sha256": "692b3ea18bec637faee51f4dbb07d4642aa65eeea388979b8d256c64c5ae77cf",
+          "run_id": "19fe2f6ebc888e4c"
+        },
+        "analysis_B": {
+          "model": "deepseek-3.2",
+          "output_sha256": "59f39cb992e655719d9eca2df2146f70f88b1261484fccdb99fdae5d83451af2",
+          "run_id": "4e79dfd951f4dcd1"
+        },
+        "en_editor": {
+          "model": "Auto",
+          "output_sha256": "772f1ccd4084b322dddcaecc9a0e2245847c0940841b763b19b7d2aad5d92ea0",
+          "run_id": "702b623e49c5840f+1264ce92f2cab880"
+        },
+        "integration": {
+          "model": "Auto",
+          "output_sha256": "e71295023f64724c184dcc26c82f218e68e2fa532a4a7527f433372f33cc3a47",
+          "run_id": "d16c048aed560fc2"
+        },
+        "ja_editor": {
+          "model": "Auto",
+          "output_sha256": "a51ed60d3d7ccbca589a84abbfce42ef78a82fed0e2c5aa0470db5b4e76f3bd7",
+          "run_id": "318512a96b9a1073"
+        }
+      },
+      "finding_ids": [
+        "A-011",
+        "B-001",
+        "D-001",
+        "NA-001",
+        "NB-001"
+      ],
+      "generation_path": "HAND_EDITED",
+      "human_approved": false,
+      "is_new_analysis": false,
+      "kind": "CREW_SEMANTIC_REGENERATION",
+      "previous_candidate": {
+        "artifact_sha256": "c61c276fa5eddf7f36ea95ebdc678b8e9d54892473f19b66b9372b8e4b68ab40",
+        "provenance_class": "hand_edited_unverified",
+        "revision_hash": "b8652bd09d9bc5dc96d7bfb22be6c1b0f5a853228f192ecbed00a3f3d4c7fee5"
+      },
+      "reanalysis_run": false,
+      "review_status": "REVIEW_REQUIRED",
+      "revised_output_sha256": "62d8eac7bc81163f5d5d2a4ec19d1f829de9168dd9f6c8e2ab24b8eb02005c6d"
+    },
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b4d5ddf7eafe16542d93874cd26197ab82d78e4e7d0f1655c22e0ae4ee3d3f30",
+          "run_id": "dual-8fba5dc92250-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "18ef8e2e31978b9c4d708d263fe29f81a8caf544c6451f3dc6f51cf16a9349dd",
+          "run_id": "dual-8fba5dc92250-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "d3f72248c5e001967e518da43e247beb46933c68f92c3767c69606c6eb4d40f3",
+          "run_id": "dual-8fba5dc92250-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 6,
+        "A_ONLY": 1,
+        "B_ONLY": 0,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-8fba5dc92250",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "1c7b6973d1c92469cfb5d10a881f80267391991e14d483a6e53da28579f9e405",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 5,
+            "numerator": 5
+          },
+          "analyzed_cited": 5,
+          "disposition_coverage": {
+            "denominator": 5,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 5
+          },
+          "high_priority": {
+            "cited": 3,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 3,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 0,
+          "minor_units": [],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 253,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 1,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 5,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 5,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-2"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-9"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`aidlc-runtime-2.8.0.tar.gz`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-10"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 0,
+            "P3": 8,
+            "P4": 0,
+            "entries_before_grouping": 15,
+            "total": 12
+          },
+          "items": [
+            {
+              "codes": [
+                "NEW_FACT"
+              ],
+              "priority": "P1",
+              "ref": "constraints-1",
+              "text": "FACT that neither agent wrote: A's constraints claim listed the section topics and B said no limits can be determined. This final FACT states which sco"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "classified AGREEMENT but code/number tokens ['`aidlc-runtime-2.8.0.tar.gz`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-7",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "If an AWS-hosted CI/CD job (for example a build job) pins the AI-DLC installer or archive name, its version and asset-na"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "The Stop hook fix concerns approval authority at turn boundaries, so teams that gate work on Plan Approval would do well"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "ca982d4ae0859c04db9efd93aa39cacf5352ed584bf37fd350bcd2480cb1b027",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 2,
+      "new_fact_count": 1,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "phase1_1_revision": {
+      "base_record_review_digest": "8985de878105e006c090ee7f77db177f81bd844718b7ec90027f55f8951d8e32",
+      "feat004_fixes": [],
+      "heuristic_fields": [],
+      "human_approved": false,
+      "is_new_analysis": false,
+      "kind": "REMEDIATION_CANDIDATE",
+      "machine_drafted_fields": [
+        "claims[].basis_i18n.ja",
+        "title",
+        "summary",
+        "quick_summary",
+        "claims[].text"
+      ],
+      "reanalysis_run": false,
+      "review_round": "independent-review-round-6",
+      "review_status": "REVIEW_REQUIRED",
+      "revision": "phase-1.1/WP9",
+      "round1_fixes": [
+        "EN O-L6",
+        "EN O-L1 title"
+      ],
+      "round2_fixes": [],
+      "round3_fixes": [
+        "R3 EN C1"
+      ],
+      "round4_fixes": [
+        "R4 EN S-7"
+      ],
+      "round5_fixes": [
+        "R5 EN C2",
+        "R5 EN C7"
+      ],
+      "round6_fixes": []
+    },
+    "provenance": {
+      "pin_status": "PINNED",
+      "repository": "awslabs/aidlc-workflows",
+      "tag": "v2.8.0",
+      "tag_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7"
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[3]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "quick_summary[6]"
+      }
+    ],
+    "repository": "awslabs/aidlc-workflows",
+    "source_labels": [
+      "release-metadata",
+      "changelog"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "ece1f1f72b3714d9f36b872d957ea8244c9a12959836a3d9ffef1644cfd90417",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a7a22021b5eee8d11fb1ac283aacc6bd40b77fd1aaecf9b6fe5b921d61d9784d",
+      "retrieved_at": "2026-12-11T01:52:37Z",
+      "role": "REQUIRED",
+      "source_id": "aidlc-release-meta",
+      "tag_commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.0"
+    },
+    {
+      "blob_sha": "9735645edd57d296eccbd45d7949eb6dfe345c6b",
+      "commit_sha": "0d399dd828b59e84d90f7cc198c69fab9ad8f1a7",
+      "content_sha256": "686a95cc85981c421cb31eebd549f1ec4e1ee8f283de389ad6c3c947ac842279",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "CHANGELOG.md",
+      "raw_sha256": "b8506b8511000fd0e59b1e6719c74c5b829e46439cca28c441cd56d43afec341",
+      "retrieved_at": "2026-12-11T01:52:37Z",
+      "role": "AUXILIARY",
+      "source_id": "aidlc-git-files",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/0d399dd828b59e84d90f7cc198c69fab9ad8f1a7/CHANGELOG.md"
+    }
+  ],
+  "source_type": "github_release",
+  "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.8.0",
+  "summary": {
+    "en": "Scope: this analysis is based on the CHANGELOG section for 2.8.0 at the pinned commit. It does not cover the whole of the GitHub Release Notes, so what the Release Notes say is not shown here. The CHANGELOG says 2.8.0 consolidates the 2.7.x cycle into a new minor baseline without changing runtime behavior from 2.7.2, and that existing 2.7.2 workflow records require no migration. For upgrading it names `install.sh --version 2.8.0`, `install.ps1 -Version 2.8.0`, or replacing a manual copy with `runtime/<harness>/` from `aidlc-runtime-2.8.0.tar.gz`; manual replacement overwrites the copy and the CHANGELOG says nothing on backup. This is the upgrade procedure written for 2.8.0 at that release, not a current recommendation. The 2.8.0 CHANGELOG does not say whether installing 2.8.0 is safe today. Upgrades from earlier releases must still apply every intervening Upgrade, Breaking and migration note, and no cutoff version is named. For CI and scripts, it lists no breaking change beyond selecting the new 2.8.0 version and asset name. 2.8.0 includes the 2.7.1 Plan Approval deadlock fix and the 2.7.2 provenance and verification flow, and `aidlc version` reports 2.8.0 on seven harnesses. The CHANGELOG assesses neither the approval boundary nor the verification details, and does not mention AWS, which does not show that AWS is unaffected.",
+    "ja": "分析の範囲: この分析は、固定したコミットにある 2.8.0 の CHANGELOG セクションに基づいています。GitHub の Release Notes 全体は対象としていないため、Release Notes に書かれている内容はここでは示されません。2.8.0 は 2.7.x のリリースサイクルを新しいマイナーのベースラインに統合したもので、ランタイムの動作は 2.7.2 から変わっていません。既存の 2.7.2 のワークフロー記録に移行は不要とされています。CHANGELOG のアップグレード方法は、`install.sh --version 2.8.0`、`install.ps1 -Version 2.8.0`、または手動コピーを `aidlc-runtime-2.8.0.tar.gz` の `runtime/<harness>/` で置き換える方法です。手動での置き換えはそのコピーを上書きしますが、バックアップについては CHANGELOG に記載がありません。これは 2.8.0 のリリース時点で書かれたアップグレード手順であり、現在の推奨ではありません。2.8.0 の CHANGELOG は、現時点で 2.8.0 をインストールしても安全かどうかを述べていません。それ以前のリリースからのアップグレードでは、途中のすべての Upgrade、Breaking、移行に関する注記を引き続き適用するものとされています。起点となるバージョンは示されていません。CI やスクリプトについては、新しい `2.8.0` のバージョンとアセット名を選ぶこと以外に破壊的変更はないと記載されています。2.8.0 には 2.7.1 の Plan Approval デッドロックの修正と 2.7.2 の来歴と検証のフローが含まれ、`aidlc version` は 7 つのハーネスで `2.8.0` を報告します。CHANGELOG は承認の境界についても検証の詳細についても評価しておらず、AWS には触れていません。ただし、これは AWS への影響がないことを示すものではありません。"
+  },
+  "supersedes_content_sha256": "ece1f1f72b3714d9f36b872d957ea8244c9a12959836a3d9ffef1644cfd90417",
+  "synthetic": false,
+  "title": {
+    "en": "AI-DLC v2.8.0 (based on the CHANGELOG only, not the whole Release Notes): 2.7.x consolidated into a new minor baseline, runtime behavior unchanged from 2.7.2",
+    "ja": "AI-DLC v2.8.0(CHANGELOG のみに基づく分析、Release Notes 全体は対象外): 2.7.x を新しいマイナーのベースラインに統合、ランタイムの動作は 2.7.2 から変更なし"
+  },
+  "update_id": "aidlc-release-v2.8.0",
+  "updated_date": null,
+  "version": "v2.8.0"
+}

@@ -322,9 +322,15 @@ def _git(*a):
 
 def test_approved_data_and_registered_evidence_are_unchanged(baseline):
     trees = baseline["git_tree_hashes"]
-    for p in ("data", "data/updates", "data/site-data", "docs/approvals", "docs/evidence", "docs/evidence/phase-0", "docs/evidence/phase-1", "docs/evidence/phase-1.1"):
+    # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
+    # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
+    from adp_helpers import data_changes_beyond_content_updates, registered_era_tree
+    for p in ("data", "data/updates", "data/site-data"):
+        assert registered_era_tree(p) == trees[p], p
+    assert data_changes_beyond_content_updates() == []
+    for p in ("docs/approvals", "docs/evidence", "docs/evidence/phase-0", "docs/evidence/phase-1", "docs/evidence/phase-1.1"):
         assert _git("rev-parse", "HEAD:" + p) == trees[p], p
-    assert _git("status", "--porcelain", "--", "data", "docs/evidence") == ""
+    assert _git("status", "--porcelain", "--", "docs/evidence") == ""
 
 
 def test_selection_logic_does_not_read_or_change_approved_data_files(m):

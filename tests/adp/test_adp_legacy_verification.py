@@ -9,6 +9,7 @@ import pytest
 
 from adp import generator_contracts as GC
 from adp import legacy_verification as LV
+from adp import publish_check as PC
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts")]
@@ -53,7 +54,7 @@ def test_every_bound_field_matters(field):
 def test_an_unlisted_or_edited_candidate_is_refused():
     sid = "closure-r2"
     uid, path, cand, doc = LV.load_set(sid)[0]
-    parent = json.loads(next((ROOT / "data" / "updates" / uid).glob("*/data.json")).read_text(encoding="utf-8"))
+    parent = json.loads(Path(PC.registered_revision_paths(str(ROOT / "data"), uid)[0]).read_text(encoding="utf-8"))
     assert LV.verify_legacy_revision(cand, doc, parent, sid) == []
     edited = copy.deepcopy(cand)
     edited["summary"]["en"] += " edited"
@@ -117,7 +118,7 @@ def test_legacy_verification_is_isolated_from_new_work_paths():
 def test_verification_does_not_create_a_current_stamp_or_change_the_current_generation():
     sid = "closure-r1"
     uid, path, cand, doc = LV.load_set(sid)[0]
-    parent = json.loads(next((ROOT / "data" / "updates" / uid).glob("*/data.json")).read_text(encoding="utf-8"))
+    parent = json.loads(Path(PC.registered_revision_paths(str(ROOT / "data"), uid)[0]).read_text(encoding="utf-8"))
     assert LV.verify_legacy_revision(cand, doc, parent, sid) == []
     assert GC.verification_entry()["generation"] == "prompt-contract-v3-u" == GC.current_prompt_contract()["generation"]
     assert cand["source_metadata"]["analysis"]["prompt_contract"]["generation"] == "prompt-contract-v3-s"
@@ -126,7 +127,7 @@ def test_verification_does_not_create_a_current_stamp_or_change_the_current_gene
 def test_historical_pin_unavailable_fails_closed(tmp_path):
     sid = "closure-r1"
     uid, path, cand, doc = LV.load_set(sid)[0]
-    parent = json.loads(next((ROOT / "data" / "updates" / uid).glob("*/data.json")).read_text(encoding="utf-8"))
+    parent = json.loads(Path(PC.registered_revision_paths(str(ROOT / "data"), uid)[0]).read_text(encoding="utf-8"))
     with pytest.raises(GC.ContractError) as e:
         LV.verify_legacy_revision(cand, doc, parent, sid, repo=str(tmp_path))
     assert e.value.code == "HISTORICAL_UNAVAILABLE"
@@ -147,8 +148,13 @@ def test_old_generation_entries_are_byte_identical_to_pr19():
     assert block.replace('"prompt-contract-v3-s", "status": CURRENT', '"prompt-contract-v3-s", "status": LEGACY') in new
 
 
-def test_revalidation_artifacts_are_reproducible_and_classify_every_candidate(tmp_path):
+def test_revalidation_artifacts_are_reproducible_and_classify_every_candidate(tmp_path, monkeypatch):
     import legacy_candidate_revalidation as LR
+    from adp_helpers import RegisteredGlob, registered_era_ref
+    # hash-pinned script (canonical-candidate-registry.json): it reads the registered approved revisions and the data tree of their era
+    monkeypatch.setattr(LR, "glob", RegisteredGlob())
+    real_git, era = LR._git, registered_era_ref()
+    monkeypatch.setattr(LR, "_git", lambda *a: real_git(*[era + ":data" if x == "HEAD:data" else x for x in a]))
     # The stored current-contract-gate.json names prompt-contract-v3-t as the CURRENT generation of the time it was produced. It is frozen
     # evidence and is not rewritten for prompt-contract-v3-u. Every other artifact is reproduced byte for byte. For the gate file, the stored
     # generation is checked and the per-candidate verdicts are compared with a run under the real CURRENT generation.

@@ -297,11 +297,13 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
             # only when the record is a real content update of it (a supersedes chain back to the approved record, merge-gated marker). The
             # merge of the reviewed PR is then the approval of the new revision. A change of the approval state alone stays refused.
             if PC.is_merge_marker(m) and _is_update_of_registered(uid, site, data_dir, approvals):
+                _merge_gated_site_problems(uid, it, site, bad)
                 continue
             bad("REGISTERED_ITEM_RELABELLED", "%s: covered by a registered approval, so its marker must keep that approval_ref unless the record is a content update of the approved revision (no PR_MERGE or ref-less relabelling)" % uid)
             continue
         if PC.is_merge_marker(m) and PC._human_marker_ok(m):
             # merge-gated item: approval is the merge of the reviewed PR; publish-check allows it only in the main context
+            _merge_gated_site_problems(uid, it, site, bad)
             continue
         if ref in (None, "") and PC._human_marker_ok(m):
             # Option B: a new item carries no registry reference. Its approval is the human merge of the reviewed PR into main (GitHub PR review
@@ -344,16 +346,32 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         # Everything a reader sees must come from the approved record: the index item and the detail labels must equal what the
         # exporter builds from it (Metadata-only items are already compared this way by publish-check, MO_*_DIFFERS_FROM_RECORD).
         if not mo:
-            try:
-                want_item, want_det = _expected_site(rec)
-            except (ValueError, KeyError, TypeError) as ex:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the record cannot be exported (%s)" % (uid, str(ex)[:60]))
-                continue
-            if {k: v for k, v in it.items() if k != "human_review"} != want_item:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the index item differs from what the approved record produces" % uid)
-            if d.get("labels") != want_det["labels"] or d.get("schema_version") != want_det["schema_version"] or set(d) - {"schema_version", "record", "labels", "human_review"}:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the detail labels or keys differ from what the approved record produces" % uid)
+            _site_binding_problems(uid, it, d, rec, bad)
     return errs
+
+
+def _site_binding_problems(uid, it, d, rec, bad):
+    """The index item and the detail labels must equal what the exporter builds from the record (SITE_DATA_NOT_FROM_RECORD)."""
+    try:
+        want_item, want_det = _expected_site(rec)
+    except (ValueError, KeyError, TypeError) as ex:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the record cannot be exported (%s)" % (uid, str(ex)[:60]))
+        return
+    if {k: v for k, v in it.items() if k != "human_review"} != want_item:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the index item differs from what the approved record produces" % uid)
+    if d.get("labels") != want_det["labels"] or d.get("schema_version") != want_det["schema_version"] or set(d) - {"schema_version", "record", "labels", "human_review"}:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the detail labels or keys differ from what the approved record produces" % uid)
+
+
+def _merge_gated_site_problems(uid, it, site, bad):
+    """A merge-gated analyzed item has no registered digest to compare; its site fields outside the record are still bound to the record."""
+    try:
+        d = _load(os.path.join(site, "updates", uid + ".json"))
+    except (OSError, ValueError):
+        bad("NO_DETAIL", uid)
+        return
+    if isinstance(d, dict) and "metadata_only_record" not in d and isinstance(d.get("record"), dict):
+        _site_binding_problems(uid, it, d, d["record"], bad)
 
 
 def registry_entry_for_comment(comment, approval_id, approval_target_head, package_paths, manifest_path, manifest_text,
