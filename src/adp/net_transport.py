@@ -13,7 +13,15 @@ Rules enforced before and around every request (each redirect hop and each page 
   exceeds it is never made;
 - timeout, response size limit and content-type allowlist; 304 is returned as is (conditional GET headers pass through);
 - 403/429 is a safe stop: no further request is made, and the resume time comes from Retry-After or x-ratelimit-reset;
-- the default opener refuses hosts that resolve to private, loopback, link-local, reserved or multicast addresses.
+- the default opener refuses hosts that resolve to any non-public address.
+- GitHub REST endpoints in the registry are relative (`repos/<owner>/<repo>/tags|releases|contents/...`). They are resolved only against
+  the fixed trusted base `https://api.github.com/`, only for that REST shape, and only to endpoints the registry source lists;
+  any other form (absolute URL, `..`, encoded traversal, GraphQL, other paths) is refused. Release, tag and file responses are reduced
+  to the metadata the adapters use before they are returned: a release `body`, `assets`, author data and the like never leave this module;
+- https_opener (built by `make_https_opener`) resolves the host once, refuses unless EVERY address is public (loopback, link-local, private,
+  multicast, reserved, unspecified, shared 100.64/10, IPv4-mapped, 6to4, Teredo, NAT64 are refused), connects to that validated address
+  (so DNS rebinding cannot change the target), checks the peer address, verifies the certificate against the host name with SNI, and enforces a
+  total deadline over connect, headers and the whole body in addition to the per-operation timeout.
 ACQUIRE alone never allows later stages: `require_stage` checks PROCESS, PUBLISH or REDISTRIBUTE on their own.
 """
 import http.client
@@ -27,10 +35,14 @@ from .adapters import AdapterError, Response, resume_info
 
 CODES = ("URL_INVALID", "URL_NOT_HTTPS", "URL_INTERNAL", "URL_NOT_ALLOWED", "PERMISSION_DENIED", "BUDGET_EXHAUSTED",
          "REDIRECT_LIMIT", "REDIRECT_REJECTED", "RESPONSE_TOO_LARGE", "CONTENT_TYPE_REJECTED", "TIMEOUT", "NETWORK",
-         "ACCESS_RESTRICTED", "PAGE_LIMIT", "OPENER_INVALID", "CONFIG_INVALID")
+         "ACCESS_RESTRICTED", "PAGE_LIMIT", "OPENER_INVALID", "CONFIG_INVALID", "RESPONSE_INVALID", "PEER_MISMATCH")
 DEFAULT_TYPES = ("application/json", "application/xml", "text/xml", "application/atom+xml", "application/rss+xml", "text/html")
 _CTRL = re.compile(r"[\x00-\x20\x7f\\]")
 _LINK_NEXT = re.compile(r'<([^>]+)>\s*;\s*rel="?next"?', re.I)
+
+
+API_BASE = "https://api.github.com/"
+_REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:tags|releases|contents/[A-Za-z0-9._/-]+)(?:\?[A-Za-z0-9._=&-]*)?$")
 
 
 class NetError(Exception):
@@ -73,8 +85,22 @@ def check_url(url):
     return "https://%s%s" % (p.hostname.lower(), p.path or "/"), p
 
 
+def resolve_endpoint(endpoint):
+    """Absolute https URL for a registry style relative GitHub REST path, resolved only against API_BASE. Absolute https URLs pass
+    through unchanged (check_url judges them). Anything else that is not a plain REST path of the allowed shape raises URL_INVALID."""
+    if not isinstance(endpoint, str) or not endpoint:
+        raise NetError("URL_INVALID", "empty endpoint")
+    if "://" in endpoint:
+        return endpoint
+    ep = endpoint
+    path = ep.split("?", 1)[0]
+    if ".." in ep or "//" in ep or any(seg == "." for seg in path.split("/")) or not _REST_SHAPE.match(ep):
+        raise NetError("URL_INVALID", "not an allowed relative REST path")  # shape: no %, no GraphQL, no absolute or other paths
+    return API_BASE + ep
+
+
 def _allow_key(url):
-    key, _ = check_url(url)
+    key, _ = check_url(resolve_endpoint(url))
     return key
 
 
@@ -102,6 +128,37 @@ class Budget:
         self.used += 1
 
 
+_TAG_KEYS = ("name",)
+_RELEASE_KEYS = ("tag_name", "name", "html_url", "draft", "prerelease", "published_at")
+_FILE_KEYS = ("name", "path", "sha", "size", "type", "encoding", "content", "html_url")
+
+
+def _github_metadata(path, body):
+    """Reduces a GitHub list or content response to the fields the adapters use. A release `body`, `assets`, `author`, `body_html`
+    and every other field are dropped before the data leaves the transport. Unknown shapes are refused, never passed on."""
+    import json
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        raise NetError("RESPONSE_INVALID", "not JSON")
+    if last == "tags" or last == "releases":
+        if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
+            raise NetError("RESPONSE_INVALID", "expected a list of objects")
+        if last == "tags":
+            out = [{**{k: x[k] for k in _TAG_KEYS if k in x},
+                    **({"commit": {"sha": x["commit"]["sha"]}} if isinstance(x.get("commit"), dict) and "sha" in x["commit"] else {})} for x in data]
+        else:
+            out = [{k: x[k] for k in _RELEASE_KEYS if k in x} for x in data]
+    elif "/contents/" in path:
+        if not isinstance(data, dict):
+            raise NetError("RESPONSE_INVALID", "expected an object")
+        out = {k: data[k] for k in _FILE_KEYS if k in data}
+    else:
+        return body
+    return json.dumps(out, separators=(",", ":"), sort_keys=True).encode("utf-8")
+
+
 class NetTransport:
     """Call signature matches the other clients: t(url, headers=None) and t.get(url, headers=None) return adapters.Response."""
 
@@ -121,6 +178,7 @@ class NetTransport:
         self.timeout, self.max_bytes, self.max_redirects, self.clock = timeout, max_bytes, max_redirects, clock
         self.content_types = tuple(t.lower() for t in content_types)
         self.stopped = None  # {"status", "resume_at_epoch", "source"} after a 403/429
+        self.stop_detail = None  # {"url", "retry_after"} of that response, for net_state.persist_stop
         self.requests = []  # urls actually passed to the opener
 
     @staticmethod
@@ -135,7 +193,7 @@ class NetTransport:
             try:
                 keys.add(_allow_key(e))
             except NetError:
-                pass  # not a valid https URL (for example a GitHub API path): it can never be fetched by this transport
+                pass  # not a valid https URL or an allowed REST path: it can never be fetched by this transport
         return frozenset(keys)
 
     def requests_left(self):
@@ -160,6 +218,7 @@ class NetTransport:
         if headers is not None and not (isinstance(headers, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items())):
             raise NetError("CONFIG_INVALID", "headers must be a dict of str to str")
         hdrs = dict(headers or {})
+        url = resolve_endpoint(url)  # relative registry endpoints become API_BASE URLs; absolute ones are unchanged
         for hop in range(self.max_redirects + 1):
             self._guard(url)
             self.requests.append(url)
@@ -178,6 +237,7 @@ class NetTransport:
                 raise NetError("OPENER_INVALID", "opener must return (int status, headers, body)")
             if status in (403, 429):
                 self.stopped = {"status": status, **resume_info(rh, self.clock())}
+                self.stop_detail = {"url": url, "retry_after": rh.get("retry-after")}
                 err = NetError("ACCESS_RESTRICTED", "HTTP %d" % status)
                 err.resume = self.stopped
                 raise err
@@ -201,6 +261,8 @@ class NetTransport:
                 ctype = rh.get("content-type", "").split(";", 1)[0].strip().lower()
                 if ctype not in self.content_types:
                     raise NetError("CONTENT_TYPE_REJECTED", ctype or "missing")
+            if status == 200 and body and urlsplit(url).hostname == "api.github.com":
+                body = _github_metadata(urlsplit(url).path, body)
             return Response(status, body, rh)
         raise NetError("REDIRECT_LIMIT", "too many redirects")
 
@@ -243,18 +305,99 @@ def require_stage(source_id, stage, registry, now=None):
     return d
 
 
-def https_opener(method, url, headers, timeout, max_bytes):
-    """The only network code. Refuses hosts resolving to non-global addresses, never follows redirects, reads at most max_bytes + 1."""
+def public_address(ip):
+    """True only for a globally routable unicast address. IPv4-mapped, 6to4 and Teredo forms are judged by the IPv4 they carry."""
+    if isinstance(ip, str):
+        ip = ipaddress.ip_address(ip.split("%")[0])
+    if ip.version == 6:
+        for emb in (ip.ipv4_mapped, ip.sixtofour, ip.teredo[1] if ip.teredo else None):
+            if emb is not None and not public_address(emb):
+                return False
+        if ip in ipaddress.ip_network("64:ff9b::/96") or ip in ipaddress.ip_network("64:ff9b:1::/48"):
+            return False  # NAT64 can reach private IPv4 space
+    # is_global is False for loopback, link-local, private (incl. 240/4), unspecified, reserved and shared 100.64/10 addresses
+    return ip.is_global and not ip.is_multicast
+
+
+def _default_resolve(host):
     import socket
-    p = urlsplit(url)
-    for info in socket.getaddrinfo(p.hostname, 443, type=socket.SOCK_STREAM):
-        ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not ip.is_global:
-            raise NetError("URL_INTERNAL", "host resolves to a non-global address")
-    conn = http.client.HTTPSConnection(p.hostname, 443, timeout=timeout)
-    try:
-        conn.request(method, (p.path or "/") + ("?" + p.query if p.query else ""), headers=headers)
-        r = conn.getresponse()
-        return r.status, dict(r.getheaders()), r.read(max_bytes + 1)
-    finally:
-        conn.close()
+    return [i[4][0] for i in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)]
+
+
+def _default_connect(ip, port, timeout):
+    import socket
+    return socket.create_connection((ip, port), timeout)
+
+
+def make_https_opener(resolve=None, connect=None, context=None, clock=time.monotonic, total_timeout=30):
+    """Builds an opener(method, url, headers, timeout, max_bytes). `resolve(host) -> [ip str]`, `connect(ip, port, timeout) -> socket`
+    and `context` (an ssl.SSLContext, default ssl.create_default_context(), which verifies certificate and host name) can be replaced by
+    synthetic ones in tests. The host is resolved ONCE per request; all addresses must be public; the socket goes to a validated
+    address and the peer address is compared; the deadline `total_timeout` covers connect, handshake, headers and body."""
+    resolve, connect = resolve or _default_resolve, connect or _default_connect
+
+    def opener(method, url, headers, timeout, max_bytes):
+        import ssl
+        p = urlsplit(url)
+        host = p.hostname
+        deadline = clock() + total_timeout
+
+        def left():
+            r = deadline - clock()
+            if r <= 0:
+                raise TimeoutError("total deadline exceeded")
+            return min(r, timeout)
+
+        addrs = [str(ipaddress.ip_address(a.split("%")[0])) for a in resolve(host)]
+        if not addrs or not all(public_address(a) for a in addrs):
+            raise NetError("URL_INTERNAL", "host resolves to a non-public address")
+        ctx = context or ssl.create_default_context()
+        if ctx.verify_mode != ssl.CERT_REQUIRED or not ctx.check_hostname:
+            raise NetError("CONFIG_INVALID", "certificate verification must stay enabled")
+        raw, last = None, None
+        for ip in addrs:  # only addresses that passed the check above are ever connected to
+            try:
+                raw = connect(ip, 443, left())
+            except OSError as e:
+                last = e
+                continue
+            peer = raw.getpeername()[0] if hasattr(raw, "getpeername") else ip
+            if str(ipaddress.ip_address(peer.split("%")[0])) != ip:
+                raw.close()
+                raise NetError("PEER_MISMATCH", "connected address differs from the validated address")
+            break
+        if raw is None:
+            raise last or OSError("no address")
+        try:
+            raw.settimeout(left())
+            sock = ctx.wrap_socket(raw, server_hostname=host)  # SNI and certificate check against the host name
+        except BaseException:
+            raw.close()
+            raise
+
+        class Conn(http.client.HTTPSConnection):
+            def connect(self):
+                self.sock = sock
+
+        conn = Conn(host, 443, timeout=timeout, context=ctx)
+        try:
+            sock.settimeout(left())
+            conn.request(method, (p.path or "/") + ("?" + p.query if p.query else ""), headers=headers)
+            sock.settimeout(left())
+            r = conn.getresponse()
+            chunks, got = [], 0
+            while got < max_bytes + 1:
+                sock.settimeout(left())
+                c = r.read1(min(8192, max_bytes + 1 - got))  # one receive per call, so the deadline is checked between receives
+                if not c:
+                    break
+                chunks.append(c)
+                got += len(c)
+            return r.status, dict(r.getheaders()), b"".join(chunks)
+        finally:
+            conn.close()
+
+    return opener
+
+
+https_opener = make_https_opener()
