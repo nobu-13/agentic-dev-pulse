@@ -56,6 +56,16 @@ The trial ran on `56a0800`. Phase 1.1 final release prep added the following aft
 | `docs/ops/scheduled-tasks/{aidlc,kiro}.json` and `run-prompt.md` edited again (`3a19f2e`) | Rows 14 and 15 already fail for this file and are fixed the same way |
 | `src/adp/approval_check.py` (20 lines), `scripts/closure_content_revisions.py` (+72 lines, no new script file), new tests, new candidate set `docs/ops/phase-1.1-final-release-candidates/` | The script inventory has the same files (rows 10 to 13 unchanged). The candidate set is under `docs/ops`, not `docs/evidence`, so rows 1 to 5 are unchanged. No PR #18 test was re-run on `HEAD`: this table is a static review, not a measurement |
 
+## Impact of the final publication closure
+
+| Change | Effect on a PR #18 merge |
+|---|---|
+| `publish-check --base-ref` and `build.yml` (M allowed on `data/site-data/updates`, validated; M still forbidden on `data/updates`) | Phase 2 must not edit published details except through the update path (`supersedes_content_sha256` chain, `content_revision`). `publish_check.py` now runs `git` through `subprocess`, so the allowlist in `tests/adp/test_adp_ops_integration_negatives.py` names it (git only). |
+| Candidate Gate accepts LEGACY `v3-s` and `v3-t` stamps; registry set `final-release` is canonical for v0.1.8 | Tests that compare the registry with `candidate_lineage.measure()` undo that one edit. Not an issue for PR #18 unless it reads the registry. |
+| 27 content updates in `data/` | Tests that pin "data/ unchanged" use the registered era helpers in `tests/adp/adp_helpers.py`. PR #18 tests that read approved records must do the same. |
+| `scripts/phase1_1_review_build.py` reads the registry canonical set, `--candidates-dir` selects a fixed set | PR #18 vitest or pytest code that runs the review build must pass `--candidates-dir` if it asserts old WP9 content. |
+| Not re-run on a PR #18 merge | Static review, not a measurement. |
+
 ## Steps for the merger
 
 1. Merge or rebase PR #18 onto the simplified branch (after PR #19 reaches main). Resolve `tests/adp/test_adp_technical_evidence_audit.py` as in the saved patch, then add the ledger prefixes to `PHASE1_PREFIXES`.

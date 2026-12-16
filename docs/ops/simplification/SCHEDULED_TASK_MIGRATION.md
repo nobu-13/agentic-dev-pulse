@@ -17,6 +17,10 @@ Only step 15 of the prompt (and the same sentence in the `Human Gate` action of 
 
 The merge-gated publication rule (`approval_mode: PR_MERGE`, see AUTOMATED_DEPLOYMENT_RUNBOOK.md) is implemented in `publish-check` and covered by tests. The deterministic delivery code (`adp.delivery_run.build_files`, never the AI) writes the PR_MERGE marker, the `github-pr-merge` approval block and the digests into every delivery PR. On the PR branch `publish-check --merge-context pr` prints PENDING_MERGE, without a context it refuses (MERGE_APPROVAL_CONTEXT), and on main (`--merge-context main`) it passes. The delivery refuses AI output that already carries `approval`, `publication` or `human_review` (APPROVAL_IN_AI_OUTPUT). The task itself must not write the marker (prompt rule: never write a `human_review` marker).
 
+## Relation to the prepared article updates
+
+The updates of the 27 technical articles are not produced by the scheduled task. They are one human-reviewed PR (PR #19), applied with `scripts/apply_candidates_to_data.py`. They are separate from the per-run cap: the cap of 3 new articles per run (`session.session_cap` in `docs/ops/scheduled-tasks/<PACKAGE>.json`) is not relaxed, and the task is not asked to re-analyze or update published articles. The 7 metadata-only candidates were left unchanged. Until the PR is merged and reviewed, the task stays disabled.
+
 ## Human steps to update the real task
 
 1. Open the Kiro Web scheduled task for each package and replace its prompt with the block below (or keep the current prompt: the only difference is the sentence added to step 15).

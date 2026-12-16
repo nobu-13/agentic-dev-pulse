@@ -48,5 +48,18 @@ Scores (the 90 and 95 reference values), independent re-verification of every cl
 ## 5. Limits that remain (not hidden)
 
 - The scheduled task cannot be wrapped from inside the repository. Python does not start or stop an AI role. The prompt order and exit codes of the commands are the control.
-- If the agent and the human use the same GitHub identity, GitHub cannot prove human intent. Branch protection, required status check `build` and the agent token scope are human settings (status NOT_MEASURED). This work changes no GitHub setting.
+- If the agent and the human use the same GitHub identity, GitHub cannot prove human intent. Branch protection, required status checks `python`, `publication-check` and `site` (see HUMAN_ACTIVATION_CHECKLIST.md step 4) and the agent token scope are human settings (status NOT_MEASURED). This work changes no GitHub setting.
 - Lifecycle of `review_status` for new items (who moves REVIEW_REQUIRED to APPROVED at merge) is not changed here. `publish-check` still requires an APPROVED human_review marker and a publishable review_status. Dropping that marker is a Stage 2 deployment design item.
+
+## 6. Updating a published article (content update)
+
+A published article is corrected by a reviewed PR, never by an in-place edit of an approved record. The rules are enforced by `publish-check --base-ref <base>` (build.yml passes it):
+
+- The new record carries the merge-gated marker (`approval_mode: PR_MERGE`) and `supersedes_content_sha256` equal to the content hash of the record currently published. The parent stays in `data/updates/<id>/<hash8>/data.json`. The new record is stored next to it at `data/updates/<id>/<newhash8>/data.json` and equals the detail `data/site-data/updates/<id>.json`.
+- `source_metadata.content_revision` names the reason (`kind` and `finding_ids`).
+- The reader-visible content must change, the identity (update id, version, commit) must not, and the Candidate Gate runs on the new record as a content update against its parent (evidence, quotes, EN/JA).
+- Sources may be added, never dropped or replaced.
+- Metadata-only records cannot be updated this way (`UPDATE_UNSUPPORTED`). The schema `adp-metadata-only-record/v1` has no field for the proposed text.
+- The cap of 3 articles per scheduled run applies to new analysis only. Content updates are a human-prepared PR and are not counted against it.
+
+A PR that updates articles is not an approval. The approval is the human review and merge of that PR. Until then the update is only prepared. State at the time of writing: the 27 technical updates of the Phase 1.1 candidates are prepared for human review in PR #19 and are NOT formally published or approved. The 7 metadata-only candidates were left unchanged on purpose (schema decision, HD-MO-SCHEMA). Issue #192 was left unchanged (no approved primary source says more than the CHANGELOG line).

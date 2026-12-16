@@ -37,6 +37,12 @@ File: `.github/workflows/auto-deploy-pages.yml`.
 
 The manual `deploy-pages.yml` is kept as the rollback and emergency path. It runs only on `main`, only on `workflow_dispatch`, with the same `ADP_PAGES_DEPLOY_ENABLED` switch, and still runs `approval-check --live`.
 
+## 2a. Updates of published articles
+
+An update PR changes `data/site-data/updates/<id>.json` and `index.json` and adds `data/updates/<id>/<newhash8>/data.json`. `build.yml` allows M on `data/site-data/updates` (validated by `publish-check --base-ref`) and still forbids M, D, R, T on `data/updates`, `docs/approvals/registry.json` and phase-0/phase-1 evidence. On merge, the same auto deploy publishes the new text. Details and validator codes: OPERATIONS_AND_RECOVERY_RUNBOOK.md.
+
+Enabling auto deploy (human, UNKNOWN until read): set `ADP_PAGES_DEPLOY_ENABLED=true` and `ADP_AUTO_DEPLOY=enabled`. Last known: the first is `true`, the second unset, so a merge does not deploy. Do this only after the human merge of PR #19 was reviewed, because the first auto deploy publishes every merged update.
+
 ## 3. Failure semantics
 
 `actions/deploy-pages` replaces the live site only when the whole artifact is accepted. A failure in any earlier step (guard, publish-check, build, tests, upload) or in `deploy-pages` leaves the previously published site untouched. A failed smoke test happens after the switch: the new site is live, the run is red, and recovery is a `git revert` (OPERATIONS_AND_RECOVERY_RUNBOOK.md).
@@ -44,5 +50,5 @@ The manual `deploy-pages.yml` is kept as the rollback and emergency path. It run
 ## 4. Stop and rollback
 
 - Stop: set `ADP_AUTO_DEPLOY` to anything but `enabled`, or delete it. Effect is immediate for the next run.
-- Roll back a bad article: open a PR with `git revert <merge commit>`, review, merge. The auto deploy publishes the revert. Manual alternative: dispatch `deploy-pages` on `main` after the revert merged.
+- Roll back a bad article: for a new article open a PR with `git revert <merge commit>`, review, merge. For a wrong update of a published article prefer a new chained update (a plain revert deletes a `data/updates` file, which the protected-history step refuses; see OPERATIONS_AND_RECOVERY_RUNBOOK.md). The auto deploy publishes the revert. Manual alternative: dispatch `deploy-pages` on `main` after the revert merged.
 - A rollback to a commit outside `main` is not supported on purpose.
