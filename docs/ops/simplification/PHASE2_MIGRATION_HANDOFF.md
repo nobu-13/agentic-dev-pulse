@@ -66,6 +66,20 @@ The trial ran on `56a0800`. Phase 1.1 final release prep added the following aft
 | `scripts/phase1_1_review_build.py` reads the registry canonical set, `--candidates-dir` selects a fixed set | PR #18 vitest or pytest code that runs the review build must pass `--candidates-dir` if it asserts old WP9 content. |
 | Not re-run on a PR #18 merge | Static review, not a measurement. |
 
+## Impact of the integration with main (PR #21)
+
+Static review of PR #18 head `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` (still open, read by `git` and `gh api` only) against the merged tree (main with PR #21 plus PR #19). Not a pytest run.
+
+| Item | Result |
+|---|---|
+| Files of PR #18 outside `docs/` and `tests/` | `build.yml`, `schemas/*`, `site/*` Kiro view files, `src/adp/kiro_*.py`, `evidence_guard.py`, `permission_gate.py`, `adapters.py`, `registry.py` |
+| Files of PR #21 (`trust.py`, `handoff*.py`, `cli.py`, `delivery.py`, `run-prompt.md`, `aidlc.json`, `kiro.json`, `human-handoff-runbook.md`) that PR #18 touches | none |
+| `git merge-tree` of the merged tree with PR #18 | one textual conflict, the same `tests/adp/test_adp_technical_evidence_audit.py` as before. `build.yml`, `schemas/sources.schema.json`, `src/adp/adapters.py` and `src/adp/registry.py` merge cleanly |
+| New risk from PR #21 | The allowlist test for modules that start processes (`test_no_python_module_launches_an_ai_run_...`) now also names `trust.py`, `handoff_delivery.py` and `publish_check.py` (git only). Add `evidence_guard.py` to the same list (row 8). A PR #18 module that starts a process other than git must not be added |
+| Prompt Contract | PR #18 does not edit the prompt or the generator contracts. Rows 14 and 15 still apply to the `kiro.json` and prompt pins |
+
+Verdict is unchanged: MIGRATION_REQUIRED, with the same 15 test and allowlist edits. Rows 14 and 15 also meet the PR #21 prompt text, so compare with the current prompt, not a digest.
+
 ## Steps for the merger
 
 1. Merge or rebase PR #18 onto the simplified branch (after PR #19 reaches main). Resolve `tests/adp/test_adp_technical_evidence_audit.py` as in the saved patch, then add the ledger prefixes to `PHASE1_PREFIXES`.

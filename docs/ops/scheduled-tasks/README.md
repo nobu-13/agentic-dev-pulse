@@ -28,7 +28,7 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | 12 | dual_ingest | 8 | `dual-ingest --package <id> --out <dir> --repo <owner/name>`: deterministic validation and record build. A refused update is a failure (`FAILED_VALIDATION`). |
 | 13 | quality_gate | 9 | Deliver only validated AGENT_INFERENCE records. BLOCK: no handoff, failure report. |
 | 14 | delivery | 10 | `adp.cli deliver --package <id> --out <dir> --repo <owner/name> --expect-dual` (dual-agent runs; refuses a record without verified dual evidence). Dry run by default (`DELIVERY_MODE: DRY_RUN` in the prompt). A real PR needs `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and a human who set `DELIVERY_MODE: EXECUTE`. Today `--execute` always stops with `WRITE_GATE_BLOCKED` (exit 2, nothing written; human decision required) and the prompt's `DELIVERY_MODE` stays `DRY_RUN`. Never push to main. See "Delivery step" below.  Handoff (Stage 1 end): `trust-check` again (`FAILED_TRUST`), then `handoff-pack ... --out -` piped into `gpg --encrypt` to `<WORKSPACE>/adp-handoff/<package>-<run_id>.tar.gpg` outside the clone (`FAILED_HANDOFF`; no recipient gives `HANDOFF_NOT_CREATED`, no plaintext fallback). The gateway path passes `--profile` and `--profile-sha256`. Final outcome: exactly one of `SUCCESS_HANDOFF_READY`, `FAILED`, `NO_UPDATES`, `INCOMPLETE`. A handoff archive carries only complete updates; an unfinished checkpoint in `<WORK>/state` is copied by a human through the Files tab into a reviewed PR. |
-| 15 | human_gate | 11 | Nothing is approved by the run. Records stay unreviewed drafts. The run ends at the handoff (step 14) and opens no PR; a human verifies the archive on the Mac, creates the Draft PR and reviews it. |
+| 15 | human_gate | 11 | Nothing is approved by the run. AI records stay REVIEW_REQUIRED without a marker. The run ends at the handoff (step 14) and opens no PR; a human verifies the archive on the Mac, creates the Draft PR and reviews it. |
 | 16 | log | 12 | `adp.oplog.render_run_log` or `render_failure_issue`. |
 | 17 | credit_record | 12 | `adp-credit-record/v1` line. |
 
@@ -60,7 +60,7 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 
 `adp.cli deliver` reads what `dual-ingest` wrote (`ingest-summary.json`, `run/updates/*.json`), re-runs the Quality Gate over `run/`, re-reads main, branches and open PRs (read only), then calls the existing delivery code (`delivery.deliver`). It writes `delivery-result.json` in `--out`. The default is a dry run. Writes need all of: `--execute`, `ADP_ENABLE_REMOTE_WRITES=1`, and records from a run without `--local-enable` (local dry-run data and synthetic records are refused for `--execute`).
 
-The PR payload (one PR per update_id) is the record `data/updates/<id>/<hash8>/data.json`, the site-data detail `data/site-data/updates/<id>.json` and the merged `data/site-data/index.json`. It is an unreviewed draft: no `human_review` marker is written. A human adds it in the PR (`docs/ops/publication-boundary.md`).
+The PR payload (one PR per update_id) is the record `data/updates/<id>/<hash8>/data.json`, the site-data detail `data/site-data/updates/<id>.json` and the merged `data/site-data/index.json`. It is a merge-gated record: the delivery code (`delivery_run.build_files`, not the AI) writes the `PR_MERGE` marker, and the human merge into main is the only approval (`docs/ops/publication-boundary.md`).
 
 | Per-update state | Meaning | Exit |
 |---|---|---|

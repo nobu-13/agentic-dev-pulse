@@ -83,9 +83,9 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 
 ### Step 10. Merge
 
-- Precondition: step 9 accepted; branch protection (ruleset `main-human-gate`: PR required, no deletion, no non-fast-forward) is in place (re-check with `docs/ops/ruleset-recheck.md`).
+- Precondition: step 9 accepted; branch protection (ruleset `main-human-gate`: PR required, required checks `python`, `publication-check` and `site` (job names, not the workflow name `build`), branch up to date with `main` before merge, no deletion, no non-fast-forward) is in place. This is a human setup item that this repository cannot apply or verify (re-check with `docs/ops/ruleset-recheck.md`).
 - Do: a human merges PR #16 into `main`. Merge equals publication of the data, not of the site. Note the preview bootstrap stub (`docs/ops/pages-preview-runbook.md`) may already be on `main`; a path conflict on `.github/workflows/deploy-preview-pages.yml` is resolved in favour of the feature-branch version.
-- Expected result: `main` holds the reviewed `data/`. Nothing is deployed yet: `deploy-pages` needs a manual run and the variable.
+- Expected result: `main` holds the reviewed `data/`. If another update PR merged first, update the branch from `main` (merge, no rebase) and let CI run again: a stale parent is rejected by `publish-check --base-ref`. Nothing is deployed yet: `deploy-pages` needs a manual run and the variable.
 - If it fails: a merge conflict is resolved on the branch (merge `origin/main` into it, no rebase, no force push) and CI re-run. If something wrong is merged: do not force push. Open a revert PR. Because nothing is deployed, the site is not affected.
 
 ### Step 11. Formal deployment
