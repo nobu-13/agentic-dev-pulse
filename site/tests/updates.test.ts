@@ -93,7 +93,7 @@ describe("list model helpers", () => {
 });
 
 describe("Latest Updates type filter with two source types", () => {
-  it("renders the type filter with exactly the types present, and the package filter too", () => {
+  it("renders the type filter with exactly the types present, and the package filter too", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-types-"));
     fs.cpSync(path.join(FIXTURES, "many"), dir, { recursive: true });
     const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
@@ -106,7 +106,7 @@ describe("Latest Updates type filter with two source types", () => {
       fs.writeFileSync(f, JSON.stringify(d));
     });
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
-    const r = build("upd-two-types", { data: dir, base: "/" });
+    const r = await build("upd-two-types", { data: dir, base: "/" });
     expect(r.status, r.log).toBe(0);
     const html = read(r.out, "updates/index.html");
     const sel = new RegExp('<select[^>]*id="f-type"[^>]*>([\\s\\S]*?)</select>').exec(html);
@@ -116,9 +116,9 @@ describe("Latest Updates type filter with two source types", () => {
   });
 });
 
-describe("Latest Updates page output", () => {
+describe("Latest Updates page output", async () => {
   let out: BuildResult;
-  beforeAll(() => { out = build("upd-many", { data: path.join(FIXTURES, "many"), base: "/" }); });
+  beforeAll(async () => { out = await build("upd-many", { data: path.join(FIXTURES, "many"), base: "/" }); });
   it("renders every row with its filter data attributes, newest first", () => {
     const html = read(out.out, "updates/index.html");
     const ids = [...html.matchAll(/<li class="update[^"]*" data-update-id="([^"]+)"/g)].map((m) => m[1]);

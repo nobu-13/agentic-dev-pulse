@@ -64,10 +64,10 @@ describe("loader and pages", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-tagsrc-"));
   const bad = fs.mkdtempSync(path.join(os.tmpdir(), "adp-tagsrc-bad-"));
   let out: BuildResult;
-  beforeAll(() => {
+  beforeAll(async () => {
     write(dir, [make("aidlc-tag-v9-9-9", RS), make("aidlc-tag-v9-9-8", undefined)]);
     write(bad, [make("aidlc-tag-v9-9-7", { ...RS, url: "http://example.com/x" })]);
-    out = build("tag-only-source", { data: dir, base: "/" });
+    out = await build("tag-only-source", { data: dir, base: "/" });
   }, 180000);
 
   it("builds", () => expect(out.status, out.log).toBe(0));

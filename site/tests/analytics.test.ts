@@ -308,13 +308,13 @@ let idPublished: BuildResult;
 let publishedNoId: BuildResult;
 let dataDir: string;
 
-beforeAll(() => {
+beforeAll(async () => {
   dataDir = publishedDir();
-  noId = build("ga-no-id", { data: many, base: BASE });
-  idNotPublished = build("ga-id-dev-data", { data: many, base: BASE, env: ENV });
-  idPreview = build("ga-id-preview", { data: PREVIEW_DATA, base: BASE, env: { ...ENV, ADP_PREVIEW_DEPLOY: "1" } });
-  publishedNoId = build("ga-published-no-id", { data: dataDir, base: BASE, requirePublished: true });
-  idPublished = build("ga-published-id", { data: dataDir, base: BASE, requirePublished: true, env: ENV });
+  noId = await build("ga-no-id", { data: many, base: BASE });
+  idNotPublished = await build("ga-id-dev-data", { data: many, base: BASE, env: ENV });
+  idPreview = await build("ga-id-preview", { data: PREVIEW_DATA, base: BASE, env: { ...ENV, ADP_PREVIEW_DEPLOY: "1" } });
+  publishedNoId = await build("ga-published-no-id", { data: dataDir, base: BASE, requirePublished: true });
+  idPublished = await build("ga-published-id", { data: dataDir, base: BASE, requirePublished: true, env: ENV });
 });
 
 describe("built site, analytics disabled", () => {

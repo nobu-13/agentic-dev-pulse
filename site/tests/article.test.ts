@@ -6,11 +6,11 @@ const AGENTIC = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aid
 const ID = "aidlc-release-v2.11.5";
 const FINAL = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/final-refinement/aidlc-final/site-data");
 let ag: BuildResult, tpl: BuildResult, many: BuildResult, fin: BuildResult;
-beforeAll(() => {
-  fin = build("art-final", { data: FINAL, base: "/" });
-  ag = build("art-ag", { data: AGENTIC, base: "/" });
-  tpl = build("art-tpl", { base: "/" });
-  many = build("art-many", { data: path.join(FIXTURES, "many"), base: "/" });
+beforeAll(async () => {
+  fin = await build("art-final", { data: FINAL, base: "/" });
+  ag = await build("art-ag", { data: AGENTIC, base: "/" });
+  tpl = await build("art-tpl", { base: "/" });
+  many = await build("art-many", { data: path.join(FIXTURES, "many"), base: "/" });
 });
 
 describe("article structure", () => {

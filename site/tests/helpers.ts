@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,7 +13,7 @@ export interface BuildResult {
 }
 
 /** Runs a real `astro build` into dist-test/<name> with the given data directory and base path. */
-export function build(name: string, opts: { data?: string; base: string; strict?: boolean; requirePublished?: boolean; env?: Record<string, string> }): BuildResult {
+export async function build(name: string, opts: { data?: string; base: string; strict?: boolean; requirePublished?: boolean; env?: Record<string, string> }): Promise<BuildResult> {
   const out = path.join(SITE_ROOT, "dist-test", name);
   fs.rmSync(out, { recursive: true, force: true });
   const env: NodeJS.ProcessEnv = {
@@ -35,10 +35,18 @@ export function build(name: string, opts: { data?: string; base: string; strict?
   // A real measurement ID in the shell must never reach a test build. Tests pass a fake one through opts.env.
   delete env.PUBLIC_GA_MEASUREMENT_ID;
   Object.assign(env, opts.env ?? {});
-  const r = spawnSync(process.execPath, [path.join(SITE_ROOT, "node_modules/astro/astro.js"), "build"], {
-    cwd: SITE_ROOT, env, encoding: "utf8",
+  // Async spawn keeps the worker event loop free so Vitest can answer its RPC calls during the build.
+  return new Promise<BuildResult>((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(SITE_ROOT, "node_modules/astro/astro.js"), "build"], {
+      cwd: SITE_ROOT, env, stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (d: string) => { stdout += d; });
+    child.stderr.setEncoding("utf8").on("data", (d: string) => { stderr += d; });
+    child.on("error", reject);
+    child.on("close", (status) => resolve({ out, status, log: stdout + stderr }));
   });
-  return { out, status: r.status, log: (r.stdout || "") + (r.stderr || "") };
 }
 
 export function walk(dir: string): string[] {

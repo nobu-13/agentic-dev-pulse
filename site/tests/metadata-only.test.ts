@@ -39,13 +39,13 @@ const items = [
 let dir = "";
 let out: BuildResult;
 
-beforeAll(() => {
+beforeAll(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-metaonly-"));
   fs.mkdirSync(path.join(dir, "updates"));
   fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ schema_version: "adp-site-data/v1", generated_at: T, preview_not_published: true, published: false,
     data_origin: "SYNTHETIC", unofficial: true, whole_product_coverage: false, items, warnings: [] }));
   for (const it of items) fs.writeFileSync(path.join(dir, "updates", it.update_id + ".json"), JSON.stringify(detail(it)));
-  out = build("metadata-only", { data: dir, base: "/" });
+  out = await build("metadata-only", { data: dir, base: "/" });
 }, 180000);
 
 describe("release markers", () => {

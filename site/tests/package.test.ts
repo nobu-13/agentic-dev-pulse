@@ -20,9 +20,9 @@ function emptyCards(html: string): string[] {
 }
 
 let ag: BuildResult, zeta: BuildResult, many: BuildResult;
-beforeAll(() => {
-  ag = build("pkg-ag", { data: AGENTIC, base: "/" });
-  many = build("pkg-many", { data: path.join(FIXTURES, "many"), base: BASE });
+beforeAll(async () => {
+  ag = await build("pkg-ag", { data: AGENTIC, base: "/" });
+  many = await build("pkg-many", { data: path.join(FIXTURES, "many"), base: BASE });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-zeta2-"));
   fs.cpSync(path.join(FIXTURES, "many"), dir, { recursive: true });
   const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
@@ -34,7 +34,7 @@ beforeAll(() => {
     fs.writeFileSync(f, JSON.stringify(d));
   }
   fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
-  zeta = build("pkg-zeta", { data: dir, base: BASE });
+  zeta = await build("pkg-zeta", { data: dir, base: BASE });
 });
 
 describe("package extensibility", () => {

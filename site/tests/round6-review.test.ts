@@ -17,11 +17,11 @@ afterAll(() => {
 });
 let cand: BuildResult;
 let official: BuildResult;
-beforeAll(() => {
+beforeAll(async () => {
   const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA, "--candidates-dir", WP9_CANDIDATES], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
-  cand = build("round6-cand", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
-  official = build("round6-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
+  cand = await build("round6-cand", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
+  official = await build("round6-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
 }, 1200000);
 
 const text = (html: string) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");

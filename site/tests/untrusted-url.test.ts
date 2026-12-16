@@ -15,7 +15,7 @@ function hrefs(out: string): string[] {
   return res;
 }
 
-function poisonedBuild(name: string) {
+async function poisonedBuild(name: string) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-poison-"));
   fs.cpSync(path.join(FIXTURES, "many"), dir, { recursive: true });
   const f = path.join(dir, "updates", "aidlc-sample-01.json");
@@ -23,11 +23,11 @@ function poisonedBuild(name: string) {
   d.record.source_url = "javascript:alert(1)";
   d.record.evidence_references[0].url = "data:text/html,x";
   fs.writeFileSync(f, JSON.stringify(d));
-  return build(name, { data: dir, base: "/agentic-dev-pulse/" });
+  return await build(name, { data: dir, base: "/agentic-dev-pulse/" });
 }
 
-describe("untrusted URL in record data", () => {
-  const r = poisonedBuild("poison-url");
+describe("untrusted URL in record data", async () => {
+  const r = await poisonedBuild("poison-url");
   it("builds", () => expect(r.status, r.log).toBe(0));
   it("never renders a javascript: or data: href (F-SEC-01)", () => {
     const bad = hrefs(r.out).filter((h) => /^\s*(javascript|data|vbscript):/i.test(h));

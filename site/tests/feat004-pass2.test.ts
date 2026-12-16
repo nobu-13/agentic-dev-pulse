@@ -7,8 +7,8 @@ import { SITE_ROOT, build, read, type BuildResult } from "./helpers";
 // from the pages built from the official data, and the AWS section says that the AWS link of context items is the analysis's reasoning.
 
 let official: BuildResult;
-beforeAll(() => {
-  official = build("feat004-pass2-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
+beforeAll(async () => {
+  official = await build("feat004-pass2-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
 }, 1200000);
 
 const text = (html: string) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");

@@ -12,9 +12,9 @@ const PREVIEW = { ADP_PREVIEW_DEPLOY: "1" };
 let pv: BuildResult; // preview build
 let official: BuildResult; // same data, no preview mode
 
-beforeAll(() => {
-  pv = build("preview", { data: DATA, base: BASE, env: PREVIEW });
-  official = build("preview-official", { data: DATA, base: BASE });
+beforeAll(async () => {
+  pv = await build("preview", { data: DATA, base: BASE, env: PREVIEW });
+  official = await build("preview-official", { data: DATA, base: BASE });
 });
 
 function tampered(name: string, edit: (dir: string) => void): string {
@@ -136,51 +136,51 @@ describe("preview refusals", () => {
     expect(r.log).toMatch(/Refusing to build/);
   };
 
-  it("refuses with ADP_REQUIRE_PUBLISHED=1", () => {
-    refused(build("preview-req", { data: DATA, base: BASE, requirePublished: true, env: PREVIEW }));
+  it("refuses with ADP_REQUIRE_PUBLISHED=1", async () => {
+    refused(await build("preview-req", { data: DATA, base: BASE, requirePublished: true, env: PREVIEW }));
   });
 
-  it("the Publication Gate still refuses the synthetic data without preview mode", () => {
-    const r = build("preview-gate", { data: DATA, base: BASE, requirePublished: true });
+  it("the Publication Gate still refuses the synthetic data without preview mode", async () => {
+    const r = await build("preview-gate", { data: DATA, base: BASE, requirePublished: true });
     refused(r);
   });
 
-  it("refuses real evidence data", () => {
-    refused(build("preview-real", { data: REAL, base: BASE, env: PREVIEW }));
+  it("refuses real evidence data", async () => {
+    refused(await build("preview-real", { data: REAL, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses when ADP_SITE_DATA is unset", () => {
-    refused(build("preview-default", { base: BASE, env: PREVIEW }));
+  it("refuses when ADP_SITE_DATA is unset", async () => {
+    refused(await build("preview-default", { base: BASE, env: PREVIEW }));
   });
 
-  it("refuses a record that is no longer synthetic", () => {
+  it("refuses a record that is no longer synthetic", async () => {
     const dir = tampered("syn", (d) => editJson(firstDetail(d), (o) => (o.record.synthetic = false)));
-    refused(build("preview-t1", { data: dir, base: BASE, env: PREVIEW }));
+    refused(await build("preview-t1", { data: dir, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses a human_review marker on an item", () => {
+  it("refuses a human_review marker on an item", async () => {
     const dir = tampered("hr", (d) =>
       editJson(path.join(d, "index.json"), (o) => (o.items[0].human_review = { decision: "APPROVED", reviewed_by: "x", reviewed_at: "2030-01-01" })));
-    refused(build("preview-t2", { data: dir, base: BASE, env: PREVIEW }));
+    refused(await build("preview-t2", { data: dir, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses a PUBLISHED review_status", () => {
+  it("refuses a PUBLISHED review_status", async () => {
     const dir = tampered("pub", (d) => editJson(path.join(d, "index.json"), (o) => (o.items[0].review_status = "PUBLISHED")));
-    refused(build("preview-t3", { data: dir, base: BASE, env: PREVIEW }));
+    refused(await build("preview-t3", { data: dir, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses a real source host", () => {
+  it("refuses a real source host", async () => {
     const dir = tampered("host", (d) => editJson(path.join(d, "index.json"), (o) => (o.items[0].source_url = "https://github.com/example/real")));
-    refused(build("preview-t4", { data: dir, base: BASE, env: PREVIEW }));
+    refused(await build("preview-t4", { data: dir, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses a REAL index origin", () => {
+  it("refuses a REAL index origin", async () => {
     const dir = tampered("origin", (d) => editJson(path.join(d, "index.json"), (o) => (o.data_origin = "REAL")));
-    refused(build("preview-t5", { data: dir, base: BASE, env: PREVIEW }));
+    refused(await build("preview-t5", { data: dir, base: BASE, env: PREVIEW }));
   });
 
-  it("refuses the sample fixtures (not marked as the preview data set)", () => {
-    const r = build("preview-fixture", { data: path.join(FIXTURES, "many"), base: BASE, env: PREVIEW });
+  it("refuses the sample fixtures (not marked as the preview data set)", async () => {
+    const r = await build("preview-fixture", { data: path.join(FIXTURES, "many"), base: BASE, env: PREVIEW });
     refused(r);
   });
 });

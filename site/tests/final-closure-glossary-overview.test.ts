@@ -15,8 +15,8 @@ describe("termReading", () => {
 });
 
 let off: BuildResult;
-beforeAll(() => {
-  off = build("final-closure-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
+beforeAll(async () => {
+  off = await build("final-closure-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
 }, 600000);
 
 const text = (html: string) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");

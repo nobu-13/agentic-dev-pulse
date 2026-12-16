@@ -15,26 +15,26 @@ let bad: BuildResult;
 let strict: BuildResult;
 let badIndex: BuildResult;
 
-beforeAll(() => {
-  root = build("default", { base: "/" });
-  sub = build("sub", { data: many, base: BASE });
-  empty = build("empty", { data: path.join(FIXTURES, "empty"), base: BASE });
-  bad = build("inconsistent", { data: path.join(FIXTURES, "inconsistent"), base: BASE });
-  strict = build("strict", { data: path.join(FIXTURES, "inconsistent"), base: BASE, strict: true });
-  badIndex = build("bad-index", { data: path.join(FIXTURES, "bad-index-schema"), base: BASE });
+beforeAll(async () => {
+  root = await build("default", { base: "/" });
+  sub = await build("sub", { data: many, base: BASE });
+  empty = await build("empty", { data: path.join(FIXTURES, "empty"), base: BASE });
+  bad = await build("inconsistent", { data: path.join(FIXTURES, "inconsistent"), base: BASE });
+  strict = await build("strict", { data: path.join(FIXTURES, "inconsistent"), base: BASE, strict: true });
+  badIndex = await build("bad-index", { data: path.join(FIXTURES, "bad-index-schema"), base: BASE });
 });
 
 const ids = (dir: string) => fs.readdirSync(path.join(dir, "updates")).map((f) => f.replace(/\.json$/, ""));
 
 describe("deploy guard", () => {
   // data/site-data now holds the approved registration, so the preview data and the missing directory are named explicitly.
-  it("ADP_REQUIRE_PUBLISHED=1 refuses preview data", () => {
-    const r = build("require-published", { base: BASE, requirePublished: true, data: path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data") });
+  it("ADP_REQUIRE_PUBLISHED=1 refuses preview data", async () => {
+    const r = await build("require-published", { base: BASE, requirePublished: true, data: path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data") });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("preview_not_published");
   });
-  it("ADP_REQUIRE_PUBLISHED=1 refuses a directory without published site data", () => {
-    const r = build("require-published-missing", { base: BASE, requirePublished: true, data: fs.mkdtempSync(path.join(os.tmpdir(), "adp-none-")) });
+  it("ADP_REQUIRE_PUBLISHED=1 refuses a directory without published site data", async () => {
+    const r = await build("require-published-missing", { base: BASE, requirePublished: true, data: fs.mkdtempSync(path.join(os.tmpdir(), "adp-none-")) });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("no published site data");
   });
@@ -66,38 +66,38 @@ function publishedVariant(name: string, edit: (idx: Record<string, any>, details
 }
 
 describe("publication boundary", () => {
-  it("required-published refuses the evidence data directory", () => {
+  it("required-published refuses the evidence data directory", async () => {
     const evidence = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/m3/aidlc-real-run/site-data");
-    const r = build("pub-evidence", { data: evidence, base: BASE, requirePublished: true });
+    const r = await build("pub-evidence", { data: evidence, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("not positively published");
   });
-  it("refuses data without the positive published marker even when preview_not_published is false", () => {
+  it("refuses data without the positive published marker even when preview_not_published is false", async () => {
     const dir = publishedVariant("nomarker", (idx) => { delete idx.published; });
-    const r = build("pub-nomarker", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-nomarker", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("index.published is not true");
   });
-  it("refuses items without a human review marker", () => {
+  it("refuses items without a human review marker", async () => {
     const dir = publishedVariant("nohuman", (idx) => { delete idx.items[0].human_review; });
-    const r = build("pub-nohuman", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-nohuman", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("no human_review marker");
   });
-  it("refuses a detail without a human review marker", () => {
+  it("refuses a detail without a human review marker", async () => {
     const dir = publishedVariant("nodetailhuman", (_idx, details) => { delete details[Object.keys(details)[0]].human_review; });
-    const r = build("pub-nodetailhuman", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-nodetailhuman", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("detail has no human_review marker");
   });
-  it("refuses a detail without data_origin REAL", () => {
+  it("refuses a detail without data_origin REAL", async () => {
     const dir = publishedVariant("nodetailorigin", (_idx, details) => { delete details[Object.keys(details)[0]].labels.data_origin; });
-    const r = build("pub-nodetailorigin", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-nodetailorigin", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
   });
-  it("refuses an empty index", () => {
+  it("refuses an empty index", async () => {
     const dir = publishedVariant("empty", (idx) => { idx.items = []; });
-    const r = build("pub-empty", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-empty", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("no items");
   });
@@ -111,29 +111,29 @@ describe("publication boundary", () => {
     if (marker) idx.withdrawal.human_review = marker;
   };
   const marker = { decision: "APPROVED", reviewed_by: "test-human", reviewed_at: "2030-01-02T00:00:00Z", reviewed_index_sha256: "a".repeat(64) };
-  it("accepts a reviewed withdrawal of every item and shows the withdrawn empty state", () => {
+  it("accepts a reviewed withdrawal of every item and shows the withdrawn empty state", async () => {
     const dir = publishedVariant("withdrawn", withdrawal(marker));
     for (const f of fs.readdirSync(path.join(dir, "updates"))) fs.rmSync(path.join(dir, "updates", f));
-    const r = build("pub-withdrawn", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-withdrawn", { data: dir, base: BASE, requirePublished: true });
     expect(r.status, r.log).toBe(0);
     expect(read(r.out, "index.html")).toContain("data-empty");
     expect(read(r.out, "index.html")).toContain("withdrawn after review");
     expect(read(r.out, "ja/index.html")).toContain("取り下げました");
   });
-  it("refuses a withdrawal without a human review marker", () => {
+  it("refuses a withdrawal without a human review marker", async () => {
     const dir = publishedVariant("withdrawn-nomarker", withdrawal(null));
-    const r = build("pub-withdrawn-nomarker", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-withdrawn-nomarker", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
     expect(r.log).toContain("withdrawal has no human_review marker");
   });
-  it("refuses REVIEW_REQUIRED items", () => {
+  it("refuses REVIEW_REQUIRED items", async () => {
     const dir = publishedVariant("review", (idx) => { idx.items[0].review_status = "REVIEW_REQUIRED"; });
-    const r = build("pub-review", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-review", { data: dir, base: BASE, requirePublished: true });
     expect(r.status).not.toBe(0);
   });
-  it("accepts a positively published fixture", () => {
+  it("accepts a positively published fixture", async () => {
     const dir = publishedVariant("ok", () => {});
-    const r = build("pub-ok", { data: dir, base: BASE, requirePublished: true });
+    const r = await build("pub-ok", { data: dir, base: BASE, requirePublished: true });
     expect(r.status, r.log).toBe(0);
   });
 });
@@ -394,7 +394,7 @@ describe("application shell", () => {
     const ja = read(sub.out, "ja/about/index.html");
     expect(ja).toContain('<span aria-current="true" lang="ja">JA</span>');
   });
-  it("adds a nav entry for a package that has items but no definition", () => {
+  it("adds a nav entry for a package that has items but no definition", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-zeta-"));
     fs.cpSync(many, dir, { recursive: true });
     const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
@@ -406,7 +406,7 @@ describe("application shell", () => {
       fs.writeFileSync(f, JSON.stringify(d));
     }
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx));
-    const r = build("zeta", { data: dir, base: BASE });
+    const r = await build("zeta", { data: dir, base: BASE });
     expect(r.status, r.log).toBe(0);
     const html = read(r.out, "index.html");
     expect(html).toContain('data-package="zeta"');

@@ -16,13 +16,13 @@ afterAll(() => {
 });
 let cand: BuildResult;
 let withUrl: BuildResult;
-beforeAll(() => {
+beforeAll(async () => {
   const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
   const data = path.join(CAND_DATA, "site-data");
   // No ADP_SITE_URL: the build helper always sets one, so the override clears it.
-  cand = build("round2-nourl", { data, base: "/", env: { ADP_SITE_URL: "" } });
-  withUrl = build("round2-url", { data, base: "/" });
+  cand = await build("round2-nourl", { data, base: "/", env: { ADP_SITE_URL: "" } });
+  withUrl = await build("round2-url", { data, base: "/" });
 }, 900000);
 
 const page = (b: BuildResult, rel: string) => read(b.out, rel);

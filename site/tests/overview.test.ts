@@ -10,12 +10,12 @@ const BASE = "/agentic-dev-pulse/";
 const AGENTIC = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/functional/aidlc-agentic/site-data");
 const FINAL = path.resolve(SITE_ROOT, "../docs/evidence/phase-1/final-refinement/aidlc-final/site-data");
 let many: BuildResult, empty: BuildResult, agentic: BuildResult, template: BuildResult, fin: BuildResult;
-beforeAll(() => {
-  fin = build("ov-final", { data: FINAL, base: "/" });
-  many = build("ov-many", { data: path.join(FIXTURES, "many"), base: BASE });
-  empty = build("ov-empty", { data: path.join(FIXTURES, "empty"), base: BASE });
-  agentic = build("ov-agentic", { data: AGENTIC, base: "/" });
-  template = build("ov-template", { base: "/" });
+beforeAll(async () => {
+  fin = await build("ov-final", { data: FINAL, base: "/" });
+  many = await build("ov-many", { data: path.join(FIXTURES, "many"), base: BASE });
+  empty = await build("ov-empty", { data: path.join(FIXTURES, "empty"), base: BASE });
+  agentic = await build("ov-agentic", { data: AGENTIC, base: "/" });
+  template = await build("ov-template", { base: "/" });
 });
 
 const it1 = (id: string, date: string, state: string) => ({ update_id: id, published_date: { value: date }, state });
@@ -59,14 +59,14 @@ describe("no invented numbers", () => {
     expect(agentic.status, agentic.log).toBe(0);
     expect(read(agentic.out, "index.html")).not.toContain('data-section="glance"');
   });
-  it("draws the bar with text labels and counts for classified claims", () => {
+  it("draws the bar with text labels and counts for classified claims", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-class-"));
     fs.cpSync(AGENTIC, dir, { recursive: true });
     const f = path.join(dir, "updates", "aidlc-release-v2.11.5.json");
     const d = JSON.parse(fs.readFileSync(f, "utf8"));
     d.record.claims.find((c: any) => c.kind === "UNKNOWN").classification = "UNKNOWN";
     fs.writeFileSync(f, JSON.stringify(d));
-    const r = build("ov-class", { data: dir, base: "/" });
+    const r = await build("ov-class", { data: dir, base: "/" });
     expect(r.status, r.log).toBe(0);
     const html = read(r.out, "index.html");
     expect(html).toContain('data-section="glance"');
@@ -102,8 +102,8 @@ describe("preview boundary", () => {
     expect(art).toContain("Technical analysis (Preview)");
     expect(read(agentic.out, "ja/updates/aidlc-release-v2.11.5/index.html")).toContain("技術分析(プレビュー)");
   });
-  it("still refuses preview data when publication is required", () => {
-    const r = build("ov-require", { data: AGENTIC, base: "/", requirePublished: true });
+  it("still refuses preview data when publication is required", async () => {
+    const r = await build("ov-require", { data: AGENTIC, base: "/", requirePublished: true });
     expect(r.status).not.toBe(0);
   });
 });

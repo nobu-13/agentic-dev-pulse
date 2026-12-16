@@ -5,8 +5,8 @@ import { FIXTURES, build, htmlFiles, internalPath, read, refs, resolveFile, type
 
 const BASE = "/agentic-dev-pulse/";
 let sub: BuildResult;
-beforeAll(() => {
-  sub = build("shell-many", { data: path.join(FIXTURES, "many"), base: BASE });
+beforeAll(async () => {
+  sub = await build("shell-many", { data: path.join(FIXTURES, "many"), base: BASE });
 });
 
 const sidebar = (html: string) => html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
