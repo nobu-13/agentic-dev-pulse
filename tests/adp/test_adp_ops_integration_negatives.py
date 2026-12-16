@@ -44,10 +44,16 @@ def _subprocess_users():
 def test_no_python_module_launches_an_ai_run_so_the_launch_gate_is_the_prompt_order_and_the_exit_codes():
     users = _subprocess_users()
     # every process start in the package is git or the adapters' own fetch helper; none can start an analysis role
-    assert set(users) <= {"adapters.py", "approval_check.py", "deploy_guard.py", "generator_contracts.py", "publish_check.py", "scheduled.py"}, users
+    assert set(users) <= {"adapters.py", "approval_check.py", "deploy_guard.py", "generator_contracts.py", "publish_check.py", "scheduled.py",
+                          "trust.py", "handoff_delivery.py"}, users
+    # trust.py and handoff_delivery.py (PR #21) run argv through one helper each; every argv they build is git
+    git_runners = {"adapters.py", "trust.py", "handoff_delivery.py"}
     for name, calls in users.items():
-        if name != "adapters.py":
+        if name not in git_runners:
             assert all("git" in c for c in calls), (name, calls)
+    trust_src = (SRC / "trust.py").read_text(encoding="utf-8")
+    assert re.findall(r"\brun\(\[\"(\w+)\"", trust_src) and set(re.findall(r"\brun\(\[\"(\w+)\"", trust_src)) == {"git"}
+    assert 'args[0] != "git"' in (SRC / "handoff_delivery.py").read_text(encoding="utf-8")
     text = " ".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.py"))
     assert not re.search(r"kiro-cli|claude\s+-p", text, re.I)
 

@@ -169,7 +169,7 @@ class Runner:
 
 def test_ghapi_update_of_existing_file_sends_blob_sha_and_new_files_do_not():
     run = Runner()
-    g = D.GhApiRemote("o/r", run, enabled=True, env={D.WRITE_ENV: "1"})
+    g = D.GhApiRemote("o/r", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     br = "adp/syn-release-v1.0.0/abcd1234"
     g.write_branch(br, {"data/site-data/index.json": b"{}", "data/updates/x/abcd1234/data.json": b"{}"})
     puts = [c for c in (" ".join(a) for a in run.calls) if "--method PUT" in c]
@@ -359,7 +359,7 @@ def test_step12_prompt_definitions_and_cli_agree():
             assert '"%s"' % f in cli_src, (who, f)  # every flag named in the prompt exists in the CLI
         # every state the command can report is named, and no unknown state is named
         named = set(re.findall(r"\b(?:DRY_RUN_OK|DELIVERED|STOPPED_[A-Z_]+|REFUSED_[A-Z_]+|FAILED_[A-Z_]+|DUPLICATE_PR_DETECTED|NOT_ATTEMPTED)\b", t))
-        named -= {"FAILED_DELIVERY", "FAILED_REMOTE_STATE"}
+        named -= {"FAILED_DELIVERY", "FAILED_REMOTE_STATE", "FAILED_TRUST", "FAILED_HANDOFF"}
         assert named == set(DR.RECORD_STATES), (who, named ^ set(DR.RECORD_STATES))
         assert "FAILED_DELIVERY" in t and "FAILED_REMOTE_STATE" in t and "DRY_RUN" in t
         assert "ADP_ENABLE_REMOTE_WRITES=1" in t and "delivery-result.json" in t

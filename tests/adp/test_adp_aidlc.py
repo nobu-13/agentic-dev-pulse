@@ -294,7 +294,7 @@ def test_private_store_keeps_caller_supplied_root(tmp_path):
 
 def test_write_404_is_a_failure_not_absence():
     from adp import delivery as D
-    r = D.GhApiRemote("o/r", lambda a: (1, b"", b"HTTP 404 Not Found"), enabled=True, env={"ADP_ENABLE_REMOTE_WRITES": "1"})
+    r = D.GhApiRemote("o/r", lambda a: (1, b"", b"HTTP 404 Not Found"), enabled=True, env={"ADP_ENABLE_REMOTE_WRITES": "1"}, write_authorization="WRITE_CONDITIONS_MET")
     assert r._call("GET", "git/ref/heads/x") is None
     try:
         r._call("POST", "git/refs", {}, write=True)

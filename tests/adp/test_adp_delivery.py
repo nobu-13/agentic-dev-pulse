@@ -85,6 +85,8 @@ def test_review_verdict_may_deliver_block_may_not():
 @pytest.mark.parametrize("files", [
     {}, {"main.txt": b"x"}, {"data/../x": b"x"}, {"/data/x": b"x"}, {"data/x y": b"x"}, {"data/x": "text-not-bytes"},
     {"evidence/../../etc/passwd": b"x"}, {"data//x": b"x"},
+    {"docs/approvals/registry.json": b"x"}, {"docs/evidence/phase-1/x.json": b"x"}, {"src/adp/x.py": b"x"},
+    {".github/workflows/x.yml": b"x"},
 ])
 def test_bad_file_sets_refused(files):
     r = D.SimulatedRemote()
@@ -198,7 +200,7 @@ def test_ghapi_remote_writes_need_env_flag_too():
 
 def test_ghapi_remote_requests_are_rest_and_target_branch_only():
     run = Runner({"git/ref/heads/main": (0, json.dumps({"object": {"sha": "a" * 40}}).encode(), b"")})
-    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"})
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     g.write_branch(BR, FILES)
     g.create_pr(BR, "t", "b")
     flat = [" ".join(c) for c in run.calls]
@@ -222,7 +224,7 @@ def test_ghapi_remote_refuses_main_branch_and_bad_repo():
 
 def test_ghapi_remote_rejects_bad_file_paths_before_any_call():
     run = Runner()
-    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"})
+    g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     with pytest.raises(D.DeliveryError):
         g.write_branch(BR, {"../x": b"x"})
     assert run.calls == []
