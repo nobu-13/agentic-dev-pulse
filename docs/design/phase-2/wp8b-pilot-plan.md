@@ -10,6 +10,9 @@ Audience: the human project owner. It extends `wp8-prep/pilot-run-plan.md` with 
 - Every claim below about a source basis is read from `sources.json`. Where the file says `UNCONFIRMED`, this plan says unconfirmed.
 - A source without a confirmed public ToS, license or official-doc basis stays `enabled: false`.
 - The Kiro inquiry reply is **not** a stop condition for the pilot on a source whose basis is already confirmed by a human. Silence from Kiro is **never** permission, and it never turns an unconfirmed source into a permitted one.
+- The budgets in this plan are **proposals**. They are not approval to run anything now. No real source is accessed or enabled by this plan.
+- If the tags alone cannot support a technically useful article, no article is forced. The run reports the missing information and the need for an additional source (see section 7).
+- Even a Draft PR publishes information. Delivery is never performed for real without a confirmed PUBLISH permission (section 3).
 - A real Agent launch, real GitHub calls and real HTTPS are unverified (WP8-A tested them only with injected fakes). The pilot is the first real test of each.
 
 ## 2. Source candidates and basis checks
@@ -40,7 +43,7 @@ The `source_id` values are those in `sources.json`. REDISTRIBUTE is `UNCONFIRMED
 | PUBLISH | AI-written summary, quote of at most 200 characters, permalink | Not decided in the pilot. The pilot output is a Draft PR only, and publication is a separate human decision (`wp8-prep/publication-readiness-checklist.md`) |
 | REDISTRIBUTE | Raw source text in the public repo | Not done. Unconfirmed everywhere, so nothing is redistributed |
 
-`permission_gate` must return `PERMITTED` for each stage in use. Any other result is a stop.
+`permission_gate` must return `PERMITTED` for each stage in use. Any other result is a stop. In particular, delivering a Draft PR is itself a disclosure, so the PUBLISH permission must be confirmed before any real delivery. Without it, only the DRY_RUN delivery plan is produced.
 
 ## 4. Recommended order
 
@@ -85,6 +88,22 @@ These are **estimates**, not measurements. No real Agent run has happened, and K
 | Runs | One manual run, human present. No Scheduled Task. `kiro.json` stays `NOT_REGISTERED` |
 | Next runs | One manual run per decision. A daily schedule is a separate approval after at least 3 reviewed manual runs |
 
+If the single analysis finds that tags (name and SHA only) are not enough for a technically useful article, the result is `NO_UPDATES` or an explicit insufficiency report. The report states what is missing and that an additional source (for example `kiro-crew-release-meta`) would be needed. The run does not pad the article, does not widen the source on its own and does not retry.
+
+Summary of the proposed first pilot (a proposal, not an execution approval):
+
+| Item | Proposal |
+|---|---|
+| Source | 1: `kiro-crew-git-tags` |
+| API requests | 3 at most |
+| Analyses | 1 at most |
+| Agents | Agent A, Agent B and Integration, once each |
+| Draft PR | 1 at most, only with confirmed PUBLISH permission |
+| Retries | none automatic |
+| Runs | one manual run |
+| Usage basis | public ToS, license or official document, confirmed by a human per source |
+| Credits | human-set ceiling. Measurable only if the usage display shows it, else recorded as `NOT_MEASURED` |
+
 ## 8. Stop conditions
 
 Stop and do not retry until a human clears the cause:
@@ -96,9 +115,10 @@ Stop and do not retry until a human clears the cause:
 - An unverified FACT, a ja/en mismatch, Quality REVIEW or BLOCK, or an artifact hash mismatch.
 - An objection from a rights holder or a terms change.
 - An open Kiro `adp/` Draft PR (carry-over, no new delivery).
-- The credit ceiling is reached.
+- The credit ceiling is reached, or credits cannot be measured and the human has set no other limit.
+- The PUBLISH permission is not confirmed at the point of delivery.
 
-A reply to the Kiro inquiry is not on this list. A missing reply is not on it either, and it grants nothing.
+A reply to the Kiro inquiry is not on this list. A missing reply is not on it either, and it grants nothing: silence is never treated as a granted permission. The basis is still checked per source from public terms, licenses and official documents.
 
 ## 9. JA/EN human review procedure
 
@@ -112,7 +132,8 @@ A reply to the Kiro inquiry is not on this list. A missing reply is not on it ei
 
 Integration:
 
-- Run `python3 -m adp.kiro_pipeline` by hand in `DRY_RUN` first and read the plan. EXECUTE is refused while the source is disabled, so enabling the one source is a separate human edit of `sources.json` with its approval record.
+- Run `python3 -m adp.cli kiro-run ... --mode DRY_RUN` (implemented in `src/adp/kiro_cli.py`, DRY_RUN is the default) by hand first and read the plan. It is offline and writes no remote state.
+- `--mode EXECUTE` is refused while the sources are `enabled: false`. Enabling the one source is a separate human decision and a separate edit of `sources.json` with its approval record. This plan enables nothing.
 - The pipeline writes only the Kiro run state and a Draft PR. Default AI-DLC runs are unchanged.
 - Delivery execution is new in WP8-B and unverified. The first delivery is watched by a human.
 
