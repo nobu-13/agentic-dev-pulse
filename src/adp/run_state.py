@@ -155,7 +155,7 @@ def verify_item(directory):
                 probs.append("OUTPUT_NOT_BOUND_TO_MANIFEST:%s" % name)
     if "record" in present:
         rec = read_json(path("record"))
-        if rec.get("update_id") != st["update_id"] or rec.get("content_sha256") != st["candidate_content_sha256"]:
+        if rec.get("update_id") != st["update_id"] or rec.get("content_sha256") != (st.get("record_content_sha256") or st["candidate_content_sha256"]):
             probs.append("RECORD_IDENTITY_MISMATCH")
         if rec.get("review_status") != "REVIEW_REQUIRED" or "human_review" in rec:
             probs.append("RECORD_NOT_REVIEW_REQUIRED")
@@ -224,11 +224,12 @@ def _leftover_of(problem, directory, contents):
     return bool(names) and names[0] in contents and _sha_file(os.path.join(directory, ARTIFACTS[names[0]])) == sha256_bytes(contents[names[0]])
 
 
-def persist(state_root, package, update_id, candidate_content_sha256, files, now, dual_manifest=None):
+def persist(state_root, package, update_id, candidate_content_sha256, files, now, dual_manifest=None, record_content_sha256=None):
     """Copy artifacts into the committed state directory and rewrite state.json. `files`: {artifact name: source path}; the review digest is
     computed here from the record, never taken from the caller. Existing artifacts must stay byte-identical (ARTIFACT_CONFLICT), except that an unbound
     manifest may be replaced by the same manifest with the outputs bound. dual_manifest (the dual-run-manifest of --out) supplies the dual run id and the
-    session labels that a resume needs. Returns the state dict. Nothing outside the item directory is written."""
+    session labels that a resume needs. record_content_sha256 (re-analysis under a newer prompt generation only): the content hash the RECORD carries when the state key is a different
+    target hash; default None means the record carries the key itself (every AI-DLC call). Returns the state dict. Nothing outside the item directory is written."""
     for name in files:
         if name not in ARTIFACTS or name == "review_digest":
             raise RunStateError("UNKNOWN_ARTIFACT", name)
@@ -261,7 +262,7 @@ def persist(state_root, package, update_id, candidate_content_sha256, files, now
             raise RunStateError("MANIFEST_IDENTITY_MISMATCH")
     if "record" in contents:
         rec = read_json(files["record"])
-        if rec.get("update_id") != update_id or rec.get("content_sha256") != candidate_content_sha256:
+        if rec.get("update_id") != update_id or rec.get("content_sha256") != (record_content_sha256 or (old or {}).get("record_content_sha256") or candidate_content_sha256):
             raise RunStateError("RECORD_IDENTITY_MISMATCH")
         if rec.get("review_status") != "REVIEW_REQUIRED" or "human_review" in rec:
             raise RunStateError("RECORD_NOT_REVIEW_REQUIRED")
@@ -287,6 +288,8 @@ def persist(state_root, package, update_id, candidate_content_sha256, files, now
           "input_manifest_sha256": manifest["input_manifest_sha256"] if manifest else (old or {}).get("input_manifest_sha256"),
           "stage": stage_of(set(artifacts)), "artifacts": dict(sorted(artifacts.items())), "updated_at": iso(now),
           "human_approved": False}
+    if record_content_sha256 or (old or {}).get("record_content_sha256"):  # re-analysis only: the key is the target hash, the record keeps the origin hash
+        st["record_content_sha256"] = record_content_sha256 or old["record_content_sha256"]
     if (old or {}).get("dual_run_id"):
         st["dual_run_id"], st["session_refs"] = old["dual_run_id"], dict(old.get("session_refs") or {})
     if dual_manifest:

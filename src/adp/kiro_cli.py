@@ -1,39 +1,67 @@
-"""WP8-A final, Track B: the explicit Kiro entry of the common CLI (`python3 -m adp.cli kiro-run`). Connected, but disabled.
+"""WP8-A final, Tracks B to E: the explicit Kiro entry of the common CLI (`python3 -m adp.cli kiro-run`). Connected, but disabled.
 
 adp.cli imports this module lazily, only inside the kiro-run branch (and the package=kiro branch of run-targets-verify). No default AI-DLC
 command imports a kiro_* module (tests/adp/test_adp_kiro_cli_isolation.py proves it in a clean subprocess).
 
-kiro-run chains the shared steps for package kiro, offline and from files: plan.json -> Decision (adp.kiro_pipeline.prepare_run, which uses
-run_state.decide) -> Permission Gate -> analysis input per target -> run-targets-verify (the shared cli check plus `extra_target_checks`)
--> delivery plan (Draft PR, dry run only). No model is called and nothing is written to a remote. Default mode DRY_RUN; EXECUTE is refused
-while a Kiro source is disabled (the shipped state). Seams for the Agent/Delivery flow: `write_analysis_inputs` (bundle builder) and `write_delivery_plan`.
-Exit codes: 0 ok (including NO_UPDATES and a carry-over), 1 stopped (stop code, permission refusal, targets mismatch), 2 invalid input or refused EXECUTE.
+kiro-run chains the shared steps for package kiro, from files and the injected GitHub client: plan.json -> Decision (adp.kiro_pipeline.prepare_run,
+which uses run_state.decide) -> Permission Gate (PROCESS) -> the shared bundle builder (adp.agentic.prepare with the decision's origin hashes) ->
+a target sidecar per bundle (origin hash, re-analysis target hash, prompt generation) -> run-targets-verify (the shared cli check plus Kiro
+checks) -> delivery plan. A RESUME item is restored from the committed run state (stored manifest -> bundle rebuild -> adp.run_state.restore).
+Agent A, Agent B and the Integration Agent are never started here: the Scheduled Task starts them, and a failed launch is a safe stop
+(adp.dual). `deliver` is the Draft PR contract of the Kiro path (PUBLISH permission, Delivery Gate for EXECUTE, adp.delivery_run with the
+Candidate Gate). `build_report` renders the 14 items of the WP-OPS-07 report; an unmeasured value is NOT_MEASURED, never invented.
+There is no stub bundle and no stub agent in this module. Default mode DRY_RUN; EXECUTE is refused while a Kiro source is disabled (the shipped
+state). Exit codes: 0 ok (including NO_UPDATES and a carry-over), 1 stopped (stop code, permission refusal, targets mismatch, bundle failure),
+2 invalid input or refused EXECUTE.
 """
 import argparse
 import json
 import os
 import sys
 
+from . import adapters as A
+from . import agentic as AG
+from . import delivery as D
+from . import delivery_run as DR
+from . import input_manifest as IM
 from . import kiro_pipeline as KP
 from . import kiro_run_state as KRS
 from . import limits as LIM
 from . import permission_gate as PG
+from . import pipeline as PL
 from . import run_state as RS
+from . import trust as TR
+from .package import load_package
 from .registry import Registry
-from .util import read_json, utc_now, write_json
+from .util import iso, read_json, utc_now, write_json
 
 PERMISSION_REFUSED = "PERMISSION_REFUSED"
+BUNDLE_FAILED = "BUNDLE_BUILD_FAILED"
+RESTORE_FAILED = "RESUME_RESTORE_FAILED"
+DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
+PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
+TARGET_DIR = "kiro-target"
+TARGET_SCHEMA = "adp-kiro-target/v1"
+DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
+NOT_MEASURED = "NOT_MEASURED"
+REPORT_KEYS = ("TARGET_SHA", "OUTCOME", "NEW_UPDATES_DETECTED", "DEDUPED_EXCLUDED", "ANALYZED_IDS", "CARRIED_OVER_IDS", "QUALITY_GATE",
+               "CANDIDATE_GATE", "DRAFT_PR_URLS", "CI", "ELAPSED_TIME", "API_REQUESTS", "CREDITS", "REMAINING_ISSUES")
+OUTCOMES = ("SUCCESS_DRAFT_PR_READY", "CI_PENDING", "CI_FAILED", "NO_UPDATES", "FAILED", "INCOMPLETE")
+FAILURE_CODES = ("FAILED_SHA_MISMATCH", "FAILED_REPO_MISMATCH", "FAILED_PREFLIGHT", "NOT_ENABLED", "FAILED_REMOTE_STATE", "COLLECTION_FAILED",
+                 "FAILED_SUBAGENT_UNAVAILABLE", "FAILED_AGENT_A", "FAILED_AGENT_B", "FAILED_VERIFICATION", "FAILED_INTEGRATION",
+                 "FAILED_VALIDATION", "TEMPLATE_ONLY_RESULT", "FAILED_DELIVERY", "FAILED_TRUST", "FAILED_HANDOFF")  # docs/ops/scheduled-tasks/README.md
 
 
 def scope_source_ids(plan, registry):
-    """Kiro sources in scope: the plan's own source_ids (all must be Kiro sources) or every Kiro source of the registry."""
+    """Kiro sources in scope: the plan's own source_ids (all must be Kiro sources) or the ENABLED Kiro sources of the registry (a disabled source is not read,
+    so it needs no permission; with none enabled the scope is empty and every stage is refused, which is the shipped state)."""
     kiro = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE)
     named = plan.get("source_ids")
     if isinstance(named, list) and named:
         if not all(isinstance(i, str) and i in kiro for i in named):
             raise KP.PipelineError("SOURCE_NOT_KIRO", "plan.source_ids names a source that is not a Kiro source")
         return sorted(set(named))
-    return kiro
+    return sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
 
 
 def permission_refusals(source_ids, stage, registry, now):
@@ -46,6 +74,11 @@ def permission_refusals(source_ids, stage, registry, now):
         if not d:
             out.append({"source_id": sid, "stage": stage, "code": d.code})
     return out
+
+
+def origin_of(c):
+    """The source-derived content hash of a plan candidate: kiro_origin_content_sha256 once it was re-targeted, else its own content_sha256."""
+    return c.get("kiro_origin_content_sha256") or c.get("content_sha256")
 
 
 def extra_target_checks(decision, plan, targets):
@@ -67,40 +100,229 @@ def extra_target_checks(decision, plan, targets):
     return problems
 
 
-def _bundle(c, generation):
-    return {"schema_version": "adp-kiro-analysis-input-prepare/v1", "package": KP.PACKAGE, "update_id": c["update_id"],
-            "prompt_generation": generation, "origin_content_sha256": c.get("kiro_origin_content_sha256", c["content_sha256"]),
-            "candidate": c}
+def target_record(uid, bundle, origin, target, generation):
+    """The sidecar of one bundle. The bundle itself stays exactly what the shared builder wrote (its candidate.content_sha256 is the ORIGIN hash and the
+    Reproducible Input Manifest reproduces it); the sidecar says which run-state target the bundle answers and under which prompt generation."""
+    return {"schema_version": TARGET_SCHEMA, "update_id": uid, "origin_content_sha256": origin, "target_sha256": target,
+            "prompt_generation": generation, "input_bundle_sha256": AG.input_sha256(bundle)}
 
 
-def write_analysis_inputs(derived, decision, out_dir, generation):
-    """analysis-input/<id>.json for ANALYZE items under out/analyze and for RESUME items under out/resume/<id>/analysis-input. Seam: the real bundle
-    builder replaces _bundle. Returns {"analyze": [...], "resume": [...]}."""
+def bundle_problems(uid, expected_sha, bundle, sidecar_path, plan):
+    """Kiro check of one prepared bundle for run-targets-verify (replaces the shared candidate-hash comparison). expected_sha is the hash the decision
+    approved (the target). Returns a list of problem texts."""
+    try:
+        side = read_json(sidecar_path)
+    except (OSError, ValueError):
+        return ["bundle of %s has no readable Kiro target sidecar" % uid]
+    if not isinstance(side, dict) or side.get("schema_version") != TARGET_SCHEMA or side.get("update_id") != uid:
+        return ["Kiro target sidecar of %s is malformed" % uid]
+    out = []
+    origin, target = side.get("origin_content_sha256"), side.get("target_sha256")
+    if target != expected_sha:
+        out.append("bundle of %s answers another target than the decision" % uid)
+    if (bundle.get("candidate") or {}).get("content_sha256") != origin:
+        out.append("bundle of %s: the candidate hash is not the origin hash of the sidecar" % uid)
+    if side.get("input_bundle_sha256") != AG.input_sha256(bundle):
+        out.append("bundle of %s changed after its sidecar was written" % uid)
+    if origin != target and (side.get("prompt_generation") != KP.current_generation() or target != KP.target_hash(origin, side.get("prompt_generation"))):
+        out.append("bundle of %s: the target hash is not bound to its origin hash and the current prompt generation" % uid)
+    cand = next((c for c in (plan.get("candidates") or []) if isinstance(c, dict) and c.get("update_id") == uid), None)
+    if cand is None or origin_of(cand) != origin:
+        out.append("bundle of %s: the origin hash differs from the plan's candidate" % uid)
+    return out
+
+
+class CountingClient:
+    """Counts the GET requests that the shared collectors make through the injected client (a measured API_REQUESTS value, never an estimate)."""
+
+    def __init__(self, inner):
+        self.inner, self.requests = inner, 0
+
+    def get(self, endpoint):
+        self.requests += 1
+        return self.inner.get(endpoint)
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+
+def _adapters(registry, client):
+    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set())
+
+
+def _write_sidecar(dirpath, uid, bundle, c, generation):
+    d = os.path.join(dirpath, TARGET_DIR)
+    os.makedirs(d, exist_ok=True)
+    write_json(os.path.join(d, uid + ".json"), target_record(uid, bundle, origin_of(c), c["content_sha256"], generation))
+
+
+def build_bundles(derived, decision, out_dir, generation, registry, now, state_root, client, loader, cap):
+    """The real bundle builder: adp.agentic.prepare (collection, plan, pinned CHANGELOG, bundle) with the exact origin hash of every target, so a
+    candidate that changed after the decision is refused. ANALYZE items go to out/analyze, each RESUME item to out/resume/<id> and is then restored
+    from the committed run state. Returns {"analyze": [...], "resume": [...]}. Raises AG.AgenticError, A.AdapterError, IM.ManifestError or RS.RunStateError."""
     by_id = {c["update_id"]: c for c in derived["candidates"]}
+    items = [it for it in decision["items"] if it["needs_ai"]]
+    analyze = [it["update_id"] for it in items if it["action"] == "ANALYZE"]
+    resume = [it["update_id"] for it in items if it["action"] != "ANALYZE"]
+    cfg, gate_cfg = loader(KP.PACKAGE, registry)
+    adapters = _adapters(registry, client)
+    runs_root = os.path.join(state_root, KP.RUNS_SUBDIR)
+
+    def prepare(dirpath, ids):
+        AG.prepare(registry, cfg, gate_cfg, adapters, now, dirpath, select=ids, session_cap=cap, published={}, open_prs=set(),
+                   orphan_branches=set(), expected_hashes={u: origin_of(by_id[u]) for u in ids})
+
     done = {"analyze": [], "resume": []}
-    for it in decision["items"]:
-        if not it["needs_ai"]:
-            continue
-        kind = "analyze" if it["action"] == "ANALYZE" else "resume"
-        uid = it["update_id"]
-        d = os.path.join(out_dir, "analyze", "analysis-input") if kind == "analyze" else os.path.join(out_dir, "resume", uid, "analysis-input")
-        os.makedirs(d, exist_ok=True)
-        write_json(os.path.join(d, uid + ".json"), _bundle(by_id[uid], generation))
-        done[kind].append(uid)
+    if analyze:
+        d = os.path.join(out_dir, "analyze")
+        prepare(d, analyze)
+        for uid in analyze:
+            _write_sidecar(d, uid, read_json(os.path.join(d, "analysis-input", uid + ".json")), by_id[uid], generation)
+            done["analyze"].append(uid)
+    for uid in resume:
+        d = os.path.join(out_dir, "resume", uid)
+        prepare(d, [uid])
+        stored = read_json(os.path.join(RS.item_dir(runs_root, KP.PACKAGE, uid, by_id[uid]["content_sha256"]), RS.ARTIFACTS["manifest"]))
+        bundle, _rep = IM.rebuild_bundle(stored, client, registry, cfg, gate_cfg, now)  # the stored manifest, not a fresh fetch time, fixes the bundle hash
+        write_json(os.path.join(d, "analysis-input", uid + ".json"), bundle)
+        RS.restore(runs_root, KP.PACKAGE, uid, by_id[uid]["content_sha256"], d, now)
+        _write_sidecar(d, uid, bundle, by_id[uid], generation)
+        done["resume"].append(uid)
     return done
 
 
+def delivery_state_keys(plan):
+    """{update_id: run-state key} of the re-analysed candidates of a derived plan. The state of a re-analysis lives under the target hash; the record, the
+    branch and the data path keep the origin hash."""
+    return {c["update_id"]: c["content_sha256"] for c in (plan.get("candidates") or [])
+            if isinstance(c, dict) and c.get("record_content_sha256") and c["record_content_sha256"] != c.get("content_sha256")}
+
+
 def write_delivery_plan(ids, out_dir):
-    """Dry-run delivery plan: at most MAX_DELIVERIES Draft PR, never executed here. Seam for the Delivery flow."""
+    """Dry-run delivery plan: at most MAX_DELIVERIES Draft PR, never executed here. `deliver` is the delivery contract itself."""
     os.makedirs(out_dir, exist_ok=True)
     write_json(os.path.join(out_dir, "kiro-delivery-plan.json"), {
         "schema_version": "adp-kiro-delivery-plan/v1", "package": KP.PACKAGE, "mode": "DRY_RUN", "draft_pr": True,
         "requires_permission": PG.STAGE_PUBLISH, "update_ids": ids})
 
 
-def run(a, verify_targets, registry=None, now=None):
-    """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry/now: injected by tests."""
+def plan_binding_problems(run_dir, plan):
+    """Reason codes when the run directory is not the analysis the kiro-plan.json (the plan the decision was bound to) asked for: a delivered record must belong to a
+    candidate of the plan, carry its ORIGIN hash and have been prepared for exactly the plan's target hash under the CURRENT prompt generation (the target sidecar).
+    An old analysis directory therefore never delivers under a newer plan."""
+    by_id = {c["update_id"]: c for c in (plan.get("candidates") or []) if isinstance(c, dict)}
+    out = []
+    try:
+        _summ, accepted = DR.load_accepted(run_dir)
+    except (OSError, ValueError):
+        return ["RUN_DIR_UNREADABLE"]
+    for uid, rec in accepted:
+        c = by_id.get(uid)
+        if c is None:
+            out.append("NOT_IN_PLAN:%s" % uid)
+            continue
+        if not isinstance(rec, dict) or rec.get("content_sha256") != origin_of(c):
+            out.append("RECORD_HASH_IS_NOT_THE_ORIGIN:%s" % uid)
+        try:
+            side = read_json(os.path.join(run_dir, TARGET_DIR, uid + ".json"))
+        except (OSError, ValueError):
+            out.append("TARGET_SIDECAR_MISSING:%s" % uid)
+            continue
+        if side.get("target_sha256") != c["content_sha256"] or side.get("origin_content_sha256") != origin_of(c):
+            out.append("ANALYSIS_NOT_FOR_THIS_PLAN:%s" % uid)
+        elif side.get("prompt_generation") != KP.current_generation():
+            out.append("ANALYSIS_PROMPT_GENERATION_STALE:%s" % uid)
+    return out
+
+
+def deliver(run_dir, registry, now, remote, *, kiro_plan, published=None, open_prs=(), execute=False, base_tip=None, state_dir=None,
+            scope=None, loader=load_package, definition=None, repo=None, repo_dir=".", env=None, runner=None):
+    """The Draft PR delivery contract of the Kiro path (Scheduled Task step 14). Order: PUBLISH permission for every Kiro source in scope (a Draft PR is a
+    publication step; refused without it) -> binding of the run directory to the kiro-plan.json (origin hash, target sidecar, current generation) -> Delivery
+    Gate for EXECUTE (trust.evaluate_delivery_gate: Runtime Gate, --execute, ADP_ENABLE_REMOTE_WRITES=1, expect-dual; `runner` = {"run":..., "api":...}
+    replaces only the git and gh calls, never the verdict) -> adp.delivery_run.run_delivery (Quality Gate result re-check, Candidate Gate, dual evidence
+    required, branch and data path from the ORIGIN hash, run state files from the target key) -> a Draft PR on the remote.
+    Returns {"state": ..., "reason_codes": [...], "delivery": run_delivery result or None}. Nothing is written when the state is not DELIVERY_OK."""
+    scope = scope if scope is not None else scope_source_ids({}, registry)
+    refusals = permission_refusals(scope, PG.STAGE_PUBLISH, registry, now)
+    if refusals:
+        return {"state": PERMISSION_REFUSED, "reason_codes": sorted({r["code"] for r in refusals}), "delivery": None, "refusals": refusals}
+    problems = plan_binding_problems(run_dir, kiro_plan)
+    if problems:
+        return {"state": PLAN_BINDING_REFUSED, "reason_codes": problems, "delivery": None}
+    if execute:
+        definition = definition if definition is not None else read_json(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), DEFINITION))
+        gate = TR.evaluate_delivery_gate(definition, repo or TR.TRACKER_SLUG, repo_dir, True, (env if env is not None else os.environ).get(D.WRITE_ENV), True,
+                                         **(runner or {}))
+        if gate["verdict"] != TR.DELIVERY_PASS:
+            return {"state": DELIVERY_GATE_BLOCKED, "reason_codes": list(gate["reasons"]), "delivery": None, "gate": gate}
+    _cfg, gate_cfg = loader(KP.PACKAGE, registry)
+    res = DR.run_delivery(registry, gate_cfg, run_dir, now, remote, published or {}, set(open_prs or ()), execute=execute, base_tip=base_tip,
+                          expect_dual=True, state_dir=state_dir, package=KP.PACKAGE, state_keys=delivery_state_keys(kiro_plan))
+    ok = res["overall"] in ("DELIVERED", "DRY_RUN_OK", "PENDING")
+    return {"state": "DELIVERY_OK" if ok else "DELIVERY_FAILED", "reason_codes": sorted({r["reason_code"] for r in res["results"] if r.get("reason_code")}),
+            "delivery": res}
+
+
+def derive_outcome(*, failure_code=None, nothing_to_do=False, pr_created=False, ci=None, incomplete=False):
+    """The OUTCOME value of the report (run-prompt.md): exactly one of OUTCOMES. A failure code must be one of the documented FAILURE_CODES."""
+    if failure_code is not None:
+        if failure_code not in FAILURE_CODES:
+            raise ValueError("unknown failure code %r" % (failure_code,))
+        return "FAILED (%s)" % failure_code
+    if incomplete:
+        return "INCOMPLETE"
+    if nothing_to_do:
+        return "NO_UPDATES"
+    if pr_created:
+        return {"CI_PASSED": "SUCCESS_DRAFT_PR_READY", "CI_FAILED": "CI_FAILED"}.get(ci, "CI_PENDING")
+    return "INCOMPLETE"
+
+
+def build_report(plan=None, decision=None, *, target_sha=None, outcome=None, analyzed=(), carried=(), quality_gate=None, candidate_gate=None,
+                 pr_urls=(), ci=None, started_at=None, ended_at=None, api_requests=None, credits=None, remaining=()):
+    """The 14 items of the WP-OPS-07 final report, current names and meaning (docs/ops/scheduled-tasks/run-prompt.md). Returns an ordered dict of strings.
+    A value that was not measured is NOT_MEASURED (QUALITY_GATE and CANDIDATE_GATE: NOT_RUN when the gate did not run). Nothing is estimated and no
+    API_REQUESTS or CREDITS value is made up: they are shown only when the caller passes a measured value."""
+    cands = [c for c in ((plan or {}).get("candidates") or []) if isinstance(c, dict)]
+    todo = [c for c in cands if c.get("decision") in ("NEW", "CONTENT_UPDATE")]
+    skipped = [it for it in ((decision or {}).get("items") or []) if str(it.get("action", "")).startswith("SKIP_")]
+    excluded = [c for c in cands if c.get("decision") not in ("NEW", "CONTENT_UPDATE") or (c.get("dedupe") or {}).get("published")
+                or (c.get("dedupe") or {}).get("open_pr") or (c.get("dedupe") or {}).get("orphan_branch")]
+    elapsed = NOT_MEASURED
+    if started_at is not None and ended_at is not None:
+        elapsed = "%ds" % max(0, int((ended_at - started_at).total_seconds()))
+    out = {
+        "TARGET_SHA": target_sha if isinstance(target_sha, str) and target_sha else NOT_MEASURED,
+        "OUTCOME": outcome or NOT_MEASURED,
+        "NEW_UPDATES_DETECTED": str(len(todo)) if plan is not None else NOT_MEASURED,
+        "DEDUPED_EXCLUDED": str(len({c.get("update_id") for c in excluded} | {it.get("update_id") for it in skipped})) if plan is not None else NOT_MEASURED,
+        "ANALYZED_IDS": ",".join(analyzed) or "NONE",
+        "CARRIED_OVER_IDS": ",".join(carried) or "NONE",
+        "QUALITY_GATE": quality_gate or "NOT_RUN",
+        "CANDIDATE_GATE": candidate_gate or "NOT_RUN",
+        "DRAFT_PR_URLS": ",".join(pr_urls) or "NONE",
+        "CI": ci or NOT_MEASURED,
+        "ELAPSED_TIME": elapsed,
+        "API_REQUESTS": str(api_requests) if isinstance(api_requests, int) and not isinstance(api_requests, bool) and api_requests >= 0 else NOT_MEASURED,
+        "CREDITS": str(credits) if credits not in (None, "") else NOT_MEASURED,
+        "REMAINING_ISSUES": "; ".join(remaining) or "NONE",
+    }
+    assert tuple(out) == REPORT_KEYS
+    return out
+
+
+def render_report(report):
+    """One item per line, `NAME: value`, in the fixed order."""
+    return "".join("%s: %s\n" % (k, report[k]) for k in REPORT_KEYS)
+
+
+def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package):
+    """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
+    production GhApiClient, created only when a bundle is really needed) and loader (package config loader) are injected by tests."""
+    measured_clock = now is None  # an injected `now` is not the wall clock: the elapsed time is then not measured
     now = now or utc_now()
+    started = now
     try:
         registry = registry or Registry.load(now=now)
         plan = read_json(a.plan)
@@ -111,7 +333,7 @@ def run(a, verify_targets, registry=None, now=None):
             raise KP.PipelineError("CAP_MISMATCH", "plan cap %r, definition %r" % (lim.get("effective_session_cap"), cap))
         plan = dict(plan, limits=dict(lim if isinstance(lim, dict) else {}, effective_session_cap=cap))
         scope = scope_source_ids(plan, registry)
-        res = KP.prepare_run(plan, a.state_root, now, a.mode, a.open_pr_branch, registry)
+        res = KP.prepare_run(plan, a.state_root, now, a.mode, a.open_pr_branch, registry, source_ids=scope)
     except (KP.PipelineError, KRS.KiroRunStateError, RS.RunStateError, ValueError, OSError) as e:
         print("kiro-run refused: %s" % e, file=sys.stderr)
         return 2
@@ -138,20 +360,46 @@ def run(a, verify_targets, registry=None, now=None):
     elif res["plan"] is not None:
         write_json(os.path.join(a.out, "kiro-plan.json"), res["plan"])
     prepared = {"analyze": [], "resume": []}
+    requests, failure = None, None
     if res["decision"] is not None and res["analyses"]:
-        prepared = write_analysis_inputs(res["plan"], res["decision"], a.out, res["prompt_generation"])
-        ns = argparse.Namespace(decision=os.path.join(a.out, "kiro-run-decision.json"), plan=os.path.join(a.out, "kiro-plan.json"),
-                                scheduled_definition=a.scheduled_definition, analyze_dir=os.path.join(a.out, "analyze"),
-                                resume_root=os.path.join(a.out, "resume") if prepared["resume"] else None)
-        if verify_targets(ns) != 0:
-            stop_codes.add("TARGETS_VERIFY_FAILED")
-            rc = 1
+        counter = CountingClient(client or A.GhApiClient(include_headers=True))
+        try:
+            prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap)
+        except RS.RunStateError as e:
+            stop_codes.add(RESTORE_FAILED)
+            failure, rc = "FAILED_VALIDATION", 1
+            print("kiro-run: resume restore refused: %s" % e, file=sys.stderr)
+        except (AG.AgenticError, A.AdapterError, IM.ManifestError, ValueError, OSError, KeyError) as e:
+            stop_codes.add(BUNDLE_FAILED)
+            failure, rc = "FAILED_VALIDATION" if isinstance(e, AG.AgenticError) else "FAILED_PREFLIGHT", 1
+            print("kiro-run: bundle build refused: %s" % str(e)[:200], file=sys.stderr)
+        requests = counter.requests
+        if failure is None:
+            ns = argparse.Namespace(decision=os.path.join(a.out, "kiro-run-decision.json"), plan=os.path.join(a.out, "kiro-plan.json"),
+                                    scheduled_definition=a.scheduled_definition, analyze_dir=os.path.join(a.out, "analyze"),
+                                    resume_root=os.path.join(a.out, "resume") if prepared["resume"] else None)
+            if verify_targets(ns) != 0:
+                stop_codes.add("TARGETS_VERIFY_FAILED")
+                failure, rc = "FAILED_VALIDATION", 1
     if res["delivery"]:
         write_delivery_plan(res["delivery"], a.out)
+    analysed = res["analyses"] if failure is None else []
     report = {k: v for k, v in res.items() if k not in ("decision", "plan")}
-    report.update(analyses=res["analyses"], delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
-                  prepared=prepared, scope_source_ids=scope)
+    nothing = res["outcome"] == "NO_UPDATES" or res.get("reason") == "OPEN_PR_CARRY_OVER" or (res["outcome"] == "NO_AI_ANALYSIS" and not res["delivery"])
+    if "PERMISSION_REFUSED" in stop_codes:
+        failure = failure or "FAILED_PREFLIGHT"
+    if res["outcome"] == "STOPPED" and failure is None:
+        failure = "COLLECTION_FAILED" if res.get("reason") == "INCOMPLETE_COLLECTION" else "FAILED_VALIDATION"
+    if failure is None and (stop_codes - {KP.STALE}) and not nothing:  # STALE is handled by a re-plan under the current generation (new target), not a failure
+        failure = "FAILED_VALIDATION"
+    final = build_report(res["plan"] or plan, res["decision"], outcome=derive_outcome(failure_code=failure, nothing_to_do=nothing, incomplete=not nothing and not failure),
+                         analyzed=analysed, carried=sorted(set(res["carried_over"]) | set(res["delivery_carried_over"])), started_at=started if measured_clock else None, ended_at=utc_now() if measured_clock else None,
+                         remaining=sorted(stop_codes))  # API_REQUESTS stays NOT_MEASURED: the planning requests were made before kiro-run
+    report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
+                  prepared=prepared, scope_source_ids=scope, report=final)
     write_json(os.path.join(a.out, "kiro-run.json"), report)
+    with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
+        f.write(render_report(final))
     print("kiro-run mode=%s outcome=%s analyses=%d delivery=%d stops=%s" % (
-        res["mode"], res["outcome"], len(res["analyses"]), len(res["delivery"]), ",".join(sorted(stop_codes)) or "NONE"))
+        res["mode"], res["outcome"], len(analysed), len(res["delivery"]), ",".join(sorted(stop_codes)) or "NONE"))
     return rc

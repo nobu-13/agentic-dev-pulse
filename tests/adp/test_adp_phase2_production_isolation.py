@@ -80,8 +80,13 @@ def test_no_production_module_or_script_imports_a_kiro_module_except_the_lazy_cl
     assert not (top & set(KIRO_MODULES)), top
     assert _imports(SRC / "cli.py") & set(KIRO_MODULES) == {"kiro_cli"}
     # the exceptions are exactly the Phase 2 modules that name each other, and the permission gate they share with the registry
+    # WP8-A final Tracks C to E: only kiro_cli, the explicit Kiro entry, runs the shared Agent, Gate and Delivery code (adp.delivery_run, adp.trust, adp.pipeline), because
+    # the Kiro Draft PR contract must go through that code and no Kiro copy of it exists. It still imports neither adp.cli, scheduled nor handoff_delivery.
     for p in SRC.glob("kiro_*.py"):
-        assert not (_imports(p) & {"cli", "scheduled", "delivery_run", "trust", "handoff_delivery", "pipeline"}), p.name
+        banned = {"cli", "scheduled", "delivery_run", "trust", "handoff_delivery", "pipeline"}
+        if p.stem == "kiro_cli":
+            banned = {"cli", "scheduled", "handoff_delivery"}
+        assert not (_imports(p) & banned), p.name
 
 
 # The only production modules a Kiro module may import. Everything here except the two WP8-A entries (marked) was already imported before WP8-A.
@@ -94,7 +99,8 @@ ALLOWED_PRODUCTION_IMPORTS = {
     "kiro_pinning": {"schema", "util"}, "kiro_release": {"util"}, "kiro_review": {"permission_gate", "util"}, "kiro_revision_compat": {"util"},
     "kiro_run_state": {"util"}, "kiro_scope": {"adapters", "gate", "permission_gate", "schema", "util"}, "kiro_transport": {"adapters"},
     "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "registry", "schema", "util"},
-    "kiro_cli": {"kiro_pipeline", "kiro_run_state", "limits", "permission_gate", "registry", "run_state", "util"},  # WP8-A final: the lazy kiro-run entry
+    "kiro_cli": {"adapters", "agentic", "delivery", "delivery_run", "input_manifest", "kiro_pipeline", "kiro_run_state", "limits", "package", "permission_gate",
+                 "pipeline", "registry", "run_state", "trust", "util"},  # WP8-A final: the lazy kiro-run entry, the shared bundle builder and the shared delivery contract
     "kiro_net_state": {"util"},  # WP8-A final: persists the 403/429 stop in the Kiro run state; imports no transport module
     "kiro_pipeline": {"generator_contracts", "limits", "registry", "run_state", "util"},  # WP8-A: the explicit path to the production Run State
 }

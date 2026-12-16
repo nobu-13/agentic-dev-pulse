@@ -161,11 +161,13 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     return errs
 
 
-def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None):
+def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None, state_keys=None):
     """Returns the result dict (also the content of delivery-result.json). Never writes to a remote unless execute is True
     and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file.
     state_dir (with package): committed run state root. The PR of an update then also carries its persisted state (adp.run_state.delivery_files);
-    an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior."""
+    an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior.
+    state_keys (re-analysis under a newer prompt generation only): {update_id: run-state key} for an update whose state lives under a target hash while its record, branch and data
+    path keep the content hash of the record; an id that is not listed uses the record's own hash (every AI-DLC call)."""
     from . import run_state as RUNS  # lazy: run_state imports dual and input_manifest, which import agentic, which imports this module
     summ, loaded = load_accepted(out_dir)
     res = {"schema_version": RESULT_SCHEMA, "package": summ.get("package"), "generated_at": iso(now),
@@ -219,7 +221,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
             main_index = json.loads(raw.decode("utf-8")) if raw is not None else None
             files = build_files(rec, main_index, now)
             if state_dir:
-                files.update(RUNS.delivery_files(state_dir, package or summ.get("package"), uid, rec["content_sha256"]))
+                files.update(RUNS.delivery_files(state_dir, package or summ.get("package"), uid, (state_keys or {}).get(uid, rec["content_sha256"])))
             out = D.deliver(remote, uid, rec["content_sha256"], files, gate, pr_title(rec), pr_body(rec, gate, files),
                             dry_run=not execute, enabled=execute, base_tip=base_tip)
         except RUNS.RunStateError as e:

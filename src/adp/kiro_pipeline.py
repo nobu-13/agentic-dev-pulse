@@ -92,6 +92,14 @@ def execute_refusal(registry, now, source_ids=None):
     return None
 
 
+def _bind(c, origin, target):
+    """Bind a candidate to its run-state target. kiro_origin_content_sha256 is the source-derived hash. When the target differs, content_sha256 is the target (the run-state
+    key and the decision's hash) and record_content_sha256 is the hash the record, the branch and the data path keep (the generic name the common CLI reads)."""
+    c["kiro_origin_content_sha256"] = origin
+    if target != origin:
+        c["content_sha256"], c["record_content_sha256"] = target, origin
+
+
 def _retarget(plan, kstate, runs_root, generation):
     """(derived plan, stops). Candidates to analyse whose earlier analysis belongs to another generation are bound to a new hash."""
     gens = (kstate or {}).get("generations", {})
@@ -104,7 +112,7 @@ def _retarget(plan, kstate, runs_root, generation):
         if isinstance(rec, dict) and rec.get("content_sha256") == h:
             recorded, target = rec.get("generation"), rec.get("target_sha256")
             if recorded == generation and isinstance(target, str):
-                c["kiro_origin_content_sha256"], c["content_sha256"] = h, target
+                _bind(c, h, target)
                 continue
         else:
             recorded, target = None, None
@@ -119,7 +127,7 @@ def _retarget(plan, kstate, runs_root, generation):
         new = target_hash(h, generation)
         stops.append({"code": STALE, "update_id": uid, "recorded_generation": recorded, "current_generation": generation,
                       "old_content_sha256": h, "proposed_target_sha256": new})
-        c["kiro_origin_content_sha256"], c["content_sha256"] = h, new
+        _bind(c, h, new)
     return derived, stops
 
 
@@ -152,16 +160,18 @@ def _open_adp_branches(branches):
     return sorted(b for b in (branches or ()) if isinstance(b, str) and b.startswith("adp/"))
 
 
-def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1"):
+def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1", source_ids=None):
     """The Kiro run decision for a plan. Returns a dict: decision (the run-state-decide result for the derived plan), plan (the derived plan the
-    decision and run-targets-verify are bound to), stops, analyses, delivery, carried_over, outcome. In DRY_RUN nothing is written."""
+    decision and run-targets-verify are bound to), stops, analyses, delivery, carried_over, outcome. In DRY_RUN nothing is written.
+    source_ids: the Kiro sources in scope for the EXECUTE check (adp.kiro_cli passes the enabled ones, so the WP8-B pilot can enable the Crew sources alone: the
+    package validator refuses to enable the official site sources). None keeps the original rule: every Kiro source must pass the collect stage."""
     if mode not in (MODE_DRY_RUN, MODE_EXECUTE):
         raise PipelineError("MODE_INVALID", str(mode))
     check_identity(plan)
     root = KRS.check_root(state_root)
     generation = current_generation()
     if mode == MODE_EXECUTE:
-        why = execute_refusal(registry or Registry.load(), now)
+        why = execute_refusal(registry or Registry.load(), now, source_ids)
         if why:
             raise PipelineError("KIRO_EXECUTE_REFUSED", why)
     kstate = KRS.load(root)
@@ -170,7 +180,9 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
             "carried_over": [], "decision": None, "plan": None}
     findings = []
     if kstate and kstate.get("run_generation") not in (None, generation) and kstate.get("status") in ("IN_PROGRESS", "BATCH_DONE", "INTERRUPTED"):
-        findings.append({"code": "RESUME_PROMPT_GENERATION_MISMATCH", "recorded_generation": kstate.get("run_generation"), "current_generation": generation})
+        # Never only a note: the run either analyses nothing (the early returns below) or re-plans every affected candidate under the current generation.
+        findings.append({"code": "RESUME_PROMPT_GENERATION_MISMATCH", "recorded_generation": kstate.get("run_generation"), "current_generation": generation,
+                         "action": "NOTHING_ANALYSED_OR_DELIVERED", "replanned_ids": []})
     base["findings"] = findings
     if plan.get("outcome") == "NO_UPDATES":
         return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES")
@@ -178,6 +190,9 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
         return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
     runs_root = os.path.join(root, RUNS_SUBDIR)
     derived, stops = _retarget(plan, kstate, runs_root, generation)
+    for f in findings:  # the earlier run's analyses belong to another generation: they are re-targeted (new hash, new directory), never resumed or delivered
+        f["action"] = "REPLANNED_UNDER_CURRENT_GENERATION" if stops else "NO_STORED_ANALYSIS_AFFECTED"
+        f["replanned_ids"] = sorted(x["update_id"] for x in stops)
     cap, derived["limits"] = _limits(derived)
     decision = RS.decide(derived, runs_root, bundle_hashes, open_pr_branches, cap)
     if decision["outcome"] == "AI_ANALYSIS_NEEDED":

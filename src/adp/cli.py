@@ -215,6 +215,7 @@ def main(argv=None):
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
     dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
+    dl.add_argument("--state-keys-plan", default=None, metavar="PATH", help="plan.json whose candidates carry record_content_sha256 (a re-analysis): such an update keeps its record, branch and data path hash, and its run state is read under the candidate's content_sha256 (--state-dir)")
     vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
                         "commits (line number, line hash, quote, blob); writes a report, changes nothing")
     vr.add_argument("--package", required=True)
@@ -870,7 +871,11 @@ def _deliver(a, now):
     remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {}, **extra)
     try:
         base_tip = remote.main_tip()
-        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package)
+        state_keys = None
+        if a.state_keys_plan:
+            state_keys = {c["update_id"]: c["content_sha256"] for c in read_json(a.state_keys_plan).get("candidates", [])
+                          if c.get("record_content_sha256") and c["record_content_sha256"] != c["content_sha256"]}
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package, state_keys=state_keys)
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
@@ -926,7 +931,9 @@ def _run_state(a):
                 return 2
             files = RUNS.files_from_dual_out(a.out, a.manifest_dir, a.update_id)
             dm = DU.load_manifest(a.out) if os.path.isfile(os.path.join(a.out, DU.MANIFEST_FILE)) else None
-            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm)
+            # A re-analysed candidate: the plan's content_sha256 is the run-state key and record_content_sha256 the hash its record keeps. Absent in every other plan.
+            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm,
+                              record_content_sha256=cand.get("record_content_sha256"))
             print("run-state-persist update_id=%s stage=%s next=%s" % (a.update_id, st["stage"], ",".join(st["next_actions"]) or "NONE"))
             return 0
         bad = 0
@@ -1178,7 +1185,7 @@ def _run_targets_verify(a):
     if len(set(analyze) | set(resume)) > cap:
         problems.append("more targets than the session cap %d" % cap)
 
-    def check_bundle(path, uid, expected_sha):
+    def check_bundle(path, uid, expected_sha, sidecar=None):
         try:
             b = read_json(path)
         except (OSError, ValueError):
@@ -1186,6 +1193,8 @@ def _run_targets_verify(a):
             return
         if not isinstance(b, dict) or b.get("update_id") != uid:
             problems.append("bundle %s.json carries another update_id" % uid)
+        elif pkg == "kiro":  # origin hash (bundle) and re-analysis target (decision) are separate values: checked through the target sidecar
+            problems.extend(kiro_cli.bundle_problems(uid, expected_sha, b, sidecar, plan))
         elif (b.get("candidate") or {}).get("content_sha256") != expected_sha:
             problems.append("bundle of %s has a different content hash than the decision" % uid)
 
@@ -1194,14 +1203,14 @@ def _run_targets_verify(a):
     if set(have) != set(analyze):
         problems.append("analyze bundles %s differ from the approved ANALYZE ids %s" % (have, sorted(analyze)))
     for uid in sorted(set(have) & set(analyze)):
-        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid])
+        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid], os.path.join(a.analyze_dir, "kiro-target", uid + ".json"))
     rdirs = sorted(d for d in os.listdir(a.resume_root) if os.path.isdir(os.path.join(a.resume_root, d))) if a.resume_root and os.path.isdir(a.resume_root) else []
     if set(rdirs) != set(resume):
         problems.append("resume directories %s differ from the approved RESUME ids %s" % (rdirs, sorted(resume)))
     for uid in sorted(resume):
         bp = os.path.join(a.resume_root or "", uid, "analysis-input", uid + ".json")
         if os.path.isfile(bp):
-            check_bundle(bp, uid, resume[uid])
+            check_bundle(bp, uid, resume[uid], os.path.join(a.resume_root or "", uid, "kiro-target", uid + ".json"))
         else:
             problems.append("resume bundle of %s is missing" % uid)
         rin = os.path.join(a.resume_root or "", uid, "analysis-input")
