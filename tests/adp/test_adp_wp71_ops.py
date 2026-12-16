@@ -622,17 +622,19 @@ AIDLC_REF = re.compile(r"evidence/runs|run-state-(verify|decide|persist|restore)
                        r"manifest-(build|rebuild|bind)|--state-dir|AI-DLC")
 AUDITED = {
     "$.steps[3].action": {"evidence/runs", "run-state-verify"},
-    "$.steps[5].action": {"evidence/runs", "run-state-decide"},
-    "$.steps[6].action": {"evidence/runs", "run-state-persist", "run-state-restore", "manifest-build", "manifest-rebuild"},
+    "$.session.cap_rule": {"run-state-decide"},
+    "$.steps[5].action": {"run-state-decide"},
+    "$.steps[6].action": {"run-state-decide", "run-state-persist", "run-state-restore", "manifest-bind", "manifest-build", "manifest-rebuild"},
     "$.steps[7].action": {"run-state-persist"},
     "$.steps[8].action": {"run-state-persist"},
     "$.steps[10].action": {"run-state-persist", "manifest-bind"},
     "$.steps[11].action": {"run-state-persist"},
-    "$.steps[13].action": {"evidence/runs", "--state-dir"},
+    "$.steps[13].action": {"--state-dir"},
     "$.run_state.schema_version": {"adp-run-state/v1"},
     "$.run_state.state_root": {"evidence/runs"},
     "$.run_state.decision_command": {"run-state-decide"},
     "$.run_state.rules[4]": {"--state-dir"},
+    "$.run_state.work_state_note": {"evidence/runs"},
     "$.run_state.doc": {"scheduled-run-state.md"},
     "$.dual_agent.role_prompts.agent": {"AI-DLC"},
 }
@@ -653,17 +655,27 @@ def _refs(o, p="$"):
     return out
 
 
-# sha256 of docs/ops/scheduled-tasks/kiro.json at the Phase 2 baseline bb2325c (unchanged since). Pinning the file's bytes is
-# stricter for kiro.json than the earlier `git status` check of the whole directory, and does not fail when another task
-# file in that directory changes (Phase 1.1 edits run-prompt.md; observed in the WP7.1 trial merge).
-KIRO_JSON_SHA256 = "e16d429ffbb098842ebe9c716147e38f6e12148fc4564c73f7be5a35ca100e2b"
-
-
+# docs/ops/scheduled-tasks/kiro.json changed on main after the Phase 2 baseline (OPS hotfix, receipt retirement, handoff flow, Delivery Gate;
+# the baseline bytes e16d429f... stay readable as a legacy pin in src/adp/scheduled_definition_pins.json, verified against git). A byte pin of the
+# current file would block every legitimate definition edit, so the contract is checked by property: the definition stays unregistered and
+# disabled, and carries the same Scheduled Task contract as aidlc.json (test-contract-mapping.md).
 def test_kiro_task_stays_not_registered_disabled_and_unchanged():
     raw = KIRO_JSON.read_bytes()
     d = json.loads(raw.decode("utf-8"))
     assert d["status"] == "NOT_REGISTERED" and d["enabled"] is False and d["package"] == "kiro"
-    assert hashlib.sha256(raw).hexdigest() == KIRO_JSON_SHA256
+    a = json.loads((KIRO_JSON.parent / "aidlc.json").read_text(encoding="utf-8"))
+    assert a["package"] == "aidlc" and d.keys() == a.keys()
+    # the contract of the Scheduled Task is the same for both packages: dual agent flow, cap 3, NO_UPDATES, no single agent or template fallback
+    assert d["session"]["session_cap"] == a["session"]["session_cap"] == 3
+    assert d["session"]["no_updates_rule"] == a["session"]["no_updates_rule"] and "NO_UPDATES" in d["session"]["no_updates_rule"]
+    assert d["analysis_path"] == a["analysis_path"] and d["analysis_path"]["forbidden_command"] == "python3 -m adp.cli run"
+    assert d["analysis_path"]["required_method"] == "DUAL_AGENT_INTEGRATED"
+    assert [s["id"] for s in d["steps"]] == [s["id"] for s in a["steps"]]
+    assert d["dual_agent"]["flow"] == a["dual_agent"]["flow"] and set(d["dual_agent"]["skipped_on_no_updates"]) == set(a["dual_agent"]["skipped_on_no_updates"])
+    flat = json.dumps(d)
+    for word in ("Runtime Gate", "Delivery Gate", "run-targets-verify", "carried_over", "independent", "Draft PR", "FAILED_SUBAGENT_UNAVAILABLE"):
+        assert word in flat, word
+    assert "one Draft PR" in flat and "limits.carried_over" in d["session"]["cap_rule"]
     diff = subprocess.run(["git", "status", "--porcelain", "--", str(KIRO_JSON.relative_to(REPO))], cwd=REPO,
                           capture_output=True, text=True, check=True).stdout
     assert diff.strip() == ""

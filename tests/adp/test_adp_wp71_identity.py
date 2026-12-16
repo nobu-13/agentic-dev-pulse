@@ -578,7 +578,9 @@ def test_aidlc_34_records_unchanged_by_wp71():
     import hashlib
     import test_adp_wp3_dedupe as W3  # same directory, importable under pytest's default prepend import mode
     rows = W3.aidlc_rows()
-    assert len(rows) == 34 and hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest() == W3.AIDLC_GOLDEN_SHA256
+    assert len(rows) == 34
+    from adp_helpers import aidlc_34_contract_problems  # golden = registered revisions; current data = those plus merge-gated content updates
+    assert aidlc_34_contract_problems(W3.AIDLC_GOLDEN_SHA256) == []
     W3.test_aidlc_34_ids_urls_and_hashes_unchanged()
     _, recs, m, _ = run(corpus())
     assert not any(r.record_id.startswith("aidlc-") for r in recs) and all(i.startswith("kiro-") for i in m["records"])

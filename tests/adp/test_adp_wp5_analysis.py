@@ -402,20 +402,28 @@ def test_schema_enums_match_module_tables():
 
 
 # ------------------------------------------------------------------ AI-DLC golden and hardcoding audit
-AIDLC_BLOBS = {"agentic.py": "8f4409216a0c3d2fa251c84853707fefe4f4cce8", "analysis.py": "93d6a7f3aa3e1840839b99d3d07aae3cb4e2bf63",
-               "dual.py": "50313ae7634f38260da04d990fae4da9219221c5"}
-AIDLC_DOCS = {"docs/ops/agentic-analysis-instructions.md": "f3717b5718f941a3fd6e129e9d8638baa08231e8084d8c5ca5f091beea157f06",
-              "docs/ops/scheduled-tasks/run-prompt.md": "46d6077b1c428dd292777fd1ea69f332159f03c79c40bea5bc0c63367e19c5d1"}
 AIDLC_BUNDLE_SHA = "d743bd7269d42d9b91763fbc47d56e1f27633bb1c74662309b87e026a9550406"
 AIDLC_RECORD_SHA = "6ae73f6b9d8ebbe56ef1a3d0f5b315887ed39b1e8af6f3b0fd0cdca4987b93e5"
 
 
 def test_aidlc_prompt_contract_files_are_byte_identical():
-    for name, sha in AIDLC_BLOBS.items():
-        assert git_blob_sha(open(os.path.join(SRC, name), "rb").read()) == sha, name
-    for rel, sha in AIDLC_DOCS.items():
-        assert hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest() == sha, rel
+    """Contract: adding the Kiro analysis path leaves the AI-DLC analysis path alone. The old check pinned the blobs of agentic.py, analysis.py
+    and dual.py and the hashes of the run prompt and the instructions at the Phase 2 baseline. On main those files changed on purpose
+    (Phase 1.1: basis_i18n, quality gate, prompt contract v3-u) and main's Option B (generator_contracts) no longer pins the run prompt on disk. The
+    properties that remain, and that test_aidlc_golden_bundle_and_record_output_identical completes with the golden output, are:
+    the three AI-DLC modules do not know the Kiro analysis modules, the wire identifiers are the registered ones, and the CURRENT prompt
+    contract stamp is valid and names the instructions and output schema that are on disk (test-contract-mapping.md)."""
+    import re
+    from adp import generator_contracts as GC
+    for name in ("agentic.py", "analysis.py", "dual.py"):
+        src = open(os.path.join(SRC, name), encoding="utf-8").read()
+        assert not re.search(r"\b(%s)\b" % "|".join(m[:-3] for m in os.listdir(SRC) if m.startswith("kiro_") and m.endswith(".py")), src), name
     assert AG.PROMPT_VERSION == "agentic-analysis-prompt/v3" and AG.OUTPUT_SCHEMA == "adp-agentic-analysis/v1"
+    cur = GC.current_prompt_contract()
+    assert cur["prompt_version"] == AG.PROMPT_VERSION
+    for key, rel in (("instructions_sha256", "docs/ops/agentic-analysis-instructions.md"), ("output_schema_sha256", "schemas/agentic-analysis.schema.json")):
+        assert hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest() == cur[key], rel
+    assert os.path.isfile(os.path.join(ROOT, "docs/ops/scheduled-tasks/run-prompt.md"))
 
 
 def test_aidlc_golden_bundle_and_record_output_identical(tmp_path):

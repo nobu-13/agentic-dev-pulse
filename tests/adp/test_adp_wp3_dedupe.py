@@ -315,9 +315,13 @@ def aidlc_rows():
 
 
 def test_aidlc_34_ids_urls_and_hashes_unchanged():
+    # Since the final publication closure on main, 27 of the 34 items carry merge-gated content updates, so the content hashes of the current
+    # data/site-data are no longer the golden's. The golden now pins the registered revisions (read from git, adp_helpers), and the current
+    # data must keep the 34 ids, URLs and canonical keys and differ only by such updates (test-contract-mapping.md).
     rows = aidlc_rows()
     assert len(rows) == 34 and len({r[0] for r in rows}) == 34
-    assert hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest() == AIDLC_GOLDEN_SHA256
+    from adp_helpers import aidlc_34_contract_problems
+    assert aidlc_34_contract_problems(AIDLC_GOLDEN_SHA256) == []
 
 
 def test_existing_canonical_key_and_id_derivation_reproduce_aidlc_records():

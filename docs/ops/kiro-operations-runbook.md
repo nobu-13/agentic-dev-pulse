@@ -115,22 +115,24 @@ Procedure (human action at each step):
 
 ## 8. Audit of `kiro.json` (read only, WP7.1-D)
 
-`kiro.json` was not edited. It stays `NOT_REGISTERED` and `enabled: false` (pinned by `tests/adp/test_adp_wp71_ops.py`). The following values refer to the AI-DLC run state, its state tree or AI-DLC documents. None of them runs today because the task is not registered. Each one is unsafe for a registered Kiro task, because it would put Kiro state in the AI-DLC tree (`evidence/runs`, `adp-run-state/v1`), which the Kiro run state forbids by design. The fixes are for WP8 and are not made here.
+`kiro.json` was not edited. It stays `NOT_REGISTERED` and `enabled: false` (checked by property in `tests/adp/test_adp_wp71_ops.py`; the file itself changed on main after the Phase 2 baseline, re-audited at the integration, see `docs/design/phase-2/integration/test-contract-mapping.md`). The following values refer to the AI-DLC run state, its state tree or AI-DLC documents. None of them runs today because the task is not registered. Each one is unsafe for a registered Kiro task, because it would put Kiro state in the AI-DLC tree (`evidence/runs`, `adp-run-state/v1`), which the Kiro run state forbids by design. The fixes are for WP8 and are not made here.
 
 | Path | Reference | Safe now | Proposed WP8 fix |
 |---|---|---|---|
 | `$.steps[3].action` | `run-state-verify --state-root evidence/runs --package kiro` | yes, dormant | verify the Kiro state with `kiro_run_state.load` and `check_consistency` on a `kiro-` root |
-| `$.steps[5].action` | `run-state-decide ... --state-root evidence/runs` | yes, dormant | decide from the Kiro state (`pending_analysis`, `NO_UPDATES`) instead of the AI-DLC decision |
-| `$.steps[6].action` | `manifest-build`, `run-state-persist`, `manifest-rebuild --manifest evidence/runs/kiro/...`, `run-state-restore`, `--state-root evidence/runs` | yes, dormant | use the Kiro input manifest (`schemas/kiro-input-manifest.schema.json`) and the Kiro state root |
+| `$.session.cap_rule` | `run-state-decide` receives the definition via `--scheduled-definition` | yes, dormant | none beyond the Kiro decision entry point |
+| `$.steps[5].action` | `run-state-decide --plan <work>/plan/plan...` | yes, dormant | decide from the Kiro state (`pending_analysis`, `NO_UPDATES`) instead of the AI-DLC decision |
+| `$.steps[6].action` | `run-state-decide` (changed-candidate check), `manifest-build`, `run-state-persist`, `manifest-rebuild`, `manifest-bind`, `run-state-restore`, `--state-root <work>/state` | yes, dormant | use the Kiro input manifest (`schemas/kiro-input-manifest.schema.json`) and the Kiro state root |
 | `$.steps[7].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
 | `$.steps[8].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
 | `$.steps[10].action` | `manifest-bind`, `run-state-persist` | yes, dormant | Kiro manifest and Kiro checkpoint |
 | `$.steps[11].action` | `run-state-persist` | yes, dormant | Kiro checkpoint only |
-| `$.steps[13].action` | `--state-dir evidence/runs` | yes, dormant | deliver without the AI-DLC state tree |
+| `$.steps[13].action` | `--state-dir <work>/state` | yes, dormant | deliver without the AI-DLC state tree |
 | `$.run_state.schema_version` | `adp-run-state/v1` | yes, dormant | `adp-kiro-run-state/v1` |
 | `$.run_state.state_root` | `evidence/runs` | yes, dormant | a reviewed `kiro-` root outside `data/` and the frozen evidence |
 | `$.run_state.decision_command` | `adp.cli run-state-decide` | yes, dormant | the Kiro decision entry point |
 | `$.run_state.rules[4]` | complete runs travel in the delivery PR (`--state-dir`) | yes, dormant | restate for the Kiro state |
+| `$.run_state.work_state_note` | the run state lives in `<work>/state`, seeded from `evidence/runs` of the clone | yes, dormant | a reviewed `kiro-` root, seeded from the Kiro state tree only |
 | `$.run_state.doc` | `docs/ops/scheduled-run-state.md` (AI-DLC) | yes, dormant | this runbook |
 | `$.dual_agent.role_prompts.agent` | title `AI-DLC vX.Y.Z: Main technical changes`, AI-DLC analysis instructions | yes, dormant | a Kiro title and the Kiro analysis schema (`schemas/kiro-analysis.schema.json`) |
 
