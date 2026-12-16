@@ -36,16 +36,16 @@ Limits: the trace follows names and attributes by name inside one script, so it 
 
 ## 3. Counting rule and the "28 versus 30 versus 42" question
 
-Counting rule, applied to the 43 files in `scripts/*.py` (the sub-directories `poc-04d` and `poc-07c` are not counted):
+Counting rule, applied to the 77 files in `scripts/*.py` (the sub-directories `poc-04d` and `poc-07c` are not counted):
 
 | Count | Rule | Value |
 |---|---|---|
-| scripts | files in `scripts/*.py` | 43 |
-| with a write construct | at least one write sink in the scan | 42 (only `candidate_r2_data` has none) |
+| scripts | files in `scripts/*.py` | 77 |
+| with a write construct | at least one write sink in the scan | 65 (12 scripts have none, see class N) |
 | frozen destination, direct | a sink whose path can contain a Phase 0 or Phase 1 evidence constant (A and B) | 31 |
 | frozen destination, indirect | library scripts that write only when a class A caller passes a frozen path | 2 |
 | frozen destination, total | direct plus indirect (A 18, B 14, B2 1) | 33 |
-| no frozen destination | C 8, D 1, N 1 | 10 |
+| no frozen destination | C 19, D 13, N 12 | 44 |
 
 "42" in the first version is the "with a write construct" row. "30" was the hand count of A and B in the first version, which contained the classification errors above. "28" came from the mission text; no rule behind it is recorded anywhere in the repository, so it cannot be reproduced and is not used. The numbers that count are the table above, and the test keeps them true.
 
@@ -60,9 +60,9 @@ The scan flags three scripts whose write paths can contain a `data/` constant: `
 | A | a write sink with a fixed Phase 1 destination, no option changes it (two libraries are indirect) | 18 |
 | B | the destination is a Phase 1 default, an option or flag redirects or switches it off (`backfill_batch`: `--no-commit-copy`; `approved_content_delta`: `--out` read from `sys.argv`) | 14 |
 | B2 | the default is a Phase 1 directory and the option is confined to a sub-directory of Phase 1 (`recovery_batch`) | 1 |
-| C | the destination comes from a required or caller supplied option, or the work area is outside the repository | 8 |
-| D | writes only temp or git-ignored directories (`backfill_gate_rerun`) | 1 |
-| N | no write | 1 |
+| C | the destination comes from a required or caller supplied option, or the work area is outside the repository | 19 |
+| D | writes only fixed non-frozen paths, temp or git-ignored directories | 13 |
+| N | no write | 12 |
 
 No script writes to `docs/evidence/phase-0/`. `audit_docs.py` and `phase1_technical_audit.py` mention it as a read input only.
 
@@ -119,13 +119,47 @@ The test reads these two blocks.
   "preview_artifact",
   "source_final_ingest_readiness",
   "source_final_license_audit",
-  "source_final_used_files_audit"
+  "source_final_used_files_audit",
+  "apply_candidates_to_data",
+  "audit_unit_reuse_summary",
+  "closure_content_revisions",
+  "ops_integration_mutations",
+  "phase1_1_audit_parse",
+  "phase1_1_crew_handoff",
+  "phase1_1_ja013_verify",
+  "phase1_1_review_build",
+  "phase1_1_revision_candidates",
+  "phase1_1_semantic_status",
+  "phase1_1_wp0_manifest"
  ],
  "D_no_frozen_write": [
-  "backfill_gate_rerun"
+  "backfill_gate_rerun",
+  "_evidence_write",
+  "canonical_candidate_lineage",
+  "legacy_candidate_revalidation",
+  "phase1_1_crew_reclassify",
+  "phase1_1_findings",
+  "phase1_1_legacy_revisions",
+  "phase1_1_wp9_candidates",
+  "recovery_r7_candidates",
+  "recovery_r7_evidence",
+  "recovery_r7_measure",
+  "recovery_r7_review_build",
+  "recovery_r7_verdicts"
  ],
  "N_no_write": [
-  "candidate_r2_data"
+  "candidate_r2_data",
+  "phase1_1_adjudicate",
+  "phase1_1_artifact_hashes",
+  "phase1_1_basis_review",
+  "phase1_1_feat004_pass2",
+  "phase1_1_final_closure_adjudicate",
+  "phase1_1_lang_residue",
+  "phase1_1_log_inventory",
+  "phase1_1_official_build_pages",
+  "phase1_1_remediation_matrix",
+  "phase1_1_render_diff",
+  "phase1_1_safety_review"
  ]
 }
 ```
@@ -143,20 +177,32 @@ The test reads these two blocks.
   "candidate_r2_review": "phase1_candidate_r2"
  },
  "data_scan_hits": [
+  "apply_candidates_to_data",
   "approved_content_build_verify",
   "approved_content_gate_verify",
-  "approved_content_register"
+  "approved_content_register",
+  "phase1_1_crew_reclassify",
+  "phase1_1_review_build"
  ],
  "data_writers_verified": [
+  "apply_candidates_to_data",
   "approved_content_register"
  ],
  "counts": {
-  "scripts": 43,
-  "with_write_construct": 42,
+  "scripts": 77,
+  "with_write_construct": 65,
   "frozen_destination_direct": 31,
   "frozen_destination_indirect": 2,
   "frozen_destination_total": 33,
-  "not_frozen": 10
+  "not_frozen": 44
  }
 }
 ```
+
+## 7. Revision 3 (integration of Phase 2 with main)
+
+The audit above counted 43 scripts (Phase 1). `main` now has 77 files in `scripts/*.py`; 34 were added by Phase 1.1 and later main work and were not classified. Each is filed under the class the scan computes (C 11, D 12, N 11); none has a frozen destination, so no frozen count changes (direct 31, indirect 2, total 33). Nothing under `scripts/` was changed and none of the scripts was run.
+
+- The scan pattern for a frozen destination is `phase-[01]\b(?!\.\d)`: `phase-1.1` is a different evidence regime (append-only, see `evidence_guard.py`), not a frozen root. The earlier pattern `phase-[01]\b` also matched `phase-1.1`.
+- `data/` writers: `apply_candidates_to_data` (new, writes the merge-gated content updates under `data/updates` and `data/site-data`; `--check` writes nothing) joins `approved_content_register`. The scan also reports `phase1_1_crew_reclassify` (glob read of `data/updates`) and `phase1_1_review_build` (reads and copies from `data/site-data` into its own output directory); both only read `data/`.
+- The number of scripts and the counts that are not about frozen destinations follow the scan (`tests/adp/test_adp_wp6_review_r1.py`), no longer a fixed number.

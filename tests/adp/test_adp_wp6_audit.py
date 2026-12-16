@@ -16,12 +16,18 @@ def classes():
     return json.loads(m.group(1))
 
 
+def counts():
+    blocks = re.findall(r"```json\n(.*?)\n```", DOC_R2.read_text(encoding="utf-8"), re.S)
+    return json.loads(blocks[1])["counts"]
+
+
 def test_every_script_is_classified_exactly_once():
     c = classes()
     listed = [n for v in c.values() for n in v]
     actual = sorted(p.stem for p in (REPO / "scripts").glob("*.py"))
     assert sorted(listed) == actual and len(set(listed)) == len(listed)
-    assert len(actual) == 43
+    # the number of scripts is not pinned (main and later work add scripts); the audit must state exactly the number that exists
+    assert counts()["scripts"] == len(actual) == len(listed)
 
 
 def test_unwritten_class_has_no_write_constructs():

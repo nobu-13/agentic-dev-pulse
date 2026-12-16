@@ -212,7 +212,7 @@ def h(args):
 def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
     classes, meta = audit_blocks()
     listed = [n for v in classes.values() for n in v]
-    assert sorted(listed) == sorted(scan) and len(set(listed)) == len(listed) == 43
+    assert sorted(listed) == sorted(scan) and len(set(listed)) == len(listed) == meta["counts"]["scripts"]
     flag_guarded, indirect = meta["flag_guarded"], meta["indirect_via_caller"]
     for n in classes["A_fixed_frozen_destination"]:
         if n in indirect:
@@ -262,7 +262,11 @@ def test_no_script_writes_to_phase_0_and_data_writers_are_known(scan):
         assert not [x for x in r["fixed"] + r["via_option"] if "phase-0" in x[1]], n
     flagged = sorted(n for n, r in scan.items() if r["data"])
     assert flagged == sorted(meta["data_scan_hits"])
-    assert meta["data_writers_verified"] == ["approved_content_register"]
+    # the writers of the repository data/ (read from the code, see section 4 of the audit): the registration script and, since main, the
+    # script that applies the canonical candidates as merge-gated content updates. The other scan hits only read or copy from data/.
+    assert meta["data_writers_verified"] == ["apply_candidates_to_data", "approved_content_register"]
+    src = (REPO / "scripts" / "apply_candidates_to_data.py").read_text(encoding="utf-8")
+    assert "--check" in src and "DR.build_files" in src and src.count("write_bytes") == 1
     assert set(meta["data_writers_verified"]) <= set(flagged)
 
 
@@ -270,9 +274,12 @@ def test_audit_counts_follow_the_stated_rule(scan):
     classes, meta = audit_blocks()
     with_sink = [n for n, r in scan.items() if r["sinks"]]
     direct = [n for n, r in scan.items() if r["fixed"] or r["via_option"]]
-    assert (len(scan), len(with_sink), len(direct), len(meta["indirect_via_caller"])) == (43, 42, 31, 2)
-    assert meta["counts"] == {"scripts": 43, "with_write_construct": 42, "frozen_destination_direct": 31, "frozen_destination_indirect": 2,
-                              "frozen_destination_total": 33, "not_frozen": 10}
+    # frozen_destination_direct (31) and _total (33) stay pinned: a new script that writes Phase 0/1 evidence must be a reviewed audit revision.
+    # The other counts follow the scan (main and later work add scripts that write nothing frozen).
+    n_ind = len(meta["indirect_via_caller"])
+    assert (len(direct), n_ind) == (31, 2)
+    assert meta["counts"] == {"scripts": len(scan), "with_write_construct": len(with_sink), "frozen_destination_direct": 31,
+                              "frozen_destination_indirect": 2, "frozen_destination_total": 33, "not_frozen": len(scan) - 33}
     assert sum(len(v) for k, v in classes.items() if k[0] in "AB") == 33
     text = AUDIT.read_text(encoding="utf-8")
     assert "\u2014" not in text and "Changed: nothing under `scripts/`." in text
