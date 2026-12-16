@@ -126,3 +126,13 @@
 - Google Analytics: `site/src/config/analytics-suspension.json` と analytics 関連ファイルは変更なし。`site/src` の変更は Kiro 用の追加 5 ファイル (`ProductViewPage.astro`、`product-view-i18n.ts`、`product-view.ts`、`pages/kiro/[...view].astro`、`pages/ja/kiro/[...view].astro`) と `display-names.ts` への 6 行追加のみ。差分に gtag、googletagmanager、GA 測定 ID の記述はない。
 - Kiro ページは `ADP_KIRO_VIEW` が無い、または `data/site-data` を指す場合は出ない。既定ビルドは main と同一 (1 節の項目 6)。
 - `tests/adp/test_adp_phase2_production_isolation.py` の 17 件が通過。
+
+## 8. レビュー指摘対応後の再検証 (追記)
+
+レビュー (`2026-12-15-120000-review.md`) の指摘対応は、コミット `9cb383e51a4d06c314ad36380cf1c2eb8c83fd27` (Python のコードとテストのみ) で行った。対象は `src/adp/registry.py` (`permission_evidence` の防御的な検証)、`src/adp/evidence_guard.py` (古いコメントの削除)、`tests/adp/` (wp5 プロンプト契約テストから instructions と schema のバイト比較を削除、S37 の tuple 収集の限定、ツリー判定ヘルパー、新規テスト 12 件)。
+
+| 項目 | コマンド | 結果 |
+|---|---|---|
+| Python 全体回帰 (作業ツリー、`9cb383e` 相当) | `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q -rs` | **5377 passed, 2 skipped, 0 failed**, 789 subtests passed, 245.95 秒。skip は `ALLOWED_SKIPS` の 2 件 (`test_adp_backfill_wp6_evidence.py`, `test_preview_artifact.py`) |
+
+1 節から 7 節の数値 (5365 passed、vitest、`astro check`、ブラウザ検証、ミューテーション) は `05402a7` 時点の測定値であり、この追記では再測定していない。サイトとワークフローは変更していないため、サイト側の結果は影響を受けない。

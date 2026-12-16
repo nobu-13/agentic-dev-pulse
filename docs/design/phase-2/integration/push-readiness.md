@@ -8,8 +8,9 @@
 |---|---|
 | ブランチ | `integration/phase2-on-main` |
 | コード確定コミット (検証済み) | `05402a7553fa04a76780ef19580586d8c8afbde4` |
+| レビュー指摘対応コミット (コード・テスト) | `9cb383e51a4d06c314ad36380cf1c2eb8c83fd27` (pytest 5377 passed, 2 skipped, 0 failed。`wp3-verification-results.md` 8 節) |
 | 最終候補 SHA | このファイルと `wp3-verification-results.md` を追加したコミット。自身のコミットの SHA はファイル内に書けないため、`git rev-parse HEAD` で確認する。作業報告にも記載する |
-| コード確定コミットから最終候補までの差 | `docs/design/phase-2/integration/` 配下の 2 文書の追加のみ (コード変更なし) |
+| コード確定コミットから最終候補までの差 | `docs/design/phase-2/integration/` 配下の 2 文書の追加と、レビュー対応 (`9cb383e`: `src/adp/registry.py`、`src/adp/evidence_guard.py` のコメント、`tests/adp/`) と文書の更新 |
 | ベース `main` | `c9d9ba67a6fd800e3a5e06fb25fba751e800a8b4` (PR #23 のマージ) |
 | PR #18 head | `2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001` |
 
@@ -18,7 +19,7 @@ push 前に最終候補で次を実行し、この表の値と照合すること
 ```
 git rev-parse HEAD
 git status --short          # 空であること
-git diff --name-status 05402a7..HEAD   # docs/design/phase-2/integration の A 2 件のみ
+git diff --name-status 05402a7..HEAD   # docs/design/phase-2/integration の A 2 件、レビュー対応の src/ と tests/ の変更 (9cb383e)、docs の M
 ```
 
 ## 2. PR #18 head が祖先であること、push が fast-forward であること
@@ -65,7 +66,7 @@ Ruleset `main-human-gate` は `main` だけが対象で、`feat/phase2-kiro-info
 - `.github`: 変更なし (`git diff --stat c9d9ba67..HEAD -- .github` は空)。
 - `sources.json`: 変更なし。Kiro ソース 10 件はすべて `enabled: false`。AI-DLC の有効 4 件は main と同じ。
 - 既定サイトのビルド成果物 (`site/dist`) は main のビルドと `diff -r` で差分なし (157 ファイル)。
-- 検証結果は `wp3-verification-results.md` を参照: pytest 5365 passed, 2 skipped, 0 failed。vitest 756 passed, 8 skipped (Analytics 停止による既存 skip)。`astro check` 0 errors。publish-check と approval-check は PASSED。ミューテーション 12 件すべて検出。
+- 検証結果は `wp3-verification-results.md` を参照: pytest 5365 passed, 2 skipped, 0 failed (`05402a7` 時点。レビュー対応後 `9cb383e` は 5377 passed, 2 skipped, 0 failed)。vitest 756 passed, 8 skipped (Analytics 停止による既存 skip)。`astro check` 0 errors。publish-check と approval-check は PASSED。ミューテーション 12 件すべて検出。
 
 ## 5. マージ方法の推奨
 
