@@ -7,7 +7,7 @@ until a human enables them (WP8-B). The default mode is DRY_RUN and writes nothi
 What it adds to the current Run State (adp.run_state.decide, unchanged):
 * Kiro identity: package kiro, update ids kiro-*, a state root named kiro-* with the production run state below it (runs/), so no AI-DLC
   state, source or candidate id is read or written.
-* Limits: at most MAX_ANALYSES analyses and MAX_DELIVERIES delivery per run, no delivery while an adp/ PR of Kiro is open (carried over),
+* Limits: at most MAX_ANALYSES analyses and MAX_DELIVERIES delivery per run, no analysis and no delivery while ANY adp/ PR is open (carried over, as in the main contract),
   NO_UPDATES and incomplete collection give zero AI analysis and zero delivery.
 * Prompt generation management: the generation recorded with an earlier analysis of a candidate is compared with the current generation
   (kiro_dryrun.PROMPT_GENERATION, which carries the main generator_contracts generation). A mismatch or a missing record is reported as
@@ -123,6 +123,15 @@ def _retarget(plan, kstate, runs_root, generation):
     return derived, stops
 
 
+def _collection_complete(plan):
+    """False when the plan itself says a required source or the package did not complete, whatever outcome it reports (no wrong analysis or publication)."""
+    if plan.get("package_state") not in (None, "COMPLETE"):
+        return False
+    comp = plan.get("source_completeness")
+    req = comp.get("required") if isinstance(comp, dict) else None
+    return not (isinstance(req, list) and any(not isinstance(r, dict) or r.get("status") != "OK" for r in req))
+
+
 def _limits(plan):
     lim = plan.get("limits") if isinstance(plan.get("limits"), dict) else {}
     cap = lim.get("effective_session_cap")
@@ -135,8 +144,12 @@ def _limits(plan):
                  "max_updates_per_session": mx if isinstance(mx, int) and mx >= cap else cap, "this_run": this_run, "carried_over": carried}
 
 
-def _open_kiro_branches(branches):
-    return sorted(b for b in (branches or ()) if isinstance(b, str) and b.startswith("adp/%s" % ID_PREFIX))
+CARRY_OPEN_PR = "SHARED_INDEX_OPEN_PR"  # the main contract (run-prompt step 6, delivery_run.CARRY_OPEN_PR)
+
+
+def _open_adp_branches(branches):
+    """Every open PR branch under adp/, whatever package it belongs to: all of them rewrite the shared data/site-data/index.json."""
+    return sorted(b for b in (branches or ()) if isinstance(b, str) and b.startswith("adp/"))
 
 
 def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1"):
@@ -161,7 +174,7 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
     base["findings"] = findings
     if plan.get("outcome") == "NO_UPDATES":
         return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES")
-    if plan.get("outcome") == "COLLECTION_FAILED" or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
+    if plan.get("outcome") == "COLLECTION_FAILED" or not _collection_complete(plan) or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
         return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
     runs_root = os.path.join(root, RUNS_SUBDIR)
     derived, stops = _retarget(plan, kstate, runs_root, generation)
@@ -169,16 +182,21 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
     decision = RS.decide(derived, runs_root, bundle_hashes, open_pr_branches, cap)
     if decision["outcome"] == "AI_ANALYSIS_NEEDED":
         RS.validate_decision(decision, PACKAGE, cap)
-    open_kiro = _open_kiro_branches(open_pr_branches)
+    open_adp = _open_adp_branches(open_pr_branches)
     deliver = list(decision["deliver_only"])
-    if open_kiro:
-        send, held = [], deliver
-    else:
-        send, held = deliver[:MAX_DELIVERIES], deliver[MAX_DELIVERIES:]
+    if open_adp:
+        # main contract: while any adp/ PR is open nothing is analysed or delivered; every pending id is carried over to a later run.
+        pending = sorted(set(decision["analyze_or_resume"]) | set(decision["deliver_only"]) | set(decision["carried_over"]))
+        res = dict(base, outcome="NO_AI_ANALYSIS", decision=None, plan=derived, stops=stops, analyses=[], delivery=[],
+                   delivery_carried_over=pending, carried_over=pending, open_adp_prs=open_adp, reason="OPEN_PR_CARRY_OVER",
+                   carry_reason=CARRY_OPEN_PR)
+        if mode == MODE_EXECUTE:
+            _save_run(root, kstate, res, derived, plan, generation, now, run_id)
+        return res
+    send, held = deliver[:MAX_DELIVERIES], deliver[MAX_DELIVERIES:]
     outcome = "STOPPED" if decision["outcome"] == "STOPPED" else decision["outcome"]
     res = dict(base, outcome=outcome, decision=decision, plan=derived, stops=stops, analyses=list(decision["analyze_or_resume"]),
-               delivery=send, delivery_carried_over=held, carried_over=decision["carried_over"], open_adp_prs=open_kiro,
-               reason="OPEN_PR_CARRY_OVER" if open_kiro and deliver else None)
+               delivery=send, delivery_carried_over=held, carried_over=decision["carried_over"], open_adp_prs=[], reason=None)
     if mode == MODE_EXECUTE:
         _save_run(root, kstate, res, derived, plan, generation, now, run_id)
     return res

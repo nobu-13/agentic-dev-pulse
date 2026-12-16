@@ -71,16 +71,18 @@ def test_one_delivery_per_run_and_the_rest_waits(root, monkeypatch):
     assert r["delivery"] == ["kiro-upd-0"] and r["delivery_carried_over"] == ["kiro-upd-1", "kiro-upd-2"] and r["executed"]["delivery"] is False
 
 
-def test_an_open_kiro_pr_carries_delivery_over_but_an_aidlc_pr_does_not(root, monkeypatch):
+@pytest.mark.parametrize("branch", ["adp/kiro-other-9/abcd1234", "adp/aidlc-x-1/abcd1234", "adp/odd"])
+def test_any_open_adp_pr_carries_delivery_over(root, monkeypatch, branch):
     complete_state(monkeypatch)
-    r = run(plan(2), root, open_pr_branches=["adp/kiro-other-9/abcd1234"])
+    r = run(plan(2), root, open_pr_branches=[branch])
     assert r["delivery"] == [] and r["delivery_carried_over"] == ["kiro-upd-0", "kiro-upd-1"] and r["reason"] == "OPEN_PR_CARRY_OVER"
-    assert run(plan(2), root, open_pr_branches=["adp/aidlc-x-1/abcd1234"])["delivery"] == ["kiro-upd-0"]
+    assert r["carry_reason"] == "SHARED_INDEX_OPEN_PR" and r["analyses"] == [] and r["outcome"] == "NO_AI_ANALYSIS"
+    assert run(plan(2), root, open_pr_branches=["feature/x"])["delivery"] == ["kiro-upd-0"]
 
 
-def test_a_candidate_with_an_open_pr_is_not_analysed_again(root):
+def test_any_open_adp_pr_stops_analysis_as_well_as_delivery(root):
     r = run(plan(2), root, open_pr_branches=["adp/kiro-upd-0/abcd1234"])
-    assert r["analyses"] == ["kiro-upd-1"] and r["decision"]["counts"]["SKIP_OPEN_PR"] == 1
+    assert r["analyses"] == [] and r["delivery"] == [] and r["carried_over"] == ["kiro-upd-1"] and r["decision"] is None
 
 
 def test_no_updates_means_zero_analysis_and_zero_delivery(root, monkeypatch):

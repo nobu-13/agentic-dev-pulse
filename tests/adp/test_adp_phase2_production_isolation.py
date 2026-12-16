@@ -69,9 +69,16 @@ def test_the_four_enabled_sources_are_the_aidlc_sources_of_the_current_config():
 
 # ---- the production CLI and the shared gates do not reach the Kiro modules ------------------------------------------------------------------------
 
-def test_no_production_module_or_script_imports_a_kiro_module():
-    offenders = {p.name: sorted(_imports(p) & set(KIRO_MODULES)) for p in _non_kiro_python() if _imports(p) & set(KIRO_MODULES)}
+def test_no_production_module_or_script_imports_a_kiro_module_except_the_lazy_cli_entry():
+    # WP8-A final: adp.cli may import adp.kiro_cli, and only inside a function (lazy). Nothing else, nowhere else.
+    offenders = {p.name: sorted(_imports(p) & set(KIRO_MODULES)) for p in _non_kiro_python()
+                 if p.name != "cli.py" and _imports(p) & set(KIRO_MODULES)}
     assert offenders == {}, offenders
+    tree = ast.parse((SRC / "cli.py").read_text(encoding="utf-8"))
+    top = {a.name for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names} | \
+        {n.module for n in tree.body if isinstance(n, ast.ImportFrom) and n.module}
+    assert not (top & set(KIRO_MODULES)), top
+    assert _imports(SRC / "cli.py") & set(KIRO_MODULES) == {"kiro_cli"}
     # the exceptions are exactly the Phase 2 modules that name each other, and the permission gate they share with the registry
     for p in SRC.glob("kiro_*.py"):
         assert not (_imports(p) & {"cli", "scheduled", "delivery_run", "trust", "handoff_delivery", "pipeline"}), p.name
@@ -87,6 +94,7 @@ ALLOWED_PRODUCTION_IMPORTS = {
     "kiro_pinning": {"schema", "util"}, "kiro_release": {"util"}, "kiro_review": {"permission_gate", "util"}, "kiro_revision_compat": {"util"},
     "kiro_run_state": {"util"}, "kiro_scope": {"adapters", "gate", "permission_gate", "schema", "util"}, "kiro_transport": {"adapters"},
     "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "registry", "schema", "util"},
+    "kiro_cli": {"kiro_pipeline", "kiro_run_state", "limits", "permission_gate", "registry", "run_state", "util"},  # WP8-A final: the lazy kiro-run entry
     "kiro_net_state": {"util"},  # WP8-A final: persists the 403/429 stop in the Kiro run state; imports no transport module
     "kiro_pipeline": {"generator_contracts", "limits", "registry", "run_state", "util"},  # WP8-A: the explicit path to the production Run State
 }
@@ -108,11 +116,14 @@ def test_kiro_pipeline_is_explicit_only_and_defaults_to_dry_run():
         assert "kiro_pipeline" not in (SRC / name).read_text(encoding="utf-8"), name
 
 
-def test_the_production_cli_has_no_kiro_command_and_does_not_name_a_kiro_module():
+def test_the_production_cli_has_one_explicit_kiro_command_and_no_other_kiro_name():
+    # Old contract: cli.py names no kiro module and has no kiro command. New contract (property, see test_adp_kiro_cli_isolation.py): the only
+    # Kiro command is `kiro-run`, the only Kiro module it names is kiro_cli, and it is imported lazily inside the command branches.
     text = (SRC / "cli.py").read_text(encoding="utf-8")
-    assert not re.search(r"kiro_|stub_agent|kiro_analysis|kiro_run_state", text)
+    assert not re.search(r"stub_agent|kiro_analysis|kiro_run_state|kiro_pipeline|kiro_dryrun", text)
+    assert set(re.findall(r"kiro_\w+", text)) <= {"kiro_cli", "kiro_args"}
     cmds = set(re.findall(r'add_parser\("([\w-]+)"', text))
-    assert cmds and not {c for c in cmds if "kiro" in c}, cmds
+    assert {c for c in cmds if "kiro" in c} == {"kiro-run"}, cmds
 
 
 def test_runtime_gate_and_delivery_gate_modules_do_not_know_the_kiro_modules():

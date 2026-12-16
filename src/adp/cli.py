@@ -331,6 +331,8 @@ def main(argv=None):
     dc.add_argument("--update-id", default=None, help="one PR per update; required when the archive holds several")
     dc.add_argument("--base", default="origin/main", help="the fetched base: pass the 40-hex commit of origin/main (git rev-parse origin/main after git fetch origin main); printed as base= in the output")
     dc.add_argument("--out-dir", default=None, help="new directory (outside any git work tree) for pr-body.md and delivery-plan.json")
+    kr = sub.add_parser("kiro-run", help="explicit Kiro path (package kiro only; default DRY_RUN, EXECUTE is refused while a Kiro source is disabled): plan.json to Decision, Permission Gate, analysis input, run-targets-verify and a dry-run delivery plan. Offline; no model call, no remote write")
+    _kiro_args(kr)
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -362,6 +364,9 @@ def main(argv=None):
         return _run_state(a)
     if a.cmd == "run-targets-verify":
         return _run_targets_verify(a)
+    if a.cmd == "kiro-run":
+        from . import kiro_cli  # lazy: the only place the default CLI loads Kiro code (explicit subcommand)
+        return kiro_cli.run(a, _run_targets_verify)
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
@@ -1123,6 +1128,16 @@ def _dual_local(a, now):
     return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
 
 
+def _kiro_args(p):
+    """Arguments of kiro-run. Kept here (no Kiro import) so that building the parser never loads a Kiro module."""
+    p.add_argument("--plan", required=True, help="plan.json of package kiro")
+    p.add_argument("--state-root", required=True, help="a directory named kiro-*; the Kiro run state lives below it (never the AI-DLC state root)")
+    p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
+    p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
+    p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
+    p.add_argument("--out", required=True)
+
+
 def _decision_for(a, cfg_pkg, cfg):
     """(validated decision targets, session cap) for --decision/--run-decision with a scheduled definition. Raises ValueError or RunStateError."""
     cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
@@ -1157,6 +1172,9 @@ def _run_targets_verify(a):
             problems.append("%s: the decision's content hash differs from the plan's candidate" % uid)
     if set(analyze) & set(resume):
         problems.append("an id is both ANALYZE and RESUME")
+    if pkg == "kiro":
+        from . import kiro_cli  # lazy: only a package=kiro decision reaches Kiro code
+        problems += kiro_cli.extra_target_checks(decision, plan, targets)
     if len(set(analyze) | set(resume)) > cap:
         problems.append("more targets than the session cap %d" % cap)
 
