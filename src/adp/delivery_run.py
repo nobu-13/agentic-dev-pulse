@@ -7,16 +7,20 @@ The Pull Request carries the whole publication payload, so that merging the PR i
   data/updates/<update_id>/<hash8>/data.json   canonical record (also the dedupe source for the next run)
   data/site-data/updates/<update_id>.json      detail rendered from the record (adp-site-data/v1)
   data/site-data/index.json                    index of main plus this item (other items are kept as they are)
-The payload is a REVIEW_REQUIRED draft: preview_not_published, published false, no human_review marker. A human adds the
-marker, the review digests and the PUBLISHED fields inside the PR. Nothing here writes human_review.
+The payload is merge-gated (Option B): the deterministic code in build_files (never the AI) writes the approval_mode PR_MERGE marker,
+the approval block (github-pr-merge) and the digests. The marker is a claim; publish-check accepts it only with --merge-context main, so
+the PR branch stays PENDING_MERGE and the human merge into main is the approval. The AI input must never carry approval,
+publication or human_review (record_problems refuses it).
 """
 import json
 import os
 import tempfile
 
 from . import analysis as AN
+from . import candidate_gate as CG
 from . import delivery as D
 from . import gate as G
+from . import publish_check as PC
 from . import record as Rec
 from . import sitedata as S
 from .util import branch_name, iso, read_json
@@ -46,15 +50,20 @@ def build_files(rec, main_index, now):
     """The three files of the PR. main_index: parsed data/site-data/index.json of main, or None when main has none.
     Raises D.DeliveryError("MAIN_INDEX_UNREADABLE") when main's index is not an adp-site-data/v1 object."""
     uid = rec["update_id"]
+    rec = merge_gated_record(rec, now)
     with tempfile.TemporaryDirectory() as td:
-        idx = S.export_site_data([rec], td, now, states=(rec["review_status"],), preview=True)
+        idx = S.export_site_data([rec], td, now, states=("APPROVED",), preview=False)
         with open(os.path.join(td, "updates", uid + ".json"), "rb") as f:
-            detail = f.read()
+            detail_doc = json.loads(f.read().decode("utf-8"))
     if not idx["items"]:
         raise D.DeliveryError("NOT_EXPORTABLE")
-    new_item = idx["items"][0]
+    marker = merge_marker(rec)
+    detail_doc["human_review"] = dict(marker)
+    detail = _bytes(detail_doc)
+    new_item = dict(idx["items"][0], human_review=dict(marker))
     if main_index is None:
         merged = idx
+        merged["items"] = [new_item]
     else:
         if not isinstance(main_index, dict) or main_index.get("schema_version") != S.SCHEMA or not isinstance(main_index.get("items"), list):
             raise D.DeliveryError("MAIN_INDEX_UNREADABLE")
@@ -67,7 +76,25 @@ def build_files(rec, main_index, now):
         merged.pop("withdrawal", None)
         merged.update(items=items, generated_at=idx["generated_at"],
                       data_origin=origins[0] if len(origins) == 1 else "MIXED")
+    merged.update(published=True, preview_not_published=False)
     return {record_path(rec): _bytes(rec), "data/site-data/updates/%s.json" % uid: detail, SITE_INDEX_PATH: _bytes(merged)}
+
+
+def merge_gated_record(rec, now):
+    """The record as the merge would publish it: APPROVED by github-pr-merge (approval block only; content_sha256 and every content field unchanged)."""
+    out = json.loads(json.dumps(rec))
+    out.pop("publication", None)
+    out["review_status"] = "APPROVED"
+    out["approval"] = {"approved_by": PC.MERGE_ACTOR, "approved_at": iso(now), "approval_ref": PC.MERGE_REF}
+    return out
+
+
+def merge_marker(approved_rec):
+    """The PR_MERGE human_review marker with the digests publish-check recomputes. Deterministic code only."""
+    ap = approved_rec["approval"]
+    return {"decision": "APPROVED", "reviewed_by": ap["approved_by"], "reviewed_at": ap["approved_at"], "approval_ref": ap["approval_ref"],
+            "approval_mode": PC.MERGE_MODE, "reviewed_content_sha256": approved_rec["content_sha256"],
+            "reviewed_record_sha256": PC.review_digest(approved_rec), "approved_review_digest": PC.approved_review_digest(approved_rec)}
 
 
 def pr_title(rec):
@@ -86,13 +113,9 @@ def pr_body(rec, gate_result, files):
         "This is an unreviewed AI draft. The agent that wrote it also cross-checked it; that is not an independent or human check.",
         "Files: " + ", ".join("`%s`" % p for p in sorted(files)),
         "",
-        "Human review inside this PR (nothing below was done automatically):",
-        "1. Check the claims against the upstream source.",
-        "2. To publish: set `review_status` PUBLISHED with `approval` and `publication` in the record and in the detail record, "
-        "set `preview_not_published` false in the detail labels and the index, `published` true in the index.",
-        "3. Add the `human_review` marker (decision, reviewed_by, reviewed_at, reviewed_content_sha256, reviewed_record_sha256) to the index item and the detail, "
-        "digest computed after the last edit (docs/ops/publication-boundary.md).",
-        "4. Run `PYTHONPATH=src python3 -m adp.cli publish-check` on the PR branch. Merging without these steps publishes nothing: publish-check fails closed.",
+        "Review and approval: this PR is the review. The files carry the PR_MERGE marker written by the delivery code (approval by `github-pr-merge`).",
+        "Until the merge, `publish-check --merge-context pr` reports PENDING_MERGE. Merging into main is the human approval; do not merge if a claim is wrong.",
+        "Correct a claim by changing the record in the PR and re-running `adp.cli publish-check --merge-context pr`; the digests must be recomputed (rerun delivery).",
     ]
     return "\n".join(lines)
 
@@ -118,6 +141,11 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
         errs.append("NOT_VALIDATED_AGENT_ANALYSIS")  # a template record is never delivered
     if a.get("output_sha256") != AN.analysis_digest(rec):
         errs.append("ANALYSIS_DIGEST_MISMATCH")
+    from . import candidate_gate as CGX
+    if CGX.prompt_contract_problem(rec, strict=True):
+        errs.append("PROMPT_CONTRACT_STAMP")  # unknown, forged, altered, older or missing generation stamp
+    if any(k in rec for k in ("approval", "publication", "human_review")):
+        errs.append("APPROVAL_IN_AI_OUTPUT")  # only the delivery code writes the PR_MERGE marker and approval block
     if rec.get("review_status") != "REVIEW_REQUIRED":
         errs.append("NOT_REVIEW_REQUIRED")  # the agent never delivers an approved or published record
     if execute and rec.get("synthetic"):
@@ -148,12 +176,20 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         return finish("REFUSED", EXIT_CANNOT_START)
     if not loaded:
         return finish("NOTHING_TO_DELIVER", EXIT_FAILED)
+    from . import generator_contracts as GC  # lazy: generator_contracts imports agentic
+    try:
+        GC.require_current_prompt_contract()
+    except GC.ContractError as e:
+        res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": e.code, "branch": None})
+        return finish("REFUSED", EXIT_CANNOT_START)
     # Gate again over the stored run directory: it proves the records still equal what the validator accepted.
     delivering = {uid: r for uid, r in loaded if isinstance(r, dict)}
     pub = {u: v for u, v in (published or {}).items()
            if not (u in delivering and v.get("content_sha256") == delivering[u].get("content_sha256"))}
     own = {branch_name(u, r["content_sha256"]) for u, r in delivering.items() if "content_sha256" in r}
-    gate = G.run_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now)
+    # Candidate Gate: Quality Gate plus publication-contract/2; correction candidates are compared with their approved base on main.
+    gate = CG.run_candidate_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now,
+                                 base_records=CG.base_records_from_main(remote, list(delivering.values())))
     res["gate_verdict"] = gate["verdict"]
     failed = False
     for uid, rec in loaded:

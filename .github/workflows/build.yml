@@ -9,15 +9,57 @@ permissions:
   contents: read
 
 jobs:
+  publication-check:
+    # Mandatory machine checks of the publication boundary. Approval is the human merge of a reviewed PR (no ledger, no trust anchor,
+    # no approval comment lookup). Protected history (Phase 0/1 evidence, the approval registry and the stored records under
+    # data/updates) may not be edited or deleted by a PR. A published item may be updated by a PR (new revision, validated against the base).
+    runs-on: ubuntu-latest
+    env:
+      # Merge-gated items count as approved only on main (reaching main is the human merge); a PR validates them and reports PENDING_MERGE.
+      MERGE_CONTEXT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || 'pr' }}
+      BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Protected history is not edited or deleted
+        run: |
+          if ! git rev-parse --verify --quiet "$BASE_REF^{commit}" >/dev/null; then
+            echo "::error::base ref $BASE_REF is not available in this checkout"
+            exit 1
+          fi
+          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json data/updates)"
+          # Published detail pages may be modified (an update of a published item, validated against the base by publish-check --base-ref
+          # below), never deleted, renamed or retyped.
+          changed="$changed$(git diff --name-only --diff-filter=DRT "$BASE_REF"...HEAD -- data/site-data/updates)"
+          if [ -n "$changed" ]; then
+            echo "::error::protected files were modified, renamed or deleted:"
+            echo "$changed"
+            exit 1
+          fi
+      - name: Publication gate and approval check
+        run: |
+          python3 -m adp.cli publish-check --dir data --merge-context "$MERGE_CONTEXT" --base-ref "$BASE_REF"
+          python3 -m adp.cli approval-check
+        env:
+          PYTHONPATH: src
   python:
     runs-on: ubuntu-latest
     steps:
+      # Full history: a few tests read old commits. A required test that cannot run is a failure, not a skip (see conftest.py).
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: python3 -m pip install pytest
       - run: python3 -m pytest -q
+        env:
+          ADP_FAIL_ON_SKIP: "1"
   site:
     runs-on: ubuntu-latest
     defaults:
@@ -34,3 +76,14 @@ jobs:
       - run: npm run build
       - run: npx astro check
       - run: npm test
+      # The real preview build test needs site/node_modules, so it runs here (not in the python job). It fails instead of skipping.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python3 -m pip install pytest
+      - run: python3 -m pytest -q tests/adp/test_preview_artifact.py
+        working-directory: .
+        env:
+          ADP_FAIL_ON_SKIP: "1"
+          ADP_REQUIRE_PREVIEW_BUILD: "1"
+          PYTHONPATH: src

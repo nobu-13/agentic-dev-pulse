@@ -16,6 +16,7 @@ from adp import deployment_record as DR
 from adp import metadata_only as MO
 from adp import publish_check as PC
 from adp.util import REPO_ROOT, write_json
+from adp_helpers import registered_era_data
 
 ROOT = str(REPO_ROOT)
 EVD = os.path.join(ROOT, "docs/evidence/phase-1/approved-content-registration")
@@ -39,9 +40,13 @@ def rj(p):
 
 @pytest.fixture
 def tree(tmp_path):
-    root = tmp_path / "data"
-    shutil.copytree(DATA, root)
-    return GV.Tree(str(root))
+    # the registration evidence describes the registered revision era (adp_helpers.registered_era_data)
+    return GV.Tree(registered_era_data(tmp_path))
+
+
+@pytest.fixture(scope="module")
+def era(tmp_path_factory):
+    return registered_era_data(tmp_path_factory.mktemp("era"))
 
 
 def codes(t):
@@ -49,14 +54,15 @@ def codes(t):
 
 
 # 1. a valid approved record set passes
-def test_registered_data_passes_publish_check():
-    assert PC.check_published(DATA) == []
+def test_registered_data_passes_publish_check(era):
+    assert PC.check_published(era, allow_any_dir=True) == []
+    assert PC.check_published(DATA, merge_context="main") == []
     idx = rj(os.path.join(DATA, "site-data/index.json"))
     assert len(idx["items"]) == 34 and {i["review_status"] for i in idx["items"]} == {"APPROVED"}
 
 
 def test_cli_publish_check_passes_on_the_repository():
-    p = subprocess.run([sys.executable, "-m", "adp.cli", "publish-check"], cwd=ROOT, capture_output=True, text=True,
+    p = subprocess.run([sys.executable, "-m", "adp.cli", "publish-check", "--merge-context", "main"], cwd=ROOT, capture_output=True, text=True,
                        env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src")))
     assert p.returncode == 0 and "PASSED" in p.stdout
 
@@ -138,8 +144,8 @@ def test_published_record_with_a_wrong_approved_digest_is_refused(tree):
 
 
 # Evidence of this registration: checked, not excluded
-def test_approval_set_equals_the_manifest():
-    assert GV.approval_set_problems() == []
+def test_approval_set_equals_the_manifest(era):
+    assert GV.approval_set_problems(era) == []
 
 
 def test_extra_item_with_the_pr16_approval_is_reported(tree):
@@ -161,24 +167,29 @@ def test_edit_with_every_marker_digest_recomputed_is_caught_by_the_manifest_chec
     d = tree.detail(uid)
     tree.edit_marker(uid, lambda m: m.update(reviewed_record_sha256=PC.review_digest(d["record"]),
                                              approved_review_digest=PC.approved_review_digest(d["record"])))
-    assert codes(tree) == []  # documented limit of publish-check
+    # An edited record is no longer the pinned legacy revision, so contract 2 judges it (PHASE11_ codes only). Nothing else is refused: the
+    # remaining documented limit of publish-check, which the manifest check below closes.
+    pc = {c for c, _ in PC.check_published(tree.root, allow_any_dir=True)}
+    assert pc and all(c.startswith("PHASE11_") for c in pc)
+    assert codes(tree) == []  # GV.codes hides PHASE11_ codes to keep the contract-1 evidence reproducible
     assert ("APPROVED_DIGEST_NOT_IN_MANIFEST", uid) in GV.approval_set_problems(tree.root)
 
 
-def test_approval_comment_evidence_is_consistent():
+def test_approval_comment_evidence_is_consistent(era):
     c = rj(os.path.join(EVD, "approval-comment.json"))
     assert c["result"] == "CONFIRMED" and all(c["checks"].values())
     assert hashlib.sha256(c["body"].encode("utf-8")).hexdigest() == c["body_sha256"]
     f = c["derived_fields"]
-    idx = rj(os.path.join(DATA, "site-data/index.json"))
+    idx = rj(os.path.join(era, "site-data/index.json"))
     for it in idx["items"]:
         m = it["human_review"]
         assert (m["reviewed_by"], m["reviewed_at"], m["approval_ref"]) == (f["reviewed_by"], f["reviewed_at"], f["approval_ref"])
 
 
 @pytest.mark.parametrize("script", ["approved_content_bind", "approved_content_register", "approved_content_gate_verify"])
-def test_registration_evidence_is_reproducible(script):
-    p = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", script + ".py"), "--check"], cwd=ROOT, capture_output=True, text=True)
+def test_registration_evidence_is_reproducible(script, era):
+    extra = [] if script == "approved_content_bind" else ["--data", era]
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", script + ".py"), "--check"] + extra, cwd=ROOT, capture_output=True, text=True)
     assert p.returncode == 0, p.stdout + p.stderr
 
 
@@ -194,8 +205,7 @@ def test_registration_results_prove_every_record():
 
 def test_evidence_artifact_hashes():
     path = os.path.join(EVD, "artifact-sha256.txt")
-    if not os.path.exists(path):
-        pytest.skip("artifact list is written with the final evidence commit")
+    assert os.path.exists(path), "artifact list is missing"
     listed = {}
     for line in open(path, encoding="utf-8"):
         h, name = line.rstrip("\n").split("  ", 1)
@@ -210,8 +220,7 @@ def test_closure_evidence_artifact_hashes():
     """The closure round (final publication integrity) adds files under closure/ and leaves the earlier files unchanged."""
     d = os.path.join(EVD, "closure")
     path = os.path.join(d, "artifact-sha256.txt")
-    if not os.path.exists(path):
-        pytest.skip("closure artifact list is written with the closure evidence commit")
+    assert os.path.exists(path), "closure artifact list is missing"
     listed = dict(reversed(line.rstrip("\n").split("  ", 1)) for line in open(path, encoding="utf-8"))
     assert sorted(listed) == sorted(f for f in os.listdir(d) if f != "artifact-sha256.txt")
     for name, h in listed.items():

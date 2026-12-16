@@ -13,6 +13,8 @@ THREE = ("aidlc-git-files", "aidlc-release-meta", "aidlc-tags")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 
+TDC_ADDED = "aidlc-pinned-files"
+
 def by(doc):
     return {s["source_id"]: s for s in doc["sources"]}
 
@@ -32,7 +34,9 @@ def test_only_the_three_sources_changed_since_the_proposal_and_they_are_formally
         return  # git history not available in this clone
     old = by(json.loads(base))
     cur = by(CURRENT)
-    assert list(old) == list(cur)
+    # TDC (2026-12-14) added one entry, aidlc-pinned-files, right after aidlc-git-files (tests/adp/test_pinned_files_source.py checks it)
+    assert list(old) == [k for k in cur if k != TDC_ADDED]
+    cur = {k: v for k, v in cur.items() if k != TDC_ADDED}
     for sid, s in cur.items():
         if sid not in THREE:
             assert s == old[sid], sid
@@ -55,6 +59,7 @@ def test_proposed_registry_is_valid_and_changes_only_the_three_entries():
     assert validate_registry(PROPOSED) == []
     Registry(PROPOSED)
     cur, new = by(CURRENT), by(PROPOSED)
+    cur = {k: v for k, v in cur.items() if k != TDC_ADDED}  # the TDC addition is not part of the 2026-12-11 proposal
     assert list(cur) == list(new)
     for sid in cur:
         if sid not in THREE:

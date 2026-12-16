@@ -1,0 +1,44 @@
+[
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.ja",
+  "new": "CHANGELOGによると、成果物ガード(#366)により、`approve`、`advance`、`finalize`、`complete-workflow` はステージを `[x]` にする前にディスク上の証拠を確認する。宣言された `produces[]` 成果物がintentの記録ディレクトリ配下に存在する必要がある。`workspace_requires` を持つステージ(現時点では `code-generation` のみ)は、加えて `aidlc/` ワークスペースツリーの外に実際のソース作業が必要で、ワークスペースが git リポジトリなら git の情報を使って判定し、そうでなければファイルの有無で判定する(具体的な判定基準は CHANGELOG に書かれていない)。",
+  "old": "CHANGELOGによると、アーティファクトガード(#366)により、`approve`、`advance`、`finalize`、`complete-workflow` はステージを `[x]` にする前にディスク上の証拠を確認する。宣言された `produces[]` 成果物がintentの記録ディレクトリ配下に存在する必要がある。`workspace_requires` を持つステージ(現時点では `code-generation` のみ)は、加えて `aidlc/` ワークスペースツリーの外に実際のソース作業が必要で、ワークスペースがgitリポジトリならgitを考慮し、そうでなければファイルの存在で判定する。"
+ },
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.en",
+  "new": "According to the CHANGELOG, the artifact guard (#366) makes `approve`, `advance`, `finalize` and `complete-workflow` look for on-disk evidence before they mark a stage `[x]`. A declared `produces[]` artifact must be present under the intent's record directory. A stage with `workspace_requires` (today only `code-generation`) must in addition show real source work outside the `aidlc/` workspace tree, judged through git when the workspace is a git repository and by file existence otherwise (the CHANGELOG does not give the exact criteria).",
+  "old": "According to the CHANGELOG, the artifact guard (#366) makes `approve`, `advance`, `finalize` and `complete-workflow` look for on-disk evidence before they mark a stage `[x]`. A declared `produces[]` artifact must be present under the intent's record directory. A stage with `workspace_requires` (today only `code-generation`) must in addition show real source work outside the `aidlc/` workspace tree, judged through git when the workspace is a git repository and by file existence otherwise."
+ },
+ {
+  "claim_id": "specific-changes-2",
+  "field": "text.ja",
+  "new": "CHANGELOGによると、新しいコマンド `bun .claude/tools/aidlc-orchestrate.ts park` は、ワークフローを現在のステージ間境界で停止(park)し、新しい `parked` ディレクティブを出す。Stop フックは `parked` を終端の許可として扱うため、長いワークフローは中断して後のセッションで `/aidlc --resume` により再開できる。park はステージを進めず、何も完了扱いにしない(#365、#367)。このパスは Claude 向けのハーネスの配置である。ほかのハーネスでのパスは CHANGELOG に記載がない。",
+  "old": "CHANGELOGによると、新しいコマンド `bun .claude/tools/aidlc-orchestrate.ts park` は、ワークフローを現在のステージ間境界で停止(park)し、新しい `parked` ディレクティブを出す。Stop フックは `parked` を終端の許可として扱うため、長いワークフローは中断して後のセッションで `/aidlc --resume` により再開できる。park はステージを進めず、何も完了扱いにしない(#365、#367)。"
+ },
+ {
+  "claim_id": "specific-changes-2",
+  "field": "text.en",
+  "new": "According to the CHANGELOG, a new command `bun .claude/tools/aidlc-orchestrate.ts park` parks the workflow at the current inter-stage boundary and emits a new `parked` directive. The Stop hook treats `parked` as a terminal allow, so a long workflow can pause and resume in a later session with `/aidlc --resume`. Parking advances no stage and marks nothing complete (#365, #367). This path is the Claude harness layout. The CHANGELOG does not give the paths for other harnesses.",
+  "old": "According to the CHANGELOG, a new command `bun .claude/tools/aidlc-orchestrate.ts park` parks the workflow at the current inter-stage boundary and emits a new `parked` directive. The Stop hook treats `parked` as a terminal allow, so a long workflow can pause and resume in a later session with `/aidlc --resume`. Parking advances no stage and marks nothing complete (#365, #367)."
+ },
+ {
+  "claim_id": "how-to-use-4",
+  "field": "text.ja",
+  "new": "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、実際の実行には使わない。「実際の実行では使わない」は CHANGELOG の記述ではなく、この記事の推奨である。",
+  "old": "CHANGELOGは、自動ドライラン向けとして `--test-run` と `AIDLC_SKIP_ARTIFACT_GUARD=1` を挙げている。どちらも成果物ガードを省略するため、実際の実行には使わない。"
+ },
+ {
+  "claim_id": "how-to-use-4",
+  "field": "text.en",
+  "new": "The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` for automated dry runs. Both skip the artifact guard, so they are not for a real run. \"Do not use them in real runs\" is this article's recommendation, not a CHANGELOG statement.",
+  "old": "The CHANGELOG names `--test-run` and `AIDLC_SKIP_ARTIFACT_GUARD=1` for automated dry runs. Both skip the artifact guard, so they are not for a real run."
+ },
+ {
+  "claim_id": "constraints-1",
+  "field": "text.ja",
+  "new": "CHANGELOGによると、成果物ガードは `--test-run` または `AIDLC_SKIP_ARTIFACT_GUARD=1` で回避でき、これらは自動ドライラン向けとして挙げられている。このセクションには他の回避手段は挙げられていない。",
+  "old": "CHANGELOGによると、アーティファクトガードは `--test-run` または `AIDLC_SKIP_ARTIFACT_GUARD=1` で回避でき、これらは自動ドライラン向けとして挙げられている。このセクションには他の回避手段は挙げられていない。"
+ }
+]

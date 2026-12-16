@@ -4,9 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import {
   ALLOWED_PARAMS,
+  ANALYTICS_SUSPENDED,
+  CONSENT_VERSION,
   CONSENT_KEY,
   MEASUREMENT_ID_RE,
   EVENT,
+  LOADER_REFERRER_POLICY,
+  REFERRER_POLICY,
   cookieDomains,
   decideAnalytics,
   eventForLinkKind,
@@ -18,6 +22,7 @@ import {
   pageViewParams,
   parseConsent,
   parseMeasurementId,
+  sanitizeReferrer,
   sanitizeUrl,
   serializeConsent,
   type EnableInput,
@@ -29,7 +34,33 @@ const FAKE_ID = "G-FAKETEST01";
 
 const goodIndex = { published: true, preview_not_published: false, data_origin: "REAL", items: [{ review_status: "PUBLISHED", data_origin: "REAL" }] };
 const official = (over: Partial<EnableInput> = {}): EnableInput => ({
-  id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index: goodIndex, ...over,
+  id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index: goodIndex, suspended: false, ...over,
+});
+
+// TDC WP1: GA4 is suspended until the privacy defects are fixed and a human decides to re-enable it.
+describe("analytics suspension", () => {
+  const suspensionFile = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src/config/analytics-suspension.json"), "utf8"));
+  it("is in force in this tree and fails closed", () => {
+    expect(suspensionFile.suspended).toBe(true);
+    expect(ANALYTICS_SUSPENDED).toBe(true);
+    expect(suspensionFile.reenable_requires.join(" ")).toMatch(/human decision/);
+    expect(suspensionFile.reenable_requires.join(" ")).toMatch(/real-tag check/);
+  });
+  it("turns analytics off for an otherwise valid official build, by default and when asked", () => {
+    const { suspended: _, ...noFlag } = official();
+    for (const input of [noFlag, official({ suspended: true })]) {
+      const d = decideAnalytics(input);
+      expect(d).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
+    }
+  });
+  it("astro.config.mjs reads the same file and requires suspended === false before writing the client bundle", () => {
+    const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
+    expect(cfg).toContain('"./src/config/analytics-suspension.json"');
+    expect(cfg).toContain("suspension.suspended === false &&");
+  });
+  it("keeps the consent version at 1 while suspended (re-enabling must raise it so earlier choices are asked again)", () => {
+    expect(CONSENT_VERSION).toBe(1);
+  });
 });
 
 describe("decideAnalytics enable matrix", () => {
@@ -79,6 +110,33 @@ describe("URL sanitizing", () => {
     expect(sanitizeUrl("not a url")).toBe("");
     expect(sanitizeUrl(undefined)).toBe("");
   });
+  it("keeps unicode paths encoded and drops unicode query and hash (boundary)", () => {
+    expect(sanitizeUrl("https://example.test/ja/updates/?q=%E5%90%88%E6%88%90&x=合成#断片")).toBe("https://example.test/ja/updates/");
+    expect(sanitizeUrl("https://example.test/ja/更新/?q=1")).toBe("https://example.test/ja/%E6%9B%B4%E6%96%B0/");
+    expect(sanitizeUrl("https://example.test?q=only-query")).toBe("https://example.test/");
+    expect(sanitizeUrl("https://example.test/#only-hash")).toBe("https://example.test/");
+    expect(sanitizeUrl("https://example.test/p?")).toBe("https://example.test/p");
+    expect(sanitizeUrl("https://user:pw@example.test:8443/p?q=1#h")).toBe("https://example.test:8443/p");
+    expect(sanitizeUrl("https://example.test/p;jsessionid=1?q=1")).not.toContain("q=1");
+    expect(sanitizeUrl("")).toBe("");
+    expect(sanitizeUrl(null)).toBe("");
+  });
+  it("referrer: same origin keeps the path, another site keeps the origin only, never query, hash or credentials", () => {
+    const here = "https://example.test/ja/updates/?q=alice#h";
+    expect(sanitizeReferrer("https://example.test/about/?ref=secret#frag", here)).toBe("https://example.test/about/");
+    expect(sanitizeReferrer("https://search.example/results/path?q=%E5%90%88%E6%88%90&utm=1#x", here)).toBe("https://search.example/");
+    expect(sanitizeReferrer("https://user:pw@other.example/a/b?token=1", here)).toBe("https://other.example/");
+    expect(sanitizeReferrer("https://example.test:8443/p?q=1", here)).toBe("https://example.test:8443/");
+    expect(sanitizeReferrer("", here)).toBe("");
+    expect(sanitizeReferrer("javascript:alert(1)", here)).toBe("");
+    expect(sanitizeReferrer("not a url", here)).toBe("");
+    expect(sanitizeReferrer(undefined, here)).toBe("");
+    expect(sanitizeReferrer("https://other.example/x?q=1", "")).toBe("https://other.example/");
+  });
+  it("referrer policy constants never send a Referer to other sites", () => {
+    expect(REFERRER_POLICY).toBe("same-origin");
+    expect(LOADER_REFERRER_POLICY).toBe("no-referrer");
+  });
   it("hostOnly never returns a path or query", () => {
     expect(hostOnly("https://github.com/o/r/releases/tag/v1?token=abc#x")).toBe("github.com");
     expect(hostOnly("ftp://x.test/")).toBe("");
@@ -94,6 +152,19 @@ describe("event payloads", () => {
       adp_lang: "ja", adp_page_type: "article", adp_package: "aidlc", adp_update_id: "aidlc-release-v2.11.5",
       page_location: "https://example.test/ja/updates/x/", page_referrer: "https://example.test/ja/updates/", page_title: "Title",
     });
+  });
+  it("page_view payload never contains query, hash, unicode search terms or external referrer paths (regression EN-001)", () => {
+    const p = pageViewParams(
+      ctx,
+      "https://example.test/updates/?q=%E5%90%88%E6%88%90SECRET&x=1#frag-SECRET",
+      "https://search.example/r/SECRET?q=SECRET#SECRET",
+      "Latest Updates",
+    );
+    const all = JSON.stringify(p);
+    expect(all).not.toContain("SECRET");
+    expect(all).not.toMatch(/[?#]/);
+    expect(p.page_location).toBe("https://example.test/updates/");
+    expect(p.page_referrer).toBe("https://search.example/");
   });
   it("EN and JA of the same article aggregate under one update_id", () => {
     const en = pageViewParams({ ...ctx, lang: "en" }, "https://example.test/updates/x/", "", "T");
@@ -161,7 +232,7 @@ describe("astro.config.mjs asset condition", () => {
     expect(cfg).toContain('process.env.ADP_PREVIEW_DEPLOY !== "1"');
   });
   it("decideAnalytics refuses every case the asset condition refuses", () => {
-    const base = { id: "G-ABC123XYZ", dev: false, previewDeploy: false, requirePublished: true } as const;
+    const base = { id: "G-ABC123XYZ", dev: false, previewDeploy: false, requirePublished: true, suspended: false } as const;
     const ix = { published: true, preview_not_published: false, data_origin: "REAL", items: [] } as never;
     expect(decideAnalytics({ ...base, index: ix }).enabled).toBe(true);
     expect(decideAnalytics({ ...base, id: "G-bad", index: ix }).enabled).toBe(false);
@@ -219,13 +290,15 @@ function publishedDir(): string {
   return dir;
 }
 
-const MARKERS = ["googletagmanager", "google-analytics", "adp-analytics", "adp-consent", "data-adp-consent", "consent-bar", "gtag"];
+// "adp-analytics.js" (not "adp-analytics"): the suspended Privacy Notice names the stored key adp-analytics-consent in its text.
+const MARKERS = ["googletagmanager", "google-analytics", "adp-analytics.js", "adp-consent", "data-adp-consent", "consent-bar", "gtag"];
 const htmlOf = (b: BuildResult) => htmlFiles(b.out).map((f) => ({ f, html: fs.readFileSync(f, "utf8") }));
 function expectNoAnalytics(b: BuildResult) {
   expect(b.status, b.log).toBe(0);
   for (const { f, html } of htmlOf(b)) for (const m of MARKERS) expect(html, `${m} in ${f}`).not.toContain(m);
   expect(fs.existsSync(path.join(b.out, "adp-analytics.js"))).toBe(false);
   expect(walk(b.out).some((f) => /analytics/i.test(path.basename(f)))).toBe(false);
+  for (const { f, html } of htmlOf(b)) expect(html, f).not.toMatch(/<script[^>]*analytics/i);
 }
 
 let noId: BuildResult;
@@ -258,7 +331,30 @@ describe("built site, analytics disabled", () => {
   });
 });
 
-describe("built site, official build with a test ID", () => {
+describe("built site, official build with a test ID while analytics is suspended", () => {
+  it("builds and has no analytics at all (no Google URL, no consent bar, no client bundle)", () => expectNoAnalytics(idPublished));
+  it("the Privacy page says analytics is suspended and not active, in both languages, with no settings control", () => {
+    const en = read(idPublished.out, "privacy/index.html");
+    const ja = read(idPublished.out, "ja/privacy/index.html");
+    for (const h of [en, ja]) {
+      expect(h).toContain("data-adp-analytics-suspended");
+      expect(h).not.toContain("data-adp-consent-settings");
+      expect(h).not.toContain("data-adp-consent=");
+      // the notice must not keep the claims the real-tag check disproved
+      expect(h).not.toContain("without any query string or fragment");
+      expect(h).not.toContain("クエリ文字列とフラグメントを除いた");
+    }
+    expect(en).toContain("Analytics is not active");
+    expect(en).toContain("Google Analytics was suspended");
+    expect(en).toContain("_ga cookies");
+    expect(ja).toContain("アクセス解析は有効ではありません");
+    expect(ja).toContain("Google Analytics は停止しています");
+    expect(ja).toContain("_ga の Cookie");
+  });
+});
+
+// These tests describe the enabled state. They run again automatically once the suspension is lifted.
+describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID", () => {
   const pages = () => htmlOf(idPublished);
   it("builds", () => expect(idPublished.status, idPublished.log).toBe(0));
   it("static HTML has no Google URL and no inline analytics code before consent", () => {
@@ -300,7 +396,29 @@ describe("built site, official build with a test ID", () => {
     expect(attr(en, "lang")).toBe("en");
     expect(attr(ja, "lang")).toBe("ja");
     expect(en).toContain('data-adp-link-kind="source"');
-    expect(en).toContain('data-adp-link-kind="discussions"');
+    expect(en).not.toContain('data-adp-link-kind="discussions"');
+  });
+  it("every page declares referrer policy same-origin before any script, in analytics and non-analytics builds", () => {
+    for (const b of [idPublished, noId]) {
+      for (const { f, html } of htmlOf(b)) {
+        if (/404\.html$/.test(f)) continue;
+        const metas = html.match(/<meta name="referrer" content="([^"]*)"/g) ?? [];
+        expect(metas, f).toEqual(['<meta name="referrer" content="same-origin"']);
+        expect(html.indexOf('name="referrer"'), f).toBeLessThan(html.indexOf("<script"));
+      }
+    }
+  });
+  it("Privacy Notice EN and JA state exactly what the implementation sends (no query or fragment, referrer, Referer)", () => {
+    const en = read(idPublished.out, "privacy/index.html");
+    const ja = read(idPublished.out, "ja/privacy/index.html");
+    expect(en).toContain("without any query string or fragment");
+    expect(en).toContain("only as the site name (origin) when that page is on another site");
+    expect(en).toContain("not to send a Referer header to other sites (referrer policy same-origin)");
+    expect(en).toContain("words typed into the search box do not reach Google through the page address");
+    expect(ja).toContain("クエリ文字列とフラグメントを除いた");
+    expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
+    expect(ja).toContain("Referer ヘッダを送らないよう指示している");
+    expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません");
   });
   it("both Privacy pages offer the settings control and Google links", () => {
     for (const p of ["privacy/index.html", "ja/privacy/index.html"]) {
@@ -378,6 +496,7 @@ describe("client script behaviour", () => {
     expect(c.appended).toHaveLength(1);
     expect(c.appended[0].async).toBe(true);
     expect(c.appended[0].src).toBe(loaderUrl(FAKE_ID));
+    expect(c.appended[0].referrerPolicy).toBe("no-referrer");
     expect(() => c.appended[0].onerror()).not.toThrow();
     const ev = c.events();
     expect(ev[0]).toEqual(["consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" }]);
@@ -387,7 +506,7 @@ describe("client script behaviour", () => {
     const pv = ev.filter((e: any[]) => e[0] === "event" && e[1] === "page_view");
     expect(pv).toHaveLength(1);
     expect(pv[0][2].page_location).toBe("https://example.test/ja/updates/x/");
-    expect(pv[0][2].page_referrer).toBe("https://ref.test/p");
+    expect(pv[0][2].page_referrer).toBe("https://ref.test/");
     expect(pv[0][2].adp_update_id).toBe("aidlc-release-v2.11.5");
     expect(JSON.stringify(ev)).not.toContain("alice");
     expect(c.status.textContent).toBe("G");

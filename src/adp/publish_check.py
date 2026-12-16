@@ -49,6 +49,7 @@ against an inventory snapshot when one is given (`inventory_snapshot`, CLI `--in
 """
 import json
 import os
+import re
 
 from . import metadata_only as MO
 from . import record as Rec
@@ -77,6 +78,53 @@ def _human_marker_ok(m):
 
 
 PUBLISHABLE_STATES = ("APPROVED", "PUBLISHED")
+
+# Merge-gated approval (Option B). An item introduced by a reviewed PR carries a marker with approval_mode PR_MERGE. The marker is a claim
+# written before review; the approval is the human merge into main. So it is accepted only in the explicit context "main" (deploy job,
+# push to main), never by default and never as approved on a PR branch ("pr" validates every content rule and reports the item as
+# pending). The 34 earlier approved items keep their registered approvals and never use this mode.
+MERGE_MODE = "PR_MERGE"
+MERGE_ACTOR = "github-pr-merge"
+MERGE_REF = "pr-merge"
+MERGE_CONTEXTS = ("main", "pr")
+
+
+def registered_revision_paths(data_dir, uid="*"):
+    """Sorted data/updates/<uid>/<hash8>/data.json paths of the registered approved revisions: every stored record except the
+    merge-gated content updates (approval_ref pr-merge) that supersede them. Historical candidates name these records as their parent."""
+    import glob
+    out = []
+    for p in sorted(glob.glob(os.path.join(data_dir, "updates", uid, "*", "data.json"))):
+        try:
+            rec = _load(p)
+        except ValueError:
+            rec = None
+        if not (isinstance(rec, dict) and (rec.get("approval") or {}).get("approval_ref") == MERGE_REF):
+            out.append(p)
+    return out
+
+
+def is_merge_marker(m):
+    return isinstance(m, dict) and m.get("approval_mode") == MERGE_MODE
+
+
+def merge_context_problem(context, env=None):
+    """None when PR_MERGE items may count as approved in this context. On GitHub Actions the ref must really be refs/heads/main."""
+    env = os.environ if env is None else env
+    if context not in MERGE_CONTEXTS:
+        return "merge-gated items need an explicit context (main or pr); none was given"
+    if context == "main" and env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REF") != "refs/heads/main":
+        return "context main was requested but GITHUB_REF is %r, not refs/heads/main" % (env.get("GITHUB_REF"),)
+    return None
+
+
+def pending_merge_ids(data_dir):
+    """Update ids whose approval is the merge itself (used to report 'pending merge' on a PR)."""
+    try:
+        idx = _load(os.path.join(data_dir, SITE_SUBDIR, "index.json"))
+    except (OSError, ValueError):
+        return []
+    return sorted(it["update_id"] for it in idx.get("items", []) if isinstance(it, dict) and is_merge_marker(it.get("human_review")))
 
 
 def review_digest(rec):
@@ -165,7 +213,7 @@ def _check_withdrawal(index, site, previous_index=None):
     return errs
 
 
-def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None):
+def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None, merge_context=None):
     """Returns a list of (code, detail). Empty means the tree is publishable.
     previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items.
     inventory_snapshot: optional inventory snapshot dict; Metadata-only facts are cross-checked against it."""
@@ -209,11 +257,43 @@ def check_published(data_dir, registry=None, allow_any_dir=False, previous_index
         errs.append(("WITHDRAWAL_WITH_ITEMS", "withdrawn_all/withdrawal is set but items are listed"))
     seen = set()
     for pos, it in enumerate(items):
-        errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot))
+        errs.extend(_check_item(site, it, pos, registry, seen, inventory_snapshot, merge_context))
+    errs.extend(_check_secrets(site))
     return errs
 
 
-def _check_item(site, it, pos, registry, seen, snapshot=None):
+# Personal data pattern for published text: an e-mail address. git@host (ssh remotes) and noreply addresses are not personal data.
+EMAIL_RE = re.compile(r"(?<![\w.+-])(?!git@)[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+
+
+def secret_or_pii_hits(text):
+    """Labels of the secret and personal data patterns found in text. The secret patterns are those of the Quality Gate raw-text check."""
+    from . import gate as G
+    hits = ["secret" for r in G.SECRET_RES if r.search(text)]
+    if EMAIL_RE.search(text):
+        hits.append("email")
+    return hits
+
+
+def _check_secrets(site):
+    """Mandatory secret and personal data scan over every published site-data file (same patterns as the Quality Gate raw-text check)."""
+    errs = []
+    for root, _dirs, files in os.walk(site):
+        for fn in sorted(files):
+            if not fn.endswith(".json"):
+                continue
+            p = os.path.join(root, fn)
+            try:
+                with open(p, encoding="utf-8") as f:
+                    hits = secret_or_pii_hits(f.read())
+            except (OSError, UnicodeDecodeError):
+                continue
+            for h in sorted(set(hits)):
+                errs.append(("SECRET_OR_PII", "%s: %s-like string in published data" % (os.path.relpath(p, site), h)))
+    return errs
+
+
+def _check_item(site, it, pos, registry, seen, snapshot=None, merge_context=None):
     if not isinstance(it, dict) or not isinstance(it.get("update_id"), str):
         return [("ITEM_SHAPE", "items[%d]" % pos)]
     uid = it["update_id"]
@@ -244,6 +324,13 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         d = _load(f)
     except ValueError:
         return errs + [("DETAIL_UNREADABLE", uid)]
+    if is_merge_marker(it.get("human_review")) or is_merge_marker(d.get("human_review") if isinstance(d, dict) else None):
+        if _looks_metadata_only(it, d):
+            bad("MERGE_MODE_UNSUPPORTED", "merge-gated approval is defined for analyzed records only")
+        problem = merge_context_problem(merge_context)
+        if problem:
+            bad("MERGE_APPROVAL_CONTEXT", problem)
+        _check_merge_marker(it, d, bad)
     if _looks_metadata_only(it, d):
         _check_metadata_only(it, d, registry, seen, bad, snapshot, site)
         return errs
@@ -284,6 +371,7 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         bad("NO_HUMAN_REVIEW", "detail lacks an APPROVED human_review marker")
     _check_binding(it, d, rec, bad)
     _check_record_store(site, rec, bad)
+    _check_phase11(rec, approved_review_digest(rec), registry, bad)
     refs = rec.get("source_references") or []
     if not refs:
         bad("NO_SOURCES", "record has no source_references")
@@ -298,6 +386,18 @@ def _check_item(site, it, pos, registry, seen, snapshot=None):
         if s["publication_permission"]["state"] != "GRANTED":
             bad("PUBLICATION_NOT_GRANTED", sid)
     return errs
+
+
+def _check_merge_marker(it, d, bad):
+    """Shape of a merge-gated marker: the same marker in index and detail, the fixed actor and reference, an APPROVED record whose
+    approval block names the same actor. Digest binding is the ordinary check; nothing here is a signature or a registry."""
+    rec = d.get("record") if isinstance(d, dict) and isinstance(d.get("record"), dict) else {}
+    ap = rec.get("approval") if isinstance(rec.get("approval"), dict) else {}
+    for label, m in (("index", it.get("human_review")), ("detail", d.get("human_review") if isinstance(d, dict) else None)):
+        if not (is_merge_marker(m) and m.get("reviewed_by") == MERGE_ACTOR and m.get("approval_ref") == MERGE_REF):
+            bad("MERGE_MARKER_SHAPE", "%s marker must be approval_mode %s, reviewed_by %s and approval_ref %s" % (label, MERGE_MODE, MERGE_ACTOR, MERGE_REF))
+    if rec.get("review_status") != "APPROVED" or ap.get("approved_by") != MERGE_ACTOR or ap.get("approval_ref") != MERGE_REF:
+        bad("MERGE_MARKER_SHAPE", "a merge-gated record is APPROVED with approval.approved_by %s and approval_ref %s" % (MERGE_ACTOR, MERGE_REF))
 
 
 def _looks_metadata_only(it, d):
@@ -349,6 +449,37 @@ def _check_metadata_only(it, d, registry, seen, bad, snapshot=None, site=None):
             bad(code, detail)
     if site is not None and isinstance(mo.get("update_id"), str) and mo["update_id"] == uid:
         _check_record_store(site, mo, bad)
+    # contract 2 judges the contract record and the reader-facing record that the site renders from it
+    _check_phase11(mo, MO.approved_review_digest(mo), registry, bad, also=d.get("record"))
+
+
+def _approved_source_ids(registry):
+    return {s["source_id"] for s in registry.doc["sources"]
+            if s.get("eligibility_status") == "ELIGIBLE" and (s.get("publication_permission") or {}).get("state") == "GRANTED"}
+
+
+def _check_phase11(rec, digest, registry, bad, also=None):
+    """Publication contract 2 (adp.generator_contracts): the BLOCK findings of adp.quality.PHASE11_RULES are publication errors.
+    A revision pinned in the closed legacy list (publication-contract/1) is judged by the standard it was approved under. The pin binds
+    update_id, content_sha256 and the approved_review_digest RECOMPUTED from the record, never the marker's claim, so an edited record, a new
+    revision or a reused old approval is not legacy and is judged by contract 2. REVIEW findings (semantic candidates) are not errors here.
+    EVIDENCE_MUTATED needs the approved base record and is checked where a candidate is compared with it, not in this tree-only check."""
+    from . import generator_contracts as GC
+    from . import quality as Q
+    GC.require_phase11_rules_unweakened()
+    # TDC CR-4: the type contract of claims[].contextual holds for legacy-pinned records too (it cannot change a legacy pin)
+    for r in (rec,) + ((also,) if isinstance(also, dict) else ()):
+        for f in Q.contextual_type_findings(r):
+            bad("PHASE11_" + f["code"], "%s: %s" % (f["where"], f["detail"]))
+    if GC.publication_contract_for(rec.get("update_id"), rec.get("content_sha256"), digest) == GC.PUBLICATION_CONTRACT_LEGACY:
+        return
+    from . import candidate_gate as CG
+    approved = _approved_source_ids(registry)
+    for r in (rec,) + ((also,) if isinstance(also, dict) else ()):
+        # the registry use scope (exact paths, and exact pins where a source declares them) holds at publication too (TDC WP4)
+        for f in Q.phase11_findings(r, approved_source_ids=approved) + CG.scope_findings(r, registry):
+            if f["severity"] == "BLOCK":
+                bad("PHASE11_" + f["code"], "%s: %s" % (f["where"], f["detail"]))
 
 
 def _check_record_store(site, rec, bad):
@@ -418,3 +549,153 @@ def _check_binding(it, d, rec, bad):
         if m.get("reviewed_record_sha256") != review_digest(rec):
             bad("RECORD_CHANGED_AFTER_REVIEW", "%s marker reviewed_record_sha256 does not match the record (re-review needed)" % label)
         _check_approval_binding(m, rec, bad, label, required=rec.get("review_status") == "APPROVED")
+
+
+# ------------------------------------------------------------------------------------------------ update of a published item (PR pipeline)
+#
+# An already published item is updated by the same pipeline as a new one (Quality Gate -> data update -> PR -> CI -> human review -> merge).
+# No update ledger exists: the parent is read from git at the base ref (the published history), and the chain is the record field
+# supersedes_content_sha256 that the pipeline already writes (adp.remote_state). `check_updates` is what CI runs against that base.
+
+UPDATE_IDENTITY_FIELDS = ("update_id", "package", "version", "canonical_key", "source_type", "source_url")
+
+
+def _git_text(root, ref, path):
+    import subprocess
+    p = subprocess.run(["git", "show", "%s:%s" % (ref, path)], cwd=str(root), capture_output=True)
+    return p.stdout.decode("utf-8") if p.returncode == 0 else None
+
+
+def _git_dir_names(root, ref, path):
+    import subprocess
+    p = subprocess.run(["git", "ls-tree", "--name-only", ref, path.rstrip("/") + "/"], cwd=str(root), capture_output=True)
+    return [os.path.basename(x) for x in p.stdout.decode("utf-8").splitlines()] if p.returncode == 0 else []
+
+
+def _update_gate_problem(rec, parent, registry):
+    """BLOCK reason codes of the Candidate Gate (Quality Gate plus Phase 1.1 rules) for the updated record, judged as a CONTENT_UPDATE
+    of its parent. Evidence of the parent may not be mutated (EVIDENCE_MUTATED). Returns [] when the gate does not BLOCK."""
+    import tempfile
+    from . import candidate_gate as CG
+    from datetime import datetime, timezone
+    from .plan import derive_outcome
+    sids = sorted({x["source_id"] for x in rec.get("source_references") or [] if x.get("source_id")})
+    cand = {"update_id": rec["update_id"], "content_sha256": rec["content_sha256"], "canonical_key": rec["canonical_key"], "source_ids": sids,
+            "decision": "CONTENT_UPDATE", "previous_content_sha256": parent["content_sha256"],
+            "dedupe": {"published": True, "open_pr": None, "orphan_branch": None}}
+    counts = {"candidates": 1, "new": 0, "content_update": 1, "unchanged": 0, "pending": 0, "excluded": 0, "to_process": 1}
+    plan = {"schema_version": "adp-plan/v1", "package": rec["package"], "session_id": "update-check",
+            "generated_at": datetime(2026, 12, 9, tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "synthetic": False,
+            "package_state": "COMPLETE",
+            "source_completeness": {"required": [{"source_id": sid, "status": "OK", "inventory_count": 1} for sid in sids], "auxiliary": []},
+            "candidates": [cand], "limits": {"max_updates_per_session": 1, "deferred": []},
+            "outcome": derive_outcome("COMPLETE", ["OK"], counts), "counts": counts}
+    from .util import write_json
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "updates"))
+        write_json(os.path.join(td, "plan.json"), plan)
+        write_json(os.path.join(td, "updates", rec["update_id"] + ".json"), rec)
+        res = CG.run_candidate_gate(td, registry, None, None, None, None, {rec["update_id"]: parent})
+    if res["verdict"] != "BLOCK":
+        return []
+    return sorted({c["id"] for c in res["checks"] if c["result"] == "FAILED" and c["severity"] == "BLOCK"})
+
+
+def check_updates(data_dir, base_ref, registry=None, root=None):
+    """Update validation of every site-data detail that differs from the one at base_ref. Returns [(code, detail)]; empty is valid.
+    A detail that does not exist at the base is a new article (not judged here). A changed detail must be a real update of the head
+    published record: same update_id, version and source; parent hash equal to that head (a record based on an older revision is stale
+    and cannot overwrite a newer correction); the parent is in the published history at the base; the content changed (a change of the
+    approval state alone is refused); a revision marker names the reason; the record is also in data/updates; the Candidate Gate does
+    not BLOCK; the merge-gated marker is the only approval (approval is the human merge, never written by the PR)."""
+    errs = []
+    root = os.path.dirname(os.path.realpath(data_dir)) if root is None else str(root)
+    rel = os.path.relpath(os.path.realpath(data_dir), os.path.realpath(root))
+    if _git_text(root, base_ref, rel + "/site-data/index.json") is None:
+        return [("UPDATE_BASE_UNAVAILABLE", "%s has no %s/site-data/index.json to compare with" % (base_ref, rel))]
+    upd = os.path.join(data_dir, SITE_SUBDIR, "updates")
+    if not os.path.isdir(upd):
+        return errs
+    for fn in sorted(os.listdir(upd)):
+        if not fn.endswith(".json"):
+            continue
+        uid = fn[:-5]
+        base_text = _git_text(root, base_ref, "%s/site-data/updates/%s" % (rel, fn))
+        if base_text is None:
+            continue
+        cur_text = open(os.path.join(upd, fn), encoding="utf-8").read()
+        if cur_text == base_text:
+            continue
+        errs.extend((c, "%s: %s" % (uid, d)) for c, d in _check_one_update(data_dir, root, rel, base_ref, uid, base_text, cur_text, registry))
+    return errs
+
+
+def _reader_content(rec):
+    """What a reader sees and what the evidence says: the part of a record whose change makes an update a content update."""
+    a = (rec.get("source_metadata") or {}).get("analysis") or {}
+    return {"title": rec.get("title"), "summary": rec.get("summary"), "claims": rec.get("claims"), "flagged_claims": rec.get("flagged_claims"),
+            "evidence_references": rec.get("evidence_references"), "quick_summary": a.get("quick_summary"), "sections": a.get("sections")}
+
+
+def _check_one_update(data_dir, root, rel, base_ref, uid, base_text, cur_text, registry):
+    errs = []
+
+    def bad(code, detail):
+        errs.append((code, detail))
+
+    try:
+        base_d, cur_d = json.loads(base_text), json.loads(cur_text)
+    except ValueError:
+        return [("UPDATE_UNREADABLE", "detail is not valid JSON")]
+    parent, rec = base_d.get("record"), cur_d.get("record")
+    if not isinstance(parent, dict) or not isinstance(rec, dict) or "metadata_only_record" in base_d or "metadata_only_record" in cur_d:
+        return [("UPDATE_UNSUPPORTED", "only analyzed records can be updated")]
+    for k in UPDATE_IDENTITY_FIELDS:
+        if rec.get(k) != parent.get(k):
+            bad("UPDATE_IDENTITY_CHANGED", "%s differs from the published record" % k)
+    ids = lambda r: sorted({s.get("source_id") for s in r.get("source_references") or [] if isinstance(s, dict)})
+    if not set(ids(parent)) <= set(ids(rec)):  # an update may add sources (more evidence); it may not drop or replace one
+        bad("UPDATE_IDENTITY_CHANGED", "source_references source_id set lost a source of the published record")
+    phash, sup = parent.get("content_sha256"), rec.get("supersedes_content_sha256")
+    store = "%s/updates/%s" % (rel, uid)
+    if sup != phash:
+        known = _git_dir_names(root, base_ref, store)
+        if sup and str(sup)[:8] in known:
+            bad("UPDATE_STALE_PARENT", "it supersedes %s, an older revision; the published head is %s (rebase the correction on it)" % (str(sup)[:8], str(phash)[:8]))
+        else:
+            bad("UPDATE_PARENT_MISMATCH", "supersedes_content_sha256 %s is not the content hash of the published record %s" % (str(sup)[:8], str(phash)[:8]))
+    else:
+        stored = _git_text(root, base_ref, "%s/%s/data.json" % (store, str(phash)[:8]))
+        try:
+            ok = stored is not None and json.loads(stored) == parent
+        except ValueError:
+            ok = False
+        if not ok:
+            bad("UPDATE_PARENT_NOT_PUBLISHED", "%s/%s/data.json at %s is missing or differs from the published record" % (store, str(phash)[:8], base_ref))
+    if rec.get("content_sha256") == phash or _reader_content(rec) == _reader_content(parent):
+        bad("UPDATE_NO_CONTENT_CHANGE", "the reader-visible content equals the parent; a change of approval state, markers or hashes alone is not an update")
+    if not (is_merge_marker(cur_d.get("human_review")) and rec.get("approval", {}).get("approval_ref") == MERGE_REF):
+        bad("UPDATE_NOT_MERGE_GATED", "an update carries the merge-gated marker (approval_mode %s); the PR never claims a human approval" % MERGE_MODE)
+    from . import quality as Q
+    cr = (rec.get("source_metadata") or {}).get("content_revision")
+    if not isinstance(cr, dict):
+        bad("UPDATE_REVISION_INFO", "source_metadata.content_revision (kind and finding_ids, the reason) is required")
+    else:
+        for p in Q.edit_marker_problems(rec):
+            bad("UPDATE_REVISION_INFO", p)
+    store_path = os.path.join(data_dir, "updates", uid, str(rec.get("content_sha256", ""))[:8], "data.json")
+    try:
+        if not os.path.isfile(store_path) or _load(store_path) != rec:
+            bad("UPDATE_RECORD_STORE", "data/updates/%s/%s/data.json must exist and equal the record" % (uid, str(rec.get("content_sha256", ""))[:8]))
+    except ValueError:
+        bad("UPDATE_RECORD_STORE", "data/updates record is not valid JSON")
+    if not errs:
+        try:
+            if registry is None:
+                registry = Registry.load()
+            codes = _update_gate_problem(rec, parent, registry)
+        except (ValueError, KeyError, TypeError) as e:
+            codes = ["GATE_ERROR:" + str(e)[:60]]
+        if codes:
+            bad("UPDATE_QUALITY_GATE", "the Candidate Gate BLOCKs the updated record: %s" % ", ".join(codes[:6]))
+    return errs

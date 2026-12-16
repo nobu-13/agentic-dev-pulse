@@ -1,0 +1,134 @@
+{
+ "artifact_sha256": "9738d2078822c02b624d39aef266feb3a590ef32f9619a129b9e43000a2b3abb",
+ "note": "reviewer notes are shown with em-dashes replaced by commas (repository text rule)",
+ "reviews": {
+  "sec": {
+   "counts": {
+    "PASS": 81,
+    "PASS_WITH_NOTE": 6
+   },
+   "items": [
+    {
+     "fix": "State the exit-1 condition (missing `dependencies` entry) and the not-shipped-plugin scope.",
+     "problem": "The exit-1 condition (a plugin AI-DLC does not ship whose stage names another plugin's stage or agent without that plugin in `dependencies`, L20) and the 'plugin AI-DLC does not ship' scope of the install-name change (L21) are not in the claim text. Both languages are the same and the claim says which change applies depends on the script.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "aws-developer-impact-3"
+    },
+    {
+     "fix": null,
+     "problem": "EN also says the CHANGELOG does not say what a crash did before; JA omits that unknown. The consequence (no enforcement while crashed) is in both.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "security-considerations-4"
+    },
+    {
+     "fix": null,
+     "problem": "JA adds '回避方法は説明されていません'; EN lacks it. Accurate (L20 names only the fix), cautionary.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-11"
+    },
+    {
+     "fix": "Add to EN: The CHANGELOG describes this; it does not recommend turning these checks off.",
+     "problem": "JA adds that the guide's learnings/summary-confirmation-off start is only described, not recommended; EN lacks that sentence. EN still only reports what the guide shows (L38), so it does not recommend turning the checks off.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-26"
+    },
+    {
+     "fix": null,
+     "problem": "JA adds that 'a crashed guard refuses nothing' and 'asks only before delete and push' reduce blocking and carry no stated risk; EN states both flatly. security-considerations-4 gives the crashed-guard consequence in both languages, so the reader is not misled.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-28"
+    },
+    {
+     "fix": null,
+     "problem": "JA and EN carry different item sets: JA adds the Code Generation worktree change and the Bun-on-PATH note for 2.11.0-built plugins, and frames `--allow-root`, `.env` and the Kiro push/delete prompts as 'worth checking before updating'; EN lists them as 'also new'. No fact or safety meaning contradicts L8/L26/L36/L37.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "summary"
+    }
+   ],
+   "reviewer": "sec"
+  },
+  "tech": {
+   "counts": {
+    "FAIL": 2,
+    "PASS": 73,
+    "PASS_WITH_NOTE": 10
+   },
+   "items": [
+    {
+     "fix": null,
+     "problem": "JA adds the sentence 'CHANGELOG は AWS に触れていません' that EN does not have (true, harmless).",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "applicability-1"
+    },
+    {
+     "fix": null,
+     "problem": "JA adds the sentence 'CHANGELOG は AWS に触れていません' that EN does not have (true, harmless).",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "applicability-2"
+    },
+    {
+     "fix": null,
+     "problem": "JA adds the sentence 'CHANGELOG は AWS に触れていません' that EN does not have (true, harmless).",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "applicability-3"
+    },
+    {
+     "fix": null,
+     "problem": "JA adds the sentence 'CHANGELOG は AWS に触れていません' that EN does not have (true, harmless).",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "applicability-4"
+    },
+    {
+     "fix": "State in the text that L21 applies to plugins AI-DLC does not ship and L20 only to plugins naming another plugin's stage/agent without a dependency.",
+     "problem": "The condition that the `aidlc-<name>@aidlc-plugins` install-name change (L21) and the marketplace-folder change (L22) concern plugins AI-DLC does not ship is only in applicability_conditions, not in the claim text; L20 applies only to a plugin naming another plugin's stage or agent without it in `dependencies`. Text says only 'depends on what the script does'.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "aws-developer-impact-3"
+    },
+    {
+     "fix": "Drop the untrusted-repository sentence or make EN and JA say the same thing.",
+     "problem": "'If a repository is untrusted, its hooks could run as well' (EN) and '信頼できないリポジトリでは注意が必要です' (JA) go beyond L34, which says calls run with your own git setup, and the two sentences differ (a possibility vs advice).",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "security-considerations-5"
+    },
+    {
+     "fix": "Add to JA: strict または relaxed では、エージェントの最初の報告は、先へ進む方法を示して 1 回拒否され、次の報告で同じ質問が開きます。拒否が残るのは、ゲートに答える人がいない場合(自律的な Construction、在席確認がオフ、無人実行)です。Drop the JA-only sentence about human judgment, or add it to EN; say \"strict or relaxed\" without \"Guard Policy\" in EN.",
+     "problem": "JA omits the exceptions that EN states from L11: under strict or relaxed the first report is refused once with the way on and the next report opens the question, and the refusal stays where nobody would answer the gate (autonomous Construction, presence check off, unattended run). JA only says the refusal no longer occurs (\"先へ進む方法のない拒否にはなりません\"), and adds \"判断は引き続き人が行います\", which the EN lacks. Also EN labels strict/relaxed \"Guard Policy\", which L11 does not.",
+     "verdict": "FAIL",
+     "where": "specific-changes-2"
+    },
+    {
+     "fix": "Delete the last JA sentence or refer to the 'a line' wording in L12.",
+     "problem": "JA ends with 'この行がどちらを指すかは、書かれていません', which EN lacks and which is unclear without unknowns-5.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-3"
+    },
+    {
+     "fix": "Delete the last JA sentence.",
+     "problem": "JA ends with '回避方法は説明されていません', but the same claim says the error names the fix. EN lacks the sentence.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "specific-changes-11"
+    },
+    {
+     "fix": "Add to JA: AI-DLC が同梱するプラグインではなく、他者が作ったプラグインが対象です。",
+     "problem": "EN states the scope 'applies to plugins built by someone else, not shipped by AI-DLC'. JA omits it, though its premise mostly implies it.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "use-cases-2"
+    },
+    {
+     "fix": "Align JA title with EN.",
+     "problem": "EN title now states the conditions (another plugin's stage or agent not declared in dependencies; plugins AI-DLC does not ship). JA title still says only 依存宣言なしは exit 1 / インストール名の変更, without the scope.",
+     "verdict": "PASS_WITH_NOTE",
+     "where": "title"
+    },
+    {
+     "fix": "Make both languages carry the same facts (add the L11 and L18 items to EN or remove them from JA), and drop or mirror the JA advice sentence.",
+     "problem": "JA and EN summaries state different facts. JA includes the Code Generation approval question for code outside the project git (L11), the Bun requirement for plugins built with 2.11.0 on Cursor/Kiro IDE (L18), and the advice \"更新前に確認する価値があります\"; EN has none of these. The EN also says the CHANGELOG \"changes how scripts install\", which misstates a described change.",
+     "verdict": "FAIL",
+     "where": "summary"
+    }
+   ],
+   "reviewer": "tech"
+  }
+ },
+ "update_id": "aidlc-release-v2.11.1"
+}

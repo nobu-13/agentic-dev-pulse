@@ -311,7 +311,7 @@ def _body_items(out):
     for f, lst in (out.get("fields") or {}).items():
         for i, it in enumerate(lst or []):
             items.append(("%s[%d]" % (f, i), "layer2", it.get("text")))
-            c = it.get("contextual") or {}
+            c = it.get("contextual") if isinstance(it.get("contextual"), dict) else {}  # malformed: BLOCKed by contextual_type_findings
             for k in ("reasoning", "assumed_aws_context"):
                 if c.get(k):
                     items.append(("%s[%d].%s" % (f, i, k), "layer2", c[k]))
@@ -774,7 +774,7 @@ def aws_relevance_findings(rec):
             miss.append("kind is not INFERENCE")
         if not (c.get("basis") or "").strip():
             miss.append("basis")
-        ctx = c.get("contextual") or {}
+        ctx = c.get("contextual") if isinstance(c.get("contextual"), dict) else {}  # malformed: BLOCKed by contextual_type_findings
         for k, name in (("assumed_aws_context", "premises (assumed_aws_context)"), ("reasoning", "reasoning"),
                         ("unverified_items", "unverified items"), ("applicability_conditions", "scope (applicability_conditions)")):
             if not ctx.get(k):
@@ -969,3 +969,200 @@ def content_verdict(findings):
             "counts": {s: sum(1 for f in findings if f["severity"] == s) for s in (BLOCK, REVIEW, WARNING)},
             "safety_critical": [f for f in findings if f["safety_critical"]],
             "note": "Deterministic checks do not guarantee semantic correctness. Undetected problems go to the independent semantic review."}
+
+
+# ----------------------------------------------------------------------------------------------- Phase 1.1 additions (WP8)
+# These rules are SEPARATE from CONTENT_RULES on purpose. CONTENT_RULES is part of the pinned generator contract fingerprint
+# (adp.generator_contracts) and the Gate derives its check ids from it. Adding to it needs a new contract generation and a gate version.
+# The functions below are deterministic, read only and callable now (tests, review packages, candidate checks). They do not relax any existing
+# rule or threshold. Passing them says nothing about whether a text is semantically correct: see docs/ops/agentic-analysis-instructions.md,
+# "Semantic review checklist" for what only a reader can decide.
+PHASE11_RULES = {
+    "MISSING_LANGUAGE_FIELD": BLOCK,
+    "UNINTENDED_LANGUAGE_FALLBACK": BLOCK,
+    "INVALID_CLASSIFICATION": BLOCK,
+    "SUMMARY_REFERENCE_MISMATCH": BLOCK,
+    "SOURCE_SCOPE_VIOLATION": BLOCK,
+    "UNAPPROVED_SOURCE_USE": BLOCK,
+    "EVIDENCE_MUTATED": BLOCK,
+    "AWS_IMPACT_CLASS_MISMATCH": REVIEW,
+}
+_IMPACT_VALUES = ("DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN")
+_AWS_CLASS_VALUES = ("DIRECT_USER_AWS_IMPACT", "PRODUCT_AWS_DEPENDENCY", "UPSTREAM_REPO_CI_CD", "AWS_DEVELOPER_CONTEXT", "NOT_STATED", "UNDETERMINED")
+# Fields of a stored evidence reference that must never change once a record is approved.
+EVIDENCE_IMMUTABLE_FIELDS = ("path", "line_start", "line_end", "excerpt", "quote_sha256", "source_commit_sha", "blob_sha", "source_id",
+                             "reference_type", "source_content_sha256", "source_line_sha256")
+
+
+def _p11(code, where, detail):
+    return {"code": code, "severity": PHASE11_RULES[code], "category": CAT_DETERMINISTIC if PHASE11_RULES[code] == BLOCK else CAT_SEMANTIC,
+            "where": where, "detail": str(detail)[:240], "safety_critical": False}
+
+
+def _english_prose(text):
+    from . import lang_residue as LR
+    return LR.is_english_prose(text)
+
+
+def is_metadata_only_record(rec):
+    """True for the Metadata-only contract record (record_kind METADATA_ONLY, analysis_state NOT_ANALYZED) that has no analysis content at all."""
+    return (rec.get("record_kind") == "METADATA_ONLY" and rec.get("analysis_state") == "NOT_ANALYZED"
+            and not rec.get("claims") and "summary" not in rec)
+
+
+def language_field_findings(rec):
+    """BLOCK: a reader-facing text with no ja or no en, a ja equal to the en prose, or a ja that is English prose (unintended fallback).
+    A claim `basis` shown to readers needs basis_i18n with a ja text, because the plain `basis` string has no language."""
+    out = []
+    for where, _kind, t, c in _all_texts(rec):
+        if t is None and where == "summary" and is_metadata_only_record(rec):
+            # A Metadata-only record carries no analysis prose by contract (adp.metadata_only): no summary, no claims, no Quick Summary. The
+            # reader-facing wording of its page is fixed template text with both languages in the site (labels, i18n), and the stored
+            # reason_not_analyzable.detail is data that the site never renders (it shows only the code). There is no localized text to be
+            # missing. A summary that IS present is still checked below, and an analyzed record without a summary is still a BLOCK.
+            continue
+        if not _is_localized_text(t):
+            # also refuses a list, number or other non-string en/ja instead of raising on .strip()
+            out.append(_p11("MISSING_LANGUAGE_FIELD", where, "ja or en text is missing, empty or not a string"))
+            continue
+        ja, en = t["ja"].strip(), t["en"].strip()
+        if ja == en and _english_prose(en):
+            out.append(_p11("UNINTENDED_LANGUAGE_FALLBACK", where, "ja text equals the English prose"))
+        elif _english_prose(ja):
+            out.append(_p11("UNINTENDED_LANGUAGE_FALLBACK", where, "ja text is English prose: %s" % ja[:60]))
+    for c in rec.get("claims") or []:
+        if (c.get("basis") or "").strip() and not ((c.get("basis_i18n") or {}).get("ja") or "").strip():
+            out.append(_p11("MISSING_LANGUAGE_FIELD", c.get("claim_id", "?"), "basis has no basis_i18n.ja (a Japanese page shows English)"))
+    out += contextual_type_findings(rec)
+    return out
+
+
+def _is_localized_text(v):
+    """A reader-facing localized text: an object whose en and ja are non-empty strings. A list, a number, a boolean, null or a nested object
+    is not one, and it is never converted to a string (that would hide a malformed record)."""
+    return (isinstance(v, dict) and isinstance(v.get("en"), str) and isinstance(v.get("ja"), str)
+            and bool(v["en"].strip()) and bool(v["ja"].strip()))
+
+
+CONTEXTUAL_TEXT_KEYS = ("reasoning", "assumed_aws_context")
+CONTEXTUAL_LIST_KEYS = ("applicability_conditions", "unverified_items")
+
+
+def contextual_type_findings(rec):
+    """BLOCK (MISSING_LANGUAGE_FIELD): the type contract of claims[].contextual, which the site renders as reader-facing text
+    (site/src/lib/types.ts ContextualImpact, site/src/lib/validate.ts contextualErrors). When a claim carries `contextual`, it is an object
+    with reasoning and assumed_aws_context as {en, ja} strings and applicability_conditions and unverified_items as lists of {en, ja}
+    strings. An empty list is type-correct (its weakness is the REVIEW finding AWS_RELEVANCE_WEAK). Omitting `contextual` altogether stays
+    allowed (REVIEW only); `contextual: null` is not an omission and is refused."""
+    out = []
+    for c in rec.get("claims") or []:
+        if not isinstance(c, dict) or "contextual" not in c:
+            continue
+        w, ctx = c.get("claim_id", "?"), c.get("contextual")
+        if not isinstance(ctx, dict):
+            out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual must be an object, got %s" % type(ctx).__name__))
+            continue
+        for k in CONTEXTUAL_TEXT_KEYS:
+            if k not in ctx:
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s is missing" % k))
+            elif not _is_localized_text(ctx[k]):
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s must be {en, ja} non-empty strings, got %s" % (k, _type_shape(ctx[k]))))
+        for k in CONTEXTUAL_LIST_KEYS:
+            v = ctx.get(k)
+            if k not in ctx:
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s is missing" % k))
+            elif not isinstance(v, list):
+                out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s must be a list of {en, ja}, got %s" % (k, _type_shape(v))))
+            else:
+                for i, x in enumerate(v):
+                    if not _is_localized_text(x):
+                        out.append(_p11("MISSING_LANGUAGE_FIELD", w, "contextual.%s[%d] must be {en, ja} non-empty strings, got %s" % (k, i, _type_shape(x))))
+    return out
+
+
+def _type_shape(v):
+    if isinstance(v, dict):
+        return "object{%s}" % ", ".join("%s: %s" % (k, type(x).__name__) for k, x in sorted(v.items(), key=lambda kv: str(kv[0])))
+    return "list" if isinstance(v, list) else type(v).__name__
+
+
+def classification_findings(rec):
+    """BLOCK: a classification outside the enum, DIRECT_IMPACT that is not a FACT, CONTEXTUAL_IMPACT that is not an INFERENCE, an unknown
+    aws_impact_class. REVIEW: DIRECT impact whose text reads otherwise (adp.aws_impact, a keyword heuristic)."""
+    from . import aws_impact as AI
+    out = []
+    for c in rec.get("claims") or []:
+        w, cl = c.get("claim_id", "?"), c.get("classification")
+        if cl is not None and cl not in _IMPACT_VALUES:
+            out.append(_p11("INVALID_CLASSIFICATION", w, "classification %r is not one of %s" % (cl, ", ".join(_IMPACT_VALUES))))
+        if cl == "DIRECT_IMPACT" and c.get("kind") != "FACT":
+            out.append(_p11("INVALID_CLASSIFICATION", w, "DIRECT_IMPACT must be a FACT"))
+        if cl == "CONTEXTUAL_IMPACT" and c.get("kind") != "INFERENCE":
+            out.append(_p11("INVALID_CLASSIFICATION", w, "CONTEXTUAL_IMPACT must be an INFERENCE"))
+        ac = c.get("aws_impact_class")
+        if ac is not None and ac not in _AWS_CLASS_VALUES:
+            out.append(_p11("INVALID_CLASSIFICATION", w, "aws_impact_class %r is not in the taxonomy" % (ac,)))
+    for p in AI.record_problems(rec):
+        out.append(_p11("AWS_IMPACT_CLASS_MISMATCH", p.split(":")[0], p))
+    return out
+
+
+def summary_reference_findings(rec):
+    """BLOCK: a Quick Summary item that cites no claim, a claim id that does not exist, or a kind that differs from the cited claims."""
+    by_id = {c.get("claim_id"): c for c in rec.get("claims") or []}
+    out = []
+    for i, q in enumerate(((rec.get("source_metadata") or {}).get("analysis") or {}).get("quick_summary") or []):
+        w, ids = "quick_summary[%d]" % i, q.get("claim_ids") or []
+        if not ids:
+            out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "cites no claim"))
+        for cid in ids:
+            if cid not in by_id:
+                out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "cites missing claim %s" % cid))
+        kinds = {by_id[cid].get("kind") for cid in ids if cid in by_id}
+        if kinds and q.get("kind") not in kinds:
+            out.append(_p11("SUMMARY_REFERENCE_MISMATCH", w, "kind %s differs from the cited claims (%s)" % (q.get("kind"), ", ".join(sorted(map(str, kinds))))))
+    return out
+
+
+def source_use_findings(rec, approved_source_ids, allowed_paths=None):
+    """BLOCK: an evidence reference or source reference from a source that is not approved (UNAPPROVED_SOURCE_USE), or a path outside the
+    package allowlist (SOURCE_SCOPE_VIOLATION). approved_source_ids: ids whose automation and publication permission are GRANTED in
+    sources.json (the caller decides; this function enables nothing). allowed_paths: optional predicate on a repository path."""
+    out = []
+    for e in rec.get("evidence_references") or []:
+        sid = e.get("source_id")
+        if sid and sid not in approved_source_ids:
+            out.append(_p11("UNAPPROVED_SOURCE_USE", e.get("ref_id", "?"), "evidence from source %s, which is not approved" % sid))
+        if allowed_paths is not None and e.get("path") and not allowed_paths(e["path"]):
+            out.append(_p11("SOURCE_SCOPE_VIOLATION", e.get("ref_id", "?"), "path %s is outside the allowlist" % e["path"]))
+    for s in rec.get("source_references") or []:
+        if s.get("source_id") and s["source_id"] not in approved_source_ids:
+            out.append(_p11("UNAPPROVED_SOURCE_USE", s["source_id"], "source reference to an unapproved source"))
+    return out
+
+
+def evidence_mutation_findings(base_rec, new_rec):
+    """BLOCK: a candidate changes, or drops, an evidence reference that the approved base record already has. Added references are allowed."""
+    new = {e.get("ref_id"): e for e in new_rec.get("evidence_references") or []}
+    out = []
+    for b in base_rec.get("evidence_references") or []:
+        n = new.get(b.get("ref_id"))
+        if n is None:
+            out.append(_p11("EVIDENCE_MUTATED", b.get("ref_id", "?"), "an approved evidence reference was removed"))
+            continue
+        changed = [f for f in EVIDENCE_IMMUTABLE_FIELDS if b.get(f) != n.get(f)]
+        if changed:
+            out.append(_p11("EVIDENCE_MUTATED", b.get("ref_id", "?"), "approved evidence changed: %s" % ", ".join(changed)))
+    return out
+
+
+def phase11_findings(rec, approved_source_ids=None, allowed_paths=None, base_rec=None):
+    """All Phase 1.1 deterministic findings for a record. Source checks run only when approved_source_ids is given, the mutation check
+    only when a base record is given. Command, number and exit code parity and evidence reference validity stay with content_findings
+    (ENJA_CODE_TOKEN_SWAP, ENJA_SEMANTIC_CANDIDATE, EVIDENCE_REF_INVALID, QUOTE_MISMATCH)."""
+    out = language_field_findings(rec) + classification_findings(rec) + summary_reference_findings(rec)
+    if approved_source_ids is not None:
+        out += source_use_findings(rec, approved_source_ids, allowed_paths)
+    if base_rec is not None:
+        out += evidence_mutation_findings(base_rec, rec)
+    return out

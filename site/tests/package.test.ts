@@ -114,8 +114,10 @@ describe("package detail structure (derived from the package definitions)", () =
   it("never presents a granted permission as a collected source", () => {
     for (const p of [...withDivisions, ...withoutDivisions]) {
       const html = read(ag.out, `packages/${p.id}/index.html`);
-      expect(html).toContain('data-collection="unconfirmed"');
-      expect(html).toContain("Collection not confirmed");
+      // Collection status comes from the published data, never from the permission (r3 EN 4).
+      expect(html).toMatch(/data-collection="(published|none)"/);
+      expect(html).not.toContain('data-collection="unconfirmed"');
+      expect(html).not.toContain("Collection not confirmed");
       expect(html).toContain("This does not mean data was collected.");
       expect(html).not.toMatch(/Collected|Collection succeeded/);
     }

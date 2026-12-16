@@ -1,12 +1,13 @@
 {
   "human_review": {
-    "approval_ref": "https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439",
-    "approved_review_digest": "dd99eebd406c0669fd3e9b907a217dd9678fa6a69d72bbf276b9f927149cb72d",
+    "approval_mode": "PR_MERGE",
+    "approval_ref": "pr-merge",
+    "approved_review_digest": "87c7ff79921ee752c3328820ecf593c04b09ae154b9fccb8b655a2a1993beb94",
     "decision": "APPROVED",
-    "reviewed_at": "2026-12-11T22:47:20Z",
-    "reviewed_by": "nobu-13",
-    "reviewed_content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
-    "reviewed_record_sha256": "74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84"
+    "reviewed_at": "2026-12-12T00:00:00Z",
+    "reviewed_by": "github-pr-merge",
+    "reviewed_content_sha256": "1ff9f99089cf4b818af3aaa5e93f27bfcf496e1da5d34880f05ed170babe40e8",
+    "reviewed_record_sha256": "ce23ce1da63b5cca4237aba1e05e390267a4d43f4555df0655caff01b330d13c"
   },
   "labels": {
     "analysis": {
@@ -20,19 +21,25 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "c6b28f6f71292aae3e5ac50459c91fc8f955b2e73a2912851f6377b5b7cef4c2",
+      "output_sha256": "27fc511d793f51f86c1c99dcb57fa777db67403ba8b9d326276e5135fce66e45",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-s",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+      },
       "prompt_version": "agentic-analysis-prompt/v3",
       "quick_summary": [
         {
-          "action_needed": "RECOMMENDED",
+          "action_needed": "NONE",
           "claim_ids": [
             "specific-changes-1",
-            "specific-changes-6"
+            "how-to-use-2"
           ],
           "kind": "FACT",
           "text": {
-            "en": "The run-stage directive separates existing inputs from missing required ones. Expected absences proceed with the documented fallback and unexpected ones go to recovery.",
-            "ja": "run-stage ディレクティブは存在する入力と欠落した必須入力を分ける。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
+            "en": "The run-stage directive now lists existing inputs under `consumes` and missing REQUIRED inputs under a new optional `consumes_absent` field, annotated `expected: true` or `expected: false`. For expected absences the conductor proceeds with the stage's documented fallback; unexpected gaps go to the recovery protocol.",
+            "ja": "run-stage ディレクティブは、存在する入力を `consumes` に、不足している REQUIRED の入力を新しい任意フィールド `consumes_absent` に列挙し、`expected: true` または `expected: false` を付けます。想定どおりの不在はドキュメント化されたフォールバックで進み、想定外の欠落はリカバリープロトコルに回されます。"
           }
         },
         {
@@ -42,31 +49,31 @@
           ],
           "kind": "FACT",
           "text": {
-            "en": "The upstream-coverage sensor checks only artifacts that exist, which removes the false `SENSOR_FAILED` rows in lean scopes.",
-            "ja": "upstream-coverage センサーは存在する成果物だけを検査し、軽量スコープで出ていた偽の `SENSOR_FAILED` 行がなくなる。"
+            "en": "The upstream-coverage sensor now checks only consumed artifacts that exist, which removes the false `SENSOR_FAILED` rows for stages whose producer is skipped.",
+            "ja": "upstream-coverage センサーは存在する消費済み成果物だけを確認します。これにより、producer がスキップされるステージで出ていた誤った `SENSOR_FAILED` 行がなくなります。"
           }
         },
         {
-          "action_needed": "RECOMMENDED",
+          "action_needed": "NONE",
           "claim_ids": [
             "specific-changes-4",
             "security-considerations-1"
           ],
           "kind": "FACT",
           "text": {
-            "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9), so a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
-            "ja": "`security-patch` に `requirements-analysis` が加わり(32 ステージ中 10、従来は 9)、CVE 対応で脆弱性とその是正基準の監査可能な記述が残る。"
+            "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9). The CHANGELOG states the aim that a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
+            "ja": "`security-patch` に `requirements-analysis` が含まれるようになりました（32 ステージ中 10、従来は 9）。CVE 対応で脆弱性と是正基準の監査可能な記述を残すことが狙いとされています。"
           }
         },
         {
-          "action_needed": "RECOMMENDED",
+          "action_needed": "REQUIRED",
           "claim_ids": [
             "how-to-use-1"
           ],
           "kind": "FACT",
           "text": {
-            "en": "The upgrade step given is to re-copy your `dist/<harness>/` shell into the project.",
-            "ja": "記載されている更新手順は、`dist/<harness>/` シェルをプロジェクトへ再コピーすることである。"
+            "en": "If you upgrade, the CHANGELOG gives this step: re-copy your `dist/<harness>/` shell into the project. It does not say what the copy replaces.",
+            "ja": "CHANGELOG が示すアップグレード手順は、`dist/<harness>/` シェルをプロジェクトに再コピーすることです（アップグレードする場合が対象で、コピーが何を置き換えるかは記載されていません）。"
           }
         },
         {
@@ -76,8 +83,8 @@
           ],
           "kind": "FACT",
           "text": {
-            "en": "9 stage bodies now read inputs `(if exists)` with a named fallback, and recovery gains a branch for a skipped producer.",
-            "ja": "9 つのステージ本文が入力を `(if exists)` と明示的なフォールバックで読み、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
+            "en": "Nine stage bodies now read their inputs \"(if exists)\" with a fallback, and the recovery protocol gains a producer-is-SKIP branch.",
+            "ja": "9 つのステージ本文が入力を「(if exists)」付きでフォールバックとともに読むようになり、リカバリープロトコルには producer が SKIP の場合の分岐が加わりました。"
           }
         },
         {
@@ -88,8 +95,8 @@
           ],
           "kind": "INFERENCE",
           "text": {
-            "en": "Custom tooling that parses `consumes`, or operations that depend on audit row counts, may be affected.",
-            "ja": "`consumes` を解析する独自ツールや、監査行の件数に依存する運用は影響を受ける可能性がある。"
+            "en": "If you have custom tooling that parses `consumes`, or you rely on audit rows from lean-scope runs, these may need a check. This is a reading of the CHANGELOG, which does not mention such tooling.",
+            "ja": "`consumes` を解釈するカスタムツールや、リーン scope の監査行に依存する運用では、確認が必要になる可能性があります（該当するツールがある場合、またはそうした行に依存している場合）。"
           }
         },
         {
@@ -99,8 +106,8 @@
           ],
           "kind": "UNKNOWN",
           "text": {
-            "en": "Any effect on AWS-service-specific behavior cannot be determined from the sources checked.",
-            "ja": "AWS サービス固有の挙動への影響は、確認したソースからは判断できない。"
+            "en": "The CHANGELOG does not mention AWS, so any AWS-specific effect cannot be determined from it.",
+            "ja": "CHANGELOG は AWS に言及していないため、AWS 固有の影響は判断できません。"
           }
         }
       ],
@@ -171,62 +178,339 @@
   "record": {
     "analysis_level": 3,
     "approval": {
-      "approval_ref": "https://github.com/nobu-13/agentic-dev-pulse/pull/16#issuecomment-7637558439",
-      "approved_at": "2026-12-11T22:47:20Z",
-      "approved_by": "nobu-13"
+      "approval_ref": "pr-merge",
+      "approved_at": "2026-12-12T00:00:00Z",
+      "approved_by": "github-pr-merge"
     },
     "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7",
     "claims": [
       {
-        "claim_id": "specific-changes-1",
+        "basis": "The CHANGELOG introduces the problem as lean scopes skipping producers, and its descriptions of the directive, sensor and stage-body fixes do not restrict them to lean scopes. That lean-scope users are the ones mainly affected is a reading of those lines, not something the CHANGELOG states.",
+        "basis_i18n": {
+          "en": "The CHANGELOG introduces the problem as lean scopes skipping producers, and its descriptions of the directive, sensor and stage-body fixes do not restrict them to lean scopes. That lean-scope users are the ones mainly affected is a reading of those lines, not something the CHANGELOG states.",
+          "ja": "CHANGELOG は背景としてリーン scope が producer をスキップする問題を述べ、続く変更の説明はリーン scope に限定していません。そのためリーン scope の利用者に関係が深いという読み方は筆者の推論であり、事実としては記載できません。"
+        },
+        "claim_id": "applicability-1",
         "evidence_refs": [
-          "r3",
-          "e6"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "According to the CHANGELOG, the run-stage directive now splits declared inputs by on-disk presence. `consumes` lists only inputs that exist. Missing REQUIRED inputs go into a new optional `consumes_absent` field, each tagged `expected: true` (the active scope skips the producer, so the absence is by design) or `expected: false` (the producer is on the path but the file is missing). The conductor is told to proceed with the stage's documented fallback for expected-absent inputs and to report unexpected gaps through the recovery protocol.",
-          "ja": "CHANGELOG によると、run-stage ディレクティブは宣言された入力をディスク上の存在で分ける。`consumes` には存在する入力だけを載せる。欠落している REQUIRED 入力は新しい任意フィールド `consumes_absent` に載り、各項目に `expected: true`(アクティブなスコープが生成ステージを省略しており、欠落は設計どおり)か `expected: false`(生成ステージは経路上にあるがファイルがない)が付く。コンダクターは、想定内の欠落にはステージ文書のフォールバックで進み、想定外のギャップはリカバリプロトコルで報告するよう指示される。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-2",
-        "evidence_refs": [
-          "r4",
-          "e7"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "According to the CHANGELOG, the upstream-coverage sensor now checks only consumed artifacts that exist on disk. This removes the false `SENSOR_FAILED` audit rows that lean scopes produced on every run of a stage whose upstream producer is skipped.",
-          "ja": "CHANGELOG によると、upstream-coverage センサーはディスク上に存在する消費成果物だけを検査するようになった。上流の生成ステージが省略されるステージを実行するたびに軽量スコープで出ていた偽の `SENSOR_FAILED` 監査行がなくなる。"
-        }
-      },
-      {
-        "claim_id": "specific-changes-3",
-        "evidence_refs": [
-          "r5",
+          "r1",
+          "e6",
+          "e7",
           "e8"
         ],
-        "kind": "FACT",
+        "kind": "INFERENCE",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "The CHANGELOG lists 9 stage bodies that used to read inputs unconditionally: functional-design, nfr-requirements, nfr-design, infrastructure-design, ci-pipeline, deployment-pipeline, deployment-execution, refined-mockups and code-generation. They now read each input `(if exists)` with a named fallback: requirements, the reverse-engineered code knowledge base, or the workspace's existing configuration. The recovery protocol gains a branch for a skipped producer, where re-running the producer is not an option because the scope excludes it.",
-          "ja": "CHANGELOG は、入力を無条件に読んでいた 9 つのステージ本文を挙げている。functional-design、nfr-requirements、nfr-design、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution、refined-mockups、code-generation である。これらは各入力を `(if exists)` で読み、フォールバック(requirements、リバースエンジニアリングで得たコード知識ベース、またはワークスペース既存の設定)を明示する。リカバリプロトコルには生成ステージが SKIP の場合の分岐が加わり、スコープが除外しているため生成ステージの再実行は選択肢にならない。"
+          "en": "The CHANGELOG describes the directive, sensor and stage-body changes around lean (incremental) scopes, which deliberately skip upstream producer stages. The sensor fix applies to every run of a stage whose upstream producer is skipped by the active scope. `consumes_absent` lists only missing REQUIRED inputs; an absent optional (`required: false`) input is dropped silently. The CHANGELOG does not name the six scopes that had the recurring `SENSOR_FAILED`, and it does not say that the directive and stage-body changes apply only to lean scopes.",
+          "ja": "CHANGELOG では、ディレクティブ、センサー、ステージ本文の変更は、上流の producer ステージを意図的にスキップするリーン（増分）scope を軸に説明されています。センサーの修正は、上流の producer がスキップされるステージのすべての実行に適用されます。`consumes_absent` に載るのは不足している REQUIRED の入力だけで、存在しない任意（`required: false`）の入力は何も通知せず除外されます。誤った `SENSOR_FAILED` が繰り返し出ていた 6 つの scope の名前は示されていません。これらの変更が主に影響するのは、リーン scope を使う利用者だという読み方です。"
         }
       },
       {
-        "claim_id": "specific-changes-4",
+        "claim_id": "applicability-2",
         "evidence_refs": [
-          "r2",
           "e5"
         ],
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "The `security-patch` scope now includes `requirements-analysis` (10 of 32 stages, was 9). The `requirements` artifact that `nfr-requirements` and `code-generation` hard-require now has an in-scope producer. The scope stays at Minimal depth, so the requirements pass scales with the patch.",
-          "ja": "`security-patch` スコープに `requirements-analysis` が加わった(32 ステージ中 10 ステージ、従来は 9)。`nfr-requirements` と `code-generation` が必須とする `requirements` 成果物に、スコープ内の生成ステージができた。スコープは Minimal 深度のままで、要件分析はパッチの規模に合わせて縮む。"
+          "en": "If you run the `security-patch` scope, it now includes `requirements-analysis` (10 of 32 stages, was 9), which is one more stage in a `security-patch` run.",
+          "ja": "`security-patch` scope を実行する場合、`security-patch` に `requirements-analysis` が含まれるようになりました（32 ステージ中 10、従来は 9）。`security-patch` の実行では 1 ステージ多くなります。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the advisory edge set is pinned in the test suite and that a new dangling required consume fails CI. That people who change scope definitions in the owning project are the ones this check touches is a reading of that statement.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the advisory edge set is pinned in the test suite and that a new dangling required consume fails CI. That people who change scope definitions in the owning project are the ones this check touches is a reading of that statement.",
+          "ja": "CHANGELOG は、集合がテストスイートに固定されていることと、必須の consume が宙に浮く新しいケースが CI で失敗することを述べています。誰が影響を受けるかは、そこからの推論です。"
+        },
+        "claim_id": "applicability-3",
+        "evidence_refs": [
+          "r6"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "If you change which producers a scope excludes in the project whose test suite pins the per-scope advisory edge set, a new dangling required consume fails CI there as a scope-authoring error. The CHANGELOG does not say who owns that test suite, and it does not say whether scopes authored outside that project are checked.",
+          "ja": "scope ごとの advisory エッジの正確な集合はテストスイートに固定されており、必須の consume が宙に浮く新しいケースは scope 作成上のエラーとして CI で失敗します。この検査の影響を受けるのは、そのテストスイートを持つコードベースで scope 定義を変更する人だと考えられます。テストスイートの所有者や、ほかの場所で作成された scope が検査されるかどうかは CHANGELOG に記載されていません。"
+        }
+      },
+      {
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "basis": "The CHANGELOG names these stages and the three possible fallbacks but gives no per-stage mapping and no AWS term. The link to AWS work comes from the reader's own context.",
+        "basis_i18n": {
+          "en": "The CHANGELOG names these stages and the three possible fallbacks but gives no per-stage mapping and no AWS term. The link to AWS work comes from the reader's own context.",
+          "ja": "CHANGELOG はステージ名と 3 種類のフォールバック候補を挙げていますが、ステージごとの対応も AWS に関する語もありません。AWS との結び付けは利用者側の文脈によるものです。"
+        },
+        "claim_id": "aws-developer-impact-1",
+        "classification": "CONTEXTUAL_IMPACT",
+        "contextual": {
+          "applicability_conditions": [
+            {
+              "en": "This applies only when the active scope skips the upstream producer stage.",
+              "ja": "有効な scope が上流の producer ステージをスキップする場合に限ります。"
+            }
+          ],
+          "assumed_aws_context": {
+            "en": "A project that uses an AI-DLC lean scope for infrastructure and CI/CD work that targets AWS.",
+            "ja": "インフラや CI/CD の作業に AI-DLC のリーン scope を使い、対象が AWS であるプロジェクトを想定しています。"
+          },
+          "reasoning": {
+            "en": "The CHANGELOG shows these stages reading inputs \"(if exists)\" with a fallback. If the stages are used for AWS work, the same behavior would apply; the fallback per stage is not stated.",
+            "ja": "CHANGELOG では、これらのステージが入力を「(if exists)」付きでフォールバックとともに読むことが示されています。これらのステージを AWS 向けの作業に使う場合も同じ動作になると考えられますが、ステージごとのフォールバックは記載されていません。"
+          },
+          "unverified_items": [
+            {
+              "en": "Execution in an AWS environment was not verified.",
+              "ja": "AWS 環境での実行は確認していません。"
+            },
+            {
+              "en": "Which fallback applies to AWS-specific artifacts is not stated.",
+              "ja": "AWS 固有の成果物にどのフォールバックが適用されるかは記載されていません。"
+            }
+          ]
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "kind": "INFERENCE",
+        "perspectives": [
+          "CI_CD",
+          "IAC",
+          "REPRODUCIBILITY"
+        ],
+        "text": {
+          "en": "If you use an AI-DLC lean scope for infrastructure or delivery-pipeline work that targets AWS, the stages `infrastructure-design`, `ci-pipeline`, `deployment-pipeline` and `deployment-execution` now read each input \"(if exists)\" with an explicit fallback. The fallback is one of requirements, the reverse-engineered code knowledge base, or the workspace's existing configuration, and the CHANGELOG does not map which fallback belongs to which stage. This applies when the active scope skips the upstream producer, and these stages may then continue when an upstream input is absent. No CHANGELOG line mentions AWS, and behavior in an AWS environment was not verified.",
+          "ja": "CHANGELOG が挙げるステージのうち `infrastructure-design`、`ci-pipeline`、`deployment-pipeline`、`deployment-execution` は、各入力を「(if exists)」付きで読み、明示的なフォールバックを持つようになりました。フォールバックは、要件、リバースエンジニアリングされたコード知識ベース、またはワークスペースの既存設定のいずれかです。これらのステージを AWS 向けの作業に使う場合、上流の入力がないときでもステージが続行する可能性があります。CHANGELOG に AWS の記述はなく、AWS はここでは利用者側の文脈としてのみ登場します。どのステージがどのフォールバックを使うかは記載されておらず、AWS 環境での動作は確認していません。"
+        }
+      },
+      {
+        "aws_impact_class": "NOT_STATED",
+        "basis": "The section contains no AWS term, and the absence of a mention is not evidence that there is no impact.",
+        "basis_i18n": {
+          "en": "The section contains no AWS term, and the absence of a mention is not evidence that there is no impact.",
+          "ja": "対象セクションに AWS に関する語がありません。言及がないことは、影響がないことの証拠にはなりません。"
+        },
+        "checked_sources": [
+          "changelog"
+        ],
+        "claim_id": "aws-developer-impact-2",
+        "classification": "UNKNOWN",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "No CHANGELOG line mentions AWS, so whether v2.1.7 changes AWS-service-specific behavior cannot be determined from the CHANGELOG. This is not a statement that there is no AWS impact.",
+          "ja": "CHANGELOG のどの行も AWS に言及していないため、このバージョンが AWS サービス固有の動作を変えるかどうかは CHANGELOG からは判断できません。AWS への影響がないと述べているわけではありません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "basis": "The CHANGELOG narrows the meaning of `consumes` and adds `consumes_absent`. The effect on external parsers is a reading of that change.",
+        "basis_i18n": {
+          "en": "The CHANGELOG narrows the meaning of `consumes` and adds `consumes_absent`. The effect on external parsers is a reading of that change.",
+          "ja": "CHANGELOG は `consumes` の意味を絞り込み、`consumes_absent` を追加しています。外部パーサーへの影響は筆者の推論です。"
+        },
+        "claim_id": "compatibility-1",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The `consumes` field now lists only inputs that exist, and missing REQUIRED inputs move to the new optional `consumes_absent` field. If you have your own tooling or a harness extension that reads the directive and assumes `consumes` lists every declared input, that tooling may need to be checked. The CHANGELOG does not mention external parsers.",
+          "ja": "`consumes` には存在する入力だけが列挙され、不足している REQUIRED の入力は新しい任意フィールド `consumes_absent` に移ります。そのため、`consumes` が宣言済みの入力をすべて列挙すると想定しているカスタムツールは、確認が必要になる可能性があります。対象は、ディレクティブを読む独自のツールやハーネス拡張を持っている場合です。CHANGELOG は外部のパーサーには触れていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the false rows are eliminated. The downstream effect on counts and alerts is a reading of that statement.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the false rows are eliminated. The downstream effect on counts and alerts is a reading of that statement.",
+          "ja": "CHANGELOG は誤った行がなくなると述べています。件数への下流の影響は筆者の推論です。"
+        },
+        "claim_id": "compatibility-2",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "False `SENSOR_FAILED` audit rows no longer appear for stages whose upstream producer is skipped. If you rely on audit rows or alerts from lean-scope runs, counts or alerts built on those rows may differ after the update. The CHANGELOG does not describe who consumes the rows.",
+          "ja": "上流の producer がスキップされるステージで、誤った `SENSOR_FAILED` の監査行が出なくなるため、リーン scope の実行でそれらの行を基にした件数やアラートは、更新後に変わる可能性があります。対象は、リーン scope の実行で出る監査行やアラートに依存している場合です。CHANGELOG は、これらの行を利用する側については説明していません。"
+        }
+      },
+      {
+        "claim_id": "constraints-1",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "An absent optional (`required: false`) input is dropped silently, is not treated as a gap, and is not listed in `consumes_absent`. The CHANGELOG states the instruction to proceed with the documented fallback for expected-absent inputs only; unexpected gaps, where a REQUIRED input is missing and its producer is on the path, are surfaced via the recovery protocol rather than improvised around. The CHANGELOG does not give the steps of the recovery protocol.",
+          "ja": "存在しない任意（`required: false`）の入力は何も通知せず除外され、欠落としては扱われず、`consumes_absent` にも載りません。ドキュメント化されたフォールバックで進むという指示は、想定どおりに不在の入力に対するものです。想定外の欠落、つまり REQUIRED の入力が不足していて producer がパス上にある場合は、リカバリープロトコルで扱われ、その場しのぎで対処することにはなっていません。リカバリープロトコルの手順は記載されていません。"
+        }
+      },
+      {
+        "basis": "Release status lies outside the CHANGELOG, and the GitHub Releases lookup is not part of the pinned evidence.",
+        "basis_i18n": {
+          "en": "Release status lies outside the CHANGELOG, and the GitHub Releases lookup is not part of the pinned evidence.",
+          "ja": "リリースの状態は CHANGELOG の範囲外です。固定された根拠には GitHub Releases の照会が含まれていません。"
+        },
+        "checked_sources": [
+          "changelog"
+        ],
+        "claim_id": "constraints-2",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "This update is tracked as a tag at the pinned commit fde1e1af7aae16f4c4defc991abaa3877ee2ac26. Whether a GitHub Release exists, and whether the version is stable or a pre-release, cannot be determined from the CHANGELOG.",
+          "ja": "この更新は、固定されたコミット fde1e1af7aae16f4c4defc991abaa3877ee2ac26 のタグとして追跡しています。GitHub Release が存在するかどうか、およびこのバージョンが安定版かプレリリースかは、CHANGELOG からは判断できません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "claim_id": "how-to-use-1",
+        "evidence_refs": [
+          "r1"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "If you upgrade to v2.1.7, the CHANGELOG gives this upgrade step: re-copy your `dist/<harness>/` shell into the project. The CHANGELOG does not say what the copy replaces or whether local edits to copied files are kept, and a copy over existing project files can overwrite them.",
+          "ja": "CHANGELOG は、アップグレード手順として `dist/<harness>/` シェルをプロジェクトに再コピーするよう案内しています。対象は v2.1.7 にアップグレードする場合です。既存のプロジェクトファイルの上にコピーすると上書きされる可能性がありますが、CHANGELOG の該当行はローカルでの変更の扱いに触れておらず、コピーが何を置き換えるのか、コピーしたファイルへのローカルな編集が残るのかも記載していません。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-2",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "For each `consumes_absent` entry, the CHANGELOG says the conductor is instructed to proceed with the stage's documented fallback when the entry is `expected: true`. An unexpected gap (`expected: false`, where the producer is on the path but the file is missing) is surfaced via the recovery protocol. The fallback does not cover every missing input.",
+          "ja": "`consumes_absent` にエントリがある場合、`expected: true` のエントリについては、コンダクターがステージのドキュメント化されたフォールバックで進めるよう指示されています。想定外の欠落（producer はパス上にあるのにファイルがない `expected: false` の場合）は、リカバリープロトコルで扱われます。このフォールバックは、不足しているあらゆる入力を無視して進めてよいという意味ではありません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG says the set is pinned in the test suite and that a new dangling required consume fails CI. Applying this to scope authors in the owning project is a bounded reading; the CHANGELOG does not state it.",
+        "basis_i18n": {
+          "en": "The CHANGELOG says the set is pinned in the test suite and that a new dangling required consume fails CI. Applying this to scope authors in the owning project is a bounded reading; the CHANGELOG does not state it.",
+          "ja": "CHANGELOG は、集合がテストスイートに固定されていることと、必須の consume が宙に浮く新しいケースで CI が失敗することを述べています。scope を作成する人一般に当てはめることは記載されていないため、範囲を限定しています。"
+        },
+        "claim_id": "how-to-use-3",
+        "evidence_refs": [
+          "r6"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "If you change a scope definition in the project whose test suite pins the advisory edge set, adding a new dangling required consume fails CI as a scope-authoring error. The CHANGELOG does not say whether scopes authored outside that project are checked, or how to update the pinned set.",
+          "ja": "advisory エッジの集合をテストスイートに固定しているプロジェクトで scope 定義を変更し、必須の consume が宙に浮く状態を新たに加えると、scope 作成上のエラーとして CI で失敗します。そのプロジェクトの外で作成された scope が検査されるかどうか、また固定された集合をどう更新するかは、CHANGELOG に記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG states the stage count change for `security-patch`. A post-update check is a reasonable reader action but is not instructed. The CHANGELOG says only that an in-scope producer of the `requirements` artifact now exists, not that every run produces it.",
+        "basis_i18n": {
+          "en": "The CHANGELOG states the stage count change for `security-patch`. A post-update check is a reasonable reader action but is not instructed. The CHANGELOG says only that an in-scope producer of the `requirements` artifact now exists, not that every run produces it.",
+          "ja": "CHANGELOG はステージ数の変更を述べています。更新後の確認は妥当な読み手の行動ですが、CHANGELOG が指示しているものではありません。成果物の生成については、CHANGELOG が述べているのは scope 内に producer ができたことだけなので含めていません。"
+        },
+        "claim_id": "how-to-use-4",
+        "evidence_refs": [
+          "e5"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "If you run the `security-patch` scope, after updating you can check that `requirements-analysis` is among its stages (10 of 32, previously 9). The CHANGELOG gives no verification procedure and does not instruct this check.",
+          "ja": "`security-patch` scope を実行する場合、更新後に `requirements-analysis` が `security-patch` のステージに含まれていること（32 ステージ中 10、従来は 9）を確認できます。CHANGELOG は確認手順を示していません。また、実行のたびに `requirements` 成果物が生成されるとは記載されていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG defines both annotations and the recovery route. Looking into the missing file is the reader's action, inferred from that.",
+        "basis_i18n": {
+          "en": "The CHANGELOG defines both annotations and the recovery route. Looking into the missing file is the reader's action, inferred from that.",
+          "ja": "CHANGELOG は 2 つの注釈とリカバリーの経路を定義しています。読み手が取る行動は推論です。"
+        },
+        "claim_id": "how-to-use-5",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "When a `consumes_absent` entry appears, `expected: true` means the active scope skipped the producer, so the absence is by design. `expected: false` means the producer is on the path but the file is missing; the CHANGELOG sends such unexpected gaps to the recovery protocol, and a reader may reasonably look into why the file is missing. The CHANGELOG does not prescribe an investigation step.",
+          "ja": "`consumes_absent` のエントリが現れた場合、`expected: true` は、有効な scope が producer をスキップしたため、不在が設計どおりであることを示します。`expected: false` は、producer はパス上にあるのにファイルがないことを示します。CHANGELOG はこうした想定外の欠落をリカバリープロトコルに回しており、読み手がファイルが欠けている理由を調べるのは妥当と考えられます。CHANGELOG は調査の手順を定めていません。"
+        }
+      },
+      {
+        "basis": "The CHANGELOG narrows `consumes` and adds `consumes_absent`; checking parsers is advice inferred from that change.",
+        "basis_i18n": {
+          "en": "The CHANGELOG narrows `consumes` and adds `consumes_absent`; checking parsers is advice inferred from that change.",
+          "ja": "CHANGELOG は `consumes` を絞り込んでいます。パーサーの確認は推論による助言です。"
+        },
+        "claim_id": "how-to-use-6",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "If you have tooling that parses the run-stage directive, it may be worth checking that it still works with the narrowed `consumes` and the new `consumes_absent` field. The CHANGELOG does not say such tooling exists and does not instruct this check.",
+          "ja": "run-stage ディレクティブを解釈するツールがある場合、絞り込まれた `consumes` と新しい `consumes_absent` フィールドでも動作するかを確認するとよいと考えられます。CHANGELOG は、そのようなツールがあるとは述べていません。"
+        }
+      },
+      {
+        "claim_id": "security-considerations-1",
+        "evidence_refs": [
+          "r1",
+          "e5"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`requirements-analysis` was added to `security-patch`. The CHANGELOG states the aim that a CVE response records an auditable statement of the vulnerability and its remediation criteria. Whether this gives a sufficient audit record cannot be determined from the CHANGELOG.",
+          "ja": "`security-patch` に `requirements-analysis` が追加されました。CHANGELOG は、CVE 対応で脆弱性とその是正基準について監査可能な記述を残すことを狙いとして述べています。これによって十分な監査記録になるかどうかは、CHANGELOG からは判断できません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-1",
+        "evidence_refs": [
+          "e6"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The run-stage directive now splits declared inputs by on-disk presence. `consumes` lists only inputs that exist. A new optional `consumes_absent` field lists the missing REQUIRED inputs, each annotated `expected: true` (producer skipped by the active scope, so the absence is by design) or `expected: false` (producer on the path but the file is missing). The conductor is instructed to proceed with the stage's documented fallback on expected-absent inputs and to surface unexpected gaps via the recovery protocol, instead of failing a read and improvising. The CHANGELOG does not give the exact schema of `consumes_absent`.",
+          "ja": "run-stage ディレクティブは、宣言された入力をディスク上に存在するかどうかで分けます。`consumes` には存在する入力だけが列挙されます。新しい任意フィールド `consumes_absent` には、不足している REQUIRED の入力が列挙され、それぞれに `expected: true`（有効な scope が producer をスキップしており、不在は設計どおり）または `expected: false`（producer はパス上にあるのにファイルがない）が付きます。コンダクターは、想定どおりに不在の入力についてはステージのドキュメント化されたフォールバックで進め、想定外の欠落についてはリカバリープロトコルで扱うよう指示されており、読み取りに失敗してその場しのぎで対処することはなくなります。`consumes_absent` の正確なスキーマは記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-2",
+        "evidence_refs": [
+          "e7"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The upstream-coverage sensor now checks only consumed artifacts that exist on disk. This removes the false `SENSOR_FAILED` audit rows that the lean scopes produced on every run of a stage whose upstream producer is skipped.",
+          "ja": "upstream-coverage センサーは、ディスク上に存在する消費済み成果物だけを確認するようになりました。これにより、上流の producer がスキップされるステージの実行のたびにリーン scope が出していた、誤った `SENSOR_FAILED` の監査行がなくなります。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-3",
+        "evidence_refs": [
+          "e8"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Nine stage bodies that read inputs unconditionally (functional-design, nfr-requirements, nfr-design, infrastructure-design, ci-pipeline, deployment-pipeline, deployment-execution, refined-mockups, code-generation) now read each input \"(if exists)\" with an explicit fallback: requirements, the reverse-engineered code knowledge base, or the workspace's existing configuration. The recovery protocol gains a producer-is-SKIP branch, because re-running the producer is not an option when the scope excludes it. The CHANGELOG does not map which fallback belongs to which stage.",
+          "ja": "入力を無条件に読んでいた 9 つのステージ本文（functional-design、nfr-requirements、nfr-design、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution、refined-mockups、code-generation）は、各入力を「(if exists)」付きで読み、明示的なフォールバックを持つようになりました。フォールバックは、要件、リバースエンジニアリングされたコード知識ベース、ワークスペースの既存設定のいずれかです。scope が producer を除外している場合は producer を再実行できないため、リカバリープロトコルには producer が SKIP の場合の分岐が加わります。どのステージがどのフォールバックを使うかは記載されていません。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-4",
+        "evidence_refs": [
+          "e5"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9). The `requirements` artifact that `nfr-requirements` and `code-generation` hard-require now has an in-scope producer. The scope stays at Minimal depth, so the requirements pass scales with the patch.",
+          "ja": "`security-patch` に `requirements-analysis` が含まれるようになりました（32 ステージ中 10、従来は 9）。`nfr-requirements` と `code-generation` が必須とする `requirements` 成果物に、scope 内の producer ができました。scope の深さは Minimal のままで、requirements の工程はパッチの規模に合わせて小さく収まります。"
         }
       },
       {
@@ -237,8 +521,8 @@
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new dangling required consume therefore fails CI as a scope-authoring error and does not hide among the accepted advisories.",
-          "ja": "CHANGELOG によると、スコープごとの助言エッジ(意図的な生成ステージ省略の近道)の正確な集合がテストスイートに固定された。そのため、新たに必須の consume が宙に浮くと、承認済みの助言に紛れず、スコープ作成上のエラーとして CI が失敗する。"
+          "en": "The exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new dangling required consume that is not in that set therefore fails CI as a scope-authoring error, instead of hiding among the accepted advisories. The CHANGELOG does not say whose CI this is or how the set is updated.",
+          "ja": "scope ごとの advisory エッジ（意図的に producer を飛ばす近道）の正確な集合は、テストスイートに固定されています。そのため、その集合にない必須の consume が宙に浮く新しいケースは、受け入れ済みの advisory に紛れずに、scope 作成上のエラーとして CI で失敗します。どの CI が対象か、また集合をどう更新するかは記載されていません。"
         }
       },
       {
@@ -249,256 +533,16 @@
         "kind": "FACT",
         "scope": "CHANGED_IN_VERSION",
         "text": {
-          "en": "Background (issue #461): lean scopes deliberately skip upstream producer stages, but 3 downstream consumers of the `consumes:` contracts did not follow that design. The directive pointed at inputs that can never exist, the sensor demanded references to artifacts never produced (a recurring `SENSOR_FAILED` in 6 scopes), and nothing separated a deliberate shortcut from an accidental new dangling edge.",
-          "ja": "背景(issue #461): 軽量スコープは上流の生成ステージを意図的に省略するが、`consumes:` 契約を使う下流 3 箇所がその設計に従っていなかった。ディレクティブは存在し得ない入力を指し、センサーは生成されない成果物への言及を求め(6 スコープで繰り返し `SENSOR_FAILED`)、意図的な近道と偶発的な新しい宙吊りの区別もなかった。"
+          "en": "Lean scopes deliberately skip upstream producer stages, but the CHANGELOG says three downstream consumers of the stage `consumes:` contracts did not honor that design (issue #461). The run-stage directive pointed at input files that can never exist. The upstream-coverage sensor demanded that output prose reference artifacts that were never produced, a guaranteed recurring `SENSOR_FAILED` in six scopes. Nothing distinguished a deliberate scope shortcut from an accidental new dangling edge. The CHANGELOG does not name the six scopes or the third consumer.",
+          "ja": "リーン scope は上流の producer ステージを意図的にスキップしますが、ステージの `consumes:` 契約を使う下流の 3 つの利用箇所は、その設計に沿っていませんでした（issue #461）。1 つ目は、run-stage ディレクティブが、存在し得ない入力ファイルを指していたことです。2 つ目は、upstream-coverage センサーが、生成されない成果物を出力の文章で参照するよう求め、6 つの scope で必ず繰り返される `SENSOR_FAILED` になっていたことです。3 つ目は、意図的な scope の近道と、誤って生じた宙に浮くエッジを区別する仕組みがなかったことです。3 つ目の利用箇所が何かは記載されていません。6 つの scope の名前は記載されていません。"
         }
       },
       {
-        "basis": "The CHANGELOG names these stages and the fallback to existing workspace configuration but contains no AWS term. The AWS link is a reasoned application of the confirmed change, not a statement of the source.",
-        "claim_id": "aws-developer-impact-1",
-        "classification": "CONTEXTUAL_IMPACT",
-        "contextual": {
-          "applicability_conditions": [
-            {
-              "en": "Only when the active scope skips the upstream producer stage.",
-              "ja": "アクティブなスコープが上流の生成ステージを省略している場合に限る。"
-            }
-          ],
-          "assumed_aws_context": {
-            "en": "A project that uses an AI-DLC lean (incremental) scope for infrastructure and CI/CD that target AWS.",
-            "ja": "AWS を対象とするインフラや CI/CD に、AI-DLC の軽量(増分)スコープを使うプロジェクト。"
-          },
-          "reasoning": {
-            "en": "The confirmed change (r5) shows these stages falling back to existing configuration when an input is missing. If the infrastructure and pipeline stages are used for AWS work, the same behavior may apply.",
-            "ja": "確認済みの変更(r5)は、これらのステージが入力欠落時に既存設定へフォールバックすることを示す。インフラ設計やパイプライン系ステージを AWS 向けに使う場合、同じ挙動が当てはまる可能性がある。"
-          },
-          "unverified_items": [
-            {
-              "en": "Execution in an AWS environment was not verified.",
-              "ja": "AWS 環境での実行は確認していない。"
-            },
-            {
-              "en": "How the fallback behaves for AWS-specific artifacts, and which AWS configuration a fallback would reach, are not stated in the CHANGELOG.",
-              "ja": "フォールバックが AWS 固有の成果物でどう動くか、またどの AWS 設定を指すかは、CHANGELOG に記載がない。"
-            }
-          ]
+        "basis": "The section does not give them.",
+        "basis_i18n": {
+          "en": "The section does not give them.",
+          "ja": "対象セクションには記載がありません。"
         },
-        "evidence_refs": [
-          "r5",
-          "e8"
-        ],
-        "kind": "INFERENCE",
-        "perspectives": [
-          "CI_CD",
-          "IAC",
-          "REPRODUCIBILITY"
-        ],
-        "text": {
-          "en": "If you use AI-DLC for AWS infrastructure or delivery pipelines, infrastructure-design, ci-pipeline, deployment-pipeline and deployment-execution may now proceed in a lean scope without upstream artifacts by falling back to the workspace's existing configuration or similar sources. This may reduce per-run improvisation and make runs easier to reproduce. The CHANGELOG contains no AWS-specific statement.",
-          "ja": "AWS 上のインフラや配信パイプラインを AI-DLC で進める場合、infrastructure-design、ci-pipeline、deployment-pipeline、deployment-execution は、上流成果物のない軽量スコープでも、ワークスペース既存の設定などへのフォールバックで進められる可能性がある。実行ごとの場当たり的な対応が減り、再現しやすくなる可能性がある。CHANGELOG に AWS 固有の記述はない。"
-        }
-      },
-      {
-        "checked_sources": [
-          "changelog",
-          "release-metadata"
-        ],
-        "claim_id": "aws-developer-impact-2",
-        "classification": "UNKNOWN",
-        "evidence_refs": [],
-        "kind": "UNKNOWN",
-        "text": {
-          "en": "Whether this version changes any AWS-service-specific behavior cannot be determined from the sources checked.",
-          "ja": "このバージョンが AWS サービス固有の挙動を変えるかどうかは、確認したソースからは判断できない。"
-        },
-        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
-      },
-      {
-        "basis": "Combines the stated security-patch scope change (auditable statement for a CVE response) and the sensor fix; the use case is a reasoned restatement, not a source statement.",
-        "claim_id": "use-cases-1",
-        "evidence_refs": [
-          "r2",
-          "r4"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "A team that runs the `security-patch` scope for a CVE response, or uses a lean scope for other small work, may now get a requirements pass that records the vulnerability and its remediation criteria, and no longer sees false `SENSOR_FAILED` rows.",
-          "ja": "CVE 対応で `security-patch` スコープを使うチームや、小規模な作業で軽量スコープを使うチームは、脆弱性とその是正基準を記録する要件分析が含まれ、偽の `SENSOR_FAILED` 行も出なくなる可能性がある。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-1",
-        "evidence_refs": [
-          "r1"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The CHANGELOG gives the upgrade step: re-copy your `dist/<harness>/` shell into the project.",
-          "ja": "CHANGELOG は更新手順として、`dist/<harness>/` シェルをプロジェクトへ再コピーすることを挙げている。"
-        }
-      },
-      {
-        "claim_id": "how-to-use-2",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "For `consumes_absent` entries with `expected: true`, the conductor is instructed to continue with the stage's documented fallback. Entries with `expected: false` are unexpected gaps and are surfaced through the recovery protocol.",
-          "ja": "`consumes_absent` の `expected: true` の項目では、コンダクターはステージ文書のフォールバックで進むよう指示される。`expected: false` の項目は想定外のギャップであり、リカバリプロトコルで報告される。"
-        }
-      },
-      {
-        "basis": "Derived from the statement that the advisory edge set is pinned in the test suite; the CHANGELOG does not describe how the set is updated.",
-        "claim_id": "how-to-use-3",
-        "evidence_refs": [
-          "r6"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "If you author or edit scopes, expect CI to fail when you add a new dangling required consume, and decide whether the pinned advisory edge set should be updated deliberately.",
-          "ja": "スコープを作成・編集する場合、新たに必須の consume を宙に浮かせると CI が失敗する前提で、固定された助言エッジ集合を意図的に更新するかどうかを判断するとよい。"
-        }
-      },
-      {
-        "basis": "Follows from the scope gaining the stage; the CHANGELOG does not give a verification procedure.",
-        "claim_id": "how-to-use-4",
-        "evidence_refs": [
-          "r2"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "If you run the `security-patch` scope, check after updating that a patch run includes `requirements-analysis` (10 stages, previously 9) and produces the `requirements` artifact.",
-          "ja": "`security-patch` スコープを使う場合は、更新後にパッチ実行へ `requirements-analysis` が含まれ(10 ステージ、従来は 9)、`requirements` 成果物が生成されることを確認するとよい。"
-        }
-      },
-      {
-        "basis": "Action derived from the meanings the CHANGELOG gives for the two `expected` values; it does not prescribe an investigation step.",
-        "claim_id": "how-to-use-5",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "When `consumes_absent` entries appear in a lean scope, read `expected: true` as absence by design and investigate `expected: false` as a gap where the producer is on the path but the file is missing.",
-          "ja": "軽量スコープで `consumes_absent` の項目が現れたら、`expected: true` は設計どおりの欠落と読み、`expected: false` は生成ステージが経路上にあるのにファイルがないギャップとして調べるとよい。"
-        }
-      },
-      {
-        "basis": "Inferred from the narrowed meaning of `consumes`; the CHANGELOG does not say whether external tooling exists.",
-        "claim_id": "how-to-use-6",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "After updating, check that any tooling you have that parses the directive still works with the narrowed `consumes` and the new `consumes_absent` field.",
-          "ja": "更新後は、ディレクティブを解析する自前のツールが、範囲の狭まった `consumes` と新しい `consumes_absent` フィールドで動くことを確認するとよい。"
-        }
-      },
-      {
-        "claim_id": "applicability-1",
-        "evidence_refs": [
-          "r1",
-          "r3",
-          "r4",
-          "r5"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The directive, sensor and stage-body changes matter when you use lean (incremental) scopes that skip upstream producer stages. The sensor fix applies when a stage runs with its producer skipped, and `consumes_absent` appears only when a required input is missing. The 6 scopes with the recurring `SENSOR_FAILED` are not named.",
-          "ja": "ディレクティブ、センサー、ステージ本文の変更が関係するのは、上流の生成ステージを省略する軽量(増分)スコープを使う場合である。センサーの修正は生成ステージが省略されたステージを実行する場合に当てはまり、`consumes_absent` は必須入力が欠けている場合にのみ現れる。繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前は記載されていない。"
-        }
-      },
-      {
-        "claim_id": "applicability-2",
-        "evidence_refs": [
-          "r2"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "The `security-patch` change matters only to users of that scope, who get 1 additional stage in a patch run.",
-          "ja": "`security-patch` の変更は、そのスコープを使う場合にのみ関係し、パッチ実行にステージが 1 つ増える。"
-        }
-      },
-      {
-        "claim_id": "applicability-3",
-        "evidence_refs": [
-          "r6"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "Scope authors who change which producers a scope excludes are affected by the pinned advisory edge set.",
-          "ja": "スコープが除外する生成ステージを変更するスコープ作成者は、固定された助言エッジ集合の影響を受ける。"
-        }
-      },
-      {
-        "claim_id": "constraints-1",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "An absent optional (`required: false`) input is dropped silently, is not a gap, and does not appear in `consumes_absent`. An unexpected absence (`expected: false`) is not handled by the fallback and is surfaced through the recovery protocol.",
-          "ja": "存在しない任意(`required: false`)の入力は黙って除外され、ギャップではなく、`consumes_absent` にも現れない。想定外の欠落(`expected: false`)はフォールバックでは進まず、リカバリプロトコルで報告される。"
-        }
-      },
-      {
-        "claim_id": "constraints-2",
-        "evidence_refs": [
-          "e2"
-        ],
-        "kind": "FACT",
-        "scope": "EXISTING_CONTEXT",
-        "text": {
-          "en": "This version is a tag only with no GitHub Release; whether it is considered stable or pre-release is not stated. The date in the CHANGELOG heading is not a publication date.",
-          "ja": "このバージョンは GitHub Release のないタグのみで、安定版かプレリリースかは記載がない。CHANGELOG 見出しの日付は公開日ではない。"
-        }
-      },
-      {
-        "basis": "Inferred from the narrowed meaning of `consumes` (see specific-changes-1); the CHANGELOG does not mention external parsers.",
-        "claim_id": "compatibility-1",
-        "evidence_refs": [
-          "r3"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "Custom tooling or harness extensions that parse the directive and assume `consumes` lists every declared input may be affected, because missing required inputs now leave `consumes` and appear in `consumes_absent`.",
-          "ja": "ディレクティブを解析する独自ツールやハーネス拡張が、`consumes` に宣言済みの全入力が載ると仮定している場合は、欠落した必須入力が `consumes` から外れて `consumes_absent` に載るため、影響を受ける可能性がある。"
-        }
-      },
-      {
-        "basis": "Inferred from the removal of false audit rows; the CHANGELOG does not describe downstream consumers of those rows.",
-        "claim_id": "compatibility-2",
-        "evidence_refs": [
-          "r4"
-        ],
-        "kind": "INFERENCE",
-        "text": {
-          "en": "Because the false `SENSOR_FAILED` rows disappear, operations that depend on audit row counts or alerts from lean-scope runs may see different counts after the update.",
-          "ja": "偽の `SENSOR_FAILED` 監査行がなくなるため、軽量スコープの実行結果の監査行数やアラートに依存する運用は、更新後に件数が変わる可能性がある。"
-        }
-      },
-      {
-        "claim_id": "security-considerations-1",
-        "evidence_refs": [
-          "r1",
-          "r2"
-        ],
-        "kind": "FACT",
-        "scope": "CHANGED_IN_VERSION",
-        "text": {
-          "en": "With `requirements-analysis` in `security-patch`, the CHANGELOG says a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
-          "ja": "`security-patch` に `requirements-analysis` が入ることで、CHANGELOG によると、CVE 対応で脆弱性とその是正基準の監査可能な記述が記録される。"
-        }
-      },
-      {
         "checked_sources": [
           "changelog"
         ],
@@ -506,26 +550,35 @@
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "The names of the 6 scopes with the recurring `SENSOR_FAILED`, the exact schema of `consumes_absent` and the sensor implementation cannot be determined from the CHANGELOG.",
-          "ja": "繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前、`consumes_absent` の正確なスキーマ、センサーの実装は、CHANGELOG からは判断できない。"
+          "en": "The names of the six scopes with the recurring `SENSOR_FAILED`, the exact schema of `consumes_absent`, and the sensor implementation cannot be determined from the CHANGELOG.",
+          "ja": "`SENSOR_FAILED` が繰り返し出ていた 6 つの scope の名前、`consumes_absent` の正確なスキーマ、センサーの実装は、CHANGELOG からは判断できません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
       },
       {
+        "basis": "A date in a heading is not stated to be the publication date.",
+        "basis_i18n": {
+          "en": "A date in a heading is not stated to be the publication date.",
+          "ja": "見出しの日付が公開日であるとは記載されていないため、判断できません。"
+        },
         "checked_sources": [
-          "release-metadata",
           "changelog"
         ],
         "claim_id": "unknowns-2",
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "The publication date of this tag cannot be determined because no GitHub Release exists. The CHANGELOG heading date (2026-07-03) is not a Release or publication date.",
-          "ja": "GitHub Release が存在しないため、このタグの公開日は判断できない。CHANGELOG 見出しの日付(2026-07-03)は Release 日でも公開日でもない。"
+          "en": "The heading of this version shows 2026-07-03, but the CHANGELOG does not say that this is the publication date.",
+          "ja": "このバージョンの見出しには 2026-07-03 とありますが、CHANGELOG はこれが公開日であるとは述べていません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
       },
       {
+        "basis": "Issues are not an approved source for this analysis.",
+        "basis_i18n": {
+          "en": "Issues are not an approved source for this analysis.",
+          "ja": "issue は承認された情報源に含まれていません。"
+        },
         "checked_sources": [
           "changelog"
         ],
@@ -533,12 +586,17 @@
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "The content of issue #461 behind this change was not checked, because issues are outside the sources in scope for this analysis.",
-          "ja": "この変更の発端である issue #461 の内容は、この分析の対象ソースに含まれないため確認していない。"
+          "en": "The content of issue #461 behind this change was not checked, because issues are outside the sources in scope.",
+          "ja": "この変更の背景にある issue #461 の内容は、issue が対象の情報源の範囲外のため確認していません。"
         },
         "unknown_reason": "OUT_OF_SCOPE"
       },
       {
+        "basis": "Nothing was executed.",
+        "basis_i18n": {
+          "en": "Nothing was executed.",
+          "ja": "実行して確認していないためです。"
+        },
         "checked_sources": [
           "changelog"
         ],
@@ -546,10 +604,28 @@
         "evidence_refs": [],
         "kind": "UNKNOWN",
         "text": {
-          "en": "The actual runtime behavior (directive output, sensor results) was not executed, and nothing beyond what the CHANGELOG states can be determined. Behavior in an AWS environment was not verified.",
-          "ja": "実際の動作(ディレクティブの出力やセンサーの結果)は実行しておらず、CHANGELOG の記述以上のことは判断できない。AWS 環境での動作も確認していない。"
+          "en": "Actual runtime behavior (directive output, sensor results) was not executed, and nothing beyond the CHANGELOG can be determined. Behavior in an AWS environment was not verified.",
+          "ja": "ディレクティブの出力やセンサーの結果といった実際の実行時の動作は実行しておらず、CHANGELOG 以上のことは判断できません。AWS 環境での動作も確認していません。"
         },
         "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "basis": "The CHANGELOG states the scope change and its aim, and separately the sensor fix. Combining them into who benefits is a reading of those statements.",
+        "basis_i18n": {
+          "en": "The CHANGELOG states the scope change and its aim, and separately the sensor fix. Combining them into who benefits is a reading of those statements.",
+          "ja": "scope の変更と狙い、センサーの修正は CHANGELOG に記載されています。これらを利用場面としてまとめたのは筆者の推論による言い換えです。"
+        },
+        "claim_id": "use-cases-1",
+        "evidence_refs": [
+          "r1",
+          "e5",
+          "e7"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "A team that runs the `security-patch` scope for a CVE response now gets a requirements pass that records the vulnerability and its remediation criteria, which is the aim the CHANGELOG states. A team using a lean scope that skips upstream producers may no longer see false `SENSOR_FAILED` rows. The CHANGELOG does not say whether any other scope gained the stage.",
+          "ja": "CVE 対応で `security-patch` scope を実行するチームは、脆弱性とその是正基準を記録する requirements の工程を得られるようになります（CHANGELOG が述べる狙い）。上流の producer をスキップするリーン scope を使うチームは、誤った `SENSOR_FAILED` 行が出なくなる可能性があります。ほかの scope にもこのステージが加わったかどうかは記載されていません。"
+        }
       }
     ],
     "collection": {
@@ -563,7 +639,7 @@
       "failures": [],
       "status": "COMPLETE"
     },
-    "content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
+    "content_sha256": "1ff9f99089cf4b818af3aaa5e93f27bfcf496e1da5d34880f05ed170babe40e8",
     "discussion": {
       "discussion_id": null,
       "key": "aidlc-tag-v2.1.7",
@@ -877,19 +953,25 @@
         },
         "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
         "origin": "AGENT_INFERENCE",
-        "output_sha256": "c6b28f6f71292aae3e5ac50459c91fc8f955b2e73a2912851f6377b5b7cef4c2",
+        "output_sha256": "27fc511d793f51f86c1c99dcb57fa777db67403ba8b9d326276e5135fce66e45",
+        "prompt_contract": {
+          "generation": "prompt-contract-v3-s",
+          "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+          "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+          "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+        },
         "prompt_version": "agentic-analysis-prompt/v3",
         "quick_summary": [
           {
-            "action_needed": "RECOMMENDED",
+            "action_needed": "NONE",
             "claim_ids": [
               "specific-changes-1",
-              "specific-changes-6"
+              "how-to-use-2"
             ],
             "kind": "FACT",
             "text": {
-              "en": "The run-stage directive separates existing inputs from missing required ones. Expected absences proceed with the documented fallback and unexpected ones go to recovery.",
-              "ja": "run-stage ディレクティブは存在する入力と欠落した必須入力を分ける。想定内の欠落は文書化されたフォールバックで進み、想定外はリカバリへ回る。"
+              "en": "The run-stage directive now lists existing inputs under `consumes` and missing REQUIRED inputs under a new optional `consumes_absent` field, annotated `expected: true` or `expected: false`. For expected absences the conductor proceeds with the stage's documented fallback; unexpected gaps go to the recovery protocol.",
+              "ja": "run-stage ディレクティブは、存在する入力を `consumes` に、不足している REQUIRED の入力を新しい任意フィールド `consumes_absent` に列挙し、`expected: true` または `expected: false` を付けます。想定どおりの不在はドキュメント化されたフォールバックで進み、想定外の欠落はリカバリープロトコルに回されます。"
             }
           },
           {
@@ -899,31 +981,31 @@
             ],
             "kind": "FACT",
             "text": {
-              "en": "The upstream-coverage sensor checks only artifacts that exist, which removes the false `SENSOR_FAILED` rows in lean scopes.",
-              "ja": "upstream-coverage センサーは存在する成果物だけを検査し、軽量スコープで出ていた偽の `SENSOR_FAILED` 行がなくなる。"
+              "en": "The upstream-coverage sensor now checks only consumed artifacts that exist, which removes the false `SENSOR_FAILED` rows for stages whose producer is skipped.",
+              "ja": "upstream-coverage センサーは存在する消費済み成果物だけを確認します。これにより、producer がスキップされるステージで出ていた誤った `SENSOR_FAILED` 行がなくなります。"
             }
           },
           {
-            "action_needed": "RECOMMENDED",
+            "action_needed": "NONE",
             "claim_ids": [
               "specific-changes-4",
               "security-considerations-1"
             ],
             "kind": "FACT",
             "text": {
-              "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9), so a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
-              "ja": "`security-patch` に `requirements-analysis` が加わり(32 ステージ中 10、従来は 9)、CVE 対応で脆弱性とその是正基準の監査可能な記述が残る。"
+              "en": "`security-patch` now includes `requirements-analysis` (10 of 32 stages, was 9). The CHANGELOG states the aim that a CVE response records an auditable statement of the vulnerability and its remediation criteria.",
+              "ja": "`security-patch` に `requirements-analysis` が含まれるようになりました（32 ステージ中 10、従来は 9）。CVE 対応で脆弱性と是正基準の監査可能な記述を残すことが狙いとされています。"
             }
           },
           {
-            "action_needed": "RECOMMENDED",
+            "action_needed": "REQUIRED",
             "claim_ids": [
               "how-to-use-1"
             ],
             "kind": "FACT",
             "text": {
-              "en": "The upgrade step given is to re-copy your `dist/<harness>/` shell into the project.",
-              "ja": "記載されている更新手順は、`dist/<harness>/` シェルをプロジェクトへ再コピーすることである。"
+              "en": "If you upgrade, the CHANGELOG gives this step: re-copy your `dist/<harness>/` shell into the project. It does not say what the copy replaces.",
+              "ja": "CHANGELOG が示すアップグレード手順は、`dist/<harness>/` シェルをプロジェクトに再コピーすることです（アップグレードする場合が対象で、コピーが何を置き換えるかは記載されていません）。"
             }
           },
           {
@@ -933,8 +1015,8 @@
             ],
             "kind": "FACT",
             "text": {
-              "en": "9 stage bodies now read inputs `(if exists)` with a named fallback, and recovery gains a branch for a skipped producer.",
-              "ja": "9 つのステージ本文が入力を `(if exists)` と明示的なフォールバックで読み、リカバリには生成ステージが SKIP の場合の分岐が加わる。"
+              "en": "Nine stage bodies now read their inputs \"(if exists)\" with a fallback, and the recovery protocol gains a producer-is-SKIP branch.",
+              "ja": "9 つのステージ本文が入力を「(if exists)」付きでフォールバックとともに読むようになり、リカバリープロトコルには producer が SKIP の場合の分岐が加わりました。"
             }
           },
           {
@@ -945,8 +1027,8 @@
             ],
             "kind": "INFERENCE",
             "text": {
-              "en": "Custom tooling that parses `consumes`, or operations that depend on audit row counts, may be affected.",
-              "ja": "`consumes` を解析する独自ツールや、監査行の件数に依存する運用は影響を受ける可能性がある。"
+              "en": "If you have custom tooling that parses `consumes`, or you rely on audit rows from lean-scope runs, these may need a check. This is a reading of the CHANGELOG, which does not mention such tooling.",
+              "ja": "`consumes` を解釈するカスタムツールや、リーン scope の監査行に依存する運用では、確認が必要になる可能性があります（該当するツールがある場合、またはそうした行に依存している場合）。"
             }
           },
           {
@@ -956,8 +1038,8 @@
             ],
             "kind": "UNKNOWN",
             "text": {
-              "en": "Any effect on AWS-service-specific behavior cannot be determined from the sources checked.",
-              "ja": "AWS サービス固有の挙動への影響は、確認したソースからは判断できない。"
+              "en": "The CHANGELOG does not mention AWS, so any AWS-specific effect cannot be determined from it.",
+              "ja": "CHANGELOG は AWS に言及していないため、AWS 固有の影響は判断できません。"
             }
           }
         ],
@@ -1050,25 +1132,51 @@
       },
       "changelog_section_found": true,
       "content_revision": {
-        "base_output_sha256": "fa282b0367af8edc2d0ff7de49eae131391c53dcb23ede46c0f2270c021d75c2",
-        "base_record_file": "docs/evidence/phase-1/reproducible-recovery/batches/batch-N3/v2.1.7/record.json",
-        "base_record_file_sha256": "5b658280876c06f7d337dc2a4a56925d165318757f5f688c76cadf414f9943cf",
-        "base_review_digest": "d7cd16892917fceb2575efe5ed3722bd7cd342667770545a280ec74effd8a6d3",
-        "change_log": "docs/evidence/phase-1/integrated-content-improvement/candidates/v2.1.7/change-log.json",
-        "edits": 9,
+        "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+        "base_output_sha256": "27fc511d793f51f86c1c99dcb57fa777db67403ba8b9d326276e5135fce66e45",
+        "crew_runs": {
+          "analysis_A": {
+            "model": "Auto",
+            "output_sha256": "fd6b2d79dca8594dd5aa814793a1d29f5c778b5c35bbb40df566b6afc7b98368",
+            "run_id": "85d31da62c8a2393"
+          },
+          "analysis_B": {
+            "model": "deepseek-3.2",
+            "output_sha256": "29722d0faa2982b8801ea9a5b5e807684fce15cd197696fd5235146b64ea3ef7",
+            "run_id": "ef39c267276f10ac"
+          },
+          "en_editor": {
+            "model": "Auto",
+            "output_sha256": "243ccbfd1c8098af93eaa657781b1e5b0e29d53af9186d80f605007db91d6eab",
+            "run_id": "bf9c5654319212fe+8516e1e299e8ba83+dac2bff8e5038afe"
+          },
+          "integration": {
+            "model": "Auto",
+            "output_sha256": "6ea6639f6907f8cbb9ee96a0e489e995ffb7d86dd8aec6efd6d18e2addb4c999",
+            "run_id": "c01a6c720350660b+eb5e82d6a6259fc5"
+          },
+          "ja_editor": {
+            "model": "Auto",
+            "output_sha256": "7037582fbd89bc95292cb85d776c88e01b4a51c8be3d30bd8ecb8e98e8ae9214",
+            "run_id": "de3441f445dc44a0+d381f189d3e7ef1d+2072575de4ab4b12"
+          }
+        },
         "finding_ids": [
-          "INT-065",
-          "INT-069",
-          "TAG-ONLY-EVIDENCE",
-          "WP4-QUOTE-NOT-VERBATIM"
+          "C-031",
+          "D-001"
         ],
+        "generation_path": "AGENT_GENERATED",
         "human_approved": false,
         "is_new_analysis": false,
-        "kind": "LIMITED_EDIT_OF_AGENT_OUTPUT",
+        "kind": "CREW_SEMANTIC_REGENERATION",
+        "previous_candidate": {
+          "artifact_sha256": "39ecc0f377be2b5df6b672565d43dc832d8d10788fca6e9fe8c8e182b107bfc6",
+          "provenance_class": "hand_edited_unverified",
+          "revision_hash": "2391f79760d843e9cf311b5bd87a89460726ef56d390fa3c868041d8a8328b67"
+        },
         "reanalysis_run": false,
         "review_status": "REVIEW_REQUIRED",
-        "revised_output_sha256": "c6b28f6f71292aae3e5ac50459c91fc8f955b2e73a2912851f6377b5b7cef4c2",
-        "revision": "integrated-content-improvement/FEAT-003"
+        "revised_output_sha256": "27fc511d793f51f86c1c99dcb57fa777db67403ba8b9d326276e5135fce66e45"
       },
       "data_origin": "REAL",
       "dual_analysis": {
@@ -1396,6 +1504,43 @@
         "status": "INTEGRATED_VALIDATED",
         "unresolved_non_severe": []
       },
+      "phase1_1_revision": {
+        "base_record_review_digest": "74b68f1e6d0ad26f0a14c594003e7d1a9835439ff4d56b48d2d131e241b3cf84",
+        "feat004_fixes": [
+          "F4 JA-086"
+        ],
+        "heuristic_fields": [],
+        "human_approved": false,
+        "is_new_analysis": false,
+        "kind": "REMEDIATION_CANDIDATE",
+        "machine_drafted_fields": [
+          "claims[].basis_i18n.ja",
+          "title",
+          "summary",
+          "quick_summary",
+          "claims[].text"
+        ],
+        "reanalysis_run": false,
+        "review_round": "independent-review-round-6",
+        "review_status": "REVIEW_REQUIRED",
+        "revision": "phase-1.1/WP9",
+        "round1_fixes": [
+          "EN O-L1 title"
+        ],
+        "round2_fixes": [
+          "R2 JA F-M5"
+        ],
+        "round3_fixes": [
+          "R3 JA S-M1"
+        ],
+        "round4_fixes": [
+          "R4 JA C4"
+        ],
+        "round5_fixes": [
+          "R5 EN C7"
+        ],
+        "round6_fixes": []
+      },
       "provenance": {
         "pin_status": "PINNED",
         "repository": "awslabs/aidlc-workflows",
@@ -1538,13 +1683,14 @@
     "source_type": "github_tag",
     "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.1.7",
     "summary": {
-      "en": "v2.1.7 (tag only) closes dangling-consume gaps for lean (incremental) scopes that skip upstream producer stages. The CHANGELOG states that the run-stage directive now splits existing inputs (`consumes`) from missing required ones (`consumes_absent`), the upstream-coverage sensor checks only existing artifacts, and stage bodies read inputs `(if exists)` with fallbacks. `security-patch` gains `requirements-analysis`. The upgrade step is to re-copy the `dist/<harness>/` shell.",
-      "ja": "v2.1.7(タグのみ)は、上流の生成ステージを省略する軽量(増分)スコープで起きていた「宙に浮く consume」を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は入力を `(if exists)` とフォールバック付きで読む。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` シェルの再コピーである。"
+      "en": "v2.1.7 is tracked as a tag. It fixes dangling `consumes:` handling behind the lean scopes (issue #461). The run-stage directive lists existing inputs in `consumes` and missing REQUIRED ones in a new optional `consumes_absent` field, marked `expected: true` or `expected: false`. The upstream-coverage sensor checks only artifacts that exist, which ends the false `SENSOR_FAILED` rows. Nine stage bodies read inputs \"(if exists)\" with a fallback, and the recovery protocol gains a producer-is-SKIP branch. `security-patch` includes `requirements-analysis` (10 of 32 stages, was 9). For the upgrade, the CHANGELOG says to re-copy your `dist/<harness>/` shell. The CHANGELOG does not mention AWS.",
+      "ja": "v2.1.7 はタグとして追跡しています。CHANGELOG によると、リーン scope の背後にある宙に浮いた `consumes:` の扱いを修正しています（issue #461）。run-stage ディレクティブは、存在する入力を `consumes` に、不足している REQUIRED の入力を新しい任意フィールド `consumes_absent` に分けて列挙し、`expected: true` または `expected: false` を付けます。upstream-coverage センサーは存在する成果物だけを確認するようになり、誤った `SENSOR_FAILED` 行がなくなります。9 つのステージ本文は入力を「(if exists)」付きでフォールバックとともに読むようになり、リカバリープロトコルには producer が SKIP の場合の分岐が加わります。`security-patch` には `requirements-analysis` が含まれます（32 ステージ中 10、従来は 9）。CHANGELOG はアップグレード手順として `dist/<harness>/` シェルの再コピーを案内しています。CHANGELOG は AWS に言及していません。"
     },
+    "supersedes_content_sha256": "7492c1cf9ebf578e439acd12a722a6b6f8aaa6117661daf384befb5329361c44",
     "synthetic": false,
     "title": {
-      "en": "AI-DLC v2.1.7: Main technical changes",
-      "ja": "AI-DLC v2.1.7: 主な技術的変更"
+      "en": "AI-DLC v2.1.7: run-stage directive separates existing inputs from missing required inputs (`consumes` / `consumes_absent`), for lean scopes that skip upstream producer stages",
+      "ja": "AI-DLC v2.1.7: run-stage ディレクティブが存在する入力と不足している必須入力を分離（`consumes` / `consumes_absent`）、上流の producer ステージを省くリーン scope 向け"
     },
     "update_id": "aidlc-tag-v2.1.7",
     "updated_date": null,

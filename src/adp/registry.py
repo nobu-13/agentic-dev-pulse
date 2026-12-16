@@ -69,6 +69,16 @@ def validate_registry(doc, now=None):
             if s["enabled"] and "approval" not in fe:
                 errs.append(("ENABLED_WITHOUT_APPROVAL_RECORD", sid))
             paths = fe.get("use_scope_paths")
+            pins = fe.get("use_scope_pins")
+            if pins is not None:  # exact (path, commit, blob) allowlist: every pin lies inside the exact paths, every path has a pin
+                pin_paths = {p["path"] for p in pins}
+                if paths is None or pin_paths != set(paths):
+                    errs.append(("PINS_DIFFER_FROM_USE_SCOPE_PATHS", sid))
+                if len({(p["path"], p["commit"]) for p in pins}) != len(pins):
+                    errs.append(("DUPLICATE_PIN", sid))
+                for p in pins:
+                    if p["license"]["spdx"] in ("", "UNKNOWN", "NONE"):
+                        errs.append(("PIN_WITHOUT_LICENSE", "%s: %s@%s" % (sid, p["path"], p["commit"][:8])))
             if paths is not None:  # every contents endpoint must lie inside the declared exact paths
                 for e in s["endpoints"]:
                     m = re.match(r"^repos/[^/]+/[^/]+/contents/(.+)$", e.split("?", 1)[0])

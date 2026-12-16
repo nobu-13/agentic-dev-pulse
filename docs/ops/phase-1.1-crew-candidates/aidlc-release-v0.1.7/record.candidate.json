@@ -1,0 +1,1993 @@
+{
+ "analysis_level": 3,
+ "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v0.1.7",
+ "claims": [
+  {
+   "claim_id": "applicability-1",
+   "evidence_refs": [
+    "cw1",
+    "p1",
+    "p2"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CHANGELOG's CodeBuild gate names the 'codebuild' label and aidlc-rules paths, and the automatic label applies to PRs that touch aidlc-rules/. In the workflow file at the v0.1.7 tag commit, the label condition applies only to pull requests: a push to `main`, a `v*` tag and a manual run have no label condition.",
+    "ja": "CHANGELOG によると、ゲートには「codebuild」ラベルと aidlc-rules のパスが挙げられており、自動ラベル付けは aidlc-rules/ に触れる PR に適用されます。v0.1.7 のタグのコミットにあるワークフローのファイルでは、ラベルの条件はプルリクエストにだけ適用され、`main` への push、`v*` タグ、手動の実行にはラベルの条件がありません。"
+   }
+  },
+  {
+   "claim_id": "applicability-2",
+   "evidence_refs": [
+    "cw2"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "PR comment steps are skipped for fork PRs with a read-only `GITHUB_TOKEN` (#154). The CHANGELOG does not say these are the only cases.",
+    "ja": "PR コメントのステップは、フォーク PR で `GITHUB_TOKEN` が読み取り専用の場合にスキップされます(#154)。CHANGELOG は、これが唯一の場合だとは述べていません。"
+   }
+  },
+  {
+   "aws_impact_class": "UPSTREAM_REPO_CI_CD",
+   "claim_id": "aws-developer-impact-1",
+   "classification": "DIRECT_IMPACT",
+   "evidence_refs": [
+    "r3",
+    "e12",
+    "r7",
+    "cw1"
+   ],
+   "kind": "FACT",
+   "perspectives": [
+    "CI_CD"
+   ],
+   "text": {
+    "en": "The listed changes concern the CodeBuild workflow of the awslabs/aidlc-workflows repository: run gating by label and paths, the release PR writing aidlc-rules/VERSION to trigger it, and artifact settings (the retention-days limit and `report-bundle`). The CHANGELOG does not mention any effect on users' AWS accounts or resources. That is not a statement that there is none.",
+    "ja": "今回挙げられている変更は、このリポジトリ(awslabs/aidlc-workflows)の CodeBuild ワークフローに関するものです。ラベルとパスによる実行のゲート、リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動すること、アーティファクトの設定(retention-days の上限と report-bundle)が該当します。CHANGELOG は、利用者の AWS アカウントやリソースへの影響に触れていません。これは影響がないという記述ではありません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG lists changes to the repository's own CI, evaluator and documentation and does not say how, or whether, they reach projects that only consume aidlc-rules.",
+   "basis_i18n": {
+    "en": "The CHANGELOG lists changes to the repository's own CI, evaluator and documentation and does not say how, or whether, they reach projects that only consume aidlc-rules.",
+    "ja": "CHANGELOG には、aidlc-rules を利用するだけのプロジェクトへの影響について、一次情報として判断できる記述がありません。"
+   },
+   "checked_sources": [
+    "changelog",
+    "release-metadata"
+   ],
+   "claim_id": "aws-developer-impact-2",
+   "classification": "UNKNOWN",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "Whether the changes in this version affect projects that only consume aidlc-rules cannot be determined from the CHANGELOG.",
+    "ja": "このバージョンの変更が aidlc-rules を利用するだけのプロジェクトに影響するかどうかは、CHANGELOG からは判断できません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The CHANGELOG items on the retention-days limit and `report-bundle` state the removals. Removals can affect consumers. The section contains no compatibility note, so this effect is an inference.",
+   "basis_i18n": {
+    "en": "The CHANGELOG items on the retention-days limit and `report-bundle` state the removals. Removals can affect consumers. The section contains no compatibility note, so this effect is an inference.",
+    "ja": "CHANGELOG が削除を述べており、削除は利用側に影響しうるため、そう推論しました。この節には互換性に関する注記がありません。"
+   },
+   "claim_id": "compatibility-1",
+   "evidence_refs": [
+    "r3",
+    "e12"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "The CHANGELOG lists the removal of the retention-days limit and of `report-bundle`. Removing a limit is a settings change; removing the secondary artifact removes an output. Setups that relied on either may be affected. The CHANGELOG does not label this breaking and does not say whether existing artifacts are lost.",
+    "ja": "retention-days の上限と report-bundle のセカンダリアーティファクトが削除されました。上限の削除は設定の変更であり、アーティファクトの削除は出力が 1 つ減ることを意味します。いずれかに依存していた環境は影響を受ける可能性があります。CHANGELOG はこれを破壊的変更とは記しておらず、既存のアーティファクトが失われるかどうかも書いていません。"
+   }
+  },
+  {
+   "basis": "The workflow file at the v0.1.7 tag commit limits the pull_request trigger to aidlc-rules/** (lines 5-15) and gives the build job the condition 'not a pull request, or the PR has the rules label' (lines 124-126). Reading the two together as 'both needed for a PR build' is a reading of the GitHub Actions configuration; the workflow was not run.",
+   "basis_i18n": {
+    "en": "The workflow file at the v0.1.7 tag commit limits the pull_request trigger to aidlc-rules/** (lines 5-15) and gives the build job the condition 'not a pull request, or the PR has the rules label' (lines 124-126). Reading the two together as 'both needed for a PR build' is a reading of the GitHub Actions configuration; the workflow was not run.",
+    "ja": "v0.1.7 のタグのコミットにあるワークフローのファイルは、pull_request のトリガーを aidlc-rules/** に限り(5 から 15 行目)、ビルドのジョブに「プルリクエストではない、または PR に rules ラベルがある」という条件を付けています(124 から 126 行目)。この 2 つを合わせて「PR のビルドには両方が必要」と読むのは GitHub Actions の設定の読み取りであり、ワークフローは実行していません。"
+   },
+   "claim_id": "constraints-1",
+   "evidence_refs": [
+    "p1",
+    "p2"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "This is an inference from the workflow file at the v0.1.7 tag commit: for a pull request, both conditions are needed, because the pull_request trigger fires only for changes under `aidlc-rules/**` and the build job then runs only when the PR has the `rules` label. The CHANGELOG itself writes the two joined with '+' and does not say how they combine.",
+    "ja": "v0.1.7 のタグのコミットにあるワークフローのファイルからの推論です。プルリクエストでは両方の条件が必要と考えられます。pull_request のトリガーは `aidlc-rules/**` の変更に対してだけ発生し、そのうえでビルドのジョブは PR に `rules` ラベルがある場合にだけ動くためです。CHANGELOG 自体は 2 つを「+」でつないで書いており、組み合わせ方は述べていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG item on `report-bundle` states the removal. Whether anything reads the artifact is not stated, so the check applies only under that condition.",
+   "basis_i18n": {
+    "en": "The CHANGELOG item on `report-bundle` states the removal. Whether anything reads the artifact is not stated, so the check applies only under that condition.",
+    "ja": "CHANGELOG が削除を述べていますが、このアーティファクトを読むものがあるかどうかは書かれていません。そのため、確認が必要なのはその条件に当てはまる場合に限ります。"
+   },
+   "claim_id": "how-to-use-1",
+   "evidence_refs": [
+    "e12"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Only if your own setup reads `report-bundle`, check the effect of its removal. The CHANGELOG shows no action for people who only use the rules.",
+    "ja": "自分の環境が report-bundle のセカンダリアーティファクトを読んでいる場合に限り、その削除による影響を確認するとよいでしょう。CHANGELOG には、ルールを使うだけの人向けの対応は示されていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG item on the retention-days limit states the removal. Whether downstream settings depend on it is not stated.",
+   "basis_i18n": {
+    "en": "The CHANGELOG item on the retention-days limit states the removal. Whether downstream settings depend on it is not stated.",
+    "ja": "CHANGELOG が削除を述べていますが、下流の設定が依存しているかどうかは書かれていません。"
+   },
+   "claim_id": "how-to-use-2",
+   "evidence_refs": [
+    "r3"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "If your own CodeBuild settings or scripts depend on the retention-days setting, check how removing the limit affects them.",
+    "ja": "自分の CodeBuild の設定やスクリプトが retention-days の設定に依存している場合は、上限の削除がそれらにどう影響するかを確認するとよいでしょう。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG item on `report-bundle` names the option, and another item says a guide for running CodeBuild locally was added. The option's behavior is not described.",
+   "basis_i18n": {
+    "en": "The CHANGELOG item on `report-bundle` names the option, and another item says a guide for running CodeBuild locally was added. The option's behavior is not described.",
+    "ja": "CHANGELOG はオプション名を挙げ、別の項目が CodeBuild をローカルで実行するためのガイドの追加を述べています。オプションの動作は説明されていません。"
+   },
+   "claim_id": "how-to-use-3",
+   "evidence_refs": [
+    "e12",
+    "r8"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "If you run the CodeBuild workflow locally, look at the `--local-run-dir` option added in #162 and at the local-run developer's guide (#94). The CHANGELOG does not say what the option does.",
+    "ja": "CodeBuild ワークフローをローカルで実行する場合は、#162 で追加された `--local-run-dir` オプションと、ローカル実行向けの開発者ガイド(#94)を参照するとよいでしょう。オプションの動作は CHANGELOG に書かれていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG states the guide was added. That it covers local-run steps follows from its title.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states the guide was added. That it covers local-run steps follows from its title.",
+    "ja": "CHANGELOG がガイドの追加を述べています。ローカル実行の手順を扱うと考えられるのは、その題名からの推論です。"
+   },
+   "claim_id": "how-to-use-4",
+   "evidence_refs": [
+    "r8"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "A developer's guide for running CodeBuild locally was added (#94), so it is the place to look for local-run steps. The CHANGELOG does not give its location or content.",
+    "ja": "CodeBuild をローカルで実行するための開発者ガイドが追加されました(#94)。ローカル実行の手順を探すときは、このガイドが手がかりになります。ガイドの場所と内容は CHANGELOG に書かれていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG states the automatic label, and checking a PR's labels follows from it. No run was observed.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states the automatic label, and checking a PR's labels follows from it. No run was observed.",
+    "ja": "CHANGELOG が自動ラベル付けを述べており、PR のラベルを確認するという手順はそこから導けます。実際の実行は観察していません。"
+   },
+   "claim_id": "how-to-use-5",
+   "evidence_refs": [
+    "r16",
+    "p2",
+    "p3"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "On a PR that changes aidlc-rules/, you can check whether the label was applied. The CHANGELOG calls it 'codebuild', but the workflow files at the v0.1.7 tag commit use `rules` for the label and `codebuild` for the GitHub environment.",
+    "ja": "aidlc-rules/ を変更する PR では、ラベルが付いたかどうかを確認できます。CHANGELOG はこのラベルを「codebuild」と呼んでいますが、v0.1.7 のタグのコミットにあるワークフローのファイルでは、ラベルは `rules`、`codebuild` は GitHub environment の名前です。"
+   }
+  },
+  {
+   "basis": "The lines name only the packages and PR numbers, with no reason for the bumps.",
+   "basis_i18n": {
+    "en": "The lines name only the packages and PR numbers, with no reason for the bumps.",
+    "ja": "CHANGELOG は各更新の目的を書いていません。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "security-considerations-1",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "Whether the dependency bumps address vulnerabilities cannot be determined from the CHANGELOG.",
+    "ja": "CHANGELOG が挙げる依存関係の更新が脆弱性への対応かどうかは、CHANGELOG からは判断できません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "claim_id": "specific-changes-1",
+   "evidence_refs": [
+    "cw1",
+    "p1",
+    "p2",
+    "p3"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CHANGELOG lists two items. CodeBuild is gated on the 'codebuild' label plus aidlc-rules paths (#150). PRs that touch aidlc-rules/ are labeled automatically with the codebuild label (#158). In the files at the v0.1.7 tag commit, the names differ: `.github/labeler.yml` gives the label `rules` to a PR that changes `aidlc-rules/**`, and in `.github/workflows/codebuild.yml` the build job runs for a pull request only when the PR has the `rules` label, while `codebuild` is the name of the job's GitHub environment. The pull_request trigger is limited to changes under `aidlc-rules/**`; a push to `main`, a `v*` tag and a manual run (`workflow_dispatch`) start the job with no label condition. This is what the files say; the workflow was not run.",
+    "ja": "CHANGELOG には 2 つの項目があります。1 つは、CodeBuild を「codebuild」ラベルと aidlc-rules のパスでゲートすること(#150)です。もう 1 つは、aidlc-rules/ に触れる PR に codebuild ラベルを自動で付けること(#158)です。v0.1.7 のタグのコミットにあるファイルでは、名前が異なります。`.github/labeler.yml` は `aidlc-rules/**` を変更する PR に `rules` というラベルを付け、`.github/workflows/codebuild.yml` では、プルリクエストのビルドのジョブは PR に `rules` ラベルがある場合にだけ動き、`codebuild` はジョブの GitHub environment の名前です。pull_request のトリガーは `aidlc-rules/**` の変更に限られ、`main` への push、`v*` タグ、手動の実行(`workflow_dispatch`)はラベルの条件なしでジョブを開始します。これはファイルの記述であり、ワークフローを実行して確認したものではありません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-2",
+   "evidence_refs": [
+    "cw3",
+    "p4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Under Bug Fixes, the CHANGELOG lists 'add required environmental github token' (#137) and 'Add security extension disclaimer' (#134). The README at the v0.1.7 tag commit has an important note: the security extension rules are a directional reference for building security rules within AI-DLC workflows, and each organization should build, customize and thoroughly test its own security rules before deploying in production workflows. The lines do not say which workflow needs the token, what it is for, which permissions it needs, who supplies it or where it is set.",
+    "ja": "CHANGELOG は Bug Fixes の項目として、「add required environmental github token」(#137)と「Add security extension disclaimer」(#134)を挙げています。v0.1.7 のタグのコミットにある README には重要な注記があり、security extension のルールは AI-DLC のワークフローでセキュリティのルールを作るための方向性を示す参考であり、各組織が本番のワークフローに導入する前に、自分たちのセキュリティのルールを作成、調整し、十分にテストするよう述べています。トークンをどのワークフローが必要とするのか、何のためか、どの権限が要るのか、誰がどこで設定するのかは書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-3",
+   "evidence_refs": [
+    "r3"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The retention-days limit was removed from the CodeBuild workflow artifacts (#149). The CHANGELOG does not say what retention applies afterwards.",
+    "ja": "CodeBuild ワークフローのアーティファクトから retention-days の上限が削除されました(#149)。削除後にどの保持期間が適用されるのかは書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-4",
+   "evidence_refs": [
+    "e12"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "One item (#162) removes the CodeBuild `report-bundle` secondary artifact and adds `--local-run-dir` support. The CHANGELOG does not say how the two parts relate, which tool takes `--local-run-dir`, or why that artifact was removed.",
+    "ja": "CodeBuild の report-bundle セカンダリアーティファクトが削除され、`--local-run-dir` のサポートが追加されました。この 2 点は 1 つの項目(#162)に書かれています。両者の関係、`--local-run-dir` を受け取るツール、report-bundle を削除した理由は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-5",
+   "evidence_refs": [
+    "r14"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CodeBuild workflow was aligned with the current evaluator CLI and a trend report pipeline was added (#147). The CHANGELOG does not say what the alignment changed or what the pipeline contains.",
+    "ja": "CodeBuild ワークフローが現在の evaluator CLI に合わせられ、トレンドレポートのパイプラインが追加されました(#147)。変更の中身やパイプラインの構成は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-6",
+   "evidence_refs": [
+    "r7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The release PR now writes aidlc-rules/VERSION to trigger CodeBuild (#169). The CHANGELOG does not describe the trigger mechanism.",
+    "ja": "リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動するようになりました(#169)。起動の仕組みは書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-7",
+   "evidence_refs": [
+    "r6"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "rules-ref now uses the PR head branch instead of the merge ref (#168). The CHANGELOG does not say what rules-ref is used for or how evaluation is affected.",
+    "ja": "`rules-ref` がマージ ref ではなく PR の head ブランチを使うようになりました(#168)。`rules-ref` の用途や評価への影響は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-8",
+   "evidence_refs": [
+    "r4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Two separate items. If a PR is from a fork and its GITHUB_TOKEN is read-only, PR comment steps are skipped (#154). Separately, the GitHub API path used to delete the label-reminder comment was corrected (#157). The CHANGELOG does not say which comment steps are skipped or what the old and new API paths are.",
+    "ja": "フォーク PR で `GITHUB_TOKEN` が読み取り専用の場合、PR コメントのステップがスキップされます(#154)。また、label-reminder コメントを削除する GitHub API のパスが修正されました(#157)。この 2 つは別の項目です。どのコメントステップがスキップされるのか、修正前後のパスは何かは書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-9",
+   "evidence_refs": [
+    "r10"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CHANGELOG lists, under Features, the item 'changelog-first release flow with build artifacts on draft releases' (#125). Only the item's wording is stated. The CHANGELOG does not say what 'changelog-first' means in practice, the steps of the flow, or which build artifacts are on draft releases and how.",
+    "ja": "CHANGELOG は Features として、「changelog-first release flow with build artifacts on draft releases」という項目を挙げています(#125)。述べられているのは項目の文言だけです。「changelog-first」が実際に何を意味するか、流れの手順、どのビルドアーティファクトがドラフトリリースにどのように置かれるかは、書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-10",
+   "evidence_refs": [
+    "r11",
+    "r13"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Two separate items were added: an AIDLC Evaluation & Reporting Framework (#115) and a cross-release trend reporting package (#136). The CHANGELOG does not describe the scope, components or use of either.",
+    "ja": "AIDLC Evaluation & Reporting Framework(#115)と、リリース間のトレンドレポートパッケージ(#136)が追加されました。2 つは別の項目です。それぞれの範囲、構成要素、用途は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-11",
+   "evidence_refs": [
+    "r12"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The pull request linting conditions were updated (#131). The CHANGELOG does not say what the conditions are.",
+    "ja": "プルリクエストの lint の条件が更新されました(#131)。条件の中身は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-12",
+   "evidence_refs": [
+    "cw4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Documentation items: a developer's guide for running CodeBuild locally (#94), the working-with-aidlc interaction guide and writing-inputs documents (#121), and a comprehensive documentation review and remediation (#113). The CHANGELOG does not describe the guides' contents or what the review changed.",
+    "ja": "ドキュメントとして、CodeBuild をローカルで実行するための開発者ガイド(#94)、working-with-aidlc のやり取りガイドと writing-inputs の文書(#121)、ドキュメント全体のレビューと是正(#113)が挙げられています。ガイドの内容やレビューで何が変わったかは書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-13",
+   "evidence_refs": [
+    "r17"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Six dependencies were bumped in /scripts/aidlc-evaluator: pyjwt (#129), pillow (#130), requests (#146), cryptography (#148), pygments (#151) and aiohttp (#163). The CHANGELOG does not give old or new versions or the purpose of each bump.",
+    "ja": "/scripts/aidlc-evaluator で 6 つの依存関係が更新されました。pyjwt(#129)、pillow(#130)、requests(#146)、cryptography(#148)、pygments(#151)、aiohttp(#163)です。更新前後のバージョンと、それぞれの目的は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-14",
+   "evidence_refs": [
+    "cw5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Error handling and PR creation in the release workflow were refactored (#140), and review feedback from PR #140 was addressed for the release workflow (#141). The CHANGELOG does not say what changed in the error handling or which feedback was addressed.",
+    "ja": "リリースワークフローのエラー処理と PR 作成がリファクタリングされ(#140)、#140 のレビュー指摘へのリリースワークフロー側の対応が行われました(#141)。エラー処理の変更内容や、対応した指摘の内容は書かれていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-15",
+   "evidence_refs": [
+    "cw6"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Code owners were added (#112). The CHANGELOG does not say who the owners are or what paths they cover.",
+    "ja": "コードオーナーが追加されました(#112)。オーナーが誰か、どのパスを対象とするかは書かれていません。"
+   }
+  },
+  {
+   "basis": "The CHANGELOG item on the token gives only its title (#137) and no description; the README at the same commit does not describe the token in the lines read.",
+   "basis_i18n": {
+    "en": "The CHANGELOG item on the token gives only its title (#137) and no description; the README at the same commit does not describe the token in the lines read.",
+    "ja": "CHANGELOG のトークンの項目は見出し(#137)だけで説明がなく、同じコミットの README の読んだ範囲にもトークンの説明はありません。"
+   },
+   "checked_sources": [
+    "changelog",
+    "s3"
+   ],
+   "claim_id": "unknowns-1",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The purpose of the required GitHub token, the workflows it applies to and its permissions cannot be determined from the CHANGELOG. The content of the security extension disclaimer is in the README at the same commit (see the specific change on it).",
+    "ja": "必須とされた GitHub トークンの目的、適用されるワークフロー、必要な権限は、CHANGELOG からは判断できません。security extension の免責事項の内容は、同じコミットの README にあります(該当する具体的な変更を参照)。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The CHANGELOG says a guide for running CodeBuild locally was added and also adds `--local-run-dir`. A local run follows from these; PR timing does not.",
+   "basis_i18n": {
+    "en": "The CHANGELOG says a guide for running CodeBuild locally was added and also adds `--local-run-dir`. A local run follows from these; PR timing does not.",
+    "ja": "CHANGELOG はローカル実行のガイドの追加を述べ、別の項目が `--local-run-dir` の追加を述べています。ローカル実行が可能になることはそこから導けますが、PR との前後関係は導けません。"
+   },
+   "claim_id": "use-cases-1",
+   "evidence_refs": [
+    "e12",
+    "r8"
+   ],
+   "kind": "INFERENCE",
+   "text": {
+    "en": "A local-run developer's guide (#94) and `--local-run-dir` support (#162) were added, so people who maintain or contribute to the CodeBuild workflow may be able to run it on their own machine. The CHANGELOG does not say when such a run happens relative to opening a PR, or what `--local-run-dir` does.",
+    "ja": "CodeBuild をローカルで実行するための開発者ガイド(#94)と `--local-run-dir` のサポート(#162)が追加されたため、CodeBuild ワークフローを保守または開発する人は、自分のマシンでそれを実行できる可能性があります。PR を開く前に実行するといった時期は書かれていません。`--local-run-dir` の動作も書かれていません。"
+   }
+  }
+ ],
+ "collection": {
+  "auxiliary_failures": [],
+  "disabled_sources": [
+   "aidlc-github-atom",
+   "aidlc-pages",
+   "aidlc-release-notes",
+   "aidlc-third-party"
+  ],
+  "failures": [],
+  "status": "COMPLETE"
+ },
+ "content_sha256": "19d9e93d673b7ce7bc60d88a68edc9c5f0001e09ab907994791accbbf30b7414",
+ "discussion": {
+  "discussion_id": null,
+  "key": "aidlc-release-v0.1.7",
+  "url": null
+ },
+ "evidence_references": [
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "excerpt": "gate CodeBuild on 'codebuild' label + aidlc-rules paths",
+   "file_line": 36,
+   "line_end": 36,
+   "line_start": 36,
+   "locator": "CHANGELOG.md:section-line-32",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "675ec218f6a37671def738055e330ffd38f8e171b053b18a3bc5f6d28c51733f",
+   "ref_id": "e26",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "430a3214cdb7908a2fc9330b3816ce188c4b6d03785fc6967f424ffa079bdbbc",
+   "unit_ids": [
+    "u24"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L36"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [
+    "required"
+   ],
+   "excerpt": "add required environmental github token",
+   "file_line": 9,
+   "line_end": 9,
+   "line_start": 9,
+   "locator": "CHANGELOG.md:section-line-5",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "59e4fe6c4551eb349c5f0b33cdacc365820f404373371e5cf3c4997270bf37c5",
+   "ref_id": "e5",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "e5a6b36630fcd26ae2d9be3e1d8897ab5f78b9ed467c8ff94391395b56dff454",
+   "unit_ids": [
+    "u3"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L9"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "excerpt": "remove report-bundle CodeBuild secondary artifact and add --local-run-dir support",
+   "file_line": 16,
+   "line_end": 16,
+   "line_start": 16,
+   "locator": "CHANGELOG.md:section-line-12",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "154815fe84cd7615900cd28419ef8fe8e81fed65b437fc6f8db28e7fed804006",
+   "ref_id": "e12",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "7997e3c0c893fedab0d65105e3f7224b4123cd3d68d47834e1dedb1595ef0d5e",
+   "unit_ids": [
+    "u10"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L16"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [
+    "required"
+   ],
+   "line_end": 9,
+   "line_start": 9,
+   "locator": "CHANGELOG.md:L9-L9",
+   "note": "Required environmental token (#137)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e5a6b36630fcd26ae2d9be3e1d8897ab5f78b9ed467c8ff94391395b56dff454",
+   "ref_id": "r1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u3"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L9"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 10,
+   "line_start": 10,
+   "locator": "CHANGELOG.md:L10-L10",
+   "note": "Security extension disclaimer (#134)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "2899fdd0fa8b2dda49031282db9862e3f2ed59c032c04238075386b5f4e899db",
+   "ref_id": "r2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u4"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L10"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 13,
+   "line_start": 13,
+   "locator": "CHANGELOG.md:L13-L13",
+   "note": "retention-days limit removed (#149)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "f532f32a76125e8c00488babf8462aa58b61ea28fd9b77d941fc37072bbf08c7",
+   "ref_id": "r3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u7"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L13"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [
+    "only"
+   ],
+   "line_end": 15,
+   "line_start": 14,
+   "locator": "CHANGELOG.md:L14-L15",
+   "note": "Fork PR comment skip (#154) and label-reminder API path (#157)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "bf36f15d51949658c98f4ee2cdef1355fbbe293adf315b15daad1fdc45400c29",
+   "ref_id": "r4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u8",
+    "u9"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L14-L15"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 16,
+   "line_start": 16,
+   "locator": "CHANGELOG.md:L16-L16",
+   "note": "report-bundle removed, --local-run-dir (#162)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "7997e3c0c893fedab0d65105e3f7224b4123cd3d68d47834e1dedb1595ef0d5e",
+   "ref_id": "r5",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u10"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L16"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 17,
+   "line_start": 17,
+   "locator": "CHANGELOG.md:L17-L17",
+   "note": "rules-ref uses PR head branch (#168)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "c51191326bdbaf76da1fa2aeb3e9cf879d2a5a7dc736248f3f9d7b83abc6ad42",
+   "ref_id": "r6",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u11"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L17"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 18,
+   "line_start": 18,
+   "locator": "CHANGELOG.md:L18-L18",
+   "note": "VERSION written in release PR (#169)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "73fe65c618882aa42f26b8f0c20aead03983ae1fea1559cfb9e59f0a580ed210",
+   "ref_id": "r7",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u12"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L18"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 23,
+   "line_start": 23,
+   "locator": "CHANGELOG.md:L23-L23",
+   "note": "Developer's guide for local CodeBuild (#94)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "2d8db6c8f0e9669eb27b4e3ead5e5bcf9f451078ecaad60d546f8c6b5ab6459f",
+   "ref_id": "r8",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u14"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L23"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 25,
+   "line_start": 24,
+   "locator": "CHANGELOG.md:L24-L25",
+   "note": "Interaction guide, input docs, documentation review (#121, #113)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "ed72b558a2a66f4534d61d1a43743d37fa55553bddce4706bc1fcfe2af9d8779",
+   "ref_id": "r9",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u15",
+    "u16"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L24-L25"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 31,
+   "line_start": 31,
+   "locator": "CHANGELOG.md:L31-L31",
+   "note": "Changelog-first release flow (#125)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e59bff2739499c8d403a887566e238e651e2006eb2af546e4428dc926bdc4802",
+   "ref_id": "r10",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u19"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L31"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 32,
+   "line_start": 32,
+   "locator": "CHANGELOG.md:L32-L32",
+   "note": "Evaluation & Reporting Framework (#115)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "d5155260254c90d7a39f818f7faf53b03789099e70bc8e19da370614e8a3d9c1",
+   "ref_id": "r11",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u20"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L32"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 33,
+   "line_start": 33,
+   "locator": "CHANGELOG.md:L33-L33",
+   "note": "PR linting conditions (#131)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "aa2974aa848f244dcffed23574f90b36fadf25f6f1262f864d4aad0b01d8027b",
+   "ref_id": "r12",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u21"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L33"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 34,
+   "line_start": 34,
+   "locator": "CHANGELOG.md:L34-L34",
+   "note": "Trend reporting package (#136)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "78adf920ea14348707e9db0f02e64db14b807b463b2af9fd5273c068a6289ca3",
+   "ref_id": "r13",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u22"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L34"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 35,
+   "line_start": 35,
+   "locator": "CHANGELOG.md:L35-L35",
+   "note": "CodeBuild aligned with evaluator CLI (#147)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "58ede715b5d9d09bb01d22363cfcceda1a815a305bd21b778928abb24c0bb148",
+   "ref_id": "r14",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u23"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L35"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 36,
+   "line_start": 36,
+   "locator": "CHANGELOG.md:L36-L36",
+   "note": "CodeBuild gating (#150)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "430a3214cdb7908a2fc9330b3816ce188c4b6d03785fc6967f424ffa079bdbbc",
+   "ref_id": "r15",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u24"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L36"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 37,
+   "line_start": 37,
+   "locator": "CHANGELOG.md:L37-L37",
+   "note": "Auto-label (#158)",
+   "path": "CHANGELOG.md",
+   "range_sha256": "5484c7b3eda68b9c07b1c565451a8983adf9b87a02e1c9fa9fa6058d721afea7",
+   "ref_id": "r16",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u25"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L37"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 47,
+   "line_start": 42,
+   "locator": "CHANGELOG.md:L42-L47",
+   "note": "Six dependency bumps in /scripts/aidlc-evaluator",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e7d469da5989c6be028a15d22e75daccc5d2154a849691580798b8ef844be195",
+   "ref_id": "r17",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L42-L47"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 37,
+   "line_start": 36,
+   "locator": "CHANGELOG.md:L36-L37",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b523420c5aa02911a3391d9f5a47eec451f020c756fc1ce9224f00c23cd68062",
+   "ref_id": "cw1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u24",
+    "u25"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L36-L37"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [
+    "only"
+   ],
+   "line_end": 14,
+   "line_start": 14,
+   "locator": "CHANGELOG.md:L14-L14",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b2fd2d1a09407ff6592b9a7c177513f59dddd5569aa46ab145e78e9e1e892009",
+   "ref_id": "cw2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L14"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [
+    "required"
+   ],
+   "line_end": 10,
+   "line_start": 9,
+   "locator": "CHANGELOG.md:L9-L10",
+   "path": "CHANGELOG.md",
+   "range_sha256": "01940b8cde336828c07033cffdc837b54507a9f3c2eba5128d42630216e7402e",
+   "ref_id": "cw3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u3",
+    "u4"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L9-L10"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 25,
+   "line_start": 23,
+   "locator": "CHANGELOG.md:L23-L25",
+   "path": "CHANGELOG.md",
+   "range_sha256": "307d96824230722c2ac079e0ac7a7e10b1338e97d42bb9d608389a16b59b3147",
+   "ref_id": "cw4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u14"
+   ],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L23-L25"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 12,
+   "line_start": 11,
+   "locator": "CHANGELOG.md:L11-L12",
+   "path": "CHANGELOG.md",
+   "range_sha256": "7a3e9a654f6d4c45e6ec694d48cff70fb6502992e908a75dc78c1ffbe7cacac5",
+   "ref_id": "cw5",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L11-L12"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "condition_words": [],
+   "line_end": 30,
+   "line_start": 30,
+   "locator": "CHANGELOG.md:L30-L30",
+   "path": "CHANGELOG.md",
+   "range_sha256": "0bd4064566e088bd15251524b578aab95e969147146b3f66358da3cf603f327d",
+   "ref_id": "cw6",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md#L30"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "condition_words": [],
+   "line_end": 20,
+   "line_start": 3,
+   "locator": ".github/workflows/codebuild.yml:L3-L20",
+   "note": "Implementation (TDC WP4): triggers of the CodeBuild workflow at the v0.1.7 tag commit.",
+   "path": ".github/workflows/codebuild.yml",
+   "range_sha256": "71ace98d837bcb76d52437047c146b33932d4ad33b3de664fc17c7a9ca54b196",
+   "ref_id": "p1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s1",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml#L3-L20"
+  },
+  {
+   "aws_terms": [
+    "CodeBuild"
+   ],
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "condition_words": [
+    "if"
+   ],
+   "line_end": 127,
+   "line_start": 123,
+   "locator": ".github/workflows/codebuild.yml:L123-L127",
+   "note": "Implementation (TDC WP4): condition and environment of the build job.",
+   "path": ".github/workflows/codebuild.yml",
+   "range_sha256": "69f693c9035b28f72c2fd53ce39fc437b15bbde7997447ad9102e8ef793d82f7",
+   "ref_id": "p2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s1",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml#L123-L127"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "5eb6caa8a63ae41ca7b22dd9320af40e20ea9edf",
+   "condition_words": [],
+   "line_end": 6,
+   "line_start": 4,
+   "locator": ".github/labeler.yml:L4-L6",
+   "note": "Implementation (TDC WP4): the label the automatic labeling gives to PRs touching aidlc-rules/.",
+   "path": ".github/labeler.yml",
+   "range_sha256": "6f0ac1ab4cb1f7312574c1128cd2e8f5ca67a177f67b52089b64fa6e31d504e3",
+   "ref_id": "p3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s2",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/labeler.yml#L4-L6"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "cc0f2433a65af56008cccf49be3c0f4f1b9b6374",
+   "condition_words": [
+    "before",
+    "provided"
+   ],
+   "line_end": 554,
+   "line_start": 553,
+   "locator": "README.md:L553-L554",
+   "note": "README (TDC WP4): the security extension disclaimer at the v0.1.7 tag commit.",
+   "path": "README.md",
+   "range_sha256": "a0a56ec06d7b0e61e0e71ce59798e90014b7365330c03c48be3b578e322a65d2",
+   "ref_id": "p4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "source_content_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "source_id": "aidlc-pinned-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "s3",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v0.1.7",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/README.md#L553-L554"
+  }
+ ],
+ "flagged_claims": [],
+ "model_claim": "UNKNOWN",
+ "package": "aidlc",
+ "pipeline_stage": "ANALYZED",
+ "primary_category": null,
+ "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+ "published_date": {
+  "precision": "day",
+  "source": "github.published_at",
+  "value": "2026-04-02"
+ },
+ "related_categories": [],
+ "release_status": "stable",
+ "retrieved_at": "2026-12-11T07:33:47Z",
+ "review_status": "REVIEW_REQUIRED",
+ "schema_version": "adp-update-record/v2",
+ "source_metadata": {
+  "analysis": {
+   "accuracy": "NOT_MEASURED",
+   "ai_generated": true,
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "input_sha256": "42bbb0fb84e13464bd42d781a1b45ddebfad3d8714513cedb2770e3e86406afc",
+   "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent"
+   },
+   "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+   "origin": "AGENT_INFERENCE",
+   "output_sha256": "40a1532ef2fa0171b20a39a4606d32d5039cc8d70bea8d9354aa6e4c2830796e",
+   "prompt_contract": {
+    "generation": "prompt-contract-v3-s",
+    "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+    "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+    "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+   },
+   "prompt_version": "agentic-analysis-prompt/v3",
+   "quick_summary": [
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-1",
+      "applicability-1",
+      "constraints-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The CHANGELOG lists CodeBuild gated on a label plus aidlc-rules paths (#150), and PRs that touch aidlc-rules/ labeled automatically (#158), and names the label 'codebuild'. In the workflow files at the v0.1.7 tag commit, a pull request builds only when it changes aidlc-rules/ and has the `rules` label, which the automatic labeling gives; a push to main, a `v*` tag or a manual run has no label condition. This is what the files say; the workflow was not run.",
+      "ja": "CHANGELOG によると、CodeBuild はラベルと aidlc-rules のパスでゲートされ(#150)、aidlc-rules/ に触れる PR にはラベルが自動で付きます(#158)。CHANGELOG はラベルを「codebuild」と書いています。v0.1.7 のタグのコミットにあるワークフローのファイルでは、プルリクエストがビルドされるのは aidlc-rules/ を変更し、自動ラベル付けが付ける `rules` ラベルがある場合だけで、main への push、`v*` タグ、手動の実行にはラベルの条件がありません。これはファイルの記述であり、ワークフローを実行して確認したものではありません。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-2",
+      "unknowns-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The CHANGELOG lists a required environmental GitHub token (#137) and a security extension disclaimer (#134). The README at the same commit says the security extension rules are a directional reference that each organization should build, customize and test before production use. The token's purpose, workflows, permissions and who supplies it are not described.",
+      "ja": "必須の環境用 GitHub トークン(#137)と security extension の免責事項(#134)が追加されました。同じコミットの README は、security extension のルールは方向性を示す参考であり、本番で使う前に各組織が作成、調整し、十分にテストするよう述べています。トークンの目的、ワークフロー、権限、設定する人は書かれていません。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-3",
+      "specific-changes-4",
+      "compatibility-1",
+      "how-to-use-1",
+      "how-to-use-2"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "The retention-days limit and `report-bundle` were removed. Only if your own setup depends on either, check the effect of the removal before relying on it. The CHANGELOG does not label this breaking.",
+      "ja": "retention-days の上限と report-bundle のセカンダリアーティファクトが削除されました。自分の環境がどちらかに依存している場合に限り、利用前に影響を確認するとよいでしょう。CHANGELOG はこれを破壊的変更とは記していません。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-6",
+      "specific-changes-7",
+      "specific-changes-8",
+      "specific-changes-9",
+      "specific-changes-14"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Release and CI workflow items: the release PR writes `aidlc-rules/VERSION` to trigger CodeBuild, `rules-ref` uses the PR head branch, comment steps are skipped for fork PRs with a read-only `GITHUB_TOKEN` (the CHANGELOG does not say these are the only cases), the label-reminder API path was corrected, an item titled 'changelog-first release flow with build artifacts on draft releases' was added, and the release workflow was refactored.",
+      "ja": "リリースと CI のワークフローに関する項目です。リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動し、`rules-ref` は PR の head ブランチを使い、フォーク PR で `GITHUB_TOKEN` が読み取り専用の場合にコメントのステップがスキップされ(CHANGELOG は、これが唯一の場合だとは述べていません)ます。label-reminder の API パスが修正され、「changelog-first release flow with build artifacts on draft releases」という項目が追加され、リリースワークフローがリファクタリングされました。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-5",
+      "specific-changes-10",
+      "specific-changes-12",
+      "use-cases-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "An Evaluation & Reporting Framework, a cross-release trend reporting package and a trend report pipeline were added. The CodeBuild workflow was aligned with the current evaluator CLI, and documentation was added, including a developer's guide for running CodeBuild locally.",
+      "ja": "Evaluation & Reporting Framework、トレンドレポートパッケージ、トレンドレポートのパイプラインが追加され、CodeBuild ワークフローが evaluator CLI に合わせられました。CodeBuild のローカル実行ガイドを含むドキュメントも追加されています。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-13",
+      "security-considerations-1"
+     ],
+     "kind": "UNKNOWN",
+     "text": {
+      "en": "Six dependencies in /scripts/aidlc-evaluator were bumped. The CHANGELOG does not say whether any bump is a vulnerability fix.",
+      "ja": "/scripts/aidlc-evaluator の依存関係 6 件が更新されました。いずれかが脆弱性対応かどうかは書かれていません。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "aws-developer-impact-1",
+      "aws-developer-impact-2"
+     ],
+     "kind": "UNKNOWN",
+     "text": {
+      "en": "The listed changes concern the CodeBuild workflow of the awslabs/aidlc-workflows repository. The CHANGELOG does not mention any effect on users' AWS resources, and it does not say whether projects that only consume aidlc-rules are affected.",
+      "ja": "今回の変更は、このリポジトリ自身の CodeBuild ワークフローに関するものです。CHANGELOG は利用者の AWS リソースへの影響に触れていません。aidlc-rules を利用するだけのプロジェクトが影響を受けるかどうかは判断できません。"
+     }
+    }
+   ],
+   "rules_prompt_version": "agentic-analysis-prompt/v3",
+   "sections": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2"
+    ],
+    "compatibility": [
+     "compatibility-1"
+    ],
+    "constraints": [
+     "constraints-1"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5"
+    ],
+    "security_considerations": [
+     "security-considerations-1"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15"
+    ],
+    "unknowns": [
+     "unknowns-1"
+    ],
+    "use_cases": [
+     "use-cases-1"
+    ]
+   },
+   "status": "ANALYZED",
+   "validated": true
+  },
+  "change_coverage": {
+   "cited": 24,
+   "dispositions": [
+    {
+     "disposition": "MINOR",
+     "reason": {
+      "en": "An internal cleanup of error handling in the release workflow and the follow-up to its review feedback; no user-facing feature or setting changes.",
+      "ja": "リリースワークフロー内部のエラー処理の整理とそのレビュー指摘への対応であり、利用者が使う機能や設定は変わらない。"
+     },
+     "unit_ids": [
+      "u5",
+      "u6"
+     ]
+    },
+    {
+     "disposition": "MINOR",
+     "reason": {
+      "en": "Adding code owners only manages who reviews changes in the repository and does not affect how the workflow is used.",
+      "ja": "コードオーナーの追加はリポジトリ内のレビュー担当の管理であり、ワークフローの利用方法には影響しない。"
+     },
+     "unit_ids": [
+      "u18"
+     ]
+    }
+   ],
+   "in_unanalyzed_chunks": 0,
+   "minor": 3,
+   "not_analyzed": 0,
+   "units_total": 27,
+   "unmapped_units": []
+  },
+  "changelog_coverage": {
+   "analyzed_range": {
+    "chars": 1726,
+    "first_line": 4,
+    "last_line": 47,
+    "lines": 32
+   },
+   "chunks": [
+    {
+     "chunk_id": "c1",
+     "status": "ANALYZED"
+    }
+   ],
+   "constraints": [
+    "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+    "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle."
+   ],
+   "integration_performed": true,
+   "section_range": {
+    "chars": 1726,
+    "first_line": 4,
+    "last_line": 47,
+    "nonblank_lines": 32
+   },
+   "split": false,
+   "unanalyzed_ranges": []
+  },
+  "changelog_section_found": true,
+  "content_revision": {
+   "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+   "base_output_sha256": "65812f33e4d52c2f57fc1fd0a3d140db1376387c8ed93d85575c04e9b62e084f",
+   "crew_runs": {
+    "analysis_A": {
+     "model": "Auto-server-selected",
+     "output_sha256": "5269fca9dfe9c3239b030793493c56dfc71ad59a7cb9780ead2902463b781da9",
+     "run_id": "53fce9989034f9d0"
+    },
+    "analysis_B": {
+     "model": "deepseek-3.2",
+     "output_sha256": "b1034a280b6d77ef861a9c3acc6cc5761ba280d78acf848ab6a56dcc5b11e6b0",
+     "run_id": "3ca32597ab09e688+d943fb53449e0c43"
+    },
+    "en_editor": {
+     "model": "Auto-server-selected",
+     "output_sha256": "53afef9f5f668586204917af2de0ded365895731def4dd4bb1ec081660fba878",
+     "run_id": "ae48a427adc1b98f+8dfa457e5df40a1f+a2f2705b1a8aa078"
+    },
+    "integration": {
+     "model": "Auto-server-selected",
+     "output_sha256": "2f0f6bb4857756d2fcbe5249170945ed1eaf7df5ccd2e608e45d5db2ebd6de2d",
+     "run_id": "35abca53533591b7+8a37638dabaef47e+fff26efb43f15915"
+    },
+    "ja_editor": {
+     "model": "Auto-server-selected",
+     "output_sha256": "5bc884e8f334b77216155b9215e99756fb7478e571484f2470a8fad437b5fb52",
+     "run_id": "be5a46cc916d5ecc+53ce96c52ac0f01f+029b40e30df56ce0"
+    }
+   },
+   "finding_ids": [
+    "A-006",
+    "B-004",
+    "D-001",
+    "JA-015"
+   ],
+   "generation_path": "HAND_EDITED",
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "CREW_SEMANTIC_REGENERATION",
+   "previous_candidate": {
+    "artifact_sha256": "24ac060cbb7bcd7917b151c5098861f9c153fa5ea9f6590d1d021201b15a0d9c",
+    "provenance_class": "hand_edited_unverified",
+    "revision_hash": "f702656ef2e5a8962bab5b5a69d98427cd310a3420a06ba0a9b9ce9dc29fb7b5"
+   },
+   "reanalysis_run": false,
+   "review_status": "REVIEW_REQUIRED",
+   "revised_output_sha256": "40a1532ef2fa0171b20a39a4606d32d5039cc8d70bea8d9354aa6e4c2830796e"
+  },
+  "data_origin": "REAL",
+  "dual_analysis": {
+   "agents": {
+    "A": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "d735b5996529c73eb13e17e71640143fdfbfd085c6134c0193eae5671940abcd",
+     "run_id": "dual-9093b7832db4-a"
+    },
+    "B": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "9929e50d5233dc4cc002b985d7cdc581aee35181264acbd73158267ce01ad59c",
+     "run_id": "dual-9093b7832db4-b"
+    },
+    "INTEGRATION": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "a75f45de629450eafeafe638b7d8eb69f71352a0b340b71df15ff47e4f50bb9e",
+     "run_id": "dual-9093b7832db4-integration"
+    }
+   },
+   "attestation_problems": [],
+   "claim_text_overlap_ab": 0.0,
+   "comparison_counts": {
+    "AGREEMENT": 10,
+    "A_ONLY": 1,
+    "B_ONLY": 1,
+    "CONTRADICTION": 1,
+    "PARTIAL_AGREEMENT": 11,
+    "UNRESOLVED": 0,
+    "UNSUPPORTED": 0
+   },
+   "dual_run_id": "dual-9093b7832db4",
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "high_text_overlap_review": false,
+   "independence": {
+    "agent": "NOT_GUARANTEED",
+    "context": "NOT_GUARANTEED",
+    "model": "NOT_GUARANTEED",
+    "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+    "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+    "required_level": "PROCESS"
+   },
+   "input_sha256": "42bbb0fb84e13464bd42d781a1b45ddebfad3d8714513cedb2770e3e86406afc",
+   "integration_checks": {
+    "coverage": {
+     "analysis_coverage": {
+      "denominator": 27,
+      "numerator": 24
+     },
+     "analyzed_cited": 24,
+     "disposition_coverage": {
+      "denominator": 27,
+      "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+      "numerator": 27
+     },
+     "high_priority": {
+      "cited": 9,
+      "minor": [],
+      "not_analyzed": [],
+      "total": 9,
+      "unmapped": []
+     },
+     "label": "mechanical; a cited unit is not proof that the claim about it is right",
+     "minor": 3,
+     "minor_units": [
+      "u5",
+      "u6",
+      "u18"
+     ],
+     "not_analyzed": 0,
+     "not_analyzed_units": [],
+     "quote_budget_chars": 1500,
+     "quote_chars": 175,
+     "quotes": 3,
+     "reference_breadth": {
+      "broad_threshold_units": 6,
+      "largest_reference_units": 6,
+      "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+      "units_cited_only_via_broad_reference": []
+     },
+     "references": 17,
+     "review_first": {
+      "high_minor": [],
+      "high_not_analyzed": [],
+      "high_unmapped": []
+     },
+     "schema_version": "adp-coverage-report/v1",
+     "units_total": 27,
+     "units_with_budget_excuse": [],
+     "unmapped": 0
+    },
+    "integration_flags": [
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-12"
+     },
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-15"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['94'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-19"
+     }
+    ],
+    "review_queue": {
+     "counts": {
+      "P1": 5,
+      "P2": 1,
+      "P3": 15,
+      "P4": 0,
+      "entries_before_grouping": 27,
+      "total": 21
+     },
+     "items": [
+      {
+       "codes": [
+        "CONTRADICTION_MINOR"
+       ],
+       "priority": "P1",
+       "ref": "cmp-23",
+       "text": "contradiction resolved against the official source (severity MINOR)"
+      },
+      {
+       "codes": [
+        "NEW_FACT"
+       ],
+       "priority": "P1",
+       "ref": "aws-developer-impact-1",
+       "text": "FACT that neither agent wrote: The final DIRECT_IMPACT item merges A's artifact claim, A's trigger claim and B's gating claim into one statement that c"
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-12",
+       "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-15",
+       "text": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-19",
+       "text": "classified AGREEMENT but code/number tokens ['94'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY",
+        "CERTAINTY_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-2",
+       "text": "cited source line has condition words (required) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "specific-changes-8",
+       "text": "condition word in en has no counterpart in ja"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "specific-changes-11",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY",
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "aws-developer-impact-2",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "applicability-2",
+       "text": "condition word in en has no counterpart in ja"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY",
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "constraints-1",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY",
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "security-considerations-1",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY",
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-1",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "quick-summary-2",
+       "text": "condition word in en has no counterpart in ja"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "quick-summary-5",
+       "text": "an unknown/unclear statement appears in ja only"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "use-cases-1",
+       "text": "Because a local-run developer's guide and --local-run-dir support were added, contributors may be able to check a run on"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-1",
+       "text": "Check whether any process reads the report-bundle secondary artifact."
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-2",
+       "text": "If your own CodeBuild settings or scripts depend on the retention-days setting, check how the removal of the limit affec"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-3",
+       "text": "If you run the evaluation locally, look at the --local-run-dir option."
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-5",
+       "text": "On a PR that changes aidlc-rules/, check that the codebuild label was applied automatically."
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "compatibility-1",
+       "text": "Because the report-bundle secondary artifact and the retention-days limit were removed, setups that relied on them may b"
+      }
+     ],
+     "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+    }
+   },
+   "integration_input_sha256": "9ff311cf60f8022864d634aac5dc4f5e85a89552a427524c70df9fdec3a9dc4f",
+   "intermediates_published": false,
+   "ja_en_issues_resolved": 4,
+   "new_fact_count": 1,
+   "process_independence_attestation": "ATTESTED",
+   "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+   "revisions": {
+    "A": 0,
+    "B": 0,
+    "INTEGRATION": 0
+   },
+   "status": "INTEGRATED_VALIDATED",
+   "unresolved_non_severe": []
+  },
+  "phase1_1_revision": {
+   "base_record_review_digest": "e835f5def162f723771039415ecfe28c82e50bc2e54b623673366238cab842ba",
+   "feat004_fixes": [
+    "F4 JA-014"
+   ],
+   "heuristic_fields": [
+    "claims[].aws_impact_class"
+   ],
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "REMEDIATION_CANDIDATE",
+   "machine_drafted_fields": [
+    "claims[].basis_i18n.ja",
+    "title",
+    "summary",
+    "quick_summary",
+    "claims[].text"
+   ],
+   "reanalysis_run": false,
+   "review_round": "independent-review-round-6",
+   "review_status": "REVIEW_REQUIRED",
+   "revision": "phase-1.1/WP9",
+   "round1_fixes": [
+    "EN O-L1 title"
+   ],
+   "round2_fixes": [],
+   "round3_fixes": [
+    "R3 EN C8"
+   ],
+   "round4_fixes": [
+    "R4 JA C9"
+   ],
+   "round5_fixes": [],
+   "round6_fixes": []
+  },
+  "provenance": {
+   "pin_status": "PINNED",
+   "repository": "awslabs/aidlc-workflows",
+   "tag": "v0.1.7",
+   "tag_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0"
+  },
+  "quality_flags": [
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in en has no counterpart in ja",
+    "where": "applicability[1]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "aws_developer_impact[1]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "constraints[0]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "security_considerations[0]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in en has no counterpart in ja",
+    "where": "specific_changes[1]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "specific_changes[1]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (required) but no applicability item cites the same unit",
+    "where": "specific_changes[1]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in en has no counterpart in ja",
+    "where": "specific_changes[7]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "specific_changes[10]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "unknowns[0]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in en has no counterpart in ja",
+    "where": "quick_summary[1]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in ja only",
+    "where": "quick_summary[4]"
+   }
+  ],
+  "repository": "awslabs/aidlc-workflows",
+  "source_labels": [
+   "release-metadata",
+   "changelog",
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "unofficial": true
+ },
+ "source_references": [
+  {
+   "content_sha256": "19d9e93d673b7ce7bc60d88a68edc9c5f0001e09ab907994791accbbf30b7414",
+   "http_status": 200,
+   "origin": "AUTO",
+   "raw_sha256": "26fd9e6781d2f1d036380c478a5c7a916ced4f4bba92cc96b2d4937986f61238",
+   "retrieved_at": "2026-12-11T02:04:46Z",
+   "role": "REQUIRED",
+   "source_id": "aidlc-release-meta",
+   "tag_commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v0.1.7"
+  },
+  {
+   "blob_sha": "408ce4b4b42f24edf18c9aa53aa984e3e31bc988",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "4625f64caed6e88efa1dc871e84bf157eb47ef37ce30047e07ea401b68a25dcb",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "CHANGELOG.md",
+   "raw_sha256": "423a4521f94de4647d226aabde3620b4cf08b0aee157550e912654ef9e859cc2",
+   "retrieved_at": "2026-12-11T02:04:46Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-git-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/CHANGELOG.md"
+  },
+  {
+   "blob_sha": "0509ead738b30079bb838be38af6192228c070f2",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": ".github/workflows/codebuild.yml",
+   "raw_sha256": "8359df5d261482ccd3323f3a1abcdf262496ea27ce23a98823efa5df707fa5aa",
+   "retrieved_at": "2026-12-14T12:23:19Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/workflows/codebuild.yml"
+  },
+  {
+   "blob_sha": "5eb6caa8a63ae41ca7b22dd9320af40e20ea9edf",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": ".github/labeler.yml",
+   "raw_sha256": "2e5faf289de566d10ea3b4267e07dac225cab6fb6fc8e3b791bf9306c8adb738",
+   "retrieved_at": "2026-12-14T12:23:21Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/.github/labeler.yml"
+  },
+  {
+   "blob_sha": "cc0f2433a65af56008cccf49be3c0f4f1b9b6374",
+   "commit_sha": "2556c507641656290e66399d1b52e676e28c44c0",
+   "content_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "README.md",
+   "raw_sha256": "c0f4d860dc5bac0bc4ec9196097a25f60e5f431e2763210da182f62258cc148a",
+   "retrieved_at": "2026-12-14T12:23:22Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-pinned-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/2556c507641656290e66399d1b52e676e28c44c0/README.md"
+  }
+ ],
+ "source_type": "github_release",
+ "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v0.1.7",
+ "summary": {
+  "en": "AI-DLC v0.1.7 mostly changes the repository's own CI: CodeBuild gating by a label plus aidlc-rules paths, release-PR triggering through aidlc-rules/VERSION, artifact settings, and fork-PR comment handling. The CHANGELOG names the label 'codebuild'; in the workflow files at the v0.1.7 tag commit, the label that lets a pull request build is `rules`, and `codebuild` is the name of the job's GitHub environment. Two removals may matter to setups that depend on them: the retention-days limit and the `report-bundle` secondary artifact. The CHANGELOG does not call either breaking. An Evaluation & Reporting Framework, a trend reporting package, a trend report pipeline, a local CodeBuild guide and `--local-run-dir` support were added. A required environmental GitHub token and a security extension disclaimer were also added; the README at the same commit says the security extension rules are a directional reference to customize and test before production, and the token's purpose is not described. The CHANGELOG does not say whether projects that only consume aidlc-rules are affected, or whether the dependency bumps are security fixes.",
+  "ja": "v0.1.7 の変更は、主にこのリポジトリ自身の CI に関するものです。ラベルと aidlc-rules のパスによる CodeBuild のゲート、リリース PR が `aidlc-rules/VERSION` を書き込んで CodeBuild を起動すること、アーティファクトの設定、フォーク PR でのコメント処理が含まれます。CHANGELOG はラベルを「codebuild」と書いていますが、v0.1.7 のタグのコミットにあるワークフローのファイルでは、プルリクエストでビルドを動かすラベルは `rules` で、`codebuild` はジョブの GitHub environment の名前です。retention-days の上限と report-bundle のセカンダリアーティファクトの 2 つが削除されており、これらに依存する環境では影響があるかもしれません。CHANGELOG はこれを破壊的変更とは記していません。Evaluation & Reporting Framework、トレンドレポートパッケージ、トレンドレポートのパイプライン、CodeBuild のローカル実行ガイド、`--local-run-dir` のサポートが追加されました。必須の環境用 GitHub トークンと security extension の免責事項も追加されました。同じコミットの README は、security extension のルールは方向性を示す参考であり、本番の前に各組織で調整してテストするよう述べています。トークンの目的は書かれていません。aidlc-rules を利用するだけのプロジェクトへの影響と、依存関係の更新が脆弱性対応かどうかは、CHANGELOG からは判断できません。"
+ },
+ "synthetic": false,
+ "title": {
+  "en": "AI-DLC v0.1.7: CodeBuild runs gated by label and aidlc-rules paths, release and artifact changes in the repository's own CI",
+  "ja": "AI-DLC v0.1.7: ラベルと aidlc-rules のパスによる CodeBuild のゲート、リポジトリ自身の CI のリリースとアーティファクトの変更"
+ },
+ "update_id": "aidlc-release-v0.1.7",
+ "updated_date": null,
+ "version": "v0.1.7"
+}

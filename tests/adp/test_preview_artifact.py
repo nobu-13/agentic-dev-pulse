@@ -152,8 +152,12 @@ def test_rule_size(artifact, monkeypatch):
 SITE = ROOT / "site"
 
 
-@pytest.mark.skipif(not (SITE / "node_modules").is_dir(), reason="site/node_modules missing")
 def test_real_preview_build_passes_inspection(tmp_path):
+    if not (SITE / "node_modules").is_dir():
+        # The site CI job installs site/node_modules and sets ADP_REQUIRE_PREVIEW_BUILD=1, so there this cannot be a skip.
+        if os.environ.get("ADP_REQUIRE_PREVIEW_BUILD") == "1":
+            pytest.fail("ADP_REQUIRE_PREVIEW_BUILD=1 but site/node_modules is missing")
+        pytest.skip("local-only variant: site/node_modules missing. Alternative: the site CI job runs this test after npm ci; the synthetic-site tests above always run")
     env = dict(os.environ, HOME=str(tmp_path), ASTRO_TELEMETRY_DISABLED="1", ADP_PREVIEW_DEPLOY="1",
                ADP_SITE_DATA="preview-data/synthetic-v1", ADP_BASE=BASE, ADP_SITE_URL="https://nobu-13.github.io",
                ADP_OUT_DIR=str(tmp_path / "build" / "preview"))

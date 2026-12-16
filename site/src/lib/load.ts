@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Detail, SiteData, ViewItem } from "./types";
 import { analysisState, awsImpactStated } from "./analysis";
 import { isPreviewDeploy, previewProblems } from "./preview";
+import { compareVersions } from "./updates";
 import { asDetail, validateDetail, validateIndexItem, validateIndex } from "./validate";
 
 export const PUBLISHED_SITE_DATA = "../data/site-data";
@@ -17,11 +18,16 @@ function readJson(file: string): unknown {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-export function sortItems<T extends { published_date: { value: string } | null; update_id: string }>(items: T[]): T[] {
+export function sortItems<T extends { published_date: { value: string } | null; update_id: string; version?: string | null }>(items: T[]): T[] {
   return [...items].sort((a, b) => {
     const da = a.published_date?.value ?? "";
     const db = b.published_date?.value ?? "";
     if (da !== db) return da < db ? 1 : -1;
+    // Undated items (Tag-only) are ordered by version, highest first, like the client side "newest" sort (JA-010); no date is invented for them.
+    if (!da) {
+      const byVersion = compareVersions(a.version, b.version, "newest");
+      if (byVersion !== 0) return byVersion;
+    }
     return a.update_id < b.update_id ? -1 : 1;
   });
 }
@@ -39,7 +45,8 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
   const items: ViewItem[] = [];
   const seen = new Set<string>();
 
-  index.items.forEach((item, pos) => {
+  index.items.forEach((indexItem, pos) => {
+    let item = indexItem;
     const label = (item as { update_id?: string })?.update_id ?? `items[${pos}]`;
     const fail = (problems: string[]) => {
       for (const p of problems) {
@@ -63,10 +70,12 @@ export function loadSiteData(dir: string, opts: LoadOptions = {}): SiteData {
     if (errs.length) return fail(errs);
     const detail = asDetail(raw);
     seen.add(item.update_id);
+    // The approved summary is rendered as stored. Metadata-only explanatory wording is a template-level note on the detail page (analysis.ts METADATA_ONLY), never a replacement of record fields.
+    const state = analysisState(detail);
     details.set(item.update_id, detail);
     items.push({
       ...item,
-      state: analysisState(detail),
+      state,
       awsImpactStated: awsImpactStated(detail),
       primary_category: detail.record.primary_category,
       related_categories: detail.record.related_categories,

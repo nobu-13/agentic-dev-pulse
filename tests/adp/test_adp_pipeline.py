@@ -34,6 +34,7 @@ def test_happy_path_synthetic(tmp_path):
     reg, col, plan, recs, run_dir = build(tmp_path)
     res = G.run_gate(run_dir, reg, None, None, None, NOW)
     assert res["verdict"] == "PASS", res["reason_codes"]
+    res = D.bind_gate_result(res, recs)  # deliver() accepts only a result bound to the artifact (WP4)
     r = recs[0]
     files = {"data/updates/%s/%s/data.json" % (r["update_id"], r["content_sha256"][:8]): json.dumps(r).encode()}
     remote = D.SimulatedRemote()

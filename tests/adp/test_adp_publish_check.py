@@ -70,7 +70,7 @@ def test_evidence_dir_rejected_even_with_test_flag(tmp_path):
 
 
 def test_repo_data_dir_without_site_data_rejected():
-    assert {c for c, _ in PC.check_published(str(ROOT / "data"))} <= {"NO_PUBLISHED_INDEX"}
+    assert {c for c, _ in PC.check_published(str(ROOT / "data"), merge_context="main")} <= {"NO_PUBLISHED_INDEX"}
 
 
 def test_missing_preview_flag_but_review_required_rejected(tmp_path):
@@ -125,7 +125,7 @@ def test_cli_exit_codes(tmp_path, capsys, monkeypatch):
     assert cli.main(["publish-check", "--dir", str(tmp_path)]) == 1
     assert "NOT_CANONICAL_DIR" in capsys.readouterr().err
     # repo data/ has no published site data (fails closed), or exactly the approved registration (passes)
-    assert cli.main(["publish-check"]) == (0 if registered_approval_only() else 1)
+    assert cli.main(["publish-check", "--merge-context", "main"]) == (0 if registered_approval_only() else 1)
     capsys.readouterr()
     root = write_tree(tmp_path / "ok")
     assert cli.main(["publish-check", "--dir", root, "--allow-any-dir-for-tests"]) == 1  # flag alone is ignored
@@ -170,7 +170,7 @@ def test_exporter_output_is_not_publishable(tmp_path):
 
 
 def test_registry_sources_stay_disabled():
-    assert {s["source_id"] for s in Registry.load().doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}
+    assert {s["source_id"] for s in Registry.load().doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_deploy_workflow_is_main_only_and_checks_first():
@@ -255,3 +255,15 @@ def test_local_dry_run_index_or_detail_is_rejected(tmp_path):
     root = write_tree(tmp_path / "c", lambda index, item, detail, rec: (index.update(local_dry_run=False, registry_overrides=[]),
                                                                        detail["labels"].update(local_dry_run=False)))
     assert codes(root) == set()
+
+
+def test_a_secret_or_an_email_in_published_data_is_refused(tmp_path):
+    import shutil
+    assert PC.secret_or_pii_hits("ssh git@github.com:o/r.git, noreply 1+u@users.noreply.github.com") == []
+    assert PC.secret_or_pii_hits("contact maintainer@example.org") == ["email"]
+    assert PC.secret_or_pii_hits("token ghp_" + "a" * 30) == ["secret"]
+    d = tmp_path / "data"
+    shutil.copytree(Path(__file__).resolve().parents[2] / "data", d)
+    p = d / "site-data" / "index.json"
+    p.write_text(p.read_text(encoding="utf-8").replace('"items"', '"note": "mail me at someone@example.org", "items"', 1), encoding="utf-8")
+    assert "SECRET_OR_PII" in {c for c, _ in PC.check_published(str(d), allow_any_dir=True)}

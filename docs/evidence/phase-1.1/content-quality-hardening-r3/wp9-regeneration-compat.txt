@@ -1,0 +1,50 @@
++ python3 scripts/phase1_1_artifact_hashes.py write --out docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
+wrote 278 hashes to docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
++ echo rc=0
+rc=0
++ python3 scripts/phase1_1_artifact_hashes.py write --out docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
+wrote 278 hashes to docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
++ echo rc=0
+rc=0
++ python3 scripts/phase1_1_artifact_hashes.py check --hashes docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
+artifact hashes OK (278 files)
++ echo rc=0
+rc=0
++ echo x
++ python3 scripts/phase1_1_artifact_hashes.py check --hashes docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
++ cut -c1-150
+artifact hashes MISMATCH: ['docs/design/phase-1.1/content-quality-hardening/final-report.md']
++ echo rc=0
+rc=0
++ python3 scripts/phase1_1_artifact_hashes.py write --out docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json
+refused: <throwaway clone>/docs/evidence/phase-1.1/content-quality-hardening-r3/artifact-hashes-r3.json exists with different content. Registered Evidence is append-only: write the correction to a new file name.
++ echo rc=1
+rc=1
++ python3 scripts/phase1_1_artifact_hashes.py write
+refused: <throwaway clone>/docs/evidence/phase-1.1/content-quality-hardening/artifact-hashes.json exists with different content. Registered Evidence is append-only: write the correction to a new file name.
++ echo rc=1
+rc=1
++ python3 scripts/phase1_1_artifact_hashes.py write --out docs/design/x.json
+refused: <throwaway clone>/docs/design/x.json is outside docs/evidence/phase-1.1/
++ echo rc=1
+rc=1
++ python3 scripts/evidence_ledger.py append
+appended 1 entries
++ echo rc=0
+rc=0
++ python3 scripts/evidence_ledger.py append
+nothing to append
++ echo rc=0
+rc=0
++ git diff --stat docs/evidence/ledgers
+ docs/evidence/ledgers/phase-1.1.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
++ python3 scripts/evidence_ledger.py register --commit HEAD
+refused: docs/evidence/ledgers/phase-1.1.json exists (registration happens once)
++ echo rc=1
+rc=1
++ git status --short docs/evidence
++ head
+ M docs/evidence/ledgers/phase-1.1.json
+?? docs/evidence/phase-1.1/content-quality-hardening-r3/
+note: the rc=0 after the MISMATCH line above is the exit code of cut in the pipe; without the pipe check exits rc=1

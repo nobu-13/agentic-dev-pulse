@@ -10,7 +10,7 @@ import json
 import os
 import re
 
-from .util import branch_name, content8, sha256_bytes
+from .util import branch_name, canonical_json, content8, sha256_bytes, sha256_text
 
 PROTECTED = {"main", "master", "HEAD"}
 ALLOWED_PREFIXES = ("data/", "evidence/")
@@ -201,6 +201,79 @@ def _check_files(files):
         raise DeliveryError("FILE_CONTENT_NOT_BYTES")
 
 
+# --- Gate result binding ---------------------------------------------------------------------------------------------------------
+# deliver() does not trust a caller-supplied verdict. A gate result is accepted only when it carries a binding written by
+# `bind_gate_result` (adp.candidate_gate.run_candidate_gate does this): the sha256 of every record artifact the gate looked at, and a
+# result digest over verdict, checks and artifacts. deliver() recomputes the verdict from the checks, recomputes the digest, and compares
+# the bound artifact of the update with the content hash and the record file it is about to write. A bare {"verdict": "PASS"}, an edited
+# verdict, edited checks, a result of another update or of another content revision is refused (REFUSED_GATE).
+# Limit (stated): the digest is not a signature. A caller who can run code can seal any result. It stops a wrong or stale result from
+# being passed by mistake and a PASS from being typed in; the Gate run itself stays the authority.
+BINDING_SCHEMA = "adp-gate-binding/1"
+
+
+def record_artifact_sha256(rec):
+    """Hash of a record as an artifact: sha256 over its canonical JSON (the same form as the review digest)."""
+    return sha256_text(canonical_json(rec))
+
+
+def _verdict_from_checks(checks):
+    failed = [c for c in checks if c.get("result") == "FAILED" and c.get("severity") != "WARNING"]
+    if any(c.get("severity") == "BLOCK" for c in failed):
+        return "BLOCK"
+    return "REVIEW" if failed else "PASS"
+
+
+def _result_digest(res):
+    body = {"verdict": res.get("verdict"), "checks": res.get("checks"), "gate_version": res.get("gate_version"),
+            "artifacts": (res.get("binding") or {}).get("artifacts")}
+    return sha256_text(canonical_json(body))
+
+
+def bind_gate_result(res, records):
+    """Returns res with `binding` = {schema, artifacts: {update_id: {content_sha256, record_sha256}}, result_sha256}."""
+    res = dict(res)
+    arts = {r["update_id"]: {"content_sha256": r.get("content_sha256"), "record_sha256": record_artifact_sha256(r)}
+            for r in records if isinstance(r, dict) and r.get("update_id")}
+    res["binding"] = {"schema": BINDING_SCHEMA, "artifacts": arts}
+    res["binding"]["result_sha256"] = _result_digest(res)
+    return res
+
+
+def gate_binding_problem(gate_result, update_id, content_sha256, files):
+    """Reason code when the gate result is not a bound result for exactly this artifact, else None."""
+    b = gate_result.get("binding") if isinstance(gate_result, dict) else None
+    checks = gate_result.get("checks") if isinstance(gate_result, dict) else None
+    if not isinstance(b, dict) or b.get("schema") != BINDING_SCHEMA or not isinstance(b.get("artifacts"), dict):
+        return "GATE_NOT_BOUND"
+    if not isinstance(checks, list) or not checks or not all(isinstance(c, dict) for c in checks):
+        return "GATE_CHECKS_MISSING"
+    if _verdict_from_checks(checks) != gate_result.get("verdict"):
+        return "GATE_VERDICT_NOT_FROM_CHECKS"
+    if b.get("result_sha256") != _result_digest(gate_result):
+        return "GATE_RESULT_TAMPERED"
+    art = b["artifacts"].get(update_id)
+    if not isinstance(art, dict) or art.get("content_sha256") != content_sha256:
+        return "GATE_ARTIFACT_MISMATCH"
+    if not any(c.get("update_id") == update_id for c in checks):
+        return "GATE_DID_NOT_JUDGE_UPDATE"
+    path = "data/updates/%s/%s/data.json" % (update_id, content8(content_sha256))
+    raw = files.get(path) if isinstance(files, dict) else None
+    if raw is None:
+        return "GATE_ARTIFACT_NOT_IN_FILES"
+    try:
+        rec = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, AttributeError):
+        return "GATE_ARTIFACT_MISMATCH"
+    if not isinstance(rec, dict):
+        return "GATE_ARTIFACT_MISMATCH"
+    # The gate judged the REVIEW_REQUIRED record; delivery then adds the merge-gated approval block. Only that is undone here.
+    from .publish_check import approval_target  # lazy: publish_check imports far more than delivery needs
+    if record_artifact_sha256(rec) != art.get("record_sha256") and record_artifact_sha256(approval_target(rec)) != art.get("record_sha256"):
+        return "GATE_ARTIFACT_MISMATCH"
+    return None
+
+
 def deliver(remote, update_id, content_sha256, files, gate_result, title, body, dry_run=True, enabled=False,
             base_tip=None):
     """Returns {"state", "branch", "reason_code", "steps", "dry_run"}. Never raises for expected refusals.
@@ -223,6 +296,9 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
         _check_files(files)
     except (DeliveryError, ValueError) as e:
         return stop("REFUSED_INPUT", getattr(e, "code", "BAD_INPUT"))
+    why = gate_binding_problem(gate_result, update_id, content_sha256, files)
+    if why:
+        return stop("REFUSED_GATE", why)
     out["branch"] = name
     key = "%s/%s" % (update_id, content8(content_sha256))
     # pre-publication re-check

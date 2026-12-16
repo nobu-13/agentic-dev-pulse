@@ -4,7 +4,9 @@
 
 import { isPeriod, type Period } from "./updates";
 
-export type SortKey = "newest" | "oldest";
+export type SortKey = "newest" | "oldest" | "version" | "version-asc";
+const SORT_KEYS: readonly string[] = ["newest", "oldest", "version", "version-asc"];
+export const isSortKey = (v: string): v is SortKey => SORT_KEYS.includes(v);
 
 export interface ListState {
   q: string;
@@ -34,17 +36,19 @@ export function parseQuery(search: string): ListState {
   for (const k of TEXT_KEYS) out[k] = (p.get(k) ?? "").slice(0, MAX_VALUE);
   const period = p.get("period") ?? "";
   out.period = isPeriod(period) ? period : "all";
-  out.sort = p.get("sort") === "oldest" ? "oldest" : "newest";
+  const sort = p.get("sort") ?? "";
+  out.sort = isSortKey(sort) ? sort : "newest";
   const page = Number(p.get("page"));
   out.page = Number.isInteger(page) && page >= 1 ? page : 1;
   return out;
 }
 
 /** "?q=x&package=y" in a fixed key order, or "" when every value is its default. */
-export function serializeQuery(state: Partial<ListState>): string {
+export function serializeQuery(state: Partial<ListState>, opts: { omitSearchText?: boolean } = {}): string {
   const s = { ...DEFAULT_LIST_STATE, ...state };
   const p = new URLSearchParams();
-  for (const k of TEXT_KEYS) if (s[k].trim() !== "") p.set(k, s[k]);
+  // omitSearchText: the free-text search term is kept out of the address (analytics builds, so no tag feature can read it from the URL).
+  for (const k of TEXT_KEYS) if (s[k].trim() !== "" && !(opts.omitSearchText && k === "q")) p.set(k, s[k]);
   if (s.period !== "all") p.set("period", s.period);
   if (s.sort !== "newest") p.set("sort", s.sort);
   if (s.page > 1) p.set("page", String(s.page));

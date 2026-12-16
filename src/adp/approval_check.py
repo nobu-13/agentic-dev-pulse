@@ -1,4 +1,8 @@
-"""Approval check: every published item must be covered by a registered human approval (deploy gate, contract v2).
+"""Approval check: every published item that names a registered human approval must match it exactly (deploy gate, contract v2).
+
+Option B (architecture simplification): an item whose marker has NO approval_ref is a new-flow item; its approval is the merged PR, so it needs no
+registry entry. An item with an approval_ref must still match a registered approval (a dangling or forged reference is refused). The registry
+and the 34 approved records are unchanged and still fully verified.
 
 publish-check proves that each record is well formed and bound to its own marker. A marker is a claim in a file, so a writer who
 edits a record and recomputes every marker digest still passes publish-check. This check binds each item to an approval that
@@ -124,6 +128,50 @@ def _expected_site(rec):
             det = json.load(f)
     return idx["items"][0], det
 
+def _registered_ids(reg, root, approvals):
+    """update_ids named by any registered manifest (read directly, so an entry that fails verification still covers its items)."""
+    ids = set()
+    for e in reg["approvals"]:
+        items = (approvals.get(e.get("approval_ref")) or (None, None))[1]
+        if items:
+            ids.update(items)
+            continue
+        try:
+            ids.update(i["update_id"] for i in _load(os.path.join(root, e["manifest"])).get("items", []))
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return ids
+
+
+def _is_update_of_registered(uid, site, data_dir, approvals):
+    """True when the published record of uid differs in content from every registered approval of it and its supersedes chain (stored under
+    data/updates/<id>/<hash8>/data.json) leads back to the approved record. Approval-state-only changes and unrelated content do not qualify."""
+    try:
+        rec = _load(os.path.join(site, "updates", uid + ".json")).get("record") or {}
+    except (OSError, ValueError):
+        return False
+    store = {}
+    sdir = os.path.join(data_dir, "updates", uid)
+    for h8 in (os.listdir(sdir) if os.path.isdir(sdir) else []):
+        try:
+            r = _load(os.path.join(sdir, h8, "data.json"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(r, dict) and r.get("content_sha256"):
+            store[r["content_sha256"]] = r
+    for e, items, _c in approvals.values():
+        it = (items or {}).get(uid)
+        if not it or not it.get("_target_content_sha256") or PC.review_digest(PC.approval_target(rec)) == it.get("_target_digest"):
+            continue
+        cur, seen = rec, set()
+        while cur.get("supersedes_content_sha256") and cur["supersedes_content_sha256"] not in seen:
+            seen.add(cur["supersedes_content_sha256"])
+            if cur["supersedes_content_sha256"] == it["_target_content_sha256"]:
+                return True
+            cur = store.get(cur["supersedes_content_sha256"], {})
+    return False
+
+
 def _entry_problems(e, root, git, comment, bad):
     """Validate one registry entry. Returns {update_id: manifest item} when usable, else None."""
     aid = e.get("approval_id", "?")
@@ -193,6 +241,7 @@ def _entry_problems(e, root, git, comment, bad):
             bad("APPROVED_RECORD_MISSING", "%s: %s not found at the approval target" % (aid, uid))
             continue
         digest = PC.review_digest(json.loads(text))
+        it["_target_content_sha256"] = json.loads(text).get("content_sha256")
         if digest != it.get("review_digest"):
             bad("MANIFEST_DIGEST_MISMATCH", "%s: %s manifest digest differs from the record at the approval target" % (aid, uid))
         if digest not in pkg:
@@ -238,10 +287,28 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
     if index.get("whole_product_coverage") is not False or index.get("unofficial") is not True:
         bad("INDEX_CLAIM", "index whole_product_coverage must be false and unofficial true")
     now = datetime.now(timezone.utc)
+    registered_ids = _registered_ids(reg, root, approvals)
     for it in index.get("items", []):
         uid = it.get("update_id")
         m = it.get("human_review") or {}
         ref = m.get("approval_ref")
+        if uid in registered_ids and ((PC.is_merge_marker(m) and PC._human_marker_ok(m)) or (ref in (None, "") and PC._human_marker_ok(m))):
+            # A registered approval stays the approval of the revision it covered. A merge-gated or ref-less marker on such an item is accepted
+            # only when the record is a real content update of it (a supersedes chain back to the approved record, merge-gated marker). The
+            # merge of the reviewed PR is then the approval of the new revision. A change of the approval state alone stays refused.
+            if PC.is_merge_marker(m) and _is_update_of_registered(uid, site, data_dir, approvals):
+                _merge_gated_site_problems(uid, it, site, bad)
+                continue
+            bad("REGISTERED_ITEM_RELABELLED", "%s: covered by a registered approval, so its marker must keep that approval_ref unless the record is a content update of the approved revision (no PR_MERGE or ref-less relabelling)" % uid)
+            continue
+        if PC.is_merge_marker(m) and PC._human_marker_ok(m):
+            # merge-gated item: approval is the merge of the reviewed PR; publish-check allows it only in the main context
+            _merge_gated_site_problems(uid, it, site, bad)
+            continue
+        if ref in (None, "") and PC._human_marker_ok(m):
+            # Option B: a new item carries no registry reference. Its approval is the human merge of the reviewed PR into main (GitHub PR review
+            # + branch protection, outside the files). Content rules are enforced by publish-check; nothing needs a registry entry.
+            continue
         if ref not in approvals:
             bad("APPROVAL_NOT_REGISTERED", "%s: marker approval_ref is not a registered approval" % uid)
             continue
@@ -279,16 +346,32 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         # Everything a reader sees must come from the approved record: the index item and the detail labels must equal what the
         # exporter builds from it (Metadata-only items are already compared this way by publish-check, MO_*_DIFFERS_FROM_RECORD).
         if not mo:
-            try:
-                want_item, want_det = _expected_site(rec)
-            except (ValueError, KeyError, TypeError) as ex:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the record cannot be exported (%s)" % (uid, str(ex)[:60]))
-                continue
-            if {k: v for k, v in it.items() if k != "human_review"} != want_item:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the index item differs from what the approved record produces" % uid)
-            if d.get("labels") != want_det["labels"] or d.get("schema_version") != want_det["schema_version"] or set(d) - {"schema_version", "record", "labels", "human_review"}:
-                bad("SITE_DATA_NOT_FROM_RECORD", "%s: the detail labels or keys differ from what the approved record produces" % uid)
+            _site_binding_problems(uid, it, d, rec, bad)
     return errs
+
+
+def _site_binding_problems(uid, it, d, rec, bad):
+    """The index item and the detail labels must equal what the exporter builds from the record (SITE_DATA_NOT_FROM_RECORD)."""
+    try:
+        want_item, want_det = _expected_site(rec)
+    except (ValueError, KeyError, TypeError) as ex:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the record cannot be exported (%s)" % (uid, str(ex)[:60]))
+        return
+    if {k: v for k, v in it.items() if k != "human_review"} != want_item:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the index item differs from what the approved record produces" % uid)
+    if d.get("labels") != want_det["labels"] or d.get("schema_version") != want_det["schema_version"] or set(d) - {"schema_version", "record", "labels", "human_review"}:
+        bad("SITE_DATA_NOT_FROM_RECORD", "%s: the detail labels or keys differ from what the approved record produces" % uid)
+
+
+def _merge_gated_site_problems(uid, it, site, bad):
+    """A merge-gated analyzed item has no registered digest to compare; its site fields outside the record are still bound to the record."""
+    try:
+        d = _load(os.path.join(site, "updates", uid + ".json"))
+    except (OSError, ValueError):
+        bad("NO_DETAIL", uid)
+        return
+    if isinstance(d, dict) and "metadata_only_record" not in d and isinstance(d.get("record"), dict):
+        _site_binding_problems(uid, it, d, d["record"], bad)
 
 
 def registry_entry_for_comment(comment, approval_id, approval_target_head, package_paths, manifest_path, manifest_text,

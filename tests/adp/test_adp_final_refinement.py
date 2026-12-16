@@ -15,7 +15,7 @@ from adp.package import load_package, validate_package
 from adp.registry import Registry
 from adp.util import read_json, write_json
 from adp_helpers import NOW, file_resp
-from test_adp_agentic import CFG, QUALITY, _loc, _out, _prepare
+from test_adp_agentic import CFG, QUALITY, _loc, _out, _out_c2, _prepare
 from test_adp_content_quality import CFG_DOCS, _prep
 
 REPO = "example-org/example-repo"
@@ -112,7 +112,7 @@ def test_doctor_range_through_prepare(tmp_path):
 # ----------------------------------------------------------------------------------------------- WP2 quick_summary and scope
 
 def _with_quick(b, **over):
-    o = _out(b)
+    o = _out_c2(b)
     o["quick_summary"] = [
         {"kind": "FACT", "text": _loc("The section has a compatibility line.", "該当節に互換性に関する行があります。"),
          "claim_ids": ["specific-changes-1", "compatibility-1"], "action_needed": "RECOMMENDED"},

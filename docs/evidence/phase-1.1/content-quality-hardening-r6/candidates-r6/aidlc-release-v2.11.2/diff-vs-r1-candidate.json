@@ -1,0 +1,260 @@
+[
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.ja",
+  "new": "`--from` なしで実行したコピー済みプロジェクト自身の `config` は、ネイティブ `aidlc` インストールのリリースからはもう更新しません（条件は「対象となる人」の項を参照）。端末なしで実行すると `refreshing .claude needs the <version> release files`(.claude の更新には <version> のリリースファイルが必要、という意味)を出して終了コード 4 で終わります。2.11.1 では終了コード 0 でした。終了コード 4 になるのは、端末がなく、プロジェクトに `.aidlc-version` の固定がなく、同じマシンにネイティブの `aidlc` があり、`AIDLC_RUNTIME_ROOT` が未設定の場合に限る(2.11.1 は 0 で終了した)。",
+  "old": "`--from` なしで実行したコピー済みプロジェクト自身の `config` は、ネイティブ `aidlc` インストールのリリースからはもう更新しません（条件は「対象となる人」の項を参照）。端末なしで実行すると `refreshing .claude needs the <version> release files`(.claude の更新には <version> のリリースファイルが必要、という意味)を出して終了コード 4 で終わります。2.11.1 では終了コード 0 でした。"
+ },
+ {
+  "claim_id": "specific-changes-1",
+  "field": "text.en",
+  "new": "A copied project's own `config` run without `--from` no longer refreshes from the native `aidlc` install's release (conditions under applicability). Without a terminal it now exits 4 with `refreshing .claude needs the <version> release files`, where 2.11.1 exited 0. Exit 4 happens only with no terminal, no `.aidlc-version` pin in the project, a native `aidlc` on the machine, and `AIDLC_RUNTIME_ROOT` unset (2.11.1 exited 0).",
+  "old": "A copied project's own `config` run without `--from` no longer refreshes from the native `aidlc` install's release (conditions under applicability). Without a terminal it now exits 4 with `refreshing .claude needs the <version> release files`, where 2.11.1 exited 0."
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.ja",
+  "new": "Kiro IDE と Kiro CLI v3 では、プラグインが追加するエージェントが AI-DLC 自身のエージェントと同じツール、MCP サーバー、ルールを持ち、自前のエージェントに作業を渡すプラグインのステージが動きます。そのエージェントに最初に作業を渡す前に Kiro が確認します。リフレッシュでは、そのステージは、あなたが変更したものとして扱われる(通常の競合行が出る)。",
+  "old": "Kiro IDE と Kiro CLI v3 では、プラグインが追加するエージェントが AI-DLC 自身のエージェントと同じツール、MCP サーバー、ルールを持ち、自前のエージェントに作業を渡すプラグインのステージが動きます。そのエージェントに最初に作業を渡す前に Kiro が確認します。"
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.en",
+  "new": "On Kiro IDE and Kiro CLI v3, an agent that a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents, and a plugin stage that hands work to its own agent runs. Kiro asks before that agent is first handed work. On a refresh, that stage is treated as one you changed (the usual conflict line).",
+  "old": "On Kiro IDE and Kiro CLI v3, an agent that a plugin adds gets the same tools, MCP servers and rules as AI-DLC's own agents, and a plugin stage that hands work to its own agent runs. Kiro asks before that agent is first handed work."
+ },
+ {
+  "claim_id": "specific-changes-6",
+  "field": "text.ja",
+  "new": "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣に利用者が書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。リフレッシュでは、あなたが書いたステージの行は、あなたが変更したステージとして扱われ、通常の競合行が出る。",
+  "old": "コアのステージを自スコープに追加したプラグインを削除すると、出荷時のステージが戻り、次の `aidlc config` が通ります。プラグインの削除や更新、リフレッシュでは、プラグイン自身の行の隣に利用者が書いたステージ行が残り、`plugin select --harness-dir <dir>` は指定したインストールを変更します。"
+ },
+ {
+  "claim_id": "specific-changes-6",
+  "field": "text.en",
+  "new": "Removing a plugin that added a core stage to its own scope puts the shipped stage back, so the next `aidlc config` goes through. Removing or updating a plugin, or a refresh, keeps a stage line you wrote beside the plugin's own, and `plugin select --harness-dir <dir>` changes the install you name. On a refresh, a stage line you wrote is treated as a stage you changed, and the usual conflict line appears.",
+  "old": "Removing a plugin that added a core stage to its own scope puts the shipped stage back, so the next `aidlc config` goes through. Removing or updating a plugin, or a refresh, keeps a stage line you wrote beside the plugin's own, and `plugin select --harness-dir <dir>` changes the install you name."
+ },
+ {
+  "claim_id": "specific-changes-14",
+  "field": "text.ja",
+  "new": "進行中の作業の横で入力した新しい言葉は、どこに属するかを明確に尋ねられます。単独の「yes」は別作業を始めず 3 つの選択肢のどれかを尋ね、「Separate new piece of work」は開始するプランの規模を示すか次にプランを選ぶよう促し、別プラン名だけの入力（`/aidlc workshop`）も解釈され、そのプランでの新規作業か今の作業の移行か不明なときは 1 回質問されます。 Other の回答には、述べた内容に応じたプランの再構成が提案され、何かが動く前に利用者へ示されます。ここでの 3 つの選択肢が何かは、この行からは分からない。",
+  "old": "進行中の作業の横で入力した新しい言葉は、どこに属するかを明確に尋ねられます。単独の「yes」は別作業を始めず 3 つの選択肢のどれかを尋ね、「Separate new piece of work」は開始するプランの規模を示すか次にプランを選ぶよう促し、別プラン名だけの入力（`/aidlc workshop`）も解釈され、そのプランでの新規作業か今の作業の移行か不明なときは 1 回質問されます。 Other の回答には、述べた内容に応じたプランの再構成が提案され、何かが動く前に利用者へ示されます。"
+ },
+ {
+  "claim_id": "specific-changes-14",
+  "field": "text.en",
+  "new": "New words typed beside work in progress get a clearer question about where they belong. A bare \"yes\" asks which of the three options you meant instead of starting separate work, \"Separate new piece of work\" states the plan size or asks you to pick the plan next, and another plan's name typed alone (`/aidlc workshop`) is read, with one question when it is unclear whether you meant new work on that plan or this work moved to it. The Other answer gets a plan reshape proposed for what you said, put to you before anything moves. The line does not say which three options are meant.",
+  "old": "New words typed beside work in progress get a clearer question about where they belong. A bare \"yes\" asks which of the three options you meant instead of starting separate work, \"Separate new piece of work\" states the plan size or asks you to pick the plan next, and another plan's name typed alone (`/aidlc workshop`) is read, with one question when it is unclear whether you meant new work on that plan or this work moved to it. The Other answer gets a plan reshape proposed for what you said, put to you before anything moves."
+ },
+ {
+  "claim_id": "specific-changes-16",
+  "field": "text.ja",
+  "new": "「すべての質問に推奨回答を使い、今すぐステージを終える」と伝えると、その作業の要約確認と学習ステップが無効になり、再有効化の方法を 1 行で示し、ステージの承認ゲートで止まります。質問で求めた変更は、チームの記録済みプラクティスと異なっていても実行されますが、チームがロックした strict の Guard Policy は維持され、その行にファイル名が示されます。この入力文は英語の定型文であり、日本語に言い換えても同じ動作になるとは CHANGELOG は述べていない。要約確認がオフになり、求めるまで学習は保存されない。",
+  "old": "「すべての質問に推奨回答を使い、今すぐステージを終える」と伝えると、その作業の要約確認と学習ステップが無効になり、再有効化の方法を 1 行で示し、ステージの承認ゲートで止まります。質問で求めた変更は、チームの記録済みプラクティスと異なっていても実行されますが、チームがロックした strict の Guard Policy は維持され、その行にファイル名が示されます。"
+ },
+ {
+  "claim_id": "specific-changes-16",
+  "field": "text.en",
+  "new": "\"Use the recommended answer for every question and finish the stage now\" turns off the summary confirmation and the learnings step for that work, says so in one line with how to turn them back on, and stops at the stage's approval gate. A change you ask for at a question is made even when it differs from a recorded team practice, but a team's locked strict Guard Policy still holds and its line names the file. This is a fixed English phrase; the CHANGELOG does not say that a paraphrase or a translation has the same effect. The summary confirmation is turned off and no learnings are kept until you ask for them back.",
+  "old": "\"Use the recommended answer for every question and finish the stage now\" turns off the summary confirmation and the learnings step for that work, says so in one line with how to turn them back on, and stops at the stage's approval gate. A change you ask for at a question is made even when it differs from a recorded team practice, but a team's locked strict Guard Policy still holds and its line names the file."
+ },
+ {
+  "claim_id": "specific-changes-19",
+  "field": "text.ja",
+  "new": "質問は各ツールに合わせて表示されます。Claude Code ではステージの質問ファイルが各質問の選択肢に A から D と X（Other）の記号を付け、選択肢が 1 つの質問は `Invalid tool parameters` を出すボックスではなく番号付きのチャット質問になります。Claude Code と Codex では、ボックスに収まらない数の選択肢を持つ質問が番号付きリストとして 1 回だけ表示され（`Reply with all numbers that apply (e.g. 1, 3).`）、チャットの質問には誰が答えるかが表示されます（`Q1. [Product owner] ...`）。 Codex では、回答されないまま閉じた質問ボックスは、同じ質問が番号付きの文章で戻ります。",
+  "old": "質問は各ツールに合わせて表示されます。Claude Code ではステージの質問ファイルが各質問に A から D と X（Other）の記号を付け、選択肢が 1 つの質問は `Invalid tool parameters` を出すボックスではなく番号付きのチャット質問になります。Claude Code と Codex では、ボックスに収まらない数の選択肢を持つ質問が番号付きリストとして 1 回だけ表示され（`Reply with all numbers that apply (e.g. 1, 3).`）、チャットの質問には誰が答えるかが表示されます（`Q1. [Product owner] ...`）。 Codex では、回答されないまま閉じた質問ボックスは、同じ質問が番号付きの文章で戻ります。"
+ },
+ {
+  "claim_id": "specific-changes-19",
+  "field": "text.en",
+  "new": "Questions fit each tool. On Claude Code a stage's questions file letters each question's options A to D plus X (Other), and a one-choice question is asked as a numbered chat question instead of a box showing `Invalid tool parameters`. On Claude Code and Codex a question with more options than the box takes is asked once as a numbered list (`Reply with all numbers that apply (e.g. 1, 3).`), and a chat question shows who would answer it (`Q1. [Product owner] ...`). On Codex, a question box that closes unanswered comes back as the same question in numbered prose.",
+  "old": "Questions fit each tool. On Claude Code a stage's questions file letters each question A to D plus X (Other), and a one-choice question is asked as a numbered chat question instead of a box showing `Invalid tool parameters`. On Claude Code and Codex a question with more options than the box takes is asked once as a numbered list (`Reply with all numbers that apply (e.g. 1, 3).`), and a chat question shows who would answer it (`Q1. [Product owner] ...`). On Codex, a question box that closes unanswered comes back as the same question in numbered prose."
+ },
+ {
+  "claim_id": "specific-changes-23",
+  "field": "text.ja",
+  "new": "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、その場所(プロジェクトまたは記録済みチェックアウト)の `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。ビルダーが質問を飛ばした並列の Functional Design は、その質問を利用者に尋ねます。拒否メッセージは、何が変わったか、除外をどのファイルに書くかを示す。",
+  "old": "「<Stage> can't go ahead as things stand」という行き止まりの質問が大幅に減りました。要約確認が有効になった時点で開いていたゲートでの Approve は通り、レビューなしで実行されるステージではエージェント自身がゲートを開き、再試行しても完全なレビューが書かれなかったレビューは未完了として記録され作業が進みます。strict では、それ自身のフォルダの `.aidlc-source-paths.json` で除外したテストキャッシュが、Unit のないプランの承認をブロックしなくなりました。ビルダーが質問を飛ばした並列の Functional Design は、その質問を利用者に尋ねます。"
+ },
+ {
+  "claim_id": "specific-changes-23",
+  "field": "text.en",
+  "new": "Far fewer \"<Stage> can't go ahead as things stand\" questions with no way on. An Approve at a gate open when summary confirmation turned on goes through, the agent opens the gate itself on a stage run without a review, and a retried review that again wrote no whole review is recorded as not finished so the work moves on. Under strict, a test cache excluded in the `.aidlc-source-paths.json` of its own folder no longer blocks approval on a plan with no Units. A parallel Functional Design whose builders skipped the questions asks you them. The refusal names what changed and which file the exclude goes in.",
+  "old": "Far fewer \"<Stage> can't go ahead as things stand\" questions with no way on. An Approve at a gate open when summary confirmation turned on goes through, the agent opens the gate itself on a stage run without a review, and a retried review that again wrote no whole review is recorded as not finished so the work moves on. Under strict, a test cache excluded in the `.aidlc-source-paths.json` of its own folder no longer blocks approval on a plan with no Units. A parallel Functional Design whose builders skipped the questions asks you them."
+ },
+ {
+  "claim_id": "specific-changes-24",
+  "field": "text.ja",
+  "new": "Guard Policy strict（enterprise の既定）では、チェックポイントで差し戻された Unit や、構築済み Unit の Code Generation のやり直しは、変更されたコードがレビューされ再度質問され、新しいクローンや別マシンから引き継いだ作業は 1 行で Code Generation を完了し、レビューが最終済みの文書に対する、頼まれていないエージェントの編集は行われません。Reverse Engineering の未決ゲートは、チームクローン、プロジェクトフォルダのコピー、ブランチ切り替えをまたいでそのまま残ります。新しいクローンや別マシンから引き継いだ作業では、承認済みのプランを聞き直さず、1 行のメッセージを出して Code Generation を完了する。レビュー確定済みの文書を、エージェントが頼まれずに編集することはなく、変更したかった内容は次のゲートで伝えられ、あなたが判断する。",
+  "old": "Guard Policy strict（enterprise の既定）では、チェックポイントで差し戻された Unit や、構築済み Unit の Code Generation のやり直しは、変更されたコードがレビューされ再度質問され、新しいクローンや別マシンから引き継いだ作業は 1 行で Code Generation を完了し、レビューが最終済みの文書に対する、頼まれていないエージェントの編集は行われません。Reverse Engineering の未決ゲートは、チームクローン、プロジェクトフォルダのコピー、ブランチ切り替えをまたいでそのまま残ります。"
+ },
+ {
+  "claim_id": "specific-changes-24",
+  "field": "text.en",
+  "new": "Under Guard Policy strict (enterprise's default): a Unit sent back at its checkpoint or a redo of a built Unit's Code Generation gets its changed code reviewed and asked about again, work picked up from a fresh clone or another machine finishes Code Generation with one line, and an unasked agent edit to a document whose review was final is not made. Reverse Engineering's open gate stays where you left it across a team clone, a copy of the project folder or a branch switch. Work picked up from a fresh clone or another machine finishes Code Generation with one line and does not ask every approved plan again. The agent does not edit a document whose review was final unasked; it says at the next gate what it meant to change, for you to decide.",
+  "old": "Under Guard Policy strict (enterprise's default): a Unit sent back at its checkpoint or a redo of a built Unit's Code Generation gets its changed code reviewed and asked about again, work picked up from a fresh clone or another machine finishes Code Generation with one line, and an unasked agent edit to a document whose review was final is not made. Reverse Engineering's open gate stays where you left it across a team clone, a copy of the project folder or a branch switch."
+ },
+ {
+  "claim_id": "specific-changes-25",
+  "field": "text.ja",
+  "new": "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には誰が決めたかが残ります。修正のために変更された指摘は `Changed after review`（Guard Policy が off または relaxed の場合。strict では変更されたファイルが再レビューされます）、利用者に示されなかった指摘（「Continue automatically」で承認された Unit や Unit 承認後に挙がった指摘）は `Approved autonomously`、「approve, but make sure R-03 gets handled」は `Fix requested` と記録されます。以前のフェーズに戻っても離れたフェーズが完了と記録されることはなくなり、フェーズ全体を飛ばすとスキップと記録されます。これらは次のレビューまで未解決のままで、`Accepted risk` としては記録されない。",
+  "old": "承認前のレビュー要約は、レビューで見つかった内容を 1 回だけ述べます。記録には誰が決めたかが残ります。修正のために変更された指摘は `Changed after review`（Guard Policy が off または relaxed の場合。strict では変更されたファイルが再レビューされます）、利用者に示されなかった指摘（「Continue automatically」で承認された Unit や Unit 承認後に挙がった指摘）は `Approved autonomously`、「approve, but make sure R-03 gets handled」は `Fix requested` と記録されます。以前のフェーズに戻っても離れたフェーズが完了と記録されることはなくなり、フェーズ全体を飛ばすとスキップと記録されます。"
+ },
+ {
+  "claim_id": "specific-changes-25",
+  "field": "text.en",
+  "new": "The review summary before an approval says what the review found, once. The record says who decided: findings the work was changed to fix are recorded as `Changed after review` (under Guard Policy off or relaxed; under strict a changed file is reviewed again), findings nobody showed you (Units approved under \"Continue automatically\", or findings raised after a Unit's approval) as `Approved autonomously`, and \"approve, but make sure R-03 gets handled\" as `Fix requested`. Going back to an earlier phase no longer records the phase you left as completed, while jumping past a whole phase records it as skipped. These stay open for the next review and are not recorded as `Accepted risk`.",
+  "old": "The review summary before an approval says what the review found, once. The record says who decided: findings the work was changed to fix are recorded as `Changed after review` (under Guard Policy off or relaxed; under strict a changed file is reviewed again), findings nobody showed you (Units approved under \"Continue automatically\", or findings raised after a Unit's approval) as `Approved autonomously`, and \"approve, but make sure R-03 gets handled\" as `Fix requested`. Going back to an earlier phase no longer records the phase you left as completed, while jumping past a whole phase records it as skipped."
+ },
+ {
+  "claim_id": "specific-changes-26",
+  "field": "text.ja",
+  "new": "Code Generation のゲートで、回答前にレビュー済みファイルが変わった場合は、変更を示してゲートが 1 回戻され、黙ったループにはなりません。コードプランの待機中は、`cd <project> && aidlc doctor` で始まるコマンドラインでも doctor、status、next が実行され、`/aidlc --status` は `Running` ではなくコードプランの承認待ちであると表示します。同じ返信で変更を添えてコードプランを承認すると、先にその変更がプランに反映されます。PowerShell ではパスを引用符で囲むか、`&&` の代わりに `;` で連結する。",
+  "old": "Code Generation のゲートで、回答前にレビュー済みファイルが変わった場合は、変更を示してゲートが 1 回戻され、黙ったループにはなりません。コードプランの待機中は、`cd <project> && aidlc doctor` で始まるコマンドラインでも doctor、status、next が実行され、`/aidlc --status` は `Running` ではなくコードプランの承認待ちであると表示します。同じ返信で変更を添えてコードプランを承認すると、先にその変更がプランに反映されます。"
+ },
+ {
+  "claim_id": "specific-changes-26",
+  "field": "text.en",
+  "new": "At the Code Generation gate, a reviewed file that changes before you answer brings the gate back once with the change said, not a silent loop. While the code plan waits, a command line starting with `cd <project> && aidlc doctor` runs doctor, status and next, and `/aidlc --status` says the work waits for your approval of the code plan rather than `Running`. Approving the code plan with a change in the same reply puts the change into the plan first. In PowerShell, quote the path or join with `;` instead of `&&`.",
+  "old": "At the Code Generation gate, a reviewed file that changes before you answer brings the gate back once with the change said, not a silent loop. While the code plan waits, a command line starting with `cd <project> && aidlc doctor` runs doctor, status and next, and `/aidlc --status` says the work waits for your approval of the code plan rather than `Running`. Approving the code plan with a change in the same reply puts the change into the plan first."
+ },
+ {
+  "claim_id": "specific-changes-28",
+  "field": "text.ja",
+  "new": "ゲートでのチェック: 助言的チェックはレビュー前に完成した文書に対して実行されるため、エージェントが自分のミスを直し、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読みます。ブロッキングチェックで Fix findings を選ぶとエージェントが文書を直して再レビューを受け、Override は利用者のゲートを開き、実行できなかったチェック（スクリプトのクラッシュや `tsconfig.json` のない型チェック）は 1 回伝えられ、合格ではなく実行不能と記録されます。実際の欠落がないのにトレーサビリティの指摘を出すゲートは大幅に減りました。助言的チェックは Unit の並列構築ではまだ対象外である。Override を選ぶと、エージェントをステージに戻さず、あなたの承認ゲートが開く。",
+  "old": "ゲートでのチェック: 助言的チェックはレビュー前に完成した文書に対して実行されるため、エージェントが自分のミスを直し、トレーサビリティチェックは Requirements Analysis が書いたとおりに要件 ID を読みます。ブロッキングチェックで Fix findings を選ぶとエージェントが文書を直して再レビューを受け、Override は利用者のゲートを開き、実行できなかったチェック（スクリプトのクラッシュや `tsconfig.json` のない型チェック）は 1 回伝えられ、合格ではなく実行不能と記録されます。実際の欠落がないのにトレーサビリティの指摘を出すゲートは大幅に減りました。"
+ },
+ {
+  "claim_id": "specific-changes-28",
+  "field": "text.en",
+  "new": "Checks at the gate: advisory checks run on the finished documents before the review so the agent fixes its own slips, and the traceability check reads requirement IDs as Requirements Analysis wrote them. Picking Fix findings at a blocking check has the agent fix the document and have it reviewed again, Override opens your gate, and a check that could not run (a crashed script, or a type-check with no `tsconfig.json`) is said once and recorded as could not run, not as passed. Far fewer gates report traceability findings that point to no real gap. Advisory checks do not yet apply to Units built side by side. Choosing Override opens your gate instead of sending the agent back into the stage.",
+  "old": "Checks at the gate: advisory checks run on the finished documents before the review so the agent fixes its own slips, and the traceability check reads requirement IDs as Requirements Analysis wrote them. Picking Fix findings at a blocking check has the agent fix the document and have it reviewed again, Override opens your gate, and a check that could not run (a crashed script, or a type-check with no `tsconfig.json`) is said once and recorded as could not run, not as passed. Far fewer gates report traceability findings that point to no real gap."
+ },
+ {
+  "claim_id": "specific-changes-41",
+  "field": "text.ja",
+  "new": "Build and Test はプロジェクト全体のカバレッジ下限を 1 つの Unit のテストではなく全テスト実行で判定し、ブラウザチェックは実ブラウザで実行されるまで `Unverified` のままにし、毎回 4 つのファイルを作成し、統合、性能、セキュリティのテスト手順はそれを要するテスト戦略でのみ作成します。Code Generation は不要な要約確認を求めなくなりました。毎回作成する 4 つのファイルの名前は、ここでは挙げていない。CHANGELOG の該当箇所を参照する。",
+  "old": "Build and Test はプロジェクト全体のカバレッジ下限を 1 つの Unit のテストではなく全テスト実行で判定し、ブラウザチェックは実ブラウザで実行されるまで `Unverified` のままにし、毎回 4 つのファイルを作成し、統合、性能、セキュリティのテスト手順はそれを要するテスト戦略でのみ作成します。Code Generation は不要な要約確認を求めなくなりました。"
+ },
+ {
+  "claim_id": "specific-changes-41",
+  "field": "text.en",
+  "new": "Build and Test judges a project-wide coverage floor on the full test run, not on one Unit's tests, keeps a browser check `Unverified` until it ran in a real browser, and owes four files every run, with the integration, performance and security test instructions only at the test strategies that call for them. Code Generation no longer asks for a summary confirmation it does not owe. The names of the four files created every time are not listed here; see the CHANGELOG entry.",
+  "old": "Build and Test judges a project-wide coverage floor on the full test run, not on one Unit's tests, keeps a browser check `Unverified` until it ran in a real browser, and owes four files every run, with the integration, performance and security test instructions only at the test strategies that call for them. Code Generation no longer asks for a summary confirmation it does not owe."
+ },
+ {
+  "claim_id": "specific-changes-43",
+  "field": "text.ja",
+  "new": "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合は利用者自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。クローンは自分の認証情報で行われるため、信頼できる URL だけを指定する。",
+  "old": "`/aidlc intent add-repo <name> [--url <address>]` は任意のステージで作業にリポジトリを追加し、まだない場合は利用者自身の git と認証情報でクローンします。strict で Units Generation がすでに承認されている場合は、その Unit が引き続き有効かを 1 回尋ねます。`/aidlc intent set-repos <name,...>` は対象集合を絞り込み、`aidlc system workspace-sync` はクローンアドレス内の認証情報を `***` で表示します。"
+ },
+ {
+  "claim_id": "specific-changes-43",
+  "field": "text.en",
+  "new": "`/aidlc intent add-repo <name> [--url <address>]` adds a repository to a piece of work at any stage, cloning it with your own git and credentials when it is not here yet. Under strict, when Units Generation was already approved, it asks once whether its Units still stand. `/aidlc intent set-repos <name,...>` narrows the set, and `aidlc system workspace-sync` prints `***` for a credential in a clone address. The clone runs with your own credentials, so give only URLs you trust.",
+  "old": "`/aidlc intent add-repo <name> [--url <address>]` adds a repository to a piece of work at any stage, cloning it with your own git and credentials when it is not here yet. Under strict, when Units Generation was already approved, it asks once whether its Units still stand. `/aidlc intent set-repos <name,...>` narrows the set, and `aidlc system workspace-sync` prints `***` for a credential in a clone address."
+ },
+ {
+  "claim_id": "specific-changes-49",
+  "field": "text.ja",
+  "new": "Kiro CLI と Kiro IDE: Kiro IDE のインストールでは、Kiro CLI 自身の Workflows スイッチについて確認し無効にするため（`aidlc config trust --kiro-cli-workflows off`）、Kiro CLI を再起動すれば AI-DLC のレビューとヘルパーが Kiro CLI のチャットで動きます。Build and Test の失敗から Code Generation に差し戻された Unit（「Retry with fix」）は、Kiro IDE で Build and Test をループせずそこに留まります。Workflows は Kiro CLI 自身の機能設定で、AI-DLC はこれについて確認したうえでオフにする。つまり、AI-DLC によって Kiro CLI 側の設定が変わる。",
+  "old": "Kiro CLI と Kiro IDE: Kiro IDE のインストールでは、Kiro CLI 自身の Workflows スイッチについて確認し無効にするため（`aidlc config trust --kiro-cli-workflows off`）、Kiro CLI を再起動すれば AI-DLC のレビューとヘルパーが Kiro CLI のチャットで動きます。Build and Test の失敗から Code Generation に差し戻された Unit（「Retry with fix」）は、Kiro IDE で Build and Test をループせずそこに留まります。"
+ },
+ {
+  "claim_id": "specific-changes-49",
+  "field": "text.en",
+  "new": "Kiro CLI and Kiro IDE: on a Kiro IDE install, Kiro CLI's own Workflows switch is asked about and turned off (`aidlc config trust --kiro-cli-workflows off`) so AI-DLC's reviews and helpers run in Kiro CLI chats once Kiro CLI is started again. A Unit sent back to Code Generation from a failed Build and Test (\"Retry with fix\") stays there on Kiro IDE instead of Construction looping on Build and Test. Workflows is Kiro CLI's own feature switch, and AI-DLC asks about it and then turns it off, so a Kiro CLI setting is changed by AI-DLC.",
+  "old": "Kiro CLI and Kiro IDE: on a Kiro IDE install, Kiro CLI's own Workflows switch is asked about and turned off (`aidlc config trust --kiro-cli-workflows off`) so AI-DLC's reviews and helpers run in Kiro CLI chats once Kiro CLI is started again. A Unit sent back to Code Generation from a failed Build and Test (\"Retry with fix\") stays there on Kiro IDE instead of Construction looping on Build and Test."
+ },
+ {
+  "claim_id": "specific-changes-51",
+  "field": "text.ja",
+  "new": "Windows: AI が起動したまま残した開発サーバーは AI が停止し、利用者が残したものは各ステップを約 10 秒待たせて停止方法を 1 行示します。プロジェクトフォルダが AI-DLC の記録に対して深すぎる場合（75 文字以上）、`aidlc config` と doctor が 1 回伝え、短いフォルダ名と、無効な側に応じて Windows の長いパスまたは `git config --global core.longpaths true` を示します。バイトオーダーマーク付きで書かれたファイルは書かれたとおりに読まれます。`--global` は、このマシンのすべてのリポジトリに適用される git の設定を変える点に注意する。",
+  "old": "Windows: AI が起動したまま残した開発サーバーは AI が停止し、利用者が残したものは各ステップを約 10 秒待たせて停止方法を 1 行示します。プロジェクトフォルダが AI-DLC の記録に対して深すぎる場合（75 文字以上）、`aidlc config` と doctor が 1 回伝え、短いフォルダ名と、無効な側に応じて Windows の長いパスまたは `git config --global core.longpaths true` を示します。バイトオーダーマーク付きで書かれたファイルは書かれたとおりに読まれます。"
+ },
+ {
+  "claim_id": "specific-changes-51",
+  "field": "text.en",
+  "new": "Windows: a dev server the AI left running is stopped by the AI, and one you left running makes each step wait about 10 seconds with one line to stop it. `aidlc config` and doctor say once when the project folder is too deep for AI-DLC's records (75 characters or more), naming a shorter folder and, for whichever is off, Windows long paths or `git config --global core.longpaths true`. Files written with a byte order mark are read as written. Note that `--global` changes a git setting that applies to every repository on this machine.",
+  "old": "Windows: a dev server the AI left running is stopped by the AI, and one you left running makes each step wait about 10 seconds with one line to stop it. `aidlc config` and doctor say once when the project folder is too deep for AI-DLC's records (75 characters or more), naming a shorter folder and, for whichever is off, Windows long paths or `git config --global core.longpaths true`. Files written with a byte order mark are read as written."
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.ja",
+  "new": "複数のこれらのツールで AI-DLC を使うチームは、リリースがツールごと、および Windows ごとに別々の修正を挙げているため、ツール固有の拒否やループに遭遇することが減る可能性がある。リリースは、挙動がツール間で同一になったとは述べていない。",
+  "old": "1 つのリポジトリで複数のコーディングツールを併用するチームでは、ハーネスごとの項目(Claude Code、Codex CLI、GitHub Copilot、Cursor、Kiro、opencode、Windows)が承認を妨げた拒否やループを修正しているため、ツール固有の拒否やループで承認が止まることが減る可能性があります。ツールごとの違いは一部残ります。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.en",
+  "new": "Teams that use AI-DLC with more than one of these tools may meet fewer tool-specific refusals and loops, because the release lists separate fixes for each tool and for Windows. The release does not say behavior is now identical across tools.",
+  "old": "Teams that mix several coding tools in one repository may see fewer tool-specific refusals and loops that block approval, since the per-harness entries (Claude Code, Codex CLI, GitHub Copilot, Cursor, Kiro, opencode, Windows) fix such cases. Some per-tool differences remain."
+ },
+ {
+  "claim_id": "use-cases-2",
+  "field": "text.ja",
+  "new": "新たに `aidlc config` で答えた Bedrock の設定は git 管理外のファイルに書かれ、チームの他のメンバーには引き継がれないため、個人の AWS プロファイルをコミット済みプロジェクトから切り離せる。ただし 2.11.1 でセットアップ済みのプロジェクトでは、設定した本人が `aidlc config providers` に再度答えるまで、値は共有の `.claude/settings.json` に残る。",
+  "old": "AWS プロジェクトで共有リポジトリと Claude Code を併用するチームは、Bedrock の回答が git に無視されるファイルに書かれるため、個人の AWS プロファイルをコミット済みプロジェクトから切り離せます。"
+ },
+ {
+  "claim_id": "use-cases-2",
+  "field": "text.en",
+  "new": "A Bedrock setting answered anew through `aidlc config` is written to a file outside git and does not pass to teammates, so a personal AWS profile can be kept out of the committed project. A project set up on 2.11.1, however, keeps its values in the shared `.claude/settings.json` until the person who set them answers `aidlc config providers` again.",
+  "old": "Teams that mix Claude Code on AWS projects with shared repositories can keep their personal AWS profile out of the committed project, because the Bedrock answer lands in a git-ignored file."
+ },
+ {
+  "claim_id": "use-cases-2",
+  "field": "kind",
+  "new": "FACT",
+  "old": "INFERENCE"
+ },
+ {
+  "claim_id": "how-to-use-1",
+  "field": "text.ja",
+  "new": "スクリプトや CI ジョブが AI-DLC を駆動する場合は、その環境に `AIDLC_UNATTENDED=1` を設定します。このモードで承認ゲートがどう動くかは、この節には書かれていない。先に interaction modes guide を読む。",
+  "old": "スクリプトや CI ジョブが AI-DLC を駆動する場合は、その環境に `AIDLC_UNATTENDED=1` を設定します。"
+ },
+ {
+  "claim_id": "how-to-use-1",
+  "field": "text.en",
+  "new": "If a script or CI job drives AI-DLC, set `AIDLC_UNATTENDED=1` in its environment. This section does not say how approval gates behave in that mode. Read the interaction modes guide first.",
+  "old": "If a script or CI job drives AI-DLC, set `AIDLC_UNATTENDED=1` in its environment."
+ },
+ {
+  "claim_id": "how-to-use-2",
+  "field": "text.ja",
+  "new": "端末なし・`--from` なしでコピー済みプロジェクトを更新するスクリプトには、`--download` を付けてプロジェクト自身のリリースを取得します。これは、プロジェクトに `.aidlc-version` の固定がなく、同じマシンにネイティブの `aidlc` があり、`AIDLC_RUNTIME_ROOT` が未設定の場合の話である。ネイティブのインストールのファイルを使い続けるなら、`--download` の代わりに `--from <インストールルート>/versions/<version>/runtime` を使う。",
+  "old": "端末なし・`--from` なしでコピー済みプロジェクトを更新するスクリプトには、`--download` を付けてプロジェクト自身のリリースを取得します。"
+ },
+ {
+  "claim_id": "how-to-use-2",
+  "field": "text.en",
+  "new": "If a script refreshes a copied project without a terminal and without `--from`, add `--download` to fetch the project's own release. This applies when the project has no `.aidlc-version` pin, the machine also has a native `aidlc`, and `AIDLC_RUNTIME_ROOT` is not set. To keep using the native install's files, use `--from <install root>/versions/<version>/runtime` instead of `--download`.",
+  "old": "If a script refreshes a copied project without a terminal and without `--from`, add `--download` to fetch the project's own release."
+ },
+ {
+  "claim_id": "how-to-use-11",
+  "field": "kind",
+  "new": "INFERENCE",
+  "old": "FACT"
+ },
+ {
+  "claim_id": "compatibility-1",
+  "field": "text.ja",
+  "new": "このリリースは「Compatibility: breaking for scripts」と表示されています。互換性の節に挙げた 3 件、つまりコピー済みプロジェクトの `config` 更新、駆動する実行での `AIDLC_UNATTENDED=1` の要件、Claude Code での Bedrock 設定の保存先がスクリプトにとって破壊的です。 CHANGELOG は影響を、そこに記載されたスクリプトと CI ジョブに限っています。",
+  "old": "このリリースは「Compatibility: breaking for scripts」と表示されています。Script compatibility の 3 件、つまりコピー済みプロジェクトの `config` 更新、駆動する実行での `AIDLC_UNATTENDED=1` の要件、Claude Code での Bedrock 設定の保存先がスクリプトにとって破壊的です。 CHANGELOG は影響を、そこに記載されたスクリプトと CI ジョブに限っています。"
+ },
+ {
+  "claim_id": "unknowns-3",
+  "field": "text.ja",
+  "new": "2.11.2 のセクションには、アップグレード手順がない。前のリリース(2.11.1)は `aidlc update` を実行し、そのあと各プロジェクトで `aidlc config --yes` を実行するよう述べているが、それが 2.11.2 にも当てはまるかどうかは述べていない。",
+  "old": "CHANGELOG は 2.11.1 より前に設定されたプロジェクトの移行手順を示していないため、Bedrock と `config` の変更がそれらのプロジェクトに与える影響は特定できません。"
+ },
+ {
+  "claim_id": "unknowns-3",
+  "field": "text.en",
+  "new": "The 2.11.2 section gives no upgrade steps. The previous release (2.11.1) says to run `aidlc update` and then `aidlc config --yes` in each project; whether that still applies to 2.11.2 is not stated.",
+  "old": "The CHANGELOG does not give migration steps for projects set up before 2.11.1, so the effect of the Bedrock and `config` changes on those projects is not determined."
+ }
+]

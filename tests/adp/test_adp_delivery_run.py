@@ -13,7 +13,7 @@ from adp import publish_check as PC
 from adp import remote_state as RS
 from adp.util import read_json, write_json
 from adp_helpers import NOW
-from test_adp_agentic import CFG, QUALITY, _ingest, _out, _prepare
+from test_adp_agentic import CFG, QUALITY, _ingest, _out, _out_c2, _prepare
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
@@ -21,7 +21,10 @@ SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
 
 def _ingested(tmp_path, real=False):
     reg, out, uid, b = _prepare(tmp_path)
-    s = _ingest(tmp_path, reg, out, _out(b))
+    o = _out(b)
+    for it in o["fields"]["applicability"]:  # publication contract 2 needs a Japanese basis for an INFERENCE that shows a basis
+        it["basis_i18n"] = {"en": it["basis"], "ja": "この行は破壊的変更だと述べています。"}
+    s = _ingest(tmp_path, reg, out, o)
     assert s["accepted"] == [uid]
     if real:  # the synthetic flag is a fixture detail; --execute refuses synthetic records
         p = os.path.join(out, "run", "updates", uid + ".json")
@@ -57,7 +60,8 @@ def test_execute_delivers_payload_then_rerun_is_pending_not_a_second_pr(tmp_path
     (name, files), = r.branches.items()
     rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
     assert set(files) == {DR.record_path(rec), "data/site-data/updates/%s.json" % uid, DR.SITE_INDEX_PATH}
-    assert json.loads(files[DR.record_path(rec)]) == rec
+    stored = json.loads(files[DR.record_path(rec)])
+    assert stored == DR.merge_gated_record(rec, NOW) and stored["approval"]["approved_by"] == "github-pr-merge"
     assert r.count_prs(name) == 1
     again = _run(reg, out, r, execute=True)
     assert again["overall"] == "PENDING" and again["exit_code"] == 0
@@ -183,25 +187,38 @@ def test_ghapi_read_main_file_404_is_none_and_other_errors_raise():
 
 
 # ---------------------------------------------------------------- WP3: PR payload == publication data, no automatic approval
-def test_payload_has_no_human_review_and_publish_check_fails_closed(tmp_path):
+def test_payload_carries_pr_merge_marker_and_publish_check_is_context_gated(tmp_path):
+    """The delivery code (not the AI) writes the PR_MERGE marker: pending on a PR, refused without a context, accepted on main."""
     reg, out, uid = _ingested(tmp_path, real=True)
     rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
     files = DR.build_files(rec, None, NOW)
     idx = json.loads(files[DR.SITE_INDEX_PATH])
     det = json.loads(files["data/site-data/updates/%s.json" % uid])
-    assert idx["published"] is False and idx["preview_not_published"] is True and det["labels"]["preview_not_published"] is True
-    assert "human_review" not in det and all("human_review" not in i for i in idx["items"])
-    assert det["record"] == rec and idx["items"][0]["update_id"] == uid
+    assert idx["published"] is True and idx["preview_not_published"] is False and det["labels"]["preview_not_published"] is False
+    m = det["human_review"]
+    assert m == idx["items"][0]["human_review"] and m["approval_mode"] == "PR_MERGE" and m["reviewed_by"] == "github-pr-merge"
+    assert det["record"]["review_status"] == "APPROVED" and det["record"]["content_sha256"] == rec["content_sha256"]
     body = DR.pr_body(rec, {"verdict": "REVIEW", "reason_codes": ["review.unknowns"]}, files)
-    assert "APPROVED" not in body and "unreviewed AI draft" in body and "publish-check" in body
-    # Lay the payload out as data/ and run the real publish-check: it must refuse (no marker, preview, not PUBLISHED).
-    data = tmp_path / "pub" / "data"
+    assert "unreviewed AI draft" in body and "PENDING_MERGE" in body
     for p, b in files.items():
         t = tmp_path / "pub" / p
         t.parent.mkdir(parents=True, exist_ok=True)
         t.write_bytes(b)
-    errs = {c for c, _ in PC.check_published(str(data), allow_any_dir=True)}
-    assert {"NOT_MARKED_PUBLISHED", "PREVIEW", "REVIEW_STATUS", "NO_HUMAN_REVIEW"} <= errs
+    data = str(tmp_path / "pub" / "data")
+    def found(ctx):
+        return {c for c, _ in PC.check_published(data, registry=reg, allow_any_dir=True, merge_context=ctx)}
+    assert found("pr") == set()  # valid, reported as pending merge
+    assert PC.pending_merge_ids(data) == [uid]
+    assert "MERGE_APPROVAL_CONTEXT" in found(None)
+    assert found("main") == set()
+
+
+def test_ai_output_cannot_carry_the_marker_or_an_approval(tmp_path):
+    reg, out, uid = _ingested(tmp_path, real=True)
+    rec = read_json(os.path.join(out, "run", "updates", uid + ".json"))
+    assert "APPROVAL_IN_AI_OUTPUT" not in DR.record_problems(rec, uid, False)
+    for key, val in (("approval", {"approved_by": "github-pr-merge"}), ("human_review", {"approval_mode": "PR_MERGE"}), ("publication", {})):
+        assert "APPROVAL_IN_AI_OUTPUT" in DR.record_problems(dict(rec, **{key: val}), uid, False)
 
 
 def test_publish_check_rejects_an_edit_made_in_only_one_of_record_store_and_site_data(tmp_path):
@@ -268,8 +285,8 @@ def test_index_merge_keeps_other_items_and_replaces_same_id(tmp_path):
     main = {"schema_version": "adp-site-data/v1", "published": True, "preview_not_published": False, "items": [other, stale]}
     merged = json.loads(DR.build_files(rec, main, NOW)[DR.SITE_INDEX_PATH])
     assert [i["update_id"] for i in merged["items"]] == ["aaa-other", uid]
-    assert merged["items"][0] == other and merged["items"][1]["review_status"] == "REVIEW_REQUIRED"
-    assert merged["published"] is True  # header of main is kept; publish-check then rejects the unreviewed item
+    assert merged["items"][0] == other and merged["items"][1]["review_status"] == "APPROVED"
+    assert merged["items"][1]["human_review"]["approval_mode"] == "PR_MERGE" and merged["published"] is True
     with pytest.raises(D.DeliveryError):
         DR.build_files(rec, {"schema_version": "other", "items": []}, NOW)
 
@@ -298,7 +315,7 @@ def test_local_and_remote_published_state_read_the_same_layout(tmp_path):
 def test_ingest_with_repo_reads_remote_state_not_local_data(tmp_path, monkeypatch, capsys):
     reg, out, uid, b = _prepare(tmp_path)
     os.makedirs(os.path.join(out, "analysis-output"))
-    write_json(os.path.join(out, "analysis-output", uid + ".json"), _out(b))
+    write_json(os.path.join(out, "analysis-output", uid + ".json"), _out_c2(b))
     seen = {}
     monkeypatch.setattr(cli.RS, "load_remote_state", lambda c, repo: seen.setdefault("st", {"published": {}, "open_prs": set()}))
     monkeypatch.setattr(cli.PL, "load_published", lambda d: pytest.fail("local data/ used although --repo was given"))

@@ -1,0 +1,167 @@
+{
+ "schema": "adp-phase1.1-finding-probes/v1",
+ "note": "Dedicated probe results for findings whose current wording is not a verbatim anchor. Measured on local scratch builds of the audited commit e2aea21 and of HEAD with the same published data; scratch builds are not committed. Synthetic strings only.",
+ "findings": {
+  "EN-001": {
+   "verdict": "FIXED_IN_CODE",
+   "adjudication": "PARTIALLY_CONFIRMED",
+   "final_status": "FIXED",
+   "reproduction_result": "PRECONDITION_REPRODUCED_AT_AUDITED_BUILD",
+   "category": "privacy_analytics",
+   "remediation": "RM-01",
+   "tests": [
+    "site/tests/browser/analytics-privacy.playwright.mjs",
+    "site/tests/browser/search-history.playwright.mjs"
+   ],
+   "probe": "headless Chrome 151 on local builds of e2aea21 and HEAD with dummy ID G-TEST000000, all external requests intercepted, stub tag (not Google's)",
+   "result": {
+    "audited_build": {
+     "incoming_q_kept_in_address": true,
+     "typed_term_written_to_address": true,
+     "stub_payload_checks": "29 passed, 0 failed"
+    },
+    "current_build": {
+     "incoming_q_kept_in_address": false,
+     "typed_term_written_to_address": false,
+     "stub_payload_checks": "26 passed, 0 failed"
+    }
+   },
+   "rationale": "At the audited build the search term stays in the page address (?q= kept on arrival and written on typing), so any tag that reads the address can send it; the stub payload built from the site's own page_location had no query in either build. The current build strips ?q= before the tag loads and never writes the term to the address. The real Google tag was not run (NOT_EXECUTED), so the audit's exact dl value is not re-observed; FEAT-005 states this limit"
+  },
+  "JA-013": {
+   "verdict": "FIXED_IN_DOCS",
+   "adjudication": "CONFIRMED",
+   "final_status": "FIXED",
+   "reproduction_result": "REPRODUCED_UNDER_PLAIN_LF_JOIN",
+   "category": "evidence_label",
+   "remediation": "RM-10",
+   "tests": [
+    "tests/adp/test_adp_phase11_range_hash_definition.py",
+    "scripts/phase1_1_ja013_verify.py"
+   ],
+   "probe": "scripts/phase1_1_ja013_verify.py against the upstream clone at 30d674e (ja-013-reproduction-r3.json)",
+   "result": {
+    "classification": "SPEC_DOCUMENTATION_GAP",
+    "plain_join_ranges_matching_in_L1_L45": 0,
+    "project_definition_ranges_matching": [
+     "L5-L8",
+     "L5-L9",
+     "L6-L8",
+     "L6-L9"
+    ]
+   },
+   "rationale": "The audit's mismatch is real for a plain LF join; the stored hash is correct under the project definition (blank line L7 dropped). Re-hashing as the audit proposes would change approved evidence and break the common definition of the other 543 LINK hashes, so the fix is the written definition. Round 3 added the CRLF and lone CR folding rule and the limit that one hash can match several ranges to range-sha256-definition.md, pinned by a test"
+  },
+  "JA-007": {
+   "verdict": "HUMAN_DECISION_REQUIRED",
+   "owner": "HUMAN",
+   "reproduction_result": "REPRODUCED_AT_AUDITED_AND_CURRENT_BUILD",
+   "category": "ui_layout",
+   "probe": "headless Chrome 151, 1440x900, ja home, analytics on with dummy ID G-TEST000000 (local builds of e2aea21 and HEAD)",
+   "result": {
+    "audited": {
+     "banner_position": "fixed",
+     "banner_rect": [
+      336,
+      795,
+      768,
+      93
+     ],
+     "text_elements_covered": 8
+    },
+    "current": {
+     "banner_position": "fixed",
+     "banner_rect": [
+      336,
+      795,
+      768,
+      93
+     ],
+     "text_elements_covered": 8
+    }
+   },
+   "rationale": "The fixed consent banner covers 8 text elements of the first viewport in both builds; the page can be scrolled clear of it (body padding). Changing the cookie consent banner is outside the agent boundary (cookie consent changes need a human), so it is a human decision"
+  },
+  "JA-010": {
+   "verdict": "OPEN",
+   "owner": "UNASSIGNED",
+   "reproduction_result": "REPRODUCED_AT_AUDITED_AND_CURRENT_BUILD",
+   "category": "ui_layout",
+   "probe": "headless Chrome 151, /ja/updates/ default order after scripts ran (local builds)",
+   "result": {
+    "audited_last_10": "v2.1.1..v2.6.18 after v0.1.0",
+    "current_last_10": "v2.1.1..v2.6.18 after v0.1.0",
+    "date_unknown_label_on_list": false
+   },
+   "rationale": "The 10 tag-only versions still sort after v0.1.0 in the default newest-first list in the current build, and the list has no date-unknown label. No feature of this task changes the list sort"
+  },
+  "JA-012": {
+   "verdict": "OPEN",
+   "owner": "UNASSIGNED",
+   "reproduction_result": "PARTIALLY_REPRODUCED",
+   "category": "ui_layout",
+   "remediation": "RM-06",
+   "probe": "headless Chrome 151, 390x844, /ja/updates/aidlc-release-v2.11.4/ (local builds)",
+   "result": {
+    "audited": {
+     "targets_under_24px": 316,
+     "h1_lines": 2,
+     "h1_overflow_wrap": "anywhere"
+    },
+    "current": {
+     "targets_under_24px": 20,
+     "h1_lines": 2,
+     "h1_overflow_wrap": "anywhere"
+    },
+    "horizontal_overflow_px": 0
+   },
+   "rationale": "Small tap targets fell from 316 to 20 under 24 px (RM-06), so most of the measured defect is fixed, but 20 remain and the title can still break inside a word (overflow-wrap: anywhere, 2 lines in both builds). Remaining part is unassigned renderer work"
+  },
+  "JA-008": {
+   "verdict": "OPEN",
+   "owner": "UNASSIGNED",
+   "reproduction_result": "REPRODUCED_AT_AUDITED_AND_CURRENT_BUILD",
+   "category": "english_residue",
+   "probe": "text of the built 404.html (one file serves /ja/ and /), audited and current builds",
+   "result": {
+    "audited_japanese_kana_chars": 41,
+    "current_japanese_kana_chars": 42,
+    "title_and_navigation": "English in both"
+   },
+   "rationale": "The site has one 404 page; its title and navigation are English in both builds and it carries one Japanese sentence. A Japanese 404 under /ja/ needs a GitHub Pages routing change that no feature of this task makes"
+  },
+  "EN-108": {
+   "verdict": "FIXED_IN_CODE",
+   "reproduction_result": "REPRODUCED_AT_AUDITED_BUILD",
+   "category": "ui_layout",
+   "remediation": "RM-15",
+   "tests": [
+    "site/tests/round3-review.test.ts"
+   ],
+   "probe": "count of 'discussions' links in the built home page",
+   "result": {
+    "audited": 1,
+    "current": 0
+   },
+   "rationale": "The Community link to the disabled GitHub Discussions is in the audited home page and absent from the current build (RM-15 removed the disabled Discussions button)"
+  },
+  "EN-217": {
+   "verdict": "OPEN",
+   "owner": "UNASSIGNED",
+   "reproduction_result": "REPRODUCED_AT_AUDITED_AND_CURRENT_BUILD",
+   "category": "ui_layout",
+   "probe": "file list of the built site root",
+   "result": {
+    "robots_txt": [
+     false,
+     false
+    ],
+    "sitemap": [
+     false,
+     false
+    ]
+   },
+   "rationale": "Neither build writes robots.txt or a sitemap for the official site (astro.config writes robots.txt only for the preview). Adding them changes what is published and no feature of this task does it"
+  }
+ }
+}

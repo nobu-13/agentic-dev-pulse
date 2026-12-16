@@ -1,0 +1,102 @@
+# Automatic Pages deployment after a successful `build` on main. DISABLED by default.
+# It deploys only when BOTH repository variables are set by a human: ADP_PAGES_DEPLOY_ENABLED == 'true' and ADP_AUTO_DEPLOY == 'enabled'.
+# A pull request, a feature branch or a failed build never deploys. Only the tip of main is deployed (older runs skip themselves).
+# Approval is the human merge of a reviewed PR; nothing here reads or writes approval comments, a registry or a ledger.
+# Failure of any step before deploy-pages leaves the previously published site untouched.
+# Rollback: git revert on main (this workflow deploys the revert) or the manual deploy-pages workflow.
+name: auto-deploy-pages
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && vars.ADP_PAGES_DEPLOY_ENABLED == 'true' && vars.ADP_AUTO_DEPLOY == 'enabled' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      proceed: ${{ steps.guard.outputs.proceed }}
+    defaults:
+      run:
+        working-directory: site
+    env:
+      ADP_BASE: /agentic-dev-pulse/
+      ADP_SITE_URL: https://nobu-13.github.io
+      ADP_REQUIRE_PUBLISHED: "1"
+      ADP_SITE_DATA: ../data/site-data
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - id: guard
+        name: Only the tip of main is deployed
+        working-directory: .
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          PYTHONPATH=src python3 -m adp.deploy_guard guard --sha "${{ github.event.workflow_run.head_sha }}"
+      - name: Publication check (main context, repository data/ only)
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        working-directory: .
+        run: PYTHONPATH=src python3 -m adp.cli publish-check --merge-context main
+      - if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: npm ci
+      - if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: npm run build
+      - if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: npm test
+        env:
+          ADP_REQUIRE_PUBLISHED: ""
+          ADP_SITE_DATA: ""
+      - if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    if: ${{ needs.build.outputs.proceed == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - id: guard
+        name: Re-check right before deploying (a newer main may have arrived while this run waited)
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          PYTHONPATH=src python3 -m adp.deploy_guard guard --sha "${{ github.event.workflow_run.head_sha }}"
+      - id: deployment
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: actions/deploy-pages@v4
+      - name: Smoke test of the public page
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: PYTHONPATH=src python3 -m adp.deploy_guard smoke --url "${{ steps.deployment.outputs.page_url }}"

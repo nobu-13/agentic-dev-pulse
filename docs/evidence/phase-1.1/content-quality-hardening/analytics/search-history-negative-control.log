@@ -1,0 +1,20 @@
+PASS incoming ?q= fills the search box
+PASS incoming ?q= is stripped from the address :: http://localhost:4430/agentic-dev-pulse/updates/
+PASS tag script request observed (consented, stub)
+PASS page address at the time of the tag script request has no q :: http://localhost:4430/agentic-dev-pulse/updates/
+ORDER tag-script-request pageUrlAtRequest=http://localhost:4430/agentic-dev-pulse/updates/
+PASS strip of the incoming ?q= recorded :: {"stripAt":96.20000000298023,"tagStart":97.5}
+ORDER strip-before-tag-request=true {"stripAt":96.20000000298023,"tagStart":97.5}
+PASS typing does not write q to the address :: http://localhost:4430/agentic-dev-pulse/updates/
+PASS sort change pushes a history entry :: http://localhost:4430/agentic-dev-pulse/updates/?sort=oldest
+PASS address still has no q after the filter change :: http://localhost:4430/agentic-dev-pulse/updates/?sort=oldest
+FAIL Back restores the search box
+PASS the synthetic term changes the result list (precondition) :: 34 updates -> 0 updates
+FAIL Back restores the results :: 0 updates / 34 updates
+PASS address has no q after Back :: http://localhost:4430/agentic-dev-pulse/updates/
+FAIL Forward keeps the search box
+PASS address has no q after Forward :: http://localhost:4430/agentic-dev-pulse/updates/?sort=oldest
+PASS external requests observed (all intercepted) :: count=2
+PASS no synthetic term in any captured URL (dl, dr included) or Referer :: leaking=0
+13 passed, 3 failed
+exit=1

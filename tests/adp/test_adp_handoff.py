@@ -356,7 +356,10 @@ def with_delivery(files, rp, data, man_extra=True, uid=None):
 def test_delivery_target_swap(packed, tmp_path):
     run, files, man, _ = packed
     rec_path = "delivery/%s/data/updates/%s/%s/data.json" % (run.uid, run.uid, run.h[:8])
-    swapped = reseal(files, files_edit=lambda f: f.update({rec_path: f[rec_path].replace(b"REVIEW_REQUIRED", b"REVIEW_REQUIRE_")}))
+    # Option B: the delivered record is the merge-gated form (review_status APPROVED written by delivery_run.build_files)
+    status = b'"review_status": "APPROVED"'
+    assert status in files[rec_path]
+    swapped = reseal(files, files_edit=lambda f: f.update({rec_path: f[rec_path].replace(status, b'"review_status": "APPROVE_"')}))
     assert "DELIVERY_TARGET_MISMATCH" in codes(tmp_path, swapped)
     for rp in ("data/updates/syn-other-x/12345678/data.json", "docs/approvals/registry.json", ".github/workflows/x.yml", "src/adp/x.py",
                "docs/evidence/x.json", "data/other/x.json", "evidence/runs/other/syn-other-x/12345678/state.json"):
@@ -388,6 +391,29 @@ def test_human_review_marker_in_archive_is_rejected(packed, tmp_path):
         d["review_status"] = "PUBLISHED"
         f["delivery/%s/data/site-data/updates/%s.json" % (run.uid, run.uid)] = H._dumps(d)
     assert "NOT_REVIEW_REQUIRED" in codes(tmp_path, reseal(files, files_edit=fe2))
+
+
+def test_only_the_delivery_code_merge_marker_is_accepted(packed, tmp_path):
+    """Option B with the handoff: the PR_MERGE marker that delivery_run.build_files writes passes; a marker the delivery code did not
+    write (another reviewer, another mode) in the detail or in the index item is HUMAN_REVIEW_MARKER_PRESENT."""
+    run, files, _, _ = packed
+    assert codes(tmp_path, files) == []
+    dpath = "delivery/%s/data/site-data/updates/%s.json" % (run.uid, run.uid)
+    ipath = "delivery/%s/data/site-data/index.json" % run.uid
+
+    def detail_edit(f):
+        d = json.loads(f[dpath])
+        assert d["human_review"]["approval_mode"] == "PR_MERGE"
+        d["human_review"]["reviewed_by"] = "someone"
+        f[dpath] = H._dumps(d)
+
+    def item_edit(f):
+        d = json.loads(f[ipath])
+        item = next(i for i in d["items"] if i["update_id"] == run.uid)
+        item["human_review"]["approval_mode"] = "HUMAN"
+        f[ipath] = H._dumps(d)
+    assert "HUMAN_REVIEW_MARKER_PRESENT" in codes(tmp_path, reseal(files, files_edit=detail_edit))
+    assert "HUMAN_REVIEW_MARKER_PRESENT" in codes(tmp_path, reseal(files, files_edit=item_edit))
 
 
 # ------------------------------------------------------------------------------------------------ plan, decision, gate, review

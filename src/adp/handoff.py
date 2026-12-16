@@ -441,7 +441,9 @@ def _delivery_problems(man, files, records, probs):
         if not want <= mine:
             probs.add("DELIVERY_TARGET_MISMATCH")
             continue
-        if files.get(_dpath(uid, "data/updates/%s/%s/data.json" % (uid, h8))) != DR._bytes(rec) \
+        delivered = _load(files, _dpath(uid, "data/updates/%s/%s/data.json" % (uid, h8)))
+        expected = _merge_gated_files(rec, delivered)
+        if expected is None or files.get(_dpath(uid, "data/updates/%s/%s/data.json" % (uid, h8))) != expected[0] \
                 or files.get("run/records/%s.json" % uid) != DR._bytes(rec):
             probs.add("DELIVERY_TARGET_MISMATCH")
         detail = _load(files, _dpath(uid, "data/site-data/updates/%s.json" % uid))
@@ -450,8 +452,24 @@ def _delivery_problems(man, files, records, probs):
         if not isinstance(detail, dict) or not items or len(items) != 1 or (detail.get("record") or {}).get("update_id") != uid:
             probs.add("DELIVERY_TARGET_MISMATCH")
             continue
-        for obj in (detail, items[0]):
-            probs.update(_marker_codes(obj))
+        # Option B: the PR_MERGE marker and the APPROVED / published state are written by delivery_run.build_files, never by the AI. Only
+        # that exact deterministic output is accepted; any other marker or state in a delivered file is a human gate problem.
+        for obj, want in ((detail, expected and expected[1]), (items[0], expected and expected[2])):
+            if obj != want:
+                probs.update(_marker_codes(obj) or {"DELIVERY_TARGET_MISMATCH"})
+
+
+def _merge_gated_files(rec, delivered):
+    """(record bytes, detail dict, index item) exactly as delivery_run.build_files writes them for the AI record rec, at the approval time
+    that the delivered record names. None when that time is unreadable or the delivery code refuses rec."""
+    try:
+        at = parse_iso(delivered["approval"]["approved_at"])
+        built = DR.build_files(rec, None, at)
+        detail = json.loads(built["data/site-data/updates/%s.json" % rec["update_id"]].decode("utf-8"))
+        item = json.loads(built[DR.SITE_INDEX_PATH].decode("utf-8"))["items"][0]
+        return built[DR.record_path(rec)], detail, item
+    except (KeyError, TypeError, ValueError, IndexError, D.DeliveryError):
+        return None
 
 
 def verify_handoff(archive_path, expect_repo_id, expect_commit, expect_run_id=None, expect_update_ids=None, expect_package=None,

@@ -31,6 +31,7 @@ from . import pipeline as PL
 from . import publish_check as PC
 from . import remote_state as RS
 from . import run_state as RUNS
+from . import generator_contracts as GC
 from . import scheduled as SC
 from . import trust as TR
 from .package import load_package
@@ -247,6 +248,10 @@ def main(argv=None):
     pc.add_argument("--dir", default=str(PC.CANONICAL_DATA_DIR), help="must be the repository data/ directory")
     pc.add_argument("--previous-index", default=None, help="optional: the index.json that is currently deployed; a withdrawal must list exactly its items")
     pc.add_argument("--inventory-snapshot", default=None, help="optional: an inventory snapshot; the version, commit and classification of Metadata-only items are cross-checked against it")
+    pc.add_argument("--merge-context", choices=PC.MERGE_CONTEXTS, default=None,
+                    help="main: merge-gated items (approval_mode PR_MERGE) count as approved (deploy job, push to main); pr: they are validated and reported as pending; default: they are refused")
+    pc.add_argument("--base-ref", default=None,
+                    help="git ref of the published base (CI: the PR base or the push's previous commit); an item whose detail differs from it is validated as an update of the published record")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     ac = sub.add_parser("approval-check", help="deploy gate: every item of data/site-data must be covered by a registered human approval")
     ac.add_argument("--live", action="store_true", help="read the approval comments from the GitHub REST API (deploy workflow); default: committed evidence copy")
@@ -354,6 +359,11 @@ def main(argv=None):
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
         except (OSError, ValueError) as e:
             probs = ["definition unreadable: %s" % str(e)[:80]]
+        try:
+            from . import generator_contracts as GC
+            GC.require_current_prompt_contract()
+        except GC.ContractError as e:
+            probs.append("prompt contract: %s" % e)
         for p in probs:
             print("scheduled-check %s: %s" % (SC.FAILURE_CODE, p), file=sys.stderr)
         print("scheduled-check %s" % ("FAILED (%d problem(s))" % len(probs) if probs else "PASSED"))
@@ -401,9 +411,14 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 print("publish-check REJECTED SNAPSHOT_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
                 return 1
-        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap)
+        errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap, merge_context=a.merge_context)
+        if a.base_ref:
+            errs = errs + PC.check_updates(a.dir, a.base_ref)
         for code, detail in errs:
             print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
+        if a.merge_context == "pr" and not errs:
+            for uid in PC.pending_merge_ids(a.dir):
+                print("publish-check PENDING_MERGE %s: valid, approved only by the human merge into main" % uid)
         print("publish-check %s" % ("FAILED (%d problem(s))" % len(errs) if errs else "PASSED"))
         return 1 if errs else 0
     now = utc_now()
@@ -1065,7 +1080,8 @@ def _decision_for(a, cfg_pkg, cfg):
 
 
 def _run_targets_verify(a):
-    """Exit 0: the bundles equal the approved targets. 1: mismatch. 2: decision, plan or definition unreadable or invalid. Local files only."""
+    """Exit 0: the bundles equal the approved targets (ids, content hashes, cap, no duplicates, ANALYZE/RESUME disjoint). 1: mismatch.
+    2: decision, plan or definition unreadable or invalid. Local files only. Writes nothing."""
     try:
         plan = read_json(a.plan)
         decision = read_json(a.decision)
@@ -1124,8 +1140,11 @@ def _run_targets_verify(a):
             problems.append("resume directory of %s holds another bundle" % uid)
     for p in problems:
         print("run-targets-verify MISMATCH: %s" % p, file=sys.stderr)
-    print("run-targets-verify %s analyze=%d resume=%d" % ("FAILED (%d problem(s))" % len(problems) if problems else "OK", len(analyze), len(resume)))
-    return 1 if problems else 0
+    if problems:
+        print("run-targets-verify FAILED (%d problem(s)) analyze=%d resume=%d" % (len(problems), len(analyze), len(resume)))
+        return 1
+    print("run-targets-verify OK analyze=%d resume=%d" % (len(analyze), len(resume)))
+    return 0
 
 
 def _agentic(a, now):

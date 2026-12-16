@@ -36,7 +36,7 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 - Do: for each candidate you accept, recompute the hashes from the record that will be published (`adp.publish_check.review_digest(record)` and `content_sha256`), then follow "How a human records an approval" in `review-package/index.md` and the reviewer edits in `docs/ops/publication-boundary.md`: `human_review` marker (decision `APPROVED`, named `reviewed_by`, `reviewed_at`, `reviewed_content_sha256`, `reviewed_record_sha256`; Metadata-only items also `reviewed_version` and `reviewed_commit_sha`) on the record, the index item and the detail, in `data/updates/...` and `data/site-data/...`. Run `PYTHONPATH=src python3 -m adp.cli publish-check`.
 - Expected result: `publish-check` prints PASSED. A candidate you did not approve has no marker and must not be in `data/site-data/`.
 - If it fails: read the code. `NO_HUMAN_REVIEW` (marker missing), `STALE_REVIEW` (digest differs), `RECORD_CHANGED_AFTER_REVIEW` (record edited after review), `RECORD_STORE_MISMATCH` (record differs between `data/updates` and `data/site-data`), `TAG_ONLY_SOURCE_INVALID`, `TAG_ONLY_INCONSISTENT`. Fix the record or the marker, never the gate.
-- Known gap (UNKNOWN, NOT_EXECUTED): no helper command writes the reviewer edits or moves the 34 evidence candidates into `data/`. The edits are manual on purpose (`publication-boundary.md`), and this path has not been run for these 34 records. Plan for time and a dry run of `publish-check` on a branch before relying on it.
+- Known gap (partly resolved): for updates of already published articles, `scripts/apply_candidates_to_data.py` writes the merge-gated updates (27 technical records) and `publish-check --base-ref` validates them (see `simplification/OPERATIONS_AND_RECOVERY_RUNBOOK.md`). That path does not write a `human_review` approval marker; the PR review and merge are the approval, and PR #19 is not yet reviewed (NOT_EXECUTED). The manual reviewer-marker flow described here is still not run for any record, and the 7 metadata-only candidates were left unchanged (schema decision).
 
 ### Step 4. Create the Google Analytics property
 
@@ -83,9 +83,9 @@ Labels: VERIFIED (checked by a command or test in this repository), REPORTED (st
 
 ### Step 10. Merge
 
-- Precondition: step 9 accepted; branch protection (ruleset `main-human-gate`: PR required, no deletion, no non-fast-forward) is in place (re-check with `docs/ops/ruleset-recheck.md`).
+- Precondition: step 9 accepted; branch protection (ruleset `main-human-gate`: PR required, required checks `python`, `publication-check` and `site` (job names, not the workflow name `build`), branch up to date with `main` before merge, no deletion, no non-fast-forward) is in place. This is a human setup item that this repository cannot apply or verify (re-check with `docs/ops/ruleset-recheck.md`).
 - Do: a human merges PR #16 into `main`. Merge equals publication of the data, not of the site. Note the preview bootstrap stub (`docs/ops/pages-preview-runbook.md`) may already be on `main`; a path conflict on `.github/workflows/deploy-preview-pages.yml` is resolved in favour of the feature-branch version.
-- Expected result: `main` holds the reviewed `data/`. Nothing is deployed yet: `deploy-pages` needs a manual run and the variable.
+- Expected result: `main` holds the reviewed `data/`. If another update PR merged first, update the branch from `main` (merge, no rebase) and let CI run again: a stale parent is rejected by `publish-check --base-ref`. Nothing is deployed yet: `deploy-pages` needs a manual run and the variable.
 - If it fails: a merge conflict is resolved on the branch (merge `origin/main` into it, no rebase, no force push) and CI re-run. If something wrong is merged: do not force push. Open a revert PR. Because nothing is deployed, the site is not affected.
 
 ### Step 11. Formal deployment

@@ -9,6 +9,7 @@ import os
 from . import adapters as A
 from . import aggregation as AGGR
 from . import analysis as AN
+from . import candidate_gate as CG
 from . import collection as C
 from . import delivery as D
 from . import division as DV
@@ -134,6 +135,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
                 open_prs=None, orphan_branches=None, refresh_mode="initial", max_pages=None,
                 published_origin="LOCAL_DATA_DIR"):
     """Returns the run summary (also written to out_dir/run-summary.json)."""
+    from . import generator_contracts as GC  # lazy: generator_contracts imports agentic, which imports this module
+    GC.require_current_prompt_contract()
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
@@ -162,7 +165,7 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
         write_json(os.path.join(run_dir, "plan.json"), plan)
     finally:
         store.cleanup()
-    gate_res = G.run_gate(run_dir, reg, gate_cfg, published, open_prs, now)
+    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now)
     write_json(os.path.join(out_dir, "gate-result.json"), gate_res)
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:

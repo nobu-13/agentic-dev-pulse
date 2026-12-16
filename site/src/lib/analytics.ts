@@ -1,5 +1,13 @@
 // Google Analytics 4 helpers. Everything here is pure so it can be unit tested.
 // Nothing in this file talks to the network or reads the DOM. The browser side lives in src/scripts/analytics-client.ts.
+import suspension from "../config/analytics-suspension.json";
+
+/**
+ * Analytics is suspended (src/config/analytics-suspension.json). While true, no build loads the Google tag, renders the
+ * consent bar or writes the client bundle, whatever the measurement ID and data say. Re-enabling needs the steps in
+ * `reenable_requires` and a human decision; astro.config.mjs reads the same file.
+ */
+export const ANALYTICS_SUSPENDED: boolean = suspension.suspended !== false;
 
 /** Measurement ID of a GA4 web data stream. Anything else (empty, UA-, GTM-, lower case) is treated as "not set". */
 export const MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,12}$/;
@@ -29,6 +37,14 @@ export const ALLOWED_PARAMS = [
   "adp_update_id",
   "adp_link_host",
 ] as const;
+
+/**
+ * Referrer policy of every page (meta name="referrer"). "same-origin" means the browser sends no Referer header at all on
+ * cross-origin requests, which covers the Google tag script and its collect requests. It does not rely on the browser default.
+ */
+export const REFERRER_POLICY = "same-origin";
+/** Referrer policy set on the Google tag script element itself, as a second layer. */
+export const LOADER_REFERRER_POLICY = "no-referrer";
 
 /** Official Google pages linked from the Privacy Notice. */
 export const GOOGLE_LINKS = {
@@ -61,6 +77,8 @@ export interface EnableInput {
     preview_not_published?: unknown;
     items: ReadonlyArray<{ review_status?: unknown; data_origin?: unknown; human_review?: unknown }>;
   };
+  /** Suspension switch. Defaults to ANALYTICS_SUSPENDED; only unit tests of the enable matrix pass false. */
+  suspended?: boolean;
 }
 
 export interface Decision {
@@ -68,6 +86,8 @@ export interface Decision {
   id: string | null;
   /** Why analytics is off. Empty when enabled. */
   reason: string;
+  /** True when analytics is off because of the suspension, so the Privacy Notice can say so. */
+  suspended: boolean;
 }
 
 /**
@@ -75,7 +95,8 @@ export interface Decision {
  * Gate: it only looks at the same positive evidence the gate already requires and turns analytics off on any doubt.
  */
 export function decideAnalytics(input: EnableInput): Decision {
-  const off = (reason: string): Decision => ({ enabled: false, id: null, reason });
+  const off = (reason: string, suspended = false): Decision => ({ enabled: false, id: null, reason, suspended });
+  if (input.suspended ?? ANALYTICS_SUSPENDED) return off("analytics is suspended (src/config/analytics-suspension.json)", true);
   const id = parseMeasurementId(input.id);
   if (!id) return off(input.id ? "measurement ID is not a valid G- ID" : "measurement ID is not set");
   if (input.dev) return off("development mode");
@@ -92,7 +113,7 @@ export function decideAnalytics(input: EnableInput): Decision {
     if (it.review_status === "APPROVED" && (!hr || hr.decision !== "APPROVED" || !hr.approved_review_digest)) return off("an APPROVED item has no approval marker");
     if (it.data_origin !== "REAL") return off("an item is not REAL");
   }
-  return { enabled: true, id, reason: "" };
+  return { enabled: true, id, reason: "", suspended: false };
 }
 
 /** Origin plus path of an http(s) URL. Query string, hash and credentials are dropped. Empty string when not usable. */
@@ -106,6 +127,19 @@ export function sanitizeUrl(raw: unknown): string {
   }
   if (u.protocol !== "https:" && u.protocol !== "http:") return "";
   return `${u.protocol}//${u.host}${u.pathname}`;
+}
+
+/**
+ * Referrer reduced for sending. A page of the same origin keeps origin plus path (query, hash and credentials dropped).
+ * A page of another site is reduced to its origin only, because its path can carry anything.
+ */
+export function sanitizeReferrer(raw: unknown, currentLocation: unknown): string {
+  const clean = sanitizeUrl(raw);
+  if (!clean) return "";
+  const here = sanitizeUrl(currentLocation);
+  const origin = (u: string) => new URL(u).origin;
+  if (here && origin(here) === origin(clean)) return clean;
+  return `${origin(clean)}/`;
 }
 
 /** Host name of an http(s) URL, nothing else. */
@@ -147,7 +181,7 @@ export function pageViewParams(ctx: PageContext, location: string, referrer: str
   const p = contextParams(ctx);
   const loc = sanitizeUrl(location);
   if (loc) p.page_location = loc;
-  const ref = sanitizeUrl(referrer);
+  const ref = sanitizeReferrer(referrer, location);
   if (ref) p.page_referrer = ref;
   if (title) p.page_title = title.slice(0, 200);
   return p;

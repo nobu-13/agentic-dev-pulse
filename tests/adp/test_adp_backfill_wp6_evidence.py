@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -73,10 +74,37 @@ def test_source_measures_agree_with_the_record_where_both_know_the_same_thing():
 
 def test_source_measures_are_recomputed_when_the_work_tree_bundles_exist(tmp_path):
     if not os.path.isdir(os.path.join(M.DEFAULT_WORK, "wp6", "v2.1.6", "work", "analysis-input")):
-        pytest.skip("input bundles are not committed; the work tree is not present")
+        pytest.skip("local-only variant: the 27-version work tree (%s) is never committed. Alternative that always runs: test_source_measures_are_recomputed_from_a_synthetic_work_tree (v2.12.0 bundle) and test_source_measures_agree_with_the_record_where_both_know_the_same_thing" % M.DEFAULT_WORK)
     out = tmp_path / "s.json"
     _run(os.path.join(ROOT, "scripts", "backfill_wp6_metrics.py"), "source-measures", "--out", str(out))
     assert json.load(open(out)) == read_json(_p("source-measures.json"))
+
+
+def test_source_measures_are_recomputed_from_a_synthetic_work_tree(tmp_path, monkeypatch):
+    """Runs everywhere (CI included). The WP6 work tree is local-only, so this builds an isolated one under tmp_path: the one input bundle that IS committed
+    (v2.12.0, wp4-rev1) is copied to wp6/<version>/work/analysis-input/<uid>.json under a stand-in version, which sends cmd_source_measures through its
+    work-root branch. The recomputed entry must equal the committed v2.12.0 entry, so a change to the measuring code or to the committed numbers fails here."""
+    import argparse
+    idx = M.load_index()
+    real, uid = M.paths(idx, "v2.12.0"), idx["versions"]["v2.12.0"]["uid"]
+    committed = read_json(_p("source-measures.json"))["versions"]["v2.12.0"]
+    bundle = os.path.join(ROOT, "docs", "evidence", "phase-1", "backfill-readiness", idx["versions"]["v2.12.0"]["base"], "analysis-input", uid + ".json")
+    work = tmp_path / "work-root" / "wp6" / "v9.9.9" / "work" / "analysis-input"
+    work.mkdir(parents=True)
+    shutil.copy(bundle, work / (uid + ".json"))
+    monkeypatch.setattr(M, "load_index", lambda: {"versions": {"v9.9.9": {"uid": uid}}})
+    monkeypatch.setattr(M, "paths", lambda _idx, _v: real)
+    out = tmp_path / "s.json"
+    M.cmd_source_measures(argparse.Namespace(work_root=str(tmp_path / "work-root"), out=str(out)))
+    assert json.load(open(out))["versions"]["v9.9.9"] == committed
+
+
+def test_source_measures_fail_when_the_work_tree_bundle_is_missing(tmp_path, monkeypatch):
+    import argparse
+    monkeypatch.setattr(M, "load_index", lambda: {"versions": {"v9.9.9": {"uid": "none"}}})
+    monkeypatch.setattr(M, "paths", lambda _idx, _v: {})
+    with pytest.raises(Exception):
+        M.cmd_source_measures(argparse.Namespace(work_root=str(tmp_path), out=str(tmp_path / "s.json")))
 
 
 def test_index_hashes_match_the_files_and_registrations_match_the_outputs():

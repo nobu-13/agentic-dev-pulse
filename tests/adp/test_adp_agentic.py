@@ -86,6 +86,17 @@ def _out(bundle, **over):
     return o
 
 
+def _out_c2(bundle, **over):
+    """`_out` that also meets publication-contract/2 (adp.candidate_gate): every shown `basis` has a `basis_i18n` with a Japanese text.
+    `_out` itself stays unchanged because the Phase 2 golden record test (PR #18) builds its pinned record from it."""
+    o = _out(bundle, **over)
+    for items in o["fields"].values():
+        for it in items:
+            if it.get("basis") and "basis_i18n" not in it:
+                it["basis_i18n"] = {"en": it["basis"], "ja": "この行は破壊的変更だと述べています。"}
+    return o
+
+
 def _minor_rest(bundle, cited_ref):
     """change_coverage that lists every item unit except the one of cited_ref as MINOR (test helper)."""
     rest = [u for u in AG._units_of(bundle) if u != AG.evidence_index(bundle)[cited_ref]["unit_id"]]
@@ -217,7 +228,7 @@ def _ingest(tmp_path, reg, out, o):
 
 def test_ingest_gate_and_tamper_detection(tmp_path):
     reg, out, uid, b = _prepare(tmp_path)
-    s = _ingest(tmp_path, reg, out, _out(b))
+    s = _ingest(tmp_path, reg, out, _out_c2(b))
     assert s["accepted"] == [uid] and s["gate_verdict"] == "REVIEW"  # UNKNOWN claims need review
     assert "analysis.agentic" not in s["gate_reason_codes"] and s["remote_writes"] == 0
     rec_path = os.path.join(out, "run", "updates", uid + ".json")
@@ -604,10 +615,10 @@ def test_formal_release_status_line_is_unchanged(tmp_path):
 
 def test_tag_only_classification_reaches_record_and_site_data(tmp_path):
     reg, out, uid, b = _prepare_tag(tmp_path)
-    rec = AG.build_record_from_output(_out(b), b, NOW)
+    rec = AG.build_record_from_output(_out_c2(b), b, NOW)
     assert rec["published_date"] is None and rec["source_type"] == "github_tag"
     assert rec["source_metadata"]["release_classification"] == b["release_classification"]
-    s = _ingest(tmp_path, reg, out, _out(b))
+    s = _ingest(tmp_path, reg, out, _out_c2(b))
     assert s["accepted"] == [uid] and s["exported_items"] == 1
     index = read_json(os.path.join(out, "site-data", "index.json"))
     assert index["items"][0]["release_classification"] == "TAG_ONLY" and index["items"][0]["published_date"] is None
@@ -619,9 +630,9 @@ def test_formal_release_bundle_and_record_carry_no_tag_only_classification(tmp_p
     reg, out, uid, b = _prepare(tmp_path)
     assert uid == "syn-release-v1.1.0" and "release_classification" not in b
     assert b["record_seed"]["title"]["en"] == "SYN v1.1.0 (stable)" and b["candidate"]["published"] == "2026-12-01"
-    rec = AG.build_record_from_output(_out(b), b, NOW)
+    rec = AG.build_record_from_output(_out_c2(b), b, NOW)
     assert "release_classification" not in rec["source_metadata"] and rec["published_date"]["value"] == "2026-12-01"
-    _ingest(tmp_path, reg, out, _out(b))
+    _ingest(tmp_path, reg, out, _out_c2(b))
     item = read_json(os.path.join(out, "site-data", "index.json"))["items"][0]
     assert "release_classification" not in item
 

@@ -98,6 +98,8 @@ const C = 2 * Math.PI * R;
                 <select name="sort" id="f-sort">
                   <option value="newest">{l.newest}</option>
                   <option value="oldest">{l.oldest}</option>
+                  <option value="version">{l.versionDesc}</option>
+                  <option value="version-asc">{l.versionAsc}</option>
                 </select>
                 <Icon name="chevron" size={16} class="select-chevron" />
               </span>
@@ -158,8 +160,8 @@ const C = 2 * Math.PI * R;
     import { filterItems } from "../lib/filters";
     import { isPeriod } from "../lib/updates";
     import { aggregate, donutArcs } from "../lib/aggregate";
-    import { parseQuery, serializeQuery, withQuery, type ListState } from "../lib/query";
-    import { fmt, paginate, sortByDate } from "../lib/view";
+    import { isSortKey, parseQuery, serializeQuery, withQuery, type ListState } from "../lib/query";
+    import { fmt, paginate, sortRows } from "../lib/view";
 
     const form = document.getElementById("filters") as HTMLFormElement | null;
     if (form) {
@@ -180,6 +182,7 @@ const C = 2 * Math.PI * R;
           type: e.dataset.type ?? "",
           product: e.dataset.product ?? "",
           date: e.dataset.date || null,
+          version: e.dataset.version || null,
           searchText: e.dataset.search ?? "",
         };
       });
@@ -209,9 +212,12 @@ const C = 2 * Math.PI * R;
         const period = text("period");
         return {
           q: text("q"), package: text("package"), product: text("product"), category: text("category"), type: text("type"),
-          state: text("state"), period: isPeriod(period) ? period : "all", sort: text("sort") === "oldest" ? "oldest" : "newest", page,
+          state: text("state"), period: isPeriod(period) ? period : "all", sort: isSortKey(text("sort")) ? (text("sort") as ListState["sort"]) : "newest", page,
         };
       };
+      // Analytics builds keep the search term out of the address bar. An incoming ?q= is read into the form and then removed from the address
+      // by the first apply() below, which runs synchronously at page load, before a consented tag script can finish loading.
+      const noSearchInUrl = !!document.querySelector("[data-ga-id]:not([data-ga-id=''])");
       const write = (s: ListState) => {
         const set = (k: string, v: string) => { const c = ctl(k); if (c) c.value = v; };
         set("q", s.q); set("package", s.package); set("product", s.product); set("category", s.category);
@@ -223,11 +229,11 @@ const C = 2 * Math.PI * R;
         const hits = filterItems(model, {
           package: st.package, category: st.category, state: st.state, product: st.product, type: st.type, period: st.period, search: st.q,
         });
-        const sorted = sortByDate(hits, st.sort);
+        const sorted = sortRows(hits, st.sort);
         const shown = paginate(sorted, page);
         page = shown.page;
         const visible = new Set(shown.rows);
-        for (const m of sortByDate(model, st.sort)) list.appendChild(m.el);
+        for (const m of sortRows(model, st.sort)) list.appendChild(m.el);
         for (const m of model) { m.el.hidden = !visible.has(m); m.el.classList.remove("update-first"); }
         const firstShown = shown.rows[0];
         if (firstShown && page === 1 && st.sort === "newest") firstShown.el.classList.add("update-first");
@@ -300,9 +306,13 @@ const C = 2 * Math.PI * R;
         toggleText.textContent = rows.length > 0 ? `${toggle.dataset.label} (${rows.length})` : toggle.dataset.label ?? "";
 
         // Keep the address in step with the state, so reload, back/forward, sharing and the EN/JA switch all keep it.
-        const qs = serializeQuery({ ...st, page });
-        if (mode !== "none" && qs !== location.search) {
-          history[mode === "push" ? "pushState" : "replaceState"](null, "", `${location.pathname}${qs}${location.hash}`);
+        const qs = serializeQuery({ ...st, page }, { omitSearchText: noSearchInUrl });
+        // In analytics builds the search term is kept only in the in-memory history state of the entry (not in the address), so Back/Forward can restore it.
+        const entryState = noSearchInUrl ? { q: st.q } : null;
+        if ((mode !== "none" || noSearchInUrl) && qs !== location.search) {
+          history[mode === "push" ? "pushState" : "replaceState"](entryState, "", `${location.pathname}${qs}${location.hash}`);
+        } else if (noSearchInUrl && mode === "replace") {
+          history.replaceState(entryState, "", `${location.pathname}${qs}${location.hash}`);
         }
         for (const a of langLinks) a.setAttribute("href", withQuery(a.dataset.base ?? "", qs));
       };
@@ -316,8 +326,10 @@ const C = 2 * Math.PI * R;
       form.addEventListener("change", (e) => { if ((e.target as HTMLElement).id !== "f-search") { page = 1; apply("push"); } });
       form.addEventListener("reset", () => setTimeout(() => { page = 1; apply("push"); }));
       form.addEventListener("submit", (e) => e.preventDefault());
-      window.addEventListener("popstate", () => {
+      window.addEventListener("popstate", (e) => {
         const s = parseQuery(location.search);
+        const kept = (e.state as { q?: unknown } | null)?.q;
+        if (noSearchInUrl && typeof kept === "string") s.q = kept;
         write(s);
         page = s.page;
         apply("none");

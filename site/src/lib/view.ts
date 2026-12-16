@@ -1,5 +1,6 @@
+import { giscus } from "../config/community";
 import type { Claim, Detail, Evidence, ViewItem } from "./types";
-import { changeCounts, compareDates, type ChangeCounts } from "./updates";
+import { changeCounts, compareDates, compareVersions, type ChangeCounts } from "./updates";
 
 /** Replaces {name} placeholders. Used for strings that carry a count. */
 export function fmt(s: string, v: Record<string, string | number>): string {
@@ -49,8 +50,9 @@ export function lastChecked(items: { last_verified_at: string }[]): string | nul
   return best?.value ?? null;
 }
 
-export function discussionsUrl(slug: string): string {
-  return slug ? `https://github.com/${slug}/discussions` : "";
+/** The Discussions page 404s until a human enables Discussions on the repository. The link is shown only when giscus is enabled (the same switch). */
+export function discussionsUrl(slug: string, enabled: boolean = communityEnabled()): string {
+  return slug && enabled ? `https://github.com/${slug}/discussions` : "";
 }
 
 /** A repository value of the form owner/name is a GitHub repository. Anything else gives no link. */
@@ -77,10 +79,33 @@ export function countBy(values: string[]): [string, number][] {
 }
 
 export type SortDir = "newest" | "oldest";
+export type ListSort = SortDir | "version" | "version-asc";
 
-/** Sort by published date with the documented rule of compareDates. Undated items come last in both directions. Ties keep the update_id order. */
-export function sortByDate<T extends { date: string | null; id: string }>(rows: T[], dir: SortDir): T[] {
-  return [...rows].sort((a, b) => compareDates(a.date, b.date, dir) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+/** Sort by version only (highest first for "version", lowest first for "version-asc"). Items without a parseable version come last. Ties keep the update_id order. */
+export function sortByVersion<T extends { version: string | null; id: string }>(rows: T[], dir: "version" | "version-asc"): T[] {
+  return [...rows].sort((a, b) => compareVersions(a.version, b.version, dir === "version" ? "newest" : "oldest") || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Date order for "newest"/"oldest", version order for "version"/"version-asc". The two orders are never mixed. */
+export function sortRows<T extends { date: string | null; version: string | null; id: string }>(rows: T[], sort: ListSort): T[] {
+  return sort === "version" || sort === "version-asc" ? sortByVersion(rows, sort) : sortByDate(rows, sort);
+}
+
+/**
+ * Sort by published date with the documented rule of compareDates. Undated items come last in both directions (no date is invented for them).
+ * Among undated items the order follows their version in the same direction (newest: highest version first), so a Tag-only list reads v2.6.18 before
+ * v2.1.1 instead of in id order (JA-010). Ties keep the update_id order.
+ */
+export function sortByDate<T extends { date: string | null; id: string; version?: string | null }>(rows: T[], dir: SortDir): T[] {
+  return [...rows].sort((a, b) => {
+    const byDate = compareDates(a.date, b.date, dir);
+    if (byDate !== 0) return byDate;
+    if (!a.date && !b.date) {
+      const byVersion = compareVersions(a.version, b.version, dir);
+      if (byVersion !== 0) return byVersion;
+    }
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
 }
 
 export const PAGE_SIZE = 10;
@@ -114,6 +139,22 @@ export function lineRange(url: string): string {
   return m ? m[1] : "";
 }
 
+/**
+ * Name of an evidence location for readers. The stored locator can be a position inside the CHANGELOG section ("CHANGELOG.md:section-line-32"),
+ * which does not match the file line the link opens. When the link carries a line anchor, readers get the file and that anchor ("CHANGELOG.md:L36").
+ * Other locators are shown unchanged.
+ */
+export function readerLocator(e: { locator: string; url: string }): string {
+  const range = lineRange(e.url);
+  const m = /^(.*):section-line-\d+$/.exec(e.locator);
+  return m && range ? `${m[1]}:${range}` : e.locator;
+}
+
+/** True for a version that exists only as a Git tag. Its date is not recorded because there is no GitHub Release. */
+export function isTagOnly(x: { release_classification?: string; source_type?: string }): boolean {
+  return x.release_classification === "TAG_ONLY" || x.source_type === "git_tag" || x.source_type === "github_tag";
+}
+
 /** The value when it is a well-formed https URL, otherwise "". Used before a record URL becomes a link. */
 export function httpsUrl(value: string | null | undefined): string {
   if (!value) return "";
@@ -122,4 +163,18 @@ export function httpsUrl(value: string | null | undefined): string {
   } catch {
     return "";
   }
+}
+
+/** Reader-facing date: a full timestamp is shown as its date (UTC). Nothing is added to a value that has no date. */
+export function dateLabel(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}T/.test(value) ? value.slice(0, 10) : value;
+}
+
+/** A title that is only a version ("v0.1.0", metadata-only items) gets the package name in front so it reads on its own. */
+export function displayTitle(title: string, version: string | null, pkgName: string): string {
+  return version !== null && title.trim() === version ? `${pkgName} ${title.trim()}` : title;
+}
+
+export function communityEnabled(): boolean {
+  return giscus.enabled && giscus.repo !== "" && giscus.repoId !== "";
 }

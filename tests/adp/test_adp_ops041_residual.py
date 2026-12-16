@@ -66,7 +66,7 @@ def test_cap_is_read_from_the_real_definitions(pkg):
 @pytest.mark.parametrize("definition", [
     None, [], {}, {"package": "syn"}, {"package": "syn", "session": {}}, {"package": "syn", "session": {"session_cap": 0}},
     {"package": "syn", "session": {"session_cap": 6}}, {"package": "syn", "session": {"session_cap": True}},
-    {"package": "syn", "session": {"session_cap": "3"}}, {"package": "other", "session": {"session_cap": 3}},
+    {"package": "syn", "session": {"session_cap": "3"}}, {"package": "syn", "session": {"session_cap": None}}, {"package": "other", "session": {"session_cap": 3}},
     {"session": {"session_cap": 3}}])
 def test_cap_from_definition_rejects_bad_definitions(definition):
     with pytest.raises(ValueError):

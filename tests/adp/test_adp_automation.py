@@ -47,7 +47,7 @@ def wf():
 
 
 def test_only_expected_workflows(wf):
-    assert sorted(wf) == ["build.yml", "deploy-pages.yml", "deploy-preview-pages.yml"]
+    assert sorted(wf) == ["auto-deploy-pages.yml", "build.yml", "deploy-pages.yml", "deploy-preview-pages.yml"]
 
 
 def test_no_schedule_trigger_anywhere(wf):
@@ -120,7 +120,7 @@ def test_scheduled_task_definition_is_inert_and_complete(pkg):
 
 def test_sources_remain_disabled():
     srcs = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
-    assert {s["source_id"] for s in srcs if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags"}  # formally enabled 2026-12-11; nothing else
+    assert {s["source_id"] for s in srcs if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # formally enabled 2026-12-11; nothing else
 
 
 def test_issue_templates_include_correction_and_deletion():

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-source-coverage-v1",
+  "title": "Agentic Dev Pulse - Source coverage assessment v1",
+  "type": "object",
+  "required": ["schema", "status", "enables_nothing", "checks", "assessments", "terms_pages", "conflict_rules", "finding_needs"],
+  "properties": {
+    "schema": { "const": "adp-source-coverage/1" },
+    "status": { "const": "PROPOSAL_ONLY" },
+    "enables_nothing": { "const": true },
+    "checks": { "type": "array", "items": { "type": "string" }, "minItems": 13 },
+    "terms_pages": { "type": "object" },
+    "conflict_rules": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "finding_needs": { "type": "array", "minItems": 1 },
+    "assessments": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/assessment" } }
+  },
+  "definitions": {
+    "check": {
+      "type": "object",
+      "required": ["state", "terms_url", "note"],
+      "properties": {
+        "state": { "type": "string", "enum": ["OK", "CONDITION", "FAIL", "UNKNOWN"] },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "required": ["source_kind", "location_pattern", "registry_state", "checks", "classification", "open_reasons", "note"],
+      "properties": {
+        "source_kind": { "type": "string", "enum": ["RELEASE_NOTES", "README", "OFFICIAL_DOCS", "IMPLEMENTATION", "ISSUE_PR", "CHANGELOG"] },
+        "classification": { "type": "string", "enum": ["ELIGIBLE", "CONDITIONAL", "INELIGIBLE", "UNKNOWN"] },
+        "open_reasons": { "type": "array", "items": { "type": "string" } },
+        "checks": { "type": "object" }
+      }
+    }
+  }
+}

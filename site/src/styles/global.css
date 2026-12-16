@@ -64,19 +64,23 @@ pre { overflow-x: auto; }
 
 /* Global search (top bar). A plain GET form to the Latest Updates page. */
 .global-search { position: relative; display: flex; align-items: center; order: 10; flex: 1 1 100%; }
-.global-search .gs-icon { position: absolute; inset-inline-start: 0.7rem; color: var(--text-secondary); pointer-events: none; }
+.global-search .gs-icon { color: var(--text-secondary); pointer-events: none; }
+/* L-004: the search icon is the submit button, with a 32px hit area (was a visually hidden 16x6px button next to a decorative icon). */
+.global-search .gs-submit { position: absolute; inset-inline-start: 0.3rem; z-index: 1; display: inline-flex; align-items: center; justify-content: center; inline-size: 2rem; block-size: 2rem; min-inline-size: 2rem; padding: 0; margin: 0; border: 0; background: transparent; color: var(--text-secondary); border-radius: var(--radius-sm); cursor: pointer; }
+.global-search .gs-submit:hover .gs-icon { color: var(--text); }
+.global-search .gs-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .global-search input[type="search"] { inline-size: 100%; min-height: var(--tap); padding: 0.35rem 0.75rem 0.35rem 2.3rem; font-size: 0.875rem; background: var(--surface); border-radius: var(--radius-sm); }
 .global-search input::placeholder { color: var(--text-secondary); opacity: 1; }
 .global-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--primary); }
 html[data-js] .global-search:not([data-open]) { display: none; }
-.search-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.search-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); touch-action: manipulation; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
 .search-toggle[aria-expanded="true"] { border-color: var(--primary); color: var(--accent); }
 .search-toggle[hidden] { display: none; }
 .topbar { flex-wrap: wrap; }
 
 /* EN | JA segmented switcher */
 .seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
-.seg-group > * { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: 2.25rem; padding: 0 0.7rem; font-size: 0.8125rem; font-weight: 600; text-decoration: none; color: var(--text-secondary); }
+.seg-group > * { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding: 0 0.7rem; font-size: 0.8125rem; font-weight: 600; text-decoration: none; color: var(--text-secondary); }
 .seg-group > a:hover { color: var(--text); background: var(--border); }
 .seg-group > [aria-current] { background: var(--primary); color: var(--on-primary); }
 
@@ -230,7 +234,7 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 /* Featured update */
 .featured { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0; }
 .featured-title { font-size: 1.5rem; line-height: 1.25; margin: 0.15rem 0 0.35rem; }
-.featured-title a { color: var(--text); text-decoration: none; }
+.featured-title a { color: var(--text); text-decoration: none; display: inline-block; padding-block: 0.5rem; margin-block: -0.5rem; } /* 44 px tap target, layout unchanged */
 .featured-title a:hover { color: var(--accent); }
 .illus { display: none; inline-size: 100%; max-inline-size: 11rem; justify-self: center; }
 .il { stroke: var(--primary); stroke-width: 1.5; stroke-linejoin: round; }
@@ -258,6 +262,14 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 .kv { display: grid; grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; }
 .kv dt { color: var(--text-secondary); font-size: 0.875rem; }
 .kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+/* Glossary and term lists: long (Japanese) terms must not squeeze the description column. One stacked column on a phone, two columns from 40rem. */
+.kv-terms { grid-template-columns: minmax(0, 1fr); gap: 0.15rem 1rem; }
+.kv-terms dt { overflow-wrap: anywhere; }
+.kv-terms dd { text-align: left; margin-block-end: 0.6rem; }
+@media (min-width: 40rem) {
+  .kv-terms { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); }
+  .kv-terms dd { margin-block-end: 0; }
+}
 
 /* Update cards */
 .update { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.25rem 0.9rem; align-items: start; padding: 1rem; }
@@ -311,7 +323,7 @@ select, input[type="search"], input[type="text"] { font: inherit; min-height: va
 /* Article detail */
 .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; padding: 0; margin: 0 0 0.75rem; font-size: 0.8125rem; color: var(--text-secondary); }
 .breadcrumb li + li::before { content: "/"; margin-right: 0.5rem; color: var(--border); }
-.breadcrumb a { display: inline-flex; align-items: center; min-height: 1.75rem; }
+.breadcrumb a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }
 .article-head { margin-bottom: 1rem; }
 .article-head h1 { font-size: 1.6rem; }
 .article-summary { font-size: 1.05rem; }
@@ -670,6 +682,21 @@ details > summary, .more > summary, .claim-evidence > summary, .source-details >
 .consent-bar a { color: var(--accent); }
 .consent-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
 .consent-actions .button { flex: 1 1 8rem; justify-content: center; }
-html[data-consent-open] body { padding-block-end: 9rem; }
+html[data-consent-open] body { padding-block-end: 14rem; }
+@media (min-width: 40.01rem) { html[data-consent-open] body { padding-block-end: 9rem; } }
+/* Keep clear space under the fixed bar, including the iOS home indicator, so it never touches the viewport edge. */
+.consent-bar { inset-block-end: max(1rem, env(safe-area-inset-bottom)); }
 .consent-settings { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 1rem 1rem; margin-block: 1rem; }
 .consent-settings h3 { margin-block: 0.5rem; }
+
+/* WP7 (Phase 1.1): standalone links keep a 44px tap target. Links inside running text are not enlarged. */
+.locator, .src-link, .pill-link, [data-page="not-found"] li > a, .row-static > a, .pkg-links a, [data-source-limits] a, .footer-links a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
+.pill-link { justify-content: center; }
+
+/* A long item split at its semicolons: a lead line and a list of the cases. */
+.claim-clauses { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.25rem; }
+.claim-clauses li { margin: 0.15rem 0; }
+
+/* Recovery r7 (JA-012): a Japanese title wraps between phrases, not inside a word, and a wrapped title is balanced. Browsers without auto-phrase ignore the line. */
+.article-head h1, .page-head h1 { text-wrap: balance; }
+:lang(ja) .article-head h1, :lang(ja) .page-head h1, :lang(ja) .update-title { word-break: auto-phrase; }

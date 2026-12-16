@@ -77,6 +77,32 @@ export function compareDates(a: string | null | undefined, b: string | null | un
   return kb.precision - ka.precision;
 }
 
+/**
+ * Parses a release version such as "v2.11.0", "1.0.1" or "2.1.0-rc.1" into numeric parts and an optional pre-release text.
+ * Returns null when the text has no leading numeric dotted version (for example a commit hash or free text).
+ */
+export function parseVersion(v: string | null | undefined): { parts: number[]; pre: string } | null {
+  const m = /^v?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec((v ?? "").trim());
+  if (!m) return null;
+  return { parts: m[1].split(".").map(Number), pre: m[2] ?? "" };
+}
+
+/**
+ * Comparator by version only. It never looks at dates, so an item without a published date (Tag-only) is ordered by its tag
+ * and no date is invented for it. A parseable version comes before an unparseable or missing one in both directions.
+ * Numeric parts are compared left to right (missing parts count as 0); a pre-release is lower than the same release.
+ * "newest" puts the highest version first.
+ */
+export function compareVersions(a: string | null | undefined, b: string | null | undefined, dir: "newest" | "oldest" = "newest"): number {
+  const pa = parseVersion(a);
+  const pb = parseVersion(b);
+  if (!pa || !pb) return pa ? -1 : pb ? 1 : 0;
+  let o = 0;
+  for (let i = 0; i < Math.max(pa.parts.length, pb.parts.length) && o === 0; i++) o = Math.sign((pa.parts[i] ?? 0) - (pb.parts[i] ?? 0));
+  if (o === 0 && pa.pre !== pb.pre) o = pa.pre === "" ? 1 : pb.pre === "" ? -1 : pa.pre < pb.pre ? -1 : 1;
+  return o === 0 ? 0 : dir === "newest" ? -o : o;
+}
+
 /** True when the date is not older than the period before `now`. Future dates count as inside. Undated items match only "all". */
 export function withinPeriod(date: string | null | undefined, period: Period, now: Date): boolean {
   if (period === "all") return true;
@@ -123,16 +149,36 @@ export interface ChangeCounts {
   direct: number;
   contextual: number;
   unknown: number;
+  /** Claims of class PRODUCT_AWS_DEPENDENCY (TDC WP4). Not part of the three displayed counts. */
+  dependency?: number;
 }
 
-/** Counts claims by impact classification. Null when no claim carries a classification, so the UI omits the counts. */
+/**
+ * The impact bucket of a claim for counts and badges. A claim's `aws_impact_class` (taxonomy, Phase 1.1) wins over the legacy
+ * `classification` when present. Upstream CI/CD, product dependency and "not stated" claims state no effect on the reader's AWS
+ * environment, so they count in no bucket. Records without `aws_impact_class` behave exactly as before.
+ */
+export function impactBucket(c: Pick<Claim, "classification" | "aws_impact_class">): "direct" | "contextual" | "unknown" | null {
+  if (c.aws_impact_class) {
+    switch (c.aws_impact_class) {
+      case "DIRECT_USER_AWS_IMPACT": return "direct";
+      // PRODUCT_AWS_DEPENDENCY (the product uses an AWS service, no stated effect on the user's AWS resources) is counted separately by dependencyCount.
+      case "AWS_DEVELOPER_CONTEXT": return "contextual";
+      case "UNDETERMINED": return "unknown";
+      default: return null;
+    }
+  }
+  return c.classification === "DIRECT_IMPACT" ? "direct" : c.classification === "CONTEXTUAL_IMPACT" ? "contextual" : c.classification === "UNKNOWN" ? "unknown" : null;
+}
+
+/** Counts claims by impact bucket. Null when no claim carries a classification, so the UI omits the counts. */
 export function changeCounts(detail: Pick<Detail, "record"> | undefined): ChangeCounts | null {
   if (!detail) return null;
   const claims: Claim[] = detail.record.claims;
-  const classified = claims.filter((c) => c.classification);
-  if (classified.length === 0) return null;
-  const n = (k: string) => classified.filter((c) => c.classification === k).length;
-  return { direct: n("DIRECT_IMPACT"), contextual: n("CONTEXTUAL_IMPACT"), unknown: n("UNKNOWN") };
+  if (claims.every((c) => !c.classification)) return null;
+  const n = (k: "direct" | "contextual" | "unknown") => claims.filter((c) => c.classification && impactBucket(c) === k).length;
+  const dependency = claims.filter((c) => c.aws_impact_class === "PRODUCT_AWS_DEPENDENCY").length;
+  return { direct: n("direct"), contextual: n("contextual"), unknown: n("unknown"), ...(dependency > 0 ? { dependency } : {}) };
 }
 
 export interface UpdateRow {

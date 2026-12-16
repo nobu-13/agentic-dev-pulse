@@ -9,10 +9,11 @@ import Icon from "../components/Icon.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href, asset } from "../lib/url";
-import { pageTypeOf } from "../lib/analytics";
+import { pageTypeOf, REFERRER_POLICY } from "../lib/analytics";
 import { siteAnalytics } from "../lib/analytics-site";
 import { isPreviewDeploy } from "../lib/preview";
 import { otherLang } from "../lib/paths";
+import { discussionsUrl } from "../lib/view";
 import { repository } from "../config/community";
 import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
 import type { Lang } from "../lib/types";
@@ -38,6 +39,10 @@ const showPreview = data.index.preview_not_published;
 const other = otherLang(lang);
 const site = Astro.site!;
 const abs = (l: Lang) => new URL(href(l, page), site).href;
+// canonical and hreflang need a real public origin. Without ADP_SITE_URL (local and review builds) Astro falls back to localhost, which must never reach a page.
+const publicSite = (process.env.ADP_SITE_URL ?? "").trim() !== "" && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(process.env.ADP_SITE_URL ?? "");
+// Pages that are not the official publication (preview deploy, unpublished review data, or no public origin) ask crawlers not to index them.
+const robotsNoindex = pagesPreview || showPreview || !publicSite;
 
 // Sidebar model. Packages come from the package registry plus any package that has items.
 const registry = loadRegistry([...new Set(data.items.map((i) => i.package))]);
@@ -50,7 +55,7 @@ const packages = registry.map((p) => ({
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
 const current = page === "" ? "overview" : page.startsWith("updates/") ? "updates" : page === "about/" ? "about" : "";
 const currentPackage = page.startsWith("packages/") ? page.slice("packages/".length).replace(/\/$/, "") : "";
-const communityUrl = repository.slug ? `https://github.com/${repository.slug}/discussions` : "";
+const communityUrl = discussionsUrl(repository.slug);
 const githubUrl = repository.slug ? `https://github.com/${repository.slug}` : "";
 const footerLinks: [string, string][] = [
   ["about/", d.nav.about],
@@ -77,13 +82,14 @@ const consent = d.ui.consent;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content={REFERRER_POLICY} />
     <title>{title} | {d.siteName}</title>
-    {description && <meta name="description" content={description} />}
-    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : noindex ? <meta name="robots" content="noindex" /> : null}
-    <link rel="canonical" href={abs(lang)} />
-    <link rel="alternate" hreflang="en" href={abs("en")} />
-    <link rel="alternate" hreflang="ja" href={abs("ja")} />
-    <link rel="alternate" hreflang="x-default" href={abs("en")} />
+    {description && <meta name="description" content={description.replace(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/g, "$1$2")} />}
+    {pagesPreview ? <meta name="robots" content="noindex, nofollow, noarchive" /> : (noindex || robotsNoindex) ? <meta name="robots" content="noindex" /> : null}
+    {publicSite && <link rel="canonical" href={abs(lang)} />}
+    {publicSite && <link rel="alternate" hreflang="en" href={abs("en")} />}
+    {publicSite && <link rel="alternate" hreflang="ja" href={abs("ja")} />}
+    {publicSite && <link rel="alternate" hreflang="x-default" href={abs("en")} />}
     <script is:inline>document.documentElement.setAttribute("data-js", "");</script>
   </head>
   <body>
@@ -122,9 +128,8 @@ const consent = d.ui.consent;
         )}
         <form class="global-search" id="global-search" role="search" action={href(lang, "updates/")} method="get">
           <label class="visually-hidden" for="gs-q">{d.shell.searchLabel}</label>
-          <Icon name="search" size={18} class="gs-icon" />
           <input id="gs-q" type="search" name="q" placeholder={d.shell.searchPlaceholder} autocomplete="off" data-global-search />
-          <button type="submit" class="visually-hidden">{d.shell.searchSubmit}</button>
+          <button type="submit" class="gs-submit" aria-label={d.shell.searchSubmit}><Icon name="search" size={18} class="gs-icon" /></button>
         </form>
         <div class="topbar-end">
           <button type="button" class="search-toggle" id="search-toggle" aria-expanded="false" aria-controls="global-search" aria-label={d.shell.searchOpen} data-label-open={d.shell.searchOpen} data-label-close={d.shell.searchClose} hidden>

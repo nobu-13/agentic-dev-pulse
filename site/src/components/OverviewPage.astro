@@ -12,8 +12,8 @@ import { loadRegistry, packageName, packageStatus } from "../lib/packages";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
-import { keyPoints, leadSentences } from "../lib/extract";
-import { countsFor, discussionsUrl, fmt, lastChecked } from "../lib/view";
+import { summaryExtract } from "../lib/extract";
+import { countsFor, dateLabel, displayTitle, discussionsUrl, fmt, isTagOnly, lastChecked } from "../lib/view";
 import type { Lang } from "../lib/types";
 
 interface Props { lang: Lang }
@@ -28,8 +28,10 @@ const checked = lastChecked(items);
 const analyzed = items.filter((i) => i.state === "ANALYZED").length;
 const featured = pickFeatured(items);
 const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
-const bullets = featuredDetail ? keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130) : [];
-const lead = featured ? leadSentences(featured.summary[lang], { maxSentences: 2, maxChars: lang === "ja" ? 120 : 220 }) : null;
+// Language independent: the same lead structure and the same key points in English and Japanese (selected on the English text).
+const featuredExtract = featured ? summaryExtract(featured.summary, featuredDetail ? quickSummary(featuredDetail) : [], lang, { limit: 3, pointChars: 130, leadSentences: 2, leadChars: 220 }) : null;
+const lead = featuredExtract ? featuredExtract.lead : null;
+const bullets = featuredDetail && featuredExtract ? featuredExtract.points : [];
 const counts = countsFor(items, data.details);
 const latest = items.slice(0, 5);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
@@ -53,10 +55,10 @@ const stats: { key: string; icon: "updates" | "packages" | "sparkle" | "clock"; 
 ];
 const pkgNote = (id: string) => {
   const n = items.filter((i) => i.package === id).length;
-  return n === 0 ? d.pkgStatus.none : fmt(n === 1 ? o.pkgUpdatesOne : o.pkgUpdates, { n });
+  return n === 0 ? o.pkgNoUpdates : fmt(n === 1 ? o.pkgUpdatesOne : o.pkgUpdates, { n });
 };
 const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
-  c ? `${d.ui.article.analysis} \u2022 ${fmt(o.changesMeta, { n: c.direct + c.contextual + c.unknown, direct: c.direct, contextual: c.contextual }) + (c.unknown > 0 ? `, ${fmt(o.unknownExtra, { unknown: c.unknown })}` : "")}` : `${d.ui.article.analysis} \u2022 ${d.agentic.state[state as keyof typeof d.agentic.state]}`;
+  c ? `${d.ui.article.analysis} \u2022 ${fmt(o.changesMeta, { n: c.direct + c.contextual + c.unknown, direct: c.direct, contextual: c.contextual, unknown: c.unknown })}` : `${d.ui.article.analysis} \u2022 ${d.agentic.state[state as keyof typeof d.agentic.state]}`;
 ---
 <Base lang={lang} page="" title={d.ui.overview.title} description={d.tagline}>
   <header class="page-head">
@@ -98,7 +100,7 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
                 </div>
                 <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
                 <p class="meta meta-row">
-                  {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+                  {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{isTagOnly(featured) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>}
                   <span class="sep" aria-hidden="true">{"\u2022"}</span><span>{d.ui.article.analysis}</span>
                 </p>
                 {lead && <p class="featured-lead" data-featured-lead><Inline text={lead} /></p>}
@@ -134,10 +136,10 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
                     <a class="lrow" href={href(lang, `updates/${i.update_id}/`)}>
                       <span class="tile" aria-hidden="true"><Icon name="updates" size={18} /></span>
                       <span class="lrow-main">
-                        <span class="lrow-title">{i.title[lang]}</span>
+                        <span class="lrow-title">{displayTitle(i.title[lang], i.version, packageName(i.package))}</span>
                         <span class="lrow-meta" data-summary-line>{changesMeta(c, i.state)}</span>
                       </span>
-                      <span class="lrow-date">{i.published_date ? <time datetime={i.published_date.value}>{i.published_date.value}</time> : d.detail.unknownDate}</span>
+                      <span class="lrow-date">{i.published_date ? <time datetime={i.published_date.value}>{dateLabel(i.published_date.value)}</time> : isTagOnly(i) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>
                       <span class="lrow-pill"><Badges lang={lang} reviewStatus={i.review_status} dataOrigin={i.data_origin} /></span>
                       <Icon name="chevron" size={18} class="go" />
                     </a>

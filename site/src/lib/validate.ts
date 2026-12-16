@@ -8,6 +8,7 @@ export const SECTION_FIELDS = ["specific_changes", "aws_developer_impact", "use_
 const STATES = ["ANALYZED", "INSUFFICIENT_SOURCES", "TEMPLATE", "NOT_ANALYZED"];
 const CLAIM_KINDS = ["FACT", "INFERENCE", "UNKNOWN"];
 const IMPACT_CLASSES = ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"];
+export const AWS_IMPACT_CLASSES = ["DIRECT_USER_AWS_IMPACT", "PRODUCT_AWS_DEPENDENCY", "UPSTREAM_REPO_CI_CD", "AWS_DEVELOPER_CONTEXT", "NOT_STATED", "UNDETERMINED"];
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -17,6 +18,29 @@ function localizedErrors(v: unknown, path: string): string[] {
   if (!isObj(v)) return [`${path}: must be an object with en and ja`];
   const errs: string[] = [];
   for (const k of ["en", "ja"]) if (!isStr(v[k])) errs.push(`${path}.${k}: missing or empty text`);
+  return errs;
+}
+
+/**
+ * Type contract of claims[].contextual (same rules as adp.quality.contextual_type_findings). The page renders reasoning and
+ * assumed_aws_context as text and maps the two lists, so a list, number, boolean, null or nested object is refused here instead of
+ * being stringified. Omitting `contextual` is allowed; `contextual: null` is not.
+ */
+export function contextualErrors(c: Obj, path: string): string[] {
+  if (!("contextual" in c)) return [];
+  const ctx = c.contextual;
+  if (!isObj(ctx)) return [`${path}.contextual: must be an object`];
+  const errs: string[] = [];
+  for (const k of ["reasoning", "assumed_aws_context"]) {
+    if (!(k in ctx)) errs.push(`${path}.contextual.${k}: missing`);
+    else errs.push(...localizedErrors(ctx[k], `${path}.contextual.${k}`));
+  }
+  for (const k of ["applicability_conditions", "unverified_items"]) {
+    const v = ctx[k];
+    if (!(k in ctx)) errs.push(`${path}.contextual.${k}: missing`);
+    else if (!Array.isArray(v)) errs.push(`${path}.contextual.${k}: must be a list`);
+    else v.forEach((x, i) => errs.push(...localizedErrors(x, `${path}.contextual.${k}[${i}]`)));
+  }
   return errs;
 }
 
@@ -116,8 +140,11 @@ export function validateDetail(raw: unknown, item: IndexItem): string[] {
       if (!isObj(c) || !CLAIM_KINDS.includes(c.kind as string)) errs.push(`${id}.record.claims[${i}]: bad kind`);
       else {
         errs.push(...localizedErrors(c.text, `${id}.record.claims[${i}].text`));
+        errs.push(...contextualErrors(c, `${id}.record.claims[${i}]`));
         if (c.classification !== undefined && !IMPACT_CLASSES.includes(c.classification as string))
           errs.push(`${id}.record.claims[${i}].classification: invalid`);
+        if (c.aws_impact_class !== undefined && !AWS_IMPACT_CLASSES.includes(c.aws_impact_class as string))
+          errs.push(`${id}.record.claims[${i}].aws_impact_class: invalid`);
         if (c.classification === "CONTEXTUAL_IMPACT" && c.kind !== "INFERENCE")
           errs.push(`${id}.record.claims[${i}]: CONTEXTUAL_IMPACT must be INFERENCE`);
         if (c.classification === "DIRECT_IMPACT" && c.kind !== "FACT") errs.push(`${id}.record.claims[${i}]: DIRECT_IMPACT must be FACT`);

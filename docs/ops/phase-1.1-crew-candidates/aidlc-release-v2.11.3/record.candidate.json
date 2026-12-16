@@ -1,0 +1,3890 @@
+{
+ "analysis_level": 3,
+ "canonical_key": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.3",
+ "claims": [
+  {
+   "claim_id": "applicability-1",
+   "evidence_refs": [
+    "r39",
+    "r1"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Only these cases are affected by the script-breaking changes in 2.11.3: Windows scripts that install an earlier release with that release's own `install.ps1`, or remove one with that release's `aidlc uninstall`, on a machine where 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs system packages for itself; and scripts that run `aidlc config runtime --check` for opencode with an opencode 1 older than 1.18.29.",
+    "ja": "スクリプトに影響する変更の対象は次のケースに限られます。2.11.3 が `aidlc.exe` を書き込んだマシンで、以前のリリース自身の `install.ps1` でそのリリースをインストールする、またはそのリリース自身の `aidlc uninstall` で削除する Windows のスクリプト。エージェントが自分でシステムパッケージをインストールする無人実行。opencode 1 が 1.18.29 より古い opencode に対して `aidlc config runtime --check` を実行するスクリプトです。"
+   }
+  },
+  {
+   "claim_id": "applicability-2",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The Bun fix matters to a native `aidlc` 2.11.2 or earlier, and to projects pinned to such a release. `aidlc version` shows the release on the machine. In a pinned project, `aidlc doctor` shows the project's pin as `Project pin: <version> is installed`.",
+    "ja": "Bun の修正が関係するのは、ネイティブ `aidlc` 2.11.2 以前と、そのようなリリースに固定されたプロジェクトです。`aidlc version` はこのマシンのリリースを表示し、固定されたプロジェクトでは `aidlc doctor` がプロジェクトのリリースを `Project pin: <version> is installed` と表示します。"
+   }
+  },
+  {
+   "claim_id": "applicability-3",
+   "evidence_refs": [
+    "e7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For opencode users, the CHANGELOG says to update opencode when you refresh a project. The new minimum of 1.18.29 applies to opencode 1; OpenCode 2 is also accepted. `aidlc doctor` warns about an older opencode 1.",
+    "ja": "opencode を使っている場合、CHANGELOG はプロジェクトを更新するときに opencode も更新するよう案内しています。新しい最低バージョン 1.18.29 は opencode 1 に適用され、OpenCode 2 も受け付けられます。`aidlc doctor` は古い opencode 1 について警告します。"
+   }
+  },
+  {
+   "claim_id": "applicability-4",
+   "evidence_refs": [
+    "r20",
+    "r21"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Team Units running end to end with an agent are stated for Claude Code and GitHub Copilot CLI. Gate behaviour differs by approval rhythm. For example, the one gate that shows earlier stages' open findings is under the end-of-Unit rhythm.",
+    "ja": "チーム Unit をエージェントで最初から最後まで動かすことは、Claude Code と GitHub Copilot CLI について述べられています。ゲートの挙動は承認のリズムによって異なり、たとえば、先行ステージの未解決の指摘を表示する 1 つのゲートは end-of-Unit のリズムのものです。"
+   }
+  },
+  {
+   "claim_id": "applicability-5",
+   "evidence_refs": [
+    "r26"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Keeping the models as they are is an answer on Claude Code, Codex, opencode and Kiro CLI. Separately, a refresh in a project with no model policy no longer asks about models again once the answer is recorded. The no-model-policy condition belongs to the refresh effect, not to where the answer is accepted.",
+    "ja": "モデルをそのままにするという回答は、Claude Code、Codex、opencode、Kiro CLI で受け付けられます。これとは別に、モデルポリシーのないプロジェクトでの更新は、回答が記録された後はモデルについて再度尋ねなくなりました。モデルポリシーがないという条件は更新時の効果にかかるもので、回答が受け付けられる場所にかかるものではありません。"
+   }
+  },
+  {
+   "claim_id": "applicability-6",
+   "evidence_refs": [
+    "r22",
+    "e57"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The hold on system package installs applies at any stage and under every Guard Policy. An install you ask for in a message of its own, or one that a plan you approved names, runs as before. In unattended runs (`AIDLC_UNATTENDED=1`) the hold also applies to an install that no approved plan names.",
+    "ja": "システムパッケージのインストールの保留は、どのステージでも、どの Guard Policy でも適用されます。利用者が単独のメッセージで依頼したインストールや、承認済みのプランが名指ししているインストールは、従来どおり実行されます。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みのプランが名指ししていないインストールにも保留が適用されます。"
+   }
+  },
+  {
+   "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+   "basis": "The CHANGELOG states the unattended hold and the CI job case in general, without naming AWS. Reasoning: an AWS build job is a CI job, so the same rule applies if it matches the conditions. Whether a given AWS pipeline depends on agent installs is an assumption, and no run in an AWS environment was made.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states the unattended hold and the CI job case in general, without naming AWS. Reasoning: an AWS build job is a CI job, so the same rule applies if it matches the conditions. Whether a given AWS pipeline depends on agent installs is an assumption, and no run in an AWS environment was made.",
+    "ja": "CHANGELOG は無人実行での保留と CI ジョブのケースを AWS に触れずに一般的に述べています。推論の手順: AWS のビルドジョブも CI ジョブの一種なので、条件に当てはまれば同じ規則の対象になります。"
+   },
+   "claim_id": "aws-developer-impact-1",
+   "classification": "CONTEXTUAL_IMPACT",
+   "contextual": {
+    "applicability_conditions": [
+     {
+      "en": "`AIDLC_UNATTENDED=1`",
+      "ja": "`AIDLC_UNATTENDED=1` で実行されるジョブ。"
+     },
+     {
+      "en": "the agent installs a system package that no approved plan names",
+      "ja": "承認済みのプランが名指ししていないシステムパッケージをエージェントがインストールする場合。"
+     }
+    ],
+    "assumed_aws_context": {
+     "en": "A CI or build job for an AWS project runs AI-DLC unattended and its agent installs system tools itself.",
+     "ja": "AWS プロジェクトの CI またはビルドのジョブが AI-DLC を無人で実行し、そのエージェントがシステムツールを自分でインストールする状況を仮定しています。"
+    },
+    "reasoning": {
+     "en": "The CHANGELOG holds such installs in unattended runs; an AWS build job of that kind is the same case.",
+     "ja": "CHANGELOG は無人実行でのこのようなインストールを保留します。この種の AWS ビルドジョブは同じケースに当たります。"
+    },
+    "unverified_items": [
+     {
+      "en": "Not run in any AWS environment or real pipeline.",
+      "ja": "AWS 環境や実際のパイプラインでは実行していません。"
+     }
+    ]
+   },
+   "evidence_refs": [
+    "e57"
+   ],
+   "kind": "INFERENCE",
+   "perspectives": [
+    "CI_CD",
+    "OPS_AUTOMATION"
+   ],
+   "text": {
+    "en": "If a CI job for an AWS project (for example one run by an AWS build service) relies on its agent installing tools in an unattended run, that install is now held and the command is named instead. The CHANGELOG says to install the tools in the job before AI-DLC starts. This applies when the job runs with `AIDLC_UNATTENDED=1` and the agent installs a system package that no approved plan names.",
+    "ja": "AWS プロジェクトの CI ジョブ(たとえば AWS のビルドサービスで実行されるジョブ)が、無人実行でエージェントによるツールのインストールに依存している場合、そのインストールは保留され、代わりにコマンドが示されます。ツールは AI-DLC の開始前にジョブ内でインストールしておく形になります。CHANGELOG は AWS に触れていないため、特定の AWS パイプラインがエージェントによるインストールに依存しているかどうかは仮定です。AWS 環境での実行は行っていません。"
+   }
+  },
+  {
+   "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+   "basis": "The CHANGELOG states the `http://` collector condition for any collector. Reasoning: a collector hosted on AWS and reached over `http://` falls under it. That the collector runs on AWS is an assumption, and where a given team's collector runs and whether its traffic is exposed was not checked.",
+   "basis_i18n": {
+    "en": "The CHANGELOG states the `http://` collector condition for any collector. Reasoning: a collector hosted on AWS and reached over `http://` falls under it. That the collector runs on AWS is an assumption, and where a given team's collector runs and whether its traffic is exposed was not checked.",
+    "ja": "CHANGELOG は http のコレクターの条件を、コレクターの場所を問わず述べています。推論の手順: AWS 上で運用され http で到達するコレクターも、この条件に当たります。"
+   },
+   "claim_id": "aws-developer-impact-2",
+   "classification": "CONTEXTUAL_IMPACT",
+   "contextual": {
+    "applicability_conditions": [
+     {
+      "en": "`AIDLC_METRICS_ENDPOINT` is a plain HTTP address",
+      "ja": "`AIDLC_METRICS_ENDPOINT` がプレーンな HTTP のアドレスである場合。"
+     },
+     {
+      "en": "native `aidlc` 2.11.2 or earlier",
+      "ja": "ネイティブ `aidlc` 2.11.2 以前である場合。"
+     }
+    ],
+    "assumed_aws_context": {
+     "en": "A metrics collector the team hosts on AWS and reaches over plain HTTP.",
+     "ja": "チームが AWS 上で運用し、プレーンな HTTP で到達するメトリクスコレクターを仮定しています。"
+    },
+    "reasoning": {
+     "en": "The CHANGELOG says replies from an `http://` collector reach the affected decoder and could be forged on the network path; an AWS-hosted collector reached over `http://` may meet the same condition.",
+     "ja": "CHANGELOG は、http のコレクターからの応答が影響を受けるデコーダーに届き、ネットワーク経路上で偽造されうると述べています。AWS 上で運用され http で到達するコレクターも同じ条件に当たる可能性があります。"
+    },
+    "unverified_items": [
+     {
+      "en": "Where a team's collector runs and whether its traffic is exposed.",
+      "ja": "チームのコレクターがどこで動いているか、通信が露出しているかどうかは確認していません。"
+     }
+    ]
+   },
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "INFERENCE",
+   "perspectives": [
+    "SECURITY",
+    "OPS_AUTOMATION"
+   ],
+   "text": {
+    "en": "A team that sends AI-DLC metrics to a plain `http://` collector it hosts on AWS, and runs a native `aidlc` 2.11.2 or earlier, is in the case the CHANGELOG describes for the Brotli decoder fix. The CHANGELOG says to update and to move the collector to `https://`. The condition does not depend on where the collector runs.",
+    "ja": "AWS 上で運用しているプレーンな `http://` のコレクターに AI-DLC のメトリクスを送り、ネイティブ `aidlc` 2.11.2 以前を実行しているチームは、CHANGELOG が Brotli デコーダーの修正について述べているケースに当たります。CHANGELOG は、更新したうえでコレクターを `https://` に移すよう案内しています。この条件はコレクターがどこで動いているかには左右されません。CHANGELOG は AWS に触れていないため、コレクターが AWS 上にあるというのは仮定です。各チームのコレクターがどこで動き、通信が露出しているかどうかは確認していません。"
+   }
+  },
+  {
+   "aws_impact_class": "NOT_STATED",
+   "basis": "Only the CHANGELOG was checked, and it contains no AWS statement, so the effect on AWS development cannot be determined from it.",
+   "basis_i18n": {
+    "en": "Only the CHANGELOG was checked, and it contains no AWS statement, so the effect on AWS development cannot be determined from it.",
+    "ja": "一次情報から判断できません。CHANGELOG のセクションに AWS への言及がないためです。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "aws-developer-impact-3",
+   "classification": "UNKNOWN",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The CHANGELOG section does not mention AWS services, IaC, CloudFormation or CDK. Whether this release has any effect on AWS development is not stated.",
+    "ja": "CHANGELOG のこのセクションは、AWS のサービス、IaC、CloudFormation、CDK に触れていません。このリリースが AWS 開発に影響するかどうかは述べられていません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "claim_id": "compatibility-1",
+   "evidence_refs": [
+    "e56"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Breaking for scripts, per the CHANGELOG: on Windows, once 2.11.3 has written `aidlc.exe` in the native install's bin folder, the `install.ps1` of an earlier release stops at its `existing aidlc at ... is outside the native install destination` check (exit 4) instead of installing that release, and an earlier release's `aidlc uninstall` leaves `aidlc.exe` behind and names it. The CHANGELOG says to switch to an earlier release with `aidlc use <version>`. It offers no way around the `install.ps1` check.",
+    "ja": "スクリプトにとって破壊的です。Windows のネイティブインストールで、2.11.3 がネイティブインストールの bin フォルダーに `aidlc.exe` を書き込んだ後は、以前のリリースの `install.ps1` が `existing aidlc at ... is outside the native install destination` のチェック(終了コード 4)で止まり、そのリリースをインストールしません。また、以前のリリースの `aidlc uninstall` は `aidlc.exe` を残し、そのことを表示します。CHANGELOG は、以前のリリースへの切り替えに `aidlc use <version>` を案内しています。`install.ps1` のチェックを回避する方法は、この行には示されていません。"
+   }
+  },
+  {
+   "claim_id": "compatibility-2",
+   "evidence_refs": [
+    "e57"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Breaking for scripts: a system package install that no plan you approved names is held in unattended runs (`AIDLC_UNATTENDED=1`) too. A CI job whose agent installed its own tools (`sudo apt-get install`, `brew install`, `winget install`) now gets the command named instead of run. The CHANGELOG says to install those tools in the job before AI-DLC starts. Agent-initiated installs no longer run unattended unless an approved plan names them.",
+    "ja": "スクリプトにとって破壊的です。承認済みのどのプランにも名指しされていないシステムパッケージのインストールは、無人実行(`AIDLC_UNATTENDED=1`)でも保留されます。そのため、エージェントが自分でツール(`sudo apt-get install`、`brew install`、`winget install`)をインストールしていた CI ジョブでは、コマンドが実行されず、コマンドが表示されるようになります。CHANGELOG は、AI-DLC の開始前にそれらのツールをジョブ内でインストールするよう案内しています。エージェントが開始したインストールは、承認済みのプランが名指ししていない限り、無人実行では実行されなくなりました。"
+   }
+  },
+  {
+   "claim_id": "compatibility-3",
+   "evidence_refs": [
+    "e58"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Breaking for scripts: `aidlc config runtime --check` for opencode now fails with an opencode 1 older than 1.18.29 (`opencode <version> is below 1.18.29`), where 2.11.2 passed it. The CHANGELOG says to update opencode in the job first. A plain `aidlc config --harness opencode --yes` is not stopped by it, and `aidlc doctor` only warns.",
+    "ja": "スクリプトにとって破壊的です。opencode 向けの `aidlc config runtime --check` は、opencode 1 が 1.18.29 より古い場合に失敗するようになりました(`opencode <version> is below 1.18.29`)。2.11.2 ではこの場合も通っていました。CHANGELOG は、先にジョブ内で opencode を更新するよう案内しています。単純な `aidlc config --harness opencode --yes` はこれでは止まらず、`aidlc doctor` は警告するだけです。"
+   }
+  },
+  {
+   "claim_id": "compatibility-4",
+   "evidence_refs": [
+    "r10",
+    "r23"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Under Guard Policy strict, plans approved before the update are asked about once more in two cases: a plan that already held a ticked, `[-]` or prose box outside a list item's start, and an ATDD code plan whose build is not yet reviewed.",
+    "ja": "Guard Policy strict では、更新前に承認されたプランのうち 2 つのケースが、もう一度確認の対象になります。1 つは、リスト項目の先頭以外の場所に、チェック済み、`[-]`、または文章のボックスをすでに含んでいたプラン、もう 1 つは、ビルドがまだレビューされていない ATDD のコードプランです。"
+   }
+  },
+  {
+   "claim_id": "compatibility-5",
+   "evidence_refs": [
+    "r17"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Work already open keeps its old Stages to Execute row until a scope change or a recompose rewrites it.",
+    "ja": "すでに開かれている作業は、スコープの変更または再構成によって書き換えられるまで、以前の Stages to Execute の行をそのまま保持します。"
+   }
+  },
+  {
+   "claim_id": "constraints-1",
+   "evidence_refs": [
+    "r43"
+   ],
+   "kind": "FACT",
+   "scope": "EXISTING_CONTEXT",
+   "text": {
+    "en": "Known gaps in team Units remain open in this release. Under the end-of-Unit rhythm, a stage your Unit skipped still stops its end-of-Unit approval, which asks for that stage's documents and a review it cannot have. The merge question can say a stage passed review cleanly when you approved it with a finding still open. A change you ask for to an approved stage, in the checkout that claimed the Unit, reopens it but is recorded as a jump command you did not type, without your words.",
+    "ja": "チーム Unit の既知のギャップは、このリリースでも未解決です。end-of-Unit のリズムでは、Unit がスキップしたステージが、そのステージのドキュメントと、得られないレビューを求めて end-of-Unit の承認を止めます。未解決の指摘が残ったまま承認したステージについて、マージの質問が「レビューを問題なく通過した」と表示することがあります。Unit を確保したチェックアウトで、承認済みのステージに対して依頼した変更は、そのステージを再び開きますが、利用者が入力していないジャンプコマンドとして、利用者の言葉なしで記録されます。"
+   }
+  },
+  {
+   "claim_id": "constraints-2",
+   "evidence_refs": [
+    "r25"
+   ],
+   "kind": "FACT",
+   "scope": "EXISTING_CONTEXT",
+   "text": {
+    "en": "At a terminal, first-run setup on Linux exFAT and WSL `/mnt/c` still stops at its file-permissions check, as before.",
+    "ja": "ターミナルでの初回セットアップは、Linux の exFAT と WSL の `/mnt/c` では、従来どおりファイルパーミッションのチェックで止まります。"
+   }
+  },
+  {
+   "claim_id": "constraints-3",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "With default settings, AI-DLC hands the affected decoder nothing but its own release downloads over HTTPS. If your team sends metrics to an `http://` collector (`AIDLC_METRICS_ENDPOINT`), anyone on that network path could forge the collector's replies, which reach the decoder. The CHANGELOG says that on the copy channel you update your own Bun to 1.4.4 or newer. Whether the decoder is reachable by other paths is not stated.",
+    "ja": "既定の設定では、AI-DLC が影響を受けるデコーダーに渡すのは、自身の HTTPS リリースダウンロードだけです。チームが `http://` のコレクター(`AIDLC_METRICS_ENDPOINT`)にメトリクスを送っている場合、そのネットワーク経路上の誰でもコレクターの応答を偽造でき、その応答はデコーダーに届きます。copy チャネルでは、CHANGELOG は利用者自身の Bun を 1.4.4 以降に更新するよう案内しています。デコーダーに他の経路から到達できるかどうかは述べられていません。"
+   }
+  },
+  {
+   "claim_id": "constraints-4",
+   "evidence_refs": [
+    "r35"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "In a `--harness kiro` project, a worker's `.git`, `.gitignore` and other dot files, your project's dot folders and anything outside the project still ask for approval. On Kiro CLI's v2 engine the checkout's own dot folders go through too. A project whose agent files Kiro upgraded for its 3.0 engine gets the exemption with `aidlc config --harness kiro --force`, which the refresh names.",
+    "ja": "`--harness kiro` のプロジェクトでは、ワーカーの `.git`、`.gitignore` などのドットファイル、プロジェクトのドットフォルダー、プロジェクト外のものについては、引き続き承認が求められます。Kiro CLI の v2 エンジンでは、チェックアウト自身のドットフォルダーも通ります。Kiro が 3.0 エンジン向けにエージェントファイルをアップグレードしたプロジェクトでは、`aidlc config --harness kiro --force` でこの承認の免除が得られ、更新時にこのコマンドが表示されます。"
+   }
+  },
+  {
+   "claim_id": "constraints-5",
+   "evidence_refs": [
+    "r31"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A plugin registration already in a project keeps what an earlier build wrote until the plugin is built and dropped in again. The 1800-second session-start registration on Kiro IDE applies to a plugin built with this release.",
+    "ja": "プロジェクトにすでにあるプラグインの登録は、プラグインをビルドし直して配置し直すまで、以前のビルドが書いた内容のままです。Kiro IDE での 1800 秒のセッション開始時の登録は、このリリースでビルドしたプラグインに適用されます。"
+   }
+  },
+  {
+   "claim_id": "constraints-6",
+   "evidence_refs": [
+    "r24"
+   ],
+   "kind": "FACT",
+   "scope": "EXISTING_CONTEXT",
+   "text": {
+    "en": "A repository folder name with an apostrophe beside `!`, `$` or a backtick is still left out.",
+    "ja": "リポジトリのフォルダー名で、アポストロフィが `!`、`$`、バッククォートのいずれかの隣にあるものは、引き続き対象から外されます。"
+   }
+  },
+  {
+   "claim_id": "constraints-7",
+   "evidence_refs": [
+    "r34"
+   ],
+   "kind": "FACT",
+   "scope": "EXISTING_CONTEXT",
+   "text": {
+    "en": "The Copilot desktop app is not yet a supported surface.",
+    "ja": "Copilot デスクトップアプリは、まだサポート対象のサーフェスではありません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-1",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For a machine that has a native `aidlc` 2.11.2 or earlier, the CHANGELOG says to run `aidlc update`. `aidlc version` shows the release on the machine.",
+    "ja": "CHANGELOG は、ネイティブ `aidlc` 2.11.2 以前があるマシンで `aidlc update` を実行するよう案内しています。`aidlc version` は、そのマシンのリリースを表示します。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-2",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For any project pinned to an older release, the CHANGELOG says to move it with `aidlc config --pin 2.11.3`. Upgrading Bun separately does not replace the decoder inside `aidlc`. In a pinned project, `aidlc doctor` shows the pin as `Project pin: <version> is installed`.",
+    "ja": "CHANGELOG は、古いリリースに固定されたプロジェクトを `aidlc config --pin 2.11.3` で移すよう案内しています。Bun を別途アップグレードしても、`aidlc` 内部のデコーダーは置き換わりません。固定されたプロジェクトでは、`aidlc doctor` が固定を `Project pin: <version> is installed` と表示します。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-3",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "If your team sends metrics to an `http://` collector (`AIDLC_METRICS_ENDPOINT`), the CHANGELOG says to update and to move the collector to `https://`.",
+    "ja": "チームが `http://` のコレクター(`AIDLC_METRICS_ENDPOINT`)にメトリクスを送っている場合、CHANGELOG は、更新したうえでコレクターを `https://` に移すよう案内しています。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-4",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On the copy channel, the CHANGELOG says to update your own Bun to 1.4.4 or newer. The CHANGELOG section does not define the copy channel.",
+    "ja": "copy チャネルでは、CHANGELOG は利用者自身の Bun を 1.4.4 以降に更新するよう案内しています。CHANGELOG のこのセクションは copy チャネルを定義していません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-5",
+   "evidence_refs": [
+    "e56"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For Windows scripts that need an earlier release after `aidlc.exe` has been written on a native install, the CHANGELOG says to switch with `aidlc use <version>` instead of that release's `install.ps1`.",
+    "ja": "`aidlc.exe` が書き込まれた後に以前のリリースが必要になる Windows のスクリプトについて、CHANGELOG は、そのリリースの `install.ps1` ではなく `aidlc use <version>` で切り替えるよう案内しています。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-6",
+   "evidence_refs": [
+    "e57"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For unattended CI jobs (`AIDLC_UNATTENDED=1`) whose agent installed its own system packages (`sudo apt-get install`, `brew install`, `winget install`), the CHANGELOG says to install those tools in the job before AI-DLC starts.",
+    "ja": "エージェントが自分でシステムパッケージ(`sudo apt-get install`、`brew install`、`winget install`)をインストールしていた CI ジョブについて、CHANGELOG は、AI-DLC の開始前にそれらのツールをジョブ内でインストールするよう案内しています。これは無人実行(`AIDLC_UNATTENDED=1`)に関する案内です。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-7",
+   "evidence_refs": [
+    "e58",
+    "e7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For opencode 1 older than 1.18.29, the CHANGELOG says to update opencode to 1.18.29 or newer (OpenCode 2 is also accepted). It says to do this in the job before `aidlc config runtime --check` for opencode, and to update opencode when you refresh a project.",
+    "ja": "CHANGELOG は、opencode 向けの `aidlc config runtime --check` の前に、ジョブ内で opencode を 1.18.29 以上(または OpenCode 2)に更新するよう案内しています。また、プロジェクトを更新するときにも opencode を更新するよう案内しています。この案内は、opencode 1 が 1.18.29 より古い場合のものです。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-8",
+   "evidence_refs": [
+    "r35"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Every line AI-DLC prints, and every line its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `--harness kiro-ide` (the line has you choose **Trust, continue** when Kiro asks whether you trust the folder), and `kiro-cli --v2` in a project set up with `--harness kiro` (Kiro CLI 2.21.4 or later). **Trust, continue** answers Kiro's own question about trusting the folder.",
+    "ja": "AI-DLC が Kiro CLI の起動や再起動のために表示する行と、AI-DLC のガイドが示す行は、エンジンを明示するようになりました。`--harness kiro-ide` で設定したプロジェクトでは `kiro-cli --v3`(Kiro がフォルダーを信頼するか尋ねたときの選択肢は「Trust, continue」と記されています)、`--harness kiro` で設定したプロジェクトでは `kiro-cli --v2`(Kiro CLI 2.21.4 以降)です。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-9",
+   "evidence_refs": [
+    "r26"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Claude Code, Codex, opencode and Kiro CLI, keeping the models as they are can be given with Enter at the models question, `unchanged` at first-run setup, or `aidlc config models --keep` (new; it records the answer with its undo). `aidlc config models --reset` clears it. The CHANGELOG does not make keeping them a requirement.",
+    "ja": "モデルをそのままにする回答は、モデルの質問で Enter を押す、初回セットアップで `unchanged` と答える、または `aidlc config models --keep`(新しいコマンドで、取り消しの手段とともに記録します)で行えます。`aidlc config models --reset` はその回答を消去します。CHANGELOG は、モデルをそのままにすることが必須だとは述べていません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-10",
+   "evidence_refs": [
+    "r20"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "AI-DLC claims a team Unit only when you ask it to (`/aidlc --claim <unit>`).",
+    "ja": "AI-DLC が Unit を確保するのは、利用者が依頼したとき(`/aidlc --claim <unit>`)だけです。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-11",
+   "evidence_refs": [
+    "r28"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "If a check is turned off while its variable is set to a value other than 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`), AI-DLC now says the switch is recorded but the check stays on while that variable is set, and says to start the editor or CLI without the variable. This is what the message says. This does not apply to sensors, learnings and usage tracking, and the CHANGELOG does not suggest turning checks off.",
+    "ja": "AI-DLC のチェック(センサー、学習、使用状況の追跡を除く)をオフにしたとき、そのチェックの変数が 1 以外の値(たとえば `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`)で設定されていると、AI-DLC は、スイッチは記録されるがその変数が設定されている間はチェックがオンのままであること、および、その変数なしでエディターまたは CLI を起動することを伝えます。これは AI-DLC が表示するメッセージの内容であり、CHANGELOG はチェックをオフにすることを勧めていません。"
+   }
+  },
+  {
+   "claim_id": "how-to-use-12",
+   "evidence_refs": [
+    "r35"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The CHANGELOG says a `--harness kiro` project whose agent files Kiro upgraded for its 3.0 engine gets the side-by-side worker approval exemption with `aidlc config --harness kiro --force`, which the refresh names.",
+    "ja": "CHANGELOG によると、Kiro が 3.0 エンジン向けにエージェントファイルをアップグレードした `--harness kiro` のプロジェクトでは、`aidlc config --harness kiro --force` によって並行ワーカーの承認の免除が得られ、更新時にこのコマンドが表示されます。この行は `--force` を必須とは述べていません。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-1",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497, an out-of-bounds write in Bun's bundled Brotli decoder that CISA lists as exploited in the wild. A native `aidlc` 2.11.2 or earlier has the affected decoder built in. With default settings AI-DLC hands the decoder nothing but its own release downloads over HTTPS. If your team sends metrics to an `http://` collector (`AIDLC_METRICS_ENDPOINT`), anyone on that network path could forge the collector's replies, which reach the decoder; the CHANGELOG says to update and move the collector to `https://`. Other attack paths are not described.",
+    "ja": "ネイティブ `aidlc` は Bun 1.4.4 でビルドされており、これは CVE-2026-111497(Bun 同梱の Brotli デコーダーにおける境界外書き込みで、CISA が悪用を確認済みとして掲載)を修正しています。ネイティブ `aidlc` 2.11.2 以前には、影響を受けるデコーダーが組み込まれています。既定の設定では、AI-DLC がデコーダーに渡すのは自身の HTTPS リリースダウンロードだけです。チームが `http://` のコレクター(`AIDLC_METRICS_ENDPOINT`)にメトリクスを送っている場合、そのネットワーク経路上の誰でもコレクターの応答を偽造でき、その応答はデコーダーに届きます。CHANGELOG は、更新したうえでコレクターを `https://` に移すよう案内しています。他の攻撃経路は述べられていません。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-2",
+   "evidence_refs": [
+    "r22",
+    "e57"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "When the agent wants to install a system package nobody asked for, it tells you the command and what it is for and waits for your go-ahead, which runs it once, at any stage and under every Guard Policy. In an unattended run (`AIDLC_UNATTENDED=1`) an install that no approved plan names is not run and the command is named instead. An install you ask for in a message of its own, or one an approved plan names, runs as before.",
+    "ja": "エージェントが誰も依頼していないシステムパッケージをインストールしようとするときは、コマンドとその目的を利用者に伝えて了承を待ちます。了承すると 1 回だけ実行され、これはどのステージでも、どの Guard Policy でも同じです。無人実行(`AIDLC_UNATTENDED=1`)では、承認済みのプランが名指ししていないインストールは実行されず、コマンドが表示されます。利用者が単独のメッセージで依頼したインストールや、承認済みのプランが名指ししているインストールは、従来どおり実行されます。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-3",
+   "evidence_refs": [
+    "r5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Claude Code in the Claude desktop app, a message from another Claude session is not treated as your reply, so it cannot answer your gate. A message you type yourself still counts.",
+    "ja": "Claude デスクトップアプリの Claude Code では、別の Claude セッションからのメッセージは利用者の返答として扱われないため、利用者のゲートに答えることはできません。利用者自身が入力したメッセージは、従来どおり返答として扱われます。"
+   }
+  },
+  {
+   "claim_id": "security-considerations-4",
+   "evidence_refs": [
+    "r4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A `$` or a backtick in a reason, a pick or a request is recorded as written instead of being changed by the shell.",
+    "ja": "理由、選択、依頼に含まれる `$` やバッククォートは、シェルによって書き換えられず、書かれたとおりに記録されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-1",
+   "evidence_refs": [
+    "r1",
+    "r2",
+    "r39"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Release 2.11.3 (2026-11-04) is labelled \"Compatibility: breaking for scripts\". It ships a native `aidlc` built with Bun 1.4.4 and rolls up user-visible changes merged since 2.11.2. Three groups of scripts are affected: Windows earlier-release install and uninstall, unattended system package installs, and `aidlc config runtime --check` for opencode. The CHANGELOG limits the breaking change to those groups.",
+    "ja": "リリース 2.11.3(2026-11-04)には「Compatibility: breaking for scripts」と表記されています。Bun 1.4.4 でビルドしたネイティブ `aidlc` を提供し、2.11.2 以降にマージされた利用者に見える変更をまとめています。影響を受けるスクリプトは 3 つのグループ(Windows での以前のリリースのインストールとアンインストール、無人実行でのシステムパッケージのインストール、opencode 向けの `aidlc config runtime --check`)で、詳細は適用条件と互換性の項目にあります。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-2",
+   "evidence_refs": [
+    "e9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497 in the Brotli decoder that Bun bundles. A native `aidlc` 2.11.2 or earlier has the affected decoder built in. Upgrading Bun separately does not replace it. The CHANGELOG says CISA lists the flaw as exploited in the wild.",
+    "ja": "ネイティブ `aidlc` は Bun 1.4.4 でビルドされ、Bun が同梱する Brotli デコーダーの CVE-2026-111497 が修正されています。ネイティブ `aidlc` 2.11.2 以前には、影響を受けるデコーダーが組み込まれています。Bun を別途アップグレードしても、それは置き換わりません。CHANGELOG は、この欠陥を CISA が悪用を確認済みとして掲載していると述べています。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-3",
+   "evidence_refs": [
+    "r4"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Your words reach AI-DLC and its record as typed. The plan question and the record of your work keep the quote marks and backslashes of your request. A `$` or a backtick in a reason, a pick or a request (such as `$0.00` or a command in backticks) is recorded as written instead of being changed by the shell, and Claude Code no longer asks you to allow AI-DLC's own command for it. Claude Code's permission prompting in general is not removed. A question choice holding both a comma and a price comes back whole. On Windows with Claude Code's Git Bash, apostrophes beside `!`, `$`, a quote or a backtick are kept, in a step AI-DLC hands on and in a question's choices.",
+    "ja": "利用者の言葉は、入力したとおりに AI-DLC とその記録に届きます。プランの質問と作業の記録は、依頼の引用符とバックスラッシュをそのまま保ちます。理由、選択、依頼に含まれる `$` やバッククォート(`$0.00` やバッククォートで囲んだコマンドなど)は、シェルによって書き換えられず書かれたとおりに記録され、Claude Code が AI-DLC 自身のコマンドの許可を求めることもなくなりました。コンマと金額の両方を含む質問の選択肢は、そのままの形で返ります。Windows で Claude Code の Git Bash を使う場合、`!`、`$`、引用符、バッククォートの隣にあるアポストロフィは、AI-DLC が次に渡すステップでも質問の選択肢でも保持されます。なお、なくなったのは、この種の入力に対して AI-DLC 自身のコマンドの許可を求める Claude Code のプロンプトであり、Claude Code の権限確認そのものがなくなったわけではありません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-4",
+   "evidence_refs": [
+    "r5"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Claude Code in the Claude desktop app, a message another Claude session sends into your chat no longer counts as your reply, so its \"Approve\" or \"Request Changes\" cannot answer your gate. A message you type while the agent reads it is still yours.",
+    "ja": "Claude デスクトップアプリの Claude Code では、別の Claude セッションが利用者のチャットに送ったメッセージは、利用者の返答として扱われなくなりました。そのため、そのメッセージの \"Approve\" や \"Request Changes\" は利用者のゲートに答えられません。エージェントが読んでいる間に利用者が入力したメッセージは、従来どおり利用者のものです。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-5",
+   "evidence_refs": [
+    "r6"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Kiro CLI, Kiro IDE, Cursor, opencode and GitHub Copilot, numbered choices read `1. **Approve** - Continue to ...` and `**Other** - describe what you want instead`, with a plain ` - ` instead of a long dash. The other lines AI-DLC printed with a long dash get the same plain ` - `, from refusals and doctor rows to the scope list in the slash-command picker and Claude Code's welcome card.",
+    "ja": "番号付きの選択肢は、Kiro CLI、Kiro IDE、Cursor、opencode、GitHub Copilot で、長いダッシュの代わりに通常の ` - ` を使い、`1. **Approve** - Continue to ...` や `**Other** - describe what you want instead` と表示されます。AI-DLC が長いダッシュで表示していたその他の行も、拒否メッセージや doctor の行から、スラッシュコマンドのピッカーのスコープ一覧、Claude Code のウェルカムカードまで、同じ通常の ` - ` になります。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-6",
+   "evidence_refs": [
+    "r7"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "When a summary you confirmed gets another round of questions (after a change you asked for, or a step reopened after its approval), the agent now adds them as further numbered questions and rewrites the one summary for you to confirm again, the first time, instead of trying shapes AI-DLC refuses.",
+    "ja": "利用者が確認した要約に、さらに質問が加わる場合(利用者が依頼した変更の後や、承認後にステップが再び開かれた後)、エージェントは AI-DLC が拒否する形を試さずに、追加の質問を番号付きの質問として加え、1 つの要約を書き直して、最初の回で利用者に再確認を求めます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-7",
+   "evidence_refs": [
+    "r8"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "`aidlc engine audit turns` lists each of your turns with what you sent, read from the message record this machine keeps for a day, since the committed audit keeps no words. A turn whose words are not on this machine says so. The command writes nothing.",
+    "ja": "`aidlc engine audit turns` は、利用者の各ターンを、送った内容とともに一覧表示します。内容は、このマシンが 1 日分保持するメッセージの記録から読み取られます。コミットされた監査記録には言葉が残らないためです。言葉がこのマシンにないターンは、その旨が表示されます。このコマンドは何も書き込みません。この行は、このコマンドが新しいのか変更されたのかを述べていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-8",
+   "evidence_refs": [
+    "r9"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "After Request Changes at a reviewed stage's gate, the agent is handed the exact review request for its revision, so the re-review is no longer refused first with `Cannot start review iteration 2 ... Retry with --iteration 1`. Under Guard Policy relaxed or off, a second Request Changes in a row at the Code Generation gate hands the agent your new words to revise the plan, as the first does; before, the same plan was built again with your words dropped. There, the revised plan's build also keeps its own ticks; before, they were cleared before every change.",
+    "ja": "レビュー対象のステージのゲートで Request Changes を選んだ後、エージェントには修正のためのレビュー依頼がそのまま渡されるようになり、再レビューが最初に `Cannot start review iteration 2 ... Retry with --iteration 1` で拒否されることはなくなりました。Guard Policy が relaxed または off のとき、Code Generation のゲートで Request Changes を続けて 2 回選ぶと、1 回目と同じく、利用者の新しい言葉がプランを修正するエージェントに渡されます。以前は、利用者の言葉が落とされて同じプランが再びビルドされていました。この場合、修正されたプランのビルドは自身のチェックも保持します。以前は、変更のたびにそれらが消されていました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-9",
+   "evidence_refs": [
+    "r10"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The approved code plan is asked about again only when it really changed. Ticking its steps during the build, when a step's box sits after a label, in a heading or in a table cell (`Step 1. [x]`), no longer asks you to approve it again under strict, and no longer says \"Your approved plan changed after the build started\" under relaxed or off. Under strict, a testing practice you keep at Code Generation's learnings step applies from the next plan, so the gate the build and its review reached opens instead of the finished build going back to its plan to be approved, built and reviewed again. A plan approved before the update that already held a ticked, `[-]` or prose box outside a list item's start is asked about once more under strict.",
+    "ja": "承認済みのコードプランは、実際に変更されたときにだけ再確認の対象になります。ビルド中にステップのチェックを更新するとき、ステップのボックスがラベルの後、見出し、表のセルにある場合(`Step 1. [x]`)、strict ではプランの再承認が求められなくなり、relaxed または off では \"Your approved plan changed after the build started\" と表示されなくなりました。strict では、Code Generation の学習のステップで残したテスト方針は次のプランから適用されるため、ビルドとそのレビューが到達したゲートが開き、完了したビルドがプランに戻って承認、ビルド、レビューをやり直すことはありません。更新前に承認されたプランで、リスト項目の先頭以外にチェック済み、`[-]`、または文章のボックスをすでに含んでいたものは、strict で 1 回だけ再確認されます(互換性の項目を参照)。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-10",
+   "evidence_refs": [
+    "r11"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "While your work is parked at Code Generation (\"let's stop here for today\"), what else you ask for in the project (a script, a commit, an edit to a file the plan does not name, a fix to a Unit already built) now runs under every Guard Policy instead of being refused with `Code Generation cannot start: ...`. On Claude Code, Codex CLI, opencode and Kiro CLI (the last in a project set up with `--harness kiro`), a second chat opened in the same folder is held by your work's checks (the code plan, the review freeze) from its first AI-DLC step there, so until then a write it makes is not held by them either; `/aidlc` in it still carries the work on. A shell command the plan check cannot read (`python3 -c`, a loop) is refused as unread, with how a plain read gets through.",
+    "ja": "作業が Code Generation で保留されている間(「今日はここまで」と伝えた場合)、プロジェクトで利用者が依頼する他のこと(スクリプト、コミット、プランが名指ししていないファイルの編集、すでにビルドされた Unit の修正)は、どの Guard Policy でも `Code Generation cannot start: ...` で拒否されずに実行されます。Claude Code、Codex CLI、opencode、および `--harness kiro` で設定したプロジェクトの Kiro CLI では、同じフォルダーで開いた 2 つ目のチャットは、そこでの最初の AI-DLC ステップから作業のチェック(コードプラン、レビューの凍結)の対象になります。そのため、それまでの間は、そのチャットが行う書き込みもチェックの対象になりません。そこでの `/aidlc` は引き続き作業を進めます。プランのチェックが読み取れないシェルコマンド(`python3 -c`、ループ)は、読み取れないものとして拒否され、単純な読み取りなら通る方法が示されます。保留の影響がなくなるのは、保留中の作業が他の依頼を止める部分であり、ガードが全般的にオフになるわけではありません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-11",
+   "evidence_refs": [
+    "r12"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "The Approval & Handoff and Feedback & Optimization gates no longer offer \"Reject Initiative (end workflow)\" or \"Start New Ideation Cycle\", which nothing carried out; to end the work or start new work you say so in your own words. Accept as-is now reads \"Approve it as it is and move on\", since nothing is archived.",
+    "ja": "Approval & Handoff と Feedback & Optimization のゲートは、何も実行しなかった \"Reject Initiative (end workflow)\" と \"Start New Ideation Cycle\" を提示しなくなりました。作業を終えたり新しい作業を始めたりするには、利用者が自分の言葉で伝えます。Accept as-is は、何もアーカイブされないため、\"Approve it as it is and move on\" という表示になりました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-12",
+   "evidence_refs": [
+    "r13"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A gate check whose run gave no result (a team check whose script is missing, one that timed out, or one that stopped before giving a result) is now said once at the gate and recorded as could not run, as a crashed check already was. Before, the gate opened with nothing said.",
+    "ja": "ゲートのチェックが結果を返さなかった場合(スクリプトがないチームチェック、タイムアウトしたチェック、結果を出す前に止まったチェック)は、ゲートで 1 回伝えられ、クラッシュしたチェックと同じく「実行できなかった」として記録されるようになりました。以前は、何も伝えずにゲートが開いていました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-13",
+   "evidence_refs": [
+    "r14"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "For finished work, asking for more stages (\"I want to add the operation phase\" after a poc) has the agent name the plans that run them after its last stage, what each adds and its recommendation. On your pick the work switches to that plan and starts its first new stage, keeping everything approved; before, every way ended on \"start a new workflow instead\". A stage you skip in the same request as a plan switch that reopens it (`/aidlc --scope feature --skip ci-pipeline` on a finished poc) is skipped, with one line naming the skip and how to run it on its own; before, the stage started and the skip was refused.",
+    "ja": "完了した作業に、さらにステージを追加するよう依頼した場合(poc の後で \"I want to add the operation phase\" と伝えるなど)、エージェントは最後のステージの後にそれらを実行するプランの名前、各プランが追加するもの、そのおすすめを示します。利用者が選ぶと、作業はそのプランに切り替わり、承認済みのものをすべて保ったまま最初の新しいステージを開始します。以前は、どの方法も \"start a new workflow instead\" で終わっていました。プランの切り替えで再び開かれるステージを、同じ依頼でスキップした場合(完了した poc での `/aidlc --scope feature --skip ci-pipeline`)、そのステージはスキップされ、スキップしたことと単独で実行する方法を示す 1 行が表示されます。以前は、ステージが開始され、スキップが拒否されていました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-14",
+   "evidence_refs": [
+    "r15"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Approving a tailored plan from `/aidlc compose` creates the plan you were shown, with its depth and settings, even when the agent worked the plan out again after your reply (as on Codex between `codex exec` turns). Before, a different plan could be created as \"the plan you approved\". If the plan you saw is lost, the agent says so and shows the new plan for approval.",
+    "ja": "`/aidlc compose` で調整されたプランを承認すると、エージェントが利用者の返答の後にプランを作り直した場合(Codex の `codex exec` のターン間など)でも、利用者に示されたプランが、その深さと設定のとおりに作成されます。以前は、別のプランが「承認されたプラン」として作成されることがありました。示されたプランが失われた場合、エージェントはそのことを伝え、新しいプランを承認用に示します。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-15",
+   "evidence_refs": [
+    "r16"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "When a stage's rules come in parts and a part's code starts with a dash, the agent's `continue -- <code>` now brings the next part, on GitHub Copilot too. Before, the load went back to part 1, so the stage's question or approval came late or never (on Kiro CLI part 1 was fetched hundreds of times).",
+    "ja": "ステージのルールが複数のパートに分かれ、パートのコードがダッシュで始まる場合、エージェントの `continue -- <code>` が次のパートを取得するようになり、GitHub Copilot でも同様です。以前は、読み込みがパート 1 に戻り、ステージの質問や承認が遅れるか、まったく来ませんでした(Kiro CLI ではパート 1 が何百回も取得されました)。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-16",
+   "evidence_refs": [
+    "r17"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Skipping the last stage once it started, through a plan reshape, now names `/aidlc --skip <stage>` to skip it where it stands. Under \"Continue automatically\", a refused plan or scope change no longer tells you, while you are there, that there is nobody here to approve it; an unattended run still says so. The Stages to Execute row of your work's state file now names each stage (`2.3 (requirements-analysis)`), as Stages to Skip does; work already open keeps its row until a scope change or a recompose rewrites it.",
+    "ja": "計画の組み替えによって最後のステージを開始後にスキップする場合、そのステージがある場所でスキップするための `/aidlc --skip <stage>` が示されるようになりました。\"Continue automatically\" では、拒否されたプランやスコープの変更について、利用者がその場にいるのに承認する人がいないと伝えることはなくなりました(無人実行は引き続きそう伝えます)。作業の状態ファイルの Stages to Execute の行は、Stages to Skip と同じく各ステージの名前(`2.3 (requirements-analysis)`)を示すようになりました。すでに開かれている作業は、スコープの変更または再構成によって書き換えられるまで、以前の行を保持します。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-17",
+   "evidence_refs": [
+    "r18"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Side-by-side builds under Guard Policy strict: a change you ask for in the main checkout while the Units are built (\"also fix the typo in the README\") goes in and is kept when they land, recorded with your words, instead of being held until Code Generation is over. A file a building Unit's plan names still goes through that Unit's checkpoint, and a strict Guard Policy your team locked in memory says where it is set. A file Git ignores and does not track (a test run's log, a dev server's log, a `.env`) no longer asks you to approve the plans again, stops a landing or the stage's completion, or is reported as your change. An ignored link to a folder outside the project, or an ignored file beside a submodule, no longer stops the build starting.",
+    "ja": "Guard Policy strict での並行ビルドでは、Units をビルドしている間にメインのチェックアウトで依頼した変更(\"also fix the typo in the README\")は、Code Generation が終わるまで保留されるのではなく、取り込まれ、Units が統合されるときも保持され、利用者の言葉とともに記録されます。ビルド中の Unit のプランが名指ししているファイルは、引き続きその Unit のチェックポイントを通り、チームがメモリでロックした strict の Guard Policy は、それが設定されている場所を示します。Git が無視し追跡していないファイル(テスト実行のログ、開発サーバーのログ、`.env`)は、プランの再承認を求めたり、統合やステージの完了を止めたり、利用者の変更として報告されたりしなくなりました。プロジェクト外のフォルダーへの無視されたリンクや、サブモジュールの隣にある無視されたファイルが、ビルドの開始を止めることもなくなりました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-18",
+   "evidence_refs": [
+    "r19"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "With the walking skeleton on and the other Units built side by side, the first landing no longer reads the skeleton you approved at its checkpoint (or a file it deleted) as your change. Approving Code Generation after the skeleton's checkpoint and the batch's goes on to Build and Test instead of a refusal naming the skeleton (work already stuck goes through at its next approval). A nested repository holding a Unit's source with no `.gitmodules` entry is named before any Unit's folder is made, with the step to register it as a Git submodule or build the Unit serially. A plan you approved again that cannot reach a Unit's existing build says what that build holds of its own (uncommitted work, or commits the main code's history lacks), not that you must approve again.",
+    "ja": "ウォーキングスケルトンがオンで、他の Units が並行してビルドされている場合、最初の統合は、チェックポイントで承認されたスケルトン(またはそれが削除したファイル)を利用者の変更として読まなくなりました。スケルトンのチェックポイントとバッチのチェックポイントの後に Code Generation を承認すると、スケルトンを名指しする拒否ではなく Build and Test に進みます(すでに止まっている作業は、次の承認で通ります)。`.gitmodules` にエントリのない、Unit のソースを含むネストしたリポジトリは、どの Unit のフォルダーも作る前に名前が示され、Git サブモジュールとして登録するか Unit を直列にビルドする手順が添えられます。再承認されたプランが Unit の既存のビルドに到達できない場合は、再承認が必要だと言うのではなく、そのビルドが自身で抱えているもの(コミットされていない作業、またはメインのコードの履歴にないコミット)が示されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-19",
+   "evidence_refs": [
+    "r20"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Team Units work end to end with an agent (stated for Claude Code and GitHub Copilot CLI). A Unit claimed in a teammate's fresh clone or in the lead's own checkout, with either approval rhythm, goes through its stages, `/aidlc unit publish`, `/aidlc unit pin`, one merge question and its landing. The checkout that claimed it then takes the landed main with a plain `git pull`, keeps every row of its record and is free for the next claim. Known gaps remain open in this release.",
+    "ja": "チーム Unit は、エージェントを使って最初から最後まで動作します(Claude Code と GitHub Copilot CLI でこのように動かしたと述べられています)。チームメイトの新しいクローンまたはリードのチェックアウトで確保された Unit は、どちらの承認のリズムでも、各ステージ、`/aidlc unit publish`、`/aidlc unit pin`、1 つのマージの質問、統合へと進みます。その Unit を確保したチェックアウトは、その後、通常の `git pull` で統合されたメインを取り込み、記録のすべての行を保ち、次の確保に使えるようになります。このリリースでも既知のギャップは未解決です(制約の項目を参照)。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-20",
+   "evidence_refs": [
+    "r21",
+    "r43"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Pin puts the merge question to you once, in the turn that pins the Unit; your first answer is recorded as yours, with its words or the message it came in, and an Approve lands the Unit in that turn. Under the end-of-Unit rhythm the one gate shows each earlier stage's open findings, labelled by stage, and any review that did not finish, and Approve accepts exactly what it showed. A gate shown again after your Request Changes takes your next answer. A step that does not apply to your Unit (Infrastructure Design with nothing to provision) is skipped when you or the agent skip it, instead of refused every turn, and the merge question says so once. A known gap is still open in this release: the merge question can say a stage passed review cleanly when it was approved with a finding open.",
+    "ja": "Pin は、マージの質問を、Unit を pin するターンで利用者に 1 回だけ出します。最初の回答は、その言葉またはそれが届いたメッセージとともに、利用者のものとして記録され、Approve はそのターンで Unit を統合します。end-of-Unit のリズムでは、1 つのゲートが先行する各ステージの未解決の指摘をステージ別に表示し、完了しなかったレビューも示し、Approve は表示されたものをそのまま受け入れます。Request Changes の後に再び表示されたゲートは、利用者の次の回答を受け取ります。Unit に当てはまらないステップ(プロビジョニングするものがない Infrastructure Design)は、利用者またはエージェントがスキップすれば、毎ターン拒否されることなくスキップされ、マージの質問がそのことを 1 回伝えます。既知のギャップとして、この版でも未解決のままですが、未解決の指摘が残ったまま承認されたステージについて、マージの質問が「レビューを問題なく通過した」と表示することがあります(制約の項目を参照)。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-21",
+   "evidence_refs": [
+    "r22"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "When the agent wants to install a system package nobody asked for (such as `sudo apt-get install -y python3-pytest` at Build and Test), at any stage and under every Guard Policy, it tells you the command and what it is for and waits. Your go-ahead runs it once, recorded with your words. An install you ask for in a message of its own, or one a plan you approved names, runs as before.",
+    "ja": "エージェントが誰も依頼していないシステムパッケージ(Build and Test での `sudo apt-get install -y python3-pytest` など)をインストールしようとするときは、どのステージでも、どの Guard Policy でも、コマンドとその目的を利用者に伝えて待ちます。利用者が了承すると、利用者の言葉とともに記録され、1 回だけ実行されます。利用者が単独のメッセージで依頼したインストールや、承認済みのプランが名指ししているインストールは、従来どおり実行されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-22",
+   "evidence_refs": [
+    "r23"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "With the ATDD methodology, the code plan's Acceptance Red step asks to run the acceptance tests before the feature is built and record their failing output, as TDD's Red step does. An ATDD code plan approved before the update, whose build is not yet reviewed, is asked about once more under Guard Policy strict.",
+    "ja": "ATDD の方法論では、コードプランの Acceptance Red のステップが、TDD の Red のステップと同じように、機能をビルドする前に受け入れテストを実行して失敗の出力を記録するよう求めます。更新前に承認された ATDD のコードプランで、ビルドがまだレビューされていないものは、Guard Policy strict で 1 回だけ再確認されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-23",
+   "evidence_refs": [
+    "r24"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A repository folder named with parentheses, brackets, braces, `;`, `$` or a backtick (such as `lib (copy)`) is now part of the work like any other, instead of being left out because its name \"stops AI-DLC's commands on Cursor\". On Cursor the Reverse Engineering helper's commands for it run under Guard Policy strict and relaxed. A name with an apostrophe beside `!`, `$` or a backtick is still left out. The CHANGELOG ties the old exclusion to Cursor and does not say whether other harnesses excluded such folders.",
+    "ja": "括弧、角括弧、波括弧、`;`、`$`、バッククォートを含む名前のリポジトリフォルダー(`lib (copy)` など)は、\"stops AI-DLC's commands on Cursor\" という名前を理由に対象から外されることなく、他と同じく作業の一部になります。Cursor では、Guard Policy strict と relaxed で、それらに対する Reverse Engineering ヘルパーのコマンドが実行されます。アポストロフィが `!`、`$`、バッククォートの隣にある名前は、引き続き対象から外されます。この行は、以前の除外を Cursor と結び付けており、他のハーネスがそのようなフォルダーを除外していたかどうかは述べていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-24",
+   "evidence_refs": [
+    "r25",
+    "r2"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "AI-DLC makes no hard links any more. Once AI-DLC is set up, on an exFAT drive (Linux or Windows), `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` work as on a local disk; before, config was refused and workspace sync stopped on a raw `EPERM` or `EISDIR` error. At a terminal, first-run setup on Linux exFAT and WSL `/mnt/c` still stops at its file-permissions check, as before. On any drive, two AI-DLC commands started together on one project lose nothing: the second says `another AI-DLC command is still working in <project>.` with its next step (for two workspace syncs, that a clone appeared while it was staging), and for a lock another computer left, the message names the folder to delete.",
+    "ja": "AI-DLC はハードリンクを作らなくなりました。exFAT ドライブ(Linux または Windows)では、`aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` がローカルディスクと同じように動作します。以前は、config は拒否され、workspace sync は生の `EPERM` や `EISDIR` のエラーで止まっていました。どのドライブでも、同じプロジェクトで 2 つの AI-DLC コマンドを同時に開始しても何も失われず、後のコマンドは `another AI-DLC command is still working in <project>.` と次のステップを伝えます(2 つの workspace sync では、ステージング中にクローンが現れたことが伝えられます)。別のコンピューターが残したロックについては、削除対象のフォルダーが示されます。また、AI-DLC のセットアップ後であれば exFAT で動作すると、CHANGELOG の別の行が述べています。ターミナルでの初回セットアップは、Linux の exFAT と WSL の `/mnt/c` では、従来どおりファイルパーミッションのチェックで止まります。ロックが古いものかどうかを確認する方法は、この行には示されていません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-25",
+   "evidence_refs": [
+    "r26"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Keeping the models as they are is an answer on Claude Code, Codex, opencode and Kiro CLI. It is given with Enter at the models question, `unchanged` at first-run setup, or the new `aidlc config models --keep`, which records it with its undo. A refresh in a project with no model policy then no longer asks about models again. `aidlc config models --reset` clears the answer.",
+    "ja": "モデルをそのままにするという回答は、Claude Code、Codex、opencode、Kiro CLI で受け付けられます。モデルの質問で Enter を押す、初回セットアップで `unchanged` と答える、または新しい `aidlc config models --keep`(取り消しの手段とともに記録します)で行えます。モデルポリシーのないプロジェクトでの更新は、その後はモデルについて再度尋ねなくなりました。`aidlc config models --reset` はその回答を消去します。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-26",
+   "evidence_refs": [
+    "r27"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On a machine that never checked for updates, if doctor's own quick check fails (a slow or unreachable release site), the update row now passes as `not checked yet`, naming `aidlc update --check`, instead of a warning; `aidlc doctor --check-updates` still reports a failed check. A stale lock doctor cleared itself passes its row instead of failing it and exiting 1.",
+    "ja": "更新確認をしたことがないマシンで、doctor 自身の簡易チェックが失敗した場合(リリースサイトが遅い、または到達できない場合)、更新の行は警告ではなく `not checked yet` として通り、`aidlc update --check` が示されます。`aidlc doctor --check-updates` は、失敗したチェックを引き続き報告します。doctor が自分で解消した古いロックは、その行を失敗させて終了コード 1 で終わるのではなく、行が通るようになりました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-27",
+   "evidence_refs": [
+    "r28"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Turning one of AI-DLC's checks off (sensors, learnings and usage tracking aside) while its variable is set in the environment to anything but 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`) now says the switch is recorded but does not turn the check off while that variable is set, and to start the editor or CLI without it. Before, it said the check was off. The check stays on while the variable is set; AI-DLC now says so.",
+    "ja": "AI-DLC のチェック(センサー、学習、使用状況の追跡を除く)をオフにするとき、その変数が環境で 1 以外の値(たとえば `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`)に設定されていると、AI-DLC は、スイッチは記録されるがその変数が設定されている間はチェックをオフにしないこと、およびその変数なしでエディターまたは CLI を起動することを伝えるようになりました。以前は、チェックはオフだと伝えていました。この変数が設定されている間、チェックはオンのままです。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-28",
+   "evidence_refs": [
+    "r29"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A PDF longer than 50 pages, of which AI-DLC reads the first 50, is no longer recorded as read whole. `/aidlc knowledge show` prints `truncated  yes after page 50` above its text, and when you name such a PDF in your request the agent says `Only its first 50 pages were read.`",
+    "ja": "AI-DLC が先頭の 50 ページを読む 50 ページを超える PDF は、全体を読んだものとして記録されなくなりました。`/aidlc knowledge show` は、本文の上に `truncated  yes after page 50` を表示し、そのような PDF を依頼で指定すると、エージェントは `Only its first 50 pages were read.` と伝えます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-29",
+   "evidence_refs": [
+    "r30"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On a native install, plugin authors can run the compose test with `aidlc plugin test [path] --install <project-root>`, beside `aidlc plugin validate` and `aidlc plugin build`. It tests the plugin in a throwaway copy of that project, which is never changed, instead of failing with `unknown command 'plugin'`. When the plugin is off in that project, its line names the select for your install (`aidlc engine plugin select aidlc,<plugin>` on a native install), first saying to install the plugin there when it is not installed yet.",
+    "ja": "ネイティブインストールでは、`aidlc plugin validate` と `aidlc plugin build` に並んで、プラグイン作成者向けに compose のテストを行う `aidlc plugin test [path] --install <project-root>` があります。このコマンドは、そのプロジェクトの使い捨てのコピーでプラグインをテストし、プロジェクト自体は変更されず、`unknown command 'plugin'` にはなりません。そのプロジェクトでプラグインがオフの場合、その行は利用者のインストール向けの select(ネイティブインストールでは `aidlc engine plugin select aidlc,<plugin>`)を示し、プラグインがまだインストールされていないときは、先にそこへインストールするよう伝えます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-30",
+   "evidence_refs": [
+    "r31"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Kiro IDE, a plugin built with this release registers its session-start step with the 1800 seconds AI-DLC's own session-start hook gets, instead of Kiro's 60-second default, which stopped a plugin's compose that waited on another sync or ran on a slow machine without a message. A registration already in a project keeps what an earlier build wrote until the plugin is built and dropped in again.",
+    "ja": "Kiro IDE では、このリリースでビルドしたプラグインは、セッション開始のステップを、Kiro の既定の 60 秒ではなく、AI-DLC 自身のセッション開始フックと同じ 1800 秒で登録します。60 秒では、別の同期を待つプラグインの compose や遅いマシンで動くものが、メッセージなしに止まっていました。プロジェクトにすでにある登録は、プラグインをビルドし直して配置し直すまで、以前のビルドが書いた内容のままです。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-31",
+   "evidence_refs": [
+    "r32"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "After a plugin that adds stages or a scope is synced, the AI-DLC files row of `aidlc doctor`, on any harness, no longer names the scope and stage tables beside the `/aidlc` skill (`tables.md`) as a file `aidlc config` keeps and stops on, and no longer offers `aidlc config --force` for them. A refresh renders them again itself, the plugin's rows included.",
+    "ja": "ステージやスコープを追加するプラグインを同期した後、どのハーネスでも、`aidlc doctor` の AI-DLC files の行は、`/aidlc` スキルの隣にあるスコープとステージの表(`tables.md`)を、`aidlc config` が保持して止まるファイルとして名指しすることがなくなり、それらに対して `aidlc config --force` を示すこともなくなりました。更新時には、プラグインの行を含め、それらが自動的に再び生成されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-32",
+   "evidence_refs": [
+    "r33"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Claude Code, a session started under a named agent (`claude --agent <name>`, a background session, or with Claude agents on) runs its first `/aidlc` step and proposes a plan, instead of being refused with `Delegated agent \"<name>\" cannot run ...`. In a desktop-app session that works in a git worktree of the project, the native install's hooks record the session, your words and its audit in that worktree, instead of in the main checkout's record or failing every hook with `this project's <version> pin is not registered on this machine`. `aidlc config` sets up a project whose `.claude/worktrees` holds a worktree of yours with a symlink in it (such as a tracked `AGENTS.md -> CLAUDE.md`), leaving it as it was, instead of stopping with `transaction tree contains a link or special file`.",
+    "ja": "Claude Code では、名前付きエージェントで開始したセッション(`claude --agent <name>`、バックグラウンドセッション、または Claude agents をオンにしたセッション)が、`Delegated agent \"<name>\" cannot run ...` で拒否されることなく、最初の `/aidlc` ステップを実行してプランを提案します。プロジェクトの git ワークツリーで動作するデスクトップアプリのセッションでは、ネイティブインストールのフックが、セッション、利用者の言葉、監査を、メインのチェックアウトの記録に書いたり、すべてのフックを `this project's <version> pin is not registered on this machine` で失敗させたりするのではなく、そのワークツリーに記録します。`.claude/worktrees` に、シンボリックリンクを含む利用者のワークツリー(追跡されている `AGENTS.md -> CLAUDE.md` など)がある場合も、`aidlc config` はそれを元のままにしてプロジェクトをセットアップし、`transaction tree contains a link or special file` で止まらなくなりました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-33",
+   "evidence_refs": [
+    "r34"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Copilot CLI on Windows, every stage's document is written on the first try, since AI-DLC makes each stage's and Unit's record folder, and Reverse Engineering's handoff and code knowledge base folders, when it hands out the step; before, a write was refused and retried in the chat whenever a stage started a new folder. The adapter also reads the shapes the Copilot desktop app was reported to send (an `apply_patch` whose patch arrives as plain text or in `toolArgs`, shell calls named `powershell` or `pwsh`, `grep` with its `paths`), so a stage edited that way can be approved after its confirmed summary instead of staying Running.",
+    "ja": "Windows の Copilot CLI では、AI-DLC がステップを渡すときに、各ステージと Unit の記録フォルダー、および Reverse Engineering のハンドオフとコードナレッジベースのフォルダーを作るため、すべてのステージのドキュメントが最初の試行で書き込まれます。以前は、ステージが新しいフォルダーを始めるたびに、書き込みが拒否されてチャットで再試行されていました。アダプターは、Copilot デスクトップアプリが送ると報告された形(パッチがプレーンテキストまたは `toolArgs` で届く `apply_patch`、`powershell` または `pwsh` という名前のシェル呼び出し、`paths` を伴う `grep`)も読み取るため、そのように編集されたステージは、Running のままにならず、確認済みの要約の後に承認できます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-34",
+   "evidence_refs": [
+    "r35"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Kiro CLI 2.33.0 and later take the engine only from the command line or your own Kiro settings. Every line AI-DLC prints, and every line its guides give, to start or restart Kiro CLI now names the engine: `kiro-cli --v3` in a project set up with `aidlc config --harness kiro-ide` (the line has you choose **Trust, continue** when Kiro asks whether you trust the folder), and `kiro-cli --v2` in a project set up with `--harness kiro` (Kiro CLI 2.21.4 or later). Before, in a `--harness kiro-ide` project, a plain `kiro-cli` could open the v2 engine, say `agent \"aidlc\" not found` and run none of AI-DLC's hooks. **Trust, continue** answers Kiro's own question about trusting the folder.",
+    "ja": "Kiro CLI 2.33.0 以降は、エンジンをコマンドラインまたは利用者自身の Kiro の設定からのみ取得します。AI-DLC が Kiro CLI の起動や再起動のために表示する行と、AI-DLC のガイドが示す行は、エンジンを明示するようになりました。`aidlc config --harness kiro-ide` で設定したプロジェクトでは `kiro-cli --v3`(Kiro がフォルダーを信頼するか尋ねたときの選択肢は「Trust, continue」と記されています)、`--harness kiro` で設定したプロジェクトでは `kiro-cli --v2`(Kiro CLI 2.21.4 以降)です。以前は、`--harness kiro-ide` のプロジェクトで単純な `kiro-cli` が v2 エンジンを開き、`agent \"aidlc\" not found` と表示して、AI-DLC のフックを 1 つも実行しないことがありました。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-35",
+   "evidence_refs": [
+    "r35"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "In a `--harness kiro` project, a side-by-side build on Kiro CLI no longer asks you to approve each file a worker writes in its Unit's checkout under `.aidlc/worktrees/<unit>/`. It still asks for the worker's `.git`, `.gitignore` and other dot files, your project's dot folders and anything outside it; on Kiro CLI's v2 engine the checkout's own dot folders go through too. A project whose agent files Kiro upgraded for 3.0 gets this with `aidlc config --harness kiro --force`. On Kiro IDE, an `/aidlc` request in a chat on Kiro's Default agent hears once why Kiro asks you to approve each AI-DLC command, and that picking aidlc in the agent menu stops those cards. A Unit's reviewer copy (\"<reviewer> (this review)\") left when you approved without its verdict is deleted when the next chat in that work or the next review starts. Doctor's ignore-source rows (now `Kiro ignore sources:`) say Kiro CLI v3 is denied too, and applies `.kiroignore` with no setting, never `.gitignore`.",
+    "ja": "`--harness kiro` で設定したプロジェクトでは、Kiro CLI での並行ビルドが、ワーカーが `.aidlc/worktrees/<unit>/` の下の Unit のチェックアウトに書き込む各ファイルの承認を求めなくなりました。ワーカーの `.git`、`.gitignore` などのドットファイル、プロジェクトのドットフォルダー、プロジェクト外のものについては、引き続き承認が求められ、Kiro CLI の v2 エンジンでは、チェックアウト自身のドットフォルダーも通ります。Kiro が 3.0 エンジン向けにエージェントファイルをアップグレードしたプロジェクトでは、`aidlc config --harness kiro --force` でこの免除が得られ、更新時にこのコマンドが表示されます。Kiro IDE では、Kiro の Default エージェントでのチャットの `/aidlc` 依頼に対して、Kiro が AI-DLC の各コマンドの承認を求める理由と、チャットボックスの下のエージェントメニューで aidlc を選ぶとそれらのカードが出なくなることが、1 回伝えられます。利用者が評決なしで承認したときに残る Unit のレビュアーのコピー(Kiro のエージェント一覧の \"<reviewer> (this review)\")は、その作業の次のチャットが始まるとき、または次のレビューが求められるときに削除されます。doctor の無視ソースの行(現在は `Kiro ignore sources:`)は、Kiro CLI v3 も拒否されること、および Kiro CLI v3 は設定なしで `.kiroignore` を適用し、`.gitignore` は適用しないことを伝えます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-36",
+   "evidence_refs": [
+    "e7",
+    "r37"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "AI-DLC now asks for opencode 1.18.29 or newer, or OpenCode 2 (earlier releases asked for 1.17); the CHANGELOG says to update opencode when you refresh a project. The 1.18.29 minimum applies to opencode 1. `aidlc doctor` warns about an older opencode 1 (`Harness CLI: opencode <version> is below 1.18.29`). AI-DLC runs on OpenCode 2, so its gates take your replies instead of refusing every one. There `/aidlc --status` stands in for the to-do driven progress sync, which OpenCode 2 has no tool for, and the chat shows the `/aidlc` command's template while your typed switches are still kept.",
+    "ja": "AI-DLC は opencode 1.18.29 以上、または OpenCode 2 を求めるようになりました(以前のリリースは 1.17 を求めていました)。CHANGELOG は、プロジェクトを更新するときに opencode も更新するよう案内しています。`aidlc doctor` は古い opencode 1 について警告します(`Harness CLI: opencode <version> is below 1.18.29`)。AI-DLC は OpenCode 2 で動作し、ゲートはすべての返答を拒否せず、利用者の返答を受け取ります。そこでは、OpenCode 2 に To-do 駆動の進捗同期のためのツールがないため、`/aidlc --status` がその代わりになり、チャットには `/aidlc` コマンドのテンプレートが表示されますが、利用者が入力したスイッチは保持されます。最低バージョン 1.18.29 は opencode 1 に適用されます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-37",
+   "evidence_refs": [
+    "r38"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Windows with a native install, `aidlc` is handed your arguments as you typed them: the install adds `aidlc.exe` to its bin folder, which PowerShell, CMD and Git Bash run before `aidlc.cmd`, so `aidlc use 'R&D'`, `^`, `|`, `>` and `%NAME%` are no longer read by cmd.exe first, and each command starts a little sooner (after an update from an earlier release, the first command writes the file). While the work is at Code Generation, AI-DLC's own commands after Git Bash's `cd /c/<project>;` run instead of being refused with `Code Generation cannot start: ...`, and a refused step that carries your words keeps them in its way on. Once `aidlc.exe` exists, earlier releases' `install.ps1` and `aidlc uninstall` behave differently, as the compatibility notes describe.",
+    "ja": "Windows のネイティブインストールでは、`aidlc` は利用者が入力したとおりの引数を受け取ります。インストールは bin フォルダーに `aidlc.exe` を追加し、PowerShell、CMD、Git Bash は `aidlc.cmd` より先にそれを実行するため、`aidlc use 'R&D'`、`^`、`|`、`>`、`%NAME%` は cmd.exe に先に解釈されなくなり、各コマンドは少し速く起動します(以前のリリースからの更新後は、最初のコマンドがそのファイルを書き込みます)。作業が Code Generation にある間、Git Bash の `cd /c/<project>;` の後に続く AI-DLC 自身のコマンドは、`Code Generation cannot start: ...` で拒否されずに実行され、利用者の言葉を伴う拒否されたステップは、その言葉を次へ引き継ぎます。`aidlc.exe` が存在すると、以前のリリースの `install.ps1` と `aidlc uninstall` の動作が変わります(互換性の項目を参照)。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-38",
+   "evidence_refs": [
+    "r20"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Pin takes the Unit as a real clone holds it (AI-DLC's own stage diaries and review records, the Plan Approval row, a stage the Unit's kind owes nothing or that you approved over an open concern, a record past 1 MiB), instead of refusing it one reason at a time. Publish and land are no longer stopped by AI-DLC's own part of `.gitignore`, `AGENTS.md` or `opencode.json`; a landing finishes on a main with no Unit Progress table yet or with the other approval rhythm; and land says why git refused a commit. Committing once AI-DLC says the Unit is done goes through instead of a loop of refusals. `/aidlc unit pin <unit>` and the other `unit` commands run instead of being read as new work. AI-DLC claims a Unit only when you ask it to (`/aidlc --claim <unit>`).",
+    "ja": "Pin は、Unit を実際のクローンが保持しているとおりに受け取り(AI-DLC 自身のステージの日誌とレビュー記録、Plan Approval の行、Unit の種類では何も求められないステージ、未解決の懸念を残したまま承認されたステージ、1 MiB を超える記録)、理由を 1 つずつ挙げて拒否することはなくなりました。Publish と land は、`.gitignore`、`AGENTS.md`、`opencode.json` の AI-DLC 自身の部分に止められなくなり、統合は、Unit Progress の表がまだないメインや、別の承認のリズムのメインでも完了し、land は git がコミットを拒否した理由を伝えます。AI-DLC が Unit は完了したと伝えた後のコミットは、拒否が続くループにならずに通ります。`/aidlc unit pin <unit>` などの `unit` コマンドは、新しい作業として読まれずに実行されます。AI-DLC が Unit を確保するのは、利用者が依頼したとき(`/aidlc --claim <unit>`)だけです。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-39",
+   "evidence_refs": [
+    "r21"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "\"Reopen the approved stage\" in the claimed checkout reopens it for your Unit, and that checkout shows the Units already merged on main as done. The board says a landed Unit has landed and, while every Unit is claimed, that nothing runs from the main checkout and where each Unit is worked. The end-of-Unit notice, shown in the checkout that claimed the Unit, says to publish in that checkout, then pin, gate and land from a checkout of the project that holds no Unit claim, and to pull main in the claimed checkout once the Unit lands.",
+    "ja": "確保されたチェックアウトでの \"Reopen the approved stage\" は、利用者の Unit のためにそのステージを再び開き、そのチェックアウトは、メインにすでにマージされた Units を完了として表示します。ボードは、統合された Unit が統合済みであることを伝え、すべての Unit が確保されている間は、メインのチェックアウトからは何も実行されないことと、各 Unit がどこで作業されているかを伝えます。Unit を確保したチェックアウトで表示される end-of-Unit の通知は、そのチェックアウトで publish し、その後は、Unit の確保がないプロジェクトのチェックアウトから pin、ゲート、land を行うこと、および Unit が統合された後に確保したチェックアウトでメインを pull することを伝えます。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-40",
+   "evidence_refs": [
+    "r33"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "On Claude Code, the welcome message's Scopes table lists the stages each plan runs (infra's Inception `PD, RA`, security-patch's `RE, RA`), says the scope is set from your command or proposed for you to confirm, and no row runs past its table.",
+    "ja": "Claude Code では、ウェルカムメッセージの Scopes の表に、各プランが実行するステージ(infra の Inception の `PD, RA`、security-patch の `RE, RA`)が一覧され、スコープが利用者のコマンドから設定されるか、利用者が確認できるように提案されることが示され、表からはみ出す行はありません。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-41",
+   "evidence_refs": [
+    "r44"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "`aidlc version` reports `2.11.3` on all seven harnesses. The CHANGELOG section does not list the seven harnesses.",
+    "ja": "`aidlc version` は、7 つすべてのハーネスで `2.11.3` を報告します。"
+   }
+  },
+  {
+   "claim_id": "specific-changes-42",
+   "evidence_refs": [
+    "r45"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "`aidlc update --help`, and the help of `use`, `uninstall`, `doctor` and `version`, names every option the command takes with a one-line meaning. `update --channel` says it takes one run's release from that channel, while `aidlc config --channel` sets the channel this machine follows.",
+    "ja": "`aidlc update --help` と、`use`、`uninstall`、`doctor`、`version` のヘルプは、それぞれのコマンドが取るすべてのオプションを、1 行の説明とともに示します。`update --channel` は、そのチャネルから 1 回の実行分のリリースを取得すると説明し、`aidlc config --channel` は、このマシンが追従するチャネルを設定します。"
+   }
+  },
+  {
+   "basis": "Only the CHANGELOG section was checked, and it does not cover these points.",
+   "basis_i18n": {
+    "en": "Only the CHANGELOG section was checked, and it does not cover these points.",
+    "ja": "一次情報から判断できません。CHANGELOG のセクションに、これらについての記述がないためです。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-1",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The CHANGELOG states where the affected decoder sits and the exposure paths it describes. Other attack paths, the effect on a given setup, and whether anyone running 2.11.2 or earlier was compromised are not stated.",
+    "ja": "CHANGELOG は、影響を受けるデコーダーがどこにあるかと、述べている露出経路を示しています。他の攻撃経路、特定の環境への影響、2.11.2 以前を実行していた誰かが侵害されたかどうかは、述べられていません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The analysis read only the CHANGELOG section and ran nothing, so behaviour on real projects cannot be determined.",
+   "basis_i18n": {
+    "en": "The analysis read only the CHANGELOG section and ran nothing, so behaviour on real projects cannot be determined.",
+    "ja": "一次情報から判断できません。CHANGELOG のセクションだけを読み、実行による確認を行っていないためです。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-2",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "Nobody observed whether the listed changes work on real projects as the CHANGELOG describes them. The analysis covered the CHANGELOG section alone, and no command was run.",
+    "ja": "列挙された変更が、実際のプロジェクトで CHANGELOG の記述どおりに動作するかどうかは、確認していません。読んだのは CHANGELOG のセクションだけで、何も実行していません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "basis": "The CHANGELOG section does not say whether or when the gaps are fixed.",
+   "basis_i18n": {
+    "en": "The CHANGELOG section does not say whether or when the gaps are fixed.",
+    "ja": "一次情報から判断できません。CHANGELOG は、ギャップが未解決であることだけを述べており、修正の有無や時期には触れていないためです。"
+   },
+   "checked_sources": [
+    "changelog"
+   ],
+   "claim_id": "unknowns-3",
+   "evidence_refs": [],
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The CHANGELOG says the known team Unit gaps are open in this release. Whether and when they are fixed is not stated.",
+    "ja": "既知のチーム Unit のギャップがこのリリースで未解決であることは、CHANGELOG が述べています。それらがいつ、あるいは修正されるかどうかは述べられていません。"
+   },
+   "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+  },
+  {
+   "claim_id": "use-cases-1",
+   "evidence_refs": [
+    "r20"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "A team that claims Units and lands them on main through publish, pin, one merge question and landing can run that flow end to end with an agent on Claude Code and GitHub Copilot CLI. Known gaps remain open.",
+    "ja": "Unit を確保し、publish、pin、1 つのマージの質問、統合を経てメインに統合していくチームは、その流れを Claude Code と GitHub Copilot CLI でエージェントを使って最初から最後まで実行できます。既知のギャップは未解決のままです。"
+   }
+  },
+  {
+   "claim_id": "use-cases-2",
+   "evidence_refs": [
+    "r14"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Extending finished work with later stages, such as an operation phase, is done by picking a plan the agent proposes; everything approved is kept.",
+    "ja": "完了した作業に、運用フェーズなどの後続のステージを追加して拡張するには、エージェントが提案するプランを選びます。承認済みのものはすべて保たれます。"
+   }
+  },
+  {
+   "claim_id": "use-cases-3",
+   "evidence_refs": [
+    "r25",
+    "r2"
+   ],
+   "kind": "FACT",
+   "scope": "CHANGED_IN_VERSION",
+   "text": {
+    "en": "Once AI-DLC is set up, `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` work on exFAT drives (Linux or Windows). First-run setup at a terminal on Linux exFAT and WSL `/mnt/c` still stops at its file-permissions check.",
+    "ja": "`aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` は、AI-DLC のセットアップ後であれば exFAT ドライブ(Linux または Windows)で動作します。ターミナルでの初回セットアップは、Linux の exFAT と WSL の `/mnt/c` では、従来どおりファイルパーミッションのチェックで止まります。"
+   }
+  }
+ ],
+ "collection": {
+  "auxiliary_failures": [],
+  "disabled_sources": [
+   "aidlc-github-atom",
+   "aidlc-pages",
+   "aidlc-release-notes",
+   "aidlc-third-party"
+  ],
+  "failures": [],
+  "status": "COMPLETE"
+ },
+ "content_sha256": "0ebdfa717f83cfe1aad68e2b54c7ed748366339dec52c8e0511195d6188204ee",
+ "discussion": {
+  "discussion_id": null,
+  "key": "aidlc-release-v2.11.3",
+  "url": null
+ },
+ "evidence_references": [
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "if"
+   ],
+   "excerpt": "CVE-2026-111497, an out-of-bounds write in Bun's bundled Brotli decoder that CISA lists as exploited in the wild",
+   "file_line": 16,
+   "line_end": 16,
+   "line_start": 16,
+   "locator": "CHANGELOG.md:section-line-12",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "2d4a1d27816574d078546f972560ff8ecf06e9ef00dc575e9288dc1b57feb775",
+   "ref_id": "e9",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "c65d05cf9b73520e44473566ddae0e66845f0b5efac0784c7d196f9bd5357f2f",
+   "unit_ids": [
+    "u7"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L16"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "when"
+   ],
+   "excerpt": "opencode 1.18.29 or newer, or OpenCode 2",
+   "file_line": 12,
+   "line_end": 12,
+   "line_start": 12,
+   "locator": "CHANGELOG.md:section-line-8",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "c5e40021542747dda3e9c0b2dd638f48501ea58ea0fa7d0aec5e66feac00069b",
+   "ref_id": "e7",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "89eb0513ff2547f22eb10fd1554529195bbe2614f85186260d98d584d17fc7aa",
+   "unit_ids": [
+    "u5"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L12"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "once"
+   ],
+   "excerpt": "`existing aidlc at ... is outside the native install destination` check (exit 4)",
+   "file_line": 81,
+   "line_end": 81,
+   "line_start": 81,
+   "locator": "CHANGELOG.md:section-line-77",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "7b6bce15ad2868c3f79aa8acd8206c5ecd7f9d52b7f6d4db364e7d3b81517abf",
+   "ref_id": "e56",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "8da52f0cc157a6c41e719a05982aa2dafdf4afd06f024687f54391fe6f0296ea",
+   "unit_ids": [
+    "u54"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L81"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before"
+   ],
+   "excerpt": "is held in unattended runs (`AIDLC_UNATTENDED=1`) too",
+   "file_line": 82,
+   "line_end": 82,
+   "line_start": 82,
+   "locator": "CHANGELOG.md:section-line-78",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "2dad979941a1c5340d3b29ff4e00f5c689b9b6100b68dd6fb42a9d13242ecdd0",
+   "ref_id": "e57",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "f560069c7869ed784e218dbb80676fbe0712ddb4ff60c6ae81a58911bbd3841d",
+   "unit_ids": [
+    "u55"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L82"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "only"
+   ],
+   "excerpt": "now fails with an opencode 1 older than 1.18.29",
+   "file_line": 83,
+   "line_end": 83,
+   "line_start": 83,
+   "locator": "CHANGELOG.md:section-line-79",
+   "path": "CHANGELOG.md",
+   "quote_sha256": "e874b34c40e2d20d45ae6b4a26681cef913466111d583cf0517b1adc57fd737e",
+   "ref_id": "e58",
+   "reference_type": "QUOTE",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "source_line_sha256": "a958773572fe11fbf2c43e303dba7a2429e3bb335547c518bbb34f0963c4cb7a",
+   "unit_ids": [
+    "u56"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L83"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 6,
+   "line_start": 6,
+   "locator": "CHANGELOG.md:L6-L6",
+   "path": "CHANGELOG.md",
+   "range_sha256": "89814c490d1292731dcba3c906e714116e36efdbef1e45782a5cb5fa6afc586b",
+   "ref_id": "r1",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u2"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L6"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "once",
+    "since"
+   ],
+   "line_end": 8,
+   "line_start": 8,
+   "locator": "CHANGELOG.md:L8-L8",
+   "path": "CHANGELOG.md",
+   "range_sha256": "bad5178e8408f946e024a2b68313374aaa51114bc929a1c6a94687eef0843419",
+   "ref_id": "r2",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u3"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L8"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "if"
+   ],
+   "line_end": 16,
+   "line_start": 16,
+   "locator": "CHANGELOG.md:L16-L16",
+   "path": "CHANGELOG.md",
+   "range_sha256": "c65d05cf9b73520e44473566ddae0e66845f0b5efac0784c7d196f9bd5357f2f",
+   "ref_id": "r3",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u7"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L16"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before"
+   ],
+   "line_end": 20,
+   "line_start": 20,
+   "locator": "CHANGELOG.md:L20-L20",
+   "path": "CHANGELOG.md",
+   "range_sha256": "bbc085f9215d3a3bfa16c078b8c6d85a8c50a1b2d929863f0e8bb7801cb110d1",
+   "ref_id": "r4",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u9"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L20"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 21,
+   "line_start": 21,
+   "locator": "CHANGELOG.md:L21-L21",
+   "path": "CHANGELOG.md",
+   "range_sha256": "fb8ae59f7a561532135ebf354af496cbeff7be4c88fe76f51b8ed8dd19f711a1",
+   "ref_id": "r5",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u10"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L21"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 22,
+   "line_start": 22,
+   "locator": "CHANGELOG.md:L22-L22",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b40f883b304a1cb5b3aca1825a1ecce7d77df452fd42e26ae34c699d5fe3f8fa",
+   "ref_id": "r6",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u11"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L22"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "when"
+   ],
+   "line_end": 23,
+   "line_start": 23,
+   "locator": "CHANGELOG.md:L23-L23",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b4091881e0fda6269384b547cbe6c42c570fb72cc517f72648d62661a823d4a5",
+   "ref_id": "r7",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u12"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L23"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "since"
+   ],
+   "line_end": 24,
+   "line_start": 24,
+   "locator": "CHANGELOG.md:L24-L24",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b940db2d33d5100907a2e56e87b9ff5659bb4eb550a6f851aa62095426bd2f63",
+   "ref_id": "r8",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u13"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L24"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "before"
+   ],
+   "line_end": 28,
+   "line_start": 28,
+   "locator": "CHANGELOG.md:L28-L28",
+   "path": "CHANGELOG.md",
+   "range_sha256": "313fd148ccb64f709fdff8816789cc00a3680b2724782faaf84ce449cb12d08f",
+   "ref_id": "r9",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u15"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L28"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "before",
+    "once",
+    "only",
+    "when"
+   ],
+   "line_end": 29,
+   "line_start": 29,
+   "locator": "CHANGELOG.md:L29-L29",
+   "path": "CHANGELOG.md",
+   "range_sha256": "efa7223e6eea8c4b0c1f541fd4b9adba6bd52d87c8d52c47c10dea76afe76af2",
+   "ref_id": "r10",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u16"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L29"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "only",
+    "until"
+   ],
+   "line_end": 30,
+   "line_start": 30,
+   "locator": "CHANGELOG.md:L30-L30",
+   "path": "CHANGELOG.md",
+   "range_sha256": "766e6dfec6d4ed58ddd79ea2f06956fd66a994181efc9b8cb46d5708cb2ee229",
+   "ref_id": "r11",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u17"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L30"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "since"
+   ],
+   "line_end": 31,
+   "line_start": 31,
+   "locator": "CHANGELOG.md:L31-L31",
+   "path": "CHANGELOG.md",
+   "range_sha256": "1970593a205888e214270f9adf9fdb34524ea3d481c5324d8df6a0c5ea36aa9b",
+   "ref_id": "r12",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u18"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L31"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before",
+    "once"
+   ],
+   "line_end": 32,
+   "line_start": 32,
+   "locator": "CHANGELOG.md:L32-L32",
+   "path": "CHANGELOG.md",
+   "range_sha256": "1d08e04a9b04ea4c4c3344d0a9b1873152bd630ec65471d23c5836a8e097baf6",
+   "ref_id": "r13",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u19"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L32"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after"
+   ],
+   "line_end": 36,
+   "line_start": 36,
+   "locator": "CHANGELOG.md:L36-L36",
+   "path": "CHANGELOG.md",
+   "range_sha256": "d3268f5c39c2b85c7c2ce94c6d9a7fb459ebf8ebc9ba5220e5fcfa3afbbbd5a1",
+   "ref_id": "r14",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u21"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L36"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "if",
+    "when"
+   ],
+   "line_end": 37,
+   "line_start": 37,
+   "locator": "CHANGELOG.md:L37-L37",
+   "path": "CHANGELOG.md",
+   "range_sha256": "2c6b9aba6f40980742319b5564ac2c21901eb628400d0324673b8f5b2a8e77b9",
+   "ref_id": "r15",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u22"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L37"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 38,
+   "line_start": 38,
+   "locator": "CHANGELOG.md:L38-L38",
+   "path": "CHANGELOG.md",
+   "range_sha256": "773e8e21b43451a47d7b39b3d37c43b5631142e836e555621afc118a603f1210",
+   "ref_id": "r16",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u23"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L38"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "once",
+    "until"
+   ],
+   "line_end": 39,
+   "line_start": 39,
+   "locator": "CHANGELOG.md:L39-L39",
+   "path": "CHANGELOG.md",
+   "range_sha256": "da635ae6342c8b9c45e3f55cc5b3dffbfd5f4775d049f9675e0b14eae10bdfb3",
+   "ref_id": "r17",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u24"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L39"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "until",
+    "when"
+   ],
+   "line_end": 43,
+   "line_start": 43,
+   "locator": "CHANGELOG.md:L43-L43",
+   "path": "CHANGELOG.md",
+   "range_sha256": "761c5bad812bd105db35198b43e3db59849187d896d279501189ae843c4213ca",
+   "ref_id": "r18",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u26"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L43"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "before"
+   ],
+   "line_end": 44,
+   "line_start": 44,
+   "locator": "CHANGELOG.md:L44-L44",
+   "path": "CHANGELOG.md",
+   "range_sha256": "8e913510552dab13da448d8af2c438bc628ff7e05e8691d55f0b6920fcfc62a9",
+   "ref_id": "r19",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u27"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L44"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "once",
+    "only",
+    "when"
+   ],
+   "line_end": 45,
+   "line_start": 45,
+   "locator": "CHANGELOG.md:L45-L45",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e493770b2b0d28b055369f7ffefca298f05925deadd73927032aff62caedfd58",
+   "ref_id": "r20",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u28"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L45"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "once",
+    "when"
+   ],
+   "line_end": 46,
+   "line_start": 46,
+   "locator": "CHANGELOG.md:L46-L46",
+   "path": "CHANGELOG.md",
+   "range_sha256": "7d7c5f1e74843c553bfc98a33e50490bf16828c43c72d0a8d480c58307809534",
+   "ref_id": "r21",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u29"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L46"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before",
+    "once",
+    "when"
+   ],
+   "line_end": 48,
+   "line_start": 48,
+   "locator": "CHANGELOG.md:L48-L48",
+   "path": "CHANGELOG.md",
+   "range_sha256": "6caaccc3069cd930a7939aa2edb4304a8b2e8f318463ed2925c9be5cfbf640ce",
+   "ref_id": "r22",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u31"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L48"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before",
+    "once"
+   ],
+   "line_end": 49,
+   "line_start": 49,
+   "locator": "CHANGELOG.md:L49-L49",
+   "path": "CHANGELOG.md",
+   "range_sha256": "a9a66c6608bf861b2bed26186d9b79b8999f04eff863944161cc2244bad8bbd5",
+   "ref_id": "r23",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u32"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L49"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 53,
+   "line_start": 53,
+   "locator": "CHANGELOG.md:L53-L53",
+   "path": "CHANGELOG.md",
+   "range_sha256": "51745ad851f531e32bd5022c5e95d38f0b5ac5ebebb5910354030836d36de299",
+   "ref_id": "r24",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u34"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L53"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before"
+   ],
+   "line_end": 58,
+   "line_start": 58,
+   "locator": "CHANGELOG.md:L58-L58",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e57025d1178b8e48f059bb08c4f62bbfdd1776a307ec919567b0e0c2c6efe227",
+   "ref_id": "r25",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u37"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L58"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 60,
+   "line_start": 60,
+   "locator": "CHANGELOG.md:L60-L60",
+   "path": "CHANGELOG.md",
+   "range_sha256": "464d0b8b48f7fd912e36789d164c5abdf18244812c94187b3657a91d731eaf96",
+   "ref_id": "r26",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u39"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L60"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 61,
+   "line_start": 61,
+   "locator": "CHANGELOG.md:L61-L61",
+   "path": "CHANGELOG.md",
+   "range_sha256": "5f8e9463b8e23e04a7f6b1d395fb1c5ae3f3c28ac0bd4239961d54caeb95b759",
+   "ref_id": "r27",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u40"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L61"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 62,
+   "line_start": 62,
+   "locator": "CHANGELOG.md:L62-L62",
+   "path": "CHANGELOG.md",
+   "range_sha256": "7c283aaef768b015d743ad86ed5da660949260d321f155d021fbb83cf6ecba91",
+   "ref_id": "r28",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u41"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L62"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "only",
+    "when"
+   ],
+   "line_end": 63,
+   "line_start": 63,
+   "locator": "CHANGELOG.md:L63-L63",
+   "path": "CHANGELOG.md",
+   "range_sha256": "9f445508c97659c444080e12c7485f3d73726aa9713f6cf064e27e12ba9ee426",
+   "ref_id": "r29",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u42"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L63"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 67,
+   "line_start": 67,
+   "locator": "CHANGELOG.md:L67-L67",
+   "path": "CHANGELOG.md",
+   "range_sha256": "205e21cb3c9c325fc61de89302df46b61147ef8bb4455ec421f8db29d1de3adb",
+   "ref_id": "r30",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u44"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L67"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "until"
+   ],
+   "line_end": 68,
+   "line_start": 68,
+   "locator": "CHANGELOG.md:L68-L68",
+   "path": "CHANGELOG.md",
+   "range_sha256": "99bb9da810c079cdba96236443bf76953d213155fff62f9aa174fa7c1d766253",
+   "ref_id": "r31",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u45"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L68"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after"
+   ],
+   "line_end": 69,
+   "line_start": 69,
+   "locator": "CHANGELOG.md:L69-L69",
+   "path": "CHANGELOG.md",
+   "range_sha256": "f311206dc26132a239e4aaff2c1601fbd7e4d0e1d83aa37da90765a571deb73c",
+   "ref_id": "r32",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u46"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L69"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 73,
+   "line_start": 73,
+   "locator": "CHANGELOG.md:L73-L73",
+   "path": "CHANGELOG.md",
+   "range_sha256": "fb6163c4145cce8e0b094d7e776b17412268a750e79b36b33164fdc831dee203",
+   "ref_id": "r33",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u48"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L73"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "since",
+    "when",
+    "whenever"
+   ],
+   "line_end": 74,
+   "line_start": 74,
+   "locator": "CHANGELOG.md:L74-L74",
+   "path": "CHANGELOG.md",
+   "range_sha256": "a0a08a59418dc56b1ccb940284afb74b37f2e06160cfc5f9583f056266b294f8",
+   "ref_id": "r34",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u49"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L74"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "once",
+    "only",
+    "until",
+    "when"
+   ],
+   "line_end": 75,
+   "line_start": 75,
+   "locator": "CHANGELOG.md:L75-L75",
+   "path": "CHANGELOG.md",
+   "range_sha256": "e003fd874960b6826cfdbff41f41f2a11c18b1a9ec741c6eeb94cf7fd06fd463",
+   "ref_id": "r35",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u50"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L75"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 12,
+   "line_start": 12,
+   "locator": "CHANGELOG.md:L12-L12",
+   "path": "CHANGELOG.md",
+   "range_sha256": "89eb0513ff2547f22eb10fd1554529195bbe2614f85186260d98d584d17fc7aa",
+   "ref_id": "r36",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u5"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L12"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 76,
+   "line_start": 76,
+   "locator": "CHANGELOG.md:L76-L76",
+   "path": "CHANGELOG.md",
+   "range_sha256": "21115328bfaf407075affe9b535d1862f003bfd974c77896edc6ebfe0b4acc7f",
+   "ref_id": "r37",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u51"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L76"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "after",
+    "before"
+   ],
+   "line_end": 77,
+   "line_start": 77,
+   "locator": "CHANGELOG.md:L77-L77",
+   "path": "CHANGELOG.md",
+   "range_sha256": "b9f690e18f03be9187e9facbf32f33ee3205cdfda057a6400af1362c0874ae89",
+   "ref_id": "r38",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u52"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L77"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "only"
+   ],
+   "line_end": 10,
+   "line_start": 10,
+   "locator": "CHANGELOG.md:L10-L10",
+   "path": "CHANGELOG.md",
+   "range_sha256": "008978509ac0856e14196d40ff45d3158022c5b47f8bedccb2d179fc99ed9f45",
+   "ref_id": "r39",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u4"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L10"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "before"
+   ],
+   "line_end": 82,
+   "line_start": 82,
+   "locator": "CHANGELOG.md:L82-L82",
+   "path": "CHANGELOG.md",
+   "range_sha256": "f560069c7869ed784e218dbb80676fbe0712ddb4ff60c6ae81a58911bbd3841d",
+   "ref_id": "r40",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u55"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L82"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "once"
+   ],
+   "line_end": 81,
+   "line_start": 81,
+   "locator": "CHANGELOG.md:L81-L81",
+   "path": "CHANGELOG.md",
+   "range_sha256": "8da52f0cc157a6c41e719a05982aa2dafdf4afd06f024687f54391fe6f0296ea",
+   "ref_id": "r41",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u54"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L81"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "only"
+   ],
+   "line_end": 83,
+   "line_start": 83,
+   "locator": "CHANGELOG.md:L83-L83",
+   "path": "CHANGELOG.md",
+   "range_sha256": "a958773572fe11fbf2c43e303dba7a2429e3bb335547c518bbb34f0963c4cb7a",
+   "ref_id": "r42",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u56"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L83"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [
+    "when"
+   ],
+   "line_end": 47,
+   "line_start": 47,
+   "locator": "CHANGELOG.md:L47-L47",
+   "path": "CHANGELOG.md",
+   "range_sha256": "574921f77c1feda31de5752cf14d29a561ea304656e911405753cb7df96df8b1",
+   "ref_id": "r43",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [
+    "u30"
+   ],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L47"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 57,
+   "line_start": 57,
+   "locator": "CHANGELOG.md:L57-L57",
+   "path": "CHANGELOG.md",
+   "range_sha256": "a11ca0c5a5e98ec0e1891f8cbadb4a7429761f97ee103dbd1729c204f038d591",
+   "ref_id": "r44",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L57"
+  },
+  {
+   "aws_terms": [],
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "condition_words": [],
+   "line_end": 59,
+   "line_start": 59,
+   "locator": "CHANGELOG.md:L59-L59",
+   "path": "CHANGELOG.md",
+   "range_sha256": "07684c84335988b2cee17d99bb1c97e9731301269bad7783f34af63ba8eba1a1",
+   "ref_id": "r45",
+   "reference_type": "LINK",
+   "repo": "awslabs/aidlc-workflows",
+   "source_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "source_content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "source_id": "aidlc-git-files",
+   "source_kind": "GIT_FILE",
+   "source_label": "changelog",
+   "unit_ids": [],
+   "update_id": "aidlc-release-v2.11.3",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md#L59"
+  }
+ ],
+ "flagged_claims": [],
+ "model_claim": "UNKNOWN",
+ "package": "aidlc",
+ "pipeline_stage": "ANALYZED",
+ "primary_category": null,
+ "product": "AI-DLC Workflows (awslabs/aidlc-workflows)",
+ "published_date": {
+  "precision": "day",
+  "source": "github.published_at",
+  "value": "2026-11-04"
+ },
+ "related_categories": [],
+ "release_status": "stable",
+ "retrieved_at": "2026-12-11T08:05:16Z",
+ "review_status": "REVIEW_REQUIRED",
+ "schema_version": "adp-update-record/v2",
+ "source_metadata": {
+  "analysis": {
+   "accuracy": "NOT_MEASURED",
+   "ai_generated": true,
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "input_sha256": "566ad0d85b81848d78b60cb9e0a08b3c23d7073c72488e83a202e9251e62c1f4",
+   "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent"
+   },
+   "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only. After that, the text was edited in a limited way (integrated-content-improvement FEAT-003); this is an edited agent output, not a new analysis. See source_metadata.content_revision.",
+   "origin": "AGENT_INFERENCE",
+   "output_sha256": "52f59396ada853af0c22762403e1419d04d9fdadeb47044409e93c45cc3e5c23",
+   "prompt_contract": {
+    "generation": "prompt-contract-v3-s",
+    "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+    "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+    "run_prompt_sha256": "cc1ca51893852c0e65a169a9754a160ebffd514f490cdf77ed057cee6ef61e9e"
+   },
+   "prompt_version": "agentic-analysis-prompt/v3",
+   "quick_summary": [
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "security-considerations-1",
+      "specific-changes-2",
+      "applicability-2",
+      "constraints-3",
+      "how-to-use-1",
+      "how-to-use-2",
+      "how-to-use-3",
+      "how-to-use-4"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "The native `aidlc` is built with Bun 1.4.4, which fixes CVE-2026-111497 (CISA lists it as exploited in the wild). If you run a native `aidlc` 2.11.2 or earlier, the CHANGELOG says to run `aidlc update` and to move projects pinned to an older release with `aidlc config --pin 2.11.3`. If your team sends metrics to an `http://` collector, the CHANGELOG says to update and move it to `https://`. On the copy channel, it says to update your own Bun to 1.4.4 or newer. With default settings AI-DLC hands the decoder only its own HTTPS release downloads.",
+      "ja": "ネイティブ `aidlc` は Bun 1.4.4 でビルドされ、CVE-2026-111497(CISA が悪用を確認済みとして掲載)が修正されています。ネイティブ `aidlc` 2.11.2 以前を実行している場合、CHANGELOG は `aidlc update` の実行と、古いリリースに固定されたプロジェクトを `aidlc config --pin 2.11.3` で移すことを案内しています。チームが `http://` のコレクターにメトリクスを送っている場合は、更新したうえでコレクターを `https://` に移すと CHANGELOG は案内しています。copy チャネルでは、利用者自身の Bun を 1.4.4 以降に更新すると案内されています。既定の設定では、AI-DLC がデコーダーに渡すのは自身の HTTPS リリースダウンロードだけです。"
+     }
+    },
+    {
+     "action_needed": "REQUIRED",
+     "claim_ids": [
+      "applicability-1",
+      "compatibility-1",
+      "compatibility-2",
+      "compatibility-3",
+      "how-to-use-5",
+      "how-to-use-6",
+      "how-to-use-7"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Three groups of scripts are affected by the breaking changes. (1) Windows scripts using an earlier release's `install.ps1` or `aidlc uninstall` once 2.11.3 wrote `aidlc.exe`: the CHANGELOG says to use `aidlc use <version>`. (2) Unattended runs (`AIDLC_UNATTENDED=1`) whose agent installs system packages: the CHANGELOG says to install the tools in the job first. (3) `aidlc config runtime --check` for opencode with opencode 1 older than 1.18.29: the CHANGELOG says to update opencode first. Each applies only to a script that matches its condition.",
+      "ja": "破壊的変更の影響を受けるスクリプトは 3 つのグループに限られます。(1) 2.11.3 が `aidlc.exe` を書き込んだ後に、以前のリリースの `install.ps1` や `aidlc uninstall` を使う Windows のスクリプト。CHANGELOG は `aidlc use <version>` を使うよう案内しています。(2) 承認済みのプランが名指ししていないシステムパッケージをエージェントがインストールする無人実行(`AIDLC_UNATTENDED=1`)。CHANGELOG は、先にジョブ内でツールをインストールするよう案内しています。(3) opencode 1 が 1.18.29 より古い場合の opencode 向け `aidlc config runtime --check`。CHANGELOG は、先に opencode を更新するよう案内しています。これらの案内は、条件に当てはまるスクリプトにだけ当てはまります。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-21",
+      "applicability-6",
+      "security-considerations-2"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "A system package install nobody asked for waits for your go-ahead at any stage and under every Guard Policy, and the go-ahead runs it once. An install you ask for in a message of its own, or one an approved plan names, runs as before.",
+      "ja": "誰も依頼していないシステムパッケージのインストールは、どのステージでも、どの Guard Policy でも、利用者の了承を待ちます。了承すると 1 回だけ実行されます。利用者が単独のメッセージで依頼したインストールや、承認済みプランが名指ししているインストールは、従来どおり実行されます。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "specific-changes-36",
+      "applicability-3",
+      "specific-changes-34",
+      "how-to-use-8"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "opencode 1 now needs 1.18.29 or newer (or OpenCode 2), and the CHANGELOG says to update opencode when you refresh a project. Kiro CLI start-up lines now name the engine: `kiro-cli --v3` for a `--harness kiro-ide` project and `kiro-cli --v2` for a `--harness kiro` project.",
+      "ja": "opencode 1 は 1.18.29 以上(または OpenCode 2)が必要になり、CHANGELOG はプロジェクトを更新するときに opencode も更新するよう案内しています。Kiro CLI の起動案内の行はエンジンを明示するようになり、`--harness kiro-ide` のプロジェクトでは `kiro-cli --v3`、`--harness kiro` のプロジェクトでは `kiro-cli --v2` と表示されます。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-8",
+      "specific-changes-9",
+      "specific-changes-10",
+      "specific-changes-11",
+      "compatibility-4",
+      "specific-changes-4",
+      "security-considerations-3"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Gate and plan approval fixes make up much of the release: re-review after Request Changes, no re-approval for ticks, parked work no longer holding other requests, and removal of gate choices that did nothing. Under Guard Policy strict, two kinds of plan approved before the update are asked about once more. On Claude Code in the Claude desktop app, a message from another Claude session can no longer answer your gate.",
+      "ja": "ゲートとプラン承認の修正がこのリリースの大きな部分を占めます。Request Changes 後の再レビュー、チェックの更新で再承認を求めないこと、保留中の作業が他の依頼を止めなくなったこと、何も実行しないゲートの選択肢の削除です。Guard Policy strict では、更新前に承認された 2 種類のプランについて、もう一度確認が求められます。Claude デスクトップアプリの Claude Code では、別の Claude セッションからのメッセージが利用者のゲートへの返答として扱われなくなりました。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-19",
+      "specific-changes-20",
+      "specific-changes-38",
+      "constraints-1"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Team Units work end to end with an agent on Claude Code and GitHub Copilot CLI. Known gaps remain open in this release: under the end-of-Unit rhythm a skipped stage still stops its approval, the merge question can say a stage passed review cleanly when it was approved with a finding still open, and a change to an approved stage in the claiming checkout is recorded without your words.",
+      "ja": "チーム Unit は、Claude Code と GitHub Copilot CLI でエージェントを使って最初から最後まで動作します。このリリースでも既知のギャップは未解決です。end-of-Unit のリズムでは、スキップされたステージが引き続きその承認を止めます。未解決の指摘が残ったまま承認されたステージについて、マージの質問が「レビューを問題なく通過した」と表示することがあります。確保したチェックアウトで承認済みのステージに加えた変更は、利用者の言葉なしで記録されます。"
+     }
+    },
+    {
+     "action_needed": "NONE",
+     "claim_ids": [
+      "specific-changes-3",
+      "specific-changes-24",
+      "specific-changes-37",
+      "specific-changes-25",
+      "specific-changes-27"
+     ],
+     "kind": "FACT",
+     "text": {
+      "en": "Your words (quote marks, `$`, backticks, apostrophes on Windows with Git Bash) are recorded as typed. AI-DLC makes no hard links, so on an exFAT drive `aidlc config --harness <name> --yes`, `/aidlc knowledge onboard`, `aidlc system workspace-sync` and `/aidlc intent add-repo` work as on a local disk. On Windows, `aidlc.exe` passes your arguments as typed. On Claude Code, Codex, opencode and Kiro CLI, keeping the current models counts as an answer. Turning off one of AI-DLC's checks (sensors, learnings and usage tracking excepted) while its variable is set in the environment to anything but 1 (such as `AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0`) now says the switch is recorded but does not turn the check off while that variable is set, and to start the editor or CLI without it.",
+      "ja": "利用者の言葉(引用符、`$`、バッククォート、Windows の Git Bash でのアポストロフィ)は入力どおりに記録されます。AI-DLC はハードリンクを作らなくなり、セットアップ後は `aidlc config --harness <name> --yes`、`/aidlc knowledge onboard`、`aidlc system workspace-sync`、`/aidlc intent add-repo` が exFAT で動作します。Windows では `aidlc.exe` が引数を入力どおりに受け取ります。Claude Code、Codex、opencode、Kiro CLI では、モデルをそのままにする回答が受け付けられます。AI-DLC のチェックをオフにしようとしたとき(センサー、learnings、使用状況の追跡を除く)、その変数が環境で 1 以外(`AIDLC_DISABLE_REVIEW_FREEZE_HOOK=0` など)に設定されていると、AI-DLC は、切り替えは記録されたがその変数が設定されている間はチェックがオフにならないこと、そしてその変数なしでエディタまたは CLI を起動することを伝えるようになりました。"
+     }
+    },
+    {
+     "action_needed": "RECOMMENDED",
+     "claim_ids": [
+      "aws-developer-impact-1",
+      "aws-developer-impact-2",
+      "aws-developer-impact-3"
+     ],
+     "kind": "INFERENCE",
+     "text": {
+      "en": "The CHANGELOG does not mention AWS. If an AWS-hosted CI job relies on its agent installing tools unattended, or an AWS-hosted collector receives metrics over `http://`, the same conditions as above apply. Basis: the CHANGELOG states those conditions generally; the AWS link is the reader's context. This is not a statement of no AWS impact.",
+      "ja": "CHANGELOG は AWS に触れていません。AWS 上の CI ジョブがエージェントによる無人でのツールのインストールに依存している場合や、AWS 上のコレクターが `http://` でメトリクスを受け取っている場合は、前述と同じ条件が当てはまります。根拠: CHANGELOG の該当箇所は条件を一般的に述べており、AWS との結び付けは読者の状況です。AWS への影響がないと述べているわけではありません。"
+     }
+    }
+   ],
+   "rules_prompt_version": "agentic-analysis-prompt/v3",
+   "sections": {
+    "applicability": [
+     "applicability-1",
+     "applicability-2",
+     "applicability-3",
+     "applicability-4",
+     "applicability-5",
+     "applicability-6"
+    ],
+    "aws_developer_impact": [
+     "aws-developer-impact-1",
+     "aws-developer-impact-2",
+     "aws-developer-impact-3"
+    ],
+    "compatibility": [
+     "compatibility-1",
+     "compatibility-2",
+     "compatibility-3",
+     "compatibility-4",
+     "compatibility-5"
+    ],
+    "constraints": [
+     "constraints-1",
+     "constraints-2",
+     "constraints-3",
+     "constraints-4",
+     "constraints-5",
+     "constraints-6",
+     "constraints-7"
+    ],
+    "how_to_use": [
+     "how-to-use-1",
+     "how-to-use-2",
+     "how-to-use-3",
+     "how-to-use-4",
+     "how-to-use-5",
+     "how-to-use-6",
+     "how-to-use-7",
+     "how-to-use-8",
+     "how-to-use-9",
+     "how-to-use-10",
+     "how-to-use-11",
+     "how-to-use-12"
+    ],
+    "security_considerations": [
+     "security-considerations-1",
+     "security-considerations-2",
+     "security-considerations-3",
+     "security-considerations-4"
+    ],
+    "specific_changes": [
+     "specific-changes-1",
+     "specific-changes-2",
+     "specific-changes-3",
+     "specific-changes-4",
+     "specific-changes-5",
+     "specific-changes-6",
+     "specific-changes-7",
+     "specific-changes-8",
+     "specific-changes-9",
+     "specific-changes-10",
+     "specific-changes-11",
+     "specific-changes-12",
+     "specific-changes-13",
+     "specific-changes-14",
+     "specific-changes-15",
+     "specific-changes-16",
+     "specific-changes-17",
+     "specific-changes-18",
+     "specific-changes-19",
+     "specific-changes-20",
+     "specific-changes-21",
+     "specific-changes-22",
+     "specific-changes-23",
+     "specific-changes-24",
+     "specific-changes-25",
+     "specific-changes-26",
+     "specific-changes-27",
+     "specific-changes-28",
+     "specific-changes-29",
+     "specific-changes-30",
+     "specific-changes-31",
+     "specific-changes-32",
+     "specific-changes-33",
+     "specific-changes-34",
+     "specific-changes-35",
+     "specific-changes-36",
+     "specific-changes-37",
+     "specific-changes-38",
+     "specific-changes-39",
+     "specific-changes-40",
+     "specific-changes-41",
+     "specific-changes-42"
+    ],
+    "unknowns": [
+     "unknowns-1",
+     "unknowns-2",
+     "unknowns-3"
+    ],
+    "use_cases": [
+     "use-cases-1",
+     "use-cases-2",
+     "use-cases-3"
+    ]
+   },
+   "status": "ANALYZED",
+   "validated": true
+  },
+  "change_coverage": {
+   "cited": 43,
+   "dispositions": [
+    {
+     "disposition": "MINOR",
+     "reason": {
+      "en": "`aidlc version` reporting `2.11.3` on the seven harnesses is the release string itself and changes no behavior a user acts on.",
+      "ja": "7 つのハーネスで `aidlc version` が `2.11.3` を報告するのはリリース文字列そのものであり、ユーザーが対応する動作は変わりません。"
+     },
+     "unit_ids": [
+      "u36"
+     ]
+    },
+    {
+     "disposition": "MINOR",
+     "reason": {
+      "en": "The help text of `aidlc update`, `use`, `uninstall`, `doctor` and `version` gains option descriptions only; no command, option or exit code changes.",
+      "ja": "`aidlc update`、`use`、`uninstall`、`doctor`、`version` のヘルプにオプションの説明が加わるだけで、コマンド、オプション、終了コードは変わりません。"
+     },
+     "unit_ids": [
+      "u38"
+     ]
+    }
+   ],
+   "in_unanalyzed_chunks": 0,
+   "minor": 2,
+   "not_analyzed": 0,
+   "units_total": 45,
+   "unmapped_units": []
+  },
+  "changelog_coverage": {
+   "analyzed_range": {
+    "chars": 24522,
+    "first_line": 4,
+    "last_line": 83,
+    "lines": 56
+   },
+   "chunks": [
+    {
+     "chunk_id": "c1",
+     "status": "ANALYZED"
+    },
+    {
+     "chunk_id": "c2",
+     "status": "ANALYZED"
+    },
+    {
+     "chunk_id": "c3",
+     "status": "ANALYZED"
+    },
+    {
+     "chunk_id": "c4",
+     "status": "ANALYZED"
+    },
+    {
+     "chunk_id": "c5",
+     "status": "ANALYZED"
+    }
+   ],
+   "constraints": [
+    "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars.",
+    "Input budget: 6000 chars per chunk, 40000 chars and 12 chunks per bundle.",
+    "The section was split at heading and bullet boundaries. Findings must be merged across chunks."
+   ],
+   "integration_performed": true,
+   "section_range": {
+    "chars": 24522,
+    "first_line": 4,
+    "last_line": 84,
+    "nonblank_lines": 56
+   },
+   "split": true,
+   "unanalyzed_ranges": []
+  },
+  "changelog_section_found": true,
+  "content_revision": {
+   "base_output_origin": "Phase 1.1 Kiro Crew agent output (analysis A/B, integration, JA/EN editors), assembled by crew/tools/assemble.py without hand edits",
+   "base_output_sha256": "52f59396ada853af0c22762403e1419d04d9fdadeb47044409e93c45cc3e5c23",
+   "crew_runs": {
+    "analysis_A": {
+     "model": "Auto",
+     "output_sha256": "21fe2c8bf0ab2c6ffd0a061d361c25497d39d973765f9079a4cfe4e92275f689",
+     "run_id": "f502d35f5664c27e"
+    },
+    "analysis_B": {
+     "model": "deepseek-3.2",
+     "output_sha256": "61d98e275657073a13da7d43c657cf8c0f83af12f65ca3009cfac3d4047446e9",
+     "run_id": "739625b362d96959"
+    },
+    "en_editor": {
+     "model": "Auto",
+     "output_sha256": "366b5e2d2657a2ee639da6ce00c574315fcd6ed08e922b7750b94b218dc7ea73",
+     "run_id": "e33abb7bf92dcfd3+7dc4902867941d07-throttled-after-write+834d693e82b6c4ce+200782bbcfc5bef9+1264ce92f2cab880"
+    },
+    "integration": {
+     "model": "Auto",
+     "output_sha256": "fd97bf824f7eb42f218b23945620f0694c2f49c84dd41567a571940c6457e147",
+     "run_id": "224f6e2ec1146096+1b27f16f5d4761e4+26764beb74e8280e"
+    },
+    "ja_editor": {
+     "model": "Auto",
+     "output_sha256": "c0a0d8c9d54b92bd7ae9fb62f1944f4793dce5edf6b9df5278f111660132930c",
+     "run_id": "6ce3d8b66a982122+02485e6e1c55885b+d1e213beea994464+1b79e0534926fa06"
+    }
+   },
+   "finding_ids": [
+    "C-015",
+    "D-001"
+   ],
+   "generation_path": "AGENT_GENERATED",
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "CREW_SEMANTIC_REGENERATION",
+   "previous_candidate": {
+    "artifact_sha256": "e8302ec63adf26adefed9cd9086371488e8be25098e9ab46e861ab695785fbd1",
+    "provenance_class": "hand_edited_unverified",
+    "revision_hash": "9f2c4ce8dc6ebd80989d3f6828e7e935857260cb294a9f3d0b284b1ebc01bba6"
+   },
+   "reanalysis_run": false,
+   "review_status": "REVIEW_REQUIRED",
+   "revised_output_sha256": "52f59396ada853af0c22762403e1419d04d9fdadeb47044409e93c45cc3e5c23"
+  },
+  "data_origin": "REAL",
+  "dual_analysis": {
+   "agents": {
+    "A": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "645b26223c2e431a4d9beafab4e17da54ba56a0ce9a6f914f234a0328e5e5b8b",
+     "run_id": "dual-0f5fcdb9980f-a"
+    },
+    "B": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "05df163afd12b27aa8f5d079778e486467de2dc9ede73f759fbab0780e8b97c6",
+     "run_id": "dual-0f5fcdb9980f-b"
+    },
+    "INTEGRATION": {
+     "model_name": "UNKNOWN",
+     "output_sha256": "7c1c227118a8cc64ccf64773232d119f386ec85ceb0d78c0489aa3b5961b5251",
+     "run_id": "dual-0f5fcdb9980f-integration"
+    }
+   },
+   "attestation_problems": [],
+   "claim_text_overlap_ab": 0.0,
+   "comparison_counts": {
+    "AGREEMENT": 27,
+    "A_ONLY": 2,
+    "B_ONLY": 1,
+    "CONTRADICTION": 0,
+    "PARTIAL_AGREEMENT": 20,
+    "UNRESOLVED": 0,
+    "UNSUPPORTED": 0
+   },
+   "dual_run_id": "dual-0f5fcdb9980f",
+   "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+   "high_text_overlap_review": false,
+   "independence": {
+    "agent": "NOT_GUARANTEED",
+    "context": "NOT_GUARANTEED",
+    "model": "NOT_GUARANTEED",
+    "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+    "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+    "required_level": "PROCESS"
+   },
+   "input_sha256": "566ad0d85b81848d78b60cb9e0a08b3c23d7073c72488e83a202e9251e62c1f4",
+   "integration_checks": {
+    "coverage": {
+     "analysis_coverage": {
+      "denominator": 45,
+      "numerator": 43
+     },
+     "analyzed_cited": 43,
+     "disposition_coverage": {
+      "denominator": 45,
+      "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+      "numerator": 45
+     },
+     "high_priority": {
+      "cited": 34,
+      "minor": [],
+      "not_analyzed": [],
+      "total": 34,
+      "unmapped": []
+     },
+     "label": "mechanical; a cited unit is not proof that the claim about it is right",
+     "minor": 2,
+     "minor_units": [
+      "u36",
+      "u38"
+     ],
+     "not_analyzed": 0,
+     "not_analyzed_units": [],
+     "quote_budget_chars": 1500,
+     "quote_chars": 332,
+     "quotes": 5,
+     "reference_breadth": {
+      "broad_threshold_units": 6,
+      "largest_reference_units": 1,
+      "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+      "units_cited_only_via_broad_reference": []
+     },
+     "references": 43,
+     "review_first": {
+      "high_minor": [],
+      "high_not_analyzed": [],
+      "high_unmapped": []
+     },
+     "schema_version": "adp-coverage-report/v1",
+     "units_total": 45,
+     "units_with_budget_excuse": [],
+     "unmapped": 0
+    },
+    "integration_flags": [
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['2.11.3', '`aidlc`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-3"
+     },
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-4"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['`Project pin: <version> is installed`', '`aidlc doctor`', '`aidlc version`', '`aidlc`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-5"
+     },
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-8"
+     },
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-9"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-26"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['`!`', '`$`', '`EISDIR`', '`EPERM`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-35"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['`/aidlc --claim <unit>`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-36"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['`aidlc engine plugin select aidlc,<plugin>`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-40"
+     },
+     {
+      "code": "CONDITION_DROPPED",
+      "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+      "where": "cmp-42"
+     },
+     {
+      "code": "AGREEMENT_DETAIL_MISMATCH",
+      "detail": "classified AGREEMENT but code/number tokens ['` sets up a project whose `', '`. `', '`.claude/worktrees`', '`aidlc config`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+      "where": "cmp-43"
+     },
+     {
+      "code": "JA_EN_TOKEN_MISMATCH",
+      "detail": "code or number tokens differ between ja and en: ['` now sets up a project whose `', '` で失敗させたりしません。`', '` など）を含むあなたのワークツリーがあるプロジェクトを、そのワークツリーに手を加えずに設定し、`', '` にシンボリックリンク（追跡されている `']",
+      "where": "specific-changes-32"
+     },
+     {
+      "code": "JA_EN_TOKEN_MISMATCH",
+      "detail": "code or number tokens differ between ja and en: ['4', '` は `', '` チェックで停止し（終了コード 4）、以前のリリースの `', '`aidlc uninstall`']",
+      "where": "compatibility-1"
+     }
+    ],
+    "review_queue": {
+     "counts": {
+      "P1": 11,
+      "P2": 40,
+      "P3": 10,
+      "P4": 0,
+      "entries_before_grouping": 76,
+      "total": 61
+     },
+     "items": [
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-3",
+       "text": "classified AGREEMENT but code/number tokens ['2.11.3', '`aidlc`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-4",
+       "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-5",
+       "text": "classified AGREEMENT but code/number tokens ['`Project pin: <version> is installed`', '`aidlc doctor`', '`aidlc version`', '`aidlc`'] differ between A and B: confirm they state the same thing, or use "
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-8",
+       "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-9",
+       "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-26",
+       "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-35",
+       "text": "classified AGREEMENT but code/number tokens ['`!`', '`$`', '`EISDIR`', '`EPERM`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-36",
+       "text": "classified AGREEMENT but code/number tokens ['`/aidlc --claim <unit>`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-40",
+       "text": "classified AGREEMENT but code/number tokens ['`aidlc engine plugin select aidlc,<plugin>`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+      },
+      {
+       "codes": [
+        "CONDITION_DROPPED"
+       ],
+       "priority": "P1",
+       "ref": "cmp-42",
+       "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+      },
+      {
+       "codes": [
+        "AGREEMENT_DETAIL_MISMATCH"
+       ],
+       "priority": "P1",
+       "ref": "cmp-43",
+       "text": "classified AGREEMENT but code/number tokens ['` sets up a project whose `', '`. `', '`.claude/worktrees`', '`aidlc config`'] differ between A and B: confirm they state the same thing, or use PARTIAL_A"
+      },
+      {
+       "codes": [
+        "JA_EN_TOKEN_MISMATCH",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-1",
+       "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-1",
+       "text": "cited source line has condition words (after,once,since) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-3",
+       "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-6",
+       "text": "cited source line has condition words (after,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-7",
+       "text": "cited source line has condition words (since) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-8",
+       "text": "cited source line has condition words (after,before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-9",
+       "text": "cited source line has condition words (after,before,once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-10",
+       "text": "cited source line has condition words (only,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-11",
+       "text": "cited source line has condition words (since) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "HEDGE_PARITY",
+        "FACT_HEDGED",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-12",
+       "text": "cited source line has condition words (before,once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-13",
+       "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "HEDGE_PARITY",
+        "FACT_HEDGED",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-14",
+       "text": "cited source line has condition words (after,if,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-15",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-16",
+       "text": "cited source line has condition words (once,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-17",
+       "text": "cited source line has condition words (until,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-18",
+       "text": "cited source line has condition words (after,before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-22",
+       "text": "cited source line has condition words (before,once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-24",
+       "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-28",
+       "text": "cited source line has condition words (after,only,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CERTAINTY_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-29",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-30",
+       "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-31",
+       "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-33",
+       "text": "cited source line has condition words (after,since,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "HEDGE_PARITY",
+        "FACT_HEDGED",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-34",
+       "text": "cited source line has condition words (once,only,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-35",
+       "text": "cited source line has condition words (once,only,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "specific-changes-37",
+       "text": "cited source line has condition words (after,before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "use-cases-2",
+       "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "use-cases-3",
+       "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "how-to-use-5",
+       "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "how-to-use-7",
+       "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "how-to-use-8",
+       "text": "cited source line has condition words (once,only,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-1",
+       "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-2",
+       "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-4",
+       "text": "cited source line has condition words (once,only,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-5",
+       "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "constraints-7",
+       "text": "cited source line has condition words (after,since,when) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-3",
+       "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY",
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-4",
+       "text": "cited source line has condition words (after,before,once) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "compatibility-5",
+       "text": "cited source line has condition words (once,until) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "CONDITION_WITHOUT_APPLICABILITY"
+       ],
+       "priority": "P2",
+       "ref": "security-considerations-4",
+       "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+      },
+      {
+       "codes": [
+        "JA_EN_TOKEN_MISMATCH"
+       ],
+       "priority": "P3",
+       "ref": "specific-changes-32",
+       "text": "code or number tokens differ between ja and en: ['` now sets up a project whose `', '` で失敗させたりしません。`', '` など）を含むあなたのワークツリーがあるプロジェクトを、そのワークツリーに手を加えずに設定し、`', '` にシンボリックリンク（追跡されている `']"
+      },
+      {
+       "codes": [
+        "NEGATION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "how-to-use-9",
+       "text": "negation in ja has no counterpart in en"
+      },
+      {
+       "codes": [
+        "HEDGE_PARITY",
+        "FACT_HEDGED"
+       ],
+       "priority": "P3",
+       "ref": "constraints-3",
+       "text": "hedging appears in en only"
+      },
+      {
+       "codes": [
+        "CONDITION_PARITY"
+       ],
+       "priority": "P3",
+       "ref": "compatibility-2",
+       "text": "condition word in ja has no counterpart in en"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "aws-developer-impact-1",
+       "text": "If a CI job for an AWS project (for example one run by an AWS build service) relies on its agent installing missing tool"
+      },
+      {
+       "codes": [
+        "INFERENCE_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "aws-developer-impact-2",
+       "text": "A team that sends AI-DLC metrics to a plain HTTP collector it hosts on AWS, and runs a native `aidlc` 2.11.2 or earlier,"
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "aws-developer-impact-3",
+       "text": "The CHANGELOG lines of this release do not describe a direct effect on AWS services, IaC, CloudFormation or CDK. Other e"
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-1",
+       "text": "For CVE-2026-111497, the CHANGELOG states where the affected decoder sits and the conditions of the exploit path it desc"
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-2",
+       "text": "Whether the listed changes behave as the CHANGELOG describes on real projects was not observed here. Only the CHANGELOG "
+      },
+      {
+       "codes": [
+        "UNKNOWN_ITEM"
+       ],
+       "priority": "P3",
+       "ref": "unknowns-3",
+       "text": "Whether and when the known team Unit gaps are fixed is outside this analysis of the 2.11.3 section."
+      }
+     ],
+     "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+    }
+   },
+   "integration_input_sha256": "961be46e8cfc7a2f3609c57ae4966bb84e98d6f53551f4fa3b366bd0a668efd5",
+   "intermediates_published": false,
+   "ja_en_issues_resolved": 0,
+   "new_fact_count": 0,
+   "process_independence_attestation": "ATTESTED",
+   "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+   "revisions": {
+    "A": 0,
+    "B": 0,
+    "INTEGRATION": 0
+   },
+   "status": "INTEGRATED_VALIDATED",
+   "unresolved_non_severe": []
+  },
+  "phase1_1_revision": {
+   "base_record_review_digest": "af773171f00a779034dafab6fa0e799a7e70e353f6138b0c16e285ff007775f2",
+   "feat004_fixes": [
+    "F4 EN-149",
+    "F4 JA-234",
+    "F4 JA-236"
+   ],
+   "heuristic_fields": [],
+   "human_approved": false,
+   "is_new_analysis": false,
+   "kind": "REMEDIATION_CANDIDATE",
+   "machine_drafted_fields": [
+    "claims[].basis_i18n.ja",
+    "title",
+    "summary",
+    "quick_summary",
+    "claims[].text"
+   ],
+   "reanalysis_run": false,
+   "review_round": "independent-review-round-6",
+   "review_status": "REVIEW_REQUIRED",
+   "revision": "phase-1.1/WP9",
+   "round1_fixes": [
+    "EN O-L1 title"
+   ],
+   "round2_fixes": [
+    "R2 EN 29",
+    "R2 JA F-L7"
+   ],
+   "round3_fixes": [
+    "R3 EN C8",
+    "R3 JA S-L4",
+    "R3 JA S-L8"
+   ],
+   "round4_fixes": [
+    "R4 EN S-11",
+    "R4 JA C7"
+   ],
+   "round5_fixes": [
+    "R5 EN C10",
+    "R5 EN C12"
+   ],
+   "round6_fixes": [
+    "R6 EN casing",
+    "R6 JA X-10",
+    "R6 JA X-9"
+   ]
+  },
+  "provenance": {
+   "pin_status": "PINNED",
+   "repository": "awslabs/aidlc-workflows",
+   "tag": "v2.11.3",
+   "tag_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149"
+  },
+  "quality_flags": [
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+    "where": "compatibility[0]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in ja has no counterpart in en",
+    "where": "compatibility[1]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "compatibility[2]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+    "where": "compatibility[2]"
+   },
+   {
+    "code": "CONDITION_PARITY",
+    "detail": "condition word in ja has no counterpart in en",
+    "where": "compatibility[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,before,once) but no applicability item cites the same unit",
+    "where": "compatibility[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,until) but no applicability item cites the same unit",
+    "where": "compatibility[4]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "constraints[0]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+    "where": "constraints[1]"
+   },
+   {
+    "code": "HEDGE_PARITY",
+    "detail": "hedging appears in en only",
+    "where": "constraints[2]"
+   },
+   {
+    "code": "FACT_HEDGED",
+    "detail": "a FACT item hedges; use INFERENCE with a basis",
+    "where": "constraints[2]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,only,until) but no applicability item cites the same unit",
+    "where": "constraints[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+    "where": "constraints[4]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,since,when) but no applicability item cites the same unit",
+    "where": "constraints[6]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+    "where": "how_to_use[4]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+    "where": "how_to_use[6]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,only,until) but no applicability item cites the same unit",
+    "where": "how_to_use[7]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in ja has no counterpart in en",
+    "where": "how_to_use[8]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+    "where": "security_considerations[3]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,once,since) but no applicability item cites the same unit",
+    "where": "specific_changes[0]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+    "where": "specific_changes[2]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "specific_changes[5]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,when) but no applicability item cites the same unit",
+    "where": "specific_changes[5]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (since) but no applicability item cites the same unit",
+    "where": "specific_changes[6]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,before) but no applicability item cites the same unit",
+    "where": "specific_changes[7]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,before,once) but no applicability item cites the same unit",
+    "where": "specific_changes[8]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (only,until) but no applicability item cites the same unit",
+    "where": "specific_changes[9]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (since) but no applicability item cites the same unit",
+    "where": "specific_changes[10]"
+   },
+   {
+    "code": "HEDGE_PARITY",
+    "detail": "hedging appears in en only",
+    "where": "specific_changes[11]"
+   },
+   {
+    "code": "FACT_HEDGED",
+    "detail": "a FACT item hedges; use INFERENCE with a basis",
+    "where": "specific_changes[11]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before,once) but no applicability item cites the same unit",
+    "where": "specific_changes[11]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+    "where": "specific_changes[12]"
+   },
+   {
+    "code": "HEDGE_PARITY",
+    "detail": "hedging appears in en only",
+    "where": "specific_changes[13]"
+   },
+   {
+    "code": "FACT_HEDGED",
+    "detail": "a FACT item hedges; use INFERENCE with a basis",
+    "where": "specific_changes[13]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,if,when) but no applicability item cites the same unit",
+    "where": "specific_changes[13]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "specific_changes[14]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,until) but no applicability item cites the same unit",
+    "where": "specific_changes[15]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (until,when) but no applicability item cites the same unit",
+    "where": "specific_changes[16]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,before) but no applicability item cites the same unit",
+    "where": "specific_changes[17]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before,once) but no applicability item cites the same unit",
+    "where": "specific_changes[21]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+    "where": "specific_changes[23]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "specific_changes[27]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,only,when) but no applicability item cites the same unit",
+    "where": "specific_changes[27]"
+   },
+   {
+    "code": "CERTAINTY_PARITY",
+    "detail": "an unknown/unclear statement appears in en only",
+    "where": "specific_changes[28]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+    "where": "specific_changes[28]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+    "where": "specific_changes[29]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+    "where": "specific_changes[30]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in ja has no counterpart in en",
+    "where": "specific_changes[32]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,since,when) but no applicability item cites the same unit",
+    "where": "specific_changes[32]"
+   },
+   {
+    "code": "HEDGE_PARITY",
+    "detail": "hedging appears in en only",
+    "where": "specific_changes[33]"
+   },
+   {
+    "code": "FACT_HEDGED",
+    "detail": "a FACT item hedges; use INFERENCE with a basis",
+    "where": "specific_changes[33]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,only,until) but no applicability item cites the same unit",
+    "where": "specific_changes[33]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (once,only,until) but no applicability item cites the same unit",
+    "where": "specific_changes[34]"
+   },
+   {
+    "code": "NEGATION_PARITY",
+    "detail": "negation in en has no counterpart in ja",
+    "where": "specific_changes[36]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after,before) but no applicability item cites the same unit",
+    "where": "specific_changes[36]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+    "where": "use_cases[1]"
+   },
+   {
+    "code": "CONDITION_WITHOUT_APPLICABILITY",
+    "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+    "where": "use_cases[2]"
+   }
+  ],
+  "repository": "awslabs/aidlc-workflows",
+  "source_labels": [
+   "release-metadata",
+   "changelog"
+  ],
+  "unofficial": true
+ },
+ "source_references": [
+  {
+   "content_sha256": "0ebdfa717f83cfe1aad68e2b54c7ed748366339dec52c8e0511195d6188204ee",
+   "http_status": 200,
+   "origin": "AUTO",
+   "raw_sha256": "a1ea8f6d21323cfb67b9254f72a3c7f9841bcc06c8e020b075880a02d92a7596",
+   "retrieved_at": "2026-12-11T00:59:41Z",
+   "role": "REQUIRED",
+   "source_id": "aidlc-release-meta",
+   "tag_commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.3"
+  },
+  {
+   "blob_sha": "d23f72d39716902a3e41dd64ff4321fbe9ad1732",
+   "commit_sha": "a8721be3631e6a254cf524ea57e5932aa56b4149",
+   "content_sha256": "4754bd116441f67fa3d3d7d77c52549b727e1f8a7d33b4e403a9e3e01e3df243",
+   "http_status": 200,
+   "origin": "AUTO",
+   "path": "CHANGELOG.md",
+   "raw_sha256": "2aad4857df790d1c8c3133196d6aad37bf1726d9f87d3fa5dcbe6dffed2809cd",
+   "retrieved_at": "2026-12-11T00:59:41Z",
+   "role": "AUXILIARY",
+   "source_id": "aidlc-git-files",
+   "url": "https://github.com/awslabs/aidlc-workflows/blob/a8721be3631e6a254cf524ea57e5932aa56b4149/CHANGELOG.md"
+  }
+ ],
+ "source_type": "github_release",
+ "source_url": "https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.3",
+ "summary": {
+  "en": "Release 2.11.3 is labelled breaking for scripts. The native `aidlc` is built with Bun 1.4.4 to fix CVE-2026-111497 (CISA lists it as exploited in the wild).\nIn a native `aidlc` 2.11.2 or earlier the CHANGELOG says to run `aidlc update`, move pinned projects with `aidlc config --pin 2.11.3` and move an `http://` metrics collector to `https://`; on the copy channel, update your own Bun.\nOnly three script cases break: Windows scripts that install an earlier release with its own `install.ps1` or remove one with its `aidlc uninstall`, once 2.11.3 has written `aidlc.exe`; unattended runs whose agent installs a system package that no approved plan names; and `aidlc config runtime --check` for opencode 1 older than 1.18.29.\nOther fixes cover gates, plans, Units, harnesses.\nThe CHANGELOG does not mention AWS; only it was read, nothing was run.",
+  "ja": "リリース 2.11.3 はスクリプトにとって破壊的変更を含むと表記されており、ネイティブ `aidlc` は CVE-2026-111497(CISA が悪用を確認済みとして掲載)を修正する Bun 1.4.4 でビルドされています。\nネイティブ `aidlc` 2.11.2 以前には影響を受けるデコーダーが組み込まれており、CHANGELOG は `aidlc update` の実行と、固定されたプロジェクトを `aidlc config --pin 2.11.3` で移すことを案内しています。`http://` のメトリクスコレクターは追加の露出経路で、CHANGELOG は `https://` への移行を案内しています。copy チャネルについては、利用者自身の Bun の更新が案内されています。\n壊れるスクリプトは 3 つのケースに限られます。`aidlc.exe` が書き込まれた後の Windows での以前のリリースの `install.ps1` または `aidlc uninstall`、承認済みのプランが名指ししていないシステムパッケージをエージェントがインストールする無人実行、opencode 1 が 1.18.29 より古い場合の `aidlc config runtime --check` です。\n修正の対象は、ゲートとプラン承認、保留中の作業、並行ビルド、チーム Unit(既知のギャップは未解決)、入力どおりに記録される言葉、セットアップ後の exFAT、Windows の引数、複数のハーネスに及びます。\nopencode 1 は 1.18.29 以上が必要になり、OpenCode 2 に対応し、Kiro CLI の起動案内の行はエンジンを明示するようになりました。\nCHANGELOG は AWS に触れていません。この分析は CHANGELOG のセクションのみを読み、何も実行していません。"
+ },
+ "synthetic": false,
+ "title": {
+  "en": "AI-DLC v2.11.3: Bun 1.4.4 build of the native `aidlc` fixes CVE-2026-111497 (affects native 2.11.2 and earlier)",
+  "ja": "AI-DLC v2.11.3: ネイティブ `aidlc` を Bun 1.4.4 でビルドし CVE-2026-111497 を修正(影響はネイティブ 2.11.2 以前)"
+ },
+ "update_id": "aidlc-release-v2.11.3",
+ "updated_date": null,
+ "version": "v2.11.3"
+}

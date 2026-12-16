@@ -271,9 +271,9 @@ def register_run(out_dir, role, status, now, session_ref=None, failure=None, rev
         raise DualError("role must be one of %s and status COMPLETED or FAILED" % ", ".join(ROLES))
     man = load_manifest(out_dir)
     run = man["runs"][role]
+    if revision and status != "COMPLETED":
+        raise DualError("--revision is only valid with --status COMPLETED")
     if revision:
-        if status != "COMPLETED":
-            raise DualError("--revision is only valid with --status COMPLETED")
         return _revise_run(out_dir, role, man, now, session_ref, reason)
     if run["status"] != "PLANNED":
         raise DualError("run %s is already registered as %s" % (run["run_id"], run["status"]))

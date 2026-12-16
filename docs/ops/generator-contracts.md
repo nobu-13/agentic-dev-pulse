@@ -27,3 +27,22 @@ A new generation is added by appending an entry and keeping all older ones; stor
 ## Verification of the final 34 candidates
 
 `python3 scripts/final_publication_verify.py [--live] [--check]`; results in `docs/evidence/phase-1/final-publication-readiness/wp1-wp2/`.
+
+## Prompt contract generations
+
+The wire identifier stays `agentic-analysis-prompt/v3` (Option A). The semantic generation of the instructions, run prompt, output schema and
+scheduled task definitions is a separate, internal name. Entries are appended and never edited. Full rules: `docs/ops/prompt-contract-migration-spec.md`
+and `docs/ops/prompt-contract-generation-registry.md`.
+
+| Generation | Status | Run prompt SHA-256 | Notes |
+|---|---|---|---|
+| `prompt-contract-v3` | LEGACY | `46d6077b...` | Instructions A to R, commit `e2aea21c`. |
+| `prompt-contract-v3-s` | LEGACY | `cc1ca518...` | Section S, optional `basis_i18n` and `aws_impact_class`. Was CURRENT in PR #19 (`34fbe617`). |
+| `prompt-contract-v3-t` | CURRENT | `d6d5d3eb...` | OPS Hotfix (PR #20): run prompt and both scheduled definitions changed. Instructions and schema equal v3-s. |
+
+The CURRENT to LEGACY transition of v3-s is recorded in `PROMPT_CONTRACT_TRANSITIONS`. No hash of an older entry was changed or re-pinned.
+Scheduled definition pins live per generation in `src/adp/scheduled_definition_pins.json` (v3-s: `2821a058` and `e16d429f`; v3-t: `d14f2c7e` and `5c42e03f`).
+
+## Update: prompt-contract-v3-u
+
+The table above lists `prompt-contract-v3-t` as CURRENT; that was true until the verification receipt step. `prompt-contract-v3-t` is now LEGACY (pinned at commit `849cdd28`, run prompt `d6d5d3eb...` unchanged) and `prompt-contract-v3-u` is CURRENT with the same instructions and schema. Scheduled definition pins: v3-t `d14f2c7e` and `5c42e03f` stay as they were; v3-u pins are in `src/adp/scheduled_definition_pins.json`. The verification receipt is described in `docs/ops/phase-1.1-final-defect-closure/verification-receipt-spec.md`.

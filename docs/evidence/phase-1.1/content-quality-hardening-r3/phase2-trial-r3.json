@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-13",
+ "environment": {
+  "clone": "/projects/sandbox/_trial, a git clone of the local repository outside it; branch trial-integration local to the clone, never pushed",
+  "phase11_head": "b39c426",
+  "phase2_commit": "2b78fb6 (read from the local object store; PR #18 and its branch untouched)",
+  "site_node_modules": "symlink to the repository's site/node_modules (needed by test_preview_artifact.py)"
+ },
+ "failures_raw_merge": [
+  {
+   "cause": "UNEXPECTED_FILE for 252 Phase 1.1 paths, the two ledger files and the r2 directory. Phase 2 guard knows no Phase 1.1 regime.",
+   "group": "EVIDENCE_GUARD",
+   "owner": "PHASE2_SIDE: guard rule for docs/evidence/phase-1.1/ (append-only vs merge base) and the two ledger files",
+   "resolution": "patch candidate r3 (evidence_guard.py)",
+   "test": "tests/adp/test_adp_evidence_guard.py::test_meta_real_tree_has_no_violations"
+  },
+  {
+   "cause": "same list as above in strict mode",
+   "group": "EVIDENCE_GUARD",
+   "owner": "PHASE2_SIDE",
+   "resolution": "patch candidate r3",
+   "test": "tests/adp/test_adp_evidence_guard_strict.py::test_P07_real_tree_strict_check"
+  },
+  {
+   "cause": "unexpected new file docs/evidence/ledgers/phase-1.1.json after the conflict was resolved to the Phase 2 side",
+   "group": "EVIDENCE_GUARD",
+   "owner": "PHASE2_SIDE (merge conflict resolution plus one skip line for Phase 1.1 paths and ledger files)",
+   "resolution": "patch candidate r3",
+   "test": "tests/adp/test_adp_technical_evidence_audit.py::test_past_evidence_is_byte_identical_to_the_baseline_commit"
+  },
+  {
+   "cause": "build.yml blob pin: Phase 1.1 WP2 added the evidence-integrity job (second fetch-depth: 0). New since the previous trial.",
+   "group": "CI_WORKFLOW_PIN",
+   "owner": "PHASE2_SIDE: pin update after the workflow diff is reviewed",
+   "resolution": "patch candidate r3 (pin 428b72c3..., count 2)",
+   "test": "tests/adp/test_adp_evidence_guard_strict.py::test_S32_ci_fetches_full_history_for_the_python_job_only"
+  },
+  {
+   "cause": "agentic.py blob 81c15bd5 (pin 8f440921), analysis.py aacdbf17 (pin 93d6a7f3), agentic-analysis-instructions.md d6e3fee3 (pin f3717b57), run-prompt.md cc1ca518 (pin 46d6077b). Same cause as the previous trial row, now 2 source blobs instead of 1.",
+   "group": "PROMPT_CONTRACT_PIN",
+   "owner": "PHASE2_SIDE after a human accepts prompt-contract-v3-s (wire id stays v3)",
+   "resolution": "patch candidate r3 (4 pins)",
+   "test": "tests/adp/test_adp_wp5_analysis.py::test_aidlc_prompt_contract_files_are_byte_identical"
+  },
+  {
+   "cause": "19 Phase 1.1 scripts missing from the Phase 2 audit (62 scripts, not 43)",
+   "group": "SCRIPT_AUDIT",
+   "owner": "PHASE2_SIDE: audit document and count",
+   "resolution": "patch candidate r3 (script-audit-r2.md classes, count 62)",
+   "test": "tests/adp/test_adp_wp6_audit.py::test_every_script_is_classified_exactly_once"
+  },
+  {
+   "cause": "same as above (== 43)",
+   "group": "SCRIPT_AUDIT",
+   "owner": "PHASE2_SIDE",
+   "resolution": "patch candidate r3",
+   "test": "tests/adp/test_adp_wp6_review_r1.py::test_every_script_is_classified_once_and_matches_the_static_scan"
+  },
+  {
+   "cause": "phase1_1_review_build reads data/site-data and copies it into a validated --out directory outside data/ and docs/ (scan sees a data constant at line 167). It does not write data/.",
+   "group": "SCRIPT_AUDIT",
+   "owner": "PHASE2_SIDE: add to data_scan_hits (data_writers_verified stays approved_content_register only)",
+   "resolution": "patch candidate r3",
+   "test": "tests/adp/test_adp_wp6_review_r1.py::test_no_script_writes_to_phase_0_and_data_writers_are_known"
+  },
+  {
+   "cause": "counts (62, 50, 35, 2) vs (43, 42, 31, 2). 4 of the 35 'direct' hits are Phase 1.1 scripts writing under docs/evidence/phase-1.1/: the scanner regex phase-[01]\\b matches phase-1.1",
+   "group": "SCRIPT_AUDIT",
+   "owner": "PHASE2_SIDE: scanner regex phase-[01]\\b(?!\\.\\d) and counts",
+   "resolution": "patch candidate r3 (after the regex fix: 62, 50, 31, 2)",
+   "test": "tests/adp/test_adp_wp6_review_r1.py::test_audit_counts_follow_the_stated_rule"
+  }
+ ],
+ "merge": {
+  "auto_merged": [
+   ".github/workflows/build.yml"
+  ],
+  "conflicts": [
+   "tests/adp/test_adp_technical_evidence_audit.py (both sides changed the allowed-prefix line of test_past_evidence_is_byte_identical_to_the_baseline_commit)"
+  ],
+  "resolution": "Phase 2 side taken (git checkout --theirs); the Phase 1.1 allowance is then added by the patch candidate"
+ },
+ "not_executed": [
+  "CI on the merged tree (no push)",
+  "Phase 2 browser acceptance (site/tests/browser/kiro-acceptance.playwright.mjs)"
+ ],
+ "phase11_side_fixes": "None needed in Phase 1.1 code. Registered evidence (.gitattributes, unified-findings.json size, ledger location from the Phase 2 design) cannot change, so the remaining work is on the Phase 2 side. This is stated, not hidden.",
+ "phase2_ledger_coexistence": "Phase 1.1 validator in the merged tree parses and enforces docs/evidence/phase-2/ledger.json (v1) and docs/evidence/ledgers/phase-1.1.json (v2) together: PASSED. Phase 0/1 frozen trees unchanged (no FROZEN_* code).",
+ "previous_trial": {
+  "new_since": "4 new failures come from Phase 1.1 final closure work: the ledger files (FEAT-003), the evidence-integrity CI job (FEAT-003, S32 pin), plus the registered .gitattributes and the 1 MiB size limit that the old patch did not handle",
+  "recheck": "The 5 were 1 prompt contract pin test (test_aidlc_prompt_contract_files_are_byte_identical) and 4 script audit tests (test_every_script_is_classified_exactly_once, and 3 in test_adp_wp6_review_r1.py). Both causes are reproduced here unchanged in kind: Phase 1.1 changed the AI-DLC prompt files and agentic.py/analysis.py on purpose (prompt-contract-v3-s), and Phase 1.1 added scripts the Phase 2 audit does not list. Neither is a Phase 1.1 defect, and Phase 1.1 cannot fix them without editing Phase 2 tests and documents. The test count rose from 3438 to 3564 + 9 because Phase 1.1 FEAT-002 to FEAT-005 added tests.",
+  "result": "5 failed, 3438 passed, 2 skipped with evidence-guard-phase11.patch.txt",
+  "source": "content-quality-hardening/phase2-trial/trial-results.json (Recovery, Phase 1.1 at 6b22219 and earlier)"
+ },
+ "runs": [
+  {
+   "evidence_integrity_check_phase11": "PASSED, 0 violations (trial-evidence-integrity-raw-merge.txt)",
+   "log": "trial-pytest-raw-merge.txt",
+   "name": "raw merge, no patch",
+   "pytest": "9 failed, 3564 passed, 1 skipped, 789 subtests passed (117 s)"
+  },
+  {
+   "name": "old patch evidence-guard-phase11.patch.txt only",
+   "note": "the old patch no longer suffices: Phase 1.1 added the ledgers and the CI job after the previous trial",
+   "pytest_subset": "4 failed in the 3 guard files: ledger files UNEXPECTED_FILE, phase2-trial/.gitattributes PATH_INVALID, unified-findings.json TOO_LARGE (1071371 bytes > 1 MiB), S32 build.yml pin"
+  },
+  {
+   "evidence_integrity_check_phase11": "PASSED, 0 violations (trial-evidence-integrity-with-patch-candidate.txt)",
+   "log": "trial-pytest-with-patch-candidate.txt",
+   "name": "with patch candidate r3",
+   "patch": "phase2-patch-candidate-r3.json",
+   "pytest": "3600 passed, 1 skipped, 789 subtests passed, 0 failed (117 s)"
+  }
+ ],
+ "schema": "adp-phase1.1-phase2-trial/v2",
+ "site_on_merged_tree": {
+  "astro_check": "0 errors, 0 warnings, 0 hints (trial-astro-check.txt)",
+  "build": "19 pages built (trial-build.txt)",
+  "note": "Phase 2 changes 71 site files; package.json and package-lock.json are identical to Phase 1.1, so the Phase 1.1 node_modules was reused through a symlink",
+  "vitest": "40 files, 670 tests passed (trial-vitest.txt)"
+ },
+ "task": "final closure FEAT-006 (WP7)"
+}

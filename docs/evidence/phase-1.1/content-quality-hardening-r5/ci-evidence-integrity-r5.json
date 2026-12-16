@@ -1,0 +1,63 @@
+{
+ "schema": "adp-phase1.1-ci-evidence-integrity/r5",
+ "run": {
+  "id": 49079496953,
+  "event": "push",
+  "head_sha": "f6ce96aaa53819c3bbb29b300e456f37f90f9b4a",
+  "conclusion": "failure",
+  "job": {
+   "id": 150971069407,
+   "name": "evidence-integrity"
+  },
+  "other_jobs": {
+   "site": "success",
+   "python": "success"
+  },
+  "paired_pull_request_run": {
+   "id": 49079502476,
+   "conclusion": "success"
+  }
+ },
+ "log_source": "gh api repos/nobu-13/agentic-dev-pulse/actions/jobs/150971069407/logs (217 lines, sha256 004315114087072a75077a107fde0038b885b29684edc93f714f0ae943687c4a, not stored)",
+ "log_excerpt": [
+  "2026-12-13T07:00:11.4706069Z   BASE_REF: 6b22219b3edd4d1d0e0bf9967b348aa9e6eda051",
+  "2026-12-13T07:00:16.5005294Z ##[notice]base branch has no evidence validator yet (bootstrap); the validator of this tree is the only check",
+  "2026-12-13T07:00:18.0238782Z VIOLATION P11_BASE_MISMATCH docs/evidence/phase-1.1/content-quality-hardening/artifact-hashes.json: file at 6b22219b3edd is missing from the ledger or has another blob",
+  "2026-12-13T07:00:18.0240599Z NOTICE ANCHOR_UNAPPROVED docs/evidence/ledgers/trust-anchor.json: trust anchor is a CANDIDATE: protection against a coordinated ledger plus anchor rewrite is not active",
+  "2026-12-13T07:00:18.0242222Z NOTICE VALIDATOR_CHANGED_VS_BASE: validator files differ from 6b22219b3edd4d1d0e0bf9967b348aa9e6eda051: src/adp/evidence_integrity.py, scripts/evidence_integrity_check.py, scripts/evidence_ledger.py. Review them as security-sensitive; CI also runs the base copy",
+  "2026-12-13T07:00:18.0243571Z evidence-integrity FAILED: 1 violations, 2 notices, strict=True",
+  "2026-12-13T07:00:18.0316156Z ##[error]Process completed with exit code 1."
+ ],
+ "base_ref_rule": ".github/workflows/build.yml: pull_request uses origin/<base_ref>; push uses github.event.before (the remote branch tip before the push), else origin/main",
+ "cause": "github.event.before was 6b22219, the last pushed commit before the ledger existed. At 6b22219 docs/evidence/phase-1.1/content-quality-hardening/artifact-hashes.json had blob e53701c6d272ce2da132bcb13049af677c2ec75a. Commit 4742e3f rewrote it in place to a213ec9b383ec62253792c9a7fad2e9c87f4dd96 (260 to 263 files), and d3463fe registered that blob in the Phase 1.1 ledger candidate (registration.source_commit 4742e3f). The P11_BASE_MISMATCH check compares every Phase 1.1 file at the base with the ledger, so the in-place rewrite is detected. The base copy of the validator did not run (6b22219 has no validator, bootstrap notice). The pull_request run passed because its base origin/main (e2aea21) has no Phase 1.1 files.",
+ "reproduction": {
+  "command": "ADP_EVIDENCE_STRICT=1 python3 scripts/evidence_integrity_check.py --base-ref <ref>",
+  "tree": "f6ce96a working tree",
+  "results": {
+   "6b22219 (push before)": "FAILED, 1 violation P11_BASE_MISMATCH artifact-hashes.json (same as CI)",
+   "origin/main e2aea21 (pull_request base)": "PASSED, 0 violations",
+   "f6ce96a (push before for the next push of this branch)": "PASSED, 0 violations",
+   "4742e3f (registration.source_commit of the unapproved ledger candidate)": "PASSED, 0 violations",
+   "d3463fe (commit that created the ledger candidate)": "PASSED, 0 violations",
+   "official trust anchor": "none: docs/evidence/ledgers/trust-anchor.json is CANDIDATE_UNAPPROVED (approval fields null); --require-approved-anchor fails by design",
+   "2b78fb6 (Phase 2 trial HEAD, not an ancestor of this branch)": "FAILED, LEDGER_ENTRY_REMOVED for Phase 2 ledger entries that exist only on the trial branch; not a valid base for this branch"
+  }
+ },
+ "restore_experiment": {
+  "where": "disposable clone outside the repository",
+  "change": "artifact-hashes.json restored to blob e53701c6, registration entry, registration.tree and anchor registration_tree recomputed, committed on top of f6ce96a",
+  "results": {
+   "6b22219": "FAILED, LEDGER_ENTRY_CHANGED and LEDGER_REGISTRATION_CHANGED (history walk, commit 36674ff4610a of the experiment)",
+   "f6ce96a": "FAILED, 5 violations (LEDGER_ENTRY_CHANGED, LEDGER_REGISTRATION_CHANGED, P11_BASE_MISMATCH)",
+   "origin/main": "FAILED, LEDGER_ENTRY_CHANGED and LEDGER_REGISTRATION_CHANGED"
+  },
+  "conclusion": "Restoring the base blob is itself a rewrite of the registered ledger entry and fails against every base. Without the restore, only base 6b22219 fails. No commit on top of f6ce96a can pass against 6b22219 without rewriting history or the ledger, both of which are forbidden. The blob a213ec9 stays as registered; accepting it or rebuilding the ledger remains human decision D18."
+ },
+ "not_done": [
+  "artifact-hashes.json not restored or rewritten",
+  "ledger registration and trust anchor unchanged, status CANDIDATE_UNAPPROVED",
+  "validator and workflow unchanged",
+  "no history rewrite, no push"
+ ],
+ "script_separation": "scripts/phase1_1_artifact_hashes.py write now requires --out and refuses any path that git tracks or the Phase 1.1 ledger lists, even with identical bytes; a temporary file outside the repository is allowed. Tests: tests/test_phase1_1_artifact_hashes_targets.py, tests/test_evidence_integrity.py::test_overwrite_before_registration_is_caught_against_the_push_base, ::test_restoring_the_base_blob_after_registration_is_a_ledger_rewrite"
+}

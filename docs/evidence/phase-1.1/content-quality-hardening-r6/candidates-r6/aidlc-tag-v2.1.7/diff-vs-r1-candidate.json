@@ -1,0 +1,74 @@
+[
+ {
+  "claim_id": "specific-changes-2",
+  "field": "text.ja",
+  "new": "CHANGELOG によると、upstream-coverage センサーはディスク上に存在する消費成果物だけを検査するようになった。成果物を作る上流のステージが省略されるステージを実行するたびに軽量スコープで出ていた偽の `SENSOR_FAILED` 監査行がなくなる。",
+  "old": "CHANGELOG によると、upstream-coverage センサーはディスク上に存在する消費成果物だけを検査するようになった。上流の生成ステージが省略されるステージを実行するたびに軽量スコープで出ていた偽の `SENSOR_FAILED` 監査行がなくなる。"
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.ja",
+  "new": "CHANGELOG によると、スコープごとの助言エッジ(成果物を作る上流のステージ(producer)を意図的に省略する近道)の正確な集合がテストスイートに固定された。そのため、入力として宣言されているのに生成元がない必須の consume(宙に浮いた consume)が新たに加わると、すでに許容されている警告(advisory)の一覧に紛れず、スコープ作成上のエラーとして CI が失敗する。ここでの「許容」は人間による承認ではない。",
+  "old": "CHANGELOG によると、スコープごとの助言エッジ(意図的な生成ステージ省略の近道)の正確な集合がテストスイートに固定された。そのため、新たに必須の consume が生成元のないまま残ると、承認済みの助言に紛れず、スコープ作成上のエラーとして CI が失敗する。"
+ },
+ {
+  "claim_id": "specific-changes-5",
+  "field": "text.en",
+  "new": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate shortcuts that skip a producer stage, that is, an upstream stage that creates an artifact) is pinned in the test suite. A new required consume that is declared as an input but has no producer (a dangling consume) therefore fails CI as a scope-authoring error and does not hide among the already accepted advisories. \"Accepted\" here is not a human approval.",
+  "old": "The CHANGELOG says the exact per-scope set of advisory edges (the deliberate producer-skipped shortcuts) is pinned in the test suite. A new required consume with no producer (a dangling consume) therefore fails CI as a scope-authoring error and does not hide among the accepted advisories."
+ },
+ {
+  "claim_id": "specific-changes-6",
+  "field": "text.ja",
+  "new": "背景(issue #461): 軽量スコープは成果物を作る上流のステージを意図的に省略するが、`consumes:` 契約を使う下流 3 箇所がその設計に従っていなかった。ディレクティブは存在し得ない入力を指し、センサーは生成されない成果物への言及を求め(6 スコープで繰り返し `SENSOR_FAILED`)、意図的な近道と偶発的な新しい宙に浮いたの区別もなかった。",
+  "old": "背景(issue #461): 軽量スコープは上流の生成ステージを意図的に省略するが、`consumes:` 契約を使う下流 3 箇所がその設計に従っていなかった。ディレクティブは存在し得ない入力を指し、センサーは生成されない成果物への言及を求め(6 スコープで繰り返し `SENSOR_FAILED`)、意図的な近道と偶発的な新しい宙吊りの区別もなかった。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.ja",
+  "new": "CVE 対応で `security-patch` スコープを使うチームでは、脆弱性とその是正基準を記録する要件分析がパッチ実行に加わる。成果物を作る上流のステージを省略する軽量スコープを使うチームでは、偽の `SENSOR_FAILED` 行が出なくなる可能性がある。要件分析が加わったのは `security-patch` だけである。",
+  "old": "CVE 対応で `security-patch` スコープを使うチームや、小規模な作業で軽量スコープを使うチームは、脆弱性とその是正基準を記録する要件分析が含まれ、偽の `SENSOR_FAILED` 行も出なくなる可能性がある。"
+ },
+ {
+  "claim_id": "use-cases-1",
+  "field": "text.en",
+  "new": "A team that runs the `security-patch` scope for a CVE response now gets a requirements pass in the patch run that records the vulnerability and its remediation criteria. A team that uses a lean scope that skips upstream producer stages may no longer see false `SENSOR_FAILED` rows. Only `security-patch` gained the requirements pass.",
+  "old": "A team that runs the `security-patch` scope for a CVE response, or uses a lean scope for other small work, may now get a requirements pass that records the vulnerability and its remediation criteria, and no longer sees false `SENSOR_FAILED` rows."
+ },
+ {
+  "claim_id": "how-to-use-3",
+  "field": "text.ja",
+  "new": "スコープを自作する場合は、新しい必須入力に対応する producer のステージがそのスコープにないと CI が失敗する。固定された助言エッジ集合をどう更新するかは、CHANGELOG に書かれていない。",
+  "old": "スコープを作成・編集する場合、新たに必須の consume を生成元のないまま残すと CI が失敗する前提で、固定された助言エッジ集合を意図的に更新するかどうかを判断するとよい。"
+ },
+ {
+  "claim_id": "how-to-use-3",
+  "field": "text.en",
+  "new": "If you author scopes, CI fails when a new required input has no producer stage in the scope. The CHANGELOG does not say how to update the pinned advisory edge set.",
+  "old": "If you author or edit scopes, expect CI to fail when you add a new required consume with no producer (a dangling consume), and decide whether the pinned advisory edge set should be updated deliberately."
+ },
+ {
+  "claim_id": "applicability-1",
+  "field": "text.ja",
+  "new": "ディレクティブ、センサー、ステージ本文の変更が関係するのは、成果物を作る上流のステージを省略する軽量(増分)スコープを使う場合である。センサーの修正は生成ステージが省略されたステージを実行する場合に当てはまり、`consumes_absent` は必須入力が欠けている場合にのみ現れる。繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前は記載されていない。",
+  "old": "ディレクティブ、センサー、ステージ本文の変更が関係するのは、上流の生成ステージを省略する軽量(増分)スコープを使う場合である。センサーの修正は生成ステージが省略されたステージを実行する場合に当てはまり、`consumes_absent` は必須入力が欠けている場合にのみ現れる。繰り返し `SENSOR_FAILED` が出ていた 6 スコープの名前は記載されていない。"
+ },
+ {
+  "claim_id": "security-considerations-1",
+  "field": "text.ja",
+  "new": "`security-patch` に `requirements-analysis` が加わった。CHANGELOG は、CVE 対応で脆弱性とその是正基準を監査可能な形で記録することを狙いとして挙げている。実際に十分な監査記録になるかどうかは、CHANGELOG からは判断できない。",
+  "old": "`security-patch` に `requirements-analysis` が入ることで、CHANGELOG によると、CVE 対応で脆弱性とその是正基準の監査可能な記述が記録される。"
+ },
+ {
+  "claim_id": "security-considerations-1",
+  "field": "text.en",
+  "new": "`requirements-analysis` was added to `security-patch`. The CHANGELOG states the aim that a CVE response records an auditable statement of the vulnerability and its remediation criteria. Whether this yields a sufficient audit record cannot be determined from the CHANGELOG.",
+  "old": "With `requirements-analysis` in `security-patch`, the CHANGELOG says a CVE response records an auditable statement of the vulnerability and its remediation criteria."
+ },
+ {
+  "claim_id": "summary",
+  "field": "summary.ja",
+  "new": "v2.1.7(タグのみ)は、成果物を作る上流のステージを省略する軽量(増分)スコープで、後のステージが、省略されたステージの出力を入力として求め続けていた問題(CHANGELOG は dangling consume と呼ぶ)を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は各入力を、存在する場合にだけ(`(if exists)` と表記)読み、フォールバックを定める。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` のハーネスファイル一式の再コピーである。",
+  "old": "v2.1.7(タグのみ)は、上流の生成ステージを省略する軽量(増分)スコープで、後のステージが、省略されたステージの出力を入力として求め続けていた問題(CHANGELOG は dangling consume と呼ぶ)を解消する。CHANGELOG によると、run-stage ディレクティブは存在する入力(`consumes`)と欠落した必須入力(`consumes_absent`)を分け、upstream-coverage センサーは存在する成果物だけを検査し、ステージ本文は各入力を、存在する場合にだけ(`(if exists)` と表記)読み、フォールバックを定める。`security-patch` には `requirements-analysis` が加わる。更新手順は `dist/<harness>/` のハーネスファイル一式の再コピーである。"
+ }
+]

@@ -1,0 +1,17 @@
+....F...........................................                         [100%]
+=================================== FAILURES ===================================
+_________________________ test_real_repository_passes __________________________
+
+    def test_real_repository_passes():
+        if not (REPO / ".git").exists():
+            pytest.skip("no git metadata")
+        res = E.verify(str(REPO), base_ref=None, strict=False)
+>       assert res.ok, res.lines()
+E       AssertionError: ['VIOLATION UNLISTED_PHASE11_FILE docs/evidence/phase-1.1/content-quality-hardening-r3/phase2-patch-candidate-r3.patch... active', 'NOTICE STRICT_BASE_REF_MISSING: no --base-ref: protection against a rewritten ledger needs the base branch']
+E       assert False
+E        +  where False = <adp.evidence_integrity.Result object at 0x7febda4bd810>.ok
+
+tests/test_evidence_integrity.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_evidence_integrity.py::test_real_repository_passes - Assert...
+1 failed, 47 passed in 4.85s

@@ -51,6 +51,8 @@ def cap_from_definition(definition, package_id, system_max):
     if not isinstance(session, dict) or "session_cap" not in session:
         raise ValueError("scheduled definition has no session.session_cap")
     cap = session["session_cap"]
+    if cap is None:  # effective_session_cap treats None as "no cap" (system max); a definition must name its cap
+        raise ValueError("scheduled definition session.session_cap is null")
     effective_session_cap(system_max, cap)  # validates type, >= 1 and <= system max
     return cap
 

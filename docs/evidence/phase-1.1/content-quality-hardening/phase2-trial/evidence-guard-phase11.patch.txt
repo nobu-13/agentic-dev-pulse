@@ -1,0 +1,250 @@
+diff --git a/src/adp/evidence_guard.py b/src/adp/evidence_guard.py
+index 5f3f3fa..9087409 100644
+--- a/src/adp/evidence_guard.py
++++ b/src/adp/evidence_guard.py
+@@ -49,6 +49,13 @@ LEDGER_SCHEMA = "adp-evidence-ledger/v1"
+ EXTENDED_MANIFEST_PATH = "docs/evidence/phase-2/wp2b/phase1-extended-manifest.json"
+ EXTENDED_SCHEMA = "adp-phase1-extended-manifest/v1"
+ FROZEN_ROOTS = ("docs/evidence/phase-0/", "docs/evidence/phase-1/")
++# Phase 1.1 evidence is append-only relative to the merge base: a new file is accepted after its path and content checks, while a file that
++# the merge base already has can be neither modified, deleted, replaced nor renamed (PHASE11_CHANGED_VS_BASE). It is NOT a frozen root:
++# PHASE1_PREFIXES stays the pinned tuple and grants nothing. A ledger regime (docs/design/phase-2/integration-readiness/evidence-governance-design.md)
++# can replace this rule later; this rule is the smallest one that keeps past evidence protected and accepts new evidence.
++PHASE11_ROOT = "docs/evidence/phase-1.1/"
++P11_SLUG_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
++P11_EXT = (".json", ".md", ".txt", ".csv", ".png", ".mjs", ".log")
+ WP_ID_RE = re.compile(r"wp[0-9]+[a-z]?(-[0-9]+)?")
+ COMPONENT_RE = re.compile(r"[A-Za-z0-9._-]+")
+ SHA_RE = re.compile(r"[0-9a-f]{40}")
+@@ -232,6 +239,26 @@ def validate_phase2_path(path):
+     return codes
+ 
+ 
++def validate_phase11_path(path):
++    """Problem codes for a Phase 1.1 evidence path (empty list means valid). Same component rules as phase 2, a slug directory below the root."""
++    if not isinstance(path, str) or not path or "\\" in path or "\0" in path or path.startswith("/") or unicodedata.normalize("NFC", path) != path:
++        return ["PATH_INVALID"]
++    parts = path.split("/")
++    for c in parts:
++        if c in ("", ".", "..") or c.startswith(".") or not COMPONENT_RE.fullmatch(c):
++            return ["PATH_INVALID"]
++    if parts[:3] != ["docs", "evidence", "phase-1.1"]:
++        return ["PATH_INVALID"]
++    codes = []
++    if len(path) > MAX_PATH_LEN:
++        codes.append("PATH_TOO_LONG")
++    if len(parts) < 5 or not P11_SLUG_RE.fullmatch(parts[3]):
++        codes.append("P11_DIR_INVALID")
++    if os.path.splitext(parts[-1])[1] not in P11_EXT:
++        codes.append("EXT_NOT_ALLOWED")
++    return codes
++
++
+ def content_problems(path, raw):
+     """Return problem strings for the bytes of a phase-2 file (UTF-8 text, no NUL, no well known secret patterns)."""
+     if b"\0" in raw:
+@@ -312,7 +339,11 @@ def porcelain_violations(entries, manifest_paths, ledger_path=LEDGER_PATH):
+     for xy, path, orig in entries:
+         for p in (path, orig):
+             # WP2b.1 freeze: any status line for docs/evidence outside phase-2 (tracked or not) is a violation
+-            if p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):
++            if p is not None and p.startswith(PHASE11_ROOT) and p not in manifest_paths:
++                # append-only: a new (added or untracked) file is fine, any other status of a Phase 1.1 path is not
++                if xy not in ("A ", "AM", " A", "??"):
++                    out.append(("PORCELAIN_PHASE11", "%s %s" % (xy, p)))
++            elif p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):
+                 out.append(("PORCELAIN_PHASE1", "%s %s" % (xy, p)))
+         for p in (path, orig):
+             if p is None or not p.startswith(PHASE2_ROOT):
+@@ -485,6 +516,13 @@ def _history_checks(root, ledger_state, entries, base_refs, covered, res):
+             else:
+                 for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
+                     res.add("FROZEN_CHANGED_VS_BASE", line)
++            d = _git(root, "diff", "--name-status", "--no-renames", merge_base, "--", PHASE11_ROOT.rstrip("/"))
++            if not _git_ok(d):
++                res.add("GIT_COMMAND_FAILED", "diff phase-1.1")
++            else:
++                for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
++                    if not line.startswith("A\t"):  # M, D, T and any other status of a file the merge base has: past evidence changed
++                        res.add("PHASE11_CHANGED_VS_BASE", line)
+ 
+     # (3) coverage: both manifests together must equal the phase-0/1 tree of the merge base (paths and blobs). This needs only the merge
+     # base, not the baseline commit named in the extended manifest, so a squash merge that drops that commit does not break the check.
+@@ -623,7 +661,7 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
+             res.add("PHASE1_MODIFIED", path)
+ 
+     # (c) unexpected files and (d) phase-2 path rules. Outside phase-2 only manifest files may exist (WP2b.1 freeze).
+-    phase2_files, bytecode = [], []
++    phase2_files, bytecode, phase11_files = [], [], []
+     for rel, st in walked:
+         if not stat.S_ISREG(st.st_mode):
+             continue
+@@ -635,6 +673,12 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
+                 res.add(code, rel)
+             if st.st_size > MAX_FILE_BYTES:
+                 res.add("TOO_LARGE", rel)
++        elif rel.startswith(PHASE11_ROOT):
++            phase11_files.append(rel)
++            for code in validate_phase11_path(rel):
++                res.add(code, rel)
++            if st.st_size > MAX_FILE_BYTES:
++                res.add("TOO_LARGE", rel)
+         elif BYTECODE_RE.fullmatch(rel):
+             bytecode.append(rel)  # decided below: allowed only while untracked
+         else:
+@@ -701,6 +745,14 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
+             for prob in content_problems(rel, raw):
+                 res.add("CONTENT_SCAN", prob)
+ 
++    for rel in phase11_files:
++        if rel.endswith((".png",)) or os.path.getsize(os.path.join(str(root), *rel.split("/"))) > MAX_FILE_BYTES:
++            continue
++        raw = _read(os.path.join(str(root), *rel.split("/")), rel, res)
++        if raw is not None:
++            for prob in content_problems(rel, raw):
++                res.add("CONTENT_SCAN", prob)
++
+     # git based checks
+     if not use_git:
+         res.incomplete("STRICT_GIT_DISABLED", "git based checks disabled by the caller (use_git=False)")
+diff --git a/tests/adp/test_adp_evidence_guard_phase11.py b/tests/adp/test_adp_evidence_guard_phase11.py
+new file mode 100644
+index 0000000..d0122b2
+--- /dev/null
++++ b/tests/adp/test_adp_evidence_guard_phase11.py
+@@ -0,0 +1,113 @@
++"""Phase 1.1 evidence under the guard: new files are accepted, past evidence stays protected (proposed by Phase 1.1 recovery WP5).
++Offline. Every case builds a throwaway git repository under tmp_path.
++Rule: a file under docs/evidence/phase-1.1/ that the merge base lacks is accepted after path and content checks; a file the merge base has
++cannot be modified, deleted, replaced or renamed. Phase 0/1 stay frozen, PHASE1_PREFIXES stays pinned and grants nothing."""
++import os
++
++import pytest
++
++from adp import evidence_guard as G
++from test_adp_evidence_guard import P1, commit_all, git, put
++from test_adp_evidence_guard_strict import codes, make_strict, scheck
++
++R = "docs/evidence/phase-1.1/content-quality-hardening/"
++A = R + "a.json"
++
++
++def _base_with_p11(tmp_path):
++    repo, manifest = make_strict(tmp_path)
++    put(repo, A, '{"a": 1}\n')
++    commit_all(repo, "phase 1.1 evidence")
++    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")  # the base now carries it: it is past evidence from here on
++    return repo, manifest
++
++
++@pytest.mark.parametrize("stage", ["uncommitted", "staged", "committed"])
++def test_P_new_phase11_evidence_is_accepted(tmp_path, stage):
++    repo, manifest = make_strict(tmp_path)
++    put(repo, A, '{"a": 1}\n')
++    put(repo, R + "ui/shot.png", b"\x89PNG\r\n\x1a\n\x00\x00")
++    put(repo, R + "regression/run.log", "ok\n")
++    put(repo, R + "probe.mjs", "export {}\n")
++    if stage != "uncommitted":
++        git(repo, "add", "-A")
++    if stage == "committed":
++        commit_all(repo, "new phase 1.1 evidence")
++    res = scheck(repo, manifest)
++    assert res.violations == [] and res.ci_acceptable, res.violations
++
++
++def test_P_appending_a_new_file_next_to_base_evidence_is_accepted(tmp_path):
++    repo, manifest = _base_with_p11(tmp_path)
++    put(repo, R + "b.json", '{"b": 2}\n')
++    commit_all(repo, "append")
++    res = scheck(repo, manifest)
++    assert res.violations == [], res.violations
++
++
++@pytest.mark.parametrize("how", ["modify", "delete", "replace_by_symlink", "rename", "replace_with_same_name_other_case"])
++def test_N_change_of_past_phase11_evidence_is_rejected(tmp_path, how):
++    repo, manifest = _base_with_p11(tmp_path)
++    f = repo / A
++    if how == "modify":
++        f.write_text('{"a": 2}\n')
++    elif how == "delete":
++        f.unlink()
++    elif how == "replace_by_symlink":
++        f.unlink()
++        os.symlink("/etc/hostname", f)
++    elif how == "rename":
++        git(repo, "mv", A, R + "renamed.json")
++    else:
++        put(repo, R + "A.json", '{"a": 1}\n')
++    commit_all(repo, how)
++    res = scheck(repo, manifest)
++    assert res.violations and not res.ci_acceptable
++    assert codes(res) & {"PHASE11_CHANGED_VS_BASE", "SYMLINK_OR_SPECIAL", "CASE_COLLISION"}, res.violations
++
++
++@pytest.mark.parametrize("how", ["modify", "delete"])
++def test_N_uncommitted_change_of_past_phase11_evidence_is_rejected(tmp_path, how):
++    repo, manifest = _base_with_p11(tmp_path)
++    if how == "modify":
++        (repo / A).write_text('{"a": 2}\n')
++    else:
++        (repo / A).unlink()
++    assert "PORCELAIN_PHASE11" in codes(scheck(repo, manifest))
++
++
++@pytest.mark.parametrize("rel,want", [
++    ("docs/evidence/phase-1.1/top.json", "P11_DIR_INVALID"),
++    (R + "x.exe", "EXT_NOT_ALLOWED"),
++    (R + "Bad Name.json", "UNEXPECTED_FILE"),
++    ("docs/evidence/phase-1.1/Upper/x.json", "P11_DIR_INVALID"),
++])
++def test_N_invalid_new_phase11_paths_are_rejected(tmp_path, rel, want):
++    repo, manifest = make_strict(tmp_path)
++    put(repo, rel, "x\n")
++    commit_all(repo, "bad path")
++    res = scheck(repo, manifest)
++    assert want in codes(res) or "PATH_INVALID" in codes(res), res.violations
++
++
++def test_N_secret_in_new_phase11_evidence_is_rejected(tmp_path):
++    repo, manifest = make_strict(tmp_path)
++    put(repo, R + "s.md", "token ghp_" + "a" * 36 + "\n")
++    commit_all(repo, "secret")
++    assert "CONTENT_SCAN" in codes(scheck(repo, manifest))
++
++
++def test_N_phase0_and_phase1_stay_frozen_with_phase11_rule_present(tmp_path):
++    repo, manifest = _base_with_p11(tmp_path)
++    (repo / P1).write_text('{"a": 99}\n')
++    commit_all(repo, "edit phase 1")
++    c = codes(scheck(repo, manifest))
++    assert {"PHASE1_MODIFIED", "FROZEN_CHANGED_VS_BASE"} <= c
++
++
++def test_N_phase11_is_not_a_legacy_prefix_and_grants_nothing():
++    assert "docs/evidence/phase-1.1/" not in G.FROZEN_ROOTS
++    assert G.PHASE11_ROOT == "docs/evidence/phase-1.1/"
++    assert G.validate_phase11_path("docs/evidence/phase-1/x/y.json") == ["PATH_INVALID"]
++    assert G.validate_phase11_path(R + "a.json") == []
++    assert G.validate_phase11_path("docs/evidence/phase-1.1/../phase-1/x.json") == ["PATH_INVALID"]
+diff --git a/tests/adp/test_adp_technical_evidence_audit.py b/tests/adp/test_adp_technical_evidence_audit.py
+index 0d5040b..2571515 100644
+--- a/tests/adp/test_adp_technical_evidence_audit.py
++++ b/tests/adp/test_adp_technical_evidence_audit.py
+@@ -210,6 +210,8 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
+         if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
+             if rel.startswith("docs/evidence/phase-2/"):
+                 continue  # governed by evidence_guard (ledger rules), checked once below
++            if rel.startswith("docs/evidence/phase-1.1/"):
++                continue  # governed by evidence_guard (append-only against the merge base), checked once below
+             assert rel.startswith(PHASE1_PREFIXES), "unexpected new file under docs/evidence: %s" % rel
+     guard = evidence_guard.check_evidence(ROOT, manifest["files"], PHASE1_PREFIXES)
+     assert guard.violations == [], "evidence guard violations: %s" % guard.violations
+@@ -230,6 +232,8 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
+     for line in new.stdout.splitlines():
+         if line[3:].startswith("docs/evidence/phase-2/"):
+             continue  # the guard's porcelain rule governs phase-2 paths
++        if line[3:].startswith("docs/evidence/phase-1.1/"):
++            continue  # the guard's porcelain rule governs phase-1.1 paths (additions only)
+         assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line or "docs/evidence/phase-1/dual-agent-optimization/" in line, "unexpected change under docs/evidence: %s" % line
+ 
+ 

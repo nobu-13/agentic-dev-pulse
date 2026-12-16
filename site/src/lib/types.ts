@@ -73,7 +73,10 @@ export interface Claim {
   text: Localized;
   evidence_refs: string[];
   basis?: string | null;
+  /** Optional Japanese and English pair for `basis` (schema: basis_i18n). Older records only have the English `basis`. */
+  basis_i18n?: Localized | null;
   classification?: ImpactClass;
+  aws_impact_class?: AwsImpactClass;
   perspectives?: string[];
   contextual?: ContextualImpact;
   /** Optional. EXISTING_CONTEXT marks pre-existing behavior given as context, not a change in this version. */
@@ -92,6 +95,9 @@ export interface QuickSummaryItem {
 }
 
 export type ImpactClass = "DIRECT_IMPACT" | "CONTEXTUAL_IMPACT" | "UNKNOWN";
+/** Phase 1.1 taxonomy (schemas/aws-impact-taxonomy.schema.json). Optional on a claim. */
+export type AwsImpactClass =
+  | "DIRECT_USER_AWS_IMPACT" | "PRODUCT_AWS_DEPENDENCY" | "UPSTREAM_REPO_CI_CD" | "AWS_DEVELOPER_CONTEXT" | "NOT_STATED" | "UNDETERMINED";
 
 export interface ContextualImpact {
   reasoning: Localized;
@@ -136,7 +142,20 @@ export interface DetailRecord {
   evidence_references: Evidence[];
   usage_guidance: UsageGuidance[];
   localized: Record<string, unknown>;
+  /** Sources the record was built from (analyzed records). Metadata-only records carry none. */
+  source_references?: { source_id?: string }[];
   discussion: { key: string; discussion_id: string | null; url?: string | null };
+  /** Pipeline metadata of analyzed records (CHANGELOG range that was read, pinned commit). Absent for metadata-only records. */
+  source_metadata?: SourceMetadataLike;
+}
+
+export interface SourceMetadataLike {
+  changelog_coverage?: {
+    analyzed_range?: { first_line?: number; last_line?: number };
+    section_range?: { first_line?: number; last_line?: number };
+    unanalyzed_ranges?: unknown[];
+  };
+  provenance?: { tag_commit_sha?: string };
 }
 
 export interface AnalysisLabel {
@@ -170,6 +189,8 @@ export interface Detail {
   schema_version: string;
   record: DetailRecord;
   labels: DetailLabels;
+  /** Metadata-only records carry the recorded reason a version was not analyzed (adp.metadata_only.reason_for). */
+  metadata_only_record?: { reason_not_analyzable?: { code?: string } };
 }
 
 /** A list entry joined with the category data that only the detail file carries. */

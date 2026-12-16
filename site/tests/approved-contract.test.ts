@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { decideAnalytics, type EnableInput } from "../src/lib/analytics";
+import { ANALYTICS_SUSPENDED, decideAnalytics, type EnableInput } from "../src/lib/analytics";
 import { loadSiteData, publishedProblems } from "../src/lib/load";
 import { previewProblems } from "../src/lib/preview";
 import { reviewKind } from "../src/lib/view";
@@ -16,7 +16,7 @@ const hasData = fs.existsSync(path.join(REPO_DATA, "index.json"));
 
 const marker = { decision: "APPROVED", reviewed_by: "t", reviewed_at: "t", approval_ref: "r", approved_review_digest: "d" };
 const idx = (items: EnableInput["index"]["items"]) => ({ published: true, preview_not_published: false, data_origin: "REAL", items });
-const official = (index: EnableInput["index"]): EnableInput => ({ id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index });
+const official = (index: EnableInput["index"]): EnableInput => ({ id: FAKE_ID, dev: false, previewDeploy: false, requirePublished: true, index, suspended: false });
 
 describe("analytics with APPROVED items", () => {
   it("is on for APPROVED items with an approval marker on the official build", () => {
@@ -84,9 +84,9 @@ describe.skipIf(!hasData)("official build of the registered data with a fake ID"
   beforeAll(() => {
     b = build("approved-official", { base: "/agentic-dev-pulse/", requirePublished: true, env: { PUBLIC_GA_MEASUREMENT_ID: FAKE_ID } });
   });
-  it("builds with ADP_REQUIRE_PUBLISHED=1 and arms consent-gated analytics without a Google URL in static HTML", () => {
+  it("builds with ADP_REQUIRE_PUBLISHED=1; analytics is armed only when not suspended, and static HTML never has a Google URL", () => {
     expect(b.status, b.log).toBe(0);
-    expect(fs.existsSync(path.join(b.out, "adp-analytics.js"))).toBe(true);
+    expect(fs.existsSync(path.join(b.out, "adp-analytics.js"))).toBe(!ANALYTICS_SUSPENDED);
     for (const f of htmlFiles(b.out)) {
       const html = fs.readFileSync(f, "utf8");
       expect(html, f).not.toContain("googletagmanager");

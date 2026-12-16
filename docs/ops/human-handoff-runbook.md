@@ -101,7 +101,7 @@ No step refers to a result that a later step produces. The branch name, the file
     gh pr create --draft --base main --head <branch> --title "<title>" --body-file ~/adp/delivery/<UPDATE_ID>/pr-body.md
     ```
 
-Then review the PR yourself (the Human Gate). The record stays `REVIEW_REQUIRED`: no `human_review` marker is written by any command here. Check every FACT quote against the upstream release before you approve anything in the PR. The Write Gate stays `BLOCKED`.
+Then review the PR yourself (the Human Gate). The AI record in the archive (`run/records/`) stays `REVIEW_REQUIRED` without any marker. The delivery files are the merge-gated form (Option B): `delivery_run.build_files`, never the AI and never a command of this runbook, writes the `PR_MERGE` marker, the `github-pr-merge` approval block and `published: true`, and `handoff-verify` accepts only that exact output. On the PR branch `publish-check --merge-context pr` reports `PENDING_MERGE`. Your merge into main is the only approval. Check every FACT quote against the upstream release before you merge; do not merge if a claim is wrong. The Write Gate stays `BLOCKED`. After the merge of PR #21 into PR #19, a correct merge-gated archive passes `handoff-verify` (tests `test_only_the_delivery_code_merge_marker_is_accepted` and `test_delivery_target_swap`); an archive whose delivery files differ from the `build_files` output is still refused.
 
 Exit codes: `handoff-verify` 0 consistent, 1 rejected, 2 cannot start. `handoff-refetch` 0 matched, 1 `HUMAN_DECISION_REQUIRED` or `NOT_VERIFIED`, 2 cannot start. `delivery-check` 0 ready, 1 `BLOCKED_*`, 2 cannot start (including a missing or unknown `--update-id`, and `--mode plan` without `--out-dir`).
 

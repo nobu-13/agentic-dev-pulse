@@ -15,6 +15,7 @@ from adp import approval_check as AC
 from adp import metadata_only as MO
 from adp import publish_check as PC
 from adp.util import REPO_ROOT, write_json
+from adp_helpers import registered_era_data
 
 ROOT = str(REPO_ROOT)
 DATA = os.path.join(ROOT, "data")
@@ -32,9 +33,8 @@ def codes(errs):
 
 @pytest.fixture
 def data(tmp_path):
-    d = tmp_path / "data"
-    shutil.copytree(DATA, d)
-    return str(d)
+    # the registered-approval mechanics are exercised on the data of the registered revision era (adp_helpers.registered_era_data)
+    return registered_era_data(tmp_path)
 
 
 @pytest.fixture
@@ -64,9 +64,11 @@ def _edit_detail_and_index(data, uid, fn_rec, fn_marker):
 
 
 # 1. the 34 approved items pass, offline (committed comment evidence) and against the registry
-def test_repository_data_passes():
+def test_repository_data_passes(tmp_path):
     assert AC.check(DATA) == []
-    assert PC.check_published(DATA) == []
+    assert PC.check_published(DATA, merge_context="main") == []
+    era = registered_era_data(tmp_path)
+    assert AC.check(era) == [] and PC.check_published(era, allow_any_dir=True) == []
 
 
 # 2. body and every marker digest changed together: publish-check passes, approval-check refuses
@@ -86,7 +88,11 @@ def test_body_and_all_marker_digests_recomputed_is_refused(data):
     store = os.path.join(data, "updates", uid)
     sub = os.listdir(store)[0]
     write_json(os.path.join(store, sub, "data.json"), rj(os.path.join(data, "site-data", "updates", uid + ".json"))["record"])
-    assert PC.check_published(data, allow_any_dir=True) == []  # the documented limit of publish-check
+    # The edited record is no longer the pinned legacy revision (its approved_review_digest changed), so publication contract 2 judges it. The
+    # only refusals are PHASE11_ findings that the old content has; the marker digests that were recomputed together still pass. Every code
+    # outside PHASE11_ stays absent, which is the remaining documented limit of publish-check: approval-check refuses the edit.
+    pc = {c for c, _ in PC.check_published(data, allow_any_dir=True)}
+    assert pc and all(c.startswith("PHASE11_") for c in pc)
     assert "APPROVED_CONTENT_MISMATCH" in codes(AC.check(data))
 
 
@@ -146,6 +152,19 @@ def test_item_with_an_unregistered_approval_is_refused(data):
     _edit_detail_and_index(data, uid, lambda r: r["approval"].update(approval_ref="https://example.invalid/x"),
                            lambda m, r: m.update(approval_ref="https://example.invalid/x"))
     assert "APPROVAL_NOT_REGISTERED" in codes(AC.check(data))
+
+
+def test_new_item_without_a_registry_reference_needs_no_registry_entry(data):
+    """Option B: merged to main is the approval. The marker keeps reviewer and time but has no approval_ref."""
+    uid = _first_analyzed(data)
+    _edit_detail_and_index(data, uid, lambda r: r["approval"].pop("approval_ref", None), lambda m, r: m.pop("approval_ref", None))
+    site = os.path.join(data, "site-data")
+    idx = rj(os.path.join(site, "index.json"))
+    for it in idx["items"]:
+        if it["update_id"] == uid:
+            it["human_review"].pop("approval_ref", None)
+    write_json(os.path.join(site, "index.json"), idx)
+    assert "APPROVAL_NOT_REGISTERED" not in codes(AC.check(data))
 
 
 def test_item_not_in_the_manifest_is_refused(data):
@@ -449,3 +468,68 @@ def test_synthetic_future_analyzed_approval(tmp_path):
     d["labels"]["analysis"]["quick_summary"][0]["text"]["en"] = "Do nothing."
     write_json(str(dp), d)
     assert "SITE_DATA_NOT_FROM_RECORD" in codes(run())
+
+
+# 3b. relabelling one of the registered items as PR_MERGE or ref-less must not skip the registry check
+def _relabel(data, uid, drop_ref_only):
+    def rec(r):
+        r["approval"] = dict(r["approval"], approved_by=PC.MERGE_ACTOR, approval_ref=PC.MERGE_REF)
+
+    def mark(m, r):
+        d = PC.approved_review_digest(r)
+        m.update(reviewed_record_sha256=PC.review_digest(r), approved_review_digest=d)
+        if drop_ref_only:
+            m.pop("approval_ref", None)
+        else:
+            m.update(reviewed_by=PC.MERGE_ACTOR, approval_ref=PC.MERGE_REF, approval_mode=PC.MERGE_MODE)
+    _edit_detail_and_index(data, uid, rec, mark)
+
+
+@pytest.mark.parametrize("drop_ref_only", [False, True])
+def test_registered_item_relabelled_as_merge_gated_is_refused(data, drop_ref_only):
+    uid = _first_analyzed(data)
+    _relabel(data, uid, drop_ref_only)
+    assert "REGISTERED_ITEM_RELABELLED" in codes(AC.check(data))
+
+
+def test_new_merge_gated_item_is_still_skipped(data):
+    assert "REGISTERED_ITEM_RELABELLED" not in codes(AC.check(data))
+
+
+# 3c. a legitimate content update of a registered item is accepted as merge-gated; approval-state-only relabelling stays refused
+def _update_registered(data, uid, supersedes=None, edit_text=True):
+    import copy
+    from adp import delivery_run as DR
+    from adp import revision_contract as RC
+    from adp.util import sha256_text
+    from datetime import datetime, timezone
+    parent_path = next(iter(sorted(__import__("glob").glob(os.path.join(data, "updates", uid, "*", "data.json")))))
+    parent = rj(parent_path)
+    edited = copy.deepcopy(parent)
+    if edit_text:
+        edited["summary"] = {"en": "A corrected summary.", "ja": "訂正された要約です。"}
+    upd = RC.apply_revision_marker(parent, edited, ["INT-001"])
+    upd["content_sha256"] = sha256_text("update-" + uid)
+    upd["supersedes_content_sha256"] = supersedes or parent["content_sha256"]
+    idx = rj(os.path.join(data, "site-data", "index.json"))
+    files = DR.build_files(upd, idx, datetime(2026, 12, 20, tzinfo=timezone.utc))
+    for p, b in files.items():
+        f = os.path.join(os.path.dirname(data), p)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, "wb") as fh:
+            fh.write(b)
+    return upd
+
+
+def test_content_update_of_a_registered_item_is_accepted_and_the_registry_is_unchanged(data, reg):
+    uid = _first_analyzed(data)
+    before = open(reg, "rb").read()
+    _update_registered(data, uid)
+    assert AC.check(data) == []
+    assert open(reg, "rb").read() == before == open(REG, "rb").read()
+
+
+def test_update_of_a_registered_item_not_chained_to_the_approved_record_is_refused(data):
+    uid = _first_analyzed(data)
+    _update_registered(data, uid, supersedes="f" * 64)
+    assert "REGISTERED_ITEM_RELABELLED" in codes(AC.check(data))

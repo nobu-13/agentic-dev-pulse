@@ -9,13 +9,17 @@ import Chips from "./Chips.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { agenticSections, analysisState, awsImpactKey, modelName, quickSummary, relatedItems } from "../lib/analysis";
+import { analysisNoteLines } from "../lib/localize";
+import { typeDisplayName } from "../lib/display";
+import { glossaryText, isPartialQuote, loadGlossary, termHeading, termReading } from "../lib/glossary";
+import { loadMetadataOnlyEvidence, joinList } from "../lib/metadata-evidence";
+import { agenticSections, analysisState, articleTerms, awsImpactKey, changelogCoverage, claimLabel, metadataOnlyTexts, modelName, quickSummary, relatedItems } from "../lib/analysis";
 import { changeCounts } from "../lib/updates";
-import { isWhole, keyPoints, leadSentences } from "../lib/extract";
+import { isWhole, summaryExtract } from "../lib/extract";
 import { loadRegistry } from "../lib/packages";
 import { readerSource } from "../lib/release";
-import { dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, reviewKind } from "../lib/view";
-import type { Claim, Lang, Localized } from "../lib/types";
+import { dateLabel, displayTitle, dedupeEvidence, fmt, githubRepoUrl, httpsUrl, kindCounts, isTagOnly, readerLocator, reviewKind } from "../lib/view";
+import type { AwsImpactClass, Claim, Lang, Localized } from "../lib/types";
 
 interface Props { lang: Lang; id: string }
 const { lang, id } = Astro.props;
@@ -52,14 +56,39 @@ const related = relatedItems(site.items, id);
 const cats = [rec.primary_category, ...rec.related_categories].filter((c): c is string => !!c);
 const pkg = loadRegistry([...new Set(site.items.map((i) => i.package))]).find((p) => p.id === rec.package);
 const pkgName = pkg?.displayName ?? rec.package;
+const shownTitle = displayTitle(rec.title[lang], rec.version, pkgName);
 const repoUrl = pkg ? githubRepoUrl(pkg.repository) : "";
 const counts = changeCounts(detail);
 const unknownCount = rec.claims.filter((c) => c.kind === "UNKNOWN").length;
+const metaOnly = state === "NOT_ANALYZED";
+// Same form as the home page ("2026-12-11 22:39 UTC"); a value without a time of day is shown as written.
+const verifiedTime = /T(\d\d:\d\d)/.exec(rec.retrieved_at)?.[1];
+const verifiedLabel = verifiedTime ? `${rec.retrieved_at.slice(0, 10)} ${fmt(d.ui.overview.checkedAt, { time: verifiedTime })}` : rec.retrieved_at;
+const metaOnlyDetail = metaOnly ? metadataOnlyTexts(detail, lang)?.detail : undefined;
+const glossaryAll = loadGlossary(rec.package);
+const hasGlossary = glossaryAll.length > 0;
+const coverage = changelogCoverage(rec);
+const laterEvidence = metaOnly ? loadMetadataOnlyEvidence(rec.package).get(id) : undefined;
+const laterText = laterEvidence
+  ? fmt(a.laterSection, { tag: laterEvidence.laterTag, commit: laterEvidence.laterCommit.slice(0, 7), heading: laterEvidence.heading, line: laterEvidence.line, own: laterEvidence.ownCommit.slice(0, 7), first: laterEvidence.ownFirstHeading, absent: joinList(laterEvidence.absentAt, lang === "ja" ? "と" : "and"), date: laterEvidence.verifiedOn })
+  : "";
+const coverageText = coverage ? fmt(a.coverageLine, { first: coverage.first, last: coverage.last, commit: coverage.commit, version: rec.version ?? "", sFirst: coverage.sFirst, sLast: coverage.sLast }) + (coverage.gap ? a.coverageGap : "") : "";
+// Terms that this article uses: glossary entries (official quotes) and words the glossary does not define.
+// Round 6: detected on the English text for both languages (one canonical detection), so the term cards and the "not defined" note are the same in English and Japanese.
+const articleText = [rec.summary.en, ...rec.claims.map((c) => c.text.en), ...quickSummary(detail).map((q) => q.text.en)].join("\n");
+const terms = hasGlossary && agentic ? articleTerms(articleText, glossaryAll.map((g) => g.term)) : { defined: [], undefinedTerms: [] };
+const termEntries = terms.defined.map((t) => glossaryAll.find((g) => g.term === t)!).filter(Boolean);
+// TDC WP4: repository files other than the CHANGELOG that this record cites (pinned README or implementation files), named in the scope note.
+type PinnedRef = { source_label?: string; path?: string };
+const pinnedFiles = [...new Set(rec.evidence_references.map((e) => e as PinnedRef).filter((e) => e.path && e.source_label && e.source_label !== "changelog").map((e) => e.path as string))];
+// Standalone reading: the verified official one-line definition of the product, so a first-time reader knows what the article is about. Absent when the glossary has no verified entry.
+const overviewEntry = hasGlossary ? glossaryAll.find((g) => g.term === pkgName) ?? null : null;
+const overviewText = overviewEntry ? glossaryText(overviewEntry, lang) : null;
 const review = reviewKind(rec.review_status);
-const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? a.reviewApproved : review === "published" ? a.reviewPublished : rec.review_status;
+const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? (metaOnly ? a.reviewApprovedMetadata : a.reviewApproved) : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
 const awsKey = awsImpactKey(state, counts, stated);
-const awsText = { na: d.ui.notAvailable, direct: a.awsDirect, contextual: a.awsContextual, none: a.awsNone, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];
+const awsText = { na: metaOnly ? a.notAssessed : d.ui.notAvailable, direct: a.awsDirect, dependency: a.awsDependency, contextual: a.awsContextual, undetermined: a.awsUndetermined, notStated: a.awsNotStated, stated: d.agentic.awsStated, unknown: d.agentic.awsUnknown }[awsKey];
 // Sections that get their own card. The remaining ones are numbered groups of the Technical Analysis card.
 const OWN = ["aws_developer_impact", "compatibility", "constraints", "unknowns"];
 // Specific changes lead the Technical Analysis card. The other groups keep the schema order.
@@ -73,22 +102,23 @@ if (agentic && quick.length > 0) toc.push(["quick-summary", a.quickSummary]);
 toc.push(["technical", a.technical], ["impact", a.impact], ["compat", a.compat]);
 if (evidenceList.length > 0) toc.push(["evidence", a.evidence]);
 toc.push(["ai-label", a.methodology], ["discussion", a.discussion]);
-const lead = leadSentences(rec.summary[lang], { maxSentences: 2, maxChars: 220 });
-const points = keyPoints(quick, lang, 3);
+const { lead, points } = summaryExtract(rec.summary, quick, lang, { limit: 3, pointChars: 160, leadSentences: 2, leadChars: 220 });
 const summaryWhole = isWhole(rec.summary[lang], lead);
 const reviewLine = fmt(a.reviewState, { status: reviewText });
 const impactKinds = ["DIRECT_IMPACT", "CONTEXTUAL_IMPACT", "UNKNOWN"] as const;
+// The claim-level AWS tags that appear in this article, each with its meaning (round 6: a tag shown on an item is explained on the page, not only in the home note).
+const impactClassesUsed = [...new Set((sections.find((s) => s.field === "aws_developer_impact")?.claims ?? []).map((c) => c.aws_impact_class).filter((x): x is AwsImpactClass => !!x))];
 const tocLabel = a.onThisPage;
 const crumbs = [
   { label: a.home, href: href(lang, "") },
   { label: a.packages, href: href(lang, "") + "#packages" },
   { label: pkgName, href: href(lang, `packages/${rec.package}/`) },
-  { label: rec.title[lang] },
+  { label: shownTitle },
 ];
 ---
-<Base lang={lang} page={`updates/${id}/`} title={rec.title[lang]} description={rec.summary[lang]} crumbs={crumbs}>
+<Base lang={lang} page={`updates/${id}/`} title={shownTitle} description={rec.summary[lang]} crumbs={crumbs}>
   <header class="article-head">
-    <h1>{rec.title[lang]}</h1>
+    <h1 id="article-top" tabindex="-1">{shownTitle}</h1>
     <p class="pill-row">
       <a class="pill pill-primary pill-link" href={href(lang, `packages/${rec.package}/`)} data-pill="package">{pkgName}</a>
       <Badges lang={lang} reviewStatus={rec.review_status} dataOrigin={labels.data_origin} state={state} recordKind={labels.record_kind} releaseClassification={labels.release_classification} />
@@ -96,7 +126,7 @@ const crumbs = [
     </p>
     <p class="meta meta-row head-meta">
       <Icon name="calendar" size={16} class="meta-icon" />
-      {rec.published_date ? <time datetime={rec.published_date.value}>{rec.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+      {rec.published_date ? <time datetime={rec.published_date.value}>{dateLabel(rec.published_date.value)}</time> : <span>{isTagOnly({ release_classification: labels.release_classification, source_type: rec.source_type }) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>}
       {rec.version && <><span class="sep" aria-hidden="true">|</span><span>{d.detail.version} {rec.version}</span></>}
     </p>
     {ai === true && (
@@ -104,11 +134,11 @@ const crumbs = [
         <Icon name="sparkle" size={16} class="meta-icon" />
         <span>{a.aiGenerated}</span><span class="sep" aria-hidden="true">|</span>
         <span data-transparency-review>{reviewLine}</span><span class="sep" aria-hidden="true">|</span>
-        <span>{a.factsUnchecked}</span>
+        <span>{review === "pending" ? a.factsUncheckedPending : a.factsUnchecked}</span>
         {rec.claims.length > 0 && <><span class="sep" aria-hidden="true">|</span><span data-transparency-unknown>{fmt(a.unknownItems, { n: unknownCount })}</span></>}
       </p>
     )}
-    {!agentic && <p class="article-summary">{rec.summary[lang]}</p>}
+    {!agentic && <p class="article-summary"><Inline text={rec.summary[lang]} /></p>}
     <p class="actions">
       {sourceUrl ? <a class="button" href={sourceUrl} rel="noopener noreferrer" data-official-source data-adp-link-kind="source" data-adp-update-id={id}>{sourceLabel}<Icon name="external" size={16} /></a> : <span class="button" data-official-source>{sourceLabel}</span>}
       <a class="text-link" href={href(lang, "updates/")}>{d.detail.back}</a>
@@ -122,9 +152,10 @@ const crumbs = [
         <dl class="kv">
           <dt>{a.analysisType}</dt><dd data-status="state">{d.agentic.state[state]}</dd>
           <dt>{a.awsImpact}</dt><dd data-status="aws">{awsText}</dd>
-          <dt>{a.directCount}</dt><dd data-status="direct">{counts ? counts.direct : d.ui.notAvailable}</dd>
-          <dt>{a.contextualCount}</dt><dd data-status="contextual">{counts ? counts.contextual : d.ui.notAvailable}</dd>
-          <dt>{a.unknownCount}</dt><dd data-status="unknown">{rec.claims.length > 0 ? unknownCount : d.ui.notAvailable}</dd>
+          <dt>{a.directCount}</dt><dd data-status="direct">{counts ? counts.direct : metaOnly ? a.notAssessed : d.ui.notAvailable}</dd>
+          <dt>{a.contextualCount}</dt><dd data-status="contextual">{counts ? counts.contextual : metaOnly ? a.notAssessed : d.ui.notAvailable}</dd>
+          <dt>{a.unknownCount}</dt><dd data-status="unknown">{counts ? counts.unknown : metaOnly ? a.notAssessed : d.ui.notAvailable}</dd>
+          <dt>{a.unknownAllItems}</dt><dd data-status="unknown-items">{rec.claims.length > 0 ? unknownCount : metaOnly ? a.notAssessed : d.ui.notAvailable}</dd>
           <dt>{a.humanReview}</dt><dd data-status="review" data-review={review}>{reviewText}</dd>
         </dl>
       </section>
@@ -143,7 +174,7 @@ const crumbs = [
       <section class="card aside-card aside-end" aria-labelledby="related-h" data-section="related">
         <h2 id="related-h" class="card-title">{d.agentic.related}</h2>
         {related.length === 0 ? <p class="meta">{d.agentic.noRelated}</p> : (
-          <ul class="rows">{related.map((r) => <li><a class="row-link" href={href(lang, `updates/${r.update_id}/`)}><span class="row-name">{r.title[lang]}</span><Icon name="chevron" size={18} class="go" /></a></li>)}</ul>
+          <ul class="rows">{related.map((r) => <li><a class="row-link" href={href(lang, `updates/${r.update_id}/`)}><span class="row-name">{displayTitle(r.title[lang], r.version, pkgName)}</span><Icon name="chevron" size={18} class="go" /></a></li>)}</ul>
         )}
       </section>
       <section class="card aside-card aside-end" aria-labelledby="pkginfo-h" data-section="package-info">
@@ -152,13 +183,13 @@ const crumbs = [
           <dt>{a.package}</dt><dd><a href={href(lang, `packages/${rec.package}/`)}>{pkgName}</a></dd>
           {repoUrl && (<><dt>{a.repository}</dt><dd><a class="locator" href={repoUrl} rel="noopener noreferrer">{pkg!.repository}<Icon name="external" size={14} /></a></dd></>)}
           {rec.version && (<><dt>{d.detail.version}</dt><dd>{rec.version}</dd></>)}
-          <dt>{a.updateType}</dt><dd>{rec.source_type}</dd>
+          <dt>{a.updateType}</dt><dd>{typeDisplayName(rec.source_type)}</dd>
         </dl>
         <details class="source-details">
           <summary>{a.sourceDetails}</summary>
           <dl class="kv">
-            <dt>{d.detail.source}</dt><dd>{rec.source_type} ({pkgName})</dd>
-            <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{rec.retrieved_at}</time></dd>
+            <dt>{d.detail.source}</dt><dd>{typeDisplayName(rec.source_type)} ({pkgName})</dd>
+            <dt>{d.detail.lastVerified}</dt><dd><time datetime={rec.retrieved_at}>{verifiedLabel}</time></dd>
             {cats.length > 0 && (<><dt>{d.detail.category}</dt><dd>{cats.join(", ")}</dd></>)}
           </dl>
         </details>
@@ -167,6 +198,15 @@ const crumbs = [
     </aside>
 
     <div class="article-main">
+      {agentic && overviewEntry && (
+        <section class="card section-card" id="about-product" aria-labelledby="about-h" data-section="product-overview">
+          <h2 id="about-h" class="card-title"><Icon name="book" size={20} />{a.aboutProduct}</h2>
+          <p><span lang={overviewText!.lang}><Inline text={overviewText!.text} /></span>{overviewText!.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+            {lang === "ja" && !overviewText!.fallback && !overviewEntry.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
+            {" "}<a class="text-link" href={overviewEntry.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a></p>
+          <p class="meta">{a.aboutProductNote}</p>
+        </section>
+      )}
       {agentic && quick.length > 0 && (
         <section class="card section-card card-accent" id="quick-summary" aria-labelledby="quick-h" data-layer="quick-summary">
           <div class="card-head">
@@ -181,14 +221,14 @@ const crumbs = [
           )}
           <details class="more">
             <summary>{a.fullSummary}</summary>
-            {!summaryWhole && <p class="qs-full">{rec.summary[lang]}</p>}
+            {!summaryWhole && <p class="qs-full"><Inline text={rec.summary[lang]} /></p>}
             <p class="meta">{d.agentic.layer.quickHelp}</p>
             <ul class="claims">
               {quick.map((q) => (
                 <li class={`claim claim-${q.kind.toLowerCase()}`} data-kind={q.kind}>
-                  <p><span class={`kind kind-${q.kind.toLowerCase()}`}>{d.agentic.kind[q.kind]}</span> {q.text[lang]}</p>
+                  <p><span class={`kind kind-${q.kind.toLowerCase()}`}>{d.agentic.kind[q.kind]}</span> <Inline text={q.text[lang]} /></p>
                   {q.action_needed && <p class="meta" data-action={q.action_needed}>{d.agentic.layer.action[q.action_needed]}</p>}
-                  <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{cid}</a></>)}</p>
+                  <p class="meta">{d.agentic.layer.goTo}: {q.claim_ids.map((cid, i) => <>{i > 0 && ", "}<a href={`#claim-${cid}`}>{claimLabel(cid, d.agentic.section)}</a></>)}</p>
                 </li>
               ))}
             </ul>
@@ -209,6 +249,32 @@ const crumbs = [
               ))}
             </ul>
             <p class="meta" data-layer="detail-note">{d.agentic.layer.detailNote} {a.technicalNote}</p>
+            {coverageText && <p class="meta" data-source-coverage>{coverageText}</p>}
+            <p class="meta" data-source-scope-note>{a.sourceScopeNote}</p>
+            {pinnedFiles.length > 0 && <p class="meta" data-pinned-scope-note>{fmt(a.pinnedScopeNote, { files: pinnedFiles.join(lang === "ja" ? "、" : ", ") })}</p>}
+            {hasGlossary && <p class="meta" data-glossary-hint>{a.glossaryHint} <a class="text-link" href={href(lang, `packages/${rec.package}/`) + "#glossary"}>{a.glossaryLink}</a></p>}
+            {(termEntries.length > 0 || terms.undefinedTerms.length > 0) && (
+              <details class="more" data-article-terms>
+                <summary>{a.termsTitle} ({termEntries.length + terms.undefinedTerms.length})</summary>
+                {termEntries.length > 0 && (
+                  <>
+                    <p class="meta">{a.termsDefined}</p>
+                    <dl class="kv kv-terms">
+                      {termEntries.map((g) => { const x = glossaryText(g, lang); return (
+                        <>
+                          <dt data-article-term={g.term}>{termHeading(g).official}{termReading(g, lang) && <span class="meta" data-term-reading> ({termReading(g, lang)})</span>}</dt>
+                          <dd><span lang={x.lang}><Inline text={x.text} /></span>{isPartialQuote(g) && <span data-quote-cut> {d.ui.pkg.quoteCut}</span>}{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+                            {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
+                            {g.observedInVersion && g.sourceCommit && <span class="meta" data-term-as-of> {fmt(a.termAsOf, { version: g.observedInVersion, commit: g.sourceCommit.slice(0, 7) })}</span>}
+                            {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a>{termHeading(g).articleName && <><br /><span class="meta" data-article-name>({fmt(d.ui.pkg.articleNameAs, { name: g.term })})</span></>}</dd>
+                        </>
+                      ); })}
+                    </dl>
+                  </>
+                )}
+                {terms.undefinedTerms.length > 0 && <p class="meta" data-undefined-terms>{fmt(a.termsUndefined, { list: terms.undefinedTerms.join(lang === "ja" ? "、" : ", ") })}</p>}
+              </details>
+            )}
             {tech.map((sec, n) => (
               <details class="group" open={n === 0 || keepOpen(sec) ? true : undefined} data-collapsible data-keep-open={keepOpen(sec) ? "" : undefined} id={`sec-${sec.field}`} data-section={sec.field}>
                 <summary>
@@ -227,7 +293,8 @@ const crumbs = [
         ) : (
           <>
             <p class="meta" data-layer="detail-note">{a.legacyTech}</p>
-            {groups.map(([label, kind], n) => {
+            {metaOnly && <p data-meta-only-analysis>{d.detail.notAnalyzed}</p>}
+            {!metaOnly && groups.map(([label, kind], n) => {
               const list = rec.claims.filter((c) => c.kind === kind);
               return (
                 <details class="group" open data-collapsible data-keep-open={kind === "UNKNOWN" || list.some((c) => c.kind === "UNKNOWN") ? "" : undefined} data-claims={kind}>
@@ -236,7 +303,7 @@ const crumbs = [
                     <h3 id={`g-${kind}`}>{label}</h3>
                     <Icon name="chevron" size={18} class="chev" />
                   </summary>
-                  {list.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
+                  {list.length === 0 ? <p class="meta">{metaOnly ? d.detail.notAnalyzed : d.detail.noneInGroup}</p> : (
                     <ul class="claims">{list.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic={false} />)}</ul>
                   )}
                 </details>
@@ -253,17 +320,23 @@ const crumbs = [
             {impactKinds.map((k) => <li><span class={`impact impact-${k.toLowerCase()}`}>{d.agentic.impact[k]}</span> <span class="meta">{d.agentic.impactHelp[k]}</span></li>)}
           </ul>
         )}
+        {agentic && awsKey === "contextual" && <p class="meta" data-aws-context-note>{d.agentic.awsContextNote}</p>}
+        {agentic && impactClassesUsed.length > 0 && (
+          <ul class="impact-legend" aria-label={d.agentic.awsClassLegend} data-impact-class-legend>
+            {impactClassesUsed.map((k) => <li><span class={`impact impact-${k.toLowerCase()}`}>{d.agentic.awsClass[k]}</span> <span class="meta">{d.agentic.awsClassHelp[k]}</span></li>)}
+          </ul>
+        )}
         {agentic ? (
           secOf("aws_developer_impact")!.claims.length === 0 ? <p class="meta">{d.detail.noneInGroup}</p> : (
             <ul class="claims">{secOf("aws_developer_impact")!.claims.map((c) => <ClaimItem lang={lang} claim={c} evidence={evidence} agentic />)}</ul>
           )
         ) : (
           <>
-            {impact ? <p>{impact[lang]}</p> : <p class="meta">{d.detail.notAnalyzed}</p>}
+            {impact ? <p><Inline text={impact[lang]} /></p> : <p class="meta">{d.detail.notAnalyzed}</p>}
             <div data-section="guidance">
               <h3 id="guidance-h">{d.detail.guidance}</h3>
               {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
-                <ul class="claims">{guidance.map((g) => <li><p>{g.text[lang]}</p></li>)}</ul>
+                <ul class="claims">{guidance.map((g) => <li><p><Inline text={g.text[lang]} /></p></li>)}</ul>
               )}
             </div>
           </>
@@ -272,7 +345,7 @@ const crumbs = [
 
       <section class="card section-card" id="compat" aria-labelledby="compat-h">
         <h2 id="compat-h" class="card-title"><Icon name="shield" size={20} />{a.compat}</h2>
-        <p class="meta">{a.unknownKept}</p>
+        {agentic && <p class="meta">{a.unknownKept}</p>}
         {agentic ? (
           <div class="two-col">
             <div id="sec-compatibility" data-section="compatibility">
@@ -297,7 +370,7 @@ const crumbs = [
           <div data-section="constraints">
             <h3>{a.limitations}</h3>
             {guidance.length === 0 ? <p class="meta">{d.detail.notAnalyzed}</p> : (
-              <ul class="claims marks">{guidance.map((g) => <li class="marked marked-warn"><Icon name="warning" size={18} class="mark mark-warn" /><div class="claim-main"><p>{g.constraints[lang]}</p></div></li>)}</ul>
+              <ul class="claims marks">{guidance.map((g) => <li class="marked marked-warn"><Icon name="warning" size={18} class="mark mark-warn" /><div class="claim-main"><p><Inline text={g.constraints[lang]} /></p></div></li>)}</ul>
             )}
           </div>
         )}
@@ -320,7 +393,7 @@ const crumbs = [
                 <Row class="ev-row" {...rowAttrs} data-evidence-row>
                   <Icon name="code" size={18} class="ev-icon" />
                   <span class="ev-main">
-                    <span class="ev-label"><span class="mono">{e.ref_id}</span> {e.locator}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
+                    <span class="ev-label"><span class="mono">{e.ref_id}</span> {readerLocator(e)}{e.source_commit_sha && <span class="meta"> @{e.source_commit_sha.slice(0, 7)}</span>}</span>
                     <span class="ev-url">{e.url}</span>
                   </span>
                   {evUrl && <Icon name="external" size={16} class="ev-ext" />}
@@ -337,20 +410,26 @@ const crumbs = [
           <summary><h2 id="ai-h" class="card-title"><Icon name="book" size={20} />{a.methodology}</h2><Icon name="chevron" size={18} class="chev" /></summary>
           <h3 class="visually-hidden">{d.detail.aiTitle}</h3>
           <p>{aiText}</p>
-          {labels.analysis.note && <p class="meta">{labels.analysis.note}</p>}
-          <p data-state-detail={state}>{d.agentic.stateDetail[state]}</p>
+          {labels.analysis.note && analysisNoteLines(labels.analysis.note, lang).map((l) => (
+            <p class="meta" lang={l.lang} data-analysis-note><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+          ))}
+          <p data-state-detail={state}>{metaOnlyDetail ?? d.agentic.stateDetail[state]}</p>
+          {laterEvidence && (
+            <p data-later-section>{laterText} <a href={laterEvidence.url} rel="noopener noreferrer" data-adp-link-kind="source">{fmt(a.laterSectionLink, { commit: laterEvidence.laterCommit.slice(0, 7) })}<Icon name="external" size={14} /></a></p>
+          )}
           {ai === true && (
             <>
               <p><strong>{d.agentic.aiLabel}</strong>. {d.agentic.model}: <span data-model>{modelName(detail) === "UNKNOWN" ? d.agentic.modelUnknown : modelName(detail)}</span>
                 {labels.analysis.prompt_version && <span>. {d.agentic.prompt}: {labels.analysis.prompt_version}</span>}</p>
-              <p data-not-verified>{d.agentic.notVerified}</p>
+              <p data-not-verified>{review === "pending" ? d.agentic.notVerifiedPending : d.agentic.notVerified}</p>
             </>
           )}
-          <p class="meta">{d.detail.accuracy}: {labels.analysis.accuracy === "NOT_MEASURED" ? d.detail.accuracyNotMeasured : labels.analysis.accuracy}</p>
+          <p class="meta">{d.detail.accuracy}: {labels.analysis.accuracy === "NOT_MEASURED" ? d.detail.accuracyNotMeasured : labels.analysis.accuracy === "NOT_APPLICABLE" ? d.detail.accuracyNotApplicable : labels.analysis.accuracy}</p>
         </details>
       </section>
 
       <Giscus lang={lang} discussionKey={rec.discussion.key} url={rec.discussion.url} />
+      <p><a class="text-link" href="#article-top" data-back-to-top>{d.detail.backToTop}</a></p>
     </div>
   </div>
 
@@ -359,6 +438,10 @@ const crumbs = [
     if (window.matchMedia("(max-width: 47.99rem)").matches) {
       document.querySelectorAll<HTMLDetailsElement>("details[data-collapsible]:not([data-keep-open])").forEach((el) => { el.open = false; });
     }
+    // Small screens: picking an entry closes the "On this page" list so it does not cover the section that was opened.
+    document.querySelectorAll<HTMLAnchorElement>("details.toc-mobile a").forEach((a) => {
+      a.addEventListener("click", () => { const d = a.closest("details"); if (d) d.open = false; });
+    });
     // On this page: mark the section that is in view.
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-toc]"));
     if (links.length > 0 && "IntersectionObserver" in window) {

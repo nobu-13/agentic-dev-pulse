@@ -12,7 +12,9 @@ const { lang, kind } = Astro.props;
 const d = t(lang);
 const data = getSiteData();
 const page = d[kind];
-const analyticsOn = kind === "privacy" && siteAnalytics().enabled;
+const analyticsDecision = siteAnalytics();
+const analyticsOn = kind === "privacy" && analyticsDecision.enabled;
+const analyticsSuspended = analyticsDecision.suspended;
 const pv = d.privacy;
 const consent = d.ui.consent;
 const url = repository.slug ? correctionUrl(repository.slug, repository.correctionTemplate) : "";
@@ -58,7 +60,12 @@ const url = repository.slug ? correctionUrl(repository.slug, repository.correcti
             </div>
           )}
         </>
-      )) : (
+      )) : analyticsSuspended ? (
+        <section data-adp-analytics-suspended aria-label={pv.analyticsSuspended.h}>
+          <h2>{pv.analyticsSuspended.h}</h2>
+          {pv.analyticsSuspended.p.map((p) => <p>{p}</p>)}
+        </section>
+      ) : (
         <>
           <h2>{pv.analyticsOff.h}</h2>
           {pv.analyticsOff.p.map((p) => <p>{p}</p>)}

@@ -3,18 +3,20 @@ import Base from "../layouts/Base.astro";
 import Badges from "./Badges.astro";
 import Icon from "./Icon.astro";
 import Inline from "./Inline.astro";
+import { loadGlossary, glossaryText, isPartialQuote, termHeading, termReading } from "../lib/glossary";
+import { conditionLine, divisionNoteLine, pickLocalized } from "../lib/localize";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { divisionDisplayName, divisionIcon, lineupColumns, packageDescription, sourceDisplayName, sourceKind } from "../lib/display";
-import { dotIndex, loadRegistry, packageStatus } from "../lib/packages";
+import { dotIndex, loadRegistry, packageStatus, publishedBySource } from "../lib/packages";
 import { itemCategories, uniqueSorted } from "../lib/filters";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
-import { keyPoints, leadSentences } from "../lib/extract";
-import { countsFor, fmt, githubRepoUrl, lastChecked, sortByDate } from "../lib/view";
+import { summaryExtract } from "../lib/extract";
+import { countsFor, dateLabel, fmt, githubRepoUrl, isTagOnly, lastChecked, sortByDate } from "../lib/view";
 import type { IconName } from "./Icon.astro";
 import type { Lang } from "../lib/types";
 
@@ -29,11 +31,23 @@ const items = data.items.filter((i) => i.package === id);
 const st = packageStatus(items);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
 const counts = countsFor(items, data.details);
+const published = publishedBySource(id, items, data.details);
+const permittedIds = new Set(pkg.sources.filter((s) => s.enabled === "ENABLED").map((s) => s.id));
 const checked = lastChecked(items);
 const repoUrl = githubRepoUrl(pkg.repository);
 const divisions = pkg.divisions ?? [];
 const verifiedCount = divisions.filter((x) => x.verifiedInPhase1).length;
 const pendingReview = items.filter((i) => i.review_status === "REVIEW_REQUIRED").length;
+// Round 6: an update that is still pending human review (the candidate review build) is a draft, so a source count that includes it is not "published data".
+const pendingBySource = publishedBySource(id, items.filter((i) => i.review_status === "REVIEW_REQUIRED"), data.details);
+const sourceCountLine = (sid: string): { text: string; state: "published" | "pending" | "mixed" | "none"; drafts: number } => {
+  const n = published.get(sid) ?? 0;
+  const k = Math.min(n, pendingBySource.get(sid) ?? 0);
+  if (n === 0) return { text: p.srcNoCollection, state: "none", drafts: 0 };
+  if (k === 0) return { text: fmt(n === 1 ? p.srcPublishedOne : p.srcPublished, { n }), state: "published", drafts: 0 };
+  if (k === n) return { text: fmt(n === 1 ? p.srcDraftOne : p.srcDraft, { n }), state: "pending", drafts: k };
+  return { text: fmt(p.srcMixed, { n, k }), state: "mixed", drafts: k };
+};
 // Release timeline: only real versions of this package's items. Nothing is generated for versions that are not in the data.
 const versioned = sortByDate(items.filter((i) => i.version).map((i) => ({ item: i, id: i.update_id, date: i.published_date?.value ?? null })), "newest");
 const focus = uniqueSorted(items.flatMap(itemCategories));
@@ -47,13 +61,17 @@ const srcTotals = {
   off: pkg.sources.filter((s) => s.enabled === "DISABLED").length,
 };
 const showCoverage = pkg.defined;
+const glossary = loadGlossary(id);
+const repoNote = pickLocalized(pkg.repositoryNote, pkg.repositoryNoteJa, lang);
 const notes = divisions.filter((x) => x.note !== "");
 const inScope = divisions.filter((x) => x.verifiedInPhase1);
 const outScope = divisions.filter((x) => !x.verifiedInPhase1);
 const featured = pickFeatured(items);
 const featuredDetail = featured ? data.details.get(featured.update_id) : undefined;
-const bullets = featuredDetail ? keyPoints(quickSummary(featuredDetail), lang, 3, lang === "ja" ? 80 : 130) : [];
-const lead = featured ? leadSentences(featured.summary[lang], { maxSentences: 2, maxChars: lang === "ja" ? 120 : 220 }) : null;
+// Language independent: the same lead structure and the same key points in English and Japanese (selected on the English text).
+const featuredExtract = featured ? summaryExtract(featured.summary, featuredDetail ? quickSummary(featuredDetail) : [], lang, { limit: 3, pointChars: 130, leadSentences: 2, leadChars: 220 }) : null;
+const bullets = featuredDetail && featuredExtract ? featuredExtract.points : [];
+const lead = featuredExtract ? featuredExtract.lead : null;
 const others = featured ? items.filter((i) => i.update_id !== featured.update_id) : [];
 const description = pkg.defined ? (packageDescription(id, lang) ?? fmt(p.description, { name: pkg.displayName })) : p.undefinedNote;
 const methodNames: Record<string, string> = p.srcMethodNames;
@@ -92,7 +110,7 @@ const crumbs = [
                 <span class="tile tile-sm" aria-hidden="true"><Icon name={divisionIcon(x.key) as IconName} size={18} /></span>
                 <strong>{divisionDisplayName(x.key)}</strong>
                 <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.covered : p.notCoveredShort}</span>
-                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : x.sourceIds.length === 1 ? p.sourceOne : fmt(p.sourcesCount, { n: x.sourceIds.length })}</span>
+                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : fmt(p.sourcesPermitted, { n: x.sourceIds.length, k: x.sourceIds.filter((sid) => permittedIds.has(sid)).length })}</span>
               </li>
             ))}
           </ul>
@@ -108,7 +126,7 @@ const crumbs = [
             </div>
             <h2 class="featured-title"><a href={href(lang, `updates/${featured.update_id}/`)}>{featured.title[lang]}</a></h2>
             <p class="meta meta-row">
-              {featured.published_date ? <time datetime={featured.published_date.value}>{featured.published_date.value}</time> : <span>{d.detail.unknownDate}</span>}
+              {featured.published_date ? <time datetime={featured.published_date.value}>{dateLabel(featured.published_date.value)}</time> : <span>{isTagOnly(featured) ? d.detail.unknownDateTag : d.detail.unknownDate}</span>}
               {featured.version && <><span class="sep" aria-hidden="true">|</span><span class="mono">{featured.version}</span></>}
             </p>
             {lead && <p class="featured-lead"><Inline text={lead} /></p>}
@@ -148,11 +166,29 @@ const crumbs = [
         </section>
       )}
 
+      {glossary.length > 0 && (
+        <section class="card" aria-labelledby="gl-h" id="glossary" data-section="glossary">
+          <h2 id="gl-h" class="card-title"><Icon name="book" size={20} />{p.glossary}</h2>
+          <p class="card-sub">{p.glossaryNote}</p>
+          <dl class="kv kv-terms">
+            {glossary.map((g) => { const x = glossaryText(g, lang); return (
+              <>
+                <dt data-glossary-term={g.term}>{termHeading(g).official}{termReading(g, lang) && <span class="meta" data-term-reading> ({termReading(g, lang)})</span>}</dt>
+                <dd><span lang={x.lang}><Inline text={x.text} /></span>{isPartialQuote(g) && <span data-quote-cut> {p.quoteCut}</span>}{x.fallback && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}
+                  {lang === "ja" && !x.fallback && !g.jaReviewed && <span class="meta"> {p.jaUnreviewed}</span>}
+                  {" "}<a class="text-link" href={g.sourceUrl} rel="noopener noreferrer">{p.glossarySource}</a>{termHeading(g).articleName && <><br /><span class="meta" data-article-name>({fmt(p.articleNameAs, { name: g.term })})</span></>}</dd>
+              </>
+            ); })}
+          </dl>
+        </section>
+      )}
+
       {showCoverage && (
         <section class="card" aria-labelledby="comp-h" id="completeness" data-section="completeness" data-coverage={String(pkg.wholeProductCoverage)}>
           <h2 id="comp-h" class="card-title"><Icon name="shield" size={20} />{p.completeness}</h2>
           <p class="card-sub">{p.scopeNote}</p>
-          <p>{pkg.wholeProductCoverage ? p.wholeYes : p.notWhole}</p>
+          <p class="meta" data-analysis-scope>{p.analysisScope}</p>
+          <p>{pkg.wholeProductCoverage ? p.wholeYes : divisions.length === 0 ? p.notWholeRepo : p.notWhole}</p>
           <dl class="scope">
             <dt>{p.inScope}</dt>
             <dd>
@@ -174,7 +210,7 @@ const crumbs = [
           {pkg.repositoryNote && (
             <details class="more">
               <summary>{p.sourceLimits}</summary>
-              <p class="meta" data-repository-note>{pkg.repositoryNote}</p>
+              <p class="meta" data-repository-note lang={repoNote.lang}><Inline text={repoNote.text} />{repoNote.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
             </details>
           )}
           {notes.length > 0 && (
@@ -184,7 +220,7 @@ const crumbs = [
                 {notes.map((x) => (
                   <li class="row-static stack" data-division-note={x.key}>
                     <span><strong>{divisionDisplayName(x.key)}</strong> <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.verified : p.notCovered}</span>{x.requiredForPackage && <span class="meta"> {p.required}</span>}</span>
-                    <span class="meta">{x.note}</span>
+                    <span class="meta" lang={divisionNoteLine(x.note, x.noteJa, lang).lang}><Inline text={divisionNoteLine(x.note, x.noteJa, lang).text} />{divisionNoteLine(x.note, x.noteJa, lang).fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</span>
                   </li>
                 ))}
               </ul>
@@ -238,9 +274,9 @@ const crumbs = [
                     <dd>{s.termsUrl ? <a class="locator" href={s.termsUrl} rel="noopener noreferrer">{hostOf(s.termsUrl)}<Icon name="external" size={14} /></a> : <span class="meta">{p.srcNone}</span>}</dd>
                     <dt>{p.srcPermissions}</dt>
                     <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
-                    <dt>{p.srcCollection}</dt><dd data-collection="unconfirmed">{p.srcNoCollection}<br /><span class="meta">{srcHelp[s.enabled]}</span></dd>
+                    <dt>{p.srcCollection}</dt><dd data-collection={sourceCountLine(s.id).state}>{sourceCountLine(s.id).text}<br /><span class="meta">{srcHelp[s.enabled]}</span>{sourceCountLine(s.id).drafts > 0 && <><br /><span class="meta" data-source-overlap>{p.srcOverlap}</span></>}</dd>
                     <dt>{p.srcConstraints}</dt>
-                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => <li>{c}</li>)}</ul>}</dd>
+                    <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>
                 </details>
               </li>
@@ -256,7 +292,7 @@ const crumbs = [
             {versioned.slice(0, 6).map(({ item }) => (
               <li>
                 <a href={href(lang, `updates/${item.update_id}/`)}><span class="mono">{item.version}</span></a>
-                {item.published_date ? <time datetime={item.published_date.value}>{item.published_date.value}</time> : <time data-date-unknown>{d.detail.unknownDate}</time>}
+                {item.published_date ? <time datetime={item.published_date.value}>{dateLabel(item.published_date.value)}</time> : <time data-date-unknown>{isTagOnly(item) ? d.detail.unknownDateTag : d.detail.unknownDate}</time>}
                 <Badges lang={lang} reviewStatus={item.review_status} dataOrigin={item.data_origin} state={item.state === "NOT_ANALYZED" ? item.state : undefined} recordKind={item.record_kind} releaseClassification={item.release_classification} />
               </li>
             ))}

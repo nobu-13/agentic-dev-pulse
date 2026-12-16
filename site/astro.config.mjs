@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config";
 import { build as esbuild } from "esbuild";
 
 // Deployment settings come from the environment so GitHub Pages can use a repository sub-path.
-//   ADP_SITE_URL  origin, default http://localhost:4321
+//   ADP_SITE_URL  origin, default http://localhost:4321 (a build without it writes no canonical or hreflang links and marks every page noindex; the official deploy sets it)
 //   ADP_BASE      base path, default "/" (GitHub Pages project site: "/agentic-dev-pulse/")
 //   ADP_OUT_DIR   output directory, default "dist"
 // Preview deployment only (ADP_PREVIEW_DEPLOY=1): writes a Disallow-all robots.txt. The official build writes nothing.
@@ -26,7 +26,10 @@ const analyticsAsset = {
   name: "adp-analytics-asset",
   hooks: {
     "astro:build:done": async ({ dir }) => {
+      // Suspension (src/config/analytics-suspension.json, the same file lib/analytics.ts reads): fail closed on anything but false.
+      const suspension = JSON.parse(fs.readFileSync(new URL("./src/config/analytics-suspension.json", import.meta.url), "utf8"));
       const eligible =
+        suspension.suspended === false &&
         /^G-[A-Z0-9]{6,12}$/.test((process.env.PUBLIC_GA_MEASUREMENT_ID || "").trim()) &&
         process.env.ADP_REQUIRE_PUBLISHED === "1" &&
         process.env.ADP_PREVIEW_DEPLOY !== "1";
