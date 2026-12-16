@@ -92,17 +92,27 @@ class GhApiRemote:
     """Real remote through `gh api` REST. Disabled unless explicitly enabled. NOT executed in Phase 1 tests
     against GitHub; tests use a fake runner to check the requests it would send."""
 
-    def __init__(self, repo, runner, enabled=False, env=None):
+    def __init__(self, repo, runner, enabled=False, env=None, write_authorization=None):
         if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", repo or ""):
             raise DeliveryError("BAD_REPO")
         self.repo, self.runner, self.enabled = repo, runner, enabled
         self.env = os.environ if env is None else env
+        # Write Gate result (adp.trust.evaluate_write_gate: a verdict string or a dict with "verdict"). Writes need
+        # WRITE_CONDITIONS_MET; BLOCKED and NOT_VERIFIABLE never write.
+        self.write_authorization = write_authorization
+
+    def _write_allowed(self):
+        a = self.write_authorization
+        verdict = a.get("verdict") if isinstance(a, dict) else a
+        return verdict == "WRITE_CONDITIONS_MET"
 
     def _call(self, method, path, fields=None, write=False):
         if not self.enabled:
             raise DeliveryError("REMOTE_NOT_ENABLED")
         if write and self.env.get(WRITE_ENV) != "1":
             raise DeliveryError("REMOTE_WRITES_NOT_ENABLED")
+        if write and not self._write_allowed():
+            raise DeliveryError("WRITE_GATE_NOT_PASSED")
         if "graphql" in path.lower():
             raise DeliveryError("GRAPHQL_REFUSED")
         args = ["gh", "api", "--method", method, "repos/%s/%s" % (self.repo, path)]

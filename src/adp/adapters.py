@@ -17,6 +17,55 @@ from urllib.parse import urlsplit
 from .util import canonical_json, canonical_key, make_update_id, normalize_text, sha256_bytes, sha256_text
 
 
+def assert_read_only_args(args):
+    """READ_ONLY_POLICY guard for a command line about to be run. Raises AdapterError(CLIENT_REFUSED) for any `git push`
+    and for any `gh api` call whose method is not GET (an explicit --method or -X other than GET, or request fields
+    such as -f/-F/--input, which make gh switch to POST). It is application code only: it cannot stop anything run
+    outside adp.cli, and it is not a platform permission."""
+    args = [str(a) for a in args]
+    if "push" in args and args and args[0] in ("git", "git.exe"):
+        raise AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
+    if args[:2] == ["gh", "api"]:
+        refuse = AdapterError("CLIENT_REFUSED", "READ_ONLY_POLICY")
+        i = 2
+        while i < len(args):
+            a = args[i]
+            i += 1
+            if a == "--":
+                break
+            if a.startswith("--"):
+                name, eq, val = a.partition("=")
+                if name in ("--field", "--raw-field", "--input"):
+                    raise refuse
+                if name == "--method":
+                    if not eq:
+                        val, i = (args[i] if i < len(args) else ""), i + 1
+                    if val.upper() != "GET":
+                        raise refuse
+            elif a.startswith("-") and len(a) > 1:
+                # short option cluster, e.g. -X POST, -XPOST, -fa=b, -Fa=b, -ifa=b. Value-taking options end the scan.
+                for j, ch in enumerate(a[1:], 1):
+                    if ch in "fF":
+                        raise refuse
+                    if ch == "X":
+                        val = a[j + 1:]
+                        if not val:
+                            val, i = (args[i] if i < len(args) else ""), i + 1
+                        if val.upper() != "GET":
+                            raise refuse
+                        break
+                    if ch in "HqtpR":
+                        break
+    return args
+
+
+def read_only_runner(runner):
+    """Wrap a runner so that it can only ever receive read-only command lines (assert_read_only_args)."""
+    def guarded(args):
+        return runner(assert_read_only_args(args))
+    return guarded
+
+
 class AdapterError(Exception):
     """kind: ENDPOINT_NOT_ALLOWED, HTTP_ERROR, ACCESS_RESTRICTED, PARSE_ERROR, NETWORK, CLIENT_REFUSED, SOURCE_NOT_ALLOWED."""
 
@@ -242,7 +291,7 @@ class GhApiClient:
     def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep):
         """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator.
         clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting."""
-        self.runner = runner or self._run
+        self.runner = read_only_runner(runner or self._run)
         self.include_headers = include_headers
         self.clock, self.sleep, self._last = clock, sleep, None
 
