@@ -81,3 +81,13 @@ Production files changed: `src/adp/kiro_pipeline.py` (new, the explicit Kiro pat
 | `test_adp_extensibility.py::test_kiro_name_appears_only_in_the_reviewed_files` (`ALLOWED_KIRO`) | the word kiro appears only in the listed modules | the same, plus the new reviewed module `kiro_pipeline.py` | no assertion changed, one entry added |
 | (no existing test changed) `test_no_production_module_or_script_imports_a_kiro_module`, `test_the_production_cli_has_no_kiro_command...`, `test_runtime_gate_and_delivery_gate_modules_do_not_know_the_kiro_modules`, `test_kiro_run_state_is_not_the_production_run_state`, `test_every_kiro_source_is_disabled...` | unchanged | unchanged (still hold) | `test_adp_wp8a_pipeline.py` (new): limits, carry-over, NO_UPDATES, incomplete collection, DRY_RUN default, EXECUTE refusal, identity isolation, prompt generation (stale stop, bound new target, old artifacts kept, no bulk regeneration, resume mismatch) |
 | prompt generation tests of `test_adp_wp72_*` (`DR.PROMPT_GENERATION`) | `adp-kiro-analysis/v1\|adp-kiro-analysis-input/v1` | the same plus `\|prompt-contract-v3-u` (current main generation) | tests compare to the constant, none changed |
+
+## 6. WP8-A5/A6/A7: agent contract and synthetic end-to-end
+
+No production file and no existing test changed. Old contract = new contract for every existing test.
+
+| Test | Old contract | New contract | Replacement verification |
+|---|---|---|---|
+| (no existing test changed) `test_adp_dual.py`, `test_adp_delivery.py`, `test_adp_permission_gate.py`, site Kiro tests (`kiro-page`, `kiro-harness`, `kiro-a11y`, which already cover the JA/EN rendering) | unchanged | unchanged | `test_adp_wp8a_agent_contract.py` (new): agent launch failure and single-agent fallback attempts stop the run, FACT/INFERENCE/UNKNOWN, ja/en consistency, prompt injection as data, synthetic records refused in EXECUTE, no Kiro-specific agent or delivery module. `test_adp_wp8a_e2e.py` (new): NO_UPDATES, open PR carry-over, budget exceeded, HTTP 403/429, Permission Gate deny, incomplete collection, prompt generation mismatch, delivery failure, Quality REVIEW/BLOCK, artifact mismatch, resume duplicate, gate bypass, synthetic data in production, all with injected transports, `SimulatedRemote` and zero remote writes |
+
+Confirmed only synthetically: a real Agent launch on a Scheduled Task, a real GitHub PR and a real HTTPS fetch are not verified by these tests.
