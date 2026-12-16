@@ -11,10 +11,10 @@ let analyzed: BuildResult;
 let many: BuildResult;
 let preview: BuildResult;
 
-beforeAll(() => {
-  analyzed = build("extlinks-analyzed", { data: REAL, base: BASE });
-  many = build("extlinks-many", { data: path.join(FIXTURES, "many"), base: BASE });
-  preview = build("extlinks-preview", { data: PREVIEW_DATA, base: "/agentic-dev-pulse/preview/", env: { ADP_PREVIEW_DEPLOY: "1" } });
+beforeAll(async () => {
+  analyzed = await build("extlinks-analyzed", { data: REAL, base: BASE });
+  many = await build("extlinks-many", { data: path.join(FIXTURES, "many"), base: BASE });
+  preview = await build("extlinks-preview", { data: PREVIEW_DATA, base: "/agentic-dev-pulse/preview/", env: { ADP_PREVIEW_DEPLOY: "1" } });
 });
 
 /** Every <a ...> start tag whose href leaves the site (any scheme, or a protocol-relative URL). */

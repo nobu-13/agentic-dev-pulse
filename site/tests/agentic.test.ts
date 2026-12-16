@@ -13,8 +13,8 @@ const ID = "aidlc-release-v2.11.5";
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
 
 let out: BuildResult;
-beforeAll(() => {
-  out = build("agentic", { data: PREVIEW, base: "/" });
+beforeAll(async () => {
+  out = await build("agentic", { data: PREVIEW, base: "/" });
 });
 
 describe("agentic reader", () => {
@@ -121,8 +121,8 @@ describe("agentic pages", () => {
     expect(detail).toContain('data-section="related"');
     expect(detail).toContain("/updates/aidlc-release-v2.11.4/");
   });
-  it("template records keep the template label and are not labelled AI", () => {
-    const tpl = build("agentic-template", { base: "/" });
+  it("template records keep the template label and are not labelled AI", async () => {
+    const tpl = await build("agentic-template", { base: "/" });
     expect(tpl.status).toBe(0);
     const html = read(tpl.out, "updates/aidlc-release-v2.11.5/index.html");
     expect(html).toContain('data-state-detail="TEMPLATE"');
@@ -163,9 +163,9 @@ describe("contextual AWS impact (CONTEXTUAL_IMPACT)", () => {
     bad.record.claims.find((x: any) => x.claim_id === "aws-developer-impact-1").classification = "MAYBE";
     expect(validateDetail(bad, item).join()).toMatch(/classification: invalid/);
   });
-  it("shows the classification with an INFERENCE notice in en and ja", () => {
+  it("shows the classification with an INFERENCE notice in en and ja", async () => {
     makeData();
-    const r = build("agentic-ctx", { data: TMP, base: "/" });
+    const r = await build("agentic-ctx", { data: TMP, base: "/" });
     expect(r.status).toBe(0);
     const en = read(r.out, `updates/${ID}/index.html`);
     expect(en).toContain('data-impact="CONTEXTUAL_IMPACT"');
@@ -185,7 +185,7 @@ describe("contextual AWS impact (CONTEXTUAL_IMPACT)", () => {
 });
 
 describe("evidence pinned to a commit", () => {
-  it("renders a reference link without a quotation and shows the short commit next to a pinned quote", () => {
+  it("renders a reference link without a quotation and shows the short commit next to a pinned quote", async () => {
     const os = require("node:os") as typeof import("node:os");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-pinned-"));
     fs.cpSync(PREVIEW, dir, { recursive: true });
@@ -199,7 +199,7 @@ describe("evidence pinned to a commit", () => {
     delete refs[1].excerpt;
     refs[1].source_commit_sha = commit;
     fs.writeFileSync(f, JSON.stringify(d));
-    const r = build("pinned-evidence", { data: dir, base: "/" });
+    const r = await build("pinned-evidence", { data: dir, base: "/" });
     expect(r.status, r.log).toBe(0);
     const html = read(r.out, `updates/${ID}/index.html`);
     expect(html).toContain("@30d674e");
@@ -233,9 +233,9 @@ describe("Layer 1 quick summary and the scope marker (optional fields)", () => {
     bad.labels.analysis.quick_summary[0] = { ...d.labels.analysis.quick_summary[0], action_needed: "MAYBE" };
     expect(validateDetail(bad, item).join()).toMatch(/action_needed: invalid/);
   });
-  it("renders Layer 1 first with links to the items, in en and ja, and marks existing behavior", () => {
+  it("renders Layer 1 first with links to the items, in en and ja, and marks existing behavior", async () => {
     const { first } = makeData();
-    const r = build("agentic-quick", { data: TMP, base: "/" });
+    const r = await build("agentic-quick", { data: TMP, base: "/" });
     expect(r.status, r.log).toBe(0);
     const en = read(r.out, `updates/${ID}/index.html`);
     expect(en).toContain('data-layer="quick-summary"');

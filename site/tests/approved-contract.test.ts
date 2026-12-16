@@ -81,8 +81,8 @@ describe.skipIf(!hasData)("loader secondary gate on the registered data", () => 
 
 describe.skipIf(!hasData)("official build of the registered data with a fake ID", () => {
   let b: BuildResult;
-  beforeAll(() => {
-    b = build("approved-official", { base: "/agentic-dev-pulse/", requirePublished: true, env: { PUBLIC_GA_MEASUREMENT_ID: FAKE_ID } });
+  beforeAll(async () => {
+    b = await build("approved-official", { base: "/agentic-dev-pulse/", requirePublished: true, env: { PUBLIC_GA_MEASUREMENT_ID: FAKE_ID } });
   });
   it("builds with ADP_REQUIRE_PUBLISHED=1; analytics is armed only when not suspended, and static HTML never has a Google URL", () => {
     expect(b.status, b.log).toBe(0);

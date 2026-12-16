@@ -90,10 +90,10 @@ afterAll(() => {
   fs.rmSync(CAND_DATA, { recursive: true, force: true });
 });
 let cand: BuildResult;
-beforeAll(() => {
+beforeAll(async () => {
   const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA, "--candidates-dir", WP9_CANDIDATES], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
-  cand = build("round4", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
+  cand = await build("round4", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
 }, 900000);
 
 const page = (rel: string) => read(cand.out, rel);

@@ -100,7 +100,7 @@ describe.skipIf(!hasData)("contextual type contract, site build end to end", () 
   let badLenient: BuildResult;
   let good: BuildResult;
   let s: ReturnType<typeof sample>;
-  beforeAll(() => {
+  beforeAll(async () => {
     s = sample();
     const mk = (mut: (d: any) => void) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adp-ctx-"));
@@ -112,9 +112,9 @@ describe.skipIf(!hasData)("contextual type contract, site build end to end", () 
       return dir;
     };
     const badDir = mk((d) => { d.record.claims[s.idx].contextual.reasoning = [d.record.claims[s.idx].contextual.reasoning]; });
-    bad = build("ctx-bad", { data: badDir, base: "/", strict: true });
-    badLenient = build("ctx-bad-lenient", { data: badDir, base: "/" });
-    good = build("ctx-good", { data: mk(() => {}), base: "/", strict: true });
+    bad = await build("ctx-bad", { data: badDir, base: "/", strict: true });
+    badLenient = await build("ctx-bad-lenient", { data: badDir, base: "/" });
+    good = await build("ctx-good", { data: mk(() => {}), base: "/", strict: true });
   }, 300_000);
   it("strict (the official publication build is strict): a one-item list in contextual.reasoning fails the build with the contract error", () => {
     expect(bad.status).not.toBe(0);
