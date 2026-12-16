@@ -209,6 +209,23 @@ def h(args):
     assert SCAN.scan_source("x = 'a'.replace('b', 'c')\nprint(x)\n")["sinks"] == 0
 
 
+def test_scanner_reports_phase11_write_sinks_without_calling_them_frozen():
+    src = "import os\nEV = os.path.join('docs', 'evidence', 'phase-1.1', 'x')\nopen(os.path.join(EV, 'o.json'), 'w')\nopen(os.path.join(EV, 'i.json')).read()\n"
+    r = SCAN.scan_source(src)
+    assert r["phase11"] == [3] and r["fixed"] == [] and r["via_option"] == []
+    r = SCAN.scan_source("import argparse, os\np = argparse.ArgumentParser()\np.add_argument('--out', default='docs/evidence/phase-1.1/z')\n"
+                         "a = p.parse_args()\nopen(os.path.join(a.out, 'k'), 'w')\n")
+    assert r["phase11"] == [5] and not r["fixed"] and not r["via_option"]
+    r = SCAN.scan_source("open('docs/evidence/phase-1.1x/a', 'w')\nopen('docs/evidence/phase-1/a', 'w')\n")
+    assert r["phase11"] == [] and [x[1] for x in r["fixed"]] == ["docs/evidence/phase-1/a"]
+
+
+def test_real_scripts_phase11_sinks_never_overlap_the_frozen_roots(scan):
+    for name, r in scan.items():
+        assert "phase11" in r, name
+        assert not set(r["phase11"]) & {line for line, _ in r["fixed"] + r["via_option"]}, name
+
+
 def test_every_script_is_classified_once_and_matches_the_static_scan(scan):
     classes, meta = audit_blocks()
     listed = [n for v in classes.values() for n in v]

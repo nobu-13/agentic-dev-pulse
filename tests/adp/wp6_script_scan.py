@@ -10,12 +10,16 @@ Result per script (see `scan_script`):
   via_option: the same, but the path also depends on a command line option (the constant is a default or a base)
   option_only: write sinks whose path depends on a command line option and holds no frozen constant
   data: write sinks whose path can contain a `data/` constant
+  phase11: write sinks whose path can contain a Phase 1.1 evidence directory constant (reported, never classed as frozen)
 """
 import ast
 import re
 from pathlib import Path
 
 FROZEN = re.compile(r"phase-[01]\b(?!\.\d)|^docs/evidence/?$")  # phase-1.1 is not a frozen root
+# Phase 1.1 evidence is append-only against the merge base (evidence_guard.PHASE11_CHANGED_VS_BASE), not frozen. The scan only REPORTS write sinks that can
+# reach a docs/evidence/phase-1.1 path (key `phase11`); the append-only rule itself lives in evidence_guard and is not repeated here.
+PHASE11 = re.compile(r"(^|/)phase-1\.1(/|$)")
 DATA = re.compile(r"(^|/)data(/|$)")
 _WRITE_METHODS = {"write_text", "write_bytes", "mkdir", "touch", "unlink"}
 _DEST_LAST = {"copy", "copy2", "copyfile", "copytree", "move", "rename", "replace"}
@@ -218,7 +222,7 @@ def _delegated_calls(tree, flow, writers):
 
 
 def _result(tree, flow, writers=None):
-    res = {"sinks": 0, "fixed": [], "via_option": [], "option_only": [], "data": [], "delegates": []}
+    res = {"sinks": 0, "fixed": [], "via_option": [], "option_only": [], "data": [], "phase11": [], "delegates": []}
     exprs = [(line, [expr], None) for line, expr in write_sinks(tree)]
     direct = _classify(tree, flow, exprs)
     if direct["fixed"] or direct["via_option"] or direct["option_only"]:
@@ -228,7 +232,7 @@ def _result(tree, flow, writers=None):
 
 
 def _classify(tree, flow, exprs):
-    res = {"sinks": 0, "fixed": [], "via_option": [], "option_only": [], "data": [], "delegates": []}
+    res = {"sinks": 0, "fixed": [], "via_option": [], "option_only": [], "data": [], "phase11": [], "delegates": []}
     for line, es, callee in exprs:
         res["sinks"] += 1
         consts, opts = set(), set()
@@ -245,6 +249,8 @@ def _classify(tree, flow, exprs):
             res["option_only"].append((line, sorted(opts)))
         if any(DATA.search(c) for c in consts):
             res["data"].append(line)
+        if any(PHASE11.search(c) for c in consts):
+            res["phase11"].append(line)
     res["delegates"] = sorted(set(res["delegates"]))
     return res
 
