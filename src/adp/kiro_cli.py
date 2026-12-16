@@ -18,15 +18,18 @@ import argparse
 import json
 import os
 import sys
+import time
 
 from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
 from . import input_manifest as IM
+from . import kiro_net_state as NS
 from . import kiro_pipeline as KP
 from . import kiro_run_state as KRS
 from . import limits as LIM
+from . import net_transport as NT
 from . import permission_gate as PG
 from . import pipeline as PL
 from . import run_state as RS
@@ -40,6 +43,9 @@ BUNDLE_FAILED = "BUNDLE_BUILD_FAILED"
 RESTORE_FAILED = "RESUME_RESTORE_FAILED"
 DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
 PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
+ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
+NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
+DEFAULT_REQUEST_BUDGET = 10  # cumulative requests of the state root (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10); a human raises it with --request-budget
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
 DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
@@ -144,6 +150,85 @@ class CountingClient:
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
+
+
+class TransportClient:
+    """The GitHub client of the real kiro-run path: a GET-only client the shared adapters accept, backed by `net_transport.NetTransport` (HTTPS only, pinned IP,
+    total deadline, Permission Gate per request, response reduction). It replaces the `gh` subprocess client, which a Scheduled Task cannot rely on under the
+    subprocess guard and which cannot persist a 403/429 stop or hold a cumulative budget.
+
+    One NetTransport per Kiro GitHub source in scope, all sharing ONE `net_transport.Budget` (cumulative: it starts at the saved requests_total). An endpoint is
+    routed to the first source that lists it. `check_budget` (called by adapters.EndpointGuard BEFORE a request is recorded) and `Budget.take` (inside the
+    transport, before the opener) refuse once the budget is spent, so a request over the budget is never made. After a 403/429 `stopped` is set and nothing more is sent.
+    `opener` is injected by tests; the default is the pinned `net_transport.https_opener`. No automatic retry exists."""
+
+    def __init__(self, registry, source_ids, budget, now, opener=None, clock=time.time, mono=time.monotonic, sleep=time.sleep):
+        self.budget = budget
+        self.transports, self._route = [], {}
+        self._mono, self._sleep, self._last = mono, sleep, None
+        opener = opener or NT.https_opener
+        for sid in source_ids:
+            src = registry.get(sid)
+            if src.get("method") != "GITHUB_API":
+                continue
+            eps = []
+            for e in src["endpoints"]:
+                try:
+                    NT.resolve_endpoint(e)
+                except NT.NetError:
+                    continue  # not a REST shape the transport can ever fetch (for example a bare repository path)
+                eps.append(e)
+            if not eps:
+                continue
+            t = NT.NetTransport(sid, registry, eps, opener, budget, now=now, clock=clock)
+            self.transports.append(t)
+            for e in eps:
+                self._route.setdefault(A._path_only(e), t)
+
+    @property
+    def stopped(self):
+        return next((t.stopped for t in self.transports if t.stopped), None)
+
+    @property
+    def stop_detail(self):
+        return next((t.stop_detail for t in self.transports if t.stopped), None)
+
+    @property
+    def requests(self):
+        return sum(len(t.requests) for t in self.transports)
+
+    def budget_remaining(self):
+        return self.budget.remaining()
+
+    def _stop_error(self):
+        err = A.AdapterError("ACCESS_RESTRICTED", "STOPPED_AFTER_HTTP_%d" % self.stopped["status"], self.stopped["status"])
+        err.resume = self.stopped
+        return err
+
+    def check_budget(self, endpoint):
+        if self.stopped:
+            raise self._stop_error()
+        if self.budget.remaining() <= 0:
+            raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXHAUSTED")
+
+    def pace(self, min_interval_s):
+        if self._last is not None and min_interval_s and min_interval_s > 0:
+            wait = min_interval_s - (self._mono() - self._last)
+            if wait > 0:
+                self._sleep(wait)
+
+    def get(self, endpoint):
+        t = self._route.get(A._path_only(endpoint))
+        if t is None:
+            raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "NO_TRANSPORT_FOR_ENDPOINT")
+        if self.stopped:
+            raise self._stop_error()
+        try:
+            return t(endpoint)
+        except NT.NetError as e:
+            raise NT.to_adapter_error(e)
+        finally:
+            self._last = self._mono()
 
 
 def _adapters(registry, client):
@@ -264,6 +349,29 @@ def deliver(run_dir, registry, now, remote, *, kiro_plan, published=None, open_p
             "delivery": res}
 
 
+def deliver_guard(a, registry, now):
+    """The Kiro checks of the generic `cli deliver --package kiro` command (lazy hook of adp.cli._deliver). Returns [] or a list of reason codes; any reason refuses
+    the command before the remote state is read and before anything is written, in dry run and with --execute alike. `registry` is the registry as shipped on disk:
+    `--local-enable` never reaches it. Order: PUBLISH permission for every Kiro source in scope -> --state-keys-plan is required and must be the kiro-plan.json of
+    the analysis (a Kiro plan, readable) -> the run directory must be bound to that plan (origin hash, target sidecar, current prompt generation)."""
+    refusals = permission_refusals(scope_source_ids({}, registry), PG.STAGE_PUBLISH, registry, now)
+    if refusals:
+        return sorted({"PUBLISH_%s" % r["code"] for r in refusals})
+    if getattr(a, "execute", False) and getattr(a, "local_enable", False):
+        return ["LOCAL_ENABLE_NOT_ALLOWED_FOR_EXECUTE"]
+    if not getattr(a, "expect_dual", False):
+        return ["EXPECT_DUAL_REQUIRED"]  # the Kiro contract delivers only records with verified dual evidence
+    path = getattr(a, "state_keys_plan", None)
+    if not path:
+        return ["KIRO_PLAN_REQUIRED"]
+    try:
+        plan = read_json(path)
+        KP.check_identity(plan)
+    except (OSError, ValueError, KP.PipelineError):
+        return ["KIRO_PLAN_INVALID"]
+    return plan_binding_problems(a.out, plan)
+
+
 def derive_outcome(*, failure_code=None, nothing_to_do=False, pr_created=False, ci=None, incomplete=False):
     """The OUTCOME value of the report (run-prompt.md): exactly one of OUTCOMES. A failure code must be one of the documented FAILURE_CODES."""
     if failure_code is not None:
@@ -317,9 +425,37 @@ def render_report(report):
     return "".join("%s: %s\n" % (k, report[k]) for k in REPORT_KEYS)
 
 
-def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package):
+def _net_ids(state_root):
+    """(source_id, budget_id) of the saved Kiro run state, or the pipeline's own ids when there is none, so the transport state and the pipeline state are one file."""
+    st = KRS.load(KRS.check_root(state_root))
+    return (st["source_id"], st["budget_id"]) if st else (NET_SOURCE_ID, NET_BUDGET_ID)
+
+
+def _refuse_stopped(a, stop, now, measured_clock):
+    """The saved state is a 403/429 stop: nothing is planned, requested or analysed until a human acknowledges it (kiro_backfill.acknowledge). Exit 1."""
+    os.makedirs(a.out, exist_ok=True)
+    final = build_report(None, None, outcome=derive_outcome(failure_code="COLLECTION_FAILED"), remaining=[ACCESS_RESTRICTED])
+    write_json(os.path.join(a.out, "kiro-run.json"), {"schema_version": "adp-kiro-pipeline/v1", "package": KP.PACKAGE, "outcome": "STOPPED", "reason": ACCESS_RESTRICTED,
+                                                        "stop_codes": [ACCESS_RESTRICTED], "access_stop": stop.resume, "requests_in_bundle_stage": 0, "report": final})
+    with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
+        f.write(render_report(final))
+    print("kiro-run refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (stop, stop.resume.get("resume_at_epoch"), stop.resume.get("source")), file=sys.stderr)
+    return 1
+
+
+def _persist_net(a, client, now):
+    """Writes the request count and, after a 403/429, the BLOCKED_ACCESS stop into the existing Kiro run state (kiro_net_state.close_run). A fresh read, so the
+    pipeline's own save of this run is kept."""
+    root = KRS.check_root(a.state_root)
+    st = KRS.load(root) or KRS.new_state(NET_BUDGET_ID, NET_SOURCE_ID, now)
+    NS.close_run(root, st, client, now)
+
+
+def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
-    production GhApiClient, created only when a bundle is really needed) and loader (package config loader) are injected by tests."""
+    `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
+    The real path (client None) enforces the cumulative request budget before each request, persists a 403/429 stop (with Retry-After) in the Kiro run state and
+    refuses the next run until a human acknowledges it, and reports API_REQUESTS only from the requests the transport really made."""
     measured_clock = now is None  # an injected `now` is not the wall clock: the elapsed time is then not measured
     now = now or utc_now()
     started = now
@@ -333,8 +469,15 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             raise KP.PipelineError("CAP_MISMATCH", "plan cap %r, definition %r" % (lim.get("effective_session_cap"), cap))
         plan = dict(plan, limits=dict(lim if isinstance(lim, dict) else {}, effective_session_cap=cap))
         scope = scope_source_ids(plan, registry)
+        max_requests = getattr(a, "request_budget", DEFAULT_REQUEST_BUDGET)
+        net_ids = _net_ids(a.state_root)
+        _root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any plan or request
+        budget = NT.Budget(max_requests, used)
+        NS.resume_after_acknowledgement(_root, now)  # an acknowledged 403/429 stop lets this run start again (once)
         res = KP.prepare_run(plan, a.state_root, now, a.mode, a.open_pr_branch, registry, source_ids=scope)
-    except (KP.PipelineError, KRS.KiroRunStateError, RS.RunStateError, ValueError, OSError) as e:
+    except NS.RunStopped as e:
+        return _refuse_stopped(a, e, now, measured_clock)
+    except (NT.NetError, KP.PipelineError, KRS.KiroRunStateError, RS.RunStateError, ValueError, OSError) as e:
         print("kiro-run refused: %s" % e, file=sys.stderr)
         return 2
     stops = list(res["stops"])
@@ -360,9 +503,11 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     elif res["plan"] is not None:
         write_json(os.path.join(a.out, "kiro-plan.json"), res["plan"])
     prepared = {"analyze": [], "resume": []}
-    requests, failure = None, None
+    requests, failure, tclient, access_stop = None, None, None, None
     if res["decision"] is not None and res["analyses"]:
-        counter = CountingClient(client or A.GhApiClient(include_headers=True))
+        if client is None:
+            tclient = TransportClient(registry, scope, budget, now, opener)
+        counter = tclient or CountingClient(client)
         try:
             prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap)
         except RS.RunStateError as e:
@@ -374,6 +519,18 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             failure, rc = "FAILED_VALIDATION" if isinstance(e, AG.AgenticError) else "FAILED_PREFLIGHT", 1
             print("kiro-run: bundle build refused: %s" % str(e)[:200], file=sys.stderr)
         requests = counter.requests
+        if tclient is not None:
+            if tclient.requests or tclient.stopped:
+                try:
+                    _persist_net(a, tclient, now)
+                except (KRS.KiroRunStateError, OSError) as e:
+                    stop_codes.add("NET_STATE_NOT_SAVED")
+                    failure, rc = failure or "FAILED_PREFLIGHT", 1
+                    print("kiro-run: request state not saved: %s" % e, file=sys.stderr)
+            if tclient.stopped:
+                access_stop = dict(tclient.stopped, url=(tclient.stop_detail or {}).get("url"), retry_after=(tclient.stop_detail or {}).get("retry_after"))
+                stop_codes.add(ACCESS_RESTRICTED)
+                failure, rc = "COLLECTION_FAILED", 1
         if failure is None:
             ns = argparse.Namespace(decision=os.path.join(a.out, "kiro-run-decision.json"), plan=os.path.join(a.out, "kiro-plan.json"),
                                     scheduled_definition=a.scheduled_definition, analyze_dir=os.path.join(a.out, "analyze"),
@@ -394,9 +551,11 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
         failure = "FAILED_VALIDATION"
     final = build_report(res["plan"] or plan, res["decision"], outcome=derive_outcome(failure_code=failure, nothing_to_do=nothing, incomplete=not nothing and not failure),
                          analyzed=analysed, carried=sorted(set(res["carried_over"]) | set(res["delivery_carried_over"])), started_at=started if measured_clock else None, ended_at=utc_now() if measured_clock else None,
-                         remaining=sorted(stop_codes))  # API_REQUESTS stays NOT_MEASURED: the planning requests were made before kiro-run
+                         remaining=sorted(stop_codes | ({"API_REQUESTS_BUNDLE_STAGE_ONLY"} if tclient is not None else set())),
+                         api_requests=requests if tclient is not None else None)  # measured only from the transport's own requests (bundle stage); the planning requests were made before kiro-run
     report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
-                  prepared=prepared, scope_source_ids=scope, report=final)
+                  prepared=prepared, scope_source_ids=scope, access_stop=access_stop, request_budget=max_requests,
+                  requests_total=budget.used if tclient is not None else None, report=final)
     write_json(os.path.join(a.out, "kiro-run.json"), report)
     with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
         f.write(render_report(final))

@@ -199,6 +199,9 @@ class FakeSock:
     def settimeout(self, t):
         self.timeouts.append(t)
 
+    def do_handshake(self):
+        pass
+
     def getpeername(self):
         return (self.peer, 443)
 
@@ -237,7 +240,7 @@ class Ctx:
     def __init__(self):
         self.wrapped = []
 
-    def wrap_socket(self, sock, server_hostname=None):
+    def wrap_socket(self, sock, server_hostname=None, **kw):  # the opener now passes do_handshake_on_connect=False and drives the handshake itself
         self.wrapped.append(server_hostname)
         return sock
 

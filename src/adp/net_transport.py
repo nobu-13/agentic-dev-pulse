@@ -2,7 +2,7 @@
 
 `NetTransport` never opens a connection itself. It calls an `opener(method, url, headers, timeout, max_bytes)` that returns
 `(status, headers, body)` and never follows redirects. Tests inject a fake opener. `https_opener` is the only code that touches the
-network (stdlib http.client and socket; `socket` is imported lazily and no connection is made at import) and nothing in the repo wires it to a registered source yet.
+network (stdlib http.client and socket; `socket` is imported lazily and no connection is made at import) and the explicit CLI collection path builds its GitHub client from `NetTransport` over this opener.
 
 Rules enforced before and around every request (each redirect hop and each page is a request):
 - HTTPS only, port 443 only, no userinfo, no fragment, no IP literal, no localhost or internal names, no control characters;
@@ -133,29 +133,44 @@ _RELEASE_KEYS = ("tag_name", "name", "html_url", "draft", "prerelease", "publish
 _FILE_KEYS = ("name", "path", "sha", "size", "type", "encoding", "content", "html_url")
 
 
+_CONTENTS_PATH = re.compile(r"^/?repos/[^/]+/[^/]+/contents/")
+_LIST_PATH = re.compile(r"^/?repos/[^/]+/[^/]+/(tags|releases)/?$")
+
+
+def _body_kind(path):
+    """'contents', 'tags', 'releases' or None. The contents shape is decided by the position of `contents`, never by the last path segment."""
+    if _CONTENTS_PATH.match(path):
+        return "contents"
+    m = _LIST_PATH.match(path)
+    return m.group(1) if m else None
+
+
 def _github_metadata(path, body):
     """Reduces a GitHub list or content response to the fields the adapters use. A release `body`, `assets`, `author`, `body_html`
     and every other field are dropped before the data leaves the transport. Unknown shapes are refused, never passed on."""
     import json
-    last = path.rstrip("/").rsplit("/", 1)[-1]
+    kind = _body_kind(path)
     try:
         data = json.loads(body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
         raise NetError("RESPONSE_INVALID", "not JSON")
-    if last == "tags" or last == "releases":
+    if kind == "contents":  # tested FIRST: a file or directory named `tags` or `releases` below contents/ is a file, not a tag or release list
+        if isinstance(data, dict):
+            out = {k: data[k] for k in _FILE_KEYS if k in data}
+        elif isinstance(data, list) and all(isinstance(x, dict) for x in data):  # a directory listing: entries without content
+            out = [{k: x[k] for k in _FILE_KEYS if k in x and k not in ("content", "encoding")} for x in data]
+        else:
+            raise NetError("RESPONSE_INVALID", "expected an object or a list of objects")
+    elif kind in ("tags", "releases"):
         if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
             raise NetError("RESPONSE_INVALID", "expected a list of objects")
-        if last == "tags":
+        if kind == "tags":
             out = [{**{k: x[k] for k in _TAG_KEYS if k in x},
                     **({"commit": {"sha": x["commit"]["sha"]}} if isinstance(x.get("commit"), dict) and "sha" in x["commit"] else {})} for x in data]
         else:
             out = [{k: x[k] for k in _RELEASE_KEYS if k in x} for x in data]
-    elif "/contents/" in path:
-        if not isinstance(data, dict):
-            raise NetError("RESPONSE_INVALID", "expected an object")
-        out = {k: data[k] for k in _FILE_KEYS if k in data}
     else:
-        return body
+        raise NetError("RESPONSE_INVALID", "unknown api.github.com response shape")  # never pass an unreduced body on (a release body could be in it)
     return json.dumps(out, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
 
@@ -329,12 +344,18 @@ def _default_connect(ip, port, timeout):
     return socket.create_connection((ip, port), timeout)
 
 
-def make_https_opener(resolve=None, connect=None, context=None, clock=time.monotonic, total_timeout=30):
+def _select_wait(sock, want_write, timeout):
+    import select
+    (select.select([], [sock], [], timeout) if want_write else select.select([sock], [], [], timeout))
+
+
+def make_https_opener(resolve=None, connect=None, context=None, clock=time.monotonic, total_timeout=30, wait=None):
     """Builds an opener(method, url, headers, timeout, max_bytes). `resolve(host) -> [ip str]`, `connect(ip, port, timeout) -> socket`
     and `context` (an ssl.SSLContext, default ssl.create_default_context(), which verifies certificate and host name) can be replaced by
     synthetic ones in tests. The host is resolved ONCE per request; all addresses must be public; the socket goes to a validated
-    address and the peer address is compared; the deadline `total_timeout` covers connect, handshake, headers and body."""
-    resolve, connect = resolve or _default_resolve, connect or _default_connect
+    address and the peer address is compared; the deadline `total_timeout` covers connect, handshake (driven non-blocking, `wait(sock, want_write, timeout)`
+    replaceable in tests), headers and body."""
+    resolve, connect, wait = resolve or _default_resolve, connect or _default_connect, wait or _select_wait
 
     def opener(method, url, headers, timeout, max_bytes):
         import ssl
@@ -369,8 +390,16 @@ def make_https_opener(resolve=None, connect=None, context=None, clock=time.monot
         if raw is None:
             raise last or OSError("no address")
         try:
-            raw.settimeout(left())
-            sock = ctx.wrap_socket(raw, server_hostname=host)  # SNI and certificate check against the host name
+            sock = ctx.wrap_socket(raw, server_hostname=host, do_handshake_on_connect=False)  # SNI and certificate check against the host name
+            sock.settimeout(0.0)  # non-blocking: the handshake is driven below, under the total deadline
+            while True:
+                try:
+                    sock.do_handshake()
+                    break
+                except ssl.SSLWantReadError:
+                    wait(sock, False, left())  # left() raises TimeoutError once the total deadline has passed
+                except ssl.SSLWantWriteError:
+                    wait(sock, True, left())
         except BaseException:
             raw.close()
             raise

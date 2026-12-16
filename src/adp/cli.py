@@ -845,6 +845,16 @@ def _deliver(a, now):
     """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
     Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
     reg = Registry.load(now=now)
+    pkg = a.package
+    if pkg == "kiro":  # the same lazy hook form as run-targets-verify
+        from . import kiro_cli  # lazy: the Kiro Draft PR contract (PUBLISH permission, plan binding) applies to this command too
+        try:
+            why = kiro_cli.deliver_guard(a, reg, now)
+        except (OSError, ValueError) as e:
+            why = ["KIRO_GUARD_ERROR:%s" % type(e).__name__]
+        if why:
+            print("package=kiro delivery=REFUSED reason_code=KIRO_DELIVERY_CONTRACT (%s; nothing was written)" % ",".join(why), file=sys.stderr)
+            return 2
     if a.local_enable:
         reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
@@ -1142,6 +1152,7 @@ def _kiro_args(p):
     p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
     p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
     p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
+    p.add_argument("--request-budget", type=int, default=10, help="cumulative GitHub requests allowed for this state root (checked before every request; a 403/429 stop and the count are kept in the Kiro run state)")
     p.add_argument("--out", required=True)
 
 

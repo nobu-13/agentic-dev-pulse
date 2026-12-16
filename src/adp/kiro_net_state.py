@@ -47,6 +47,30 @@ def open_run(state_root, source_id, budget_id, max_requests, now):
     return root, st, min(int(st.get("requests_total", 0)), max_requests)
 
 
+def resume_after_acknowledgement(root, now):
+    """The human acknowledgement (kiro_backfill.acknowledge_block) leaves the state INTERRUPTED, which the Kiro pipeline treats as an incomplete run. When that
+    state is exactly an acknowledged 403/429 stop that was not resumed yet, the next run moves it to IN_PROGRESS once (recorded as `resumed_at` in the
+    block history), so the acknowledgement really lets kiro-run start again. Any other INTERRUPTED state is left alone. Returns True when it changed the state."""
+    now = _utc(now)
+    st = RS.load(root)
+    if not st or st["status"] != "INTERRUPTED" or st.get("block") is not None:
+        return False
+    hist = st.get("block_history") or []
+    last = hist[-1] if hist else None
+    if not isinstance(last, dict) or not str(last.get("code", "")).startswith("HTTP_") or not last.get("acknowledged_at") or last.get("resumed_at"):
+        return False
+    run_id = "net-run-1"
+    RS.acquire_lock(root, run_id, now)
+    try:
+        st = RS.load(root)
+        st["block_history"][-1]["resumed_at"] = iso(now)
+        st["status"] = "IN_PROGRESS"
+        RS.save(root, st, now)
+    finally:
+        RS.release_lock(root, run_id)
+    return True
+
+
 def close_run(root, state, transport, now):
     """Persists the cumulative request count and, after a 403/429, the stop. Takes the existing run lock for the write."""
     now = _utc(now)
