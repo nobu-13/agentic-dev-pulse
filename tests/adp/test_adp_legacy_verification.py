@@ -155,13 +155,23 @@ def test_revalidation_artifacts_are_reproducible_and_classify_every_candidate(tm
     assert LR.main(["--out", str(tmp_path / "o")]) == 0
     frozen = REVAL / "current-contract-gate.json"
     for f in sorted(REVAL.glob("*.json")):
-        if f.name != frozen.name:
+        if f.name == "candidate-migration-matrix.json":
+            # Frozen point-in-time evidence too: it records the gate verdict BLOCK of the 27 LEGACY v3-s candidates. The gate now accepts LEGACY
+            # v3-s/v3-t whose instructions, schema and publication contract equal the CURRENT ones, so only the verdict fields may differ.
+            old, new = (json.loads(x.read_text(encoding="utf-8")) for x in (f, tmp_path / "o" / f.name))
+            drop = lambda r: {k: v for k, v in r.items() if not k.startswith("current_gate_")}  # noqa: E731
+            assert [drop(r) for r in old["rows"]] == [drop(r) for r in new["rows"]]
+            assert {k: v for k, v in old.items() if k != "rows"} == {k: v for k, v in new.items() if k != "rows"}
+            assert {r["current_gate_verdict_as_stored"] for r in new["rows"]} <= {"REVIEW", "PASSED", None, "NOT_APPLICABLE"}, new["rows"][0]
+        elif f.name != frozen.name:
             assert (tmp_path / "o" / f.name).read_bytes() == f.read_bytes(), f.name
     old_gate = json.loads(frozen.read_text(encoding="utf-8"))
     new_gate = json.loads((tmp_path / "o" / frozen.name).read_text(encoding="utf-8"))
     assert old_gate["current_generation"] == "prompt-contract-v3-t" and new_gate["current_generation"] == GC.current_prompt_contract()["generation"]
     key = lambda g: [(r["update_id"], r["applies"], [c["id"] for c in r["as_stored"]["block_checks"]] if r["applies"] else None) for r in g["rows"]]  # noqa: E731
-    assert key(old_gate) == key(new_gate)
+    # the stored gate had candidate.prompt_contract as the only BLOCK cause; LEGACY v3-s compatibility removes it, nothing else changes
+    assert [(u, a) for u, a, _ in key(old_gate)] == [(u, a) for u, a, _ in key(new_gate)]
+    assert all(c == [] for _, a, c in key(new_gate) if a)
     m = json.loads((REVAL / "candidate-migration-matrix.json").read_text(encoding="utf-8"))
     assert m["total_candidates"] == 73 and sum(m["counts"].values()) == 73
     assert {r["class"] for r in m["rows"]} <= set(m["classes"]) and set(m["classes"]) == set(LR.CLASSES)

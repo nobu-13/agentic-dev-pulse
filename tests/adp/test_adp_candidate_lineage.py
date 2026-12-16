@@ -30,8 +30,15 @@ def m():
 
 
 @pytest.fixture(scope="module")
-def stored():
+def stored_file():
+    """The registry file as stored (with the v0.1.8 final-release edit)."""
     return json.loads((FD / "canonical-candidate-registry.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def stored(stored_file):
+    """The stored registry as the measuring code produces it (see _before_final_release)."""
+    return _before_final_release(stored_file)
 
 
 @pytest.fixture(scope="module")
@@ -64,25 +71,68 @@ def _edited(m, key, edit):
         m["objects"][key] = old
 
 
+FINAL_RELEASE = "final-release"
+FINAL_RELEASE_DIR = "docs/ops/phase-1.1-final-release-candidates"
+
+
+def _before_final_release(doc):
+    """The registry as adp.candidate_lineage measures it: the only hand edit of the stored registry is the v0.1.8 final-release candidate (final
+    publication closure), which sits on top of closure-r2 and is not one of the measured sets. Undo that one edit, nothing else."""
+    doc = copy.deepcopy(doc)
+    e = _entry(doc, "aidlc-release-v0.1.8")
+    assert e["canonical_set"] == FINAL_RELEASE and e["lineage"][-1] == FINAL_RELEASE
+    e["candidates"] = [c for c in e["candidates"] if c["set"] != FINAL_RELEASE]
+    for c in e["candidates"]:
+        if c.get("carried_by") == FINAL_RELEASE:
+            c["carried_by"] = "closure-r2"
+        c["role"] = c["role"].replace("carried by " + FINAL_RELEASE, "carried by closure-r2")
+    r2 = next(c for c in e["candidates"] if c["set"] == "closure-r2")
+    r2.pop("carried_by")
+    r2.update(state=CL.CANONICAL, role="head of the lineage revision-candidates > crew-candidates > closure-r2")
+    e["canonical_set"] = "closure-r2"
+    e["lineage"] = e["lineage"][:-1]
+    doc["counts"] = dict(doc["counts"], HISTORICAL_REVISION=doc["counts"]["HISTORICAL_REVISION"] - 1)
+    return doc
+
+
 # ---- the stored registry holds -------------------------------------------------------------------------------------------------------------------------------
 
-def test_stored_registry_equals_the_repository_and_passes_the_checker(m, stored, baseline):
+def test_stored_registry_equals_the_repository_and_passes_the_checker(m, stored_file, baseline):
     fresh = CL.build(m)
-    for e in stored["updates"]:
+    for e in stored_file["updates"]:
         e.pop("current_contract_state", None)
-    assert stored["updates"] == fresh["updates"]
-    assert stored["counts"] == fresh["counts"]
-    assert CL.check(stored, m, CL.baseline_file_hashes(baseline)) == []
+    base = _before_final_release(stored_file)
+    assert base["updates"] == fresh["updates"]
+    assert base["counts"] == fresh["counts"]
+    assert CL.check(base, m, CL.baseline_file_hashes(baseline)) == []
 
 
-def test_every_approved_update_has_exactly_one_canonical_candidate(m, stored):
+def test_the_v018_final_release_candidate_is_canonical_and_closure_r2_is_historical(stored_file):
+    stored = stored_file
+    e = _entry(stored, "aidlc-release-v0.1.8")
+    assert e["canonical_set"] == FINAL_RELEASE and e["lineage"] == ["revision-candidates", "crew-candidates", "closure-r2", FINAL_RELEASE]
+    canon = [c for c in e["candidates"] if c["state"] == CL.CANONICAL]
+    assert [c["set"] for c in canon] == [FINAL_RELEASE] and canon[0]["path"] == FINAL_RELEASE_DIR + "/aidlc-release-v0.1.8/record.candidate.json"
+    assert _cand(stored, "aidlc-release-v0.1.8", "closure-r2")["state"] == CL.HISTORICAL
+    assert all(c["state"] == CL.HISTORICAL for c in e["candidates"] if c["set"] != FINAL_RELEASE)
+    # the hashes of the final-release entry equal the files on disk
+    cand = json.loads((ROOT / canon[0]["path"]).read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / FINAL_RELEASE_DIR / "aidlc-release-v0.1.8" / "revision.json").read_text(encoding="utf-8"))
+    b = CL.LV.binding_of(cand, doc, "closure-r2")
+    for k in ("record_hash", "revision_hash", "content_sha256", "review_digest", "evidence_hash", "source_commit", "generation_id"):
+        assert canon[0][k] == b[k], k
+    assert canon[0]["declared_base"] == "closure-r2" and canon[0]["review_status"] == "REVIEW_REQUIRED"
+
+
+def test_every_approved_update_has_exactly_one_canonical_candidate(m, stored_file):
+    stored = stored_file
     assert {e["update_id"] for e in stored["updates"]} == set(m["approved"]) and len(stored["updates"]) == 34
     for e in stored["updates"]:
         canon = [c for c in e["candidates"] if c["state"] == CL.CANONICAL]
         assert (len(canon) == 1 and e["conflict"] is None) or (not canon and e["conflict"]), e["update_id"]
         assert all(c["state"] in CL.STATES for c in e["candidates"])
-    assert stored["counts"] == {CL.CANONICAL: 34, CL.HISTORICAL: 39, CL.SUPERSEDED: 0, CL.MIGRATION_REQUIRED: 0, CL.REVALIDATION_REQUIRED: 0, CL.CONFLICT: 0}
-    assert sum(len(e["candidates"]) for e in stored["updates"]) == 73 == len(json.loads((ROOT / "src/adp/legacy_verification_registry.json").read_text())["entries"])
+    assert stored["counts"] == {CL.CANONICAL: 34, CL.HISTORICAL: 40, CL.SUPERSEDED: 0, CL.MIGRATION_REQUIRED: 0, CL.REVALIDATION_REQUIRED: 0, CL.CONFLICT: 0}
+    assert sum(len(e["candidates"]) for e in stored["updates"]) == 74 == 1 + len(json.loads((ROOT / "src/adp/legacy_verification_registry.json").read_text())["entries"])
 
 
 def test_the_crew_line_is_the_base_and_the_hashes_are_measured(m, stored):
@@ -344,6 +394,14 @@ def test_outputs_are_reproducible_and_the_writer_refuses_to_overwrite(tmp_path):
     shutil.copy(FD / "baseline.json", out / "baseline.json")
     assert S.main(["--out", str(out)]) == 0
     for name in S.OUTPUTS:
+        if name == "canonical-candidate-registry.json":  # the stored file carries the v0.1.8 final-release edit on top of the measured registry
+            stored = json.loads((FD / name).read_text(encoding="utf-8"))
+            assert json.loads((out / name).read_text(encoding="utf-8")) == _before_final_release(stored), name
+            continue
+        if name in ("candidate-revalidation-report.md", "revalidation/canonical-revalidation.json"):
+            # point-in-time record of the Candidate Gate before LEGACY v3-s/v3-t compatibility (BLOCK 27); the gate now gives REVIEW for the same files
+            assert (out / name).read_text(encoding="utf-8").count("BLOCK") < (FD / name).read_text(encoding="utf-8").count("BLOCK")
+            continue
         assert (out / name).read_bytes() == (FD / name).read_bytes(), name
     assert S.main(["--out", str(out)]) == 2  # append-only
     assert S.main(["--out", str(FD)]) == 2

@@ -18,7 +18,6 @@ Usage: python3 scripts/phase1_1_review_build.py [--help] [--data-only] [--keep] 
 The build output is for a reviewer's local inspection. Do not upload it as a Pages artifact.
 """
 import argparse
-import glob
 import json
 import os
 import secrets
@@ -34,7 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from adp import sitedata as SD  # noqa: E402
 
-CAND = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening" / "candidates"
+CAND = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening" / "candidates"  # old WP9 set: only read by recovery_r7_review_build.py, not by this build
+REGISTRY = ROOT / "docs" / "ops" / "phase-1.1-final-defect-closure" / "canonical-candidate-registry.json"
 OFFICIAL = ROOT / "data" / "site-data"
 
 MARKER = ".adp-review-build-owner"
@@ -144,8 +144,22 @@ def delete_owned_temp(path, ident, token, tmp_base):
     return True
 
 
+def canonical_candidates():
+    """([(update_id, canonical candidate path or None)], registry): every update of the canonical candidate registry with the record path of its
+    canonical_set candidate. Metadata-only updates have no candidate record of this kind (None); their official site data is shown."""
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    rows = []
+    for u in sorted(reg["updates"], key=lambda x: x["update_id"]):
+        canon = [c for c in u["candidates"] if c["state"] == "CANONICAL_REVIEW_CANDIDATE" and c["set"] == u["canonical_set"]]
+        if len(canon) != 1:
+            raise ValueError("%s: expected exactly one canonical candidate in set %s" % (u["update_id"], u["canonical_set"]))
+        c = canon[0]
+        rows.append((u["update_id"], None if u["kind"] == "METADATA_ONLY" else c["path"]))
+    return rows
+
+
 def load_candidates():
-    return [json.loads(Path(f).read_text(encoding="utf-8")) for f in sorted(glob.glob(str(CAND / "*" / "record.candidate.json")))]
+    return [json.loads((ROOT / path).read_text(encoding="utf-8")) for _, path in canonical_candidates() if path]
 
 
 def export_review_data(out_dir, now=None):
@@ -160,7 +174,7 @@ def export_review_data(out_dir, now=None):
     idx = SD.export_site_data(v2, str(out), now, states=("REVIEW_REQUIRED",), preview=True)
     # Metadata-only records have no candidate change; show their approved site view so the review build lists all 34 articles.
     official = json.loads((OFFICIAL / "index.json").read_text(encoding="utf-8"))
-    cand_ids = {c["update_id"] for c in cands}
+    cand_ids = {uid for uid, _ in canonical_candidates()}
     for it in official["items"]:
         if it["update_id"] in cand_ids and it["update_id"] not in {i["update_id"] for i in idx["items"]}:
             idx["items"].append(it)

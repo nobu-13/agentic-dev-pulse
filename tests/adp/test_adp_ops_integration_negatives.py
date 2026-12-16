@@ -123,7 +123,8 @@ def test_registry_membership_never_changes_the_current_generation_or_the_strict_
     before = GC.current_prompt_contract()["generation"]
     LV.lookup(LV.binding_of(cand, doc, "closure-r2"))
     assert GC.current_prompt_contract()["generation"] == before == GC.verification_entry()["generation"]
-    assert CG.prompt_contract_problem(cand)  # outside the historical context the legacy stamp is a problem for the gate as well
+    assert CG.prompt_contract_problem(cand) is None  # the Candidate Gate accepts the LEGACY v3-s stamp (same instructions, schema and contract)
+    assert CG.prompt_contract_problem(cand, strict=True)  # the strict path of new work does not
 
 
 # ---- 16 and 17 variants at the delivery edge

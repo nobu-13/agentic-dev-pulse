@@ -69,8 +69,8 @@ def prompt_contract_problem(rec, strict=False):
     """BLOCK reason when an agent-analyzed candidate does not carry the generation stamp of the CURRENT prompt contract, else None.
     The stamp (source_metadata.analysis.prompt_contract: generation, instructions_sha256, run_prompt_sha256, output_schema_sha256) is written
     by adp.agentic.ingest and by adp.revision_contract. It is compared with adp.generator_contracts.current_prompt_contract(), which itself
-    hashes the instruction text, the run prompt and the output schema on disk. A record stamped with an older generation (for example
-    prompt-contract-v3), a stamp with edited hashes, or no stamp is refused, so an output produced under another instruction text cannot
+    hashes the instruction text, the run prompt and the output schema on disk. A record stamped with LEGACY v3-s or v3-t is compatible when only the run prompt hash differs; one stamped with another older
+    generation (for example prompt-contract-v3), a stamp with edited hashes, or no stamp is refused, so an output produced under another instruction text cannot
     pass as current. The wire identifier is checked separately by candidate.prompt_version."""
     a = ((rec.get("source_metadata") or {}).get("analysis") or {})
     if a.get("origin") != "AGENT_INFERENCE" and not rec.get("model_claim") and "rules_prompt_version" not in a and "prompt_version" not in a:
@@ -80,7 +80,7 @@ def prompt_contract_problem(rec, strict=False):
         cur = GC.current_prompt_contract() if strict else GC.verification_entry()
     except GC.ContractError as e:
         return "the current prompt contract cannot be established (%s)" % e.code
-    return GC.stamp_problem(a.get("prompt_contract"), cur)
+    return GC.stamp_problem(a.get("prompt_contract"), cur, accept_legacy=not strict)
 
 
 def scope_findings(rec, reg):

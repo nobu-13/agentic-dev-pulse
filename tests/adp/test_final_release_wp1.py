@@ -1,8 +1,8 @@
 """Final release prep WP1: the 11 Finding-article combinations (B-004, A-017, SA-002, SC-010, SC-014, SC-036).
 
 Guards that fail if a fixed or re-checked safety claim of the latest candidate reverts, in either language. The latest candidate of each
-update is the canonical one of docs/ops/phase-1.1-final-defect-closure/canonical-candidate-registry.json, except v0.1.8, whose batch 3
-candidate (scripts/closure_content_revisions.py --batch 3) is built on top of that canonical closure-r2 candidate.
+update is the canonical one of docs/ops/phase-1.1-final-defect-closure/canonical-candidate-registry.json. For v0.1.8 that is the batch 3
+candidate (scripts/closure_content_revisions.py --batch 3), built on top of the former closure-r2 candidate.
 """
 import json
 import subprocess
@@ -47,10 +47,7 @@ def test_latest_candidate_of_each_combination_matches_the_canonical_registry():
             if c.get("state") == "CANONICAL_REVIEW_CANDIDATE":
                 canon[u["update_id"]] = c["path"]
     for uid, d in LATEST.items():
-        if d == OUT3:  # built on top of the canonical candidate, not listed in the registry
-            assert canon[uid] == "docs/ops/phase-1.1-closure-revision-candidates-r2/%s/record.candidate.json" % uid
-        else:
-            assert canon[uid] == str((d / uid / "record.candidate.json").relative_to(ROOT))
+        assert canon[uid] == str((d / uid / "record.candidate.json").relative_to(ROOT))
 
 
 # B-004 v0.1.8 (batch 3): the README caution of agent-driven setup is in the summary, in both languages

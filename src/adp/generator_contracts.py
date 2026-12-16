@@ -328,8 +328,23 @@ def require_current_prompt_contract(root=None):
     return current_prompt_contract(root)
 
 
-def stamp_problem(stamp, entry=None):
-    """Why a generation stamp is not the CURRENT one (unknown, forged, altered, older generation), or None. Pure comparison."""
+def legacy_compatible(stamp, want):
+    """True when `stamp` names a registered LEGACY generation that carries its own registered stamp and differs from `want` only in run_prompt_sha256: same instructions and output
+    schema hashes (stamp and registry entry) and the same publication contract. Plain v3 and any other difference are not compatible."""
+    p = next((g for g in PROMPT_CONTRACTS if g["generation"] == stamp.get("generation")), None)
+    cur = next((g for g in PROMPT_CONTRACTS if g["generation"] == want["generation"]), None)
+    if p is None or cur is None or p["status"] != LEGACY:
+        return False
+    keys = ("instructions_sha256", "output_schema_sha256")
+    # the stamp must be the genuine stamp of that LEGACY generation (its own registered run prompt hash), so a hash edited by hand is refused
+    return (all(stamp.get(k) == want[k] == p[k] for k in keys) and stamp == prompt_contract_stamp(p)
+            and p["publication_contract"] == cur["publication_contract"])
+
+
+def stamp_problem(stamp, entry=None, accept_legacy=False):
+    """Why a generation stamp is not the CURRENT one (unknown, forged, altered, older generation), or None. Pure comparison. With accept_legacy
+    (Candidate Gate and final publication verification, which judge stored candidates) a LEGACY generation that differs only in the run prompt
+    hash is compatible; new analyses (accept_legacy False) still require the CURRENT stamp."""
     entry = entry or current_prompt_contract()
     want = prompt_contract_stamp(entry)  # explicit entry: never the historical context
     if not isinstance(stamp, dict):
@@ -339,6 +354,8 @@ def stamp_problem(stamp, entry=None):
     known = {p["generation"] for p in PROMPT_CONTRACTS}
     if stamp.get("generation") not in known:
         return "unknown prompt contract generation %s" % str(stamp.get("generation"))[:40]
+    if accept_legacy and stamp.get("generation") != want["generation"] and legacy_compatible(stamp, want):
+        return None
     if stamp.get("generation") != want["generation"]:
         return "prompt contract generation %s is not the current %s" % (str(stamp.get("generation"))[:40], want["generation"])
     return "prompt contract stamp hashes differ from the current %s" % want["generation"]

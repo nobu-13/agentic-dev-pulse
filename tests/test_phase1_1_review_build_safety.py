@@ -57,6 +57,8 @@ def world(tmp_path):
     (repo / "site" / "dist" / "index.html").write_text("<html>\n")
     (repo / "data" / "site-data" / "index.json").write_text('{"items": []}\n')
     (repo / "docs" / "evidence" / "e.json").write_text("{}\n")
+    (repo / "docs" / "ops" / "phase-1.1-final-defect-closure").mkdir(parents=True)
+    (repo / "docs" / "ops" / "phase-1.1-final-defect-closure" / "canonical-candidate-registry.json").write_text('{"updates": []}\n')
     (repo / "src" / "adp" / "__init__.py").write_text("")
     (repo / "src" / "adp" / "sitedata.py").write_text(STUB_SD)
     shutil.copy(REAL_SCRIPT, repo / "scripts" / "phase1_1_review_build.py")
