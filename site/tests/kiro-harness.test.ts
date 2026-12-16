@@ -16,11 +16,11 @@ let ready: BuildResult;
 let empty: BuildResult;
 let none: BuildResult;
 let data: any;
-beforeAll(() => {
+beforeAll(async () => {
   const env = (f: string) => ({ ADP_PREVIEW_DEPLOY: "1", ADP_KIRO_VIEW: path.join(KDIR, f) });
-  ready = build("kiro71h-ready", { data: PREVIEW_DATA, base: BASE, env: env("view.json") });
-  empty = build("kiro71h-empty", { data: PREVIEW_DATA, base: BASE, env: env("view-empty.json") });
-  none = build("kiro71h-none", { data: PREVIEW_DATA, base: BASE, env: { ADP_PREVIEW_DEPLOY: "1", ADP_KIRO_VIEW: "" } });
+  ready = await build("kiro71h-ready", { data: PREVIEW_DATA, base: BASE, env: env("view.json") });
+  empty = await build("kiro71h-empty", { data: PREVIEW_DATA, base: BASE, env: env("view-empty.json") });
+  none = await build("kiro71h-none", { data: PREVIEW_DATA, base: BASE, env: { ADP_PREVIEW_DEPLOY: "1", ADP_KIRO_VIEW: "" } });
   expect(ready.status, ready.log).toBe(0);
   expect(empty.status, empty.log).toBe(0);
   data = collectData([["ready", ready.out], ["empty", empty.out]], { base: BASE });

@@ -70,12 +70,12 @@ let degraded: BuildResult;
 let long: BuildResult;
 const kiroBuild = (name: string, file: string) => build(name, { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: path.join(KDIR, file) } });
 
-beforeAll(() => {
-  none = build("kiro71-default", { base: BASE, env: { ADP_KIRO_VIEW: "" } });
-  ready = kiroBuild("kiro71-ready", "view.json");
-  empty = kiroBuild("kiro71-empty", VARIANT_FILES.empty);
-  degraded = kiroBuild("kiro71-degraded", VARIANT_FILES.degraded);
-  long = kiroBuild("kiro71-long", VARIANT_FILES.long);
+beforeAll(async () => {
+  none = await build("kiro71-default", { base: BASE, env: { ADP_KIRO_VIEW: "" } });
+  ready = await kiroBuild("kiro71-ready", "view.json");
+  empty = await kiroBuild("kiro71-empty", VARIANT_FILES.empty);
+  degraded = await kiroBuild("kiro71-degraded", VARIANT_FILES.degraded);
+  long = await kiroBuild("kiro71-long", VARIANT_FILES.long);
 });
 
 const LANGS = [["en", "kiro/index.html", "ja/kiro/"], ["ja", "ja/kiro/index.html", "kiro/"]] as const;

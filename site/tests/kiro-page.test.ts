@@ -158,14 +158,14 @@ let empty: BuildResult;
 let official: BuildResult; // synthetic view in a non-preview build
 let mislabelled: BuildResult; // real-looking content labelled SYNTHETIC, preview build
 
-beforeAll(() => {
-  none = build("kiro-none", { data: DATA, base: BASE });
-  nonePreview = build("kiro-none-preview", { data: PREVIEW_DATA, base: BASE, env: PREVIEW });
-  ready = build("kiro-ready", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: VIEW_FILE } });
-  noScope = build("kiro-noscope", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("noscope", (v) => { v.scope = null; }) } });
-  empty = build("kiro-empty", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("empty", (v) => { v.items = []; v.scope = null; }) } });
-  official = build("kiro-official", { data: DATA, base: BASE, env: { ADP_KIRO_VIEW: VIEW_FILE } });
-  mislabelled = build("kiro-mislabel", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("mislabel", (v) => { v.items[0].source.url = "https://kiro.dev/changelog/real"; }) } });
+beforeAll(async () => {
+  none = await build("kiro-none", { data: DATA, base: BASE });
+  nonePreview = await build("kiro-none-preview", { data: PREVIEW_DATA, base: BASE, env: PREVIEW });
+  ready = await build("kiro-ready", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: VIEW_FILE } });
+  noScope = await build("kiro-noscope", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("noscope", (v) => { v.scope = null; }) } });
+  empty = await build("kiro-empty", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("empty", (v) => { v.items = []; v.scope = null; }) } });
+  official = await build("kiro-official", { data: DATA, base: BASE, env: { ADP_KIRO_VIEW: VIEW_FILE } });
+  mislabelled = await build("kiro-mislabel", { data: PREVIEW_DATA, base: BASE, env: { ...PREVIEW, ADP_KIRO_VIEW: writeView("mislabel", (v) => { v.items[0].source.url = "https://kiro.dev/changelog/real"; }) } });
 });
 
 describe("kiro page build", () => {
