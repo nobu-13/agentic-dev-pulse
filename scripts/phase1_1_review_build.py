@@ -173,7 +173,7 @@ def export_review_data(out_dir, now=None, candidates_dir=None):
         if bad in out.parents or out == bad:
             raise ValueError("review data must not be written under %s" % bad)
     now = now or datetime.now(timezone.utc)
-    cands = load_candidates(candidates_dir)
+    cands = load_candidates() if candidates_dir is None else load_candidates(candidates_dir)
     v2 = [c for c in cands if c.get("schema_version") == "adp-update-record/v2"]
     idx = SD.export_site_data(v2, str(out), now, states=("REVIEW_REQUIRED",), preview=True)
     # Metadata-only records have no candidate change; show their approved site view so the review build lists all 34 articles.
