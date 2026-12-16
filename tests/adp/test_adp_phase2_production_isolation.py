@@ -191,3 +191,34 @@ def test_the_phase2_readme_states_that_the_kiro_pieces_are_synthetic_only():
     assert "kiro_run_state" in t and "kiro_analysis" in t and "WP8" in t and "synthetic" in t.lower()
     assert "\u2014" not in t
     assert os.path.isdir(ROOT / "docs" / "design" / "phase-2")
+
+
+# ---- request budget hook: only the Kiro collector owns a budget, every AI-DLC production client leaves the adapter hook a no-op ------------------
+
+_BUDGET_HOOKS = ("budget_remaining", "check_budget")
+
+
+def _budget_defining_modules():
+    out = []
+    for p in sorted(SRC.glob("*.py")):
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+        if any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in _BUDGET_HOOKS for n in ast.walk(tree)):
+            out.append(p.name)
+    return out
+
+
+def test_only_kiro_collect_defines_the_request_budget_hooks():
+    assert _budget_defining_modules() == ["kiro_collect.py"]
+
+
+def test_the_adapter_budget_hook_is_a_no_op_for_the_production_ai_dlc_client():
+    from adp import adapters as AD
+    for hook in _BUDGET_HOOKS:
+        assert not hasattr(AD.GhApiClient, hook), hook
+    client = AD.GhApiClient(runner=lambda args: (0, b"[]", b""))
+    source = {"endpoints": ["repos/o/r/tags"], "rate_limit": {"self_imposed": {"max_requests_per_run": 3}}}
+    guard = AD.EndpointGuard(client, source)
+    assert guard.budget_exhausted() is False
+    assert getattr(client, "check_budget", None) is None and getattr(client, "budget_remaining", None) is None
+    guard.get("repos/o/r/tags")
+    assert guard.requests == ["repos/o/r/tags"]
