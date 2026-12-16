@@ -84,6 +84,7 @@ from datetime import datetime, timezone
 
 from . import collection as C
 from . import division as DV
+from . import generator_contracts as GC
 from . import kiro_analysis as KA
 from . import kiro_backfill as KB
 from . import kiro_collect as KC
@@ -958,7 +959,8 @@ def _step11(r, st):
           registry_fingerprint=ev[KV.REGISTRY_FINGERPRINT_KEY])
 
 
-PROMPT_GENERATION = "%s|%s" % (KA.SCHEMA, KA.INPUT_SCHEMA)  # the analysis contract generation the gate result was made for
+# the analysis contract generation the gate result was made for: the Kiro schemas plus the main generator_contracts prompt contract generation
+PROMPT_GENERATION = "%s|%s|%s" % (KA.SCHEMA, KA.INPUT_SCHEMA, GC.current_prompt_contract()["generation"])
 
 
 def _scope_source_ids(decl):

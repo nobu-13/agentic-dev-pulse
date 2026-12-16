@@ -1,0 +1,229 @@
+"""WP8-A3/A4: the explicit Kiro path from a plan.json to a Run State decision. Connected, but disabled.
+
+Run it only on purpose: `python3 -m adp.kiro_pipeline --plan plan.json --state-root kiro-state/`. Nothing else in the production CLI,
+the Scheduled Task or the AI-DLC run reaches this module; the Kiro sources stay enabled:false in sources.json, so mode EXECUTE is refused
+until a human enables them (WP8-B). The default mode is DRY_RUN and writes nothing except the files named by --out.
+
+What it adds to the current Run State (adp.run_state.decide, unchanged):
+* Kiro identity: package kiro, update ids kiro-*, a state root named kiro-* with the production run state below it (runs/), so no AI-DLC
+  state, source or candidate id is read or written.
+* Limits: at most MAX_ANALYSES analyses and MAX_DELIVERIES delivery per run, no delivery while an adp/ PR of Kiro is open (carried over),
+  NO_UPDATES and incomplete collection give zero AI analysis and zero delivery.
+* Prompt generation management: the generation recorded with an earlier analysis of a candidate is compared with the current generation
+  (kiro_dryrun.PROMPT_GENERATION, which carries the main generator_contracts generation). A mismatch or a missing record is reported as
+  ANALYSIS_PROMPT_GENERATION_STALE. The old analysis is never reused: the candidate is re-targeted to a new content hash bound to the new
+  generation, so run-state-decide proposes a new analysis in a new directory. Old artifacts stay untouched and no approval carries over.
+  Only candidates of this run's plan are re-targeted (never the published articles), and the cap applies as usual.
+No network access, no AI call and no delivery happen here. Delivery is only planned (`delivery`), never executed.
+"""
+import argparse
+import copy
+import json
+import os
+import sys
+
+from . import generator_contracts as GC
+from . import kiro_dryrun as DR
+from . import kiro_run_state as KRS
+from . import limits as LIM
+from . import registry as R
+from . import run_state as RS
+from .registry import Registry
+from .util import canonical_json, iso, read_json, sha256_bytes, utc_now, write_json
+
+MODE_DRY_RUN, MODE_EXECUTE = "DRY_RUN", "EXECUTE"
+MAX_ANALYSES = 3
+MAX_DELIVERIES = 1
+PACKAGE = "kiro"
+ID_PREFIX = "kiro-"
+RUNS_SUBDIR = "runs"
+STALE = "ANALYSIS_PROMPT_GENERATION_STALE"
+INCOMPLETE_STATUSES = ("INTERRUPTED", "BLOCKED_ACCESS", "BLOCKED_GATE", "BUDGET_EXHAUSTED", "FAILED")
+
+
+class PipelineError(ValueError):
+    def __init__(self, code, detail=""):
+        super().__init__("%s%s" % (code, ": " + detail if detail else ""))
+        self.code = code
+
+
+def current_generation():
+    """The prompt generation new analyses are made under. Read at call time so a test or a later generation bump is seen."""
+    return DR.PROMPT_GENERATION
+
+
+def target_hash(content_sha256, generation):
+    """The content hash a re-analysis is bound to: the candidate hash and the generation it is analysed under."""
+    return sha256_bytes(canonical_json(["kiro-reanalysis", content_sha256, generation]).encode("utf-8"))
+
+
+def kiro_package_generation():
+    """The main-line prompt contract generation inside PROMPT_GENERATION (for the report)."""
+    return GC.current_prompt_contract()["generation"]
+
+
+def _is_todo(c):
+    dd = c.get("dedupe") or {}
+    return c.get("decision") in ("NEW", "CONTENT_UPDATE") and not dd.get("published") and not dd.get("open_pr") \
+        and not dd.get("orphan_branch") and c.get("reason_code") not in ("OPEN_PR_EXISTS", "ORPHAN_BRANCH")
+
+
+def check_identity(plan):
+    if not isinstance(plan, dict) or plan.get("package") != PACKAGE:
+        raise PipelineError("PACKAGE_MISMATCH", "the plan is not a %s plan" % PACKAGE)
+    cands = plan.get("candidates", [])
+    if not isinstance(cands, list):
+        raise PipelineError("PLAN_INVALID", "candidates")
+    for c in cands:
+        uid = c.get("update_id") if isinstance(c, dict) else None
+        if not isinstance(uid, str) or not uid.startswith(ID_PREFIX):
+            raise PipelineError("ID_NAMESPACE", "candidate id %r is not in the %s namespace" % (uid, ID_PREFIX))
+
+
+def execute_refusal(registry, now, source_ids=None):
+    """None when every Kiro source in scope may be collected, else the first reason. With the shipped sources.json this is SOURCE_DISABLED."""
+    srcs = [s for s in registry.sources() if s["package_id"] == PACKAGE and (source_ids is None or s["source_id"] in source_ids)]
+    if not srcs:
+        return "NO_KIRO_SOURCE"
+    for s in srcs:
+        ok, code = R.check_stage(s, "collect", now)
+        if not ok:
+            return code
+    return None
+
+
+def _retarget(plan, kstate, runs_root, generation):
+    """(derived plan, stops). Candidates to analyse whose earlier analysis belongs to another generation are bound to a new hash."""
+    gens = (kstate or {}).get("generations", {})
+    derived, stops = copy.deepcopy(plan), []
+    for c in derived.get("candidates", []):
+        if not _is_todo(c):
+            continue
+        uid, h = c["update_id"], c["content_sha256"]
+        rec = gens.get(uid)
+        if isinstance(rec, dict) and rec.get("content_sha256") == h:
+            recorded, target = rec.get("generation"), rec.get("target_sha256")
+            if recorded == generation and isinstance(target, str):
+                c["kiro_origin_content_sha256"], c["content_sha256"] = h, target
+                continue
+        else:
+            recorded, target = None, None
+            try:
+                st, probs = RS.read_state(RS.item_dir(runs_root, PACKAGE, uid, h))
+            except RS.RunStateError:
+                st, probs = None, []
+            if st is None and not probs:
+                c["kiro_origin_content_sha256"] = h  # nothing stored: a first analysis under the current generation
+                continue
+            recorded = DR.PROMPT_GENERATION_UNRECORDED  # a stored analysis without a generation record is never read as current
+        new = target_hash(h, generation)
+        stops.append({"code": STALE, "update_id": uid, "recorded_generation": recorded, "current_generation": generation,
+                      "old_content_sha256": h, "proposed_target_sha256": new})
+        c["kiro_origin_content_sha256"], c["content_sha256"] = h, new
+    return derived, stops
+
+
+def _limits(plan):
+    lim = plan.get("limits") if isinstance(plan.get("limits"), dict) else {}
+    cap = lim.get("effective_session_cap")
+    cap = min(MAX_ANALYSES, cap) if isinstance(cap, int) and not isinstance(cap, bool) and cap >= 1 else MAX_ANALYSES
+    todo = [c["update_id"] for c in plan.get("candidates", []) if c.get("decision") in ("NEW", "CONTENT_UPDATE")]
+    ordered = [u for u in lim.get("this_run", []) if u in todo] + [u for u in todo if u not in lim.get("this_run", [])]
+    this_run, carried = LIM.plan_run_split(todo, ordered, cap)
+    mx = lim.get("max_updates_per_session")
+    return cap, {"effective_session_cap": cap, "effective_session_cap_source": LIM.SCHEDULED_SESSION_CAP,
+                 "max_updates_per_session": mx if isinstance(mx, int) and mx >= cap else cap, "this_run": this_run, "carried_over": carried}
+
+
+def _open_kiro_branches(branches):
+    return sorted(b for b in (branches or ()) if isinstance(b, str) and b.startswith("adp/%s" % ID_PREFIX))
+
+
+def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1"):
+    """The Kiro run decision for a plan. Returns a dict: decision (the run-state-decide result for the derived plan), plan (the derived plan the
+    decision and run-targets-verify are bound to), stops, analyses, delivery, carried_over, outcome. In DRY_RUN nothing is written."""
+    if mode not in (MODE_DRY_RUN, MODE_EXECUTE):
+        raise PipelineError("MODE_INVALID", str(mode))
+    check_identity(plan)
+    root = KRS.check_root(state_root)
+    generation = current_generation()
+    if mode == MODE_EXECUTE:
+        why = execute_refusal(registry or Registry.load(), now)
+        if why:
+            raise PipelineError("KIRO_EXECUTE_REFUSED", why)
+    kstate = KRS.load(root)
+    base = {"schema_version": "adp-kiro-pipeline/v1", "package": PACKAGE, "mode": mode, "prompt_generation": generation,
+            "executed": {"analysis": False, "delivery": False}, "stops": [], "analyses": [], "delivery": [], "delivery_carried_over": [],
+            "carried_over": [], "decision": None, "plan": None}
+    findings = []
+    if kstate and kstate.get("run_generation") not in (None, generation) and kstate.get("status") in ("IN_PROGRESS", "BATCH_DONE", "INTERRUPTED"):
+        findings.append({"code": "RESUME_PROMPT_GENERATION_MISMATCH", "recorded_generation": kstate.get("run_generation"), "current_generation": generation})
+    base["findings"] = findings
+    if plan.get("outcome") == "NO_UPDATES":
+        return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES")
+    if plan.get("outcome") == "COLLECTION_FAILED" or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
+        return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
+    runs_root = os.path.join(root, RUNS_SUBDIR)
+    derived, stops = _retarget(plan, kstate, runs_root, generation)
+    cap, derived["limits"] = _limits(derived)
+    decision = RS.decide(derived, runs_root, bundle_hashes, open_pr_branches, cap)
+    if decision["outcome"] == "AI_ANALYSIS_NEEDED":
+        RS.validate_decision(decision, PACKAGE, cap)
+    open_kiro = _open_kiro_branches(open_pr_branches)
+    deliver = list(decision["deliver_only"])
+    if open_kiro:
+        send, held = [], deliver
+    else:
+        send, held = deliver[:MAX_DELIVERIES], deliver[MAX_DELIVERIES:]
+    outcome = "STOPPED" if decision["outcome"] == "STOPPED" else decision["outcome"]
+    res = dict(base, outcome=outcome, decision=decision, plan=derived, stops=stops, analyses=list(decision["analyze_or_resume"]),
+               delivery=send, delivery_carried_over=held, carried_over=decision["carried_over"], open_adp_prs=open_kiro,
+               reason="OPEN_PR_CARRY_OVER" if open_kiro and deliver else None)
+    if mode == MODE_EXECUTE:
+        _save_run(root, kstate, res, derived, plan, generation, now, run_id)
+    return res
+
+
+def _save_run(root, kstate, res, derived, plan, generation, now, run_id):
+    KRS.acquire_lock(root, run_id, now)
+    try:
+        st = KRS.load(root) or KRS.new_state(run_id, "kiro-pipeline", now)
+        st["run_generation"] = generation
+        st["sessions"] = st.get("sessions", 0) + 1
+        st["status"] = "IN_PROGRESS" if res["analyses"] else "BATCH_DONE"
+        gens = st.setdefault("generations", {})
+        for c in derived["candidates"]:
+            if c["update_id"] in res["analyses"] and c.get("kiro_origin_content_sha256"):
+                gens[c["update_id"]] = {"content_sha256": c["kiro_origin_content_sha256"], "generation": generation,
+                                        "target_sha256": c["content_sha256"], "recorded": iso(now)}
+        KRS.save(root, st, now)
+    finally:
+        KRS.release_lock(root, run_id)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="adp.kiro_pipeline", description="Explicit Kiro path: plan.json -> Run State decision (connected, disabled; default DRY_RUN)")
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--state-root", required=True, help="a directory named kiro-*; the run state is kept in its runs/ subdirectory")
+    ap.add_argument("--mode", choices=(MODE_DRY_RUN, MODE_EXECUTE), default=MODE_DRY_RUN)
+    ap.add_argument("--open-pr-branch", action="append", default=[])
+    ap.add_argument("--out", help="directory for kiro-run-decision.json and kiro-plan.json (the plan the decision is bound to)")
+    a = ap.parse_args(argv)
+    try:
+        res = prepare_run(read_json(a.plan), a.state_root, utc_now(), a.mode, a.open_pr_branch)
+    except (PipelineError, KRS.KiroRunStateError, RS.RunStateError, ValueError, OSError) as e:
+        print("kiro-pipeline refused: %s" % e, file=sys.stderr)
+        return 2
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
+        if res["decision"] is not None:
+            write_json(os.path.join(a.out, "kiro-run-decision.json"), res["decision"])
+            write_json(os.path.join(a.out, "kiro-plan.json"), res["plan"])
+        write_json(os.path.join(a.out, "kiro-pipeline.json"), {k: v for k, v in res.items() if k not in ("decision", "plan")})
+    print("kiro-pipeline mode=%s outcome=%s analyses=%d delivery=%d stops=%s" % (
+        res["mode"], res["outcome"], len(res["analyses"]), len(res["delivery"]), ",".join(sorted({s["code"] for s in res["stops"]})) or "NONE"))
+    return 1 if res["stops"] or res["outcome"] == "STOPPED" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

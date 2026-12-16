@@ -70,3 +70,14 @@ Guard rule that was applied (no extension beyond the documented patch): Phase 1.
 - Review follow-up: `validate_registry` now reports a malformed `permission_evidence` record (non-object, non-list `scope`, non-string dates) as `PERMISSION_EVIDENCE_MALFORMED` or `..._BAD_DATE` instead of raising. The schema pass that runs first already returned `SCHEMA` errors for missing fields and unknown stage keys, so the crash described in the review was not reachable through `validate_registry` with the current schema validator; the hardening is defensive and tested by bypassing the schema pass.
 - S32 no longer pins the whole of `build.yml`; the other jobs are protected only by their own tests.
 - The Phase 2 README did not exist; `docs/design/phase-2/README.md` was created with the note that `kiro_run_state` and the `kiro_analysis` stub are synthetic-only until WP8.
+
+## 5. WP8-A3/A4: connected but disabled
+
+Production files changed: `src/adp/kiro_pipeline.py` (new, the explicit Kiro path) and `src/adp/kiro_dryrun.py` (`PROMPT_GENERATION` now also carries the main `generator_contracts` generation). `cli.py`, `run_state.py`, `agentic.py`, `sources.json` and `.github` are unchanged, so default AI-DLC runs are byte-for-byte unaffected.
+
+| Test | Old contract | New contract | Replacement verification |
+|---|---|---|---|
+| `test_adp_phase2_production_isolation.py` module docstring | the Kiro code is synthetic-only and not connected to production until WP8 | connected through one explicit path (`adp.kiro_pipeline`, run by hand), disabled: Kiro sources `enabled:false`, EXECUTE refused while a source is disabled | all negative checks in the file are kept unchanged; `test_kiro_modules_reach_production_modules_only_through_the_wp8a_allow_list` and `test_kiro_pipeline_is_explicit_only_and_defaults_to_dry_run` (new) pin the connection |
+| `test_adp_extensibility.py::test_kiro_name_appears_only_in_the_reviewed_files` (`ALLOWED_KIRO`) | the word kiro appears only in the listed modules | the same, plus the new reviewed module `kiro_pipeline.py` | no assertion changed, one entry added |
+| (no existing test changed) `test_no_production_module_or_script_imports_a_kiro_module`, `test_the_production_cli_has_no_kiro_command...`, `test_runtime_gate_and_delivery_gate_modules_do_not_know_the_kiro_modules`, `test_kiro_run_state_is_not_the_production_run_state`, `test_every_kiro_source_is_disabled...` | unchanged | unchanged (still hold) | `test_adp_wp8a_pipeline.py` (new): limits, carry-over, NO_UPDATES, incomplete collection, DRY_RUN default, EXECUTE refusal, identity isolation, prompt generation (stale stop, bound new target, old artifacts kept, no bulk regeneration, resume mismatch) |
+| prompt generation tests of `test_adp_wp72_*` (`DR.PROMPT_GENERATION`) | `adp-kiro-analysis/v1\|adp-kiro-analysis-input/v1` | the same plus `\|prompt-contract-v3-u` (current main generation) | tests compare to the constant, none changed |

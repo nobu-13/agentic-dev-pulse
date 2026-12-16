@@ -1,4 +1,9 @@
-"""Phase 2 integration, Track E: the Kiro code added by PR #18 is synthetic-only and not connected to production until WP8.
+"""Phase 2 integration, Track E (WP8-A contract: connected but disabled).
+
+Old contract: the Kiro code added by PR #18 is synthetic-only and not connected to production at all until WP8.
+New contract: it is connected through ONE explicit path (adp.kiro_pipeline, run by hand) to the production Run State, limits and prompt
+contract generation, and stays disabled: every Kiro source is enabled:false, the default CLI, Scheduled Task and AI-DLC run do not reach it,
+and its EXECUTE mode is refused while a Kiro source is disabled. The negative checks below are unchanged; the connection is pinned by an allow list.
 
 Static and offline. Nothing here starts a run, a scheduled task or an AI analysis. Each test names the contract it protects."""
 import ast
@@ -70,6 +75,36 @@ def test_no_production_module_or_script_imports_a_kiro_module():
     # the exceptions are exactly the Phase 2 modules that name each other, and the permission gate they share with the registry
     for p in SRC.glob("kiro_*.py"):
         assert not (_imports(p) & {"cli", "scheduled", "delivery_run", "trust", "handoff_delivery", "pipeline"}), p.name
+
+
+# The only production modules a Kiro module may import. Everything here except the two WP8-A entries (marked) was already imported before WP8-A.
+ALLOWED_PRODUCTION_IMPORTS = {
+    "kiro_analysis": {"permission_gate"}, "kiro_approval": {"permission_gate", "registry", "schema", "util"}, "kiro_backfill": {"adapters", "util"},
+    "kiro_collect": {"adapters", "util"}, "kiro_dedupe": {"util"}, "kiro_division": {"util"},
+    "kiro_dryrun": {"adapters", "collection", "division", "permission_gate", "plan", "registry", "schema", "util",
+                    "generator_contracts"},  # WP8-A: generator_contracts (one prompt generation with main)
+    "kiro_feed": {"adapters", "permission_gate", "registry", "util"}, "kiro_html": {"adapters", "util"}, "kiro_identity": {"util"},
+    "kiro_pinning": {"schema", "util"}, "kiro_release": {"util"}, "kiro_review": {"permission_gate", "util"}, "kiro_revision_compat": {"util"},
+    "kiro_run_state": {"util"}, "kiro_scope": {"adapters", "gate", "permission_gate", "schema", "util"}, "kiro_transport": {"adapters"},
+    "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "registry", "schema", "util"},
+    "kiro_pipeline": {"generator_contracts", "limits", "registry", "run_state", "util"},  # WP8-A: the explicit path to the production Run State
+}
+
+
+def test_kiro_modules_reach_production_modules_only_through_the_wp8a_allow_list():
+    prod = {p.stem for p in SRC.glob("*.py") if not p.stem.startswith("kiro_") and p.stem != "__init__"}
+    for p in SRC.glob("kiro_*.py"):
+        extra = (_imports(p) & prod) - ALLOWED_PRODUCTION_IMPORTS[p.stem]
+        assert not extra, (p.name, sorted(extra))
+    assert "kiro_pipeline" in KIRO_MODULES and "adp.kiro_pipeline" in (SRC / "kiro_pipeline.py").read_text(encoding="utf-8")
+
+
+def test_kiro_pipeline_is_explicit_only_and_defaults_to_dry_run():
+    src = (SRC / "kiro_pipeline.py").read_text(encoding="utf-8")
+    assert 'default=MODE_DRY_RUN' in src and "execute_refusal" in src and "evidence_guard" not in src
+    assert "import socket" not in src and "http.client" not in src and "urllib" not in src and "subprocess" not in src
+    for name in ("cli.py", "scheduled.py", "delivery_run.py", "agentic.py"):
+        assert "kiro_pipeline" not in (SRC / name).read_text(encoding="utf-8"), name
 
 
 def test_the_production_cli_has_no_kiro_command_and_does_not_name_a_kiro_module():
