@@ -28,14 +28,19 @@ from .util import branch_name, iso, read_json
 RESULT_SCHEMA = "adp-delivery-result/v1"
 SITE_INDEX_PATH = "data/site-data/index.json"
 # Result states of one record (delivery.deliver) plus the states this module adds before delivery starts.
-EXTRA_STATES = ("REFUSED_RECORD", "FAILED_REMOTE", "NOT_ATTEMPTED")
+EXTRA_STATES = ("REFUSED_RECORD", "FAILED_REMOTE", "NOT_ATTEMPTED", "CARRIED_OVER")
 RECORD_STATES = D.STATES + EXTRA_STATES
 # Delivery states that mean "nothing was created, nothing to do": reported as PENDING, exit 0.
 PENDING_STATES = ("STOPPED_ALREADY_PUBLISHED", "STOPPED_BRANCH_EXISTS", "STOPPED_PR_EXISTS", "STOPPED_BASE_MOVED")
-OK_STATES = ("DRY_RUN_OK", "DELIVERED") + PENDING_STATES
+OK_STATES = ("DRY_RUN_OK", "DELIVERED", "CARRIED_OVER") + PENDING_STATES
 # Overall result of the command.
 OVERALL = ("DRY_RUN_OK", "DELIVERED", "PENDING", "NOTHING_TO_DELIVER", "FAILED_DELIVERY", "REFUSED")
 EXIT_OK, EXIT_FAILED, EXIT_CANNOT_START = 0, 1, 2
+# Every update PR rewrites the shared data/site-data/index.json from main. Two open PRs would conflict on that file once the
+# first one is merged, and a human must not have to reconcile the index by hand. So one run delivers ONE update and an
+# update is carried over to the next run (state CARRIED_OVER, exit 0, nothing written) while another adp/ PR is open.
+CARRY_ONE_PER_RUN = "SHARED_INDEX_ONE_PER_RUN"
+CARRY_OPEN_PR = "SHARED_INDEX_OPEN_PR"
 
 
 def _bytes(obj):
@@ -192,6 +197,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
                                  base_records=CG.base_records_from_main(remote, list(delivering.values())))
     res["gate_verdict"] = gate["verdict"]
     failed = False
+    taken = False
     for uid, rec in loaded:
         item = {"update_id": uid, "state": None, "reason_code": None, "branch": None, "files": [], "pr_url": None}
         res["results"].append(item)
@@ -202,6 +208,11 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         if probs:
             item.update(state="REFUSED_RECORD", reason_code=probs[0])
             failed = True
+            continue
+        mine = branch_name(uid, rec["content_sha256"])
+        others_open = bool(set(open_prs or ()) - {mine})
+        if others_open or taken:
+            item.update(state="CARRIED_OVER", reason_code=CARRY_OPEN_PR if others_open else CARRY_ONE_PER_RUN, branch=mine)
             continue
         try:
             raw = remote.read_main_file(SITE_INDEX_PATH)
@@ -221,6 +232,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
                         branch_may_exist=execute)
             failed = True
             continue
+        taken = out["state"] in ("DELIVERED", "DRY_RUN_OK")
         item.update(state=out["state"], reason_code=out["reason_code"], branch=out["branch"], files=sorted(files))
         if out.get("pr"):
             item["pr_url"] = out["pr"].get("html_url") if isinstance(out["pr"], dict) else None
@@ -232,6 +244,6 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
     if failed:
         refused = all(s in ("REFUSED_GATE", "REFUSED_INPUT", "REFUSED_RECORD", "NOT_ATTEMPTED") for s in states)
         return finish("REFUSED" if refused else "FAILED_DELIVERY", EXIT_FAILED)
-    if all(s in PENDING_STATES for s in states):
+    if all(s in PENDING_STATES + ("CARRIED_OVER",) for s in states):
         return finish("PENDING", EXIT_OK)
     return finish("DELIVERED" if execute else "DRY_RUN_OK", EXIT_OK)

@@ -227,5 +227,6 @@ def test_s7_delivery_failure_leaves_one_branch_and_a_rerun_creates_no_second_pr(
     assert res["results"][0]["branch_may_exist"] is True
     r.corrupt_readback = False
     again = _run(reg, out, r, execute=True)
-    assert again["results"][0]["state"] == "STOPPED_BRANCH_EXISTS" and "create_pr" not in r.log  # a human decides about the branch
-    assert sum(r.count_prs(b) for b in r.branches) == 0
+    # WP-OPS-07: the unfinished branch (no PR, not behind main) is completed once; still exactly one PR, never a second branch
+    assert again["results"][0]["state"] == "DELIVERED" and r.log.count("create_pr") == 1 and r.log == ["write_branch", "resume_branch", "create_pr"]
+    assert len(r.branches) == 1 and sum(r.count_prs(b) for b in r.branches) == 1

@@ -1,6 +1,6 @@
 # Scheduled Task definitions and runbook (inert)
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. Of the 17 sources in `sources.json`, 3 `aidlc` sources are `enabled=true` (`aidlc-git-files`, `aidlc-tags`, `aidlc-release-meta`) and 14 are `enabled=false`, so a registered `aidlc.json` task would collect from those 3 and `kiro.json` would collect nothing until a human enables Kiro sources through a reviewed PR.
+Status: IMPLEMENTED_PENDING_HUMAN_REVIEW. Nothing here is registered or enabled. `aidlc.json` and `kiro.json` in this directory are definitions only. Registering them is task T6.6 and needs a human, after the Ruleset recheck in `docs/ops/ruleset-recheck.md`. Of the 18 sources in `sources.json`, 4 `aidlc` sources are `enabled=true` (`aidlc-git-files`, `aidlc-pinned-files`, `aidlc-tags`, `aidlc-release-meta`) and 14 are `enabled=false`, so a registered `aidlc.json` task would collect from those 4 and `kiro.json` would collect nothing until a human enables Kiro sources through a reviewed PR.
 
 ## AI-DLC early operation (先行運用) and what it does not mean
 
@@ -14,9 +14,9 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 
 | # | Step id | Flow step | What |
 |---|---|---|---|
-| 1 | clone | | Fresh clone every run into the persistent `<WORK>/clone` under the workspace (never /tmp). `<WORK>` and the human supplied RUN PARAMETERS (`EXPECTED_COMMIT`, `WORKSPACE`, optional `PROFILE_PATH`, `PROFILE_SHA256`, `HANDOFF_RECIPIENT`) are defined at the top of the prompt. A failed clone stops the run with `FAILED_PREFLIGHT`. |
-| 2 | sha_check | | SHA check and Read Gate, before any repository Python and before pytest. `git rev-parse HEAD` must equal `origin/main` and `EXPECTED_COMMIT` (`FAILED_SHA_MISMATCH`). `adp.cli scheduled-check` is unchanged and verifies the clone origin against the definition (it still fails behind a gateway). If it passes, `trust-check --pinned-commit <EXPECTED_COMMIT>` must give `PASS_CANONICAL`. If it fails and `PROFILE_PATH` plus `PROFILE_SHA256` are given, the profile file sha256 must equal `PROFILE_SHA256` and `trust-check --profile --profile-sha256 --pinned-commit --repo-id-pin` must give `PASS_UNATTESTED`. A refused trust check is `FAILED_TRUST`, any other scheduled-check failure is `FAILED_REPO_MISMATCH`. |
-| 3 | registry_check | | Preflight tests in the clone, after the Read Gate (`FAILED_PREFLIGHT`), read `sources.json`. A disabled REQUIRED source ends the run as NOT_ENABLED. |
+| 1 | clone | | Fresh clone of the latest main at run time into the persistent `<WORK>/clone` under the workspace (never /tmp). The only run parameter is `WORKSPACE`, defined at the top of the prompt; no commit SHA, profile or handoff recipient is typed by a human. A failed clone stops the run with `FAILED_PREFLIGHT`. |
+| 2 | sha_check | | SHA check and Runtime Gate, before any other repository Python. `git rev-parse HEAD` must equal `origin/main` (`FAILED_SHA_MISMATCH`); HEAD is kept as `TARGET_SHA`. `adp.cli trust-check --runtime` reads the numeric repository id and the main tip by REST GET and passes only if the repository is the tracker, HEAD equals the REST main tip, the clone is not shallow, `git fsck` passes and the tree is clean (`FAILED_TRUST`). The old `scheduled-check` (origin URL host) and the gateway profile are not in the normal path. The gate never marks the API endpoint as verified (`NOT_VERIFIABLE`). Any other identity mismatch is `FAILED_REPO_MISMATCH`. |
+| 3 | registry_check | | No full pytest. `adp.cli ci-status --sha <TARGET_SHA>` reads the check runs `publication-check`, `python` and `site` of exactly that commit. `CI_PASSED` continues; `CI_FAILED`, `CI_NOT_RUN`, `CI_PENDING` and `CI_TIMEOUT` stop with `FAILED_PREFLIGHT` and the exact state. Then `sources.json` is read: a disabled REQUIRED source ends the run with `NOT_ENABLED`. |
 | 4 | remote_state | | `git fetch`, read `data/`, open PR and orphan branch sets (read only). The run state is seeded outside the clone into `<WORK>/state` (`git archive HEAD evidence/runs`) and checked with `run-state-verify`; every `--state-root` and `--state-dir` names `<WORK>/state`, so the clone stays clean for `CLEAN_TREE`. |
 | 5 | collect | 1 | `python3 -m adp.cli plan --package <id> --out <dir> --repo <owner/name> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/<id>.json`. Deterministic. No update record is built. |
 | 6 | detect | 2 | `adp.cli run-state-decide --plan <dir>/plan/plan.json --state-root <WORK>/state --out <dir>/run-decision.json --scheduled-definition docs/ops/scheduled-tasks/<id>.json`, then `plan-summary.json`. NO_UPDATES ends here: no bundle, no Agent A, Agent B or Integration Agent. |
@@ -27,8 +27,8 @@ The paste-ready prompt is `run-prompt.md`. `aidlc.json` and `kiro.json` hold the
 | 11 | integration | 7 | Sub-agent run Integration writes `integration-output/<id>.json`, then `dual-register-run --role INTEGRATION` (`FAILED_INTEGRATION`). |
 | 12 | dual_ingest | 8 | `dual-ingest --package <id> --out <dir> --repo <owner/name>`: deterministic validation and record build. A refused update is a failure (`FAILED_VALIDATION`). |
 | 13 | quality_gate | 9 | Deliver only validated AGENT_INFERENCE records. BLOCK: no handoff, failure report. |
-| 14 | delivery | 10 | `adp.cli deliver --package <id> --out <dir> --repo <owner/name> --expect-dual` (dual-agent runs; refuses a record without verified dual evidence). Dry run by default (`DELIVERY_MODE: DRY_RUN` in the prompt). A real PR needs `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and a human who set `DELIVERY_MODE: EXECUTE`. Today `--execute` always stops with `WRITE_GATE_BLOCKED` (exit 2, nothing written; human decision required) and the prompt's `DELIVERY_MODE` stays `DRY_RUN`. Never push to main. See "Delivery step" below.  Handoff (Stage 1 end): `trust-check` again (`FAILED_TRUST`), then `handoff-pack ... --out -` piped into `gpg --encrypt` to `<WORKSPACE>/adp-handoff/<package>-<run_id>.tar.gpg` outside the clone (`FAILED_HANDOFF`; no recipient gives `HANDOFF_NOT_CREATED`, no plaintext fallback). The gateway path passes `--profile` and `--profile-sha256`. Final outcome: exactly one of `SUCCESS_HANDOFF_READY`, `FAILED`, `NO_UPDATES`, `INCOMPLETE`. A handoff archive carries only complete updates; an unfinished checkpoint in `<WORK>/state` is copied by a human through the Files tab into a reviewed PR. |
-| 15 | human_gate | 11 | Nothing is approved by the run. AI records stay REVIEW_REQUIRED without a marker. The run ends at the handoff (step 14) and opens no PR; a human verifies the archive on the Mac, creates the Draft PR and reviews it. |
+| 14 | delivery | 10 | `adp.cli deliver --package <id> --out <dir> --repo <owner/name> --expect-dual --state-dir <WORK>/state`. The CLI default is a dry run (`DELIVERY_MODE: DRY_RUN`). After a passed dry run the scheduled task runs the same command with `--execute` and `ADP_ENABLE_REMOTE_WRITES=1` (`SCHEDULED_MODE=EXECUTE`; `delivery.scheduled_mode` in the definitions). The command first evaluates the Delivery Gate (`trust.evaluate_delivery_gate`: Runtime Gate again, `--execute`, `ADP_ENABLE_REMOTE_WRITES=1`, `--expect-dual`); a blocked gate exits 2 with `DELIVERY_GATE_BLOCKED` and writes nothing (`FAILED_TRUST`). The result is a Draft PR (typed `draft=true`). One update per run; others are `CARRIED_OVER`. An unfinished branch of the same delivery is completed by the next run. Never push to main. The encrypted Handoff is a recovery path only. See "Delivery step" below. |
+| 15 | human_gate | 11 | Nothing is approved by the run. AI records stay REVIEW_REQUIRED without a marker. The run reads the CI result of the Draft PR head SHA (`ci-status --pr`). `CI_PENDING`, `CI_NOT_RUN` and `CI_TIMEOUT` keep the Draft PR and stop; `CI_FAILED` keeps it and stops. A human reviews the Draft PR, marks it ready and merges. |
 | 16 | log | 12 | `adp.oplog.render_run_log` or `render_failure_issue`. |
 | 17 | credit_record | 12 | `adp-credit-record/v1` line. |
 
@@ -47,7 +47,7 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 
 | Outcome | Action |
 |---|---|
-| UPDATES, gate PASS or REVIEW | Branch and Pull Request. Never push to main. |
+| UPDATES, gate PASS or REVIEW | One Draft Pull Request per run (Delivery Gate first), then the CI result of its head SHA. Never push to main. |
 | UPDATES, gate BLOCK | No PR. Failure report (local file only). |
 | NO_UPDATES | Log and credit record only. No analysis (no Agent A, Agent B or Integration Agent). Valid only if state is COMPLETE and all REQUIRED sources are OK. |
 | COLLECTION_FAILED | Failure report (local file only). A REQUIRED source failure is never NO_UPDATES. |
@@ -58,14 +58,15 @@ Rules: `session_cap` is 3 analyses per run (never above `max_updates_per_session
 
 ## Delivery step (step 14)
 
-`adp.cli deliver` reads what `dual-ingest` wrote (`ingest-summary.json`, `run/updates/*.json`), re-runs the Quality Gate over `run/`, re-reads main, branches and open PRs (read only), then calls the existing delivery code (`delivery.deliver`). It writes `delivery-result.json` in `--out`. The default is a dry run. Writes need all of: `--execute`, `ADP_ENABLE_REMOTE_WRITES=1`, and records from a run without `--local-enable` (local dry-run data and synthetic records are refused for `--execute`).
+`adp.cli deliver` reads what `dual-ingest` wrote (`ingest-summary.json`, `run/updates/*.json`), re-runs the Quality Gate over `run/`, re-reads main, branches and open PRs (read only), then calls the existing delivery code (`delivery.deliver`). It writes `delivery-result.json` in `--out`. The default is a dry run. Writes need all of: `--execute`, `ADP_ENABLE_REMOTE_WRITES=1`, a passed Delivery Gate (`--expect-dual` included), and records from a run without `--local-enable` (local dry-run data and synthetic records are refused for `--execute`).
 
 The PR payload (one PR per update_id) is the record `data/updates/<id>/<hash8>/data.json`, the site-data detail `data/site-data/updates/<id>.json` and the merged `data/site-data/index.json`. It is a merge-gated record: the delivery code (`delivery_run.build_files`, not the AI) writes the `PR_MERGE` marker, and the human merge into main is the only approval (`docs/ops/publication-boundary.md`).
 
 | Per-update state | Meaning | Exit |
 |---|---|---|
 | DRY_RUN_OK | dry run passed all re-checks, nothing written | 0 |
-| DELIVERED | branch written, read back equal, one PR | 0 |
+| DELIVERED | branch written (or an unfinished branch completed), read back equal, one Draft PR | 0 |
+| CARRIED_OVER | shared `data/site-data/index.json`: one update per run, or another `adp/` PR is open; nothing was created | 0 |
 | STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS, STOPPED_PR_EXISTS, STOPPED_BASE_MOVED | PENDING: nothing was created | 0 |
 | REFUSED_GATE, REFUSED_INPUT, REFUSED_RECORD | Gate BLOCK, bad payload, or record not a validated AGENT_INFERENCE draft | 1 |
 | FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED, FAILED_REMOTE | a branch may exist (`branch_may_exist`); no retry, a human decides | 1 |
@@ -74,6 +75,22 @@ The PR payload (one PR per update_id) is the record `data/updates/<id>/<hash8>/d
 Exit 2 means the command could not start: remote state unreadable (`FAILED_REMOTE_STATE`), `REMOTE_WRITES_NOT_ENABLED`, unreadable input. The command stops after the first failed record. `tests/adp/test_adp_delivery_run.py` pins the agreement between this table, the prompt, the definitions and the CLI.
 
 Synthetic dry-run evidence: `docs/evidence/phase-1/quality-integration/scheduled-task-dry-run.md`.
+
+## WP-OPS-07 operation (Draft PR delivery, no per-run human input)
+
+Normal path: the task clones the latest main, passes the Runtime Gate (`trust-check --runtime`), checks the CI of `TARGET_SHA` (`ci-status`), plans at most 3 new updates from the 4 enabled AI-DLC sources, runs Agent A, Agent B and the Integration Agent as separate sub-agent runs, validates, and delivers ONE Draft PR through `adp.cli deliver --execute`. It then reads the CI result of the PR head SHA and stops. `NO_UPDATES` is a normal end. No commit SHA, gateway profile, GPG handoff, Mac step or full pytest is part of the normal path. The Handoff (`docs/ops/human-handoff-runbook.md`) stays as a recovery path.
+
+What is not verified (known limit, accepted, never described as verified): the authenticity of the gateway behind `gh api`. The Delivery Gate checks that the clone, the REST repository id (1486524687) and the REST main tip agree. `api_endpoint_verification` stays `NOT_VERIFIABLE`. Also unverified until the first manual run: the write permissions of the task identity (git refs POST, contents PUT, pulls POST), whether creating the PR starts the `build` checks, sub-agent availability and a direct github.com clone.
+
+Several updates: every update PR rewrites the shared `data/site-data/index.json`. One run delivers one update. The other accepted updates and every update while another `adp/` PR is open get `CARRIED_OVER` (nothing written) and are picked up by a later run, after the open PR is merged. A human never reconciles the index by hand. A combined PR was not built because it needs a new payload and review format.
+
+Recovery of an unfinished delivery: the branch is created first and the files are written one by one. A rerun completes the same branch when it has no PR of any state, is not behind main and holds only files of the same delivery (already written files are not written again), then opens the one Draft PR. Any other existing branch is `STOPPED_BRANCH_EXISTS`: a human decides. No second PR, no force push, no branch deletion by the task.
+
+CI: `adp.cli ci-status` matches check runs to one SHA. `CI_PASSED`, `CI_FAILED`, `CI_NOT_RUN`, `CI_PENDING` and `CI_TIMEOUT` are different results. `CI_PENDING`, `CI_NOT_RUN` and `CI_TIMEOUT` keep the Draft PR and stop. An earlier commit's success is never reused.
+
+Human setup (after this change is merged): (1) confirm the Ruleset `main-human-gate` is active; (2) run the first manual run below once, watched; (3) in the Kiro Web form paste `registration-prompt.md` and set the schedule; (4) enable the schedule only after the checklist passed; (5) keep `enabled: false` in the definitions until a separate reviewed PR changes it.
+
+First manual run checklist: the Runtime Gate passes in the real environment; `ci-status --sha` reports `CI_PASSED` for TARGET_SHA; sub-agents start (else `FAILED_SUBAGENT_UNAVAILABLE`); the dry run shows `DRY_RUN_OK`; the Delivery Gate passes; the branch and Draft PR are created (permission check); the PR is a Draft with base main and only `data/` and `evidence/` paths; `publication-check`, `python` and `site` start for the PR head SHA; the report shows every field of the output format with `NOT_MEASURED` where nothing was measured; no push to main, no approval, no merge happened.
 
 ## Failure logging
 

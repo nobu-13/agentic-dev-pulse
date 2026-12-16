@@ -45,6 +45,7 @@ class SimulatedRemote:
         self.corrupt_readback = False
         self.extra_paths = ()
         self.duplicate_pr_on_create = False
+        self.fail_write_after = None  # int: raise DeliveryError("REMOTE_WRITE_FAILED") after this many files of a write_branch
 
     def main_tip(self):
         return self._tip
@@ -64,9 +65,18 @@ class SimulatedRemote:
     def count_prs(self, name):
         return self._prs.get(name, 0)
 
-    def write_branch(self, name, files):
+    def branch_resumable(self, name, files):
+        """An unfinished branch written by this simulation (no PR, only files of this delivery) can be resumed."""
+        return name in self.branches and self._prs.get(name, 0) == 0 and set(self.branches[name]) <= set(files)
+
+    def write_branch(self, name, files, resume=False):
         guard_branch(name)
-        self.log.append("write_branch")
+        self.log.append("resume_branch" if resume else "write_branch")
+        if self.fail_write_after is not None:
+            keep = dict(sorted(files.items())[:self.fail_write_after])
+            self.branches.setdefault(name, {}).update(keep)
+            self.fail_write_after = None
+            raise DeliveryError("REMOTE_WRITE_FAILED")
         stored = dict(files)
         for p in self.extra_paths:
             stored[p] = b"x"
@@ -85,7 +95,7 @@ class SimulatedRemote:
     def create_pr(self, name, title, body):
         self.log.append("create_pr")
         self._prs[name] = self._prs.get(name, 0) + (2 if self.duplicate_pr_on_create else 1)
-        return {"simulated": True, "head": name, "title": title, "body": body}
+        return {"simulated": True, "head": name, "title": title, "body": body, "draft": True}
 
 
 class GhApiRemote:
@@ -117,7 +127,10 @@ class GhApiRemote:
             raise DeliveryError("GRAPHQL_REFUSED")
         args = ["gh", "api", "--method", method, "repos/%s/%s" % (self.repo, path)]
         for k, v in (fields or {}).items():
-            args += ["-f", "%s=%s" % (k, v)]
+            if isinstance(v, bool):
+                args += ["-F", "%s=%s" % (k, "true" if v else "false")]  # typed field: a JSON boolean, not the string "true"
+            else:
+                args += ["-f", "%s=%s" % (k, v)]
         code, out, err = self.runner(args)
         if code != 0:
             # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
@@ -158,16 +171,34 @@ class GhApiRemote:
         d = self._call("GET", "pulls?state=open&head=%s:%s" % (self.repo.split("/")[0], name))
         return len([p for p in (d or []) if not isinstance(p, dict) or p.get("head", {}).get("ref", name) == name])
 
-    def write_branch(self, name, files):
+    def branch_resumable(self, name, files):
+        """True when an earlier run created `name` but did not finish it, so writing the missing files is safe: no pull
+        request of any state uses the branch, main has not moved since the branch was created (the branch is not behind
+        main), and every path already changed on the branch is one of the files about to be written."""
         guard_branch(name)
         _check_files(files)
-        tip = self.main_tip()
-        self._call("POST", "git/refs", {"ref": "refs/heads/%s" % name, "sha": tip}, write=True)
+        owner = self.repo.split("/")[0]
+        if self._call("GET", "pulls?state=all&head=%s:%s" % (owner, name)):
+            return False
+        cmp_ = self._call("GET", "compare/main...%s" % name)
+        if not isinstance(cmp_, dict) or cmp_.get("behind_by") != 0:
+            return False
+        return set(f["filename"] for f in cmp_.get("files", [])) <= set(files)
+
+    def write_branch(self, name, files, resume=False):
+        guard_branch(name)
+        _check_files(files)
+        if not resume:
+            tip = self.main_tip()
+            self._call("POST", "git/refs", {"ref": "refs/heads/%s" % name, "sha": tip}, write=True)
         for path, data in sorted(files.items()):
             fields = {"message": "chore: add %s" % path, "content": base64.b64encode(data).decode("ascii"), "branch": name}
             # A file that already exists (data/site-data/index.json, from main) must be updated with the blob sha,
             # otherwise the contents API answers 422.
             existing = self._call("GET", "contents/%s?ref=%s" % (path, name))
+            if resume and isinstance(existing, dict) and existing.get("content") is not None and \
+                    base64.b64decode(existing["content"]) == data:
+                continue  # already written by the interrupted run
             if isinstance(existing, dict) and existing.get("sha"):
                 fields["sha"] = existing["sha"]
                 fields["message"] = "chore: update %s" % path
@@ -188,7 +219,8 @@ class GhApiRemote:
 
     def create_pr(self, name, title, body):
         guard_branch(name)
-        return self._call("POST", "pulls", {"title": title, "head": name, "base": "main", "body": body}, write=True)
+        # Always a Draft PR. There is no non-draft path here; a human marks it ready for review.
+        return self._call("POST", "pulls", {"title": title, "head": name, "base": "main", "body": body, "draft": True}, write=True)
 
 
 def _check_files(files):
@@ -305,8 +337,14 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
     steps.append("recheck")
     if remote.run_on_main(key):
         return stop("STOPPED_ALREADY_PUBLISHED", "ALREADY_ON_MAIN")
+    resume = False
     if remote.branch_exists(name):
-        return stop("STOPPED_BRANCH_EXISTS", "BRANCH_EXISTS")
+        # An earlier run may have stopped after creating the branch and before opening the PR. That unfinished branch is
+        # completed instead of being left behind (a duplicate PR or a half-written candidate is never created).
+        resume = hasattr(remote, "branch_resumable") and remote.branch_resumable(name, files)
+        if not resume:
+            return stop("STOPPED_BRANCH_EXISTS", "BRANCH_EXISTS")
+        steps.append("resume")
     if remote.pr_exists(name):
         return stop("STOPPED_PR_EXISTS", "PR_EXISTS")
     if base_tip is not None and remote.main_tip() != base_tip:
@@ -316,8 +354,11 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
         return stop("DRY_RUN_OK")
     if not enabled:
         return stop("REFUSED_INPUT", "DELIVERY_NOT_ENABLED")
-    steps.append("write_branch")
-    remote.write_branch(name, files)
+    steps.append("resume_branch" if resume else "write_branch")
+    if resume:
+        remote.write_branch(name, files, resume=True)
+    else:
+        remote.write_branch(name, files)
     steps.append("read_back")
     back = remote.read_branch(name)
     if set(back) != set(files) or any(sha256_bytes(back[p]) != sha256_bytes(files[p]) for p in files):

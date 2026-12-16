@@ -358,7 +358,7 @@ def test_step12_prompt_definitions_and_cli_agree():
         for f in flags:
             assert '"%s"' % f in cli_src, (who, f)  # every flag named in the prompt exists in the CLI
         # every state the command can report is named, and no unknown state is named
-        named = set(re.findall(r"\b(?:DRY_RUN_OK|DELIVERED|STOPPED_[A-Z_]+|REFUSED_[A-Z_]+|FAILED_[A-Z_]+|DUPLICATE_PR_DETECTED|NOT_ATTEMPTED)\b", t))
+        named = set(re.findall(r"\b(?:DRY_RUN_OK|DELIVERED|STOPPED_[A-Z_]+|REFUSED_[A-Z_]+|FAILED_[A-Z_]+|DUPLICATE_PR_DETECTED|NOT_ATTEMPTED|CARRIED_OVER)\b", t))
         named -= {"FAILED_DELIVERY", "FAILED_REMOTE_STATE", "FAILED_TRUST", "FAILED_HANDOFF"}
         assert named == set(DR.RECORD_STATES), (who, named ^ set(DR.RECORD_STATES))
         assert "FAILED_DELIVERY" in t and "FAILED_REMOTE_STATE" in t and "DRY_RUN" in t

@@ -52,6 +52,22 @@ cannot pass the Write Gate from this code. In the real CLI the other conditions 
 gate, human gate) are not supplied either, so the actual result is `BLOCKED`, and `deliver --execute` always stops with
 `WRITE_GATE_BLOCKED` (exit 2, human decision required). `NOT_VERIFIABLE` appears only when every other condition holds.
 
+## Runtime Gate and Delivery Gate (WP-OPS-07)
+
+The normal Scheduled Task path does not use the Write Gate above. `trust-check --runtime` evaluates the Runtime Gate
+(`trust.evaluate_runtime_gate`) and `deliver --execute` evaluates the Delivery Gate (`trust.evaluate_delivery_gate`) before any
+remote call. The Runtime Gate passes only when: the definition tracker and `--repo` are `nobu-13/agentic-dev-pulse`; the REST
+repository record has the numeric id 1486524687 and that full name; the clone HEAD equals the REST main tip; the clone is not
+shallow; `git fsck --full --strict` passes; and the work tree is clean. No human-typed SHA, no gateway profile and no origin URL
+host is used. The Delivery Gate adds `--execute`, `ADP_ENABLE_REMOTE_WRITES=1` and `--expect-dual`. A blocked gate exits 2 with
+`DELIVERY_GATE_BLOCKED`, names the reasons and writes nothing.
+
+What the gates do not prove: who answered the REST calls. `api_endpoint_verification` is still always `NOT_VERIFIABLE` and is never
+set to `VERIFIED`; an unauthentic gateway that answers consistently would pass. This is a known and accepted limit. The writes the
+gate unlocks are narrow: `GhApiRemote` only creates an `adp/<update_id>/<hash8>` branch, writes files under `data/` and `evidence/`,
+and opens a Draft PR (typed `draft=true`, base `main`). It never writes to main. `evaluate_write_gate`, `_write_authorization` and
+the Handoff stay as the recovery path. The Ruleset `main-human-gate` and the human merge remain the approval.
+
 ## READ_ONLY_POLICY and READ_ONLY_PERMISSION
 
 `READ_ONLY_POLICY` is a rule: under `DRY_RUN` and under any provisional or unattested gateway path, no push, no POST, PUT, PATCH or
@@ -68,8 +84,8 @@ reverted, or one done through a path that the checks do not read, stays invisibl
 | Inside application code (`adp.cli` paths) | Outside application code (policy and operator only) |
 | --- | --- |
 | `GhApiClient` runs `gh api --method GET` only, and `adapters.read_only_runner` refuses any other method, request fields and `git push`. | An agent that runs `gh`, `git` or the GitHub Integration directly. |
-| `GhApiRemote` refuses writes without `ADP_ENABLE_REMOTE_WRITES=1` and a `WRITE_CONDITIONS_MET` authorization. | A sub-agent that ignores the prompt. |
-| `deliver --execute` runs the actual-origin check and the Write Gate before any remote call. | Credentials held by the platform, and what the gateway forwards. |
+| `GhApiRemote` refuses writes without `ADP_ENABLE_REMOTE_WRITES=1` and a passed gate authorization (`WRITE_CONDITIONS_MET`, set by the Delivery Gate in `deliver --execute`). | A sub-agent that ignores the prompt. |
+| `deliver --execute` runs the Delivery Gate before any remote call. | Credentials held by the platform, and what the gateway forwards. |
 | A test pins the write-method literals in `src/adp` to the two `delivery.py` call sites. | Git hooks, other tools and the platform itself. |
 
 Failure reports are rendered by `adp.oplog.render_failure_issue` and written locally only. No code path posts them.
