@@ -681,6 +681,16 @@ def test_kiro_task_stays_not_registered_disabled_and_unchanged():
     assert diff.strip() == ""
 
 
+def test_kiro_json_is_not_in_the_registered_scheduled_task_list():
+    # Static repository definitions only: a definition counts as registered when its status is not NOT_REGISTERED or it is enabled.
+    # This cannot prove that nothing is registered in Kiro Web (external state this repository cannot read); it only stops the repository
+    # from declaring kiro.json registered or enabled.
+    registered = sorted(p.name for p in KIRO_JSON.parent.glob("*.json")
+                        if (lambda d: d.get("status") != "NOT_REGISTERED" or d.get("enabled") is not False)(json.loads(p.read_text(encoding="utf-8"))))
+    assert "kiro.json" in {p.name for p in KIRO_JSON.parent.glob("*.json")}
+    assert "kiro.json" not in registered, registered
+
+
 def test_kiro_task_aidlc_run_state_references_match_the_audit():
     d = json.loads(KIRO_JSON.read_text(encoding="utf-8"))
     assert _refs(d) == AUDITED
