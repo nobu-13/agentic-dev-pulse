@@ -11,8 +11,8 @@ permissions:
 jobs:
   publication-check:
     # Mandatory machine checks of the publication boundary. Approval is the human merge of a reviewed PR (no ledger, no trust anchor,
-    # no approval comment lookup). Protected history (Phase 0/1 evidence, the approval registry and the approved records
-    # under data/ that were already on the base) may not be edited or deleted by a PR.
+    # no approval comment lookup). Protected history (Phase 0/1 evidence, the approval registry and the stored records under
+    # data/updates) may not be edited or deleted by a PR. A published item may be updated by a PR (new revision, validated against the base).
     runs-on: ubuntu-latest
     env:
       # Merge-gated items count as approved only on main (reaching main is the human merge); a PR validates them and reports PENDING_MERGE.
@@ -31,7 +31,10 @@ jobs:
             echo "::error::base ref $BASE_REF is not available in this checkout"
             exit 1
           fi
-          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json data/site-data/updates data/updates)"
+          changed="$(git diff --name-only --diff-filter=MDRT "$BASE_REF"...HEAD -- docs/evidence/phase-0 docs/evidence/phase-1 docs/approvals/registry.json data/updates)"
+          # Published detail pages may be modified (an update of a published item, validated against the base by publish-check --base-ref
+          # below), never deleted, renamed or retyped.
+          changed="$changed$(git diff --name-only --diff-filter=DRT "$BASE_REF"...HEAD -- data/site-data/updates)"
           if [ -n "$changed" ]; then
             echo "::error::protected files were modified, renamed or deleted:"
             echo "$changed"
@@ -39,7 +42,7 @@ jobs:
           fi
       - name: Publication gate and approval check
         run: |
-          python3 -m adp.cli publish-check --dir data --merge-context "$MERGE_CONTEXT"
+          python3 -m adp.cli publish-check --dir data --merge-context "$MERGE_CONTEXT" --base-ref "$BASE_REF"
           python3 -m adp.cli approval-check
         env:
           PYTHONPATH: src

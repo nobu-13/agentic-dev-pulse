@@ -492,3 +492,42 @@ def test_registered_item_relabelled_as_merge_gated_is_refused(data, drop_ref_onl
 
 def test_new_merge_gated_item_is_still_skipped(data):
     assert "REGISTERED_ITEM_RELABELLED" not in codes(AC.check(data))
+
+
+# 3c. a legitimate content update of a registered item is accepted as merge-gated; approval-state-only relabelling stays refused
+def _update_registered(data, uid, supersedes=None, edit_text=True):
+    import copy
+    from adp import delivery_run as DR
+    from adp import revision_contract as RC
+    from adp.util import sha256_text
+    from datetime import datetime, timezone
+    parent_path = next(iter(sorted(__import__("glob").glob(os.path.join(data, "updates", uid, "*", "data.json")))))
+    parent = rj(parent_path)
+    edited = copy.deepcopy(parent)
+    if edit_text:
+        edited["summary"] = {"en": "A corrected summary.", "ja": "訂正された要約です。"}
+    upd = RC.apply_revision_marker(parent, edited, ["INT-001"])
+    upd["content_sha256"] = sha256_text("update-" + uid)
+    upd["supersedes_content_sha256"] = supersedes or parent["content_sha256"]
+    idx = rj(os.path.join(data, "site-data", "index.json"))
+    files = DR.build_files(upd, idx, datetime(2026, 12, 20, tzinfo=timezone.utc))
+    for p, b in files.items():
+        f = os.path.join(os.path.dirname(data), p)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, "wb") as fh:
+            fh.write(b)
+    return upd
+
+
+def test_content_update_of_a_registered_item_is_accepted_and_the_registry_is_unchanged(data, reg):
+    uid = _first_analyzed(data)
+    before = open(reg, "rb").read()
+    _update_registered(data, uid)
+    assert AC.check(data) == []
+    assert open(reg, "rb").read() == before == open(REG, "rb").read()
+
+
+def test_update_of_a_registered_item_not_chained_to_the_approved_record_is_refused(data):
+    uid = _first_analyzed(data)
+    _update_registered(data, uid, supersedes="f" * 64)
+    assert "REGISTERED_ITEM_RELABELLED" in codes(AC.check(data))

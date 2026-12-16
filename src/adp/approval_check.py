@@ -143,6 +143,35 @@ def _registered_ids(reg, root, approvals):
     return ids
 
 
+def _is_update_of_registered(uid, site, data_dir, approvals):
+    """True when the published record of uid differs in content from every registered approval of it and its supersedes chain (stored under
+    data/updates/<id>/<hash8>/data.json) leads back to the approved record. Approval-state-only changes and unrelated content do not qualify."""
+    try:
+        rec = _load(os.path.join(site, "updates", uid + ".json")).get("record") or {}
+    except (OSError, ValueError):
+        return False
+    store = {}
+    sdir = os.path.join(data_dir, "updates", uid)
+    for h8 in (os.listdir(sdir) if os.path.isdir(sdir) else []):
+        try:
+            r = _load(os.path.join(sdir, h8, "data.json"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(r, dict) and r.get("content_sha256"):
+            store[r["content_sha256"]] = r
+    for e, items, _c in approvals.values():
+        it = (items or {}).get(uid)
+        if not it or not it.get("_target_content_sha256") or PC.review_digest(PC.approval_target(rec)) == it.get("_target_digest"):
+            continue
+        cur, seen = rec, set()
+        while cur.get("supersedes_content_sha256") and cur["supersedes_content_sha256"] not in seen:
+            seen.add(cur["supersedes_content_sha256"])
+            if cur["supersedes_content_sha256"] == it["_target_content_sha256"]:
+                return True
+            cur = store.get(cur["supersedes_content_sha256"], {})
+    return False
+
+
 def _entry_problems(e, root, git, comment, bad):
     """Validate one registry entry. Returns {update_id: manifest item} when usable, else None."""
     aid = e.get("approval_id", "?")
@@ -212,6 +241,7 @@ def _entry_problems(e, root, git, comment, bad):
             bad("APPROVED_RECORD_MISSING", "%s: %s not found at the approval target" % (aid, uid))
             continue
         digest = PC.review_digest(json.loads(text))
+        it["_target_content_sha256"] = json.loads(text).get("content_sha256")
         if digest != it.get("review_digest"):
             bad("MANIFEST_DIGEST_MISMATCH", "%s: %s manifest digest differs from the record at the approval target" % (aid, uid))
         if digest not in pkg:
@@ -263,8 +293,12 @@ def check(data_dir, registry_path=REGISTRY, comment_source=None, root=REPO_ROOT,
         m = it.get("human_review") or {}
         ref = m.get("approval_ref")
         if uid in registered_ids and ((PC.is_merge_marker(m) and PC._human_marker_ok(m)) or (ref in (None, "") and PC._human_marker_ok(m))):
-            # An item covered by a registered approval cannot move to merge-gated or ref-less by editing its marker (relabel bypass).
-            bad("REGISTERED_ITEM_RELABELLED", "%s: covered by a registered approval, so its marker must keep that approval_ref (no PR_MERGE or ref-less marker)" % uid)
+            # A registered approval stays the approval of the revision it covered. A merge-gated or ref-less marker on such an item is accepted
+            # only when the record is a real content update of it (a supersedes chain back to the approved record, merge-gated marker). The
+            # merge of the reviewed PR is then the approval of the new revision. A change of the approval state alone stays refused.
+            if PC.is_merge_marker(m) and _is_update_of_registered(uid, site, data_dir, approvals):
+                continue
+            bad("REGISTERED_ITEM_RELABELLED", "%s: covered by a registered approval, so its marker must keep that approval_ref unless the record is a content update of the approved revision (no PR_MERGE or ref-less relabelling)" % uid)
             continue
         if PC.is_merge_marker(m) and PC._human_marker_ok(m):
             # merge-gated item: approval is the merge of the reviewed PR; publish-check allows it only in the main context

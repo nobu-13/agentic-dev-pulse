@@ -245,6 +245,8 @@ def main(argv=None):
     pc.add_argument("--inventory-snapshot", default=None, help="optional: an inventory snapshot; the version, commit and classification of Metadata-only items are cross-checked against it")
     pc.add_argument("--merge-context", choices=PC.MERGE_CONTEXTS, default=None,
                     help="main: merge-gated items (approval_mode PR_MERGE) count as approved (deploy job, push to main); pr: they are validated and reported as pending; default: they are refused")
+    pc.add_argument("--base-ref", default=None,
+                    help="git ref of the published base (CI: the PR base or the push's previous commit); an item whose detail differs from it is validated as an update of the published record")
     pc.add_argument("--allow-any-dir-for-tests", action="store_true", help=argparse.SUPPRESS)
     ac = sub.add_parser("approval-check", help="deploy gate: every item of data/site-data must be covered by a registered human approval")
     ac.add_argument("--live", action="store_true", help="read the approval comments from the GitHub REST API (deploy workflow); default: committed evidence copy")
@@ -332,6 +334,8 @@ def main(argv=None):
                 print("publish-check REJECTED SNAPSHOT_UNREADABLE: %s" % str(e)[:80], file=sys.stderr)
                 return 1
         errs = PC.check_published(a.dir, allow_any_dir=allow, previous_index=prev, inventory_snapshot=snap, merge_context=a.merge_context)
+        if a.base_ref:
+            errs = errs + PC.check_updates(a.dir, a.base_ref)
         for code, detail in errs:
             print("publish-check REJECTED %s: %s" % (code, detail), file=sys.stderr)
         if a.merge_context == "pr" and not errs:

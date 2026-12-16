@@ -44,7 +44,7 @@ def _subprocess_users():
 def test_no_python_module_launches_an_ai_run_so_the_launch_gate_is_the_prompt_order_and_the_exit_codes():
     users = _subprocess_users()
     # every process start in the package is git or the adapters' own fetch helper; none can start an analysis role
-    assert set(users) <= {"adapters.py", "approval_check.py", "deploy_guard.py", "generator_contracts.py", "scheduled.py"}, users
+    assert set(users) <= {"adapters.py", "approval_check.py", "deploy_guard.py", "generator_contracts.py", "publish_check.py", "scheduled.py"}, users
     for name, calls in users.items():
         if name != "adapters.py":
             assert all("git" in c for c in calls), (name, calls)
