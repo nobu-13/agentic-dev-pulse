@@ -237,6 +237,53 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
         assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line or "docs/evidence/phase-1/dual-agent-optimization/" in line, "unexpected change under docs/evidence: %s" % line
 
 
+_P11_ADDITIONS = ("A ", "AM", " A", "??")
+
+
+def _phase11_uncommitted_changes(root):
+    """Uncommitted modification, deletion, rename or type change of an existing Phase 1.1 evidence file or ledger file in the working tree of root.
+
+    The guard's porcelain rule lets the append-only ledger files change (they grow), and the past-evidence test above skips Phase 1.1 status lines.
+    This closes the gap at test time: only additions (new or untracked files) may be uncommitted there. Static, nothing is verified at runtime."""
+    raw = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-z", "--untracked-files=all", "--", "docs/evidence"],
+                         capture_output=True, check=True).stdout
+    out = []
+    for xy, path, orig in evidence_guard.parse_porcelain_z(raw):
+        if any(p is not None and (p.startswith(evidence_guard.PHASE11_ROOT) or p in evidence_guard.P11_LEDGER_FILES) for p in (path, orig)):
+            if xy not in _P11_ADDITIONS:
+                out.append("%s %s" % (xy, path))
+    return out
+
+
+def test_no_uncommitted_change_to_existing_phase11_evidence_or_ledgers():
+    assert _phase11_uncommitted_changes(ROOT) == []
+
+
+def test_uncommitted_phase11_change_detection_sees_modify_delete_and_rename(tmp_path):
+    def run(*a):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid"] + list(a), check=True, capture_output=True)
+
+    ev, led = "docs/evidence/phase-1.1/a/f.json", evidence_guard.P11_LEDGER_FILES[0]
+    for rel in (ev, led, "docs/evidence/phase-1.1/a/g.json"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("{}\n", encoding="utf-8")
+    run("init", "-q")
+    run("add", ".")
+    run("commit", "-q", "-m", "base")
+    assert _phase11_uncommitted_changes(tmp_path) == []
+    (tmp_path / "docs/evidence/phase-1.1/a/new.json").write_text("{}\n", encoding="utf-8")  # an addition stays allowed
+    assert _phase11_uncommitted_changes(tmp_path) == []
+    (tmp_path / ev).write_text('{"x": 1}\n', encoding="utf-8")
+    (tmp_path / led).write_text('{"x": 1}\n', encoding="utf-8")
+    assert sorted(_phase11_uncommitted_changes(tmp_path)) == sorted([" M " + ev, " M " + led]), _phase11_uncommitted_changes(tmp_path)
+    run("checkout", "--", ".")
+    (tmp_path / "docs/evidence/phase-1.1/a/g.json").unlink()
+    assert _phase11_uncommitted_changes(tmp_path) == [" D docs/evidence/phase-1.1/a/g.json"]
+    run("checkout", "--", ".")
+    run("mv", ev, "docs/evidence/phase-1.1/a/h.json")
+    assert len(_phase11_uncommitted_changes(tmp_path)) == 1 and _phase11_uncommitted_changes(tmp_path)[0].startswith("R")
+
+
 def test_audit_documents_exist_and_state_the_limits():
     d = ROOT / "docs" / "design" / "phase-1" / "technical-evidence-audit"
     text = (d / "wp7-release-candidate.md").read_text(encoding="utf-8")
