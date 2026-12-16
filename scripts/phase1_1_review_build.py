@@ -18,6 +18,7 @@ Usage: python3 scripts/phase1_1_review_build.py [--help] [--data-only] [--keep] 
 The build output is for a reviewer's local inspection. Do not upload it as a Pages artifact.
 """
 import argparse
+import glob
 import json
 import os
 import secrets
@@ -158,23 +159,26 @@ def canonical_candidates():
     return rows
 
 
-def load_candidates():
+def load_candidates(candidates_dir=None):
+    """Default: the registry canonical candidates. With candidates_dir: every DIR/*/record.candidate.json (a fixed fixture set, e.g. the WP9 evidence candidates)."""
+    if candidates_dir is not None:
+        return [json.loads(Path(f).read_text(encoding="utf-8")) for f in sorted(glob.glob(str(Path(candidates_dir) / "*" / "record.candidate.json")))]
     return [json.loads((ROOT / path).read_text(encoding="utf-8")) for _, path in canonical_candidates() if path]
 
 
-def export_review_data(out_dir, now=None):
+def export_review_data(out_dir, now=None, candidates_dir=None):
     """Writes the review site data under out_dir (must not be inside the repository data or evidence trees). Returns the index."""
     out = Path(out_dir).resolve()
     for bad in (ROOT / "data", ROOT / "docs"):
         if bad in out.parents or out == bad:
             raise ValueError("review data must not be written under %s" % bad)
     now = now or datetime.now(timezone.utc)
-    cands = load_candidates()
+    cands = load_candidates(candidates_dir)
     v2 = [c for c in cands if c.get("schema_version") == "adp-update-record/v2"]
     idx = SD.export_site_data(v2, str(out), now, states=("REVIEW_REQUIRED",), preview=True)
     # Metadata-only records have no candidate change; show their approved site view so the review build lists all 34 articles.
     official = json.loads((OFFICIAL / "index.json").read_text(encoding="utf-8"))
-    cand_ids = {uid for uid, _ in canonical_candidates()}
+    cand_ids = {c["update_id"] for c in cands} if candidates_dir is not None else {uid for uid, _ in canonical_candidates()}
     for it in official["items"]:
         if it["update_id"] in cand_ids and it["update_id"] not in {i["update_id"] for i in idx["items"]}:
             idx["items"].append(it)
@@ -193,6 +197,7 @@ def parse_args(argv):
     ap.add_argument("--data-only", action="store_true", help="export the review site data and stop (no npm build)")
     ap.add_argument("--keep", action="store_true", help="keep the temporary output directory (default: delete it after the build; a --out directory is never deleted)")
     ap.add_argument("--out", metavar="DIR", help="output directory: must not exist or be empty, outside the repository (default: a new temporary directory)")
+    ap.add_argument("--candidates-dir", metavar="DIR", help="read DIR/*/record.candidate.json instead of the registry canonical candidates (default: registry canonical candidates)")
     return ap.parse_args(argv)
 
 
@@ -224,7 +229,7 @@ def main(argv):
             print("output directory was replaced after validation; stopping", file=sys.stderr)
             return 2
         data.mkdir()
-        idx = export_review_data(data)
+        idx = export_review_data(data, candidates_dir=args.candidates_dir)
         print("review data: %d items in %s (review only, not published)" % (len(idx["items"]), data))
         if not args.data_only:
             if not still_same(out, ident):

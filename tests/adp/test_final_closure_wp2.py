@@ -111,3 +111,16 @@ def test_review_build_selects_the_registry_canonical_candidates(tmp_path):
     got = json.loads((out / "site-data" / "updates" / "aidlc-release-v0.1.8.json").read_text(encoding="utf-8"))
     assert got["record"]["summary"] == want
     assert got["record"]["review_status"] == "REVIEW_REQUIRED"
+
+
+def test_review_build_candidates_dir_reads_a_fixed_fixture_set(tmp_path):
+    wp9 = ROOT / "docs" / "evidence" / "phase-1.1" / "content-quality-hardening" / "candidates"
+    out = tmp_path / "rb"
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "phase1_1_review_build.py"), "--data-only", "--out", str(out), "--candidates-dir", str(wp9)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    idx = json.loads((out / "site-data" / "index.json").read_text(encoding="utf-8"))
+    assert len(idx["items"]) == 34
+    want = json.loads((wp9 / "aidlc-release-v0.1.8" / "record.candidate.json").read_text(encoding="utf-8"))["summary"]
+    got = json.loads((out / "site-data" / "updates" / "aidlc-release-v0.1.8.json").read_text(encoding="utf-8"))
+    assert got["record"]["summary"] == want

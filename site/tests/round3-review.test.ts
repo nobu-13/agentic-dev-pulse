@@ -79,13 +79,15 @@ describe("round 3: collection status comes from published data", () => {
 });
 
 // The review build refuses an --out inside the repository, so use a fresh temp dir outside it.
+// Fixed rendering fixture: the WP9 evidence candidates, not the registry canonical (final-release) set.
+const WP9_CANDIDATES = path.resolve(SITE_ROOT, "..", "docs", "evidence", "phase-1.1", "content-quality-hardening", "candidates");
 const CAND_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "adp-r3-data-"));
 afterAll(() => {
   fs.rmSync(CAND_DATA, { recursive: true, force: true });
 });
 let cand: BuildResult;
 beforeAll(() => {
-  const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
+  const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA, "--candidates-dir", WP9_CANDIDATES], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
   cand = build("round3", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
 }, 900000);

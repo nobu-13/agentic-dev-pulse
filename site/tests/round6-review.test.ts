@@ -9,6 +9,8 @@ import { SITE_ROOT, build, read, type BuildResult } from "./helpers";
 // English and Japanese pages must show the same structure: the same key points, the same lead, the same term cards, the same undefined-term note.
 
 // The review build refuses an --out inside the repository, so use a fresh temp dir outside it.
+// Fixed rendering fixture: the WP9 evidence candidates, not the registry canonical (final-release) set.
+const WP9_CANDIDATES = path.resolve(SITE_ROOT, "..", "docs", "evidence", "phase-1.1", "content-quality-hardening", "candidates");
 const CAND_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "adp-r6-data-"));
 afterAll(() => {
   fs.rmSync(CAND_DATA, { recursive: true, force: true });
@@ -16,7 +18,7 @@ afterAll(() => {
 let cand: BuildResult;
 let official: BuildResult;
 beforeAll(() => {
-  const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
+  const py = spawnSync("python3", ["scripts/phase1_1_review_build.py", "--data-only", "--keep", "--out", CAND_DATA, "--candidates-dir", WP9_CANDIDATES], { cwd: path.resolve(SITE_ROOT, ".."), encoding: "utf8" });
   if (py.status !== 0) throw new Error(py.stdout + py.stderr);
   cand = build("round6-cand", { data: path.join(CAND_DATA, "site-data"), base: "/", env: { ADP_SITE_URL: "" } });
   official = build("round6-off", { data: path.resolve(SITE_ROOT, "..", "data", "site-data"), base: "/", requirePublished: true, env: { ADP_SITE_URL: "" } });
