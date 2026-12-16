@@ -86,6 +86,9 @@ def validate_registry(doc, now=None):
                         errs.append(("ENDPOINT_OUTSIDE_USE_SCOPE", "%s: %s" % (sid, e)))
         for st, rec in (s.get("permission_evidence") or {}).items():  # WP2 optional field; legacy entries carry none
             where = "%s.permission_evidence.%s" % (sid, st)
+            if not isinstance(rec, dict):  # the schema already rejects this; kept so a malformed record is an error, never a crash
+                errs.append(("PERMISSION_EVIDENCE_MALFORMED", where))
+                continue
             dates = {}
             for k in ("confirmed_at", "expires_at", "revoked_at"):
                 v = rec.get(k)
@@ -93,13 +96,17 @@ def validate_registry(doc, now=None):
                     continue
                 try:
                     dates[k] = date.fromisoformat(v)
-                except ValueError:
+                except (ValueError, TypeError):
                     errs.append(("PERMISSION_EVIDENCE_BAD_DATE", "%s.%s" % (where, k)))
-            if st not in rec["scope"]:
+            scope = rec.get("scope")
+            if not isinstance(scope, list):
+                errs.append(("PERMISSION_EVIDENCE_MALFORMED", "%s.scope" % where))
+                scope = []
+            if st not in scope:
                 errs.append(("PERMISSION_EVIDENCE_SCOPE_STAGE_MISSING", where))
             if "confirmed_at" in dates and "expires_at" in dates and dates["expires_at"] < dates["confirmed_at"]:
                 errs.append(("PERMISSION_EVIDENCE_EXPIRES_BEFORE_CONFIRMED", where))
-            if rec["revoked"] and not rec.get("revoked_at"):
+            if rec.get("revoked") and not rec.get("revoked_at"):
                 errs.append(("PERMISSION_EVIDENCE_REVOKED_WITHOUT_DATE", where))
         if s["method"] != "MANUAL" and not s["endpoints"]:
             errs.append(("NO_ENDPOINTS", sid))

@@ -273,7 +273,11 @@ def evidence_entries_without_phase2(ref_or_tree):
     """`git ls-tree` entries of docs/evidence at a ref (a tree hash of docs/evidence itself is also accepted), without the phase-2 directory (which main did not have before PR #18)."""
     import subprocess
     from adp.util import REPO_ROOT
-    spec = ref_or_tree if len(ref_or_tree) == 40 else ref_or_tree + ":docs/evidence"
+    import re
+    # a tree hash of docs/evidence is a bare hex object name that git can resolve to a tree; anything else is a ref
+    is_tree = bool(re.fullmatch(r"[0-9a-f]{40}", ref_or_tree)) and subprocess.run(
+        ["git", "cat-file", "-t", ref_or_tree], cwd=str(REPO_ROOT), capture_output=True, text=True).stdout.strip() == "tree"
+    spec = ref_or_tree if is_tree else ref_or_tree + ":docs/evidence"
     out = subprocess.run(["git", "ls-tree", spec], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True).stdout.splitlines()
     return [l for l in out if l.split("\t", 1)[1] != "phase-2"]
 

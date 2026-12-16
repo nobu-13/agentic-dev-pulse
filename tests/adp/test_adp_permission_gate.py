@@ -324,6 +324,30 @@ def test_new_registry_error_codes(mutate, code):
     assert code in codes(reg_doc(s))
 
 
+@pytest.mark.parametrize("evidence", [
+    {"ACQUIRE": {}}, {"ACQUIRE": None}, {"ACQUIRE": []}, {"ACQUIRE": "x"}, {"BOGUS": good_record("ACQUIRE")}, [], "x",
+])
+def test_malformed_permission_evidence_returns_errors_and_never_raises(evidence):
+    s = synth("ACQUIRE", "GRANTED", "good")
+    s["permission_evidence"] = evidence
+    assert "SCHEMA" in codes(reg_doc(s))
+
+
+@pytest.mark.parametrize("record,code", [
+    ({}, "PERMISSION_EVIDENCE_SCOPE_STAGE_MISSING"),
+    ({"scope": "ACQUIRE"}, "PERMISSION_EVIDENCE_MALFORMED"),
+    ({"scope": ["ACQUIRE"], "expires_at": 5}, "PERMISSION_EVIDENCE_BAD_DATE"),
+    (None, "PERMISSION_EVIDENCE_MALFORMED"),
+    ([], "PERMISSION_EVIDENCE_MALFORMED"),
+])
+def test_permission_evidence_block_is_total_even_if_the_schema_pass_is_bypassed(monkeypatch, record, code):
+    """The semantic block runs after the schema check. Bypass the schema check to prove it reports, not raises, on a missing field or a non-object."""
+    s = synth("ACQUIRE", "GRANTED", "good")
+    s["permission_evidence"] = {"ACQUIRE": record}
+    monkeypatch.setattr(R.schema, "validate", lambda doc, name: [])
+    assert code in [c for c, _ in validate_registry(reg_doc(s), NOW)]
+
+
 def test_endpoint_verified_must_be_boolean():
     s = synth("ACQUIRE")
     s["endpoint_verified"] = "yes"

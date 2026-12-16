@@ -353,7 +353,7 @@ def porcelain_violations(entries, manifest_paths, ledger_path=LEDGER_PATH):
                 if xy not in ("A ", "AM", " A", "??"):
                     out.append(("PORCELAIN_PHASE11", "%s %s" % (xy, p)))
             elif p in P11_LEDGER_FILES:
-                # the ledger grows on every append (scripts/evidence_ledger.py append); deleting or renaming it is never valid here
+                # the history files only grow (append-only); deleting or renaming it is never valid here
                 if "D" in xy or "R" in xy or orig is not None:
                     out.append(("PORCELAIN_PHASE11", "%s %s" % (xy, p)))
             elif p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):

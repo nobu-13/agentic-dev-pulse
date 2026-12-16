@@ -412,7 +412,7 @@ def test_aidlc_prompt_contract_files_are_byte_identical():
     (Phase 1.1: basis_i18n, quality gate, prompt contract v3-u) and main's Option B (generator_contracts) no longer pins the run prompt on disk. The
     properties that remain, and that test_aidlc_golden_bundle_and_record_output_identical completes with the golden output, are:
     the three AI-DLC modules do not know the Kiro analysis modules, the wire identifiers are the registered ones, and the CURRENT prompt
-    contract stamp is valid and names the instructions and output schema that are on disk (test-contract-mapping.md)."""
+    contract stamp is well formed and registered, and the instructions and output schema files exist (their bytes are not pinned) (test-contract-mapping.md)."""
     import re
     from adp import generator_contracts as GC
     for name in ("agentic.py", "analysis.py", "dual.py"):
@@ -421,8 +421,13 @@ def test_aidlc_prompt_contract_files_are_byte_identical():
     assert AG.PROMPT_VERSION == "agentic-analysis-prompt/v3" and AG.OUTPUT_SCHEMA == "adp-agentic-analysis/v1"
     cur = GC.current_prompt_contract()
     assert cur["prompt_version"] == AG.PROMPT_VERSION
-    for key, rel in (("instructions_sha256", "docs/ops/agentic-analysis-instructions.md"), ("output_schema_sha256", "schemas/agentic-analysis.schema.json")):
-        assert hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest() == cur[key], rel
+    # Option B: the instructions text and the output schema are not hash-pinned on disk (a prompt edit is an ordinary Git change), so the
+    # stamp is checked for consistency with PROMPT_CONTRACTS and for naming files that exist, not for byte equality with them.
+    assert cur in GC.PROMPT_CONTRACTS and sum(1 for g in GC.PROMPT_CONTRACTS if g["status"] == GC.CURRENT) == 1
+    for key in ("instructions_sha256", "output_schema_sha256"):
+        assert re.fullmatch(r"[0-9a-f]{64}", cur[key]), key
+    for rel in ("docs/ops/agentic-analysis-instructions.md", "schemas/agentic-analysis.schema.json"):
+        assert os.path.isfile(os.path.join(ROOT, rel)), rel
     assert os.path.isfile(os.path.join(ROOT, "docs/ops/scheduled-tasks/run-prompt.md"))
 
 

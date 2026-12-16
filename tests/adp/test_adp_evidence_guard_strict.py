@@ -595,7 +595,11 @@ def test_S37_nothing_in_the_test_run_can_switch_strict_mode_off():
         assert not re.search(r"GITHUB_ACTIONS|ADP_EVIDENCE_STRICT|STRICT_ENV|[\"']CI[\"']", src), "root conftest.py touches a strict-mode variable"
         assert re.findall(r"environ(?:\.get)?\(?\[?[\"'](\w+)[\"']", src) == ["ADP_FAIL_ON_SKIP"] * 2, "root conftest.py may read only ADP_FAIL_ON_SKIP"
     adp_tree = ast.parse((ROOT / "tests" / "adp" / "conftest.py").read_text(encoding="utf-8"))
-    names = {c.value for n in ast.walk(adp_tree) if isinstance(n, ast.Tuple) for c in n.elts if isinstance(c, ast.Constant)}
+    # only tuples made entirely of GITHUB_* names are read, so an unrelated tuple added to the file cannot fail this check
+    strict_vars = [n for n in ast.walk(adp_tree) if isinstance(n, ast.Tuple) and n.elts
+                   and all(isinstance(c, ast.Constant) and isinstance(c.value, str) and c.value.startswith("GITHUB_") for c in n.elts)]
+    assert len(strict_vars) == 1, "tests/adp/conftest.py must hold exactly one tuple of GITHUB_* variable names"
+    names = {c.value for c in strict_vars[0].elts}
     assert names == {"GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_EVENT_NAME", "GITHUB_BASE_REF", "GITHUB_HEAD_REF"}, names
     assert not {"CI", "ADP_EVIDENCE_STRICT"} & names
     assert G.strict_required({"GITHUB_ACTIONS": "true", "CI": "true", **{k: "" for k in names}}) is True
