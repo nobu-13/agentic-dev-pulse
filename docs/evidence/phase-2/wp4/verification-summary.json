@@ -1,0 +1,86 @@
+{
+  "schema": "adp-wp-verification-summary/v1",
+  "work_package": "WP4",
+  "status": "IMPLEMENTED_PENDING_REVIEW",
+  "baseline_commit": "1900895",
+  "implementation_commit": "the commit that adds this file (a file cannot record its own hash; see git log)",
+  "baseline_before_changes": {
+    "command": "python3 -m pytest -q",
+    "passed": 2089,
+    "skipped": 2,
+    "subtests_passed": 789
+  },
+  "after_changes": {
+    "command": "python3 -m pytest -q",
+    "passed": 2151,
+    "skipped": 2,
+    "subtests_passed": 789,
+    "failed": 0,
+    "new_tests": 62,
+    "regressions": 0
+  },
+  "strict_evidence_guard": {
+    "command": "ADP_EVIDENCE_STRICT=1 python3 -m pytest -q tests/adp/test_adp_evidence_guard.py tests/adp/test_adp_evidence_guard_strict.py",
+    "passed": 177
+  },
+  "new_test_files": [
+    "tests/adp/test_adp_wp4_pinning.py",
+    "tests/adp/test_adp_wp4_division.py",
+    "tests/adp/test_adp_wp4_scope.py"
+  ],
+  "new_modules": [
+    "src/adp/kiro_pinning.py",
+    "src/adp/kiro_division.py",
+    "src/adp/kiro_scope.py"
+  ],
+  "new_schemas": [
+    "schemas/kiro-input-manifest.schema.json",
+    "schemas/kiro-scope-declaration.schema.json"
+  ],
+  "declaration_tests_section_6": {
+    "defined": 10,
+    "passed": 9,
+    "ui_test": "deferred to WP7 (page rendering); the public statement data and contract are tested here",
+    "ids": "T1..T9 in tests/adp/test_adp_wp4_scope.py"
+  },
+  "quality_gate": {
+    "gate_py_edited": false,
+    "locked_block_unchanged": "pinned by blob sha of gate.py and sha256 of sorted LOCKED_BLOCK",
+    "waivable_checks": [
+      "completeness.partial",
+      "completeness.failed (records present although COLLECTION_PARTIAL)"
+    ],
+    "not_waived_example": "completeness.claimed, quote.limit, dedupe.published, schema, permission checks",
+    "partial_scope_cannot_bypass": "run_gate called directly still BLOCKs; wrapper waives only with valid approved declaration, healthy plan sources, base state COMPLETE and in-scope records"
+  },
+  "aidlc_golden": {
+    "records": 34,
+    "identical": true,
+    "method": "sha256 over [update_id, source_url, canonical_key, content_sha256, reviewed_content_sha256], same pinned digest as WP3; no declaration for AI-DLC so run_gate_scoped equals run_gate"
+  },
+  "versionless_plan_reuse": {
+    "result": "reusable",
+    "detail": "build_plan and verify_plan accept version None feed candidates: NEW, UNCHANGED, CONTENT_UPDATE from content hash; finding: slug keyed entries (no guid, no entry URL) change record id on a title edit, so it is a new record, never CONTENT_UPDATE"
+  },
+  "shared_modules_touched": [
+    "tests/adp/test_adp_extensibility.py (allow-list gains 3 reviewed file names; no src shared module changed)"
+  ],
+  "wp3_open_item": "record ids depend on first-seen input order: kiro_division.stable_order sorts entries before resolve in build_inventory (tested with 8 shuffles)",
+  "network_access": "none; tests monkeypatch socket",
+  "review_result": "NOT EXECUTED in this work package run: independent review is performed by the orchestrator",
+  "residual_risks": [
+    "Approval authenticity (who may approve, validity period) is a human decision; approved_by is a non-empty string only",
+    "Slug keyed versionless entries get a new id on title edit (WP3 key design)",
+    "Label map accepts only existing package divisions; Extensions, Models, Mobile, Agents stay related_items until a human classifies them",
+    "Window basis is declared, not independently verified against a backfill run (WP6)",
+    "Public statement rendering and its UI test are WP7",
+    "Line and branch coverage not measured (coverage package not installed)"
+  ],
+  "not_executed": [
+    "site build and vitest (no site change)",
+    "independent semantic review",
+    "Phase 1.1 conflict check against Phase 1.1 branches (status UNKNOWN)",
+    "any real source access (forbidden)"
+  ],
+  "phase_0_1_and_ai_dlc_data_changed": false
+}

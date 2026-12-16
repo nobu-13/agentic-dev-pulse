@@ -1,0 +1,48 @@
+{
+  "schema": "adp-wp-verification-summary/v1",
+  "work_package": "WP5",
+  "status": "IMPLEMENTED_PENDING_REVIEW",
+  "baseline_commit": "a21aeea",
+  "implementation_commit": "the commit that adds this file (a file cannot record its own hash; see git log)",
+  "baseline_before_changes": {"command": "python3 -m pytest -q", "passed": 2178, "skipped": 2, "subtests_passed": 789},
+  "after_changes": {"command": "python3 -m pytest -q", "passed": 2239, "skipped": 2, "subtests_passed": 789, "failed": 0, "new_tests": 61, "regressions": 0},
+  "strict_evidence_guard": {"command": "ADP_EVIDENCE_STRICT=1 python3 -m pytest -q tests/adp/test_adp_evidence_guard.py tests/adp/test_adp_evidence_guard_strict.py", "passed": 177},
+  "new_modules": ["src/adp/kiro_analysis.py"],
+  "new_schemas": ["schemas/kiro-analysis.schema.json"],
+  "new_test_files": ["tests/adp/test_adp_wp5_analysis.py", "tests/adp/test_adp_wp5_carryover.py"],
+  "shared_modules_touched": [
+    "src/adp/kiro_scope.py (report_matches_plan: reject a source listed in more than one division; WP4 review v2 minor 1)",
+    "tests/adp/test_adp_extensibility.py (allow-list gains kiro_analysis.py)"
+  ],
+  "analysis_axes": 12,
+  "statement_types": ["SOURCE_FACT", "TECHNICAL_INTERPRETATION", "ORIGINAL_INSIGHT", "UNKNOWN"],
+  "unanchored_fact": {"result": "every SOURCE_FACT of stub A, stub B and Integration documents fails when anchors are removed or point to a missing anchor", "rate": "100 percent of tested facts"},
+  "aidlc_golden": {
+    "agentic_py_blob": "8f4409216a0c3d2fa251c84853707fefe4f4cce8",
+    "analysis_py_blob": "93d6a7f3aa3e1840839b99d3d07aae3cb4e2bf63",
+    "dual_py_blob": "50313ae7634f38260da04d990fae4da9219221c5",
+    "instructions_sha256": "f3717b5718f941a3fd6e129e9d8638baa08231e8084d8c5ca5f091beea157f06",
+    "run_prompt_sha256": "46d6077b1c428dd292777fd1ea69f332159f03c79c40bea5bc0c63367e19c5d1",
+    "bundle_sha256": "d743bd7269d42d9b91763fbc47d56e1f27633bb1c74662309b87e026a9550406",
+    "record_sha256": "6ae73f6b9d8ebbe56ef1a3d0f5b315887ed39b1e8af6f3b0fd0cdca4987b93e5",
+    "identical": true
+  },
+  "hardcoding_audit": "docs/design/phase-2/wp5/hardcoding-audit.md; counts pinned by test; no change made to agentic.py, analysis.py, dual.py",
+  "quote_limit_boundary": {
+    "automatic": ["each quote at most 200 characters", "quote is verbatim in the named synthetic source", "no analysis text with a verbatim run over 200 characters of a source", "1500 character total and no duplicate quote", "quote covering most of a long source is flagged for review"],
+    "human_review_required": ["whether a short quote is still the essential part of the work", "whether several quotes together reassemble a substantial part", "whether a paraphrase or translation is too close to the source", "fairness for the purpose under the source terms (needs permission evidence)", "any legal conclusion; 200 characters is an operating standard, not a safe harbor"],
+    "human_review_status": "NOT_PERFORMED"
+  },
+  "prompt_injection": {"verified": "program behavior with synthetic hostile text: flagged, never obeyed, tampered outputs rejected, fail closed", "not_executed": "behavior of a real AI agent reading hostile text (no model is called)"},
+  "language_consistency": "one document holds both languages; check_rendered_pair detects divergent ids, types, anchors, availability, numbers and script",
+  "network_access": "none; tests monkeypatch socket",
+  "review_result": "NOT EXECUTED in this work package run: independent review is performed by the orchestrator",
+  "residual_risks": [
+    "Specific-claim checks are string and regex based (versions, AWS style region ids, percent, multiples, ms, seconds); other unsupported claims (for example a plan name or a platform) are not detected automatically and need Agent B and human review",
+    "Number tokens are compared across languages; a mistranslation without numbers is not detected",
+    "Stub agents are keyword based and prove contracts only; real agent quality and injection resistance are UNKNOWN",
+    "Quote limit: only the mechanical part is automatic; essential-part, aggregation, closeness and fairness judgments are human",
+    "AI-DLC hardcoding is audited and reported, not removed, to keep AI-DLC output byte identical"
+  ],
+  "not_executed": ["independent review", "site build and vitest (no site change)", "Phase 1.1 conflict check beyond additive file placement", "any real source access or model call"]
+}

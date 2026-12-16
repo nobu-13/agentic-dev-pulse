@@ -1,0 +1,31 @@
+{
+  "schema": "adp-xr1-fixes-r2/v1",
+  "task": "XR-1 review v1 fixes",
+  "reviewed_head": "026dca5",
+  "xr1_v1_verdict": "NEEDS_CHANGES",
+  "independent_review_of_this_change": false,
+  "xr1_v2": "pending, performed by the orchestrator",
+  "synthetic_only": true,
+  "network_to_real_sources": false,
+  "supersedes_note": "xr1-cross-cutting-verification.json (not edited) says 9 Kiro registry entries and says PROCESS and PUBLISH are unwired in kiro_analysis and kiro_view. Correct values: 10 kiro-* entries, all enabled false; the gate is wired after these fixes.",
+  "kiro_sources_in_registry": {"all_enabled_false": true, "count": 10},
+  "tests": {
+    "pytest": {"passed": 2424, "skipped": 1, "subtests_passed": 789, "failed": 0},
+    "strict_guard_tests": {"passed": 177},
+    "new_regression_tests_file": "tests/adp/test_adp_xr1_fixes.py (25 tests) plus 2 in tests/adp/test_adp_wp4_scope.py",
+    "fail_without_fix": "the new tests were run against the pre-fix src and fail (build_view and build_input had no registry argument; kiro_scope had no hook)",
+    "site": "no site file changed; site build and vitest not re-run for this change"
+  },
+  "fixes": [
+    {"id": "Major 1", "what": "REDISTRIBUTE enforced where verbatim quotes are output: kiro_view.build_view and kiro_analysis.render (and check_consistency) refuse unless permission_gate.redistribute_allowed is PERMITTED; quotes are refused, not withheld"},
+    {"id": "Major 2", "what": "PROCESS in kiro_analysis.build_input; PROCESS, PUBLISH and REDISTRIBUTE in kiro_view.build_view; registry argument required (None means repository sources.json, which denies every Kiro source)"},
+    {"id": "Major 3", "what": "permit= parameter removed from validate_declaration, evaluate_scope and run_gate_scoped; module private kiro_scope._TEST_PERMIT_HOOK for tests only; tests pin the signatures and that no other src file mentions the hook"},
+    {"id": "Minor 4", "what": "kiro_backfill._retry_after_until returns a far future time for numeric or date values too large to represent, so acknowledgement is refused"},
+    {"id": "Minor 6", "what": "kiro_backfill.BUDGET_LIMITS floors and ceilings (min_delay_seconds 1..3600, max_requests_total <= 1000, per session <= 100, max_pages <= 100, batch_size <= 50, max_sessions <= 100, max_retries <= 5, max_analysis_per_session <= 100); approved_on not after expires_on, calendar dates, approved_on not in the future at run time (BUDGET_NOT_YET_APPROVED)"},
+    {"id": "Minor 7 to 10", "what": "documentation corrected in docs/design/phase-2/overnight (10 entries, findings table, WP7 status, XR-1 review status)"}
+  ],
+  "not_fixed": [
+    {"id": "Minor 5", "what": "adapters accept any transport; the approval mechanism for real transports is a WP8 decision", "tracked_in": "remaining-work.md"},
+    {"id": "Minor 6 part", "what": "budget approval is still a self-attested name and terms_ref, not linked to a gate-verified record", "tracked_in": "remaining-work.md"}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+ "schema": "adp-wp-verification-summary/v1",
+ "wp": "wp7-2",
+ "feature": "FEAT-003 (WP7.2-C compatibility, JA/EN parity stub, availability XR-2; WP7.2-D preview eligibility, gate artifact binding, Human Review Package)",
+ "data_origin": "SYNTHETIC",
+ "status_labels": "VERIFIED / INFERENCE / UNKNOWN / NOT_EXECUTED",
+ "base_commit": "98baed7",
+ "tests": {
+  "python_before": {
+   "passed": 3292,
+   "skipped": 1,
+   "subtests": 789
+  },
+  "python_after": {
+   "passed": 3362,
+   "failed": 0,
+   "skipped": 1,
+   "subtests": 789,
+   "added": 70,
+   "label": "VERIFIED"
+  },
+  "new_test_file": "tests/adp/test_adp_wp72_review.py",
+  "strict_evidence_guard": "tests/adp/test_adp_evidence_guard_strict.py passes (VERIFIED)"
+ },
+ "changed_code": [
+  "src/adp/kiro_revision_compat.py (new)",
+  "src/adp/kiro_review.py (new)",
+  "src/adp/kiro_analysis.py (availability: line wrap join, label prefix, following qualifier sentence, optional product subject check)",
+  "src/adp/kiro_dryrun.py (step 11 eligibility and package, step 15 binding check, strict_preview switch)",
+  "tests/adp/test_adp_extensibility.py (two allow list entries for the new modules)"
+ ],
+ "claims": {
+  "review_refused_with_GATE_REVIEW_REFUSED": "VERIFIED (strict_preview and kiro_review.preview_eligibility)",
+  "default_dry_run_refuses_review": "NOT_ACHIEVED: the collection level gate of the WP7.1 dry run is always REVIEW and existing tests expect a preview; strict_preview is opt-in (see quality-gate-human-review-report.md section 1)",
+  "block_unknown_missing_gate_refused": "VERIFIED (always, also in default mode)",
+  "partial_scope_declared_exempts_nothing": "VERIFIED",
+  "binding_refusals": "VERIFIED: artifact, swapped gate, stale gate, stale approval, prompt generation, evidence, registry, permission revocation",
+  "human_review_package_pending_and_private": "VERIFIED: state PENDING_HUMAN_REVIEW, no approval, never written inside the repository",
+  "mutation_check": "VERIFIED: 19 of 19 controls killed (feat003-mutation-results.json)",
+  "phase11_candidates_not_ingested": "VERIFIED",
+  "adp_revision_1_adopted": "NO",
+  "translation_review": "NOT_EXECUTED",
+  "real_model_or_source": "NOT_EXECUTED (forbidden)"
+ },
+ "unchanged": [
+  "data/site-data",
+  "Phase 0/1 evidence",
+  "existing ledger entries",
+  "schemas",
+  "sources.json",
+  "gate.py",
+  "AI-DLC prompt pins"
+ ],
+ "approvals": {
+  "H-1": "UNAPPROVED",
+  "WP8": "NOT_APPROVED"
+ },
+ "reports": [
+  "docs/design/phase-2/wp7-2/analysis-revision-compatibility.md",
+  "docs/design/phase-2/wp7-2/quality-gate-human-review-report.md"
+ ]
+}

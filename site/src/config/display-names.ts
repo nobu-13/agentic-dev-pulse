@@ -43,3 +43,9 @@ export const SOURCE_PHRASES: Record<string, { en: string; ja: string }> = {
   "third-party": { en: "Third-party issues", ja: "第三者の Issue" },
   issues: { en: "Issues", ja: "Issue" },
 };
+
+/** URL segment of the scoped product view page (built only when a reviewed display view is supplied; see lib/product-view.ts). */
+export const PRODUCT_VIEW_ROUTE = "kiro";
+
+/** schema_version of the scoped product view contract (schemas/kiro-view.schema.json). */
+export const PRODUCT_VIEW_SCHEMA = "adp-kiro-view/v1";

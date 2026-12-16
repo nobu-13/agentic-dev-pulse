@@ -1,0 +1,177 @@
+{
+  "schema": "adp-wp7-2-dependency-matrix/1",
+  "phase1_1_reference": "cdfc918f0719ef72d7c42dd640553851d1e73ab5",
+  "phase2_head": "2b78fb6ee82f0d950525d707b1ea9aa7d1966d7e",
+  "merge_base": "e2aea21c420b76867e6718f86115508d95a11359",
+  "approvals": {
+    "H-1": "UNAPPROVED",
+    "WP8": "NOT_APPROVED"
+  },
+  "classes": [
+    "REUSE_AS_IS",
+    "EXTEND_PHASE2_ONLY",
+    "COMPATIBILITY_ADAPTER_REQUIRED",
+    "HUMAN_DECISION_REQUIRED",
+    "INTEGRATION_ONLY",
+    "NOT_APPLICABLE",
+    "UNKNOWN"
+  ],
+  "r2_patch": {
+    "path_in_reference": "docs/ops/phase-2-integration/phase2-integration-r3-r8-combined-r2.patch.txt",
+    "sha256": "92e8be49f4cb2352fdb1ab1535ac24a49c22793a1cf614cdb9940535a9aa983c",
+    "sha256_verified": true,
+    "base": "merge of Phase 1.1 f47d6a6 and 2b78fb6",
+    "tree_before": "1aa23d4753c95fbc2ed3e624382c627827cd0b19",
+    "tree_after": "049ac9dd6e2bc575e6b64ac86d19bbb7821c62de",
+    "files": [
+      "docs/design/phase-2/wp6/script-audit-r2.md",
+      "src/adp/evidence_guard.py",
+      "tests/adp/test_adp_evidence_guard_phase11.py",
+      "tests/adp/test_adp_evidence_guard_strict.py",
+      "tests/adp/test_adp_semantic_claim.py",
+      "tests/adp/test_adp_technical_evidence_audit.py",
+      "tests/adp/test_adp_wp5_analysis.py",
+      "tests/adp/test_adp_wp6_audit.py",
+      "tests/adp/test_adp_wp6_review_r1.py",
+      "tests/adp/wp6_script_scan.py"
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "I01",
+      "interface": "Revision Provenance adp-revision/1",
+      "classification": "INTEGRATION_ONLY",
+      "phase1_1": "src/adp/revision_contract.py (SCHEMA adp-revision/1)",
+      "phase2": "absent",
+      "rationale": "Phase 1.1 only. Phase 2 Kiro records do not use it. Arrives with the merge; no Phase 2 code change."
+    },
+    {
+      "id": "I02",
+      "interface": "hand_edited_unverified provenance label",
+      "classification": "COMPATIBILITY_ADAPTER_REQUIRED",
+      "phase1_1": "revision_contract.classify_provenance",
+      "phase2": "absent",
+      "rationale": "Kiro analysis output must be mapped to a provenance class (agent_generated vs hand_edited) before the Phase 1.1 Gate accepts it. Mapping rule needs a design in WP7.2."
+    },
+    {
+      "id": "I03",
+      "interface": "Prompt generation (prompt_contract stamp, generator_contracts)",
+      "classification": "COMPATIBILITY_ADAPTER_REQUIRED",
+      "phase1_1": "generator_contracts.py, stamp written in agentic.ingest",
+      "phase2": "agentic.py without stamp; Kiro prompt in kiro analysis",
+      "rationale": "Only the agentic.py blob differs. Kiro prompts are separate and need an explicit decision on whether the stamp applies."
+    },
+    {
+      "id": "I04",
+      "interface": "Quality Gate (candidate_gate, quality)",
+      "classification": "COMPATIBILITY_ADAPTER_REQUIRED",
+      "phase1_1": "candidate_gate.run_candidate_gate",
+      "phase2": "G.run_gate in delivery_run",
+      "rationale": "Gate entry point differs. Kiro pipeline must call whichever gate the integrated tree uses; adapter shim only in the isolated worktree."
+    },
+    {
+      "id": "I05",
+      "interface": "Delivery Artifact Hash and gate result binding",
+      "classification": "COMPATIBILITY_ADAPTER_REQUIRED",
+      "phase1_1": "delivery.bind_gate_result, gate_binding_problem (REFUSED_GATE)",
+      "phase2": "delivery.py without binding",
+      "rationale": "Kiro delivery results must carry a bound gate result once the Phase 1.1 delivery is merged."
+    },
+    {
+      "id": "I06",
+      "interface": "Approval reuse (approval_covers, kiro_approval)",
+      "classification": "HUMAN_DECISION_REQUIRED",
+      "phase1_1": "revision_contract.approval_covers",
+      "phase2": "kiro_approval.py, kiro_backfill approval records",
+      "rationale": "Whether an approval of a Phase 1.1 revision can cover a Kiro item is a policy choice. Approvals are never proxied by an agent."
+    },
+    {
+      "id": "I07",
+      "interface": "Evidence Ledger (v1 vs v2)",
+      "classification": "HUMAN_DECISION_REQUIRED",
+      "phase1_1": "docs/evidence/ledgers/phase-1.1.json (v2), evidence_integrity.parse_ledger",
+      "phase2": "docs/evidence/phase-2/ledger.json (v1), evidence_guard.parse_ledger",
+      "rationale": "H6 option A recommended (single v2 parser in evidence_integrity). Final choice and trust anchor D-002 are human decisions."
+    },
+    {
+      "id": "I08",
+      "interface": "Evidence Guard",
+      "classification": "EXTEND_PHASE2_ONLY",
+      "phase1_1": "evidence_integrity.py (CI job evidence-integrity)",
+      "phase2": "evidence_guard.py",
+      "rationale": "r2 patch adds P11_LEDGER_FILES exemption in the Phase 2 guard only. Extension stays inside Phase 2 files."
+    },
+    {
+      "id": "I09",
+      "interface": "Source Registry and permission fields",
+      "classification": "REUSE_AS_IS",
+      "phase1_1": "schemas/sources.schema.json without permission_evidence",
+      "phase2": "registry.py and sources.schema.json with permission_evidence, endpoint_verified",
+      "rationale": "Phase 2 schema is a superset; existing entries stay valid. All kiro-* entries remain disabled."
+    },
+    {
+      "id": "I10",
+      "interface": "Permission Gate",
+      "classification": "NOT_APPLICABLE",
+      "phase1_1": "absent",
+      "phase2": "permission_gate.py",
+      "rationale": "Phase 2 only. No Phase 1.1 counterpart."
+    },
+    {
+      "id": "I11",
+      "interface": "JA/EN contract (ja_register, lang_residue, basis_i18n)",
+      "classification": "COMPATIBILITY_ADAPTER_REQUIRED",
+      "phase1_1": "ja_register.py, lang_residue.py, basis_i18n merge in agentic",
+      "phase2": "Kiro view and kiro-analysis schema carry their own en/ja fields",
+      "rationale": "Kiro text fields need to satisfy MISSING_LANGUAGE_FIELD style checks if the Phase 1.1 Gate is applied."
+    },
+    {
+      "id": "I12",
+      "interface": "CI workflow build.yml",
+      "classification": "INTEGRATION_ONLY",
+      "phase1_1": "site job with setup-python, pip install pytest, preview build",
+      "phase2": "build.yml pinned by test S32 to blob 4ba23f92...",
+      "rationale": "Resolved by the r2 patch (remove one named block, compare to the unchanged pin). Applied only in the worktree."
+    },
+    {
+      "id": "I13",
+      "interface": "Root conftest.py skip guard",
+      "classification": "INTEGRATION_ONLY",
+      "phase1_1": "conftest.py with ALLOWED_SKIPS",
+      "phase2": "pinned by S37",
+      "rationale": "r2 patch re-pins by rule using git hash-object."
+    },
+    {
+      "id": "I14",
+      "interface": "Script classification (wp6 script audit)",
+      "classification": "EXTEND_PHASE2_ONLY",
+      "phase1_1": "two new scripts phase1_1_crew_handoff, phase1_1_crew_reclassify",
+      "phase2": "script-audit-r2.md, wp6_script_scan.py, counts",
+      "rationale": "Counts become 73, 60, 31, 2, 39 from the tree. Part of the r2 patch."
+    },
+    {
+      "id": "I15",
+      "interface": "Site Schema (update-record-v2, kiro-view, kiro-* schemas)",
+      "classification": "REUSE_AS_IS",
+      "phase1_1": "update-record-v2.schema.json minus 2 lines",
+      "phase2": "update-record-v2 plus kiro-view.schema.json",
+      "rationale": "Kiro schemas are new files; no data/site-data change. 34 approved records untouched."
+    },
+    {
+      "id": "I16",
+      "interface": "Phase 1.1 revision of approved records (legacy_approved_revisions, crew reclassification)",
+      "classification": "NOT_APPLICABLE",
+      "phase1_1": "legacy_approved_revisions.json, crew_classification.py",
+      "phase2": "absent",
+      "rationale": "Concerns AIDLC records, not Kiro. Not used in WP7.2."
+    },
+    {
+      "id": "I17",
+      "interface": "Browser acceptance H8",
+      "classification": "UNKNOWN",
+      "phase1_1": "browser-acceptance-plan.md, NOT_RUN",
+      "phase2": "wp7-1/browser-acceptance-report.md",
+      "rationale": "No verified result for either side. Cannot be decided from the repository."
+    }
+  ]
+}

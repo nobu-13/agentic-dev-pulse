@@ -1,0 +1,22 @@
+{
+ "schema": "adp-wp-verification-summary/v1",
+ "wp": "wp7-2",
+ "feature": "FEAT-007 (review v1 iteration 1: isolated integration re-run, supplements feat007-isolated-integration-r4-evidence.json)",
+ "data_origin": "SYNTHETIC",
+ "approvals": {"D18": "UNAPPROVED", "H-1": "UNAPPROVED", "WP8": "NOT_APPROVED", "trust_anchor": "UNAPPROVED"},
+ "reason": "src/adp/kiro_release.py changed after the r4 isolated run, so the earlier evidence no longer covers the final code.",
+ "phase_2_head_tested": "af25226997a34720dbef303a5a0bbbd743888e48",
+ "phase_1_1_fixed_head": "cdfc918f0719ef72d7c42dd640553851d1e73ab5",
+ "method": "one command: detached worktree under /tmp, git merge --no-commit cdfc918 (one conflict in tests/adp/test_adp_technical_evidence_audit.py, resolved to the Phase 2 side), git apply --check then git apply of the r2 patch (read with git show cdfc918:<path>), checks, worktree removed and pruned",
+ "patch": {"sha256": "92e8be49f4cb2352fdb1ab1535ac24a49c22793a1cf614cdb9940535a9aa983c", "apply_check": "PASS", "applied": true, "regenerated": false},
+ "merge": {"test_merge_commit_detached": "35855f1363404deb3eba8aff09e7defe12b38e78", "tree_before_patch": "b361128e11bc0ab0545011b2f50e7ac390de67f1", "tree_after_patch": "94c0a394212985a2916125bd1a5822a230309973"},
+ "isolated_tree": {
+  "npm_ci": "PASS",
+  "pytest": "4218 passed, 0 failed, 1 skipped (ADP_FAIL_ON_SKIP=1 set), 789 subtests",
+  "strict_guard": "95 passed",
+  "vitest": "41 files, 685 tests passed"
+ },
+ "growth_vs_previous": "4214 -> 4218 passed: +4 = the new availability tests added in this iteration",
+ "not_re_run_in_this_iteration": ["astro check", "npm run build", "publish-check", "approval-check", "data diff of the 34 site-data update files (the output was cut by Astro telemetry stack traces; not claimed here)", "CI workflow run", "macOS", "Windows", "real GA4"],
+ "cleanup": "worktree removed and pruned, git worktree list shows only the main checkout, nothing pushed, patch not applied to the formal branch"
+}
