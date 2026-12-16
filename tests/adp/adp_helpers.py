@@ -263,3 +263,26 @@ def registered_era_details():
 def registered_era_record(uid):
     """The record of the site-data detail of uid at the registered revision era (the registered approved revision)."""
     return dict(registered_era_details())[uid + ".json"]["record"]
+
+
+# ---- Phase 2 evidence beside the protected Phase 0/1/1.1 evidence (integration of PR #18, test-contract-mapping.md) ----
+PHASE2_EVIDENCE_PR18_HEAD = "2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001"  # PR #18 head: the 59 files under docs/evidence/phase-2 it carried
+
+
+def evidence_entries_without_phase2(ref_or_tree):
+    """`git ls-tree` entries of docs/evidence at a ref (a tree hash of docs/evidence itself is also accepted), without the phase-2 directory (which main did not have before PR #18)."""
+    import subprocess
+    from adp.util import REPO_ROOT
+    spec = ref_or_tree if len(ref_or_tree) == 40 else ref_or_tree + ":docs/evidence"
+    out = subprocess.run(["git", "ls-tree", spec], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True).stdout.splitlines()
+    return [l for l in out if l.split("\t", 1)[1] != "phase-2"]
+
+
+def phase2_evidence_changes_since_pr18():
+    """Rows `<status> <path>` for every change of docs/evidence/phase-2 since the PR #18 head that is not a pure addition. Later Phase 2
+    work may add files (the guard checks their path, content and ledger entry); a file PR #18 carried may not be modified, deleted or renamed."""
+    import subprocess
+    from adp.util import REPO_ROOT
+    out = subprocess.run(["git", "diff", "--name-status", "--no-renames", PHASE2_EVIDENCE_PR18_HEAD, "--", "docs/evidence/phase-2"],
+                         cwd=str(REPO_ROOT), capture_output=True, text=True, check=True).stdout.splitlines()
+    return [l.replace("\t", " ") for l in out if not l.startswith("A\t")]

@@ -31,7 +31,7 @@ BASELINE_COMMIT = "1b6337484964e30044b762930d2f59ea1ee5e51b"
 MANIFEST_COMMIT = "6ea297476d3b7aad5c40212da124b3d25450ed58"
 EV_R2 = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit-r2"
 VERSIONS = ("11.5", "11.4")
-PHASE1_PREFIXES = ("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/", "docs/evidence/phase-1.1/", "docs/evidence/ledgers/phase-1.1.json", "docs/evidence/ledgers/trust-anchor.json")
+PHASE1_PREFIXES = ("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/")
 CLASSES = {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "INFERENCE", "UNKNOWN"}
 
 
@@ -210,6 +210,8 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
         if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
             if rel.startswith("docs/evidence/phase-2/"):
                 continue  # governed by evidence_guard (ledger rules), checked once below
+            if rel.startswith("docs/evidence/phase-1.1/") or rel in evidence_guard.P11_LEDGER_FILES:
+                continue  # governed by evidence_guard (append-only against the merge base), checked once below
             assert rel.startswith(PHASE1_PREFIXES), "unexpected new file under docs/evidence: %s" % rel
     guard = evidence_guard.check_evidence(ROOT, manifest["files"], PHASE1_PREFIXES)
     assert guard.violations == [], "evidence guard violations: %s" % guard.violations
@@ -230,6 +232,8 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
     for line in new.stdout.splitlines():
         if line[3:].startswith("docs/evidence/phase-2/"):
             continue  # the guard's porcelain rule governs phase-2 paths
+        if line[3:].startswith("docs/evidence/phase-1.1/"):
+            continue  # the guard's porcelain rule governs phase-1.1 paths (additions only)
         assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line or "docs/evidence/phase-1/dual-agent-optimization/" in line, "unexpected change under docs/evidence: %s" % line
 
 

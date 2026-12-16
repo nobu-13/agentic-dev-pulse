@@ -5,6 +5,7 @@ S01 to S17: fail closed. S18 to S23: Phase 0/1 freeze. S24 to S31: ledger histor
 rewritten history needs the frozen pin). P01 to P07: positive cases.
 Offline. Every case builds a throwaway git repository under tmp_path, the real tree is only read.
 """
+import ast
 import builtins
 import json
 import os
@@ -15,7 +16,6 @@ from pathlib import Path
 import pytest
 
 from adp import evidence_guard as G
-from adp.pinning import git_blob_sha
 from test_adp_evidence_guard import (E, LEDGER, P0, P1, P1B, PHASE1_PREFIXES, PINNED_FROZEN_LEDGER, _shallow_clone, add_phase2, blob,
                                      commit_all, git, put, write_ledger)
 
@@ -24,8 +24,6 @@ EXT = G.EXTENDED_MANIFEST_PATH
 P1_OTHER = "docs/evidence/phase-1/technical-evidence-audit/b.txt"
 MANIFEST_FILE = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit-r2" / "past-evidence-manifest.json"
 BUILD_YML = ROOT / ".github" / "workflows" / "build.yml"
-# blob sha of build.yml before WP2b.1 (commit 70dfe5bd). The only allowed change is the two fetch-depth lines of the python job.
-PINNED_BUILD_YML_BEFORE = "ea69f4a7890caabd70b21c6bc5b6b59d9f24ea22"
 
 
 # ------------------------------------------------------------------ helpers
@@ -574,19 +572,45 @@ def test_S36_missing_ledger_object_is_not_read_as_no_ledger(tmp_path):
 
 
 def test_S37_nothing_in_the_test_run_can_switch_strict_mode_off():
-    """Review v1 finding 4: strict mode reads os.environ inside pytest. No conftest.py may exist on the test paths or the repository
-    root, and no Python file may change GITHUB_ACTIONS, CI or ADP_EVIDENCE_STRICT except through monkeypatch in this file."""
-    for d in [ROOT] + [ROOT / p for p in ("tests", "tests/adp", "scripts", "scripts/poc-04d", "scripts/poc-04d/tests", "src")]:
+    """Review v1 finding 4: strict mode reads os.environ inside pytest. Nothing in the test run may switch it off: no conftest.py on the
+    test paths except the two registered ones below, and no Python file may change GITHUB_ACTIONS, CI or ADP_EVIDENCE_STRICT except
+    through monkeypatch in this file. Since the integration with main two conftest.py files exist (test-contract-mapping.md):
+    - repository root: the skip gate (ADP_FAIL_ON_SKIP). Only the two skip gate hooks, no strict-mode variable, no os.environ access
+      other than ADP_FAIL_ON_SKIP.
+    - tests/adp/test_adp_merge_gated_publication.py may monkeypatch GITHUB_ACTIONS for the publish-check merge context, as long as it never
+      reaches this guard.
+    - tests/adp: one autouse fixture that delenv's GITHUB_* runner variables so the merge-context guard is tested deterministically.
+      It may delete only the names it lists today. It may not touch CI or ADP_EVIDENCE_STRICT, so strict mode stays on wherever CI=true
+      (GitHub Actions sets CI=true together with GITHUB_ACTIONS=true; strict_required() is true with CI alone, see S16)."""
+    for d in [ROOT / p for p in ("tests", "scripts", "scripts/poc-04d", "scripts/poc-04d/tests", "src")]:
         assert not (d / "conftest.py").exists(), d
-    assert not list(ROOT.glob("tests/**/conftest.py")) and not list(ROOT.glob("scripts/**/conftest.py"))
+    assert sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/**/conftest.py")) == ["tests/adp/conftest.py"]
+    assert not list(ROOT.glob("scripts/**/conftest.py"))
+    root_conftest = ROOT / "conftest.py"
+    if root_conftest.exists():
+        src = root_conftest.read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        defs = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+        assert defs == {"pytest_report_teststatus", "pytest_sessionfinish"}, defs
+        assert not re.search(r"GITHUB_ACTIONS|ADP_EVIDENCE_STRICT|STRICT_ENV|[\"']CI[\"']", src), "root conftest.py touches a strict-mode variable"
+        assert re.findall(r"environ(?:\.get)?\(?\[?[\"'](\w+)[\"']", src) == ["ADP_FAIL_ON_SKIP"] * 2, "root conftest.py may read only ADP_FAIL_ON_SKIP"
+    adp_tree = ast.parse((ROOT / "tests" / "adp" / "conftest.py").read_text(encoding="utf-8"))
+    names = {c.value for n in ast.walk(adp_tree) if isinstance(n, ast.Tuple) for c in n.elts if isinstance(c, ast.Constant)}
+    assert names == {"GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_EVENT_NAME", "GITHUB_BASE_REF", "GITHUB_HEAD_REF"}, names
+    assert not {"CI", "ADP_EVIDENCE_STRICT"} & names
+    assert G.strict_required({"GITHUB_ACTIONS": "true", "CI": "true", **{k: "" for k in names}}) is True
+    assert "ADP_EVIDENCE_STRICT" not in BUILD_YML.read_text(encoding="utf-8") and "CI:" not in BUILD_YML.read_text(encoding="utf-8")
     mutate = re.compile(r"environ\.(clear|pop|update|setdefault)\(|del\s+os\.environ|os\.(putenv|unsetenv)\(|environ\[[^]]+\]\s*=|"
                         r"patch\.dict\([^)]*environ")
     keys = re.compile(r"GITHUB_ACTIONS|ADP_EVIDENCE_STRICT|STRICT_ENV|[\"']CI[\"']")
     me = Path(__file__).resolve()
-    for f in sorted(list(ROOT.glob("src/**/*.py")) + list(ROOT.glob("tests/**/*.py")) + list(ROOT.glob("scripts/**/*.py"))):
+    for f in sorted(list(ROOT.glob("src/**/*.py")) + list(ROOT.glob("tests/**/*.py")) + list(ROOT.glob("scripts/**/*.py")) + list(ROOT.glob("conftest.py"))):
         text = f.read_text(encoding="utf-8", errors="replace")
         assert not mutate.search(text), "%s mutates os.environ directly" % f
-        if f.resolve() != me:
+        if f.name == "test_adp_merge_gated_publication.py":
+            # the merge-context tests of publish-check set GITHUB_* through monkeypatch (restored after each test); they never reach this guard
+            assert "evidence_guard" not in text and "check_evidence" not in text
+        elif f.resolve() != me:
             for line in text.splitlines():
                 if keys.search(line) and re.search(r"(setenv|delenv)\(", line):
                     raise AssertionError("%s changes a strict-mode variable: %s" % (f, line.strip()))
@@ -623,13 +647,21 @@ def _job(text, name):
 
 
 def test_S32_ci_fetches_full_history_for_the_python_job_only():
+    """Contract: the python job (which runs the git based guard and the tests that read old commits) checks out the full history and runs
+    pytest with the skip gate on; the site job never needs history. Property check since the integration with main: the workflow of main
+    has more jobs than at WP2b.1 (publication-check, which also needs full history), so the old full-text blob pin of build.yml no longer
+    describes the contract and is replaced (test-contract-mapping.md)."""
     text = BUILD_YML.read_text(encoding="utf-8")
     py, site = _job(text, "python"), _job(text, "site")
     assert re.search(r"- uses: actions/checkout@v6\n\s+with:\n\s+fetch-depth: 0\n", py), py
     assert "fetch-depth" not in site
-    before = text.replace("        with:\n          fetch-depth: 0\n", "", 1)
-    assert git_blob_sha(before.encode("utf-8")) == PINNED_BUILD_YML_BEFORE, "build.yml changed beyond the fetch-depth lines"
-    assert text.count("fetch-depth") == 1
+    assert re.search(r"- run: python3 -m pytest -q\n\s+env:\n\s+ADP_FAIL_ON_SKIP: \"1\"", py), py
+    # any other job that fetches history fetches all of it: a shallow fetch would make the base comparison silently pass
+    assert all(v == "0" for v in re.findall(r"fetch-depth:\s*(\S+)", text)), "fetch-depth must be 0 wherever it is set"
+    jobs = re.findall(r"^  ([A-Za-z0-9_-]+):\n    runs-on:", text, re.M)
+    for name in jobs:
+        if name != "site":
+            assert "fetch-depth: 0" in _job(text, name), "job %s compares against the base and needs the full history" % name
 
 
 # ------------------------------------------------------------------ P01 to P07: positive cases

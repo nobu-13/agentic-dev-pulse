@@ -172,9 +172,12 @@ def test_candidates_regenerate_under_the_current_generation_with_a_new_stamp_onl
 
 
 def test_approved_records_untouched():
-    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "docs/evidence", "docs/approvals"], cwd=REPO_ROOT,
+    # docs/evidence/phase-2 is Phase 2 evidence (integration of PR #18): the PR #18 files stay unchanged, later additions are governed by the guard
+    r = subprocess.run(["git", "diff", "--stat", "b45371c", "--", "docs/evidence", ":(exclude)docs/evidence/phase-2", "docs/approvals"], cwd=REPO_ROOT,
                        capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == ""
+    from adp_helpers import phase2_evidence_changes_since_pr18
+    assert phase2_evidence_changes_since_pr18() == []
     # Since the final publication closure (FEAT-004) data/ holds merge-gated content updates on top of the registered revisions: the
     # pinned tree is the data/ of the registered revision era, and nothing but those content updates changed since (adp_helpers).
     from adp_helpers import data_changes_beyond_content_updates, registered_era_ref

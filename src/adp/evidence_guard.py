@@ -49,6 +49,20 @@ LEDGER_SCHEMA = "adp-evidence-ledger/v1"
 EXTENDED_MANIFEST_PATH = "docs/evidence/phase-2/wp2b/phase1-extended-manifest.json"
 EXTENDED_SCHEMA = "adp-phase1-extended-manifest/v1"
 FROZEN_ROOTS = ("docs/evidence/phase-0/", "docs/evidence/phase-1/")
+# Phase 1.1 evidence is append-only relative to the merge base: a new file is accepted after its path and content checks, while a file that
+# the merge base already has can be neither modified, deleted, replaced nor renamed (PHASE11_CHANGED_VS_BASE). It is NOT a frozen root:
+# PHASE1_PREFIXES stays the pinned tuple and grants nothing. A ledger regime (docs/design/phase-2/integration-readiness/evidence-governance-design.md)
+# can replace this rule later; this rule is the smallest one that keeps past evidence protected and accepts new evidence.
+PHASE11_ROOT = "docs/evidence/phase-1.1/"
+P11_SLUG_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+# Ledger files of the Phase 1.1 regime (adp-evidence-ledger/v2, trust anchor candidate). main retired the ledger and the trust anchor from the
+# runtime and from CI (history files kept), so this guard only has to stop reporting them as UNEXPECTED_FILE and refuse their deletion or rename.
+P11_LEDGER_FILES = ("docs/evidence/ledgers/phase-1.1.json", "docs/evidence/ledgers/trust-anchor.json")
+# One dotfile is registered Phase 1.1 evidence (it keeps trailing spaces of *.patch.txt files from tripping git diff --check).
+P11_DOTFILES = ("docs/evidence/phase-1.1/content-quality-hardening/phase2-trial/.gitattributes",)
+# unified-findings.json (the 530 audit findings) is registered Phase 1.1 evidence larger than the phase-2 limit; content scans skip files above MAX_FILE_BYTES.
+P11_MAX_FILE_BYTES = 4 * 1024 * 1024
+P11_EXT = (".json", ".md", ".txt", ".csv", ".png", ".mjs", ".log")
 WP_ID_RE = re.compile(r"wp[0-9]+[a-z]?(-[0-9]+)?")
 COMPONENT_RE = re.compile(r"[A-Za-z0-9._-]+")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
@@ -232,6 +246,28 @@ def validate_phase2_path(path):
     return codes
 
 
+def validate_phase11_path(path):
+    """Problem codes for a Phase 1.1 evidence path (empty list means valid). Same component rules as phase 2, a slug directory below the root."""
+    if not isinstance(path, str) or not path or "\\" in path or "\0" in path or path.startswith("/") or unicodedata.normalize("NFC", path) != path:
+        return ["PATH_INVALID"]
+    if path in P11_DOTFILES:
+        return []
+    parts = path.split("/")
+    for c in parts:
+        if c in ("", ".", "..") or c.startswith(".") or not COMPONENT_RE.fullmatch(c):
+            return ["PATH_INVALID"]
+    if parts[:3] != ["docs", "evidence", "phase-1.1"]:
+        return ["PATH_INVALID"]
+    codes = []
+    if len(path) > MAX_PATH_LEN:
+        codes.append("PATH_TOO_LONG")
+    if len(parts) < 5 or not P11_SLUG_RE.fullmatch(parts[3]):
+        codes.append("P11_DIR_INVALID")
+    if os.path.splitext(parts[-1])[1] not in P11_EXT:
+        codes.append("EXT_NOT_ALLOWED")
+    return codes
+
+
 def content_problems(path, raw):
     """Return problem strings for the bytes of a phase-2 file (UTF-8 text, no NUL, no well known secret patterns)."""
     if b"\0" in raw:
@@ -312,7 +348,15 @@ def porcelain_violations(entries, manifest_paths, ledger_path=LEDGER_PATH):
     for xy, path, orig in entries:
         for p in (path, orig):
             # WP2b.1 freeze: any status line for docs/evidence outside phase-2 (tracked or not) is a violation
-            if p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):
+            if p is not None and p.startswith(PHASE11_ROOT) and p not in manifest_paths:
+                # append-only: a new (added or untracked) file is fine, any other status of a Phase 1.1 path is not
+                if xy not in ("A ", "AM", " A", "??"):
+                    out.append(("PORCELAIN_PHASE11", "%s %s" % (xy, p)))
+            elif p in P11_LEDGER_FILES:
+                # the ledger grows on every append (scripts/evidence_ledger.py append); deleting or renaming it is never valid here
+                if "D" in xy or "R" in xy or orig is not None:
+                    out.append(("PORCELAIN_PHASE11", "%s %s" % (xy, p)))
+            elif p is not None and (p in manifest_paths or (p.startswith(EVIDENCE_DIR + "/") and not p.startswith(PHASE2_ROOT))):
                 out.append(("PORCELAIN_PHASE1", "%s %s" % (xy, p)))
         for p in (path, orig):
             if p is None or not p.startswith(PHASE2_ROOT):
@@ -485,6 +529,13 @@ def _history_checks(root, ledger_state, entries, base_refs, covered, res):
             else:
                 for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
                     res.add("FROZEN_CHANGED_VS_BASE", line)
+            d = _git(root, "diff", "--name-status", "--no-renames", merge_base, "--", PHASE11_ROOT.rstrip("/"))
+            if not _git_ok(d):
+                res.add("GIT_COMMAND_FAILED", "diff phase-1.1")
+            else:
+                for line in d.stdout.decode("utf-8", "surrogateescape").splitlines():
+                    if not line.startswith("A\t"):  # M, D, T and any other status of a file the merge base has: past evidence changed
+                        res.add("PHASE11_CHANGED_VS_BASE", line)
 
     # (3) coverage: both manifests together must equal the phase-0/1 tree of the merge base (paths and blobs). This needs only the merge
     # base, not the baseline commit named in the extended manifest, so a squash merge that drops that commit does not break the check.
@@ -623,7 +674,7 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
             res.add("PHASE1_MODIFIED", path)
 
     # (c) unexpected files and (d) phase-2 path rules. Outside phase-2 only manifest files may exist (WP2b.1 freeze).
-    phase2_files, bytecode = [], []
+    phase2_files, bytecode, phase11_files = [], [], []
     for rel, st in walked:
         if not stat.S_ISREG(st.st_mode):
             continue
@@ -634,6 +685,14 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
             for code in validate_phase2_path(rel):
                 res.add(code, rel)
             if st.st_size > MAX_FILE_BYTES:
+                res.add("TOO_LARGE", rel)
+        elif rel in P11_LEDGER_FILES:
+            continue
+        elif rel.startswith(PHASE11_ROOT):
+            phase11_files.append(rel)
+            for code in validate_phase11_path(rel):
+                res.add(code, rel)
+            if st.st_size > P11_MAX_FILE_BYTES:
                 res.add("TOO_LARGE", rel)
         elif BYTECODE_RE.fullmatch(rel):
             bytecode.append(rel)  # decided below: allowed only while untracked
@@ -695,6 +754,14 @@ def check_evidence(root, manifest, phase1_prefixes, base_refs=("origin/main", "m
     # (h) content scan
     for rel, st in others:
         if st.st_size > MAX_FILE_BYTES:
+            continue
+        raw = _read(os.path.join(str(root), *rel.split("/")), rel, res)
+        if raw is not None:
+            for prob in content_problems(rel, raw):
+                res.add("CONTENT_SCAN", prob)
+
+    for rel in phase11_files:
+        if rel.endswith((".png",)) or os.path.getsize(os.path.join(str(root), *rel.split("/"))) > MAX_FILE_BYTES:
             continue
         raw = _read(os.path.join(str(root), *rel.split("/")), rel, res)
         if raw is not None:

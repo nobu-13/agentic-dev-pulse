@@ -15,7 +15,7 @@ import ast
 import re
 from pathlib import Path
 
-FROZEN = re.compile(r"phase-[01]\b|^docs/evidence/?$")
+FROZEN = re.compile(r"phase-[01]\b(?!\.\d)|^docs/evidence/?$")  # phase-1.1 is not a frozen root
 DATA = re.compile(r"(^|/)data(/|$)")
 _WRITE_METHODS = {"write_text", "write_bytes", "mkdir", "touch", "unlink"}
 _DEST_LAST = {"copy", "copy2", "copyfile", "copytree", "move", "rename", "replace"}
