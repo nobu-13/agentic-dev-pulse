@@ -10,6 +10,7 @@ from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
 SID = "wp8a-src"
 EP = "https://feed.example.org/releases.json"
+OLD = "https://feed.example.org/old.json"
 JSON = {"content-type": "application/json; charset=utf-8"}
 
 
@@ -27,8 +28,8 @@ class Fake:
         return o
 
 
-def make(opener, n=10, endpoints=(EP,), stages=("PROCESS", "PUBLISH", "REDISTRIBUTE"), **kw):
-    reg = synthetic_registry([SID], stages=stages + ("ACQUIRE",))
+def make(opener, n=10, endpoints=(EP,), stages=("PROCESS", "PUBLISH", "REDISTRIBUTE"), registry_endpoints=(EP, OLD), **kw):
+    reg = synthetic_registry([SID], stages=stages + ("ACQUIRE",), endpoints=list(registry_endpoints))
     return NT.NetTransport(SID, reg, list(endpoints), opener, NT.Budget(n), now=NOW, **kw)
 
 
@@ -83,8 +84,8 @@ def test_endpoints_config_is_validated():
 
 def test_redirect_to_an_allowlisted_url_is_followed_and_counted():
     f = Fake((301, {"Location": "/releases.json"}, b""), ok())
-    t = make(f, endpoints=(EP, "https://feed.example.org/old.json"))
-    assert t("https://feed.example.org/old.json").status == 200
+    t = make(f, endpoints=(EP, OLD))
+    assert t(OLD).status == 200
     assert len(f.calls) == 2 and t.budget.used == 2
 
 
@@ -213,7 +214,7 @@ def test_cumulative_budget_resumes_from_saved_state():
     t(EP)
     saved = t.budget.state()
     f2 = Fake(ok())
-    reg = synthetic_registry([SID], stages=("ACQUIRE", "PROCESS"))
+    reg = synthetic_registry([SID], stages=("ACQUIRE", "PROCESS"), endpoints=[EP])
     t2 = NT.NetTransport(SID, reg, [EP], f2, NT.Budget.from_state(saved), now=NOW)
     t2(EP)
     t2(EP)
@@ -232,3 +233,28 @@ def test_redirect_hops_count_against_the_budget_before_they_are_made():
     with pytest.raises(NT.NetError) as e:
         t(EP)
     assert e.value.code == "BUDGET_EXHAUSTED" and len(f.calls) == 2
+
+
+def test_endpoint_outside_the_registry_source_endpoints_is_rejected_even_when_the_gate_permits():
+    f = Fake(ok())
+    with pytest.raises(NT.NetError) as e:
+        make(f, endpoints=(EP, "https://other.example.net/x.json"))
+    assert e.value.code == "CONFIG_INVALID"
+    with pytest.raises(NT.NetError):
+        make(f, endpoints=(EP,), registry_endpoints=(OLD,))
+    t = make(f, endpoints=(EP,))  # a caller may narrow the registry set: OLD is registered but not allowlisted
+    with pytest.raises(NT.NetError) as e:
+        t(OLD)
+    assert e.value.code == "URL_NOT_ALLOWED" and f.calls == [] and t.budget.used == 0
+
+
+def test_http_client_exceptions_become_network_errors():
+    import http.client
+    t = make(Fake(http.client.RemoteDisconnected("x")))
+    with pytest.raises(NT.NetError) as e:
+        t(EP)
+    assert e.value.code == "NETWORK"
+    t = make(Fake(http.client.IncompleteRead(b"")))
+    with pytest.raises(NT.NetError) as e:
+        t(EP)
+    assert e.value.code == "NETWORK"

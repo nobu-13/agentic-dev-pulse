@@ -90,4 +90,11 @@ No production file and no existing test changed. Old contract = new contract for
 |---|---|---|---|
 | (no existing test changed) `test_adp_dual.py`, `test_adp_delivery.py`, `test_adp_permission_gate.py`, site Kiro tests (`kiro-page`, `kiro-harness`, `kiro-a11y`, which already cover the JA/EN rendering) | unchanged | unchanged | `test_adp_wp8a_agent_contract.py` (new): agent launch failure and single-agent fallback attempts stop the run, FACT/INFERENCE/UNKNOWN, ja/en consistency, prompt injection as data, synthetic records refused in EXECUTE, no Kiro-specific agent or delivery module. `test_adp_wp8a_e2e.py` (new): NO_UPDATES, open PR carry-over, budget exceeded, HTTP 403/429, Permission Gate deny, incomplete collection, prompt generation mismatch, delivery failure, Quality REVIEW/BLOCK, artifact mismatch, resume duplicate, gate bypass, synthetic data in production, all with injected transports, `SimulatedRemote` and zero remote writes |
 
+
+### Registry-bound endpoint allowlist (review follow-up)
+
+| Test | Old contract | New contract | Replacement verification |
+|---|---|---|---|
+| `test_adp_wp8a_transport.py` (`make`, `test_redirect_to_an_allowlisted_url_is_followed_and_counted`, `test_cumulative_budget_resumes_from_saved_state`), `test_adp_wp8a_permission.py` (`transport`, gate and revocation tests), `test_adp_wp8a_e2e.py` (`transport`) | the transport accepted any valid https endpoint from the caller | the endpoints must also be in the registry source's `endpoints`; these tests register the same endpoints (`EP`, `OLD`) in the synthetic registry through `synthetic_registry(..., endpoints=[...])`, all assertions unchanged | `test_endpoint_outside_the_registry_source_endpoints_is_rejected_even_when_the_gate_permits` (new), `test_http_client_exceptions_become_network_errors` (new) |
+
 Confirmed only synthetically: a real Agent launch on a Scheduled Task, a real GitHub PR and a real HTTPS fetch are not verified by these tests.

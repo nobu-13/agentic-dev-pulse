@@ -9,8 +9,8 @@ from adp_helpers import NOW, make_source
 ALL_STAGES = (PG.STAGE_PROCESS, PG.STAGE_PUBLISH, PG.STAGE_REDISTRIBUTE)
 
 
-def synthetic_source(sid, stages=ALL_STAGES, n=0):
-    s = make_source(sid=sid, endpoints=["repos/example-org/example-repo-%d/tags" % n])
+def synthetic_source(sid, stages=ALL_STAGES, n=0, endpoints=None):
+    s = make_source(sid=sid, endpoints=endpoints or ["repos/example-org/example-repo-%d/tags" % n])
     s["eligibility_status"] = "ELIGIBLE"
     s["permission_evidence"] = {}
     for st in PG.STAGES:
@@ -24,7 +24,7 @@ def synthetic_source(sid, stages=ALL_STAGES, n=0):
     return s
 
 
-def synthetic_registry(ids, stages=ALL_STAGES):
+def synthetic_registry(ids, stages=ALL_STAGES, endpoints=None):
     """Registry object with one synthetic source per id."""
     return Registry({"schema_version": "adp-sources/v1",
-                     "sources": [synthetic_source(i, stages, n) for n, i in enumerate(ids)]}, now=NOW)
+                     "sources": [synthetic_source(i, stages, n, endpoints) for n, i in enumerate(ids)]}, now=NOW)

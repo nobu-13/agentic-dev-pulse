@@ -41,7 +41,7 @@ class Opener:
 
 
 def transport(opener, budget=5, stages=("ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE")):
-    reg = synthetic_registry([SID], stages=stages)
+    reg = synthetic_registry([SID], stages=stages, endpoints=[EP])
     return NT.NetTransport(SID, reg, [EP], opener, NT.Budget(budget), now=NOW, clock=lambda: 1000)
 
 

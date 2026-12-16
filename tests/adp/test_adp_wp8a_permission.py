@@ -27,12 +27,12 @@ class Fake:
 
 def transport(stages, f=None, registry=None):
     f = f or Fake()
-    reg = registry or synthetic_registry([SID], stages=stages)
+    reg = registry or synthetic_registry([SID], stages=stages, endpoints=[EP])
     return NT.NetTransport(SID, reg, [EP], f, NT.Budget(5), now=NOW), f
 
 
 def test_acquire_alone_allows_neither_process_nor_publish_nor_redistribute():
-    reg = synthetic_registry([SID], stages=("ACQUIRE",))
+    reg = synthetic_registry([SID], stages=("ACQUIRE",), endpoints=[EP])
     t, f = transport(("ACQUIRE",), registry=reg)
     assert t(EP).status == 200
     for st in ("PROCESS", "PUBLISH", "REDISTRIBUTE"):
@@ -43,7 +43,7 @@ def test_acquire_alone_allows_neither_process_nor_publish_nor_redistribute():
 
 def test_each_downstream_stage_is_independent():
     for st in ("PROCESS", "PUBLISH", "REDISTRIBUTE"):
-        reg = synthetic_registry([SID], stages=(st,))
+        reg = synthetic_registry([SID], stages=(st,), endpoints=[EP])
         assert NT.require_stage(SID, st, reg, NOW).allowed
         for other in {"PROCESS", "PUBLISH", "REDISTRIBUTE"} - {st}:
             with pytest.raises(NT.NetError):
@@ -67,7 +67,7 @@ def test_unknown_stage_and_unregistered_source_are_denied():
 
 
 def test_revocation_between_pages_stops_before_the_next_request_and_spends_no_budget():
-    doc = {"schema_version": "adp-sources/v1", "sources": [synthetic_source(SID, ("ACQUIRE", "PROCESS"))]}
+    doc = {"schema_version": "adp-sources/v1", "sources": [synthetic_source(SID, ("ACQUIRE", "PROCESS"), endpoints=[EP])]}
     f = Fake()
     t = NT.NetTransport(SID, Registry(doc, now=NOW), [EP], f, NT.Budget(5), now=NOW)
     t(EP)
@@ -79,7 +79,7 @@ def test_revocation_between_pages_stops_before_the_next_request_and_spends_no_bu
 
 
 def test_disabled_or_expired_source_is_refused():
-    s = synthetic_source(SID, ("ACQUIRE",))
+    s = synthetic_source(SID, ("ACQUIRE",), endpoints=[EP])
     s["enabled"] = False
     reg = Registry({"schema_version": "adp-sources/v1", "sources": [s]}, now=NOW)
     t, f = transport(("ACQUIRE",), registry=reg)
@@ -90,7 +90,7 @@ def test_disabled_or_expired_source_is_refused():
 
 
 def test_redirect_hop_rechecks_the_gate():
-    doc = {"schema_version": "adp-sources/v1", "sources": [synthetic_source(SID, ("ACQUIRE",))]}
+    doc = {"schema_version": "adp-sources/v1", "sources": [synthetic_source(SID, ("ACQUIRE",), endpoints=[EP])]}
     reg = Registry(doc, now=NOW)
     calls = []
 

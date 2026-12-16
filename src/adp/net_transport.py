@@ -2,11 +2,12 @@
 
 `NetTransport` never opens a connection itself. It calls an `opener(method, url, headers, timeout, max_bytes)` that returns
 `(status, headers, body)` and never follows redirects. Tests inject a fake opener. `https_opener` is the only code that touches the
-network (stdlib http.client, imported lazily) and nothing in the repo wires it to a registered source yet.
+network (stdlib http.client and socket; `socket` is imported lazily and no connection is made at import) and nothing in the repo wires it to a registered source yet.
 
 Rules enforced before and around every request (each redirect hop and each page is a request):
 - HTTPS only, port 443 only, no userinfo, no fragment, no IP literal, no localhost or internal names, no control characters;
-- the URL (query ignored) must equal one allowlisted endpoint; redirect targets and pagination links are re-validated the same way;
+- the URL (query ignored) must equal one allowlisted endpoint, and every allowlisted endpoint must be one of the registry source's
+  own `endpoints` (the registry is the ceiling; the caller can only narrow it); redirect targets and pagination links are re-validated the same way;
 - the Permission Gate must return PERMITTED for ACQUIRE for the source, checked again for every request;
 - a request budget (cumulative, resumable through `Budget.state()` / `Budget.from_state()`) is checked BEFORE the request, so a request that
   exceeds it is never made;
@@ -15,6 +16,7 @@ Rules enforced before and around every request (each redirect hop and each page 
 - the default opener refuses hosts that resolve to private, loopback, link-local, reserved or multicast addresses.
 ACQUIRE alone never allows later stages: `require_stage` checks PROCESS, PUBLISH or REDISTRIBUTE on their own.
 """
+import http.client
 import ipaddress
 import re
 import time
@@ -113,10 +115,28 @@ class NetTransport:
             raise NetError("CONFIG_INVALID", "budget must be a Budget")
         self.source_id, self.registry, self.opener, self.budget, self.now = source_id, registry, opener, budget, now
         self.allowed = frozenset(_allow_key(e) for e in endpoints)
+        reg_keys = self._registry_keys(registry, source_id)
+        if reg_keys is not None and not self.allowed <= reg_keys:
+            raise NetError("CONFIG_INVALID", "endpoint is not an endpoint of the registry source")
         self.timeout, self.max_bytes, self.max_redirects, self.clock = timeout, max_bytes, max_redirects, clock
         self.content_types = tuple(t.lower() for t in content_types)
         self.stopped = None  # {"status", "resume_at_epoch", "source"} after a 403/429
         self.requests = []  # urls actually passed to the opener
+
+    @staticmethod
+    def _registry_keys(registry, source_id):
+        """Match keys of the registry source's https endpoints. None when the source is unknown (the Permission Gate then denies every request)."""
+        try:
+            eps = registry.get(source_id)["endpoints"]
+        except (KeyError, AttributeError, TypeError):
+            return None
+        keys = set()
+        for e in eps:
+            try:
+                keys.add(_allow_key(e))
+            except NetError:
+                pass  # not a valid https URL (for example a GitHub API path): it can never be fetched by this transport
+        return frozenset(keys)
 
     def requests_left(self):
         return self.budget.remaining()
@@ -147,7 +167,7 @@ class NetTransport:
                 out = self.opener("GET", url, dict(hdrs), self.timeout, self.max_bytes)
             except TimeoutError:
                 raise NetError("TIMEOUT", "request timed out")
-            except OSError as e:
+            except (OSError, http.client.HTTPException) as e:
                 raise NetError("NETWORK", type(e).__name__)
             try:
                 status, rh, body = out
@@ -225,7 +245,6 @@ def require_stage(source_id, stage, registry, now=None):
 
 def https_opener(method, url, headers, timeout, max_bytes):
     """The only network code. Refuses hosts resolving to non-global addresses, never follows redirects, reads at most max_bytes + 1."""
-    import http.client
     import socket
     p = urlsplit(url)
     for info in socket.getaddrinfo(p.hostname, 443, type=socket.SOCK_STREAM):
