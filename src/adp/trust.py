@@ -382,6 +382,69 @@ def evaluate_write_gate(read_record, conditions):
     return "BLOCKED"
 
 
+# ------------------------------------------------------------------ delivery gate (Draft PR only)
+DELIVERY_PASS = "DELIVERY_GATE_PASSED"
+DELIVERY_BLOCKED = "DELIVERY_GATE_BLOCKED"
+RUNTIME_PASS = "RUNTIME_GATE_PASSED"
+RUNTIME_BLOCKED = "RUNTIME_GATE_BLOCKED"
+DELIVERY_NOTE = ("api_endpoint=NOT_VERIFIABLE. The gateway behind gh api is not proven authentic. The gate checks that the "
+                 "clone, the REST repository identity and the REST main tip agree; it does not prove who answered.")
+
+
+def default_api(path):
+    """GET one REST path through the read-only GhApiClient (`gh api --method GET`). Parsed JSON, or None when it cannot be read."""
+    from .adapters import AdapterError, GhApiClient  # lazy: keeps this module's import graph unchanged
+    try:
+        r = GhApiClient().get(path)
+        return r.json() if r.status == 200 else None
+    except (AdapterError, OSError, subprocess.SubprocessError):
+        return None
+
+
+def evaluate_runtime_gate(definition, repo, repo_dir, run=default_run, api=None):
+    """Runtime Gate: is this clone exactly the current main of the tracker repository? No human-typed SHA, no profile and
+    no origin URL host is used. Returns {"verdict", "reasons", "head", "checks"}. Never marks api_endpoint_verification VERIFIED."""
+    api = api or default_api
+    reasons = []
+    tracker = ((definition.get("repository") if isinstance(definition, dict) else None) or {}).get("tracker")
+    if not isinstance(tracker, str) or tracker.lower() != TRACKER_SLUG or str(repo).lower() != TRACKER_SLUG:
+        reasons.append("REPO_NOT_TRACKER")
+    cwd = repo_dir or os.getcwd()
+    code, out = run(["git", "rev-parse", "HEAD"], cwd)
+    head = out.strip().lower() if code == 0 else None
+    info = api("repos/%s" % TRACKER_SLUG)
+    rid = info.get("id") if isinstance(info, dict) else None
+    if not isinstance(rid, int) or isinstance(rid, bool) or rid != TRACKER_REPO_ID or \
+            str((info or {}).get("full_name", "")).lower() != TRACKER_SLUG:
+        reasons.append("REPO_ID_MISMATCH")
+    ref = api("repos/%s/git/ref/heads/main" % TRACKER_SLUG)
+    tip = ((ref or {}).get("object") or {}).get("sha") if isinstance(ref, dict) else None
+    tip = tip.lower() if isinstance(tip, str) else None
+    if not head or not tip or not SHA_RE.match(tip) or head != tip:
+        reasons.append("HEAD_NOT_REMOTE_MAIN_TIP")
+    checks = check_code_integrity(cwd, head, run) if head else {"checks": {}, "ok": False}
+    for name, v in checks["checks"].items():
+        if v != "PASS" and name != "HEAD_PINNED":
+            reasons.append(name + "_FAILED")
+    return {"verdict": RUNTIME_BLOCKED if reasons else RUNTIME_PASS, "reasons": reasons, "head": head, "remote_main_tip": tip,
+            "checks": checks["checks"], "api_endpoint_verification": real_api_endpoint_verification()}
+
+
+def evaluate_delivery_gate(definition, repo, repo_dir, execute, writes_env, expect_dual, run=default_run, api=None):
+    """Delivery Gate for a real `deliver --execute` (Draft PR creation only). The Runtime Gate must pass and --execute,
+    ADP_ENABLE_REMOTE_WRITES=1 and --expect-dual must all be present. Returns a dict with "verdict"."""
+    res = evaluate_runtime_gate(definition, repo, repo_dir, run=run, api=api)
+    reasons = list(res["reasons"])
+    if execute is not True:
+        reasons.append("EXECUTE_FLAG_MISSING")
+    if writes_env != "1":
+        reasons.append("WRITES_ENV_NOT_SET")
+    if expect_dual is not True:
+        reasons.append("EXPECT_DUAL_MISSING")
+    res.update(verdict=DELIVERY_BLOCKED if reasons else DELIVERY_PASS, reasons=reasons)
+    return res
+
+
 def real_api_endpoint_verification():
     """The real connection target of `gh api` cannot be confirmed, so this never returns VERIFIED."""
     return "NOT_VERIFIABLE"

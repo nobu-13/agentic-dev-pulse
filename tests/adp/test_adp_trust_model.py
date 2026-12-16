@@ -436,24 +436,26 @@ def test_ghapi_write_allowed_with_met_authorization():
     assert any("POST" in c for c in run.calls)
 
 
-def test_cli_execute_is_blocked_by_write_gate(tmp_path, monkeypatch, capsys):
+def test_cli_execute_is_blocked_by_delivery_gate(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv(D.WRITE_ENV, "1")
+    monkeypatch.setattr(T, "default_api", lambda path: None)  # REST unreadable: the gate fails closed
     monkeypatch.setattr(cli.RS, "load_remote_state", lambda *a, **k: pytest.fail("remote read before the write gate"))
     monkeypatch.setattr(cli, "load_package", lambda *a: ({}, {}))
     monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: object()))
     code = cli.main(["deliver", "--package", "aidlc", "--out", str(tmp_path), "--repo", SLUG, "--execute"])
-    assert code == 2 and "WRITE_GATE_BLOCKED" in capsys.readouterr().err
+    assert code == 2 and "DELIVERY_GATE_BLOCKED" in capsys.readouterr().err
 
 
 def test_cli_execute_blocked_even_with_canonical_origin(tmp_path, monkeypatch, capsys, clone):
     monkeypatch.setenv(D.WRITE_ENV, "1")
+    monkeypatch.setattr(T, "default_api", lambda path: None)
     monkeypatch.chdir(clone)
     monkeypatch.setattr(cli.RS, "load_remote_state", lambda *a, **k: pytest.fail("remote read"))
     monkeypatch.setattr(cli, "load_package", lambda *a: ({}, {}))
     monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: object()))
     assert cli._write_authorization(type("A", (), {"package": "aidlc", "repo": SLUG})()) in ("BLOCKED", "NOT_VERIFIABLE")
     assert cli.main(["deliver", "--package", "aidlc", "--out", str(tmp_path), "--repo", SLUG, "--execute"]) == 2
-    assert "WRITE_GATE_BLOCKED" in capsys.readouterr().err
+    assert "DELIVERY_GATE_BLOCKED" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------- provenance

@@ -548,11 +548,12 @@ def test_write_gate_still_blocked_after_a_ready_delivery_check(ready, monkeypatc
     assert dcheck(ready)["verdict"] == "DELIVERY_READY_FOR_HUMAN"
     monkeypatch.setenv(D.WRITE_ENV, "1")
     monkeypatch.chdir(repo)
+    monkeypatch.setattr(TR, "default_api", lambda path: None)
     monkeypatch.setattr(cli.RS, "load_remote_state", lambda *a, **k: pytest.fail("remote read before the write gate"))
     monkeypatch.setattr(cli, "load_package", lambda *a: ({}, {}))
     monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: object()))
     assert cli.main(["deliver", "--package", "aidlc", "--out", str(tmp_path), "--repo", SLUG, "--execute"]) == 2
-    assert "WRITE_GATE_BLOCKED" in capsys.readouterr().err
+    assert "DELIVERY_GATE_BLOCKED" in capsys.readouterr().err
     assert cli._write_authorization(type("A", (), {"package": "aidlc", "repo": SLUG})()) != "WRITE_CONDITIONS_MET"
     assert TR.real_api_endpoint_verification() == "NOT_VERIFIABLE"
     assert TR.evaluate_write_gate({"trust_state": "CANONICAL_GITHUB", "verdict": "PASS_CANONICAL"},

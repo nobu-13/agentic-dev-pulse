@@ -2,7 +2,7 @@
 
 How a Human Review Package leaves the gateway sandbox (Stage 1), is verified independently on the human Mac (Stage 2) and becomes a pull request that the human opens (Stage 2 end). Stage 3 (automatic delivery) is out of scope.
 
-Nothing in this runbook approves content, opens the Write Gate or writes to a remote. `deliver --execute` still ends with `WRITE_GATE_BLOCKED`.
+Nothing in this runbook approves content, opens the Write Gate or writes to a remote. Since WP-OPS-07 this runbook is the recovery path: the normal Scheduled Task path delivers a Draft PR itself through `deliver --execute` after the Delivery Gate (`docs/ops/trust-boundary.md`). Use this runbook only when that path cannot run. The old Write Gate (`evaluate_write_gate`) is unchanged and still never opens.
 
 ## Stages
 

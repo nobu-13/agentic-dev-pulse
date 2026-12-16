@@ -160,8 +160,7 @@ def test_only_known_write_method_literals_exist_in_src():
 
 
 @pytest.mark.parametrize("name", ["run-prompt.md", "aidlc.json", "kiro.json", "README.md"])
-def test_execute_is_documented_as_always_stopped_by_the_write_gate(name):
+def test_execute_is_documented_as_a_draft_pr_behind_the_delivery_gate(name):
     t = _text(name)
-    assert "WRITE_GATE_BLOCKED" in t and "DRY_RUN" in t
-    if name != "README.md":
-        assert "human decision" in t or "needs a human decision" in t
+    assert "DELIVERY_GATE_BLOCKED" in t and "DRY_RUN" in t and "Draft" in t
+    assert "WRITE_CONDITIONS_MET" not in t.replace("`WRITE_CONDITIONS_MET`", "")  # the old Write Gate verdict is not the contract any more

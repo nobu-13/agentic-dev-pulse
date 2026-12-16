@@ -395,14 +395,16 @@ def test_readme_states_cap_is_code_enforced_and_manual_path_limit():
     assert "SKIP_NOT_PLANNED" in text and "CARRIED_OVER_SESSION_CAP" in text
 
 
-def test_run_prompt_read_gate_precedes_pytest_and_state_stays_outside_clone():
+def test_run_prompt_runtime_gate_precedes_ci_check_and_state_stays_outside_clone():
     text = _prompt_block()
     assert text.index("RUN PARAMETERS") < text.index("You are the Kiro Agent")
     steps = _prompt_steps()
-    assert "EXPECTED_COMMIT" in steps[2] and "scheduled-check" in steps[2] and "trust-check" in steps[2] and "PROFILE_SHA256" in steps[2]
-    assert "python3 -m pytest" not in steps[2] and "python3 -m pytest" in steps[3]
+    assert "EXPECTED_COMMIT" not in text and "PROFILE_SHA256" not in text and "HANDOFF_RECIPIENT" not in text  # no human typed SHA, profile or recipient
+    assert "trust-check --runtime" in steps[2] and "TARGET_SHA" in steps[2] and "NOT_VERIFIABLE" in steps[2] and "scheduled-check" in steps[2]
+    assert "python3 -m pytest" not in steps[2] and "python3 -m pytest" not in text
     assert "--state-root evidence/runs" not in text and "--state-dir evidence/runs" not in text
     assert "--state-root <WORK>/state" in steps[4] and "--state-dir <WORK>/state" in steps[14]
-    assert "--profile-sha256" in steps[14] and "--out -" in steps[14] and "HANDOFF_NOT_CREATED" in steps[14]
+    assert "--execute" in steps[14] and "DELIVERY_GATE_BLOCKED" in steps[14] and "draft" in steps[14].lower() and "CARRIED_OVER" in steps[14]
+    assert "--out -" not in steps[14] and "ci-status --repo <OWNER/NAME> --pr" in steps[15] and "ci-status --sha <TARGET_SHA>" in steps[3]
     for d in _defs().values():
         assert d["run_state"]["state_root"] == "evidence/runs" and d["run_state"]["work_state_root"] == "<work>/state"

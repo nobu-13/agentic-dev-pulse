@@ -271,7 +271,15 @@ def main(argv=None):
     tc.add_argument("--pinned-commit", default=None, help="40 hex commit the clone HEAD must equal; required for PASS_CANONICAL (without it: FAIL_CODE_INTEGRITY_MISMATCH, reason PIN_UNSET). The gateway path takes it from the profile")
     tc.add_argument("--profile-sha256", default=None, help="sha256 (64 hex) of the profile file that a human supplied; on the gateway path the trust check fails when the file differs. The gateway path also fails when --pinned-commit or --repo-id-pin differ from the profile")
     tc.add_argument("--delivery-mode", default="DRY_RUN", help="DRY_RUN (default) or EXECUTE; EXECUTE never passes on the gateway path")
+    tc.add_argument("--runtime", action="store_true", help="Runtime Gate for the Scheduled Task: the clone HEAD must equal the REST main tip of the tracker repository (numeric repository ID checked, not shallow, git fsck, clean tree). No profile, no pinned SHA; exit 0 passed, 2 blocked. Read only")
     tc.add_argument("--out", default=None, help="write the trust record as JSON to this path")
+    ci = sub.add_parser("ci-status", help="CI result of ONE commit SHA through GET only: --sha, or --pr (its current head SHA). Prints CI_PASSED (exit 0), CI_FAILED (1), CI_NOT_RUN, CI_PENDING or CI_TIMEOUT (3: keep the Draft PR and stop); exit 2 when the API cannot be read")
+    ci.add_argument("--repo", default="nobu-13/agentic-dev-pulse")
+    cg = ci.add_mutually_exclusive_group(required=True)
+    cg.add_argument("--sha", help="40 hex commit (for the main run: TARGET_SHA)")
+    cg.add_argument("--pr", type=int, help="pull request number: the head SHA is read at this moment")
+    ci.add_argument("--wait", type=int, default=0, help="seconds to wait for checks to finish (default 0: one look)")
+    ci.add_argument("--interval", type=int, default=30)
     tv = sub.add_parser("trust-provenance-verify", help="Trust Provenance: offline verification of a trust-provenance.json against its artifacts (exit 0 consistent, 2 otherwise)")
     tv.add_argument("--manifest", required=True)
     tv.add_argument("--artifact-root", required=True)
@@ -370,6 +378,8 @@ def main(argv=None):
         return 2 if probs else 0
     if a.cmd == "trust-check":
         return _trust_check(a)
+    if a.cmd == "ci-status":
+        return _ci_status(a)
     if a.cmd == "trust-provenance-verify":
         return _trust_provenance_verify(a)
     if a.cmd == "handoff-pack":
@@ -538,7 +548,36 @@ def _plan(a, now):
     return 0
 
 
+def _ci_status(a):
+    from . import ci_status as CI
+    try:
+        sha = a.sha if a.sha else CI.pr_head_sha(TR.default_api, a.repo, a.pr)
+        res = CI.check_sha(TR.default_api, a.repo, sha, wait_s=a.wait, interval_s=a.interval)
+    except CI.CiError as e:
+        print("ci_status=UNREADABLE reason_code=%s" % e.code)
+        return 2
+    print("ci_status=%s sha=%s requests=%d %s" % (res["state"], res["sha"], res["requests"],
+                                                  " ".join("%s=%s" % kv for kv in sorted(res["checks"].items()))))
+    return {"CI_PASSED": 0, "CI_FAILED": 1}.get(res["state"], 3)
+
+
+def _runtime_check(a):
+    try:
+        definition = read_json(a.definition)
+    except (OSError, ValueError):
+        definition = None
+    rec = TR.evaluate_runtime_gate(definition, a.repo, a.repo_dir)
+    print("runtime_gate=%s head=%s remote_main_tip=%s reasons=%s" % (
+        rec["verdict"], rec["head"], rec["remote_main_tip"], ",".join(rec["reasons"]) or "-"))
+    print(TR.DELIVERY_NOTE)
+    if a.out:
+        write_json(a.out, rec)
+    return 0 if rec["verdict"] == TR.RUNTIME_PASS else 2
+
+
 def _trust_check(a):
+    if a.runtime:
+        return _runtime_check(a)
     try:
         definition = read_json(a.definition)
     except (OSError, ValueError):
@@ -785,6 +824,17 @@ def _write_authorization(a):
     return TR.evaluate_write_gate(record, conditions)
 
 
+def _delivery_gate(a):
+    """Delivery Gate verdict for a real --execute (Draft PR creation only). The old Write Gate (_write_authorization) stays
+    for the recovery path and is always BLOCKED; the normal scheduled path uses TR.evaluate_delivery_gate."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        definition = read_json(os.path.join(root, "docs", "ops", "scheduled-tasks", "%s.json" % a.package))
+    except (OSError, ValueError):
+        definition = None
+    return TR.evaluate_delivery_gate(definition, a.repo, root, bool(a.execute), os.environ.get(D.WRITE_ENV), bool(a.expect_dual))
+
+
 def _deliver(a, now):
     """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
     Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
@@ -798,11 +848,12 @@ def _deliver(a, now):
         return 2
     write_auth = None
     if a.execute:
-        write_auth = _write_authorization(a)
-        if write_auth != "WRITE_CONDITIONS_MET":
-            print("package=%s delivery=REFUSED reason_code=WRITE_GATE_BLOCKED (write gate %s; nothing was written)" % (
-                a.package, write_auth), file=sys.stderr)
+        gate = _delivery_gate(a)
+        if gate["verdict"] != TR.DELIVERY_PASS:
+            print("package=%s delivery=REFUSED reason_code=DELIVERY_GATE_BLOCKED (%s; nothing was written)" % (
+                a.package, ",".join(gate["reasons"]) or "-"), file=sys.stderr)
             return 2
+        write_auth = "WRITE_CONDITIONS_MET"  # Draft PR creation only; GhApiRemote still limits paths and branches
     client = A.GhApiClient(include_headers=True)
     try:
         st = RS.load_remote_state(client, a.repo)
