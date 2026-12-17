@@ -49,3 +49,39 @@
 - **未解決（人間の判断）**: AUP §7 を記事の公開（Pilot 2、本番公開）にどう解釈するか。Pilot 1 の停止条件ではない。既存の AI-DLC は Apache-2.0 の repository の GitHub API データから派生した記事をすでに公開しているので、同じ問いが AI-DLC にも当てはまる。解決済みとは書かない。
 - `kiro.dev` の情報源は引き続き収集しない（AWS Site Terms の適用は未確認）。
 - 2 節の「live で確認すること」のうち、GitHub 利用条件、public 状態、License 範囲はこの節で確認済み。ライセンス名の再読は未実施（推論）。
+
+## 6. 2026-12-17 利用規約分析（AUP §7, ToS §D.8, §H）
+
+1 から 5 節は変更しない。この節は 5 節の「未解決（人間の判断）」を整理するための分析で、法的助言ではない。オーケストレーターが 2026-12-17 に docs.github.com から取得した原文を引用する。この作業ではネットワークにアクセスしていない。
+
+ラベル: **FACT** は原文の引用または repository の記録。**INFERENCE** は読み取りによる解釈で、確定ではない。**人間の判断** は人間が決めるべき事項。
+
+### 6.1 FACT: 原文
+
+AUP §7 Information Usage Restrictions（[GitHub Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies)）:
+
+> You may use information from our Service for the following reasons, regardless of whether the information was scraped, collected through our API, or obtained otherwise: Researchers may use public, non-personal information from the Service for research purposes, only if any publications resulting from that research are open access. Archivists may use public information from the Service for archival purposes. Scraping refers to extracting information from our Service via an automated process, such as a bot or webcrawler. Scraping does not refer to the collection of information through our API. Please see Section H of our Terms of Service for our API Terms. You may not use information from the Service (whether scraped, collected through our API, or obtained otherwise) for spamming purposes, including for the purposes of sending unsolicited emails to users or selling personal information... Your use of information from the Service must comply with the GitHub Privacy Statement.
+
+ToS §D.8（[GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)）:
+
+> Unless specifically set forth herein, these Terms do not restrict lawful access to or use of the contents of public repositories by third parties.
+
+ToS §H API Terms（要約。原文の引用ではない）: 濫用や過度な API Request、Rate limit を超えるための token 共有、スパムと個人情報の販売は禁止。
+
+プロジェクトの事実（repository の記録）: 収集対象は `kirodotdev/KiroCrew` の tags、Release metadata、`CHANGELOG.md`、`README.md` の metadata のみ。Apache-2.0 が適用されるのは repository ファイルで、API 応答と Release 本文は対象外。保存前に応答を縮約し、Release 本文と author は保存しない。公開物は日本語と英語の独自分析記事。
+
+### 6.2 区分ごとの整理
+
+| 区分 | FACT（原文・記録） | INFERENCE（解釈） | 人間の判断 |
+|---|---|---|---|
+| 公開 repository の技術情報（tag 名、commit SHA、Release の日時など） | §D.8 は公開 repository の内容への合法的なアクセスと利用を、別段の定めがない限り制限しないとある。§7 の列挙用途は研究とアーカイブ | 技術的な事実の取得と内部利用は §D.8 と整合する。§7 の列挙は「許される理由」の例示とも、限定列挙とも読める。どちらかは原文だけでは決まらない | §7 を限定列挙と読むか否か |
+| 利用者の個人情報 | §7 は個人情報の販売とスパム目的を禁じ、GitHub Privacy Statement の遵守を求める。このプロジェクトは author を保存しない | author 等を落とす設計は §7 のリスクを下げる。公開物に利用者名や連絡先を載せなければ、スパム・販売の禁止には該当しないと読める | 記事内で個人名や handle を扱う場合の方針 |
+| API 経由の事実情報 | §7 は「scraped, collected through our API, or obtained otherwise」を同列に扱い、Scraping は API 経由の収集を含まないと定義する。API の利用は §H に従う | 低頻度（Pilot 1 は 10 件以下、手動1回）の認証なし GET は §H の濫用・過度な Request に当たらないと読める。事実そのものは repository License の対象外という整理と矛盾しない | API 利用量の上限と運用ルール |
+| 独自分析記事の公開 | §7 の原文に、独自の分析記事の公開を禁じる文言はない。禁じられるのはスパムと個人情報の販売、条件は Privacy Statement の遵守 | 事実から独自に書いた分析を公開することは、§7 の禁止対象に明示されていないと読める。ただし §7 の列挙用途（研究は open access 公開が条件）との関係は不明で、禁止とも許可とも断定しない | 記事公開（Pilot 2、本番）を進めるか、AUP §7 の解釈をどう記録するか |
+| 原文の複製・再配布 | `redistribution_permission` は 3 情報源とも `UNCONFIRMED`。Apache-2.0 は repository ファイルに適用され、API 応答と Release 本文は対象外。MVP は原文を再配布しない | repository ファイルは Apache-2.0 の条件（表示、NOTICE 等）に従えば再配布の余地がある。API 応答と Release 本文は別の根拠が必要。引用は 200 文字以内に留める現行方針が安全側 | 原文を引用・再配布する場合の範囲と表示方法 |
+
+### 6.3 結論
+
+- **FACT**: 引用した範囲に、Pilot 1（収集のみ、公開なし）を禁じる文言はない。
+- **INFERENCE**: 独自分析記事の公開が §7 や §D.8 で禁止されているとする根拠は、引用した原文にはない。同時に、許可を明示する文言もない。
+- **人間の判断（未解決）**: 記事公開のライセンスと利用条件の扱い、AUP §7 の解釈、原文引用の範囲。これは Pilot 1 の停止条件ではない。解決済みとは書かない。
