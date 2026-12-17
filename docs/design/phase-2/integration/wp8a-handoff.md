@@ -18,8 +18,19 @@ Status: **WP8-A is implemented and connected, but disabled.** H-1, the WP8 Budge
 |---|---|
 | `analyze-prepare --package kiro` connected to the common CLI | Done. Uses the metered `TransportClient` and the Kiro run state under `--state-root` (required), `--request-budget` (default 10), PROCESS Permission Gate (exit 1 `PERMISSION_REFUSED` before any client or file, which is the shipped state), persisted 403/429 stop. AI-DLC `analyze-prepare` is unchanged (same code path, same output). |
 | `cli._deliver --execute` for Kiro, end to end | Tested in `tests/adp/test_adp_wp8a_deliver_cli.py` down to the `GhApiRemote` construction boundary with a `SimulatedRemote`. A real remote write is **unverified**. |
-| Kiro UI link | `src/adp/kiro_view_adapter.py` converts the delivered common-path record into the `adp.kiro_view.build_view` input (synthetic mode only). Chain test: `tests/adp/test_adp_wp8a_kiro_view.py`. The rendered Kiro page (`ADP_KIRO_VIEW` site build) is a manual preview step and was not driven from the CLI. The default site build is unchanged. No CLI subcommand writes a view. |
+| Kiro UI link | `src/adp/kiro_view_adapter.py` converts the delivered common-path record into the `adp.kiro_view.build_view` input (synthetic mode only). Chain test: `tests/adp/test_adp_wp8a_kiro_view.py`. The rendered Kiro page (`ADP_KIRO_VIEW` site build) is a manual preview step and was not driven from the CLI. The default site build is unchanged. No CLI subcommand writes a view. Manual preview procedure: see the next section. |
 | Shipped package limits | `wp8b-pilot-plan.md` section 11: the shipped Kiro package yields `COLLECTION_PARTIAL` and `TITLE_VERSION_ONLY` BLOCK, so the package definition is a human decision before WP8-B can reach a Draft PR. The WP8-B pilot must pass `--request-budget 3`. |
+
+## Manual Kiro UI preview (synthetic only)
+
+No CLI subcommand writes a Kiro view. A preview is made by hand from a delivered synthetic record, as `tests/adp/test_adp_wp8a_kiro_view.py` does (the `chain` fixture and `test_the_view_is_written_only_outside_the_repository_and_is_always_synthetic`):
+
+1. Build the entry: `adp.kiro_view_adapter.build_entry(record, analysis_input_bundle, package_cfg, candidate_source_ids, registry, now)`. The adapter refuses a record whose `source_url` host is not `example.invalid` (`SOURCE_HOST_NOT_SYNTHETIC`). It never rewrites a URL.
+2. Evaluate the declared scope and build the view: `adp.kiro_view.evaluate_scope(declaration, prepare_report, registry, now)`, then `adp.kiro_view.build_view(evaluation, declaration, [entry], registry, now=now)`. The result is always `data_origin: SYNTHETIC`; `synthetic=False` raises `REAL_VIEW_NOT_SUPPORTED`.
+3. Write it as JSON (`json.dumps(view, ensure_ascii=False, sort_keys=True)`) to a file **outside** the repository.
+4. Build the preview site from `site/`: `ADP_PREVIEW_DEPLOY=1 ADP_SITE_DATA=preview-data/synthetic-v1 ADP_KIRO_VIEW=/abs/path/kiro-view.json npm run build`. Without `ADP_KIRO_VIEW` the build is unchanged (no Kiro pages).
+
+The site accepts only a SYNTHETIC view whose every item `source.url` host is `example.invalid` and which carries no publication or review marker (`site/src/lib/product-view.ts`, `kiroSyntheticProblems`). A REAL view is not publishable (`REAL_VIEW_NOT_SUPPORTED`, `KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION`). Verified in a throwaway clone with the view generated from the E2E chain: the preview build outputs `kiro/index.html` and `ja/kiro/index.html` (42 `index.html` files); the build without `ADP_KIRO_VIEW` outputs 40 and no Kiro page.
 
 ## Preconditions for WP8-B wiring
 

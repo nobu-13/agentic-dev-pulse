@@ -36,6 +36,23 @@ ALL_STAGES = (PG.STAGE_PROCESS, PG.STAGE_PUBLISH, PG.STAGE_REDISTRIBUTE)
 SOURCES = ["kiro-crew-release-meta", "kiro-crew-git-files"]
 
 
+SYN_HOST = "https://example.invalid/kirodotdev/KiroCrew"
+
+
+def syn_releases_resp(*items):
+    """releases_resp with view-facing URLs on example.invalid: the Kiro UI (site/src/lib/product-view.ts kiroSyntheticProblems) accepts a SYNTHETIC view
+    only when every item source.url host is example.invalid. The API endpoints (repos/kirodotdev/KiroCrew/...) are unchanged."""
+    return A.Response(200, json.dumps([{"tag_name": t, "name": t, "published_at": "2026-12-01T00:00:00Z", "prerelease": pre, "draft": dr,
+                                        "html_url": "%s/releases/tag/%s" % (SYN_HOST, t), "body": "SECRET BODY TEXT"} for t, pre, dr in items]).encode())
+
+
+def syn_file_resp(path, text):
+    r = file_resp(path, text)
+    d = json.loads(r.body)
+    d["html_url"] = "%s/blob/main/%s" % (SYN_HOST, path)
+    return A.Response(200, json.dumps(d).encode())
+
+
 def changelog(versions):
     return "# Changelog\n\n" + "".join(SECTION % (v, i % 9 + 1) for i, v in enumerate(versions)) + "## [0.0.1] - 2026-01-01\n\nold\n"
 
@@ -86,8 +103,8 @@ class World:
 
     def make_client(self, text=None, versions=None):
         vs = versions or self.versions
-        return FakeClient({TAGS: tags_resp(*["v" + v for v in vs]), REL: releases_resp(*[("v" + v, False, False) for v in vs]),
-                           FILE: file_resp("CHANGELOG.md", text or changelog(vs)), README: file_resp("README.md", "# KiroCrew\n"),
+        return FakeClient({TAGS: tags_resp(*["v" + v for v in vs]), REL: syn_releases_resp(*[("v" + v, False, False) for v in vs]),
+                           FILE: syn_file_resp("CHANGELOG.md", text or changelog(vs)), README: syn_file_resp("README.md", "# KiroCrew\n"),
                            "repos/kirodotdev/Kiro/issues": A.Response(200, b"[]"), "repos/kirodotdev/powers": A.Response(200, b"[]")})
 
     def plan(self, published=None, open_prs=None, name="plan-dir", cap=3, client=None):

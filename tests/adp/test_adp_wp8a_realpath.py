@@ -526,6 +526,21 @@ def test_analyze_prepare_for_kiro_checks_the_state_root_before_the_permission_ga
     assert "--state-root is required" in capsys.readouterr().err and not (tmp_path / "ap").exists()
 
 
+def test_analyze_prepare_for_kiro_without_state_root_exits_2_with_the_exact_message_before_any_gate_or_client(tmp_path, plan_env, monkeypatch, capsys):
+    from adp import kiro_cli
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    def reached(*a, **k):
+        raise AssertionError("the Permission Gate or the client was reached before the --state-root check")
+    monkeypatch.setattr(kiro_cli, "permission_refusals", reached)
+    monkeypatch.setattr(kiro_cli, "plan_client", reached)
+    assert cli.main(prep_args(tmp_path, state_root=None)) == 2
+    err = capsys.readouterr().err
+    assert "analyze-prepare refused: --state-root is required for package kiro" in err and "PERMISSION_REFUSED" not in err and op.calls == []
+    assert not (tmp_path / "ap").exists() and not (tmp_path / "kiro-state").exists()
+
+
 def test_analyze_prepare_for_kiro_is_refused_while_the_sources_are_disabled(tmp_path, monkeypatch, no_gh, capsys):
     monkeypatch.setattr(NT, "https_opener", lambda *a, **k: (_ for _ in ()).throw(AssertionError("request")))
     rc = cli.main(prep_args(tmp_path))  # the shipped registry: every Kiro source is disabled

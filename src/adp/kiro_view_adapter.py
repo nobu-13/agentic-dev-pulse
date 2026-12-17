@@ -14,6 +14,7 @@ quote evidence references. The Kiro UI (kiro_view) consumes `adp-kiro-analysis/v
 
 Only the Kiro explicit path uses this module; no default command imports it. The Gates (Quality, Candidate, Delivery) are not touched and not replaced."""
 import copy
+from urllib.parse import urlsplit
 
 from . import kiro_analysis as KA
 
@@ -35,6 +36,7 @@ SECTION_AXIS = {
     "how_to_use": "practical_usage",
 }
 KIND_TYPE = {"FACT": "SOURCE_FACT", "INFERENCE": "TECHNICAL_INTERPRETATION", "UNKNOWN": "UNKNOWN"}
+SYNTHETIC_HOST = "example" + ".invalid"  # site/src/lib/product-view.ts syntheticHostOk: a SYNTHETIC Kiro view shows only this host (written in two parts: src must not contain the literal, see test_src_has_no_gateway_registration_or_internal_host)
 NO_STATEMENT_REASON = "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
 
 
@@ -114,6 +116,12 @@ def to_analysis(record, bundle, registry, now=None):
 
 def build_entry(record, bundle, cfg, source_ids, registry, now=None):
     """One `kiro_view.build_view` entry from a record of the common path. cfg: the package config (divisions); source_ids: the plan candidate's source ids."""
+    try:
+        host = urlsplit(record.get("source_url") or "").hostname
+    except ValueError:
+        host = None
+    if host != SYNTHETIC_HOST:  # the output is always SYNTHETIC; a record with a real source URL is refused, never rewritten
+        raise ViewAdapterError("SOURCE_HOST_NOT_SYNTHETIC: %s" % record.get("update_id"))
     doc, kb = to_analysis(record, bundle, registry, now)
     label = next((c["label"] for c in bundle.get("source_catalog", []) if c.get("url") == record.get("source_url")), "source")
     return {"update_id": record["update_id"], "division": division_of(cfg, source_ids), "published_date": record["published_date"]["value"],

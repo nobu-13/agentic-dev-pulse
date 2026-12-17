@@ -10,6 +10,7 @@ build (no ADP_KIRO_VIEW) is not touched: no site file, data/ file or sources.jso
 import copy
 import json
 import os
+from urllib.parse import urlsplit
 
 import pytest
 from adp import delivery as D
@@ -153,3 +154,56 @@ def test_the_default_build_inputs_are_untouched_by_the_chain(chain):
     assert before == after
 
 
+
+
+# Mirror of the site acceptance rules for a SYNTHETIC Kiro view (site/src/lib/product-view.ts: syntheticHostOk ~lines 114-121 and kiroSyntheticProblems
+# ~lines 142-156). The site code is not changed; this test only keeps the generated view inside what it accepts.
+SITE_PUBLICATION_MARKERS = {"human_review", "review_status", "published", "approved", "approved_by", "publication_approved"}
+
+
+def site_marker_paths(v, prefix="", depth=0):
+    if depth > 12 or not isinstance(v, (dict, list)):
+        return []
+    out = []
+    if isinstance(v, list):
+        for i, x in enumerate(v):
+            out += site_marker_paths(x, "%s[%d]" % (prefix, i), depth + 1)
+        return out
+    for k, x in v.items():
+        here = prefix + "." + k if prefix else k
+        if k.lower() in SITE_PUBLICATION_MARKERS:
+            out.append(here)
+        out += site_marker_paths(x, here, depth + 1)
+    return out
+
+
+def site_synthetic_problems(view):
+    p = ["KIRO_SYNTHETIC_PUBLICATION_MARKER:" + k for k in site_marker_paths({k: v for k, v in view.items() if k != "items"})]
+    for it in view.get("items", []):
+        p += ["KIRO_SYNTHETIC_PUBLICATION_MARKER:%s:%s" % (it.get("update_id"), k) for k in site_marker_paths(it)]
+        src = it.get("source")
+        if not isinstance(src, dict) or urlsplit(str(src.get("url"))).hostname != "example.invalid":
+            p.append("KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:%s" % it.get("update_id"))
+    return p
+
+
+def test_the_generated_view_satisfies_the_site_synthetic_host_and_marker_rules(chain):
+    w, d, bundle, cand, report = chain
+    decl, reg = declaration(report), view_registry()
+    view = KV.build_view(KV.evaluate_scope(decl, report, reg, NOW), decl, [entry_of(chain)], reg, now=NOW)
+    assert view["items"] and view["data_origin"] == "SYNTHETIC"
+    assert site_synthetic_problems(view) == []
+    assert all(urlsplit(it["source"]["url"]).hostname == "example.invalid" for it in view["items"])
+    # the checker itself rejects what the site rejects
+    bad = copy.deepcopy(view)
+    bad["items"][0]["source"]["url"] = "https://github.com/example-org/example-repo/releases/tag/v1.1.0"
+    assert site_synthetic_problems(bad) == ["KIRO_SYNTHETIC_SOURCE_HOST_NOT_SYNTHETIC:" + bad["items"][0]["update_id"]]
+
+
+def test_the_adapter_refuses_a_record_whose_source_host_is_not_synthetic(chain):
+    w, d, bundle, cand, report = chain
+    for url in ("https://github.com/example-org/example-repo/releases/tag/v1.1.0", "https://example.invalid.evil.net/x", "not a url", ""):
+        rec = copy.deepcopy(record_of(d))
+        rec["source_url"] = url
+        with pytest.raises(VA.ViewAdapterError, match="SOURCE_HOST_NOT_SYNTHETIC"):
+            VA.build_entry(rec, bundle, w.cfg, cand["source_ids"], view_registry(), NOW)
