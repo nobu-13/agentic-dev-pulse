@@ -46,7 +46,7 @@ DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
 PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
 ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
 NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
-DEFAULT_REQUEST_BUDGET = 10  # the Run budget (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
+DEFAULT_REQUEST_BUDGET = 10  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
 DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
@@ -513,6 +513,15 @@ def _scopes_or_none(a):
         return None
 
 
+def _usage_or_none(a):
+    """NS.usage_report of the saved Run State with the agent launch count and credits that the caller measured (--agent-launches, --credits), else NOT_MEASURED."""
+    try:
+        st = KRS.load(KRS.check_root(a.state_root)) or {}
+    except (KRS.KiroRunStateError, OSError):
+        return None
+    return NS.usage_report(st, getattr(a, "agent_launches", None), getattr(a, "credits", None))
+
+
 def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
     `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
@@ -614,11 +623,11 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     final = build_report(res["plan"] or plan, res["decision"], outcome=derive_outcome(failure_code=failure, nothing_to_do=nothing, incomplete=not nothing and not failure),
                          analyzed=analysed, carried=sorted(set(res["carried_over"]) | set(res["delivery_carried_over"])), started_at=started if measured_clock else None, ended_at=utc_now() if measured_clock else None,
                          remaining=sorted(stop_codes),
-                         api_requests=None)  # always NOT_MEASURED: the `plan` step's requests were made by another process, so this run cannot know the total (requests_total in kiro-run.json is the cumulative persisted count)
+                         api_requests=None, credits=getattr(a, "credits", None))  # always NOT_MEASURED: the `plan` step's requests were made by another process, so this run cannot know the total (requests_total in kiro-run.json is the cumulative persisted count)
     report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
                   prepared=prepared, scope_source_ids=scope, access_stop=access_stop, request_budget=max_requests,
                   requests_total=budget.used if tclient is not None else None, report=final,
-                  request_scopes=_scopes_or_none(a))
+                  request_scopes=_scopes_or_none(a), usage_report=_usage_or_none(a))
     write_json(os.path.join(a.out, "kiro-run.json"), report)
     with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
         f.write(render_report(final))

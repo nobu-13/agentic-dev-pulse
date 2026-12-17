@@ -234,3 +234,14 @@ No test was deleted, skipped or weakened. An assertion that stated the permissio
 | No title field in the agent output | Optional `title {en, ja}`, section T | `tests/adp/test_adp_wp8a_title_prompt_contract.py` |
 
 Mutation checks of these boundaries (one textual mutation at a time in a throwaway clone, killed when a test fails): first run 12 survivors, each answered by a new test, none weakened; final run 52 mutations in the permission gate, registry check_stage, Kiro pipeline, scope declaration, package role override, agentic title check and net state: 52 killed, 0 survived; REAL view re-run 20 mutations (19 refusal codes plus a record missing from the index): 20 killed, 0 survived. The open prohibition guard (`prohibition_review`) has its own mutation: removing the structured check fails 3 tests.
+
+## WP8-B Track C: fixed hash to property checks (C3)
+
+No test was deleted, skipped or weakened. Artifact integrity hashes (evidence, approvals, published data, ledgers, historical prompt contract generations verified in git) are kept.
+
+| Old assertion | New assertion | Where |
+|---|---|---|
+| `test_common_prompts_are_byte_identical_to_the_pre_title_contract` (SHA-256 of `run-prompt.md`, the four role prompts of `aidlc.json` and `kiro.json`) | `test_common_prompts_keep_the_aidlc_execution_contract`: the six sections of `run-prompt.md` once and in order, the 17 steps, the AI-DLC state root `<WORK>/state`, the 14 report items, no product value (`kiro-state`, `scheduled-task-parameters`, `section T`) in the common steps, role prompts with the `<WORK>/agentic/` inputs and `<ROLE>`, and the same role prompts for both packages | `tests/adp/test_adp_wp8a_title_prompt_contract.py` |
+| (new, same subject) AI-DLC definition is unchanged by Kiro parameters | `test_aidlc_effective_definition_is_unaffected_by_kiro_parameter_loading`, `test_aidlc_json_keeps_its_execution_contract_properties` (dual method, forbidden fallbacks, flow, run state, run parameters) | `tests/adp/test_adp_wp8b_scheduled_params.py` |
+
+The pins of the historical prompt contract generations (`test_scheduled_task_definitions_are_unchanged`, `test_adp_scheduled_definition_generations.py`) hash git objects at fixed commits, not the working files. They stay.

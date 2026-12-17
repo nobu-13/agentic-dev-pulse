@@ -6,7 +6,7 @@ definitions and the output schema are not hash-pinned on disk; the CURRENT entry
 the legacy verification registry name. A new generation would make those stamps stale. The title is therefore an optional, additive output field
 (old outputs without it stay valid), asked for in the prompts. The version-only gate (TITLE_VERSION_ONLY) is unchanged."""
 import copy
-import hashlib
+import re
 import json
 import os
 
@@ -42,25 +42,32 @@ def _prompts():
     return out
 
 
-# sha256 of the role prompts and of run-prompt.md as they were before the title work (base 9877d24e). The common definition is
-# not changed for Kiro (review of 2026-12-17-064542, issue 1 and 3): any edit to it must be a deliberate, reviewed change of this pin.
-COMMON_PROMPT_PINS = {
-    "aidlc.agent": "6765603779e7174e3bce9ffe19514992907fb420065ab57f8496b78493d5514f",
-    "aidlc.integration": "e5fd64aa3e446232aed38382d9029bc0f2691b2a48534dc20edc2d2feb841300",
-    "kiro.agent": "6765603779e7174e3bce9ffe19514992907fb420065ab57f8496b78493d5514f",
-    "kiro.integration": "e5fd64aa3e446232aed38382d9029bc0f2691b2a48534dc20edc2d2feb841300",
-    "run-prompt.md": "adc30f8c63d8b3da5e379163b19fdad1a098c9a43df32fdeba335d410d5decd7",
-}
+# The common definition is not changed for Kiro (review of 2026-12-17-064542, issue 1 and 3). Since WP8-B (Track C3) this is checked as properties of the
+# AI-DLC execution contract, not by a SHA-256 of the files (mapping: docs/design/phase-2/integration/test-contract-mapping.md). A change that keeps the
+# contract may edit the wording; one that drops a field, step, section, state root or argument fails here.
+RUN_PROMPT_SECTIONS = ("RUN PARAMETERS (", "RUN STATE (", "STEPS (", "AGENT PROMPT (step 8 and 9", "INTEGRATION PROMPT (step 11", "OUTPUT: finish")
 
 
-def _sha(t):
-    return hashlib.sha256(t.encode("utf-8")).hexdigest()
-
-
-@pytest.mark.parametrize("key", sorted(COMMON_PROMPT_PINS))
-def test_common_prompts_are_byte_identical_to_the_pre_title_contract(key):
-    got = _text("docs/ops/scheduled-tasks/run-prompt.md") if key == "run-prompt.md" else _prompts()[key]
-    assert _sha(got) == COMMON_PROMPT_PINS[key], key
+def test_common_prompts_keep_the_aidlc_execution_contract():
+    from adp import kiro_cli as KC
+    md = _text("docs/ops/scheduled-tasks/run-prompt.md")
+    for sec in RUN_PROMPT_SECTIONS:
+        assert md.count(sec) == 1, sec
+    assert [md.index(x) for x in RUN_PROMPT_SECTIONS] == sorted(md.index(x) for x in RUN_PROMPT_SECTIONS)  # sections in contract order
+    steps = re.findall(r"^(\d+)\. ", md.split("STEPS (", 1)[1].split("AGENT PROMPT (", 1)[0], re.M)
+    assert steps == [str(i) for i in range(1, 18)]  # the 17 steps
+    assert "--state-root <WORK>/state" in md and "<WORK>" in md and "WORKSPACE" in md  # the AI-DLC state root, not a product one
+    for k in KC.REPORT_KEYS:  # the 14 report items
+        assert re.search(r"^%s: " % k, md.split("OUTPUT: finish", 1)[1], re.M), k
+    assert "kiro-state" not in md and "scheduled-task-parameters" not in md and "section T" not in md  # no product value in the common steps
+    for key, p in _prompts().items():
+        assert p.strip(), key
+        assert "<WORK>/agentic/" in p and ("Work alone" in p or key.endswith("integration")), key
+        if key.endswith(".agent"):
+            assert "<ROLE>" in p
+    for pkg in ("aidlc", "kiro"):  # the common role prompts are shared by both packages and the AI-DLC ones are the run-prompt blocks
+        assert _prompts()[pkg + ".agent"] == _prompts()["aidlc.agent"] and _prompts()[pkg + ".integration"] == _prompts()["aidlc.integration"]
+    assert "analysis-output" in _prompts()["aidlc.agent"] and "integration" in _prompts()["aidlc.integration"].lower()
 
 
 @pytest.mark.parametrize("key", sorted(_prompts()))

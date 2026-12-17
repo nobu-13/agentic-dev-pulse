@@ -11,12 +11,14 @@ Because the state is a file under the caller's `kiro-*` state root, the stop sur
   acknowledgement (`kiro_backfill.acknowledge`, which also enforces the same-day and Retry-After rules) clears it. Nothing here retries.
 - `open_run` returns the saved `requests_total` as the starting `used` of a `net_transport.Budget(max_requests, used)`, so the budget is
   cumulative over restarts and is checked before each request by NetTransport.
-- The Run budget is ONE number stored in the Run State (`request_budget`). It is fixed by the first process that sends a request (close_run) and cannot be
+- The Run budget is the SOURCE-ACQUISITION hard limit (Pilot 1: 10). It is NOT a limit on all requests: it is the most that the transport sends to the
+  Kiro source repositories, and `state_check`, `delivery`, agent launches and credits are separate figures (see `usage_report`). It is stored as ONE number in the Run State (`request_budget`). It is fixed by the first process that sends a request (close_run) and cannot be
   changed by a later CLI process: a different `--request-budget` is refused (BUDGET_CONFLICT); an absent one means "the stored budget".
 - Requests are counted in three classes (`requests_by_class`): `source_acquisition` (the NetTransport, measured here), `state_check` (own
   repository REST reads) and `delivery` (own repository delivery calls). A class nobody measured is the string NOT_MEASURED, never 0.
-  `requests_total` is the sum of the measured classes and is what the budget is checked against. Only the transport checks the budget BEFORE a
-  request; state_check and delivery counts are recorded after the fact by `record_class`.
+  `requests_total` is the sum of the measured classes; the transport starts its source count from it (so recorded state_check and delivery requests
+  leave less room for source requests, an existing behaviour kept as is). Only the transport checks the limit BEFORE a request: no source request is
+  sent once it is reached. state_check and delivery counts are recorded after the fact by `record_class` and are never stopped.
 - `close_run` writes the count and, when the transport stopped, the BLOCKED_ACCESS record. Call it in a `finally`.
 """
 from . import kiro_run_state as RS
@@ -62,6 +64,22 @@ def class_report(state):
     return {"by_class": cl, "measured_scopes": [c for c in CLASSES if cl[c] != NOT_MEASURED],
             "not_measured_scopes": [c for c in CLASSES if cl[c] == NOT_MEASURED], "total": total,
             "recorded_total": int((state or {}).get("requests_total", 0)), "request_budget": (state or {}).get("request_budget", NOT_MEASURED)}
+
+
+def usage_report(state, agent_launches=None, credits=None):
+    """The separate figures of a run (kiro-run.json `usage_report`). The request budget is the source-acquisition hard limit only. `state_check` and
+    `delivery` are counted apart. `agent_launches` and `credits` are measured only when the caller passes a measured value, else NOT_MEASURED (never 0,
+    never an estimate). Nothing is summed into a total here: a total is `class_report(...)["total"]` and only when every class is measured."""
+    cr = class_report(state)
+    def num(v, kinds):  # a measured, non-negative number of the right type, else NOT_MEASURED
+        return v if type(v) in kinds and v >= 0 else NOT_MEASURED
+    return {"source_acquisition_hard_limit": cr["request_budget"],
+            "source_acquisition_requests": cr["by_class"][SOURCE_ACQUISITION],
+            "state_check_requests": cr["by_class"][STATE_CHECK],
+            "delivery_requests": cr["by_class"][DELIVERY],
+            "agent_launches": num(agent_launches, (int,)),
+            "credits": num(credits, (int, float)),
+            "limit_applies_to": SOURCE_ACQUISITION}
 
 
 def resolve_budget(state_root, requested, default):

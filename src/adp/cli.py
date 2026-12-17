@@ -33,6 +33,7 @@ from . import remote_state as RS
 from . import run_state as RUNS
 from . import generator_contracts as GC
 from . import scheduled as SC
+from . import scheduled_params as SP
 from . import trust as TR
 from .package import load_package
 from .registry import Registry
@@ -99,7 +100,7 @@ def main(argv=None):
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
     pl.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the plan's requests")
-    pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the Run budget kept in the Kiro Run State (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
     pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
                     help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
@@ -126,7 +127,7 @@ def main(argv=None):
     pr.add_argument("--local-enable", action="store_true")
     pr.add_argument("--max-pages", type=int, default=10)
     pr.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the requests")
-    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: the Run budget kept in the Kiro Run State (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
@@ -364,7 +365,23 @@ def main(argv=None):
     rv = sub.add_parser("run-state-verify", help="Scheduled Task: offline check of every persisted run state under --state-root")
     rv.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
     rv.add_argument("--package", default=None)
+    sc_ = sub.add_parser("scheduled-compose", help="Scheduled Task: the effective prompts and arguments of a package = the common run-prompt.md plus docs/ops/scheduled-task-parameters/<package>.json (state root, source-acquisition request limit, prompt additions). Read only; registers nothing; a package without parameters gets the common prompts unchanged")
+    sc_.add_argument("--package", required=True)
+    sc_.add_argument("--work", required=True, help="absolute <WORK> directory of the run")
+    sc_.add_argument("--state-root", default=None, help="checked against the parameter state root (a mismatch is refused)")
+    sc_.add_argument("--request-budget", type=int, default=None, help="checked against the parameter source-acquisition limit (a mismatch is refused)")
+    sc_.add_argument("--out", default=None, help="new directory outside the repository for composed.json, agent-prompt.md and integration-prompt.md")
     a = ap.parse_args(argv)
+    if a.cmd == "scheduled-compose":
+        try:
+            res = SP.compose(a.package, a.work, state_root=a.state_root, request_budget=a.request_budget)
+            if a.out:
+                SP.write(res, a.out)
+        except (SP.ParamsError, OSError, ValueError) as e:
+            print("scheduled-compose refused: %s" % str(e)[:300], file=sys.stderr)
+            return 2
+        print(json.dumps({k: v for k, v in res.items() if k not in ("agent_prompt", "integration_prompt")}, indent=2, sort_keys=True))
+        return 0
     if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
         return _run_state(a)
     if a.cmd == "run-targets-verify":
@@ -1192,7 +1209,9 @@ def _kiro_args(p):
     p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
     p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
     p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
-    p.add_argument("--request-budget", type=int, default=None, help="the Run budget: GitHub requests allowed for this state root, ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
+    p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--out", required=True)
 
 
