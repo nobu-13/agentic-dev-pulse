@@ -103,7 +103,7 @@ def test_pagination_goes_through_the_guarded_transport_and_is_budgeted():
 def test_conditional_get_and_304_pass_through_without_a_body():
     t, _ = gh({API + TAGS: [(304, {"etag": '"e"'}, b"")]}, endpoints=(TAGS,))
     r = t(TAGS, NT.conditional_headers(etag='"e"'))
-    assert r.status == 304 and r.body == b"" and t.opener.calls[0][1] == {"If-None-Match": '"e"'}
+    assert r.status == 304 and r.body == b"" and t.opener.calls[0][1] == {"If-None-Match": '"e"', "User-Agent": NT.USER_AGENT, "Accept": NT.API_ACCEPT, "X-GitHub-Api-Version": NT.API_VERSION}
 
 
 @pytest.mark.parametrize("status", [403, 429])

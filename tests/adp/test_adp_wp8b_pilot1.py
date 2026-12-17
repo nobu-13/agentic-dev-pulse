@@ -330,7 +330,7 @@ def test_production_kiro_source_enabled_is_refused(tmp_path, monkeypatch):
 
 
 def test_main_refuses_without_confirmation(tmp_path, capsys):
-    assert P.main([str(tmp_path / "p"), "--expect-head", HEAD]) == 2
+    assert P.main([str(tmp_path / "p"), "--expect-head", HEAD, "--previous-pilot-dir", str(tmp_path / "old"), "--approval-ref", "REF-1"]) == 2
     assert not os.path.exists(tmp_path / "p") and "--confirm-pilot1" in capsys.readouterr().err
 
 
@@ -499,3 +499,148 @@ def test_judge_reports_the_first_failure_and_budget_exhaustion_only_as_secondary
     assert P._judge(Rec, None, plan, 10, 0, "", []) == ("INCOMPLETE", "BUDGET_EXHAUSTED")  # nothing but the budget went wrong
     status, reason = P._judge(Rec, None, plan, 10, 0, "plan: source refused: something else", [])
     assert status == "STOPPED" and reason.startswith("SOURCE_FAILED_OR_INVALID_RESPONSE") and "secondary: BUDGET_EXHAUSTED" in reason
+
+
+# ---------------------------------------------------------------- 403 diagnostics and the re-run guard (Track B1)
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from adp import kiro_net_state as KNS  # noqa: E402
+
+GH_403 = json.dumps({"message": "Request forbidden by administrative rules. Please make sure your request has a User-Agent header.",
+                     "documentation_url": "https://docs.github.com/rest/overview/resources-in-the-rest-api#user-agent-required"}).encode()
+HOSTILE = {"content-type": "application/json; charset=utf-8", "x-ratelimit-remaining": "0", "x-ratelimit-limit": "60", "x-ratelimit-resource": "core",
+           "x-github-request-id": "ABCD:1234", "server": "github.com", "set-cookie": "session=COOKIEVALUE", "authorization": "Bearer " + TOKEN,
+           "x-other": "ignored"}
+
+
+def _old_pilot(tmp_path, headers=None, body=GH_403, name="old"):
+    net = Net(script={1: (403, headers if headers is not None else dict(HOSTILE), body)})
+    P.run_pilot(REPO, str(tmp_path / name), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+    return str(tmp_path / name)
+
+
+def _tree_digest(root):
+    out = {}
+    for d, _, fs in os.walk(root):
+        for f in fs:
+            p = os.path.join(d, f)
+            with open(p, "rb") as fh:
+                out[p] = (hashlib.sha256(fh.read()).hexdigest(), os.stat(p).st_mtime_ns)
+    return out
+
+
+def _next_day():
+    return datetime.now(timezone.utc) + timedelta(days=2)
+
+
+def test_the_403_diagnostic_is_in_the_run_state_and_the_report_without_secrets(tmp_path):
+    net = Net(script={1: (403, dict(HOSTILE), GH_403)})
+    rep = go(tmp_path, net)
+    st = read_json(str(tmp_path / "pilot" / "kiro-pilot1-state" / "kiro-run-state.json"))
+    assert st["status"] == "BLOCKED_ACCESS"
+    for d in (st["block"]["diagnostic"], rep["stop_diagnostic"]):
+        assert d["status"] == 403 and d["x-ratelimit-remaining"] == "0" and d["x-ratelimit-resource"] == "core" and d["x-github-request-id"] == "ABCD:1234"
+        assert "User-Agent" in d["message"] and d["documentation_url"].startswith("https://docs.github.com/")
+        assert not ({"set-cookie", "authorization", "x-other"} & set(d))
+    for root in (tmp_path / "pilot" / "kiro-pilot1-state", tmp_path / "pilot" / "out"):
+        txt = all_text(str(root))
+        assert "COOKIEVALUE" not in txt and TOKEN not in txt and "Bearer" not in txt
+    assert "stop diagnostic" in (tmp_path / "pilot" / "out" / "pilot1-report.md").read_text()
+
+
+def test_the_request_carries_user_agent_accept_and_api_version_and_no_authorization(tmp_path):
+    net = Net()
+    go(tmp_path, net)
+    assert net.headers
+    for h in net.headers:
+        low = {k.lower(): v for k, v in h.items()}
+        assert low["user-agent"] == NT.USER_AGENT and low["accept"] == "application/vnd.github+json" and low["x-github-api-version"] == "2022-11-28"
+        assert "authorization" not in low and "cookie" not in low
+
+
+def test_a_second_open_run_on_a_blocked_state_is_still_refused(tmp_path):
+    go(tmp_path, Net(script={1: (403, dict(HOSTILE), GH_403)}))
+    root = str(tmp_path / "pilot" / "kiro-pilot1-state")
+    st = read_json(os.path.join(root, "kiro-run-state.json"))
+    with pytest.raises(KNS.RunStopped) as e:
+        KNS.open_run(root, st["source_id"], st["budget_id"], 10, NOW_FIXED)
+    assert "HTTP 403" in str(e.value)
+
+
+NOW_FIXED = datetime(2026, 12, 18, tzinfo=timezone.utc)
+
+
+def test_a_rerun_requires_previous_dir_and_approval_ref_on_the_command_line(tmp_path):
+    with pytest.raises(SystemExit):
+        P.main([str(tmp_path / "p"), "--expect-head", HEAD, "--confirm-pilot1"])
+    with pytest.raises(SystemExit):
+        P.main([str(tmp_path / "p"), "--expect-head", HEAD, "--confirm-pilot1", "--previous-pilot-dir", str(tmp_path / "o")])
+    assert not os.path.exists(tmp_path / "p")
+
+
+@pytest.mark.parametrize("ref", ["", "   ", "x" * 201, "see " + TOKEN, "a\nb"])
+def test_a_rerun_without_a_valid_approval_ref_is_refused_before_any_request(tmp_path, ref):
+    old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "1"})
+    net = Net()
+    with pytest.raises(P.PilotRefused) as e:
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref=ref)
+    assert e.value.code in ("APPROVAL_REF_REQUIRED", "APPROVAL_REF_INVALID") and net.calls == [] and not os.path.exists(tmp_path / "new")
+
+
+def test_a_rerun_naming_no_previous_dir_is_refused(tmp_path):
+    with pytest.raises(P.PilotRefused) as e:
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=Net(), git=fake_git(), clone=fake_clone, env={}, approval_ref="REF-1")
+    assert e.value.code == "PREVIOUS_PILOT_REQUIRED"
+
+
+def test_a_rerun_before_the_retry_after_or_reset_is_refused(tmp_path):
+    old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "86400"})  # one day from now
+    net = Net()
+    with pytest.raises(P.PilotRefused) as e:
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="REF-1")
+    assert e.value.code == "PREVIOUS_STOP_NOT_RELEASED" and net.calls == []
+    reset = _old_pilot(tmp_path, {"content-type": "application/json", "x-ratelimit-reset": str(int(_next_day().timestamp()) + 86400)}, name="old2")
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(reset, "REF-1", str(tmp_path / "new"), _next_day())
+    assert e.value.code == "PREVIOUS_STOP_NOT_RELEASED"
+
+
+def test_a_rerun_on_the_utc_day_of_an_unknown_resume_stop_is_refused_and_allowed_the_next_day(tmp_path):
+    old = _old_pilot(tmp_path)  # no Retry-After and no reset: resume unknown
+    assert read_json(os.path.join(old, "kiro-pilot1-state", "kiro-run-state.json"))["block"]["resume_at_epoch"] is None
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(old, "REF-1", str(tmp_path / "new"), datetime.now(timezone.utc))
+    assert e.value.code == "PREVIOUS_STOP_NOT_RELEASED"
+    rec = P.check_rerun(old, "REF-1", str(tmp_path / "new"), _next_day())
+    assert rec["approval_ref"] == "REF-1" and rec["previous_state_modified"] is False and rec["previous_stop_code"] == "HTTP_403"
+
+
+def test_a_released_rerun_records_the_approval_ref_and_leaves_the_old_state_byte_identical(tmp_path):
+    old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "60"})
+    before = _tree_digest(old)
+    future = _next_day()
+    rep = P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=Net(), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="APPROVAL-42",
+                      clock=lambda: future)
+    assert rep["rerun"]["approval_ref"] == "APPROVAL-42" and rep["status"] == "COMPLETE"
+    assert "APPROVAL-42" in (tmp_path / "new" / "out" / "pilot1-report.md").read_text()
+    assert _tree_digest(old) == before
+
+
+def test_a_rerun_cannot_reuse_or_nest_with_the_previous_dir(tmp_path):
+    old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "1"})
+    for new in (old, os.path.join(old, "sub"), str(tmp_path)):
+        with pytest.raises(P.PilotRefused) as e:
+            P.check_rerun(old, "REF-1", new, _next_day())
+        assert e.value.code == "PREVIOUS_PILOT_SAME_DIR"
+
+
+def test_an_unreadable_or_unstopped_previous_state_is_refused(tmp_path):
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(str(tmp_path / "empty"), "REF-1", str(tmp_path / "new"), _next_day())
+    assert e.value.code == "PREVIOUS_STATE_UNREADABLE"
+    done = go(tmp_path, Net())
+    assert done["status"] == "COMPLETE"
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(str(tmp_path / "pilot"), "REF-1", str(tmp_path / "new"), _next_day())
+    assert e.value.code == "PREVIOUS_NOT_STOPPED"

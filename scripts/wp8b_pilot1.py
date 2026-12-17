@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """WP8-B Pilot 1 driver: Kiro Crew only, three GitHub sources, SOURCE-ACQUISITION budget 10, one manual run, no retry, no Agent, no analysis, no delivery.
 
-    python3 scripts/wp8b_pilot1.py PILOT_DIR --expect-head <40 hex HEAD> --confirm-pilot1 [--with-kiro-run]
+    python3 scripts/wp8b_pilot1.py PILOT_DIR --expect-head <40 hex HEAD> --previous-pilot-dir OLD_PILOT_DIR --approval-ref REF --confirm-pilot1 [--with-kiro-run]
+
+A re-run must name the earlier stopped Pilot (--previous-pilot-dir, read only, never written) and a human approval reference (--approval-ref, recorded in the
+report). It is refused before any request when the earlier stop is not released by time: a Retry-After or rate-limit reset in the future, or an unknown resume
+time and the UTC day of the block is not over (the rule of kiro_backfill.acknowledge_block).
 
 PILOT_DIR must be NEW or empty, outside the repository and outside any git work tree. It receives (all created here):
   clone/                isolated local clone (no network) at the pinned HEAD; cwd of the run
@@ -56,6 +60,7 @@ FORBIDDEN_KEYS = frozenset({"body", "body_html", "assets", "author", "content", 
 MAX_STRING = 300
 TOKEN_LIKE = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}")
 VERSION_ONLY = re.compile(r"^[vV]?\d+(\.\d+)*([-+.][0-9A-Za-z.]+)?$")
+APPROVAL_REF_MAX = 200
 LIVE_CHECKS_NEEDED = (
     "GitHub terms for automated GET of public repository metadata: read live 2026-12-17, no prohibition (docs/ops/wp8b-pilot1-terms-check.md section 5). AUP section 7 on publication is open (human decision), not a Pilot 1 condition",
     "kirodotdev/KiroCrew public and Apache-2.0: page reachable 2026-12-17, license VERIFIED 2026-12-08 (terms-check record). A metadata lookup would count against the 10 requests, so this run makes none",
@@ -167,6 +172,45 @@ def check_tokens_not_printed(env):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _previous_stop(previous_dir):
+    """The saved 403/429 stop of an earlier Pilot, read only. Returns the block dict (an active block, or the last acknowledged HTTP block from block_history)."""
+    st = _load(os.path.join(previous_dir, "kiro-pilot1-state", STATE_FILE))
+    if not isinstance(st, dict):
+        raise PilotRefused("PREVIOUS_STATE_UNREADABLE", "the earlier Pilot's Run State cannot be read")
+    blk = st.get("block")
+    if not isinstance(blk, dict):
+        hist = st.get("block_history")
+        blk = hist[-1] if isinstance(hist, list) and hist and isinstance(hist[-1], dict) else None
+    if not blk or not str(blk.get("code", "")).startswith("HTTP_"):
+        raise PilotRefused("PREVIOUS_NOT_STOPPED", "the earlier Pilot has no saved 403/429 stop; this script re-runs only after such a stop")
+    return blk
+
+
+def check_rerun(previous_dir, approval_ref, pilot_dir, now):
+    """Refuses (before any request) a re-run that does not name the earlier stop, has no human approval reference, or starts before the stop is released by time.
+    Reads the earlier directory only. Returns the record that goes into the report."""
+    if not isinstance(previous_dir, str) or not previous_dir.strip():
+        raise PilotRefused("PREVIOUS_PILOT_REQUIRED", "--previous-pilot-dir must name the earlier stopped Pilot")
+    ref = approval_ref.strip() if isinstance(approval_ref, str) else ""
+    if not ref:
+        raise PilotRefused("APPROVAL_REF_REQUIRED", "--approval-ref must be a non-empty human approval reference")
+    if len(ref) > APPROVAL_REF_MAX or re.search(r"[\x00-\x1f\x7f]", ref) or TOKEN_LIKE.search(ref):
+        raise PilotRefused("APPROVAL_REF_INVALID", "the approval reference is too long, has control characters or looks like a token")
+    if inside(previous_dir, pilot_dir) or inside(pilot_dir, previous_dir):
+        raise PilotRefused("PREVIOUS_PILOT_SAME_DIR", "the earlier Pilot directory must be a different, unrelated directory")
+    blk = _previous_stop(_real(previous_dir))
+    epoch = blk.get("resume_at_epoch")
+    if type(epoch) is int:
+        if now.timestamp() < epoch:
+            raise PilotRefused("PREVIOUS_STOP_NOT_RELEASED", "Retry-After or the rate-limit reset of the earlier stop is still in the future")
+    else:
+        at = blk.get("blocked_at")
+        if not isinstance(at, str) or at[:10] >= now.strftime("%Y-%m-%d"):
+            raise PilotRefused("PREVIOUS_STOP_NOT_RELEASED", "the earlier stop has no known resume time and its UTC day is not over")
+    return {"previous_stop_code": blk.get("code"), "previous_blocked_at": blk.get("blocked_at"), "previous_resume_at_epoch": epoch if type(epoch) is int else None,
+            "approval_ref": ref, "previous_state_modified": False}
+
+
 def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
     """Returns the list of passed check names and the production sources.json sha256. Raises PilotRefused on the first failure; nothing is created yet."""
     done = []
@@ -231,7 +275,7 @@ class Recorder:
 
     def __init__(self, inner, private_dir, limit=REQUEST_BUDGET, clock=time.monotonic):
         self.inner, self.dir, self.limit, self.clock = inner, private_dir, limit, clock
-        self.events, self.stop, self.reduced = [], None, {}
+        self.events, self.stop, self.reduced, self.diagnostic = [], None, {}, None
 
     def _stop(self, code):
         if self.stop is None:
@@ -266,6 +310,7 @@ class Recorder:
         ev["next_link"] = 'rel="next"' in low.get("link", "")
         if status in (403, 429):
             self._stop("HTTP_%d" % status)
+            self.diagnostic = NT.safe_diagnostic(status, low, body)  # whitelisted headers and a short JSON message only; never the body, cookies or credentials
         elif status != 200:
             self._stop("HTTP_%d" % status if status != 404 else "HTTP_404")
         else:
@@ -331,7 +376,7 @@ def _e4(report):
 
 
 def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, summary, plan, state, recorder, source_hash_before, source_hash_after,
-                 production_clean, unexpected, kiro_run, steps, request_budget):
+                 production_clean, unexpected, kiro_run, steps, request_budget, diagnostic=None, rerun=None):
     """Assembles the redacted report from the files and measured request records (never from a response body)."""
     ev = recorder.events
     comp = (plan or {}).get("source_completeness") or {}
@@ -403,6 +448,8 @@ def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, 
                        "production_sources_json_unchanged": source_hash_before == source_hash_after and production_clean, "unexpected_writes": unexpected},
         "live_checks_still_needed": list(LIVE_CHECKS_NEEDED),
         "no_alternate_route_after_403_429": True,
+        "stop_diagnostic": diagnostic,
+        "rerun": rerun,
     }
     rep["e4_articleability"] = _e4({"identity": rep["identity"], "files": files, "origin_hash": rep["origin_hash"], "release_metadata": rep["release_metadata"]})
     return rep
@@ -433,6 +480,8 @@ def render_markdown(r):
           "- timings: %s s total; per request ms %s" % (r["timings"]["elapsed_s"], r["timings"]["request_ms"]),
           "- E4 (%s): %s" % (r["e4_articleability"]["basis"], ", ".join("%s=%s" % (k, v) for k, v in r["e4_articleability"].items() if k != "basis")),
           "- invariants: sources.json unchanged=%s; unexpected writes=%s" % (r["invariants"]["production_sources_json_unchanged"], r["invariants"]["unexpected_writes"] or "none"),
+          "- stop diagnostic: %s" % (json.dumps(r["stop_diagnostic"], sort_keys=True) if r.get("stop_diagnostic") else "none"),
+          "- re-run: %s" % (json.dumps(r["rerun"], sort_keys=True) if r.get("rerun") else "none (first run)"),
           "", "## Live checks still needed"] + ["- %s" % x for x in r["live_checks_still_needed"]]
     return "\n".join(L) + "\n"
 
@@ -454,12 +503,18 @@ def _clone(repo, dest, head, git):
     git(["checkout", "--quiet", "--detach", head], dest)
 
 
-def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now):
+def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now,
+              previous_pilot_dir=None, approval_ref=None):
     """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
     check fails. `opener` (default: the production pinned HTTPS opener) and `git`/`clone` are injected only by the synthetic tests."""
     env = dict(os.environ if env is None else env)
     repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
+    rerun = None
+    if previous_pilot_dir is not None or approval_ref is not None:
+        rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())
     checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git)
+    if rerun:
+        checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
     now = clock()
     os.makedirs(pilot_dir, exist_ok=True)
     paths = {d: os.path.join(pilot_dir, d) for d in SUBDIRS}
@@ -514,7 +569,8 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
     status, reason = _judge(rec, state, plan, request_budget, plan_rc, err_text, unexpected)
     rep = build_report(head=expect_head, now=now, started=started, ended=ended, status=status, stop_reason=reason, pre_checks=checks, summary=summary, plan=plan, state=state,
                        recorder=rec, source_hash_before=hash_before, source_hash_after=hash_after, production_clean=production_clean, unexpected=unexpected,
-                       kiro_run=kiro_run, steps=steps, request_budget=request_budget)
+                       kiro_run=kiro_run, steps=steps, request_budget=request_budget,
+                       diagnostic=rec.diagnostic or ((state or {}).get("block") or {}).get("diagnostic"), rerun=rerun)
     walk_redaction(rep, tokens)
     write_private(os.path.join(paths["out"], "pilot1-report.json"), json.dumps(rep, indent=1, sort_keys=True))
     write_private(os.path.join(paths["out"], "pilot1-report.md"), render_markdown(rep))
@@ -581,6 +637,8 @@ def main(argv=None):
     ap.add_argument("--expect-head", required=True)
     ap.add_argument("--repo", default=ROOT)
     ap.add_argument("--request-budget", type=int, default=REQUEST_BUDGET)
+    ap.add_argument("--previous-pilot-dir", required=True, help="the earlier stopped Pilot directory (read only); a re-run cannot start without naming the old stop")
+    ap.add_argument("--approval-ref", required=True, help="non-empty human approval reference for this re-run; recorded in the report")
     ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
     ap.add_argument("--confirm-pilot1", action="store_true", help="required: this sends real HTTPS requests to api.github.com")
     a = ap.parse_args(argv)
@@ -588,7 +646,8 @@ def main(argv=None):
         print("refused: pass --confirm-pilot1 to send the Pilot 1 requests", file=sys.stderr)
         return 2
     try:
-        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, request_budget=a.request_budget)
+        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, request_budget=a.request_budget,
+                        previous_pilot_dir=a.previous_pilot_dir, approval_ref=a.approval_ref)
     except PilotRefused as e:
         print("pilot refused before any request: %s" % e, file=sys.stderr)
         return 2

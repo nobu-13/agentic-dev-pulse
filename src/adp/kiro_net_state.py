@@ -155,6 +155,8 @@ def close_run(root, state, transport, now):
         state["block"] = {"code": "HTTP_%d" % transport.stopped["status"], "url": d.get("url"), "status": transport.stopped["status"],
                           "retry_after": d.get("retry_after"), "blocked_at": iso(now),
                           "resume_at_epoch": transport.stopped.get("resume_at_epoch"), "resume_source": transport.stopped.get("source")}
+        if d.get("diagnostic"):
+            state["block"]["diagnostic"] = d["diagnostic"]  # whitelisted headers and a short JSON message only (net_transport.safe_diagnostic)
         state["last_request"] = iso(now)
     elif state["status"] in ("PENDING", "INTERRUPTED"):
         state["status"] = "IN_PROGRESS"

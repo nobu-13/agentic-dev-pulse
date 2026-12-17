@@ -30,6 +30,7 @@ import re
 import time
 from urllib.parse import urljoin, urlsplit
 
+from . import __version__
 from . import permission_gate as PG
 from .adapters import AdapterError, Response, resume_info
 
@@ -42,7 +43,47 @@ _LINK_NEXT = re.compile(r'<([^>]+)>\s*;\s*rel="?next"?', re.I)
 
 
 API_BASE = "https://api.github.com/"
+USER_AGENT = "agentic-dev-pulse/%s (+https://github.com/nobu-13/agentic-dev-pulse)" % __version__
+API_ACCEPT = "application/vnd.github+json"
+API_VERSION = "2022-11-28"
 _REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:tags|releases|contents/[A-Za-z0-9._/-]+)(?:\?[A-Za-z0-9._=&-]*)?$")
+
+
+_DIAG_HEADERS = ("x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "x-ratelimit-resource", "x-ratelimit-used", "retry-after",
+                 "x-github-request-id", "content-type", "server")
+_DIAG_VALUE_MAX, _DIAG_TEXT_MAX, _DIAG_BODY_PARSE_MAX = 100, 300, 65536
+_DIAG_CTRL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_DIAG_SECRET = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def _diag_text(v, limit):
+    """Control characters removed, token-like and e-mail-like text replaced, cut to `limit` characters."""
+    return _DIAG_SECRET.sub("[redacted]", _DIAG_CTRL.sub(" ", str(v))).strip()[:limit]
+
+
+def safe_diagnostic(status, headers, body):
+    """Minimal diagnostic of a 403/429 response for the Run State and the redacted report. Only the whitelisted headers (each cut to 100 chars), and from the
+    body only a JSON `message` and `documentation_url` (each cut to 300 chars) are kept. A body that is not a JSON object (HTML, text, too large) is reduced
+    to its size. Set-Cookie, Authorization, every other header and the full body are never kept."""
+    import json
+    rh = {str(k).lower(): v for k, v in dict(headers or {}).items()}
+    out = {"status": status}
+    for k in _DIAG_HEADERS:
+        if k in rh:
+            out[k] = _diag_text(rh[k], _DIAG_VALUE_MAX)
+    body = b"" if body is None else bytes(body)
+    out["body_bytes"] = len(body)
+    data = None
+    if 0 < len(body) <= _DIAG_BODY_PARSE_MAX:
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, RecursionError):
+            data = None
+    if isinstance(data, dict):
+        for k in ("message", "documentation_url"):
+            if isinstance(data.get(k), str):
+                out[k] = _diag_text(data[k], _DIAG_TEXT_MAX)
+    return out
 
 
 class NetError(Exception):
@@ -193,7 +234,7 @@ class NetTransport:
         self.timeout, self.max_bytes, self.max_redirects, self.clock = timeout, max_bytes, max_redirects, clock
         self.content_types = tuple(t.lower() for t in content_types)
         self.stopped = None  # {"status", "resume_at_epoch", "source"} after a 403/429
-        self.stop_detail = None  # {"url", "retry_after"} of that response, for net_state.persist_stop
+        self.stop_detail = None  # {"url", "retry_after", "diagnostic"} of that response, for net_state.persist_stop
         self.requests = []  # urls actually passed to the opener
 
     @staticmethod
@@ -217,6 +258,20 @@ class NetTransport:
     def get(self, url, headers=None):
         return self(url, headers)
 
+    @staticmethod
+    def _request_headers(url, hdrs):
+        """The caller's headers (conditional GET etc.) plus the default identification of every hop and page. The User-Agent is always ours (the caller cannot blank
+        or replace it); Accept and the API version are set for api.github.com unless the caller chose them. No credential header is ever added here."""
+        out = {k: v for k, v in hdrs.items() if k.lower() != "user-agent"}
+        out["User-Agent"] = USER_AGENT
+        if urlsplit(url).hostname == "api.github.com":
+            low = {k.lower() for k in out}
+            if "accept" not in low:
+                out["Accept"] = API_ACCEPT
+            if "x-github-api-version" not in low:
+                out["X-GitHub-Api-Version"] = API_VERSION
+        return out
+
     def _guard(self, url):
         if self.stopped:
             err = NetError("ACCESS_RESTRICTED", "stopped after HTTP %d" % self.stopped["status"])
@@ -238,7 +293,7 @@ class NetTransport:
             self._guard(url)
             self.requests.append(url)
             try:
-                out = self.opener("GET", url, dict(hdrs), self.timeout, self.max_bytes)
+                out = self.opener("GET", url, self._request_headers(url, hdrs), self.timeout, self.max_bytes)
             except TimeoutError:
                 raise NetError("TIMEOUT", "request timed out")
             except (OSError, http.client.HTTPException) as e:
@@ -252,7 +307,7 @@ class NetTransport:
                 raise NetError("OPENER_INVALID", "opener must return (int status, headers, body)")
             if status in (403, 429):
                 self.stopped = {"status": status, **resume_info(rh, self.clock())}
-                self.stop_detail = {"url": url, "retry_after": rh.get("retry-after")}
+                self.stop_detail = {"url": url, "retry_after": rh.get("retry-after"), "diagnostic": safe_diagnostic(status, rh, body)}
                 err = NetError("ACCESS_RESTRICTED", "HTTP %d" % status)
                 err.resume = self.stopped
                 raise err
