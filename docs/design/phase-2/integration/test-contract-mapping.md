@@ -165,3 +165,14 @@ Review round 3 (the `plan` step, `API_REQUESTS`, DRY_RUN wording). `adp.cli plan
 | Kiro plan needs `--state-root`; other packages keep `GhApiClient` | `test_plan_for_kiro_requires_a_state_root_and_never_uses_gh`, `test_plan_of_another_package_still_uses_the_gh_client` |
 
 Not verified: real HTTPS against `api.github.com` and a real certificate handshake.
+
+## WP8-A final integration, review round 4: no `gh` reads of Kiro sources in other commands
+
+`src/adp/cli.py`: `analyze-prepare --package kiro` and `handoff-refetch --package kiro` without `--files-dir` are refused (exit 2, message names `kiro-run`) before any client, registry read or request. Chosen over routing through the transport because the pilot already runs Kiro through `kiro-run`/`plan`, and the transport state hook needs `--state-root`, which these commands lack. Other packages and the offline `--files-dir` refetch are unchanged. No existing test changed. Item 3 is documented in `wp8b-pilot-plan.md` section 10 (own-repo `--repo` reads are outside the 3-request cap; `run-prompt.md` step 5 consequence).
+
+| Requirement | Test (`tests/adp/test_adp_wp8a_realpath.py`) |
+|---|---|
+| analyze-prepare refuses Kiro with no client and no request | `test_analyze_prepare_refuses_kiro_before_any_client_or_request` |
+| handoff-refetch refuses Kiro without `--files-dir`; offline form not blocked by the guard | `test_handoff_refetch_refuses_kiro_without_files_dir_before_any_client`, `test_handoff_refetch_with_files_dir_for_kiro_is_not_refused_by_the_guard` |
+| other packages untouched | `test_analyze_prepare_of_another_package_is_not_refused_by_the_kiro_guard` |
+

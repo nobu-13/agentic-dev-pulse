@@ -502,3 +502,41 @@ def test_a_plan_that_cannot_save_its_request_state_fails(tmp_path, plan_env, mon
         raise OSError("disk full")
     monkeypatch.setattr(KC, "_persist_net", boom)
     assert cli._plan(plan_args(tmp_path), NOW) == 2
+
+
+# ------------------------------------------------------------------------------------------------ 4. review round 4: no gh reads of Kiro sources in other commands
+
+def test_analyze_prepare_refuses_kiro_before_any_client_or_request(tmp_path, no_gh, monkeypatch, capsys):
+    monkeypatch.setattr(NT, "https_opener", lambda *a, **k: (_ for _ in ()).throw(AssertionError("request")))
+    rc = cli.main(["analyze-prepare", "--package", "kiro", "--out", str(tmp_path / "o"), "--repo", "o/r"])
+    err = capsys.readouterr().err
+    assert rc == 2 and "kiro-run" in err and not (tmp_path / "o").exists()
+
+
+def test_handoff_refetch_refuses_kiro_without_files_dir_before_any_client(tmp_path, no_gh, capsys):
+    rc = cli.main(["handoff-refetch", "--verified-dir", str(tmp_path / "v"), "--handoff-report", str(tmp_path / "h.json"), "--package", "kiro",
+                   "--report", str(tmp_path / "r" / "r.json")])
+    assert rc == 2 and "kiro-run" in capsys.readouterr().err
+
+
+def test_handoff_refetch_with_files_dir_for_kiro_is_not_refused_by_the_guard(tmp_path, no_gh, capsys):
+    rc = cli.main(["handoff-refetch", "--verified-dir", str(tmp_path / "v"), "--handoff-report", str(tmp_path / "h.json"), "--package", "kiro",
+                   "--report", str(tmp_path / "r" / "r.json"), "--files-dir", str(tmp_path / "f")])
+    assert "Use kiro-run" not in capsys.readouterr().err  # it fails later for its own reasons (no verified dir); the offline client needs no request
+    assert rc == 2
+
+
+def test_analyze_prepare_of_another_package_is_not_refused_by_the_kiro_guard(tmp_path, monkeypatch, capsys):
+    class Stop(Exception):
+        pass
+    def fake(*a, **k):
+        raise Stop()
+    monkeypatch.setattr(A.GhApiClient, "__init__", fake)
+    with pytest.raises(Stop):
+        cli.main(["analyze-prepare", "--package", "aidlc", "--out", str(tmp_path / "o"), "--repo", "o/r"])
+
+
+def test_handoff_refetch_of_another_package_is_not_refused_by_the_kiro_guard(tmp_path, capsys):
+    rc = cli.main(["handoff-refetch", "--verified-dir", str(tmp_path / "v"), "--handoff-report", str(tmp_path / "h.json"), "--package", "aidlc",
+                   "--report", str(tmp_path / "r" / "r.json")])
+    assert "Use kiro-run" not in capsys.readouterr().err and rc == 2  # fails for its own reasons (no verified dir)

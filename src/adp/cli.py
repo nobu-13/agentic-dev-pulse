@@ -727,6 +727,9 @@ def _new_report_path_ok(path):
 def _handoff_refetch(a):
     """Exit 0: INDEPENDENTLY_MATCHED. Exit 1: HUMAN_DECISION_REQUIRED or NOT_VERIFIED. Exit 2: cannot start. GET only; nothing is written
     except the new --report file."""
+    pkg = a.package
+    if pkg == "kiro" and not a.files_dir:  # an offline --files-dir needs no request; live reads would bypass the transport
+        return _use_the_metered_command("handoff-refetch")
     if not _new_report_path_ok(a.report):
         print("handoff-refetch cannot start: --report must be a new file outside any git work tree")
         return 2
@@ -1266,7 +1269,16 @@ def _run_targets_verify(a):
     return 0
 
 
+def _use_the_metered_command(cmd):
+    print("%s refused: Kiro requests are metered and their 403/429 stop is persisted only by kiro-run and plan (--state-root); this command would use gh. Use kiro-run." % cmd,
+          file=sys.stderr)
+    return 2
+
+
 def _agentic(a, now):
+    pkg = a.package
+    if a.cmd == "analyze-prepare" and pkg == "kiro":  # same lazy form: no gh reads of the Kiro sources
+        return _use_the_metered_command(a.cmd)
     reg = Registry.load(now=now)
     overrides = []
     if a.local_enable:
