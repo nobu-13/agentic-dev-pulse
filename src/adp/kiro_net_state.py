@@ -11,10 +11,21 @@ Because the state is a file under the caller's `kiro-*` state root, the stop sur
   acknowledgement (`kiro_backfill.acknowledge`, which also enforces the same-day and Retry-After rules) clears it. Nothing here retries.
 - `open_run` returns the saved `requests_total` as the starting `used` of a `net_transport.Budget(max_requests, used)`, so the budget is
   cumulative over restarts and is checked before each request by NetTransport.
+- The Run budget is ONE number stored in the Run State (`request_budget`). It is fixed by the first process that sends a request (close_run) and cannot be
+  changed by a later CLI process: a different `--request-budget` is refused (BUDGET_CONFLICT); an absent one means "the stored budget".
+- Requests are counted in three classes (`requests_by_class`): `source_acquisition` (the NetTransport, measured here), `state_check` (own
+  repository REST reads) and `delivery` (own repository delivery calls). A class nobody measured is the string NOT_MEASURED, never 0.
+  `requests_total` is the sum of the measured classes and is what the budget is checked against. Only the transport checks the budget BEFORE a
+  request; state_check and delivery counts are recorded after the fact by `record_class`.
 - `close_run` writes the count and, when the transport stopped, the BLOCKED_ACCESS record. Call it in a `finally`.
 """
 from . import kiro_run_state as RS
 from .util import iso
+
+
+NOT_MEASURED = "NOT_MEASURED"
+SOURCE_ACQUISITION, STATE_CHECK, DELIVERY = "source_acquisition", "state_check", "delivery"
+CLASSES = (SOURCE_ACQUISITION, STATE_CHECK, DELIVERY)
 
 
 class RunStopped(RS.KiroRunStateError):
@@ -30,6 +41,39 @@ def _utc(now):
     return now if now.tzinfo else now.replace(tzinfo=timezone.utc)
 
 
+def _classes(state):
+    """{class: int or NOT_MEASURED} of a state. A state written before the classes existed has its whole count as an unclassified total: every class is NOT_MEASURED."""
+    saved = state.get("requests_by_class")
+    out = {c: NOT_MEASURED for c in CLASSES}
+    if isinstance(saved, dict):
+        for c in CLASSES:
+            v = saved.get(c)
+            if type(v) is int and v >= 0:
+                out[c] = v
+    return out
+
+
+def class_report(state):
+    """The measured and NOT_MEASURED scopes of the request count of a state (what kiro-run.json shows). `total` is a number only when every class is
+    measured, else NOT_MEASURED: a partial sum is never presented as the total. `recorded_total` is the persisted requests_total (what the budget uses)."""
+    cl = _classes(state or {})
+    measured = [v for v in cl.values() if v != NOT_MEASURED]
+    total = sum(measured) if len(measured) == len(CLASSES) else NOT_MEASURED
+    return {"by_class": cl, "measured_scopes": [c for c in CLASSES if cl[c] != NOT_MEASURED],
+            "not_measured_scopes": [c for c in CLASSES if cl[c] == NOT_MEASURED], "total": total,
+            "recorded_total": int((state or {}).get("requests_total", 0)), "request_budget": (state or {}).get("request_budget", NOT_MEASURED)}
+
+
+def resolve_budget(state_root, requested, default):
+    """The Run budget a process may use: the stored one when `requested` is None, else `requested` (open_run refuses a different stored budget).
+    With no stored budget the default applies."""
+    st = RS.load(RS.check_root(state_root))
+    stored = (st or {}).get("request_budget")
+    if requested is None:
+        return stored if type(stored) is int else default
+    return requested
+
+
 def open_run(state_root, source_id, budget_id, max_requests, now):
     """Returns (root, state, used). `used` is the cumulative request count to pass as `Budget(max_requests, used)`. Raises RunStopped when
     the saved state is a 403/429 stop."""
@@ -40,6 +84,10 @@ def open_run(state_root, source_id, budget_id, max_requests, now):
         st = RS.new_state(budget_id, source_id, now)
     elif st["source_id"] != source_id or st["budget_id"] != budget_id:
         raise RS.KiroRunStateError("STATE_FOREIGN", "saved state belongs to another source or budget")
+    stored = st.get("request_budget")
+    if stored is not None and stored != max_requests:
+        raise RS.KiroRunStateError("BUDGET_CONFLICT", "the Run budget stored in the Run State is %s; a later process cannot change it to %s" % (stored, max_requests))
+    st["request_budget"] = max_requests  # persisted by the first close_run or record_class (a process that sent no request writes no file)
     if st["status"] == "BLOCKED_ACCESS":
         blk = st.get("block") or {}
         raise RunStopped("saved stop HTTP %s; human acknowledgement required" % blk.get("status"),
@@ -74,6 +122,14 @@ def resume_after_acknowledgement(root, now):
 def close_run(root, state, transport, now):
     """Persists the cumulative request count and, after a 403/429, the stop. Takes the existing run lock for the write."""
     now = _utc(now)
+    stored = state.get("request_budget")
+    if stored is not None and stored != transport.budget.max_requests:
+        raise RS.KiroRunStateError("BUDGET_CONFLICT", "the Run budget stored in the Run State is %s; a later process cannot change it" % stored)
+    state["request_budget"] = transport.budget.max_requests
+    cl = _classes(state)
+    other = sum(v for c, v in cl.items() if c != SOURCE_ACQUISITION and v != NOT_MEASURED)
+    cl[SOURCE_ACQUISITION] = max(0, transport.budget.used - other)  # budget.used started at the saved total: the transport's own share is the rest
+    state["requests_by_class"] = cl
     state["requests_total"] = transport.budget.used
     if transport.stopped:
         d = transport.stop_detail or {}
@@ -91,3 +147,35 @@ def close_run(root, state, transport, now):
     finally:
         RS.release_lock(root, run_id)
     return state
+
+
+def record_class(root, request_class, count, now, init=None):
+    """Adds `count` measured requests of `state_check` or `delivery` (a tool that really counted them) to the saved state and to requests_total, so the
+    Run budget of later processes sees them. Only a measured int is recorded (a measured 0 is a real 0; an unmeasured class stays NOT_MEASURED because
+    nobody calls this). `init` = {"source_id", "budget_id", "max_requests"} creates the state when no source request was made yet. Takes the existing
+    run lock. Raises BUDGET_CONFLICT when `init` names another budget than the stored one. Returns the state."""
+    if request_class not in (STATE_CHECK, DELIVERY):
+        raise RS.KiroRunStateError("CLASS_INVALID", "only state_check and delivery are recorded here")
+    if type(count) is not int or count < 0:
+        raise RS.KiroRunStateError("COUNT_INVALID", "a measured request count is a non-negative int")
+    now = _utc(now)
+    run_id = "net-run-1"
+    RS.acquire_lock(root, run_id, now)
+    try:
+        st = RS.load(root)
+        if st is None:
+            if not init:
+                raise RS.KiroRunStateError("STATE_MISSING", "no Run State to record into")
+            st = RS.new_state(init["budget_id"], init["source_id"], now)
+        if init and st.get("request_budget") not in (None, init["max_requests"]):
+            raise RS.KiroRunStateError("BUDGET_CONFLICT", "the Run budget stored in the Run State is %s" % st["request_budget"])
+        if init:
+            st["request_budget"] = init["max_requests"]
+        cl = _classes(st)
+        cl[request_class] = (0 if cl[request_class] == NOT_MEASURED else cl[request_class]) + count
+        st["requests_by_class"] = cl
+        st["requests_total"] = int(st.get("requests_total", 0)) + count
+        RS.save(root, st, now)
+    finally:
+        RS.release_lock(root, run_id)
+    return st

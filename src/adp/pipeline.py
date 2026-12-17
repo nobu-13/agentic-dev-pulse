@@ -90,7 +90,7 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store)
+        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-plan-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
@@ -140,7 +140,7 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store, manual)
+        col = C.collect_package(reg, pid, adapters, now, store, manual, role_overrides=cfg.get("source_role_overrides"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         if remote is not None and open_prs is None and orphan_branches is None:

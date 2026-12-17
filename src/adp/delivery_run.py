@@ -161,13 +161,15 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     return errs
 
 
-def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None, state_keys=None):
+def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None, state_keys=None,
+                 quality_gate=None):
     """Returns the result dict (also the content of delivery-result.json). Never writes to a remote unless execute is True
     and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file.
     state_dir (with package): committed run state root. The PR of an update then also carries its persisted state (adp.run_state.delivery_files);
     an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior.
     state_keys (re-analysis under a newer prompt generation only): {update_id: run-state key} for an update whose state lives under a target hash while its record, branch and data
-    path keep the content hash of the record; an id that is not listed uses the record's own hash (every AI-DLC call)."""
+    path keep the content hash of the record; an id that is not listed uses the record's own hash (every AI-DLC call).
+    quality_gate: passed to adp.candidate_gate.run_candidate_gate (None: adp.gate.run_gate; a package entry point may pass its scoped gate)."""
     from . import run_state as RUNS  # lazy: run_state imports dual and input_manifest, which import agentic, which imports this module
     summ, loaded = load_accepted(out_dir)
     res = {"schema_version": RESULT_SCHEMA, "package": summ.get("package"), "generated_at": iso(now),
@@ -196,7 +198,8 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
     own = {branch_name(u, r["content_sha256"]) for u, r in delivering.items() if "content_sha256" in r}
     # Candidate Gate: Quality Gate plus publication-contract/2; correction candidates are compared with their approved base on main.
     gate = CG.run_candidate_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now,
-                                 base_records=CG.base_records_from_main(remote, list(delivering.values())))
+                                 base_records=CG.base_records_from_main(remote, list(delivering.values())),
+                                 **({"quality_gate": quality_gate} if quality_gate is not None else {}))
     res["gate_verdict"] = gate["verdict"]
     failed = False
     taken = False

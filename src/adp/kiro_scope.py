@@ -22,7 +22,7 @@ from . import kiro_division as KD
 from . import permission_gate as PG
 from . import schema
 from .adapters import EXHAUSTIVE_SCOPES
-from .util import canonical_json, read_json, sha256_text
+from .util import REPO_ROOT, canonical_json, read_json, sha256_text
 
 DECLARATION_SCHEMA = "adp-kiro-scope-declaration/v1"
 DECLARATION_SCHEMA_FILE = "kiro-scope-declaration.schema.json"
@@ -56,6 +56,25 @@ def _day(now):
 
 
 # ------------------------------------------------------------------------------------------------- declaration
+
+def _base_blocks(report):
+    """Reason string when the overall collection state forbids a scoped declaration, else None.
+
+    Overall COLLECTION_PARTIAL alone does not block: it is what a package with divisions that have no source (NOT_COVERED, declared
+    unsupported) always reports, and the Quality Gate waiver does not turn it into COMPLETE or PASS. What does block: a base state other
+    than COMPLETE or COLLECTION_PARTIAL (no healthy required source, or nothing enabled), and a package wide REQUIRED source that is not OK
+    (it cannot be attributed to a division). A failed or truncated required source inside an approved division makes that division not
+    COMPLETE, which blocks through IN_SCOPE_NOT_COMPLETE."""
+    base = report["base_package_state"]
+    if base == "COMPLETE":
+        return None
+    if base != "COLLECTION_PARTIAL":
+        return "base package state %s: a source failure or partial source is not waivable" % base
+    bad = sorted(s for s, v in report.get("package_wide_sources", {}).items() if v.get("role") == "REQUIRED" and v.get("status") != "OK")
+    if bad:
+        return "package wide required source not OK: %s" % ",".join(bad)[:80]
+    return None
+
 
 def declaration_digest(decl):
     """SHA-256 of the canonical JSON of everything except `digest` and `approval`."""
@@ -171,8 +190,9 @@ def validate_declaration(decl, report, reg=None, now=None):
     cur = {k: sorted(v["sources"]) for k, v in divs.items()}
     if snap != cur:
         errs.append(("PACKAGE_CHANGED", "divisions or sources differ from the approved snapshot"))
-    if report["base_package_state"] != "COMPLETE":
-        errs.append(("BASE_NOT_COMPLETE", "base package state %s: a source failure or partial source is not waivable" % report["base_package_state"]))
+    why = _base_blocks(report)
+    if why:
+        errs.append(("BASE_NOT_COMPLETE", why))
 
     # partition of items
     approved = [a["division"] for a in decl["approved_scope"]]
@@ -219,8 +239,10 @@ def validate_declaration(decl, report, reg=None, now=None):
         if wf is None or wt is None or wf > wt:
             errs.append(("WINDOW_INVALID", sid))
     for div, sids in sorted(per_div.items()):
-        if div in divs and sids != set(divs[div]["sources"]):
-            errs.append(("SOURCE_OMITTED", "%s: approved scope must name every source of the division" % div))
+        # Every required source of the division is named. An AUXILIARY source (an alternate path, or a disabled optional source) may be left
+        # out; one that is named must be OK (SOURCE_NOT_OK above). A record that uses an unnamed source is out of scope (records_in_scope).
+        if div in divs and not {s for s, v in divs[div]["sources"].items() if v.get("role") != "AUXILIARY"} <= sids:
+            errs.append(("SOURCE_OMITTED", "%s: approved scope must name every required source of the division" % div))
     return errs
 
 
@@ -355,6 +377,9 @@ def report_matches_plan(plan, report, decl):
     """The report must describe the run on disk: same sources with the same status, and the same package state. Returns a
     reason string or None."""
     req = {r["source_id"]: r for r in plan["source_completeness"]["required"]}
+    for r in plan["source_completeness"].get("auxiliary", []):
+        if isinstance(r, dict) and isinstance(r.get("source_id"), str):
+            req.setdefault(r["source_id"], r)
     rep = {}
     for d in report["divisions"].values():
         if any(s in rep for s in d["sources"]):
@@ -366,12 +391,95 @@ def report_matches_plan(plan, report, decl):
     rep.update({s: v["status"] for s, v in pkg.items()})
     if set(req) != set(rep) or any(req[s]["status"] != rep[s] for s in req):
         return "REPORT_NOT_FOR_THIS_RUN"
-    if report.get("package_state") != plan.get("package_state") or report.get("base_package_state") != "COMPLETE":
+    if report.get("package_state") != plan.get("package_state") or _base_blocks(report):
         return "REPORT_NOT_FOR_THIS_RUN"
     return None
 
 
 # ------------------------------------------------------------------------------------------------ scoped gate
+
+DECLARATION_FILE = "scope-declaration.json"
+_PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+
+
+def _make_declaration_seam():
+    """Test seam for the committed declaration (same guard as the permit hook): usable only while a pytest test runs, checked again on use."""
+    stack = []
+
+    def in_pytest():
+        return "pytest" in sys.modules and bool(os.environ.get("PYTEST_CURRENT_TEST"))
+
+    @contextlib.contextmanager
+    def testing_declaration(decl):
+        if not in_pytest():
+            raise TestHookError(TEST_HOOK_OUTSIDE_PYTEST, "the declaration test seam is usable only inside a running pytest test")
+        if not isinstance(decl, dict):
+            raise TestHookError(TEST_HOOK_INVALID, "declaration must be an object")
+        stack.append(canonical_json(decl))
+        try:
+            yield
+        finally:
+            stack.pop()
+
+    def active():
+        if not stack:
+            return None
+        if not in_pytest():
+            raise TestHookError(TEST_HOOK_OUTSIDE_PYTEST, "a declaration test seam is active outside a running pytest test")
+        import json
+        return json.loads(stack[-1])
+
+    return testing_declaration, active
+
+
+_testing_declaration, _active_test_declaration = _make_declaration_seam()
+del _make_declaration_seam
+
+
+def committed_declaration(package):
+    """The approved scope declaration of a package, loaded only from the reviewed committed path packages/<package>/scope-declaration.json.
+    None when there is none (the shipped state: no human has approved a Kiro scope yet). An unreadable file gives {} (an invalid declaration,
+    so no waiver). Never read from a run directory, a plan or a request."""
+    if not isinstance(package, str) or not _PACKAGE_RE.match(package):
+        return None
+    seam = _active_test_declaration()
+    if seam is not None:
+        return seam if seam.get("package") == package else None
+    p = os.path.join(str(REPO_ROOT), "packages", package, DECLARATION_FILE)
+    if not os.path.isfile(p):
+        return None
+    try:
+        d = read_json(p)
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def run_division_report(run_dir):
+    """The adp-division-report/v1 the run wrote next to its gate directory (<out>/prepare-summary.json `divisions`, gate directory <out>/run).
+    It is not trusted on its own: report_matches_plan binds it to the plan of the run. None when absent or malformed."""
+    p = os.path.join(os.path.dirname(os.path.abspath(run_dir)), "prepare-summary.json")
+    try:
+        rep = read_json(p).get("divisions")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return rep if _report_shape_ok(rep) else None
+
+
+def gate_for_run(run_dir, reg, config=None, published=None, open_prs=None, now=None):
+    """The Quality Gate of a run directory. Without a committed declaration for the plan's package this is exactly gate.run_gate. With one,
+    run_gate_scoped: the unchanged gate first, then at most the two package level completeness waivers under every condition of
+    _not_waivable (valid approved declaration, required sources of the approved divisions healthy and exhaustive, report bound to the
+    plan, every record in the approved scope and window). Overall COLLECTION_PARTIAL is never turned into COMPLETE."""
+    try:
+        pkg = read_json(os.path.join(os.path.abspath(run_dir), "plan.json")).get("package")
+    except (OSError, ValueError, AttributeError):
+        pkg = None
+    decl = committed_declaration(pkg)
+    if decl is None:
+        return G.run_gate(run_dir, reg, config, published, open_prs, now)
+    return run_gate_scoped(run_dir, reg, decl, run_division_report(run_dir), config, published, open_prs, now)
+
 
 def _verdict(checks):
     failed = [c for c in checks if c["result"] == "FAILED" and c["severity"] != G.WARNING]
@@ -432,7 +540,18 @@ def _not_waivable(run_dir, ev, decl, report):
     if plan.get("package_state") != "COLLECTION_PARTIAL":
         return "PLAN_STATE_NOT_PARTIAL"
     req = plan["source_completeness"]["required"]
-    if not req or any(r["status"] != "OK" or (r.get("scope") is not None and r["scope"] not in EXHAUSTIVE_SCOPES) for r in req):
+    if not req:
+        return "REQUIRED_SOURCE_NOT_HEALTHY"
+    # A required source must be healthy and exhaustive when it belongs to an approved division or is package wide. A required source of a
+    # division declared unsupported is not part of the approved scope (its division is NOT_COVERED or not COMPLETE in the report).
+    owner = {s: d for d, v in report["divisions"].items() for s in v["sources"]}
+    approved_divs = {a["division"] for a in decl["approved_scope"]}
+    for r in req:
+        if owner.get(r["source_id"]) not in approved_divs and r["source_id"] in owner:
+            continue
+        if r["status"] != "OK" or (r.get("scope") is not None and r["scope"] not in EXHAUSTIVE_SCOPES):
+            return "REQUIRED_SOURCE_NOT_HEALTHY"
+    if not any(r["status"] == "OK" for r in req):
         return "REQUIRED_SOURCE_NOT_HEALTHY"
     known = {s for d in report["divisions"].values() for s in d["sources"]} | set(report.get("package_wide_sources", {}))
     if any(r["source_id"] not in known for r in req):
@@ -440,7 +559,8 @@ def _not_waivable(run_dir, ev, decl, report):
     why = report_matches_plan(plan, report, decl)
     if why:
         return why
-    ids = {r["source_id"] for r in req}
+    # An approved source is a source of this run: a required one, or an auxiliary one the report shows OK (validate_declaration SOURCE_NOT_OK).
+    ids = {r["source_id"] for r in req} | {r.get("source_id") for r in plan["source_completeness"].get("auxiliary") or [] if isinstance(r, dict)}
     if any(a["source_id"] not in ids for a in decl["approved_scope"]):
         return "APPROVED_SOURCE_NOT_IN_PLAN"
     try:

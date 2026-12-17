@@ -28,6 +28,7 @@ from . import input_manifest as IM
 from . import kiro_net_state as NS
 from . import kiro_pipeline as KP
 from . import kiro_run_state as KRS
+from . import kiro_scope as KS
 from . import limits as LIM
 from . import net_transport as NT
 from . import permission_gate as PG
@@ -45,7 +46,7 @@ DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
 PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
 ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
 NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
-DEFAULT_REQUEST_BUDGET = 10  # cumulative requests of the state root (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10); a human raises it with --request-budget
+DEFAULT_REQUEST_BUDGET = 10  # the Run budget (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
 DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
@@ -164,6 +165,7 @@ class TransportClient:
 
     def __init__(self, registry, source_ids, budget, now, opener=None, clock=time.time, mono=time.monotonic, sleep=time.sleep):
         self.budget = budget
+        self._state_counters = []
         self.transports, self._route = [], {}
         self._mono, self._sleep, self._last = mono, sleep, None
         opener = opener or NT.https_opener
@@ -196,6 +198,17 @@ class TransportClient:
     @property
     def requests(self):
         return sum(len(t.requests) for t in self.transports)
+
+    def count_state_client(self, inner):
+        """Wraps the client of the OWN repository state reads (open PRs, branches, published data) so that those requests are counted as `state_check`, apart
+        from the source acquisition requests of this transport. Not routed through the transport: it only counts."""
+        c = CountingClient(inner)
+        self._state_counters.append(c)
+        return c
+
+    @property
+    def state_check_requests(self):
+        return sum(c.requests for c in self._state_counters)
 
     def budget_remaining(self):
         return self.budget.remaining()
@@ -320,8 +333,15 @@ def plan_binding_problems(run_dir, plan):
     return out
 
 
+def quality_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None):
+    """The Quality Gate of the Kiro path (dual-ingest and deliver for package kiro): adp.kiro_scope.gate_for_run. It is adp.gate.run_gate unless a
+    reviewed, committed scope declaration exists (packages/kiro/scope-declaration.json, none is committed); with one, run_gate first and then only the
+    package level completeness waivers of run_gate_scoped. The package state stays COLLECTION_PARTIAL."""
+    return KS.gate_for_run(run_dir, reg, config, published, open_prs, now)
+
+
 def deliver(run_dir, registry, now, remote, *, kiro_plan, published=None, open_prs=(), execute=False, base_tip=None, state_dir=None,
-            scope=None, loader=load_package, definition=None, repo=None, repo_dir=".", env=None, runner=None):
+            scope=None, loader=load_package, definition=None, repo=None, repo_dir=".", env=None, runner=None, net_state_root=None, now_state=None):
     """The Draft PR delivery contract of the Kiro path (Scheduled Task step 14). Order: PUBLISH permission for every Kiro source in scope (a Draft PR is a
     publication step; refused without it) -> binding of the run directory to the kiro-plan.json (origin hash, target sidecar, current generation) -> Delivery
     Gate for EXECUTE (trust.evaluate_delivery_gate: Runtime Gate, --execute, ADP_ENABLE_REMOTE_WRITES=1, expect-dual; `runner` = {"run":..., "api":...}
@@ -343,8 +363,11 @@ def deliver(run_dir, registry, now, remote, *, kiro_plan, published=None, open_p
             return {"state": DELIVERY_GATE_BLOCKED, "reason_codes": list(gate["reasons"]), "delivery": None, "gate": gate}
     _cfg, gate_cfg = loader(KP.PACKAGE, registry)
     res = DR.run_delivery(registry, gate_cfg, run_dir, now, remote, published or {}, set(open_prs or ()), execute=execute, base_tip=base_tip,
-                          expect_dual=True, state_dir=state_dir, package=KP.PACKAGE, state_keys=delivery_state_keys(kiro_plan))
+                          expect_dual=True, state_dir=state_dir, package=KP.PACKAGE, state_keys=delivery_state_keys(kiro_plan), quality_gate=quality_gate)
     ok = res["overall"] in ("DELIVERED", "DRY_RUN_OK", "PENDING")
+    calls = getattr(remote, "api_calls", None)
+    if net_state_root and type(calls) is int and not isinstance(calls, bool):  # delivery requests are recorded only when the remote really counted them
+        NS.record_class(KRS.check_root(net_state_root), NS.DELIVERY, calls, now_state or now)
     return {"state": "DELIVERY_OK" if ok else "DELIVERY_FAILED", "reason_codes": sorted({r["reason_code"] for r in res["results"] if r.get("reason_code")}),
             "delivery": res}
 
@@ -443,6 +466,16 @@ def _refuse_stopped(a, stop, now, measured_clock):
     return 1
 
 
+def _net_init(a, max_requests):
+    ids = _net_ids(a.state_root)
+    return {"source_id": ids[0], "budget_id": ids[1], "max_requests": max_requests}
+
+
+def request_scopes(state_root):
+    """The measured and NOT_MEASURED request scopes of the saved Run State (NS.class_report), or all NOT_MEASURED when there is no state."""
+    return NS.class_report(KRS.load(KRS.check_root(state_root)) or {})
+
+
 def _persist_net(a, client, now):
     """Writes the request count and, after a 403/429, the BLOCKED_ACCESS stop into the existing Kiro run state (kiro_net_state.close_run). A fresh read, so the
     pipeline's own save of this run is kept."""
@@ -458,10 +491,9 @@ def plan_client(a, registry, now, opener=None):
     requested), KRS.KiroRunStateError/NT.NetError/ValueError on an unusable state root or budget."""
     if not getattr(a, "state_root", None):
         raise ValueError("--state-root is required for package kiro (the request budget and a 403/429 stop are kept there)")
-    max_requests = getattr(a, "request_budget", None)
-    max_requests = DEFAULT_REQUEST_BUDGET if max_requests is None else max_requests
+    max_requests = NS.resolve_budget(a.state_root, getattr(a, "request_budget", None), DEFAULT_REQUEST_BUDGET)
     net_ids = _net_ids(a.state_root)
-    root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any request
+    root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop or a conflicting budget refuses here, before any request
     NS.resume_after_acknowledgement(root, now)
     scope = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
     client = TransportClient(registry, scope, NT.Budget(max_requests, used), now, opener)
@@ -469,7 +501,16 @@ def plan_client(a, registry, now, opener=None):
     def finish():
         if client.requests or client.stopped:
             _persist_net(a, client, now)
+        if client.state_check_requests:  # own-repository reads, counted apart from the source requests (a measured count, never a guess)
+            NS.record_class(KRS.check_root(a.state_root), NS.STATE_CHECK, client.state_check_requests, now, _net_init(a, max_requests))
     return client, finish
+
+
+def _scopes_or_none(a):
+    try:
+        return request_scopes(a.state_root)
+    except (KRS.KiroRunStateError, OSError):
+        return None
 
 
 def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None):
@@ -490,7 +531,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             raise KP.PipelineError("CAP_MISMATCH", "plan cap %r, definition %r" % (lim.get("effective_session_cap"), cap))
         plan = dict(plan, limits=dict(lim if isinstance(lim, dict) else {}, effective_session_cap=cap))
         scope = scope_source_ids(plan, registry)
-        max_requests = getattr(a, "request_budget", DEFAULT_REQUEST_BUDGET)
+        max_requests = NS.resolve_budget(a.state_root, getattr(a, "request_budget", None), DEFAULT_REQUEST_BUDGET)
         net_ids = _net_ids(a.state_root)
         _root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any plan or request
         budget = NT.Budget(max_requests, used)
@@ -576,7 +617,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
                          api_requests=None)  # always NOT_MEASURED: the `plan` step's requests were made by another process, so this run cannot know the total (requests_total in kiro-run.json is the cumulative persisted count)
     report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
                   prepared=prepared, scope_source_ids=scope, access_stop=access_stop, request_budget=max_requests,
-                  requests_total=budget.used if tclient is not None else None, report=final)
+                  requests_total=budget.used if tclient is not None else None, report=final,
+                  request_scopes=_scopes_or_none(a))
     write_json(os.path.join(a.out, "kiro-run.json"), report)
     with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
         f.write(render_report(final))

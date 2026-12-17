@@ -16,45 +16,26 @@ import pytest
 from adp import delivery as D
 from adp import kiro_analysis as KA
 from adp import permission_gate as PG
-from adp import kiro_division as KD
-from adp import kiro_scope as KS
 from adp import kiro_view as KV
 from adp import kiro_view_adapter as VA
-from adp.util import REPO_ROOT, read_json, write_json
+from adp.util import REPO_ROOT, read_json
 from adp_helpers import NOW
 from kiro_flow_fx import ALL_STAGES, World, deliver, kiro_run, synthetic_kiro_registry
 from test_adp_kiro_flow_e2e import UID, finish, record_of, start
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
 
-def narrow_crew_division(w):
-    """Test config only (the same kind of temp-copy change as tests/adp/kiro_flow_fx.synthetic_packages_dir): the shipped crew division also names
-    kiro-crew-release-notes, a disabled source that is not allowed as analysis input. A scope declaration must name every source of a division and every
-    named source must be OK, so no valid declaration can exist for the shipped crew division until a human decides that source (WP8-B decision). The
-    temp copy drops it from the division only; the shipped packages/kiro/package.json is not touched."""
-    p = os.path.join(w.pkgdir, "kiro", "package.json")
-    cfg = read_json(p)
-    cfg["divisions"]["crew"]["source_ids"] = [x for x in cfg["divisions"]["crew"]["source_ids"] if x != "kiro-crew-release-notes"]
-    cfg["package_wide_source_ids"] = list(cfg["package_wide_source_ids"]) + ["kiro-crew-release-notes"]
-    write_json(p, cfg)
-    w.cfg, w.gate_cfg = w.loader("kiro", w.reg)
-
-
-def declaration(report, window_to="2026-12-31"):
-    snap = {k: sorted(v["sources"]) for k, v in report["divisions"].items()}
-    crew = list(report["divisions"]["crew"]["sources"])  # the approved scope names every source of the division
-    d = {"schema_version": KS.DECLARATION_SCHEMA, "package": "kiro", "declared_at": "2026-12-01", "valid_until": "2027-06-01", "package_snapshot": snap,
-         "approved_scope": [{"division": "crew", "source_id": sid, "window": {"from": "2026-01-01", "to": window_to, "basis": "APPROVED_BACKFILL"}} for sid in sorted(crew)],
-         "declared_unsupported": [{"item": i, "reason_code": "NO_SOURCE", "review_date": "2027-01-15"} for i in sorted(set(KD.ITEMS) | set(report["divisions"])) if i != "crew"],
-         "public_statement_ref": "syn-statement-v1"}
-    return KS.approve(d, "synthetic-human-reviewer", "2026-12-02")
+def declaration(report=None, w=None):
+    """The synthetic approved Crew declaration of the World (built from the shipped package; it names tags, release metadata and files, not the disabled
+    kiro-crew-release-notes, which is an AUXILIARY source of the division)."""
+    return w.declaration
 
 
 @pytest.fixture
 def chain(tmp_path):
-    w = World(tmp_path)
-    narrow_crew_division(w)
+    w = World(tmp_path)  # the shipped packages/kiro definition; only responses, agent outputs and the remote are synthetic
     plan = w.plan()
+    assert plan["package_state"] == "COLLECTION_PARTIAL"  # ide, cli, web and powers have no source; the Crew division itself is COMPLETE
     rc, rep, a = kiro_run(tmp_path, w, plan, mode="EXECUTE")
     assert rc == 0
     d = os.path.join(a.out, "analyze")
@@ -83,7 +64,7 @@ def test_the_delivered_record_becomes_a_valid_kiro_view_item(chain):
     w, d, bundle, cand, report = chain
     e = entry_of(chain)
     assert KA.validate_analysis(e["analysis"], e["bundle"]) == [] and e["division"] == "crew" and e["update_id"] == UID
-    decl, reg = declaration(report), view_registry()
+    decl, reg = declaration(report, w), view_registry()
     ev = KV.evaluate_scope(decl, report, reg, NOW)
     view = KV.build_view(ev, decl, [e], reg, synthetic=True, now=NOW)
     assert view["schema_version"] == KV.VIEW_SCHEMA and view["data_origin"] == "SYNTHETIC" and view["whole_product_coverage"] is False
@@ -104,7 +85,7 @@ def test_the_delivered_record_becomes_a_valid_kiro_view_item(chain):
 
 def test_the_view_is_written_only_outside_the_repository_and_is_always_synthetic(chain, tmp_path):
     w, d, bundle, cand, report = chain
-    decl, reg = declaration(report), view_registry()
+    decl, reg = declaration(report, w), view_registry()
     ev = KV.evaluate_scope(decl, report, reg, NOW)
     with pytest.raises(KV.ViewError, match="REAL_VIEW_NOT_SUPPORTED"):
         KV.build_view(ev, decl, [entry_of(chain)], reg, synthetic=False, now=NOW)
@@ -123,7 +104,7 @@ def test_the_view_still_demands_a_valid_declared_scope_and_the_permissions(chain
     with pytest.raises(KV.ViewError, match="ITEMS_WITHOUT_VALID_DECLARED_SCOPE"):
         KV.build_view(ev, None, [e], reg, now=NOW)
     noreg = synthetic_kiro_registry(stages=(PG.STAGE_PROCESS, PG.STAGE_PUBLISH, "ACQUIRE"), enabled="ALL")  # no REDISTRIBUTE: quotes cannot be republished
-    decl = declaration(report)
+    decl = declaration(report, w)
     with pytest.raises(KV.ViewError, match="REDISTRIBUTE_NOT_PERMITTED"):
         KV.build_view(KV.evaluate_scope(decl, report, noreg, NOW), decl, [e], noreg, now=NOW)
 
@@ -189,7 +170,7 @@ def site_synthetic_problems(view):
 
 def test_the_generated_view_satisfies_the_site_synthetic_host_and_marker_rules(chain):
     w, d, bundle, cand, report = chain
-    decl, reg = declaration(report), view_registry()
+    decl, reg = declaration(report, w), view_registry()
     view = KV.build_view(KV.evaluate_scope(decl, report, reg, NOW), decl, [entry_of(chain)], reg, now=NOW)
     assert view["items"] and view["data_origin"] == "SYNTHETIC"
     assert site_synthetic_problems(view) == []
@@ -207,3 +188,28 @@ def test_the_adapter_refuses_a_record_whose_source_host_is_not_synthetic(chain):
         rec["source_url"] = url
         with pytest.raises(VA.ViewAdapterError, match="SOURCE_HOST_NOT_SYNTHETIC"):
             VA.build_entry(rec, bundle, w.cfg, cand["source_ids"], view_registry(), NOW)
+
+
+# The REAL site rules for this view: the generated view is committed as site/tests/fixtures/kiro-synthetic/view-shipped-chain.json and the site job runs
+# site/tests/kiro-shipped-chain-view.test.ts, which loads it with site/src/lib/product-view.ts kiroViewProblems and kiroSyntheticProblems (both must be
+# empty). The mirror above stays as a fast check in the python job (no Node there). This test keeps the fixture equal to what the shipped-config chain
+# produces, so the vitest check always judges the current output. Regenerate with ADP_WRITE_KIRO_CHAIN_FIXTURE=1 (writes only that fixture file).
+CHAIN_FIXTURE = os.path.join(str(REPO_ROOT), "site", "tests", "fixtures", "kiro-synthetic", "view-shipped-chain.json")
+
+
+def chain_view_text(chain):
+    w, d, bundle, cand, report = chain
+    decl, reg = declaration(report, w), view_registry()
+    view = KV.build_view(KV.evaluate_scope(decl, report, reg, NOW), decl, [entry_of(chain)], reg, now=NOW)
+    return json.dumps(view, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+
+def test_the_generated_view_is_the_committed_site_fixture_that_the_site_rules_validate(chain):
+    text = chain_view_text(chain)
+    if os.environ.get("ADP_WRITE_KIRO_CHAIN_FIXTURE") == "1":
+        with open(CHAIN_FIXTURE, "w", encoding="utf-8") as f:
+            f.write(text)
+    with open(CHAIN_FIXTURE, encoding="utf-8") as f:
+        assert f.read() == text, "regenerate with ADP_WRITE_KIRO_CHAIN_FIXTURE=1 python3 -m pytest tests/adp/test_adp_wp8a_kiro_view.py"
+    view = json.loads(text)
+    assert view["items"] and site_synthetic_problems(view) == [] and view["whole_product_coverage"] is False

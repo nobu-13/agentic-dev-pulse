@@ -1,0 +1,59 @@
+{
+  "schema_version": "adp-scheduled-task-product-parameters/v1",
+  "package": "kiro",
+  "status": "NOT_REGISTERED",
+  "enabled": false,
+  "note": "Product-specific parameters that a Kiro run adds to the common definition (run-prompt.md and kiro.json). The common definition and the AI-DLC definition (aidlc.json) are unchanged: a package without this file runs exactly as before. Nothing here registers, enables or starts a Scheduled Task, and no Kiro source is enabled by it. Where a parameter below differs from the common step, the Kiro run uses this one.",
+  "state_root": {
+    "path": "<WORK>/kiro-state",
+    "reason": "kiro-run, plan --package kiro and analyze-prepare --package kiro require a state root named kiro-*. It holds the Kiro Run State (request budget, request counts, 403/429 stop) and, below runs/, the committed run state. Step 4 seeds <WORK>/kiro-state/runs from evidence/runs/ the same way it seeds <WORK>/state for AI-DLC; <WORK>/state is not used for package kiro.",
+    "every_command": [
+      "plan",
+      "analyze-prepare",
+      "kiro-run"
+    ],
+    "argument": "--state-root <WORK>/kiro-state"
+  },
+  "request_budget": {
+    "value": 10,
+    "argument": "--request-budget 10",
+    "rule": "ONE Run budget. The first process that sends a request stores it in the Kiro Run State. A later CLI process cannot change it: a different --request-budget is refused (BUDGET_CONFLICT, exit 2); no --request-budget means the stored value. requests_total is the sum of the measured request classes and is checked against the budget before each source request.",
+    "reuses": "kiro_run_state requests_total and the existing BLOCKED_ACCESS stop; no new ledger, receipt or file"
+  },
+  "request_classes": {
+    "source_acquisition": "requests of the Kiro transport to the Kiro source repositories (plan, analyze-prepare, kiro-run bundle stage). Measured.",
+    "state_check": "own-repository REST reads of the plan and analyze-prepare commands (open PRs, orphan branches, published data). Measured only for those commands; reads that the orchestrator makes itself with gh api (step 2 to 4, CI status) are NOT_MEASURED.",
+    "delivery": "gh api calls of the deliver command. Measured only when the delivery code records them (adp.kiro_cli.deliver with a net state root); otherwise NOT_MEASURED.",
+    "report": "kiro-run.json request_scopes lists the measured and the NOT_MEASURED classes. The API_REQUESTS item of the 14-item report is a number only when all three classes are measured; otherwise it is NOT_MEASURED, never 0 and never a partial sum."
+  },
+  "cli_arguments": {
+    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 10",
+    "analyze-prepare": "--package kiro ... --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state (budget absent: the stored one)",
+    "kiro-run": "--plan <WORK>/plan/plan.json --state-root <WORK>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --out <WORK>/kiro-out (--open-pr-branch <branch> for each open PR branch, budget absent: the stored one)",
+    "deliver": "--package kiro --out <dir> --repo <OWNER/NAME> --expect-dual --state-keys-plan <WORK>/kiro-out/kiro-plan.json --state-dir <WORK>/kiro-state/runs"
+  },
+  "execution_order": [
+    "step 1 to 4: clone, Runtime Gate, CI of TARGET_SHA, seed <WORK>/kiro-state/runs",
+    "step 5: plan with the arguments above (source_acquisition and state_check requests are counted)",
+    "step 6: kiro-run (Decision, Permission Gate, targets, run-targets-verify); any adp/ open PR branch carries every analysis over; NO_UPDATES is a normal end",
+    "steps 7 to 13: analyze-prepare for ANALYZE items, independent Agent A, Agent B, Integration Agent, validation, Quality Gate, Candidate Gate",
+    "step 14: deliver (dry run, then --execute only with the Delivery Gate); at most 1 delivery",
+    "steps 15 to 17: Human Gate, operations log, credit record"
+  ],
+  "limits": {
+    "max_analyses": 3,
+    "max_deliveries": 1,
+    "no_updates": "NORMAL_TERMINATION",
+    "human_approval": "required; the human merge of the Draft PR is the approval"
+  },
+  "gates_kept": [
+    "Runtime Gate",
+    "Decision",
+    "run-targets-verify",
+    "independent Agent A and Agent B",
+    "Integration Agent",
+    "Quality Gate",
+    "Candidate Gate",
+    "Delivery Gate"
+  ]
+}

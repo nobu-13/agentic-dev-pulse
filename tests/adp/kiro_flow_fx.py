@@ -6,18 +6,21 @@ module: adp.pipeline.plan_only (collect, dedupe, plan), adp.kiro_cli (decision, 
 (Agent A/B contract, Integration), adp.agentic (validation, bilingual record, Quality Gate), adp.candidate_gate, adp.delivery_run and adp.delivery.
 
 The registry is a deep copy of the shipped sources.json with the three Kiro Crew GitHub sources enabled and given synthetic permissions IN MEMORY (the file is
-never changed, the production registry never carries these permissions). The package is the shipped packages/kiro copy in a temp directory with the divisions
-that have no source marked not required for the package and display_name "Kiro Crew": the shipped package keeps ide, cli, web and powers required without a source,
-so it can never be COMPLETE, and a title that is only "kiro v1.1.0 (stable)" is a TITLE_VERSION_ONLY block (tests/adp/test_adp_kiro_flow_e2e.py proves both).
+never changed, the production registry never carries these permissions). The package is the shipped packages/kiro definition itself (no temp copy, no
+changed division, display_name or role): ide, cli, web and powers stay required without a source, so the package state is COLLECTION_PARTIAL and only a valid
+scope declaration lets the Crew division through the Quality Gate. A title that is only "Kiro v1.1.0 (stable)" is a TITLE_VERSION_ONLY block, so the Agent
+output carries a title written from the confirmed changes (agent_output, titled=True).
 """
+import contextlib
 import copy
 import json
 import os
-import shutil
 
 from adp import adapters as A
 from adp import agentic as AG
 from adp import dual as DU
+from adp import kiro_division as KD
+from adp import kiro_scope as KS
 from adp import permission_gate as PG
 from adp import pipeline as PL
 from adp.package import load_package
@@ -74,32 +77,36 @@ def synthetic_kiro_registry(stages=ALL_STAGES, enabled=CREW):
     return Registry(doc, now=NOW)
 
 
-def synthetic_packages_dir(root):
-    """Copy of packages/kiro below root with the source-less divisions not required and display_name 'Kiro Crew' (see the module doc)."""
-    dst = os.path.join(str(root), "packages")
-    shutil.copytree(os.path.join(REPO_ROOT, "packages", "kiro"), os.path.join(dst, "kiro"))
-    p = os.path.join(dst, "kiro", "package.json")
-    cfg = read_json(p)
-    cfg["display_name"] = "Kiro Crew"
-    for d in cfg["divisions"].values():
-        if not d["source_ids"]:
-            d["required_for_package"] = False
-    write_json(p, cfg)
-    return dst
+def crew_declaration(cfg, sources=CREW, window=("2026-01-01", "2026-12-31"), declared_at="2026-12-01", valid_until="2027-06-01"):
+    """A SYNTHETIC approved scope declaration for the Crew division of the shipped package (it stands in for the human decision; no declaration is committed).
+    It names the Crew sources that may be analysis input (kiro-crew-release-notes is disabled and an AUXILIARY source, so it is not named) and declares every
+    other item unsupported. The package snapshot is the shipped division layout."""
+    snap = {k: sorted(v["source_ids"]) for k, v in cfg["divisions"].items()}
+    d = {"schema_version": KS.DECLARATION_SCHEMA, "package": "kiro", "declared_at": declared_at, "valid_until": valid_until, "package_snapshot": snap,
+         "approved_scope": [{"division": "crew", "source_id": sid, "window": {"from": window[0], "to": window[1], "basis": "APPROVED_BACKFILL"}}
+                            for sid in sorted(sources)],
+         "declared_unsupported": [{"item": i, "reason_code": "NO_SOURCE", "review_date": "2027-01-15"} for i in sorted(set(KD.ITEMS) | set(snap)) if i != "crew"],
+         "public_statement_ref": "syn-statement-v1"}
+    return KS.approve(d, "synthetic-human-reviewer", "2026-12-02")
 
 
 class World:
-    """A synthetic Kiro Crew repository with one release per version (newest first in `versions`)."""
+    """A synthetic Kiro Crew repository with one release per version (newest first in `versions`). The package is the shipped packages/kiro definition.
+    `declaration` is the synthetic approved Crew scope declaration that the helpers below make the committed one for their call (None: no declaration)."""
 
-    def __init__(self, tmp_path, versions=("1.2.0", "1.1.0", "1.0.0"), stages=ALL_STAGES, enabled=CREW):
+    def __init__(self, tmp_path, versions=("1.2.0", "1.1.0", "1.0.0"), stages=ALL_STAGES, enabled=CREW, declared=True):
         self.tmp, self.versions = tmp_path, list(versions)
         self.reg = synthetic_kiro_registry(stages, enabled)
-        self.pkgdir = synthetic_packages_dir(tmp_path)
         self.client = self.make_client()
         self.cfg, self.gate_cfg = self.loader("kiro", self.reg)
+        self.declaration = crew_declaration(self.cfg) if declared else None
 
     def loader(self, pid, reg):
-        return load_package(pid, reg, self.pkgdir)
+        return load_package(pid, reg)  # the shipped packages/<pid> definition, never a copy
+
+    def scope(self):
+        """The declaration as the committed one (adp.kiro_scope.committed_declaration test seam), or no declaration."""
+        return KS._testing_declaration(self.declaration) if self.declaration is not None else contextlib.nullcontext()
 
     def make_client(self, text=None, versions=None):
         vs = versions or self.versions
@@ -119,22 +126,29 @@ def uid_of(version):
     return "kiro-release-v%s" % version
 
 
-def agent_output(bundle, man, role, mutate=None):
-    """A well-formed Agent A or B output for a Kiro bundle (the fixture stands in for the sub-agent: only the invocation is synthetic)."""
+TITLE = {"en": "Kiro v%s: Amazon Bedrock runtime now used, scripts may break", "ja": "Kiro v%s: Amazon Bedrock ランタイムを使用、スクリプトに影響の可能性"}
+
+
+def agent_output(bundle, man, role, mutate=None, titled=True):
+    """A well-formed Agent A or B output for a Kiro bundle (the fixture stands in for the sub-agent: only the invocation is synthetic). titled=True adds the
+    title the agent writes from the confirmed CHANGELOG content (a version-only title is not written by the fixture)."""
     o = _agent(bundle, man, role)
     o["sources"] = list(SOURCES)
+    if titled:
+        ver = bundle["candidate"]["version"].lstrip("v")
+        o["title"] = {k: v % ver for k, v in TITLE.items()}
     if mutate:
         mutate(o)
     return o
 
 
-def run_agents(directory, now=NOW, uids=None, mut_a=None, mut_b=None):
+def run_agents(directory, now=NOW, uids=None, mut_a=None, mut_b=None, titled=True):
     """dual-prepare, Agent A and B outputs for every bundle (or `uids`), dual-register-run A and B, dual-integration-prepare. Returns {uid: (a, b)}."""
     man = DU.dual_prepare(directory, now)
     outs = {}
     bundles = {u: read_json(os.path.join(directory, "analysis-input", u + ".json")) for u in (uids or [f[:-5] for f in sorted(os.listdir(os.path.join(directory, "analysis-input")))])}
     for uid, b in bundles.items():
-        a, bb = agent_output(b, man, "A", mut_a), agent_output(b, man, "B", mut_b)
+        a, bb = agent_output(b, man, "A", mut_a, titled), agent_output(b, man, "B", mut_b, titled)
         _write(directory, "A", uid, a)
         _write(directory, "B", uid, bb)
         outs[uid] = (a, bb)
@@ -182,7 +196,8 @@ def kiro_run(tmp, world, plan, mode="DRY_RUN", open_prs=(), state_root=None, cli
     write_json(p, plan)
     a = argparse.Namespace(plan=p, state_root=state_root or os.path.join(str(tmp), "kiro-state"), scheduled_definition=DEFN, mode=mode,
                            open_pr_branch=list(open_prs), out=os.path.join(str(tmp), name))
-    rc = KC.run(a, verify or cli._run_targets_verify, registry or world.reg, now, client or world.client, world.loader)
+    with world.scope():
+        rc = KC.run(a, verify or cli._run_targets_verify, registry or world.reg, now, client or world.client, world.loader)
     rp = os.path.join(a.out, "kiro-run.json")
     return rc, (read_json(rp) if os.path.isfile(rp) else None), a
 
@@ -219,8 +234,9 @@ def deliver(world, run_dir, remote, kiro_plan=None, execute=True, env=None, runn
     if kiro_plan is None:  # the kiro-plan.json that kiro-run wrote next to the run directory (out/analyze or out/resume/<id>)
         up = [os.path.join(run_dir, "..", "kiro-plan.json"), os.path.join(run_dir, "..", "..", "kiro-plan.json")]
         kiro_plan = read_json(next(x for x in up if os.path.isfile(x)))
-    return KC.deliver(run_dir, registry or world.reg, NOW, remote, kiro_plan=kiro_plan, execute=execute, base_tip=remote.main_tip(), loader=world.loader,
-                      env={D.WRITE_ENV: "1"} if env is None else env, runner=runner or gate_runner(), definition=read_json(DEFN), repo=T.TRACKER_SLUG, **kw)
+    with world.scope():
+        return KC.deliver(run_dir, registry or world.reg, NOW, remote, kiro_plan=kiro_plan, execute=execute, base_tip=remote.main_tip(), loader=world.loader,
+                          env={D.WRITE_ENV: "1"} if env is None else env, runner=runner or gate_runner(), definition=read_json(DEFN), repo=T.TRACKER_SLUG, **kw)
 
 
 def build_manifest(world, run_dir, uid, bind=True, base=None):
@@ -246,7 +262,9 @@ def persist(a, run_dir, uid, mdir=None):
 
 
 def ingest(world, run_dir):
-    return DU.dual_ingest(world.reg, world.cfg, world.gate_cfg, run_dir, NOW)
+    """`adp.cli dual-ingest --package kiro`: the shared dual ingest with the Kiro Quality Gate entry (adp.kiro_cli.quality_gate)."""
+    with world.scope():
+        return DU.dual_ingest(world.reg, world.cfg, world.gate_cfg, run_dir, NOW, quality_gate=KC.quality_gate)
 
 
 def branch_of(uid, content_sha256):

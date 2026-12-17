@@ -142,9 +142,13 @@ def test_the_budget_is_cumulative_over_restarts(tmp_path, no_gh):
     assert len(op.calls) == 1
     rc, rep, a = run_real(tmp_path, w, plan, op, budget=1, state_root=sr, name="r2")  # a new process only has the state file
     assert rc == 1 and len(op.calls) == 1 and KRS.load(sr)["requests_total"] == 1  # nothing was requested: the budget is spent
-    # a human who raises the budget allows exactly the difference
+    # the Run budget is stored once: a later process cannot expand it (WP8-A collection first, Track E), so the spent budget stays spent
     rc, rep, a = run_real(tmp_path, w, plan, op, budget=100, state_root=sr, name="r3")
-    assert rc == 0 and len(op.calls) > 1 and KRS.load(sr)["requests_total"] == len(op.calls)
+    assert rc == 2 and len(op.calls) == 1 and KRS.load(sr)["requests_total"] == 1 and KRS.load(sr)["request_budget"] == 1
+    # a Run that starts with the larger budget gets exactly that budget
+    sr2 = os.path.join(str(tmp_path), "kiro-state-2")
+    rc, rep, a = run_real(tmp_path, w, plan, op, budget=100, state_root=sr2, name="r4")
+    assert rc == 0 and len(op.calls) > 1 and KRS.load(sr2)["requests_total"] == len(op.calls) - 1 and KRS.load(sr2)["request_budget"] == 100
 
 
 def test_a_negative_budget_is_refused(tmp_path, no_gh):
@@ -459,10 +463,10 @@ def test_the_budget_is_shared_between_plan_and_kiro_run(tmp_path, plan_env):
     w, use = plan_env
     op = ApiOpener(w)
     use(op)
-    a = plan_args(tmp_path)
+    a = plan_args(tmp_path, budget=2)  # the Run budget is stored by the plan process; kiro-run runs with the same one
     cli._plan(a, NOW)
     used = len(op.calls)
-    assert used >= 1
+    assert used == 2
     plan = w.plan()
     op2 = ApiOpener(w)
     rc, rep, _ = run_real(tmp_path, w, plan, op2, state_root=a.state_root, budget=used)  # the plan already spent the whole budget

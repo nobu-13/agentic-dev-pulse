@@ -99,7 +99,7 @@ def main(argv=None):
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
     pl.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the plan's requests")
-    pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: cumulative GitHub requests allowed for the state root (default 10)")
+    pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the Run budget kept in the Kiro Run State (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
     pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
                     help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
@@ -126,7 +126,7 @@ def main(argv=None):
     pr.add_argument("--local-enable", action="store_true")
     pr.add_argument("--max-pages", type=int, default=10)
     pr.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the requests")
-    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: cumulative GitHub requests allowed for the state root (default 10)")
+    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: the Run budget kept in the Kiro Run State (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
@@ -550,6 +550,8 @@ def _plan(a, now):
             print("plan refused: %s" % e, file=sys.stderr)
             return 2
         gh = A.GhApiClient(include_headers=True) if a.repo else None  # own-repo state endpoints are not registry sources
+        if gh is not None:
+            gh = client.count_state_client(gh)  # counted as state_check requests, apart from the source acquisition requests
     else:
         client = gh = A.GhApiClient(include_headers=True)
     try:
@@ -881,8 +883,10 @@ def _deliver(a, now):
     Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
     reg = Registry.load(now=now)
     pkg = a.package
+    qgate = None
     if pkg == "kiro":  # the same lazy hook form as run-targets-verify
         from . import kiro_cli  # lazy: the Kiro Draft PR contract (PUBLISH permission, plan binding) applies to this command too
+        qgate = kiro_cli.quality_gate
         try:
             why = kiro_cli.deliver_guard(a, reg, now)
         except (OSError, ValueError) as e:
@@ -920,7 +924,8 @@ def _deliver(a, now):
         if a.state_keys_plan:
             state_keys = {c["update_id"]: c["content_sha256"] for c in read_json(a.state_keys_plan).get("candidates", [])
                           if c.get("record_content_sha256") and c["record_content_sha256"] != c["content_sha256"]}
-        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package, state_keys=state_keys)
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package, state_keys=state_keys,
+                              quality_gate=qgate)
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
@@ -1187,7 +1192,7 @@ def _kiro_args(p):
     p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
     p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
     p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
-    p.add_argument("--request-budget", type=int, default=10, help="cumulative GitHub requests allowed for this state root (checked before every request; a 403/429 stop and the count are kept in the Kiro run state)")
+    p.add_argument("--request-budget", type=int, default=None, help="the Run budget: GitHub requests allowed for this state root, ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
     p.add_argument("--out", required=True)
 
 
@@ -1379,6 +1384,8 @@ def _agentic(a, now):
                 print("analyze-prepare refused: %s" % e, file=sys.stderr)
                 return 2
             gh = A.GhApiClient(include_headers=True) if a.repo else None  # own-repo state endpoints are not registry sources
+            if gh is not None:
+                gh = client.count_state_client(gh)  # counted as state_check requests, apart from the source acquisition requests
         else:
             client = gh = A.GhApiClient(include_headers=True)
         try:
@@ -1409,9 +1416,13 @@ def _agentic(a, now):
         if published is None:
             return 2
     if a.cmd == "dual-ingest":
+        qgate, pkg = None, a.package
+        if pkg == "kiro":  # the same lazy hook form as deliver
+            from . import kiro_cli  # lazy: the Kiro Quality Gate entry (scope declaration waivers only; run_gate itself is unchanged)
+            qgate = kiro_cli.quality_gate
         try:
             s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
-                               published_origin=origin)
+                               published_origin=origin, quality_gate=qgate)
         except (DU.DualError, OSError, ValueError) as e:
             print("dual-ingest failed: %s" % e, file=sys.stderr)
             return 2

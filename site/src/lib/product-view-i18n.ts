@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 import type { ProductStatus, StatementType } from "./product-view";
 
 export interface KiroDict {
-  title: string; lead: string; unofficial: string; sample: string;
+  title: string; lead: string; unofficial: string; sample: string; approved: string;
   emptyH: string; emptyBody: string; errorH: string; errorBody: string;
   scopeH: string; scopeApproved: string; scopeWindow: string; scopeUnsupported: string; scopeDeclaredAt: string; scopeValidUntil: string; scopeReason: string; scopeReviewed: string;
   notComplete: string;
@@ -22,6 +22,7 @@ export const kiroDict: Record<Lang, KiroDict> = {
     lead: "Unofficial tracking of selected Kiro information. It is limited to the approved scope below.",
     unofficial: "This is an unofficial tracker. It is not affiliated with or endorsed by Kiro.",
     sample: "Sample data for UI verification. Not real Kiro information.",
+    approved: "A person approved this view for publication. The approval is not a check of each fact. Check the official source before relying on it.",
     emptyH: "Nothing has been published for Kiro",
     emptyBody: "No Kiro information has been published yet. This page does not mean Kiro information was collected.",
     errorH: "Kiro information cannot be shown",
@@ -61,6 +62,7 @@ export const kiroDict: Record<Lang, KiroDict> = {
     lead: "Kiro の一部の情報を非公式に追跡しています。下記の承認済み範囲に限ります。",
     unofficial: "これは非公式のトラッカーです。Kiro とは提携しておらず、承認も受けていません。",
     sample: "UI 検証用のサンプルデータです。実際の Kiro 情報ではありません。",
+    approved: "この表示内容は、人が公開を承認したものです。承認は個々の事実の確認ではありません。利用前に公式の情報源を確認してください。",
     emptyH: "Kiro について公開された情報はありません",
     emptyBody: "Kiro の情報はまだ公開されていません。このページは Kiro の情報を取得済みであることを意味しません。",
     errorH: "Kiro の情報を表示できません",

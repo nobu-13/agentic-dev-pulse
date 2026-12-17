@@ -69,6 +69,13 @@ def validate_package(cfg, quality, reg, dir_name=None):
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):
         errs.append(("QUALITY_POLICY_MISMATCH", "quality.json prerelease_policy differs from package.json"))
+    ov = cfg.get("source_role_overrides", {})
+    if not isinstance(ov, dict):
+        errs.append(("SOURCE_ROLE_OVERRIDES", "must be an object"))
+    else:
+        for sid, role in ov.items():
+            if sid not in cfg["source_ids"] or role != "AUXILIARY":
+                errs.append(("SOURCE_ROLE_OVERRIDE", "%s: only a source of this package can be made AUXILIARY" % str(sid)[:60]))
     official_ids = {s["source_id"] for s in reg.sources(pid) if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS)}
     errs += DV.validate_divisions(cfg, official_ids)
     try:

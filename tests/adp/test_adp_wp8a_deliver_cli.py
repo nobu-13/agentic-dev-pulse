@@ -74,7 +74,8 @@ def args(run_dir, a, **kw):
 def ready(tmp_path):
     w, plan, rc, rep, a, d = start(tmp_path)
     finish(w, d)
-    return w, a, d
+    with w.scope():  # the synthetic approved Crew scope declaration of the shipped package is the committed one for the whole test
+        yield w, a, d
 
 
 def test_execute_runs_guard_then_delivery_gate_then_candidate_gate_then_the_remote_and_creates_one_draft_pr(ready, monkeypatch, capsys):

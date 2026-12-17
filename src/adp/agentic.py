@@ -541,6 +541,7 @@ def validate_analysis_output(out, bundle):
         if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") != "PINNED":
             errs.append("bundle: a CHANGELOG section without a commit pin cannot be analyzed")
     pairs = [("summary", out["summary"])]
+    errs += _check_title(out, bundle)
     errs += _check_quick_summary(out)
     pairs += [("quick_summary[%d]" % i, q["text"]) for i, q in enumerate(out.get("quick_summary") or [])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
@@ -596,6 +597,46 @@ def validate_analysis_output(out, bundle):
         if len(ja) >= 10 and not CJK_RE.search(ja):
             errs.append("%s: ja text has no Japanese characters" % n)
     return errs
+
+
+TITLE_MAX_CHARS = 140
+
+
+def _check_title(out, bundle):
+    """Optional article title written by the agent from the confirmed content. Python checks form only: both languages, the version and
+    the product name present, not a version-only title (quality.title_version_only), and no title when the sources are insufficient.
+    When no title is given the record keeps the version-only seed title, which the Quality Gate blocks (TITLE_VERSION_ONLY)."""
+    if "title" not in out:
+        return []
+    if out["status"] == "INSUFFICIENT_SOURCES":
+        return ["title: not allowed when status is INSUFFICIENT_SOURCES (no article is written from insufficient information)"]
+    ver = (bundle.get("candidate") or {}).get("version") or ""
+    tok = Q.product_token({"product": bundle.get("product")})
+    errs = []
+    for lang in ("en", "ja"):
+        t = (out["title"].get(lang) or "").strip()
+        if not t or len(t) > TITLE_MAX_CHARS:
+            errs.append("title.%s: required, at most %d chars" % (lang, TITLE_MAX_CHARS))
+        elif ver and ver.lstrip("v") not in t:
+            errs.append("title.%s: must contain the version %s" % (lang, ver))
+        elif tok and tok not in re.sub(r"[-\s]", "", t.lower()):
+            errs.append("title.%s: must name the product" % lang)
+        elif Q.title_version_only(t, ver, tok) or _title_content_size(t, ver, tok, lang) < TITLE_MIN_CONTENT[lang]:
+            errs.append("title.%s: names only the product and a version, not the confirmed change" % lang)
+    return errs
+
+
+TITLE_MIN_CONTENT = {"en": 3, "ja": 8}  # words (en) or characters (ja) left after the product name, version and stability words are removed
+
+
+def _title_content_size(t, ver, tok, lang):
+    rest = Q._VERSION_TOKEN.sub(" ", Q._norm(t))
+    if ver:
+        rest = rest.replace(ver, " ").replace(ver.lstrip("v"), " ")
+    rest = Q._STABILITY_WORDS.sub(" ", Q._strip_product(rest, tok))
+    if lang == "en":
+        return len(re.findall(r"[A-Za-z0-9]{2,}", rest))
+    return len(re.sub(r"[\W_]+", "", rest))
 
 
 def claim_ids_of(out):
@@ -1022,7 +1063,7 @@ def build_record_from_output(out, bundle, now):
                 "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only."}
     rec = {
         "schema_version": "adp-update-record/v2", "package": bundle["package"], "update_id": uid, "product": bundle["product"],
-        "canonical_key": cand["canonical_key"], "title": seed["title"], "summary": out["summary"],
+        "canonical_key": cand["canonical_key"], "title": copy.deepcopy(out.get("title") or seed["title"]), "summary": out["summary"],
         "primary_category": None, "related_categories": [], "version": cand["version"], "release_status": cand["release_status"],
         "published_date": {"value": cand["published"], "precision": "day", "source": "github.published_at"} if cand["published"] else None,
         "updated_date": None, "retrieved_at": iso(now), "source_url": cand["url"], "source_type": seed["source_type"],
@@ -1175,7 +1216,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store)
+        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-agentic-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
@@ -1237,7 +1278,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
 
 
 def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None,
-           published_origin="LOCAL_DATA_DIR", output_subdir="analysis-output", decorate=None):
+           published_origin="LOCAL_DATA_DIR", output_subdir="analysis-output", decorate=None, quality_gate=None):
     """Validate analysis-output/<id>.json against analysis-input/<id>.json, build records, run the Gate, dry-run delivery,
     export a site data preview. Rejected or missing outputs are recorded and produce no record.
     output_subdir and decorate are used by the dual-agent flow (adp.dual): the final analysis is read from another directory and
@@ -1285,7 +1326,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     for r in records:
         write_json(os.path.join(run_dir, "updates", r["update_id"] + ".json"), r)
     write_json(os.path.join(run_dir, "plan.json"), plan)
-    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now)
+    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now, **({"quality_gate": quality_gate} if quality_gate is not None else {}))
     write_json(os.path.join(out_dir, "gate-result.json"), gate_res)
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:

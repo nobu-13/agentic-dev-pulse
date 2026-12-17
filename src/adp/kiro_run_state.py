@@ -113,6 +113,13 @@ def load(root):
     done = st.get("analysed", {})  # absent in states written before WP7.1-D
     if not isinstance(done, dict) or not all(isinstance(k, str) and (v is None or isinstance(v, str)) for k, v in done.items()):
         raise KiroRunStateError("STATE_CORRUPT", "analysed")
+    rb = st.get("request_budget")  # absent in states written before the single Run budget
+    if rb is not None and (type(rb) is not int or rb < 0):
+        raise KiroRunStateError("STATE_CORRUPT", "request_budget")
+    rc = st.get("requests_by_class")  # absent in states written before the request classes
+    if rc is not None and (not isinstance(rc, dict) or not all(k in ("source_acquisition", "state_check", "delivery") and (v == "NOT_MEASURED" or (type(v) is int and v >= 0))
+                                                                for k, v in rc.items())):
+        raise KiroRunStateError("STATE_CORRUPT", "requests_by_class")
     return st
 
 

@@ -131,13 +131,27 @@ def _retarget(plan, kstate, runs_root, generation):
     return derived, stops
 
 
+EXHAUSTIVE_SCOPES = ("COMPLETE_HISTORY", "INCREMENTAL_REACHED_KNOWN")  # = adp.adapters.EXHAUSTIVE_SCOPES (not imported: allow list; a test pins equality)
+
+
 def _collection_complete(plan):
-    """False when the plan itself says a required source or the package did not complete, whatever outcome it reports (no wrong analysis or publication)."""
-    if plan.get("package_state") not in (None, "COMPLETE"):
-        return False
+    """False when the plan itself says a required source or the package did not complete, whatever outcome it reports (no wrong analysis or publication).
+
+    Per division completion: package_state COLLECTION_PARTIAL is accepted only when every REQUIRED source of the plan is OK with an exhaustive scope
+    (complete history or incremental up to the known baseline). collection.completeness gives COMPLETE for exactly that case, so the PARTIAL then comes
+    only from adp.division downgrading the package for required divisions that have no source (NOT_COVERED). A failed, disabled, truncated or
+    incompletely paginated required source still stops the run. This lets the collected division be analyzed; it does not make the package COMPLETE,
+    and publication still needs the Quality Gate waiver of a valid scope declaration (adp.kiro_scope.run_gate_scoped)."""
     comp = plan.get("source_completeness")
     req = comp.get("required") if isinstance(comp, dict) else None
-    return not (isinstance(req, list) and any(not isinstance(r, dict) or r.get("status") != "OK" for r in req))
+    if isinstance(req, list) and any(not isinstance(r, dict) or r.get("status") != "OK" for r in req):
+        return False
+    state = plan.get("package_state")
+    if state in (None, "COMPLETE"):
+        return True
+    if state != "COLLECTION_PARTIAL" or not isinstance(req, list) or not req:
+        return False
+    return all(r.get("scope") is None or r.get("scope") in EXHAUSTIVE_SCOPES for r in req)
 
 
 def _limits(plan):
@@ -186,6 +200,12 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
     base["findings"] = findings
     if plan.get("outcome") == "NO_UPDATES":
         return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES")
+    if (plan.get("outcome") == "COLLECTION_FAILED" and plan.get("package_state") == "COLLECTION_PARTIAL" and _collection_complete(plan)
+            and not any(c.get("decision") in ("NEW", "CONTENT_UPDATE") for c in plan.get("candidates", []) if isinstance(c, dict))
+            and not (kstate and kstate.get("status") in INCOMPLETE_STATUSES)):
+        # plan.derive_outcome never says NO_UPDATES for a package that is not COMPLETE. Here every required source was read in full and only divisions
+        # without a source keep the package PARTIAL: nothing new in the collected divisions. The package stays COLLECTION_PARTIAL (not COMPLETE).
+        return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES_IN_COLLECTED_DIVISIONS")
     if plan.get("outcome") == "COLLECTION_FAILED" or not _collection_complete(plan) or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
         return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
     runs_root = os.path.join(root, RUNS_SUBDIR)

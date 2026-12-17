@@ -1,7 +1,9 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { isPreviewDeploy } from "./preview";
 import { PRODUCT_VIEW_SCHEMA } from "../config/display-names";
+import { repoRoot } from "./packages";
 
 /** Display contract adp-kiro-view/v1 (schemas/kiro-view.schema.json). Additive: the AI-DLC site-data contract is not touched. */
 export const KIRO_NOT_COMPLETE_SENTENCE = "This list is not a complete record of Kiro changes.";
@@ -155,6 +157,64 @@ export function kiroSyntheticProblems(raw: unknown): string[] {
   return p;
 }
 
+/** Canonical JSON (sorted keys) so the digest does not depend on key order or whitespace. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (isObj(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
+  return JSON.stringify(v) ?? "null";
+}
+/** sha256 (hex) of the view without its own `human_review` marker. The marker binds a human approval to exactly this content. */
+export function kiroViewDigest(raw: Record<string, unknown>): string {
+  const { human_review: _marker, ...rest } = raw;
+  return crypto.createHash("sha256").update(canonical(rest)).digest("hex");
+}
+
+export function defaultApprovalRegistry(): string | null {
+  const root = repoRoot();
+  return root ? path.join(root, "docs", "approvals", "registry.json") : null;
+}
+
+const DIGEST = /^[0-9a-f]{64}$/;
+
+/**
+ * Problems that keep a REAL view out of the site. A REAL view is shown only when it already satisfies the publication
+ * contract: a human_review marker (decision APPROVED, reviewed_by, reviewed_at, approval_ref, approved_review_digest equal to the
+ * digest of this content), an approval registry entry (docs/approvals/registry.json, the file `adp approval-check` reads) with the
+ * same approval_ref that lists the digest in `approved_kiro_view_digests`, and no synthetic host. Without all of that it stays refused.
+ */
+export function kiroRealProblems(raw: unknown, registryFile: string | null = defaultApprovalRegistry()): string[] {
+  if (!isObj(raw)) return ["KIRO_REAL_VIEW_NOT_AN_OBJECT"];
+  const p: string[] = [];
+  const hr = raw.human_review;
+  if (!isObj(hr) || hr.decision !== "APPROVED" || !nonEmpty(hr.reviewed_by) || !isDate(typeof hr.reviewed_at === "string" ? hr.reviewed_at.slice(0, 10) : "")
+    || !nonEmpty(hr.approval_ref) || typeof hr.approved_review_digest !== "string" || !DIGEST.test(hr.approved_review_digest)) {
+    return ["KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION"];
+  }
+  if (hr.approved_review_digest !== kiroViewDigest(raw)) p.push("KIRO_REAL_VIEW_DIGEST_MISMATCH");
+  for (const it of Array.isArray(raw.items) ? raw.items : []) {
+    if (isObj(it) && isObj(it.source) && (syntheticHostOk(it.source.url) || /\.invalid$/i.test(hostOf(it.source.url)))) p.push(`KIRO_REAL_VIEW_SYNTHETIC_HOST:${String(it.update_id)}`);
+  }
+  let registry: unknown = null;
+  try {
+    registry = registryFile ? JSON.parse(fs.readFileSync(registryFile, "utf8")) : null;
+  } catch {
+    registry = null;
+  }
+  const entries = isObj(registry) && Array.isArray(registry.approvals) ? registry.approvals.filter(isObj) : [];
+  const entry = entries.find((e) => e.approval_ref === hr.approval_ref);
+  if (!entry) p.push("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
+  else if (!Array.isArray(entry.approved_kiro_view_digests) || !entry.approved_kiro_view_digests.includes(hr.approved_review_digest)) p.push("KIRO_REAL_VIEW_DIGEST_NOT_APPROVED");
+  return p;
+}
+
+function hostOf(u: unknown): string {
+  try {
+    return new URL(String(u)).hostname;
+  } catch {
+    return "";
+  }
+}
+
 const FORBIDDEN_DIRS: [string, string][] = [["data", "site-data"], ["data", "updates"], ["docs", "evidence"]];
 
 export type KiroLoad =
@@ -170,7 +230,7 @@ export function requireKiroView(load: KiroLoad = loadKiroView()): KiroLoad {
 }
 
 /** Production data never contains a Kiro view, so with no ADP_KIRO_VIEW the Kiro page is not built at all. */
-export function loadKiroView(file = process.env.ADP_KIRO_VIEW): KiroLoad {
+export function loadKiroView(file = process.env.ADP_KIRO_VIEW, registryFile = defaultApprovalRegistry()): KiroLoad {
   if (!file) return { state: "absent" };
   let real = path.resolve(file);
   try {
@@ -192,7 +252,7 @@ export function loadKiroView(file = process.env.ADP_KIRO_VIEW): KiroLoad {
     if (!isPreviewDeploy()) problems.push("KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD");
     else problems.push(...kiroSyntheticProblems(raw));
   }
-  if (!problems.length && v.data_origin === "REAL") problems.push("KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION");
+  if (!problems.length && v.data_origin === "REAL") problems.push(...kiroRealProblems(raw, registryFile));
   if (problems.length) return { state: "error", problems };
   return { state: v.items.length === 0 ? "empty" : "ready", view: v };
 }

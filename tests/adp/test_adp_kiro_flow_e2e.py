@@ -58,7 +58,8 @@ def record_of(run_dir, uid=UID):
 
 def test_normal_path_collects_decides_analyses_with_two_agents_gates_and_delivers_a_draft_pr_only_in_the_simulated_remote(tmp_path):
     w, plan, rc, rep, a, d = start(tmp_path)
-    assert plan["package"] == "kiro" and plan["package_state"] == "COMPLETE" and plan["outcome"] == "UPDATES"
+    # the shipped package: ide, cli, web and powers are required without a source, so the package stays COLLECTION_PARTIAL; the Crew division is COMPLETE
+    assert plan["package"] == "kiro" and plan["package_state"] == "COLLECTION_PARTIAL" and plan["outcome"] == "UPDATES"
     assert rep["analyses"] == [UID] and rep["prepared"]["analyze"] == [UID] and rep["stop_codes"] == []
     assert read_json(os.path.join(a.out, "kiro-run-decision.json"))["analyze_or_resume"] == [UID]
     # run-targets-verify (the real cli check, run inside kiro-run) accepts exactly the decided bundle
@@ -71,7 +72,13 @@ def test_normal_path_collects_decides_analyses_with_two_agents_gates_and_deliver
     run_integration(d, outs)
     s = ingest(w, d)
     assert s["accepted"] == [UID] and s["gate_verdict"] == "REVIEW" and s["dual"]["refused"] == [] and s["remote_writes"] == 0
+    # only the two package level completeness checks are waived, by the approved Crew scope declaration; the package is never COMPLETE
+    gres = read_json(os.path.join(d, "gate-result.json"))
+    assert gres["scope_declaration"]["applied"] is True and sorted(gres["scope_declaration"]["waived"]) == ["completeness.failed", "completeness.partial"]
+    assert read_json(os.path.join(d, "run", "plan.json"))["package_state"] == "COLLECTION_PARTIAL"
     rec = record_of(d)
+    # the title is the one the agent wrote from the confirmed changes, never the version-only seed
+    assert rec["title"]["en"] == "Kiro v1.1.0: Amazon Bedrock runtime now used, scripts may break" and rec["collection"]["status"] == "COLLECTION_PARTIAL"
     # bilingual article: every claim, the title and the summary exist in ja and en, and the record is only a review candidate
     assert rec["package"] == "kiro" and rec["review_status"] == "REVIEW_REQUIRED" and rec["content_sha256"] == bundle["candidate"]["content_sha256"]
     assert all(rec[k]["ja"].strip() and rec[k]["en"].strip() for k in ("title", "summary"))
@@ -105,22 +112,21 @@ def test_the_shipped_registry_and_sources_stay_disabled_and_execute_is_refused(t
 
 
 def test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_review_state_is_still_a_diagnostic_artifact(tmp_path):
-    """Current main: package_state is COLLECTION_PARTIAL for kiro (ide, cli, web and powers are required without a source), and a version-only title is a
-    BLOCK. A BLOCK candidate is a diagnostic artifact for a human, never a publishable candidate: nothing is delivered. This is the Phase 2 candidate
-    constraint; the REVIEW state of the AI-DLC contract is untouched (a REVIEW candidate is still a Draft PR for human review, see the normal path)."""
-    w = World(tmp_path, versions=(V,))
-    shipped = lambda pid, reg: load_package(pid, reg)  # noqa: E731
-    w.loader = shipped
-    w.cfg, w.gate_cfg = shipped("kiro", w.reg)
+    """The shipped package: package_state is COLLECTION_PARTIAL for kiro (ide, cli, web and powers are required without a source). The Crew division was
+    collected in full, so kiro-run prepares its analysis (per division completion), but without an approved scope declaration the Quality Gate keeps the
+    package level BLOCK, and an agent output without a title leaves the version-only seed title, a TITLE_VERSION_ONLY BLOCK. A BLOCK candidate is a
+    diagnostic artifact for a human, never a publishable candidate: nothing is delivered. The REVIEW state of the AI-DLC contract is untouched."""
+    w = World(tmp_path, versions=(V,), declared=False)
+    assert w.cfg == load_package("kiro", w.reg)[0]
     plan = w.plan()
     assert plan["package_state"] == "COLLECTION_PARTIAL"
-    rc, rep, a = kiro_run(tmp_path, w, plan)
-    assert rc == 1 and rep["outcome"] == "STOPPED" and rep["analyses"] == [] and not os.path.exists(os.path.join(a.out, "analyze"))
-    # even when a human forces the preparation (analyze-prepare path), the Gate says BLOCK and delivery refuses
+    rc, rep, a = kiro_run(tmp_path, w, plan)  # DRY_RUN: the decision only
+    assert rc == 0 and rep["analyses"] == [UID]
     d = str(tmp_path / "forced")
     ad = KC._adapters(w.reg, w.client)
     AG.prepare(w.reg, w.cfg, w.gate_cfg, ad, NOW, d, select=[UID])
-    dual_flow(d)
+    outs = run_agents(d, titled=False)
+    run_integration(d, outs)
     s = ingest(w, d)
     assert s["accepted"] == [UID] and s["gate_verdict"] == "BLOCK"
     ids = {c["id"] for c in read_json(os.path.join(d, "gate-result.json"))["checks"] if c["result"] == "FAILED" and c["severity"] == "BLOCK"}
