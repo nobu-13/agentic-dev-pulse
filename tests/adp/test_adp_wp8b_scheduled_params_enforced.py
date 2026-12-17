@@ -136,3 +136,14 @@ def test_the_kiro_definition_carries_the_compose_step_and_stays_unregistered():
     assert "scheduled-compose --package kiro" in pp["compose_step"]["command"] and "--composed" in pp["arguments_added_to_the_common_commands"]["plan"]
     assert set(pp["runtime_enforcement"]["reason_codes"]) == {"STATE_ROOT_MISMATCH", "REQUEST_BUDGET_MISMATCH", "REQUEST_BUDGET_REQUIRED", "PARAMS_NOT_COMPOSED", "PROMPT_ADDITIONS_ABSENT"}
     assert "product_parameters" not in json.dumps(json.load(open(os.path.join(SP.REPO_ROOT, "docs", "ops", "scheduled-tasks", "aidlc.json"), encoding="utf-8")))
+
+
+def test_deliver_without_the_composed_parameters_is_refused_after_the_delivery_contract(run, monkeypatch, capsys):
+    from adp import kiro_cli as KC
+    from adp.util import utc_now
+    monkeypatch.setattr(KC, "deliver_guard", lambda a, reg, now: [])  # the delivery contract passes: only the product parameters are in question
+    a = argparse.Namespace(package="kiro", out=str(run["tmp"]), repo="x/y", execute=False, expect_dual=True, state_dir=os.path.join(run["state"], "runs"),
+                           local_enable=False, state_keys_plan=None, composed=None, manual_run=False)
+    assert cli._deliver(a, utc_now()) == 2
+    err = capsys.readouterr().err
+    assert "reason_code=PARAMS_NOT_COMPOSED" in err and "Nothing was requested" in err
