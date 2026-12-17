@@ -125,6 +125,8 @@ def main(argv=None):
                     "branches (read-only) so already proposed updates are not analyzed again")
     pr.add_argument("--local-enable", action="store_true")
     pr.add_argument("--max-pages", type=int, default=10)
+    pr.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the requests")
+    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: cumulative GitHub requests allowed for the state root (default 10)")
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
@@ -1275,10 +1277,34 @@ def _use_the_metered_command(cmd):
     return 2
 
 
+def _analyze_prepare_run(a, now, reg, cfg, gate_cfg, overrides, client, gh, session_cap, expected_hashes):
+    published, open_prs, orphans = None, None, None
+    if a.repo:
+        try:
+            st = RS.load_remote_state(gh, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+    if published is None:
+        published = _load_published(a)
+        if published is None:
+            return 2
+    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+    try:
+        s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
+                       published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
+                       overrides=overrides, supplements=a.supplement, session_cap=session_cap,
+                       expected_hashes=expected_hashes)
+    except AG.AgenticError as e:
+        print("analyze-prepare failed: %s" % e, file=sys.stderr)
+        return 2
+    print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
+    return 0
+
+
 def _agentic(a, now):
     pkg = a.package
-    if a.cmd == "analyze-prepare" and pkg == "kiro":  # same lazy form: no gh reads of the Kiro sources
-        return _use_the_metered_command(a.cmd)
     reg = Registry.load(now=now)
     overrides = []
     if a.local_enable:
@@ -1331,30 +1357,43 @@ def _agentic(a, now):
         if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
             print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
             return 2
-        client = A.GhApiClient(include_headers=True)
-        published, open_prs, orphans = None, None, None
-        if a.repo:
+        finish = None
+        if pkg == "kiro":
+            # Kiro requests go through the metered transport (cumulative budget, Permission Gate per request, persisted 403/429 stop), never `gh`.
+            # The PROCESS gate and the state root are checked before any client, request or file exists.
+            from . import kiro_cli  # lazy: default AI-DLC commands never import a kiro_* module
+            if not getattr(a, "state_root", None):
+                print("analyze-prepare refused: --state-root is required for package kiro (the request budget and a 403/429 stop are kept there)", file=sys.stderr)
+                return 2
+            refusals = kiro_cli.permission_refusals(kiro_cli.scope_source_ids({}, reg), kiro_cli.PG.STAGE_PROCESS, reg, now)
+            if refusals:
+                print("analyze-prepare refused: %s (PERMISSION_REFUSED; nothing was requested or written)" % ",".join(
+                    "%s:%s" % (r["source_id"] or "-", r["code"]) for r in refusals), file=sys.stderr)
+                return 1
             try:
-                st = RS.load_remote_state(client, a.repo)
-            except RS.RemoteStateError as e:
-                print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+                client, finish = kiro_cli.plan_client(a, reg, now)
+            except kiro_cli.NS.RunStopped as e:
+                print("analyze-prepare refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (e, e.resume.get("resume_at_epoch"), e.resume.get("source")), file=sys.stderr)
+                return 1
+            except (kiro_cli.KRS.KiroRunStateError, kiro_cli.NT.NetError, ValueError, OSError) as e:
+                print("analyze-prepare refused: %s" % e, file=sys.stderr)
                 return 2
-            published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
-        if published is None:
-            published = _load_published(a)
-            if published is None:
-                return 2
-        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+            gh = A.GhApiClient(include_headers=True) if a.repo else None  # own-repo state endpoints are not registry sources
+        else:
+            client = gh = A.GhApiClient(include_headers=True)
         try:
-            s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
-                           published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None,
-                           expected_hashes=expected_hashes)
-        except AG.AgenticError as e:
-            print("analyze-prepare failed: %s" % e, file=sys.stderr)
-            return 2
-        print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
-        return 0
+            rc = _analyze_prepare_run(a, now, reg, cfg, gate_cfg, overrides, client, gh, effective if session_cap is not None else None, expected_hashes)
+            if finish is not None and rc == 0 and client.stopped:  # a 403/429 is a stop for Kiro, not a quiet empty selection
+                print("analyze-prepare stopped: ACCESS_RESTRICTED (the stop is saved in the state root; a human acknowledges it)", file=sys.stderr)
+                rc = 1
+        finally:
+            if finish is not None:
+                try:
+                    finish()
+                except Exception as e:  # noqa: BLE001 - reported; the original result is kept
+                    print("analyze-prepare: request state not saved: %s" % e, file=sys.stderr)
+                    return 2
+        return rc
     remote, open_prs, origin = None, None, "LOCAL_DATA_DIR"
     if a.repo:
         # Same source of truth as analyze-prepare: the remote main branch. A read failure stops the run (exit 2).

@@ -168,7 +168,7 @@ Not verified: real HTTPS against `api.github.com` and a real certificate handsha
 
 ## WP8-A final integration, review round 4: no `gh` reads of Kiro sources in other commands
 
-`src/adp/cli.py`: `analyze-prepare --package kiro` and `handoff-refetch --package kiro` without `--files-dir` are refused (exit 2, message names `kiro-run`) before any client, registry read or request. Chosen over routing through the transport because the pilot already runs Kiro through `kiro-run`/`plan`, and the transport state hook needs `--state-root`, which these commands lack. Other packages and the offline `--files-dir` refetch are unchanged. No existing test changed. Item 3 is documented in `wp8b-pilot-plan.md` section 10 (own-repo `--repo` reads are outside the 3-request cap; `run-prompt.md` step 5 consequence).
+Superseded for `analyze-prepare` by round 5 below. `src/adp/cli.py`: `analyze-prepare --package kiro` and `handoff-refetch --package kiro` without `--files-dir` were refused (exit 2, message names `kiro-run`) before any client, registry read or request. Chosen over routing through the transport because the pilot already runs Kiro through `kiro-run`/`plan`, and the transport state hook needs `--state-root`, which these commands lack. Other packages and the offline `--files-dir` refetch are unchanged. No existing test changed. Item 3 is documented in `wp8b-pilot-plan.md` section 10 (own-repo `--repo` reads are outside the 3-request cap; `run-prompt.md` step 5 consequence).
 
 | Requirement | Test (`tests/adp/test_adp_wp8a_realpath.py`) |
 |---|---|
@@ -176,3 +176,44 @@ Not verified: real HTTPS against `api.github.com` and a real certificate handsha
 | handoff-refetch refuses Kiro without `--files-dir`; offline form not blocked by the guard | `test_handoff_refetch_refuses_kiro_without_files_dir_before_any_client`, `test_handoff_refetch_with_files_dir_for_kiro_is_not_refused_by_the_guard` |
 | other packages untouched | `test_analyze_prepare_of_another_package_is_not_refused_by_the_kiro_guard` |
 
+
+## WP8-A final integration, review round 5
+
+### analyze-prepare for Kiro (contract change)
+
+| Old contract | New contract | Replacement test (`tests/adp/test_adp_wp8a_realpath.py`) |
+|---|---|---|
+| `analyze-prepare --package kiro` exits 2 and names `kiro-run`, before any client or request (`test_analyze_prepare_refuses_kiro_before_any_client_or_request`) | It is connected to the common CLI through the metered transport. Without `--state-root`: exit 2, no client, request or file. With every Kiro source disabled or without PROCESS: exit 1 `PERMISSION_REFUSED`, no client, request or file. With a permitted source: it collects through `TransportClient`, writes `analysis-input/`, counts requests in the Kiro run state, honours the cumulative `--request-budget` and persists a 403/429 stop (exit 1, next run refused before any request). `GhApiClient` is never built for Kiro without `--repo` | `test_analyze_prepare_for_kiro_requires_a_state_root_before_any_client_or_request`, `test_analyze_prepare_for_kiro_checks_the_state_root_before_the_permission_gate`, `test_analyze_prepare_for_kiro_is_refused_while_the_sources_are_disabled`, `test_analyze_prepare_for_kiro_needs_the_process_permission`, `test_analyze_prepare_for_kiro_collects_through_the_metered_transport`, `test_analyze_prepare_for_kiro_respects_the_cumulative_budget_and_a_persisted_stop`, `test_analyze_prepare_for_kiro_never_uses_gh` |
+
+The old test is replaced, not weakened: every refusal it proved (no request and no client when Kiro cannot be processed) is still asserted, and the permitted path adds the budget, stop and state guarantees. `test_analyze_prepare_of_another_package_is_not_refused_by_the_kiro_guard` and the `handoff-refetch` tests are unchanged. `handoff-refetch --package kiro` without `--files-dir` stays refused.
+
+### `cli._deliver --execute` for Kiro (new, `tests/adp/test_adp_wp8a_deliver_cli.py`)
+
+Only the external boundary is injected: the git and gh results read by `trust.evaluate_delivery_gate`, `remote_state.load_remote_state`, and the remote (`delivery.GhApiRemote` is replaced by a factory that returns `SimulatedRemote` and records the constructor arguments). The guard, the Delivery Gate verdict, the Quality Gate result re-check and the Candidate Gate are production code observed by call-through spies.
+
+| Requirement | Test |
+|---|---|
+| order guard -> Delivery Gate -> remote -> Candidate Gate -> branch write and one Draft PR; remote built write-enabled with `WRITE_CONDITIONS_MET` | `test_execute_runs_guard_then_delivery_gate_then_candidate_gate_then_the_remote_and_creates_one_draft_pr` |
+| no PUBLISH permission: refused before the gate and any remote | `test_execute_without_publish_permission_is_refused_before_the_gate_and_any_remote_call` |
+| Kiro sources disabled (shipped registry): refused before any remote | `test_execute_with_every_kiro_source_disabled_is_refused_before_any_remote_call` |
+| `--expect-dual`, plan required, no `--local-enable` | `test_execute_order_guard_refuses_before_the_gate_and_the_remote` |
+| plan that does not bind the run directory | `test_execute_with_a_plan_that_does_not_bind_the_run_directory_is_refused` |
+| writes env missing | `test_execute_without_the_writes_env_is_refused_and_no_remote_is_built` |
+| Delivery Gate BLOCK (tip, repo id, dirty tree) stops before the remote | `test_a_blocked_delivery_gate_stops_before_the_remote` |
+| Candidate Gate BLOCK after the Delivery Gate writes nothing | `test_a_candidate_gate_block_after_the_delivery_gate_writes_nothing_to_the_remote` |
+
+Not verified: a real `gh api` write.
+
+### Kiro UI link (new, `tests/adp/test_adp_wp8a_kiro_view.py`, `src/adp/kiro_view_adapter.py`)
+
+| Requirement | Test |
+|---|---|
+| the delivered record becomes a valid `adp-kiro-view/v1` item (12 axes, anchors are verbatim record excerpts, statement texts are record claim texts, availability UNKNOWN) | `test_the_delivered_record_becomes_a_valid_kiro_view_item` |
+| synthetic mode only, written only outside the repository | `test_the_view_is_written_only_outside_the_repository_and_is_always_synthetic` |
+| declared scope and REDISTRIBUTE still required by the view | `test_the_view_still_demands_a_valid_declared_scope_and_the_permissions` |
+| the adapter invents nothing: a tampered quote, an unmapped section, a non-Kiro record, an unknown division are refused | `test_the_adapter_invents_nothing_a_tampered_record_is_refused` |
+| default build inputs untouched | `test_the_default_build_inputs_are_untouched_by_the_chain` |
+
+Module lists updated (additions only, nothing relaxed): `test_adp_extensibility.py` ALLOWED_KIRO and `test_adp_phase2_production_isolation.py` ALLOWED_PRODUCTION_IMPORTS gain `kiro_view_adapter`. The module docstring of `test_adp_kiro_flow_e2e.py` now points to the new tests.
+
+Not verified: the rendered Kiro page. The shipped package limits (`COLLECTION_PARTIAL`, `TITLE_VERSION_ONLY`) are documented in `wp8b-pilot-plan.md` section 11.

@@ -9,8 +9,9 @@ Only two boundaries are synthetic: the Agent invocation (the test writes the age
 remotes (GitHub reads: FakeClient; GitHub writes: adp.delivery.SimulatedRemote). No Gate, Decision or validator is replaced by a mock. The wp8a_nonet guard
 fails any real socket or subprocess, so every scenario makes 0 real requests, 0 real PRs and 0 remote writes.
 
-NOT verified here (and not claimed): a real Agent launch on a Scheduled Task, a real GitHub read or write, the Kiro UI (src/adp/kiro_view.py builds its view
-from adp-kiro-analysis/v1 statements, which this shared record pipeline does not produce; the site is not driven from the CLI).
+NOT verified here (and not claimed): a real Agent launch on a Scheduled Task, a real GitHub read or write, the rendered Kiro page
+(the UI input is produced from the delivered record by adp.kiro_view_adapter and covered in tests/adp/test_adp_wp8a_kiro_view.py; the site build with
+ADP_KIRO_VIEW is a manual preview step) and `adp.cli deliver --execute` for Kiro (tests/adp/test_adp_wp8a_deliver_cli.py).
 """
 import copy
 import json

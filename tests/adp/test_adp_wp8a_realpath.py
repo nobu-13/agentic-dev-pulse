@@ -506,11 +506,75 @@ def test_a_plan_that_cannot_save_its_request_state_fails(tmp_path, plan_env, mon
 
 # ------------------------------------------------------------------------------------------------ 4. review round 4: no gh reads of Kiro sources in other commands
 
-def test_analyze_prepare_refuses_kiro_before_any_client_or_request(tmp_path, no_gh, monkeypatch, capsys):
+def prep_args(tmp, name="ap", state_root="default", budget=None, repo=None):
+    return ["analyze-prepare", "--package", "kiro", "--out", os.path.join(str(tmp), name), "--data-dir", os.path.join(str(tmp), "nodata")] + (
+        ["--state-root", os.path.join(str(tmp), "kiro-state") if state_root == "default" else state_root] if state_root else []) + (
+        ["--request-budget", str(budget)] if budget is not None else []) + (["--repo", repo] if repo else [])
+
+
+def test_analyze_prepare_for_kiro_requires_a_state_root_before_any_client_or_request(tmp_path, plan_env, capsys):
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    rc = cli.main(prep_args(tmp_path, state_root=None))
+    assert rc == 2 and op.calls == [] and "--state-root is required" in capsys.readouterr().err and not (tmp_path / "ap").exists() and not (tmp_path / "kiro-state").exists()
+
+
+def test_analyze_prepare_for_kiro_checks_the_state_root_before_the_permission_gate(tmp_path, monkeypatch, no_gh, capsys):
     monkeypatch.setattr(NT, "https_opener", lambda *a, **k: (_ for _ in ()).throw(AssertionError("request")))
-    rc = cli.main(["analyze-prepare", "--package", "kiro", "--out", str(tmp_path / "o"), "--repo", "o/r"])
+    assert cli.main(prep_args(tmp_path, state_root=None)) == 2  # shipped registry (all disabled): the missing --state-root is the first refusal
+    assert "--state-root is required" in capsys.readouterr().err and not (tmp_path / "ap").exists()
+
+
+def test_analyze_prepare_for_kiro_is_refused_while_the_sources_are_disabled(tmp_path, monkeypatch, no_gh, capsys):
+    monkeypatch.setattr(NT, "https_opener", lambda *a, **k: (_ for _ in ()).throw(AssertionError("request")))
+    rc = cli.main(prep_args(tmp_path))  # the shipped registry: every Kiro source is disabled
     err = capsys.readouterr().err
-    assert rc == 2 and "kiro-run" in err and not (tmp_path / "o").exists()
+    assert rc == 1 and "PERMISSION_REFUSED" in err and "NO_KIRO_SOURCE" in err and not (tmp_path / "ap").exists() and not (tmp_path / "kiro-state").exists()
+
+
+def test_analyze_prepare_for_kiro_needs_the_process_permission(tmp_path, monkeypatch, no_gh, capsys):
+    w = World(tmp_path, stages=(PG.STAGE_PUBLISH, "ACQUIRE"))  # no PROCESS permission
+    monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: w.reg))
+    monkeypatch.setattr(cli, "load_package", w.loader)
+    op = ApiOpener(w)
+    monkeypatch.setattr(NT, "https_opener", op)
+    assert cli.main(prep_args(tmp_path)) == 1 and op.calls == [] and "PERMISSION_REFUSED" in capsys.readouterr().err and not (tmp_path / "ap").exists()
+
+
+def test_analyze_prepare_for_kiro_collects_through_the_metered_transport(tmp_path, plan_env, capsys):
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    now_args = prep_args(tmp_path, budget=10)
+    assert cli.main(now_args) == 0
+    out = capsys.readouterr().out
+    assert "package=kiro" in out and "selected=kiro-release-v1.2.0" in out
+    assert op.calls and all(u.startswith(API + "repos/kirodotdev/KiroCrew/") for u in op.calls)
+    assert read_json(os.path.join(str(tmp_path), "ap", "analysis-input", uid_of("1.2.0") + ".json"))["update_id"] == uid_of("1.2.0")
+    st = KRS.load(os.path.join(str(tmp_path), "kiro-state"))
+    assert st["requests_total"] == len(op.calls)  # counted in the same state as plan and kiro-run
+
+
+def test_analyze_prepare_for_kiro_respects_the_cumulative_budget_and_a_persisted_stop(tmp_path, plan_env):
+    w, use = plan_env
+    op = ApiOpener(w, {1: (429, {"retry-after": "3600"}, b"")})
+    use(op)
+    assert cli.main(prep_args(tmp_path)) != 0 and len(op.calls) == 1  # no automatic retry
+    st = KRS.load(os.path.join(str(tmp_path), "kiro-state"))
+    assert st["status"] == "BLOCKED_ACCESS" and st["requests_total"] == 1
+    op2 = ApiOpener(w)
+    use(op2)
+    assert cli.main(prep_args(tmp_path, "ap2")) == 1 and op2.calls == [] and not (tmp_path / "ap2").exists()  # refused before any request
+    tight = ApiOpener(w)
+    use(tight)
+    assert cli.main(prep_args(tmp_path, "ap3", state_root=str(tmp_path / "other"), budget=1)) != 0 and len(tight.calls) <= 1  # a spent budget sends nothing more
+
+
+def test_analyze_prepare_for_kiro_never_uses_gh(tmp_path, plan_env):
+    w, use = plan_env  # plan_env includes no_gh: GhApiClient construction fails the test
+    use(ApiOpener(w))
+    assert cli.main(prep_args(tmp_path)) == 0
 
 
 def test_handoff_refetch_refuses_kiro_without_files_dir_before_any_client(tmp_path, no_gh, capsys):

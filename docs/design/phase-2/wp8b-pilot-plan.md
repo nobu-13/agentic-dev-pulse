@@ -67,6 +67,8 @@ Budget values are proposals for the human to set. The code stops on exhaustion (
 | Per source per day | 20 requests |
 | Retries | None automatic. 403 or 429 stops the source until a human clears it |
 
+`--request-budget` defaults to **10** (`kiro_cli.DEFAULT_REQUEST_BUDGET`, the per run cap), not to the 3 proposed for the first pilot. The WP8-B pilot must pass `--request-budget 3` explicitly to `plan`, `analyze-prepare` and `kiro-run`, always with the same `--state-root`, or the 3 request cap is not enforced by the code. A run that omits it can send up to 10 requests.
+
 ## 6. AI usage and credit estimates
 
 These are **estimates**, not measurements. No real Agent run has happened, and Kiro credit pricing is not known to this repository.
@@ -134,14 +136,14 @@ Integration:
 
 - Run `python3 -m adp.cli plan --package kiro ... --state-root <kiro-*> [--request-budget N]` and then `python3 -m adp.cli kiro-run ... --mode DRY_RUN` (implemented in `src/adp/kiro_cli.py`, DRY_RUN is the default) by hand first and read the plan.
 - Request accounting scope. The "3 API requests" cap and the cumulative `--request-budget` count Kiro registry-source requests only (the ones sent through the hardened transport). `plan --repo <owner/repo>` also reads this repository's published state and open PRs with `gh`; those reads are not registry sources, the transport refuses such endpoints, and they are outside the cap. They do happen in the pilot only if `--repo` is passed (the pilot DRY_RUN may omit it and use `--data-dir`); the budget does not count them.
-- Other commands. `analyze-prepare --package kiro` and `handoff-refetch --package kiro` (without the offline `--files-dir`) are refused with exit 2 and a pointer to `kiro-run`, so no Kiro request is sent through `gh` outside the budget and the persisted stop.
-- Generic Scheduled Task prompt. Step 5 of `docs/ops/scheduled-tasks/run-prompt.md` does not pass `--state-root`, so `plan --package kiro` exits 2 there and step 8 `analyze-prepare` is refused for Kiro. That is intended: Kiro is `NOT_REGISTERED` and runs through the Kiro definition and `kiro-run`. The Scheduled Task definitions and `.github` are not changed.
+- Other commands. `analyze-prepare --package kiro` is connected to the common CLI through the same metered transport as `plan` and `kiro-run`. It requires `--state-root` (exit 2 without it), accepts `--request-budget`, refuses with exit 1 and `PERMISSION_REFUSED` (no client, request or file) while no Kiro source is enabled or PROCESS is not `PERMITTED`, counts its requests in the same state file as `plan` and `kiro-run`, persists a 403/429 stop and then exits 1. It writes only the local `analysis-input/` files and the state root; it makes no remote write, so DRY_RUN remains the only delivery mode it can lead to. Pass `--request-budget 3` for the pilot (see section 5). `handoff-refetch --package kiro` without the offline `--files-dir` is still refused with exit 2 and a pointer to `kiro-run`, so no Kiro request is sent through `gh` outside the budget and the persisted stop.
+- Generic Scheduled Task prompt. Step 5 of `docs/ops/scheduled-tasks/run-prompt.md` does not pass `--state-root`, so `plan --package kiro` and `analyze-prepare --package kiro` exit 2 there. That is intended: Kiro is `NOT_REGISTERED` and runs through the Kiro definition and `kiro-run`. The Scheduled Task definitions and `.github` are not changed.
 - DRY_RUN is not offline and not free of state writes. With a source enabled, `plan` and the bundle stage of `kiro-run` (also in DRY_RUN) send metered GET requests to `api.github.com` through the hardened transport (Permission Gate ACQUIRE per request, cumulative budget, persisted 403/429 stop). They write no remote state (no push, no PR, no branch), but they do write the local Kiro run state under `--state-root`: `requests_total`, a 403/429 stop with Retry-After, and `PENDING` to `IN_PROGRESS`. A saved stop refuses `plan` and `kiro-run` before any request. The one-time human acknowledgement of a stop (state `INTERRUPTED`) is consumed by whichever of `plan` or `kiro-run` runs first, including a DRY_RUN. With every source `enabled: false` (the shipped state) no request is sent and no state is written.
 - The cumulative budget (`--request-budget`, default 10) counts `plan` and `kiro-run` requests together for one state root. It never resets by itself; a human passes a larger value to continue.
 - `API_REQUESTS` in the kiro-run report is always `NOT_MEASURED`: the `plan` requests are made by another process, so `kiro-run` cannot state the total. `kiro-run.json` holds `requests_in_bundle_stage` and the cumulative `requests_total`.
 - `--mode EXECUTE` is refused while the sources are `enabled: false`. Enabling the one source is a separate human decision and a separate edit of `sources.json` with its approval record. This plan enables nothing.
 - The pipeline writes only the Kiro run state and a Draft PR. Default AI-DLC runs are unchanged.
-- Delivery execution is new in WP8-B and unverified. The first delivery is watched by a human.
+- Delivery execution is new in WP8-B and unverified. The first delivery is watched by a human. `adp.cli deliver --package kiro --execute` is tested from the CLI down to the remote boundary with a simulated remote (`tests/adp/test_adp_wp8a_deliver_cli.py`: PUBLISH permission, `--expect-dual`, plan binding, Delivery Gate, Candidate Gate, then the remote call). A real `gh api` write to GitHub is **unverified**.
 
 Recovery:
 
@@ -149,7 +151,19 @@ Recovery:
 - A stopped run resumes from its run state. A prompt generation mismatch re-targets the analysis into a new directory and keeps the old ones.
 - A bad published record is handled by the rollback plan (`wp8-prep/rollback-plan.md`) and a correction PR.
 
-## 11. Approval status
+## 11. The shipped Kiro package cannot yield a publishable candidate (human decision first)
+
+State of current `main` and of this branch, proven by `tests/adp/test_adp_kiro_flow_e2e.py::test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_review_state_is_still_a_diagnostic_artifact`:
+
+- With the shipped `packages/kiro/package.json`, the package state is **always `COLLECTION_PARTIAL`**. The divisions `ide`, `cli`, `web` and `powers` are `required_for_package` and have no source, so the package can never be `COMPLETE`, whichever source a human enables.
+- A raw Kiro title such as `kiro v1.1.0 (stable)` (no display name in the shipped package) is **BLOCKed by the Quality Gate with `TITLE_VERSION_ONLY`**.
+- Therefore **no publishable Kiro candidate can be produced with the shipped configuration**, and a Draft PR from the shipped configuration is refused by the Gates (Quality and Candidate). The Gate decisions are production code and are not relaxed.
+- The happy-path tests (`tests/adp/test_adp_kiro_flow_e2e.py`, `test_adp_wp8a_*`) pass only because they run on a **temp copy** of the package (`tests/adp/kiro_flow_fx.py::synthetic_packages_dir`) that marks the source-less divisions as not required and sets `display_name` to "Kiro Crew". The shipped `packages/kiro/` is not changed. A passing synthetic E2E is not evidence that the shipped configuration can publish.
+- The Kiro UI input (`adp.kiro_view_adapter`, `tests/adp/test_adp_wp8a_kiro_view.py`) has a second limit of the same kind: a scope declaration must name every source of a division and every named source must be `OK`. The shipped `crew` division includes the disabled `kiro-crew-release-notes`, which is not allowed as analysis input, so no valid declaration exists for it. The test moves that source to `package_wide_source_ids` in a temp copy.
+
+**The package definition is a human decision, and WP8-B cannot reach a Draft PR before it is made.** The owner has to decide, in a reviewed change to `packages/kiro/`, which divisions are required for a package whose only source is the Kiro Crew repository, what the `display_name` is, and how `kiro-crew-release-notes` is treated. Until then the pilot can end at `COLLECTION_PARTIAL` or `BLOCK`, which is the correct result, and it must not be worked around by editing the Gates or the test fixtures. This plan does not make that decision.
+
+## 12. Approval status
 
 | Item | Status |
 |---|---|

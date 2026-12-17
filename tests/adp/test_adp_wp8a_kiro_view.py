@@ -1,0 +1,155 @@
+"""WP8-A final, review round 5 item 1: the package=kiro synthetic E2E ends with the Kiro UI input produced from real shared-code output.
+
+Chain: Kiro collection -> Dedup -> Plan -> Decision -> run-targets-verify -> Agent A/B/Integration contract -> dual-ingest (bilingual record, Quality Gate) ->
+Candidate Gate and Delivery Gate (Draft PR on the SimulatedRemote) -> adp.kiro_view_adapter -> adp.kiro_view.build_view (`adp-kiro-view/v1`, validated against
+schemas/kiro-view.schema.json). The record that the UI input is built from is the one the common path wrote and delivered; nothing in the view is typed by the test.
+
+Boundary: the view is built in synthetic mode only (kiro_view refuses a real view) and is written only below tmp_path, outside the repository. The default site
+build (no ADP_KIRO_VIEW) is not touched: no site file, data/ file or sources.json is changed or read for writing here. NOT verified here: the rendered Kiro page
+(site build with ADP_KIRO_VIEW is a manual preview step) and any real Agent, GitHub read or write."""
+import copy
+import json
+import os
+
+import pytest
+from adp import delivery as D
+from adp import kiro_analysis as KA
+from adp import permission_gate as PG
+from adp import kiro_division as KD
+from adp import kiro_scope as KS
+from adp import kiro_view as KV
+from adp import kiro_view_adapter as VA
+from adp.util import REPO_ROOT, read_json, write_json
+from adp_helpers import NOW
+from kiro_flow_fx import ALL_STAGES, World, deliver, kiro_run, synthetic_kiro_registry
+from test_adp_kiro_flow_e2e import UID, finish, record_of, start
+from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
+
+
+def narrow_crew_division(w):
+    """Test config only (the same kind of temp-copy change as tests/adp/kiro_flow_fx.synthetic_packages_dir): the shipped crew division also names
+    kiro-crew-release-notes, a disabled source that is not allowed as analysis input. A scope declaration must name every source of a division and every
+    named source must be OK, so no valid declaration can exist for the shipped crew division until a human decides that source (WP8-B decision). The
+    temp copy drops it from the division only; the shipped packages/kiro/package.json is not touched."""
+    p = os.path.join(w.pkgdir, "kiro", "package.json")
+    cfg = read_json(p)
+    cfg["divisions"]["crew"]["source_ids"] = [x for x in cfg["divisions"]["crew"]["source_ids"] if x != "kiro-crew-release-notes"]
+    cfg["package_wide_source_ids"] = list(cfg["package_wide_source_ids"]) + ["kiro-crew-release-notes"]
+    write_json(p, cfg)
+    w.cfg, w.gate_cfg = w.loader("kiro", w.reg)
+
+
+def declaration(report, window_to="2026-12-31"):
+    snap = {k: sorted(v["sources"]) for k, v in report["divisions"].items()}
+    crew = list(report["divisions"]["crew"]["sources"])  # the approved scope names every source of the division
+    d = {"schema_version": KS.DECLARATION_SCHEMA, "package": "kiro", "declared_at": "2026-12-01", "valid_until": "2027-06-01", "package_snapshot": snap,
+         "approved_scope": [{"division": "crew", "source_id": sid, "window": {"from": "2026-01-01", "to": window_to, "basis": "APPROVED_BACKFILL"}} for sid in sorted(crew)],
+         "declared_unsupported": [{"item": i, "reason_code": "NO_SOURCE", "review_date": "2027-01-15"} for i in sorted(set(KD.ITEMS) | set(report["divisions"])) if i != "crew"],
+         "public_statement_ref": "syn-statement-v1"}
+    return KS.approve(d, "synthetic-human-reviewer", "2026-12-02")
+
+
+@pytest.fixture
+def chain(tmp_path):
+    w = World(tmp_path)
+    narrow_crew_division(w)
+    plan = w.plan()
+    rc, rep, a = kiro_run(tmp_path, w, plan, mode="EXECUTE")
+    assert rc == 0
+    d = os.path.join(a.out, "analyze")
+    finish(w, d)
+    remote = D.SimulatedRemote()
+    r = deliver(w, d, remote)  # Quality, Candidate and Delivery Gate, Draft PR on the simulated remote
+    assert r["state"] == "DELIVERY_OK" and r["delivery"]["overall"] == "DELIVERED" and remote.log == ["write_branch", "create_pr"]
+    bundle = read_json(os.path.join(d, "analysis-input", UID + ".json"))
+    kplan = read_json(os.path.join(a.out, "kiro-plan.json"))
+    cand = next(c for c in kplan["candidates"] if c["update_id"] == UID)
+    report = read_json(os.path.join(d, "prepare-summary.json"))["divisions"]
+    return w, d, bundle, cand, report
+
+
+def view_registry():
+    """The registry the UI judges the scope with: the synthetic Kiro registry plus ACQUIRE (the declaration names every source of the division, which needs it)."""
+    return synthetic_kiro_registry(stages=ALL_STAGES + ("ACQUIRE",), enabled="ALL")
+
+
+def entry_of(chain, reg=None):
+    w, d, bundle, cand, _ = chain
+    return VA.build_entry(record_of(d), bundle, w.cfg, cand["source_ids"], reg or view_registry(), NOW)
+
+
+def test_the_delivered_record_becomes_a_valid_kiro_view_item(chain):
+    w, d, bundle, cand, report = chain
+    e = entry_of(chain)
+    assert KA.validate_analysis(e["analysis"], e["bundle"]) == [] and e["division"] == "crew" and e["update_id"] == UID
+    decl, reg = declaration(report), view_registry()
+    ev = KV.evaluate_scope(decl, report, reg, NOW)
+    view = KV.build_view(ev, decl, [e], reg, synthetic=True, now=NOW)
+    assert view["schema_version"] == KV.VIEW_SCHEMA and view["data_origin"] == "SYNTHETIC" and view["whole_product_coverage"] is False
+    item = view["items"][0]
+    rec = record_of(d)
+    assert item["update_id"] == UID and item["title"] == rec["title"] and item["source"]["url"] == rec["source_url"] and item["availability"] == "UNKNOWN"
+    # every quote shown is a verbatim excerpt of the delivered record's evidence; every statement text is a claim text of the record
+    excerpts = {r["excerpt"] for r in rec["evidence_references"]}
+    assert item["anchors"] and all(a["quote"] in excerpts for a in item["anchors"])
+    claim_texts = [c["text"] for c in rec["claims"]]
+    assert all(s["text"] in claim_texts or s["id"].startswith("v-none-") for s in item["statements"])
+    assert {s["axis"] for s in item["statements"]} == set(KA.AXIS_IDS)
+    assert any(s["type"] == "SOURCE_FACT" for s in item["statements"]) and any(s["type"] == "TECHNICAL_INTERPRETATION" for s in item["statements"])
+    # the availability axis is never asserted by the adapter
+    assert [s["type"] for s in item["statements"] if s["axis"] == "availability_status"] == ["UNKNOWN"]
+    json.dumps(view)  # serialisable as the ADP_KIRO_VIEW file
+
+
+def test_the_view_is_written_only_outside_the_repository_and_is_always_synthetic(chain, tmp_path):
+    w, d, bundle, cand, report = chain
+    decl, reg = declaration(report), view_registry()
+    ev = KV.evaluate_scope(decl, report, reg, NOW)
+    with pytest.raises(KV.ViewError, match="REAL_VIEW_NOT_SUPPORTED"):
+        KV.build_view(ev, decl, [entry_of(chain)], reg, synthetic=False, now=NOW)
+    view = KV.build_view(ev, decl, [entry_of(chain)], reg, now=NOW)
+    out = tmp_path / "preview" / "kiro-view.json"
+    out.parent.mkdir()
+    out.write_text(json.dumps(view, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+    assert not str(out.resolve()).startswith(str(REPO_ROOT) + os.sep) and json.loads(out.read_text(encoding="utf-8"))["data_origin"] == "SYNTHETIC"
+
+
+def test_the_view_still_demands_a_valid_declared_scope_and_the_permissions(chain):
+    w, d, bundle, cand, report = chain
+    e = entry_of(chain)
+    reg = view_registry()
+    ev = KV.evaluate_scope(None, report, reg, NOW)  # no declaration: the UI refuses items
+    with pytest.raises(KV.ViewError, match="ITEMS_WITHOUT_VALID_DECLARED_SCOPE"):
+        KV.build_view(ev, None, [e], reg, now=NOW)
+    noreg = synthetic_kiro_registry(stages=(PG.STAGE_PROCESS, PG.STAGE_PUBLISH, "ACQUIRE"), enabled="ALL")  # no REDISTRIBUTE: quotes cannot be republished
+    decl = declaration(report)
+    with pytest.raises(KV.ViewError, match="REDISTRIBUTE_NOT_PERMITTED"):
+        KV.build_view(KV.evaluate_scope(decl, report, noreg, NOW), decl, [e], noreg, now=NOW)
+
+
+def test_the_adapter_invents_nothing_a_tampered_record_is_refused(chain):
+    w, d, bundle, cand, report = chain
+    rec = record_of(d)
+    bad = copy.deepcopy(rec)
+    bad["evidence_references"][0]["excerpt"] = "A quote that is not in the pinned source."
+    with pytest.raises(VA.ViewAdapterError, match="ANALYSIS_INVALID"):
+        VA.build_entry(bad, bundle, w.cfg, cand["source_ids"], w.reg, NOW)
+    unmapped = copy.deepcopy(rec)
+    unmapped["source_metadata"]["analysis"]["sections"]["new_section"] = ["x"]
+    with pytest.raises(VA.ViewAdapterError, match="SECTION_NOT_MAPPED"):
+        VA.build_entry(unmapped, bundle, w.cfg, cand["source_ids"], w.reg, NOW)
+    other = copy.deepcopy(rec)
+    other["package"] = "aidlc"
+    with pytest.raises(VA.ViewAdapterError, match="RECORD_NOT_KIRO_ANALYZED"):
+        VA.build_entry(other, bundle, w.cfg, cand["source_ids"], w.reg, NOW)
+    with pytest.raises(VA.ViewAdapterError, match="DIVISION_NOT_UNIQUE"):
+        VA.build_entry(rec, bundle, w.cfg, ["no-such-source"], w.reg, NOW)
+
+
+def test_the_default_build_inputs_are_untouched_by_the_chain(chain):
+    before = {p: open(os.path.join(REPO_ROOT, p), "rb").read() for p in ("sources.json", "site/package.json")}
+    entry_of(chain)
+    after = {p: open(os.path.join(REPO_ROOT, p), "rb").read() for p in before}
+    assert before == after
+
+
