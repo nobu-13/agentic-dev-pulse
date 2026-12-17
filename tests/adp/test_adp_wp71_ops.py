@@ -328,6 +328,7 @@ def test_evidence_change_invalidates_the_approval(tmp_path):
 
 
 GATE_DENIALS = {
+    "expired": lambda: _evidence_doc(expires_at="2026-12-08"),  # an expired explicit time-limited grant (restored A3; the WP8a collection-first change had dropped it)
     "revoked": lambda: _evidence_doc(revoked=True, revoked_at="2026-12-05"),
     "unconfirmed": lambda: reg_doc(synth("ACQUIRE", "UNCONFIRMED", "good", sid=SID, endpoints=list(PAGES))),
     "acquire_prohibited": lambda: synthetic_registry([SID], prohibit_acquire=True),  # was no_acquire_evidence; absence alone no longer refuses
@@ -347,12 +348,16 @@ def test_gate_denial_refuses_the_approval(tmp_path, monkeypatch, case):
     assert e.value.code == "APPROVAL_GATE_DENIED" and t.calls == [] and not root_of(tmp_path).exists()
 
 
-def test_expired_or_absent_acquire_evidence_is_not_a_gate_denial():
-    """Old GATE_DENIALS["expired"] and ["no_acquire_evidence"] (collection-first, WP8a): no valid permission on record is not a stop reason.
-    The gate allows ACQUIRE and says so (COLLECTABLE_PERMISSION_UNCONFIRMED); it never reports PERMITTED."""
-    for r in (_evidence_doc(expires_at="2026-12-08"), synthetic_registry([SID])):
+def test_absent_or_stale_acquire_evidence_is_not_a_gate_denial_but_an_expired_grant_is():
+    """Old test_expired_or_absent_acquire_evidence_is_not_a_gate_denial (WP8a): any expired or absent evidence was allowed as UNCONFIRMED.
+    New contract (A3): absent evidence and a stale confirmation (no permitting basis) are allowed as COLLECTABLE_PERMISSION_UNCONFIRMED, never PERMITTED;
+    an expired explicit time-limited grant (permitting basis, lapsed period) is refused with EVIDENCE_EXPIRED, with or without conditions."""
+    stale = _evidence_doc(expires_at="2026-12-08", basis=["HUMAN_DECISION"])
+    for r in (stale, synthetic_registry([SID])):
         d = PG.acquire_allowed(SID, r, NOW)
         assert d.allowed and d.code == "COLLECTABLE_PERMISSION_UNCONFIRMED" and d.state == "UNCONFIRMED"
+    d = PG.acquire_allowed(SID, _evidence_doc(expires_at="2026-12-08"), NOW)
+    assert not d.allowed and d.code == "EVIDENCE_EXPIRED" and d.state == "PROHIBITED"
 
 
 def test_approval_uses_the_real_gate_entry_point(monkeypatch):

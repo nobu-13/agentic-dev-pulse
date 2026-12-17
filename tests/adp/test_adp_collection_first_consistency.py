@@ -3,7 +3,8 @@
 A1  the REAL view and publish_check accept an already published record whose source is COLLECTABLE_PERMISSION_UNCONFIRMED when nothing
     prohibits PUBLISH, and never rewrite the state to GRANTED.
 A2  a disabled source is refused for NEW acquire/process/publish; a record published earlier stays displayable.
-A3  expired evidence stays UNCONFIRMED but keeps recorded conditions and known prohibitions; revoked and prohibited stay refused.
+A3  a stale confirmation (no explicit time-limited grant) stays UNCONFIRMED and collectable but keeps recorded conditions and known prohibitions;
+    an expired explicit time-limited grant, revoked evidence and known prohibitions are refused.
 """
 import copy
 from pathlib import Path
@@ -109,35 +110,87 @@ def test_disabled_source_in_the_real_view_builder_keeps_existing_items_but_not_n
 
 # ---- A3 -----------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("stage", STAGES)
-def test_expired_evidence_stays_unconfirmed_and_collectable(stage):
-    s = zeta("GRANTED", permission_evidence={stage: evidence(stage, confirmed_at="2025-01-01", expires_at="2026-01-01")})
+LAPSED = dict(confirmed_at="2025-01-01", expires_at="2026-01-01")
+UNMET = [{"text": "attribute the source", "satisfied": False}]
+MET = [{"text": "attribute the source", "satisfied": True}]
+GRANT_BASES = (["LICENSE"], ["SERVICE_TERMS"], ["WRITTEN_PERMISSION"], ["HUMAN_DECISION", "LICENSE"])
+STALE_BASES = (["HUMAN_DECISION"], ["NO_RESTRICTION_FOUND"], ["NONE"], [])
+
+
+@pytest.mark.parametrize("stage", STAGES + ("REDISTRIBUTE",))
+@pytest.mark.parametrize("basis", GRANT_BASES)
+@pytest.mark.parametrize("state", ("GRANTED", "UNCONFIRMED"))
+@pytest.mark.parametrize("conds", ([], MET, UNMET))
+def test_expired_explicit_time_limited_grant_is_refused_at_every_stage(stage, basis, state, conds):
+    """Property: a permitting-basis record whose confirmed_at..expires_at period has lapsed is refused whatever the state and conditions."""
+    s = zeta(state, permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)})
+    s["conditions"] = copy.deepcopy(conds)
     d = G.evaluate(s, stage, NOW)
-    assert d.allowed and d.code == G.COLLECTABLE_CODE and d.state == "UNCONFIRMED" and d.detail == "EVIDENCE_EXPIRED"
+    assert not d and d.state == "PROHIBITED" and d.code == "EVIDENCE_EXPIRED"
+    if stage != "REDISTRIBUTE":
+        assert R.check_stage(s, CHECK[stage], NOW) == (False, "EVIDENCE_EXPIRED")
+    if state == "UNCONFIRMED":  # a registry document with GRANTED states needs per-stage grant bases; the entry point is covered by the UNCONFIRMED rows
+        assert G.permit("zeta-releases", stage, make_registry(s), NOW).code == "EVIDENCE_EXPIRED"
+
+
+def test_expired_explicit_time_limited_grant_is_refused_in_the_display_rule():
+    for basis in GRANT_BASES:
+        for conds in ([], MET, UNMET):
+            s = displayable(permission_evidence={"PUBLISH": evidence("PUBLISH", basis=basis, **LAPSED)})
+            s["conditions"] = copy.deepcopy(conds)
+            d = G.display_allowed(s, NOW)
+            assert not d and d.code == "EVIDENCE_EXPIRED"
+    s = displayable(permission_evidence={"PUBLISH": evidence("PUBLISH", **LAPSED)})
+    s["publication_permission"]["state"] = "GRANTED"
+    assert not G.display_allowed(s, NOW)
+
+
+def test_a_grant_still_inside_its_period_is_not_expired():
+    for expires in (NOW.date().isoformat(), "2099-12-31"):
+        s = zeta("GRANTED", permission_evidence={"PUBLISH": evidence("PUBLISH", expires_at=expires)})
+        assert G.evaluate(s, "PUBLISH", NOW).code == "PERMITTED"
 
 
 @pytest.mark.parametrize("stage", STAGES)
-def test_expired_grant_keeps_its_unsatisfied_conditions(stage):
-    s = zeta("GRANTED", permission_evidence={stage: evidence(stage, confirmed_at="2025-01-01", expires_at="2026-01-01")})
-    s["conditions"] = [{"text": "attribute the source", "satisfied": False}]
+@pytest.mark.parametrize("basis", STALE_BASES)
+def test_stale_confirmation_without_a_time_limited_grant_stays_unconfirmed_and_collectable(stage, basis):
+    s = zeta("UNCONFIRMED", permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)})
     d = G.evaluate(s, stage, NOW)
-    assert not d and d.code == "CONDITIONS_UNSATISFIED" and d.detail == "EVIDENCE_EXPIRED"
-    s["conditions"][0]["satisfied"] = True
+    assert d.allowed and d.code == G.COLLECTABLE_CODE and d.state == "UNCONFIRMED"
+    assert R.check_stage(s, CHECK[stage], NOW)[0] is True
+    if stage == "PUBLISH":
+        assert G.display_allowed(displayable(permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)}), NOW)
+
+
+@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize("basis", STALE_BASES)
+def test_stale_confirmation_keeps_its_unsatisfied_conditions(stage, basis):
+    s = zeta("UNCONFIRMED", permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)})
+    s["conditions"] = copy.deepcopy(UNMET)
+    d = G.evaluate(s, stage, NOW)
+    assert not d and d.code == "CONDITIONS_UNSATISFIED"
+    assert R.check_stage(s, CHECK[stage], NOW) == (False, "CONDITIONS_UNSATISFIED")
+    s["conditions"] = copy.deepcopy(MET)
     assert G.evaluate(s, stage, NOW).allowed
+    if stage == "PUBLISH":
+        s = displayable(permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)})
+        s["conditions"] = copy.deepcopy(UNMET)
+        assert not G.display_allowed(s, NOW)
 
 
 @pytest.mark.parametrize("stage", STAGES)
-def test_expired_grant_keeps_known_prohibitions(stage):
-    s = zeta("GRANTED", prohibitions=[(stage,)], permission_evidence={stage: evidence(stage, confirmed_at="2025-01-01", expires_at="2026-01-01")})
+@pytest.mark.parametrize("basis", GRANT_BASES + STALE_BASES)
+def test_known_prohibitions_survive_expired_evidence_of_either_kind(stage, basis):
+    s = zeta("GRANTED", prohibitions=[(stage,)], permission_evidence={stage: evidence(stage, basis=basis, **LAPSED)})
     d = G.evaluate(s, stage, NOW)
     assert not d and d.code == "KNOWN_PROHIBITION"
-    assert R.check_stage(s, CHECK[stage], NOW)[0] is False
+    assert R.check_stage(s, CHECK[stage], NOW) == (False, "KNOWN_PROHIBITION")
 
 
-def test_expired_grant_is_still_not_a_redistribution_permission():
-    s = zeta("GRANTED", permission_evidence={"REDISTRIBUTE": evidence("REDISTRIBUTE", confirmed_at="2025-01-01", expires_at="2026-01-01")})
-    d = G.evaluate(s, "REDISTRIBUTE", NOW)
-    assert not d and d.code == "EVIDENCE_EXPIRED"
+def test_expired_evidence_never_becomes_a_redistribution_permission():
+    for basis in GRANT_BASES + STALE_BASES:
+        s = zeta("GRANTED", permission_evidence={"REDISTRIBUTE": evidence("REDISTRIBUTE", basis=basis, **LAPSED)})
+        assert not G.evaluate(s, "REDISTRIBUTE", NOW)
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -153,13 +206,6 @@ def test_revoked_evidence_is_refused_by_gate_registry_and_display(stage):
 def test_not_granted_and_known_prohibition_are_refused_by_the_registry_check_too(stage):
     assert R.check_stage(zeta("NOT_GRANTED"), CHECK[stage], NOW)[0] is False
     assert R.check_stage(zeta(prohibitions=[(stage,)]), CHECK[stage], NOW) == (False, "KNOWN_PROHIBITION")
-
-
-def test_expired_evidence_still_allows_display_without_conditions_but_not_with_unmet_ones():
-    s = displayable(permission_evidence={"PUBLISH": evidence("PUBLISH", confirmed_at="2025-01-01", expires_at="2026-01-01")})
-    assert G.display_allowed(s, NOW)
-    s["conditions"] = [{"text": "c", "satisfied": False}]
-    assert not G.display_allowed(s, NOW)
 
 
 def test_shipped_sources_are_unchanged_by_the_consistency_fix():

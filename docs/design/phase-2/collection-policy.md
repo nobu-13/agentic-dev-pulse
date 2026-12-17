@@ -19,7 +19,7 @@ The gate (`src/adp/permission_gate.py`) stops an ACQUIRE, PROCESS or PUBLISH ope
 | a recorded condition that is not satisfied | `CONDITIONS_UNSATISFIED` |
 | evidence revoked, evidence malformed, forbidden basis | `EVIDENCE_REVOKED`, `EVIDENCE_MALFORMED`, `FORBIDDEN_BASIS` |
 
-Everything else that used to stop a run (UNCONFIRMED state, no evidence record, expired evidence, a basis that is only a human decision or only robots) now means "no valid permission is on record". The decision is allowed with code `COLLECTABLE_PERMISSION_UNCONFIRMED`, state `UNCONFIRMED`, and `detail` naming the strict reason. Code `PERMITTED` still means a registry GRANTED state plus a valid per-stage evidence record, and nothing writes that state for a source.
+Everything else that used to stop a run (UNCONFIRMED state, no evidence record, a stale confirmation, a basis that is only a human decision or only robots) now means "no valid permission is on record". The decision is allowed with code `COLLECTABLE_PERMISSION_UNCONFIRMED`, state `UNCONFIRMED`, and `detail` naming the strict reason. Code `PERMITTED` still means a registry GRANTED state plus a valid per-stage evidence record, and nothing writes that state for a source.
 
 Unchanged and still enforced outside the gate: endpoint allowlist, transport safety, request budget, the stop on HTTP 403 and 429, the raw-text, full-translation and image limits (`project_policy`, 200 character quotes), and a link to the source.
 
@@ -61,10 +61,10 @@ H-1 was the gate that demanded a recorded rights basis per source and stage befo
 | Old test and old expectation | New expectation | Replacement |
 |---|---|---|
 | `test_adp_wp71_permission` `test_acquire_unapproved_is_refused_at_all_acquisition_call_sites`: ACQUIRE without evidence refused (`GATE_EVIDENCE_MISSING`) | refused only with a known ACQUIRE prohibition (`GATE_KNOWN_PROHIBITION`); the fixture `source()` now records one when ACQUIRE is left out | same test, same call sites; `test_absent_permission_does_not_block_and_is_never_recorded_as_granted` |
-| same file, `test_malformed_acquire_record_is_refused_by_the_adapters` and `test_malformed_later_stage_record_is_refused_by_analysis_and_view` for `evidence_missing`, `expired`, `expiry_missing`, `confirmed_in_future`, `human_decision_only` | ACQUIRE, PROCESS, PUBLISH allowed with `COLLECTABLE_PERMISSION_UNCONFIRMED`; REDISTRIBUTE still refused for all; the other cases (malformed shape, revoked, out of scope) still refused | the same parametrised tests, with `ABSENCE_CASES` asserting the allowed decision |
+| same file, `test_malformed_acquire_record_is_refused_by_the_adapters` and `test_malformed_later_stage_record_is_refused_by_analysis_and_view` for `evidence_missing`, `stale_confirmation` (was `expired`; an expired permitting-basis grant is now refused, see Expiry below), `expiry_missing`, `confirmed_in_future`, `human_decision_only` | ACQUIRE, PROCESS, PUBLISH allowed with `COLLECTABLE_PERMISSION_UNCONFIRMED`; REDISTRIBUTE still refused for all; the other cases (malformed shape, revoked, out of scope) still refused | the same parametrised tests, with `ABSENCE_CASES` asserting the allowed decision |
 | `test_adp_wp3_adapters` `test_unregistered_and_missing_evidence_refused`: GRANTED without evidence refused | allowed, code `COLLECTABLE_PERMISSION_UNCONFIRMED`; refused with a known prohibition | same test |
 | `test_adp_wp71_e2e` `test_unapproved_source_is_refused_at_acquire...`, `test_publication_refused_when_publish_is_not_permitted`, `test_legacy_evaluation_needs_process_and_publish...`: evidence record deleted | a known ACQUIRE or PUBLISH prohibition is added instead; same refusal steps and outputs | same tests |
-| `test_adp_wp71_ops` `test_gate_denial_refuses_the_approval[expired]` and `[no_acquire_evidence]` | `[acquire_prohibited]` replaces the second; expired or absent evidence is no denial | `test_expired_or_absent_acquire_evidence_is_not_a_gate_denial` |
+| `test_adp_wp71_ops` `test_gate_denial_refuses_the_approval[expired]` and `[no_acquire_evidence]` | `[acquire_prohibited]` replaces the second; absent or stale evidence is no denial; `[expired]` (an expired explicit time-limited grant) is a denial again | `test_absent_or_stale_acquire_evidence_is_not_a_gate_denial_but_an_expired_grant_is` and `GATE_DENIALS[expired]` |
 | `test_adp_wp72_budget` `test_request_refused_by_the_gate...`, `test_adp_wp72_collect` `test_gate_denial_is_a_refusal_not_a_collection`: evidence emptied or automation UNCONFIRMED | a known ACQUIRE prohibition | same tests |
 | `test_adp_wp8a_e2e` `test_permission_gate_deny_blocks_...`, `test_adp_wp8a_netfinal` `test_permission_gate_is_checked_before_the_request`, `test_adp_wp8a_permission` `test_each_downstream_stage_is_independent`: no ACQUIRE evidence refuses the transport | `prohibit_acquire=True` on the synthetic registry | same tests |
 | `test_adp_wp4_scope` `test_t4_unconfirmed_permission_fails_...`: unconfirmed PROCESS and PUBLISH fail the declaration | known PROCESS and PUBLISH prohibitions fail it | same test |
@@ -74,3 +74,14 @@ Fixture changes: `tests/adp/kiro_synth_registry.py` records an unlisted PROCESS,
 ## 7. Not done here
 
 No source was enabled, no request was sent, `docs/approvals`, `docs/evidence/**`, `data/` and `.github/` are untouched. The Kiro view still requires REDISTRIBUTE for quoted anchors, so it stays refused for Kiro until that record exists or the view stops quoting verbatim text (a site and package decision for a later feature).
+
+## Expiry (WP8-B A3)
+
+Two kinds of expired evidence are told apart with the existing fields `basis`, `confirmed_at` and `expires_at` (no schema change):
+
+| Kind | How it is recognised | Decision at ACQUIRE, PROCESS, PUBLISH, REDISTRIBUTE and display |
+|---|---|---|
+| Explicit time-limited grant whose period lapsed | a permitting basis (`LICENSE`, `SERVICE_TERMS`, `WRITTEN_PERMISSION`) and valid dates with `confirmed_at <= expires_at < today` (`registry.expired_time_limited_grant`) | refused, code `EVIDENCE_EXPIRED` (PROHIBITED), a known restriction in `KNOWN_RESTRICTION_CODES`; `registry.check_stage` returns `EVIDENCE_EXPIRED` too; the site `sourceDisplayable` mirrors it |
+| Stale confirmation | an `expires_at` in the past with no permitting basis (human decision only, no restriction found, none) | not a stop reason: allowed as `COLLECTABLE_PERMISSION_UNCONFIRMED` (REDISTRIBUTE refused) |
+
+For a stale confirmation nothing recorded is lost: an unsatisfied recorded condition still stops the stage (`CONDITIONS_UNSATISFIED`, detail `EVIDENCE_STALE`), and known prohibitions are checked before any evidence, so they stop it for either kind. Revoked evidence, known prohibitions and NOT_GRANTED stay refused. No shipped source carries `permission_evidence`, so shipped behavior (AI-DLC enabled, Kiro disabled) is unchanged.

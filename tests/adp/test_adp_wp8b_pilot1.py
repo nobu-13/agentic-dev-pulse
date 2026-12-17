@@ -427,3 +427,65 @@ def test_cli_plan_refuses_a_bad_overlay_before_any_request(tmp_path, monkeypatch
     monkeypatch.setattr(NT, "https_opener", net)
     rc = cli.main(["plan", "--package", "kiro", "--out", str(tmp_path / "o"), "--state-root", str(tmp_path / "kiro-s"), "--request-budget", "10"])
     assert rc == 2 and net.calls == [] and "PILOT_REGISTRY_REFUSED" in capsys.readouterr().err
+
+
+# ---- tokens_not_printed is a real pre-run check (it used to be added to the passed list without checking anything) ---------------------------
+
+def test_tokens_not_printed_is_listed_only_after_the_probe_ran(tmp_path, monkeypatch):
+    ran = []
+    real = P.check_tokens_not_printed
+    monkeypatch.setattr(P, "check_tokens_not_printed", lambda env: (ran.append(sorted(env)), real(env))[1])
+    rep = go(tmp_path, Net(), env={"GITHUB_TOKEN": TOKEN})
+    assert ran == [["GITHUB_TOKEN"]] and "tokens_not_printed" in rep["pre_run_checks_passed"]
+
+
+def test_a_failing_token_probe_refuses_the_run_before_any_request(tmp_path, monkeypatch):
+    def refuse(env):
+        raise P.PilotRefused("TOKEN_LEAK_CHECK_FAILED", "probe")
+    monkeypatch.setattr(P, "check_tokens_not_printed", refuse)
+    net = Net()
+    with pytest.raises(P.PilotRefused) as e:
+        go(tmp_path, net, env={"GITHUB_TOKEN": TOKEN})
+    assert e.value.code == "TOKEN_LEAK_CHECK_FAILED" and net.calls == [] and not os.path.exists(tmp_path / "pilot")
+
+
+def test_the_probe_passes_for_the_real_redactor_recorder_and_opener():
+    P.check_tokens_not_printed({"GITHUB_TOKEN": TOKEN, "GH_TOKEN": "ghp_ANOTHERSYNTHETICTOKEN0123456789"})
+    P.check_tokens_not_printed({})
+
+
+def test_the_probe_fails_when_the_redactor_stops_catching_tokens(monkeypatch):
+    monkeypatch.setattr(P, "walk_redaction", lambda *a, **k: None)
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_tokens_not_printed({"GITHUB_TOKEN": TOKEN})
+    assert e.value.code == "TOKEN_LEAK_CHECK_FAILED"
+
+
+def test_the_probe_fails_when_the_recorder_writes_a_credential(monkeypatch):
+    real = P.write_private
+    monkeypatch.setattr(P, "write_private", lambda path, data: real(path, data) if "raw-" not in path else real(path, {"headers": "Bearer " + TOKEN, "t": P.PROBE_TOKEN}))
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_tokens_not_printed({})
+    assert e.value.code == "TOKEN_LEAK_CHECK_FAILED"
+
+
+def test_the_probe_fails_when_the_production_opener_sets_authorization(monkeypatch):
+    def opener(m, u, h, t, mb):
+        h["Authorization"] = "Bearer x"
+    monkeypatch.setattr(NT, "https_opener", opener)
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_tokens_not_printed({})
+    assert e.value.code == "TOKEN_LEAK_CHECK_FAILED"
+
+
+def test_redactor_rejects_token_shaped_values_without_knowing_them():
+    for bad in ("ghp_" + "A" * 30, "github_pat_" + "B" * 30, "Authorization: Bearer abcdefgh12345"):
+        with pytest.raises(ValueError):
+            P.walk_redaction({"note": bad}, [])
+    P.walk_redaction({"note": "no credential here"}, [])
+
+
+def test_a_token_in_the_environment_reaches_no_output_file_anywhere(tmp_path):
+    go(tmp_path, Net(), env={"GITHUB_TOKEN": TOKEN, "GH_TOKEN": "ghp_SECONDSYNTHETICTOKEN0123456789", "GITHUB_PAT": "pat-value-0123456789"})
+    text = all_text(tmp_path / "pilot")
+    assert text and TOKEN not in text and "SECONDSYNTHETICTOKEN" not in text and "pat-value-0123456789" not in text and "PREFLIGHTPROBE" not in text

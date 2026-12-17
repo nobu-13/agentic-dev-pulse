@@ -27,8 +27,20 @@ describe("sourceDisplayable edges", () => {
     expect(sourceDisplayable(src({ conditions: unmet, permission_evidence: ev({ expires_at: TODAY }) }), cls(), TODAY)).toBe(true);
     expect(sourceDisplayable(src({ conditions: unmet, permission_evidence: ev({ expires_at: "2026-12-08" }) }), cls(), TODAY)).toBe(false);
   });
-  it("only a permitting basis makes a grant count as expired", () => {
-    expect(sourceDisplayable(src({ conditions: unmet, permission_evidence: ev({ basis: ["HUMAN_DECISION"], expires_at: "2026-01-01" }) }), cls(), TODAY)).toBe(true);
+  it("only a permitting basis makes a lapsed record an expired grant; a stale confirmation stays displayable until a condition is unmet", () => {
+    const stale = ev({ basis: ["HUMAN_DECISION"], expires_at: "2026-01-01" });
+    expect(sourceDisplayable(src({ permission_evidence: stale }), cls(), TODAY)).toBe(true);
+    expect(sourceDisplayable(src({ conditions: [{ text: "c", satisfied: true }], permission_evidence: stale }), cls(), TODAY)).toBe(true);
+    expect(sourceDisplayable(src({ conditions: unmet, permission_evidence: stale }), cls(), TODAY)).toBe(false);
+  });
+  it("an expired explicit time-limited grant is refused with or without conditions, whatever the publication state", () => {
+    const lapsed = ev({ expires_at: "2026-01-01" });
+    expect(sourceDisplayable(src({ permission_evidence: lapsed }), cls(), TODAY)).toBe(false);
+    expect(sourceDisplayable(src({ publication_permission: { state: "GRANTED", basis: ["LICENSE"] }, permission_evidence: lapsed }), cls(), TODAY)).toBe(false);
+    expect(sourceDisplayable(src({ publication_permission: { state: "GRANTED", basis: ["LICENSE"] }, permission_evidence: ev() }), cls(), TODAY)).toBe(true);
+  });
+  it("revoked evidence is refused even when the publication state is GRANTED", () => {
+    expect(sourceDisplayable(src({ publication_permission: { state: "GRANTED", basis: ["LICENSE"] }, permission_evidence: ev({ revoked: true, revoked_at: "2026-12-01" }) }), cls(), TODAY)).toBe(false);
   });
   it("refuses a permission_evidence that is neither an object nor an array", () => {
     expect(sourceDisplayable(src({ permission_evidence: "x" }), cls(), TODAY)).toBe(false);

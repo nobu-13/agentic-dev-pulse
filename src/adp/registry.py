@@ -220,10 +220,38 @@ class Registry:
 _STAGE_NAME = {"collect": "ACQUIRE", "process": "PROCESS", "publish": "PUBLISH"}
 
 
+def _iso(v):
+    try:
+        return date.fromisoformat(v) if isinstance(v, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", v) else None
+    except ValueError:
+        return None
+
+
+def expired_time_limited_grant(rec, today):
+    """True when `rec` is an explicit time-limited grant whose validity period has lapsed: a permitting basis (LICENSE, SERVICE_TERMS,
+    WRITTEN_PERMISSION) with a confirmed_at and an expires_at that are valid dates (confirmed_at <= expires_at < today). A record without
+    a permitting basis, or without a valid period, is only a confirmation that has gone stale (see stale_evidence)."""
+    if not isinstance(rec, dict) or not isinstance(rec.get("basis"), list) or not PERMITTING_BASIS.intersection(rec["basis"]):
+        return False
+    confirmed, expires = _iso(rec.get("confirmed_at")), _iso(rec.get("expires_at"))
+    return confirmed is not None and expires is not None and confirmed <= expires < today
+
+
+def stale_evidence(rec, today):
+    """True when the record carries a valid expires_at that has passed. Whatever it is, the conditions recorded on the source stay binding."""
+    expires = _iso(rec.get("expires_at")) if isinstance(rec, dict) else None
+    return expires is not None and expires < today
+
+
+def conditions_met(source):
+    return all(isinstance(c, dict) and c.get("satisfied") is True for c in source.get("conditions") or [])
+
+
 def evidence_stop(source, pstage, now=None):
     """A recorded permission_evidence record for `pstage` (ACQUIRE/PROCESS/PUBLISH/REDISTRIBUTE) that is a known restriction, else None.
-    Revoked or malformed evidence stops the stage. An expired record is not a stop here (it only means no valid permission is on
-    record), and neither is a missing record; permission_gate keeps the conditions that came with an expired grant."""
+    Revoked or malformed evidence stops the stage, and so does an expired explicit time-limited grant (EVIDENCE_EXPIRED).
+    A stale confirmation without a time-limited grant is not a stop here (it only means no valid permission is on record), and neither
+    is a missing record. The conditions recorded on the source stay binding for a stale record (_check_stage_collection_first)."""
     ev = source.get("permission_evidence")
     rec = ev.get(pstage) if isinstance(ev, dict) else None
     if rec is None:
@@ -232,6 +260,8 @@ def evidence_stop(source, pstage, now=None):
         return "EVIDENCE_MALFORMED"
     if rec["revoked"] or rec.get("revoked_at"):
         return "EVIDENCE_REVOKED"
+    if expired_time_limited_grant(rec, _today(now)):
+        return "EVIDENCE_EXPIRED"
     return None
 
 
@@ -259,6 +289,9 @@ def _check_stage_collection_first(source, stage, now):
     stop = evidence_stop(source, _STAGE_NAME[stage], now)
     if stop:
         return False, stop
+    ev = source.get("permission_evidence")
+    if stale_evidence(ev.get(_STAGE_NAME[stage]) if isinstance(ev, dict) else None, _today(now)) and not conditions_met(source):
+        return False, "CONDITIONS_UNSATISFIED"
     key = "automation_permission" if stage == "collect" else ("processing_permission" if stage == "process" else "publication_permission")
     if source[key]["state"] == "NOT_GRANTED" or (stage != "collect" and source[key]["state"] == "NOT_APPLICABLE"):
         return False, "AUTOMATION_PERMISSION_MISSING" if stage == "collect" else "%s_NOT_GRANTED" % stage.upper()

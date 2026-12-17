@@ -209,6 +209,9 @@ MALFORMED = {
     "unknown_state": lambda st: _set((PG.STAGE_PERMISSION_KEY[st], "state"), "MAYBE"),
     "expired": lambda st: (lambda s: (_set(("permission_evidence", st, "confirmed_at"), "2025-01-01")(s),
                                       _set(("permission_evidence", st, "expires_at"), "2025-12-31")(s))),
+    "stale_confirmation": lambda st: (lambda s: (_set(("permission_evidence", st, "confirmed_at"), "2025-01-01")(s),
+                                                 _set(("permission_evidence", st, "expires_at"), "2025-12-31")(s),
+                                                 _set(("permission_evidence", st, "basis"), ["HUMAN_DECISION"])(s))),
     "expiry_missing": lambda st: _set(("permission_evidence", st, "expires_at"), None),
     "confirmed_in_future": lambda st: _set(("permission_evidence", st, "confirmed_at"), "2099-01-01"),
     "revoked": lambda st: (lambda s: (_set(("permission_evidence", st, "revoked"), True)(s),
@@ -235,7 +238,10 @@ def as_registry(s):
 
 # Collection-first (WP8a). These records only mean that no valid permission is on record. For ACQUIRE, PROCESS and PUBLISH that is not a
 # stop reason: the gate answers COLLECTABLE_PERMISSION_UNCONFIRMED (allowed, never a grant). REDISTRIBUTE still refuses them all.
-ABSENCE_CASES = frozenset({"evidence_missing", "expired", "expiry_missing", "confirmed_in_future", "human_decision_only"})
+# A3: "expired" (a permitting-basis grant whose period lapsed) was an absence case and is now refused like the other known restrictions
+# (old: allowed as UNCONFIRMED -> new: EVIDENCE_EXPIRED, mapping in docs/design/phase-2/integration/test-contract-mapping.md);
+# "stale_confirmation" (expired, no permitting basis) takes its place as the absence case.
+ABSENCE_CASES = frozenset({"evidence_missing", "stale_confirmation", "expiry_missing", "confirmed_in_future", "human_decision_only"})
 
 
 @pytest.mark.parametrize("case", sorted(MALFORMED))

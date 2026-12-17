@@ -20,11 +20,9 @@ A known prohibition or an objection is handled by the existing correction and un
 
 ## A3 expired and revoked
 
-Expired evidence still means "no permission on record" (UNCONFIRMED, collectable), as the existing tests require. It no longer drops constraints:
-an unsatisfied recorded condition stops the stage when the stage has an expired time-limited grant (`CONDITIONS_UNSATISFIED`, detail `EVIDENCE_EXPIRED`), whatever the registry state.
+An expired explicit time-limited grant (permitting basis, lapsed `confirmed_at..expires_at`) is refused with `EVIDENCE_EXPIRED` at every stage, in `registry.check_stage` and in the display rule (`display_allowed`, site `sourceDisplayable`). A stale confirmation without such a grant stays UNCONFIRMED and collectable, but its unsatisfied recorded conditions still stop the stage (`CONDITIONS_UNSATISFIED`, detail `EVIDENCE_STALE`).
 Known prohibitions are checked before evidence and still stop. Revoked or malformed evidence stops ACQUIRE, PROCESS and PUBLISH in both `permission_gate` and `registry.check_stage`.
-REDISTRIBUTE keeps the strict rule: an expired grant is `EVIDENCE_EXPIRED`, denied.
-Open question for the human owner: the task text says an expired time-limited grant "continues to be refused". Existing tests (`test_adp_wp71_ops`, `test_adp_wp71_permission`) define expiry as collectable UNCONFIRMED for collection stages, so that is kept. Making expiry a stop is one line (add `EVIDENCE_EXPIRED` to `KNOWN_RESTRICTION_CODES`) plus changing those four tests.
+Details: `collection-policy.md` section Expiry. The earlier open question (making expiry a stop) is closed by A3.
 
 ## B1 route groups
 

@@ -28,12 +28,16 @@ def _granted(**ev):
     return s
 
 
-# ---- expired grant (permission_gate._expired_grant / _conditions_met) ---------------------------------------------------------------------
+# ---- expired grant (registry.expired_time_limited_grant / stale_evidence / conditions_met) ----------------------------------------------------
 
 def test_only_a_permitting_basis_makes_a_grant_an_expired_grant():
-    d = G.evaluate(_granted(basis=["HUMAN_DECISION"]), "PUBLISH", NOW)
-    assert d.allowed and d.detail != "EVIDENCE_EXPIRED"
-    assert G.evaluate(_granted(), "PUBLISH", NOW).code == "CONDITIONS_UNSATISFIED"
+    d = G.evaluate(_granted(basis=["HUMAN_DECISION"]), "PUBLISH", NOW)  # stale confirmation: unmet conditions still stop it, but it is not a refused grant
+    assert not d and d.code == "CONDITIONS_UNSATISFIED" and d.detail == "EVIDENCE_STALE"
+    s = _granted(basis=["HUMAN_DECISION"])
+    s["conditions"][0]["satisfied"] = True
+    assert G.evaluate(s, "PUBLISH", NOW).allowed
+    d = G.evaluate(_granted(), "PUBLISH", NOW)
+    assert not d and d.code == "EVIDENCE_EXPIRED" and d.state == "PROHIBITED"
 
 
 def test_a_grant_that_expires_today_is_not_expired_yet():
@@ -42,7 +46,7 @@ def test_a_grant_that_expires_today_is_not_expired_yet():
 
 
 def test_a_condition_counts_as_satisfied_only_when_it_is_exactly_true():
-    s = _granted()
+    s = _granted(basis=["HUMAN_DECISION"])
     s["conditions"] = [{"text": "c", "satisfied": "yes"}]
     assert G.evaluate(s, "PUBLISH", NOW).code == "CONDITIONS_UNSATISFIED"
     s["conditions"] = ["not a dict"]
@@ -57,7 +61,8 @@ def test_a_condition_counts_as_satisfied_only_when_it_is_exactly_true():
     (dict(evidence("PUBLISH"), revoked="no"), (False, "EVIDENCE_MALFORMED")),
     (dict(evidence("PUBLISH"), basis="LICENSE"), (False, "EVIDENCE_MALFORMED")),
     ("x", (False, "EVIDENCE_MALFORMED")),
-    (evidence("PUBLISH", confirmed_at="2025-01-01", expires_at="2026-01-01"), (True, None)),
+    (evidence("PUBLISH", confirmed_at="2025-01-01", expires_at="2026-01-01"), (False, "EVIDENCE_EXPIRED")),  # old: (True, None); see test-contract-mapping.md
+    (evidence("PUBLISH", basis=["HUMAN_DECISION"], confirmed_at="2025-01-01", expires_at="2026-01-01"), (True, None)),  # stale confirmation
 ])
 def test_check_stage_publish_evidence_outcomes(rec, expected):
     assert R.check_stage(zeta("GRANTED", permission_evidence={"PUBLISH": rec}), "publish", NOW) == expected

@@ -268,11 +268,15 @@ describe("REAL view with a COLLECTABLE_PERMISSION_UNCONFIRMED source", () => {
     expect(sourceDisplayable(unconfirmed({ enabled: false }), cls({ known_prohibitions: [{ stages: ["REDISTRIBUTE"], text: "x" }] }), TODAY)).toBe(true);
     expect(sourceDisplayable(unconfirmed({ enabled: true }), cls(), TODAY)).toBe(true);
   });
-  it("an expired time-limited grant keeps its unmet conditions", () => {
-    const ev = { PUBLISH: { basis: ["LICENSE"], scope: ["PUBLISH"], confirmed_at: "2025-01-01", expires_at: "2026-01-01", revoked: false } };
-    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev }), cls(), TODAY)).toBe(true);
-    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev, conditions: [{ text: "c", satisfied: false }] }), cls(), TODAY)).toBe(false);
-    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev, conditions: [{ text: "c", satisfied: true }] }), cls(), TODAY)).toBe(true);
+  it("an expired explicit time-limited grant is refused; a stale confirmation stays displayable but keeps its unmet conditions", () => {
+    const base = { scope: ["PUBLISH"], confirmed_at: "2025-01-01", expires_at: "2026-01-01", revoked: false };
+    const grant = { PUBLISH: { ...base, basis: ["LICENSE"] } };
+    const stale = { PUBLISH: { ...base, basis: ["HUMAN_DECISION"] } };
+    const ok = [{ text: "c", satisfied: true }], unmet = [{ text: "c", satisfied: false }];
+    for (const conditions of [[], ok, unmet]) expect(sourceDisplayable(unconfirmed({ permission_evidence: grant, conditions }), cls(), TODAY)).toBe(false);
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: stale }), cls(), TODAY)).toBe(true);
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: stale, conditions: ok }), cls(), TODAY)).toBe(true);
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: stale, conditions: unmet }), cls(), TODAY)).toBe(false);
   });
   it("GRANTED keeps working and CONDITIONAL needs satisfied conditions", () => {
     expect(sourceDisplayable({ eligibility_status: "ELIGIBLE", publication_permission: { state: "GRANTED" } }, undefined, TODAY)).toBe(true);

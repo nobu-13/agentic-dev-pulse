@@ -8,7 +8,8 @@ permission is not a stop reason. It is also never recorded as a grant: such a de
 COLLECTABLE_PERMISSION_UNCONFIRMED, and `detail` names the strict reason no permission is on record. Only code PERMITTED means a
 valid per-stage permission_evidence record exists. Stops are known restrictions only: disabled source, OUT_OF_SCOPE
 classification, recorded known_prohibitions, a NOT_GRANTED / NOT_APPLICABLE stage state, robots DISALLOWED (ACQUIRE), unsatisfied
-recorded conditions, revoked or malformed evidence, a forbidden basis, an ineligible source and an overdue re-evaluation.
+recorded conditions (also on a stale confirmation), revoked or malformed evidence, an expired explicit time-limited grant
+(EVIDENCE_EXPIRED: permitting basis with a lapsed confirmed_at..expires_at period), a forbidden basis, an ineligible source and an overdue re-evaluation.
 REDISTRIBUTE is not covered by collection-first: acquiring, processing or publishing never implies redistribution, so
 REDISTRIBUTE keeps the strict rule (a registry GRANTED state plus a valid per-stage evidence record; everything else denies).
 Endpoint limits, transport safety, request budget and the 403/429 stop live in net_transport and are unchanged.
@@ -22,7 +23,8 @@ import re
 from collections import namedtuple
 from datetime import date
 
-from .registry import PERMISSIONS, FORBIDDEN_BASIS, PERMITTING_BASIS, Registry, RegistryError, source_scope
+from .registry import (PERMISSIONS, FORBIDDEN_BASIS, PERMITTING_BASIS, Registry, RegistryError, source_scope, expired_time_limited_grant,
+                       stale_evidence, conditions_met)
 
 STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE = "ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"
 STAGES = (STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE)
@@ -83,7 +85,7 @@ COLLECTION_FIRST_STAGES = (STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH)
 # Strict denials that are known restrictions (or unusable records) and therefore still stop a collection-first stage.
 # Every other strict denial means only that no valid permission is on record, and does not stop collection.
 KNOWN_RESTRICTION_CODES = frozenset({"STATE_NOT_APPLICABLE", "STATE_NOT_GRANTED", "CONDITIONS_UNSATISFIED", "ROBOTS_DISALLOWED",
-                                     "FORBIDDEN_BASIS", "EVIDENCE_REVOKED", "EVIDENCE_MALFORMED"})
+                                     "FORBIDDEN_BASIS", "EVIDENCE_REVOKED", "EVIDENCE_MALFORMED", "EVIDENCE_EXPIRED"})
 
 Decision = namedtuple("Decision", "allowed state code stage source_id detail")
 Decision.__bool__ = lambda self: bool(self.allowed)
@@ -139,6 +141,10 @@ def _evaluate(source, stage, today, sid, collection_first=True, existing_display
         if stage in pro["stages"]:
             return _deny("KNOWN_PROHIBITION", stage, sid, pro["text"])
     if not collection_first or stage not in COLLECTION_FIRST_STAGES:
+        ev = source.get("permission_evidence")
+        rec = ev.get(stage) if isinstance(ev, dict) else None
+        if collection_first and expired_time_limited_grant(rec, today) and not (isinstance(rec.get("revoked"), bool) and (rec["revoked"] or rec.get("revoked_at"))):
+            return _deny("EVIDENCE_EXPIRED", stage, sid)  # reported first, whatever the registry state says
         return _strict(source, stage, today, sid)
     # Collection-first: robots and revoked evidence are checked first because they are known restrictions even where the
     # registry state is UNCONFIRMED (the strict path would stop at the state and never reach them).
@@ -156,29 +162,17 @@ def _evaluate(source, stage, today, sid, collection_first=True, existing_display
             return _deny("EVIDENCE_MALFORMED", stage, sid)
         if rec["revoked"] or rec.get("revoked_at"):
             return _deny("EVIDENCE_REVOKED", stage, sid)
-    if _expired_grant(source, stage, today) and not _conditions_met(source):
-        # An expired time-limited grant is only "no permission on record" (UNCONFIRMED, collectable). The limits that came with it do not
-        # lapse with it: a recorded condition that is not satisfied still stops the stage, whatever the registry state says (A3).
-        return _deny("CONDITIONS_UNSATISFIED", stage, sid, "EVIDENCE_EXPIRED")
+    if expired_time_limited_grant(rec, today):
+        # An explicit time-limited grant whose validity period has lapsed is refused (A3). It is not downgraded to UNCONFIRMED.
+        return _deny("EVIDENCE_EXPIRED", stage, sid)
+    if stale_evidence(rec, today) and not conditions_met(source):
+        # A stale confirmation (no explicit time-limited grant) is only "no permission on record" (UNCONFIRMED, collectable). The limits
+        # recorded with it do not lapse with it: a recorded condition that is not satisfied still stops the stage, whatever the state says.
+        return _deny("CONDITIONS_UNSATISFIED", stage, sid, "EVIDENCE_STALE")
     strict = _strict(source, stage, today, sid)
     if strict.allowed or strict.code in KNOWN_RESTRICTION_CODES:
         return strict
     return Decision(True, UNCONFIRMED, COLLECTABLE_CODE, stage, sid, strict.code)
-
-
-def _expired_grant(source, stage, today):
-    """True when the stage has an explicit time-limited grant record (permitting basis, valid dates) whose expiry has passed."""
-    ev = source.get("permission_evidence")
-    rec = ev.get(stage) if isinstance(ev, dict) else None
-    if not isinstance(rec, dict) or not isinstance(rec.get("basis"), list) or not PERMITTING_BASIS.intersection(rec["basis"]):
-        return False
-    confirmed, expires = _parse(rec.get("confirmed_at")), _parse(rec.get("expires_at"))
-    return confirmed is not None and expires is not None and confirmed <= expires < today
-
-
-def _conditions_met(source):
-    conds = source.get("conditions")
-    return all(isinstance(c, dict) and c.get("satisfied") is True for c in conds or [])
 
 
 def _strict(source, stage, today, sid):
@@ -244,7 +238,7 @@ def display_allowed(source, now=None, stage=STAGE_PUBLISH):
     now" (evaluate / publish_allowed), and it is the single rule behind the REAL view (publish_check and the view builder; mirrored in site product-view.ts).
     The source being disabled or its re-evaluation date being overdue stops new processing but not the display of a record that was published
     while the source was enabled. Everything that is a known restriction at the PUBLISH stage still stops it: not ELIGIBLE, OUT_OF_SCOPE, a
-    recorded PUBLISH prohibition, NOT_GRANTED, unmet conditions, forbidden basis, revoked or malformed evidence, an expired time-limited grant.
+    recorded PUBLISH prohibition, NOT_GRANTED, unmet conditions, forbidden basis, revoked or malformed evidence, an expired explicit time-limited grant.
     A GRANTED publication state is accepted as before. Otherwise the collection-first outcome (state UNCONFIRMED) is accepted and is never
     rewritten to GRANTED, provided the prohibition question of the source is RESOLVED. Returns a Decision."""
     d = evaluate(source, stage, now, existing_display=True)

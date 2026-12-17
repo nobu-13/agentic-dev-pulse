@@ -269,6 +269,12 @@ const FORBIDDEN_BASIS = new Set(["ROBOTS_TXT", "FEED_EXISTS", "NON_COMMERCIAL", 
 const PERMITTING_BASIS = new Set(["LICENSE", "SERVICE_TERMS", "WRITTEN_PERMISSION"]);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** An explicit time-limited grant whose validity period has lapsed: permitting basis, valid confirmed_at <= expires_at < today (registry.expired_time_limited_grant). */
+function expiredTimeLimitedGrant(rec: Json, today: string): boolean {
+  const c = String(rec.confirmed_at), e = String(rec.expires_at);
+  return Array.isArray(rec.basis) && rec.basis.some((b) => PERMITTING_BASIS.has(String(b))) && ISO_DATE.test(c) && ISO_DATE.test(e) && e >= c && e < today;
+}
+
 /**
  * May an already published record of this source keep being displayed? Mirror of adp.permission_gate.display_allowed (PUBLISH) plus the
  * ELIGIBLE requirement of publish_check. The enabled flag and the re-evaluation date are not looked at (they stop NEW processing only).
@@ -279,6 +285,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function sourceDisplayable(s: Json, cls: Json | undefined, today = new Date().toISOString().slice(0, 10)): boolean {
   if (s.eligibility_status !== "ELIGIBLE") return false;
   const pub = isObj(s.publication_permission) ? s.publication_permission : {};
+  // Evidence that is a known restriction stops the display whatever the state says (mirror of permission_gate: revoked, and an explicit
+  // time-limited grant whose validity period has lapsed, EVIDENCE_EXPIRED).
+  const pubEv = isObj(s.permission_evidence) && isObj(s.permission_evidence.PUBLISH) ? s.permission_evidence.PUBLISH : undefined;
+  if (pubEv && (pubEv.revoked === true || pubEv.revoked_at || expiredTimeLimitedGrant(pubEv, today))) return false;
   if (pub.state === "GRANTED") return true;
   if (!cls) return false;
   if (cls.prohibition_review !== "RESOLVED" || cls.scope !== "IN_SCOPE") return false;
@@ -292,10 +302,9 @@ export function sourceDisplayable(s: Json, cls: Json | undefined, today = new Da
     const rec = ev.PUBLISH;
     if (!isObj(rec) || !Array.isArray(rec.basis) || !Array.isArray(rec.scope) || typeof rec.revoked !== "boolean") return false;
     if (rec.revoked || rec.revoked_at) return false;
-    // An expired time-limited grant is only "no permission on record"; the conditions that came with it stay binding.
-    const c = String(rec.confirmed_at), e = String(rec.expires_at);
-    const expired = ISO_DATE.test(c) && ISO_DATE.test(e) && e >= c && e < today && rec.basis.some((b) => PERMITTING_BASIS.has(String(b)));
-    if (expired && !conds.every((x) => isObj(x) && x.satisfied === true)) return false;
+    // A stale confirmation (no explicit time-limited grant) is only "no permission on record"; the conditions recorded on the source stay binding.
+    const e = String(rec.expires_at);
+    if (ISO_DATE.test(e) && e < today && !conds.every((x) => isObj(x) && x.satisfied === true)) return false;
   } else if (!Array.isArray(s.permission_evidence) && s.permission_evidence !== undefined && s.permission_evidence !== null && !isObj(s.permission_evidence)) return false;
   return true;
 }

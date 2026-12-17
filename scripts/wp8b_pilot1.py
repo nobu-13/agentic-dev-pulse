@@ -50,6 +50,7 @@ TOKEN_ENVS = ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT")
 OVERLAY_MARK = "PILOT1-RUNTIME-OVERLAY (not a production enablement; never committed)"
 FORBIDDEN_KEYS = frozenset({"body", "body_html", "assets", "author", "content", "token", "authorization", "headers", "raw"})
 MAX_STRING = 300
+TOKEN_LIKE = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}")
 VERSION_ONLY = re.compile(r"^[vV]?\d+(\.\d+)*([-+.][0-9A-Za-z.]+)?$")
 LIVE_CHECKS_NEEDED = (
     "GitHub REST API terms for automated GET of public repository metadata (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service and the REST API docs): re-read live; recorded only as 'not re-read' in sources.json classifications",
@@ -114,6 +115,54 @@ def write_private(path, data):
 
 
 # ---------------------------------------------------------------- pre-run checks (fail closed)
+PROBE_TOKEN = "ghp_PREFLIGHTPROBE0123456789abcdef"
+
+
+def check_tokens_not_printed(env):
+    """Proves, before any request, that a token cannot reach a file this script writes. Three probes, each raising PilotRefused("TOKEN_LEAK_CHECK_FAILED"):
+    (1) walk_redaction rejects a report string holding the probe token and every token present in `env`;
+    (2) a Recorder fed a request with Authorization / Cookie headers carrying those tokens writes nothing containing them (private files checked);
+    (3) the production opener (net_transport.https_opener) has no code path that sets an Authorization header."""
+    import inspect
+    import tempfile
+    tokens = [PROBE_TOKEN] + [v for v in (env.get(k) for k in TOKEN_ENVS) if v]
+
+    def fail(why):
+        raise PilotRefused("TOKEN_LEAK_CHECK_FAILED", why)
+
+    for t in tokens:
+        for probe in ("x%sy" % t, "Bearer " + t):
+            try:
+                walk_redaction({"note": probe}, tokens)
+            except ValueError:
+                continue
+            fail("the report redactor accepts a token value")
+        try:
+            walk_redaction({"authorization": "x"}, tokens)
+        except ValueError:
+            continue
+        fail("the report redactor accepts an authorization key")
+    if re.search(r"authorization|bearer", inspect.getsource(NT.https_opener), re.I):
+        fail("the production opener handles an Authorization header")
+    tmp = tempfile.mkdtemp(prefix="pilot1-token-probe-")
+    try:
+        hdrs = {"Authorization": "Bearer " + " ".join(tokens), "Cookie": "s=" + tokens[0], "Accept": "application/json"}
+        probe = Recorder(lambda m, u, h, t_, mb: (200, {"content-type": "application/json"}, b"[]"), tmp)
+        probe("GET", "https://api.github.com/%s/tags" % REPO_PATH, hdrs, 1, 1024)
+        seen = ""
+        for d, _, fs in os.walk(tmp):
+            for f in fs:
+                with open(os.path.join(d, f), "rb") as fh:
+                    seen += fh.read().decode("utf-8", "replace")
+        if not os.listdir(tmp):
+            fail("the recorder probe wrote no file, so nothing was checked")
+        if any(t in seen for t in tokens) or "Bearer" in seen:
+            fail("the recorder wrote a credential to disk")
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
     """Returns the list of passed check names and the production sources.json sha256. Raises PilotRefused on the first failure; nothing is created yet."""
     done = []
@@ -142,7 +191,8 @@ def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
     if env.get("ADP_ENABLE_REMOTE_WRITES") == "1":
         raise PilotRefused("REMOTE_WRITES_ENABLED", "ADP_ENABLE_REMOTE_WRITES=1 must not be set for a collection pilot")
     ok("remote_writes_off")
-    ok("tokens_not_printed")  # the values are never written anywhere; the production opener sends no Authorization header
+    check_tokens_not_printed(env)  # raises PilotRefused; a real probe of the redactor, the recorder and the opener (see its docstring)
+    ok("tokens_not_printed")
     if REG.PILOT_OVERLAY["path"] is not None:
         raise PilotRefused("OVERLAY_PRESET", "a pilot overlay is already set in this process")
     shipped = os.path.join(repo, "sources.json")
@@ -239,6 +289,8 @@ def walk_redaction(obj, forbidden_values=(), path="$"):
     elif isinstance(obj, str):
         if len(obj) > MAX_STRING:
             raise ValueError("REDACTION: long string at %s" % path)
+        if TOKEN_LIKE.search(obj):
+            raise ValueError("REDACTION: token-like value at %s" % path)
         for fv in forbidden_values:
             if fv and fv in obj:
                 raise ValueError("REDACTION: forbidden value at %s" % path)
