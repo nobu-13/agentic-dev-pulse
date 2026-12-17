@@ -215,3 +215,8 @@ def test_shipped_sources_are_unchanged_by_the_consistency_fix():
         assert not s["enabled"]
         for st in STAGES:
             assert not G.permit(s["source_id"], st, reg, NOW)
+
+
+def test_an_expired_grant_code_is_a_known_restriction_and_a_refusal_code():
+    assert "EVIDENCE_EXPIRED" in G.KNOWN_RESTRICTION_CODES and G.CODE_STATE["EVIDENCE_EXPIRED"] == "PROHIBITED"
+    assert "EVIDENCE_EXPIRED" in G.DENIAL_CODES and "EVIDENCE_EXPIRED" not in G.ALLOWED_CODES
