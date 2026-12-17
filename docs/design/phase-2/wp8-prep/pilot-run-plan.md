@@ -2,6 +2,8 @@
 
 Status: DRAFT. NOT APPROVED. NOT EXECUTED. H-1 UNAPPROVED.
 
+Superseded (WP8a): the pilot is now described in `docs/design/phase-2/wp8b-pilot-plan.md` (Pilot 1 real collection verification, Pilot 2 one analysis and one Draft PR). H-1 as a precondition is retired by `collection-policy.md`; that does not mean any permission was obtained or recorded. The text below is the earlier permission-first plan, kept as history.
+
 WP8 execution and approval are not granted. This is a preparation document only. It is a design document, not evidence, and it is not registered in the ledger. Nothing here enables a source, registers a Scheduled Task, sends a request, or changes a repository setting. Nothing is approved by writing it down, and a human must record any approval elsewhere, outside this document.
 
 ## 1. Purpose

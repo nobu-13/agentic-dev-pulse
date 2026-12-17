@@ -1,6 +1,6 @@
 # WP8-A handoff
 
-Status: **WP8-A is implemented and connected, but disabled.** H-1, the WP8 Budget and source enablement remain **unapproved**. Real source fetching has not happened.
+Status: **WP8-A is implemented and connected, but disabled.** Source enablement is a separate human edit and has not happened. Real source fetching has not happened. The H-1 precondition is retired by `collection-policy.md` (collect first); that does not mean any permission was obtained or recorded.
 
 ## What was implemented
 
@@ -34,7 +34,7 @@ The site accepts only a SYNTHETIC view whose every item `source.url` host is `ex
 
 ## Preconditions for WP8-B wiring
 
-- `https_opener` resolves the host, checks the addresses, then lets `HTTPSConnection` resolve the name again. A hostile name can answer with a public address first and a private one second (DNS rebinding). Before `https_opener` is bound to a registered source, it must connect to the vetted IP (with SNI and Host set to the name) or the wiring review must accept the risk explicitly. The per-socket timeout also does not bound total read time, so a total deadline must be added in the same review.
+- DNS rebinding and the total read time are handled in `src/adp/net_transport.py`: `https_opener` resolves the host once, checks the addresses and connects to the vetted IP (SNI and Host set to the name), and a total deadline bounds the whole read. Both are tested with injected sockets. A real connection to a source is still unverified.
 - `kiro_pipeline` re-targets a stale candidate to a new `content_sha256` (the target hash) and keeps the real article hash in `kiro_origin_content_sha256`. Anything that publishes or verifies against the real article hash in the WP8-B delivery wiring must read the origin field, not the target hash.
 
 ## Unverified
@@ -51,3 +51,16 @@ The site accepts only a SYNTHETIC view whose every item `source.url` host is `ex
 - Source enablement and real source fetching. Kiro stays `NOT_REGISTERED` and `enabled: false`.
 
 The next step is the pilot described in `wp8b-pilot-plan.md`, which needs human approval first.
+
+## Collection-first round (branch `wp8a/collection-first`)
+
+| Item | Result |
+|---|---|
+| Policy and classification | `collection-policy.md`, `source-classification.md`, `classifications` map in `sources.json`. The gate allows ACQUIRE, PROCESS and PUBLISH with `COLLECTABLE_PERMISSION_UNCONFIRMED` unless a known restriction applies. REDISTRIBUTE stays strict |
+| Per division completion, roles | `kiro_pipeline` accepts `COLLECTION_PARTIAL` when every REQUIRED source is `OK`. `packages/kiro/package.json` has `source_role_overrides` for the two changelog sources (AUXILIARY) |
+| Scope declaration | `kiro_scope` names only non-AUXILIARY sources of a division. A human-approved `packages/kiro/scope-declaration.json` is still needed before real publication |
+| UI | Scope labels (In Scope, Out of Scope), `ui-source-labels.md`. The site accepts a REAL Kiro view only for records already published on `main` |
+| Budget | One Run budget with request classes, `docs/ops/scheduled-task-parameters/kiro.json` |
+| Title | Optional descriptive agent title, section T of `docs/ops/agentic-analysis-instructions.md` |
+| Pilots | `wp8b-pilot-plan.md`: Pilot 1 real collection verification, Pilot 2 one analysis and one Draft PR. Not an execution approval. Neither is run |
+| Mutation checks | `.agents/tasks/task-wp8a-collection-first/mutation-results.md` |

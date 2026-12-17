@@ -217,3 +217,20 @@ Not verified: a real `gh api` write.
 Module lists updated (additions only, nothing relaxed): `test_adp_extensibility.py` ALLOWED_KIRO and `test_adp_phase2_production_isolation.py` ALLOWED_PRODUCTION_IMPORTS gain `kiro_view_adapter`. The module docstring of `test_adp_kiro_flow_e2e.py` now points to the new tests.
 
 Not verified: the rendered Kiro page. The shipped package limits (`COLLECTION_PARTIAL`, `TITLE_VERSION_ONLY`) are documented in `wp8b-pilot-plan.md` section 11.
+
+## WP8a collection-first round: old to new test mapping
+
+No test was deleted, skipped or weakened. An assertion that stated the permission-first rule was replaced by one that states the collection-first rule, with the same subject. Tests that pin the strict rule still exist (`evaluate_strict`, `permit_strict`, REDISTRIBUTE).
+
+| Old assertion | New assertion | Where |
+|---|---|---|
+| A source without a recorded permission is refused for ACQUIRE, PROCESS, PUBLISH (`PERMITTED` only) | Allowed with `COLLECTABLE_PERMISSION_UNCONFIRMED`. `PERMITTED` still needs GRANTED plus valid evidence. Known prohibition, OUT_OF_SCOPE, disabled, NOT_GRANTED, robots DISALLOWED are refused. REDISTRIBUTE stays strict | `tests/adp/test_adp_collection_first.py` and the gate tests |
+| Consumers compare `code == PERMITTED` | Consumers test `d.allowed` or `ALLOWED_CODES` | `kiro_review.py` and its tests |
+| Package state `COLLECTION_PARTIAL` always stops | Accepted when every REQUIRED source is `OK` with an exhaustive scope. A failed, disabled or LIMITED required source still stops | `tests/adp/test_adp_wp8a_pipeline.py` and per division tests |
+| A scope declaration names every source of a division | Names every non-AUXILIARY source. A named source must be `OK` | `tests/adp/test_adp_wp8a_kiro_view.py` |
+| Kiro view is always SYNTHETIC (`REAL_VIEW_NOT_SUPPORTED`) | A REAL view is accepted only when bound to records published on `main` | `tests/adp/test_adp_wp8a_kiro_view_real.py`, `site/tests/kiro-real-published.test.ts` |
+| UI wording Permission Pending, Permission Granted | In Scope, Out of Scope. `ui-hardening.test.ts` sourceCounts and `round3-review.test.ts` counts updated | `site/tests/scope-labels.test.ts` |
+| Request budget could be raised by a later process | A different value is refused (`BUDGET_CONFLICT`). A new Run takes a new budget | `tests/adp/test_adp_wp8a_realpath.py::test_the_budget_is_cumulative_over_restarts` |
+| No title field in the agent output | Optional `title {en, ja}`, section T | `tests/adp/test_adp_wp8a_title_prompt_contract.py` |
+
+Mutation checks of these boundaries are recorded in `.agents/tasks/task-wp8a-collection-first/mutation-results.md`.

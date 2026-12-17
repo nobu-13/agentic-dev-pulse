@@ -132,8 +132,8 @@ describe("REAL Kiro view = records already published under the publication contr
   });
   it("refuses an unpublishable review_status, removed, corrected, synthetic, preview and metadata-only records", () => {
     const cases: [string, (d: any, ix: any) => void][] = [
-      ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (d, ix) => { ix.review_status = "REVIEW_REQUIRED"; }],
-      ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (d, ix) => { ix.removed = true; }],
+      ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (_d, ix) => { ix.review_status = "REVIEW_REQUIRED"; }],
+      ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (_d, ix) => { ix.removed = true; }],
       ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (d) => { d.record.review_status = "REVIEW_REQUIRED"; }],
       ["KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE", (d) => { d.record.publication = {}; }],
       ["KIRO_REAL_VIEW_RECORD_SYNTHETIC_OR_WITHDRAWN", (d) => { d.record.synthetic = true; }],
@@ -151,7 +151,7 @@ describe("REAL Kiro view = records already published under the publication contr
   });
   it("refuses a stale review, a record changed after review and a wrong reviewed form", () => {
     const w = world();
-    w.write(ID, (d, ix) => { d.record.content_sha256 = "a".repeat(64); });
+    w.write(ID, (d) => { d.record.content_sha256 = "a".repeat(64); });
     has(w, "KIRO_REAL_VIEW_STALE_REVIEW");
     const w2 = world();
     w2.write(ID, (d) => { d.record.version = "v2"; });

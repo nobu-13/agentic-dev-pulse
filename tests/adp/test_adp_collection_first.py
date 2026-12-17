@@ -233,6 +233,12 @@ def test_check_stage_follows_the_same_policy_for_a_classified_entry():
     assert R.check_stage(zeta(reeval_due="2026-12-08"), "collect", NOW) == (False, "REEVAL_OVERDUE")
 
 
+@pytest.mark.parametrize("stage", ("process", "publish"))
+def test_check_stage_refuses_an_out_of_scope_entry_at_every_stage_and_a_not_applicable_state_after_collect(stage):
+    assert R.check_stage(zeta(scope="OUT_OF_SCOPE"), stage, NOW) == (False, "OUT_OF_SCOPE")
+    assert R.check_stage(zeta("NOT_APPLICABLE"), stage, NOW) == (False, "%s_NOT_GRANTED" % stage.upper())
+
+
 def test_check_stage_is_unchanged_for_an_entry_without_a_classification():
     s = zeta()
     del s["classification"]

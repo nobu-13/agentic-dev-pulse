@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import crypto from "node:crypto";
 import { aggregateCollection, collectionStatus, packageCompleteness, parseSources, sourceScope } from "../src/lib/packages";
 import { enUi, jaUi } from "../src/lib/i18n-ui";
-import { FIXTURES, SITE_ROOT } from "./helpers";
+import { SITE_ROOT } from "./helpers";
 
 const BANNED = ["許可待ち", "許可済み", "利用許諾確認中", "Permission Pending", "Permission Granted"];
 const walkSrc = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkSrc(path.join(d, e.name)) : [path.join(d, e.name)]));
