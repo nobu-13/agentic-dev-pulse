@@ -1,4 +1,5 @@
 """Source Registry: loads sources.json and enforces the invariants of source-eligibility.md section 6.2."""
+import os
 import re
 from datetime import date
 
@@ -25,6 +26,15 @@ def source_scope(source):
     if source.get("eligibility_status") == "EXCLUDED" or source.get("mvp_adoption") == "OUT_OF_SCOPE":
         return "OUT_OF_SCOPE"
     return "IN_SCOPE"
+
+
+_PILOT_FIELDS = ("enabled", "enabled_by", "enabled_at", "verified_by", "verified_at")
+PILOT_OVERLAY = {"path": None}  # WP8-B Pilot 1: a runtime-only overlay of sources.json for one package. Set only in process by scripts/wp8b_pilot1.py (set_pilot_overlay); no environment variable or CLI flag reaches it
+
+
+def set_pilot_overlay(path):
+    """In-process switch for Registry.load_for_package (None clears it). Not reachable from the command line or the environment."""
+    PILOT_OVERLAY["path"] = path
 
 
 class RegistryError(ValueError):
@@ -157,6 +167,38 @@ class Registry:
     @classmethod
     def load(cls, path=None, now=None):
         return cls(read_json(path or REGISTRY_PATH), now)
+
+    @classmethod
+    def load_with_overlay(cls, package, state_root, now=None, overlay=None):
+        """Registry.load(now), except when a pilot overlay is set (PILOT_OVERLAY, or the `overlay` argument): then that overlay file, for `package` only. The overlay is accepted only when
+        the state root is a real path outside the repository, the overlay file is outside the repository, and the overlay equals the shipped sources.json
+        except that the enablement record (`enabled`, `enabled_by`, `enabled_at`, `verified_by`, `verified_at`) of sources of `package` differs. A change to any other field, to any other package, or a missing/extra source is refused (ValueError),
+        so the overlay can only switch sources of that package on for the run; every Permission Gate and check_stage rule still applies to the overlay unchanged."""
+        path = overlay or PILOT_OVERLAY["path"]
+        if not path:
+            return cls.load(now=now)
+        repo = os.path.realpath(str(REPO_ROOT))
+
+        def outside(p):
+            r = os.path.realpath(p)
+            return r != repo and not r.startswith(repo + os.sep)
+        if not state_root or not outside(str(state_root)):
+            raise ValueError("PILOT_REGISTRY_REFUSED: the state root must be given and lie outside the repository")
+        if not os.path.isabs(path) or not outside(path) or not os.path.isfile(path):
+            raise ValueError("PILOT_REGISTRY_REFUSED: the overlay must be an existing absolute file path outside the repository")
+        overlay, shipped = read_json(path), read_json(REGISTRY_PATH)
+        if not isinstance(overlay, dict) or set(overlay) != set(shipped) or overlay.get("classifications") != shipped.get("classifications") \
+                or overlay.get("schema_version") != shipped.get("schema_version"):
+            raise ValueError("PILOT_REGISTRY_REFUSED: the overlay differs from sources.json outside the sources list")
+        ov, sh = overlay.get("sources"), shipped["sources"]
+        if not isinstance(ov, list) or [s.get("source_id") if isinstance(s, dict) else None for s in ov] != [s["source_id"] for s in sh]:
+            raise ValueError("PILOT_REGISTRY_REFUSED: the overlay source list differs from sources.json")
+        for o, s in zip(ov, sh):
+            if o == s:
+                continue
+            if s["package_id"] != package or {k: v for k, v in o.items() if k not in _PILOT_FIELDS} != {k: v for k, v in s.items() if k not in _PILOT_FIELDS}:
+                raise ValueError("PILOT_REGISTRY_REFUSED: %s differs from sources.json in more than the enablement record of a source of the package" % s["source_id"])
+        return cls(overlay, now)
 
     def get(self, source_id):
         try:

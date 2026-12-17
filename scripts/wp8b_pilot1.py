@@ -1,0 +1,542 @@
+#!/usr/bin/env python3
+"""WP8-B Pilot 1 driver: Kiro Crew only, three GitHub sources, SOURCE-ACQUISITION budget 10, one manual run, no retry, no Agent, no analysis, no delivery.
+
+    python3 scripts/wp8b_pilot1.py PILOT_DIR --expect-head <40 hex HEAD> --confirm-pilot1 [--with-kiro-run]
+
+PILOT_DIR must be NEW or empty, outside the repository and outside any git work tree. It receives (all created here):
+  clone/                isolated local clone (no network) at the pinned HEAD; cwd of the run
+  overlay/              runtime-only registry overlay (the three Crew sources enabled; NEVER committed; production sources.json is untouched)
+  kiro-pilot1-state/    Kiro Run State (the common --state-root; budget 10 and a 403/429 stop live here)
+  private/              raw (reduced) responses and CLI logs, mode 0700, never committed
+  out/                  plan.json, plan-summary.json and the REDACTED report (pilot1-report.json / .md); only the report may be committed
+
+The collection itself is the production CLI (`adp.cli plan`, optionally `kiro-run`) with the production Registry, Permission Gate, NetTransport and Run State. The
+only addition is the overlay hook adp.registry.Registry.load_for_package (registry.set_pilot_overlay, in process only), which accepts an overlay that differs from sources.json only in
+the enablement record of Kiro sources and only when the state root lies outside the repository. `run_pilot` takes an injectable opener and git runner for the
+synthetic tests (tests/adp/test_adp_wp8b_pilot1.py); the command line always uses the real HTTPS opener.
+"""
+import argparse
+import contextlib
+import copy
+import hashlib
+import io
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+from adp import cli as CLI  # noqa: E402
+from adp import net_transport as NT  # noqa: E402
+from adp import registry as REG  # noqa: E402
+from adp.util import iso, read_json, utc_now  # noqa: E402
+
+SCHEMA = "adp-wp8b-pilot1-report/v1"
+NOT_MEASURED = "NOT_MEASURED"
+STATE_FILE = "kiro-run-state.json"  # written by the production Kiro Run State below the state root
+PILOT_SOURCES = ("kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files")
+REQUEST_BUDGET = 10
+SESSION_CAP = 3  # docs/ops/scheduled-tasks/kiro.json
+REPO_PATH = "repos/kirodotdev/KiroCrew"
+ALLOWED_PATHS = ("/%s/tags" % REPO_PATH, "/%s/releases" % REPO_PATH, "/%s/contents/CHANGELOG.md" % REPO_PATH, "/%s/contents/README.md" % REPO_PATH)
+SUBDIRS = ("clone", "overlay", "kiro-pilot1-state", "private", "out")
+TOKEN_ENVS = ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT")
+OVERLAY_MARK = "PILOT1-RUNTIME-OVERLAY (not a production enablement; never committed)"
+FORBIDDEN_KEYS = frozenset({"body", "body_html", "assets", "author", "content", "token", "authorization", "headers", "raw"})
+MAX_STRING = 300
+VERSION_ONLY = re.compile(r"^[vV]?\d+(\.\d+)*([-+.][0-9A-Za-z.]+)?$")
+LIVE_CHECKS_NEEDED = (
+    "GitHub REST API terms for automated GET of public repository metadata (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service and the REST API docs): re-read live; recorded only as 'not re-read' in sources.json classifications",
+    "Repository public status of kirodotdev/KiroCrew (public, not archived, not a fork, license Apache-2.0 was VERIFIED 2026-12-08 in docs/design/phase-1/m3/kiro-crew-eligibility.md): a repository metadata lookup would count against the 10-request budget, so it is NOT made by this run",
+    "License scope: Apache-2.0 covers repository files only. API responses and Release object bodies are not covered; third-party text inside files was not reviewed",
+)
+
+
+class PilotRefused(Exception):
+    """A pre-run check failed. Nothing was requested."""
+
+    def __init__(self, code, detail=""):
+        super().__init__("%s: %s" % (code, detail) if detail else code)
+        self.code = code
+
+
+# ---------------------------------------------------------------- helpers
+def git_out(args, cwd):
+    p = subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True, check=False)
+    if p.returncode != 0:
+        raise PilotRefused("GIT_FAILED", "git %s" % args[0])
+    return p.stdout
+
+
+def _real(p):
+    return os.path.realpath(os.fspath(p))
+
+
+def inside(path, base):
+    p, b = _real(path), _real(base)
+    return p == b or p.startswith(b + os.sep)
+
+
+def in_git_worktree(path):
+    """True when `path` or an ancestor holds a .git entry (it is inside a git work tree)."""
+    p = _real(path)
+    while True:
+        if os.path.exists(os.path.join(p, ".git")):
+            return True
+        parent = os.path.dirname(p)
+        if parent == p:
+            return False
+        p = parent
+
+
+def sha256_file(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def ensure_private_dir(path):
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    os.chmod(path, 0o700)
+    if stat.S_IMODE(os.stat(path).st_mode) != 0o700:
+        raise PilotRefused("PRIVATE_DIR_MODE", "private dir is not mode 0700")
+
+
+def write_private(path, data):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(data if isinstance(data, str) else json.dumps(data, sort_keys=True))
+
+
+# ---------------------------------------------------------------- pre-run checks (fail closed)
+def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
+    """Returns the list of passed check names and the production sources.json sha256. Raises PilotRefused on the first failure; nothing is created yet."""
+    done = []
+
+    def ok(name):
+        done.append(name)
+
+    if not (isinstance(expect_head, str) and re.fullmatch(r"[0-9a-f]{40}", expect_head)):
+        raise PilotRefused("HEAD_NOT_PINNED", "--expect-head must be the full 40 hex commit id")
+    if git(["rev-parse", "HEAD"], repo).strip() != expect_head:
+        raise PilotRefused("HEAD_MISMATCH", "repository HEAD is not the pinned commit")
+    ok("head_pinned")
+    if git(["status", "--porcelain"], repo).strip():
+        raise PilotRefused("TREE_NOT_CLEAN", "the repository work tree has changes")
+    ok("tree_clean")
+    if request_budget != REQUEST_BUDGET or type(request_budget) is not int:
+        raise PilotRefused("BUDGET_NOT_10", "the request budget must be exactly %d" % REQUEST_BUDGET)
+    ok("budget_exactly_10")
+    if inside(pilot_dir, repo) or inside(repo, pilot_dir):
+        raise PilotRefused("PILOT_DIR_IN_REPO", "the pilot directory must be outside the repository")
+    if in_git_worktree(pilot_dir):
+        raise PilotRefused("PILOT_DIR_IN_WORKTREE", "the pilot directory must not be inside any git work tree")
+    if os.path.exists(pilot_dir) and os.listdir(pilot_dir):
+        raise PilotRefused("PILOT_DIR_NOT_EMPTY", "the pilot directory must be new or empty (one manual run)")
+    ok("pilot_dir_isolated")
+    if env.get("ADP_ENABLE_REMOTE_WRITES") == "1":
+        raise PilotRefused("REMOTE_WRITES_ENABLED", "ADP_ENABLE_REMOTE_WRITES=1 must not be set for a collection pilot")
+    ok("remote_writes_off")
+    ok("tokens_not_printed")  # the values are never written anywhere; the production opener sends no Authorization header
+    if REG.PILOT_OVERLAY["path"] is not None:
+        raise PilotRefused("OVERLAY_PRESET", "a pilot overlay is already set in this process")
+    shipped = os.path.join(repo, "sources.json")
+    doc = read_json(shipped)
+    enabled = sorted(s["source_id"] for s in doc["sources"] if s["enabled"] is True)
+    kiro_enabled = [s for s in doc["sources"] if s["package_id"] == "kiro" and s["enabled"] is True]
+    if kiro_enabled:
+        raise PilotRefused("PRODUCTION_KIRO_ENABLED", "production sources.json has an enabled Kiro source")
+    ok("production_kiro_sources_disabled (%d enabled sources in total, all AI-DLC)" % len(enabled))
+    return done, sha256_file(shipped)
+
+
+def make_overlay(repo, overlay_path, now):
+    """Writes the pilot-only overlay (mode 0600): sources.json with exactly the three Crew sources enabled. Returns the set of enabled Kiro source ids."""
+    doc = copy.deepcopy(read_json(os.path.join(repo, "sources.json")))
+    for s in doc["sources"]:
+        if s["source_id"] in PILOT_SOURCES:
+            s.update(enabled=True, enabled_by=OVERLAY_MARK, enabled_at=now.date().isoformat(), verified_by=OVERLAY_MARK, verified_at=now.date().isoformat())
+    kiro_on = sorted(s["source_id"] for s in doc["sources"] if s["package_id"] == "kiro" and s["enabled"] is True)
+    if kiro_on != sorted(PILOT_SOURCES):
+        raise PilotRefused("OVERLAY_SOURCES", "the overlay must enable exactly the three pilot sources")
+    os.makedirs(os.path.dirname(overlay_path), exist_ok=True)
+    write_private(overlay_path, json.dumps(doc, indent=1, sort_keys=True))
+    return kiro_on
+
+
+# ---------------------------------------------------------------- the metered, recording opener
+class Recorder:
+    """Wraps the opener. It enforces the endpoint allowlist and the 10-request cap a second time (the transport already does), keeps request metadata for
+    the report, and writes the REDUCED response (never a raw Release body: the same reduction the transport applies) to the private directory. After any
+    stop (endpoint mismatch, TLS or transport failure, invalid response, 403/429, budget) it refuses every further request: no retry, no alternate route."""
+
+    def __init__(self, inner, private_dir, limit=REQUEST_BUDGET, clock=time.monotonic):
+        self.inner, self.dir, self.limit, self.clock = inner, private_dir, limit, clock
+        self.events, self.stop, self.reduced = [], None, {}
+
+    def _stop(self, code):
+        if self.stop is None:
+            self.stop = code
+
+    def __call__(self, method, url, headers, timeout, max_bytes):
+        from urllib.parse import urlsplit
+        if self.stop is not None:
+            raise OSError("pilot stop already set: %s" % self.stop)
+        parts = urlsplit(url)
+        if method != "GET" or parts.scheme != "https" or parts.hostname != "api.github.com" or parts.path not in ALLOWED_PATHS:
+            self._stop("ENDPOINT_MISMATCH")
+            raise OSError("ENDPOINT_MISMATCH")
+        if len(self.events) >= self.limit:
+            self._stop("BUDGET_EXHAUSTED")
+            raise OSError("BUDGET_EXHAUSTED")
+        t0 = self.clock()
+        ev = {"path": parts.path, "n": len(self.events) + 1, "status": None, "ms": None, "next_link": False, "bytes": None}
+        self.events.append(ev)
+        try:
+            status, rh, body = self.inner(method, url, dict(headers), timeout, max_bytes)
+        except OSError as e:
+            ev["ms"] = int((self.clock() - t0) * 1000)
+            name = type(e).__name__
+            self._stop("TLS_FAILURE" if "SSL" in name or "Certificate" in name or "TLS" in str(e).upper() else "TRANSPORT_FAILURE")
+            raise
+        ev["ms"] = int((self.clock() - t0) * 1000)
+        ev["status"] = status
+        low = {str(k).lower(): str(v) for k, v in dict(rh or {}).items()}
+        body = b"" if body is None else bytes(body)
+        ev["bytes"] = len(body)
+        ev["next_link"] = 'rel="next"' in low.get("link", "")
+        if status in (403, 429):
+            self._stop("HTTP_%d" % status)
+        elif status != 200:
+            self._stop("HTTP_%d" % status if status != 404 else "HTTP_404")
+        else:
+            try:
+                red = NT._github_metadata(parts.path, body)  # the reduction of the transport: a Release body, assets and author never reach the disk
+                self.reduced.setdefault(parts.path, []).append(json.loads(red.decode("utf-8")))
+                write_private(os.path.join(self.dir, "raw-%02d.json" % ev["n"]), {"url": url, "status": status, "link": low.get("link"),
+                                                                                 "content_type": low.get("content-type"), "body_reduced": json.loads(red.decode("utf-8"))})
+            except NT.NetError:
+                self._stop("INVALID_RESPONSE")
+        return status, rh, body
+
+
+# ---------------------------------------------------------------- redacted report
+def walk_redaction(obj, forbidden_values=(), path="$"):
+    """Raises ValueError when the report holds a forbidden key, a long string, or a forbidden value (a token or a raw sentinel). Used on every report before it is written."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if str(k).lower() in FORBIDDEN_KEYS:
+                raise ValueError("REDACTION: forbidden key %s at %s" % (k, path))
+            walk_redaction(v, forbidden_values, "%s.%s" % (path, k))
+    elif isinstance(obj, (list, tuple)):
+        for i, v in enumerate(obj):
+            walk_redaction(v, forbidden_values, "%s[%d]" % (path, i))
+    elif isinstance(obj, str):
+        if len(obj) > MAX_STRING:
+            raise ValueError("REDACTION: long string at %s" % path)
+        for fv in forbidden_values:
+            if fv and fv in obj:
+                raise ValueError("REDACTION: forbidden value at %s" % path)
+
+
+def usage_report(state):
+    """The usage_report fields of the saved Run State (same names as kiro_net_state.usage_report; this script imports no kiro_* module). A class that the state did
+    not measure is NOT_MEASURED. This driver starts no agent, so agent_launches is a measured 0; credits are not measured."""
+    saved = (state or {}).get("requests_by_class")
+    saved = saved if isinstance(saved, dict) else {}
+
+    def cls(name):
+        v = saved.get(name)
+        return v if type(v) is int and v >= 0 else NOT_MEASURED
+    return {"source_acquisition_hard_limit": (state or {}).get("request_budget", NOT_MEASURED), "source_acquisition_requests": cls("source_acquisition"),
+            "state_check_requests": cls("state_check"), "delivery_requests": cls("delivery"), "agent_launches": 0, "credits": NOT_MEASURED,
+            "limit_applies_to": "source_acquisition"}
+
+
+def _e4(report):
+    """E4 articleability checklist from METADATA only (no raw text was read). A text judgement is never claimed: it is NOT_DETERMINED."""
+    cands = report["identity"]["new_candidates"]
+    files = report["files"]
+    cl = files.get("CHANGELOG.md", {})
+    rel = report["release_metadata"]
+    return {
+        "basis": "metadata only; no raw text read; a human text review is a separate step",
+        "technical_change_identifiable": "MET_BY_METADATA" if cands and cl.get("retrieved") else "NOT_MET",
+        "evidence_fixable": "MET_BY_METADATA" if cands and report["origin_hash"]["all_sha256_hex"] and report["origin_hash"]["count"] >= cands else "NOT_MET",
+        "developer_impact_analyzable": "NOT_DETERMINED_NO_TEXT_REVIEW" if cl.get("retrieved") else "NOT_MET",
+        "not_version_only": "MET_BY_METADATA" if (cl.get("retrieved") or rel["non_version_only_names"] > 0) else "NOT_MET",
+        "enough_for_ja_en": "NOT_DETERMINED_NO_TEXT_REVIEW",
+    }
+
+
+def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, summary, plan, state, recorder, source_hash_before, source_hash_after,
+                 production_clean, unexpected, kiro_run, steps, request_budget):
+    """Assembles the redacted report from the files and measured request records (never from a response body)."""
+    ev = recorder.events
+    comp = (plan or {}).get("source_completeness") or {}
+    sc = {s["source_id"]: s for grp in ("required", "auxiliary") for s in comp.get(grp, []) if s["source_id"] in PILOT_SOURCES}
+    path_source = {"/%s/tags" % REPO_PATH: "kiro-crew-git-tags", "/%s/releases" % REPO_PATH: "kiro-crew-release-meta",
+                   "/%s/contents/CHANGELOG.md" % REPO_PATH: "kiro-crew-git-files", "/%s/contents/README.md" % REPO_PATH: "kiro-crew-git-files"}
+    per = {sid: {"source_id": sid, "status": sc.get(sid, {}).get("status", "NOT_REPORTED"), "scope": sc.get(sid, {}).get("scope", "NOT_REPORTED"),
+                 "inventory_count": sc.get(sid, {}).get("inventory_count", 0), "requests": 0, "http_statuses": [], "pages": 0, "next_link_seen": False}
+           for sid in PILOT_SOURCES}
+    for e in ev:
+        p = per[path_source[e["path"]]]
+        p["requests"] += 1
+        p["http_statuses"].append(e["status"])
+        p["pages"] += 1 if e["status"] == 200 else 0
+        p["next_link_seen"] = p["next_link_seen"] or e["next_link"]
+    tags = {t["name"] for r in recorder.reduced.get("/%s/tags" % REPO_PATH, []) for t in r if isinstance(t, dict) and "name" in t}
+    rels = [x for r in recorder.reduced.get("/%s/releases" % REPO_PATH, []) for x in r if isinstance(x, dict)]
+    rel_tags = {x.get("tag_name") for x in rels if x.get("tag_name")}
+    t_ok, r_ok = per["kiro-crew-git-tags"]["status"] == "OK", per["kiro-crew-release-meta"]["status"] == "OK"
+    corr = "NOT_DETERMINED" if not (t_ok and r_ok) else ("MATCH" if tags == rel_tags else "MISMATCH")
+    files = {}
+    for fname in ("CHANGELOG.md", "README.md"):
+        evs = [e for e in ev if e["path"].endswith("/" + fname)]
+        red = [x for r in recorder.reduced.get("/%s/contents/%s" % (REPO_PATH, fname), []) for x in ([r] if isinstance(r, dict) else r)]
+        files[fname] = {"requested": bool(evs), "http_status": evs[0]["status"] if evs else None, "retrieved": bool(evs and evs[0]["status"] == 200 and red),
+                        "size_bytes": red[0].get("size") if red and isinstance(red[0].get("size"), int) else None}
+    cands = (plan or {}).get("candidates") or []
+    by_dec, reasons, keys = {}, {}, []
+    for c in cands:
+        by_dec[c["decision"]] = by_dec.get(c["decision"], 0) + 1
+        if c.get("reason_code"):
+            reasons[c["reason_code"]] = reasons.get(c["reason_code"], 0) + 1
+        keys.append(c.get("canonical_key"))
+    new = [c for c in cands if c["decision"] in ("NEW", "CONTENT_UPDATE")]
+    hashes = sorted(c["content_sha256"] for c in cands if isinstance(c.get("content_sha256"), str))
+    hex_ok = bool(hashes) and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes)
+    names = [x.get("name") or "" for x in rels]
+    crew = ((summary or {}).get("divisions") or {}).get("divisions", {}).get("crew", {})
+    st = state or {}
+    usage = usage_report(st)
+    rep = {
+        "schema_version": SCHEMA, "generated_at": iso(now), "head": head, "package": "kiro", "pilot": "WP8-B Pilot 1",
+        "status": status, "stop_reason": stop_reason,
+        "scope": {"sources": list(PILOT_SOURCES), "files": ["CHANGELOG.md", "README.md"], "not_collected": ["kiro.dev changelog", "RSS/Atom", "blog", "docs", "Release body"]},
+        "manual_runs": 1, "automatic_retries": 0, "articles_analysed": 0, "agent_launches": 0, "candidate_prs": 0, "delivery": "NONE",
+        "pre_run_checks_passed": list(pre_checks),
+        "requests": {"source_acquisition_limit": request_budget, "source_acquisition_requests": len(ev), "state_recorded_total": st.get("requests_total"),
+                     "per_source": {sid: per[sid]["requests"] for sid in PILOT_SOURCES}, "budget_expanded": False},
+        "sources": [per[sid] for sid in PILOT_SOURCES],
+        "pagination": {"max_pages_per_endpoint": 10, "per_page": 100, "next_link_seen": any(e["next_link"] for e in ev), "pages_fetched": sum(1 for e in ev if e["status"] == 200)},
+        "tags_vs_release_metadata": {"tags": len(tags), "releases": len(rels), "matched": len(tags & rel_tags), "correspondence": corr,
+                                     "tags_without_release": sorted(tags - rel_tags)[:50], "releases_without_tag": sorted(rel_tags - tags)[:50]},
+        "release_metadata": {"stable": sum(1 for x in rels if not x.get("prerelease") and not x.get("draft")), "prerelease": sum(1 for x in rels if x.get("prerelease")),
+                             "draft": sum(1 for x in rels if x.get("draft")), "non_version_only_names": sum(1 for n in names if n and not VERSION_ONLY.match(n)),
+                             "release_body_collected": False},
+        "files": files,
+        "identity": {"candidates": len(cands), "by_decision": by_dec, "reason_codes": reasons, "new_candidates": len(new),
+                     "distinct_canonical_keys": len(set(keys)), "duplicate_canonical_key_groups": len(keys) - len(set(keys)),
+                     "dedup_excluded": sum(v for k, v in by_dec.items() if k == "EXCLUDED")},
+        "origin_hash": {"count": len(hashes), "all_sha256_hex": hex_ok, "digest": hashlib.sha256("\n".join(hashes).encode()).hexdigest() if hashes else None},
+        "crew_division": {"package_state": (plan or {}).get("package_state"), "collection_state": crew.get("collection_state"), "review_eligible": crew.get("review_eligible"),
+                          "blocking_divisions": ((summary or {}).get("divisions") or {}).get("blocking_divisions"), "publishable_updates": sum(1 for v in ((summary or {}).get("update_review") or {}).values() if v.get("publishable")),
+                          "judgement": "Crew only; package stays COLLECTION_PARTIAL (ide, cli, web, powers have no source); not a whole-Kiro coverage claim"},
+        "timings": {"elapsed_s": round(max(0.0, (ended - started).total_seconds()), 3), "request_ms": [e["ms"] for e in ev]},
+        "usage_report": usage,
+        "steps": steps,
+        "kiro_run": kiro_run,
+        "invariants": {"production_sources_json_sha256_before": source_hash_before, "production_sources_json_sha256_after": source_hash_after,
+                       "production_sources_json_unchanged": source_hash_before == source_hash_after and production_clean, "unexpected_writes": unexpected},
+        "live_checks_still_needed": list(LIVE_CHECKS_NEEDED),
+        "no_alternate_route_after_403_429": True,
+    }
+    rep["e4_articleability"] = _e4({"identity": rep["identity"], "files": files, "origin_hash": rep["origin_hash"], "release_metadata": rep["release_metadata"]})
+    return rep
+
+
+def render_markdown(r):
+    L = ["# WP8-B Pilot 1 report (redacted, metadata only)", "",
+         "- status: **%s**; stop reason: **%s**; HEAD `%s`; generated %s" % (r["status"], r["stop_reason"] or "NONE", r["head"], r["generated_at"]),
+         "- source-acquisition requests: %d of %d (per source: %s); budget expanded: no; automatic retries: 0" % (
+             r["requests"]["source_acquisition_requests"], r["requests"]["source_acquisition_limit"],
+             ", ".join("%s=%d" % kv for kv in r["requests"]["per_source"].items())),
+         "- articles analysed: 0; agent launches: %s; credits: %s; Candidate PR: 0; delivery: none" % (r["usage_report"]["agent_launches"], r["usage_report"]["credits"]),
+         "", "| source | status | scope | inventory | requests | HTTP |", "|---|---|---|---|---|---|"]
+    for s in r["sources"]:
+        L.append("| %s | %s | %s | %s | %d | %s |" % (s["source_id"], s["status"], s["scope"], s["inventory_count"], s["requests"], ",".join(str(x) for x in s["http_statuses"]) or "-"))
+    t = r["tags_vs_release_metadata"]
+    L += ["", "- pagination: pages fetched %d, next link seen: %s" % (r["pagination"]["pages_fetched"], r["pagination"]["next_link_seen"]),
+          "- tags vs release metadata: tags %d, releases %d, matched %d, **%s**" % (t["tags"], t["releases"], t["matched"], t["correspondence"]),
+          "- release status: stable %d, prerelease %d, draft %d (release body not collected)" % (r["release_metadata"]["stable"], r["release_metadata"]["prerelease"], r["release_metadata"]["draft"]),
+          "- CHANGELOG.md: retrieved=%s (HTTP %s, %s bytes); README.md: retrieved=%s (HTTP %s, %s bytes)" % (
+              r["files"]["CHANGELOG.md"]["retrieved"], r["files"]["CHANGELOG.md"]["http_status"], r["files"]["CHANGELOG.md"]["size_bytes"],
+              r["files"]["README.md"]["retrieved"], r["files"]["README.md"]["http_status"], r["files"]["README.md"]["size_bytes"]),
+          "- identity: %d candidates, %d new, decisions %s, reasons %s, distinct canonical keys %d" % (
+              r["identity"]["candidates"], r["identity"]["new_candidates"], json.dumps(r["identity"]["by_decision"], sort_keys=True),
+              json.dumps(r["identity"]["reason_codes"], sort_keys=True), r["identity"]["distinct_canonical_keys"]),
+          "- origin hashes: %d (all sha256 hex: %s), digest `%s`" % (r["origin_hash"]["count"], r["origin_hash"]["all_sha256_hex"], r["origin_hash"]["digest"]),
+          "- Crew division: %s" % json.dumps(r["crew_division"], sort_keys=True),
+          "- timings: %s s total; per request ms %s" % (r["timings"]["elapsed_s"], r["timings"]["request_ms"]),
+          "- E4 (%s): %s" % (r["e4_articleability"]["basis"], ", ".join("%s=%s" % (k, v) for k, v in r["e4_articleability"].items() if k != "basis")),
+          "- invariants: sources.json unchanged=%s; unexpected writes=%s" % (r["invariants"]["production_sources_json_unchanged"], r["invariants"]["unexpected_writes"] or "none"),
+          "", "## Live checks still needed"] + ["- %s" % x for x in r["live_checks_still_needed"]]
+    return "\n".join(L) + "\n"
+
+
+# ---------------------------------------------------------------- the run
+def _cli(argv, log_path):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            rc = CLI.main(argv)
+        except SystemExit as e:
+            rc = e.code if isinstance(e.code, int) else 2
+    write_private(log_path, "rc=%s\n--- stdout\n%s\n--- stderr\n%s\n" % (rc, out.getvalue(), err.getvalue()))
+    return rc, err.getvalue()
+
+
+def _clone(repo, dest, head, git):
+    git(["clone", "--quiet", "--no-hardlinks", repo, dest], os.path.dirname(dest))
+    git(["checkout", "--quiet", "--detach", head], dest)
+
+
+def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now):
+    """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
+    check fails. `opener` (default: the production pinned HTTPS opener) and `git`/`clone` are injected only by the synthetic tests."""
+    env = dict(os.environ if env is None else env)
+    repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
+    checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git)
+    now = clock()
+    os.makedirs(pilot_dir, exist_ok=True)
+    paths = {d: os.path.join(pilot_dir, d) for d in SUBDIRS}
+    ensure_private_dir(paths["private"])
+    if in_git_worktree(paths["private"]) or inside(paths["private"], repo):
+        raise PilotRefused("PRIVATE_DIR_IN_WORKTREE", "the private directory must be outside the repository and any git work tree")
+    checks.append("private_dir_outside_repo_mode_0700")
+    for d in ("overlay", "out"):
+        os.makedirs(paths[d], exist_ok=True)
+    (clone or _clone)(repo, paths["clone"], expect_head, git)
+    if git(["rev-parse", "HEAD"], paths["clone"]).strip() != expect_head or sha256_file(os.path.join(paths["clone"], "sources.json")) != hash_before:
+        raise PilotRefused("CLONE_MISMATCH", "the isolated clone is not the pinned commit")
+    checks.append("isolated_clone_at_pinned_head")
+    overlay_path = os.path.join(paths["overlay"], "sources.pilot.json")
+    enabled = make_overlay(repo, overlay_path, now)
+    checks.append("overlay_enables_only_%s" % "+".join(enabled))
+    tokens = [v for v in (env.get(k) for k in TOKEN_ENVS) if v]  # read only to prove they never reach the report; the production opener sends no credential
+    REG.set_pilot_overlay(overlay_path)
+    rec = Recorder(opener or NT.https_opener, paths["private"])
+    real_opener, cwd = NT.https_opener, os.getcwd()
+    NT.https_opener = rec
+    started, steps, plan_rc, err_text, kiro_run = clock(), [], None, "", None
+    out_plan, state_root = os.path.join(paths["out"], "plan"), paths["kiro-pilot1-state"]
+    try:
+        os.chdir(paths["clone"])
+        plan_rc, err_text = _cli(["plan", "--package", "kiro", "--out", out_plan, "--state-root", state_root, "--request-budget", str(request_budget),
+                                  "--session-cap", str(SESSION_CAP), "--data-dir", os.path.join(paths["clone"], "data")], os.path.join(paths["private"], "cli-plan.log"))
+        steps.append({"step": "plan", "exit_code": plan_rc})
+        stopped_now = rec.stop is not None or _state_block(state_root) is not None
+        if with_kiro_run and plan_rc == 0 and not stopped_now and os.path.exists(os.path.join(out_plan, "plan.json")):
+            out_run = os.path.join(paths["out"], "kiro-run")
+            rc2, _ = _cli(["kiro-run", "--plan", os.path.join(out_plan, "plan.json"), "--state-root", state_root, "--scheduled-definition",
+                           os.path.join("docs", "ops", "scheduled-tasks", "kiro.json"), "--mode", "DRY_RUN", "--request-budget", str(request_budget),
+                           "--agent-launches", "0", "--out", out_run], os.path.join(paths["private"], "cli-kiro-run.log"))
+            steps.append({"step": "kiro-run", "exit_code": rc2})
+            kiro_run = _kiro_run_meta(out_run)
+    finally:
+        os.chdir(cwd)
+        NT.https_opener = real_opener
+        REG.set_pilot_overlay(None)
+    ended = clock()
+    plan = _load(os.path.join(out_plan, "plan.json"))
+    summary = _load(os.path.join(out_plan, "plan-summary.json"))
+    state = _load(os.path.join(state_root, STATE_FILE))
+    hash_after = sha256_file(os.path.join(repo, "sources.json"))
+    production_clean = not git(["status", "--porcelain"], repo).strip() and git(["rev-parse", "HEAD"], repo).strip() == expect_head
+    unexpected = _unexpected_writes(pilot_dir, paths, git)
+    if hash_after != hash_before:
+        unexpected.append("production sources.json changed")
+    if not production_clean:
+        unexpected.append("production repository work tree or HEAD changed")
+    status, reason = _judge(rec, state, plan, request_budget, plan_rc, err_text, unexpected)
+    rep = build_report(head=expect_head, now=now, started=started, ended=ended, status=status, stop_reason=reason, pre_checks=checks, summary=summary, plan=plan, state=state,
+                       recorder=rec, source_hash_before=hash_before, source_hash_after=hash_after, production_clean=production_clean, unexpected=unexpected,
+                       kiro_run=kiro_run, steps=steps, request_budget=request_budget)
+    walk_redaction(rep, tokens)
+    write_private(os.path.join(paths["out"], "pilot1-report.json"), json.dumps(rep, indent=1, sort_keys=True))
+    write_private(os.path.join(paths["out"], "pilot1-report.md"), render_markdown(rep))
+    return rep
+
+
+def _load(path):
+    try:
+        return read_json(path)
+    except (OSError, ValueError):
+        return None
+
+
+def _state_block(state_root):
+    st = _load(os.path.join(state_root, STATE_FILE))
+    return (st or {}).get("block")
+
+
+def _kiro_run_meta(out_run):
+    r = _load(os.path.join(out_run, "kiro-run.json")) or {}
+    return {"outcome": r.get("outcome"), "stop_codes": r.get("stop_codes"), "targets_prepared_for_later_analysis": len(r.get("analyses") or []),
+            "requests_in_bundle_stage": r.get("requests_in_bundle_stage"), "analysis_performed": False, "note": "inputs only; no Agent was started"}
+
+
+def _unexpected_writes(pilot_dir, paths, git):
+    out = []
+    extra = sorted(set(os.listdir(pilot_dir)) - set(SUBDIRS))
+    if extra:
+        out.append("unexpected entries in the pilot directory: %s" % ",".join(extra))
+    if os.path.isdir(paths["clone"]) and git(["status", "--porcelain"], paths["clone"]).strip():
+        out.append("the isolated clone changed")
+    return out
+
+
+def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected):
+    """(status, stop_reason). STOPPED: a stop condition (E5) fired. INCOMPLETE: no stop but the three sources did not all complete (the budget is never expanded).
+    COMPLETE: all three sources OK with an exhaustive scope. Priority: unexpected write, recorder stop (endpoint, TLS, transport, 403/429, invalid), saved block, budget."""
+    if unexpected:
+        return "STOPPED", "UNEXPECTED_WRITE"
+    if rec.stop:
+        return "STOPPED", "BUDGET_EXHAUSTED" if rec.stop == "BUDGET_EXHAUSTED" else rec.stop
+    block = (state or {}).get("block")
+    if block:
+        return "STOPPED", str(block.get("code") or "ACCESS_RESTRICTED")
+    if plan_rc not in (0, None) or plan is None:
+        return "STOPPED", "PLAN_REFUSED"
+    comp = plan.get("source_completeness") or {}
+    sc = {s["source_id"]: s for grp in ("required", "auxiliary") for s in comp.get(grp, [])}
+    bad = [sid for sid in PILOT_SOURCES if sc.get(sid, {}).get("status") != "OK" or sc.get(sid, {}).get("scope") not in ("COMPLETE_HISTORY", "COMPLETE")]
+    if bad:
+        used = len(rec.events)
+        if used >= budget:
+            return "INCOMPLETE", "BUDGET_EXHAUSTED"
+        return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE"
+    return "COMPLETE", None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="WP8-B Pilot 1 driver (one manual run; real HTTPS; no retry)")
+    ap.add_argument("pilot_dir")
+    ap.add_argument("--expect-head", required=True)
+    ap.add_argument("--repo", default=ROOT)
+    ap.add_argument("--request-budget", type=int, default=REQUEST_BUDGET)
+    ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
+    ap.add_argument("--confirm-pilot1", action="store_true", help="required: this sends real HTTPS requests to api.github.com")
+    a = ap.parse_args(argv)
+    if not a.confirm_pilot1:
+        print("refused: pass --confirm-pilot1 to send the Pilot 1 requests", file=sys.stderr)
+        return 2
+    try:
+        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, request_budget=a.request_budget)
+    except PilotRefused as e:
+        print("pilot refused before any request: %s" % e, file=sys.stderr)
+        return 2
+    print("pilot1 status=%s stop_reason=%s requests=%d report=%s" % (rep["status"], rep["stop_reason"] or "NONE", rep["requests"]["source_acquisition_requests"],
+                                                                   os.path.join(os.path.abspath(a.pilot_dir), "out", "pilot1-report.md")))
+    return 0 if rep["status"] == "COMPLETE" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

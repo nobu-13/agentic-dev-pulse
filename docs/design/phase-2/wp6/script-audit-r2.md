@@ -36,11 +36,11 @@ Limits: the trace follows names and attributes by name inside one script, so it 
 
 ## 3. Counting rule and the "28 versus 30 versus 42" question
 
-Counting rule, applied to the 77 files in `scripts/*.py` (the sub-directories `poc-04d` and `poc-07c` are not counted):
+Counting rule, applied to the 78 files in `scripts/*.py` (the sub-directories `poc-04d` and `poc-07c` are not counted):
 
 | Count | Rule | Value |
 |---|---|---|
-| scripts | files in `scripts/*.py` | 77 |
+| scripts | files in `scripts/*.py` | 78 |
 | with a write construct | at least one write sink in the scan | 65 (12 scripts have none, see class N) |
 | frozen destination, direct | a sink whose path can contain a Phase 0 or Phase 1 evidence constant (A and B) | 31 |
 | frozen destination, indirect | library scripts that write only when a class A caller passes a frozen path | 2 |
@@ -124,6 +124,7 @@ The test reads these two blocks.
   "audit_unit_reuse_summary",
   "closure_content_revisions",
   "ops_integration_mutations",
+  "wp8b_pilot1",
   "phase1_1_audit_parse",
   "phase1_1_crew_handoff",
   "phase1_1_ja013_verify",
@@ -189,12 +190,12 @@ The test reads these two blocks.
   "approved_content_register"
  ],
  "counts": {
-  "scripts": 77,
-  "with_write_construct": 65,
+  "scripts": 78,
+  "with_write_construct": 66,
   "frozen_destination_direct": 31,
   "frozen_destination_indirect": 2,
   "frozen_destination_total": 33,
-  "not_frozen": 44
+  "not_frozen": 45
  }
 }
 ```
@@ -206,3 +207,5 @@ The audit above counted 43 scripts (Phase 1). `main` now has 77 files in `script
 - The scan pattern for a frozen destination is `phase-[01]\b(?!\.\d)`: `phase-1.1` is a different evidence regime (append-only, see `evidence_guard.py`), not a frozen root. The earlier pattern `phase-[01]\b` also matched `phase-1.1`.
 - `data/` writers: `apply_candidates_to_data` (new, writes the merge-gated content updates under `data/updates` and `data/site-data`; `--check` writes nothing) joins `approved_content_register`. The scan also reports `phase1_1_crew_reclassify` (glob read of `data/updates`) and `phase1_1_review_build` (reads and copies from `data/site-data` into its own output directory); both only read `data/`.
 - The number of scripts and the counts that are not about frozen destinations follow the scan (`tests/adp/test_adp_wp6_review_r1.py`), no longer a fixed number.
+
+Addendum (WP8-B Pilot 1): `scripts/wp8b_pilot1.py` is the 78th script. The scan computes class C (writes only below its `PILOT_DIR` argument, outside the repository; no frozen destination). The counts block above follows the scan: 78 scripts, 66 with a write construct, 45 not frozen. Frozen counts are unchanged (direct 31, indirect 2, total 33).

@@ -531,7 +531,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     now = now or utc_now()
     started = now
     try:
-        registry = registry or Registry.load(now=now)
+        registry = registry or Registry.load_with_overlay(KP.PACKAGE, a.state_root, now)
         plan = read_json(a.plan)
         cap = LIM.cap_from_definition(read_json(a.scheduled_definition), KP.PACKAGE, KP.MAX_ANALYSES)
         KP.check_identity(plan)

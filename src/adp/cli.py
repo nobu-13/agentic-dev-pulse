@@ -540,7 +540,12 @@ def _resolve_session_cap(a, cfg):
 
 
 def _plan(a, now):
-    reg = Registry.load(now=now)
+    pkg = a.package
+    try:
+        reg = Registry.load_with_overlay(pkg, getattr(a, "state_root", None), now) if pkg == "kiro" else Registry.load(now=now)  # the in-process Pilot overlay hook (registry.set_pilot_overlay) is for package kiro only
+    except ValueError as e:
+        print("plan refused: %s" % e, file=sys.stderr)
+        return 2
     overrides = []
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
@@ -555,7 +560,6 @@ def _plan(a, now):
         print("--session-cap: %s" % e, file=sys.stderr)
         return 2
     finish = None
-    pkg = a.package
     if pkg == "kiro":  # the same lazy hook form as kiro-run: Kiro requests go through the hardened transport, never `gh`
         from . import kiro_cli
         try:
