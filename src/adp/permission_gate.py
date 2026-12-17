@@ -22,7 +22,7 @@ import re
 from collections import namedtuple
 from datetime import date
 
-from .registry import PERMISSIONS, FORBIDDEN_BASIS, Registry, RegistryError, source_scope
+from .registry import PERMISSIONS, FORBIDDEN_BASIS, PERMITTING_BASIS, Registry, RegistryError, source_scope
 
 STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE = "ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"
 STAGES = (STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE)
@@ -41,8 +41,7 @@ REGISTRY_STATE_MAP = {
     "NOT_APPLICABLE": NOT_APPLICABLE,
 }
 
-# Bases that can ground a permission. HUMAN_DECISION (risk acceptance), NO_RESTRICTION_FOUND and NONE never can on their own.
-PERMITTING_BASIS = frozenset({"LICENSE", "SERVICE_TERMS", "WRITTEN_PERMISSION"})
+# PERMITTING_BASIS (imported from registry): bases that can ground a permission. HUMAN_DECISION, NO_RESTRICTION_FOUND and NONE never can alone.
 
 ALLOWED_CODE = "PERMITTED"
 # Stable machine-readable codes. Each maps to the result state it produces. The list is pinned by tests.
@@ -112,7 +111,7 @@ def _parse(v):
         return None
 
 
-def evaluate(source, stage, now=None, collection_first=True):
+def evaluate(source, stage, now=None, collection_first=True, existing_display=False):
     """Decide one stage for one registry entry (a dict). Never raises for bad input; every failure is a denial.
     collection_first=False is the permission-first reading (`evaluate_strict`): allowed only when a valid permission is on record."""
     sid = source.get("source_id") if isinstance(source, dict) else None
@@ -121,20 +120,20 @@ def evaluate(source, stage, now=None, collection_first=True):
     if not isinstance(source, dict):
         return _deny("SOURCE_UNREGISTERED", stage, None)
     try:
-        return _evaluate(source, stage, _today(now), sid, collection_first)
+        return _evaluate(source, stage, _today(now), sid, collection_first, existing_display)
     except (KeyError, TypeError, AttributeError, ValueError) as e:  # malformed entry: fail closed
         return _deny("EVIDENCE_MALFORMED", stage, sid, type(e).__name__)
 
 
-def _evaluate(source, stage, today, sid, collection_first=True):
-    if source.get("enabled") is not True:
+def _evaluate(source, stage, today, sid, collection_first=True, existing_display=False):
+    if source.get("enabled") is not True and not existing_display:
         return _deny("SOURCE_DISABLED", stage, sid)
     if source.get("eligibility_status") != "ELIGIBLE":
         return _deny("SOURCE_NOT_ELIGIBLE", stage, sid)
     if source_scope(source) != "IN_SCOPE":
         return _deny("SOURCE_OUT_OF_SCOPE", stage, sid)
     due = _parse(source.get("reeval_due"))
-    if due is None or due < today:
+    if not existing_display and (due is None or due < today):
         return _deny("REEVAL_OVERDUE", stage, sid)
     for pro in (source.get("classification") or {}).get("known_prohibitions") or []:
         if stage in pro["stages"]:
@@ -157,10 +156,29 @@ def _evaluate(source, stage, today, sid, collection_first=True):
             return _deny("EVIDENCE_MALFORMED", stage, sid)
         if rec["revoked"] or rec.get("revoked_at"):
             return _deny("EVIDENCE_REVOKED", stage, sid)
+    if _expired_grant(source, stage, today) and not _conditions_met(source):
+        # An expired time-limited grant is only "no permission on record" (UNCONFIRMED, collectable). The limits that came with it do not
+        # lapse with it: a recorded condition that is not satisfied still stops the stage, whatever the registry state says (A3).
+        return _deny("CONDITIONS_UNSATISFIED", stage, sid, "EVIDENCE_EXPIRED")
     strict = _strict(source, stage, today, sid)
     if strict.allowed or strict.code in KNOWN_RESTRICTION_CODES:
         return strict
     return Decision(True, UNCONFIRMED, COLLECTABLE_CODE, stage, sid, strict.code)
+
+
+def _expired_grant(source, stage, today):
+    """True when the stage has an explicit time-limited grant record (permitting basis, valid dates) whose expiry has passed."""
+    ev = source.get("permission_evidence")
+    rec = ev.get(stage) if isinstance(ev, dict) else None
+    if not isinstance(rec, dict) or not isinstance(rec.get("basis"), list) or not PERMITTING_BASIS.intersection(rec["basis"]):
+        return False
+    confirmed, expires = _parse(rec.get("confirmed_at")), _parse(rec.get("expires_at"))
+    return confirmed is not None and expires is not None and confirmed <= expires < today
+
+
+def _conditions_met(source):
+    conds = source.get("conditions")
+    return all(isinstance(c, dict) and c.get("satisfied") is True for c in conds or [])
 
 
 def _strict(source, stage, today, sid):
@@ -219,6 +237,32 @@ def _strict(source, stage, today, sid):
     if expires < today:
         return _deny("EVIDENCE_EXPIRED", stage, sid)
     return Decision(True, PERMITTED, ALLOWED_CODE, stage, sid, "")
+
+
+def display_allowed(source, now=None, stage=STAGE_PUBLISH):
+    """May an article that was ALREADY published keep being displayed? This is not the question "may this source be processed or published
+    now" (evaluate / publish_allowed), and it is the single rule behind the REAL view (publish_check and the view builder; mirrored in site product-view.ts).
+    The source being disabled or its re-evaluation date being overdue stops new processing but not the display of a record that was published
+    while the source was enabled. Everything that is a known restriction at the PUBLISH stage still stops it: not ELIGIBLE, OUT_OF_SCOPE, a
+    recorded PUBLISH prohibition, NOT_GRANTED, unmet conditions, forbidden basis, revoked or malformed evidence, an expired time-limited grant.
+    A GRANTED publication state is accepted as before. Otherwise the collection-first outcome (state UNCONFIRMED) is accepted and is never
+    rewritten to GRANTED, provided the prohibition question of the source is RESOLVED. Returns a Decision."""
+    d = evaluate(source, stage, now, existing_display=True)
+    if d.allowed and d.code == COLLECTABLE_CODE and ((source.get("classification") or {}).get("prohibition_review") != "RESOLVED"):
+        return _deny("KNOWN_PROHIBITION", stage, d.source_id, "prohibition_review is not RESOLVED")
+    return d
+
+
+def display_decision(source_id, registry=None, stage=STAGE_PUBLISH, now=None):
+    """display_allowed for a registry source id (registry as in `permit`). Unknown source or invalid registry is a denial."""
+    try:
+        registry = Registry.load(now=now) if registry is None else registry if isinstance(registry, Registry) \
+            else Registry(registry, now=now) if isinstance(registry, dict) else Registry.load(registry, now=now)
+    except (RegistryError, OSError, ValueError, KeyError, TypeError):
+        return _deny("REGISTRY_INVALID", stage, source_id)
+    if not isinstance(source_id, str) or not registry.has(source_id):
+        return _deny("SOURCE_UNREGISTERED", stage, source_id if isinstance(source_id, str) else None)
+    return display_allowed(registry.get(source_id), now, stage)
 
 
 def evaluate_strict(source, stage, now=None):

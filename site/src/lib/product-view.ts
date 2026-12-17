@@ -265,8 +265,43 @@ export function publishedRecordDigests(file: string): { record: string; target: 
   return { record: sha256(d.record), target: sha256(approvalTarget(d.record)) };
 }
 
+const FORBIDDEN_BASIS = new Set(["ROBOTS_TXT", "FEED_EXISTS", "NON_COMMERCIAL", "ACCESS_SUCCEEDED"]);
+const PERMITTING_BASIS = new Set(["LICENSE", "SERVICE_TERMS", "WRITTEN_PERMISSION"]);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * May an already published record of this source keep being displayed? Mirror of adp.permission_gate.display_allowed (PUBLISH) plus the
+ * ELIGIBLE requirement of publish_check. The enabled flag and the re-evaluation date are not looked at (they stop NEW processing only).
+ * GRANTED publication is accepted as before. Without GRANTED, the source needs a classification (collection-first entry): IN_SCOPE, prohibition
+ * review RESOLVED, no known prohibition at PUBLISH, a state that is not NOT_GRANTED / NOT_APPLICABLE, satisfied conditions, no forbidden basis,
+ * no revoked or malformed PUBLISH evidence. UNCONFIRMED is accepted and never rewritten to GRANTED.
+ */
+export function sourceDisplayable(s: Json, cls: Json | undefined, today = new Date().toISOString().slice(0, 10)): boolean {
+  if (s.eligibility_status !== "ELIGIBLE") return false;
+  const pub = isObj(s.publication_permission) ? s.publication_permission : {};
+  if (pub.state === "GRANTED") return true;
+  if (!cls) return false;
+  if (cls.prohibition_review !== "RESOLVED" || cls.scope !== "IN_SCOPE") return false;
+  for (const pro of Array.isArray(cls.known_prohibitions) ? cls.known_prohibitions : []) if (!isObj(pro) || !Array.isArray(pro.stages) || pro.stages.includes("PUBLISH")) return false;
+  if (!["UNCONFIRMED", "CONDITIONAL"].includes(String(pub.state))) return false;
+  if (Array.isArray(pub.basis) && pub.basis.some((b) => FORBIDDEN_BASIS.has(String(b)))) return false;
+  const conds = Array.isArray(s.conditions) ? s.conditions : [];
+  if (pub.state === "CONDITIONAL" && (!conds.length || !conds.every((c) => isObj(c) && c.satisfied === true))) return false;
+  const ev = isObj(s.permission_evidence) ? s.permission_evidence : {};
+  if ("PUBLISH" in ev) {
+    const rec = ev.PUBLISH;
+    if (!isObj(rec) || !Array.isArray(rec.basis) || !Array.isArray(rec.scope) || typeof rec.revoked !== "boolean") return false;
+    if (rec.revoked || rec.revoked_at) return false;
+    // An expired time-limited grant is only "no permission on record"; the conditions that came with it stay binding.
+    const c = String(rec.confirmed_at), e = String(rec.expires_at);
+    const expired = ISO_DATE.test(c) && ISO_DATE.test(e) && e >= c && e < today && rec.basis.some((b) => PERMITTING_BASIS.has(String(b)));
+    if (expired && !conds.every((x) => isObj(x) && x.satisfied === true)) return false;
+  } else if (!Array.isArray(s.permission_evidence) && s.permission_evidence !== undefined && s.permission_evidence !== null && !isObj(s.permission_evidence)) return false;
+  return true;
+}
+
 /** The published record of one view item, judged by the same rules as publish-check (item level) and approval-check (marker level). */
-function publishedItemProblems(it: Json, ctx: PublishedContext, index: Json, sources: Map<string, Json>, approvalRefs: Set<string>): string[] {
+function publishedItemProblems(it: Json, ctx: PublishedContext, index: Json, sources: Map<string, Json>, approvalRefs: Set<string>, classifications: Map<string, Json>): string[] {
   const id = String(it.update_id);
   const p: string[] = [];
   const bad = (code: string) => p.push(`${code}:${id}`);
@@ -301,8 +336,7 @@ function publishedItemProblems(it: Json, ctx: PublishedContext, index: Json, sou
   if (!refs.length) bad("KIRO_REAL_VIEW_RECORD_NO_SOURCES");
   for (const r of refs) {
     const s = isObj(r) ? sources.get(String(r.source_id)) : undefined;
-    const pub = s && isObj(s.publication_permission) ? s.publication_permission : {};
-    if (!s || s.eligibility_status !== "ELIGIBLE" || pub.state !== "GRANTED") bad("KIRO_REAL_VIEW_SOURCE_NOT_PUBLISHABLE");
+    if (!s || !sourceDisplayable(s, classifications.get(String(s.source_id)))) bad("KIRO_REAL_VIEW_SOURCE_NOT_PUBLISHABLE");
   }
   // The stored revision, when present, equals the published record (publish_check._check_record_store)
   const store = path.join(ctx.dataDir, "updates", id, String(rec.content_sha256 ?? "").slice(0, 8), "data.json");
@@ -335,10 +369,12 @@ export function kiroRealProblems(raw: unknown, ctx: PublishedContext | null = de
   const src = readJson(ctx.sourcesFile);
   const sources = new Map<string, Json>();
   for (const s of isObj(src) && Array.isArray(src.sources) ? src.sources : []) if (isObj(s) && nonEmpty(s.source_id)) sources.set(s.source_id, s);
+  const classifications = new Map<string, Json>();
+  for (const [k, v] of Object.entries(isObj(src) && isObj(src.classifications) ? src.classifications : {})) if (isObj(v)) classifications.set(k, v);
   const reg = readJson(ctx.approvalRegistry);
   const approvalRefs = new Set<string>((isObj(reg) && Array.isArray(reg.approvals) ? reg.approvals : []).filter(isObj).map((e) => String(e.approval_ref)));
   const p: string[] = [];
-  for (const it of items) p.push(...publishedItemProblems(it, ctx, index, sources, approvalRefs));
+  for (const it of items) p.push(...publishedItemProblems(it, ctx, index, sources, approvalRefs, classifications));
   return p;
 }
 

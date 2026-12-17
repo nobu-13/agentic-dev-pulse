@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { kiroRealProblems, loadKiroView, type PublishedContext } from "../src/lib/product-view";
+import { kiroRealProblems, loadKiroView, sourceDisplayable, type PublishedContext } from "../src/lib/product-view";
 import { FIXTURES } from "./helpers";
 
 /**
@@ -237,5 +237,46 @@ describe("REAL Kiro view = records already published under the publication contr
     expect(reg.includes("approved_kiro_view_digests")).toBe(false);
     const src = fs.readFileSync(path.join(__dirname, "..", "src", "lib", "product-view.ts"), "utf8");
     expect(src.includes("approved_kiro_view_digests")).toBe(false);
+  });
+});
+
+/** WP8b A1/A2/A3: the REAL view applies the collection-first rule to an already published record (mirror of adp.permission_gate.display_allowed). */
+describe("REAL view with a COLLECTABLE_PERMISSION_UNCONFIRMED source", () => {
+  const cls = (extra: any = {}) => ({ scope: "IN_SCOPE", prohibition_review: "RESOLVED", known_prohibitions: [], ...extra });
+  const unconfirmed = (extra: any = {}) => ({ source_id: "kiro-changelog-feed", eligibility_status: "ELIGIBLE", enabled: false, publication_permission: { state: "UNCONFIRMED", basis: ["NONE"] }, conditions: [], ...extra });
+  const setup = (src: any, c: any) => { const w = world(); fs.writeFileSync(w.ctx.sourcesFile, JSON.stringify({ sources: [src], classifications: c ? { [src.source_id]: c } : {} })); return w; };
+  const TODAY = "2026-12-09";
+
+  it("shows a published record of an UNCONFIRMED, since-disabled source and does not rewrite the state", () => {
+    const w = setup(unconfirmed(), cls());
+    expect(problems(w)).toEqual([]);
+    expect(JSON.parse(fs.readFileSync(w.ctx.sourcesFile, "utf8")).sources[0].publication_permission.state).toBe("UNCONFIRMED");
+  });
+  it("still refuses without a classification, with an open or PUBLISH prohibition, out of scope, not ELIGIBLE or NOT_GRANTED", () => {
+    for (const [src, c] of [
+      [unconfirmed(), null],
+      [unconfirmed(), cls({ prohibition_review: "OPEN" })],
+      [unconfirmed(), cls({ known_prohibitions: [{ stages: ["PUBLISH"], text: "x" }] })],
+      [unconfirmed(), cls({ scope: "OUT_OF_SCOPE" })],
+      [unconfirmed({ eligibility_status: "PENDING" }), cls()],
+      [unconfirmed({ publication_permission: { state: "NOT_GRANTED", basis: ["NONE"] } }), cls()],
+      [unconfirmed({ publication_permission: { state: "UNCONFIRMED", basis: ["ROBOTS_TXT"] } }), cls()],
+      [unconfirmed({ permission_evidence: { PUBLISH: { basis: ["LICENSE"], scope: ["PUBLISH"], revoked: true, revoked_at: "2026-12-01" } } }), cls()],
+    ] as [any, any][]) has(setup(src, c), "KIRO_REAL_VIEW_SOURCE_NOT_PUBLISHABLE");
+  });
+  it("accepts a prohibition of another stage and ignores enabled", () => {
+    expect(sourceDisplayable(unconfirmed({ enabled: false }), cls({ known_prohibitions: [{ stages: ["REDISTRIBUTE"], text: "x" }] }), TODAY)).toBe(true);
+    expect(sourceDisplayable(unconfirmed({ enabled: true }), cls(), TODAY)).toBe(true);
+  });
+  it("an expired time-limited grant keeps its unmet conditions", () => {
+    const ev = { PUBLISH: { basis: ["LICENSE"], scope: ["PUBLISH"], confirmed_at: "2025-01-01", expires_at: "2026-01-01", revoked: false } };
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev }), cls(), TODAY)).toBe(true);
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev, conditions: [{ text: "c", satisfied: false }] }), cls(), TODAY)).toBe(false);
+    expect(sourceDisplayable(unconfirmed({ permission_evidence: ev, conditions: [{ text: "c", satisfied: true }] }), cls(), TODAY)).toBe(true);
+  });
+  it("GRANTED keeps working and CONDITIONAL needs satisfied conditions", () => {
+    expect(sourceDisplayable({ eligibility_status: "ELIGIBLE", publication_permission: { state: "GRANTED" } }, undefined, TODAY)).toBe(true);
+    expect(sourceDisplayable(unconfirmed({ publication_permission: { state: "CONDITIONAL", basis: ["NONE"] } }), cls(), TODAY)).toBe(false);
+    expect(sourceDisplayable(unconfirmed({ publication_permission: { state: "CONDITIONAL", basis: ["NONE"] }, conditions: [{ text: "c", satisfied: true }] }), cls(), TODAY)).toBe(true);
   });
 });

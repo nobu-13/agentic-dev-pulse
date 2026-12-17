@@ -116,9 +116,9 @@ def _check_registry(evaluation, registry, now):
     return True
 
 
-def _check_legacy_scope_sources(decl, registry, now):
+def _check_legacy_scope_sources(decl, registry, now, checks=None):
     for a in sorted(decl.get("approved_scope", []), key=lambda a: str(a.get("source_id"))):
-        for check, label in ((PG.process_allowed, "PROCESS"), (PG.publish_allowed, "PUBLISH")):
+        for check, label in checks or ((PG.process_allowed, "PROCESS"), (PG.publish_allowed, "PUBLISH")):
             dec = check(a.get("source_id"), registry, now)
             if not dec:
                 raise ViewError("%s: scope source %s %s %s in the view registry" % (VIEW_REGISTRY_MISMATCH, a.get("source_id"), label, dec.code))
@@ -154,12 +154,18 @@ def build_view(evaluation, decl, entries, registry, synthetic=True, now=None, pu
             p["reason_code"] = unsup[item]["reason_code"]
             p["review_date"] = unsup[item]["review_date"]
         products.append(p)
+    process_check, publish_check = PG.process_allowed, PG.publish_allowed
+    if not synthetic:
+        process_check = lambda sid, reg, n: PG.display_decision(sid, reg, PG.STAGE_PROCESS, n)
+        publish_check = lambda sid, reg, n: PG.display_decision(sid, reg, PG.STAGE_PUBLISH, n)
     items = []
     for e in entries:
         doc = e["analysis"]
         sids = [a["source_id"] for a in doc.get("anchors", [])] + [x["source_id"] for x in e["bundle"].get("sources", [])]
-        _require_stage(sids, PG.process_allowed, registry, now, "PROCESS")
-        _require_stage(sids, PG.publish_allowed, registry, now, "PUBLISH")
+        # A REAL view shows records that are already published (A2): a source disabled since then stops new processing but not their display.
+        # Everything else (prohibitions, NOT_GRANTED, revoked evidence, ineligible) is the same collection-first rule.
+        _require_stage(sids, process_check, registry, now, "PROCESS")
+        _require_stage(sids, publish_check, registry, now, "PUBLISH")
         _require_stage(sids, PG.redistribute_allowed, registry, now, "REDISTRIBUTE")
         errs = KA.validate_analysis(doc, e["bundle"])
         if errs:
@@ -170,7 +176,7 @@ def build_view(evaluation, decl, entries, registry, synthetic=True, now=None, pu
                                       "type": s["type"], "text": dict(s["text"]), "anchor_ids": list(s["anchor_ids"])} for s in doc["statements"]],
                       "anchors": [{"anchor_id": a["anchor_id"], "source_id": a["source_id"], "quote": a["quote"]} for a in doc["anchors"]]})
     if valid and not bound:
-        _check_legacy_scope_sources(decl, registry, now)
+        _check_legacy_scope_sources(decl, registry, now, ((process_check, "PROCESS"), (publish_check, "PUBLISH")))
     if not synthetic:
         for it in items:
             _bind_published(it, published_data_dir)

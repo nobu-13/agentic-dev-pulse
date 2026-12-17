@@ -35,9 +35,14 @@ def check_id(code):
 
 
 def approved_source_ids(reg):
-    """Same definition as the Publication Gate (adp.publish_check._approved_source_ids): ELIGIBLE and publication permission GRANTED."""
-    return {s["source_id"] for s in reg.doc["sources"]
-            if s.get("eligibility_status") == "ELIGIBLE" and (s.get("publication_permission") or {}).get("state") == "GRANTED"}
+    """ELIGIBLE and either publication permission GRANTED or an enabled collection-first source that the PUBLISH gate allows
+    (COLLECTABLE_PERMISSION_UNCONFIRMED, never recorded as GRANTED). New processing needs the source enabled; the Publication Gate
+    (adp.publish_check._approved_source_ids) applies the same rule to already published records without the enabled requirement."""
+    from . import permission_gate as PG
+    return {s["source_id"] for s in reg.sources()
+            if s.get("eligibility_status") == "ELIGIBLE"
+            and ((s.get("publication_permission") or {}).get("state") == "GRANTED"
+                 or (isinstance(s.get("classification"), dict) and bool(PG.evaluate(s, PG.STAGE_PUBLISH))))}
 
 
 def _verdict(checks):

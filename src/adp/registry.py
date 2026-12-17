@@ -7,6 +7,8 @@ from .util import REPO_ROOT, read_json
 
 REGISTRY_PATH = REPO_ROOT / "sources.json"
 FORBIDDEN_BASIS = {"ROBOTS_TXT", "FEED_EXISTS", "NON_COMMERCIAL", "ACCESS_SUCCEEDED"}
+# Bases that can ground a permission. HUMAN_DECISION (risk acceptance), NO_RESTRICTION_FOUND and NONE never can on their own.
+PERMITTING_BASIS = frozenset({"LICENSE", "SERVICE_TERMS", "WRITTEN_PERMISSION"})
 PERMISSIONS = ("automation_permission", "processing_permission", "publication_permission", "redistribution_permission")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 STAGES = ("collect", "process", "publish")
@@ -176,13 +178,30 @@ class Registry:
 _STAGE_NAME = {"collect": "ACQUIRE", "process": "PROCESS", "publish": "PUBLISH"}
 
 
+def evidence_stop(source, pstage, now=None):
+    """A recorded permission_evidence record for `pstage` (ACQUIRE/PROCESS/PUBLISH/REDISTRIBUTE) that is a known restriction, else None.
+    Revoked or malformed evidence stops the stage. An expired record is not a stop here (it only means no valid permission is on
+    record), and neither is a missing record; permission_gate keeps the conditions that came with an expired grant."""
+    ev = source.get("permission_evidence")
+    rec = ev.get(pstage) if isinstance(ev, dict) else None
+    if rec is None:
+        return None
+    if not isinstance(rec, dict) or not isinstance(rec.get("basis"), list) or not isinstance(rec.get("revoked"), bool):
+        return "EVIDENCE_MALFORMED"
+    if rec["revoked"] or rec.get("revoked_at"):
+        return "EVIDENCE_REVOKED"
+    return None
+
+
 def _check_stage_collection_first(source, stage, now):
     """check_stage for an entry that carries a classification (collection-first). Stops only on a known restriction: disabled, out of
     scope, not eligible, overdue re-evaluation, a recorded known prohibition, or a NOT_GRANTED state. An UNCONFIRMED or CONDITIONAL
     permission is not a stop reason, and it is not a grant either: nothing here writes or infers a GRANTED state."""
+    # A disabled source is refused for every NEW stage run (collect, process, publish). An article already published while the source
+    # was enabled is not touched here: its continued display is judged by permission_gate.display_allowed, a separate question.
+    if not source["enabled"]:
+        return False, "SOURCE_DISABLED"
     if stage == "collect":
-        if not source["enabled"]:
-            return False, "SOURCE_DISABLED"
         if source_scope(source) != "IN_SCOPE":
             return False, "OUT_OF_SCOPE"
         if source["eligibility_status"] != "ELIGIBLE":
@@ -195,6 +214,9 @@ def _check_stage_collection_first(source, stage, now):
     for pro in source["classification"]["known_prohibitions"]:
         if _STAGE_NAME[stage] in pro["stages"]:
             return False, "KNOWN_PROHIBITION"
+    stop = evidence_stop(source, _STAGE_NAME[stage], now)
+    if stop:
+        return False, stop
     key = "automation_permission" if stage == "collect" else ("processing_permission" if stage == "process" else "publication_permission")
     if source[key]["state"] == "NOT_GRANTED" or (stage != "collect" and source[key]["state"] == "NOT_APPLICABLE"):
         return False, "AUTOMATION_PERMISSION_MISSING" if stage == "collect" else "%s_NOT_GRANTED" % stage.upper()

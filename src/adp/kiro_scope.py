@@ -26,6 +26,9 @@ from .util import REPO_ROOT, canonical_json, read_json, sha256_text
 
 DECLARATION_SCHEMA = "adp-kiro-scope-declaration/v1"
 DECLARATION_SCHEMA_FILE = "kiro-scope-declaration.schema.json"
+POLICY_SCHEMA = "adp-kiro-scope-policy/v1"
+POLICY_SCHEMA_FILE = "kiro-scope-policy.schema.json"
+POLICY_APPROVED, POLICY_PROPOSAL = "APPROVED", "PROPOSAL_NOT_APPROVED"
 EVALUATION_SCHEMA = "adp-kiro-scope-evaluation/v1"
 CONTRACT_SCHEMA = "adp-kiro-publication-contract/v1"
 PARTIAL_SCOPE_DECLARED = "PARTIAL_SCOPE_DECLARED"
@@ -455,6 +458,100 @@ def committed_declaration(package):
     return d if isinstance(d, dict) else {}
 
 
+# ---------------------------------------------------------------------------------- base policy (WP8b B2)
+# A human approves a base policy once: package, divisions, sources, collection windows and the declared unsupported items. The declaration
+# of each run is generated from it and verified against the actual fetch results by validate_declaration, so no per-run human approval is
+# needed. Generation copies the approved policy and nothing else: it reads no report and no fetch result, so it can never widen the scope.
+# A new division, a new source or an unnamed required source in the run makes validate_declaration fail (PACKAGE_CHANGED, ITEM_OMITTED,
+# SOURCE_OMITTED) until a human approves a new policy. The approval is as unauthenticated as a declaration approval (see the module docstring).
+
+POLICY_FILE = "scope-policy.json"  # the proposal packages/<package>/scope-policy.proposal.json is never read by the pipeline
+
+
+def policy_digest(policy):
+    """SHA-256 of the canonical JSON of everything except `digest` and `approval`."""
+    return sha256_text(canonical_json({k: v for k, v in policy.items() if k not in ("digest", "approval")}))
+
+
+def approve_policy(policy, approved_by, approved_at):
+    """Test and tooling helper: marks the policy APPROVED, sets the digest and binds an approval to it. Real use needs a real human decision."""
+    out = {k: v for k, v in policy.items() if k not in ("digest", "approval")}
+    out["status"] = POLICY_APPROVED
+    out["digest"] = policy_digest(out)
+    out["approval"] = {"approved_by": approved_by, "approved_at": approved_at, "digest": out["digest"]}
+    return out
+
+
+def validate_policy(policy, now=None):
+    """Returns [(code, detail)]: shape, approval status, digest, approver, dates. Does not look at any run (see validate_declaration)."""
+    if not isinstance(policy, dict):
+        return [("POLICY_SHAPE", "not an object")]
+    errs = [("POLICY_SCHEMA", e) for e in schema.validate(policy, POLICY_SCHEMA_FILE)]
+    if errs:
+        return errs
+    if policy["status"] != POLICY_APPROVED:
+        errs.append(("POLICY_NOT_APPROVED", "status %s" % policy["status"]))
+    ap = policy.get("approval")
+    if policy.get("digest") != policy_digest(policy):
+        errs.append(("POLICY_DIGEST_MISMATCH", "policy changed after the digest was set or no digest"))
+    if not isinstance(ap, dict) or not str(ap.get("approved_by", "")).strip():
+        errs.append(("POLICY_APPROVAL_MISSING", "approval with approved_by is required"))
+    elif ap.get("digest") != policy_digest(policy):
+        errs.append(("POLICY_APPROVAL_DIGEST_MISMATCH", "approval is bound to another digest"))
+    until, declared = _d(policy["valid_until"]), _d(policy["declared_at"])
+    if until is None or declared is None or until < declared:
+        errs.append(("POLICY_DATES", "declared_at and valid_until must be dates, valid_until not before declared_at"))
+    elif until < _day(now):
+        errs.append(("POLICY_EXPIRED", "valid_until %s" % policy["valid_until"]))
+    return errs
+
+
+def generate_declaration(policy, now=None):
+    """(declaration, errors). The per-run scope declaration derived from an approved policy. The result is exactly the approved scope, with
+    the policy's snapshot (not the run's), so validate_declaration compares it with what the run actually found. On any policy error the
+    declaration is None. The approval block names the policy's approver and is bound to the generated digest; derived_from_policy names the
+    policy digest."""
+    errs = validate_policy(policy, now)
+    if errs:
+        return None, errs
+    decl = {"schema_version": DECLARATION_SCHEMA, "package": policy["package"], "declared_at": policy["declared_at"], "valid_until": policy["valid_until"],
+            "package_snapshot": {k: sorted(v) for k, v in policy["package_snapshot"].items()},
+            "approved_scope": [{"division": a["division"], "source_id": a["source_id"], "window": dict(a["window"])} for a in policy["approved_scope"]],
+            "declared_unsupported": [dict(u) for u in policy["declared_unsupported"]],
+            "public_statement_ref": policy["public_statement_ref"], "derived_from_policy": policy["digest"]}
+    decl["digest"] = declaration_digest(decl)
+    decl["approval"] = {"approved_by": policy["approval"]["approved_by"], "approved_at": policy["approval"]["approved_at"], "digest": decl["digest"]}
+    return decl, []
+
+
+def committed_policy(package):
+    """The approved base policy of a package, loaded only from packages/<package>/scope-policy.json (never the .proposal.json file, never a
+    run directory). None when there is none (the shipped state). An unreadable file gives {} (an invalid policy, so no declaration)."""
+    if not isinstance(package, str) or not _PACKAGE_RE.match(package):
+        return None
+    p = os.path.join(str(REPO_ROOT), "packages", package, POLICY_FILE)
+    if not os.path.isfile(p):
+        return None
+    try:
+        d = read_json(p)
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def declaration_for_package(package, now=None):
+    """The declaration the gate uses: a committed per-run declaration when one exists (unchanged behavior), else one generated from the
+    committed approved policy, else None (no waiver). A policy that is present but not valid gives {} (invalid declaration, no waiver)."""
+    decl = committed_declaration(package)
+    if decl is not None:
+        return decl
+    policy = committed_policy(package)
+    if policy is None:
+        return None
+    decl, errs = generate_declaration(policy, now)
+    return decl if not errs else {}
+
+
 def run_division_report(run_dir):
     """The adp-division-report/v1 the run wrote next to its gate directory (<out>/prepare-summary.json `divisions`, gate directory <out>/run).
     It is not trusted on its own: report_matches_plan binds it to the plan of the run. None when absent or malformed."""
@@ -467,7 +564,7 @@ def run_division_report(run_dir):
 
 
 def gate_for_run(run_dir, reg, config=None, published=None, open_prs=None, now=None):
-    """The Quality Gate of a run directory. Without a committed declaration for the plan's package this is exactly gate.run_gate. With one,
+    """The Quality Gate of a run directory. Without a committed declaration or an approved committed scope policy for the plan's package this is exactly gate.run_gate. With one,
     run_gate_scoped: the unchanged gate first, then at most the two package level completeness waivers under every condition of
     _not_waivable (valid approved declaration, required sources of the approved divisions healthy and exhaustive, report bound to the
     plan, every record in the approved scope and window). Overall COLLECTION_PARTIAL is never turned into COMPLETE."""
@@ -475,7 +572,7 @@ def gate_for_run(run_dir, reg, config=None, published=None, open_prs=None, now=N
         pkg = read_json(os.path.join(os.path.abspath(run_dir), "plan.json")).get("package")
     except (OSError, ValueError, AttributeError):
         pkg = None
-    decl = committed_declaration(pkg)
+    decl = declaration_for_package(pkg, now)
     if decl is None:
         return G.run_gate(run_dir, reg, config, published, open_prs, now)
     return run_gate_scoped(run_dir, reg, decl, run_division_report(run_dir), config, published, open_prs, now)

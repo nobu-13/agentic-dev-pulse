@@ -1,5 +1,11 @@
 """Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers. Only crew is verified in Phase 1.
 
+Route groups (WP8b B1): package.json `route_groups` names alternate routes (RSS, Atom, HTML) to the same content, and a division lists
+`required_route_groups` when that content is required for it. The group is satisfied when at least one route was collected OK and
+exhaustively (its own outcome, never relaxed). When every route failed, was disabled or was truncated the group is NO_VALID_ROUTE and the
+division is not COMPLETE. Routes are ordinary sources (usually AUXILIARY via source_role_overrides), so one failed alternate alone never
+blocks. A division without required_route_groups (for example crew) is evaluated exactly as before.
+
 Six things are kept apart and reported separately:
   package scope        what the package claims (whole_product_coverage stays false; required divisions)
   division scope       per division: required for the package, verified in Phase 1
@@ -12,10 +18,39 @@ The Completeness Gate (collection.completeness, plan.verify_plan, gate.run_gate)
 only be downgraded here, never upgraded: a COMPLETE division cannot make the package COMPLETE.
 """
 from . import collection as C
+from .adapters import EXHAUSTIVE_SCOPES
 
 KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers")
 REPORT_SCHEMA = "adp-division-report/v1"
 NOT_COVERED = "NOT_COVERED"
+ROUTE_FORMATS = ("RSS", "ATOM", "RSS_OR_ATOM", "HTML")
+GROUP_COMPLETE, GROUP_NO_VALID_ROUTE = "COMPLETE", "NO_VALID_ROUTE"
+
+
+def validate_route_groups(cfg):
+    """Config checks for packages/<id>/package.json `route_groups`: {group_id: {"routes": [{"source_id", "format"}]}}. Returns [(code, detail)]."""
+    groups = cfg.get("route_groups")
+    if groups is None:
+        return []
+    if not isinstance(groups, dict) or not groups:
+        return [("ROUTE_GROUPS", "must be a non-empty object")]
+    errs, ids = [], set(cfg.get("source_ids", []))
+    for gid, g in groups.items():
+        routes = g.get("routes") if isinstance(g, dict) else None
+        if not isinstance(routes, list) or not routes:
+            errs.append(("ROUTE_GROUP_FIELDS", str(gid)[:40]))
+            continue
+        seen = set()
+        for r in routes:
+            if not isinstance(r, dict) or r.get("format") not in ROUTE_FORMATS or not isinstance(r.get("source_id"), str):
+                errs.append(("ROUTE_FIELDS", "%s: needs source_id and format in %s" % (str(gid)[:40], "/".join(ROUTE_FORMATS))))
+                continue
+            if r["source_id"] not in ids:
+                errs.append(("ROUTE_SOURCE_UNKNOWN", "%s: %s" % (gid, r["source_id"])))
+            if r["source_id"] in seen:
+                errs.append(("ROUTE_DUPLICATE", "%s: %s" % (gid, r["source_id"])))
+            seen.add(r["source_id"])
+    return errs
 
 
 def validate_divisions(cfg, official_site_source_ids=()):
@@ -23,10 +58,10 @@ def validate_divisions(cfg, official_site_source_ids=()):
     divs = cfg.get("divisions")
     if divs is None:
         return []
-    errs = []
     if not isinstance(divs, dict) or not divs:
         return [("DIVISIONS", "must be a non-empty object")]
     all_ids = set(cfg["source_ids"])
+    errs = validate_route_groups(cfg)
     wide = cfg.get("package_wide_source_ids", [])
     seen = {}
     for did, d in divs.items():
@@ -38,6 +73,10 @@ def validate_divisions(cfg, official_site_source_ids=()):
             continue
         if not isinstance(d.get("required_for_package"), bool) or not isinstance(d.get("verified_in_phase1"), bool):
             errs.append(("DIVISION_FIELDS", "%s needs boolean required_for_package and verified_in_phase1" % did))
+        req = d.get("required_route_groups", [])
+        groups = cfg.get("route_groups") if isinstance(cfg.get("route_groups"), dict) else {}
+        if not isinstance(req, list) or any(g not in groups for g in req):
+            errs.append(("DIVISION_ROUTE_GROUP_UNKNOWN", did))
         for sid in d["source_ids"]:
             if sid not in all_ids:
                 errs.append(("DIVISION_SOURCE_UNKNOWN", "%s: %s" % (did, sid)))
@@ -57,6 +96,29 @@ def validate_divisions(cfg, official_site_source_ids=()):
     if not any(d.get("required_for_package") for d in divs.values() if isinstance(d, dict)):
         errs.append(("DIVISION_NONE_REQUIRED", "at least one division must be required for the package"))
     return errs
+
+
+def route_group_state(group, by_id):
+    """Status of one route group from the outcomes of its routes. COMPLETE needs at least one route that is OK and exhaustive."""
+    routes, valid = {}, []
+    for r in group["routes"]:
+        o = by_id.get(r["source_id"])
+        ok = o is not None and o.status == "OK" and (o.scope is None or o.scope in EXHAUSTIVE_SCOPES)
+        routes[r["source_id"]] = {"format": r["format"], "status": o.status if o is not None else "NOT_RUN", "valid": ok}
+        if ok:
+            valid.append(r["source_id"])
+    return {"state": GROUP_COMPLETE if valid else GROUP_NO_VALID_ROUTE, "valid_routes": valid, "routes": routes}
+
+
+def _with_groups(own, groups):
+    """Division state when route groups are required. Never COMPLETE unless the own sources (when any) and every group are."""
+    if own not in (None, "COMPLETE"):
+        return own
+    bad = [g for g in groups.values() if g["state"] != GROUP_COMPLETE]
+    if not bad:
+        return "COMPLETE"
+    statuses = {r["status"] for g in bad for r in g["routes"].values()}
+    return "COLLECTION_PARTIAL" if "OK" in statuses else ("COLLECTION_FAILED" if "FAILED" in statuses else "NOT_ENABLED")
 
 
 def _availability(outcomes):
@@ -80,6 +142,9 @@ def evaluate(cfg, collection, reg=None):
             continue
         outs = [by_id[s] for s in d["source_ids"] if s in by_id]
         state = C.completeness(outs) if outs else NOT_COVERED
+        groups = {g: route_group_state(cfg["route_groups"][g], by_id) for g in d.get("required_route_groups", [])}
+        if groups:
+            state = _with_groups(state if outs else None, groups)
         avail = _availability(outs)
         verified = bool(d["verified_in_phase1"])
         rep_divs[did] = {
@@ -87,6 +152,7 @@ def evaluate(cfg, collection, reg=None):
             "sources": {o.source_id: {"status": o.status, "role": o.role,
                                       **({"eligibility": reg.get(o.source_id)["eligibility_status"]} if reg is not None and reg.has(o.source_id) else {})}
                         for o in outs},
+            **({"route_groups": groups} if groups else {}),
             "source_availability": avail,
             "collection_state": state,
             # A division can be reviewed when its own collection is COMPLETE and it is a verified division. This is not
