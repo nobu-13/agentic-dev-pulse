@@ -98,7 +98,8 @@ ALLOWED_PRODUCTION_IMPORTS = {
     "kiro_feed": {"adapters", "permission_gate", "registry", "util"}, "kiro_html": {"adapters", "util"}, "kiro_identity": {"util"},
     "kiro_pinning": {"schema", "util"}, "kiro_release": {"util"}, "kiro_review": {"permission_gate", "util"}, "kiro_revision_compat": {"util"},
     "kiro_run_state": {"util"}, "kiro_scope": {"adapters", "gate", "permission_gate", "schema", "util"}, "kiro_transport": {"adapters"},
-    "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "registry", "schema", "util"},
+    "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "publish_check", "registry", "schema", "util"},  # WP8-A: a REAL view reuses publish_check.check_published (read only), no approval of its own
+   
     "kiro_view_adapter": set(),  # WP8-A final: converts a common-path record to the Kiro UI input; imports Kiro modules only
     "kiro_cli": {"adapters", "agentic", "delivery", "delivery_run", "input_manifest", "kiro_pipeline", "kiro_run_state", "limits", "net_transport", "package", "permission_gate",
                  "pipeline", "registry", "run_state", "trust", "util"},  # WP8-A final: the lazy kiro-run entry, the shared bundle builder and the shared delivery contract

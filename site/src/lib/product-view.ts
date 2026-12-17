@@ -2,7 +2,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import { isPreviewDeploy } from "./preview";
-import { PRODUCT_VIEW_SCHEMA } from "../config/display-names";
+import { PRODUCT_VIEW_ROUTE, PRODUCT_VIEW_SCHEMA } from "../config/display-names";
 import { repoRoot } from "./packages";
 
 /** Display contract adp-kiro-view/v1 (schemas/kiro-view.schema.json). Additive: the AI-DLC site-data contract is not touched. */
@@ -22,7 +22,7 @@ export interface KiroScope {
 export interface KiroStatement { id: string; axis: string; axis_label: Bilingual; type: StatementType; text: Bilingual; anchor_ids: string[] }
 export interface KiroAnchor { anchor_id: string; source_id: string; quote: string }
 export interface KiroItem {
-  update_id: string; division: string; published_date: string; title: Bilingual; source: { label: string; url: string };
+  update_id: string; record_sha256?: string; division: string; published_date: string; title: Bilingual; source: { label: string; url: string };
   availability: "GA" | "PREVIEW" | "UNKNOWN"; statements: KiroStatement[]; anchors: KiroAnchor[];
 }
 export interface KiroView {
@@ -157,53 +157,181 @@ export function kiroSyntheticProblems(raw: unknown): string[] {
   return p;
 }
 
-/** Canonical JSON (sorted keys) so the digest does not depend on key order or whitespace. */
+/** A JSON number kept as its source text. Python writes 0.0 and 1e-05; a JS number would print 0 and 0.00001 and change the digest. */
+class Lex { constructor(readonly s: string) {} }
+
+/** JSON.parse that keeps number lexemes (Lex). Strings are decoded by JSON.parse. Throws on malformed input. Bounded depth. */
+function parseLex(text: string): unknown {
+  let i = 0;
+  const ws = () => { while (i < text.length && " \t\n\r".includes(text[i])) i++; };
+  const value = (depth: number): unknown => {
+    if (depth > 64) throw new Error("depth");
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++;
+      const o: Json = {};
+      ws();
+      if (text[i] === "}") { i++; return o; }
+      for (;;) {
+        ws();
+        const k = value(depth + 1);
+        if (typeof k !== "string") throw new Error("key");
+        ws();
+        if (text[i++] !== ":") throw new Error(":");
+        o[k] = value(depth + 1);
+        ws();
+        const d = text[i++];
+        if (d === "}") return o;
+        if (d !== ",") throw new Error(",");
+      }
+    }
+    if (c === "[") {
+      i++;
+      const a: unknown[] = [];
+      ws();
+      if (text[i] === "]") { i++; return a; }
+      for (;;) {
+        a.push(value(depth + 1));
+        ws();
+        const d = text[i++];
+        if (d === "]") return a;
+        if (d !== ",") throw new Error(",");
+      }
+    }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
+      const str = JSON.parse(text.slice(i, j + 1)) as string;
+      i = j + 1;
+      return str;
+    }
+    const m = /^(?:-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)/.exec(text.slice(i, i + 64));
+    if (!m) throw new Error("token");
+    i += m[0].length;
+    return m[0] === "true" ? true : m[0] === "false" ? false : m[0] === "null" ? null : new Lex(m[0]);
+  };
+  const v = value(0);
+  ws();
+  if (i !== text.length) throw new Error("trailing");
+  return v;
+}
+
+/** Canonical JSON (sorted keys, no whitespace, number lexemes). Same bytes as adp.util.canonical_json for files written by Python json. */
 function canonical(v: unknown): string {
+  if (v instanceof Lex) return v.s;
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (isObj(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
   return JSON.stringify(v) ?? "null";
 }
-/** sha256 (hex) of the view without its own `human_review` marker. The marker binds a human approval to exactly this content. */
-export function kiroViewDigest(raw: Record<string, unknown>): string {
-  const { human_review: _marker, ...rest } = raw;
-  return crypto.createHash("sha256").update(canonical(rest)).digest("hex");
-}
+const sha256 = (v: unknown): string => crypto.createHash("sha256").update(canonical(v)).digest("hex");
 
-export function defaultApprovalRegistry(): string | null {
+/** Where the published records of main live. The same files `adp publish-check` and `adp approval-check` read. */
+export interface PublishedContext { dataDir: string; sourcesFile: string; approvalRegistry: string }
+export function defaultPublishedContext(): PublishedContext | null {
   const root = repoRoot();
-  return root ? path.join(root, "docs", "approvals", "registry.json") : null;
+  return root ? { dataDir: path.join(root, "data"), sourcesFile: path.join(root, "sources.json"), approvalRegistry: path.join(root, "docs", "approvals", "registry.json") } : null;
 }
 
-const DIGEST = /^[0-9a-f]{64}$/;
+/** Reads a JSON file (not a symlink) keeping number lexemes. null when missing, a link or malformed. */
+const readJson = (file: string): unknown => {
+  try {
+    if (fs.lstatSync(file).isSymbolicLink()) return null;
+    return parseLex(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
+const markerOk = (m: unknown): m is Json => isObj(m) && m.decision === "APPROVED" && nonEmpty(m.reviewed_by) && nonEmpty(m.reviewed_at);
+const PUBLISHABLE = ["APPROVED", "PUBLISHED"];
+// Merge-gated approval (publish_check.MERGE_*): the approval is the merge of the reviewed PR into main; `adp publish-check --merge-context main` gates it.
+const MERGE_MODE = "PR_MERGE";
+const MERGE_ACTOR = "github-pr-merge";
+const MERGE_REF = "pr-merge";
+
+/** publish_check.approval_target: the record as the human reviewed it (no approval, no publication, REVIEW_REQUIRED). */
+function approvalTarget(rec: Json): Json {
+  const doc = { ...rec };
+  delete doc.approval;
+  delete doc.publication;
+  doc.review_status = "REVIEW_REQUIRED";
+  return doc;
+}
+
+/** The published record of one view item, judged by the same rules as publish-check (item level) and approval-check (marker level). */
+function publishedItemProblems(it: Json, ctx: PublishedContext, index: Json, sources: Map<string, Json>, approvalRefs: Set<string>): string[] {
+  const id = String(it.update_id);
+  const p: string[] = [];
+  const bad = (code: string) => p.push(`${code}:${id}`);
+  const idx = (Array.isArray(index.items) ? index.items : []).find((x) => isObj(x) && x.update_id === id);
+  if (!isObj(idx)) return [`KIRO_REAL_VIEW_RECORD_NOT_PUBLISHED:${id}`];
+  const site = path.join(ctx.dataDir, "site-data");
+  const detail = readJson(path.join(site, "updates", `${id}.json`));
+  if (!isObj(detail) || !isObj(detail.record) || !isObj(detail.labels)) return [`KIRO_REAL_VIEW_RECORD_NOT_PUBLISHED:${id}`];
+  const rec = detail.record;
+  const marker = detail.human_review;
+  if (!PUBLISHABLE.includes(String(idx.review_status)) || idx.data_origin !== "REAL" || idx.removed || idx.corrected) bad("KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE");
+  if ("metadata_only_record" in detail || idx.record_kind === "METADATA_ONLY" || rec.record_kind === "METADATA_ONLY") bad("KIRO_REAL_VIEW_RECORD_NOT_ANALYZED");
+  if (!markerOk(marker) || !markerOk(idx.human_review) || canonical(marker) !== canonical(idx.human_review)) return [...p, `KIRO_REAL_VIEW_RECORD_NO_HUMAN_REVIEW:${id}`];
+  if (rec.update_id !== id || rec.package !== PRODUCT_VIEW_ROUTE) bad("KIRO_REAL_VIEW_RECORD_NOT_KIRO");
+  if (rec.synthetic || rec.removed || rec.corrected || rec.correction) bad("KIRO_REAL_VIEW_RECORD_SYNTHETIC_OR_WITHDRAWN");
+  if (!PUBLISHABLE.includes(String(rec.review_status)) || (rec.review_status === "APPROVED" && "publication" in rec)) bad("KIRO_REAL_VIEW_RECORD_NOT_PUBLISHABLE");
+  if (detail.labels.preview_not_published !== false || detail.labels.data_origin !== "REAL" || detail.labels.local_dry_run) bad("KIRO_REAL_VIEW_RECORD_PREVIEW");
+  // Marker digests (publish_check._check_binding)
+  if (marker.reviewed_content_sha256 !== rec.content_sha256) bad("KIRO_REAL_VIEW_STALE_REVIEW");
+  if (marker.reviewed_record_sha256 !== sha256(rec)) bad("KIRO_REAL_VIEW_RECORD_CHANGED_AFTER_REVIEW");
+  const approval = isObj(rec.approval) ? rec.approval : {};
+  if (rec.review_status === "APPROVED" || marker.approved_review_digest !== undefined) {
+    if (marker.approved_review_digest !== sha256(approvalTarget(rec))) bad("KIRO_REAL_VIEW_APPROVAL_TARGET_MISMATCH");
+  }
+  if (rec.review_status === "APPROVED" && (marker.reviewed_by !== approval.approved_by || marker.reviewed_at !== approval.approved_at || marker.approval_ref !== approval.approval_ref)) bad("KIRO_REAL_VIEW_APPROVAL_MARKER_MISMATCH");
+  // Approval route (approval_check): merge-gated, ref-less new flow, or a registered approval_ref
+  if (marker.approval_mode === MERGE_MODE) {
+    if (marker.reviewed_by !== MERGE_ACTOR || marker.approval_ref !== MERGE_REF || rec.review_status !== "APPROVED" || approval.approved_by !== MERGE_ACTOR || approval.approval_ref !== MERGE_REF) bad("KIRO_REAL_VIEW_MERGE_MARKER_SHAPE");
+  } else if (marker.approval_ref !== undefined && marker.approval_ref !== null && marker.approval_ref !== "" && !approvalRefs.has(String(marker.approval_ref))) bad("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
+  // Every source of the record is registered, ELIGIBLE and publication GRANTED (publish_check._check_item)
+  const refs = Array.isArray(rec.source_references) ? rec.source_references : [];
+  if (!refs.length) bad("KIRO_REAL_VIEW_RECORD_NO_SOURCES");
+  for (const r of refs) {
+    const s = isObj(r) ? sources.get(String(r.source_id)) : undefined;
+    const pub = s && isObj(s.publication_permission) ? s.publication_permission : {};
+    if (!s || s.eligibility_status !== "ELIGIBLE" || pub.state !== "GRANTED") bad("KIRO_REAL_VIEW_SOURCE_NOT_PUBLISHABLE");
+  }
+  // The stored revision, when present, equals the published record (publish_check._check_record_store)
+  const store = path.join(ctx.dataDir, "updates", id, String(rec.content_sha256 ?? "").slice(0, 8), "data.json");
+  if (fs.existsSync(store) && canonical(readJson(store)) !== canonical(rec)) bad("KIRO_REAL_VIEW_RECORD_STORE_MISMATCH");
+  // The view item is that record: digest, title, source, quotes and statements
+  const host = hostOf(isObj(it.source) ? it.source.url : "");
+  if (!host || host === "example.invalid" || /\.invalid$/i.test(host)) bad("KIRO_REAL_VIEW_SYNTHETIC_HOST");
+  if (it.record_sha256 !== rec.content_sha256 || it.record_sha256 !== marker.reviewed_content_sha256) bad("KIRO_REAL_VIEW_RECORD_DIGEST_NOT_BOUND");
+  if (!isObj(it.source) || it.source.url !== rec.source_url || canonical(it.title) !== canonical(rec.title)) bad("KIRO_REAL_VIEW_NOT_THE_PUBLISHED_RECORD");
+  const quotes = new Set((Array.isArray(rec.evidence_references) ? rec.evidence_references : []).filter((r): r is Json => isObj(r) && r.reference_type === "QUOTE").map((r) => `${String(r.source_id)}\u0000${String(r.excerpt)}`));
+  if ((it.anchors as unknown[]).some((a) => !isObj(a) || !quotes.has(`${String(a.source_id)}\u0000${String(a.quote)}`))) bad("KIRO_REAL_VIEW_QUOTE_NOT_IN_PUBLISHED_RECORD");
+  const texts = new Set((Array.isArray(rec.claims) ? rec.claims : []).filter(isObj).map((c) => canonical(c.text)));
+  if ((it.statements as unknown[]).some((st) => isObj(st) && !String(st.id).startsWith("v-none-") && !texts.has(canonical(st.text)))) bad("KIRO_REAL_VIEW_STATEMENT_NOT_IN_PUBLISHED_RECORD");
+  return p;
+}
 
 /**
- * Problems that keep a REAL view out of the site. A REAL view is shown only when it already satisfies the publication
- * contract: a human_review marker (decision APPROVED, reviewed_by, reviewed_at, approval_ref, approved_review_digest equal to the
- * digest of this content), an approval registry entry (docs/approvals/registry.json, the file `adp approval-check` reads) with the
- * same approval_ref that lists the digest in `approved_kiro_view_digests`, and no synthetic host. Without all of that it stays refused.
+ * Problems that keep a REAL view out of the site. The site invents no approval: a REAL view is shown only when every item is a record that
+ * is already published under the publication contract of main (data/site-data index and detail, the human_review marker checks of
+ * publish-check, the approval route of approval-check, registered ELIGIBLE and GRANTED sources) and the item is bound to that record by its
+ * content digest (`record_sha256`). The view carries no marker and no registry entry exists for it. An item without a published record is refused.
  */
-export function kiroRealProblems(raw: unknown, registryFile: string | null = defaultApprovalRegistry()): string[] {
+export function kiroRealProblems(raw: unknown, ctx: PublishedContext | null = defaultPublishedContext()): string[] {
   if (!isObj(raw)) return ["KIRO_REAL_VIEW_NOT_AN_OBJECT"];
+  const items = (Array.isArray(raw.items) ? raw.items : []).filter(isObj);
+  if (!ctx) return ["KIRO_REAL_VIEW_NO_PUBLISHED_DATA"];
+  const index = readJson(path.join(ctx.dataDir, "site-data", "index.json"));
+  if (!isObj(index) || index.schema_version !== "adp-site-data/v1" || index.published !== true || index.preview_not_published !== false || index.data_origin !== "REAL"
+    || index.local_dry_run || (Array.isArray(index.registry_overrides) && index.registry_overrides.length)) return ["KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION"];
+  const src = readJson(ctx.sourcesFile);
+  const sources = new Map<string, Json>();
+  for (const s of isObj(src) && Array.isArray(src.sources) ? src.sources : []) if (isObj(s) && nonEmpty(s.source_id)) sources.set(s.source_id, s);
+  const reg = readJson(ctx.approvalRegistry);
+  const approvalRefs = new Set<string>((isObj(reg) && Array.isArray(reg.approvals) ? reg.approvals : []).filter(isObj).map((e) => String(e.approval_ref)));
   const p: string[] = [];
-  const hr = raw.human_review;
-  if (!isObj(hr) || hr.decision !== "APPROVED" || !nonEmpty(hr.reviewed_by) || !isDate(typeof hr.reviewed_at === "string" ? hr.reviewed_at.slice(0, 10) : "")
-    || !nonEmpty(hr.approval_ref) || typeof hr.approved_review_digest !== "string" || !DIGEST.test(hr.approved_review_digest)) {
-    return ["KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION"];
-  }
-  if (hr.approved_review_digest !== kiroViewDigest(raw)) p.push("KIRO_REAL_VIEW_DIGEST_MISMATCH");
-  for (const it of Array.isArray(raw.items) ? raw.items : []) {
-    if (isObj(it) && isObj(it.source) && (syntheticHostOk(it.source.url) || /\.invalid$/i.test(hostOf(it.source.url)))) p.push(`KIRO_REAL_VIEW_SYNTHETIC_HOST:${String(it.update_id)}`);
-  }
-  let registry: unknown = null;
-  try {
-    registry = registryFile ? JSON.parse(fs.readFileSync(registryFile, "utf8")) : null;
-  } catch {
-    registry = null;
-  }
-  const entries = isObj(registry) && Array.isArray(registry.approvals) ? registry.approvals.filter(isObj) : [];
-  const entry = entries.find((e) => e.approval_ref === hr.approval_ref);
-  if (!entry) p.push("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
-  else if (!Array.isArray(entry.approved_kiro_view_digests) || !entry.approved_kiro_view_digests.includes(hr.approved_review_digest)) p.push("KIRO_REAL_VIEW_DIGEST_NOT_APPROVED");
+  for (const it of items) p.push(...publishedItemProblems(it, ctx, index, sources, approvalRefs));
   return p;
 }
 
@@ -230,7 +358,7 @@ export function requireKiroView(load: KiroLoad = loadKiroView()): KiroLoad {
 }
 
 /** Production data never contains a Kiro view, so with no ADP_KIRO_VIEW the Kiro page is not built at all. */
-export function loadKiroView(file = process.env.ADP_KIRO_VIEW, registryFile = defaultApprovalRegistry()): KiroLoad {
+export function loadKiroView(file = process.env.ADP_KIRO_VIEW, ctx: PublishedContext | null = defaultPublishedContext()): KiroLoad {
   if (!file) return { state: "absent" };
   let real = path.resolve(file);
   try {
@@ -252,7 +380,7 @@ export function loadKiroView(file = process.env.ADP_KIRO_VIEW, registryFile = de
     if (!isPreviewDeploy()) problems.push("KIRO_SYNTHETIC_VIEW_IN_OFFICIAL_BUILD");
     else problems.push(...kiroSyntheticProblems(raw));
   }
-  if (!problems.length && v.data_origin === "REAL") problems.push(...kiroRealProblems(raw, registryFile));
+  if (!problems.length && v.data_origin === "REAL") problems.push(...kiroRealProblems(raw, ctx));
   if (problems.length) return { state: "error", problems };
   return { state: v.items.length === 0 ? "empty" : "ready", view: v };
 }

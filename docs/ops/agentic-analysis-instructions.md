@@ -404,3 +404,14 @@ The reader view (`adp.reader_view`) lays the stored sections out as Product Over
 6. Protection impact: is it clear what stops being protected, for whom, and how to keep the protection?
 7. Terms: is every product term either defined by the shipped glossary or explained from the source?
 8. Approval wording: does the text avoid saying that a person verified the facts? Publication approval is not a check of each fact.
+
+## T. Article title written by the agent (additive, optional `title` in the output)
+
+The output may carry a top-level `title` object with `en` and `ja`. Agent A, Agent B and the Integration agent write it for every analyzed article. Without it the record keeps the seed title (product and version only), and the Quality Gate blocks that title (`TITLE_VERSION_ONLY`).
+
+- The title names the product and contains the version, and states the main confirmed change and its technical value, for example `Kiro IDE 0.7.0: Spec tasks run in parallel to shorten long refactors` (en) and the same meaning in natural Japanese. At least three content words (en) or eight characters (ja) remain after the product name, the version and stability words are removed. At most 140 characters per language.
+- The title is written from the confirmed evidence only. Never invent a change, a benefit or a number to make a title. The title must not claim more than the Summary and the claims it sits above.
+- A title that is only a version, only a product name, or a product name plus a version is refused (validator and Quality Gate).
+- If the sources do not give enough confirmed information for such a title, write no article: set `status` to `INSUFFICIENT_SOURCES` and omit `title` (a title with that status is refused). The run reports INSUFFICIENT_SOURCES and no record is published.
+- The Integration agent keeps the better grounded title of A and B, or writes one from the verified claims, and never a title that the kept claims do not support.
+- AI-DLC: `AI-DLC vX.Y.Z: Main technical changes` stays accepted; a more specific title is preferred.

@@ -6,7 +6,6 @@ import crypto from "node:crypto";
 import { aggregateCollection, collectionStatus, packageCompleteness, parseSources, sourceScope } from "../src/lib/packages";
 import { enUi, jaUi } from "../src/lib/i18n-ui";
 import { FIXTURES, SITE_ROOT } from "./helpers";
-import { kiroRealProblems, kiroViewDigest, loadKiroView } from "../src/lib/product-view";
 
 const BANNED = ["許可待ち", "許可済み", "利用許諾確認中", "Permission Pending", "Permission Granted"];
 const walkSrc = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkSrc(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -59,57 +58,5 @@ describe("collection status and completeness", () => {
     const whole = packageCompleteness({ ...pkg, wholeProductCoverage: true, divisions: [div("ide", ["a"])] }, new Map());
     expect(whole.overall).toBe("complete");
     expect(packageCompleteness({ ...pkg, divisions: [div("ide", ["a"])] }, new Map()).overall).toBe("partial");
-  });
-});
-
-describe("REAL Kiro view (publication contract)", () => {
-  const view = (): any => JSON.parse(fs.readFileSync(path.join(FIXTURES, "kiro-synthetic", "view.json"), "utf8"));
-  const real = (): any => {
-    const v = view();
-    v.data_origin = "REAL";
-    for (const it of v.items) it.source.url = "https://github.com/kirodotdev/KiroCrew/releases/tag/v0";
-    return v;
-  };
-  const approve = (v: any, ref = "https://example.test/approval/1") => {
-    v.human_review = { decision: "APPROVED", reviewed_by: "reviewer", reviewed_at: "2026-01-02", approval_ref: ref, approved_review_digest: kiroViewDigest(v) };
-    return v;
-  };
-  const registry = (ref: string, digests: string[]) => {
-    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "adp-reg-")), "registry.json");
-    fs.writeFileSync(f, JSON.stringify({ approvals: [{ approval_ref: ref, approved_kiro_view_digests: digests }] }));
-    return f;
-  };
-  const write = (v: any) => {
-    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "adp-realview-")), "view.json");
-    fs.writeFileSync(f, JSON.stringify(v));
-    return f;
-  };
-  it("accepts a REAL view with a matching marker and a registered approval", () => {
-    const v = approve(real());
-    const reg = registry("https://example.test/approval/1", [v.human_review.approved_review_digest]);
-    expect(kiroRealProblems(v, reg)).toEqual([]);
-    const load = loadKiroView(write(v), reg);
-    expect(load.state).toBe("ready");
-  });
-  it("rejects an unapproved REAL view, a tampered view, an unregistered approval and a synthetic host", () => {
-    expect(kiroRealProblems(real(), null)).toEqual(["KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION"]);
-    const v = approve(real());
-    const reg = registry("https://example.test/approval/1", [v.human_review.approved_review_digest]);
-    const t = JSON.parse(JSON.stringify(v));
-    t.items[0].title.en = "changed";
-    expect(kiroRealProblems(t, reg)).toContain("KIRO_REAL_VIEW_DIGEST_MISMATCH");
-    expect(kiroRealProblems(v, registry("https://example.test/other", [v.human_review.approved_review_digest]))).toContain("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
-    expect(kiroRealProblems(v, registry("https://example.test/approval/1", [crypto.randomBytes(32).toString("hex")]))).toContain("KIRO_REAL_VIEW_DIGEST_NOT_APPROVED");
-    expect(kiroRealProblems(v, path.join(os.tmpdir(), "no-such-registry.json"))).toContain("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
-    const s = approve(view());
-    s.data_origin = "REAL";
-    s.human_review.approved_review_digest = kiroViewDigest(s);
-    const sreg = registry("https://example.test/approval/1", [s.human_review.approved_review_digest]);
-    expect(kiroRealProblems(s, sreg).some((x) => x.startsWith("KIRO_REAL_VIEW_SYNTHETIC_HOST"))).toBe(true);
-    expect(loadKiroView(write(real()), registry("x", [])).state).toBe("error");
-  });
-  it("does not accept the shipped repository registry for any Kiro view (no real approval exists)", () => {
-    const v = approve(real());
-    expect(kiroRealProblems(v)).toContain("KIRO_REAL_VIEW_APPROVAL_NOT_REGISTERED");
   });
 });

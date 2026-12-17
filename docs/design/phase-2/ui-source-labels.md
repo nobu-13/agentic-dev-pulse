@@ -24,16 +24,24 @@ Overall is `complete` only when the package declares whole product coverage and 
 
 ## REAL Kiro view
 
-`loadKiroView` accepts `data_origin: REAL` only when `kiroRealProblems` returns nothing:
+A REAL view creates no approval. It is a display of records that are already published under the publication contract of main
+(`adp publish-check`, `adp approval-check`, `human_review` markers in `data/site-data`). There is no view marker, no registry field and no new ledger.
 
-1. the view passes `kiroViewProblems`;
-2. a top-level `human_review` marker: `decision: APPROVED`, `reviewed_by`, `reviewed_at`, `approval_ref`, `approved_review_digest`;
-3. the digest equals sha256 of the canonical view without `human_review`;
-4. `docs/approvals/registry.json` has an entry with the same `approval_ref` whose `approved_kiro_view_digests` lists the digest;
-5. no `example.invalid` source host.
+`loadKiroView` accepts `data_origin: REAL` only when `kiroViewProblems` and `kiroRealProblems` return nothing. For every item of the view:
 
-Otherwise the earlier refusals remain (`KIRO_REAL_VIEW_NOT_APPROVED_FOR_PUBLICATION` and the new `KIRO_REAL_VIEW_*` codes). SYNTHETIC still needs a preview deploy
-and is never accepted in a production build. No real approval was added to the repository: acceptance was verified only in an isolated clone with a simulated registry entry.
+1. the record is in `data/site-data/index.json` (a published REAL index: `published` true, `preview_not_published` false, no dry run) and has a detail file;
+2. publish-check item rules hold: `review_status` APPROVED or PUBLISHED, not removed, corrected, synthetic, preview or Metadata-only, package `kiro`,
+   an APPROVED `human_review` marker equal in index and detail, `reviewed_content_sha256` = `record.content_sha256`, `reviewed_record_sha256` = digest of the record,
+   `approved_review_digest` = digest of the reviewed form, marker equal to `record.approval` for APPROVED, stored revision equal to the record;
+3. approval-check route: a merge-gated marker (`PR_MERGE`, `github-pr-merge`, `pr-merge`), a marker without `approval_ref` (new flow), or an `approval_ref`
+   registered in `docs/approvals/registry.json`. The merge itself is gated by `adp publish-check --merge-context main`, which the deploy runs;
+4. every source of the record is registered in `sources.json`, ELIGIBLE and publication GRANTED;
+5. the item is that record: `record_sha256` equals the record content hash that the marker reviewed, and title, source URL, every quote and every statement text
+   (except the adapter's "the record has no statement" lines) come from the published record; no `.invalid` source host.
 
-Requests to Python owners (not done here): add optional `human_review` to `schemas/kiro-view.schema.json`; let `adp.kiro_view.build_view`/`approval-check` know the
-`approved_kiro_view_digests` registry field; `kiro_view.build_view` still raises `REAL_VIEW_NOT_SUPPORTED`.
+Anything else is refused (`KIRO_REAL_VIEW_RECORD_NOT_PUBLISHED`, `..._NO_HUMAN_REVIEW`, `..._STALE_REVIEW`, `..._SYNTHETIC_HOST`, and the other `KIRO_REAL_VIEW_*` codes),
+so the production build fails. SYNTHETIC still needs a preview deploy and is never accepted in a production build. As shipped, no Kiro record is published, so every REAL view is refused.
+
+Python: `kiro_view.build_view(..., synthetic=False, published_data_dir=<data>, merge_context="main")` runs `publish_check.check_published` on that tree and binds each
+entry to the published record (`REAL_VIEW_*` / `REAL_RECORD_*` errors), and sets the optional item field `record_sha256` (`schemas/kiro-view.schema.json`).
+Without `published_data_dir` it still raises `REAL_VIEW_NOT_SUPPORTED`. `kiro_view_adapter.build_entry(..., real=True)` takes a record with a real source host.

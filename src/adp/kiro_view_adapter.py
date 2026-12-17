@@ -10,7 +10,9 @@ quote evidence references. The Kiro UI (kiro_view) consumes `adp-kiro-analysis/v
 - availability is never asserted: the availability axis is always the UNKNOWN statement (the record carries no cited GA or Preview statement),
 - the result must pass `kiro_analysis.validate_analysis` against a bundle built from the pinned source text of the same record; otherwise `ViewAdapterError`
   (nothing is repaired or invented),
-- the output is always SYNTHETIC (`kiro_view.build_view` refuses a real view): a preview input for a human, never production data. Python writes no file here.
+- the entry is for a SYNTHETIC view by default (`kiro_view.build_view` refuses a real view unless a published data directory is given). `real=True` is for a record
+  that is already published under the publication contract (data/site-data, publish-check): the source host must then NOT be the synthetic one, and
+  `kiro_view.build_view(..., synthetic=False, published_data_dir=...)` binds the entry to the published record and refuses anything else. Python writes no file here.
 
 Only the Kiro explicit path uses this module; no default command imports it. The Gates (Quality, Candidate, Delivery) are not touched and not replaced."""
 import copy
@@ -114,13 +116,16 @@ def to_analysis(record, bundle, registry, now=None):
     return doc, kb
 
 
-def build_entry(record, bundle, cfg, source_ids, registry, now=None):
+def build_entry(record, bundle, cfg, source_ids, registry, now=None, real=False):
     """One `kiro_view.build_view` entry from a record of the common path. cfg: the package config (divisions); source_ids: the plan candidate's source ids."""
     try:
         host = urlsplit(record.get("source_url") or "").hostname
     except ValueError:
         host = None
-    if host != SYNTHETIC_HOST:  # the output is always SYNTHETIC; a record with a real source URL is refused, never rewritten
+    if real:
+        if host is None or host == SYNTHETIC_HOST or host.endswith(".invalid"):  # a real entry never shows a synthetic host
+            raise ViewAdapterError("SOURCE_HOST_SYNTHETIC: %s" % record.get("update_id"))
+    elif host != SYNTHETIC_HOST:  # a SYNTHETIC entry shows only the synthetic host; a record with a real source URL is refused, never rewritten
         raise ViewAdapterError("SOURCE_HOST_NOT_SYNTHETIC: %s" % record.get("update_id"))
     doc, kb = to_analysis(record, bundle, registry, now)
     label = next((c["label"] for c in bundle.get("source_catalog", []) if c.get("url") == record.get("source_url")), "source")
