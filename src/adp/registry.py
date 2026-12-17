@@ -77,9 +77,9 @@ def validate_registry(doc, now=None):
             ok_states = ("GRANTED", "NOT_APPLICABLE", "UNCONFIRMED", "CONDITIONAL") if cls is not None else ("GRANTED", "NOT_APPLICABLE")
             if s["automation_permission"]["state"] not in ok_states:
                 errs.append(("ENABLED_WITHOUT_AUTOMATION_PERMISSION", sid))
-            if cls is not None and any("known_prohibitions" in u for u in cls.get("unconfirmed", [])):
-                # An open "does a prohibition apply" question (it names known_prohibitions) must be answered, and the answer recorded
-                # (known_prohibitions or a reworded question), before the source is enabled.
+            if cls is not None and cls["prohibition_review"] != "RESOLVED":
+                # A structured field, not free text: an open "does a prohibition apply" question (prohibition_review OPEN) must be
+                # answered and recorded (known_prohibitions entries, then RESOLVED) by a human before the source is enabled.
                 errs.append(("ENABLED_WITH_OPEN_PROHIBITION_QUESTION", sid))
             due = s["reeval_due"]
             if not due:

@@ -29,7 +29,7 @@ Taken from the `classifications` map of `sources.json` (`source-classification.m
 | `kiro-crew-release-notes` | IN_SCOPE | AUXILIARY | Release bodies | Not in the pilots. Stays disabled |
 | `kiro-docs`, `kiro-github-issues`, `kiro-github-other` | OUT_OF_SCOPE | none | not used | Refused by the gate (`SOURCE_OUT_OF_SCOPE`) even if enabled |
 
-Known restriction check before enabling the two kiro.dev sources: the AWS Site Terms robots clause is listed as Unconfirmed in `source-classification.md`. If a human finds that it applies to the endpoint, it is added to `known_prohibitions`, and the gate then refuses ACQUIRE for that source. That is the only reason to leave those two sources out. Then the changelog is not collected and the Crew sources alone give the run a partial result (section 8).
+Known restriction check before enabling the two kiro.dev sources: enabling needs `prohibition_review` set from `OPEN` to `RESOLVED` in the classification by a human (registry validation refuses an enabled `OPEN` source). the AWS Site Terms robots clause is listed as Unconfirmed in `source-classification.md`. If a human finds that it applies to the endpoint, it is added to `known_prohibitions`, and the gate then refuses ACQUIRE for that source. That is the only reason to leave those two sources out. Then the changelog is not collected and the Crew sources alone give the run a partial result (section 8).
 
 ## 3. Stages
 

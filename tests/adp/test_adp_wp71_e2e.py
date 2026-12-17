@@ -282,7 +282,7 @@ def test_unapproved_source_is_refused_at_acquire_before_any_transport_call(tmp_p
         s = copy.deepcopy(source(doc, "syn-feed-a"))
         s["source_id"], s["endpoints"] = "syn-feed-d", ["https://feed-d.example/changelog.rss"]
         # collection-first: a missing evidence record no longer refuses (old: del evidence -> GATE_EVIDENCE_MISSING); a known prohibition does
-        s["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+        s["classification"] = {"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
                              "technical_method": "synthetic", "known_prohibitions": [{"stages": ["ACQUIRE"], "text": "synthetic known prohibition"}]}
         doc["registry"]["sources"].append(s)
     edit(d, "registry.json", add)
@@ -382,7 +382,7 @@ def test_acquire_revoked_between_runs_is_refused_before_any_request(tmp_path):
 def test_publication_refused_when_publish_is_not_permitted(tmp_path):
     d = fx(tmp_path)
     # collection-first: popping the evidence no longer refuses (old behaviour); a known PUBLISH prohibition does
-    edit(d, "registry.json", lambda doc: source(doc, "syn-page-c").update(classification={"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+    edit(d, "registry.json", lambda doc: source(doc, "syn-page-c").update(classification={"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
                              "technical_method": "synthetic", "known_prohibitions": [{"stages": ["PUBLISH"], "text": "synthetic known prohibition"}]}))
     out = tmp_path / "out"
     res = run(d, out)
@@ -690,7 +690,7 @@ def test_legacy_evaluation_needs_process_and_publish_for_scope_sources_in_the_vi
     legacy = {k: v for k, v in ev.items() if k != KV.REGISTRY_FINGERPRINT_KEY}
     assert KV.build_view(legacy, decl, [], reg, now=NOW)["scope"] is not None
     doc = copy.deepcopy(reg.doc)
-    doc["sources"][2]["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+    doc["sources"][2]["classification"] = {"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
                              "technical_method": "synthetic", "known_prohibitions": [{"stages": ["PUBLISH"], "text": "synthetic known prohibition"}]}  # old: pop the PUBLISH evidence
     with pytest.raises(KV.ViewError, match="VIEW_REGISTRY_MISMATCH: scope source syn-page-c PUBLISH"):
         KV.build_view(legacy, decl, [], Registry(doc, now=NOW), now=NOW)

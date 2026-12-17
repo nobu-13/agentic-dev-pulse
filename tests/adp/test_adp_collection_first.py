@@ -23,7 +23,7 @@ AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-r
 
 
 def classification(scope="IN_SCOPE", prohibitions=()):
-    return {"scope": scope, "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": ["synthetic"],
+    return {"scope": scope, "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": ["synthetic"],
             "collectable_range": "synthetic", "technical_method": "synthetic",
             "known_prohibitions": [{"stages": list(st), "text": "synthetic known prohibition"} for st in prohibitions]}
 
@@ -211,7 +211,8 @@ def test_granted_still_needs_a_basis_and_no_restriction_found_alone_is_not_a_gra
 
 
 def test_classification_is_validated():
-    for mutate in (lambda c: c.pop("scope"), lambda c: c.update(scope="MAYBE"), lambda c: c.update(scope_reason=""),
+    for mutate in (lambda c: c.pop("scope"), lambda c: c.update(scope="MAYBE"), lambda c: c.update(scope_reason=""), lambda c: c.pop("prohibition_review"),
+                   lambda c: c.update(prohibition_review="MAYBE"),
                    lambda c: c.update(known_prohibitions=[{"stages": [], "text": "x"}]),
                    lambda c: c.update(known_prohibitions=[{"stages": ["NOPE"], "text": "x"}]), lambda c: c.pop("unconfirmed")):
         s = zeta()
@@ -340,21 +341,46 @@ def test_the_policy_doc_exists_and_maps_the_retired_tests():
 def test_an_enabled_source_cannot_keep_an_open_prohibition_question():
     s = zeta()
     assert not validate_registry(doc(s), NOW)
-    s["classification"]["unconfirmed"] = ["whether the Site Terms robots clause applies; if a human confirms it applies, add it to known_prohibitions before enabling"]
+    s["classification"]["prohibition_review"] = "OPEN"
     assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(doc(s), NOW)}
     off = copy.deepcopy(s)
     off.update(enabled=False, enabled_at=None, enabled_by=None)
     assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" not in {c for c, _ in validate_registry(doc(off), NOW)}  # disabled is fine
-    s["classification"]["unconfirmed"] = ["a human confirmed the clause does not apply (recorded)"]  # answered
+    s["classification"]["prohibition_review"] = "RESOLVED"  # answered and recorded by a human
     assert not validate_registry(doc(s), NOW)
+
+
+def test_rewording_the_free_text_does_not_bypass_the_open_prohibition_guard():
+    s = zeta()
+    s["classification"]["prohibition_review"] = "OPEN"
+    for text in ("the clause may or may not apply", "known_prohibitions", "nothing is pending", "a human confirmed the clause does not apply (recorded)"):
+        s["classification"]["unconfirmed"] = [text]
+        assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(doc(s), NOW)}
+    s["classification"]["unconfirmed"] = ["whether the clause applies; add it to known_prohibitions before enabling"]
+    s["classification"]["prohibition_review"] = "RESOLVED"  # only the structured field decides
+    assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" not in {c for c, _ in validate_registry(doc(s), NOW)}
 
 
 def test_the_shipped_kiro_official_site_sources_stay_disabled_while_the_question_is_open():
     from adp.util import REPO_ROOT, read_json
     d = read_json(str(REPO_ROOT / "sources.json"))
-    for sid in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed"):
+    for sid in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed", "kiro-docs"):
         src = next(x for x in d["sources"] if x["source_id"] == sid)
-        assert any("known_prohibitions" in u for u in d["classifications"][sid]["unconfirmed"]) and src["enabled"] is False
+        assert d["classifications"][sid]["prohibition_review"] == "OPEN" and src["enabled"] is False
         on = dict(src, enabled=True, eligibility_status="ELIGIBLE", enabled_by="h", enabled_at="2026-12-01", verified_by="h", verified_at="2026-12-01",
                   reeval_due="2027-12-01")
         assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(dict(d, sources=[on]), NOW)}
+        reworded = copy.deepcopy(d)
+        reworded["classifications"][sid]["unconfirmed"] = ["reworded"]  # free text carries no weight
+        assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(dict(reworded, sources=[on]), NOW)}
+
+
+def test_every_shipped_kiro_dev_source_is_open_and_every_enabled_source_is_resolved():
+    from adp.util import REPO_ROOT, read_json
+    d = read_json(str(REPO_ROOT / "sources.json"))
+    for s in d["sources"]:
+        c = d["classifications"][s["source_id"]]
+        if any("kiro.dev" in e for e in s["endpoints"]):
+            assert c["prohibition_review"] == "OPEN", s["source_id"]
+        if s["enabled"]:
+            assert c["prohibition_review"] == "RESOLVED", s["source_id"]

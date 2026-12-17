@@ -39,6 +39,7 @@ Per source, in the top-level `classifications` map of `sources.json` (schema `cl
 | `unconfirmed` | Items not known. Not a stop reason. |
 | `collectable_range` | The information range that may be collected once the source is enabled. |
 | `technical_method` | How it is fetched. |
+| `prohibition_review` | `OPEN` or `RESOLVED`. Required. An enabled source must be `RESOLVED` (`ENABLED_WITH_OPEN_PROHIBITION_QUESTION`). Free text in `unconfirmed` is not consulted. Set `OPEN` for every kiro.dev source today. |
 | `known_prohibitions` | `[{stages, text}]`. A stage listed here is refused. Empty today for every source. |
 
 `registry.source_scope(source)` returns the scope; an entry without a classification is derived (EXCLUDED or mvp_adoption OUT_OF_SCOPE gives OUT_OF_SCOPE, otherwise IN_SCOPE). An enabled entry that has a classification may carry an UNCONFIRMED or CONDITIONAL automation permission; one without a classification keeps the old rule (GRANTED or NOT_APPLICABLE). `registry.check_stage` (the path used by collection, the Quality Gate and the Kiro pipeline) follows the same policy for classified entries and is unchanged for the rest.

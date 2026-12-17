@@ -141,7 +141,7 @@ def test_t4_unconfirmed_permission_fails_real_registry_and_synthetic_registry(re
     only_acquire = reg_doc(synth("ACQUIRE", "GRANTED", "good", sid="syn-tags", valid_registry=True))
     # collection-first: unconfirmed PROCESS and PUBLISH would be allowed, so they are recorded as known prohibitions to keep the refusal
     only_acquire["sources"][0]["classification"] = {
-        "scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+        "scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
         "technical_method": "synthetic", "known_prohibitions": [{"stages": ["PROCESS", "PUBLISH"], "text": "synthetic"}]}
     errs = KS.validate_declaration(decl, report(), only_acquire, NOW)
     perm = [d for c, d in errs if c == "SOURCE_PERMISSION_NOT_PERMITTED"]

@@ -233,4 +233,4 @@ No test was deleted, skipped or weakened. An assertion that stated the permissio
 | Request budget could be raised by a later process | A different value is refused (`BUDGET_CONFLICT`). A new Run takes a new budget | `tests/adp/test_adp_wp8a_realpath.py::test_the_budget_is_cumulative_over_restarts` |
 | No title field in the agent output | Optional `title {en, ja}`, section T | `tests/adp/test_adp_wp8a_title_prompt_contract.py` |
 
-Mutation checks of these boundaries are recorded in `.agents/tasks/task-wp8a-collection-first/mutation-results.md`.
+Mutation checks of these boundaries (one textual mutation at a time in a throwaway clone, killed when a test fails): first run 12 survivors, each answered by a new test, none weakened; final run 52 mutations in the permission gate, registry check_stage, Kiro pipeline, scope declaration, package role override, agentic title check and net state: 52 killed, 0 survived; REAL view re-run 20 mutations (19 refusal codes plus a record missing from the index): 20 killed, 0 survived. The open prohibition guard (`prohibition_review`) has its own mutation: removing the structured check fails 3 tests.

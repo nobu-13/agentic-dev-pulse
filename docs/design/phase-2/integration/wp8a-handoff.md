@@ -63,4 +63,4 @@ The next step is the pilot described in `wp8b-pilot-plan.md`, which needs human 
 | Budget | One Run budget with request classes, `docs/ops/scheduled-task-parameters/kiro.json` |
 | Title | Optional descriptive agent title, section T of `docs/ops/agentic-analysis-instructions.md` |
 | Pilots | `wp8b-pilot-plan.md`: Pilot 1 real collection verification, Pilot 2 one analysis and one Draft PR. Not an execution approval. Neither is run |
-| Mutation checks | `.agents/tasks/task-wp8a-collection-first/mutation-results.md` |
+| Mutation checks | First run 12 survivors, each answered by a new test. Final run 52 mutations: 52 killed, 0 survived. REAL view re-run 20 mutations: 20 killed, 0 survived. Removing the `prohibition_review` check fails 3 tests |

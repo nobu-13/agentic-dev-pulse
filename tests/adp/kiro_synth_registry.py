@@ -28,7 +28,7 @@ def synthetic_source(sid, stages=ALL_STAGES, n=0, endpoints=None, unconfirmed=Fa
     banned = [] if unconfirmed else [st for st in PG.STAGES if st not in stages and (st != PG.STAGE_ACQUIRE or prohibit_acquire)]
     if prohibit_acquire:
         s["automation_permission"] = {"state": "UNCONFIRMED", "basis": ["NONE"], "evidence": "synthetic"}
-    s["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": ["synthetic"],
+    s["classification"] = {"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": ["synthetic"],
                            "collectable_range": "synthetic", "technical_method": "synthetic",
                            "known_prohibitions": [{"stages": banned, "text": "synthetic known prohibition"}] if banned else []}
     return s

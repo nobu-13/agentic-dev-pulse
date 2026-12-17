@@ -179,7 +179,7 @@ def test_unregistered_and_missing_evidence_refused():
     d = G.acquire_allowed("syn-feed", reg_doc(s), NOW)
     assert d.allowed and d.code == "COLLECTABLE_PERMISSION_UNCONFIRMED" and d.state == "UNCONFIRMED"
     KF.acquire("syn-feed", reg_doc(s), NOW)
-    s["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+    s["classification"] = {"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
         "technical_method": "synthetic", "known_prohibitions": [{"stages": ["ACQUIRE"], "text": "synthetic known prohibition"}]}
     with pytest.raises(A.AdapterError) as e:
         KF.acquire("syn-feed", reg_doc(s), NOW)

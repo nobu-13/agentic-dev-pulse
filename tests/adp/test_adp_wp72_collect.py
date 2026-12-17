@@ -164,7 +164,7 @@ def test_permission_revoked_between_pages_stops_the_collection():
 def test_gate_denial_is_a_refusal_not_a_collection():
     d = doc()
     # collection-first: an UNCONFIRMED automation permission is no longer a stop reason (old); a known ACQUIRE prohibition is
-    d["sources"][0]["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic", "technical_method": "synthetic",
+    d["sources"][0]["classification"] = {"scope": "IN_SCOPE", "prohibition_review": "RESOLVED", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic", "technical_method": "synthetic",
          "known_prohibitions": [{"stages": ["ACQUIRE"], "text": "synthetic known prohibition"}]}
     t = tr(fx_pages(pages(1)))
     with pytest.raises(A.AdapterError) as e:
