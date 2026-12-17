@@ -1,4 +1,9 @@
-"""WP2 permission gate: exhaustive truth table, registry failures, real sources, pinned codes. Synthetic data, no network."""
+"""WP2 permission gate: exhaustive truth table, registry failures, real sources, pinned codes. Synthetic data, no network.
+
+Collection-first (WP8a FEAT-002): these tests keep their assertions unchanged but now exercise the permission-on-record reading of the
+gate (`evaluate_strict` / `permit_strict`), which answers "is a valid permission recorded". The operational decision (`evaluate` /
+`permit` / `*_allowed`) is collection-first and is covered by tests/adp/test_adp_collection_first.py. Old->new mapping:
+docs/design/phase-2/collection-policy.md section 6."""
 import copy
 import itertools
 import os
@@ -98,7 +103,7 @@ def expected(state, record, conds="none"):
 
 
 def decide(s, stage):
-    return G.evaluate(s, stage, NOW)
+    return G.evaluate_strict(s, stage, NOW)  # was G.evaluate(...): the permission-on-record reading
 
 
 # ---- truth table -------------------------------------------------------------------------------------------------
@@ -217,10 +222,10 @@ def test_malformed_entries_and_inputs_fail_closed():
     s = synth("ACQUIRE")
     del s["processing_permission"]
     assert decide(s, "PROCESS").code == "EVIDENCE_MALFORMED"
-    assert G.evaluate(None, "ACQUIRE", NOW).code == "SOURCE_UNREGISTERED"
-    assert G.evaluate("x", "ACQUIRE", NOW).code == "SOURCE_UNREGISTERED"
+    assert G.evaluate_strict(None, "ACQUIRE", NOW).code == "SOURCE_UNREGISTERED"
+    assert G.evaluate_strict("x", "ACQUIRE", NOW).code == "SOURCE_UNREGISTERED"
     for bad in ("collect", "acquire", "", None, 3, ("ACQUIRE",)):
-        d = G.evaluate(synth("ACQUIRE"), bad, NOW)
+        d = G.evaluate_strict(synth("ACQUIRE"), bad, NOW)
         assert not d.allowed and d.code == "UNKNOWN_STAGE"
     s = synth("ACQUIRE")
     s["permission_evidence"] = []
@@ -245,13 +250,13 @@ def reg_doc(*sources):
 def test_entry_function_allows_only_the_granted_stage():
     s = synth("PROCESS", "GRANTED", "good", valid_registry=True)
     doc = reg_doc(s)
-    assert G.process_allowed(s["source_id"], doc, NOW).allowed
-    assert G.process_allowed(s["source_id"], Registry(doc, NOW), NOW)
-    for fn, code in ((G.acquire_allowed, "EVIDENCE_MISSING"), (G.publish_allowed, "STATE_UNCONFIRMED"),
-                     (G.redistribute_allowed, "STATE_UNCONFIRMED")):
-        d = fn(s["source_id"], doc, NOW)
+    # was process_allowed / acquire_allowed / ...; the permission-on-record reading is permit_strict
+    assert G.permit_strict(s["source_id"], "PROCESS", doc, NOW).allowed
+    assert G.permit_strict(s["source_id"], "PROCESS", Registry(doc, NOW), NOW)
+    for stage, code in (("ACQUIRE", "EVIDENCE_MISSING"), ("PUBLISH", "STATE_UNCONFIRMED"), ("REDISTRIBUTE", "STATE_UNCONFIRMED")):
+        d = G.permit_strict(s["source_id"], stage, doc, NOW)
         assert not d and not d.allowed and d.code == code
-    assert G.permit(s["source_id"], "PROCESS", doc, NOW).allowed
+    assert G.permit_strict(s["source_id"], "PROCESS", doc, NOW).allowed
 
 
 def test_unregistered_source_denied():
@@ -359,7 +364,7 @@ def test_check_stage_behaviour_unchanged_by_evidence():
     assert R.check_stage(s, "process", NOW) == (True, None)
     s["permission_evidence"] = {}
     assert R.check_stage(s, "process", NOW) == (True, None)  # old gate ignores the new field
-    assert not G.evaluate(s, "PROCESS", NOW).allowed  # new gate requires it
+    assert not G.evaluate_strict(s, "PROCESS", NOW).allowed  # new gate requires it
 
 
 # ---- real registry -----------------------------------------------------------------------------------------------
@@ -397,14 +402,16 @@ def test_aidlc_sources_check_stage_unchanged():
         assert R.check_stage(aid[sid], "collect", now) == (True, None)
         assert "permission_evidence" not in aid[sid]
         # the stricter new gate has no evidence records for the legacy contract, so it denies (fail closed)
-        assert G.evaluate(aid[sid], "ACQUIRE", now).code == "EVIDENCE_MISSING"
+        assert G.evaluate_strict(aid[sid], "ACQUIRE", now).code == "EVIDENCE_MISSING"
     for sid in ("aidlc-pages", "aidlc-github-atom", "aidlc-third-party", "aidlc-release-notes"):
         assert R.check_stage(aid[sid], "collect", now) == (False, "SOURCE_DISABLED")
-        assert G.evaluate(aid[sid], "ACQUIRE", now).code == "SOURCE_DISABLED"
+        assert G.evaluate_strict(aid[sid], "ACQUIRE", now).code == "SOURCE_DISABLED"
 
 
 # ---- pinned codes ------------------------------------------------------------------------------------------------
 
+# Codes added by collection-first (WP8a). Appended after the original list; none of the original codes changed meaning.
+NEW_CODES = ["SOURCE_OUT_OF_SCOPE", "KNOWN_PROHIBITION", "COLLECTABLE_PERMISSION_UNCONFIRMED"]
 PINNED_CODES = [
     "PERMITTED", "UNKNOWN_STAGE", "REGISTRY_INVALID", "SOURCE_UNREGISTERED", "SOURCE_DISABLED", "SOURCE_NOT_ELIGIBLE",
     "REEVAL_OVERDUE", "STATE_NOT_APPLICABLE", "STATE_NOT_GRANTED", "STATE_UNCONFIRMED", "CONDITIONS_UNSATISFIED",
@@ -415,7 +422,8 @@ PINNED_CODES = [
 
 
 def test_machine_readable_codes_are_pinned():
-    assert list(G.CODE_STATE) == PINNED_CODES
+    assert list(G.CODE_STATE) == PINNED_CODES + NEW_CODES
+    assert G.ALLOWED_CODES == ("PERMITTED", "COLLECTABLE_PERMISSION_UNCONFIRMED")
     assert G.STAGES == ("ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE")
     assert G.STATES == ("PERMITTED", "PROHIBITED", "UNCONFIRMED", "NOT_APPLICABLE")
     assert set(G.CODE_STATE.values()) == set(G.STATES)
@@ -431,8 +439,8 @@ def test_every_pinned_code_is_reachable():
         for state, record, conds in itertools.product(STATES, RECORDS, ("none", "satisfied")):
             seen.add(decide(synth(stage, state, record, conds), stage).code)
     seen.add(decide(synth("ACQUIRE", enabled=False), "ACQUIRE").code)
-    seen.add(G.evaluate(synth("ACQUIRE"), "x", NOW).code)
-    seen.add(G.evaluate(None, "ACQUIRE", NOW).code)
+    seen.add(G.evaluate_strict(synth("ACQUIRE"), "x", NOW).code)
+    seen.add(G.evaluate_strict(None, "ACQUIRE", NOW).code)
     s = synth("ACQUIRE")
     s["eligibility_status"] = "PENDING"
     seen.add(decide(s, "ACQUIRE").code)
@@ -441,7 +449,7 @@ def test_every_pinned_code_is_reachable():
     seen.add(G.permit("kiro-docs", "ACQUIRE", reg_doc()).code)  # empty registry: unknown source
     seen.add(G.permit("kiro-docs", "ACQUIRE", {"sources": []}).code)  # invalid registry
     seen.add(decide(synth("ACQUIRE", "GRANTED", "basis_none", robots_status="ALLOWED"), "ACQUIRE").code)
-    assert seen == set(PINNED_CODES)
+    assert seen == set(PINNED_CODES)  # NEW_CODES are reached in test_adp_collection_first.py
 
 
 def test_no_network_modules_imported_by_gate():

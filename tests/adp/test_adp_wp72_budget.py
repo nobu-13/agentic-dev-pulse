@@ -92,7 +92,9 @@ def test_request_refused_by_the_gate_before_the_transport_is_not_consumed():
     t = tr({TAGS: pages(1)})
     b = KC.RequestBudget(3)
     d = doc()
-    d["sources"][0]["permission_evidence"] = {}  # no ACQUIRE permission: the gate refuses and the budget is not touched
+    # collection-first: no evidence is no longer a stop reason (old: permission_evidence = {}); a known ACQUIRE prohibition refuses and the budget is not touched
+    d["sources"][0]["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic", "technical_method": "synthetic",
+         "known_prohibitions": [{"stages": ["ACQUIRE"], "text": "synthetic known prohibition"}]}
     with pytest.raises(A.AdapterError):
         KC.collect_github(SID, t, d, NOW, request_budget=b)
     assert b.used == 0 and t.calls == []

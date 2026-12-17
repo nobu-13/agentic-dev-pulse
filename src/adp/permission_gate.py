@@ -1,9 +1,18 @@
-"""Phase 2 WP2 permission gate. Four stages are decided independently and the gate fails closed.
+"""Permission gate, collection-first (Phase 2 WP8a). Four stages are decided independently.
 
 Stages: ACQUIRE, PROCESS, PUBLISH, REDISTRIBUTE. Result states: PERMITTED, PROHIBITED, UNCONFIRMED, NOT_APPLICABLE.
-Only PERMITTED allows an operation. NOT_APPLICABLE is a statement that a stage does not apply; it never allows anything.
-The existing registry.check_stage is not changed and is not used here. This gate is stricter: a registry state of
-GRANTED is necessary but not sufficient, because a per-stage permission_evidence record must also be valid.
+
+Collection-first policy (docs/design/phase-2/collection-policy.md). For ACQUIRE, PROCESS and PUBLISH a source that is enabled,
+IN_SCOPE and clear of every known restriction is allowed even when no individual permission is recorded. The absence of a
+permission is not a stop reason. It is also never recorded as a grant: such a decision has allowed=True, state UNCONFIRMED and code
+COLLECTABLE_PERMISSION_UNCONFIRMED, and `detail` names the strict reason no permission is on record. Only code PERMITTED means a
+valid per-stage permission_evidence record exists. Stops are known restrictions only: disabled source, OUT_OF_SCOPE
+classification, recorded known_prohibitions, a NOT_GRANTED / NOT_APPLICABLE stage state, robots DISALLOWED (ACQUIRE), unsatisfied
+recorded conditions, revoked or malformed evidence, a forbidden basis, an ineligible source and an overdue re-evaluation.
+REDISTRIBUTE is not covered by collection-first: acquiring, processing or publishing never implies redistribution, so
+REDISTRIBUTE keeps the strict rule (a registry GRANTED state plus a valid per-stage evidence record; everything else denies).
+Endpoint limits, transport safety, request budget and the 403/429 stop live in net_transport and are unchanged.
+The existing registry.check_stage is not changed and is not used here.
 
 Entry point for other Phase 2 modules (adapters in WP3 and later): acquire_allowed / process_allowed / publish_allowed /
 redistribute_allowed, or permit(source_id, stage, registry). Each returns a Decision, which is truthy only when allowed.
@@ -13,7 +22,7 @@ import re
 from collections import namedtuple
 from datetime import date
 
-from .registry import PERMISSIONS, FORBIDDEN_BASIS, Registry, RegistryError
+from .registry import PERMISSIONS, FORBIDDEN_BASIS, Registry, RegistryError, source_scope
 
 STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE = "ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"
 STAGES = (STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH, STAGE_REDISTRIBUTE)
@@ -62,8 +71,20 @@ CODE_STATE = {
     "EVIDENCE_DATE_INVALID": UNCONFIRMED,
     "EVIDENCE_EXPIRY_MISSING": UNCONFIRMED,
     "EVIDENCE_EXPIRED": PROHIBITED,
+    "SOURCE_OUT_OF_SCOPE": PROHIBITED,
+    "KNOWN_PROHIBITION": PROHIBITED,
+    "COLLECTABLE_PERMISSION_UNCONFIRMED": UNCONFIRMED,
 }
-DENIAL_CODES = tuple(c for c in CODE_STATE if c != ALLOWED_CODE)
+# Allowed without a recorded permission. The decision is truthy but its state stays UNCONFIRMED: it is never a grant.
+COLLECTABLE_CODE = "COLLECTABLE_PERMISSION_UNCONFIRMED"
+ALLOWED_CODES = (ALLOWED_CODE, COLLECTABLE_CODE)
+DENIAL_CODES = tuple(c for c in CODE_STATE if c not in ALLOWED_CODES)
+# Collection-first stages. REDISTRIBUTE is deliberately absent.
+COLLECTION_FIRST_STAGES = (STAGE_ACQUIRE, STAGE_PROCESS, STAGE_PUBLISH)
+# Strict denials that are known restrictions (or unusable records) and therefore still stop a collection-first stage.
+# Every other strict denial means only that no valid permission is on record, and does not stop collection.
+KNOWN_RESTRICTION_CODES = frozenset({"STATE_NOT_APPLICABLE", "STATE_NOT_GRANTED", "CONDITIONS_UNSATISFIED", "ROBOTS_DISALLOWED",
+                                     "FORBIDDEN_BASIS", "EVIDENCE_REVOKED", "EVIDENCE_MALFORMED"})
 
 Decision = namedtuple("Decision", "allowed state code stage source_id detail")
 Decision.__bool__ = lambda self: bool(self.allowed)
@@ -91,27 +112,59 @@ def _parse(v):
         return None
 
 
-def evaluate(source, stage, now=None):
-    """Decide one stage for one registry entry (a dict). Never raises for bad input; every failure is a denial."""
+def evaluate(source, stage, now=None, collection_first=True):
+    """Decide one stage for one registry entry (a dict). Never raises for bad input; every failure is a denial.
+    collection_first=False is the permission-first reading (`evaluate_strict`): allowed only when a valid permission is on record."""
     sid = source.get("source_id") if isinstance(source, dict) else None
     if stage not in STAGES:
         return _deny("UNKNOWN_STAGE", stage if isinstance(stage, str) else None, sid, repr(stage))
     if not isinstance(source, dict):
         return _deny("SOURCE_UNREGISTERED", stage, None)
     try:
-        return _evaluate(source, stage, _today(now), sid)
+        return _evaluate(source, stage, _today(now), sid, collection_first)
     except (KeyError, TypeError, AttributeError, ValueError) as e:  # malformed entry: fail closed
         return _deny("EVIDENCE_MALFORMED", stage, sid, type(e).__name__)
 
 
-def _evaluate(source, stage, today, sid):
+def _evaluate(source, stage, today, sid, collection_first=True):
     if source.get("enabled") is not True:
         return _deny("SOURCE_DISABLED", stage, sid)
     if source.get("eligibility_status") != "ELIGIBLE":
         return _deny("SOURCE_NOT_ELIGIBLE", stage, sid)
+    if source_scope(source) != "IN_SCOPE":
+        return _deny("SOURCE_OUT_OF_SCOPE", stage, sid)
     due = _parse(source.get("reeval_due"))
     if due is None or due < today:
         return _deny("REEVAL_OVERDUE", stage, sid)
+    for pro in (source.get("classification") or {}).get("known_prohibitions") or []:
+        if stage in pro["stages"]:
+            return _deny("KNOWN_PROHIBITION", stage, sid, pro["text"])
+    if not collection_first or stage not in COLLECTION_FIRST_STAGES:
+        return _strict(source, stage, today, sid)
+    # Collection-first: robots and revoked evidence are checked first because they are known restrictions even where the
+    # registry state is UNCONFIRMED (the strict path would stop at the state and never reach them).
+    if stage == STAGE_ACQUIRE and source.get("robots_status") == "DISALLOWED":
+        return _deny("ROBOTS_DISALLOWED", stage, sid)
+    if FORBIDDEN_BASIS.intersection(source[STAGE_PERMISSION_KEY[stage]].get("basis") or []):
+        return _deny("FORBIDDEN_BASIS", stage, sid)
+    evidence = source.get("permission_evidence")
+    rec = evidence.get(stage) if isinstance(evidence, dict) else None
+    if evidence is not None and not isinstance(evidence, (dict, list)):
+        return _deny("EVIDENCE_MALFORMED", stage, sid)
+    if stage in (evidence if isinstance(evidence, dict) else ()):  # a record that is present must be well formed; an absent one is not a stop reason
+        if not isinstance(rec, dict) or not isinstance(rec.get("basis"), list) or not isinstance(rec.get("scope"), list) \
+                or not isinstance(rec.get("revoked"), bool):
+            return _deny("EVIDENCE_MALFORMED", stage, sid)
+        if rec["revoked"] or rec.get("revoked_at"):
+            return _deny("EVIDENCE_REVOKED", stage, sid)
+    strict = _strict(source, stage, today, sid)
+    if strict.allowed or strict.code in KNOWN_RESTRICTION_CODES:
+        return strict
+    return Decision(True, UNCONFIRMED, COLLECTABLE_CODE, stage, sid, strict.code)
+
+
+def _strict(source, stage, today, sid):
+    """The permission-first decision: allowed only with a registry GRANTED state and a valid per-stage evidence record."""
     perm = source[STAGE_PERMISSION_KEY[stage]]
     mapped = REGISTRY_STATE_MAP.get(perm["state"])
     if mapped == NOT_APPLICABLE:
@@ -168,7 +221,17 @@ def _evaluate(source, stage, today, sid):
     return Decision(True, PERMITTED, ALLOWED_CODE, stage, sid, "")
 
 
-def permit(source_id, stage, registry=None, now=None):
+def evaluate_strict(source, stage, now=None):
+    """Permission-on-record reading of one stage: PERMITTED only with a registry GRANTED state and a valid per-stage evidence record.
+    It answers "is a permission recorded", not "may the stage run". Use it to report evidence status. Never use it to record a grant."""
+    return evaluate(source, stage, now, collection_first=False)
+
+
+def permit_strict(source_id, stage, registry=None, now=None):
+    return permit(source_id, stage, registry, now, collection_first=False)
+
+
+def permit(source_id, stage, registry=None, now=None, collection_first=True):
     """Single entry function. registry: a Registry, a registry document (dict), a path, or None for the repo sources.json.
     An invalid registry, an unknown source and an unknown stage are all denials."""
     if stage not in STAGES:
@@ -184,7 +247,7 @@ def permit(source_id, stage, registry=None, now=None):
         return _deny("REGISTRY_INVALID", stage, source_id)
     if not isinstance(source_id, str) or not registry.has(source_id):
         return _deny("SOURCE_UNREGISTERED", stage, source_id if isinstance(source_id, str) else None)
-    return evaluate(registry.get(source_id), stage, now)
+    return evaluate(registry.get(source_id), stage, now, collection_first)
 
 
 def acquire_allowed(source_id, registry=None, now=None):

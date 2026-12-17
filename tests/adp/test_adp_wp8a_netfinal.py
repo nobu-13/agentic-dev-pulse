@@ -129,7 +129,8 @@ def test_budget_exceeding_requests_are_zero():
 
 
 def test_permission_gate_is_checked_before_the_request():
-    reg = synthetic_registry([SID], stages=("PROCESS",), endpoints=[TAGS])
+    # collection-first: absent ACQUIRE permission alone no longer refuses; a known prohibition (prohibit_acquire) does
+    reg = synthetic_registry([SID], stages=("PROCESS",), endpoints=[TAGS], prohibit_acquire=True)
     o = Opener({API + TAGS: [(200, JSON, b"[]")]})
     t = NT.NetTransport(SID, reg, [TAGS], o, NT.Budget(5), now=NOW)
     with pytest.raises(NT.NetError) as e:

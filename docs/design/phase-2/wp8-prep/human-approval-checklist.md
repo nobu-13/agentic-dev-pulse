@@ -2,6 +2,8 @@
 
 Status: DRAFT. NOT APPROVED. NOT EXECUTED. H-1 UNAPPROVED.
 
+Superseded rule (WP8a): H-1 as a precondition for ACQUIRE, PROCESS and PUBLISH is retired by `docs/design/phase-2/collection-policy.md`. This does not mean any permission was obtained or recorded. The unconfirmed items stay listed in `docs/design/phase-2/source-classification.md`. The text below is the earlier permission-first rule, kept as history.
+
 WP8 execution and approval are not granted. This is a preparation document only. It is a design document, not evidence, and it is not registered in the ledger. Nothing here enables a source, registers a Scheduled Task, sends a request, or changes a repository setting. Nothing is approved by writing it down, and a human must record any approval elsewhere, outside this document.
 
 Every box is unchecked on purpose. A human checks a box only by recording the decision in a place the human controls. An agent must not check any box.

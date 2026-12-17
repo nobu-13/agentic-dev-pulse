@@ -175,9 +175,15 @@ def test_unregistered_and_missing_evidence_refused():
         KF.FeedAdapter(t).fetch("nope", doc, NOW)
     assert e.value.message_code == "GATE_SOURCE_UNREGISTERED"
     s = synth("ACQUIRE", "GRANTED", None, sid="syn-feed", endpoints=[EP])
+    # collection-first: a missing evidence record is no stop reason (old: GATE_EVIDENCE_MISSING). It is allowed and never counted as a grant.
+    d = G.acquire_allowed("syn-feed", reg_doc(s), NOW)
+    assert d.allowed and d.code == "COLLECTABLE_PERMISSION_UNCONFIRMED" and d.state == "UNCONFIRMED"
+    KF.acquire("syn-feed", reg_doc(s), NOW)
+    s["classification"] = {"scope": "IN_SCOPE", "scope_reason": "synthetic", "confirmed_terms": [], "unconfirmed": [], "collectable_range": "synthetic",
+        "technical_method": "synthetic", "known_prohibitions": [{"stages": ["ACQUIRE"], "text": "synthetic known prohibition"}]}
     with pytest.raises(A.AdapterError) as e:
         KF.acquire("syn-feed", reg_doc(s), NOW)
-    assert e.value.message_code == "GATE_EVIDENCE_MISSING"
+    assert e.value.message_code == "GATE_KNOWN_PROHIBITION"
 
 
 def test_every_real_kiro_source_is_refused_by_every_adapter():

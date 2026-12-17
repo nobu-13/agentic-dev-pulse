@@ -2,6 +2,8 @@
 
 Status: DRAFT. NOT APPROVED. NOT EXECUTED. H-1 UNAPPROVED. WP8 NOT APPROVED.
 
+Superseded rule (WP8a): H-1 as a precondition for ACQUIRE, PROCESS and PUBLISH is retired by `docs/design/phase-2/collection-policy.md`. This does not mean any permission was obtained or recorded. The unconfirmed items stay listed in `docs/design/phase-2/source-classification.md`. The text below is the earlier permission-first rule, kept as history.
+
 This checklist lists what must be true before WP8 (first real Kiro acquisition) can start. It approves nothing and checks no box on anyone's behalf. Status values were set by reading the repository at `c22d28e` (branch `feat/phase2-kiro-information-pipeline`) and by the local synthetic probes described in `real-transport-design.md` section 0.1. An agent may set `NOT_DONE`, `BLOCKED` or `UNKNOWN`. Only a human may move a human-approval item to `DONE`, by recording the decision in a place the human controls.
 
 The existing drafts in `docs/design/phase-2/wp8-prep/` stay the detailed lists. This document references them and does not replace them. Section 6 lists where they are outdated by WP7.1.

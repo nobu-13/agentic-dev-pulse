@@ -152,7 +152,7 @@ def verify_binding(binding, gate_result, artifact_files, *, prompt_generation, e
         if fp is None or fp != binding["registry_fingerprint"]:
             codes.add("REGISTRY_MISMATCH")
         now_state = permission_state(binding["permission_state"].keys(), registry, now)
-        if any(c != PG.ALLOWED_CODE for st in now_state.values() for k, c in st.items() if k in PERMISSION_STAGES):
+        if any(c not in PG.ALLOWED_CODES for st in now_state.values() for k, c in st.items() if k in PERMISSION_STAGES):
             codes.add("PERMISSION_REVOKED")
         if now_state != binding["permission_state"]:
             codes.add("PERMISSION_STATE_CHANGED")

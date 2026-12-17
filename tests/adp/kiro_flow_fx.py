@@ -68,7 +68,7 @@ def synthetic_kiro_registry(stages=ALL_STAGES, enabled=CREW):
             s["role"] = "AUXILIARY"  # the official site sources stay disabled; the pilot scope is the Crew repository (wp8b-pilot-plan.md section 4)
         if enabled == "ALL" or s["source_id"] in enabled:
             syn = synthetic_source(s["source_id"], stages)
-            for k in ("eligibility_status", "permission_evidence", "automation_permission") + tuple(PG.STAGE_PERMISSION_KEY.values()):
+            for k in ("eligibility_status", "permission_evidence", "automation_permission", "classification") + tuple(PG.STAGE_PERMISSION_KEY.values()):
                 s[k] = syn[k]
             s.update(enabled=True, enabled_by="synthetic", enabled_at="2026-12-09", verified_by="synthetic", verified_at="2026-12-09", reeval_due="2027-06-01")
     return Registry(doc, now=NOW)

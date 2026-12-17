@@ -43,7 +43,7 @@ def test_acquire_alone_allows_neither_process_nor_publish_nor_redistribute():
 
 def test_each_downstream_stage_is_independent():
     for st in ("PROCESS", "PUBLISH", "REDISTRIBUTE"):
-        reg = synthetic_registry([SID], stages=(st,), endpoints=[EP])
+        reg = synthetic_registry([SID], stages=(st,), endpoints=[EP], prohibit_acquire=True)  # was: no ACQUIRE evidence; now a known prohibition
         assert NT.require_stage(SID, st, reg, NOW).allowed
         for other in {"PROCESS", "PUBLISH", "REDISTRIBUTE"} - {st}:
             with pytest.raises(NT.NetError):

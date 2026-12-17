@@ -6,7 +6,8 @@
   "required": ["schema_version", "sources"],
   "properties": {
     "schema_version": { "const": "adp-sources/v1" },
-    "sources": { "type": "array", "items": { "$ref": "#/definitions/source" } }
+    "sources": { "type": "array", "items": { "$ref": "#/definitions/source" } },
+    "classifications": { "type": "object", "additionalProperties": { "$ref": "#/definitions/classification" } }
   },
   "definitions": {
     "permission": {
@@ -98,6 +99,29 @@
         }
       }
     },
+    "classification": {
+      "type": "object",
+      "required": ["scope", "scope_reason", "confirmed_terms", "unconfirmed", "collectable_range", "technical_method", "known_prohibitions"],
+      "properties": {
+        "scope": { "type": "string", "enum": ["IN_SCOPE", "OUT_OF_SCOPE"] },
+        "scope_reason": { "type": "string", "minLength": 1 },
+        "confirmed_terms": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "unconfirmed": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "collectable_range": { "type": "string", "minLength": 1 },
+        "technical_method": { "type": "string", "minLength": 1 },
+        "known_prohibitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stages", "text"],
+            "properties": {
+              "stages": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"] } },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
     "source": {
       "type": "object",
       "required": ["source_id", "package_id", "role", "provider", "method", "endpoints", "content_types", "terms_urls",
@@ -155,7 +179,8 @@
         "manual_registration": { "type": "object", "required": ["allowed"], "properties": { "allowed": { "type": "boolean" }, "fields": { "type": "array", "items": { "type": "string" } } } },
         "final_eligibility": { "$ref": "#/definitions/final_eligibility" },
         "permission_evidence": { "$ref": "#/definitions/permission_evidence" },
-        "endpoint_verified": { "type": "boolean" }
+        "endpoint_verified": { "type": "boolean" },
+        "classification": { "$ref": "#/definitions/classification" }
       }
     }
   }

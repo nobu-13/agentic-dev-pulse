@@ -40,8 +40,8 @@ class Opener:
         return o
 
 
-def transport(opener, budget=5, stages=("ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE")):
-    reg = synthetic_registry([SID], stages=stages, endpoints=[EP])
+def transport(opener, budget=5, stages=("ACQUIRE", "PROCESS", "PUBLISH", "REDISTRIBUTE"), **kw):
+    reg = synthetic_registry([SID], stages=stages, endpoints=[EP], **kw)
     return NT.NetTransport(SID, reg, [EP], opener, NT.Budget(budget), now=NOW, clock=lambda: 1000)
 
 
@@ -149,7 +149,7 @@ def test_http_403_429_stops_the_source_and_resumes_only_after_retry_after(status
 
 
 def test_permission_gate_deny_blocks_acquire_process_and_publish():
-    t = transport(Opener((200, JSON, b"{}")), stages=("PROCESS",))
+    t = transport(Opener((200, JSON, b"{}")), stages=("PROCESS",), prohibit_acquire=True)  # collection-first: a known prohibition, not just a missing permission
     with pytest.raises(NT.NetError) as e:
         t(EP)
     assert e.value.code == "PERMISSION_DENIED" and t.opener.calls == []

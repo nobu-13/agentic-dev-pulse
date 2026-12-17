@@ -53,7 +53,8 @@ def no_network(monkeypatch):
 
 
 def source(sid, stages=PG.STAGES, endpoints=None):
-    s = synthetic_source(sid, stages)
+    # collection-first: leaving ACQUIRE out of `stages` means a known ACQUIRE prohibition here (old: no ACQUIRE evidence record)
+    s = synthetic_source(sid, stages, prohibit_acquire=PG.STAGE_ACQUIRE not in stages)
     if endpoints is not None:
         s["endpoints"] = list(endpoints)
     return s
@@ -123,7 +124,7 @@ def test_acquire_unapproved_is_refused_at_all_acquisition_call_sites():
                  lambda: KH.github_entries({"source_id": "syn-tags"}, t, reg_doc(source("syn-tags", stages)), NOW)):
         with pytest.raises(A.AdapterError) as e:
             call()
-        assert refused(e) in ("GATE_EVIDENCE_MISSING", "GATE_STATE_UNCONFIRMED")  # no ACQUIRE evidence record
+        assert refused(e) in ("GATE_EVIDENCE_MISSING", "GATE_STATE_UNCONFIRMED", "GATE_KNOWN_PROHIBITION")  # ACQUIRE is a known prohibition (was: no evidence record)
     assert t.calls == []
 
 
@@ -232,10 +233,20 @@ def as_registry(s):
         return d
 
 
+# Collection-first (WP8a). These records only mean that no valid permission is on record. For ACQUIRE, PROCESS and PUBLISH that is not a
+# stop reason: the gate answers COLLECTABLE_PERMISSION_UNCONFIRMED (allowed, never a grant). REDISTRIBUTE still refuses them all.
+ABSENCE_CASES = frozenset({"evidence_missing", "expired", "expiry_missing", "confirmed_in_future", "human_decision_only"})
+
+
 @pytest.mark.parametrize("case", sorted(MALFORMED))
 def test_malformed_acquire_record_is_refused_by_the_adapters(case):
     t = transport()
     s = malformed_source("syn-feed", PG.STAGE_ACQUIRE, case, [FEED_EP])
+    if case in ABSENCE_CASES:  # old: refused; new: allowed without a grant (mapping in docs/design/phase-2/collection-policy.md)
+        d = PG.permit("syn-feed", PG.STAGE_ACQUIRE, as_registry(s), NOW)
+        assert d.allowed and d.code == PG.COLLECTABLE_CODE and d.state == "UNCONFIRMED"
+        assert [e.title for e in KF.FeedAdapter(t).fetch("syn-feed", as_registry(s), NOW)] == ["Synthetic one"]
+        return
     for call in (lambda: KF.FeedAdapter(t).fetch("syn-feed", as_registry(s), NOW),
                  lambda: KH.HtmlAdapter(t).fetch("syn-feed", as_registry(s), NOW),
                  lambda: KH.github_entries({"source_id": "syn-feed"}, t, as_registry(s), NOW)):
@@ -249,6 +260,13 @@ def test_malformed_acquire_record_is_refused_by_the_adapters(case):
 @pytest.mark.parametrize("stage", [PG.STAGE_PROCESS, PG.STAGE_PUBLISH, PG.STAGE_REDISTRIBUTE])
 def test_malformed_later_stage_record_is_refused_by_analysis_and_view(case, stage):
     reg = as_registry(malformed_source("syn-tags", stage, case))
+    if case in ABSENCE_CASES and stage != PG.STAGE_REDISTRIBUTE:  # old: refused; new: allowed without a grant
+        d = PG.permit("syn-tags", stage, reg, NOW)
+        assert d.allowed and d.code == PG.COLLECTABLE_CODE and d.state == "UNCONFIRMED"
+        if stage == PG.STAGE_PROCESS:
+            assert KA.build_input("b1", [{"source_id": "syn-tags", "text": TEXT}], reg, NOW)["sources"]
+        assert view(reg)["items"]
+        return
     if stage == PG.STAGE_PROCESS:
         with pytest.raises(KA.AnalysisError, match="PROCESS_NOT_PERMITTED"):
             KA.build_input("b1", [{"source_id": "syn-tags", "text": TEXT}], reg, NOW)

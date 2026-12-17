@@ -1,0 +1,75 @@
+# Collection-first policy
+
+Status: DESIGN AND CODE (WP8a FEAT-002). Applies to every product package, not to Kiro alone. Source table: `source-classification.md`.
+
+## 1. Rule
+
+Collect first, with the safeguards that matter. The absence of an individual permission is not a reason to stop, and it is never recorded as a grant.
+
+The gate (`src/adp/permission_gate.py`) stops an ACQUIRE, PROCESS or PUBLISH operation only for a known restriction:
+
+| Known restriction | Gate code |
+|---|---|
+| source disabled | `SOURCE_DISABLED` |
+| source classified OUT_OF_SCOPE | `SOURCE_OUT_OF_SCOPE` |
+| source not ELIGIBLE, or re-evaluation overdue | `SOURCE_NOT_ELIGIBLE`, `REEVAL_OVERDUE` |
+| a recorded prohibition for that stage (`classification.known_prohibitions`) | `KNOWN_PROHIBITION` |
+| registry state NOT_GRANTED or NOT_APPLICABLE for that stage | `STATE_NOT_GRANTED`, `STATE_NOT_APPLICABLE` |
+| robots DISALLOWED (ACQUIRE) | `ROBOTS_DISALLOWED` |
+| a recorded condition that is not satisfied | `CONDITIONS_UNSATISFIED` |
+| evidence revoked, evidence malformed, forbidden basis | `EVIDENCE_REVOKED`, `EVIDENCE_MALFORMED`, `FORBIDDEN_BASIS` |
+
+Everything else that used to stop a run (UNCONFIRMED state, no evidence record, expired evidence, a basis that is only a human decision or only robots) now means "no valid permission is on record". The decision is allowed with code `COLLECTABLE_PERMISSION_UNCONFIRMED`, state `UNCONFIRMED`, and `detail` naming the strict reason. Code `PERMITTED` still means a registry GRANTED state plus a valid per-stage evidence record, and nothing writes that state for a source.
+
+Unchanged and still enforced outside the gate: endpoint allowlist, transport safety, request budget, the stop on HTTP 403 and 429, the raw-text, full-translation and image limits (`project_policy`, 200 character quotes), and a link to the source.
+
+## 2. Four stages stay distinct
+
+ACQUIRE, PROCESS, PUBLISH and REDISTRIBUTE are decided one by one with no inheritance. Acquiring a source does not imply redistributing it. REDISTRIBUTE is not collection-first: it keeps the strict rule (registry GRANTED and a valid REDISTRIBUTE evidence record, otherwise refused). A product feature that republishes verbatim source text (for example the Kiro view, which calls the REDISTRIBUTE check for quoted anchors) therefore still needs that record.
+
+## 3. Classification fields
+
+Per source, in the top-level `classifications` map of `sources.json` (schema `classification` in `schemas/sources.schema.json`). The shipped `sources[]` entries are unchanged. `Registry.get` and `Registry.sources` return each entry with `classification` merged in. An entry may also carry `classification` inline.
+
+| Field | Meaning |
+|---|---|
+| `scope` | `IN_SCOPE` or `OUT_OF_SCOPE`. Separate from `enabled`. |
+| `scope_reason` | Short reason for the scope. |
+| `confirmed_terms` | Terms or facts a repository document records as read or observed. |
+| `unconfirmed` | Items not known. Not a stop reason. |
+| `collectable_range` | The information range that may be collected once the source is enabled. |
+| `technical_method` | How it is fetched. |
+| `known_prohibitions` | `[{stages, text}]`. A stage listed here is refused. Empty today for every source. |
+
+`registry.source_scope(source)` returns the scope; an entry without a classification is derived (EXCLUDED or mvp_adoption OUT_OF_SCOPE gives OUT_OF_SCOPE, otherwise IN_SCOPE). An enabled entry that has a classification may carry an UNCONFIRMED or CONDITIONAL automation permission; one without a classification keeps the old rule (GRANTED or NOT_APPLICABLE). `registry.check_stage` (the path used by collection, the Quality Gate and the Kiro pipeline) follows the same policy for classified entries and is unchanged for the rest.
+
+A new product needs no code change: add its sources and classifications. `tests/adp/test_adp_collection_first.py` runs the properties on a synthetic third package.
+
+## 4. Enabling
+
+This policy does not enable any source. AI-DLC keeps its 4 enabled sources. The 10 Kiro sources stay `enabled: false` and `kiro.json` stays NOT_REGISTERED. Turning a source on remains a reviewed human edit of `sources.json` (`enabled_by`, `enabled_at`, `verified_by`).
+
+## 5. H-1
+
+H-1 was the gate that demanded a recorded rights basis per source and stage before any real access. The collection-first policy retires it as a precondition for ACQUIRE, PROCESS and PUBLISH. Retiring it does not mean permission was obtained: no permission is recorded, none is claimed, and the unconfirmed items stay listed in `source-classification.md`. Earlier documents that call H-1 UNAPPROVED describe the old rule and are historical records, not changed. Terms that are confirmed to forbid a use are written to `known_prohibitions` and then block.
+
+## 6. Retired permission-first tests: old, new, replacement
+
+`evaluate_strict` and `permit_strict` keep the old permission-on-record reading. The whole truth table of `tests/adp/test_adp_permission_gate.py` now runs against it with every assertion unchanged (calls moved from `evaluate`/`process_allowed` to `evaluate_strict`/`permit_strict`; pinned codes extended by `SOURCE_OUT_OF_SCOPE`, `KNOWN_PROHIBITION`, `COLLECTABLE_PERMISSION_UNCONFIRMED`). The operational gate is covered by the property tests in `tests/adp/test_adp_collection_first.py`.
+
+| Old test and old expectation | New expectation | Replacement |
+|---|---|---|
+| `test_adp_wp71_permission` `test_acquire_unapproved_is_refused_at_all_acquisition_call_sites`: ACQUIRE without evidence refused (`GATE_EVIDENCE_MISSING`) | refused only with a known ACQUIRE prohibition (`GATE_KNOWN_PROHIBITION`); the fixture `source()` now records one when ACQUIRE is left out | same test, same call sites; `test_absent_permission_does_not_block_and_is_never_recorded_as_granted` |
+| same file, `test_malformed_acquire_record_is_refused_by_the_adapters` and `test_malformed_later_stage_record_is_refused_by_analysis_and_view` for `evidence_missing`, `expired`, `expiry_missing`, `confirmed_in_future`, `human_decision_only` | ACQUIRE, PROCESS, PUBLISH allowed with `COLLECTABLE_PERMISSION_UNCONFIRMED`; REDISTRIBUTE still refused for all; the other cases (malformed shape, revoked, out of scope) still refused | the same parametrised tests, with `ABSENCE_CASES` asserting the allowed decision |
+| `test_adp_wp3_adapters` `test_unregistered_and_missing_evidence_refused`: GRANTED without evidence refused | allowed, code `COLLECTABLE_PERMISSION_UNCONFIRMED`; refused with a known prohibition | same test |
+| `test_adp_wp71_e2e` `test_unapproved_source_is_refused_at_acquire...`, `test_publication_refused_when_publish_is_not_permitted`, `test_legacy_evaluation_needs_process_and_publish...`: evidence record deleted | a known ACQUIRE or PUBLISH prohibition is added instead; same refusal steps and outputs | same tests |
+| `test_adp_wp71_ops` `test_gate_denial_refuses_the_approval[expired]` and `[no_acquire_evidence]` | `[acquire_prohibited]` replaces the second; expired or absent evidence is no denial | `test_expired_or_absent_acquire_evidence_is_not_a_gate_denial` |
+| `test_adp_wp72_budget` `test_request_refused_by_the_gate...`, `test_adp_wp72_collect` `test_gate_denial_is_a_refusal_not_a_collection`: evidence emptied or automation UNCONFIRMED | a known ACQUIRE prohibition | same tests |
+| `test_adp_wp8a_e2e` `test_permission_gate_deny_blocks_...`, `test_adp_wp8a_netfinal` `test_permission_gate_is_checked_before_the_request`, `test_adp_wp8a_permission` `test_each_downstream_stage_is_independent`: no ACQUIRE evidence refuses the transport | `prohibit_acquire=True` on the synthetic registry | same tests |
+| `test_adp_wp4_scope` `test_t4_unconfirmed_permission_fails_...`: unconfirmed PROCESS and PUBLISH fail the declaration | known PROCESS and PUBLISH prohibitions fail it | same test |
+
+Fixture changes: `tests/adp/kiro_synth_registry.py` records an unlisted PROCESS, PUBLISH or REDISTRIBUTE stage as NOT_GRANTED plus a known prohibition (use `unconfirmed=True` for the collection-first case, `prohibit_acquire=True` to prohibit ACQUIRE); `tests/adp/adp_helpers.py` removes `classification` from the base synthetic source so legacy fixtures stay permission-first; `tests/adp/kiro_flow_fx.py` copies the synthetic classification.
+
+## 7. Not done here
+
+No source was enabled, no request was sent, `docs/approvals`, `docs/evidence/**`, `data/` and `.github/` are untouched. The Kiro view still requires REDISTRIBUTE for quoted anchors, so it stays refused for Kiro until that record exists or the view stops quoting verbatim text (a site and package decision for a later feature).

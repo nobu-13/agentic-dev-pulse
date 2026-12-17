@@ -10,6 +10,19 @@ FORBIDDEN_BASIS = {"ROBOTS_TXT", "FEED_EXISTS", "NON_COMMERCIAL", "ACCESS_SUCCEE
 PERMISSIONS = ("automation_permission", "processing_permission", "publication_permission", "redistribution_permission")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 STAGES = ("collect", "process", "publish")
+# Collection-first classification (docs/design/phase-2/collection-policy.md). Product-neutral and separate from `enabled`.
+SCOPES = ("IN_SCOPE", "OUT_OF_SCOPE")
+
+
+def source_scope(source):
+    """IN_SCOPE or OUT_OF_SCOPE. The explicit classification wins. An entry without one is derived: OUT_OF_SCOPE when the entry
+    is EXCLUDED or its mvp_adoption is OUT_OF_SCOPE, otherwise IN_SCOPE. Scope never changes `enabled` and enabled never implies scope."""
+    cls = source.get("classification") if isinstance(source, dict) else None
+    if isinstance(cls, dict) and cls.get("scope") in SCOPES:
+        return cls["scope"]
+    if source.get("eligibility_status") == "EXCLUDED" or source.get("mvp_adoption") == "OUT_OF_SCOPE":
+        return "OUT_OF_SCOPE"
+    return "IN_SCOPE"
 
 
 class RegistryError(ValueError):
@@ -33,8 +46,14 @@ def validate_registry(doc, now=None):
     if errs:
         return errs
     seen = set()
+    ids = {s["source_id"] for s in doc["sources"]}
+    for cid in sorted(doc.get("classifications") or {}):
+        if cid not in ids:
+            errs.append(("CLASSIFICATION_UNKNOWN_SOURCE", cid))
     for s in doc["sources"]:
         sid = s["source_id"]
+        if sid in (doc.get("classifications") or {}) and "classification" not in s:
+            s = dict(s, classification=doc["classifications"][sid])  # validated as if merged; the entry itself is not changed here
         if sid in seen:
             errs.append(("DUPLICATE_SOURCE_ID", sid))
         seen.add(sid)
@@ -52,8 +71,11 @@ def validate_registry(doc, now=None):
                 errs.append(("GRANTED_ON_NO_RESTRICTION_ONLY", "%s.%s" % (sid, p)))
         if s["eligibility_status"] != "ELIGIBLE" and s["enabled"]:
             errs.append(("ENABLED_NOT_ELIGIBLE", sid))
+        cls = s.get("classification")
         if s["enabled"]:
-            if s["automation_permission"]["state"] not in ("GRANTED", "NOT_APPLICABLE"):
+            # Collection-first entries (with a classification) need only that automation is not known to be prohibited.
+            ok_states = ("GRANTED", "NOT_APPLICABLE", "UNCONFIRMED", "CONDITIONAL") if cls is not None else ("GRANTED", "NOT_APPLICABLE")
+            if s["automation_permission"]["state"] not in ok_states:
                 errs.append(("ENABLED_WITHOUT_AUTOMATION_PERMISSION", sid))
             due = s["reeval_due"]
             if not due:
@@ -118,8 +140,13 @@ class Registry:
         errs = validate_registry(doc, now)
         if errs:
             raise RegistryError(errs)
+        # Collection-first classification lives in the top-level `classifications` map, so the shipped entries stay byte-identical.
+        # Registry.get / sources() return each entry with its classification merged in (a copy; `doc` itself is not changed).
+        cmap = doc.get("classifications") or {}
         self.doc = doc
-        self._by_id = {s["source_id"]: s for s in doc["sources"]}
+        self._entries = [dict(s, classification=cmap[s["source_id"]]) if "classification" not in s and s["source_id"] in cmap else s
+                         for s in doc["sources"]]
+        self._by_id = {s["source_id"]: s for s in self._entries}
 
     @classmethod
     def load(cls, path=None, now=None):
@@ -135,17 +162,49 @@ class Registry:
         return source_id in self._by_id
 
     def sources(self, package_id=None, role=None):
-        return [s for s in self.doc["sources"]
+        return [s for s in self._entries
                 if (package_id is None or s["package_id"] == package_id) and (role is None or s["role"] == role)]
 
     def packages(self):
         return sorted({s["package_id"] for s in self.doc["sources"]})
 
 
+_STAGE_NAME = {"collect": "ACQUIRE", "process": "PROCESS", "publish": "PUBLISH"}
+
+
+def _check_stage_collection_first(source, stage, now):
+    """check_stage for an entry that carries a classification (collection-first). Stops only on a known restriction: disabled, out of
+    scope, not eligible, overdue re-evaluation, a recorded known prohibition, or a NOT_GRANTED state. An UNCONFIRMED or CONDITIONAL
+    permission is not a stop reason, and it is not a grant either: nothing here writes or infers a GRANTED state."""
+    if stage == "collect":
+        if not source["enabled"]:
+            return False, "SOURCE_DISABLED"
+        if source_scope(source) != "IN_SCOPE":
+            return False, "OUT_OF_SCOPE"
+        if source["eligibility_status"] != "ELIGIBLE":
+            return False, "NOT_ELIGIBLE"
+        due = source["reeval_due"]
+        if not due or date.fromisoformat(due) < _today(now):
+            return False, "REEVAL_OVERDUE"
+    elif source_scope(source) != "IN_SCOPE":
+        return False, "OUT_OF_SCOPE"
+    for pro in source["classification"]["known_prohibitions"]:
+        if _STAGE_NAME[stage] in pro["stages"]:
+            return False, "KNOWN_PROHIBITION"
+    key = "automation_permission" if stage == "collect" else ("processing_permission" if stage == "process" else "publication_permission")
+    if source[key]["state"] == "NOT_GRANTED" or (stage != "collect" and source[key]["state"] == "NOT_APPLICABLE"):
+        return False, "AUTOMATION_PERMISSION_MISSING" if stage == "collect" else "%s_NOT_GRANTED" % stage.upper()
+    return True, None
+
+
 def check_stage(source, stage, now=None):
-    """Per-stage permission gate. Returns (ok, reason_code). Permissions are never inferred from each other."""
+    """Per-stage permission gate. Returns (ok, reason_code). Permissions are never inferred from each other.
+    Entries with a classification follow the collection-first policy (_check_stage_collection_first); entries without one keep the
+    permission-first rules below unchanged."""
     if stage not in STAGES:
         raise ValueError("unknown stage %r" % stage)
+    if isinstance(source.get("classification"), dict) and not (stage == "collect" and source["method"] == "MANUAL"):
+        return _check_stage_collection_first(source, stage, now)
     if stage == "collect":
         if source["method"] == "MANUAL":
             return (True, None) if source["automation_permission"]["state"] == "NOT_APPLICABLE" else (False, "AUTOMATION_NOT_APPLICABLE_REQUIRED")

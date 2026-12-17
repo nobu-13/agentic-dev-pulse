@@ -329,9 +329,8 @@ def test_evidence_change_invalidates_the_approval(tmp_path):
 
 GATE_DENIALS = {
     "revoked": lambda: _evidence_doc(revoked=True, revoked_at="2026-12-05"),
-    "expired": lambda: _evidence_doc(expires_at="2026-12-08"),
     "unconfirmed": lambda: reg_doc(synth("ACQUIRE", "UNCONFIRMED", "good", sid=SID, endpoints=list(PAGES))),
-    "no_acquire_evidence": lambda: synthetic_registry([SID]),  # PROCESS, PUBLISH and REDISTRIBUTE only
+    "acquire_prohibited": lambda: synthetic_registry([SID], prohibit_acquire=True),  # was no_acquire_evidence; absence alone no longer refuses
     "gate_says_no": registry,  # a permitted registry, but the gate entry point is patched to deny
 }
 
@@ -346,6 +345,14 @@ def test_gate_denial_refuses_the_approval(tmp_path, monkeypatch, case):
     with pytest.raises(B.BackfillError) as e:
         go(tmp_path, t, reg=r, approval=a)
     assert e.value.code == "APPROVAL_GATE_DENIED" and t.calls == [] and not root_of(tmp_path).exists()
+
+
+def test_expired_or_absent_acquire_evidence_is_not_a_gate_denial():
+    """Old GATE_DENIALS["expired"] and ["no_acquire_evidence"] (collection-first, WP8a): no valid permission on record is not a stop reason.
+    The gate allows ACQUIRE and says so (COLLECTABLE_PERMISSION_UNCONFIRMED); it never reports PERMITTED."""
+    for r in (_evidence_doc(expires_at="2026-12-08"), synthetic_registry([SID])):
+        d = PG.acquire_allowed(SID, r, NOW)
+        assert d.allowed and d.code == "COLLECTABLE_PERMISSION_UNCONFIRMED" and d.state == "UNCONFIRMED"
 
 
 def test_approval_uses_the_real_gate_entry_point(monkeypatch):

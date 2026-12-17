@@ -19,6 +19,7 @@ def base_source():
     if _BASE is None:
         _BASE = copy.deepcopy(Registry.load().get("aidlc-tags"))
         _BASE.pop("final_eligibility", None)  # synthetic sources carry no real use scope or approval record
+        _BASE.pop("classification", None)  # legacy fixtures stay permission-first; collection-first tests add a classification explicitly
     return copy.deepcopy(_BASE)
 
 
