@@ -258,6 +258,13 @@ function approvalTarget(rec: Json): Json {
   return doc;
 }
 
+/** The two digests the REAL view recomputes (publish_check.review_digest and approved_review_digest). Exported for the Python parity test. */
+export function publishedRecordDigests(file: string): { record: string; target: string } | null {
+  const d = readJson(file);
+  if (!isObj(d) || !isObj(d.record)) return null;
+  return { record: sha256(d.record), target: sha256(approvalTarget(d.record)) };
+}
+
 /** The published record of one view item, judged by the same rules as publish-check (item level) and approval-check (marker level). */
 function publishedItemProblems(it: Json, ctx: PublishedContext, index: Json, sources: Map<string, Json>, approvalRefs: Set<string>): string[] {
   const id = String(it.update_id);

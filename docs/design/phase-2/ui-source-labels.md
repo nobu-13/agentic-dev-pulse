@@ -15,7 +15,7 @@ Permission and `enabled` never imply scope or collection. The removed strings ar
 
 Label mapping for tests: `sourceCounts` `{enabled} permitted, {unconfirmed} pending, {off} not enabled` became `{inScope} In Scope, {outScope} Out of Scope`
 (ui-hardening test); Kiro lineup `4 sources, 3 permitted` became `4 sources, 4 In Scope` (round3 test). The JA division coverage words `対象`/`対象外` became
-`取得を検証済み`/`未検証` so they do not collide with the scope label.
+`取得を検証済み`/`未検証` so they do not collide with the scope label. The EN division coverage words follow the same meaning: `In scope`/`Not covered` became `Collection tested`/`Not verified`, so in English "In Scope" means only the classification (scope-labels test).
 
 ## Completeness
 

@@ -17,7 +17,7 @@
   "request_budget": {
     "value": 10,
     "argument": "--request-budget 10",
-    "rule": "ONE Run budget. The first process that sends a request stores it in the Kiro Run State. A later CLI process cannot change it: a different --request-budget is refused (BUDGET_CONFLICT, exit 2); no --request-budget means the stored value. requests_total is the sum of the measured request classes and is checked against the budget before each source request.",
+    "rule": "ONE Run budget. The first process that sends a request stores it in the Kiro Run State. A later CLI process cannot change it: a different --request-budget is refused (BUDGET_CONFLICT, exit 2); no --request-budget means the stored value. requests_total is the sum of the measured request classes and is checked against the budget before each source request. Only source requests are stopped BEFORE they are sent. state_check and delivery counts are recorded after the fact, so a run can end with requests_total above the budget; that is reported (requests_total and the budget are both in kiro-run.json), it is not prevented.",
     "reuses": "kiro_run_state requests_total and the existing BLOCKED_ACCESS stop; no new ledger, receipt or file"
   },
   "request_classes": {
@@ -55,5 +55,11 @@
     "Quality Gate",
     "Candidate Gate",
     "Delivery Gate"
-  ]
+  ],
+  "prompt_additions": {
+    "applies_to": "package kiro only. run-prompt.md, aidlc.json and kiro.json role prompts are not changed, so an AI-DLC run is asked nothing new. The Kiro run appends these sentences to the Agent A, Agent B and Integration agent prompts it sends (step 8, 9 and 11).",
+    "reading_list": "Also read section T of docs/ops/agentic-analysis-instructions.md (the article title).",
+    "agent": "In the optional top-level `title` object write the article title in en and ja per section T of the instructions: it names the product and the version and states the main confirmed change and its technical value, taken only from the bundle evidence, never invented and never only a version or a product name. If the sources do not give enough information for such a title, do not write an article: set status INSUFFICIENT_SOURCES and omit `title`.",
+    "integration": "Write the final `title` {en, ja} per section T of the instructions (the confirmed main change and its technical value, from verified evidence only, never only a version or a product name; omit it and use status INSUFFICIENT_SOURCES when the sources are not enough)."
+  }
 }

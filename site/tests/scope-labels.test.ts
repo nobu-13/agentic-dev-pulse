@@ -19,6 +19,17 @@ describe("scope labels", () => {
       for (const b of BANNED) expect(text.includes(b.toLowerCase()), `${f} contains ${b}`).toBe(false);
     }
   });
+  it("keeps the coverage labels in EN and JA the same fact and never reuses the scope labels (review 2026-12-17-064542, issue 4)", () => {
+    // JA 取得を検証済み / 未検証 = EN Collection tested / Not verified. In Scope / Out of Scope (対象 / 対象外) mean only the classification.
+    expect([enUi.pkg.inScope, enUi.pkg.outOfScope, enUi.pkg.verified, enUi.pkg.notCovered, enUi.pkg.covered, enUi.pkg.notCoveredShort]).toEqual(
+      ["Collection tested", "Not verified", "Collection tested", "Not verified", "Collection tested", "Not verified"]);
+    expect([jaUi.pkg.inScope, jaUi.pkg.outOfScope, jaUi.pkg.verified, jaUi.pkg.notCovered, jaUi.pkg.covered, jaUi.pkg.notCoveredShort]).toEqual(
+      ["取得を検証済み", "未検証", "取得を検証済み", "未検証", "取得を検証済み", "未検証"]);
+    for (const ui of [enUi, jaUi]) {
+      const cov = [ui.pkg.inScope, ui.pkg.outOfScope, ui.pkg.verified, ui.pkg.notCovered, ui.pkg.covered, ui.pkg.notCoveredShort].map((x) => x.toLowerCase());
+      for (const scope of [ui.pkg.scopeIn, ui.pkg.scopeOut]) expect(cov).not.toContain(scope.toLowerCase());
+    }
+  });
   it("reads the scope from the top-level classification map, inline classification, then derives it", () => {
     const base = (id: string, extra: object = {}) => ({ source_id: id, package_id: "p", ...extra });
     expect(sourceScope(base("a"), { a: { scope: "OUT_OF_SCOPE" } })).toBe("OUT_OF_SCOPE");

@@ -333,3 +333,28 @@ def test_the_policy_doc_exists_and_maps_the_retired_tests():
     assert "\u2014" not in text
     for word in ("COLLECTABLE_PERMISSION_UNCONFIRMED", "REDISTRIBUTE", "evaluate_strict", "old", "known prohibition"):
         assert word in text
+
+
+# ---- an open prohibition question blocks enabling (review 2026-12-17-064542, issue 5) ------------------------------
+
+def test_an_enabled_source_cannot_keep_an_open_prohibition_question():
+    s = zeta()
+    assert not validate_registry(doc(s), NOW)
+    s["classification"]["unconfirmed"] = ["whether the Site Terms robots clause applies; if a human confirms it applies, add it to known_prohibitions before enabling"]
+    assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(doc(s), NOW)}
+    off = copy.deepcopy(s)
+    off.update(enabled=False, enabled_at=None, enabled_by=None)
+    assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" not in {c for c, _ in validate_registry(doc(off), NOW)}  # disabled is fine
+    s["classification"]["unconfirmed"] = ["a human confirmed the clause does not apply (recorded)"]  # answered
+    assert not validate_registry(doc(s), NOW)
+
+
+def test_the_shipped_kiro_official_site_sources_stay_disabled_while_the_question_is_open():
+    from adp.util import REPO_ROOT, read_json
+    d = read_json(str(REPO_ROOT / "sources.json"))
+    for sid in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed"):
+        src = next(x for x in d["sources"] if x["source_id"] == sid)
+        assert any("known_prohibitions" in u for u in d["classifications"][sid]["unconfirmed"]) and src["enabled"] is False
+        on = dict(src, enabled=True, eligibility_status="ELIGIBLE", enabled_by="h", enabled_at="2026-12-01", verified_by="h", verified_at="2026-12-01",
+                  reeval_due="2027-12-01")
+        assert "ENABLED_WITH_OPEN_PROHIBITION_QUESTION" in {c for c, _ in validate_registry(dict(d, sources=[on]), NOW)}

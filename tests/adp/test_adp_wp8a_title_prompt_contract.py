@@ -6,6 +6,7 @@ definitions and the output schema are not hash-pinned on disk; the CURRENT entry
 the legacy verification registry name. A new generation would make those stamps stale. The title is therefore an optional, additive output field
 (old outputs without it stay valid), asked for in the prompts. The version-only gate (TITLE_VERSION_ONLY) is unchanged."""
 import copy
+import hashlib
 import json
 import os
 
@@ -41,15 +42,44 @@ def _prompts():
     return out
 
 
+# sha256 of the role prompts and of run-prompt.md as they were before the title work (base 9877d24e). The common definition is
+# not changed for Kiro (review of 2026-12-17-064542, issue 1 and 3): any edit to it must be a deliberate, reviewed change of this pin.
+COMMON_PROMPT_PINS = {
+    "aidlc.agent": "6765603779e7174e3bce9ffe19514992907fb420065ab57f8496b78493d5514f",
+    "aidlc.integration": "e5fd64aa3e446232aed38382d9029bc0f2691b2a48534dc20edc2d2feb841300",
+    "kiro.agent": "6765603779e7174e3bce9ffe19514992907fb420065ab57f8496b78493d5514f",
+    "kiro.integration": "e5fd64aa3e446232aed38382d9029bc0f2691b2a48534dc20edc2d2feb841300",
+    "run-prompt.md": "adc30f8c63d8b3da5e379163b19fdad1a098c9a43df32fdeba335d410d5decd7",
+}
+
+
+def _sha(t):
+    return hashlib.sha256(t.encode("utf-8")).hexdigest()
+
+
+@pytest.mark.parametrize("key", sorted(COMMON_PROMPT_PINS))
+def test_common_prompts_are_byte_identical_to_the_pre_title_contract(key):
+    got = _text("docs/ops/scheduled-tasks/run-prompt.md") if key == "run-prompt.md" else _prompts()[key]
+    assert _sha(got) == COMMON_PROMPT_PINS[key], key
+
+
 @pytest.mark.parametrize("key", sorted(_prompts()))
-def test_every_role_prompt_asks_for_the_title_and_for_no_article_when_sources_are_insufficient(key):
+def test_common_role_prompts_do_not_mention_the_title_work(key):
     p = _prompts()[key]
-    assert "section T" in p and "`title`" in p and "never only a version or a product name" in p
-    assert "INSUFFICIENT_SOURCES" in p
-    assert "(and section T for the title)" in p  # section T is on the reading list
+    assert "section T" not in p and "INSUFFICIENT_SOURCES" not in p and "never only a version or a product name" not in p
     if key.endswith(".agent"):
-        assert "never invented" in p and "do not write an article" in p
-        assert "title `AI-DLC vX.Y.Z: Main technical changes`." in p  # the existing AI-DLC wording is kept
+        assert p.count("title `AI-DLC vX.Y.Z: Main technical changes`.") == 1  # the AI-DLC title rule is the only title rule
+
+
+def test_the_kiro_parameter_file_carries_the_title_prompt_additions():
+    d = json.loads(_text("docs/ops/scheduled-task-parameters/kiro.json"))
+    pa = d["prompt_additions"]
+    assert d["package"] == "kiro" and d["status"] == "NOT_REGISTERED" and d["enabled"] is False
+    assert "section T" in pa["reading_list"] and "package kiro only" in pa["applies_to"]
+    for k in ("agent", "integration"):
+        p = pa[k]
+        assert "section T" in p and "`title`" in p and "never only a version or a product name" in p and "INSUFFICIENT_SOURCES" in p
+    assert "never invented" in pa["agent"] and "do not write an article" in pa["agent"]
 
 
 def test_section_t_is_appended_after_the_old_sections_and_states_the_rules():
@@ -96,6 +126,7 @@ def test_no_generation_was_bumped_and_the_legacy_registry_and_stamps_are_intact(
 def test_aidlc_scheduled_contract_keeps_its_title_rule_and_flow():
     d = json.loads(_text("docs/ops/scheduled-tasks/aidlc.json"))
     assert d["package"] == "aidlc" and d["dual_agent"]["role_prompts"]["agent"].count("title `AI-DLC vX.Y.Z: Main technical changes`.") == 1
+    assert "section T" not in json.dumps(d)
     assert "Forbidden" in d["analysis_path"]["single_agent_fallback"] and d["analysis_path"]["required_method"] == "DUAL_AGENT_INTEGRATED"
     assert "title" not in read_json(os.path.join(ROOT, "schemas", "agentic-analysis.schema.json"))["required"]
 
