@@ -81,3 +81,27 @@ report を commit する場合は、内容を確認してから `docs/ops/` な�
 ## 8. 合成検証
 
 `ADP_FAIL_ON_SKIP=1 PYTHONPATH=src python3 -m pytest -q tests/adp/test_adp_wp8b_pilot1.py`。fake opener、fake git、fake clone を使い、network を使わない。成功、403、429、Budget 枯渇、Endpoint 不一致、TLS、不正応答、Tags と Release の不一致、overlay が repository に入らないこと、redaction、private dir、Agent・配送がないこと、事前確認の失敗を確認する。
+
+## 9. HTTP 403 停止の診断と再実行条件（追記）
+
+2026-12-17T14:18:59Z に Pilot 1 は HTTP_403 で停止した（旧 state root に記録済み。削除・書き換えしない）。レート制限とは断定しない。
+
+**分類: UNKNOWN。** 有力な仮説は2つある。
+
+- INVALID_USER_AGENT。FACT: 修正前の Request に User-Agent がなかった。INFERENCE: GitHub は User-Agent なしの Request に 403 を返すと文書化している。
+- ENVIRONMENT_ACCESS_RESTRICTION。FACT: sandbox 環境には https_proxy と http_proxy（明示 proxy、port 3128）、NO_PROXY=localhost,169.254.169.254,127.0.0.1、TRANSPARENT_PROXY_ENABLED=true が設定されている（値と認証情報は記載しない）。NetTransport は proxy 環境変数を無視して直接接続する。INFERENCE: 直接接続が TLS を中継する透過 egress proxy を通り、その proxy が 403 を返した可能性がある。
+
+この修正（User-Agent、Accept、API version の送信、安全な診断の保存）後の再実行は、10 Request 予算内の**1回の診断的試行**であり、原因解決の確認ではない。応答ヘッダー（`via` を含む）と短いメッセージが Run State とレポートに残る。
+
+**再実行は、次の4条件がすべて満たされるまで許可しない。**
+
+1. 人間または環境の管理者が、egress proxy が api.github.com をどう扱うか（直接接続が許可されるか、明示 proxy が必須か）を確認する。proxy を CONNECT で使い、api.github.com まで TLS を維持して証明書とホスト名検証、Endpoint と Budget のゲートを保つ案は設計上の選択肢だが、IP pinning と peer 検証が proxy 区間に掛かるため人間の判断が必要で、**実装していない**。
+2. 2026-12-18T00:00Z（UTC）より後であること。Retry-After と reset を保存していないため、ガードは停止日の UTC 日が終わるまでを禁止する。
+3. 人間の承認記録がある。手順: プロジェクト所有者が PR #18 へのコメント、またはこの repository の issue に、2026-12-17T14:18:59Z の HTTP_403 停止について who、when、原因の判断、再実行の可否を書く。そのコメントまたは issue の URL か ID を `--approval-ref` に渡す。ツールはこの記録を作らず、偽造もしない。
+4. 独立レビュアーが上記の条件を確認する。
+
+再実行は新しい state root で行い、`--previous-pilot-dir <旧 PILOT_DIR> --approval-ref <参照>` を必ず付ける（`run_pilot` 自体も両方を必須とする）。旧 state root の停止状態は残り、新しい実行は承認参照をレポートに記録する。停止状態を消すだけの再実行はしない。
+
+```
+python3 scripts/wp8b_pilot1.py <NEW_PILOT_DIR> --expect-head <HEAD> --previous-pilot-dir <OLD_PILOT_DIR> --approval-ref <URL or ID> --confirm-pilot1
+```

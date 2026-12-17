@@ -509,12 +509,9 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
     check fails. `opener` (default: the production pinned HTTPS opener) and `git`/`clone` are injected only by the synthetic tests."""
     env = dict(os.environ if env is None else env)
     repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
-    rerun = None
-    if previous_pilot_dir is not None or approval_ref is not None:
-        rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())
+    rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())  # every real execution is a re-run after the saved 403 stop: never skipped
     checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git)
-    if rerun:
-        checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
+    checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
     now = clock()
     os.makedirs(pilot_dir, exist_ok=True)
     paths = {d: os.path.join(pilot_dir, d) for d in SUBDIRS}

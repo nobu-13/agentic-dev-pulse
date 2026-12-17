@@ -50,7 +50,8 @@ _REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:
 
 
 _DIAG_HEADERS = ("x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "x-ratelimit-resource", "x-ratelimit-used", "retry-after",
-                 "x-github-request-id", "content-type", "server")
+                 "x-github-request-id", "content-type", "server", "via")
+_CREDENTIAL_HEADERS = ("authorization", "cookie", "proxy-authorization")
 _DIAG_VALUE_MAX, _DIAG_TEXT_MAX, _DIAG_BODY_PARSE_MAX = 100, 300, 65536
 _DIAG_CTRL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _DIAG_SECRET = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -261,8 +262,8 @@ class NetTransport:
     @staticmethod
     def _request_headers(url, hdrs):
         """The caller's headers (conditional GET etc.) plus the default identification of every hop and page. The User-Agent is always ours (the caller cannot blank
-        or replace it); Accept and the API version are set for api.github.com unless the caller chose them. No credential header is ever added here."""
-        out = {k: v for k, v in hdrs.items() if k.lower() != "user-agent"}
+        or replace it); Authorization, Cookie and Proxy-Authorization are dropped on every hop, the first included; Accept and the API version are set for api.github.com unless the caller chose them. No credential header is ever added here."""
+        out = {k: v for k, v in hdrs.items() if k.lower() not in ("user-agent",) + _CREDENTIAL_HEADERS}
         out["User-Agent"] = USER_AGENT
         if urlsplit(url).hostname == "api.github.com":
             low = {k.lower() for k in out}
@@ -323,7 +324,7 @@ class NetTransport:
                         raise NetError("URL_NOT_ALLOWED", "redirect target")
                 except NetError as e:
                     raise NetError("REDIRECT_REJECTED", e.code)
-                hdrs = {k: v for k, v in hdrs.items() if k.lower() not in ("authorization", "cookie")}
+                hdrs = {k: v for k, v in hdrs.items() if k.lower() not in _CREDENTIAL_HEADERS}
                 continue
             if len(body) > self.max_bytes:
                 raise NetError("RESPONSE_TOO_LARGE", "over %d bytes" % self.max_bytes)

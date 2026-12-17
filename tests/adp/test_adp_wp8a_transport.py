@@ -354,3 +354,35 @@ def test_a_429_diagnostic_is_kept_and_the_stop_and_budget_rules_are_unchanged():
     with pytest.raises(NT.NetError) as e4:
         make_api(Fake(ok()))("https://api.github.com/repos/o/other/tags")
     assert e4.value.code == "URL_NOT_ALLOWED"
+
+
+# ---------------------------------------------------------------- caller credentials are stripped on every hop (first, redirect, pagination)
+CRED = {"Authorization": "Bearer t", "cookie": "s=1", "Proxy-Authorization": "Basic QUJD", "If-None-Match": '"x"'}
+CRED_NAMES = {"authorization", "cookie", "proxy-authorization"}
+
+
+def test_caller_credential_headers_are_stripped_on_the_first_hop_in_any_case():
+    for hdrs in (CRED, {k.upper(): v for k, v in CRED.items()}, {k.lower(): v for k, v in CRED.items()}):
+        f = Fake((200, JSON, b"[]"))
+        make_api(f)(API_URL, hdrs)
+        h = f.calls[0][2]
+        assert not {k.lower() for k in h} & CRED_NAMES and '"x"' in {v for k, v in h.items() if k.lower() == "if-none-match"}
+
+
+def test_caller_credential_headers_are_stripped_on_the_redirect_and_pagination_hops():
+    link = {**JSON, "link": '<%s?page=2>; rel="next"' % API_URL}
+    f = Fake((200, link, b"[]"), (302, {"location": API_URL + "?page=3"}, b""), (200, JSON, b"[]"))
+    make_api(f).pages(API_URL, dict(CRED))
+    assert len(f.calls) == 3
+    for _, _, h, _, _ in f.calls:
+        assert not {k.lower() for k in h} & CRED_NAMES and h["If-None-Match"] == '"x"'
+
+
+def test_via_is_a_diagnostic_header_cut_to_100_chars_and_set_cookie_is_not():
+    f = Fake((403, {**JSON, "via": "1.1 proxy " + "v" * 200, "set-cookie": "a=SECRET", "proxy-authorization": "Basic QUJD"}, b"{}"))
+    t = make_api(f)
+    with pytest.raises(NT.NetError):
+        t(API_URL)
+    d = t.stop_detail["diagnostic"]
+    assert d["via"].startswith("1.1 proxy") and len(d["via"]) == 100
+    assert not {"set-cookie", "proxy-authorization"} & set(d)

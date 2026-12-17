@@ -108,11 +108,34 @@ class Net:
         return 200, h, self.routes[urlsplit(url).path]
 
 
+_PREV = []
+
+
+def _prev_fixture():
+    """A synthetic, long released earlier 403 stop (a directory outside every test tmp_path). Every run_pilot execution must name one and an approval ref."""
+    if not _PREV:
+        import atexit
+        import tempfile
+        d = tempfile.mkdtemp(prefix="adp-prev-")
+        atexit.register(shutil.rmtree, d, True)
+        os.makedirs(os.path.join(d, "kiro-pilot1-state"))
+        with open(os.path.join(d, "kiro-pilot1-state", "kiro-run-state.json"), "w") as fh:
+            json.dump({"block": {"code": "HTTP_403", "blocked_at": "2020-01-01T00:00:00Z", "resume_at_epoch": None}}, fh)
+        _PREV.append(d)
+    return _PREV[0]
+
+
+def _rp(*a, **kw):
+    kw.setdefault("previous_pilot_dir", _prev_fixture())
+    kw.setdefault("approval_ref", "TEST-APPROVAL-REF")
+    return P.run_pilot(*a, **kw)
+
+
 def go(tmp_path, net, **kw):
     kw.setdefault("clone", fake_clone)
     kw.setdefault("git", fake_git())
     kw.setdefault("env", {})
-    return P.run_pilot(REPO, str(tmp_path / "pilot"), HEAD, opener=net, **kw)
+    return _rp(REPO, str(tmp_path / "pilot"), HEAD, opener=net, **kw)
 
 
 def all_text(root):
@@ -299,7 +322,7 @@ def test_preflight_fails_closed_before_any_request(tmp_path, kw, code):
         REG.PILOT_OVERLAY["path"] = "/x"  # restored by the autouse monkeypatch.setitem
     git = fake_git(head=kw.get("head", HEAD), dirty=kw.get("dirty", False))
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, str(tmp_path / "pilot"), kw.get("expect", HEAD), opener=net, git=git, clone=fake_clone, env=kw.get("env", {}),
+        _rp(REPO, str(tmp_path / "pilot"), kw.get("expect", HEAD), opener=net, git=git, clone=fake_clone, env=kw.get("env", {}),
                     request_budget=kw.get("budget", 10))
     assert e.value.code == code and net.calls == [] and not os.path.exists(tmp_path / "pilot")
 
@@ -307,12 +330,12 @@ def test_preflight_fails_closed_before_any_request(tmp_path, kw, code):
 def test_pilot_dir_inside_the_repo_or_a_worktree_is_refused(tmp_path):
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, os.path.join(REPO, "pilot-x"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+        _rp(REPO, os.path.join(REPO, "pilot-x"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
     assert e.value.code == "PILOT_DIR_IN_REPO"
     wt = tmp_path / "wt"
     (wt / ".git").mkdir(parents=True)
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, str(wt / "pilot"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+        _rp(REPO, str(wt / "pilot"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
     assert e.value.code == "PILOT_DIR_IN_WORKTREE" and net.calls == [] and not os.path.exists(os.path.join(REPO, "pilot-x"))
 
 
@@ -515,7 +538,7 @@ HOSTILE = {"content-type": "application/json; charset=utf-8", "x-ratelimit-remai
 
 def _old_pilot(tmp_path, headers=None, body=GH_403, name="old"):
     net = Net(script={1: (403, headers if headers is not None else dict(HOSTILE), body)})
-    P.run_pilot(REPO, str(tmp_path / name), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+    _rp(REPO, str(tmp_path / name), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
     return str(tmp_path / name)
 
 
@@ -644,3 +667,35 @@ def test_an_unreadable_or_unstopped_previous_state_is_refused(tmp_path):
     with pytest.raises(P.PilotRefused) as e:
         P.check_rerun(str(tmp_path / "pilot"), "REF-1", str(tmp_path / "new"), _next_day())
     assert e.value.code == "PREVIOUS_NOT_STOPPED"
+
+
+def test_run_pilot_itself_requires_the_previous_dir_and_the_approval_ref(tmp_path):
+    for kw, code in (({}, "PREVIOUS_PILOT_REQUIRED"), ({"previous_pilot_dir": _prev_fixture()}, "APPROVAL_REF_REQUIRED"),
+                     ({"previous_pilot_dir": _prev_fixture(), "approval_ref": None}, "APPROVAL_REF_REQUIRED")):
+        net = Net()
+        with pytest.raises(P.PilotRefused) as e:
+            P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, **kw)
+        assert e.value.code == code and net.calls == [] and not os.path.exists(tmp_path / "new")
+
+
+def test_the_previous_dir_given_as_symlink_trailing_slash_or_relative_path_is_refused(tmp_path, monkeypatch):
+    old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "1"})
+    new = os.path.join(old, "sub")
+    link = tmp_path / "link"
+    os.symlink(old, link)
+    for prev, nw in ((str(link), old), (old, str(link)), (str(link), os.path.join(str(link), "sub")), (old + os.sep, old), (old, old + os.sep + "."),
+                     (str(link) + os.sep, new)):
+        with pytest.raises(P.PilotRefused) as e:
+            P.check_rerun(prev, "REF-1", nw, _next_day())
+        assert e.value.code == "PREVIOUS_PILOT_SAME_DIR"
+    monkeypatch.chdir(tmp_path)
+    for prev, nw in (("old", old), (old, "old"), ("./old/", "old/sub"), ("link", "old")):
+        with pytest.raises(P.PilotRefused) as e:
+            P.check_rerun(prev, "REF-1", nw, _next_day())
+        assert e.value.code == "PREVIOUS_PILOT_SAME_DIR"
+    net = Net()
+    with pytest.raises(P.PilotRefused) as e:
+        P.run_pilot(REPO, old, HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=str(link), approval_ref="REF-1",
+                    clock=_next_day)
+    assert e.value.code == "PREVIOUS_PILOT_SAME_DIR" and net.calls == []
+
