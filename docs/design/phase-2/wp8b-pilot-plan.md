@@ -132,7 +132,10 @@ A reply to the Kiro inquiry is not on this list. A missing reply is not on it ei
 
 Integration:
 
-- Run `python3 -m adp.cli kiro-run ... --mode DRY_RUN` (implemented in `src/adp/kiro_cli.py`, DRY_RUN is the default) by hand first and read the plan. It is offline and writes no remote state.
+- Run `python3 -m adp.cli plan --package kiro ... --state-root <kiro-*> [--request-budget N]` and then `python3 -m adp.cli kiro-run ... --mode DRY_RUN` (implemented in `src/adp/kiro_cli.py`, DRY_RUN is the default) by hand first and read the plan.
+- DRY_RUN is not offline and not free of state writes. With a source enabled, `plan` and the bundle stage of `kiro-run` (also in DRY_RUN) send metered GET requests to `api.github.com` through the hardened transport (Permission Gate ACQUIRE per request, cumulative budget, persisted 403/429 stop). They write no remote state (no push, no PR, no branch), but they do write the local Kiro run state under `--state-root`: `requests_total`, a 403/429 stop with Retry-After, and `PENDING` to `IN_PROGRESS`. A saved stop refuses `plan` and `kiro-run` before any request. The one-time human acknowledgement of a stop (state `INTERRUPTED`) is consumed by whichever of `plan` or `kiro-run` runs first, including a DRY_RUN. With every source `enabled: false` (the shipped state) no request is sent and no state is written.
+- The cumulative budget (`--request-budget`, default 10) counts `plan` and `kiro-run` requests together for one state root. It never resets by itself; a human passes a larger value to continue.
+- `API_REQUESTS` in the kiro-run report is always `NOT_MEASURED`: the `plan` requests are made by another process, so `kiro-run` cannot state the total. `kiro-run.json` holds `requests_in_bundle_stage` and the cumulative `requests_total`.
 - `--mode EXECUTE` is refused while the sources are `enabled: false`. Enabling the one source is a separate human decision and a separate edit of `sources.json` with its approval record. This plan enables nothing.
 - The pipeline writes only the Kiro run state and a Draft PR. Default AI-DLC runs are unchanged.
 - Delivery execution is new in WP8-B and unverified. The first delivery is watched by a human.

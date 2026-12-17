@@ -451,6 +451,27 @@ def _persist_net(a, client, now):
     NS.close_run(root, st, client, now)
 
 
+def plan_client(a, registry, now, opener=None):
+    """The GitHub client of `adp.cli plan --package kiro`: the same TransportClient as kiro-run (cumulative budget, Permission Gate ACQUIRE per request, pinned
+    IP, response reduction, persisted 403/429 stop). Returns (client, finish). `finish()` MUST be called in a finally: it writes the request count and a
+    403/429 stop into the Kiro run state (nothing is written when no request was made). Raises NS.RunStopped when the saved state is a stop (nothing is
+    requested), KRS.KiroRunStateError/NT.NetError/ValueError on an unusable state root or budget."""
+    if not getattr(a, "state_root", None):
+        raise ValueError("--state-root is required for package kiro (the request budget and a 403/429 stop are kept there)")
+    max_requests = getattr(a, "request_budget", None)
+    max_requests = DEFAULT_REQUEST_BUDGET if max_requests is None else max_requests
+    net_ids = _net_ids(a.state_root)
+    root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any request
+    NS.resume_after_acknowledgement(root, now)
+    scope = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
+    client = TransportClient(registry, scope, NT.Budget(max_requests, used), now, opener)
+
+    def finish():
+        if client.requests or client.stopped:
+            _persist_net(a, client, now)
+    return client, finish
+
+
 def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
     `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
@@ -551,8 +572,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
         failure = "FAILED_VALIDATION"
     final = build_report(res["plan"] or plan, res["decision"], outcome=derive_outcome(failure_code=failure, nothing_to_do=nothing, incomplete=not nothing and not failure),
                          analyzed=analysed, carried=sorted(set(res["carried_over"]) | set(res["delivery_carried_over"])), started_at=started if measured_clock else None, ended_at=utc_now() if measured_clock else None,
-                         remaining=sorted(stop_codes | ({"API_REQUESTS_BUNDLE_STAGE_ONLY"} if tclient is not None else set())),
-                         api_requests=requests if tclient is not None else None)  # measured only from the transport's own requests (bundle stage); the planning requests were made before kiro-run
+                         remaining=sorted(stop_codes),
+                         api_requests=None)  # always NOT_MEASURED: the `plan` step's requests were made by another process, so this run cannot know the total (requests_total in kiro-run.json is the cumulative persisted count)
     report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
                   prepared=prepared, scope_source_ids=scope, access_stop=access_stop, request_budget=max_requests,
                   requests_total=budget.used if tclient is not None else None, report=final)

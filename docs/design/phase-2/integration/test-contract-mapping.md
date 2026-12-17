@@ -150,4 +150,18 @@ New tests, all in `tests/adp/test_adp_wp8a_realpath.py` (no socket, no DNS, no `
 
 Mutation check of these boundaries (`.agents/tasks/task-wp8a-final-integration/scratch/mutate2.py`, one script, throwaway clone): 26 of 26 mutants killed. The first run had 3 survivors (other sources not stopped after a 403, write-wait handshake, a redundant deadline check). Two tests were added and the redundant check was removed.
 
-Not verified: real HTTPS against `api.github.com`, a real certificate handshake, and the planning requests (`plan` runs before `kiro-run` and is still outside the transport; `API_REQUESTS` therefore carries the marker `API_REQUESTS_BUNDLE_STAGE_ONLY` in `REMAINING_ISSUES`).
+Review round 3 (the `plan` step, `API_REQUESTS`, DRY_RUN wording). `adp.cli plan --package kiro` now builds the same `TransportClient` through a lazy `pkg == "kiro"` hook (`kiro_cli.plan_client`), with `--state-root` (required for Kiro) and `--request-budget`. Other packages keep the `gh` client and the same code path. Own-repo state reads (`--repo`) still use `gh` because they are not registry sources. `kiro-run` reports `API_REQUESTS: NOT_MEASURED` always (the `API_REQUESTS_BUNDLE_STAGE_ONLY` marker is removed); `requests_in_bundle_stage` and `requests_total` stay in `kiro-run.json`. The pilot plan section 10 now states that DRY_RUN sends metered requests and writes the local Kiro run state when a source is enabled.
+
+| Old | New |
+|---|---|
+| `test_kiro_run_collects_through_the_transport_and_reports_measured_requests` asserted `API_REQUESTS == str(n)` and the bundle-stage marker | asserts `NOT_MEASURED`, `requests_in_bundle_stage == n` and the persisted `requests_total` |
+| `test_budget_is_checked_before_each_request...` asserted `API_REQUESTS == "1"` | asserts `NOT_MEASURED`; the budget assertions are unchanged |
+
+| Requirement | Test |
+|---|---|
+| plan requests go through the transport and count in the state | `test_plan_collects_through_the_transport_and_counts_in_the_state` |
+| plan 403/429 persisted, no retry, refuses the next plan and the next kiro-run | `test_a_plan_403_or_429_is_persisted_and_refuses_the_next_plan_and_kiro_run` |
+| one budget for plan and kiro-run; a plan over the budget sends nothing | `test_the_budget_is_shared_between_plan_and_kiro_run` |
+| Kiro plan needs `--state-root`; other packages keep `GhApiClient` | `test_plan_for_kiro_requires_a_state_root_and_never_uses_gh`, `test_plan_of_another_package_still_uses_the_gh_client` |
+
+Not verified: real HTTPS against `api.github.com` and a real certificate handshake.

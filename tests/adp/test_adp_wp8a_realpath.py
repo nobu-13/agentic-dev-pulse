@@ -81,8 +81,8 @@ def test_kiro_run_collects_through_the_transport_and_reports_measured_requests(t
     op = ApiOpener(w)
     rc, rep, a = run_real(tmp_path, w, plan, op)
     assert rc == 0 and rep["analyses"] == [uid_of("1.2.0")] and op.calls and all(u.startswith(API + "repos/kirodotdev/KiroCrew/") for u in op.calls)
-    assert rep["requests_in_bundle_stage"] == len(op.calls) and rep["report"]["API_REQUESTS"] == str(len(op.calls))
-    assert "API_REQUESTS_BUNDLE_STAGE_ONLY" in rep["report"]["REMAINING_ISSUES"]  # the planning requests were made before kiro-run
+    assert rep["requests_in_bundle_stage"] == len(op.calls)
+    assert rep["report"]["API_REQUESTS"] == KC.NOT_MEASURED  # never a partial number as the total: the plan step ran in another process
     st = KRS.load(a.state_root)  # the count is kept in the existing Kiro run state
     assert st["requests_total"] == len(op.calls) and st["status"] == "IN_PROGRESS" and st["block"] is None
 
@@ -131,7 +131,7 @@ def test_budget_is_checked_before_each_request_and_a_request_over_it_is_never_ma
     op = ApiOpener(w)
     rc, rep, a = run_real(tmp_path, w, plan, op, budget=1)
     assert rc == 1 and len(op.calls) == 1 and KC.BUNDLE_FAILED in rep["stop_codes"]
-    assert KRS.load(a.state_root)["requests_total"] == 1 and rep["requests_in_bundle_stage"] == 1 and rep["report"]["API_REQUESTS"] == "1"
+    assert KRS.load(a.state_root)["requests_total"] == 1 and rep["requests_in_bundle_stage"] == 1 and rep["report"]["API_REQUESTS"] == KC.NOT_MEASURED
 
 
 def test_the_budget_is_cumulative_over_restarts(tmp_path, no_gh):
@@ -407,3 +407,98 @@ def test_a_handshake_that_uses_the_last_second_leaves_no_time_for_the_request():
     with pytest.raises(TimeoutError):
         op("GET", URL, {}, 10, 1000)
     assert sock.sent == b""  # no request was sent after the deadline
+
+
+# ------------------------------------------------------------------------------------------------ 6. the plan step runs through the same transport
+
+def plan_args(tmp, name="pl", state_root=None, budget=None, repo=None):
+    return argparse.Namespace(package="kiro", out=os.path.join(str(tmp), name), repo=repo, data_dir=os.path.join(str(tmp), "nodata"), local_enable=False,
+                              max_pages=10, session_cap=None, scheduled_definition=None, state_root=state_root or os.path.join(str(tmp), "kiro-state"),
+                              request_budget=budget)
+
+
+@pytest.fixture
+def plan_env(monkeypatch, tmp_path, no_gh):
+    w, _ = world(tmp_path)
+    monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: w.reg))
+    monkeypatch.setattr(cli, "load_package", w.loader)
+    def use(op):
+        monkeypatch.setattr(NT, "https_opener", op)
+    return w, use
+
+
+def test_plan_collects_through_the_transport_and_counts_in_the_state(tmp_path, plan_env):
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    a = plan_args(tmp_path)
+    assert cli._plan(a, NOW) == 0 and op.calls and all(u.startswith(API + "repos/kirodotdev/KiroCrew/") for u in op.calls)
+    st = KRS.load(a.state_root)
+    assert st["requests_total"] == len(op.calls) and st["status"] == "IN_PROGRESS" and read_json(os.path.join(a.out, "plan.json"))["package_state"]
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_a_plan_403_or_429_is_persisted_and_refuses_the_next_plan_and_kiro_run(tmp_path, plan_env, status):
+    w, use = plan_env
+    op = ApiOpener(w, {1: (status, {"retry-after": "3600"}, b"")})
+    use(op)
+    a = plan_args(tmp_path)
+    cli._plan(a, NOW)
+    assert len(op.calls) == 1  # no automatic retry
+    st = KRS.load(a.state_root)
+    assert st["status"] == "BLOCKED_ACCESS" and st["block"]["status"] == status and st["block"]["retry_after"] == "3600" and st["requests_total"] == 1
+    op2 = ApiOpener(w)
+    use(op2)
+    assert cli._plan(plan_args(tmp_path, "pl2", a.state_root), NOW) == 1 and op2.calls == []  # the next plan is refused before any request
+    plan = w.plan()
+    rc, rep, _ = run_real(tmp_path, w, plan, op2, state_root=a.state_root)
+    assert rc == 1 and op2.calls == [] and rep["reason"] == KC.ACCESS_RESTRICTED  # and so is kiro-run
+
+
+def test_the_budget_is_shared_between_plan_and_kiro_run(tmp_path, plan_env):
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    a = plan_args(tmp_path)
+    cli._plan(a, NOW)
+    used = len(op.calls)
+    assert used >= 1
+    plan = w.plan()
+    op2 = ApiOpener(w)
+    rc, rep, _ = run_real(tmp_path, w, plan, op2, state_root=a.state_root, budget=used)  # the plan already spent the whole budget
+    assert op2.calls == [] and KC.BUNDLE_FAILED in rep["stop_codes"] and KRS.load(a.state_root)["requests_total"] == used
+    use(op2)
+    assert cli._plan(plan_args(tmp_path, "pl3", a.state_root, budget=used), NOW) == 0 and op2.calls == []  # a plan over the budget sends nothing
+
+
+def test_plan_for_kiro_requires_a_state_root_and_never_uses_gh(tmp_path, plan_env, capsys):
+    w, use = plan_env
+    op = ApiOpener(w)
+    use(op)
+    a = plan_args(tmp_path)
+    a.state_root = None
+    assert cli._plan(a, NOW) == 2 and op.calls == [] and "--state-root is required" in capsys.readouterr().err
+
+
+def test_plan_of_another_package_still_uses_the_gh_client(tmp_path, monkeypatch):
+    built = []
+    class Stop(Exception):
+        pass
+    def fake(*a, **k):
+        built.append(1)
+        raise Stop()
+    monkeypatch.setattr(A.GhApiClient, "__init__", fake)
+    a = plan_args(tmp_path)
+    a.package, a.state_root = "aidlc", None
+    with pytest.raises(Stop):
+        cli._plan(a, NOW)
+    assert built == [1]
+
+
+def test_a_plan_that_cannot_save_its_request_state_fails(tmp_path, plan_env, monkeypatch):
+    w, use = plan_env
+    use(ApiOpener(w))
+    def boom(*a, **k):
+        raise OSError("disk full")
+    monkeypatch.setattr(KC, "_persist_net", boom)
+    assert cli._plan(plan_args(tmp_path), NOW) == 2
