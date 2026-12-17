@@ -10,8 +10,12 @@ PILOT_DIR must be NEW or empty, outside the repository and outside any git work 
   private/              raw (reduced) responses and CLI logs, mode 0700, never committed
   out/                  plan.json, plan-summary.json and the REDACTED report (pilot1-report.json / .md); only the report may be committed
 
+The Pilot is an explicit MANUAL run: `plan` has no --scheduled-definition and `kiro-run` gets --manual-run, so the Scheduled Task product-parameter enforcement
+(`scheduled_params.enforce`, state root <WORK>/kiro-state, composed prompt additions) does not apply; the pilot passes its own state root and --request-budget 10, the
+same value as docs/ops/scheduled-task-parameters/kiro.json. A scheduled run never uses this script.
+
 The collection itself is the production CLI (`adp.cli plan`, optionally `kiro-run`) with the production Registry, Permission Gate, NetTransport and Run State. The
-only addition is the overlay hook adp.registry.Registry.load_for_package (registry.set_pilot_overlay, in process only), which accepts an overlay that differs from sources.json only in
+only addition is the overlay hook adp.registry.set_pilot_overlay (read by Registry.load_with_overlay, in process only), which accepts an overlay that differs from sources.json only in
 the enablement record of Kiro sources and only when the state root lies outside the repository. `run_pilot` takes an injectable opener and git runner for the
 synthetic tests (tests/adp/test_adp_wp8b_pilot1.py); the command line always uses the real HTTPS opener.
 """
@@ -53,8 +57,8 @@ MAX_STRING = 300
 TOKEN_LIKE = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}")
 VERSION_ONLY = re.compile(r"^[vV]?\d+(\.\d+)*([-+.][0-9A-Za-z.]+)?$")
 LIVE_CHECKS_NEEDED = (
-    "GitHub REST API terms for automated GET of public repository metadata (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service and the REST API docs): re-read live; recorded only as 'not re-read' in sources.json classifications",
-    "Repository public status of kirodotdev/KiroCrew (public, not archived, not a fork, license Apache-2.0 was VERIFIED 2026-12-08 in docs/design/phase-1/m3/kiro-crew-eligibility.md): a repository metadata lookup would count against the 10-request budget, so it is NOT made by this run",
+    "GitHub terms for automated GET of public repository metadata: read live 2026-12-17, no prohibition (docs/ops/wp8b-pilot1-terms-check.md section 5). AUP section 7 on publication is open (human decision), not a Pilot 1 condition",
+    "kirodotdev/KiroCrew public and Apache-2.0: page reachable 2026-12-17, license VERIFIED 2026-12-08 (terms-check record). A metadata lookup would count against the 10 requests, so this run makes none",
     "License scope: Apache-2.0 covers repository files only. API responses and Release object bodies are not covered; third-party text inside files was not reviewed",
 )
 
@@ -488,7 +492,7 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
         if with_kiro_run and plan_rc == 0 and not stopped_now and os.path.exists(os.path.join(out_plan, "plan.json")):
             out_run = os.path.join(paths["out"], "kiro-run")
             rc2, _ = _cli(["kiro-run", "--plan", os.path.join(out_plan, "plan.json"), "--state-root", state_root, "--scheduled-definition",
-                           os.path.join("docs", "ops", "scheduled-tasks", "kiro.json"), "--mode", "DRY_RUN", "--request-budget", str(request_budget),
+                           os.path.join("docs", "ops", "scheduled-tasks", "kiro.json"), "--manual-run", "--mode", "DRY_RUN", "--request-budget", str(request_budget),
                            "--agent-launches", "0", "--out", out_run], os.path.join(paths["private"], "cli-kiro-run.log"))
             steps.append({"step": "kiro-run", "exit_code": rc2})
             kiro_run = _kiro_run_meta(out_run)
@@ -562,8 +566,11 @@ def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected):
     bad = [sid for sid in PILOT_SOURCES if sc.get(sid, {}).get("status") != "OK" or sc.get(sid, {}).get("scope") not in ("COMPLETE_HISTORY", "COMPLETE")]
     if bad:
         used = len(rec.events)
-        if used >= budget:
+        anomaly = bool(err_text.strip()) or any(e.get("status") != 200 for e in rec.events)  # a failure other than the budget: it is the first stop reason
+        if used >= budget and not anomaly:
             return "INCOMPLETE", "BUDGET_EXHAUSTED"
+        if used >= budget:
+            return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE (secondary: BUDGET_EXHAUSTED)"
         return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE"
     return "COMPLETE", None
 

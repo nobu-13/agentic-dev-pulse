@@ -22,7 +22,11 @@ COMMANDS = ("plan", "analyze-prepare", "kiro-run")
 
 
 class ParamsError(ValueError):
-    pass
+    """`code` is a stable reason: PARAMS_INVALID (default), STATE_ROOT_MISMATCH, REQUEST_BUDGET_MISMATCH, REQUEST_BUDGET_REQUIRED, PARAMS_NOT_COMPOSED, PROMPT_ADDITIONS_ABSENT."""
+
+    def __init__(self, msg, code="PARAMS_INVALID"):
+        super().__init__(msg)
+        self.code = code
 
 
 def _path(root, *parts):
@@ -117,9 +121,9 @@ def compose(package, work, root=None, state_root=None, request_budget=None):
     sr = work.rstrip("/") + params["state_root"]["path"][len("<WORK>"):]
     budget = params["request_budget"]["value"]
     if state_root is not None and os.path.normpath(state_root) != os.path.normpath(sr):
-        raise ParamsError("--state-root %s is not the parameter state root %s" % (state_root, sr))
+        raise ParamsError("--state-root %s is not the parameter state root %s" % (state_root, sr), "STATE_ROOT_MISMATCH")
     if request_budget is not None and request_budget != budget:
-        raise ParamsError("--request-budget %s is not the parameter value %s" % (request_budget, budget))
+        raise ParamsError("--request-budget %s is not the parameter value %s" % (request_budget, budget), "REQUEST_BUDGET_MISMATCH")
     pa = params["prompt_additions"]
     head = "\n\nADDITIONAL INSTRUCTIONS (package %s only):\n" % package
     cmds = {c: ["--state-root", sr] for c in params["state_root"]["every_command"]}
@@ -141,3 +145,39 @@ def write(composed, out_dir):
             f.write(composed[key])
     write_json(os.path.join(out, "composed.json"), {k: v for k, v in composed.items() if k not in ("agent_prompt", "integration_prompt")})
     return out
+
+
+def enforce(package, command, state_root, request_budget, composed_dir, manual=False, root=None):
+    """Runtime check of the product parameters of a scheduled run (called by the CLI before plan, analyze-prepare, kiro-run and deliver of such a package).
+
+    A package without a parameter file (AI-DLC) is never affected, whatever is passed. `manual=True` is the explicit manual mode (`--manual-run`: the
+    Pilot script, local experiments): nothing is enforced and the caller says so. Otherwise: the state root must be <WORK>/<package>-state of the parameter
+    file, `plan` must carry the parameter request budget (the other commands carry the same value or none: the stored one applies), and `composed_dir`
+    (the --out of `scheduled-compose`) must exist and hold exactly the prompts the parameters compose for this WORK. Anything else raises ParamsError
+    with a code (the CLI exits 2). Returns None when the package has no parameters or manual, else the composed dict."""
+    if manual or load(package, root) is None:
+        return None
+    if not isinstance(state_root, str) or not state_root:
+        raise ParamsError("--state-root is required", "STATE_ROOT_MISMATCH")
+    work = os.path.dirname(os.path.abspath(state_root))
+    comp = compose(package, work, root=root, state_root=os.path.abspath(state_root), request_budget=request_budget)
+    if command == "plan" and request_budget is None:
+        raise ParamsError("plan must carry --request-budget %d" % comp["request_budget"], "REQUEST_BUDGET_REQUIRED")
+    if not composed_dir or not os.path.isfile(os.path.join(composed_dir, "composed.json")):
+        raise ParamsError("the parameters were not composed: run `scheduled-compose --package %s --work %s --out <dir>` and pass --composed <dir> (or --manual-run for a manual run)" % (package, work), "PARAMS_NOT_COMPOSED")
+    try:
+        rec = read_json(os.path.join(composed_dir, "composed.json"))
+        got = {}
+        for name, key in (("agent-prompt.md", "agent_prompt"), ("integration-prompt.md", "integration_prompt")):
+            with open(os.path.join(composed_dir, name), encoding="utf-8") as f:
+                got[key] = f.read()
+    except (OSError, ValueError):
+        raise ParamsError("composed record unreadable", "PARAMS_NOT_COMPOSED")
+    for k in ("package", "state_root", "request_budget"):
+        if rec.get(k) != comp[k]:
+            raise ParamsError("composed.json %s %r differs from the parameters %r" % (k, rec.get(k), comp[k]), "PARAMS_NOT_COMPOSED")
+    pa = load(package, root)["prompt_additions"]
+    for key, add in (("agent_prompt", pa["agent"]), ("integration_prompt", pa["integration"])):
+        if got[key] != comp[key] or add not in got[key] or pa["reading_list"] not in got[key]:
+            raise ParamsError("the effective %s lacks the prompt additions of the parameters" % key.replace("_", " "), "PROMPT_ADDITIONS_ABSENT")
+    return comp

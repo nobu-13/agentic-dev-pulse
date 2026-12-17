@@ -1,6 +1,6 @@
 # WP8-B Pilot 1 Runbook（Kiro Crew 実収集の検証）
 
-状態: **手順書のみ。実行していない。** 実行は人間が1回だけ手動で行う。実行前に `wp8b-pilot1-terms-check.md` の「live で確認すること」を読む。
+状態: **手順書のみ。実行していない。** 実行は人間が1回だけ手動で行う。実行前に `wp8b-pilot1-terms-check.md` の5節（2026-12-17 の live 確認の記録）を読む。禁止や重大な疑義が記録されていないことが前提で、個別許諾や問い合わせへの回答は前提にしない。AUP §7（公開の解釈）は Pilot 1 では停止条件ではない（未解決、人間の判断）。
 
 ## 1. 範囲（E1）
 
@@ -42,7 +42,7 @@ git rev-parse HEAD        # 出力を --expect-head に渡す
 python3 scripts/wp8b_pilot1.py <PILOT_DIR> --expect-head <HEAD> --confirm-pilot1
 ```
 
-内部では本番 CLI を使う: `python3 -m adp.cli plan --package kiro --state-root PILOT_DIR/kiro-pilot1-state --request-budget 10 --session-cap 3 --out PILOT_DIR/out/plan`（`adp.cli.main` を同一プロセスで呼ぶ）。`--confirm-pilot1` がないと何もしない。
+内部では本番 CLI を使う: `python3 -m adp.cli plan --package kiro --state-root PILOT_DIR/kiro-pilot1-state --request-budget 10 --session-cap 3 --out PILOT_DIR/out/plan`（`adp.cli.main` を同一プロセスで呼ぶ）。`--confirm-pilot1` がないと何もしない。Pilot は**明示的な手動実行**で、`plan` は `--scheduled-definition` なし、`kiro-run` は `--manual-run` 付きで呼ぶ。Scheduled Task のパラメータ強制（`scheduled_params.enforce`）は掛からない。Request 予算は同じ値 10 を明示する（`docs/ops/scheduled-task-parameters/kiro.json` と一致）。Scheduled Task はこのスクリプトを使わない。
 
 `kiro-run` は既定で実行しない。`kiro-run` は分析入力（bundle）を作るために `CHANGELOG.md` の pin 用 Request を追加する。合成実行では plan の4件に6件が加わり、10件を使い切った。E1 の10件上限を守るため、`--with-kiro-run` は人間が必要と判断したときだけ付ける（Agent は起動しない。分析入力を作るだけ）。
 

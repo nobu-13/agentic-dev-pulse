@@ -32,3 +32,20 @@
 ## 4. 次回以降の対象候補（記録済みのもののみ）
 
 - AWS Site Terms（`https://aws.amazon.com/terms/`、記録上の版 "Last Updated June 4, 2025"）。`kiro.dev` の footer にある link。個人利用 license を与え、data mining、robots 等の抽出ツールを除くと読める（`docs/design/phase-2/wp1-1/terms-and-rights.md`）。**AWS Site Terms が kiro.dev を対象とするか、kiro.dev に別の利用条件があるかは未確認**（`/terms/` を推測した path は404）。確認できた場合は、`kiro-changelog-feed`、`kiro-changelog-page`、`kiro-blog-feed`、`kiro-docs` の次回候補として報告する。今回は Request を出さず、確認もしていない。
+
+## 5. live 確認の記録（2026-12-17）
+
+上の 1 から 4 節（2026-12-08 の記録）は変更しない。この節は 2026-12-17 に web ページで行った確認で、`api.github.com` へは Request を出していない（情報源 API の Request は使っていない）。個別許諾や問い合わせへの回答は求めていないし、開始条件にもしない。
+
+| 確認先 | 読んだ内容 | Pilot 1 への影響 |
+|---|---|---|
+| [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)（effective April 27, 2026） | H節 API Terms は、濫用や過度に頻繁な Request、Rate limit を超えるための token 共有、スパムや個人情報の販売目的のデータ取得を禁じる。公開 repository メタデータの低頻度な認証なし GET を禁じる条項はない。D.8 "Public Repositories and Lawful Access": "Unless specifically set forth herein, these Terms do not restrict lawful access to or use of the contents of public repositories by third parties"。D.9 Access Reciprocity は商用 AI システムの学習目的の自動アクセスに関する条項で、この収集（ニュース分析、学習なし）には**該当しない** | 禁止なし。Pilot は 10 件以下、手動1回 |
+| [GitHub Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) | §4 は過度な自動 bulk 活動と過負荷を禁じる（Pilot は 10 件以下、手動1回）。§7 Information Usage Restrictions は、API で scrape または収集したかにかかわらず許される用途として研究（open access publication）とアーカイブを挙げ、スパムや個人情報の販売を禁じる。§8 は個人情報について GitHub Privacy Statement の遵守を求める | Pilot 1 は収集のみ。公開なし、個人情報なし（author 欄は落とす） |
+| `kirodotdev/KiroCrew`（github.com ページ、未認証） | public（2026-12-17 に未認証でページに到達、"open source development workspace"）。`main` の `LICENSE` は 201 行、11.1 KB で、Apache-2.0 の標準本文（201 行）と整合する。ライセンス名そのものはこの確認で本文を読み直していない（**推論**）。2026-12-08 の記録は Apache-2.0 を VERIFIED としている | License は repository ファイル（`CHANGELOG.md`、`README.md`）に適用。API メタデータ（tags、releases）と Release 本文は repository License の対象外。Release 本文は収集しない |
+
+### 判断
+
+- `kiro-crew-git-tags`、`kiro-crew-release-meta`、`kiro-crew-git-files` について、Pilot 1（収集のみ、10 件以下、公開なし）に対する明確な禁止や重大な適用条件の疑義はない。開始可。
+- **未解決（人間の判断）**: AUP §7 を記事の公開（Pilot 2、本番公開）にどう解釈するか。Pilot 1 の停止条件ではない。既存の AI-DLC は Apache-2.0 の repository の GitHub API データから派生した記事をすでに公開しているので、同じ問いが AI-DLC にも当てはまる。解決済みとは書かない。
+- `kiro.dev` の情報源は引き続き収集しない（AWS Site Terms の適用は未確認）。
+- 2 節の「live で確認すること」のうち、GitHub 利用条件、public 状態、License 範囲はこの節で確認済み。ライセンス名の再読は未実施（推論）。

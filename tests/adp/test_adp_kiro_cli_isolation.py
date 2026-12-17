@@ -44,5 +44,5 @@ def test_default_aidlc_commands_never_import_a_kiro_module(argv, tmp_path):
 
 def test_only_the_explicit_kiro_run_command_imports_kiro_modules(tmp_path):
     r = probe(["kiro-run", "--plan", "missing.json", "--state-root", str(tmp_path / "kiro-s"),
-               "--scheduled-definition", os.path.join(REPO_ROOT, "docs", "ops", "scheduled-tasks", "kiro.json"), "--out", str(tmp_path / "o")], tmp_path)
+               "--scheduled-definition", os.path.join(REPO_ROOT, "docs", "ops", "scheduled-tasks", "kiro.json"), "--manual-run", "--out", str(tmp_path / "o")], tmp_path)
     assert r["rc"] == 2 and "adp.kiro_cli" in r["kiro"]

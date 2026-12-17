@@ -101,6 +101,8 @@ def main(argv=None):
     pl.add_argument("--max-pages", type=int, default=10)
     pl.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the plan's requests")
     pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
+    pl.add_argument("--composed", default=None, metavar="DIR", help="package kiro, scheduled run (with --scheduled-definition): the --out of scheduled-compose; state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json (exit 2 otherwise)")
+    pl.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
     pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
                     help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
@@ -115,6 +117,8 @@ def main(argv=None):
                     help="Scheduled Task run: the run-decision.json of run-state-decide. Required with --scheduled-definition. Without --select the targets are all "
                     "ANALYZE ids of the decision; --select must name ids of analyze_or_resume. A candidate that is not in the decision or whose content hash "
                     "changed exits 2 and nothing is prepared. Never reselects")
+    pr.add_argument("--composed", default=None, metavar="DIR", help="package kiro, scheduled run (with --scheduled-definition): the --out of scheduled-compose; state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json (exit 2 otherwise)")
+    pr.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
                     "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
     pr.add_argument("--scheduled-definition", default=None, metavar="PATH",
@@ -216,6 +220,8 @@ def main(argv=None):
     dl.add_argument("--package", required=True)
     dl.add_argument("--out", required=True, help="the --out directory of analyze-prepare and analyze-ingest")
     dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
+    dl.add_argument("--composed", default=None, metavar="DIR", help="package kiro: the --out of scheduled-compose (checked against docs/ops/scheduled-task-parameters/kiro.json; the state root is the parent of --state-dir)")
+    dl.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     dl.add_argument("--expect-dual", action="store_true", help="the run directory must come from dual-ingest: a record without verified dual evidence is refused")
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
     dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
@@ -382,6 +388,10 @@ def main(argv=None):
             return 2
         print(json.dumps({k: v for k, v in res.items() if k not in ("agent_prompt", "integration_prompt")}, indent=2, sort_keys=True))
         return 0
+    if a.cmd in ("plan", "analyze-prepare", "kiro-run") and getattr(a, "package", "kiro") == "kiro":
+        rc = _enforce_params(a)
+        if rc:
+            return rc
     if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
         return _run_state(a)
     if a.cmd == "run-targets-verify":
@@ -537,6 +547,25 @@ def _resolve_session_cap(a, cfg):
     if a.session_cap is not None and a.session_cap != cap:
         raise ValueError("--session-cap %s differs from the definition's session_cap %s" % (a.session_cap, cap))
     return cap
+
+
+def _enforce_params(a):
+    """Runtime enforcement of docs/ops/scheduled-task-parameters/kiro.json (exit 2, never a silent pass). Scheduled path: kiro-run (always), plan and analyze-prepare
+    with --scheduled-definition, deliver. Plan and analyze-prepare without --scheduled-definition are manual runs (as documented); --manual-run is the explicit
+    manual mode of the others. Package aidlc never reaches this function with parameters (no parameter file): its behavior is unchanged."""
+    cmd = a.cmd
+    if cmd in ("plan", "analyze-prepare") and not getattr(a, "scheduled_definition", None):
+        return 0
+    state_root = getattr(a, "state_root", None)
+    if cmd == "deliver":
+        sd = getattr(a, "state_dir", None)
+        state_root = os.path.dirname(os.path.abspath(sd)) if sd and os.path.basename(os.path.abspath(sd)) == "runs" else None
+    try:
+        SP.enforce("kiro", cmd, state_root, getattr(a, "request_budget", None), getattr(a, "composed", None), manual=getattr(a, "manual_run", False))
+    except (SP.ParamsError, OSError, ValueError) as e:
+        print("%s refused: reason_code=%s %s. Nothing was requested." % (cmd, getattr(e, "code", "PARAMS_INVALID"), str(e)[:300]), file=sys.stderr)
+        return 2
+    return 0
 
 
 def _plan(a, now):
@@ -915,6 +944,10 @@ def _deliver(a, now):
         if why:
             print("package=kiro delivery=REFUSED reason_code=KIRO_DELIVERY_CONTRACT (%s; nothing was written)" % ",".join(why), file=sys.stderr)
             return 2
+        a.cmd = "deliver"
+        rc = _enforce_params(a)  # after the delivery contract: a run that passes it must still carry the composed product parameters
+        if rc:
+            return rc
     if a.local_enable:
         reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
@@ -1216,6 +1249,8 @@ def _kiro_args(p):
     p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
     p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
+    p.add_argument("--composed", default=None, metavar="DIR", help="the --out of scheduled-compose (required unless --manual-run): state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json")
+    p.add_argument("--manual-run", action="store_true", help="explicit manual run (the Pilot): the product parameters are not enforced")
     p.add_argument("--out", required=True)
 
 

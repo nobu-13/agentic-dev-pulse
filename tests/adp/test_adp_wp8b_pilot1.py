@@ -489,3 +489,13 @@ def test_a_token_in_the_environment_reaches_no_output_file_anywhere(tmp_path):
     go(tmp_path, Net(), env={"GITHUB_TOKEN": TOKEN, "GH_TOKEN": "ghp_SECONDSYNTHETICTOKEN0123456789", "GITHUB_PAT": "pat-value-0123456789"})
     text = all_text(tmp_path / "pilot")
     assert text and TOKEN not in text and "SECONDSYNTHETICTOKEN" not in text and "pat-value-0123456789" not in text and "PREFLIGHTPROBE" not in text
+
+
+def test_judge_reports_the_first_failure_and_budget_exhaustion_only_as_secondary():
+    class Rec:
+        stop = None
+        events = [{"status": 200}] * 10
+    plan = {"source_completeness": {"required": [{"source_id": s, "status": "FAILED", "scope": "INCOMPLETE"} for s in P.PILOT_SOURCES], "auxiliary": []}}
+    assert P._judge(Rec, None, plan, 10, 0, "", []) == ("INCOMPLETE", "BUDGET_EXHAUSTED")  # nothing but the budget went wrong
+    status, reason = P._judge(Rec, None, plan, 10, 0, "plan: source refused: something else", [])
+    assert status == "STOPPED" and reason.startswith("SOURCE_FAILED_OR_INVALID_RESPONSE") and "secondary: BUDGET_EXHAUSTED" in reason

@@ -64,6 +64,7 @@ class Boundary:
 
 def args(run_dir, a, **kw):
     ns = argparse.Namespace(package="kiro", out=run_dir, repo=T.TRACKER_SLUG, execute=True, expect_dual=True, state_dir=None, local_enable=False,
+                            manual_run=True, composed=None,  # these tests exercise the delivery contract; the product parameters are tested in test_adp_wp8b_scheduled_params_enforced.py
                             state_keys_plan=os.path.join(a.out, "kiro-plan.json"))
     for k, v in kw.items():
         setattr(ns, k, v)
