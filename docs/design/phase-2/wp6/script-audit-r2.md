@@ -61,7 +61,7 @@ The scan flags three scripts whose write paths can contain a `data/` constant: `
 | B | the destination is a Phase 1 default, an option or flag redirects or switches it off (`backfill_batch`: `--no-commit-copy`; `approved_content_delta`: `--out` read from `sys.argv`) | 14 |
 | B2 | the default is a Phase 1 directory and the option is confined to a sub-directory of Phase 1 (`recovery_batch`) | 1 |
 | C | the destination comes from a required or caller supplied option, or the work area is outside the repository | 19 |
-| D | writes only fixed non-frozen paths, temp or git-ignored directories | 13 |
+| D | writes only fixed non-frozen paths, temp or git-ignored directories | 14 |
 | N | no write | 12 |
 
 No script writes to `docs/evidence/phase-0/`. `audit_docs.py` and `phase1_technical_audit.py` mention it as a read input only.
@@ -146,7 +146,8 @@ The test reads these two blocks.
   "recovery_r7_evidence",
   "recovery_r7_measure",
   "recovery_r7_review_build",
-  "recovery_r7_verdicts"
+  "recovery_r7_verdicts",
+  "wp8b_gh_behavior_probe"
  ],
  "N_no_write": [
   "candidate_r2_data",
@@ -190,12 +191,12 @@ The test reads these two blocks.
   "approved_content_register"
  ],
  "counts": {
-  "scripts": 78,
-  "with_write_construct": 66,
+  "scripts": 79,
+  "with_write_construct": 67,
   "frozen_destination_direct": 31,
   "frozen_destination_indirect": 2,
   "frozen_destination_total": 33,
-  "not_frozen": 45
+  "not_frozen": 46
  }
 }
 ```
@@ -209,3 +210,5 @@ The audit above counted 43 scripts (Phase 1). `main` now has 77 files in `script
 - The number of scripts and the counts that are not about frozen destinations follow the scan (`tests/adp/test_adp_wp6_review_r1.py`), no longer a fixed number.
 
 Addendum (WP8-B Pilot 1): `scripts/wp8b_pilot1.py` is the 78th script. The scan computes class C (writes only below its `PILOT_DIR` argument, outside the repository; no frozen destination). The counts block above follows the scan: 78 scripts, 66 with a write construct, 45 not frozen. Frozen counts are unchanged (direct 31, indirect 2, total 33).
+
+Addendum (WP8-B GitHub common, FEAT-001): `scripts/wp8b_gh_behavior_probe.py` is the 79th script. The scan computes class D (it writes only a temporary gh config below a `tempfile.mkdtemp` directory, removed at exit; no frozen destination). The counts block follows the scan: 79 scripts, 67 with a write construct, 46 not frozen. Frozen counts are unchanged (direct 31, indirect 2, total 33).
