@@ -28,15 +28,23 @@ stores a token.
 
 ## Budget
 
-The cap of 10 source-acquisition requests is bounded, not unconditionally guaranteed (details: `wp8b-gh-behavior-findings.md` and the module text of
-`github_source.py`). `gh` follows redirects by itself, so the production runner reads `GH_DEBUG=api` hop lines and kills the process at the second one;
-three requests are reserved per invocation (one request, the in-flight second hop, one more hop of margin), so with a budget of 10 at most 8 invocations
-start. In addition the Pilot 1 script sets a launch cap of 5 gh launches (tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next
-page; configurable with `--launch-cap`, validated 1 to 9). The sixth launch is refused before it starts (`LAUNCH_CAP_REACHED`) and the run is reported
-INCOMPLETE. With charge-before-launch accounting, a redirect on launch i stops the run, so the worst case is (i - 1) + 2 + d requests, where d is the number of
-network round trips the local kill is late after the second request line. With 5 launches that is at most 10 for d up to 4 and 11 for d = 5.
+Budget contract (stated for a launch cap of 5 or less; the same text is the report field `budget_guarantee` and `BUDGET_GUARANTEE` in `github_source.py`):
 
-Guarantee wording: The cap counts client→Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed by ≥5 network round trips. Gateway→GitHub hop count and authenticity are UNVERIFIED and not controlled.
+- `gh api` launches: hard cap 5, enforced before launch. `--launch-cap` accepts 1 to 5 only (`LAUNCH_CAP_INVALID` above 5; default 5).
+- Intended source requests: at most 5.
+- HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
+- HTTP request stop threshold: 10. No new launch starts when the remaining budget is below the reservation of 3; the run stops at the threshold.
+- Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
+- Automatic retry: none (gh does not retry, the wrapper never retries). A 403 or 429 stops the run as before.
+- Gateway-internal traffic: UNVERIFIED and not counted.
+- A strict hard upper bound on HTTP requests is NOT guaranteed: a redirect race could add hops before the kill lands (hop 2 may already be on the wire when
+  the process is killed, and each further hop needs one more round trip before the kill). This is a risk, not a guarantee.
+
+`gh` follows redirects by itself, so the production runner reads `GH_DEBUG=api` hop lines and kills the process at the second one. Three requests are reserved
+per invocation (one request, the in-flight second hop, one more hop of margin), so with a budget of 10 at most 8 invocations could start; the Pilot launch
+cap of 5 is tighter. The product-neutral client (`MAX_LAUNCH_CAP` 9) is not covered by this contract above a cap of 5. With charge-before-launch accounting, a
+redirect on launch i stops the run, and the observed count is (i - 1) + 2 + d, where d is the number of extra round trips the local kill is late after the
+second request line. With 5 launches that is at most 10 for d up to 4 and 11 for d = 5, which is why no hard upper bound is claimed.
 
 Invariant: `GH_DEBUG=api` stderr is read line by line in memory and discarded. Only a scrubbed status line of at most 300 characters and allow-listed
 diagnostic headers are kept. Counting `* Request to` lines does not depend on Authorization masking.
@@ -56,7 +64,7 @@ refuses it with `STATE_CHECK_NOT_ALLOWED` before anything else happens.
 
 The report counts gh launches (`requests.gh_launches`, `counting_basis`), not observed hops. Endpoints are the logical GitHub REST endpoints; the transport
 is `gh via Kiro gateway (actual host is the gateway)`, which does not imply a direct api.github.com connection. The report carries `budget_guarantee` with the
-guarantee wording above.
+budget contract above (a list of lines).
 
 ## Received, stored, analysed, published
 

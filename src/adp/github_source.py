@@ -22,7 +22,7 @@ dumps headers and bodies. So the production runner (PopenRunner) does this:
   further hop the runner observed. Any observed redirect (a second request line, a killed process or a 3xx status) is a STOP: `stopped` gets
   code REDIRECT_OBSERVED, it is persisted by the Run State helper (close_run) like a 403/429 (BLOCKED_ACCESS, code REDIRECT_OBSERVED) and nothing more is sent.
 
-LAUNCH CAP: the caller may give `max_launches` (1..9, validated; the Pilot 1 script defaults to 5: tags page 1, releases page 1, CHANGELOG.md, README.md and
+LAUNCH CAP: the caller may give `max_launches` (1..9, validated for the neutral client; the Pilot 1 script defaults to 5: tags page 1, releases page 1, CHANGELOG.md, README.md and
 at most one extra next page). The launch after the cap is refused BEFORE it starts with ENDPOINT_NOT_ALLOWED / LAUNCH_CAP_REACHED (the run is INCOMPLETE).
 Charge-before-launch accounting makes the worst case computable: a redirect on launch i stops the run, so earlier launches are plain 1-request calls and
 the total is (i - 1) + 2 + d, where d is the number of extra round trips the local kill is late after the 2nd request line (see worst_case_requests).
@@ -34,11 +34,11 @@ hop 2 can already be on the wire when the process is killed (this is why 3 are r
 hop needs a full round trip of hop 2, so a third request needs the kill to be slower than a network round trip: assumed not to happen, not provable;
 (3) the Go redirect hop limit is UNKNOWN (findings row 18), it does not matter while the kill happens at hop 2; (4) hops of a gateway between gh and
 GitHub (the sandbox host) are not observable from the client; (5) a plain injected runner (tests) has no hop counter, it is counted as 1 per
-invocation and only a 3xx status in `-i` output can reveal a redirect. Consequence: the cap of 10 source-acquisition requests is BOUNDED, not
-unconditionally GUARANTEED. With reserve 3, at most 8 invocations fit into a budget of 10 (the launch cap is tighter for the Pilot).
+invocation and only a 3xx status in `-i` output can reveal a redirect. Consequence: the stop threshold of 10 source-acquisition requests is an observed-count
+threshold, not a guaranteed hard upper bound. With reserve 3, at most 8 invocations fit into a budget of 10 (the launch cap is tighter for the Pilot).
 
-Guarantee wording (BUDGET_GUARANTEE): The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed
-by \u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.
+Budget contract (BUDGET_GUARANTEE): see the constant. The Pilot 1 script accepts at most 5 launches; MAX_LAUNCH_CAP (9) is only the range of the
+product-neutral client, and the contract and the worst case bound above are stated for a cap of 5 or less only. No hard upper bound on HTTP requests is claimed.
 
 Response minimization happens right after receipt (`minimize`): release and tag lists, contents entries and the content of only CHANGELOG.md and
 README.md survive; everything else (release body, assets, author, reactions, ...) is dropped. Unknown shapes are refused, never passed on.
@@ -59,8 +59,17 @@ from . import net_transport as NT
 RESERVE_PER_INVOCATION = 3
 LAUNCH_CAP_REACHED = "LAUNCH_CAP_REACHED"
 MAX_LAUNCH_CAP = 9
-BUDGET_GUARANTEE = ("The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed by "
-                    "\u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.")
+BUDGET_CONTRACT = (  # one short line each (the Pilot report limits a string to 300 characters); stated for a launch cap of 5 or less
+    "gh api launches: hard cap 5, enforced before launch",
+    "intended source requests: at most 5",
+    "HTTP requests are counted as observed client\u2192gateway hops (GH_DEBUG request lines)",
+    "HTTP request stop threshold: 10 (no new launch when remaining is below the reservation of 3; the run stops at the threshold)",
+    "redirect detected: immediate stop (REDIRECT_OBSERVED, persisted)",
+    "automatic retry: none (gh does not retry; the wrapper never retries)",
+    "gateway-internal traffic: UNVERIFIED and not counted",
+    "a strict hard upper bound on HTTP requests is NOT guaranteed (a redirect race could add hops before the kill lands)",
+)
+BUDGET_GUARANTEE = "Budget contract (cap 5 or less): " + "; ".join(BUDGET_CONTRACT) + "."
 REDIRECT_OBSERVED = "REDIRECT_OBSERVED"
 REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:tags|releases|contents/[A-Za-z0-9._/-]+)(?:\?[A-Za-z0-9._=&-]*)?$")
 CONTENT_FILES = ("CHANGELOG.md", "README.md")  # the only files whose content is kept

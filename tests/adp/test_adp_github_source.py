@@ -640,6 +640,8 @@ def test_worst_case_with_a_redirect_on_any_launch_stays_within_10_if_the_kill_is
     assert GS.worst_case_requests(cap, 1, 5) == 7
 
 
-def test_the_guarantee_wording_is_exact():
-    assert GS.BUDGET_GUARANTEE == ("The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed "
-                                   "by \u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.")
+def test_the_guarantee_wording_claims_no_hard_http_bound():
+    g = GS.BUDGET_GUARANTEE
+    assert "cap 5 or less" in g and "hard cap 5" in g and "stop threshold: 10" in g and "NOT guaranteed" in g
+    assert "UNVERIFIED and not counted" in g and "holds unless" not in g and all(len(x) <= 300 for x in GS.BUDGET_CONTRACT)
+

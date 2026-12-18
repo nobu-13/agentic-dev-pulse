@@ -231,8 +231,9 @@ def test_a_stopped_pilot_dir_cannot_be_reused_for_a_second_run(tmp_path):
     assert e.value.code == "PILOT_DIR_NOT_EMPTY"
 
 
-def test_budget_exhaustion_is_incomplete_and_never_expanded(tmp_path):
-    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 3 per invocation, so at most 8 of 10 fit (launch cap raised to 9 here)
+def test_budget_exhaustion_is_incomplete_and_never_expanded(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "PILOT_MAX_LAUNCH_CAP", 9)  # the Pilot maximum is 5; raised only here so that the budget threshold (8 launches of 3 reserved) is reached
+    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 3 per invocation, so at most 8 of 10 fit (Pilot maximum raised to 9 here)
     rep = go(tmp_path, net, launch_cap=9)
     assert len(net.calls) == 8 and rep["requests"]["source_acquisition_requests"] == 8 and rep["requests"]["source_acquisition_limit"] == 10
     assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "BUDGET_EXHAUSTED"
@@ -658,7 +659,7 @@ def test_launch_cap_defaults_to_five_and_stops_the_sixth_launch_as_incomplete(tm
     assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "LAUNCH_CAP_REACHED" and rep["requests"]["budget_expanded"] is False
 
 
-@pytest.mark.parametrize("bad", [0, 10, -1, None, True, "5"])
+@pytest.mark.parametrize("bad", [0, 6, 9, 10, -1, None, True, "5"])
 def test_launch_cap_is_validated_before_any_request(tmp_path, bad):
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
@@ -669,21 +670,55 @@ def test_launch_cap_is_validated_before_any_request(tmp_path, bad):
 def test_report_labels_launches_states_the_guarantee_and_the_transport(tmp_path):
     import adp.github_source as GS_
     rep = go(tmp_path, Net())
-    assert rep["budget_guarantee"] == GS_.BUDGET_GUARANTEE and "UNVERIFIED" in rep["budget_guarantee"]
+    assert rep["budget_guarantee"] == list(GS_.BUDGET_CONTRACT) and "UNVERIFIED" in " ".join(rep["budget_guarantee"])
     assert "launches" in rep["requests"]["counting_basis"] and "not observed hops" in rep["requests"]["counting_basis"]
     assert "gateway" in rep["transport"]["note"] and "actual host is the gateway" in rep["transport"]["note"]
     text = all_text(tmp_path / "pilot")
     assert '"logical_endpoint"' in text and "gh via Kiro gateway (actual host is the gateway)" in text
-    assert "budget guarantee: The cap counts" in open(tmp_path / "pilot" / "out" / "pilot1-report.md").read()
+    assert "budget contract: gh api launches: hard cap 5" in open(tmp_path / "pilot" / "out" / "pilot1-report.md").read()
 
 
-def test_judge_names_the_launch_cap_apart_from_the_budget():
+def _failed_plan():
+    return {"source_completeness": {"required": [{"source_id": s, "status": "FAILED", "scope": "INCOMPLETE"} for s in P.PILOT_SOURCES], "auxiliary": []}}
+
+
+def test_judge_names_the_launch_cap_only_when_the_cap_was_the_reason():
     class Rec:
         stop = None
-        events = [{"status": 200}] * 5
-    plan = {"source_completeness": {"required": [{"source_id": s, "status": "FAILED", "scope": "INCOMPLETE"} for s in P.PILOT_SOURCES], "auxiliary": []}}
+        events = [{"status": 200, "next_link": False}] * 4 + [{"status": 200, "next_link": True}]  # the cap is used up and a next page is pending
+    plan = _failed_plan()
     assert P._judge(Rec, None, plan, 10, 0, "", [], 5) == ("INCOMPLETE", "LAUNCH_CAP_REACHED")
     assert P._judge(Rec, None, plan, 10, 0, "", [], 9) == ("STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE")
+    assert P._judge(Rec, None, plan, 10, 0, "", [], 5)[1] != "BUDGET_EXHAUSTED"
+
+
+def test_judge_does_not_blame_the_launch_cap_for_another_incomplete_collection():
+    class Rec:
+        stop = None
+        events = [{"status": 200, "next_link": False}] * 5  # the cap is used up but nothing is pending: the failure has another cause
+    assert P._judge(Rec, None, _failed_plan(), 10, 0, "", [], 5) == ("STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE")
+    Rec.events = [{"status": 200, "next_link": False}] * 2  # cap not reached
+    assert P._judge(Rec, None, _failed_plan(), 10, 0, "", [], 5) == ("STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE")
+
+
+def test_judge_names_a_recorded_launch_cap_refusal():
+    class Rec:
+        stop = None
+        events = [{"status": 200, "next_link": False}] * 5
+    plan = _failed_plan()
+    plan["source_completeness"]["required"][0]["reason"] = "ENDPOINT_NOT_ALLOWED/LAUNCH_CAP_REACHED"
+    assert P._judge(Rec, None, plan, 10, 0, "", [], 5) == ("INCOMPLETE", "LAUNCH_CAP_REACHED")
+    assert P._judge(Rec, None, _failed_plan(), 10, 0, "ENDPOINT_NOT_ALLOWED/LAUNCH_CAP_REACHED", [], 5) == ("STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE (secondary: LAUNCH_CAP_REACHED)")
+
+
+def test_the_budget_contract_is_stated_without_a_hard_bound_claim():
+    import adp.github_source as GS_
+    g = GS_.BUDGET_GUARANTEE
+    for needle in ("gh api launches: hard cap 5, enforced before launch", "intended source requests: at most 5", "observed client\u2192gateway hops", "GH_DEBUG request lines",
+                   "stop threshold: 10", "REDIRECT_OBSERVED", "automatic retry: none", "gateway-internal traffic: UNVERIFIED and not counted",
+                   "strict hard upper bound on HTTP requests is NOT guaranteed"):
+        assert needle in g, needle
+    assert "holds unless" not in g and "round trips" not in g and "is guaranteed" not in g
 
 
 def test_a_second_open_run_on_a_blocked_state_is_still_refused(tmp_path):

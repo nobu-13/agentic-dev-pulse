@@ -36,3 +36,33 @@ def test_a_symlink_named_gh_real_to_a_script_or_other_name_is_refused(tmp_path):
     link = tmp_path / "gh.real"
     os.symlink(real, link)
     assert PR.main(["--gh", str(link)]) == 2
+
+
+def test_the_mise_shim_and_the_wrapper_path_strings_are_refused_even_as_elf_files(tmp_path):
+    """Paths shaped like the mise shim and the wrapper install dir (fake files in a temp dir, never executed)."""
+    for rel in ("mise/shims/gh", "mise/installs/github-cli/2.95.0/gh_2.95.0_linux_amd64/bin/gh"):
+        d = tmp_path / rel
+        d.parent.mkdir(parents=True)
+        for data in (b"#!/bin/sh\nexec gh.real\n", b"\x7fELF\x02\x01"):
+            d.write_bytes(data)
+            assert "gh.real" in PR.refuse_reason(str(d))
+            assert PR.main(["--gh", str(d)]) == 2
+
+
+def test_the_probe_child_env_drops_every_gh_and_github_variable_and_carries_only_the_dummy_token(monkeypatch):
+    import subprocess
+    seen = {}
+
+    def fake_run(argv, env=None, **kw):
+        seen["env"] = env
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    for k in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GITHUB_ENTERPRISE_TOKEN", "GH_CONFIG_DIR"):
+        monkeypatch.setenv(k, "REAL-LOOKING-VALUE-NOT-A-SECRET")
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.invalid:1")
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    PR.run_gh("/x/gh.real", "/cfg", ["repos/x/y/ok"])
+    env = seen["env"]
+    assert env["GH_ENTERPRISE_TOKEN"] == PR.DUMMY_TOKEN and env["GH_HOST"] == "localhost" and env["GH_CONFIG_DIR"] == "/cfg"
+    assert not [k for k, v in env.items() if v == "REAL-LOOKING-VALUE-NOT-A-SECRET"]
+    assert not [k for k in env if k.startswith(("GH_", "GITHUB_")) and k not in ("GH_CONFIG_DIR", "GH_HOST", "GH_ENTERPRISE_TOKEN", "GH_NO_UPDATE_NOTIFIER", "GH_PROMPT_DISABLED")]
+    assert "HTTPS_PROXY" not in env and env["NO_PROXY"] == "*"

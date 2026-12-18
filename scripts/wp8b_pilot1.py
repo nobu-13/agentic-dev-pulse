@@ -31,7 +31,7 @@ ACCESS-SCOPE CONFIRMATION = the first source request returns 200 or 304 (no 403/
 reported as an access-scope or limit result, never retried. `--state-check` (`gh api rate_limit`) is NOT used in Pilot 1: that read would bypass hop
 detection, the budget and the persisted stop, so run_pilot refuses it (STATE_CHECK_NOT_ALLOWED) before anything else.
 LAUNCH CAP: at most LAUNCH_CAP (5: tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next page) gh launches; the next one is refused
-before it starts (LAUNCH_CAP_REACHED, reported INCOMPLETE). The caller may set it (--launch-cap, 1..9). BUDGET_GUARANTEE (github_source) is recorded in the report
+before it starts (LAUNCH_CAP_REACHED, reported INCOMPLETE). The caller may set it (--launch-cap, 1..5, hard maximum 5: LAUNCH_CAP_INVALID above 5). BUDGET_CONTRACT (github_source) is recorded in the report
 as `budget_guarantee`. The report counts gh LAUNCHES (not observed hops); URLs are the logical GitHub endpoint, the transport is gh via the Kiro gateway.
 """
 import argparse
@@ -67,6 +67,7 @@ STATE_FILE = "kiro-run-state.json"  # written by the production Kiro Run State b
 PILOT_SOURCES = ("kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files")
 REQUEST_BUDGET = 10
 LAUNCH_CAP = 5  # tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next page
+PILOT_MAX_LAUNCH_CAP = 5  # the Pilot hard maximum of gh launches; the budget contract (BUDGET_GUARANTEE) is stated for this cap only
 TRANSPORT_NOTE = "gh via Kiro gateway (actual host is the gateway)"
 SESSION_CAP = 3  # docs/ops/scheduled-tasks/kiro.json
 REPO_PATH = "repos/kirodotdev/KiroCrew"
@@ -249,8 +250,10 @@ def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out, la
     ok("budget_exactly_10")
     try:
         GS.validate_launch_cap(launch_cap)
+        if launch_cap is not None and launch_cap > PILOT_MAX_LAUNCH_CAP:
+            raise NT.NetError("CONFIG_INVALID", "launch cap above the Pilot maximum")
     except NT.NetError:
-        raise PilotRefused("LAUNCH_CAP_INVALID", "the launch cap must be an integer from 1 to %d" % GS.MAX_LAUNCH_CAP)
+        raise PilotRefused("LAUNCH_CAP_INVALID", "the launch cap must be an integer from 1 to %d" % PILOT_MAX_LAUNCH_CAP)
     if launch_cap is None:
         raise PilotRefused("LAUNCH_CAP_INVALID", "the launch cap is required in Pilot 1")
     ok("launch_cap_%d" % launch_cap)
@@ -522,7 +525,7 @@ def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, 
         "no_alternate_route_after_403_429": True,
         "stop_diagnostic": diagnostic,
         "rerun": rerun,
-        "budget_guarantee": GS.BUDGET_GUARANTEE,
+        "budget_guarantee": list(GS.BUDGET_CONTRACT),
         "transport": {"path": "gh api (GitHubSourceClient)", "note": TRANSPORT_NOTE, "endpoints": "logical GitHub REST endpoints (repos/...); the actual host is the gateway",
                       "state_check": state_check or {"performed": False},
                       "access_scope_confirmation": _access_scope(ev), "direct_https_403_cause": "UNKNOWN", "gateway_authenticity": "UNVERIFIED"},
@@ -560,7 +563,7 @@ def render_markdown(r):
               json.dumps(r["identity"]["reason_codes"], sort_keys=True), r["identity"]["distinct_canonical_keys"]),
           "- origin hashes: %d (all sha256 hex: %s), digest `%s`" % (r["origin_hash"]["count"], r["origin_hash"]["all_sha256_hex"], r["origin_hash"]["digest"]),
           "- Crew division: %s" % json.dumps(r["crew_division"], sort_keys=True),
-          "- budget guarantee: %s" % r["budget_guarantee"],
+          "- budget contract: %s" % "; ".join(r["budget_guarantee"]),
           "- timings: %s s total; per request ms %s" % (r["timings"]["elapsed_s"], r["timings"]["request_ms"]),
           "- E4 (%s): %s" % (r["e4_articleability"]["basis"], ", ".join("%s=%s" % (k, v) for k, v in r["e4_articleability"].items() if k != "basis")),
           "- invariants: sources.json unchanged=%s; unexpected writes=%s" % (r["invariants"]["production_sources_json_unchanged"], r["invariants"]["unexpected_writes"] or "none"),
@@ -592,7 +595,7 @@ def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=Fal
               previous_pilot_dir=None, approval_ref=None):
     """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
     check fails. `gh_runner` (default: the production github_source.PopenRunner) and `git`/`clone` are injected only by the synthetic tests. The three Crew
-    sources always use the GitHub path (use_gh). `state_check` must stay False (STATE_CHECK_NOT_ALLOWED). `launch_cap` (default 5, 1..9) is the most gh launches."""
+    sources always use the GitHub path (use_gh). `state_check` must stay False (STATE_CHECK_NOT_ALLOWED). `launch_cap` (default 5, 1..5) is the most gh launches."""
     if state_check:  # `gh api rate_limit` would bypass hop detection, the budget and the persisted stop: not used in Pilot 1
         raise PilotRefused("STATE_CHECK_NOT_ALLOWED", "--state-check is not used in Pilot 1 (it would bypass hop detection, the budget and the persisted stop)")
     env = dict(os.environ if env is None else env)
@@ -711,7 +714,11 @@ def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected, launch_cap=N
         used = len(rec.events)
         anomaly = bool(err_text.strip()) or any(e.get("status") != 200 for e in rec.events)  # a failure other than the budget: it is the first stop reason
         spent = used > budget - GS.RESERVE_PER_INVOCATION  # no invocation starts without room for one request plus one in-flight redirect hop
-        capped = launch_cap is not None and used >= launch_cap  # the next launch was refused before it started (LAUNCH_CAP_REACHED)
+        # LAUNCH_CAP_REACHED only when the cap was the reason no further launch happened: a refusal was recorded, or the cap was used up while the last page
+        # still announced a next page. Any other incomplete collection (missing endpoint, source failure) keeps its own reason.
+        refused = GS.LAUNCH_CAP_REACHED in err_text or GS.LAUNCH_CAP_REACHED in json.dumps(comp, sort_keys=True)
+        pending = bool(rec.events) and rec.events[-1].get("next_link") is True
+        capped = launch_cap is not None and (refused or (used >= launch_cap and pending))
         why = "BUDGET_EXHAUSTED" if spent else GS.LAUNCH_CAP_REACHED
         if (spent or capped) and not anomaly:
             return "INCOMPLETE", why
@@ -731,7 +738,7 @@ def main(argv=None):
     ap.add_argument("--approval-ref", required=True, help="non-empty human approval reference for this re-run; recorded in the report")
     ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
     ap.add_argument("--state-check", action="store_true", help="REFUSED in Pilot 1 (STATE_CHECK_NOT_ALLOWED): gh api rate_limit would bypass hop detection, the budget and the persisted stop")
-    ap.add_argument("--launch-cap", type=int, default=LAUNCH_CAP, help="most gh launches (1..9, default 5)")
+    ap.add_argument("--launch-cap", type=int, default=LAUNCH_CAP, help="most gh launches (1..5, hard maximum 5, default 5)")
     ap.add_argument("--confirm-pilot1", action="store_true", help="required: this runs `gh api` GET requests against api.github.com")
     a = ap.parse_args(argv)
     if not a.confirm_pilot1:

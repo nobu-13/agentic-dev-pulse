@@ -60,9 +60,9 @@ Code: `src/adp/github_source.py` (`GitHubSourceClient`, `PopenRunner`), routing 
 Rules: gh runs with `GH_DEBUG=api` through Popen. Only the count of `* Request to` lines and one scrubbed `gh: <message> (HTTP nnn)` line are kept from stderr.
 The second request line kills the process. An invocation starts only with budget remaining >= 3; 1 is taken before the start and 1 for every further
 observed hop. A killed process, a second request line or a 3xx status is a stop (`REDIRECT_OBSERVED`), persisted like a 403/429 (`BLOCKED_ACCESS`).
-With a budget of 10, at most 8 invocations fit (reserve 3 per invocation; update after review round 1: it was 2). The Pilot adds a launch cap of 5 (`LAUNCH_CAP_REACHED`).
+With a budget of 10, at most 8 invocations fit (reserve 3 per invocation; update after review round 1: it was 2). The Pilot hard maximum is a launch cap of 5 (`LAUNCH_CAP_REACHED`, `--launch-cap` above 5 is `LAUNCH_CAP_INVALID`).
 
-Cap status: BOUNDED, NOT unconditionally GUARANTEED. Guaranteed by construction: no start without room for three requests, every observed request counted, the first
+Cap status: the stop threshold of 10 is an observed-count threshold; a strict hard upper bound on HTTP requests is NOT guaranteed. By construction (mechanisms, not a bound): no start without room for three requests, every observed request counted, the first
 redirect stops the run and survives a restart. Residual (not provable from the client): hop 2 may already be sent when the kill arrives (reserved); a
 third hop would need the kill to take longer than a round trip; the Go hop limit is UNKNOWN (irrelevant while the kill happens at hop 2); hops behind a
 gateway are invisible; a plain injected runner has no hop counter (1 per invocation). The acknowledgement flow (`resume_after_acknowledgement`) only
@@ -82,3 +82,30 @@ Authorization only as none, dummy or other and kept no raw value. An independent
 This formally violates the rule not to send credentials to arbitrary endpoints. Preventive fix: `scripts/wp8b_gh_behavior_probe.py` now refuses any binary whose
 basename is not exactly `gh.real` or that is not an ELF (wrapper scripts and mise shims), and it keeps stripping `GH_*` and `GITHUB_*` from the environment, using
 a dummy token. Human decision pending: whether to revoke or rotate the token.
+
+### Scope assessment (2026-12-18)
+
+Facts verified read-only by the orchestrator (no token value, prefix or file content was read or recorded):
+
+- The PATH `gh` is an auto-generated "Provider Gateway routing" wrapper.
+- The token is issued by the Kiro/BigWeaver platform for the provider gateway. It is not a GitHub PAT created by the user. INFERENCE: GitHub-side credentials stay on the gateway side.
+- The token file and the wrapper were re-generated at 2026-12-18T09:00:45Z, after the incident, so the platform refreshes the token periodically. INFERENCE: the exposed value has been superseded. Whether the old value was revoked is UNKNOWN.
+- The token file is 917 bytes, consistent with a structured short-lived session token. Type and expiry are UNKNOWN.
+- No fake server process and no Unix socket is running.
+- Scratch logs and the repository contain 0 long token-like strings and 0 Authorization header values, except synthetic test fixtures.
+- The exposure target was only a local, agent-started socket server. INFERENCE: GitHub-side credentials were not exposed.
+
+Human actions recommended (not performed):
+
+- End and restart the Kiro Web cloud session, or disconnect and reconnect the GitHub connection in the Kiro settings, to force issuance of a new gateway token. The effect on revocation is UNKNOWN, and the action would interrupt the current session. INFERENCE: the AI-DLC Scheduled Task uses its own runtime session at execution time, so reconnecting the GitHub connection could affect the 06:00 JST run if done close to it. Avoid 20:30 to 21:30 UTC.
+- Optionally ask Kiro support whether gateway tokens are revocable and what their lifetime is.
+
+### Track B: recurrence prevention (coverage)
+
+| Requirement | Test |
+|---|---|
+| Probe refuses any binary not named `gh.real` or not ELF, including wrapper and mise shim paths (no execution) | `test_adp_wp8b_probe_refusal.py`: `test_only_an_elf_named_gh_real_is_accepted`, `test_main_refuses_wrapper_shim_and_wrongly_named_paths_without_running_them`, `test_a_symlink_named_gh_real_to_a_script_or_other_name_is_refused`, `test_the_mise_shim_and_the_wrapper_path_strings_are_refused_even_as_elf_files` |
+| Probe child env drops `GH_*`/`GITHUB_*` and carries only the dummy token (an inherited real token is stripped, never forwarded) | `test_the_probe_child_env_drops_every_gh_and_github_variable_and_carries_only_the_dummy_token` |
+| Unit and integration tests never start a real gh or open a socket; GitHubSourceClient tests inject runners | `test_adp_wp8a_netfinal.py`: `test_fixture_blocks_sockets_dns_and_every_process_start`, `test_gh_api_client_default_runner_cannot_start_gh_under_the_guard`; `test_adp_github_source.py` (`client(runner)`, the default `PopenRunner` is stopped by the guard) |
+| No Authorization or token-like value in diagnostics, stderr scrubbing, reports | `test_adp_github_source.py`: `test_token_never_in_args_state_or_outputs`, `test_popen_runner_keeps_only_a_scrubbed_gh_error_line`; `test_adp_wp8b_pilot1.py`: `test_redaction_no_body_no_token_no_author_anywhere_public`, `test_a_token_in_the_environment_reaches_no_output_file_anywhere` |
+| Existing EndpointGuard kept | unchanged (`GitHubSourceClient` endpoint restriction, `ENDPOINT_NOT_ALLOWED` tests) |

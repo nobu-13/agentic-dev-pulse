@@ -42,7 +42,7 @@ Known restriction check before enabling the two kiro.dev sources: enabling needs
 
 ## 4. Request Budget
 
-One budget per Run. The first process stores it in the Kiro Run State. A later process cannot change it (`BUDGET_CONFLICT`, exit 2). The number is the SOURCE-ACQUISITION hard limit: no request to a Kiro source is sent once it is reached. It is not a limit on all requests. `state_check` and `delivery` requests are counted apart (recorded after the fact, never stopped, and they use up room that the source count starts from), and agent launches and credits are separate figures in `kiro-run.json` `usage_report`. An unmeasured class is `NOT_MEASURED`, never 0 (`docs/ops/scheduled-task-parameters/kiro.json`).
+One budget per Run. The first process stores it in the Kiro Run State. A later process cannot change it (`BUDGET_CONFLICT`, exit 2). The number is the SOURCE-ACQUISITION hard limit: no request to a Kiro source is sent once it is reached. It is not a limit on all requests. On the GitHub (`gh api`) path of WP8-B the budget contract of `wp8b-github-transport-decision.md` applies instead: launches hard cap 5, HTTP stop threshold 10, and no strict hard upper bound on HTTP requests is guaranteed. `state_check` and `delivery` requests are counted apart (recorded after the fact, never stopped, and they use up room that the source count starts from), and agent launches and credits are separate figures in `kiro-run.json` `usage_report`. An unmeasured class is `NOT_MEASURED`, never 0 (`docs/ops/scheduled-task-parameters/kiro.json`).
 
 | Pilot | Budget | Expected use |
 |---|---|---|

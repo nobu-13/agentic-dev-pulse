@@ -140,8 +140,7 @@ Related but not run state: steps `collect` and `analyze_prepare` use the AI-DLC 
 
 ## 8a. Pilot 1 re-run on the GitHub path (WP8-B)
 
-Background: `docs/design/phase-2/wp8b-github-transport-decision.md`. The three Crew sources are read through `gh api --method GET` (hop-bounded budget; with a
-budget of 10 at most 8 invocations start, and the Pilot 1 script allows at most 5 gh launches, `--launch-cap`, default 5, range 1 to 9; the sixth is refused with `LAUNCH_CAP_REACHED` and reported INCOMPLETE). The cause of the earlier direct HTTPS 403 is still UNKNOWN on this path, and the authenticity of the Gateway to
+Background: `docs/design/phase-2/wp8b-github-transport-decision.md`. The three Crew sources are read through `gh api --method GET` (the Pilot 1 script allows at most 5 gh launches, `--launch-cap`, default 5, range 1 to 5 and `LAUNCH_CAP_INVALID` above 5; the sixth launch is refused with `LAUNCH_CAP_REACHED`, reported INCOMPLETE only when the cap was the reason). The cause of the earlier direct HTTPS 403 is still UNKNOWN on this path, and the authenticity of the Gateway to
 GitHub is UNVERIFIED. This is not a bypass of that 403.
 
 Directories: the new run uses `/projects/sandbox/wp8b-pilot1-run2` (new or empty, outside the repository). The earlier `/projects/sandbox/wp8b-pilot1-run` is
@@ -156,7 +155,17 @@ python3 scripts/wp8b_pilot1.py /projects/sandbox/wp8b-pilot1-run2 --expect-head 
 `--state-check` is not used in Pilot 1: the script refuses it (`STATE_CHECK_NOT_ALLOWED`) because `gh api rate_limit` would bypass hop detection, the budget
 and the persisted stop.
 
-Budget guarantee (also the report field `budget_guarantee`): The cap counts client→Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed by ≥5 network round trips. Gateway→GitHub hop count and authenticity are UNVERIFIED and not controlled.
+Budget contract (also the report field `budget_guarantee`):
+
+- `gh api` launches: hard cap 5, enforced before launch. `--launch-cap` accepts 1 to 5 only (`LAUNCH_CAP_INVALID` above 5; default 5).
+- Intended source requests: at most 5.
+- HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
+- HTTP request stop threshold: 10. No new launch starts when the remaining budget is below the reservation of 3; the run stops at the threshold.
+- Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
+- Automatic retry: none (gh does not retry, the wrapper never retries). A 403 or 429 stops the run as before.
+- Gateway-internal traffic: UNVERIFIED and not counted.
+- A strict hard upper bound on HTTP requests is NOT guaranteed: a redirect race could add hops before the kill lands (hop 2 may already be on the wire when
+  the process is killed, and each further hop needs one more round trip before the kill). This is a risk, not a guarantee.
 
 The report counts gh launches (not observed hops); endpoints are logical GitHub endpoints, the transport is gh via the Kiro gateway (the actual host is the
 gateway). `GH_DEBUG=api` stderr is read line by line in memory and discarded; only a scrubbed line of at most 300 characters and allow-listed diagnostic headers
