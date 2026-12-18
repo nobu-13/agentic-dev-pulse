@@ -282,7 +282,7 @@ def make_github_client(registry, source_ids, budget, now, runner=None, etags=Non
 
 
 def _adapters(registry, client):
-    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set())
+    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set(), tag_pages=1)  # latest tags page only; no full tag history
 
 
 def _write_sidecar(dirpath, uid, bundle, c, generation):

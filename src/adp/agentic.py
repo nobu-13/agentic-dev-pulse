@@ -1216,11 +1216,13 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"))
+        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"),
+                                source_order=cfg.get("source_order"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-agentic-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
-                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"],
+                            rules=cfg.get("candidate_rules"))
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
         if expected_hashes is not None:

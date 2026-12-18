@@ -721,7 +721,9 @@ def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected, launch_cap=N
         return "STOPPED", "PLAN_REFUSED"
     comp = plan.get("source_completeness") or {}
     sc = {s["source_id"]: s for grp in ("required", "auxiliary") for s in comp.get(grp, [])}
-    bad = [sid for sid in PILOT_SOURCES if sc.get(sid, {}).get("status") != "OK" or sc.get(sid, {}).get("scope") not in ("COMPLETE_HISTORY", "COMPLETE")]
+    # The tags source is read as the latest page only (no full tag history), so LIMITED is its expected scope when a next page exists.
+    ok_scopes = {sid: ("COMPLETE_HISTORY", "COMPLETE", "LIMITED") if sid == "kiro-crew-git-tags" else ("COMPLETE_HISTORY", "COMPLETE") for sid in PILOT_SOURCES}
+    bad = [sid for sid in PILOT_SOURCES if sc.get(sid, {}).get("status") != "OK" or sc.get(sid, {}).get("scope") not in ok_scopes[sid]]
     if bad:
         used = len(rec.events)
         anomaly = bool(err_text.strip()) or any(e.get("status") != 200 for e in rec.events)  # a failure other than the budget: it is the first stop reason

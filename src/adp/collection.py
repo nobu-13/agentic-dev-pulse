@@ -110,17 +110,21 @@ def _failure(source_id, e):
     return {"source_id": source_id, "kind": e.kind, "http_status": e.http_status, "message_code": e.message_code}
 
 
-def collect_package(reg, package_id, adapters, now, store=None, manual=None, role_overrides=None):
+def collect_package(reg, package_id, adapters, now, store=None, manual=None, role_overrides=None, source_order=None):
     """Run every source of a package that passes the collect-stage gate.
 
     adapters: {source_id: adapter}. manual: {source_id: ManualAdapter}. A manual registration adds candidates
     but never makes a disabled required source healthy.
+    source_order: optional list of source_ids (packages/<id>/package.json source_order). Not named sources follow in registry order.
     role_overrides: {source_id: role} from the package config (packages/<id>/package.json source_role_overrides). The package
     states which of its sources are alternates or auxiliary for it; the registry entry itself is not changed.
     """
     sources = reg.sources(package_id)
     if not sources:
         raise KeyError("unknown package: %s" % package_id)
+    if source_order:  # package config: the sources that matter most for technical changes are read first (others keep registry order)
+        rank = {sid: i for i, sid in enumerate(source_order)}
+        sources = sorted(sources, key=lambda s: rank.get(s["source_id"], len(rank)))
     outcomes, merged, inventory, stopped = [], {}, {}, []
 
     def add(cands, sid):

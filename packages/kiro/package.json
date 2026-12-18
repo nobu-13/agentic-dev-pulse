@@ -36,8 +36,23 @@
     }
   },
   "route_groups_note": "kiro-changelog names the alternate routes (RSS or Atom feed, HTML page) to the same official changelog. A division that needs the changelog lists it in required_route_groups and is then COMPLETE only when at least one route was collected OK and exhaustively; if every route fails, is disabled or is truncated the division is not COMPLETE. No division lists it yet: the changelog sources stay disabled, and attaching the group to a division is a package decision for when they are enabled. The Crew division does not use it.",
-  "prerelease_policy": "UNDECIDED",
-  "prerelease_policy_note": "No decision for Kiro Crew release candidates (v*-rc.*). They stay PENDING with PRERELEASE_POLICY_UNDECIDED until a human decides.",
+  "prerelease_policy": "INCLUDE_LABELED",
+  "prerelease_policy_note": "INCLUDE_LABELED: a stable Kiro Crew release is normal. A preview, beta, rc or alpha is eligible only when CHANGELOG.md names its version (a concrete technical change) and its article states the prerelease status. Insider and nightly builds are not individually articled. A change of only the tag name or version number is not articled (PRERELEASE_NO_TECHNICAL_EVIDENCE). Nothing waits in PENDING for PRERELEASE_POLICY_UNDECIDED.",
+  "candidate_rules": {
+    "order": "PRIORITY",
+    "changelog_file": "CHANGELOG.md",
+    "product_tag_patterns": [
+      "^v?\\d+\\.\\d+\\.\\d+(-(rc|beta|preview|alpha|insider)\\.\\d+)?$"
+    ],
+    "product_tag_note": "Only a name that matches is treated as a Kiro Crew product release (v0.1.0 .. v0.16.0 and their -rc.N and -insider.N variants, v0.17.0-rc.N seen in the 208 tags of the stopped Pilot). Any other tag (lts-v*, surfaces-poc-ref, kirocrew-client-*, kiro-crew-ts-*, ffmpeg-decoder-*) is not established as a product release by its name: it is EXCLUDED with PRODUCT_TAG_UNCONFIRMED and is evaluated again on every run, so adding a pattern here (when evidence appears) brings it back. Order of work under the session cap: stable first, then rc, beta, preview, alpha; newer version, then newer date, then update_id."
+  },
+  "source_order": [
+    "kiro-crew-git-files",
+    "kiro-crew-release-meta",
+    "kiro-crew-git-tags"
+  ],
+  "source_order_note": "Information needed to identify a technical change comes first: CHANGELOG.md (README.md is the second endpoint of the same source and only corroborates), then the latest Releases page, then the latest Tags page. The first Pilot reads one Tags page only (initial_tag_pages); the registry order in sources.json is not changed.",
+  "initial_tag_pages": 1,
   "max_updates_per_session": 5,
   "whole_product_coverage": false,
   "changelog_file": "CHANGELOG.md",

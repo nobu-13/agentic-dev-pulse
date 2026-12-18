@@ -1,4 +1,6 @@
 """Change detection and plan.json (adp-plan/v1)."""
+import re
+
 from . import identity as ID
 from . import limits as LIM
 from . import schema
@@ -7,7 +9,63 @@ from .util import branch_name, iso
 DECISIONS = ("NEW", "CONTENT_UPDATE", "UNCHANGED", "PENDING", "EXCLUDED")
 # Prerelease policy per package (packages/<id>/package.json). UNDECIDED keeps prereleases PENDING for a human.
 # EXCLUDE_MVP records the decision "prereleases are not part of MVP public output" (AI-DLC, requirements H-3 default).
-PRERELEASE_POLICIES = ("UNDECIDED", "EXCLUDE_MVP")
+# INCLUDE_LABELED (opt-in per package): stable is normal; preview/beta/rc/alpha are eligible when the CHANGELOG names the version (a concrete
+# technical change); insider/nightly builds are not individually articled; a prerelease is always labelled in its article.
+PRERELEASE_POLICIES = ("UNDECIDED", "EXCLUDE_MVP", "INCLUDE_LABELED")
+
+# Package-scoped candidate rules (packages/<id>/package.json "candidate_rules"). Without them (AI-DLC) nothing below applies
+# and the update_id order stays as it was.
+_LABELS = (("insider", re.compile(r"[-.](insider|nightly|canary|dev)\b", re.I)), ("rc", re.compile(r"[-.]rc\b|\drc\d", re.I)),
+           ("beta", re.compile(r"[-.]beta\b|\db\d+$", re.I)), ("preview", re.compile(r"[-.]preview\b", re.I)),
+           ("alpha", re.compile(r"[-.]alpha\b|\da\d+$", re.I)))
+LABEL_RANK = {"rc": 1, "beta": 2, "preview": 3, "alpha": 4, "other": 5}
+_VERSION_RE = re.compile(r"(\d+(?:\.\d+)*)")
+
+
+def prerelease_label(version):
+    """insider | rc | beta | preview | alpha | other, from the version or tag name (INFERENCE from the name)."""
+    for label, rx in _LABELS:
+        if rx.search(version or ""):
+            return label
+    return "other"
+
+
+def _version_key(version):
+    m = _VERSION_RE.search(version or "")
+    return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+
+
+def _in_changelog(version, text):
+    v = re.escape((version or "").lstrip("vV"))
+    return bool(v) and re.search(r"(?<![0-9A-Za-z.])[vV]?%s(?![0-9A-Za-z]|\.\d)" % v, text or "") is not None
+
+
+def _candidate_rule(c, rules, changelog_text):
+    """(decision, reason_code) for a candidate under package rules that must not become NEW/CONTENT_UPDATE, else None."""
+    name = c.version or c.title
+    if not any(re.match(p, name) for p in rules.get("product_tag_patterns", ())):
+        return "EXCLUDED", "PRODUCT_TAG_UNCONFIRMED"  # not established as a product release by name; re-evaluated each run
+    if c.release_status == "prerelease" or prerelease_label(name) != "other":
+        if prerelease_label(name) == "insider":
+            return "EXCLUDED", "PRERELEASE_INSIDER_NOT_INDIVIDUAL"
+        if not _in_changelog(name, changelog_text):
+            return "EXCLUDED", "PRERELEASE_NO_TECHNICAL_EVIDENCE"
+    return None
+
+
+def order_ids(ids, by_id):
+    """Deterministic order of update_ids (by_id: {update_id: Candidate}): stable first, then rc, beta, preview, alpha; newer version,
+    newer date, then update_id."""
+    ids = sorted(ids)
+    ids.sort(key=lambda u: by_id[u].published or "", reverse=True)
+    ids.sort(key=lambda u: _version_key(by_id[u].version or by_id[u].title), reverse=True)
+
+    def tier(u):
+        c = by_id[u]
+        name = c.version or c.title
+        return LABEL_RANK[prerelease_label(name)] if (c.release_status == "prerelease" or prerelease_label(name) != "other") else 0
+    ids.sort(key=tier)
+    return ids
 
 
 def _status_list(outcomes, role):
@@ -65,7 +123,7 @@ def _identity_decision(d, c, uids, published, tag_commits, fetch_failed):
 
 
 def build_plan(collection, session_id, now, published=None, open_prs=None, orphan_branches=None,
-               max_updates=5, synthetic=False, prerelease_policy="UNDECIDED"):
+               max_updates=5, synthetic=False, prerelease_policy="UNDECIDED", rules=None):
     """published: {update_id: {"content_sha256", "canonical_key"}}. open_prs / orphan_branches: sets of branch names."""
     if not isinstance(max_updates, int) or max_updates < 1:
         raise ValueError("max_updates must be a positive integer")
@@ -85,6 +143,8 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
     failed_sources = {o.source_id for o in collection.outcomes if o.status != "OK"}
     required_failed = {o.source_id for o in collection.outcomes if o.status != "OK" and o.role == "REQUIRED"}
     release_versions = {m.candidate.version for m in collection.candidates if m.candidate.kind == "release" and m.candidate.version}
+    changelog_text = next((m.candidate.text for m in collection.candidates
+                           if m.candidate.kind == "file" and m.candidate.title == (rules or {}).get("changelog_file", "CHANGELOG.md")), "")
     cands = []
     for m in collection.candidates:
         c = m.candidate
@@ -104,6 +164,8 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
             d.update(decision="EXCLUDED", reason_code="TAG_COVERED_BY_RELEASE")
         elif c.release_status == "prerelease" and prerelease_policy == "EXCLUDE_MVP":
             d.update(decision="EXCLUDED", reason_code="PRERELEASE_EXCLUDED_MVP")
+        elif rules and not (prev and prev["content_sha256"] == c.content_sha256) and _candidate_rule(c, rules, changelog_text):
+            d["decision"], d["reason_code"] = _candidate_rule(c, rules, changelog_text)
         elif prev and prev["content_sha256"] == c.content_sha256:
             d.update(decision="UNCHANGED")
         elif not prev and ID.identity_key(c.canonical_key) in pub_keys:
@@ -115,7 +177,7 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
         elif br in orphan_branches:
             d.update(decision="PENDING", reason_code="ORPHAN_BRANCH")
             d["dedupe"]["orphan_branch"] = br
-        elif c.release_status == "prerelease":
+        elif c.release_status == "prerelease" and prerelease_policy != "INCLUDE_LABELED":
             d.update(decision="PENDING", reason_code="PRERELEASE_POLICY_UNDECIDED")
         elif prev:
             d.update(decision="CONTENT_UPDATE", previous_content_sha256=prev["content_sha256"])
@@ -123,6 +185,9 @@ def build_plan(collection, session_id, now, published=None, open_prs=None, orpha
             d.update(decision="NEW")
         cands.append(d)
     todo = sorted((d for d in cands if d["decision"] in ("NEW", "CONTENT_UPDATE")), key=lambda d: d["update_id"])
+    if rules and rules.get("order") == "PRIORITY":
+        by_uid = {d["update_id"]: d for d in todo}
+        todo = [by_uid[u] for u in order_ids(by_uid, {m.candidate.update_id: m.candidate for m in collection.candidates})]
     deferred = []
     for d in todo[max_updates:]:
         d["decision"], d["reason_code"] = "PENDING", "SESSION_LIMIT"

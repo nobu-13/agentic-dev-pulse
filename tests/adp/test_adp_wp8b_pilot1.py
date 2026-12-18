@@ -82,7 +82,7 @@ def file_body(path, text):
 class Net:
     """A fake opener: routes by URL path; `script` {call number: (status, headers, body) or exception} overrides a call."""
 
-    def __init__(self, versions=VERSIONS, tag_versions=None, script=None, link_next=False):
+    def __init__(self, versions=VERSIONS, tag_versions=None, script=None, link_next=False, link_on="/releases"):
         tv = versions if tag_versions is None else tag_versions
         self.routes = {
             BASE + "/tags": json.dumps([{"name": "v" + v, "commit": {"sha": hashlib.sha1(v.encode()).hexdigest()}, "zipball_url": "x"} for v in tv]).encode(),
@@ -92,7 +92,7 @@ class Net:
             BASE + "/contents/CHANGELOG.md": file_body("CHANGELOG.md", changelog(versions)),
             BASE + "/contents/README.md": file_body("README.md", "# KiroCrew\n"),
         }
-        self.script, self.calls, self.headers, self.link_next = script or {}, [], [], link_next
+        self.script, self.calls, self.headers, self.link_next, self.link_on = script or {}, [], [], link_next, link_on
 
     def __call__(self, method, url, headers, timeout, max_bytes):
         from urllib.parse import urlsplit
@@ -104,8 +104,8 @@ class Net:
         if s is not None:
             return s
         h = {"content-type": "application/json"}
-        if self.link_next and urlsplit(url).path.endswith("/tags"):
-            h["link"] = '<https://api.github.com%s/tags?per_page=100&page=9>; rel="next"' % BASE
+        if self.link_next and urlsplit(url).path.endswith(self.link_on):
+            h["link"] = '<https://api.github.com%s%s?per_page=100&page=9>; rel="next"' % (BASE, self.link_on)
         return 200, h, self.routes[urlsplit(url).path]
 
 
@@ -214,11 +214,11 @@ def test_private_dir_is_outside_repo_and_worktree_with_mode_0700(tmp_path):
 
 @pytest.mark.parametrize("status", [403, 429])
 def test_403_and_429_stop_at_once_and_nothing_else_is_requested(tmp_path, status):
-    net = Net(script={2: (status, {"content-type": "application/json", "retry-after": "60"}, b"{}")})
+    net = Net(script={2: (status, {"content-type": "application/json", "retry-after": "60"}, b"{}")})  # CHANGELOG.md first, README.md second
     rep = go(tmp_path, net)
     assert rep["status"] == "STOPPED" and rep["stop_reason"] == "HTTP_%d" % status
-    assert len(net.calls) == 2 and rep["requests"]["source_acquisition_requests"] == 2  # no retry, no other route, files never requested
-    assert rep["files"]["CHANGELOG.md"]["requested"] is False
+    assert len(net.calls) == 2 and rep["requests"]["source_acquisition_requests"] == 2  # no retry, no other route, releases and tags never requested
+    assert rep["files"]["CHANGELOG.md"]["requested"] is True and not any(u.endswith(("/releases", "/tags")) for u in net.calls)
     st = read_json(str(tmp_path / "pilot" / "kiro-pilot1-state" / "kiro-run-state.json"))
     assert st["status"] == "BLOCKED_ACCESS" and st["block"]["status"] == status
     assert rep["no_alternate_route_after_403_429"] is True
@@ -233,12 +233,12 @@ def test_a_stopped_pilot_dir_cannot_be_reused_for_a_second_run(tmp_path):
 
 def test_budget_exhaustion_is_incomplete_and_never_expanded(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "PILOT_MAX_LAUNCH_CAP", 9)  # the Pilot maximum is 5; raised only here so that the budget threshold (8 launches of 3 reserved) is reached
-    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 3 per invocation, so at most 8 of 10 fit (Pilot maximum raised to 9 here)
+    net = Net(link_next=True)  # releases never ends: the GitHub path reserves 3 per invocation, so at most 8 of 10 fit (Pilot maximum raised to 9 here)
     rep = go(tmp_path, net, launch_cap=9)
     assert len(net.calls) == 8 and rep["requests"]["source_acquisition_requests"] == 8 and rep["requests"]["source_acquisition_limit"] == 10
     assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "BUDGET_EXHAUSTED"
     assert rep["requests"]["budget_expanded"] is False
-    assert rep["sources"][1]["requests"] == 0 and rep["sources"][1]["status"] != "OK"  # release metadata was not requested after the budget was spent
+    assert rep["sources"][0]["requests"] == 0 and rep["sources"][0]["status"] != "OK"  # tags were not requested after the budget was spent
     assert rep["pagination"]["next_link_seen"] is True
 
 

@@ -368,6 +368,17 @@ class GhApiClient:
 # ----------------------------------------------------------------------- GitHub
 
 PRERELEASE_TAG_RE = re.compile(r"^v?\d+(\.\d+){1,3}-[0-9A-Za-z][0-9A-Za-z.-]*$")
+# Wider form for packages that opt in (Kiro): PEP 440 style suffixes (v1.0.0a0, 1.0.0rc1) and a name prefix (kirocrew-client-v1.0.0a0).
+PRERELEASE_TAG_RE_WIDE = re.compile(r"^(?:[A-Za-z][0-9A-Za-z._-]*-)?v?\d+(\.\d+){1,3}(?:-[0-9A-Za-z][0-9A-Za-z.-]*|(?:a|b|rc)\d+)$")
+
+
+WIDE_TAG_PACKAGES = ("kiro",)  # AI-DLC keeps the narrow form so its inventory and plans do not change
+
+
+def _not_modified(resp):
+    """A 304 carries no data. The adapters keep no previous result, so a 304 is a stop, never a normal completion."""
+    if resp.status == 304:
+        raise AdapterError("HTTP_ERROR", "NOT_MODIFIED_NO_PREVIOUS_DATA", 304)
 
 
 def _day(ts):
@@ -377,10 +388,11 @@ def _day(ts):
 class GitHubAdapter:
     """Parses GitHub REST list/content responses. Release bodies and issue text are never read."""
 
-    def __init__(self, client, mode="initial", max_pages=10, known_ids=None, per_page=None):
+    def __init__(self, client, mode="initial", max_pages=10, known_ids=None, per_page=None, tag_pages=None):
         """mode initial: read every page up to max_pages. mode incremental: read /releases newest first and stop at
         the first page that contains an already published update_id (known_ids). Tags have no date order in the
-        API, so tags are always read in full up to max_pages."""
+        API, so tags are always read in full up to max_pages, unless tag_pages caps them (the first Pilot reads the latest tags page only;
+        the result is then LIMITED, never a complete history)."""
         if mode not in ("initial", "incremental"):
             raise ValueError("mode must be initial or incremental")
         if not isinstance(max_pages, int) or max_pages < 1:
@@ -389,6 +401,9 @@ class GitHubAdapter:
             raise ValueError("per_page must be 1..100 or None (GitHub default of 30)")
         self.client, self.mode, self.max_pages, self.per_page = client, mode, max_pages, per_page
         self.known_ids = set(known_ids or ())
+        if tag_pages is not None and not (isinstance(tag_pages, int) and not isinstance(tag_pages, bool) and tag_pages >= 1):
+            raise ValueError("tag_pages must be a positive integer or None")
+        self.tag_pages = tag_pages
 
     def fetch(self, source):
         guard = EndpointGuard(self.client, source)
@@ -412,13 +427,16 @@ class GitHubAdapter:
                 if p.endswith("/tags") or p.endswith("/releases"):
                     parse = self._tags if p.endswith("/tags") else self._releases
                     stop = self.mode == "incremental" and p.endswith("/releases")
-                    items, sc, n = self._paged(guard, source, ep, repo, parse, stop)
+                    items, sc, n = self._paged(guard, source, ep, repo, parse, stop,
+                                               self.tag_pages if p.endswith("/tags") else None)
                     add(items)
                     pages += n
                     if _SCOPE_RANK[sc] > _SCOPE_RANK[scope]:
                         scope = sc
                 elif "/contents/" in p:
-                    add([self._file(source, repo, p, guard.get(ep))])
+                    resp = guard.get(ep)
+                    _not_modified(resp)
+                    add([self._file(source, repo, p, resp)])
                     pages += 1
                 else:
                     raise AdapterError("PARSE_ERROR", "UNSUPPORTED_ENDPOINT_SHAPE")
@@ -432,7 +450,7 @@ class GitHubAdapter:
                 raise
         return AdapterResult(source["source_id"], cands, list(guard.requests), scope, pages)
 
-    def _paged(self, guard, source, ep, repo, parse, stop_at_known):
+    def _paged(self, guard, source, ep, repo, parse, stop_at_known, page_cap=None):
         """Follows Link rel=next. Returns (candidates, scope, pages)."""
         out, pages = [], 0
         nxt = ep
@@ -441,6 +459,7 @@ class GitHubAdapter:
         while True:
             try:
                 resp = guard.get(nxt)
+                _not_modified(resp)
                 page = parse(source, repo, resp)
             except AdapterError as e:
                 if pages == 0:
@@ -459,7 +478,7 @@ class GitHubAdapter:
                 return out, "COMPLETE_HISTORY", pages
             if stop_at_known and any(c.update_id in self.known_ids for c in page):
                 return out, "INCREMENTAL_REACHED_KNOWN", pages
-            if pages >= self.max_pages or len(guard.requests) >= guard.max_requests or guard.budget_exhausted():
+            if pages >= self.max_pages or (page_cap is not None and pages >= page_cap) or len(guard.requests) >= guard.max_requests or guard.budget_exhausted():
                 return out, "LIMITED", pages
             if _rate_remaining(resp.headers) == 0:
                 raise AdapterPartial("ACCESS_RESTRICTED", "RATE_LIMIT_EXHAUSTED", resp.status,
@@ -479,7 +498,8 @@ class GitHubAdapter:
             url = "https://github.com/%s/releases/tag/%s" % (repo, name)
             h = sha256_text(canonical_json({"name": name, "commit": sha}))
             # A semver pre-release suffix (v1.2.3-rc.1, -preview.2026...) marks a tag-only prerelease (INFERENCE from the name).
-            status = "prerelease" if PRERELEASE_TAG_RE.match(name) else "unknown"
+            rx = PRERELEASE_TAG_RE_WIDE if source["package_id"] in WIDE_TAG_PACKAGES else PRERELEASE_TAG_RE
+            status = "prerelease" if rx.match(name) else "unknown"
             out.append(Candidate(make_update_id(source["package_id"], "tag", name), "tag", source["source_id"],
                                  canonical_key(url), url, name, name, None, h, sha256_bytes(resp.body), status,
                                  "AUTO", resp.status, commit_sha=sha if re.match(r"^[0-9a-f]{40}$", str(sha)) else None))

@@ -85,3 +85,16 @@ Two kinds of expired evidence are told apart with the existing fields `basis`, `
 | Stale confirmation | an `expires_at` in the past with no permitting basis (human decision only, no restriction found, none) | not a stop reason: allowed as `COLLECTABLE_PERMISSION_UNCONFIRMED` (REDISTRIBUTE refused) |
 
 For a stale confirmation nothing recorded is lost: an unsatisfied recorded condition still stops the stage (`CONDITIONS_UNSATISFIED`, detail `EVIDENCE_STALE`), and known prohibitions are checked before any evidence, so they stop it for either kind. Revoked evidence, known prohibitions and NOT_GRANTED stay refused. No shipped source carries `permission_evidence`, so shipped behavior (AI-DLC enabled, Kiro disabled) is unchanged.
+
+## Kiro candidate rules (WP8-B practical improvement)
+
+Set in `packages/kiro/package.json`. AI-DLC has none of these keys and keeps its behavior (`EXCLUDE_MVP`, update_id order).
+
+| Topic | Rule |
+|---|---|
+| Source order | `source_order`: CHANGELOG.md (and README.md, the second endpoint of the same source), then the latest Releases page, then the latest Tags page. `sources.json` order is not changed. |
+| First Pilot | `initial_tag_pages: 1`: one Tags page only, scope `LIMITED`, never a full tag history. Steady state uses the existing incremental mode, ETag and known update_ids. A 304 with no restorable previous data is a stop (`NOT_MODIFIED_NO_PREVIOUS_DATA`), not a normal completion. |
+| Candidate order under the session cap | stable first, then rc, beta, preview, alpha; newer version, newer date, update_id as the last tie-break. `plan.order_ids`. The existing cap is kept. `docs/ops/scheduled-tasks/kiro.json` `history_rule` ("newest stable release first") is now consistent with the plan order; the file itself is not edited. |
+| Prerelease | `INCLUDE_LABELED`: stable is normal. A preview, beta, rc or alpha is eligible only when CHANGELOG.md names its version (`PRERELEASE_NO_TECHNICAL_EVIDENCE` otherwise, so a tag-name or version-only change is not articled). Insider and nightly builds are `EXCLUDED` (`PRERELEASE_INSIDER_NOT_INDIVIDUAL`). The article states the prerelease status (existing labels). No `PRERELEASE_POLICY_UNDECIDED` PENDING for Kiro. |
+| Product tags | `candidate_rules.product_tag_patterns`. A name that does not match is `EXCLUDED` with `PRODUCT_TAG_UNCONFIRMED` (lts-*, surfaces-poc-ref, kirocrew-client-*, kiro-crew-ts-*, ffmpeg-decoder-*). The decision is recomputed on every run, so adding a pattern brings a tag back. Evidence: the 208 tags of the stopped Pilot (v0.1.0 to v0.16.0 with -rc.N and -insider.N variants, v0.17.0-rc.1 and rc.2). |
+| Release body | Not collected. `kiro-crew-release-notes` has an unknown license and an unconfirmed automation permission, so no body text is stored or extracted; CHANGELOG.md (Apache-2.0) is the technical-change source. |
