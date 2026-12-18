@@ -20,13 +20,22 @@ same value as docs/ops/scheduled-task-parameters/kiro.json. A scheduled run neve
 
 The collection itself is the production CLI (`adp.cli plan`, optionally `kiro-run`) with the production Registry, Permission Gate, NetTransport and Run State. The
 only addition is the overlay hook adp.registry.set_pilot_overlay (read by Registry.load_with_overlay, in process only), which accepts an overlay that differs from sources.json only in
-the enablement record of Kiro sources and only when the state root lies outside the repository. `run_pilot` takes an injectable opener and git runner for the
-synthetic tests (tests/adp/test_adp_wp8b_pilot1.py); the command line always uses the real HTTPS opener.
+the enablement record of Kiro sources and only when the state root lies outside the repository. `run_pilot` takes an injectable gh runner and git runner for the
+synthetic tests (tests/adp/test_adp_wp8b_pilot1.py) and an injectable gh runner; the command line always uses the real `gh` runner.
+
+TRANSPORT (WP8-B, docs/design/phase-2/wp8b-github-transport-decision.md): the three Crew sources are GitHub API sources, so they are read through the GitHub path
+(`gh api --method GET`, github_source.GitHubSourceClient, hop-bounded budget, a redirect stops the run). `plan` and `kiro-run` get use_gh and the gh runner by an in
+process wrapper of kiro_cli.plan_client / kiro_cli.run (restored afterwards). Every gh call goes through the Recorder (endpoint allowlist, cap, reduced private copy).
+The old direct HTTPS 403 cause is still UNKNOWN on this path and the authenticity of the Gateway to GitHub is UNVERIFIED; this is not a bypass of that 403.
+ACCESS-SCOPE CONFIRMATION = the first source request returns 200 or 304 (no 403/404). 403, 404, 429 or any observed redirect stops the run at once; it is
+reported as an access-scope or limit result, never retried. The optional `--state-check` (default off, never run by the tests against a real host) reads
+`gh api rate_limit` once before the sources; it is recorded as state_check and does not count against the source budget of 10.
 """
 import argparse
 import contextlib
 import copy
 import hashlib
+import importlib
 import io
 import json
 import os
@@ -40,16 +49,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+from adp import adapters as A  # noqa: E402
 from adp import cli as CLI  # noqa: E402
+from adp import github_source as GS  # noqa: E402
 from adp import net_transport as NT  # noqa: E402
 from adp import registry as REG  # noqa: E402
 from adp.util import iso, read_json, utc_now  # noqa: E402
+
+KC = importlib.import_module("adp.kiro_cli")  # the explicit Kiro entry; reached by name, like the lazy hook of adp.cli (no static import of a Kiro module)
 
 SCHEMA = "adp-wp8b-pilot1-report/v1"
 NOT_MEASURED = "NOT_MEASURED"
 STATE_FILE = "kiro-run-state.json"  # written by the production Kiro Run State below the state root
 PILOT_SOURCES = ("kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files")
 REQUEST_BUDGET = 10
+STATE_CHECK_ENDPOINT = "rate_limit"
 SESSION_CAP = 3  # docs/ops/scheduled-tasks/kiro.json
 REPO_PATH = "repos/kirodotdev/KiroCrew"
 ALLOWED_PATHS = ("/%s/tags" % REPO_PATH, "/%s/releases" % REPO_PATH, "/%s/contents/CHANGELOG.md" % REPO_PATH, "/%s/contents/README.md" % REPO_PATH)
@@ -311,8 +325,10 @@ class Recorder:
         if status in (403, 429):
             self._stop("HTTP_%d" % status)
             self.diagnostic = NT.safe_diagnostic(status, low, body)  # whitelisted headers and a short JSON message only; never the body, cookies or credentials
+        elif status == 304:
+            pass  # access-scope confirmation too: conditional GET, nothing new to reduce
         elif status != 200:
-            self._stop("HTTP_%d" % status if status != 404 else "HTTP_404")
+            self._stop("HTTP_%d" % status)
         else:
             try:
                 red = NT._github_metadata(parts.path, body)  # the reduction of the transport: a Release body, assets and author never reach the disk
@@ -322,6 +338,50 @@ class Recorder:
             except NT.NetError:
                 self._stop("INVALID_RESPONSE")
         return status, rh, body
+
+
+class GhRecorder:
+    """The gh runner the pilot hands to the GitHub path. It parses the endpoint of `gh api --method GET [-i] [-H ..] <endpoint>`, passes the call through the
+    Recorder (allowlist, cap, reduced private copy, stop) whose inner opener runs the inner runner (production: github_source.PopenRunner), and returns the inner
+    (code, stdout, stderr) unchanged. It exposes the inner hops/killed so the client keeps counting every observed hop. After any Recorder stop the inner runner is
+    never called again."""
+
+    def __init__(self, inner, recorder):
+        self.inner, self.rec, self._last, self._args = inner, recorder, None, []
+
+    def __getattr__(self, name):  # hops, killed, last_status of the inner runner (AttributeError for a plain runner: the client then counts 1 per call)
+        if name in ("inner", "rec", "_last", "_args"):
+            raise AttributeError(name)
+        return getattr(self.inner, name)
+
+    def _opener(self, method, url, headers, timeout, max_bytes):
+        code, out, err = self._last = self.inner(self._args)
+        status, rh, body = 0, {}, b""
+        if out.startswith(b"HTTP/"):
+            status, rh, body = A.GhApiClient._split(out)
+        if code != 0:
+            m = re.search(rb"HTTP (\d{3})", err or b"")
+            status = int(m.group(1)) if m else status
+        hops = getattr(self.inner, "hops", None)
+        if getattr(self.inner, "killed", False) or (isinstance(hops, int) and hops > 1) or (300 <= status < 400 and status != 304):
+            self.rec._stop("REDIRECT_OBSERVED")
+            raise OSError("REDIRECT_OBSERVED")
+        if status == 0:
+            self.rec._stop("TRANSPORT_FAILURE")
+            raise OSError("gh failed without an HTTP status")
+        return status, rh, body
+
+    def __call__(self, args):
+        self._args, self._last = list(args), None
+        ep = self._args[-1] if self._args else ""
+        self.rec.inner = self._opener
+        try:
+            self.rec("GET", "https://api.github.com/" + ep.lstrip("/").split("?")[0], {}, 1, 1 << 30)
+        except OSError:
+            if self._last is not None and self.rec.stop == "REDIRECT_OBSERVED":
+                return self._last
+            return 1, b"", b"pilot stop"  # the client raises a NETWORK AdapterError; the stop code is kept by the recorder
+        return self._last
 
 
 # ---------------------------------------------------------------- redacted report
@@ -376,7 +436,7 @@ def _e4(report):
 
 
 def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, summary, plan, state, recorder, source_hash_before, source_hash_after,
-                 production_clean, unexpected, kiro_run, steps, request_budget, diagnostic=None, rerun=None):
+                 production_clean, unexpected, kiro_run, steps, request_budget, diagnostic=None, rerun=None, state_check=None):
     """Assembles the redacted report from the files and measured request records (never from a response body)."""
     ev = recorder.events
     comp = (plan or {}).get("source_completeness") or {}
@@ -450,9 +510,35 @@ def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, 
         "no_alternate_route_after_403_429": True,
         "stop_diagnostic": diagnostic,
         "rerun": rerun,
+        "transport": {"path": "gh api (GitHubSourceClient)", "state_check": state_check or {"performed": False},
+                      "access_scope_confirmation": _access_scope(ev), "direct_https_403_cause": "UNKNOWN", "gateway_authenticity": "UNVERIFIED"},
     }
     rep["e4_articleability"] = _e4({"identity": rep["identity"], "files": files, "origin_hash": rep["origin_hash"], "release_metadata": rep["release_metadata"]})
     return rep
+
+
+def _access_scope(ev):
+    """CONFIRMED when the first source request returned 200/304; DENIED_OR_LIMITED when it returned 403/404/429 or no status; NOT_REQUESTED without a request."""
+    if not ev:
+        return "NOT_REQUESTED"
+    return "CONFIRMED" if ev[0]["status"] in (200, 304) else "DENIED_OR_LIMITED"
+
+
+def _state_check(runner):
+    """One `gh api rate_limit` read (the caller asked for it with --state-check). Only the status and the integer rate-limit figures are kept. Not a source request."""
+    try:
+        resp = A.GhApiClient(runner=runner, include_headers=True).get(STATE_CHECK_ENDPOINT)
+    except A.AdapterError as e:
+        raise PilotRefused("STATE_CHECK_FAILED", "rate_limit read failed (%s); nothing was requested from the sources" % e.kind)
+    if resp.status != 200:
+        raise PilotRefused("STATE_CHECK_FAILED", "rate_limit returned HTTP %s; nothing was requested from the sources" % resp.status)
+    core = {}
+    try:
+        c = json.loads(resp.body.decode("utf-8")).get("resources", {}).get("core", {})
+        core = {k: c[k] for k in ("limit", "remaining", "reset") if type(c.get(k)) is int}
+    except (ValueError, AttributeError):
+        pass
+    return {"performed": True, "endpoint": STATE_CHECK_ENDPOINT, "http_status": resp.status, "core": core, "counted_against_source_budget": False}
 
 
 def render_markdown(r):
@@ -481,6 +567,7 @@ def render_markdown(r):
           "- E4 (%s): %s" % (r["e4_articleability"]["basis"], ", ".join("%s=%s" % (k, v) for k, v in r["e4_articleability"].items() if k != "basis")),
           "- invariants: sources.json unchanged=%s; unexpected writes=%s" % (r["invariants"]["production_sources_json_unchanged"], r["invariants"]["unexpected_writes"] or "none"),
           "- stop diagnostic: %s" % (json.dumps(r["stop_diagnostic"], sort_keys=True) if r.get("stop_diagnostic") else "none"),
+          "- transport: %s" % json.dumps(r["transport"], sort_keys=True),
           "- re-run: %s" % (json.dumps(r["rerun"], sort_keys=True) if r.get("rerun") else "none (first run)"),
           "", "## Live checks still needed"] + ["- %s" % x for x in r["live_checks_still_needed"]]
     return "\n".join(L) + "\n"
@@ -503,16 +590,21 @@ def _clone(repo, dest, head, git):
     git(["checkout", "--quiet", "--detach", head], dest)
 
 
-def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now,
+def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=False, state_check=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now,
               previous_pilot_dir=None, approval_ref=None):
     """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
-    check fails. `opener` (default: the production pinned HTTPS opener) and `git`/`clone` are injected only by the synthetic tests."""
+    check fails. `gh_runner` (default: the production github_source.PopenRunner) and `git`/`clone` are injected only by the synthetic tests. The three Crew
+    sources always use the GitHub path (use_gh). `state_check` (default False) adds one `gh api rate_limit` read before the sources, recorded apart."""
     env = dict(os.environ if env is None else env)
     repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
     rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())  # every real execution is a re-run after the saved 403 stop: never skipped
     checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git)
     checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
     now = clock()
+    state_check_rec = None
+    if state_check:  # optional, default off; one own read of the rate limit, outside the source budget and the Recorder
+        state_check_rec = _state_check(gh_runner or GS.PopenRunner())
+        checks.append("state_check_rate_limit_200")
     os.makedirs(pilot_dir, exist_ok=True)
     paths = {d: os.path.join(pilot_dir, d) for d in SUBDIRS}
     ensure_private_dir(paths["private"])
@@ -530,9 +622,11 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
     checks.append("overlay_enables_only_%s" % "+".join(enabled))
     tokens = [v for v in (env.get(k) for k in TOKEN_ENVS) if v]  # read only to prove they never reach the report; the production opener sends no credential
     REG.set_pilot_overlay(overlay_path)
-    rec = Recorder(opener or NT.https_opener, paths["private"])
-    real_opener, cwd = NT.https_opener, os.getcwd()
-    NT.https_opener = rec
+    rec = Recorder(None, paths["private"])
+    runner = GhRecorder(gh_runner or GS.PopenRunner(), rec)
+    real_plan_client, real_run, cwd = KC.plan_client, KC.run, os.getcwd()
+    KC.plan_client = lambda a_, reg_, now_, *x, **k: real_plan_client(a_, reg_, now_, *x, use_gh=True, gh_runner=runner, **k)  # the GitHub path for the Crew sources
+    KC.run = lambda a_, vt_, *x, **k: real_run(a_, vt_, *x, use_gh=True, gh_runner=runner, **k)
     started, steps, plan_rc, err_text, kiro_run = clock(), [], None, "", None
     out_plan, state_root = os.path.join(paths["out"], "plan"), paths["kiro-pilot1-state"]
     try:
@@ -550,7 +644,7 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
             kiro_run = _kiro_run_meta(out_run)
     finally:
         os.chdir(cwd)
-        NT.https_opener = real_opener
+        KC.plan_client, KC.run = real_plan_client, real_run
         REG.set_pilot_overlay(None)
     ended = clock()
     plan = _load(os.path.join(out_plan, "plan.json"))
@@ -567,7 +661,7 @@ def run_pilot(repo, pilot_dir, expect_head, *, opener=None, with_kiro_run=False,
     rep = build_report(head=expect_head, now=now, started=started, ended=ended, status=status, stop_reason=reason, pre_checks=checks, summary=summary, plan=plan, state=state,
                        recorder=rec, source_hash_before=hash_before, source_hash_after=hash_after, production_clean=production_clean, unexpected=unexpected,
                        kiro_run=kiro_run, steps=steps, request_budget=request_budget,
-                       diagnostic=rec.diagnostic or ((state or {}).get("block") or {}).get("diagnostic"), rerun=rerun)
+                       diagnostic=rec.diagnostic or ((state or {}).get("block") or {}).get("diagnostic"), rerun=rerun, state_check=state_check_rec)
     walk_redaction(rep, tokens)
     write_private(os.path.join(paths["out"], "pilot1-report.json"), json.dumps(rep, indent=1, sort_keys=True))
     write_private(os.path.join(paths["out"], "pilot1-report.md"), render_markdown(rep))
@@ -620,16 +714,17 @@ def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected):
     if bad:
         used = len(rec.events)
         anomaly = bool(err_text.strip()) or any(e.get("status") != 200 for e in rec.events)  # a failure other than the budget: it is the first stop reason
-        if used >= budget and not anomaly:
+        spent = used > budget - GS.RESERVE_PER_INVOCATION  # no invocation starts without room for one request plus one in-flight redirect hop
+        if spent and not anomaly:
             return "INCOMPLETE", "BUDGET_EXHAUSTED"
-        if used >= budget:
+        if spent:
             return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE (secondary: BUDGET_EXHAUSTED)"
         return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE"
     return "COMPLETE", None
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="WP8-B Pilot 1 driver (one manual run; real HTTPS; no retry)")
+    ap = argparse.ArgumentParser(description="WP8-B Pilot 1 driver (one manual run; GitHub path via gh api; no retry)")
     ap.add_argument("pilot_dir")
     ap.add_argument("--expect-head", required=True)
     ap.add_argument("--repo", default=ROOT)
@@ -637,13 +732,14 @@ def main(argv=None):
     ap.add_argument("--previous-pilot-dir", required=True, help="the earlier stopped Pilot directory (read only); a re-run cannot start without naming the old stop")
     ap.add_argument("--approval-ref", required=True, help="non-empty human approval reference for this re-run; recorded in the report")
     ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
-    ap.add_argument("--confirm-pilot1", action="store_true", help="required: this sends real HTTPS requests to api.github.com")
+    ap.add_argument("--state-check", action="store_true", help="optional, default off: one `gh api rate_limit` read before the sources, recorded as state_check, not counted in the source budget")
+    ap.add_argument("--confirm-pilot1", action="store_true", help="required: this runs `gh api` GET requests against api.github.com")
     a = ap.parse_args(argv)
     if not a.confirm_pilot1:
         print("refused: pass --confirm-pilot1 to send the Pilot 1 requests", file=sys.stderr)
         return 2
     try:
-        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, request_budget=a.request_budget,
+        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, state_check=a.state_check, request_budget=a.request_budget,
                         previous_pilot_dir=a.previous_pilot_dir, approval_ref=a.approval_ref)
     except PilotRefused as e:
         print("pilot refused before any request: %s" % e, file=sys.stderr)

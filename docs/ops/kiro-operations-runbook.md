@@ -138,6 +138,28 @@ Procedure (human action at each step):
 
 Related but not run state: steps `collect` and `analyze_prepare` use the AI-DLC plan pipeline (`adp.cli plan --data-dir data`, `--latest-stable 3`). They also need a Kiro replacement in WP8.
 
+## 8a. Pilot 1 re-run on the GitHub path (WP8-B)
+
+Background: `docs/design/phase-2/wp8b-github-transport-decision.md`. The three Crew sources are read through `gh api --method GET` (hop-bounded budget; with a
+budget of 10 at most 9 invocations start). The cause of the earlier direct HTTPS 403 is still UNKNOWN on this path, and the authenticity of the Gateway to
+GitHub is UNVERIFIED. This is not a bypass of that 403.
+
+Directories: the new run uses `/projects/sandbox/wp8b-pilot1-run2` (new or empty, outside the repository). The earlier `/projects/sandbox/wp8b-pilot1-run` is
+read-only evidence and is never written.
+
+Prepared command (not run; a human starts it). `--expect-head` must be the exact HEAD of the repository; replace `<FINAL_SHA>` with the full 40 hex commit id:
+
+```
+python3 scripts/wp8b_pilot1.py /projects/sandbox/wp8b-pilot1-run2 --expect-head <FINAL_SHA> --previous-pilot-dir /projects/sandbox/wp8b-pilot1-run --approval-ref https://github.com/nobu-13/agentic-dev-pulse/pull/18#issuecomment-7825520229 --confirm-pilot1
+```
+
+Optional: add `--state-check` to read `gh api rate_limit` once before the sources. It is off by default, recorded as `state_check` in the report and not
+counted against the source budget.
+
+Reading the result: the access-scope confirmation is the first source request returning 200 or 304 (no 403, no 404); the report shows it as
+`transport.access_scope_confirmation`. A 403, 404, 429 or any observed redirect stops the run at once and is reported as an access-scope or limit result.
+Do not retry, do not use another route. The report is metadata only and holds no raw text and no token.
+
 ## 9. What is not done here
 
 - No real request, no registration of the Scheduled Task, no change to `kiro.json` or `aidlc.json`.

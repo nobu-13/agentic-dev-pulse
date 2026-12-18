@@ -1,4 +1,4 @@
-"""WP8-B Pilot 1 driver (scripts/wp8b_pilot1.py) in SYNTHETIC mode: a fake opener, a fake git runner and a fake clone; no network, no real repository state.
+"""WP8-B Pilot 1 driver (scripts/wp8b_pilot1.py) in SYNTHETIC mode: a fake gh runner (over a fake opener), a fake git runner and a fake clone; no network, no real repository state.
 
 The production CLI, Registry (pilot overlay hook), Permission Gate, NetTransport and Kiro Run State run unchanged. Sockets are blocked for the whole module.
 """
@@ -6,6 +6,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import re
 import os
 import shutil
 import socket
@@ -108,6 +109,21 @@ class Net:
         return 200, h, self.routes[urlsplit(url).path]
 
 
+class GhNet:
+    """A fake `gh` runner over a Net opener: runner(args) -> (code, `gh api -i` stdout, stderr). It has no hop counter, like any plain injected runner."""
+
+    def __init__(self, net):
+        self.net, self.args = net, []
+
+    def __call__(self, args):
+        self.args.append(list(args))
+        status, h, body = self.net("GET", "https://api.github.com/" + args[-1].split("?")[0], {}, 1, 1 << 30)
+        head = "HTTP/2.0 %d X\r\n" % status + "".join("%s: %s\r\n" % kv for kv in h.items()) + "\r\n"
+        if status >= 400:
+            return 1, head.encode() + body, ("gh: synthetic (HTTP %d)" % status).encode()
+        return 0, head.encode() + body, b""
+
+
 _PREV = []
 
 
@@ -135,7 +151,7 @@ def go(tmp_path, net, **kw):
     kw.setdefault("clone", fake_clone)
     kw.setdefault("git", fake_git())
     kw.setdefault("env", {})
-    return _rp(REPO, str(tmp_path / "pilot"), HEAD, opener=net, **kw)
+    return _rp(REPO, str(tmp_path / "pilot"), HEAD, gh_runner=GhNet(net), **kw)
 
 
 def all_text(root):
@@ -216,9 +232,9 @@ def test_a_stopped_pilot_dir_cannot_be_reused_for_a_second_run(tmp_path):
 
 
 def test_budget_exhaustion_is_incomplete_and_never_expanded(tmp_path):
-    net = Net(link_next=True)  # tags never ends: 10 pages use the whole budget
+    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 2 per invocation, so at most 9 of 10 fit
     rep = go(tmp_path, net)
-    assert len(net.calls) == 10 and rep["requests"]["source_acquisition_requests"] == 10 and rep["requests"]["source_acquisition_limit"] == 10
+    assert len(net.calls) == 9 and rep["requests"]["source_acquisition_requests"] == 9 and rep["requests"]["source_acquisition_limit"] == 10
     assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "BUDGET_EXHAUSTED"
     assert rep["requests"]["budget_expanded"] is False
     assert rep["sources"][1]["requests"] == 0 and rep["sources"][1]["status"] != "OK"  # release metadata was not requested after the budget was spent
@@ -322,7 +338,7 @@ def test_preflight_fails_closed_before_any_request(tmp_path, kw, code):
         REG.PILOT_OVERLAY["path"] = "/x"  # restored by the autouse monkeypatch.setitem
     git = fake_git(head=kw.get("head", HEAD), dirty=kw.get("dirty", False))
     with pytest.raises(P.PilotRefused) as e:
-        _rp(REPO, str(tmp_path / "pilot"), kw.get("expect", HEAD), opener=net, git=git, clone=fake_clone, env=kw.get("env", {}),
+        _rp(REPO, str(tmp_path / "pilot"), kw.get("expect", HEAD), gh_runner=GhNet(net), git=git, clone=fake_clone, env=kw.get("env", {}),
                     request_budget=kw.get("budget", 10))
     assert e.value.code == code and net.calls == [] and not os.path.exists(tmp_path / "pilot")
 
@@ -330,12 +346,12 @@ def test_preflight_fails_closed_before_any_request(tmp_path, kw, code):
 def test_pilot_dir_inside_the_repo_or_a_worktree_is_refused(tmp_path):
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
-        _rp(REPO, os.path.join(REPO, "pilot-x"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+        _rp(REPO, os.path.join(REPO, "pilot-x"), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={})
     assert e.value.code == "PILOT_DIR_IN_REPO"
     wt = tmp_path / "wt"
     (wt / ".git").mkdir(parents=True)
     with pytest.raises(P.PilotRefused) as e:
-        _rp(REPO, str(wt / "pilot"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+        _rp(REPO, str(wt / "pilot"), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={})
     assert e.value.code == "PILOT_DIR_IN_WORKTREE" and net.calls == [] and not os.path.exists(os.path.join(REPO, "pilot-x"))
 
 
@@ -538,7 +554,7 @@ HOSTILE = {"content-type": "application/json; charset=utf-8", "x-ratelimit-remai
 
 def _old_pilot(tmp_path, headers=None, body=GH_403, name="old"):
     net = Net(script={1: (403, headers if headers is not None else dict(HOSTILE), body)})
-    _rp(REPO, str(tmp_path / name), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={})
+    _rp(REPO, str(tmp_path / name), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={})
     return str(tmp_path / name)
 
 
@@ -571,14 +587,86 @@ def test_the_403_diagnostic_is_in_the_run_state_and_the_report_without_secrets(t
     assert "stop diagnostic" in (tmp_path / "pilot" / "out" / "pilot1-report.md").read_text()
 
 
-def test_the_request_carries_user_agent_accept_and_api_version_and_no_authorization(tmp_path):
+def test_the_gh_requests_are_get_only_rest_and_carry_no_credential_header(tmp_path):
     net = Net()
-    go(tmp_path, net)
-    assert net.headers
-    for h in net.headers:
-        low = {k.lower(): v for k, v in h.items()}
-        assert low["user-agent"] == NT.USER_AGENT and low["accept"] == "application/vnd.github+json" and low["x-github-api-version"] == "2022-11-28"
-        assert "authorization" not in low and "cookie" not in low
+    runner = GhNet(net)
+    _rp(REPO, str(tmp_path / "pilot"), HEAD, gh_runner=runner, clone=fake_clone, git=fake_git(), env={})
+    assert runner.args and len(runner.args) == len(net.calls)
+    for args in runner.args:
+        assert args[:5] == ["gh", "api", "--method", "GET", "-i"] and args[-1].startswith("repos/kirodotdev/KiroCrew/")
+        assert "-H" not in args and "--header" not in args and "--hostname" not in args  # first run: no ETag, so no header at all; never a credential
+        assert not any(re.search(r"authorization|cookie|token", x, re.I) for x in args)
+
+
+def test_the_pilot_hands_use_gh_to_plan_and_restores_the_hooks(tmp_path):
+    from adp import kiro_cli as KC
+    before = (KC.plan_client, KC.run)
+    go(tmp_path, Net())
+    assert (KC.plan_client, KC.run) == before
+
+
+def test_access_scope_is_confirmed_by_the_first_200_and_denied_by_403_404_429(tmp_path):
+    assert go(tmp_path, Net())["transport"]["access_scope_confirmation"] == "CONFIRMED"
+    for i, st in enumerate((403, 404, 429)):
+        rep = go(tmp_path / ("d%d" % i), Net(script={1: (st, {"content-type": "application/json"}, b"{}")}))
+        assert rep["transport"]["access_scope_confirmation"] == "DENIED_OR_LIMITED" and rep["status"] == "STOPPED" and rep["stop_reason"] == "HTTP_%d" % st
+        assert rep["requests"]["source_acquisition_requests"] == 1
+
+
+def test_a_304_on_the_first_request_confirms_access_and_is_no_stop(tmp_path):
+    net = Net(script={1: (304, {"etag": '"x"'}, b"")})
+    rep = go(tmp_path, net)
+    assert rep["transport"]["access_scope_confirmation"] == "CONFIRMED" and rep["stop_reason"] != "HTTP_304"
+
+
+def test_an_observed_redirect_stops_with_redirect_observed_and_is_persisted(tmp_path):
+    class Hopping(GhNet):
+        hops, killed = 2, True
+
+        def __call__(self, args):
+            self.args.append(list(args))
+            return -9, b"", b""
+    rep = _rp(REPO, str(tmp_path / "pilot"), HEAD, gh_runner=Hopping(Net()), clone=fake_clone, git=fake_git(), env={})
+    assert rep["status"] == "STOPPED" and rep["stop_reason"] == "REDIRECT_OBSERVED" and rep["requests"]["source_acquisition_requests"] == 1
+    st = read_json(str(tmp_path / "pilot" / "kiro-pilot1-state" / "kiro-run-state.json"))
+    assert st["status"] == "BLOCKED_ACCESS" and st["block"]["code"] == "REDIRECT_OBSERVED"
+
+
+def test_the_state_check_is_off_by_default_and_not_part_of_the_source_budget(tmp_path):
+    net = Net()
+    rep = go(tmp_path, net)
+    assert rep["transport"]["state_check"] == {"performed": False}
+    net = Net()
+    runner = GhNet(net)
+    inner = runner.__call__
+
+    def with_rl(args):
+        if args[-1] == "rate_limit":
+            runner.args.append(list(args))
+            return 0, b"HTTP/2.0 200 OK\r\ncontent-type: application/json\r\n\r\n" + b'{"resources":{"core":{"limit":60,"remaining":59,"reset":1}}}', b""
+        return inner(args)
+    rep2 = _rp(REPO, str(tmp_path / "p2"), HEAD, gh_runner=with_rl, state_check=True, clone=fake_clone, git=fake_git(), env={})
+    sc = rep2["transport"]["state_check"]
+    assert sc["performed"] and sc["endpoint"] == "rate_limit" and sc["counted_against_source_budget"] is False and sc["core"]["remaining"] == 59
+    assert runner.args[0][-1] == "rate_limit" and rep2["requests"]["source_acquisition_requests"] == len(net.calls) == 4
+    assert all(a[-1] != "rate_limit" for a in runner.args[1:])
+
+
+def test_a_failing_state_check_refuses_before_any_source_request(tmp_path):
+    net = Net()
+    seen = []
+
+    def fail(args):
+        seen.append(args[-1])
+        return 1, b"", b"gh: forbidden (HTTP 403)"
+    with pytest.raises(P.PilotRefused) as e:
+        _rp(REPO, str(tmp_path / "p"), HEAD, gh_runner=fail, state_check=True, clone=fake_clone, git=fake_git(), env={})
+    assert e.value.code == "STATE_CHECK_FAILED" and seen == ["rate_limit"] and net.calls == [] and not os.path.exists(tmp_path / "p")
+
+
+def test_main_has_a_state_check_flag_default_off():
+    src = open(os.path.join(REPO, "scripts", "wp8b_pilot1.py")).read()
+    assert '"--state-check", action="store_true"' in src
 
 
 def test_a_second_open_run_on_a_blocked_state_is_still_refused(tmp_path):
@@ -606,13 +694,13 @@ def test_a_rerun_without_a_valid_approval_ref_is_refused_before_any_request(tmp_
     old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "1"})
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref=ref)
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref=ref)
     assert e.value.code in ("APPROVAL_REF_REQUIRED", "APPROVAL_REF_INVALID") and net.calls == [] and not os.path.exists(tmp_path / "new")
 
 
 def test_a_rerun_naming_no_previous_dir_is_refused(tmp_path):
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=Net(), git=fake_git(), clone=fake_clone, env={}, approval_ref="REF-1")
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, gh_runner=GhNet(Net()), git=fake_git(), clone=fake_clone, env={}, approval_ref="REF-1")
     assert e.value.code == "PREVIOUS_PILOT_REQUIRED"
 
 
@@ -620,7 +708,7 @@ def test_a_rerun_before_the_retry_after_or_reset_is_refused(tmp_path):
     old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "86400"})  # one day from now
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="REF-1")
+        P.run_pilot(REPO, str(tmp_path / "new"), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="REF-1")
     assert e.value.code == "PREVIOUS_STOP_NOT_RELEASED" and net.calls == []
     reset = _old_pilot(tmp_path, {"content-type": "application/json", "x-ratelimit-reset": str(int(_next_day().timestamp()) + 86400)}, name="old2")
     with pytest.raises(P.PilotRefused) as e:
@@ -642,7 +730,7 @@ def test_a_released_rerun_records_the_approval_ref_and_leaves_the_old_state_byte
     old = _old_pilot(tmp_path, {"content-type": "application/json", "retry-after": "60"})
     before = _tree_digest(old)
     future = _next_day()
-    rep = P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=Net(), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="APPROVAL-42",
+    rep = P.run_pilot(REPO, str(tmp_path / "new"), HEAD, gh_runner=GhNet(Net()), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=old, approval_ref="APPROVAL-42",
                       clock=lambda: future)
     assert rep["rerun"]["approval_ref"] == "APPROVAL-42" and rep["status"] == "COMPLETE"
     assert "APPROVAL-42" in (tmp_path / "new" / "out" / "pilot1-report.md").read_text()
@@ -674,7 +762,7 @@ def test_run_pilot_itself_requires_the_previous_dir_and_the_approval_ref(tmp_pat
                      ({"previous_pilot_dir": _prev_fixture(), "approval_ref": None}, "APPROVAL_REF_REQUIRED")):
         net = Net()
         with pytest.raises(P.PilotRefused) as e:
-            P.run_pilot(REPO, str(tmp_path / "new"), HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, **kw)
+            P.run_pilot(REPO, str(tmp_path / "new"), HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={}, **kw)
         assert e.value.code == code and net.calls == [] and not os.path.exists(tmp_path / "new")
 
 
@@ -695,7 +783,7 @@ def test_the_previous_dir_given_as_symlink_trailing_slash_or_relative_path_is_re
         assert e.value.code == "PREVIOUS_PILOT_SAME_DIR"
     net = Net()
     with pytest.raises(P.PilotRefused) as e:
-        P.run_pilot(REPO, old, HEAD, opener=net, git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=str(link), approval_ref="REF-1",
+        P.run_pilot(REPO, old, HEAD, gh_runner=GhNet(net), git=fake_git(), clone=fake_clone, env={}, previous_pilot_dir=str(link), approval_ref="REF-1",
                     clock=_next_day)
     assert e.value.code == "PREVIOUS_PILOT_SAME_DIR" and net.calls == []
 

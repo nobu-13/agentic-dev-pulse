@@ -150,6 +150,10 @@ If the collected information cannot support a technically useful article (for ex
 | Scope declaration for the Kiro view | Not written, needs human approval |
 | Draft PR delivery | Can be public. Real remote write unverified |
 
+## Addendum: GitHub path (WP8-B)
+
+The Crew sources of Pilot 1 are read through `gh api` (`GitHubSourceClient`), not through direct HTTPS; see `wp8b-github-transport-decision.md`. The statements above about direct HTTPS describe the first attempt, which ended in an HTTP 403 whose cause is still UNKNOWN. The re-run command is in `docs/ops/kiro-operations-runbook.md` section 8a.
+
 ## Unverified
 
 - A real Agent launch (Agent A, Agent B, Integration) has not been run.

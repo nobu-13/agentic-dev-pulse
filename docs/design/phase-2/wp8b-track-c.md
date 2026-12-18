@@ -36,6 +36,20 @@ stop and the cumulative count are reused as they were.
 The SHA-256 pins of `run-prompt.md` and the role prompts were replaced by property checks (`docs/design/phase-2/integration/test-contract-mapping.md`).
 Artifact integrity hashes are kept.
 
+## C4 GitHub path and Pilot 1 test-contract mapping
+
+Decision: `docs/design/phase-2/wp8b-github-transport-decision.md` (GitHub API sources through `gh api`, general web through `NetTransport`).
+
+| Contract | Test |
+|---|---|
+| The Pilot uses the GitHub path with an injected gh runner; `plan_client` and `run` are restored | `tests/adp/test_adp_wp8b_pilot1.py::test_the_pilot_hands_use_gh_to_plan_and_restores_the_hooks`, `test_complete_success_path` |
+| gh calls are GET-only REST and carry no credential header | `test_the_gh_requests_are_get_only_rest_and_carry_no_credential_header` |
+| Access-scope confirmation by the first 200/304; 403/404/429 stop at once | `test_access_scope_is_confirmed_by_the_first_200_and_denied_by_403_404_429`, `test_a_304_on_the_first_request_confirms_access_and_is_no_stop`, `test_403_and_429_stop_at_once_and_nothing_else_is_requested` |
+| An observed redirect stops and is persisted (`REDIRECT_OBSERVED`) | `test_an_observed_redirect_stops_with_redirect_observed_and_is_persisted` |
+| Budget bound: reserve 2 per invocation, at most 9 invocations of 10 | `test_budget_exhaustion_is_incomplete_and_never_expanded`, `tests/adp/test_adp_github_source.py` |
+| Optional `--state-check` is off by default and outside the source budget | `test_the_state_check_is_off_by_default_and_not_part_of_the_source_budget`, `test_a_failing_state_check_refuses_before_any_source_request`, `test_main_has_a_state_check_flag_default_off` |
+| Pre-run checks, re-run guard, redaction, token probe | the unchanged tests of the same file |
+
 ## Known items (not changed in this work)
 
 - C2: the counter base of `requests_total` (recorded state_check and delivery requests reduce the room for source requests) is kept as it was.
