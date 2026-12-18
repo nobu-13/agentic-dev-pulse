@@ -229,8 +229,9 @@ class _Spy:
     def __init__(self):
         self.etags = []
 
-    def __call__(self, registry, scope, budget, now, runner, etags):
+    def __call__(self, registry, scope, budget, now, runner, etags, max_launches=None):
         self.etags.append(dict(etags))
+        self.max_launches = max_launches
         return None
 
 
@@ -353,12 +354,6 @@ def test_gh_recorder_takes_the_status_from_the_error_line_when_gh_failed(tmp_pat
     assert rec.stop == "HTTP_403"
 
 
-def test_the_state_check_refuses_a_non_200_and_a_runner_failure():
-    for reply in ((0, head(304), b""), (1, head(403) + b"{}", b"gh: x (HTTP 403)"), (1, b"", b"boom")):
-        with pytest.raises(P.PilotRefused) as e:
-            P._state_check(Runner(reply))
-        assert e.value.code == "STATE_CHECK_FAILED"
-    body = json.dumps({"resources": {"core": {"limit": 60, "remaining": 59, "reset": 1790000000, "extra": "x"}}}).encode()
-    s = P._state_check(Runner((0, head(200) + body, b"")))
-    assert s["core"] == {"limit": 60, "remaining": 59, "reset": 1790000000} and s["counted_against_source_budget"] is False
+def test_the_state_check_is_not_available_in_pilot1():
+    assert not hasattr(P, "_state_check")  # the rate_limit read bypassed hop detection, the budget and the persisted stop
 

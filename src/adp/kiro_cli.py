@@ -241,6 +241,8 @@ class TransportClient:
         need = GS.RESERVE_PER_INVOCATION if t is not None and t is self.github else 1  # a gh invocation needs room for one redirect hop as well
         if self.budget.remaining() < need:
             raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXHAUSTED")
+        if t is not None and t is self.github:
+            self.github.check_budget(endpoint)  # the launch cap of the gh client (LAUNCH_CAP_REACHED)
 
     def pace(self, min_interval_s):
         if self._last is not None and min_interval_s and min_interval_s > 0:
@@ -262,7 +264,7 @@ class TransportClient:
             self._last = self._mono()
 
 
-def make_github_client(registry, source_ids, budget, now, runner=None, etags=None):
+def make_github_client(registry, source_ids, budget, now, runner=None, etags=None, max_launches=None):
     """The `gh` based GitHub client for the GITHUB_API sources in scope (relative `repos/` endpoints only), sharing `budget`. Each request passes the Permission
     Gate ACQUIRE of the source that lists the endpoint. `runner` is injected by tests; the default is the streaming `github_source.PopenRunner`. Returns None
     when no source in scope has such an endpoint."""
@@ -275,7 +277,8 @@ def make_github_client(registry, source_ids, budget, now, runner=None, etags=Non
                     owner.setdefault(A._path_only(e), sid)
     if not owner:
         return None
-    return GS.GitHubSourceClient(budget, runner, sorted(owner), lambda ep: PG.acquire_allowed(owner[A._path_only(ep)], registry, now), etags)
+    return GS.GitHubSourceClient(budget, runner, sorted(owner), lambda ep: PG.acquire_allowed(owner[A._path_only(ep)], registry, now), etags,
+                                max_launches=max_launches)
 
 
 def _adapters(registry, client):
@@ -518,7 +521,7 @@ def _persist_net(a, client, now):
     NS.close_run(root, st, client, now)
 
 
-def plan_client(a, registry, now, opener=None, use_gh=False, gh_runner=None):
+def plan_client(a, registry, now, opener=None, use_gh=False, gh_runner=None, gh_max_launches=None):
     """The GitHub client of `adp.cli plan --package kiro`: the same TransportClient as kiro-run (cumulative budget, Permission Gate ACQUIRE per request, pinned
     IP, response reduction, persisted 403/429 stop). Returns (client, finish). `finish()` MUST be called in a finally: it writes the request count and a
     403/429 stop into the Kiro run state (nothing is written when no request was made). Raises NS.RunStopped when the saved state is a stop (nothing is
@@ -531,7 +534,7 @@ def plan_client(a, registry, now, opener=None, use_gh=False, gh_runner=None):
     NS.resume_after_acknowledgement(root, now)
     scope = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
     budget = NT.Budget(max_requests, used)
-    github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(root))) if use_gh or gh_runner else None
+    github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(root)), max_launches=gh_max_launches) if use_gh or gh_runner else None
     client = TransportClient(registry, scope, budget, now, opener, github=github)
 
     def finish():
@@ -558,7 +561,7 @@ def _usage_or_none(a):
     return NS.usage_report(st, getattr(a, "agent_launches", None), getattr(a, "credits", None))
 
 
-def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None, use_gh=False, gh_runner=None):
+def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None, use_gh=False, gh_runner=None, gh_max_launches=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
     `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
     The real path (client None) enforces the cumulative request budget before each request, persists a 403/429 stop (with Retry-After) in the Kiro run state and
@@ -613,7 +616,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     requests, failure, tclient, access_stop = None, None, None, None
     if res["decision"] is not None and res["analyses"]:
         if client is None:
-            github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(_root))) if use_gh or gh_runner else None
+            github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(_root)), max_launches=gh_max_launches) if use_gh or gh_runner else None
             tclient = TransportClient(registry, scope, budget, now, opener, github=github)
         counter = tclient or CountingClient(client)
         try:

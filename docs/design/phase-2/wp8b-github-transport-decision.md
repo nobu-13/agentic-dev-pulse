@@ -30,8 +30,16 @@ stores a token.
 
 The cap of 10 source-acquisition requests is bounded, not unconditionally guaranteed (details: `wp8b-gh-behavior-findings.md` and the module text of
 `github_source.py`). `gh` follows redirects by itself, so the production runner reads `GH_DEBUG=api` hop lines and kills the process at the second one;
-one request plus one in-flight redirect hop is reserved per invocation, so with a budget of 10 at most 9 invocations start. An observed redirect stops the
-run (`REDIRECT_OBSERVED`, persisted like a 403/429).
+three requests are reserved per invocation (one request, the in-flight second hop, one more hop of margin), so with a budget of 10 at most 8 invocations
+start. In addition the Pilot 1 script sets a launch cap of 5 gh launches (tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next
+page; configurable with `--launch-cap`, validated 1 to 9). The sixth launch is refused before it starts (`LAUNCH_CAP_REACHED`) and the run is reported
+INCOMPLETE. With charge-before-launch accounting, a redirect on launch i stops the run, so the worst case is (i - 1) + 2 + d requests, where d is the number of
+network round trips the local kill is late after the second request line. With 5 launches that is at most 10 for d up to 4 and 11 for d = 5.
+
+Guarantee wording: The cap counts client→Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed by ≥5 network round trips. Gateway→GitHub hop count and authenticity are UNVERIFIED and not controlled.
+
+Invariant: `GH_DEBUG=api` stderr is read line by line in memory and discarded. Only a scrubbed status line of at most 300 characters and allow-listed
+diagnostic headers are kept. Counting `* Request to` lines does not depend on Authorization masking.
 
 ## Access-scope confirmation and stops
 
@@ -39,10 +47,16 @@ The access-scope confirmation is: the first source request returns 200 or 304, w
 run immediately. The report records it as an access-scope or limit result (`transport.access_scope_confirmation`: `CONFIRMED`, `DENIED_OR_LIMITED`,
 `NOT_REQUESTED`). There is no retry.
 
-## Optional state check
+## State check (not used)
 
-`--state-check` (default off) reads `gh api rate_limit` once before the sources. It is recorded as `state_check` in the report, is not counted against the
-source budget of 10 and is not part of the source Recorder. It was never executed in this work.
+`--state-check` (`gh api rate_limit`) is not used in Pilot 1. The read bypassed hop detection, the budget and the persisted stop, so `scripts/wp8b_pilot1.py`
+refuses it with `STATE_CHECK_NOT_ALLOWED` before anything else happens.
+
+## Report labels
+
+The report counts gh launches (`requests.gh_launches`, `counting_basis`), not observed hops. Endpoints are the logical GitHub REST endpoints; the transport
+is `gh via Kiro gateway (actual host is the gateway)`, which does not imply a direct api.github.com connection. The report carries `budget_guarantee` with the
+guarantee wording above.
 
 ## Received, stored, analysed, published
 
@@ -66,7 +80,7 @@ Mutation run in a throwaway clone under `.scratch` (111 single-line mutants, eac
 
 | Boundary | Mutants | Killed | Survived |
 |---|---|---|---|
-| Budget precheck (reserve 2, pre-count, extra hops, pilot threshold) | 8 | 8 | 0 |
+| Budget precheck (reserve 3, launch cap, pre-count, extra hops, pilot threshold) | 8 | 8 | 0 |
 | Redirect detection (second request line, kill, hops, 3xx range, 304, recorder) | 14 | 14 | 0 |
 | Request header allow-list and response header filter | 9 | 9 | 0 |
 | Field stripping (release body, assets, author, contents, tags, shapes) | 17 | 17 | 0 |

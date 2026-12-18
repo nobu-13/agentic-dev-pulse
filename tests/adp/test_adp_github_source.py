@@ -146,8 +146,8 @@ def test_budget_precheck_needs_room_for_one_hop_and_never_exceeds_cap():
         except A.AdapterError as e:
             assert e.message_code == "REQUEST_BUDGET_EXHAUSTED"
             break
-    assert n == 9 and b.used == 9 <= 10 and len(r.calls) == 9 and b.remaining() == 1
-    assert c.budget_remaining() == 1
+    assert n == 8 and b.used == 8 <= 10 and len(r.calls) == 8 and b.remaining() == 2
+    assert c.budget_remaining() == 2
 
 
 def test_check_budget_refuses_before_a_request_is_recorded_and_after_a_stop():
@@ -164,11 +164,11 @@ def test_check_budget_refuses_before_a_request_is_recorded_and_after_a_stop():
 
 
 def test_shared_budget_counts_requests_of_other_clients():
-    b = NT.Budget(10, 8)
+    b = NT.Budget(10, 7)
     r = Runner(ok([]), ok([]))
     c = client(r, b)
     c.get(TAGS)
-    assert b.used == 9
+    assert b.used == 8
     with pytest.raises(A.AdapterError):
         c.get(TAGS)
     assert len(r.calls) == 1
@@ -364,7 +364,7 @@ def test_worst_case_never_exceeds_the_cap_with_two_hops_per_invocation():
             c.get(TAGS)
         except A.AdapterError:
             pass
-    assert b.used == 10  # five invocations of two requests: never more than the cap, and the sixth is refused for lack of room
+    assert b.used == 8  # four invocations of two requests: never more than the cap, and the fifth is refused for lack of room (reserve 3)
     # (a persisted stop would block a new process after the first one: see test_a_visible_3xx_status_is_a_stop_persisted_with_its_own_code)
 
 
@@ -571,3 +571,75 @@ def test_module_is_product_neutral_and_has_no_token_handling():
     code = code.replace(body, "")  # without the module text
     for word in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "getenv", "environ.get", "Authorization"):
         assert word not in code, word
+
+
+# ----------------------------------------------------------------------------------------------------- reservation 3 and the launch cap
+def test_reservation_is_three_and_two_remaining_is_refused_before_launch():
+    assert GS.RESERVE_PER_INVOCATION == 3
+    for used, launched in ((7, 1), (8, 0)):
+        b = NT.Budget(10, used)
+        r = Runner(ok([]))
+        c = client(r, b)
+        if launched:
+            c.get(TAGS)
+        else:
+            with pytest.raises(A.AdapterError) as e:
+                c.get(TAGS)
+            assert e.value.message_code == "REQUEST_BUDGET_EXHAUSTED" and r.calls == [] and b.used == 8
+
+
+def test_launch_cap_refuses_the_next_launch_before_it_starts():
+    b = NT.Budget(10)
+    r = Runner(*[ok([]) for _ in range(6)])
+    c = client(r, b, max_launches=5)
+    for _ in range(5):
+        c.get(TAGS)
+    with pytest.raises(A.AdapterError) as e:
+        c.get(TAGS)
+    assert e.value.kind == "ENDPOINT_NOT_ALLOWED" and e.value.message_code == GS.LAUNCH_CAP_REACHED == "LAUNCH_CAP_REACHED"
+    assert len(r.calls) == 5 and b.used == 5 and c.launches == 5 and c.stopped is None
+    with pytest.raises(A.AdapterError) as e2:
+        c.check_budget(TAGS)
+    assert e2.value.message_code == "LAUNCH_CAP_REACHED"
+
+
+def test_no_launch_cap_by_default_and_the_cap_is_validated():
+    assert client(Runner()).max_launches is None
+    for bad in (0, 10, -1, 2.0, True, "5"):
+        with pytest.raises(NT.NetError):
+            client(Runner(), max_launches=bad)
+    for good in (1, 5, 9):
+        assert client(Runner(), max_launches=good).max_launches == good
+
+
+def test_a_failed_launch_counts_against_the_launch_cap():
+    c = client(Runner((1, b"", b"boom"), ok([])), max_launches=1)
+    with pytest.raises(A.AdapterError):
+        c.get(TAGS)
+    with pytest.raises(A.AdapterError) as e:
+        c.get(TAGS)
+    assert e.value.message_code == "LAUNCH_CAP_REACHED"
+
+
+@pytest.mark.parametrize("launch", [1, 2, 3, 4, 5])
+def test_worst_case_with_a_redirect_on_any_launch_stays_within_10_if_the_kill_is_under_5_rtt_late(launch):
+    cap = 5
+    for delay in range(0, 5):  # 0..4 round trips late
+        assert GS.worst_case_requests(cap, launch, delay) <= 10
+        b = NT.Budget(10)
+        for i in range(1, launch):
+            client(Runner(ok([])), b, max_launches=cap).get(TAGS)  # earlier launches: one request each
+        c = client(HopRunner(2 + delay, True, (-9, b"", b"")), b, max_launches=cap)
+        with pytest.raises(A.AdapterError) as e:
+            c.get(TAGS)
+        assert e.value.message_code == GS.REDIRECT_OBSERVED
+        assert b.used == GS.worst_case_requests(cap, launch, delay) <= 10
+        with pytest.raises(A.AdapterError):  # the persisted stop blocks every later launch of this client
+            c.get(TAGS)
+    assert GS.worst_case_requests(cap, 5, 5) == 11 > 10  # the stated limit: a kill late by 5 round trips on the last launch can exceed the cap
+    assert GS.worst_case_requests(cap, 1, 5) == 7
+
+
+def test_the_guarantee_wording_is_exact():
+    assert GS.BUDGET_GUARANTEE == ("The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed "
+                                   "by \u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.")

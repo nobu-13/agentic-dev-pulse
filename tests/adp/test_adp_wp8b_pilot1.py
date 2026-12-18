@@ -232,9 +232,9 @@ def test_a_stopped_pilot_dir_cannot_be_reused_for_a_second_run(tmp_path):
 
 
 def test_budget_exhaustion_is_incomplete_and_never_expanded(tmp_path):
-    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 2 per invocation, so at most 9 of 10 fit
-    rep = go(tmp_path, net)
-    assert len(net.calls) == 9 and rep["requests"]["source_acquisition_requests"] == 9 and rep["requests"]["source_acquisition_limit"] == 10
+    net = Net(link_next=True)  # tags never ends: the GitHub path reserves 3 per invocation, so at most 8 of 10 fit (launch cap raised to 9 here)
+    rep = go(tmp_path, net, launch_cap=9)
+    assert len(net.calls) == 8 and rep["requests"]["source_acquisition_requests"] == 8 and rep["requests"]["source_acquisition_limit"] == 10
     assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "BUDGET_EXHAUSTED"
     assert rep["requests"]["budget_expanded"] is False
     assert rep["sources"][1]["requests"] == 0 and rep["sources"][1]["status"] != "OK"  # release metadata was not requested after the budget was spent
@@ -632,41 +632,58 @@ def test_an_observed_redirect_stops_with_redirect_observed_and_is_persisted(tmp_
     assert st["status"] == "BLOCKED_ACCESS" and st["block"]["code"] == "REDIRECT_OBSERVED"
 
 
-def test_the_state_check_is_off_by_default_and_not_part_of_the_source_budget(tmp_path):
-    net = Net()
-    rep = go(tmp_path, net)
-    assert rep["transport"]["state_check"] == {"performed": False}
-    net = Net()
-    runner = GhNet(net)
-    inner = runner.__call__
-
-    def with_rl(args):
-        if args[-1] == "rate_limit":
-            runner.args.append(list(args))
-            return 0, b"HTTP/2.0 200 OK\r\ncontent-type: application/json\r\n\r\n" + b'{"resources":{"core":{"limit":60,"remaining":59,"reset":1}}}', b""
-        return inner(args)
-    rep2 = _rp(REPO, str(tmp_path / "p2"), HEAD, gh_runner=with_rl, state_check=True, clone=fake_clone, git=fake_git(), env={})
-    sc = rep2["transport"]["state_check"]
-    assert sc["performed"] and sc["endpoint"] == "rate_limit" and sc["counted_against_source_budget"] is False and sc["core"]["remaining"] == 59
-    assert runner.args[0][-1] == "rate_limit" and rep2["requests"]["source_acquisition_requests"] == len(net.calls) == 4
-    assert all(a[-1] != "rate_limit" for a in runner.args[1:])
-
-
-def test_a_failing_state_check_refuses_before_any_source_request(tmp_path):
-    net = Net()
+def test_the_state_check_is_refused_in_pilot1_before_anything_happens(tmp_path):
     seen = []
 
-    def fail(args):
-        seen.append(args[-1])
-        return 1, b"", b"gh: forbidden (HTTP 403)"
+    def runner(args):
+        seen.append(list(args))
+        return 0, b"", b""
     with pytest.raises(P.PilotRefused) as e:
-        _rp(REPO, str(tmp_path / "p"), HEAD, gh_runner=fail, state_check=True, clone=fake_clone, git=fake_git(), env={})
-    assert e.value.code == "STATE_CHECK_FAILED" and seen == ["rate_limit"] and net.calls == [] and not os.path.exists(tmp_path / "p")
+        _rp(REPO, str(tmp_path / "p"), HEAD, gh_runner=runner, state_check=True, clone=fake_clone, git=fake_git(), env={})
+    assert e.value.code == "STATE_CHECK_NOT_ALLOWED" and seen == [] and not os.path.exists(tmp_path / "p")
+    rep = go(tmp_path, Net())
+    assert rep["transport"]["state_check"] == {"performed": False}
 
 
-def test_main_has_a_state_check_flag_default_off():
-    src = open(os.path.join(REPO, "scripts", "wp8b_pilot1.py")).read()
-    assert '"--state-check", action="store_true"' in src
+def test_main_refuses_the_state_check_flag_in_pilot1(capsys):
+    rc = P.main(["x", "--expect-head", HEAD, "--previous-pilot-dir", "y", "--approval-ref", "R", "--state-check", "--confirm-pilot1"])
+    assert rc == 2 and "STATE_CHECK_NOT_ALLOWED" in capsys.readouterr().err
+
+
+def test_launch_cap_defaults_to_five_and_stops_the_sixth_launch_as_incomplete(tmp_path):
+    assert P.LAUNCH_CAP == 5
+    net = Net(link_next=True)
+    rep = go(tmp_path, net)
+    assert len(net.calls) == 5 and rep["requests"]["gh_launches"] == 5 and rep["requests"]["launch_cap"] == 5
+    assert rep["status"] == "INCOMPLETE" and rep["stop_reason"] == "LAUNCH_CAP_REACHED" and rep["requests"]["budget_expanded"] is False
+
+
+@pytest.mark.parametrize("bad", [0, 10, -1, None, True, "5"])
+def test_launch_cap_is_validated_before_any_request(tmp_path, bad):
+    net = Net()
+    with pytest.raises(P.PilotRefused) as e:
+        go(tmp_path, net, launch_cap=bad)
+    assert e.value.code == "LAUNCH_CAP_INVALID" and net.calls == [] and not os.path.exists(tmp_path / "pilot")
+
+
+def test_report_labels_launches_states_the_guarantee_and_the_transport(tmp_path):
+    import adp.github_source as GS_
+    rep = go(tmp_path, Net())
+    assert rep["budget_guarantee"] == GS_.BUDGET_GUARANTEE and "UNVERIFIED" in rep["budget_guarantee"]
+    assert "launches" in rep["requests"]["counting_basis"] and "not observed hops" in rep["requests"]["counting_basis"]
+    assert "gateway" in rep["transport"]["note"] and "actual host is the gateway" in rep["transport"]["note"]
+    text = all_text(tmp_path / "pilot")
+    assert '"logical_endpoint"' in text and "gh via Kiro gateway (actual host is the gateway)" in text
+    assert "budget guarantee: The cap counts" in open(tmp_path / "pilot" / "out" / "pilot1-report.md").read()
+
+
+def test_judge_names_the_launch_cap_apart_from_the_budget():
+    class Rec:
+        stop = None
+        events = [{"status": 200}] * 5
+    plan = {"source_completeness": {"required": [{"source_id": s, "status": "FAILED", "scope": "INCOMPLETE"} for s in P.PILOT_SOURCES], "auxiliary": []}}
+    assert P._judge(Rec, None, plan, 10, 0, "", [], 5) == ("INCOMPLETE", "LAUNCH_CAP_REACHED")
+    assert P._judge(Rec, None, plan, 10, 0, "", [], 9) == ("STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE")
 
 
 def test_a_second_open_run_on_a_blocked_state_is_still_refused(tmp_path):

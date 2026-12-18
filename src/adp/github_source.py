@@ -16,20 +16,29 @@ dumps headers and bodies. So the production runner (PopenRunner) does this:
   stores or prints the stderr text. What it keeps from stderr is the count and, for a failed call, the single `gh: <message> (HTTP nnn)` line,
   scrubbed (net_transport._diag_text) and cut to 300 characters.
 - On the SECOND `* Request to` line (an internal redirect hop) it kills the process at once.
-- The client refuses to start an invocation unless budget remaining >= RESERVE_PER_INVOCATION (2: one request plus one in-flight redirect hop). It
+- The client refuses to start an invocation unless budget remaining >= RESERVE_PER_INVOCATION (3: one request plus the second, in-flight redirect hop
+  plus one more hop of margin). It
   takes 1 from the shared net_transport.Budget BEFORE the process starts (conservative: counted even if gh fails to start) and 1 more for every
   further hop the runner observed. Any observed redirect (a second request line, a killed process or a 3xx status) is a STOP: `stopped` gets
   code REDIRECT_OBSERVED, it is persisted by the Run State helper (close_run) like a 403/429 (BLOCKED_ACCESS, code REDIRECT_OBSERVED) and nothing more is sent.
 
-GUARANTEED (by construction, given the assumptions below): no invocation starts without room for two requests; every observed request is counted;
+LAUNCH CAP: the caller may give `max_launches` (1..9, validated; the Pilot 1 script defaults to 5: tags page 1, releases page 1, CHANGELOG.md, README.md and
+at most one extra next page). The launch after the cap is refused BEFORE it starts with ENDPOINT_NOT_ALLOWED / LAUNCH_CAP_REACHED (the run is INCOMPLETE).
+Charge-before-launch accounting makes the worst case computable: a redirect on launch i stops the run, so earlier launches are plain 1-request calls and
+the total is (i - 1) + 2 + d, where d is the number of extra round trips the local kill is late after the 2nd request line (see worst_case_requests).
+
+GUARANTEED (by construction, given the assumptions below): no invocation starts without room for three requests; every observed request is counted;
 the first observed redirect stops the run and its persisted stop blocks every later process until a human acknowledges it.
 NOT GUARANTEED (residual, cannot be proven from the client): (1) the in-flight hop: gh writes the `* Request to` line of hop 2 before it sends hop 2, so
-hop 2 can already be on the wire when the process is killed (this is why 2 are reserved); (2) the kill takes some microseconds to milliseconds, a third
+hop 2 can already be on the wire when the process is killed (this is why 3 are reserved); (2) the kill takes some microseconds to milliseconds, a third
 hop needs a full round trip of hop 2, so a third request needs the kill to be slower than a network round trip: assumed not to happen, not provable;
 (3) the Go redirect hop limit is UNKNOWN (findings row 18), it does not matter while the kill happens at hop 2; (4) hops of a gateway between gh and
 GitHub (the sandbox host) are not observable from the client; (5) a plain injected runner (tests) has no hop counter, it is counted as 1 per
 invocation and only a 3xx status in `-i` output can reveal a redirect. Consequence: the cap of 10 source-acquisition requests is BOUNDED, not
-unconditionally GUARANTEED. With reserve 2, at most 9 invocations fit into a budget of 10.
+unconditionally GUARANTEED. With reserve 3, at most 8 invocations fit into a budget of 10 (the launch cap is tighter for the Pilot).
+
+Guarantee wording (BUDGET_GUARANTEE): The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed
+by \u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.
 
 Response minimization happens right after receipt (`minimize`): release and tag lists, contents entries and the content of only CHANGELOG.md and
 README.md survive; everything else (release body, assets, author, reactions, ...) is dropped. Unknown shapes are refused, never passed on.
@@ -47,7 +56,11 @@ import time
 from . import adapters as A
 from . import net_transport as NT
 
-RESERVE_PER_INVOCATION = 2
+RESERVE_PER_INVOCATION = 3
+LAUNCH_CAP_REACHED = "LAUNCH_CAP_REACHED"
+MAX_LAUNCH_CAP = 9
+BUDGET_GUARANTEE = ("The cap counts client\u2192Gateway HTTP requests. It holds unless the local kill after an observed redirect is delayed by "
+                    "\u22655 network round trips. Gateway\u2192GitHub hop count and authenticity are UNVERIFIED and not controlled.")
 REDIRECT_OBSERVED = "REDIRECT_OBSERVED"
 REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:tags|releases|contents/[A-Za-z0-9._/-]+)(?:\?[A-Za-z0-9._=&-]*)?$")
 CONTENT_FILES = ("CHANGELOG.md", "README.md")  # the only files whose content is kept
@@ -58,6 +71,23 @@ KEEP_HEADERS = ("link", "etag", "retry-after", "content-type", "x-ratelimit-limi
 ETAG_RE = re.compile(r'^(?:W/)?"[\x21\x23-\x7e]{1,100}"$')
 _REQUEST_LINE = re.compile(rb"^\* Request to ")
 _GH_ERROR_LINE = re.compile(rb"^gh: (.{0,300}?) ?\(HTTP (\d{3})\)\s*$")
+
+
+def validate_launch_cap(n):
+    """The launch cap as an int in 1..MAX_LAUNCH_CAP, else NetError(CONFIG_INVALID). None means no cap."""
+    if n is None:
+        return None
+    if type(n) is not int or not 1 <= n <= MAX_LAUNCH_CAP:
+        raise NT.NetError("CONFIG_INVALID", "max_launches must be an integer from 1 to %d" % MAX_LAUNCH_CAP)
+    return n
+
+
+def worst_case_requests(max_launches, redirect_launch, kill_delay_rtt=0):
+    """Most client->Gateway requests when the redirect is seen on launch `redirect_launch` (1-based) and the kill is `kill_delay_rtt` round trips late:
+    earlier launches send 1 request each, the redirect launch sends its 2 observed requests plus the late ones, and the stop prevents any later launch."""
+    if not 1 <= redirect_launch <= max_launches:
+        raise ValueError("redirect_launch outside the launch cap")
+    return (redirect_launch - 1) + 2 + kill_delay_rtt
 
 
 def is_rest_endpoint(endpoint):
@@ -210,10 +240,11 @@ class GitHubSourceClient:
     (default PopenRunner). `endpoints` limits the allowed endpoints (path only, query ignored); None allows any REST shape. `permit(endpoint)` is an optional
     callable that returns a truthy decision or raises/returns a falsy object with `.code` (the Permission Gate of the product). `etags` is {endpoint: ETag}."""
 
-    def __init__(self, budget, runner=None, endpoints=None, permit=None, etags=None, clock=time.time, mono=time.monotonic, sleep=time.sleep):
+    def __init__(self, budget, runner=None, endpoints=None, permit=None, etags=None, clock=time.time, mono=time.monotonic, sleep=time.sleep, max_launches=None):
         if not isinstance(budget, NT.Budget):
             raise NT.NetError("CONFIG_INVALID", "budget must be a Budget")
         self.budget = budget
+        self.max_launches, self.launches = validate_launch_cap(max_launches), 0
         self.runner = runner if runner is not None else PopenRunner()
         self.allowed = None if endpoints is None else frozenset(_path_only(e) for e in endpoints)
         if self.allowed is not None and not all(is_rest_endpoint(e) for e in self.allowed):
@@ -255,6 +286,8 @@ class GitHubSourceClient:
             raise self._stop_error()
         if self.budget.remaining() < RESERVE_PER_INVOCATION:
             raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXHAUSTED")
+        if self.max_launches is not None and self.launches >= self.max_launches:
+            raise A.AdapterError("ENDPOINT_NOT_ALLOWED", LAUNCH_CAP_REACHED)
 
     # -- request -----------------------------------------------------------------------------------------------------------------------------
     def _check_endpoint(self, endpoint):
@@ -286,6 +319,7 @@ class GitHubSourceClient:
                 raise A.AdapterError("ENDPOINT_NOT_ALLOWED", getattr(d, "code", "PERMISSION_DENIED"))
         self.check_budget(endpoint)
         self.budget.used += 1  # counted BEFORE the process starts
+        self.launches += 1
         self.requests.append(endpoint)
         hdrs = {"If-None-Match": self.etags[endpoint]} if endpoint in self.etags else None
         self._diag = None

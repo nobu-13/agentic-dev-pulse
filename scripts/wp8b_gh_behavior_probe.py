@@ -48,6 +48,19 @@ def _classify_auth(value):
     return "dummy" if DUMMY_TOKEN in value else "OTHER"
 
 
+def refuse_reason(path):
+    """None when `path` may be executed, else why not. The basename must be exactly `gh.real` and the file must be an ELF binary (not a wrapper
+    script, not a mise shim): the PATH `gh` wrapper replaces the dummy token with a real credential. Never executes the file."""
+    if os.path.basename(path) != "gh.real":
+        return "basename must be exactly gh.real"
+    try:
+        if not _is_binary(path):
+            return "not an ELF binary (script or shim)"
+    except OSError:
+        return "cannot be read"
+    return None
+
+
 def _is_binary(path):
     with open(path, "rb") as f:
         return f.read(4) == b"\x7fELF"
@@ -135,8 +148,9 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true")
     ns = ap.parse_args(argv)
     gh = os.path.realpath(ns.gh)
-    if not _is_binary(gh):
-        print(f"refusing to run non-binary gh (wrapper script?): {gh}", file=sys.stderr)
+    why = refuse_reason(gh)
+    if why or os.path.basename(ns.gh) != "gh.real":
+        print(f"refusing to run gh: {why or 'the given path must be named gh.real'}: {gh}", file=sys.stderr)
         return 2
     ns.gh = gh
     tmp = tempfile.mkdtemp(prefix="adp-ghprobe-", dir="/tmp")

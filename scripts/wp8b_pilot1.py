@@ -28,8 +28,11 @@ TRANSPORT (WP8-B, docs/design/phase-2/wp8b-github-transport-decision.md): the th
 process wrapper of kiro_cli.plan_client / kiro_cli.run (restored afterwards). Every gh call goes through the Recorder (endpoint allowlist, cap, reduced private copy).
 The old direct HTTPS 403 cause is still UNKNOWN on this path and the authenticity of the Gateway to GitHub is UNVERIFIED; this is not a bypass of that 403.
 ACCESS-SCOPE CONFIRMATION = the first source request returns 200 or 304 (no 403/404). 403, 404, 429 or any observed redirect stops the run at once; it is
-reported as an access-scope or limit result, never retried. The optional `--state-check` (default off, never run by the tests against a real host) reads
-`gh api rate_limit` once before the sources; it is recorded as state_check and does not count against the source budget of 10.
+reported as an access-scope or limit result, never retried. `--state-check` (`gh api rate_limit`) is NOT used in Pilot 1: that read would bypass hop
+detection, the budget and the persisted stop, so run_pilot refuses it (STATE_CHECK_NOT_ALLOWED) before anything else.
+LAUNCH CAP: at most LAUNCH_CAP (5: tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next page) gh launches; the next one is refused
+before it starts (LAUNCH_CAP_REACHED, reported INCOMPLETE). The caller may set it (--launch-cap, 1..9). BUDGET_GUARANTEE (github_source) is recorded in the report
+as `budget_guarantee`. The report counts gh LAUNCHES (not observed hops); URLs are the logical GitHub endpoint, the transport is gh via the Kiro gateway.
 """
 import argparse
 import contextlib
@@ -63,7 +66,8 @@ NOT_MEASURED = "NOT_MEASURED"
 STATE_FILE = "kiro-run-state.json"  # written by the production Kiro Run State below the state root
 PILOT_SOURCES = ("kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files")
 REQUEST_BUDGET = 10
-STATE_CHECK_ENDPOINT = "rate_limit"
+LAUNCH_CAP = 5  # tags page 1, releases page 1, CHANGELOG.md, README.md, at most one extra next page
+TRANSPORT_NOTE = "gh via Kiro gateway (actual host is the gateway)"
 SESSION_CAP = 3  # docs/ops/scheduled-tasks/kiro.json
 REPO_PATH = "repos/kirodotdev/KiroCrew"
 ALLOWED_PATHS = ("/%s/tags" % REPO_PATH, "/%s/releases" % REPO_PATH, "/%s/contents/CHANGELOG.md" % REPO_PATH, "/%s/contents/README.md" % REPO_PATH)
@@ -225,7 +229,7 @@ def check_rerun(previous_dir, approval_ref, pilot_dir, now):
             "approval_ref": ref, "previous_state_modified": False}
 
 
-def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
+def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out, launch_cap=LAUNCH_CAP):
     """Returns the list of passed check names and the production sources.json sha256. Raises PilotRefused on the first failure; nothing is created yet."""
     done = []
 
@@ -243,6 +247,13 @@ def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out):
     if request_budget != REQUEST_BUDGET or type(request_budget) is not int:
         raise PilotRefused("BUDGET_NOT_10", "the request budget must be exactly %d" % REQUEST_BUDGET)
     ok("budget_exactly_10")
+    try:
+        GS.validate_launch_cap(launch_cap)
+    except NT.NetError:
+        raise PilotRefused("LAUNCH_CAP_INVALID", "the launch cap must be an integer from 1 to %d" % GS.MAX_LAUNCH_CAP)
+    if launch_cap is None:
+        raise PilotRefused("LAUNCH_CAP_INVALID", "the launch cap is required in Pilot 1")
+    ok("launch_cap_%d" % launch_cap)
     if inside(pilot_dir, repo) or inside(repo, pilot_dir):
         raise PilotRefused("PILOT_DIR_IN_REPO", "the pilot directory must be outside the repository")
     if in_git_worktree(pilot_dir):
@@ -333,7 +344,7 @@ class Recorder:
             try:
                 red = NT._github_metadata(parts.path, body)  # the reduction of the transport: a Release body, assets and author never reach the disk
                 self.reduced.setdefault(parts.path, []).append(json.loads(red.decode("utf-8")))
-                write_private(os.path.join(self.dir, "raw-%02d.json" % ev["n"]), {"url": url, "status": status, "link": low.get("link"),
+                write_private(os.path.join(self.dir, "raw-%02d.json" % ev["n"]), {"logical_endpoint": url, "transport": TRANSPORT_NOTE, "status": status, "link": low.get("link"),
                                                                                  "content_type": low.get("content-type"), "body_reduced": json.loads(red.decode("utf-8"))})
             except NT.NetError:
                 self._stop("INVALID_RESPONSE")
@@ -436,7 +447,7 @@ def _e4(report):
 
 
 def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, summary, plan, state, recorder, source_hash_before, source_hash_after,
-                 production_clean, unexpected, kiro_run, steps, request_budget, diagnostic=None, rerun=None, state_check=None):
+                 production_clean, unexpected, kiro_run, steps, request_budget, diagnostic=None, rerun=None, state_check=None, launch_cap=LAUNCH_CAP):
     """Assembles the redacted report from the files and measured request records (never from a response body)."""
     ev = recorder.events
     comp = (plan or {}).get("source_completeness") or {}
@@ -483,7 +494,8 @@ def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, 
         "scope": {"sources": list(PILOT_SOURCES), "files": ["CHANGELOG.md", "README.md"], "not_collected": ["kiro.dev changelog", "RSS/Atom", "blog", "docs", "Release body"]},
         "manual_runs": 1, "automatic_retries": 0, "articles_analysed": 0, "agent_launches": 0, "candidate_prs": 0, "delivery": "NONE",
         "pre_run_checks_passed": list(pre_checks),
-        "requests": {"source_acquisition_limit": request_budget, "source_acquisition_requests": len(ev), "state_recorded_total": st.get("requests_total"),
+        "requests": {"source_acquisition_limit": request_budget, "source_acquisition_requests": len(ev), "counting_basis": "gh launches (one per gh invocation; not observed hops)",
+                     "gh_launches": len(ev), "launch_cap": launch_cap, "state_recorded_total": st.get("requests_total"),
                      "per_source": {sid: per[sid]["requests"] for sid in PILOT_SOURCES}, "budget_expanded": False},
         "sources": [per[sid] for sid in PILOT_SOURCES],
         "pagination": {"max_pages_per_endpoint": 10, "per_page": 100, "next_link_seen": any(e["next_link"] for e in ev), "pages_fetched": sum(1 for e in ev if e["status"] == 200)},
@@ -510,7 +522,9 @@ def build_report(*, head, now, started, ended, status, stop_reason, pre_checks, 
         "no_alternate_route_after_403_429": True,
         "stop_diagnostic": diagnostic,
         "rerun": rerun,
-        "transport": {"path": "gh api (GitHubSourceClient)", "state_check": state_check or {"performed": False},
+        "budget_guarantee": GS.BUDGET_GUARANTEE,
+        "transport": {"path": "gh api (GitHubSourceClient)", "note": TRANSPORT_NOTE, "endpoints": "logical GitHub REST endpoints (repos/...); the actual host is the gateway",
+                      "state_check": state_check or {"performed": False},
                       "access_scope_confirmation": _access_scope(ev), "direct_https_403_cause": "UNKNOWN", "gateway_authenticity": "UNVERIFIED"},
     }
     rep["e4_articleability"] = _e4({"identity": rep["identity"], "files": files, "origin_hash": rep["origin_hash"], "release_metadata": rep["release_metadata"]})
@@ -524,28 +538,11 @@ def _access_scope(ev):
     return "CONFIRMED" if ev[0]["status"] in (200, 304) else "DENIED_OR_LIMITED"
 
 
-def _state_check(runner):
-    """One `gh api rate_limit` read (the caller asked for it with --state-check). Only the status and the integer rate-limit figures are kept. Not a source request."""
-    try:
-        resp = A.GhApiClient(runner=runner, include_headers=True).get(STATE_CHECK_ENDPOINT)
-    except A.AdapterError as e:
-        raise PilotRefused("STATE_CHECK_FAILED", "rate_limit read failed (%s); nothing was requested from the sources" % e.kind)
-    if resp.status != 200:
-        raise PilotRefused("STATE_CHECK_FAILED", "rate_limit returned HTTP %s; nothing was requested from the sources" % resp.status)
-    core = {}
-    try:
-        c = json.loads(resp.body.decode("utf-8")).get("resources", {}).get("core", {})
-        core = {k: c[k] for k in ("limit", "remaining", "reset") if type(c.get(k)) is int}
-    except (ValueError, AttributeError):
-        pass
-    return {"performed": True, "endpoint": STATE_CHECK_ENDPOINT, "http_status": resp.status, "core": core, "counted_against_source_budget": False}
-
-
 def render_markdown(r):
     L = ["# WP8-B Pilot 1 report (redacted, metadata only)", "",
          "- status: **%s**; stop reason: **%s**; HEAD `%s`; generated %s" % (r["status"], r["stop_reason"] or "NONE", r["head"], r["generated_at"]),
-         "- source-acquisition requests: %d of %d (per source: %s); budget expanded: no; automatic retries: 0" % (
-             r["requests"]["source_acquisition_requests"], r["requests"]["source_acquisition_limit"],
+         "- source-acquisition gh launches: %d of %d (launch cap %s; counted per launch, not per observed hop; per source: %s); budget expanded: no; automatic retries: 0" % (
+             r["requests"]["source_acquisition_requests"], r["requests"]["source_acquisition_limit"], r["requests"]["launch_cap"],
              ", ".join("%s=%d" % kv for kv in r["requests"]["per_source"].items())),
          "- articles analysed: 0; agent launches: %s; credits: %s; Candidate PR: 0; delivery: none" % (r["usage_report"]["agent_launches"], r["usage_report"]["credits"]),
          "", "| source | status | scope | inventory | requests | HTTP |", "|---|---|---|---|---|---|"]
@@ -563,6 +560,7 @@ def render_markdown(r):
               json.dumps(r["identity"]["reason_codes"], sort_keys=True), r["identity"]["distinct_canonical_keys"]),
           "- origin hashes: %d (all sha256 hex: %s), digest `%s`" % (r["origin_hash"]["count"], r["origin_hash"]["all_sha256_hex"], r["origin_hash"]["digest"]),
           "- Crew division: %s" % json.dumps(r["crew_division"], sort_keys=True),
+          "- budget guarantee: %s" % r["budget_guarantee"],
           "- timings: %s s total; per request ms %s" % (r["timings"]["elapsed_s"], r["timings"]["request_ms"]),
           "- E4 (%s): %s" % (r["e4_articleability"]["basis"], ", ".join("%s=%s" % (k, v) for k, v in r["e4_articleability"].items() if k != "basis")),
           "- invariants: sources.json unchanged=%s; unexpected writes=%s" % (r["invariants"]["production_sources_json_unchanged"], r["invariants"]["unexpected_writes"] or "none"),
@@ -590,21 +588,19 @@ def _clone(repo, dest, head, git):
     git(["checkout", "--quiet", "--detach", head], dest)
 
 
-def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=False, state_check=False, request_budget=REQUEST_BUDGET, env=None, git=git_out, clone=None, clock=utc_now,
+def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=False, state_check=False, request_budget=REQUEST_BUDGET, launch_cap=LAUNCH_CAP, env=None, git=git_out, clone=None, clock=utc_now,
               previous_pilot_dir=None, approval_ref=None):
     """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
     check fails. `gh_runner` (default: the production github_source.PopenRunner) and `git`/`clone` are injected only by the synthetic tests. The three Crew
-    sources always use the GitHub path (use_gh). `state_check` (default False) adds one `gh api rate_limit` read before the sources, recorded apart."""
+    sources always use the GitHub path (use_gh). `state_check` must stay False (STATE_CHECK_NOT_ALLOWED). `launch_cap` (default 5, 1..9) is the most gh launches."""
+    if state_check:  # `gh api rate_limit` would bypass hop detection, the budget and the persisted stop: not used in Pilot 1
+        raise PilotRefused("STATE_CHECK_NOT_ALLOWED", "--state-check is not used in Pilot 1 (it would bypass hop detection, the budget and the persisted stop)")
     env = dict(os.environ if env is None else env)
     repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
     rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())  # every real execution is a re-run after the saved 403 stop: never skipped
-    checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git)
+    checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git, launch_cap)
     checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
     now = clock()
-    state_check_rec = None
-    if state_check:  # optional, default off; one own read of the rate limit, outside the source budget and the Recorder
-        state_check_rec = _state_check(gh_runner or GS.PopenRunner())
-        checks.append("state_check_rate_limit_200")
     os.makedirs(pilot_dir, exist_ok=True)
     paths = {d: os.path.join(pilot_dir, d) for d in SUBDIRS}
     ensure_private_dir(paths["private"])
@@ -625,8 +621,8 @@ def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=Fal
     rec = Recorder(None, paths["private"])
     runner = GhRecorder(gh_runner or GS.PopenRunner(), rec)
     real_plan_client, real_run, cwd = KC.plan_client, KC.run, os.getcwd()
-    KC.plan_client = lambda a_, reg_, now_, *x, **k: real_plan_client(a_, reg_, now_, *x, use_gh=True, gh_runner=runner, **k)  # the GitHub path for the Crew sources
-    KC.run = lambda a_, vt_, *x, **k: real_run(a_, vt_, *x, use_gh=True, gh_runner=runner, **k)
+    KC.plan_client = lambda a_, reg_, now_, *x, **k: real_plan_client(a_, reg_, now_, *x, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap, **k)  # the GitHub path for the Crew sources
+    KC.run = lambda a_, vt_, *x, **k: real_run(a_, vt_, *x, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap, **k)
     started, steps, plan_rc, err_text, kiro_run = clock(), [], None, "", None
     out_plan, state_root = os.path.join(paths["out"], "plan"), paths["kiro-pilot1-state"]
     try:
@@ -657,11 +653,11 @@ def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=Fal
         unexpected.append("production sources.json changed")
     if not production_clean:
         unexpected.append("production repository work tree or HEAD changed")
-    status, reason = _judge(rec, state, plan, request_budget, plan_rc, err_text, unexpected)
+    status, reason = _judge(rec, state, plan, request_budget, plan_rc, err_text, unexpected, launch_cap)
     rep = build_report(head=expect_head, now=now, started=started, ended=ended, status=status, stop_reason=reason, pre_checks=checks, summary=summary, plan=plan, state=state,
                        recorder=rec, source_hash_before=hash_before, source_hash_after=hash_after, production_clean=production_clean, unexpected=unexpected,
-                       kiro_run=kiro_run, steps=steps, request_budget=request_budget,
-                       diagnostic=rec.diagnostic or ((state or {}).get("block") or {}).get("diagnostic"), rerun=rerun, state_check=state_check_rec)
+                       kiro_run=kiro_run, steps=steps, request_budget=request_budget, launch_cap=launch_cap,
+                       diagnostic=rec.diagnostic or ((state or {}).get("block") or {}).get("diagnostic"), rerun=rerun)
     walk_redaction(rep, tokens)
     write_private(os.path.join(paths["out"], "pilot1-report.json"), json.dumps(rep, indent=1, sort_keys=True))
     write_private(os.path.join(paths["out"], "pilot1-report.md"), render_markdown(rep))
@@ -696,7 +692,7 @@ def _unexpected_writes(pilot_dir, paths, git):
     return out
 
 
-def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected):
+def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected, launch_cap=None):
     """(status, stop_reason). STOPPED: a stop condition (E5) fired. INCOMPLETE: no stop but the three sources did not all complete (the budget is never expanded).
     COMPLETE: all three sources OK with an exhaustive scope. Priority: unexpected write, recorder stop (endpoint, TLS, transport, 403/429, invalid), saved block, budget."""
     if unexpected:
@@ -715,10 +711,12 @@ def _judge(rec, state, plan, budget, plan_rc, err_text, unexpected):
         used = len(rec.events)
         anomaly = bool(err_text.strip()) or any(e.get("status") != 200 for e in rec.events)  # a failure other than the budget: it is the first stop reason
         spent = used > budget - GS.RESERVE_PER_INVOCATION  # no invocation starts without room for one request plus one in-flight redirect hop
-        if spent and not anomaly:
-            return "INCOMPLETE", "BUDGET_EXHAUSTED"
-        if spent:
-            return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE (secondary: BUDGET_EXHAUSTED)"
+        capped = launch_cap is not None and used >= launch_cap  # the next launch was refused before it started (LAUNCH_CAP_REACHED)
+        why = "BUDGET_EXHAUSTED" if spent else GS.LAUNCH_CAP_REACHED
+        if (spent or capped) and not anomaly:
+            return "INCOMPLETE", why
+        if spent or capped:
+            return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE (secondary: %s)" % why
         return "STOPPED", "SOURCE_FAILED_OR_INVALID_RESPONSE"
     return "COMPLETE", None
 
@@ -732,14 +730,15 @@ def main(argv=None):
     ap.add_argument("--previous-pilot-dir", required=True, help="the earlier stopped Pilot directory (read only); a re-run cannot start without naming the old stop")
     ap.add_argument("--approval-ref", required=True, help="non-empty human approval reference for this re-run; recorded in the report")
     ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
-    ap.add_argument("--state-check", action="store_true", help="optional, default off: one `gh api rate_limit` read before the sources, recorded as state_check, not counted in the source budget")
+    ap.add_argument("--state-check", action="store_true", help="REFUSED in Pilot 1 (STATE_CHECK_NOT_ALLOWED): gh api rate_limit would bypass hop detection, the budget and the persisted stop")
+    ap.add_argument("--launch-cap", type=int, default=LAUNCH_CAP, help="most gh launches (1..9, default 5)")
     ap.add_argument("--confirm-pilot1", action="store_true", help="required: this runs `gh api` GET requests against api.github.com")
     a = ap.parse_args(argv)
     if not a.confirm_pilot1:
         print("refused: pass --confirm-pilot1 to send the Pilot 1 requests", file=sys.stderr)
         return 2
     try:
-        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, state_check=a.state_check, request_budget=a.request_budget,
+        rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, state_check=a.state_check, request_budget=a.request_budget, launch_cap=a.launch_cap,
                         previous_pilot_dir=a.previous_pilot_dir, approval_ref=a.approval_ref)
     except PilotRefused as e:
         print("pilot refused before any request: %s" % e, file=sys.stderr)

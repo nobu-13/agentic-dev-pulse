@@ -58,11 +58,11 @@ Code: `src/adp/github_source.py` (`GitHubSourceClient`, `PopenRunner`), routing 
 `block.code = REDIRECT_OBSERVED` and `source_etags` in the existing Run State, no new ledger). Tests: `tests/adp/test_adp_github_source.py`.
 
 Rules: gh runs with `GH_DEBUG=api` through Popen. Only the count of `* Request to` lines and one scrubbed `gh: <message> (HTTP nnn)` line are kept from stderr.
-The second request line kills the process. An invocation starts only with budget remaining >= 2; 1 is taken before the start and 1 for every further
+The second request line kills the process. An invocation starts only with budget remaining >= 3; 1 is taken before the start and 1 for every further
 observed hop. A killed process, a second request line or a 3xx status is a stop (`REDIRECT_OBSERVED`), persisted like a 403/429 (`BLOCKED_ACCESS`).
-With a budget of 10, at most 9 invocations fit (the last unit is the reserve).
+With a budget of 10, at most 8 invocations fit (reserve 3 per invocation; update after review round 1: it was 2). The Pilot adds a launch cap of 5 (`LAUNCH_CAP_REACHED`).
 
-Cap status: BOUNDED, NOT unconditionally GUARANTEED. Guaranteed by construction: no start without room for two requests, every observed request counted, the first
+Cap status: BOUNDED, NOT unconditionally GUARANTEED. Guaranteed by construction: no start without room for three requests, every observed request counted, the first
 redirect stops the run and survives a restart. Residual (not provable from the client): hop 2 may already be sent when the kill arrives (reserved); a
 third hop would need the kill to take longer than a round trip; the Go hop limit is UNKNOWN (irrelevant while the kill happens at hop 2); hops behind a
 gateway are invisible; a plain injected runner has no hop counter (1 per invocation). The acknowledgement flow (`resume_after_acknowledgement`) only
@@ -71,3 +71,14 @@ resumes `HTTP_*` stops, so a `REDIRECT_OBSERVED` stop stays INTERRUPTED after ac
 Out-of-suite check (not committed, no network): a fake `gh` shell script in a temporary directory placed first on PATH, run through the default
 `PopenRunner` and a real process. `ok` mode: 200 and 1 request counted. `redirect` mode (three request lines at once, then `sleep 30`): killed at once,
 `REDIRECT_OBSERVED`, 3 counted (all lines read before the kill are counted). `deny` mode (429): stop with `retry-after`, 1 counted.
+
+## Incident: real gateway token sent to a local fake server (FEAT-001)
+
+During the first local probe, the PATH `gh` wrapper replaced the dummy token with the real gateway token (the wrapper reads a token file). The real token was
+sent as an Authorization header to a local Unix-socket fake server started by the agent. There was no external transmission. The fake server classified
+Authorization only as none, dummy or other and kept no raw value. An independent reviewer searched for the token (full value and a 40-character prefix) in
+/projects/sandbox, the git history, /root (excluding mise installs and caches) and /var/tmp and found 0 occurrences.
+
+This formally violates the rule not to send credentials to arbitrary endpoints. Preventive fix: `scripts/wp8b_gh_behavior_probe.py` now refuses any binary whose
+basename is not exactly `gh.real` or that is not an ELF (wrapper scripts and mise shims), and it keeps stripping `GH_*` and `GITHUB_*` from the environment, using
+a dummy token. Human decision pending: whether to revoke or rotate the token.
