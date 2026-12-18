@@ -65,6 +65,8 @@ def validate_package(cfg, quality, reg, dir_name=None):
         n = cfg["supplement_max_files"]
         if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= PIN.SUPPLEMENT_MAX_FILES_CEILING:
             errs.append(("SUPPLEMENT_MAX_FILES", "integer from 1 to %d required" % PIN.SUPPLEMENT_MAX_FILES_CEILING))
+    if cfg.get("per_update_publishability", "PACKAGE_COMPLETE") not in ("PACKAGE_COMPLETE", "EVIDENCE_BASED"):
+        errs.append(("PER_UPDATE_PUBLISHABILITY", "PACKAGE_COMPLETE or EVIDENCE_BASED"))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):

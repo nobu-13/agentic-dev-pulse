@@ -180,3 +180,7 @@ Do not retry, do not use another route. The report is metadata only and holds no
 
 - No real request, no registration of the Scheduled Task, no change to `kiro.json` or `aidlc.json`.
 - Old runbooks and Phase 1 scripts that write to frozen evidence are listed in `docs/design/phase-2/wp6/script-audit.md`. Changes are deferred because of the possible Phase 1.1 conflict. `ruleset-recheck.md` tells the operator to write into `docs/evidence/phase-1/`; do not follow that line, use `docs/evidence/phase-2/<wpid>/`.
+
+## 10. Coverage and per-article publication
+
+Package coverage, Division coverage, the evidence of one article, the Quality Gate and the PUBLISH conditions are separate. `COLLECTION_PARTIAL` (`ide`, `cli`, `web`, `powers` have no source) is a UI and operations state. For package `kiro`, `per_update_publishability` is `EVIDENCE_BASED` in `package.json`: `update_review.publishable` in the plan summary depends only on the update's own sources (collected, verified), not on the other divisions. For example, an update whose `CHANGELOG.md` entry names the technical change can be a candidate while other sources are incomplete. This adds no gate and grants no permission: the Quality Gate (including its package level completeness check and the reviewed scope declaration, none committed), Candidate Gate, Delivery Gate and Human Gate decide each article. A publication date or GA state that no source verifies is never inferred. AI-DLC does not set the key and keeps `PACKAGE_COMPLETE`.

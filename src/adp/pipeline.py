@@ -129,7 +129,7 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     summary.update(AGGR.summary_fields(col, plan))  # OPS-005
     if divisions is not None:
         summary["divisions"] = divisions
-        summary["update_review"] = DV.update_review(divisions, plan)
+        summary["update_review"] = DV.update_review(divisions, plan, cfg)
     write_json(os.path.join(out_dir, "plan-summary.json"), summary)
     return summary
 

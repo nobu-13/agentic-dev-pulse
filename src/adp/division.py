@@ -185,12 +185,19 @@ def apply(cfg, collection, reg=None):
     return rep
 
 
-def update_review(report, plan):
+PER_UPDATE_PUBLISHABILITY = ("PACKAGE_COMPLETE", "EVIDENCE_BASED")
+
+
+def update_review(report, plan, cfg=None):
     """Per update (NEW or CONTENT_UPDATE): which divisions its sources belong to and whether it is reviewable.
-    publishable is true only when the whole package is COMPLETE. Neither flag records an approval."""
+    publishable (default per_update_publishability PACKAGE_COMPLETE, the AI-DLC behavior) is true only when the whole package is COMPLETE.
+    With EVIDENCE_BASED (package.json) Package and Division coverage stay UI and operations state: publishable then depends only on the update's
+    own sources (review_eligible, which no other division can change). It is not a publish permission and records no approval: the Quality Gate,
+    Candidate Gate, Delivery Gate and Human Gate still decide, and nothing is inferred for a source or date that was not verified."""
     if report is None:
         return {}
     owner = {s: did for did, d in report["divisions"].items() for s in d["sources"]}
+    evidence_based = (cfg or {}).get("per_update_publishability", "PACKAGE_COMPLETE") == "EVIDENCE_BASED"
     out = {}
     for d in plan["candidates"]:
         if d["decision"] not in ("NEW", "CONTENT_UPDATE"):
@@ -198,5 +205,5 @@ def update_review(report, plan):
         divs = sorted({owner[s] for s in d["source_ids"] if s in owner})
         ok = bool(divs) and all(report["divisions"][x]["review_eligible"] for x in divs) \
             and all(s in owner for s in d["source_ids"] if s not in report["package_wide_sources"])
-        out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": report["package_complete"] and ok}
+        out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": ok if evidence_based else report["package_complete"] and ok}
     return out
