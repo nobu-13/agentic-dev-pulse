@@ -297,11 +297,16 @@ class EndpointGuard:
 class GhApiClient:
     """Production client: `gh api` REST only (GET). GraphQL is refused. The runner is injectable for tests."""
 
-    def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep):
+    CONDITIONAL_HEADERS = ("if-none-match", "if-modified-since")  # the only request headers a caller may add (WP8-B conditional GET)
+
+    def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep, diagnostics=None):
         """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator.
-        clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting."""
+        clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting.
+        diagnostics (optional, default None = no change): called as diagnostics(status, headers, body, stderr) for every failed call (gh exit code not 0)
+        before the body is dropped, so a caller can keep a scrubbed 403/429 diagnostic. It never changes the returned Response."""
         self.runner = read_only_runner(runner or self._run)
         self.include_headers = include_headers
+        self.diagnostics = diagnostics
         self.clock, self.sleep, self._last = clock, sleep, None
 
     def pace(self, min_interval_s):
@@ -316,11 +321,18 @@ class GhApiClient:
         p = subprocess.run(args, capture_output=True, timeout=60)
         return p.returncode, p.stdout, p.stderr
 
-    def get(self, endpoint):
+    def get(self, endpoint, request_headers=None):
+        """request_headers (optional, default None = the unchanged command line): a dict limited to If-None-Match and If-Modified-Since, sent as `-H`.
+        Any other header, or a value with a control character, is refused (CLIENT_REFUSED). Credentials can never be passed this way."""
         ep = endpoint.lstrip("/")
         if "graphql" in ep.lower() or ep.startswith("http") or ".." in ep or not re.match(r"^[A-Za-z0-9._/%?=&-]+$", ep):
             raise AdapterError("CLIENT_REFUSED", "ONLY_REST_PATHS")
-        args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + [ep]
+        extra = []
+        for k, v in (request_headers or {}).items():
+            if not isinstance(k, str) or not isinstance(v, str) or k.lower() not in self.CONDITIONAL_HEADERS or not v or re.search(r"[\x00-\x1f\x7f]", v):
+                raise AdapterError("CLIENT_REFUSED", "HEADER_NOT_ALLOWED")
+            extra += ["-H", "%s: %s" % (k, v)]
+        args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + extra + [ep]
         try:
             code, out, err = self.runner(args)
         finally:
@@ -334,6 +346,8 @@ class GhApiClient:
         status = int(m.group(1)) if m else (status if status != 200 else 0)
         if status == 0:
             raise AdapterError("NETWORK", "GH_API_FAILED")
+        if self.diagnostics is not None:
+            self.diagnostics(status, headers, body, err)
         return Response(status, b"", headers)
 
     @staticmethod

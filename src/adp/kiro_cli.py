@@ -24,6 +24,7 @@ from . import adapters as A
 from . import agentic as AG
 from . import delivery as D
 from . import delivery_run as DR
+from . import github_source as GS
 from . import input_manifest as IM
 from . import kiro_net_state as NS
 from . import kiro_pipeline as KP
@@ -163,10 +164,13 @@ class TransportClient:
     transport, before the opener) refuse once the budget is spent, so a request over the budget is never made. After a 403/429 `stopped` is set and nothing more is sent.
     `opener` is injected by tests; the default is the pinned `net_transport.https_opener`. No automatic retry exists."""
 
-    def __init__(self, registry, source_ids, budget, now, opener=None, clock=time.time, mono=time.monotonic, sleep=time.sleep):
+    def __init__(self, registry, source_ids, budget, now, opener=None, clock=time.time, mono=time.monotonic, sleep=time.sleep, github=None):
+        """github (optional, default None = unchanged): a `github_source.GitHubSourceClient` (see `make_github_client`) that takes over the GITHUB_API sources with
+        relative `repos/` endpoints (routing by source type); it must share `budget`. The other sources still use NetTransport."""
         self.budget = budget
         self._state_counters = []
         self.transports, self._route = [], {}
+        self.github = github
         self._mono, self._sleep, self._last = mono, sleep, None
         opener = opener or NT.https_opener
         for sid in source_ids:
@@ -180,6 +184,11 @@ class TransportClient:
                 except NT.NetError:
                     continue  # not a REST shape the transport can ever fetch (for example a bare repository path)
                 eps.append(e)
+            if github is not None:
+                for e in eps:
+                    if GS.is_rest_endpoint(e):
+                        self._route.setdefault(A._path_only(e), github)
+                eps = [e for e in eps if not GS.is_rest_endpoint(e)]
             if not eps:
                 continue
             t = NT.NetTransport(sid, registry, eps, opener, budget, now=now, clock=clock)
@@ -187,17 +196,24 @@ class TransportClient:
             for e in eps:
                 self._route.setdefault(A._path_only(e), t)
 
+    def _all(self):
+        return self.transports + ([self.github] if self.github is not None else [])
+
     @property
     def stopped(self):
-        return next((t.stopped for t in self.transports if t.stopped), None)
+        return next((t.stopped for t in self._all() if t.stopped), None)
 
     @property
     def stop_detail(self):
-        return next((t.stop_detail for t in self.transports if t.stopped), None)
+        return next((t.stop_detail for t in self._all() if t.stopped), None)
 
     @property
     def requests(self):
-        return sum(len(t.requests) for t in self.transports)
+        return sum(len(t.requests) for t in self._all())
+
+    @property
+    def etags(self):
+        return self.github.etags if self.github is not None else {}
 
     def count_state_client(self, inner):
         """Wraps the client of the OWN repository state reads (open PRs, branches, published data) so that those requests are counted as `state_check`, apart
@@ -214,14 +230,16 @@ class TransportClient:
         return self.budget.remaining()
 
     def _stop_error(self):
-        err = A.AdapterError("ACCESS_RESTRICTED", "STOPPED_AFTER_HTTP_%d" % self.stopped["status"], self.stopped["status"])
+        err = A.AdapterError("ACCESS_RESTRICTED", "STOPPED_AFTER_%s" % (self.stopped.get("code") or "HTTP_%d" % self.stopped["status"]), self.stopped["status"])
         err.resume = self.stopped
         return err
 
     def check_budget(self, endpoint):
         if self.stopped:
             raise self._stop_error()
-        if self.budget.remaining() <= 0:
+        t = self._route.get(A._path_only(endpoint))
+        need = GS.RESERVE_PER_INVOCATION if t is not None and t is self.github else 1  # a gh invocation needs room for one redirect hop as well
+        if self.budget.remaining() < need:
             raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXHAUSTED")
 
     def pace(self, min_interval_s):
@@ -237,11 +255,27 @@ class TransportClient:
         if self.stopped:
             raise self._stop_error()
         try:
-            return t(endpoint)
+            return t.get(endpoint) if t is self.github else t(endpoint)
         except NT.NetError as e:
             raise NT.to_adapter_error(e)
         finally:
             self._last = self._mono()
+
+
+def make_github_client(registry, source_ids, budget, now, runner=None, etags=None):
+    """The `gh` based GitHub client for the GITHUB_API sources in scope (relative `repos/` endpoints only), sharing `budget`. Each request passes the Permission
+    Gate ACQUIRE of the source that lists the endpoint. `runner` is injected by tests; the default is the streaming `github_source.PopenRunner`. Returns None
+    when no source in scope has such an endpoint."""
+    owner = {}
+    for sid in source_ids:
+        src = registry.get(sid)
+        if src.get("method") == "GITHUB_API":
+            for e in src["endpoints"]:
+                if GS.is_rest_endpoint(e):
+                    owner.setdefault(A._path_only(e), sid)
+    if not owner:
+        return None
+    return GS.GitHubSourceClient(budget, runner, sorted(owner), lambda ep: PG.acquire_allowed(owner[A._path_only(ep)], registry, now), etags)
 
 
 def _adapters(registry, client):
@@ -484,7 +518,7 @@ def _persist_net(a, client, now):
     NS.close_run(root, st, client, now)
 
 
-def plan_client(a, registry, now, opener=None):
+def plan_client(a, registry, now, opener=None, use_gh=False, gh_runner=None):
     """The GitHub client of `adp.cli plan --package kiro`: the same TransportClient as kiro-run (cumulative budget, Permission Gate ACQUIRE per request, pinned
     IP, response reduction, persisted 403/429 stop). Returns (client, finish). `finish()` MUST be called in a finally: it writes the request count and a
     403/429 stop into the Kiro run state (nothing is written when no request was made). Raises NS.RunStopped when the saved state is a stop (nothing is
@@ -496,7 +530,9 @@ def plan_client(a, registry, now, opener=None):
     root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop or a conflicting budget refuses here, before any request
     NS.resume_after_acknowledgement(root, now)
     scope = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
-    client = TransportClient(registry, scope, NT.Budget(max_requests, used), now, opener)
+    budget = NT.Budget(max_requests, used)
+    github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(root))) if use_gh or gh_runner else None
+    client = TransportClient(registry, scope, budget, now, opener, github=github)
 
     def finish():
         if client.requests or client.stopped:
@@ -522,7 +558,7 @@ def _usage_or_none(a):
     return NS.usage_report(st, getattr(a, "agent_launches", None), getattr(a, "credits", None))
 
 
-def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None):
+def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None, use_gh=False, gh_runner=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
     `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
     The real path (client None) enforces the cumulative request budget before each request, persists a 403/429 stop (with Retry-After) in the Kiro run state and
@@ -577,7 +613,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     requests, failure, tclient, access_stop = None, None, None, None
     if res["decision"] is not None and res["analyses"]:
         if client is None:
-            tclient = TransportClient(registry, scope, budget, now, opener)
+            github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(_root))) if use_gh or gh_runner else None
+            tclient = TransportClient(registry, scope, budget, now, opener, github=github)
         counter = tclient or CountingClient(client)
         try:
             prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap)

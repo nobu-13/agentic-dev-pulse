@@ -82,6 +82,12 @@ def usage_report(state, agent_launches=None, credits=None):
             "limit_applies_to": SOURCE_ACQUISITION}
 
 
+def etags_of(state):
+    """{endpoint: ETag} saved by close_run (key `source_etags`), or {} (no state, an older state or a malformed value)."""
+    v = (state or {}).get("source_etags")
+    return {k: e for k, e in v.items() if isinstance(k, str) and isinstance(e, str)} if isinstance(v, dict) else {}
+
+
 def resolve_budget(state_root, requested, default):
     """The Run budget a process may use: the stored one when `requested` is None, else `requested` (open_run refuses a different stored budget).
     With no stored budget the default applies."""
@@ -152,7 +158,7 @@ def close_run(root, state, transport, now):
     if transport.stopped:
         d = transport.stop_detail or {}
         state["status"] = "BLOCKED_ACCESS"
-        state["block"] = {"code": "HTTP_%d" % transport.stopped["status"], "url": d.get("url"), "status": transport.stopped["status"],
+        state["block"] = {"code": transport.stopped.get("code") or "HTTP_%d" % transport.stopped["status"], "url": d.get("url"), "status": transport.stopped["status"],
                           "retry_after": d.get("retry_after"), "blocked_at": iso(now),
                           "resume_at_epoch": transport.stopped.get("resume_at_epoch"), "resume_source": transport.stopped.get("source")}
         if d.get("diagnostic"):
@@ -160,6 +166,9 @@ def close_run(root, state, transport, now):
         state["last_request"] = iso(now)
     elif state["status"] in ("PENDING", "INTERRUPTED"):
         state["status"] = "IN_PROGRESS"
+    etags = getattr(transport, "etags", None)  # WP8-B: ETags of the gh client (GitHubSourceClient) for conditional GET; plain strings only, no new file
+    if isinstance(etags, dict) and etags:
+        state["source_etags"] = {k: v for k, v in sorted(etags.items()) if isinstance(k, str) and isinstance(v, str)}
     run_id = "net-run-1"
     RS.acquire_lock(root, run_id, now)
     try:

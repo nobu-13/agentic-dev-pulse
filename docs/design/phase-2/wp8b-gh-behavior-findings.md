@@ -50,3 +50,24 @@ Notes:
 - Exit code is 1 for every non-2xx tested, including 304, so a caller that sends If-None-Match must parse `-i` output rather than rely on the exit code.
 - Because gh follows redirects and the first hop is not visible in `-i` output, a caller counting requests from gh output undercounts redirects by one
   per hop. Only `GH_DEBUG=api` exposes each hop.
+
+## Budget design of the gh client (FEAT-002)
+
+Code: `src/adp/github_source.py` (`GitHubSourceClient`, `PopenRunner`), routing in `src/adp/kiro_cli.py` (`make_github_client`, `TransportClient(github=...)`,
+`plan_client(use_gh, gh_runner)`, `run(use_gh, gh_runner)`), stop and ETag persistence in `src/adp/kiro_net_state.py` (`close_run`, `etags_of`; keys
+`block.code = REDIRECT_OBSERVED` and `source_etags` in the existing Run State, no new ledger). Tests: `tests/adp/test_adp_github_source.py`.
+
+Rules: gh runs with `GH_DEBUG=api` through Popen. Only the count of `* Request to` lines and one scrubbed `gh: <message> (HTTP nnn)` line are kept from stderr.
+The second request line kills the process. An invocation starts only with budget remaining >= 2; 1 is taken before the start and 1 for every further
+observed hop. A killed process, a second request line or a 3xx status is a stop (`REDIRECT_OBSERVED`), persisted like a 403/429 (`BLOCKED_ACCESS`).
+With a budget of 10, at most 9 invocations fit (the last unit is the reserve).
+
+Cap status: BOUNDED, NOT unconditionally GUARANTEED. Guaranteed by construction: no start without room for two requests, every observed request counted, the first
+redirect stops the run and survives a restart. Residual (not provable from the client): hop 2 may already be sent when the kill arrives (reserved); a
+third hop would need the kill to take longer than a round trip; the Go hop limit is UNKNOWN (irrelevant while the kill happens at hop 2); hops behind a
+gateway are invisible; a plain injected runner has no hop counter (1 per invocation). The acknowledgement flow (`resume_after_acknowledgement`) only
+resumes `HTTP_*` stops, so a `REDIRECT_OBSERVED` stop stays INTERRUPTED after acknowledgement and needs a human decision.
+
+Out-of-suite check (not committed, no network): a fake `gh` shell script in a temporary directory placed first on PATH, run through the default
+`PopenRunner` and a real process. `ok` mode: 200 and 1 request counted. `redirect` mode (three request lines at once, then `sleep 30`): killed at once,
+`REDIRECT_OBSERVED`, 3 counted (all lines read before the kill are counted). `deny` mode (429): stop with `retry-after`, 1 counted.

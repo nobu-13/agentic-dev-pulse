@@ -101,7 +101,7 @@ ALLOWED_PRODUCTION_IMPORTS = {
     "kiro_update_detect": {"util"}, "kiro_view": {"permission_gate", "publish_check", "registry", "schema", "util"},  # WP8-A: a REAL view reuses publish_check.check_published (read only), no approval of its own
    
     "kiro_view_adapter": set(),  # WP8-A final: converts a common-path record to the Kiro UI input; imports Kiro modules only
-    "kiro_cli": {"adapters", "agentic", "delivery", "delivery_run", "input_manifest", "kiro_pipeline", "kiro_run_state", "limits", "net_transport", "package", "permission_gate",
+    "kiro_cli": {"adapters", "agentic", "delivery", "delivery_run", "github_source", "input_manifest", "kiro_pipeline", "kiro_run_state", "limits", "net_transport", "package", "permission_gate",
                  "pipeline", "registry", "run_state", "trust", "util"},  # WP8-A final: the lazy kiro-run entry, the shared bundle builder and the shared delivery contract
     "kiro_net_state": {"util"},  # WP8-A final: persists the 403/429 stop in the Kiro run state; imports no transport module
     "kiro_pipeline": {"generator_contracts", "limits", "registry", "run_state", "util"},  # WP8-A: the explicit path to the production Run State
@@ -264,7 +264,8 @@ def _budget_defining_modules():
 
 def test_only_kiro_collect_defines_the_request_budget_hooks():
     # WP8-A final: kiro_cli.TransportClient (the transport-backed client of kiro-run) owns the cumulative budget too. No other module may define a hook.
-    assert _budget_defining_modules() == ["kiro_cli.py", "kiro_collect.py"]
+    # WP8-B: github_source.GitHubSourceClient (the product-neutral gh client, same hook surface as TransportClient) owns the shared Budget hooks as well.
+    assert _budget_defining_modules() == ["github_source.py", "kiro_cli.py", "kiro_collect.py"]
 
 
 def test_the_adapter_budget_hook_is_a_no_op_for_the_production_ai_dlc_client():
