@@ -121,7 +121,7 @@ def open_run(state_root, source_id, budget_id, max_requests, now):
 
 def resume_after_acknowledgement(root, now):
     """The human acknowledgement (kiro_backfill.acknowledge_block) leaves the state INTERRUPTED, which the Kiro pipeline treats as an incomplete run. When that
-    state is exactly an acknowledged 403/429 stop that was not resumed yet, the next run moves it to IN_PROGRESS once (recorded as `resumed_at` in the
+    state is exactly an acknowledged 403/429 stop (or a REDIRECT_OBSERVED stop acknowledged with an approval reference and a change note) that was not resumed yet, the next run moves it to IN_PROGRESS once (recorded as `resumed_at` in the
     block history), so the acknowledgement really lets kiro-run start again. Any other INTERRUPTED state is left alone. Returns True when it changed the state."""
     now = _utc(now)
     st = RS.load(root)
@@ -129,7 +129,13 @@ def resume_after_acknowledgement(root, now):
         return False
     hist = st.get("block_history") or []
     last = hist[-1] if hist else None
-    if not isinstance(last, dict) or not str(last.get("code", "")).startswith("HTTP_") or not last.get("acknowledged_at") or last.get("resumed_at"):
+    if not isinstance(last, dict) or not last.get("acknowledged_at") or last.get("resumed_at"):
+        return False
+    code = str(last.get("code", ""))
+    if code == "REDIRECT_OBSERVED":  # a redirect stop is rerun only with a human approval reference and a cause-related change note
+        if not (str(last.get("approval_ref") or "").strip() and str(last.get("change_note") or "").strip()):
+            return False
+    elif not code.startswith("HTTP_"):
         return False
     run_id = "net-run-1"
     RS.acquire_lock(root, run_id, now)
@@ -161,6 +167,8 @@ def close_run(root, state, transport, now):
         state["block"] = {"code": transport.stopped.get("code") or "HTTP_%d" % transport.stopped["status"], "url": d.get("url"), "status": transport.stopped["status"],
                           "retry_after": d.get("retry_after"), "blocked_at": iso(now),
                           "resume_at_epoch": transport.stopped.get("resume_at_epoch"), "resume_source": transport.stopped.get("source")}
+        if isinstance(d.get("redirect"), dict):
+            state["block"]["redirect"] = {k: d["redirect"].get(k) for k in ("http_status", "target", "classification")}  # redacted, no headers or tokens
         if d.get("diagnostic"):
             state["block"]["diagnostic"] = d["diagnostic"]  # whitelisted headers and a short JSON message only (net_transport.safe_diagnostic)
         state["last_request"] = iso(now)

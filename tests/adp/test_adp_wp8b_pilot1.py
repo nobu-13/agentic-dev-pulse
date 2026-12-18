@@ -839,3 +839,35 @@ def test_the_previous_dir_given_as_symlink_trailing_slash_or_relative_path_is_re
                     clock=_next_day)
     assert e.value.code == "PREVIOUS_PILOT_SAME_DIR" and net.calls == []
 
+
+
+def _old_redirect_pilot(tmp_path, name="oldr"):
+    d = tmp_path / name / "kiro-pilot1-state"
+    d.mkdir(parents=True)
+    st = {"block": {"code": "REDIRECT_OBSERVED", "blocked_at": "2026-12-01T00:00:00Z", "resume_at_epoch": None,
+                    "redirect": {"http_status": 302, "target": "https://x/y", "classification": "CROSS_HOST"}}}
+    (d / "kiro-run-state.json").write_text(json.dumps(st))
+    return str(tmp_path / name)
+
+
+def test_a_rerun_after_a_redirect_stop_needs_approval_ref_and_a_change_note(tmp_path):
+    old = _old_redirect_pilot(tmp_path)
+    before = _tree_digest(old)
+    for note in (None, "", "  ", "x" * 501, "see " + TOKEN, "a\nb"):
+        with pytest.raises(P.PilotRefused) as e:
+            P.check_rerun(old, "REF-1", str(tmp_path / "new"), NOW_FIXED, note)
+        assert e.value.code in ("CHANGE_NOTE_REQUIRED", "CHANGE_NOTE_INVALID")
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(old, "", str(tmp_path / "new"), NOW_FIXED, "fixed the cause")
+    assert e.value.code == "APPROVAL_REF_REQUIRED"
+    with pytest.raises(P.PilotRefused) as e:
+        P.check_rerun(old, "REF-1", old, NOW_FIXED, "fixed the cause")  # a mere same directory is no way around it
+    assert e.value.code == "PREVIOUS_PILOT_SAME_DIR"
+    rec = P.check_rerun(old, "REF-1", str(tmp_path / "new"), NOW_FIXED, "fixed the cause")
+    assert rec["previous_stop_code"] == "REDIRECT_OBSERVED" and rec["change_note"] == "fixed the cause" and rec["previous_state_modified"] is False
+    assert _tree_digest(old) == before
+
+
+def test_a_http_stop_rerun_does_not_need_a_change_note(tmp_path):
+    old = _old_pilot(tmp_path)
+    assert P.check_rerun(old, "REF-1", str(tmp_path / "new"), _next_day())["change_note"] is None

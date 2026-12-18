@@ -217,10 +217,12 @@ def _retry_after_until(block):
     return parse_retry_after(raw, start).until
 
 
-def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
+def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1", approval_ref=None, change_note=None):
     """Human decision that lets a backfill stopped by 403, 429 or a failure start again. The record stays in the state.
     For 403 and 429 it is refused on the UTC day of the block and before Retry-After has passed (parse_retry_after). A present
-    Retry-After that is not a valid delay is far future, so the acknowledgement is refused (see the runbook for the human path)."""
+    Retry-After that is not a valid delay is far future, so the acknowledgement is refused (see the runbook for the human path).
+    A REDIRECT_OBSERVED stop additionally needs `approval_ref` (human approval reference) and `change_note` (what changed that relates to the cause); both are
+    recorded in the block history. They are ignored for other stops."""
     root = RS.check_root(state_root)
     if not isinstance(approver, str) or not approver.strip():
         raise BackfillError("APPROVER_REQUIRED")
@@ -230,6 +232,14 @@ def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
         if st is None or st["status"] not in _BLOCKING:
             raise BackfillError("NOT_BLOCKED")
         blk = st["block"] or {}
+        extra = {}
+        if blk.get("code") == "REDIRECT_OBSERVED":
+            ref, note = (approval_ref or "").strip() if isinstance(approval_ref, str) else "", (change_note or "").strip() if isinstance(change_note, str) else ""
+            if not ref:
+                raise BackfillError("APPROVAL_REF_REQUIRED", "a redirect stop needs a human approval reference")
+            if not note:
+                raise BackfillError("CHANGE_NOTE_REQUIRED", "a redirect stop needs a note on the cause-related change")
+            extra = {"approval_ref": ref[:200], "change_note": note[:500]}
         if st["status"] == "BLOCKED_ACCESS":  # runbook rule: no rerun the same day, and not before Retry-After
             at = blk.get("blocked_at") or st.get("last_request")
             if at and at[:10] >= _utc(now).strftime("%Y-%m-%d"):
@@ -239,7 +249,7 @@ def acknowledge_block(state_root, approver, now, run_id="kiro-ack-1"):
                 if until == _FAR_FUTURE:
                     raise BackfillError("ACK_TOO_EARLY", "Retry-After invalid, huge or without block time (fail closed)")
                 raise BackfillError("ACK_TOO_EARLY", "Retry-After until %s" % iso(until))
-        st.setdefault("block_history", []).append(dict(st["block"] or {}, acknowledged_by=approver, acknowledged_at=iso(_utc(now))))
+        st.setdefault("block_history", []).append(dict(st["block"] or {}, acknowledged_by=approver, acknowledged_at=iso(_utc(now)), **extra))
         st["block"], st["status"], st["in_flight"] = None, "INTERRUPTED", None
         RS.save(root, st, _utc(now))
         return st

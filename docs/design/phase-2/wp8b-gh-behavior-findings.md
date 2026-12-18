@@ -65,8 +65,13 @@ With a budget of 10, at most 8 invocations fit (reserve 3 per invocation; update
 Cap status: the stop threshold of 10 is an observed-count threshold; a strict hard upper bound on HTTP requests is NOT guaranteed. By construction (mechanisms, not a bound): no start without room for three requests, every observed request counted, the first
 redirect stops the run and survives a restart. Residual (not provable from the client): hop 2 may already be sent when the kill arrives (reserved); a
 third hop would need the kill to take longer than a round trip; the Go hop limit is UNKNOWN (irrelevant while the kill happens at hop 2); hops behind a
-gateway are invisible; a plain injected runner has no hop counter (1 per invocation). The acknowledgement flow (`resume_after_acknowledgement`) only
-resumes `HTTP_*` stops, so a `REDIRECT_OBSERVED` stop stays INTERRUPTED after acknowledgement and needs a human decision.
+gateway are invisible; a plain injected runner has no hop counter (1 per invocation). `gh api --help` documents no flag that disables redirect following, so
+following one hop under pre-follow checks (HTTPS, same host and port, same repo and approved endpoint) is NOT achievable: `GH_DEBUG` is read after hop 2 is
+already on the wire. Following is therefore not implemented. The stop record only gains `block.redirect` = `{http_status, target, classification}`: the status
+of the `< HTTP/x nnn` debug line before the 2nd request line (or the 3xx status, else null), the target reduced to scheme, host, port and path (userinfo, query
+and fragment removed), and `SAME_HOST`, `CROSS_HOST`, `NON_HTTPS` or `UNKNOWN` (the real Gateway debug format is not known, so UNKNOWN is valid). No raw
+header or token is stored, and 302/303 are not rejected by number. The acknowledgement flow resumes `HTTP_*` stops, and a `REDIRECT_OBSERVED` stop only when
+`acknowledge_block` recorded `approval_ref` and `change_note` (cause-related change) in the block history; otherwise it stays INTERRUPTED.
 
 Out-of-suite check (not committed, no network): a fake `gh` shell script in a temporary directory placed first on PATH, run through the default
 `PopenRunner` and a real process. `ok` mode: 200 and 1 request counted. `redirect` mode (three request lines at once, then `sleep 30`): killed at once,

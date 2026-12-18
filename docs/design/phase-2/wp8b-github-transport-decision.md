@@ -35,6 +35,9 @@ Budget contract (stated for a launch cap of 5 or less; the same text is the repo
 - HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
 - HTTP request stop threshold: 10. No new launch starts when the remaining budget is below the reservation of 3; the run stops at the threshold.
 - Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
+  Redirect following is not implemented: `gh` cannot be told not to follow, and `GH_DEBUG` monitoring plus kill cannot check the target before it is requested.
+  Only diagnostics are persisted (`block.redirect`: status, redacted target, `SAME_HOST`/`CROSS_HOST`/`NON_HTTPS`/`UNKNOWN`). A rerun needs a human approval
+  reference and a cause-related change note; the budget (5 launches, 5 requests, threshold 10, reserve 3) is unchanged.
 - Automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway). A 403 or 429 stops the run as before.
 - Gateway-internal traffic: UNVERIFIED and not counted.
 - The wrapper's local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted.

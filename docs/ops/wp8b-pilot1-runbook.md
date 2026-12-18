@@ -102,6 +102,8 @@ report を commit する場合は、内容を確認してから `docs/ops/` な�
 
 再実行は新しい state root で行い、`--previous-pilot-dir <旧 PILOT_DIR> --approval-ref <参照>` を必ず付ける（`run_pilot` 自体も両方を必須とする）。旧 state root の停止状態は残り、新しい実行は承認参照をレポートに記録する。停止状態を消すだけの再実行はしない。
 
+`REDIRECT_OBSERVED` 停止の後の再実行も同じ条件（`--previous-pilot-dir`、`--approval-ref`）に加え、原因に関係する変更の記録 `--change-note "<短い説明>"` を必須とする（無い場合は `CHANGE_NOTE_REQUIRED` で Request 前に拒否）。新しい directory だけでは再実行できない。停止の記録 `block.redirect` には HTTP status、query を除いた転送先、分類（`SAME_HOST` / `CROSS_HOST` / `NON_HTTPS` / `UNKNOWN`）だけが残る。redirect の追従は行わない。この承認は実 source への access や Pilot の実行を含まない。
+
 ```
 python3 scripts/wp8b_pilot1.py <NEW_PILOT_DIR> --expect-head <HEAD> --previous-pilot-dir <OLD_PILOT_DIR> --approval-ref <URL or ID> --confirm-pilot1
 ```

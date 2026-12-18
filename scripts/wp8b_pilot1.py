@@ -80,6 +80,7 @@ MAX_STRING = 300
 TOKEN_LIKE = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bBearer\s+\S{8,}")
 VERSION_ONLY = re.compile(r"^[vV]?\d+(\.\d+)*([-+.][0-9A-Za-z.]+)?$")
 APPROVAL_REF_MAX = 200
+CHANGE_NOTE_MAX = 500
 LIVE_CHECKS_NEEDED = (
     "GitHub terms for automated GET of public repository metadata: read live 2026-12-17, no prohibition (docs/ops/wp8b-pilot1-terms-check.md section 5). AUP section 7 on publication is open (human decision), not a Pilot 1 condition",
     "kirodotdev/KiroCrew public and Apache-2.0: page reachable 2026-12-17, license VERIFIED 2026-12-08 (terms-check record). A metadata lookup would count against the 10 requests, so this run makes none",
@@ -192,7 +193,7 @@ def check_tokens_not_printed(env):
 
 
 def _previous_stop(previous_dir):
-    """The saved 403/429 stop of an earlier Pilot, read only. Returns the block dict (an active block, or the last acknowledged HTTP block from block_history)."""
+    """The saved 403/429 or REDIRECT_OBSERVED stop of an earlier Pilot, read only. Returns the block dict (an active block, or the last acknowledged HTTP block from block_history)."""
     st = _load(os.path.join(previous_dir, "kiro-pilot1-state", STATE_FILE))
     if not isinstance(st, dict):
         raise PilotRefused("PREVIOUS_STATE_UNREADABLE", "the earlier Pilot's Run State cannot be read")
@@ -200,12 +201,13 @@ def _previous_stop(previous_dir):
     if not isinstance(blk, dict):
         hist = st.get("block_history")
         blk = hist[-1] if isinstance(hist, list) and hist and isinstance(hist[-1], dict) else None
-    if not blk or not str(blk.get("code", "")).startswith("HTTP_"):
-        raise PilotRefused("PREVIOUS_NOT_STOPPED", "the earlier Pilot has no saved 403/429 stop; this script re-runs only after such a stop")
+    code = str((blk or {}).get("code", ""))
+    if not blk or not (code.startswith("HTTP_") or code == "REDIRECT_OBSERVED"):
+        raise PilotRefused("PREVIOUS_NOT_STOPPED", "the earlier Pilot has no saved 403/429 or REDIRECT_OBSERVED stop; this script re-runs only after such a stop")
     return blk
 
 
-def check_rerun(previous_dir, approval_ref, pilot_dir, now):
+def check_rerun(previous_dir, approval_ref, pilot_dir, now, change_note=None):
     """Refuses (before any request) a re-run that does not name the earlier stop, has no human approval reference, or starts before the stop is released by time.
     Reads the earlier directory only. Returns the record that goes into the report."""
     if not isinstance(previous_dir, str) or not previous_dir.strip():
@@ -218,6 +220,13 @@ def check_rerun(previous_dir, approval_ref, pilot_dir, now):
     if inside(previous_dir, pilot_dir) or inside(pilot_dir, previous_dir):
         raise PilotRefused("PREVIOUS_PILOT_SAME_DIR", "the earlier Pilot directory must be a different, unrelated directory")
     blk = _previous_stop(_real(previous_dir))
+    note = None
+    if blk.get("code") == "REDIRECT_OBSERVED":  # a redirect stop needs a recorded note on the cause-related change; a new directory alone is not enough
+        note = change_note.strip() if isinstance(change_note, str) else ""
+        if not note:
+            raise PilotRefused("CHANGE_NOTE_REQUIRED", "--change-note must describe the cause-related change after a REDIRECT_OBSERVED stop")
+        if len(note) > CHANGE_NOTE_MAX or re.search(r"[\x00-\x1f\x7f]", note) or TOKEN_LIKE.search(note):
+            raise PilotRefused("CHANGE_NOTE_INVALID", "the change note is too long, has control characters or looks like a token")
     epoch = blk.get("resume_at_epoch")
     if type(epoch) is int:
         if now.timestamp() < epoch:
@@ -227,7 +236,7 @@ def check_rerun(previous_dir, approval_ref, pilot_dir, now):
         if not isinstance(at, str) or at[:10] >= now.strftime("%Y-%m-%d"):
             raise PilotRefused("PREVIOUS_STOP_NOT_RELEASED", "the earlier stop has no known resume time and its UTC day is not over")
     return {"previous_stop_code": blk.get("code"), "previous_blocked_at": blk.get("blocked_at"), "previous_resume_at_epoch": epoch if type(epoch) is int else None,
-            "approval_ref": ref, "previous_state_modified": False}
+            "approval_ref": ref, "change_note": note, "previous_state_modified": False}
 
 
 def preflight(repo, pilot_dir, expect_head, request_budget, env, git=git_out, launch_cap=LAUNCH_CAP):
@@ -379,6 +388,9 @@ class GhRecorder:
         hops = getattr(self.inner, "hops", None)
         if getattr(self.inner, "killed", False) or (isinstance(hops, int) and hops > 1) or (300 <= status < 400 and status != 304):
             self.rec._stop("REDIRECT_OBSERVED")
+            red = getattr(self.inner, "redirect", None)  # read only: status, redacted target and classification built by github_source.PopenRunner
+            if isinstance(red, dict) and self.rec.diagnostic is None:
+                self.rec.diagnostic = {"redirect": {k: red.get(k) for k in ("http_status", "target", "classification")}}
             raise OSError("REDIRECT_OBSERVED")
         if status == 0:
             self.rec._stop("TRANSPORT_FAILURE")
@@ -592,7 +604,7 @@ def _clone(repo, dest, head, git):
 
 
 def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=False, state_check=False, request_budget=REQUEST_BUDGET, launch_cap=LAUNCH_CAP, env=None, git=git_out, clone=None, clock=utc_now,
-              previous_pilot_dir=None, approval_ref=None):
+              previous_pilot_dir=None, approval_ref=None, change_note=None):
     """Runs Pilot 1 once. Returns the redacted report dict (also written to out/pilot1-report.json and .md). Raises PilotRefused before any request when a pre-run
     check fails. `gh_runner` (default: the production github_source.PopenRunner) and `git`/`clone` are injected only by the synthetic tests. The three Crew
     sources always use the GitHub path (use_gh). `state_check` must stay False (STATE_CHECK_NOT_ALLOWED). `launch_cap` (default 5, 1..5) is the most gh launches."""
@@ -600,7 +612,7 @@ def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=Fal
         raise PilotRefused("STATE_CHECK_NOT_ALLOWED", "--state-check is not used in Pilot 1 (it would bypass hop detection, the budget and the persisted stop)")
     env = dict(os.environ if env is None else env)
     repo, pilot_dir = _real(repo), os.path.abspath(pilot_dir)
-    rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock())  # every real execution is a re-run after the saved 403 stop: never skipped
+    rerun = check_rerun(previous_pilot_dir, approval_ref, pilot_dir, clock(), change_note)  # every real execution is a re-run after the saved 403 stop: never skipped
     checks, hash_before = preflight(repo, pilot_dir, expect_head, request_budget, env, git, launch_cap)
     checks.append("rerun_guard_previous_stop_released_and_approval_ref_present")
     now = clock()
@@ -736,6 +748,7 @@ def main(argv=None):
     ap.add_argument("--request-budget", type=int, default=REQUEST_BUDGET)
     ap.add_argument("--previous-pilot-dir", required=True, help="the earlier stopped Pilot directory (read only); a re-run cannot start without naming the old stop")
     ap.add_argument("--approval-ref", required=True, help="non-empty human approval reference for this re-run; recorded in the report")
+    ap.add_argument("--change-note", default=None, help="required after a REDIRECT_OBSERVED stop: a short note on the cause-related change (recorded in the report)")
     ap.add_argument("--with-kiro-run", action="store_true", help="also run `kiro-run` DRY_RUN (builds analysis inputs: its extra requests share the budget of 10)")
     ap.add_argument("--state-check", action="store_true", help="REFUSED in Pilot 1 (STATE_CHECK_NOT_ALLOWED): gh api rate_limit would bypass hop detection, the budget and the persisted stop")
     ap.add_argument("--launch-cap", type=int, default=LAUNCH_CAP, help="most gh launches (1..5, hard maximum 5, default 5)")
@@ -746,7 +759,7 @@ def main(argv=None):
         return 2
     try:
         rep = run_pilot(a.repo, a.pilot_dir, a.expect_head, with_kiro_run=a.with_kiro_run, state_check=a.state_check, request_budget=a.request_budget, launch_cap=a.launch_cap,
-                        previous_pilot_dir=a.previous_pilot_dir, approval_ref=a.approval_ref)
+                        previous_pilot_dir=a.previous_pilot_dir, approval_ref=a.approval_ref, change_note=a.change_note)
     except PilotRefused as e:
         print("pilot refused before any request: %s" % e, file=sys.stderr)
         return 2

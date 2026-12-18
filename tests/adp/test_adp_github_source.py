@@ -645,3 +645,96 @@ def test_the_guarantee_wording_claims_no_hard_http_bound():
     assert "cap 5 or less" in g and "hard cap 5" in g and "stop threshold: 10" in g and "NOT guaranteed" in g
     assert "UNVERIFIED and not counted" in g and "holds unless" not in g and all(len(x) <= 300 for x in GS.BUDGET_CONTRACT)
 
+
+
+# ----------------------------------------------------------------------------------------------------- redirect diagnostics (no following)
+def _redirect_run(first, status_line, second):
+    err = b"* Request to " + first + b"\n> Authorization: token \xe2\x96\x88\n" + status_line + b"* Request to " + second + b"\n"
+    run = GS.PopenRunner(popen=FakePopen(FakeProc(b"", err)))
+    run(["gh", "api", "--method", "GET", "-i", TAGS])
+    return run
+
+
+@pytest.mark.parametrize("second,cls", [
+    (b"https://h/api/v3/repos/o/r/other?token=SECRET#frag", "SAME_HOST"),
+    (b"https://user:pw@other.invalid/x/y?access_token=SECRET", "CROSS_HOST"),
+    (b"http://h/x", "NON_HTTPS"),
+    (b"not a url", "UNKNOWN"),
+])
+def test_popen_runner_classifies_and_redacts_the_redirect_target(second, cls):
+    run = _redirect_run(b"https://h/api/v3/repos/o/r/tags", b"< HTTP/1.1 302 Found\n< Location: https://x/?t=SECRET\n", second)
+    assert run.killed and run.hops == 2 and run.redirect["classification"] == cls and run.redirect["http_status"] == 302
+    blob = json.dumps(run.redirect)
+    assert "SECRET" not in blob and "pw" not in blob and "frag" not in blob and "?" not in blob and "Authorization" not in blob
+
+
+def test_redirect_with_unknown_debug_format_is_classified_unknown_and_status_none():
+    run = _redirect_run(b"https://h/a", b"", b"")
+    assert run.redirect == {"http_status": None, "target": None, "classification": "UNKNOWN"}
+
+
+def test_no_redirect_diagnostic_without_a_second_hop():
+    run = GS.PopenRunner(popen=FakePopen(FakeProc(head(200) + b"[]", DEBUG_ONE)))
+    run(["gh", "api"])
+    assert run.redirect is None
+
+
+def test_redirect_stop_record_is_persisted_with_status_target_and_classification_only(tmp_path):
+    b = NT.Budget(10)
+    c = GS.GitHubSourceClient(b, GS.PopenRunner(popen=FakePopen(FakeProc(b"", DEBUG_TWO))))
+    with pytest.raises(A.AdapterError):
+        c.get(TAGS)
+    root = str(tmp_path / "kiro-state")
+    NS.close_run(root, KRS.new_state("kiro-run-1", "kiro-pipeline", NOW), c, NOW)
+    blk = KRS.load(root)["block"]
+    assert blk["code"] == "REDIRECT_OBSERVED"
+    assert blk["redirect"] == {"http_status": 302, "target": "https://other.invalid/x", "classification": "CROSS_HOST"}
+    assert "Authorization" not in json.dumps(blk) and b.used == 2
+
+
+def test_redirect_with_a_plain_runner_still_stops_and_records_unknown(tmp_path):
+    c = client(HopRunner(2, True, ok([])), NT.Budget(10))
+    with pytest.raises(A.AdapterError):
+        c.get(TAGS)
+    assert c.stop_detail["redirect"]["classification"] == "UNKNOWN"
+
+
+def _ack_state(tmp_path):
+    root = str(tmp_path / "kiro-state")
+    b = NT.Budget(10)
+    c = GS.GitHubSourceClient(b, GS.PopenRunner(popen=FakePopen(FakeProc(b"", DEBUG_TWO))))
+    with pytest.raises(A.AdapterError):
+        c.get(TAGS)
+    NS.close_run(root, KRS.new_state("kiro-run-1", "kiro-pipeline", NOW), c, NOW)
+    return root
+
+
+def test_redirect_stop_is_acknowledged_and_resumed_only_with_approval_ref_and_change_note(tmp_path):
+    from datetime import timedelta
+    from adp import kiro_backfill as KB
+    root = _ack_state(tmp_path)
+    later = NOW + timedelta(days=2)
+    with pytest.raises(KB.BackfillError) as e:
+        KB.acknowledge_block(root, "human", later)
+    assert e.value.code == "APPROVAL_REF_REQUIRED"
+    with pytest.raises(KB.BackfillError) as e:
+        KB.acknowledge_block(root, "human", later, approval_ref="REF-1")
+    assert e.value.code == "CHANGE_NOTE_REQUIRED"
+    assert KRS.load(root)["status"] == "BLOCKED_ACCESS"  # refusals leave the stop untouched
+    KB.acknowledge_block(root, "human", later, approval_ref="REF-1", change_note="gateway now answers directly")
+    assert NS.resume_after_acknowledgement(root, later) is True
+    st = KRS.load(root)
+    assert st["status"] == "IN_PROGRESS" and st["block_history"][-1]["code"] == "REDIRECT_OBSERVED"
+    assert st["block_history"][-1]["approval_ref"] == "REF-1" and st["block_history"][-1]["change_note"]
+    assert st["request_budget"] == 10
+
+
+def test_an_acknowledged_redirect_stop_without_the_records_is_not_resumed(tmp_path):
+    from datetime import timedelta
+    from adp import kiro_backfill as KB
+    root = _ack_state(tmp_path)
+    st = KRS.load(root)
+    st["block_history"] = [dict(st["block"], acknowledged_by="h", acknowledged_at="2026-01-01T00:00:00Z")]
+    st["block"], st["status"] = None, "INTERRUPTED"
+    KRS.save(root, st, NOW)
+    assert NS.resume_after_acknowledgement(root, NOW + timedelta(days=2)) is False

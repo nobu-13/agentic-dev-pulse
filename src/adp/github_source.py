@@ -52,6 +52,7 @@ import re
 import subprocess
 import threading
 import time
+from urllib.parse import urlsplit
 
 from . import adapters as A
 from . import net_transport as NT
@@ -80,7 +81,36 @@ KEEP_HEADERS = ("link", "etag", "retry-after", "content-type", "x-ratelimit-limi
                 "x-ratelimit-used", "x-github-request-id", "server", "via")
 ETAG_RE = re.compile(r'^(?:W/)?"[\x21\x23-\x7e]{1,100}"$')
 _REQUEST_LINE = re.compile(rb"^\* Request to ")
+_REQUEST_TARGET = re.compile(rb"^\* Request to (\S{1,2000})")
+_STATUS_LINE = re.compile(rb"^< HTTP/\S+ (\d{3})\b")
 _GH_ERROR_LINE = re.compile(rb"^gh: (.{0,300}?) ?\(HTTP (\d{3})\)\s*$")
+
+
+def redirect_diagnostic(first_target, second_target, status):
+    """Minimal, redacted diagnostic of an observed redirect hop (diagnostics only, gh cannot be told not to follow, so nothing is enforced here).
+    `first_target` and `second_target` are the raw targets of the 1st and 2nd `* Request to` lines (bytes or None), `status` the int of the `< HTTP/x nnn`
+    line that preceded the 2nd one (or None). Keeps scheme, host, port and path only: userinfo, query and fragment are dropped, text is scrubbed and cut.
+    classification: SAME_HOST, CROSS_HOST, NON_HTTPS or UNKNOWN (the real Gateway debug format is not known; anything not parseable is UNKNOWN)."""
+    def parse(raw):
+        try:
+            u = urlsplit(raw.decode("latin-1")) if raw else None
+            if u is None or not u.scheme or not u.hostname:
+                return None
+            return u.scheme.lower(), u.hostname.lower(), u.port, u.path
+        except ValueError:
+            return None
+    second, first = parse(second_target), parse(first_target)
+    out = {"http_status": status if type(status) is int and 100 <= status <= 599 else None, "target": None, "classification": "UNKNOWN"}
+    if second is None:
+        return out
+    scheme, host, port, path = second
+    netloc = host + (":%d" % port if port else "")
+    out["target"] = NT._diag_text("%s://%s%s" % (scheme[:10], netloc, path), 200)
+    if scheme != "https":
+        out["classification"] = "NON_HTTPS"
+    elif first is not None:
+        out["classification"] = "SAME_HOST" if (first[1], first[2]) == (host, port) else "CROSS_HOST"
+    return out
 
 
 def validate_launch_cap(n):
@@ -120,7 +150,7 @@ class PopenRunner:
 
     def __init__(self, popen=None, timeout=60, max_bytes=2_000_000, env=None):
         self.popen, self.timeout, self.max_bytes, self.env = popen, timeout, max_bytes, env
-        self.hops, self.killed, self.last_status = 0, False, None
+        self.hops, self.killed, self.last_status, self.redirect = 0, False, None, None
 
     def _env(self):
         e = dict(os.environ if self.env is None else self.env)
@@ -129,10 +159,10 @@ class PopenRunner:
 
     def __call__(self, args):
         popen = self.popen or subprocess.Popen  # looked up at call time: tests block subprocess.Popen
-        self.hops, self.killed, self.last_status = 0, False, None
+        self.hops, self.killed, self.last_status, self.redirect = 0, False, None, None
         proc = popen(list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, env=self._env())
         lock = threading.Lock()
-        state = {"hops": 0, "err": None}
+        state = {"hops": 0, "err": None, "status": None, "first": None, "second": None}
 
         def kill():
             with lock:
@@ -149,8 +179,16 @@ class PopenRunner:
                         with lock:
                             state["hops"] += 1
                             second = state["hops"] >= 2
+                            m = _REQUEST_TARGET.match(line)
+                            if state["hops"] == 1:
+                                state["first"] = m.group(1) if m else None
+                            elif state["hops"] == 2:
+                                state["second"] = m.group(1) if m else None
                         if second:
                             kill()
+                    elif _STATUS_LINE.match(line):
+                        with lock:
+                            state["status"] = int(_STATUS_LINE.match(line).group(1))  # status only, the rest of a header block is dropped
                     elif state["err"] is None:
                         m = _GH_ERROR_LINE.match(line[:2000])
                         if m:
@@ -183,6 +221,8 @@ class PopenRunner:
                 except (OSError, ValueError, AttributeError):
                     pass
         self.hops = state["hops"]
+        if self.hops >= 2:
+            self.redirect = redirect_diagnostic(state["first"], state["second"], state["status"])
         err = b""
         if state["err"]:
             msg, st = state["err"]
@@ -345,8 +385,14 @@ class GitHubSourceClient:
         if resp is not None and 300 <= resp.status < 400 and resp.status != 304:
             redirected = True
         if redirected:
-            raise self._stop(resp.status if resp is not None and 300 <= resp.status < 400 else None, resp.headers if resp is not None else {}, endpoint,
-                             REDIRECT_OBSERVED)
+            status = resp.status if resp is not None and 300 <= resp.status < 400 else None
+            diag = getattr(self.runner, "redirect", None)
+            diag = dict(diag) if isinstance(diag, dict) else {"http_status": None, "target": None, "classification": "UNKNOWN"}
+            if diag.get("http_status") is None:
+                diag["http_status"] = status
+            err = self._stop(status, resp.headers if resp is not None else {}, endpoint, REDIRECT_OBSERVED)
+            self.stop_detail["redirect"] = diag  # status, redacted target and classification only; persisted as block.redirect
+            raise err
         if failure is not None:
             raise failure
         headers = {k: v for k, v in resp.headers.items() if k in KEEP_HEADERS}
