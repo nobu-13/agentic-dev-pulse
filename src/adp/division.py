@@ -17,8 +17,11 @@ Six things are kept apart and reported separately:
 The Completeness Gate (collection.completeness, plan.verify_plan, gate.run_gate) is not changed. The package state can
 only be downgraded here, never upgraded: a COMPLETE division cannot make the package COMPLETE.
 """
+import os
+
 from . import collection as C
 from .adapters import EXHAUSTIVE_SCOPES
+from .util import read_json
 
 KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers")
 REPORT_SCHEMA = "adp-division-report/v1"
@@ -207,3 +210,31 @@ def update_review(report, plan, cfg=None):
             and all(s in owner for s in d["source_ids"] if s not in report["package_wide_sources"])
         out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": ok if evidence_based else report["package_complete"] and ok}
     return out
+
+
+def bound_run_report(run_dir, plan):
+    """The division report the run wrote next to its gate directory (<out>/prepare-summary.json `divisions`, gate directory <out>/run), or None
+    when it is absent, malformed or not for this plan: same sources with the same status, same package state, base state COMPLETE or
+    COLLECTION_PARTIAL and no package wide REQUIRED source that is not OK. The gate uses it only for EVIDENCE_BASED packages."""
+    try:
+        rep = read_json(os.path.join(os.path.dirname(os.path.abspath(run_dir)), "prepare-summary.json")).get("divisions")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(rep, dict) or not isinstance(rep.get("divisions"), dict) or not isinstance(rep.get("package_wide_sources", {}), dict):
+        return None
+    pkg = rep.get("package_wide_sources", {})
+    if rep.get("base_package_state") not in ("COMPLETE", "COLLECTION_PARTIAL") or rep.get("package_state") != plan.get("package_state"):
+        return None
+    if any(not isinstance(v, dict) or (v.get("role") == "REQUIRED" and v.get("status") != "OK") for v in pkg.values()):
+        return None
+    seen = {}
+    for d in rep["divisions"].values():
+        if not isinstance(d, dict) or not isinstance(d.get("sources"), dict) or not isinstance(d.get("review_eligible"), bool):
+            return None
+        if any(s in seen or s in pkg for s in d["sources"]):
+            return None  # a source belongs to exactly one division or is package wide
+        seen.update({s: v["status"] for s, v in d["sources"].items()})
+    seen.update({s: v["status"] for s, v in pkg.items()})
+    sc = plan["source_completeness"]
+    want = {r["source_id"]: r["status"] for r in sc["required"] + [x for x in sc.get("auxiliary", []) if isinstance(x, dict) and "source_id" in x]}
+    return {**rep, "package_wide_sources": pkg} if want == seen else None

@@ -20,7 +20,7 @@ from adp_helpers import NOW, make_plan, make_record, make_registry, make_source,
 from test_adp_permission_gate import reg_doc, synth
 
 GATE_SRC = os.path.join(str(REPO_ROOT), "src", "adp", "gate.py")
-GATE_BLOB_SHA = "24cdebeb5cb1c6734fe6e7d2518f11f69c6c5a60"  # git blob sha of src/adp/gate.py at the WP4 baseline
+GATE_BLOB_SHA = "07596fc8401bbca55adc97be4970f52bc18006ea"  # git blob sha of src/adp/gate.py (WP4 baseline 24cdebeb...; updated for EVIDENCE_BASED per update publishability)
 LOCKED_SHA = "9811f9831b2d1b608fdd5cf04ad5717cd7ed718a5cb9a71fec5c940c188b1a0a"  # sha256 of sorted(LOCKED_BLOCK)
 AIDLC_GOLDEN_SHA256 = "b39022ef7e1c35ea829f028ebb9b7e05b85c882090baaa4bd783d86db94857bb"
 REG = make_registry(make_source())

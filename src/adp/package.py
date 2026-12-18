@@ -118,4 +118,6 @@ def load_package(package_id, reg, packages_dir=None):
     cfg = dict(cfg)
     cfg.setdefault("prerelease_policy", DEFAULT_PRERELEASE_POLICY)
     gate_cfg["prerelease_policy"] = cfg["prerelease_policy"]
+    if cfg.get("per_update_publishability") == "EVIDENCE_BASED":
+        gate_cfg["per_update_publishability"] = "EVIDENCE_BASED"  # only set when opted in: other packages' gate config is unchanged
     return cfg, gate_cfg

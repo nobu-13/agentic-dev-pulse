@@ -149,7 +149,8 @@ def test_shipped_config_end_to_end_gives_a_bilingual_draft_pr_candidate_for_the_
     assert plan["package_state"] == "COLLECTION_PARTIAL"
     assert s["accepted"] == [UID] and s["gate_verdict"] in ("PASS", "REVIEW"), s
     g = read_json(os.path.join(d, "gate-result.json"))
-    assert g["scope_declaration"]["applied"] and set(g["scope_declaration"]["waived"]) == {"completeness.partial", "completeness.failed"}
+    # EVIDENCE_BASED: the package level completeness.failed is not raised for a publishable Crew record; only completeness.partial is left to waive
+    assert g["scope_declaration"]["applied"] and set(g["scope_declaration"]["waived"]) == {"completeness.partial"}
     assert not any(c["result"] == "FAILED" and c["severity"] == "BLOCK" for c in g["checks"])
     rec = read_json(os.path.join(d, "run", "updates", UID + ".json"))
     assert rec["title"]["en"].startswith("Kiro v1.1.0: ") and rec["title"]["ja"].startswith("Kiro v1.1.0: ")
@@ -162,13 +163,16 @@ def test_shipped_config_end_to_end_gives_a_bilingual_draft_pr_candidate_for_the_
 
 # ----------------------------------------------------------------------------------------------- still blocking
 
-def test_without_a_declaration_the_shipped_package_stays_blocked_at_the_gate_and_delivery(tmp_path):
+def test_without_a_declaration_collection_partial_alone_does_not_block_a_publishable_crew_record(tmp_path):
+    # EVIDENCE_BASED (packages/kiro/package.json): COLLECTION_PARTIAL stays reported as completeness.partial (REVIEW, for the Human Gate) but no
+    # longer blocks a record whose own sources were collected and verified. Delivery is a Draft PR for human review, as for any REVIEW verdict.
     w = World(tmp_path, versions=(V,), declared=False)
     plan, a, d, s = run_to_gate(tmp_path, w)
-    assert s["gate_verdict"] == "BLOCK" and "completeness.failed" in blocks(d)
-    assert "scope_declaration" not in read_json(os.path.join(d, "gate-result.json"))
+    g = read_json(os.path.join(d, "gate-result.json"))
+    assert plan["package_state"] == "COLLECTION_PARTIAL" and s["gate_verdict"] == "REVIEW" and "completeness.failed" not in blocks(d)
+    assert "completeness.partial" in g["reason_codes"] and "scope_declaration" not in g
     remote = D.SimulatedRemote()
-    assert deliver(w, d, remote)["state"] == "DELIVERY_FAILED" and remote.log == []
+    assert deliver(w, d, remote)["state"] == "DELIVERY_OK" and remote.log == ["write_branch", "create_pr"]
 
 
 def test_a_version_only_title_still_blocks_with_title_version_only(tmp_path):
@@ -237,13 +241,15 @@ def test_a_record_outside_the_approved_window_or_sources_is_not_waived(tmp_path)
     w.declaration = crew_declaration(w.cfg, window=("2026-01-01", "2026-11-30"))  # the release is dated 2026-12-01
     plan, a, d, s = run_to_gate(tmp_path, w)
     g = read_json(os.path.join(d, "gate-result.json"))
-    assert s["gate_verdict"] == "BLOCK" and g["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE" and "completeness.failed" in blocks(d)
+    # no waiver: completeness.partial stays FAILED (REVIEW) for the Human Gate; EVIDENCE_BASED does not raise completeness.failed for the Crew record
+    assert s["gate_verdict"] == "REVIEW" and g["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE" and g["scope_declaration"]["waived"] == []
+    assert "completeness.partial" in g["reason_codes"]
     w2 = World(tmp_path / "w2", versions=(V,))
     (tmp_path / "w2").mkdir(exist_ok=True)
     w2.declaration = crew_declaration(w2.cfg, sources=("kiro-crew-git-tags", "kiro-crew-release-meta"))  # the CHANGELOG source is not approved
     plan, a, d, s = run_to_gate(tmp_path / "w2", w2)
     g = read_json(os.path.join(d, "gate-result.json"))
-    assert s["gate_verdict"] == "BLOCK" and g["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE"
+    assert s["gate_verdict"] == "REVIEW" and g["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE" and "completeness.partial" in g["reason_codes"]
 
 
 def test_an_expired_or_edited_declaration_gives_no_waiver(tmp_path):
@@ -251,7 +257,7 @@ def test_an_expired_or_edited_declaration_gives_no_waiver(tmp_path):
     w.declaration = crew_declaration(w.cfg, declared_at="2026-01-01", valid_until="2026-06-01")
     plan, a, d, s = run_to_gate(tmp_path, w)
     g = read_json(os.path.join(d, "gate-result.json"))
-    assert s["gate_verdict"] == "BLOCK" and g["scope_declaration"]["reason"] == "DECLARATION_NOT_VALID"
+    assert s["gate_verdict"] == "REVIEW" and g["scope_declaration"]["reason"] == "DECLARATION_NOT_VALID" and "completeness.partial" in g["reason_codes"]
     assert "DECLARATION_EXPIRED" in {e[0] for e in g["scope_declaration"]["scope_errors"]}
     edited = crew_declaration(w.cfg)
     edited["valid_until"] = "2028-01-01"  # changed after approval

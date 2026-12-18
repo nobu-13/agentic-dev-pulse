@@ -72,9 +72,10 @@ def test_normal_path_collects_decides_analyses_with_two_agents_gates_and_deliver
     run_integration(d, outs)
     s = ingest(w, d)
     assert s["accepted"] == [UID] and s["gate_verdict"] == "REVIEW" and s["dual"]["refused"] == [] and s["remote_writes"] == 0
-    # only the two package level completeness checks are waived, by the approved Crew scope declaration; the package is never COMPLETE
+    # only completeness.partial is waived, by the approved Crew scope declaration (EVIDENCE_BASED raises no package level completeness.failed for a
+    # publishable Crew record); the package is never COMPLETE
     gres = read_json(os.path.join(d, "gate-result.json"))
-    assert gres["scope_declaration"]["applied"] is True and sorted(gres["scope_declaration"]["waived"]) == ["completeness.failed", "completeness.partial"]
+    assert gres["scope_declaration"]["applied"] is True and gres["scope_declaration"]["waived"] == ["completeness.partial"]
     assert read_json(os.path.join(d, "run", "plan.json"))["package_state"] == "COLLECTION_PARTIAL"
     rec = record_of(d)
     # the title is the one the agent wrote from the confirmed changes, never the version-only seed
@@ -113,8 +114,8 @@ def test_the_shipped_registry_and_sources_stay_disabled_and_execute_is_refused(t
 
 def test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_review_state_is_still_a_diagnostic_artifact(tmp_path):
     """The shipped package: package_state is COLLECTION_PARTIAL for kiro (ide, cli, web and powers are required without a source). The Crew division was
-    collected in full, so kiro-run prepares its analysis (per division completion), but without an approved scope declaration the Quality Gate keeps the
-    package level BLOCK, and an agent output without a title leaves the version-only seed title, a TITLE_VERSION_ONLY BLOCK. A BLOCK candidate is a
+    collected in full, so kiro-run prepares its analysis (per division completion). EVIDENCE_BASED: partial coverage alone is REVIEW, not BLOCK, but
+    an agent output without a title leaves the version-only seed title, a TITLE_VERSION_ONLY BLOCK. A BLOCK candidate is a
     diagnostic artifact for a human, never a publishable candidate: nothing is delivered. The REVIEW state of the AI-DLC contract is untouched."""
     w = World(tmp_path, versions=(V,), declared=False)
     assert w.cfg == load_package("kiro", w.reg)[0]
@@ -130,7 +131,7 @@ def test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_r
     s = ingest(w, d)
     assert s["accepted"] == [UID] and s["gate_verdict"] == "BLOCK"
     ids = {c["id"] for c in read_json(os.path.join(d, "gate-result.json"))["checks"] if c["result"] == "FAILED" and c["severity"] == "BLOCK"}
-    assert {"completeness.failed", "content.title_version_only"} <= ids
+    assert "content.title_version_only" in ids and "completeness.failed" not in ids  # EVIDENCE_BASED: partial coverage alone does not block
     remote = D.SimulatedRemote()
     # a directory that kiro-run did not prepare is not deliverable by the Kiro contract at all (no sidecar, no plan binding)
     assert deliver(w, d, remote, kiro_plan=plan)["state"] == KC.PLAN_BINDING_REFUSED and remote.log == []

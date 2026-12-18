@@ -117,6 +117,19 @@ def _load(path):
         return None, type(e).__name__
 
 
+def _evidence_publishable(run_dir, plan, config):
+    """Update ids whose update_review is publishable under EVIDENCE_BASED, from the division report the run wrote next to its gate directory
+    (bound to the plan like the scoped gate does). Empty set (every record blocks) when the report is absent, malformed or not for this run."""
+    from . import division as DV
+    try:
+        report = DV.bound_run_report(run_dir, plan)
+        if report is None:
+            return set()
+        return {u for u, v in DV.update_review(report, plan, config).items() if v["publishable"]}
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return set()
+
+
 def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None):
     """published: {update_id: {content_sha256, canonical_key}}; open_prs: set of branch names."""
     config = {**DEFAULT_CONFIG, **(config or {})}
@@ -145,6 +158,9 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
 
     # completeness (recomputed from the plan, never from a self-reported flag)
     state = plan["package_state"]
+    # EVIDENCE_BASED packages (per_update_publishability, Kiro only): COLLECTION_PARTIAL stays reported (completeness.partial, REVIEW) but does
+    # not by itself block a record; each record must belong to an update that division.update_review calls publishable. Default: no change.
+    ev_ok = _evidence_publishable(run_dir, plan, config) if state == "COLLECTION_PARTIAL" and config.get("per_update_publishability") == "EVIDENCE_BASED" else None
     if state == "COLLECTION_FAILED":
         res.fail("completeness.failed", "required sources failed")
     elif state != "COMPLETE":
@@ -187,7 +203,11 @@ def run_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None)
         d = cands[uid]
         if d["decision"] == "EXCLUDED" and d.get("reason_code") == "UNSTABLE_CONTENT_HASH":
             res.fail("stability.hash", "same update_id with different hashes in one session", uid)
-    if state != "COMPLETE" and files:
+    if ev_ok is not None and state == "COLLECTION_PARTIAL":
+        for uid in sorted(records):
+            if uid not in ev_ok:
+                res.fail("completeness.failed", "update is not publishable by its own evidence although package_state=%s" % state, uid)
+    elif state != "COMPLETE" and files:
         # A partial collection may report, but it never opens a PR with records (runbook: partial is treated as failed).
         res.fail("completeness.failed", "records present although package_state=%s" % state)
 
