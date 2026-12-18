@@ -715,7 +715,7 @@ def test_the_budget_contract_is_stated_without_a_hard_bound_claim():
     import adp.github_source as GS_
     g = GS_.BUDGET_GUARANTEE
     for needle in ("gh api launches: hard cap 5, enforced before launch", "intended source requests: at most 5", "observed client\u2192gateway hops", "GH_DEBUG request lines",
-                   "stop threshold: 10", "REDIRECT_OBSERVED", "automatic retry: none", "gateway-internal traffic: UNVERIFIED and not counted",
+                   "stop threshold: 10", "REDIRECT_OBSERVED", "automatic retry: none by the wrapper/client", "gh 2.95.0 showed no retry in local probes", "gateway-internal traffic: UNVERIFIED and not counted", "local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted",
                    "strict hard upper bound on HTTP requests is NOT guaranteed"):
         assert needle in g, needle
     assert "holds unless" not in g and "round trips" not in g and "is guaranteed" not in g

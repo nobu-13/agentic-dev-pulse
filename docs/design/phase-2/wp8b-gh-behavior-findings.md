@@ -75,7 +75,7 @@ Out-of-suite check (not committed, no network): a fake `gh` shell script in a te
 ## Incident: real gateway token sent to a local fake server (FEAT-001)
 
 During the first local probe, the PATH `gh` wrapper replaced the dummy token with the real gateway token (the wrapper reads a token file). The real token was
-sent as an Authorization header to a local Unix-socket fake server started by the agent. There was no external transmission. The fake server classified
+sent as an Authorization header to a local Unix-socket fake server started by the agent. The token was sent only to a local agent-started Unix socket server; no external transmission has been identified. The fake server classified
 Authorization only as none, dummy or other and kept no raw value. An independent reviewer searched for the token (full value and a 40-character prefix) in
 /projects/sandbox, the git history, /root (excluding mise installs and caches) and /var/tmp and found 0 occurrences.
 
@@ -87,13 +87,13 @@ a dummy token. Human decision pending: whether to revoke or rotate the token.
 
 Facts verified read-only by the orchestrator (no token value, prefix or file content was read or recorded):
 
-- The PATH `gh` is an auto-generated "Provider Gateway routing" wrapper.
-- The token is issued by the Kiro/BigWeaver platform for the provider gateway. It is not a GitHub PAT created by the user. INFERENCE: GitHub-side credentials stay on the gateway side.
-- The token file and the wrapper were re-generated at 2026-12-18T09:00:45Z, after the incident, so the platform refreshes the token periodically. INFERENCE: the exposed value has been superseded. Whether the old value was revoked is UNKNOWN.
-- The token file is 917 bytes, consistent with a structured short-lived session token. Type and expiry are UNKNOWN.
-- No fake server process and no Unix socket is running.
-- Scratch logs and the repository contain 0 long token-like strings and 0 Authorization header values, except synthetic test fixtures.
-- The exposure target was only a local, agent-started socket server. INFERENCE: GitHub-side credentials were not exposed.
+- FACT: the PATH `gh` is a wrapper whose text says "Auto-generated gh CLI wrapper for Provider Gateway routing" and whose error message names a "BigWeaver access token". It exports the gateway host and the token (read from a token file) and execs `gh.real`.
+- FACT: no fake server process and no Unix socket is running.
+- FACT: scratch logs contain 0 long token-like strings and 0 Authorization lines (synthetic fixtures exist only in tests).
+- FACT (observed, token file metadata only): the token file mtime was 09:00:45Z (size 917 B), 09:48:45Z (916 B) and 10:12:46Z (916 B) on 2026-12-18. The wrapper mtime was 09:00:43Z and did not change. The token file mode is 644, owner root (readable by other local users; platform design, out of scope).
+- INFERENCE: the platform rewrites the token file repeatedly at irregular intervals. Whether earlier values are revoked or still valid is UNKNOWN.
+- INFERENCE: the token is related to the Kiro/BigWeaver provider gateway and is probably not a GitHub PAT created by the user. Token type, issuer details, whether it is a PAT, and its lifetime or expiry are UNKNOWN. The file size alone says nothing about its kind.
+- INFERENCE: the exposure target was only a local, agent-started socket server, so GitHub-side credentials were probably not exposed. This is not verified.
 
 Human actions recommended (not performed):
 

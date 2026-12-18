@@ -297,7 +297,7 @@ def make_overlay(repo, overlay_path, now):
 
 # ---------------------------------------------------------------- the metered, recording opener
 class Recorder:
-    """Wraps the opener. It enforces the endpoint allowlist and the 10-request cap a second time (the transport already does), keeps request metadata for
+    """Wraps the opener. It enforces the endpoint allowlist and stops at the 10-request threshold a second time (not a strict bound; the transport already does), keeps request metadata for
     the report, and writes the REDUCED response (never a raw Release body: the same reduction the transport applies) to the private directory. After any
     stop (endpoint mismatch, TLS or transport failure, invalid response, 403/429, budget) it refuses every further request: no retry, no alternate route."""
 

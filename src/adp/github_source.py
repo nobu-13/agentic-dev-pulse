@@ -27,7 +27,7 @@ at most one extra next page). The launch after the cap is refused BEFORE it star
 Charge-before-launch accounting makes the worst case computable: a redirect on launch i stops the run, so earlier launches are plain 1-request calls and
 the total is (i - 1) + 2 + d, where d is the number of extra round trips the local kill is late after the 2nd request line (see worst_case_requests).
 
-GUARANTEED (by construction, given the assumptions below): no invocation starts without room for three requests; every observed request is counted;
+MECHANISMS (not a bound): no invocation starts without room for three requests; every observed request is counted;
 the first observed redirect stops the run and its persisted stop blocks every later process until a human acknowledges it.
 NOT GUARANTEED (residual, cannot be proven from the client): (1) the in-flight hop: gh writes the `* Request to` line of hop 2 before it sends hop 2, so
 hop 2 can already be on the wire when the process is killed (this is why 3 are reserved); (2) the kill takes some microseconds to milliseconds, a third
@@ -65,8 +65,9 @@ BUDGET_CONTRACT = (  # one short line each (the Pilot report limits a string to 
     "HTTP requests are counted as observed client\u2192gateway hops (GH_DEBUG request lines)",
     "HTTP request stop threshold: 10 (no new launch when remaining is below the reservation of 3; the run stops at the threshold)",
     "redirect detected: immediate stop (REDIRECT_OBSERVED, persisted)",
-    "automatic retry: none (gh does not retry; the wrapper never retries)",
+    "automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway)",
     "gateway-internal traffic: UNVERIFIED and not counted",
+    "the wrapper's local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted",
     "a strict hard upper bound on HTTP requests is NOT guaranteed (a redirect race could add hops before the kill lands)",
 )
 BUDGET_GUARANTEE = "Budget contract (cap 5 or less): " + "; ".join(BUDGET_CONTRACT) + "."
