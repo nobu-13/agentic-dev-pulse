@@ -176,7 +176,7 @@ def test_complete_success_path(tmp_path):
     assert rep["release_metadata"] == {"stable": 3, "prerelease": 0, "draft": 0, "non_version_only_names": 0, "release_body_collected": False}
     assert rep["identity"]["new_candidates"] == 3 and rep["identity"]["by_decision"] == {"EXCLUDED": 5, "NEW": 3}
     assert rep["origin_hash"]["all_sha256_hex"] and rep["origin_hash"]["count"] == 8
-    assert rep["crew_division"]["collection_state"] == "COMPLETE" and rep["crew_division"]["publishable_updates"] == 0
+    assert rep["crew_division"]["collection_state"] == "COMPLETE" and rep["crew_division"]["publishable_updates"] == 3  # EVIDENCE_BASED: candidates, not approvals
     assert rep["usage_report"]["agent_launches"] == 0 and rep["usage_report"]["credits"] == "NOT_MEASURED"
     assert rep["articles_analysed"] == 0 and rep["agent_launches"] == 0 and rep["candidate_prs"] == 0 and rep["delivery"] == "NONE" and rep["automatic_retries"] == 0
     assert rep["e4_articleability"]["technical_change_identifiable"] == "MET_BY_METADATA"
