@@ -272,11 +272,12 @@ def test_run_prompt_handles_remote_state_failure_and_target_check():
 
 def test_kiro_divisions_unchanged_and_only_crew_verified():
     d = json.loads((ROOT / "packages" / "kiro" / "package.json").read_text(encoding="utf-8"))["divisions"]
-    assert sorted(d) == ["cli", "crew", "ide", "powers", "web"]
+    assert sorted(d) == ["cli", "crew", "ide", "models", "powers", "web"]
     assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
     assert all(v["required_for_package"] for v in d.values())
-    assert all(not v["source_ids"] for k, v in d.items() if k not in ("crew", "ide", "cli", "web"))  # WP9: ide, cli and web each hold their kiro.dev changelog .md index
+    assert all(not v["source_ids"] for k, v in d.items() if k not in ("crew", "ide", "cli", "web", "models"))  # WP9: ide, cli and web each hold their kiro.dev changelog .md index
     assert {k: v["source_ids"] for k, v in d.items() if k in ("ide", "cli", "web")} == {k: ["kiro-changelog-%s-md" % k] for k in ("ide", "cli", "web")}
+    assert d["models"]["source_ids"] == ["kiro-changelog-md"] and d["models"]["evidence_reviewable"] is True  # WP10
 
 
 def test_no_scheduled_task_is_registered_and_no_source_is_enabled():

@@ -51,7 +51,7 @@ def test_crew_ok_division_complete_but_kiro_package_not_complete():
     assert crew["collection_state"] == "COMPLETE" and crew["review_eligible"] is True
     assert crew["source_availability"] == "PARTIALLY_ENABLED"  # release-notes (CONDITIONAL) is still disabled
     assert rep["package_state"] != "COMPLETE" and rep["package_complete"] is False and col.state != "COMPLETE"
-    for other in ("ide", "cli", "web"):
+    for other in ("ide", "cli", "web", "models"):
         # WP9: each has its kiro.dev .md index (enabled, AUXILIARY for the package). The Crew GitHub adapters do not read it (NO_ADAPTER),
         # so the division is not collected: never COMPLETE, never review eligible.
         d = rep["divisions"][other]
@@ -59,7 +59,7 @@ def test_crew_ok_division_complete_but_kiro_package_not_complete():
         assert [v["status"] for v in d["sources"].values()] == ["FAILED"]
     d = rep["divisions"]["powers"]
     assert d["collection_state"] == "NOT_COVERED" and d["source_availability"] == "NONE_MAPPED" and d["review_eligible"] is False
-    assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "powers", "web"]
+    assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "models", "powers", "web"]
     assert rep["package_scope"]["whole_product_coverage"] is False and rep["package_scope"]["verified_divisions"] == ["crew"]
 
 
@@ -178,7 +178,7 @@ def test_evidence_reviewable_division_with_failed_required_source_is_not_eligibl
 
 def test_kiro_dev_divisions_are_evidence_reviewable_and_not_verified_in_phase1():
     d = read_json("packages/kiro/package.json")["divisions"]
-    assert {k for k, v in d.items() if v.get("evidence_reviewable")} == {"ide", "cli", "web"}
+    assert {k for k, v in d.items() if v.get("evidence_reviewable")} == {"ide", "cli", "web", "models"}
     assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
 
 
@@ -202,7 +202,7 @@ def test_package_without_divisions_is_unchanged():
 def test_kiro_package_divisions_config_is_valid_and_keeps_claims_closed():
     reg = Registry.load()
     cfg, _ = load_package("kiro", reg)
-    assert set(cfg["divisions"]) == {"ide", "cli", "web", "crew", "powers"}
+    assert set(cfg["divisions"]) == {"ide", "cli", "web", "crew", "powers", "models"}
     assert [k for k, d in cfg["divisions"].items() if d["verified_in_phase1"]] == ["crew"]
     assert cfg["whole_product_coverage"] is False
     assert all("kiro.dev" not in "".join(reg.get(s)["endpoints"]) for s in cfg["divisions"]["crew"]["source_ids"])

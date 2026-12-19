@@ -83,7 +83,7 @@ def test_the_package_maps_the_divisions_and_requires_the_kiro_dev_sources_that_t
     reg = Registry.load()
     cfg, _ = load_package("kiro", reg)
     assert {d: cfg["divisions"][d]["source_ids"] for d in ("ide", "cli", "web")} == {d: ["kiro-changelog-%s-md" % d] for d in ("ide", "cli", "web")}
-    assert cfg["divisions"]["powers"]["source_ids"] == [] and "kiro-changelog-md" in cfg["package_wide_source_ids"]
+    assert cfg["divisions"]["powers"]["source_ids"] == [] and cfg["divisions"]["models"]["source_ids"] == ["kiro-changelog-md"] and "kiro-changelog-md" not in cfg["package_wide_source_ids"]
     assert all(cfg["source_role_overrides"][s] == "REQUIRED" for s in KIRO_DEV_ENABLED)
     assert all(not v["verified_in_phase1"] for k, v in cfg["divisions"].items() if k != "crew")
     assert cfg["whole_product_coverage"] is False

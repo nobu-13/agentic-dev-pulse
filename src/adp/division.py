@@ -1,4 +1,4 @@
-"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers. Only crew is verified in Phase 1.
+"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers, models. Only crew is verified in Phase 1.
 
 Route groups (WP8b B1): package.json `route_groups` names alternate routes (RSS, Atom, HTML) to the same content, and a division lists
 `required_route_groups` when that content is required for it. The group is satisfied when at least one route was collected OK and
@@ -23,7 +23,7 @@ from . import collection as C
 from .adapters import EXHAUSTIVE_SCOPES
 from .util import read_json
 
-KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers")
+KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers", "models")
 REPORT_SCHEMA = "adp-division-report/v1"
 NOT_COVERED = "NOT_COVERED"
 ROUTE_FORMATS = ("RSS", "ATOM", "RSS_OR_ATOM", "HTML")

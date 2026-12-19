@@ -110,9 +110,9 @@ def test_the_committed_kiro_scope_declaration_is_the_owner_approved_crew_only_on
     assert os.path.exists(os.path.join(os.path.dirname(PKG), KS.DECLARATION_FILE))
     assert KS.committed_declaration("../kiro") is None
     decl = KS.committed_declaration("kiro")
-    assert {a["division"] for a in decl["approved_scope"]} == {"crew", "ide", "cli", "web"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
+    assert {a["division"] for a in decl["approved_scope"]} == {"crew", "ide", "cli", "web", "models"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
     # WP9: items with an official changelog source but no division of their own are NOT_YET_BUILT; powers and agents have no source
-    assert {u["item"] for u in decl["declared_unsupported"]} == {"extensions", "models", "powers", "mobile", "agents"}
+    assert {u["item"] for u in decl["declared_unsupported"]} == {"extensions", "powers", "mobile", "agents"}
     assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE", "NOT_YET_BUILT"} and read_json(PKG)["whole_product_coverage"] is False
 
 
@@ -125,9 +125,9 @@ def test_the_shipped_package_is_partial_but_the_crew_division_is_complete(tmp_pa
     assert plan["package_state"] == "COLLECTION_PARTIAL" and rep["base_package_state"] == "COMPLETE" and rep["package_complete"] is False
     assert rep["divisions"]["crew"]["collection_state"] == "COMPLETE"
     # WP9: ide, cli and web hold an enabled kiro.dev .md index that the Crew run does not read (AUXILIARY, NO_ADAPTER): not collected, never COMPLETE
-    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {"ide": "NOT_ENABLED", "cli": "NOT_ENABLED", "web": "NOT_ENABLED",
+    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {"ide": "NOT_ENABLED", "cli": "NOT_ENABLED", "web": "NOT_ENABLED", "models": "NOT_ENABLED",
                                                                                               "powers": "NOT_COVERED"}
-    assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "powers", "web"]
+    assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "models", "powers", "web"]
     # the disabled kiro-crew-release-notes is an AUXILIARY source of the division: it does not keep the division from COMPLETE
     notes = rep["divisions"]["crew"]["sources"]["kiro-crew-release-notes"]
     assert notes["status"] == "DISABLED" and notes["role"] == "AUXILIARY"
