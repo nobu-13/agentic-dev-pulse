@@ -576,8 +576,11 @@ def required_info_problems(rec):
             out.append("%s lacks ja or en" % c.get("claim_id"))
         if c.get("kind") not in ("FACT", "INFERENCE", "UNKNOWN"):
             out.append("%s has no valid kind" % c.get("claim_id"))
+    # A versionless web entry (changelog_page, blog_post), for example a Models or Web update, has no version by nature: its identity is the canonical URL and
+    # its day date (dedupe-design S4). Only the version may be empty there, and only when that date and key exist. Every other record still needs one.
+    versionless_web = rec.get("source_type") in ("changelog_page", "blog_post") and bool(rec.get("published_date")) and bool(rec.get("canonical_key"))
     for k in ("version", "update_id"):
-        if not rec.get(k):
+        if not rec.get(k) and not (k == "version" and versionless_web):
             out.append("%s missing" % k)
     return out
 
