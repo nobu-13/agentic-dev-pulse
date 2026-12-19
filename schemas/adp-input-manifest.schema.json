@@ -27,8 +27,10 @@
           "required": ["source_id", "repo", "path", "commit_sha", "blob_sha", "raw_file_sha256", "content_sha256", "origin", "original_http_status", "extraction"],
           "properties": {
             "source_id": { "type": "string" }, "repo": { "type": "string" }, "path": { "type": "string" },
-            "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-            "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "source_kind": { "enum": ["WEB"], "description": "present only for a kiro.dev entry page: no commit and no blob (null), the page is identified by url, raw_file_sha256 and content_sha256; rebuild not supported" },
+            "url": { "type": "string", "pattern": "^https://" },
+            "commit_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+            "blob_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
             "raw_file_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
             "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
             "origin": { "type": "string" }, "original_http_status": { "type": "integer" },
@@ -50,7 +52,7 @@
           "type": "object", "additionalProperties": false, "required": ["source_ids", "kind", "content_sha256", "content_sha256_basis"],
           "properties": {
             "source_ids": { "type": "array", "items": { "type": "string" } },
-            "kind": { "enum": ["release", "tag"] },
+            "kind": { "enum": ["release", "tag", "changelog", "blog"] },
             "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
             "content_sha256_basis": { "type": "string" }
           }

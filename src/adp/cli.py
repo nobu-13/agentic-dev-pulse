@@ -1239,7 +1239,7 @@ def _manifest(a, now):
             bundle = read_json(a.bundle)
             cfg, gate_cfg = load_package(bundle["package"], reg)
             sec = bundle["changelog_section"]
-            pf = PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
+            pf = None if IM.is_web_bundle(bundle) else PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
                                        cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
             m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars)
             write_json(a.out, m)

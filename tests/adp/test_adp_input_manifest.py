@@ -317,6 +317,14 @@ def test_schema_file_validates_a_real_manifest(man):
     assert schema.validate(man, IM.SCHEMA_FILE) == []
 
 
+def test_a_changelog_manifest_without_its_commit_or_blob_is_refused_offline(man):
+    """WP10: the schema allows a null commit and blob for a kiro.dev entry page manifest only; a CHANGELOG manifest still needs both."""
+    for key in ("commit_sha", "blob_sha"):
+        m = copy.deepcopy(man)
+        m["analysis_target"]["changelog"][key] = None
+        assert ("MANIFEST_SCHEMA" in [c for c, _ in IM.verify_manifest(reseal(m))])
+
+
 def test_backfill_completion_requires_the_manifest_only_when_asked(tmp_path):
     f, bm = _bound(tmp_path)
     DU.dual_ingest(f.reg, CFG, QUALITY, f.out, NOW)

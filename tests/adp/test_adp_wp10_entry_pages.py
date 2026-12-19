@@ -180,3 +180,55 @@ def test_a_valid_analysis_of_a_web_bundle_validates_and_builds_a_record(tmp_path
     ev = rec["evidence_references"][0]
     assert (rec["source_type"], ev["source_kind"], ev["reference_type"]) == ("changelog_page", "WEB", "QUOTE") and ev["retrieved_at"]
     assert rec["published_date"]["source"] == "web.entry_date" and "source_commit_sha" not in ev
+
+
+# --- WP10 batch 1: Input Manifest of an entry page bundle (manifest-build, run-state-persist need one) ---
+
+def test_an_entry_page_bundle_gets_a_text_free_manifest_that_verifies(tmp_path):
+    import copy
+    from adp import input_manifest as IM
+    from adp import schema
+    b, _ = _prepare(tmp_path, {ENTRY: PAGE})
+    m = IM.build_manifest(b, None, None, None, None)
+    ch = m["analysis_target"]["changelog"]
+    assert IM.verify_manifest(m) == [] and schema.validate(m, IM.SCHEMA_FILE) == []
+    assert (ch["source_kind"], ch["url"], ch["repo"], ch["commit_sha"], ch["blob_sha"]) == ("WEB", ENTRY, "kiro.dev", None, None)
+    assert ch["content_sha256"] == b["changelog_section"]["source_content_sha256"] and m["input_bundle_sha256"] == AG.input_sha256(b)
+    import inspect
+    assert IM._module_function_source(IM.WEB_GENERATOR_FILE, "build_entry_input") == inspect.getsource(KW.build_entry_input).rstrip("\n")
+    assert m["generator"]["id"] == IM.WEB_GENERATOR_ID and m["analysis_target"]["release_metadata"]["kind"] == "changelog"
+    texts = [ln["text"] for c in b["changelog_section"]["chunks"] for ln in c["lines"]]
+    assert not any(t in IM.canonical_json(m) for t in texts if len(t) > 20)  # no page text in the manifest
+    with pytest.raises(IM.ManifestError) as e:
+        IM.rebuild_bundle(m, None, None, None, None)
+    assert e.value.code == "REBUILD_NOT_SUPPORTED"
+    bad = copy.deepcopy(m)
+    bad["analysis_target"]["changelog"]["commit_sha"] = "0" * 40
+    assert "MANIFEST_SCHEMA" in [c for c, _ in IM.verify_manifest(IM.seal(bad))]
+    bad = copy.deepcopy(m)
+    bad["generator"] = IM.generator_info()
+    assert "GENERATOR_VERSION_MISMATCH" in [c for c, _ in IM.verify_manifest(IM.seal(bad))]
+
+
+def test_a_truncated_or_unread_entry_page_gets_no_manifest(tmp_path):
+    from adp import input_manifest as IM
+    b, _ = _prepare(tmp_path, {ENTRY: PAGE})
+    b["changelog_section"]["truncated"] = True
+    with pytest.raises(IM.ManifestError) as e:
+        IM.build_manifest(b, None, None, None, None)
+    assert e.value.code == "UNPINNED_BUNDLE"
+    b2, _ = _prepare(tmp_path / "x", {})
+    with pytest.raises(IM.ManifestError):
+        IM.build_manifest(b2, None, None, None, None)
+
+
+def test_the_entry_page_manifest_is_accepted_by_run_state_persist(tmp_path):
+    from adp import input_manifest as IM
+    from adp import run_state as RS
+    from adp.util import write_json
+    b, _ = _prepare(tmp_path, {ENTRY: PAGE})
+    p = str(tmp_path / "m.json")
+    write_json(p, IM.build_manifest(b, None, None, None, None))
+    st = RS.persist(str(tmp_path / "state"), "kiro", b["update_id"], b["candidate"]["content_sha256"], {"manifest": p}, NOW)
+    assert st["stage"] == "PREPARED"
+    assert RS.verify_item(RS.item_dir(str(tmp_path / "state"), "kiro", b["update_id"], b["candidate"]["content_sha256"])) == []

@@ -23,6 +23,7 @@ ALLOWED_KIRO = {
     "gate.py": "'kiro-agent' agent identity",
     "backfill_kiro.py": "WP10: the Historical Backfill (adp.backfill) for the Kiro package: inventory of a Kiro plan, batch, completion from the committed run state",
     "kiro_web.py": "WP9: the kiro.dev Markdown index and feed adapter of the Kiro package",
+    "input_manifest.py": "WP10: the text-free manifest of a web entry page bundle names its generator (adp.kiro_web.build_entry_input, source read with ast, no import); dispatch is by pin_status WEB_PAGE, never by package id",
     "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
     # Phase 2 WP3 (additive): Kiro specific pipeline modules; synthetic fixtures only, new ids use the kiro- namespace
     "kiro_dedupe.py": "WP3: kiro- record id namespace and Kiro product division tokens",
