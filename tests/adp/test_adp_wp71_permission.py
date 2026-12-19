@@ -26,7 +26,7 @@ from adp import kiro_view as KV
 from adp import permission_gate as PG
 from adp.registry import Registry
 from adp.util import REPO_ROOT
-from adp_helpers import NOW, tags_resp
+from adp_helpers import NOW, tags_resp, KIRO_DEV_ENABLED
 from kiro_synth_registry import synthetic_source
 from test_adp_permission_gate import reg_doc
 from test_adp_wp4_scope import declaration, report
@@ -154,13 +154,13 @@ def test_redistribute_unapproved_is_refused_by_render_and_build_view():
 
 
 def test_all_ten_real_kiro_sources_are_refused_at_every_stage_and_call_site():
-    assert len(REAL_KIRO) == 10
+    assert len(REAL_KIRO) == 14  # + the four WP9 kiro.dev .md index sources
     real_reg = Registry.load()
     t = transport()
     for s in REAL_KIRO:
         sid = s["source_id"]
         crew = s["enabled"]  # kiro-crew-git-tags and kiro-crew-git-files, enabled by the owner on 2026-12-19; every other source is disabled
-        assert crew is (sid in ("kiro-crew-git-files", "kiro-crew-git-tags"))
+        assert crew is (sid in ("kiro-crew-git-files", "kiro-crew-git-tags") or sid in KIRO_DEV_ENABLED)  # + the WP9 kiro.dev collection targets (allowed, never granted)
         for stage in PG.STAGES:
             for reg in (None, real_reg):
                 d = PG.permit(sid, stage, reg)

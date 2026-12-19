@@ -15,6 +15,7 @@ from adp import kiro_net_state as NS
 from adp import scheduled_params as SP
 from adp.util import read_json
 from test_adp_wp8a_budget_run import _spend  # noqa: F401
+from adp_helpers import KIRO_DEV_ENABLED
 from test_adp_wp8a_realpath import ApiOpener, no_gh, plan_args, plan_env, run_real, world  # noqa: F401  (fixtures)
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -175,7 +176,7 @@ def test_parameters_still_register_nothing_and_only_the_two_crew_sources_are_ena
     assert p["status"] == "NOT_REGISTERED" and p["enabled"] is False
     from adp.registry import Registry
     srcs = Registry.load().sources()
-    assert sorted(s["source_id"] for s in srcs if s["package_id"] == "kiro" and s["enabled"]) == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # owner enablement 2026-12-19; no task is registered
+    assert sorted(s["source_id"] for s in srcs if s["package_id"] == "kiro" and s["enabled"]) == sorted(["kiro-crew-git-files", "kiro-crew-git-tags"] + list(KIRO_DEV_ENABLED))  # owner enablement 2026-12-19; no task is registered
     assert sum(1 for s in srcs if s["package_id"] == "aidlc" and s["enabled"]) == 4
 
 

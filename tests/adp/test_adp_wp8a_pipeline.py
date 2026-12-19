@@ -10,7 +10,7 @@ from adp import kiro_run_state as KRS
 from adp import run_state as RS
 from adp.registry import Registry
 from adp.util import REPO_ROOT, sha256_bytes
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_synth_registry import synthetic_source
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -146,7 +146,7 @@ def test_execute_with_a_synthetic_enabled_registry_writes_only_the_kiro_state(ro
 
 def test_the_shipped_sources_keep_kiro_disabled_and_aidlc_enabled():
     reg = Registry.load()
-    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED
     assert P.execute_refusal(reg, NOW) == "SOURCE_DISABLED"
 
 

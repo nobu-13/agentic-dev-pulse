@@ -14,7 +14,7 @@ import pytest
 from adp import permission_gate as G
 from adp import publish_check as PC
 from adp import registry as R
-from adp_helpers import NOW, make_registry, make_source
+from adp_helpers import NOW, make_registry, make_source, KIRO_DEV_ENABLED
 from test_adp_collection_first import classification, evidence, zeta
 from test_adp_publish_check import codes, write_tree
 
@@ -210,8 +210,8 @@ def test_not_granted_and_known_prohibition_are_refused_by_the_registry_check_too
 
 def test_shipped_sources_are_unchanged_by_the_consistency_fix():
     reg = R.Registry.load()
-    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-release-meta", "kiro-crew-git-files", "kiro-crew-git-tags"}
-    crew = {"kiro-crew-git-files", "kiro-crew-git-tags"}  # enabled by the owner (approval comment PR 18 issuecomment-7860922052); every other Kiro source stays disabled
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-release-meta", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED
+    crew = {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # enabled by the owner (approval comment PR 18 issuecomment-7860922052); every other Kiro source stays disabled
     for s in reg.sources(package_id="kiro"):
         assert s["enabled"] is (s["source_id"] in crew)
         for st in STAGES:

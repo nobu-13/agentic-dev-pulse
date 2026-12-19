@@ -99,6 +99,6 @@ def test_shipped_kiro_package_declares_the_changelog_group_and_requires_no_divis
     ids = [r["source_id"] for r in pkg["route_groups"]["kiro-changelog"]["routes"]]
     assert ids == ["kiro-changelog-feed", "kiro-changelog-page"]
     assert {r["format"] for r in pkg["route_groups"]["kiro-changelog"]["routes"]} == {"RSS_OR_ATOM", "HTML"}
-    assert all(not reg.get(s)["enabled"] for s in ids)
+    assert [reg.get(s)["enabled"] for s in ids] == [True, False]  # WP9: the feed is enabled, the HTML page stays disabled
     assert all("required_route_groups" not in d for d in pkg["divisions"].values())
     assert read_json("packages/kiro/package.json")["source_role_overrides"].keys() >= set(ids)

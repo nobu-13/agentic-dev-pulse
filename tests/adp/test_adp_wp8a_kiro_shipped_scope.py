@@ -23,7 +23,7 @@ from adp import quality as Q
 from adp.package import load_package, validate_package
 from adp.registry import REGISTRY_PATH
 from adp.util import REPO_ROOT, read_json, sha256_text
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_flow_fx import CREW, TAGS, World, crew_declaration, deliver, ingest, kiro_run, run_agents, run_integration, uid_of
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -78,11 +78,13 @@ def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_requir
     assert cfg["divisions"]["crew"]["source_ids"] == ["kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files", "kiro-crew-release-notes"]
     # the alternate RSS and HTML paths of the official changelog are AUXILIARY for this package only; the registry entries are unchanged
     # Pilot 2 readiness: Releases (release-meta) are AUXILIARY and stay disabled; git-files (CHANGELOG.md, README.md) is a primary (REQUIRED) Crew source for this package
+    # WP9: the kiro.dev .md indexes and the blog feed are AUXILIARY for this package until an adapter reads them (the Crew run reports them NO_ADAPTER)
     assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "AUXILIARY", "kiro-changelog-page": "AUXILIARY", "kiro-crew-release-meta": "AUXILIARY",
-                                            "kiro-crew-git-files": "REQUIRED"}
+                                            "kiro-crew-git-files": "REQUIRED", "kiro-changelog-md": "AUXILIARY", "kiro-changelog-ide-md": "AUXILIARY",
+                                            "kiro-changelog-cli-md": "AUXILIARY", "kiro-changelog-web-md": "AUXILIARY", "kiro-blog-feed": "AUXILIARY"}
     raw = {s["source_id"]: s for s in read_json(REGISTRY_PATH)["sources"]}
     assert raw["kiro-changelog-feed"]["role"] == raw["kiro-changelog-page"]["role"] == "REQUIRED"
-    assert {sid for sid, s in raw.items() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; Releases stay disabled
+    assert {sid for sid, s in raw.items() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19; Releases stay disabled
 
 
 def test_a_role_override_can_only_make_a_package_source_auxiliary_or_required(tmp_path):
@@ -108,7 +110,8 @@ def test_the_committed_kiro_scope_declaration_is_the_owner_approved_crew_only_on
     assert KS.committed_declaration("../kiro") is None
     decl = KS.committed_declaration("kiro")
     assert {a["division"] for a in decl["approved_scope"]} == {"crew"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
-    assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE"} and read_json(PKG)["whole_product_coverage"] is False
+    # WP9: items with an official changelog source but no reader yet are NOT_YET_BUILT; powers and agents have no source
+    assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE", "NOT_YET_BUILT"} and read_json(PKG)["whole_product_coverage"] is False
 
 
 # ----------------------------------------------------------------------------------------------- per division completion
@@ -119,7 +122,9 @@ def test_the_shipped_package_is_partial_but_the_crew_division_is_complete(tmp_pa
     rep = read_json(os.path.join(str(tmp_path), "plan-dir", "plan-summary.json"))["divisions"]
     assert plan["package_state"] == "COLLECTION_PARTIAL" and rep["base_package_state"] == "COMPLETE" and rep["package_complete"] is False
     assert rep["divisions"]["crew"]["collection_state"] == "COMPLETE"
-    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {k: "NOT_COVERED" for k in ("ide", "cli", "web", "powers")}
+    # WP9: ide, cli and web hold an enabled kiro.dev .md index that the Crew run does not read (AUXILIARY, NO_ADAPTER): not collected, never COMPLETE
+    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {"ide": "NOT_ENABLED", "cli": "NOT_ENABLED", "web": "NOT_ENABLED",
+                                                                                              "powers": "NOT_COVERED"}
     assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "powers", "web"]
     # the disabled kiro-crew-release-notes is an AUXILIARY source of the division: it does not keep the division from COMPLETE
     notes = rep["divisions"]["crew"]["sources"]["kiro-crew-release-notes"]

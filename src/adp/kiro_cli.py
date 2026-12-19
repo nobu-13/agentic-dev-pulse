@@ -283,8 +283,10 @@ def make_github_client(registry, source_ids, budget, now, runner=None, etags=Non
                                 max_launches=max_launches)
 
 
-def _adapters(registry, client):
-    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set(), tag_pages=1)  # latest tags page only; no full tag history
+def _adapters(registry, client, tag_pages=1):
+    """GitHub adapters of the package. `tag_pages` is the package `initial_tag_pages` (default 1: the latest tags page only, the Pilot setting);
+    a backfill raises it in package.json to read older tags."""
+    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set(), tag_pages=tag_pages)
 
 
 def _write_sidecar(dirpath, uid, bundle, c, generation):
@@ -302,7 +304,7 @@ def build_bundles(derived, decision, out_dir, generation, registry, now, state_r
     analyze = [it["update_id"] for it in items if it["action"] == "ANALYZE"]
     resume = [it["update_id"] for it in items if it["action"] != "ANALYZE"]
     cfg, gate_cfg = loader(KP.PACKAGE, registry)
-    adapters = _adapters(registry, client)
+    adapters = _adapters(registry, client, cfg.get("initial_tag_pages") or 1)
     runs_root = os.path.join(state_root, KP.RUNS_SUBDIR)
 
     def prepare(dirpath, ids):

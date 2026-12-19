@@ -3,7 +3,7 @@ import copy
 import pytest
 from adp import registry as R
 from adp.registry import Registry, RegistryError, validate_registry
-from adp_helpers import NOW, make_source
+from adp_helpers import NOW, make_source, KIRO_DEV_ENABLED
 
 
 def doc(*sources):
@@ -16,9 +16,9 @@ def codes(d, now=NOW):
 
 def test_real_registry_loads_and_only_the_three_activated_sources_are_enabled():
     reg = Registry.load()
-    assert len(reg.sources()) == 18  # + aidlc-pinned-files (TDC 2026-12-14)
+    assert len(reg.sources()) == 22  # + aidlc-pinned-files (TDC 2026-12-14); + four kiro.dev changelog .md index sources (WP9 2026-12-19)
     on = {s["source_id"] for s in reg.sources() if s["enabled"]}
-    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
     assert all(s["enabled_by"] is None and s["verified_by"] is None for s in reg.sources() if s["source_id"] not in on)
     for sid in on:  # a role label, never an invented person; the approval is a chat approval, not GitHub-verified
         s = reg.get(sid)
@@ -26,6 +26,11 @@ def test_real_registry_loads_and_only_the_three_activated_sources_are_enabled():
             assert s["enabled_by"].startswith("nobu-13 (repository owner)") and s["verified_by"] == s["enabled_by"]
             assert s["verified_at"] == s["enabled_at"] == "2026-12-19" and "final_eligibility" not in s
             assert s["redistribution_permission"]["state"] == "UNCONFIRMED"
+            continue
+        if sid in KIRO_DEV_ENABLED:  # WP9 owner instruction: collection target, no explicit prohibition found, never recorded as granted
+            assert s["enabled_by"].startswith("nobu-13 (repository owner), WP9") and "not formal permission" in s["enabled_by"] and s["verified_by"] == s["enabled_by"]
+            assert s["verified_at"] == s["enabled_at"] == "2026-12-19" and "final_eligibility" not in s
+            assert all(s[p]["state"] == "UNCONFIRMED" for p in R.PERMISSIONS)
             continue
         day, n_items = ("2026-12-14", 4) if sid == "aidlc-pinned-files" else ("2026-12-11", 8)
         assert s["enabled_by"].startswith("ROLE:project-lead") and s["verified_at"] == s["enabled_at"] == day
@@ -40,10 +45,12 @@ def test_each_source_belongs_to_one_package_and_ids_unique():
 
 def test_kiro_official_site_sources_not_eligible():
     reg = Registry.load()
-    for sid in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed"):
+    for sid in ("kiro-changelog-page",):  # WP9: the HTML page stays CONDITIONAL and disabled; the feeds and .md indexes are collection targets
         s = reg.get(sid)
         assert s["enabled"] is False and s["eligibility_status"] == "CONDITIONAL"
         assert s["automation_permission"]["state"] == "UNCONFIRMED"
+    for sid in ("kiro-changelog-feed", "kiro-blog-feed"):
+        assert reg.get(sid)["automation_permission"]["state"] == "UNCONFIRMED"  # enabled, never recorded as granted
 
 
 def test_valid_enabled_source():
@@ -224,7 +231,7 @@ def test_activated_entries_use_the_agreed_basis_and_never_claim_written_permissi
 def test_other_sources_stay_disabled_and_release_notes_stay_out():
     reg = Registry.load()
     for s in reg.sources():
-        if s["source_id"] not in THREE + ("aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags"):  # pinned files (TDC 2026-12-14); the two Crew sources were enabled by the owner (2026-12-19)
+        if s["source_id"] not in THREE + ("aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags") + tuple(KIRO_DEV_ENABLED):  # pinned files (TDC 2026-12-14); the two Crew sources were enabled by the owner (2026-12-19)
             assert s["enabled"] is False, s["source_id"]
     assert reg.get("aidlc-release-notes")["eligibility_status"] == "CONDITIONAL"
     assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")

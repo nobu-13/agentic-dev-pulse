@@ -12,6 +12,10 @@ from adp.util import canonical_json, iso, sha256_text, write_json
 NOW = datetime(2026, 12, 9, 0, 0, 0, tzinfo=timezone.utc)
 H = lambda s: sha256_text(s)  # noqa: E731
 _BASE = None
+# WP9 (2026-12-19): the kiro.dev sources enabled as collection targets on the owner's WP9 instruction (no explicit prohibition found; not permission).
+KIRO_DEV_ENABLED = frozenset({"kiro-changelog-feed", "kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md",
+                              "kiro-blog-feed"})
+KIRO_DEV_NEW = ("kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md")  # registry entries added in WP9
 
 
 def all_kiro_disabled_registry(now=NOW):

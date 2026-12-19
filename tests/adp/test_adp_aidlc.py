@@ -18,7 +18,7 @@ from adp import sitedata as S
 from adp.package import PackageError, load_package, validate_package
 from adp.registry import Registry
 from adp.util import REPO_ROOT, read_json
-from adp_helpers import NOW, FakeClient, file_resp, jresp, make_record, make_registry, make_source, releases_resp, tags_resp
+from adp_helpers import NOW, FakeClient, file_resp, jresp, make_record, make_registry, make_source, releases_resp, tags_resp, KIRO_DEV_ENABLED
 
 REL = "repos/example-org/example-repo/releases"
 TAGS = "repos/example-org/example-repo/tags"
@@ -109,7 +109,7 @@ def test_packages_load_and_aidlc_policy_is_exclude_mvp():
     assert cfg["whole_product_coverage"] is False
     kcfg, kgate = load_package("kiro", reg)
     assert kcfg["prerelease_policy"] == "INCLUDE_LABELED"
-    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_package_validation_rejects_bad_configs(tmp_path):
@@ -134,7 +134,7 @@ def test_package_validation_rejects_bad_configs(tmp_path):
 def test_kiro_official_site_enabled_is_rejected():
     doc = read_json(REPO_ROOT / "sources.json")
     for s in doc["sources"]:
-        if s["source_id"] == "kiro-changelog-feed":
+        if s["source_id"] == "kiro-changelog-page":  # WP9: the HTML page stays CONDITIONAL and disabled (the feeds and .md indexes are enabled)
             s.update(enabled=True)
     from adp.registry import RegistryError
     with pytest.raises(RegistryError):  # not ELIGIBLE, so the registry itself refuses before a package can load

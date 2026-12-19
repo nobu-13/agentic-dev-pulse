@@ -20,7 +20,7 @@ from adp import pipeline as PL
 from adp.package import load_package, validate_package
 from adp.registry import REGISTRY_PATH, Registry
 from adp.util import read_json
-from adp_helpers import NOW, FakeClient, file_resp, tags_resp
+from adp_helpers import NOW, FakeClient, file_resp, tags_resp, KIRO_DEV_ENABLED
 
 CREW_TAGS = "repos/kirodotdev/KiroCrew/tags"
 CREW_REL = "repos/kirodotdev/KiroCrew/releases"
@@ -61,7 +61,7 @@ def test_crew_primary_sources_and_releases_auxiliary_by_the_package_override():
     ov = cfg["source_role_overrides"]
     assert ov["kiro-crew-release-meta"] == "AUXILIARY" and ov["kiro-crew-git-files"] == "REQUIRED"
     assert reg.get("kiro-crew-git-files")["role"] == "AUXILIARY"  # the registry entry is not edited
-    assert {s["source_id"] for s in read_json(str(REGISTRY_PATH))["sources"] if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19
+    assert {s["source_id"] for s in read_json(str(REGISTRY_PATH))["sources"] if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19
 
 
 def test_role_override_validation_accepts_auxiliary_and_required_only():

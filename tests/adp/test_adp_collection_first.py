@@ -14,13 +14,13 @@ from adp import permission_gate as G
 from adp import registry as R
 from adp.registry import Registry, RegistryError, source_scope, validate_registry
 from adp.util import REPO_ROOT, read_json
-from adp_helpers import NOW, make_source
+from adp_helpers import NOW, make_source, KIRO_DEV_ENABLED
 
 DOC_DIR = os.path.join(str(REPO_ROOT), "docs", "design", "phase-2")
 FIRST = ("ACQUIRE", "PROCESS", "PUBLISH")
-SOURCES_ARRAY_SHA256 = "166c221afb77b49c1c728d458acead43b8d36870bc33d47c4157a193081142aa"  # canonical JSON of sources.json "sources" after the owner enablement of the two Crew sources (Pilot 2 configuration; was 9bffcd79... at 9877d24)
+SOURCES_ARRAY_SHA256 = "6b26acb8b9ab6c7ecda49420b31b202f289c6924a22b9a9d80c211f738aa3674"  # canonical JSON of sources.json "sources" after the WP9 kiro.dev collection targets (was 166c221a... after the owner enablement of the two Crew sources, 9bffcd79... at 9877d24)
 AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-release-meta"}
-CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"}  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
+CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # Crew: enabled by the owner; KIRO_DEV_ENABLED: WP9 collection targets. Enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 
 
 def classification(scope="IN_SCOPE", prohibitions=()):
@@ -258,7 +258,7 @@ def raw():
 
 def test_every_source_is_classified_with_a_scope_and_a_reason(raw):
     ids = [s["source_id"] for s in raw["sources"]]
-    assert sorted(raw["classifications"]) == sorted(ids) and len(ids) == 18
+    assert sorted(raw["classifications"]) == sorted(ids) and len(ids) == 22  # WP9 added the four kiro.dev changelog .md index sources
     reg = Registry.load()
     for s in reg.sources():
         c = s["classification"]
@@ -272,10 +272,10 @@ def test_enabled_states_are_unchanged_and_independent_of_scope(raw):
     enabled = {s["source_id"] for s in raw["sources"] if s["enabled"]}
     assert enabled == AIDLC_ENABLED | CREW_ENABLED
     kiro = [s for s in raw["sources"] if s["package_id"] == "kiro"]
-    assert len(kiro) == 10 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
+    assert len(kiro) == 14 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
     assert all(raw["classifications"][i]["scope"] == "IN_SCOPE" for i in AIDLC_ENABLED)
     in_scope_disabled = [s["source_id"] for s in kiro if raw["classifications"][s["source_id"]]["scope"] == "IN_SCOPE"]
-    assert "kiro-changelog-feed" in in_scope_disabled  # in scope and still disabled: scope never enables
+    assert "kiro-changelog-page" in in_scope_disabled  # in scope and still disabled: scope never enables
     assert {s["source_id"] for s in kiro if raw["classifications"][s["source_id"]]["scope"] == "OUT_OF_SCOPE"} == {
         "kiro-docs", "kiro-github-issues", "kiro-github-other"}
 
@@ -305,7 +305,7 @@ def test_kiro_stays_refused_at_runtime_except_the_two_enabled_crew_sources():
     for s in reg.sources(package_id="kiro"):
         for stage in G.STAGES:
             d = G.permit(s["source_id"], stage, reg, NOW)
-            if s["source_id"] in CREW_ENABLED and stage != "REDISTRIBUTE":
+            if s["source_id"] in CREW_ENABLED and stage != "REDISTRIBUTE":  # CREW_ENABLED includes the WP9 kiro.dev collection targets
                 assert d.allowed and d.code == G.COLLECTABLE_CODE and d.state == "UNCONFIRMED"  # allowed, never recorded as a grant
             elif s["source_id"] in CREW_ENABLED:
                 assert not d.allowed  # redistribution stays unconfirmed
@@ -371,7 +371,7 @@ def test_rewording_the_free_text_does_not_bypass_the_open_prohibition_guard():
 def test_the_shipped_kiro_official_site_sources_stay_disabled_while_the_question_is_open():
     from adp.util import REPO_ROOT, read_json
     d = read_json(str(REPO_ROOT / "sources.json"))
-    for sid in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed", "kiro-docs"):
+    for sid in ("kiro-changelog-page", "kiro-docs"):  # WP9: the feeds and .md indexes were RESOLVED (no explicit prohibition found) and enabled
         src = next(x for x in d["sources"] if x["source_id"] == sid)
         assert d["classifications"][sid]["prohibition_review"] == "OPEN" and src["enabled"] is False
         on = dict(src, enabled=True, eligibility_status="ELIGIBLE", enabled_by="h", enabled_at="2026-12-01", verified_by="h", verified_at="2026-12-01",
@@ -387,7 +387,11 @@ def test_every_shipped_kiro_dev_source_is_open_and_every_enabled_source_is_resol
     d = read_json(str(REPO_ROOT / "sources.json"))
     for s in d["sources"]:
         c = d["classifications"][s["source_id"]]
-        if any("kiro.dev" in e for e in s["endpoints"]):
+        if any("kiro.dev" in e for e in s["endpoints"]) and not s["enabled"]:
             assert c["prohibition_review"] == "OPEN", s["source_id"]
+        if any("kiro.dev" in e for e in s["endpoints"]) and s["enabled"]:
+            # WP9: RESOLVED records "no explicit prohibition found" on the owner instruction; no permission is recorded as granted
+            assert all(s[p]["state"] == "UNCONFIRMED" for p in ("automation_permission", "processing_permission", "publication_permission")), s["source_id"]
+            assert s["robots_status"] == "ALLOWED" and "WP9" in s["enabled_by"] and "not formal permission" in s["enabled_by"], s["source_id"]
         if s["enabled"]:
             assert c["prohibition_review"] == "RESOLVED", s["source_id"]

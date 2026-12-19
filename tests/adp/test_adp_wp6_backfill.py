@@ -16,7 +16,7 @@ from adp import kiro_run_state as RS
 from adp import kiro_transport as KT
 from adp import permission_gate as G
 from adp.registry import Registry
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from test_adp_permission_gate import reg_doc, synth
 
 REPO = Path(__file__).resolve().parents[2]
@@ -333,10 +333,11 @@ def test_every_real_kiro_source_is_refused(tmp_path):
         if not eps:
             continue
         b = budget(source_id=s["source_id"], pages=eps[:1], max_pages=1, budget_id="syn-%s" % s["source_id"])
-        # WP7.1-D: even with an approval record the ACQUIRE gate refuses every real source before any request or state
+        # WP7.1-D: even with an approval record the ACQUIRE gate refuses every real source before any request or state. A WP9 kiro.dev collection
+        # target passes the Gate; the synthetic approval record does not match its real registry record, so it is still refused before any request
         with pytest.raises(B.BackfillError) as e:
             B.run_backfill(tmp_path / ("kiro-" + s["source_id"]), b, reg, sim, NOW, sleep=lambda x: None, approval=approval(b, reg))
-        assert e.value.code == "APPROVAL_GATE_DENIED" and sim.calls == []
+        assert e.value.code == ("APPROVAL_EVIDENCE_MISMATCH" if s["source_id"] in KIRO_DEV_ENABLED else "APPROVAL_GATE_DENIED") and sim.calls == []
         assert not (tmp_path / ("kiro-" + s["source_id"])).exists()
         with pytest.raises(B.BackfillError) as e:  # and without one nothing starts either
             B.run_backfill(tmp_path / ("kiro-" + s["source_id"]), b, reg, sim, NOW, sleep=lambda x: None)

@@ -13,7 +13,7 @@ from adp import pipeline as PL
 from adp.package import load_package, validate_package
 from adp.registry import REGISTRY_PATH, Registry
 from adp.util import read_json
-from adp_helpers import NOW, FakeClient, file_resp, make_registry, make_source, releases_resp, tags_resp
+from adp_helpers import NOW, FakeClient, file_resp, make_registry, make_source, releases_resp, tags_resp, KIRO_DEV_ENABLED
 
 CREW_TAGS = "repos/kirodotdev/KiroCrew/tags"
 CREW_REL = "repos/kirodotdev/KiroCrew/releases"
@@ -35,24 +35,29 @@ def test_real_registry_unchanged_and_kiro_dev_stays_disabled():
     reg, cfg, ads, enabled = _kiro_crew_only()
     assert sorted(enabled) == ["kiro-crew-git-files", "kiro-crew-git-tags", "kiro-crew-release-meta"]
     on_disk = json.load(open(str(REGISTRY_PATH)))["sources"]
-    assert {s["source_id"] for s in on_disk if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement; every other Kiro source (release-meta, kiro.dev) stays disabled
+    assert {s["source_id"] for s in on_disk if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement; every other Kiro source (release-meta, kiro.dev) stays disabled
     for s in reg.sources("kiro"):
         if "kiro.dev" in "".join(s["endpoints"]):
-            assert s["enabled"] is False
+            assert s["enabled"] is (s["source_id"] in KIRO_DEV_ENABLED)  # WP9: feeds and .md indexes enabled; the HTML page and docs stay disabled
 
 
 def test_crew_ok_division_complete_but_kiro_package_not_complete():
     reg, cfg, ads, _ = _kiro_crew_only()
-    col = C.collect_package(reg, "kiro", ads, NOW)
-    assert col.state == "NOT_ENABLED"  # existing completeness: required kiro.dev changelog sources are disabled
+    col = C.collect_package(reg, "kiro", ads, NOW, role_overrides=cfg["source_role_overrides"])
+    assert col.state == "COMPLETE"  # with the package roles every REQUIRED source (the Crew ones) was read; the division step below downgrades the package
     rep = DV.apply(cfg, col, reg)
     crew = rep["divisions"]["crew"]
     assert crew["collection_state"] == "COMPLETE" and crew["review_eligible"] is True
     assert crew["source_availability"] == "PARTIALLY_ENABLED"  # release-notes (CONDITIONAL) is still disabled
     assert rep["package_state"] != "COMPLETE" and rep["package_complete"] is False and col.state != "COMPLETE"
-    for other in ("ide", "cli", "web", "powers"):
+    for other in ("ide", "cli", "web"):
+        # WP9: each has its kiro.dev .md index (enabled, AUXILIARY for the package). The Crew GitHub adapters do not read it (NO_ADAPTER),
+        # so the division is not collected: never COMPLETE, never review eligible.
         d = rep["divisions"][other]
-        assert d["collection_state"] == "NOT_COVERED" and d["source_availability"] == "NONE_MAPPED" and d["review_eligible"] is False
+        assert d["collection_state"] == "NOT_ENABLED" and d["source_availability"] == "ALL_ENABLED" and d["review_eligible"] is False
+        assert [v["status"] for v in d["sources"].values()] == ["FAILED"]
+    d = rep["divisions"]["powers"]
+    assert d["collection_state"] == "NOT_COVERED" and d["source_availability"] == "NONE_MAPPED" and d["review_eligible"] is False
     assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "powers", "web"]
     assert rep["package_scope"]["whole_product_coverage"] is False and rep["package_scope"]["verified_divisions"] == ["crew"]
 

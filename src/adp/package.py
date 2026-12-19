@@ -51,9 +51,8 @@ def validate_package(cfg, quality, reg, dir_name=None):
     for sid in cfg["source_ids"]:
         if reg.has(sid) and reg.get(sid)["package_id"] != pid:
             errs.append(("SOURCE_WRONG_PACKAGE", sid))
-    for s in reg.sources(pid):
-        if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS) and s["enabled"]:
-            errs.append(("OFFICIAL_SITE_ENABLED", s["source_id"]))
+    # WP9: an enabled official site source is no longer refused here. The registry validation (RESOLVED prohibition_review, eligibility, owner record)
+    # and the Permission Gate decide, as for every other source.
     for pre in cfg.get("supplement_path_prefixes", []):
         if not (isinstance(pre, str) and pre.endswith("/") and re.match(r"^[A-Za-z0-9._/-]+$", pre) and ".." not in pre and not pre.startswith("/")):
             errs.append(("SUPPLEMENT_PREFIX", "must be a relative directory path ending in /: %s" % str(pre)[:40]))

@@ -9,7 +9,7 @@ from adp import kiro_html as KH
 from adp import kiro_transport as KT
 from adp import permission_gate as G
 from adp.registry import Registry
-from adp_helpers import NOW, make_source, tags_resp
+from adp_helpers import NOW, make_source, tags_resp, KIRO_DEV_ENABLED
 from test_adp_permission_gate import reg_doc, synth
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "kiro_synthetic")
@@ -193,6 +193,12 @@ def test_every_real_kiro_source_is_refused_by_every_adapter():
     t = Transport({})
     for s in kiro:
         sid = s["source_id"]
+        if s["enabled"] and sid in KIRO_DEV_ENABLED:  # WP9 kiro.dev collection targets: the Gate allows them, the synthetic-only transport refuses the real host
+            for call in (lambda: KF.FeedAdapter(t).fetch(sid, reg), lambda: KH.HtmlAdapter(t).fetch(sid, reg)):
+                with pytest.raises(KT.TransportError) as te:
+                    call()
+                assert "TRANSPORT_NOT_SYNTHETIC" in str(te.value)
+            continue
         if s["enabled"]:  # the two Crew sources enabled by the owner (2026-12-19): the Gate no longer refuses them, the synthetic-only transport still refuses a real endpoint
             assert sid in ("kiro-crew-git-files", "kiro-crew-git-tags")
             with pytest.raises(KT.TransportError) as te:

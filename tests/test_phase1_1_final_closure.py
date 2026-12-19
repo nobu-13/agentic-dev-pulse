@@ -65,7 +65,9 @@ def test_human_decision_rows_stay_pending_and_no_source_is_enabled(out):
     enabled = {x["source_id"] for x in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"] if x["enabled"]}
     # no source was activated by this work; aidlc-pinned-files was added later by TDC (2026-12-14, decisions 6 and 7)
     # and the repository owner enabled kiro-crew-git-tags and kiro-crew-git-files on 2026-12-19 (approval comment PR 18 issuecomment-7860922052)
-    assert enabled - {"aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags"} == {"aidlc-git-files", "aidlc-tags", "aidlc-release-meta"}
+    # and the WP9 owner instruction (2026-12-19) made six kiro.dev feeds and Markdown indexes collection targets (no explicit prohibition found, not permission)
+    wp9 = {"kiro-changelog-feed", "kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md", "kiro-blog-feed"}
+    assert enabled - {"aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags"} - wp9 == {"aidlc-git-files", "aidlc-tags", "aidlc-release-meta"}
 
 
 def test_open_classification_adds_up(out):

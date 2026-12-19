@@ -1,9 +1,9 @@
 {
   "schema_version": "adp-package/v1",
   "id": "kiro",
-  "product": "Kiro (Kiro Crew repository only in this foundation)",
-  "repository_note": "Kiro Crew is the GitHub repository kirodotdev/KiroCrew. It is the only Kiro source this site may read today. This site is an unofficial tracker. The Kiro official site sources (kiro.dev changelog, blog and docs) stay disabled until a permission or a documented human decision exists. Of the Kiro Crew repository (Apache-2.0), the candidate sources are its tags, Release metadata and repository files. Enabling a source needs a reviewed change to the source list. This package does not cover Kiro IDE, CLI or web as a whole.",
-  "repository_note_ja": "Kiro Crew は GitHub リポジトリ kirodotdev/KiroCrew のことです。現時点でこのサイトが読み取ってよい Kiro の情報源は、これだけです。このサイトは非公式のトラッカーです。Kiro の公式サイト由来の情報源 (kiro.dev の changelog、ブログ、ドキュメント) は、許可、または記録された人間の判断が得られるまで無効のままです。Kiro Crew の GitHub リポジトリ (Apache-2.0) で候補となる情報源は、タグ、Release メタデータ、リポジトリ内のファイルです。情報源を有効にするには、情報源リストのレビュー済みの変更が必要です。このパッケージは Kiro IDE、CLI、Web の全体を対象にしていません。",
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "repository_note": "Kiro Crew is the GitHub repository kirodotdev/KiroCrew. The other official Kiro sources are the kiro.dev changelog and blog feeds (RSS and Atom) and the changelog Markdown indexes that kiro.dev advertises for machine reading (WP9, 2026-12-19). They are collection targets because no explicit prohibition was found for those endpoints (robots.txt allows them). That is not permission from AWS or the source owner, and whether the AWS Site Terms govern kiro.dev is unconfirmed. kiro.dev HTML pages and the docs are not collected. The kirodotdev repositories Kiro (IDE) and powers publish no tags, releases or changelog file, so they are not sources. This site is an unofficial tracker.",
+  "repository_note_ja": "Kiro Crew は GitHub リポジトリ kirodotdev/KiroCrew のことです。それ以外の公式情報源は、kiro.dev の changelog と blog の feed (RSS と Atom)、および kiro.dev が機械読み取り用に公開している changelog の Markdown 索引です (WP9、2026-12-19)。これらは、該当 endpoint について明確な禁止が見つからなかった (robots.txt も許可) ため、収集対象としています。AWS や情報源の所有者から許諾を得たという意味ではなく、AWS Site Terms が kiro.dev に適用されるかも未確認です。kiro.dev の HTML ページとドキュメントは収集しません。kirodotdev の Kiro (IDE) と powers リポジトリには tag、release、changelog ファイルがないため、情報源にしていません。このサイトは非公式のトラッカーです。",
   "repository": "kirodotdev/KiroCrew",
   "display_name": "Kiro",
   "languages": [
@@ -13,6 +13,10 @@
   "source_ids": [
     "kiro-changelog-feed",
     "kiro-changelog-page",
+    "kiro-changelog-md",
+    "kiro-changelog-ide-md",
+    "kiro-changelog-cli-md",
+    "kiro-changelog-web-md",
     "kiro-blog-feed",
     "kiro-docs",
     "kiro-github-issues",
@@ -26,9 +30,15 @@
     "kiro-changelog-feed": "AUXILIARY",
     "kiro-changelog-page": "AUXILIARY",
     "kiro-crew-release-meta": "AUXILIARY",
-    "kiro-crew-git-files": "REQUIRED"
+    "kiro-crew-git-files": "REQUIRED",
+    "kiro-changelog-md": "AUXILIARY",
+    "kiro-changelog-ide-md": "AUXILIARY",
+    "kiro-changelog-cli-md": "AUXILIARY",
+    "kiro-changelog-web-md": "AUXILIARY",
+    "kiro-blog-feed": "AUXILIARY"
   },
-  "source_role_overrides_note": "kiro-changelog-feed (RSS/Atom) and kiro-changelog-page (HTML) are alternate paths to the same official changelog content and both stay disabled. For this package neither is a required source: a disabled or failed alternate path does not block a division that was collected and verified from its own required sources. Registry entries are not changed. kiro-crew-release-meta (GitHub Releases) is AUXILIARY and stays disabled for now: the Crew division and its candidates do not depend on it, so not reading Releases never blocks a candidate or an article. kiro-crew-git-tags and kiro-crew-git-files (CHANGELOG.md, README.md) are the Crew primary sources: git-files is REQUIRED for this package although the registry entry says AUXILIARY (the registry is not edited and no enabled flag changes).",
+  "source_role_overrides_wp9": "WP9 (2026-12-19): the kiro.dev changelog Markdown indexes (kiro-changelog-md for all products, kiro-changelog-ide-md, -cli-md, -web-md per division), the changelog feed and the blog feed are enabled collection targets. The registry marks the indexes REQUIRED. For this package they are AUXILIARY until the pipeline has an adapter that reads them: the Crew run (GitHub adapters only) reports them as not collected (NO_ADAPTER) and they never block a Crew candidate. Making them REQUIRED here is the switch for the run that reads them. kiro-changelog-page (HTML) stays disabled and unused.",
+  "source_role_overrides_note": "kiro-changelog-feed (RSS/Atom) and kiro-changelog-page (HTML) are alternate paths to the same official changelog content. WP9 (2026-12-19): the feed is enabled (latest 25 entries) and the HTML page stays disabled and unused; the Markdown indexes kiro-changelog-md and per product are the REQUIRED official changelog sources. For this package neither feed nor page is a required source: a disabled or failed alternate path does not block a division that was collected and verified from its own required sources. kiro-crew-release-meta (GitHub Releases) is AUXILIARY and stays disabled for now: the Crew division and its candidates do not depend on it, so not reading Releases never blocks a candidate or an article. kiro-crew-git-tags and kiro-crew-git-files (CHANGELOG.md, README.md) are the Crew primary sources: git-files is REQUIRED for this package although the registry entry says AUXILIARY (the registry is not edited and no enabled flag changes).",
   "route_groups": {
     "kiro-changelog": {
       "routes": [
@@ -66,20 +76,29 @@
     "ide": {
       "required_for_package": true,
       "verified_in_phase1": false,
-      "source_ids": [],
-      "note": "No source mapped. NOT_COVERED."
+      "source_ids": [
+        "kiro-changelog-ide-md"
+      ],
+      "note": "Source: the official Kiro IDE changelog (collection target). The current pipeline does not read it yet.",
+      "note_ja": "情報源: Kiro IDE の公式 changelog (収集対象)。現在のパイプラインはまだ読み取っていません。"
     },
     "cli": {
       "required_for_package": true,
       "verified_in_phase1": false,
-      "source_ids": [],
-      "note": "No source mapped. NOT_COVERED."
+      "source_ids": [
+        "kiro-changelog-cli-md"
+      ],
+      "note": "Source: the official Kiro CLI changelog (collection target). The current pipeline does not read it yet.",
+      "note_ja": "情報源: Kiro CLI の公式 changelog (収集対象)。現在のパイプラインはまだ読み取っていません。"
     },
     "web": {
       "required_for_package": true,
       "verified_in_phase1": false,
-      "source_ids": [],
-      "note": "No source mapped. NOT_COVERED."
+      "source_ids": [
+        "kiro-changelog-web-md"
+      ],
+      "note": "Source: the official Kiro Web changelog (collection target). The current pipeline does not read it yet.",
+      "note_ja": "情報源: Kiro Web の公式 changelog (収集対象)。現在のパイプラインはまだ読み取っていません。"
     },
     "crew": {
       "required_for_package": true,
@@ -97,10 +116,11 @@
       "required_for_package": true,
       "verified_in_phase1": false,
       "source_ids": [],
-      "note": "No source mapped. NOT_COVERED."
+      "note": "No dedicated source. Powers (https://kiro.dev/powers/, https://github.com/kirodotdev/powers) publish no tags, releases or changelog file; Powers changes appear inside IDE and CLI changelog entries (for example IDE 1.2.56 Power Search, CLI 2.25.0 Power Management). NOT_COVERED as a division."
     }
   },
   "package_wide_source_ids": [
+    "kiro-changelog-md",
     "kiro-changelog-feed",
     "kiro-changelog-page",
     "kiro-blog-feed",

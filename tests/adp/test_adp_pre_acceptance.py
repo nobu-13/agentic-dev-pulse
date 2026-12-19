@@ -15,6 +15,7 @@ from adp import publish_check as PC
 from adp import scheduled as SC
 from adp import sitedata as S
 from adp.util import read_json
+from adp_helpers import KIRO_DEV_ENABLED
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHED = ROOT / "docs" / "ops" / "scheduled-tasks"
@@ -274,7 +275,8 @@ def test_kiro_divisions_unchanged_and_only_crew_verified():
     assert sorted(d) == ["cli", "crew", "ide", "powers", "web"]
     assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
     assert all(v["required_for_package"] for v in d.values())
-    assert all(not v["source_ids"] for k, v in d.items() if k != "crew")
+    assert all(not v["source_ids"] for k, v in d.items() if k not in ("crew", "ide", "cli", "web"))  # WP9: ide, cli and web each hold their kiro.dev changelog .md index
+    assert {k: v["source_ids"] for k, v in d.items() if k in ("ide", "cli", "web")} == {k: ["kiro-changelog-%s-md" % k] for k in ("ide", "cli", "web")}
 
 
 def test_no_scheduled_task_is_registered_and_no_source_is_enabled():
@@ -282,7 +284,7 @@ def test_no_scheduled_task_is_registered_and_no_source_is_enabled():
         dfn = json.loads((SCHED / (pkg + ".json")).read_text(encoding="utf-8"))
         assert dfn["status"] == "NOT_REGISTERED" and dfn["enabled"] is False
     reg = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
-    assert {s["source_id"] for s in reg["sources"] if s.get("enabled")} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # formal activation 2026-12-11; no scheduled task
+    assert {s["source_id"] for s in reg["sources"] if s.get("enabled")} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # formal activation 2026-12-11; no scheduled task
 
 
 def test_aidlc_early_operation_is_not_mvp_or_public_beta_completion():

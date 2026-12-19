@@ -37,7 +37,8 @@ from .adapters import AdapterError, Response, resume_info
 CODES = ("URL_INVALID", "URL_NOT_HTTPS", "URL_INTERNAL", "URL_NOT_ALLOWED", "PERMISSION_DENIED", "BUDGET_EXHAUSTED",
          "REDIRECT_LIMIT", "REDIRECT_REJECTED", "RESPONSE_TOO_LARGE", "CONTENT_TYPE_REJECTED", "TIMEOUT", "NETWORK",
          "ACCESS_RESTRICTED", "PAGE_LIMIT", "OPENER_INVALID", "CONFIG_INVALID", "RESPONSE_INVALID", "PEER_MISMATCH")
-DEFAULT_TYPES = ("application/json", "application/xml", "text/xml", "application/atom+xml", "application/rss+xml", "text/html")
+DEFAULT_TYPES = ("application/json", "application/xml", "text/xml", "application/atom+xml", "application/rss+xml", "text/html",
+                 "text/markdown")
 _CTRL = re.compile(r"[\x00-\x20\x7f\\]")
 _LINK_NEXT = re.compile(r'<([^>]+)>\s*;\s*rel="?next"?', re.I)
 

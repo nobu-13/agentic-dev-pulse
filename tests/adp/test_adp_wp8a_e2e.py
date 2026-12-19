@@ -16,7 +16,7 @@ from adp import permission_gate as PG
 from adp import run_state as RS
 from adp.registry import Registry
 from adp.util import branch_name, sha256_bytes
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_synth_registry import synthetic_registry, synthetic_source
 from test_adp_wp8a_pipeline import H, cand, complete_state, plan
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
@@ -257,7 +257,7 @@ def test_gate_bypass_attempts_are_refused():
 
 def test_synthetic_data_never_enters_production():
     reg = Registry.load()
-    assert {s["source_id"] for s in reg.sources() if s["enabled"] and s["package_id"] == "kiro"} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; no synthetic source
+    assert {s["source_id"] for s in reg.sources() if s["enabled"] and s["package_id"] == "kiro"} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19; no synthetic source
     assert "kiro-syn-1" not in {s["source_id"] for s in reg.sources()} and SID not in {s["source_id"] for s in reg.sources()}
     assert P.execute_refusal(reg, NOW) == "SOURCE_DISABLED"
     from adp import kiro_transport as KT

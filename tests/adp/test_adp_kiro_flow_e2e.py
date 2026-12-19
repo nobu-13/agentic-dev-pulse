@@ -27,7 +27,7 @@ from adp import kiro_pipeline as KP
 from adp.package import load_package
 from adp.registry import REGISTRY_PATH, Registry
 from adp.util import branch_name, read_json, write_json
-from adp_helpers import NOW, all_kiro_disabled_registry
+from adp_helpers import NOW, all_kiro_disabled_registry, KIRO_DEV_ENABLED
 from kiro_flow_fx import DEFN, World, deliver, dual_flow, ingest, kiro_run, persist, run_agents, run_integration, uid_of, build_manifest
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -101,7 +101,7 @@ def test_normal_path_collects_decides_analyses_with_two_agents_gates_and_deliver
 
 
 def test_the_shipped_registry_and_sources_stay_disabled_and_execute_is_refused(tmp_path):
-    assert {s["source_id"] for s in Registry.load().sources() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement
+    assert {s["source_id"] for s in Registry.load().sources() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement
     reg = all_kiro_disabled_registry()  # the earlier all-disabled state, in memory: EXECUTE and DRY_RUN stay refused there
     w = World(tmp_path, versions=(V,))
     plan = w.plan()
@@ -109,7 +109,7 @@ def test_the_shipped_registry_and_sources_stay_disabled_and_execute_is_refused(t
     assert rc == 2 and rep is None and not os.path.exists(a.out) and not os.path.exists(a.state_root)
     rc, rep, a = kiro_run(tmp_path, w, plan, registry=reg, name="dry")
     assert rc == 1 and rep["analyses"] == [] and "PERMISSION_REFUSED" in rep["stop_codes"] and not os.path.exists(os.path.join(a.out, "analyze"))
-    assert open(REGISTRY_PATH, encoding="utf-8").read().count('"enabled": true') == 6  # four AI-DLC and the two Crew sources; the file is not changed by the run
+    assert open(REGISTRY_PATH, encoding="utf-8").read().count('"enabled": true') == 12  # four AI-DLC, the two Crew sources and the six WP9 kiro.dev collection targets; the file is not changed by the run
 
 
 def test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_review_state_is_still_a_diagnostic_artifact(tmp_path):

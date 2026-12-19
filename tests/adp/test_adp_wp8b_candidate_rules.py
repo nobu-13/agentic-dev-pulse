@@ -5,7 +5,7 @@ from adp import collection as C
 from adp import plan as P
 from adp.package import load_package
 from adp.registry import Registry
-from adp_helpers import NOW, FakeClient, file_resp, jresp, make_registry, make_source, releases_resp, tags_resp
+from adp_helpers import NOW, FakeClient, file_resp, jresp, make_registry, make_source, releases_resp, tags_resp, KIRO_DEV_ENABLED
 
 TAGS = "repos/example-org/example-repo/tags"
 REL = "repos/example-org/example-repo/releases"
@@ -161,7 +161,7 @@ def test_the_shipped_kiro_config_loads_with_the_rules_and_only_the_two_crew_sour
     ok = ["v0.1.0", "v0.16.0", "v0.16.0-rc.1", "v0.16.0-insider.12", "v0.17.0-rc.2"]
     held = ["lts-v0.1.0", "surfaces-poc-ref", "kirocrew-client-v1.0.0a0", "kiro-crew-ts-v1.0.0-preview.0", "ffmpeg-decoder-7.1.1-r1", "v1.0.0a0"]
     assert all(any(re.match(x, t) for x in pats) for t in ok) and not any(re.match(x, t) for x in pats for t in held)
-    assert {s["source_id"] for s in reg.sources("kiro") if s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; release-meta stays disabled
+    assert {s["source_id"] for s in reg.sources("kiro") if s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19; release-meta stays disabled
     assert load_package("aidlc", reg)[0]["prerelease_policy"] == "EXCLUDE_MVP" and "candidate_rules" not in load_package("aidlc", reg)[0]
 
 

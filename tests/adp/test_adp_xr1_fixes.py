@@ -10,7 +10,7 @@ from adp import kiro_backfill as B
 from adp import kiro_scope as KS
 from adp import kiro_view as KV
 from adp.registry import Registry
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_synth_registry import ALL_STAGES, synthetic_registry
 from test_adp_wp4_scope import declaration, permit_all_hook, report  # noqa: F401 (autouse fixture)
 from test_adp_wp6_backfill import PAGES, Sim, budget, run
@@ -81,8 +81,8 @@ def test_analysis_input_is_refused_without_process():
 def test_real_kiro_sources_are_refused_by_analysis_and_view():
     real_reg = Registry.load()
     real = [x["source_id"] for x in real_reg.sources() if x["source_id"].startswith("kiro-")]
-    assert len(real) == 10
-    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner on 2026-12-19: the PROCESS gate passes, the other refusals below still hold for every other source
+    assert len(real) == 14  # + the four WP9 kiro.dev .md index sources
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags") + tuple(KIRO_DEV_ENABLED)  # + the WP9 kiro.dev collection targets  # enabled by the owner on 2026-12-19: the PROCESS gate passes, the other refusals below still hold for every other source
     for sid in (r for r in real if r not in crew):
         for reg in (None, real_reg):  # None is the repository sources.json
             with pytest.raises(K.AnalysisError, match="PROCESS_NOT_PERMITTED"):

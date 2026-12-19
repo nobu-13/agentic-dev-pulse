@@ -39,7 +39,7 @@ Per source, in the top-level `classifications` map of `sources.json` (schema `cl
 | `unconfirmed` | Items not known. Not a stop reason. |
 | `collectable_range` | The information range that may be collected once the source is enabled. |
 | `technical_method` | How it is fetched. |
-| `prohibition_review` | `OPEN` or `RESOLVED`. Required. An enabled source must be `RESOLVED` (`ENABLED_WITH_OPEN_PROHIBITION_QUESTION`). Free text in `unconfirmed` is not consulted. Set `OPEN` for every kiro.dev source today. |
+| `prohibition_review` | `OPEN` or `RESOLVED`. Required. An enabled source must be `RESOLVED` (`ENABLED_WITH_OPEN_PROHIBITION_QUESTION`). Free text in `unconfirmed` is not consulted. `OPEN` today for the disabled kiro.dev sources (`kiro-changelog-page`, `kiro-docs`); `RESOLVED` for the WP9 kiro.dev collection targets (see section 4). |
 | `known_prohibitions` | `[{stages, text}]`. A stage listed here is refused. Empty today for every source. |
 
 `registry.source_scope(source)` returns the scope; an entry without a classification is derived (EXCLUDED or mvp_adoption OUT_OF_SCOPE gives OUT_OF_SCOPE, otherwise IN_SCOPE). An enabled entry that has a classification may carry an UNCONFIRMED or CONDITIONAL automation permission; one without a classification keeps the old rule (GRANTED or NOT_APPLICABLE). `registry.check_stage` (the path used by collection, the Quality Gate and the Kiro pipeline) follows the same policy for classified entries and is unchanged for the rest.
@@ -49,6 +49,17 @@ A new product needs no code change: add its sources and classifications. `tests/
 ## 4. Enabling
 
 This policy does not enable any source. AI-DLC keeps its 4 enabled sources. The 10 Kiro sources stay `enabled: false` and `kiro.json` stays NOT_REGISTERED. Turning a source on remains a reviewed human edit of `sources.json` (`enabled_by`, `enabled_at`, `verified_by`).
+
+WP9 (2026-12-19), development branch only. The owner's WP9 instruction is the basis for the enablement of 8 Kiro sources: `kiro-crew-git-tags` and `kiro-crew-git-files` (earlier owner approval, comment 7860922052) and six kiro.dev collection targets: `kiro-changelog-feed` (`/changelog/feed.rss`, `/changelog/feed.atom`), `kiro-blog-feed` (`/blog/feed.rss`, `/blog/feed.atom`), `kiro-changelog-md` (`/changelog.md`, `/changelog/models.md`, `/changelog/crew.md`, `/changelog/govcloud.md`) and `kiro-changelog-ide-md`, `kiro-changelog-cli-md`, `kiro-changelog-web-md` (`/changelog/<product>.md`). How the decision was made, applied to every product package:
+
+| Step | Rule | kiro.dev result |
+|---|---|---|
+| 1. Read the terms that the site links and its `robots.txt`, quote them | a clear prohibition of the specific access method stops that method; the source looks for another method | AWS Site Terms (footer "Site Terms") quoted in `docs/ops/wp9-kiro-terms-check.md`; `robots.txt` allows `/` and disallows only thank-you, payment, redeem and add/submit paths |
+| 2. Prefer what the operator publishes for machines | feeds, Markdown twins, `llms.txt`, public repositories, over HTML scraping | RSS, Atom, `.md` indexes used; HTML page and docs not used |
+| 3. Record the result in the registry | "no explicit prohibition found" (`NO_RESTRICTION_FOUND`, state `UNCONFIRMED`), never `GRANTED`; `prohibition_review` `RESOLVED` with the owner instruction named as the decision basis; open questions stay under Unconfirmed | as recorded in `sources.json` |
+| 4. Keep the limits | rate limit (one conditional GET per endpoint per run), metadata only, quotes at most 200 characters, link to source, stop on 403 or 429 | unchanged |
+
+A confirmed prohibition later (from AWS, kiro.dev or a reviewer reading the terms differently) goes into `known_prohibitions` for the stages it covers, and the gate refuses those stages from then on. Labels shown to readers say "collection target" or "excluded", never "permission granted" or "permission pending".
 
 ## 5. H-1
 

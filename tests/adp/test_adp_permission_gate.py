@@ -13,7 +13,7 @@ import pytest
 from adp import permission_gate as G
 from adp import registry as R
 from adp.registry import Registry, validate_registry
-from adp_helpers import NOW, make_source
+from adp_helpers import NOW, make_source, KIRO_DEV_ENABLED
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TRUTH_TABLE_DOC = os.path.join(REPO, "docs", "design", "phase-2", "wp2", "truth-table.md")
@@ -369,13 +369,13 @@ def test_check_stage_behaviour_unchanged_by_evidence():
 
 # ---- real registry -----------------------------------------------------------------------------------------------
 
-CREW_ENABLED = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
+CREW_ENABLED = ("kiro-crew-git-files", "kiro-crew-git-tags") + tuple(sorted(KIRO_DEV_ENABLED))  # Crew: enabled by the owner (approval comment PR 18 issuecomment-7860922052); kiro.dev: WP9 collection targets
 
 
 def test_every_kiro_source_denied_at_every_stage_except_the_two_enabled_crew_sources():
     reg = Registry.load()
     kiro = reg.sources(package_id="kiro")
-    assert len(kiro) == 10
+    assert len(kiro) == 14
     for s in kiro:
         assert "permission_evidence" not in s
         for stage in G.STAGES:

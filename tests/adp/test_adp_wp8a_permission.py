@@ -7,7 +7,7 @@ from adp import net_transport as NT
 from adp import permission_gate as PG
 from adp.registry import Registry
 from adp.util import REPO_ROOT
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_synth_registry import synthetic_registry, synthetic_source
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -110,7 +110,7 @@ def test_real_registry_has_no_synthetic_permission_and_kiro_stays_disabled():
     with open(os.path.join(str(REPO_ROOT), "sources.json"), encoding="utf-8") as fh:
         raw = json.load(fh)
     kiro = [s for s in raw["sources"] if s["package_id"] == "kiro"]
-    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner on 2026-12-19; every other Kiro source stays disabled
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags") + tuple(KIRO_DEV_ENABLED)  # Crew: enabled by the owner on 2026-12-19; kiro.dev: WP9 collection targets; every other Kiro source stays disabled
     assert kiro and all(s["enabled"] is (s["source_id"] in crew) for s in kiro)
     reg = Registry.load()
     for s in reg.sources():

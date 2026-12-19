@@ -327,7 +327,7 @@ def test_production_registry_is_untouched_and_the_overlay_stays_outside_the_repo
     assert not P.inside(overlay, REPO)
     shipped = read_json(os.path.join(REPO, "sources.json"))
     assert sum(1 for s in shipped["sources"] if s["enabled"] and s["package_id"] == "aidlc") == 4
-    assert sorted(s["source_id"] for s in shipped["sources"] if s["enabled"] and s["package_id"] == "kiro") == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # owner enablement (Pilot 2 configuration)
+    assert sorted(s["source_id"] for s in shipped["sources"] if s["enabled"] and s["package_id"] == "kiro") == sorted(["kiro-crew-git-files", "kiro-crew-git-tags"] + list(KIRO_DEV_ENABLED))  # owner enablement (Pilot 2 configuration)
     assert subprocess.run(["git", "diff", "--quiet", "--", "sources.json"], cwd=REPO).returncode == 0  # the tracked file is not modified
     assert REG.PILOT_OVERLAY["path"] is None
 
@@ -441,7 +441,7 @@ def test_hook_is_inert_without_an_overlay_and_the_cli_uses_it_for_package_kiro_o
 
 def test_hook_accepts_a_kiro_enablement_overlay_outside_the_repo(tmp_path):
     r = Registry.load_with_overlay("kiro", str(tmp_path / "kiro-s"), overlay=put(tmp_path, overlay_doc()))
-    assert sorted(s["source_id"] for s in r.sources("kiro") if s["enabled"]) == sorted(P.PILOT_SOURCES)
+    assert sorted(s["source_id"] for s in r.sources("kiro") if s["enabled"]) == sorted(set(P.PILOT_SOURCES) | KIRO_DEV_ENABLED)  # + the shipped WP9 kiro.dev collection targets
 
 
 def _aidlc_flip(doc):
@@ -569,6 +569,7 @@ def test_judge_reports_the_first_failure_and_budget_exhaustion_only_as_secondary
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
 from adp import kiro_net_state as KNS  # noqa: E402
+from adp_helpers import KIRO_DEV_ENABLED
 
 GH_403 = json.dumps({"message": "Request forbidden by administrative rules. Please make sure your request has a User-Agent header.",
                      "documentation_url": "https://docs.github.com/rest/overview/resources-in-the-rest-api#user-agent-required"}).encode()

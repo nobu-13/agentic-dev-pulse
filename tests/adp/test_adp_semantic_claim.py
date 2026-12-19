@@ -13,6 +13,7 @@ import pytest
 from adp import reanalysis_triage as TR
 from adp import semantic_claim as SC
 from adp.util import REPO_ROOT
+from adp_helpers import KIRO_DEV_ENABLED
 
 SEM_DIR = REPO_ROOT / "docs" / "ops" / "phase-1.1-semantic"
 CAND = REPO_ROOT / "docs" / "ops" / "phase-1.1-revision-candidates"
@@ -189,7 +190,8 @@ def test_approved_records_untouched():
     cur = json.loads((REPO_ROOT / "sources.json").read_text(encoding="utf-8"))
     # and the owner's enablement of the two Crew sources (2026-12-19, approval comment PR 18 issuecomment-7860922052), which changes only the enablement record and the permission evidence text
     crew = ("kiro-crew-git-files", "kiro-crew-git-tags")
-    assert [s for s in cur["sources"] if s["source_id"] not in ("aidlc-pinned-files",) + crew] == [s for s in json.loads(old.stdout)["sources"] if s["source_id"] not in crew]
+    wp9 = tuple(KIRO_DEV_ENABLED)  # WP9 (2026-12-19) changed the kiro.dev feed entries and added the .md index entries (tests/adp/test_adp_wp9_kiro_sources.py checks them)
+    assert [s for s in cur["sources"] if s["source_id"] not in ("aidlc-pinned-files",) + crew + wp9] == [s for s in json.loads(old.stdout)["sources"] if s["source_id"] not in crew + wp9]
     changed = {"enabled", "enabled_at", "enabled_by", "verified_at", "verified_by", "automation_permission", "processing_permission", "publication_permission"}
     old_by = {s["source_id"]: s for s in json.loads(old.stdout)["sources"]}
     for s in cur["sources"]:

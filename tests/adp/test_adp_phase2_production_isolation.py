@@ -18,14 +18,14 @@ from adp import kiro_analysis as K
 from adp import registry as R
 from adp.registry import Registry
 from adp.util import REPO_ROOT
-from adp_helpers import NOW
+from adp_helpers import NOW, KIRO_DEV_ENABLED
 from kiro_synth_registry import synthetic_registry
 from test_adp_agentic import _prepare
 
 ROOT = Path(REPO_ROOT)
 SRC = ROOT / "src" / "adp"
 AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}
-CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"}  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
+CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 KIRO_MODULES = sorted(p.stem for p in SRC.glob("kiro_*.py"))
 
 
@@ -49,12 +49,13 @@ def _non_kiro_python():
 def test_only_the_two_crew_sources_are_enabled_and_every_other_kiro_source_has_no_enablement_record():
     reg = Registry.load()
     kiro = [s for s in reg.sources() if s["package_id"] == "kiro"]
-    assert len(kiro) == 10 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
+    assert len(kiro) == 14 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
     others = [s for s in kiro if s["source_id"] not in CREW_ENABLED]
     assert all(s["enabled_by"] is None and s["verified_by"] is None and s["enabled_at"] is None for s in others)
     assert all(s["enabled_by"] and s["verified_by"] and s["enabled_at"] and s["verified_at"] for s in kiro if s["source_id"] in CREW_ENABLED)
     raw = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
-    assert [s["source_id"] for s in raw if s["package_id"] == "kiro" and s["enabled"]] == ["kiro-crew-git-tags", "kiro-crew-git-files"]
+    assert [s["source_id"] for s in raw if s["package_id"] == "kiro" and s["enabled"]] == ["kiro-changelog-feed", "kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md",
+                                                                                         "kiro-changelog-web-md", "kiro-blog-feed", "kiro-crew-git-tags", "kiro-crew-git-files"]
     pkg = json.loads((ROOT / "packages" / "kiro" / "package.json").read_text(encoding="utf-8"))
     assert sorted(pkg["source_ids"]) == sorted(s["source_id"] for s in kiro)
     for s in others:
@@ -151,7 +152,10 @@ def test_kiro_run_state_is_not_the_production_run_state():
     prod_src = (SRC / "run_state.py").read_text(encoding="utf-8")
     assert "adp-kiro-run-state/v1" in kiro_src and "adp-kiro-run-state/v1" not in prod_src
     assert "run_state" not in _imports(SRC / "kiro_run_state.py") and "kiro_run_state" not in prod_src
-    assert not (ROOT / "evidence" / "runs" / "kiro").exists()
+    # evidence/runs/kiro holds committed per-update run state (run-state-persist, adp.run_state layout <update_id>/<content8>/), never the Kiro Run State
+    committed = ROOT / "evidence" / "runs" / "kiro"
+    assert all("adp-kiro-run-state/v1" not in p.read_text(encoding="utf-8") for p in committed.rglob("*.json"))
+    assert all(len(p.relative_to(committed).parts) == 3 for p in committed.rglob("*") if p.is_file())
 
 
 # ---- the deterministic stub is not a real agent analysis ---------------------------------------------------------------------------------------
