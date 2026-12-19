@@ -101,6 +101,7 @@ def main(argv=None):
     pl.add_argument("--max-pages", type=int, default=10)
     pl.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the plan's requests")
     pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
+    pl.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     pl.add_argument("--composed", default=None, metavar="DIR", help="package kiro, scheduled run (with --scheduled-definition): the --out of scheduled-compose; state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json (exit 2 otherwise)")
     pl.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
@@ -132,6 +133,7 @@ def main(argv=None):
     pr.add_argument("--max-pages", type=int, default=10)
     pr.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the requests")
     pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
+    pr.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
@@ -398,7 +400,7 @@ def main(argv=None):
         return _run_targets_verify(a)
     if a.cmd == "kiro-run":
         from . import kiro_cli  # lazy: the only place the default CLI loads Kiro code (explicit subcommand)
-        return kiro_cli.run(a, _run_targets_verify)
+        return kiro_cli.run(a, _run_targets_verify, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))  # GitHub REST sources of Kiro go through the existing gh path
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
@@ -592,7 +594,7 @@ def _plan(a, now):
     if pkg == "kiro":  # the same lazy hook form as kiro-run: Kiro requests go through the hardened transport, never `gh`
         from . import kiro_cli
         try:
-            client, finish = kiro_cli.plan_client(a, reg, now)
+            client, finish = kiro_cli.plan_client(a, reg, now, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))
         except kiro_cli.NS.RunStopped as e:  # a saved 403/429 stop: nothing is requested until a human acknowledges it
             print("plan refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (e, e.resume.get("resume_at_epoch"), e.resume.get("source")), file=sys.stderr)
             return 1
@@ -1247,6 +1249,7 @@ def _kiro_args(p):
     p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
     p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
     p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    p.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--composed", default=None, metavar="DIR", help="the --out of scheduled-compose (required unless --manual-run): state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json")
@@ -1434,7 +1437,7 @@ def _agentic(a, now):
                     "%s:%s" % (r["source_id"] or "-", r["code"]) for r in refusals), file=sys.stderr)
                 return 1
             try:
-                client, finish = kiro_cli.plan_client(a, reg, now)
+                client, finish = kiro_cli.plan_client(a, reg, now, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))
             except kiro_cli.NS.RunStopped as e:
                 print("analyze-prepare refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (e, e.resume.get("resume_at_epoch"), e.resume.get("source")), file=sys.stderr)
                 return 1

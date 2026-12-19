@@ -140,6 +140,11 @@ Related but not run state: steps `collect` and `analyze_prepare` use the AI-DLC 
 
 ## 8a. Pilot 1 re-run on the GitHub path (WP8-B)
 
+Since the Pilot 2 readiness change the normal Kiro commands (`plan`, `analyze-prepare`, `kiro-run`, the commit-pinned CHANGELOG read) use this same `gh` path for the
+`kiro-crew-*` GitHub REST sources (`--launch-cap N` per command). The launch cap and the request budget are observed-count thresholds, not a hard bound on HTTP requests.
+Kiro collection sends no conditional GET. A bundle whose pinned CHANGELOG could not be read (`provenance.pin_status` `UNPINNED`, for example `REQUEST_BUDGET_EXHAUSTED` or
+`LAUNCH_CAP_REACHED`) is an INSUFFICIENT_SOURCES bundle: check `pin_status` is `PINNED` in `<WORK>/kiro-out/analyze/analysis-input/<update_id>.json` before any agent is started.
+
 Background: `docs/design/phase-2/wp8b-github-transport-decision.md`. The three Crew sources are read through `gh api --method GET` (the Pilot 1 script allows at most 5 gh launches, `--launch-cap`, default 5, range 1 to 5 and `LAUNCH_CAP_INVALID` above 5; the sixth launch is refused with `LAUNCH_CAP_REACHED`, reported INCOMPLETE only when the cap was the reason). The cause of the earlier direct HTTPS 403 is still UNKNOWN on this path, and the authenticity of the Gateway to
 GitHub is UNVERIFIED. This is not a bypass of that 403.
 
@@ -157,10 +162,10 @@ and the persisted stop.
 
 Budget contract (also the report field `budget_guarantee`):
 
-- `gh api` launches: hard cap 5, enforced before launch. `--launch-cap` accepts 1 to 5 only (`LAUNCH_CAP_INVALID` above 5; default 5).
-- Intended source requests: at most 5.
+- `gh api` launches: capped by the caller per command (Pilot 1 script: `--launch-cap` 1 to 5, default 5, `LAUNCH_CAP_INVALID` above 5; product commands `plan`, `analyze-prepare`, `kiro-run`: `--launch-cap` 1 to 9; Pilot 2 proposal: 8 in all), refused before the launch.
+- Intended source requests: one per launch (Pilot 2 proposal: about 7 launches in `plan` and `kiro-run` together).
 - HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
-- HTTP request stop threshold: 10. No new launch starts when the remaining budget is below the reservation of 3; the run stops at the threshold.
+- HTTP request stop threshold: the request budget of the run (Pilot 1: 10; Pilot 2 proposal: 20). No new launch starts when the remaining budget is below the reservation of 3.
 - Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
 - Automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway). A 403 or 429 stops the run as before.
 - Gateway-internal traffic: UNVERIFIED and not counted.

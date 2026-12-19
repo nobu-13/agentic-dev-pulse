@@ -95,8 +95,8 @@ def validate_package(cfg, quality, reg, dir_name=None):
         errs.append(("SOURCE_ROLE_OVERRIDES", "must be an object"))
     else:
         for sid, role in ov.items():
-            if sid not in cfg["source_ids"] or role != "AUXILIARY":
-                errs.append(("SOURCE_ROLE_OVERRIDE", "%s: only a source of this package can be made AUXILIARY" % str(sid)[:60]))
+            if sid not in cfg["source_ids"] or role not in ("AUXILIARY", "REQUIRED"):
+                errs.append(("SOURCE_ROLE_OVERRIDE", "%s: only a source of this package can be made AUXILIARY or REQUIRED" % str(sid)[:60]))
     official_ids = {s["source_id"] for s in reg.sources(pid) if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS)}
     errs += DV.validate_divisions(cfg, official_ids)
     try:

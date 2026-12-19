@@ -230,7 +230,7 @@ class _Spy:
         self.etags = []
 
     def __call__(self, registry, scope, budget, now, runner, etags, max_launches=None):
-        self.etags.append(dict(etags))
+        self.etags.append(None if etags is None else dict(etags))
         self.max_launches = max_launches
         return None
 
@@ -244,17 +244,18 @@ def _saved_etags_state(root):
     assert KRS.load(r)["source_etags"] == {TAGS: '"saved"'}
 
 
-def test_plan_client_loads_the_saved_etags_into_the_gh_client(tmp_path, monkeypatch):
+def test_plan_client_sends_no_saved_etags_to_the_gh_client_but_the_state_keeps_them(tmp_path, monkeypatch):
     root = str(tmp_path / "kiro-state")
     _saved_etags_state(root)
     spy = _Spy()
     monkeypatch.setattr(KC, "make_github_client", spy)
     from adp.registry import Registry
     KC.plan_client(argparse.Namespace(state_root=root, request_budget=None), Registry.load(), NOW, use_gh=True, gh_runner=Runner())
-    assert spy.etags == [{TAGS: '"saved"'}]
+    assert spy.etags == [None]  # Kiro collection restores no previous result: no conditional GET (a 304 would be NOT_MODIFIED_NO_PREVIOUS_DATA)
+    assert NS.etags_of(KRS.load(KRS.check_root(root))) == {TAGS: '"saved"'}  # the persisted mechanism is untouched
 
 
-def test_run_loads_the_saved_etags_into_the_gh_client(tmp_path, monkeypatch):
+def test_run_sends_no_saved_etags_to_the_gh_client(tmp_path, monkeypatch):
     from test_adp_wp8a_realpath import ApiOpener, world
     root = str(tmp_path / "kiro-state")
     _saved_etags_state(root)
@@ -265,7 +266,7 @@ def test_run_loads_the_saved_etags_into_the_gh_client(tmp_path, monkeypatch):
     spy = _Spy()
     monkeypatch.setattr(KC, "make_github_client", spy)
     KC.run(a, cli._run_targets_verify, w.reg, NOW, None, w.loader, ApiOpener(w), use_gh=True, gh_runner=Runner())
-    assert spy.etags and all(e == {TAGS: '"saved"'} for e in spy.etags)
+    assert spy.etags and all(e is None for e in spy.etags)
 
 
 def test_etags_of_ignores_malformed_saved_values():

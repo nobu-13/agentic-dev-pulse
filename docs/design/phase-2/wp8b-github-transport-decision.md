@@ -9,8 +9,13 @@ Option A is adopted: the transport is chosen by source type.
 | GitHub API sources with a relative `repos/...` endpoint (the three Kiro Crew sources: `kiro-crew-git-tags`, `kiro-crew-release-meta`, `kiro-crew-git-files`) | `gh api --method GET` through `adapters.GhApiClient`, wrapped by `github_source.GitHubSourceClient` | `src/adp/github_source.py`, `kiro_cli.make_github_client` |
 | General web sources (feeds, HTML pages) | `net_transport.NetTransport` over the pinned HTTPS opener, unchanged | `src/adp/net_transport.py` |
 
-`kiro_cli.TransportClient(github=...)` routes by source type. The GitHub path is opt-in (`use_gh`, `gh_runner` of `plan_client` and `run`); the default path
-is still `NetTransport`. The Pilot 1 driver `scripts/wp8b_pilot1.py` always sets `use_gh` for the three Crew sources.
+`kiro_cli.TransportClient(github=...)` routes by source type. **Update before Pilot 2:** the product CLI commands for package `kiro` (`plan`, `analyze-prepare`,
+`kiro-run`, and with them the commit-pinned `CHANGELOG.md` read of `adp.agentic`, which uses the same client) now pass `use_gh=True`, so the GitHub REST
+sources (`kiro-crew-*`) use the `gh` path in the normal pipeline and a future Scheduled Task. `--launch-cap N` (1 to 9, per command, optional) sets
+`gh_max_launches`. Non-GitHub Kiro sources keep `NetTransport` (they are disabled). The `plan_client` and `run` functions still default to `use_gh=False`
+for callers that inject an opener (tests). The Pilot 1 driver `scripts/wp8b_pilot1.py` still sets its own runner and launch cap. Collection of the Kiro
+commands sends no `If-None-Match` (nothing restores a previous result, so a 304 would be `NOT_MODIFIED_NO_PREVIOUS_DATA`); the ETag support of
+`GitHubSourceClient` and the `source_etags` persistence of the Run State stay. AI-DLC (`adapters.GhApiClient`, `NetTransport` path of its own commands) is unchanged.
 
 ## Why
 
@@ -28,16 +33,17 @@ stores a token.
 
 ## Budget
 
-Budget contract (stated for a launch cap of 5 or less; the same text is the report field `budget_guarantee` and `BUDGET_GUARANTEE` in `github_source.py`):
+Budget contract (stated for a launch cap of 8 or less; the same text is the report field `budget_guarantee` and `BUDGET_GUARANTEE` in `github_source.py`):
 
-- `gh api` launches: hard cap 5, enforced before launch. `--launch-cap` accepts 1 to 5 only (`LAUNCH_CAP_INVALID` above 5; default 5).
-- Intended source requests: at most 5.
+- `gh api` launches: capped by the caller per command (Pilot 1 script: `--launch-cap` 1 to 5, default 5, `LAUNCH_CAP_INVALID` above 5; product commands: `--launch-cap` 1 to 9;
+  Pilot 2 proposal: 8 in all), refused before the launch.
+- Intended source requests: one per launch (Pilot 2 proposal: about 7 launches in `plan` and `kiro-run` together).
 - HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
-- HTTP request stop threshold: 10. No new launch starts when the remaining budget is below the reservation of 3; the run stops at the threshold.
+- HTTP request stop threshold: the request budget of the run (Pilot 1: 10; Pilot 2 proposal: 20). No new launch starts when the remaining budget is below the reservation of 3.
 - Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
   Redirect following is not implemented: `gh` cannot be told not to follow, and `GH_DEBUG` monitoring plus kill cannot check the target before it is requested.
   Only diagnostics are persisted (`block.redirect`: status, redacted target, `SAME_HOST`/`CROSS_HOST`/`NON_HTTPS`/`UNKNOWN`). A rerun needs a human approval
-  reference and a cause-related change note; the budget (5 launches, 5 requests, threshold 10, reserve 3) is unchanged.
+  reference and a cause-related change note; the Pilot 1 budget (5 launches, threshold 10, reserve 3) is unchanged.
 - Automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway). A 403 or 429 stops the run as before.
 - Gateway-internal traffic: UNVERIFIED and not counted.
 - The wrapper's local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted.
@@ -46,7 +52,7 @@ Budget contract (stated for a launch cap of 5 or less; the same text is the repo
 
 `gh` follows redirects by itself, so the production runner reads `GH_DEBUG=api` hop lines and kills the process at the second one. Three requests are reserved
 per invocation (one request, the in-flight second hop, one more hop of margin), so with a budget of 10 at most 8 invocations could start; the Pilot launch
-cap of 5 is tighter. The product-neutral client (`MAX_LAUNCH_CAP` 9) is not covered by this contract above a cap of 5. With charge-before-launch accounting, a
+cap of 5 is tighter. The product-neutral client (`MAX_LAUNCH_CAP` 9) is not covered by this contract above a cap of 8. With charge-before-launch accounting, a
 redirect on launch i stops the run, and the observed count is (i - 1) + 2 + d, where d is the number of extra round trips the local kill is late after the
 second request line. With 5 launches that is at most 10 for d up to 4 and 11 for d = 5, which is why no hard upper bound is claimed.
 

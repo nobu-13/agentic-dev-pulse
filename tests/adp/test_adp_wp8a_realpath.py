@@ -426,8 +426,12 @@ def plan_env(monkeypatch, tmp_path, no_gh):
     w, _ = world(tmp_path)
     monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: w.reg))
     monkeypatch.setattr(cli, "load_package", w.loader)
+    real_plan_client = KC.plan_client
+
     def use(op):
         monkeypatch.setattr(NT, "https_opener", op)
+        # These tests exercise the NetTransport machinery (non GitHub-REST sources keep it). The product CLI now passes use_gh=True, so the direct-HTTPS path is selected explicitly.
+        monkeypatch.setattr(KC, "plan_client", lambda a, reg, now, *x, **k: real_plan_client(a, reg, now, *x, **dict(k, use_gh=False)))
     return w, use
 
 

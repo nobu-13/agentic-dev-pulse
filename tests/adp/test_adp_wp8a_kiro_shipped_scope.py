@@ -77,17 +77,19 @@ def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_requir
     assert all(d["required_for_package"] for d in cfg["divisions"].values())  # nothing lifted
     assert cfg["divisions"]["crew"]["source_ids"] == ["kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files", "kiro-crew-release-notes"]
     # the alternate RSS and HTML paths of the official changelog are AUXILIARY for this package only; the registry entries are unchanged
-    assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "AUXILIARY", "kiro-changelog-page": "AUXILIARY"}
+    # Pilot 2 readiness: Releases (release-meta) are AUXILIARY and stay disabled; git-files (CHANGELOG.md, README.md) is a primary (REQUIRED) Crew source for this package
+    assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "AUXILIARY", "kiro-changelog-page": "AUXILIARY", "kiro-crew-release-meta": "AUXILIARY",
+                                            "kiro-crew-git-files": "REQUIRED"}
     raw = {s["source_id"]: s for s in read_json(REGISTRY_PATH)["sources"]}
     assert raw["kiro-changelog-feed"]["role"] == raw["kiro-changelog-page"]["role"] == "REQUIRED"
     assert all(s["enabled"] is False for s in raw.values() if s["package_id"] == "kiro")
 
 
-def test_a_role_override_can_only_make_a_package_source_auxiliary(tmp_path):
+def test_a_role_override_can_only_make_a_package_source_auxiliary_or_required(tmp_path):
     w = World(tmp_path)
     cfg = read_json(PKG)
     quality = read_json(os.path.join(os.path.dirname(PKG), "quality.json"))
-    for bad in ({"kiro-crew-git-files": "REQUIRED"}, {"aidlc-git-tags": "AUXILIARY"}, ["kiro-changelog-feed"]):
+    for bad in ({"kiro-crew-git-files": "OPTIONAL"}, {"aidlc-git-tags": "AUXILIARY"}, {"aidlc-git-tags": "REQUIRED"}, ["kiro-changelog-feed"]):
         c = copy.deepcopy(cfg)
         c["source_role_overrides"] = bad
         assert {e[0] for e in validate_package(c, quality, w.reg, "kiro")} & {"SOURCE_ROLE_OVERRIDE", "SOURCE_ROLE_OVERRIDES"}
@@ -225,7 +227,7 @@ def test_a_failed_required_crew_source_stops_the_run(tmp_path):
     assert rc == 1 and rep["outcome"] == "STOPPED" and rep["analyses"] == [] and not os.path.exists(os.path.join(a.out, "analyze"))
 
 
-def test_an_incompletely_paginated_required_crew_source_stops_the_run(tmp_path):
+def test_a_limited_tags_page_does_not_stop_the_evidence_based_run_but_an_incomplete_source_does(tmp_path):
     w = World(tmp_path, versions=(V,))
     base = w.make_client().routes[TAGS]
     paged = A.Response(200, base.body, {"Link": '<https://api.github.com/%s?page=2>; rel="next"' % TAGS})
@@ -233,6 +235,10 @@ def test_an_incompletely_paginated_required_crew_source_stops_the_run(tmp_path):
     tags = next(r for r in plan["source_completeness"]["required"] if r["source_id"] == "kiro-crew-git-tags")
     assert tags["status"] == "OK" and tags["scope"] == "LIMITED" and plan["package_state"] == "COLLECTION_PARTIAL"
     rc, rep, a = kiro_run(tmp_path, w, plan, mode="EXECUTE")
+    assert rc == 0 and rep["analyses"] == [uid_of(V)] and rep["stop_codes"] == []  # LIMITED alone: coverage stays partial, the update is judged by its own evidence
+    bad = copy.deepcopy(plan)
+    next(r for r in bad["source_completeness"]["required"] if r["source_id"] == "kiro-crew-git-tags")["scope"] = "INCOMPLETE"
+    rc, rep, a = kiro_run(tmp_path, w, bad, mode="DRY_RUN", name="inc")
     assert rc == 1 and rep["outcome"] == "STOPPED" and rep["analyses"] == []
 
 
@@ -249,7 +255,9 @@ def test_a_record_outside_the_approved_window_or_sources_is_not_waived(tmp_path)
     w2.declaration = crew_declaration(w2.cfg, sources=("kiro-crew-git-tags", "kiro-crew-release-meta"))  # the CHANGELOG source is not approved
     plan, a, d, s = run_to_gate(tmp_path / "w2", w2)
     g = read_json(os.path.join(d, "gate-result.json"))
-    assert s["gate_verdict"] == "REVIEW" and g["scope_declaration"]["reason"] == "RECORD_OUT_OF_SCOPE" and "completeness.partial" in g["reason_codes"]
+    # git-files (CHANGELOG.md) is a REQUIRED Crew source now, so a declaration that leaves it out is not valid at all; either way nothing is waived
+    assert s["gate_verdict"] == "REVIEW" and g["scope_declaration"]["reason"] in ("RECORD_OUT_OF_SCOPE", "DECLARATION_NOT_VALID") and g["scope_declaration"]["waived"] == []
+    assert "completeness.partial" in g["reason_codes"]
 
 
 def test_an_expired_or_edited_declaration_gives_no_waiver(tmp_path):

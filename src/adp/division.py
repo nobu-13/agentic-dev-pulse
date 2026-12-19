@@ -131,6 +131,16 @@ def _availability(outcomes):
     return "ALL_ENABLED" if n == len(outcomes) else ("PARTIALLY_ENABLED" if n else "ALL_DISABLED")
 
 
+def _evidence_eligible(outs, groups):
+    """EVIDENCE_BASED: a division can be reviewed when every REQUIRED source it holds was read OK and every required route group has a valid route. A LIMITED
+    scope (for example one page of tags) alone does not make it ineligible: the collection_state stays the independent coverage indicator and the Quality Gate,
+    the pinned evidence of the update and the Human Gate judge each article. A failed, disabled or INCOMPLETE REQUIRED source still makes it ineligible."""
+    req = [o for o in outs if o.role == "REQUIRED"]
+    if not req or any(o.status != "OK" or (o.scope is not None and o.scope not in EXHAUSTIVE_SCOPES and o.scope != "LIMITED") for o in req):
+        return False
+    return all(g["state"] == GROUP_COMPLETE for g in groups.values())
+
+
 def evaluate(cfg, collection, reg=None):
     """Returns the division report, or None when the package defines no divisions."""
     divs = cfg.get("divisions")
@@ -139,6 +149,7 @@ def evaluate(cfg, collection, reg=None):
     by_id = {o.source_id: o for o in collection.outcomes}
     base = collection.state
     rep_divs, blocking = {}, []
+    evidence_based = cfg.get("per_update_publishability", "PACKAGE_COMPLETE") == "EVIDENCE_BASED"
     for did in KNOWN_DIVISIONS:
         d = divs.get(did)
         if d is None:
@@ -160,7 +171,7 @@ def evaluate(cfg, collection, reg=None):
             "collection_state": state,
             # A division can be reviewed when its own collection is COMPLETE and it is a verified division. This is not
             # a publish permission: the package state and the Gate decide delivery.
-            "review_eligible": state == "COMPLETE" and verified,
+            "review_eligible": (_evidence_eligible(outs, groups) if evidence_based else state == "COMPLETE") and verified,
         }
         if d["required_for_package"] and state != "COMPLETE":
             blocking.append(did)

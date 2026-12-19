@@ -534,7 +534,8 @@ def plan_client(a, registry, now, opener=None, use_gh=False, gh_runner=None, gh_
     NS.resume_after_acknowledgement(root, now)
     scope = sorted(s["source_id"] for s in registry.sources() if s["package_id"] == KP.PACKAGE and s.get("enabled") is True)
     budget = NT.Budget(max_requests, used)
-    github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(root)), max_launches=gh_max_launches) if use_gh or gh_runner else None
+    # etags None: no conditional GET on a collection path that restores no previous result (a 304 would be NOT_MODIFIED_NO_PREVIOUS_DATA); the ETag mechanism itself is kept
+    github = make_github_client(registry, scope, budget, now, gh_runner, None, max_launches=gh_max_launches) if use_gh or gh_runner else None
     client = TransportClient(registry, scope, budget, now, opener, github=github)
 
     def finish():
@@ -579,6 +580,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             raise KP.PipelineError("CAP_MISMATCH", "plan cap %r, definition %r" % (lim.get("effective_session_cap"), cap))
         plan = dict(plan, limits=dict(lim if isinstance(lim, dict) else {}, effective_session_cap=cap))
         scope = scope_source_ids(plan, registry)
+        GS.validate_launch_cap(gh_max_launches)  # a bad cap is refused (exit 2) before any state or request
         max_requests = NS.resolve_budget(a.state_root, getattr(a, "request_budget", None), DEFAULT_REQUEST_BUDGET)
         net_ids = _net_ids(a.state_root)
         _root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any plan or request
@@ -616,7 +618,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
     requests, failure, tclient, access_stop = None, None, None, None
     if res["decision"] is not None and res["analyses"]:
         if client is None:
-            github = make_github_client(registry, scope, budget, now, gh_runner, NS.etags_of(KRS.load(_root)), max_launches=gh_max_launches) if use_gh or gh_runner else None
+            # etags None: no conditional GET, see plan_client
+            github = make_github_client(registry, scope, budget, now, gh_runner, None, max_launches=gh_max_launches) if use_gh or gh_runner else None
             tclient = TransportClient(registry, scope, budget, now, opener, github=github)
         counter = tclient or CountingClient(client)
         try:

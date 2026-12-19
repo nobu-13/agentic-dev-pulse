@@ -134,9 +134,20 @@ def _retarget(plan, kstate, runs_root, generation):
 EXHAUSTIVE_SCOPES = ("COMPLETE_HISTORY", "INCREMENTAL_REACHED_KNOWN")  # = adp.adapters.EXHAUSTIVE_SCOPES (not imported: allow list; a test pins equality)
 
 
-def _collection_complete(plan):
+def evidence_based():
+    """True when packages/kiro/package.json sets per_update_publishability EVIDENCE_BASED (the shipped Kiro setting). Unreadable config means False (the stricter rule)."""
+    try:
+        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        return read_json(os.path.join(base, "packages", PACKAGE, "package.json")).get("per_update_publishability") == "EVIDENCE_BASED"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def _collection_complete(plan, evidence_based=False):
     """False when the plan itself says a required source or the package did not complete, whatever outcome it reports (no wrong analysis or publication).
 
+    EVIDENCE_BASED (packages/kiro/package.json): a LIMITED scope of a source that was read OK does not stop the run either (INCOMPLETE and every failed or disabled
+    required source still do); the update's own evidence is judged later (pinned CHANGELOG section, Quality Gate, Candidate Gate, Human Gate).
     Per division completion: package_state COLLECTION_PARTIAL is accepted only when every REQUIRED source of the plan is OK with an exhaustive scope
     (complete history or incremental up to the known baseline). collection.completeness gives COMPLETE for exactly that case, so the PARTIAL then comes
     only from adp.division downgrading the package for required divisions that have no source (NOT_COVERED). A failed, disabled, truncated or
@@ -151,7 +162,8 @@ def _collection_complete(plan):
         return True
     if state != "COLLECTION_PARTIAL" or not isinstance(req, list) or not req:
         return False
-    return all(r.get("scope") is None or r.get("scope") in EXHAUSTIVE_SCOPES for r in req)
+    ok_scopes = EXHAUSTIVE_SCOPES + ("LIMITED",) if evidence_based else EXHAUSTIVE_SCOPES  # EVIDENCE_BASED: a LIMITED (for example one tags page) source that was read OK is not a stop; its coverage stays reported as partial
+    return all(r.get("scope") is None or r.get("scope") in ok_scopes for r in req)
 
 
 def _limits(plan):
@@ -198,15 +210,16 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
         findings.append({"code": "RESUME_PROMPT_GENERATION_MISMATCH", "recorded_generation": kstate.get("run_generation"), "current_generation": generation,
                          "action": "NOTHING_ANALYSED_OR_DELIVERED", "replanned_ids": []})
     base["findings"] = findings
+    ev = evidence_based()
     if plan.get("outcome") == "NO_UPDATES":
         return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES")
-    if (plan.get("outcome") == "COLLECTION_FAILED" and plan.get("package_state") == "COLLECTION_PARTIAL" and _collection_complete(plan)
+    if (plan.get("outcome") == "COLLECTION_FAILED" and plan.get("package_state") == "COLLECTION_PARTIAL" and _collection_complete(plan, ev)
             and not any(c.get("decision") in ("NEW", "CONTENT_UPDATE") for c in plan.get("candidates", []) if isinstance(c, dict))
             and not (kstate and kstate.get("status") in INCOMPLETE_STATUSES)):
         # plan.derive_outcome never says NO_UPDATES for a package that is not COMPLETE. Here every required source was read in full and only divisions
         # without a source keep the package PARTIAL: nothing new in the collected divisions. The package stays COLLECTION_PARTIAL (not COMPLETE).
         return dict(base, outcome="NO_UPDATES", reason="NO_UPDATES_IN_COLLECTED_DIVISIONS")
-    if plan.get("outcome") == "COLLECTION_FAILED" or not _collection_complete(plan) or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
+    if plan.get("outcome") == "COLLECTION_FAILED" or not _collection_complete(plan, ev) or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
         return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
     runs_root = os.path.join(root, RUNS_SUBDIR)
     derived, stops = _retarget(plan, kstate, runs_root, generation)

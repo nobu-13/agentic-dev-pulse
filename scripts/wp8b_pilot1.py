@@ -636,8 +636,8 @@ def run_pilot(repo, pilot_dir, expect_head, *, gh_runner=None, with_kiro_run=Fal
     rec = Recorder(None, paths["private"])
     runner = GhRecorder(gh_runner or GS.PopenRunner(), rec)
     real_plan_client, real_run, cwd = KC.plan_client, KC.run, os.getcwd()
-    KC.plan_client = lambda a_, reg_, now_, *x, **k: real_plan_client(a_, reg_, now_, *x, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap, **k)  # the GitHub path for the Crew sources
-    KC.run = lambda a_, vt_, *x, **k: real_run(a_, vt_, *x, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap, **k)
+    KC.plan_client = lambda a_, reg_, now_, *x, **k: real_plan_client(a_, reg_, now_, *x, **dict(k, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap))  # the GitHub path for the Crew sources
+    KC.run = lambda a_, vt_, *x, **k: real_run(a_, vt_, *x, **dict(k, use_gh=True, gh_runner=runner, gh_max_launches=launch_cap))
     started, steps, plan_rc, err_text, kiro_run = clock(), [], None, "", None
     out_plan, state_root = os.path.join(paths["out"], "plan"), paths["kiro-pilot1-state"]
     try:

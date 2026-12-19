@@ -62,9 +62,14 @@ def test_nothing_new_in_the_collected_divisions_is_a_normal_end_only_when_collec
     # a required source that failed: stop, not a normal end
     r = P.prepare_run(_partial_plan([_req(), _req("FAILED", None, "b")]), root, NOW)
     assert r["outcome"] == "STOPPED" and r["reason"] == "INCOMPLETE_COLLECTION"
-    # a truncated required source: stop
-    r = P.prepare_run(_partial_plan([_req(scope="LIMITED")]), root, NOW)
+    # an incompletely read required source: stop
+    r = P.prepare_run(_partial_plan([_req(scope="INCOMPLETE")]), root, NOW)
     assert r["outcome"] == "STOPPED" and r["reason"] == "INCOMPLETE_COLLECTION"
+    # a LIMITED (for example one tags page) source read OK: not a stop for the EVIDENCE_BASED Kiro package, still a stop under the stricter default rule
+    assert P.evidence_based() is True and P._collection_complete(_partial_plan([_req(scope="LIMITED")]), True) is True
+    assert P._collection_complete(_partial_plan([_req(scope="LIMITED")])) is False
+    r = P.prepare_run(_partial_plan([_req(scope="LIMITED")]), root, NOW)
+    assert r["outcome"] == "NO_UPDATES" and r["reason"] == "NO_UPDATES_IN_COLLECTED_DIVISIONS"
 
 
 @pytest.mark.parametrize("decision", ("NEW", "CONTENT_UPDATE"))

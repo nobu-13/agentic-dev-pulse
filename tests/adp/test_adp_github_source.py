@@ -642,7 +642,7 @@ def test_worst_case_with_a_redirect_on_any_launch_stays_within_10_if_the_kill_is
 
 def test_the_guarantee_wording_claims_no_hard_http_bound():
     g = GS.BUDGET_GUARANTEE
-    assert "cap 5 or less" in g and "hard cap 5" in g and "stop threshold: 10" in g and "NOT guaranteed" in g
+    assert "launch cap 8 or less" in g and "Pilot 2 proposal: 8 in all" in g and "Pilot 2 proposal: 20" in g and "NOT guaranteed" in g
     assert "UNVERIFIED and not counted" in g and "holds unless" not in g and all(len(x) <= 300 for x in GS.BUDGET_CONTRACT)
 
 

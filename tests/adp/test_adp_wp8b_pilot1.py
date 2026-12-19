@@ -675,7 +675,7 @@ def test_report_labels_launches_states_the_guarantee_and_the_transport(tmp_path)
     assert "gateway" in rep["transport"]["note"] and "actual host is the gateway" in rep["transport"]["note"]
     text = all_text(tmp_path / "pilot")
     assert '"logical_endpoint"' in text and "gh via Kiro gateway (actual host is the gateway)" in text
-    assert "budget contract: gh api launches: hard cap 5" in open(tmp_path / "pilot" / "out" / "pilot1-report.md").read()
+    assert "budget contract: gh api launches: capped by the caller per command" in open(tmp_path / "pilot" / "out" / "pilot1-report.md").read()
 
 
 def _failed_plan():
@@ -714,8 +714,8 @@ def test_judge_names_a_recorded_launch_cap_refusal():
 def test_the_budget_contract_is_stated_without_a_hard_bound_claim():
     import adp.github_source as GS_
     g = GS_.BUDGET_GUARANTEE
-    for needle in ("gh api launches: hard cap 5, enforced before launch", "intended source requests: at most 5", "observed client\u2192gateway hops", "GH_DEBUG request lines",
-                   "stop threshold: 10", "REDIRECT_OBSERVED", "automatic retry: none by the wrapper/client", "gh 2.95.0 showed no retry in local probes", "gateway-internal traffic: UNVERIFIED and not counted", "local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted",
+    for needle in ("gh api launches: capped by the caller per command", "intended source requests: one per launch", "observed client\u2192gateway hops", "GH_DEBUG request lines",
+                   "HTTP request stop threshold: the request budget of the run (Pilot 1: 10; Pilot 2 proposal: 20)", "REDIRECT_OBSERVED", "automatic retry: none by the wrapper/client", "gh 2.95.0 showed no retry in local probes", "gateway-internal traffic: UNVERIFIED and not counted", "local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted",
                    "strict hard upper bound on HTTP requests is NOT guaranteed"):
         assert needle in g, needle
     assert "holds unless" not in g and "round trips" not in g and "is guaranteed" not in g

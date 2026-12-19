@@ -35,10 +35,10 @@ hop needs a full round trip of hop 2, so a third request needs the kill to be sl
 (3) the Go redirect hop limit is UNKNOWN (findings row 18), it does not matter while the kill happens at hop 2; (4) hops of a gateway between gh and
 GitHub (the sandbox host) are not observable from the client; (5) a plain injected runner (tests) has no hop counter, it is counted as 1 per
 invocation and only a 3xx status in `-i` output can reveal a redirect. Consequence: the stop threshold of 10 source-acquisition requests is an observed-count
-threshold, not a guaranteed hard upper bound. With reserve 3, at most 8 invocations fit into a budget of 10 (the launch cap is tighter for the Pilot).
+threshold, not a guaranteed hard upper bound. With reserve 3, at most 8 invocations fit into a budget of 10 (the launch cap of a command is tighter).
 
-Budget contract (BUDGET_GUARANTEE): see the constant. The Pilot 1 script accepts at most 5 launches; MAX_LAUNCH_CAP (9) is only the range of the
-product-neutral client, and the contract and the worst case bound above are stated for a cap of 5 or less only. No hard upper bound on HTTP requests is claimed.
+Budget contract (BUDGET_GUARANTEE): see the constant. The Pilot 1 script accepts at most 5 launches; the product commands (--launch-cap of the plan, analysis-prepare and run commands) accept 1 to MAX_LAUNCH_CAP (9) and
+the Pilot 2 proposal is 8 in all; the contract and the worst case bound above are stated for a cap of 8 or less only. No hard upper bound on HTTP requests is claimed.
 
 Response minimization happens right after receipt (`minimize`): release and tag lists, contents entries and the content of only CHANGELOG.md and
 README.md survive; everything else (release body, assets, author, reactions, ...) is dropped. Unknown shapes are refused, never passed on.
@@ -60,18 +60,18 @@ from . import net_transport as NT
 RESERVE_PER_INVOCATION = 3
 LAUNCH_CAP_REACHED = "LAUNCH_CAP_REACHED"
 MAX_LAUNCH_CAP = 9
-BUDGET_CONTRACT = (  # one short line each (the Pilot report limits a string to 300 characters); stated for a launch cap of 5 or less
-    "gh api launches: hard cap 5, enforced before launch",
-    "intended source requests: at most 5",
+BUDGET_CONTRACT = (  # one short line each (the Pilot report limits a string to 300 characters); stated for a launch cap of 8 or less
+    "gh api launches: capped by the caller per command (Pilot 1: 5; Pilot 2 proposal: 8 in all), enforced before each launch",
+    "intended source requests: one per launch (Pilot 2 proposal: about 7 launches in the collect and bundle commands together)",
     "HTTP requests are counted as observed client\u2192gateway hops (GH_DEBUG request lines)",
-    "HTTP request stop threshold: 10 (no new launch when remaining is below the reservation of 3; the run stops at the threshold)",
+    "HTTP request stop threshold: the request budget of the run (Pilot 1: 10; Pilot 2 proposal: 20); no new launch when remaining is below the reservation of 3",
     "redirect detected: immediate stop (REDIRECT_OBSERVED, persisted)",
     "automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway)",
     "gateway-internal traffic: UNVERIFIED and not counted",
     "the wrapper's local telemetry ping (curl POST to 127.0.0.1:8083 per gh launch) is not a source request and is not counted",
     "a strict hard upper bound on HTTP requests is NOT guaranteed (a redirect race could add hops before the kill lands)",
 )
-BUDGET_GUARANTEE = "Budget contract (cap 5 or less): " + "; ".join(BUDGET_CONTRACT) + "."
+BUDGET_GUARANTEE = "Budget contract (launch cap 8 or less): " + "; ".join(BUDGET_CONTRACT) + "."
 REDIRECT_OBSERVED = "REDIRECT_OBSERVED"
 REST_SHAPE = re.compile(r"^repos/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+/(?:tags|releases|contents/[A-Za-z0-9._/-]+)(?:\?[A-Za-z0-9._=&-]*)?$")
 CONTENT_FILES = ("CHANGELOG.md", "README.md")  # the only files whose content is kept
