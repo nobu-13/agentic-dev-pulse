@@ -102,7 +102,7 @@ def test_no_secrets_referenced(wf):
 
 def test_no_em_dashes_in_new_content():
     for p in TEXT_FILES:
-        if p.suffix == ".gz":  # the committed WP10 analysis archives (docs/ops/wp10-results/*/analysis-archive.tar.gz) are binary
+        if p.suffix == ".gz":  # binary files (none are expected in the public repo)
             continue
         assert "\u2014" not in p.read_text(encoding="utf-8"), p
 

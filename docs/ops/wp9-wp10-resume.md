@@ -18,18 +18,18 @@ Files: `input-manifest.json`, `agent-A-output.json`, `agent-B-output.json`, `int
 
 ## Resume after the branch is merged: restore and deliver
 
-The ingest output directory cannot be rebuilt for every entry (a kiro.dev web entry has no `manifest-rebuild`), so the files `deliver` needs are committed as one compact archive per set (no model call, no re-analysis, no absolute paths inside):
+The ingest output directory cannot be rebuilt for every entry (a kiro.dev web entry has no `manifest-rebuild`), so the files `deliver` needs are kept as one compact archive per set (no model call, no re-analysis, no absolute paths inside). The archives contain raw source text, so they are NOT in this public repository. They are stored only in the private repository `nobu-13/agentic-dev-pulse-private` under `kiro-backfill/wp10/` (branch `wp10-kiro-artifacts`, see its `README.md`). Fetch them from there first (access to that private repository is required):
 
-| Set | Archive (tar.gz, reproducible) | Run states (already committed) |
+| Set | Archive in the private repo (tar.gz, reproducible) | Run states (committed here) |
 |---|---|---|
-| v0.16.0 | `docs/ops/wp10-results/v0.16.0/analysis-archive.tar.gz` (about 290 KB) | `evidence/runs/kiro/kiro-tag-v0.16.0/65f28d9e` |
-| batch 1 (cli-3-13, ide-1-7-54, web autonomous agent, tag v0.11.1) | `docs/ops/wp10-results/batch1/analysis-archive.tar.gz` (about 340 KB) | `evidence/runs/kiro/<update id>/<origin8>` for 7a9de846, 477a8f57, 44e21488, 511c26da |
-| batch 2b (cli-3-11, cli-3-12, ide-1-7-43, web approve-for-me, web cloud-configuration, tags v0.14.1 and v0.14.3) | `docs/ops/wp10-results/batch2/analysis-archive.tar.gz` (about 490 KB) | fb194915, b593eb84, c47afcc0, 72305a8d, 1d48935a, 0bae2d86, a84ad2b5 |
-| batch 2c (Models: claude-haiku-5-5, claude-fable-5-1-for-enterprise) | `docs/ops/wp10-results/batch2c/analysis-archive.tar.gz` (about 165 KB; `analyze/prepare-summary.json.orig` is the file before the divisions refresh) | 088e2414, 0562f236 |
+| v0.16.0 | `kiro-backfill/wp10/v0.16.0/analysis-archive.tar.gz` (about 290 KB) | `evidence/runs/kiro/kiro-tag-v0.16.0/65f28d9e` |
+| batch 1 (cli-3-13, ide-1-7-54, web autonomous agent, tag v0.11.1) | `kiro-backfill/wp10/batch1/analysis-archive.tar.gz` (about 340 KB) | `evidence/runs/kiro/<update id>/<origin8>` for 7a9de846, 477a8f57, 44e21488, 511c26da |
+| batch 2b (cli-3-11, cli-3-12, ide-1-7-43, web approve-for-me, web cloud-configuration, tags v0.14.1 and v0.14.3) | `kiro-backfill/wp10/batch2/analysis-archive.tar.gz` (about 490 KB) | fb194915, b593eb84, c47afcc0, 72305a8d, 1d48935a, 0bae2d86, a84ad2b5 |
+| batch 2c (Models: claude-haiku-5-5, claude-fable-5-1-for-enterprise) | `kiro-backfill/wp10/batch2c/analysis-archive.tar.gz` (about 165 KB; `analyze/prepare-summary.json.orig` is the file before the divisions refresh) | 088e2414, 0562f236 |
 
-Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. `analyze/analysis-input/*.json` inside contain the kiro.dev entry page text (public changelog text). See section 1a.
+Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. `analyze/analysis-input/*.json` inside contain the kiro.dev entry page text and Crew CHANGELOG sections (raw source text). See section 1a.
 
-Prerequisites: a clone whose HEAD is `origin/main` (otherwise `DELIVERY_GATE_BLOCKED HEAD_NOT_REMOTE_MAIN_TIP`), the branch with these files merged, GitHub access through the existing wrapper (`GitHubSourceClient`), a work directory outside the repo.
+Prerequisites: a clone whose HEAD is `origin/main` (otherwise `DELIVERY_GATE_BLOCKED HEAD_NOT_REMOTE_MAIN_TIP`), the branch with these files merged, a clone of the private repository `nobu-13/agentic-dev-pulse-private` (`$PRIV`) for the archives, GitHub access through the existing wrapper (`GitHubSourceClient`), a work directory outside the repo.
 
 ```
 cd <clone at origin/main>
@@ -37,7 +37,8 @@ export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src
 python3 -m adp.cli run-state-verify --package kiro --state-root evidence/runs    # PASSED, 5 items
 SET=batch1            # or v0.16.0
 D=$(mktemp -d)        # scratch work directory
-tar xzf docs/ops/wp10-results/$SET/analysis-archive.tar.gz -C $D
+PRIV=<clone of nobu-13/agentic-dev-pulse-private, branch wp10-kiro-artifacts or its merge>
+tar xzf $PRIV/kiro-backfill/wp10/$SET/analysis-archive.tar.gz -C $D
 # dry run first (read-only, about 2.5 minutes because of the published-state reads)
 python3 -m adp.cli deliver --package kiro --out $D/analyze --repo nobu-13/agentic-dev-pulse --manual-run --expect-dual \
   --state-keys-plan $D/kiro-plan.json --state-dir evidence/runs
@@ -74,17 +75,15 @@ State of 2026-12-19. Nothing here publishes anything, registers a Scheduled Task
 
 ### Terms of the entry pages
 
-Same basis as the indexes (`docs/ops/wp9-kiro-terms-check.md` section 4): robots.txt allows `/changelog/` and `/blog/`, kiro.dev advertises the `.md` twin of every page, no explicit prohibition found. That is an owner decision (WP10 instruction), not permission from AWS, and whether the AWS Site Terms govern kiro.dev stays unconfirmed. Quotes stay at most 200 characters. The entry page text is NOT absent from git: the restore archives contain it (section 1a).
+Same basis as the indexes (`docs/ops/wp9-kiro-terms-check.md` section 4): robots.txt allows `/changelog/` and `/blog/`, kiro.dev advertises the `.md` twin of every page, no explicit prohibition found. That is an owner decision (WP10 instruction), not permission from AWS, and whether the AWS Site Terms govern kiro.dev stays unconfirmed. Quotes stay at most 200 characters. The entry page text is not in this public repository: the restore archives that contain it are stored only in the private repository (section 1a).
 
-### 1a. Entry page text in the restore archives (open owner question)
+### 1a. Raw source text is stored only in the private repository
 
-What is committed: the `analysis-archive.tar.gz` files under `docs/ops/wp10-results/` contain `analyze/analysis-input/<id>.json`, whose `changelog_section` holds the kiro.dev entry page text (public changelog text, source_kind WEB). The analysis input needs it for verbatim-quote verification, and a web entry cannot be rebuilt from a pin. It is committed only as restore material for a later `deliver`. It is not published on the site: the site shows only articles with quotes of at most 200 characters.
+The restore archives (`analysis-archive.tar.gz` per set and `pending-ide-1-7-25.tar.gz`) contain `analyze/analysis-input/<id>.json` with `changelog_section` (the kiro.dev entry page text, and the Crew CHANGELOG sections) and `analyze/integration-input/`. The analysis input needs the text for verbatim-quote verification, and a web entry cannot be rebuilt from a pin. This raw text is stored only in the private repository `nobu-13/agentic-dev-pulse-private` (`kiro-backfill/wp10/`), for analysis reuse. It is not in this public repository (the archives were removed from every commit before the push), it is not published on the site, and the site shows only articles with quotes of at most 200 characters.
 
-This is in tension with the `project_policy` of the kiro.dev sources (`no_full_reproduction`, no raw text redistributed). Their redistribution notes in `sources.json` now say what the archives contain. No permission is claimed: publication and redistribution permission stay `UNCONFIRMED`, and whether the AWS Site Terms govern kiro.dev is unconfirmed.
+This matches the `project_policy` of the kiro.dev sources (`no_full_reproduction`, no raw text redistributed). No permission is claimed: publication and redistribution permission stay `UNCONFIRMED`, and whether the AWS Site Terms govern kiro.dev is unconfirmed. The private copy is not for redistribution. The Crew CHANGELOG is Apache-2.0. For kiro.dev entries no explicit prohibition was found (robots.txt allows `/`, the AWS Site Terms do not name kiro.dev); the private storage is the owner's decision.
 
-Open copyright/terms question for the owner to confirm before merge: is committing this text as restore material acceptable?
-
-Alternative if not: strip `analysis-input` bodies from the archives and re-fetch the entry pages on restore. Cost: a restored entry is verified against a re-fetched page that may have changed (`BACKFILL_BATCH_STALE` when the origin hash differs, then re-analysis, which needs model calls), plus about one request per entry against kiro.dev, and the archives and their run states would have to be regenerated and re-committed.
+What the public run states hold: `evidence/runs/kiro/**` stores the eight standard files (text-free Input Manifest, agent outputs, integration output, record, gate result, review digest, state). They contain no `changelog_section` and no integration-input bundle; `run_state.ARTIFACTS` has no slot for a raw bundle, and `deliver` reads the bundle from the restored archive, not from the run state. Nothing was moved out of `evidence/runs`.
 
 ## 2. How the manual batch passes through the gates (item b)
 
@@ -208,7 +207,7 @@ Test count: collected tests per commit (`pytest --collect-only`): 97af330 6,473;
 - Models entries (`kiro-changelog-models-*`) had no division of their own (scope policy: NOT_YET_BUILT), so under EVIDENCE_BASED publishability the Gate BLOCKed their records with `completeness.failed` ("update is not publishable by its own evidence"). Resolved in WP10 batch 2c, see "Models division" below. Their A/B/Integration outputs had been kept in `wp10-work/batch2b-9items-block`.
 - `kiro-changelog-ide-1-7-25` (optional REVIEW follow-up, not hidden) was DUAL_REFUSED at `dual-integration-prepare`: Agent B output contains the text `kiro://` (specific_changes[6], [7]), which the URL validator refuses (scheme is not https). Every role has exactly one validator-feedback revision. A fresh Agent B (not this session) must revise `analysis-output-b/kiro-changelog-ide-1-7-25.json`: write the deep links as inline code without a URL scheme form the validator reads as a URL (for example describe the `kiro.mcp/add` deep link in words), keep everything else, re-run the validator, then `dual-register-run --role B`, `run-state-persist`, `dual-integration-prepare`, the Integration agent, `manifest-bind`, and `dual-ingest` as in batch 2.
 
-The state needed for that follow-up is committed as `docs/ops/wp10-results/batch2/pending-ide-1-7-25.tar.gz` (analysis input, Agent A and B outputs, target, manifest, dual run manifest, the `dual-integration-prepare.json` refusal, the PREPARED run state `ed560ce8`). The item stays PREPARED in the backfill state (not DONE, not FAILED).
+The state needed for that follow-up is stored in the private repository as `kiro-backfill/wp10/batch2/pending-ide-1-7-25.tar.gz` (analysis input, Agent A and B outputs, target, manifest, dual run manifest, the `dual-integration-prepare.json` refusal, the PREPARED run state `ed560ce8`). The item stays PREPARED in the backfill state (not DONE, not FAILED).
 
 ## 9. Batch 2b and 2c results (owner instruction: all Kiro categories, quality bar unchanged, no new audit machinery)
 
@@ -229,7 +228,7 @@ General, Extensions and Mobile have no index of their own (`extensions.md`, `mob
 Batch 2c was built as a copy of batch 2 before the ingest with only the two Models ids (agent outputs untouched), with `prepare-summary.json` `divisions` refreshed from a `kiro-run` DRY_RUN in a separate directory (`batch2c/refresh`), then `dual-ingest`, `run-state-persist`, `deliver` (dry run) and `backfill-complete`. The item states are `evidence/runs/kiro/<update id>/<origin8>` (`run-state-verify` PASSED for 14 items), nothing is a human approval (`human_approved` false).
 
 Optional REVIEW follow-ups (REVIEW is not BLOCK; none is hidden):
-- Restore check (2026-12-19): the batch 2b and 2c archives were extracted into scratch directories and `deliver` DRY_RUN with `--state-dir evidence/runs` returned `DRY_RUN_OK`, gate REVIEW (2b: 1 DRY_RUN_OK and 6 CARRIED_OVER; 2c: 1 DRY_RUN_OK and 1 CARRIED_OVER).
+- Restore check (2026-12-19): the batch 2b and 2c archives (from the private repository) were extracted into scratch directories and `deliver` DRY_RUN with `--state-dir evidence/runs` returned `DRY_RUN_OK`, gate REVIEW (2b: 1 DRY_RUN_OK and 6 CARRIED_OVER; 2c: 1 DRY_RUN_OK and 1 CARRIED_OVER).
 - `kiro-changelog-ide-1-7-25`: needs a fresh Agent B revision (see section 8), then the steps listed there.
 - `kiro-tag-v0.14.3`: the Gate reports `phase11.aws_impact_class_mismatch` (REVIEW); an Integration revision of the `aws_impact_class` is possible before a human reviews it.
 - Other REVIEW findings per item are in the committed `gate-result.json` and `review-digest.json` of each run state.
