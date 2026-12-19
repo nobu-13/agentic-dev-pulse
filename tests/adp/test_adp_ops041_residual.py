@@ -128,6 +128,22 @@ def test_analyze_prepare_under_definition_records_this_run(tmp_path, wired):
     assert plan["limits"]["effective_session_cap_source"] == "SCHEDULED_SESSION_CAP" and P.verify_plan(plan) == []
 
 
+def test_narrow_plan_keeps_this_run_consistent_for_a_partial_batch(tmp_path, wired):
+    from adp import agentic as AG
+    out = str(tmp_path / "a")
+    d = _defn(tmp_path, cap=3)
+    assert cli.main(["analyze-prepare", "--package", "syn", "--out", out, "--run-decision", _decision(tmp_path, d),
+                     "--scheduled-definition", d]) == 0
+    plan = read_json(os.path.join(out, "plan.json"))
+    run = list(plan["limits"]["this_run"])
+    narrowed = AG.narrow_plan(plan, set(run[1:]), "AGENTIC_OUTPUT_NOT_ACCEPTED")
+    assert narrowed["limits"]["this_run"] == run[1:]
+    assert LIM.check_plan_limits(narrowed) == [] and P.verify_plan(narrowed) == []
+    assert plan["limits"]["this_run"] == run  # the input plan is not mutated
+    assert AG.narrow_plan(plan, set(run), "X")["limits"]["this_run"] == run  # a full batch is unchanged
+    assert LIM.check_plan_limits(AG.narrow_plan(plan, set(), "X"))  # nothing accepted: the plan stays inconsistent, the Gate BLOCKs
+
+
 # ---- over-cap behaviour at CLI level (v3 findings 3 and 4)
 
 

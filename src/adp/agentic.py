@@ -1105,6 +1105,13 @@ def narrow_plan(plan, keep, reason):
         if d["decision"] in ("NEW", "CONTENT_UPDATE") and d["update_id"] not in keep:
             d["decision"], d["reason_code"] = "PENDING", reason
             d.pop("previous_content_sha256", None)
+    lim = plan.get("limits")
+    if keep and isinstance(lim, dict) and isinstance(lim.get("this_run"), list):
+        # An id narrowed to PENDING is no longer a work item of this run (a partial batch): this_run keeps only the kept ids,
+        # otherwise check_plan_limits rejects a this_run id that is not NEW or CONTENT_UPDATE (schema.plan BLOCK).
+        # With nothing kept (no output accepted) this_run is left as planned, so the plan stays inconsistent and the Gate BLOCKs
+        # a run that produced no record.
+        lim["this_run"] = [u for u in lim["this_run"] if u in keep]
     counts = {"candidates": len(plan["candidates"])}
     for key, dec in (("new", "NEW"), ("content_update", "CONTENT_UPDATE"), ("unchanged", "UNCHANGED"),
                      ("pending", "PENDING"), ("excluded", "EXCLUDED")):
