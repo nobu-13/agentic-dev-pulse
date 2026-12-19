@@ -84,6 +84,8 @@ def validate_package(cfg, quality, reg, dir_name=None):
                     errs.append(("CANDIDATE_RULES", "invalid pattern: %s" % x[:60]))
         if isinstance(rules, dict) and rules.get("order", "PRIORITY") != "PRIORITY":
             errs.append(("CANDIDATE_RULES", "order must be PRIORITY"))
+        if isinstance(rules, dict) and rules.get("stable_evidence") not in (None, "CHANGELOG_SECTION"):
+            errs.append(("CANDIDATE_RULES", "stable_evidence must be CHANGELOG_SECTION when present"))
     so = cfg.get("source_order")
     if so is not None and (not isinstance(so, list) or any(x not in cfg["source_ids"] for x in so) or len(set(so)) != len(so)):
         errs.append(("SOURCE_ORDER", "must list distinct source_ids of this package"))

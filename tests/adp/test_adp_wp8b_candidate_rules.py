@@ -163,3 +163,35 @@ def test_the_shipped_kiro_config_loads_with_the_rules_and_only_the_two_crew_sour
     assert all(any(re.match(x, t) for x in pats) for t in ok) and not any(re.match(x, t) for x in pats for t in held)
     assert {s["source_id"] for s in reg.sources("kiro") if s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; release-meta stays disabled
     assert load_package("aidlc", reg)[0]["prerelease_policy"] == "EXCLUDE_MVP" and "candidate_rules" not in load_package("aidlc", reg)[0]
+
+
+EV_RULES = {**RULES, "changelog_file": "CHANGELOG.md", "stable_evidence": "CHANGELOG_SECTION"}
+
+
+def test_stable_without_changelog_section_is_deferred_and_the_evidenced_one_is_selected():
+    tags = ["v0.3.0", "v0.2.0", "v0.1.0"]
+    cl = "# Changelog\n\n## [0.2.0] - 2026-01-01\nAdds X.\n\n## 0.1.0\nFirst. Mentions 0.3.0 in the body.\n"
+    p = plan(collect(tags=tags, changelog=cl), rules=EV_RULES, max_updates=1)
+    d = by_id(p)
+    assert d["syn-tag-v0.3.0"]["decision"] == "EXCLUDED" and d["syn-tag-v0.3.0"]["reason_code"] == "CHANGELOG_SECTION_NOT_FOUND"
+    assert d["syn-tag-v0.2.0"]["decision"] == "NEW" and d["syn-tag-v0.1.0"]["reason_code"] == "SESSION_LIMIT"
+    assert p["counts"]["to_process"] == 1 and P.verify_plan(p) == []
+    # a section added later re-qualifies it (nothing was recorded)
+    p2 = plan(collect(tags=tags, changelog="## v0.3.0\nFix.\n" + cl), rules=EV_RULES, max_updates=1)
+    assert by_id(p2)["syn-tag-v0.3.0"]["decision"] == "NEW"
+
+
+def test_no_evidenced_candidate_is_no_updates_and_missing_changelog_is_an_anomaly():
+    p = plan(collect(tags=["v0.3.0"], changelog="## 0.2.0\nX\n"), rules=EV_RULES)
+    assert p["outcome"] == "NO_UPDATES" and p["counts"]["to_process"] == 0 and P.verify_plan(p) == []
+    p = plan(collect(tags=["v0.3.0"]), rules=EV_RULES)
+    assert by_id(p)["syn-tag-v0.3.0"]["reason_code"] == "CHANGELOG_UNAVAILABLE"
+    assert p["outcome"] == "COLLECTION_FAILED" and P.verify_plan(p) == []
+
+
+def test_stable_evidence_is_opt_in_and_validated():
+    p = plan(collect(tags=["v0.3.0"], changelog="## 0.2.0\nX\n"))
+    assert by_id(p)["syn-tag-v0.3.0"]["decision"] == "NEW"
+    cfg, _ = load_package("kiro", Registry.load())
+    assert cfg["candidate_rules"]["stable_evidence"] == "CHANGELOG_SECTION"
+    assert "stable_evidence" not in (load_package("aidlc", Registry.load())[0].get("candidate_rules") or {})

@@ -45,10 +45,11 @@
   "candidate_rules": {
     "order": "PRIORITY",
     "changelog_file": "CHANGELOG.md",
+    "stable_evidence": "CHANGELOG_SECTION",
     "product_tag_patterns": [
       "^v?\\d+\\.\\d+\\.\\d+(-(rc|beta|preview|alpha|insider)\\.\\d+)?$"
     ],
-    "product_tag_note": "Only a name that matches is treated as a Kiro Crew product release (v0.1.0 .. v0.16.0 and their -rc.N and -insider.N variants, v0.17.0-rc.N seen in the 208 tags of the stopped Pilot). Any other tag (lts-v*, surfaces-poc-ref, kirocrew-client-*, kiro-crew-ts-*, ffmpeg-decoder-*) is not established as a product release by its name: it is EXCLUDED with PRODUCT_TAG_UNCONFIRMED and is evaluated again on every run, so adding a pattern here (when evidence appears) brings it back. Order of work under the session cap: stable first, then rc, beta, preview, alpha; newer version, then newer date, then update_id."
+    "product_tag_note": "Only a name that matches is treated as a Kiro Crew product release (v0.1.0 .. v0.16.0 and their -rc.N and -insider.N variants, v0.17.0-rc.N seen in the 208 tags of the stopped Pilot). Any other tag (lts-v*, surfaces-poc-ref, kirocrew-client-*, kiro-crew-ts-*, ffmpeg-decoder-*) is not established as a product release by its name: it is EXCLUDED with PRODUCT_TAG_UNCONFIRMED and is evaluated again on every run, so adding a pattern here (when evidence appears) brings it back. Order of work under the session cap: stable first, then rc, beta, preview, alpha; newer version, then newer date, then update_id. stable_evidence CHANGELOG_SECTION: a stable tag is a candidate only when the collected CHANGELOG.md has a heading section for its version; without one it is EXCLUDED with CHANGELOG_SECTION_NOT_FOUND for this run only (never recorded as published, evaluated again on every run, so a section added later brings it back) and the next evidenced candidate is chosen under the cap. If CHANGELOG.md was not collected the reason is CHANGELOG_UNAVAILABLE and the plan outcome is COLLECTION_FAILED, never NO_UPDATES. This is a pre-selection check; final sufficiency stays with the pinned CHANGELOG, INSUFFICIENT_SOURCES and the Quality Gate."
   },
   "source_order": [
     "kiro-crew-git-files",

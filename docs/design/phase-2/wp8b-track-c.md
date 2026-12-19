@@ -24,8 +24,7 @@ asserted equal to `run-prompt.md` by tests and stays unchanged.
 ## C2 Request classes
 
 `--request-budget` (Pilot 1: 10) is the source-acquisition hard limit: no request to a Kiro source is sent once it is reached. It is not a limit on all
-requests. `state_check` and `delivery` requests are counted apart, recorded after the fact and never stopped. The existing behaviour is kept: the transport
-starts its source count from the recorded `requests_total`, so recorded state_check and delivery requests reduce the room left for source requests.
+requests. `state_check` and `delivery` requests are counted apart, recorded after the fact and never stopped. The source budget origin is the `source_acquisition` count only (`kiro_net_state.open_run`); `state_check` and `delivery` requests are recorded separately and never reduce the room for source requests. `requests_total` is the reported sum of the three classes.
 `kiro-run.json` gains `usage_report`: `source_acquisition_hard_limit`, `source_acquisition_requests`, `state_check_requests`, `delivery_requests`,
 `agent_launches` (`kiro-run --agent-launches N`) and `credits` (`kiro-run --credits X`). Each is `NOT_MEASURED` unless measured, never 0 and never a
 partial sum. The 14 report items and `kiro-report.txt` are unchanged; `CREDITS` shows `--credits` when given. Budget fixing (`BUDGET_CONFLICT`), the 403/429

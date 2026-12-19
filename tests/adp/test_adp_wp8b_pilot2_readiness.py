@@ -248,13 +248,13 @@ def test_limited_tags_without_releases_still_reach_gate_review_and_a_draft_pr_in
     assert remote.log == ["write_branch", "create_pr"]
 
 
-def test_a_release_less_run_with_a_missing_pinned_changelog_section_forces_no_article(tmp_path):
+def test_a_release_less_run_with_no_changelog_section_selects_nothing_and_starts_no_agent(tmp_path):
     from kiro_flow_fx import FILE, README, TAGS, World, changelog, kiro_run, uid_of, syn_file_resp
     w = World(tmp_path, versions=("1.1.0",), enabled=("kiro-crew-git-tags", "kiro-crew-git-files"), declared=False)
     cl = changelog(["1.0.0"])  # no section for 1.1.0
     w.client = FakeClient({TAGS: A.Response(200, tags_resp("v1.1.0").body, NEXT), FILE: syn_file_resp("CHANGELOG.md", cl), README: syn_file_resp("README.md", "# KiroCrew\n")})
     plan = w.plan(client=w.client)
+    d = {x["update_id"]: x for x in plan["candidates"]}["kiro-tag-v1.1.0"]
+    assert d["decision"] == "EXCLUDED" and d["reason_code"] == "CHANGELOG_SECTION_NOT_FOUND" and plan["counts"]["to_process"] == 0
     rc, rep, a = kiro_run(tmp_path, w, plan, mode="DRY_RUN", client=w.client)
-    bundle = read_json(os.path.join(a.out, "analyze", "analysis-input", "kiro-tag-v1.1.0.json"))
-    assert bundle["release_classification"]["classification"] == "TAG_ONLY" and bundle["release_classification"]["published_date"] is None
-    assert not bundle["changelog_section"] or not bundle["changelog_section"].get("chunks")  # nothing to analyze: the agent must answer INSUFFICIENT_SOURCES
+    assert rep["analyses"] == [] and not os.path.exists(os.path.join(a.out, "analyze", "analysis-input", "kiro-tag-v1.1.0.json"))  # no bundle, no agent

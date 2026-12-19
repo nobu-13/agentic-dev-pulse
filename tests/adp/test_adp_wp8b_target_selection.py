@@ -106,11 +106,12 @@ def test_a_new_stable_tag_after_the_plan_does_not_change_the_target(tmp_path, no
     assert rc == 0 and rep["analyses"] == [NEW]  # exactly the plan's this_run; the newer tag waits for the next plan
 
 
-def test_a_tag_without_a_changelog_section_has_a_bundle_with_no_section_so_the_analysis_can_only_be_insufficient_sources(tmp_path, no_gh):
-    w = _world(tmp_path, sections=["0.16.0"])  # the commit-pinned CHANGELOG has no 0.16.1 section
+def test_a_tag_without_a_changelog_section_is_deferred_and_the_evidenced_older_tag_is_analyzed(tmp_path, no_gh):
+    w = _world(tmp_path, sections=["0.16.0"])  # the CHANGELOG has no 0.16.1 section
     plan = w.plan(cap=1)
     rc, rep, a = _run(tmp_path, w, plan, ApiOpener(w))
-    # Known residual risk (not changed here): selection does not look at the CHANGELOG, so the newer section-less tag is chosen over the older one that has a section.
-    assert plan["limits"]["this_run"] == [NEW] and rc == 0 and rep["analyses"] == [NEW]
-    bundle = read_json(os.path.join(a.out, "analyze", "analysis-input", NEW + ".json"))
-    assert bundle["changelog_section"]["found"] is False and bundle["changelog_section"]["total_lines"] == 0  # no article can be written from it (agentic.py: status must be INSUFFICIENT_SOURCES)
+    d = {x["update_id"]: x for x in plan["candidates"]}
+    assert d[NEW]["decision"] == "EXCLUDED" and d[NEW]["reason_code"] == "CHANGELOG_SECTION_NOT_FOUND"  # not recorded as published; evaluated again on every plan
+    assert plan["limits"]["this_run"] == [OLD] and rc == 0 and rep["analyses"] == [OLD]
+    bundle = read_json(os.path.join(a.out, "analyze", "analysis-input", OLD + ".json"))
+    assert bundle["changelog_section"]["found"] is True

@@ -168,7 +168,7 @@ Budget contract (also the report field `budget_guarantee`):
 - Intended source requests: one per launch (Pilot 2 proposal: about 7 launches in `plan` and `kiro-run` together).
 - HTTP requests are counted as observed client→gateway hops (`GH_DEBUG=api` request lines).
 - HTTP request stop threshold: the request budget of the run (Pilot 1: 10; Pilot 2 proposal: 20). No new launch starts when the remaining budget is below the reservation of 3. The count behind it is the source-acquisition count of the Run State alone: `state_check` and `delivery` requests are recorded apart and never reduce it. When it is spent, `kiro-run` stops with `BUNDLE_BUILD_FAILED` and prints `REQUEST_BUDGET_EXHAUSTED`.
-- Pilot 2 target: `plan` (session cap 1) chooses the latest useful update; `kiro-run` analyzes exactly the plan's `this_run` and stops when that candidate changed or is no longer NEW. Run each long command in the foreground with tool timeout 1800000 ms and `timeout 1800`, not in the background.
+- Pilot 2 target: `plan` (session cap 1) chooses the latest update that has a CHANGELOG section (a stable tag without one is skipped for that run only, `CHANGELOG_SECTION_NOT_FOUND`); `kiro-run` analyzes exactly the plan's `this_run` and stops when that candidate changed or is no longer NEW. Run each long command in the foreground with tool timeout 1800000 ms and `timeout 1800`, not in the background.
 - Redirect detected: immediate stop (`REDIRECT_OBSERVED`, persisted in the Run State).
 - Automatic retry: none by the wrapper/client; gh 2.95.0 showed no retry in local probes against a fake server (observed, not verified on the real gateway). A 403 or 429 stops the run as before.
 - Gateway-internal traffic: UNVERIFIED and not counted.
