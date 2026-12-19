@@ -76,6 +76,8 @@ def validate_divisions(cfg, official_site_source_ids=()):
             continue
         if not isinstance(d.get("required_for_package"), bool) or not isinstance(d.get("verified_in_phase1"), bool):
             errs.append(("DIVISION_FIELDS", "%s needs boolean required_for_package and verified_in_phase1" % did))
+        if not isinstance(d.get("evidence_reviewable", False), bool):
+            errs.append(("DIVISION_FIELDS", "%s evidence_reviewable must be boolean" % did))
         req = d.get("required_route_groups", [])
         groups = cfg.get("route_groups") if isinstance(cfg.get("route_groups"), dict) else {}
         if not isinstance(req, list) or any(g not in groups for g in req):
@@ -171,7 +173,9 @@ def evaluate(cfg, collection, reg=None):
             "collection_state": state,
             # A division can be reviewed when its own collection is COMPLETE and it is a verified division. This is not
             # a publish permission: the package state and the Gate decide delivery.
-            "review_eligible": (_evidence_eligible(outs, groups) if evidence_based else state == "COMPLETE") and verified,
+            # EVIDENCE_BASED only: a division with evidence_reviewable true (kiro.dev changelog index, entries judged by their own page evidence) can be
+            # reviewed without verified_in_phase1. The source checks (_evidence_eligible) and every gate stay unchanged.
+            "review_eligible": (_evidence_eligible(outs, groups) and (verified or bool(d.get("evidence_reviewable", False)))) if evidence_based else (state == "COMPLETE" and verified),
         }
         if d["required_for_package"] and state != "COMPLETE":
             blocking.append(did)

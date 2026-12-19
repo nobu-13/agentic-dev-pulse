@@ -149,6 +149,39 @@ def test_disabled_required_division_source_is_reflected_in_division_and_package(
     assert rep["package_state"] == "NOT_ENABLED"
 
 
+def _ev_cfg(reviewable, mode="EVIDENCE_BASED"):
+    reg, cfg, ads = _syn(True)
+    cfg = {**cfg, "per_update_publishability": mode, "divisions": {k: dict(v) for k, v in cfg["divisions"].items()}}
+    if reviewable is not None:
+        cfg["divisions"]["ide"]["evidence_reviewable"] = reviewable  # ide stays verified_in_phase1 false
+    return reg, cfg, ads
+
+
+def test_evidence_reviewable_unverified_division_is_review_eligible_only_when_evidence_based():
+    for reviewable, mode, want in ((True, "EVIDENCE_BASED", True), (None, "EVIDENCE_BASED", False), (False, "EVIDENCE_BASED", False),
+                                   (True, "PACKAGE_COMPLETE", False)):
+        reg, cfg, ads = _ev_cfg(reviewable, mode)
+        rep = DV.evaluate(cfg, C.collect_package(reg, "syn", ads, NOW), reg)
+        assert rep["divisions"]["ide"]["review_eligible"] is want, (reviewable, mode)
+        assert rep["divisions"]["crew"]["review_eligible"] is True
+    assert DV.validate_divisions({**cfg, "divisions": {**cfg["divisions"], "ide": {**cfg["divisions"]["ide"], "evidence_reviewable": "yes"}}})
+
+
+def test_evidence_reviewable_division_with_failed_required_source_is_not_eligible():
+    reg, cfg, ads = _ev_cfg(True)
+    ads["syn-ide"] = A.GitHubAdapter(FakeClient({"repos/example-org/ide/tags": A.AdapterError("HTTP", 500, "HTTP_500")}))
+    rep = DV.evaluate(cfg, C.collect_package(reg, "syn", ads, NOW), reg)
+    assert rep["divisions"]["ide"]["review_eligible"] is False
+    out = DV.update_review(rep, _plan(("u1", ["syn-ide"])), cfg)
+    assert out["u1"]["publishable"] is False
+
+
+def test_kiro_dev_divisions_are_evidence_reviewable_and_not_verified_in_phase1():
+    d = read_json("packages/kiro/package.json")["divisions"]
+    assert {k for k, v in d.items() if v.get("evidence_reviewable")} == {"ide", "cli", "web"}
+    assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
+
+
 def test_apply_never_upgrades_a_failed_state():
     reg, cfg, ads = _syn(True)
     col = C.collect_package(reg, "syn", {}, NOW)  # no adapters: every required source FAILED
