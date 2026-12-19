@@ -11,7 +11,7 @@ from adp import permission_gate as PG
 from adp import run_state as RS
 from adp.registry import Registry
 from adp.util import REPO_ROOT, read_json, sha256_bytes
-from adp_helpers import NOW
+from adp_helpers import NOW, all_kiro_disabled_registry
 from kiro_flow_fx import World, kiro_run, uid_of
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
@@ -59,10 +59,10 @@ def test_dry_run_is_the_default_in_the_parser():
 
 def test_execute_is_refused_while_the_kiro_sources_are_disabled(tmp_path):
     w, plan = world(tmp_path)
-    rc, rep, a = go(tmp_path, w, plan, registry=Registry.load(now=NOW), mode="EXECUTE")
+    rc, rep, a = go(tmp_path, w, plan, registry=all_kiro_disabled_registry(), mode="EXECUTE")  # the earlier all-disabled state, in memory
     assert rc == 2 and rep is None
     assert not os.path.exists(a.state_root) and not os.path.exists(a.out)
-    assert all(s["enabled"] is False for s in Registry.load().sources() if s["package_id"] == "kiro")
+    assert {s["source_id"] for s in Registry.load().sources() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}
 
 
 def test_execute_with_an_enabled_synthetic_registry_records_only_kiro_state(tmp_path):

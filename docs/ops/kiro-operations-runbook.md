@@ -2,6 +2,8 @@
 
 Status: Phase 2 WP6, hardened in WP7.1-D. Covers the Kiro Backfill machinery, the backfill approval record and the Kiro run state. Nothing described here has been run against a real source. The Kiro Scheduled Task definition (`docs/ops/scheduled-tasks/kiro.json`) is `NOT_REGISTERED` and `enabled: false`. Registering it is a human action after WP8. This runbook contains no registration step, does not replace the AI-DLC runbooks and does not change them.
 
+Update 2026-12-19: the repository owner enabled `kiro-crew-git-tags` and `kiro-crew-git-files` in `sources.json` (approval comment [PR 18 issuecomment-7860922052](https://github.com/nobu-13/agentic-dev-pulse/pull/18#issuecomment-7860922052)) and approved the Crew-only `packages/kiro/scope-policy.json` and `packages/kiro/scope-declaration.json`. `kiro-crew-release-meta` and the other Kiro sources stay disabled. This is an owner decision on the source-use policy, not a formal permission from GitHub or the source owner, and it does not override applicable restrictions. Nothing has been run against a real source. `scripts/wp8b_pilot1.py` refuses with `PRODUCTION_KIRO_ENABLED` from now on (expected). To undo the enablement, set `enabled` back to `false` and clear the enablement record of the two sources in `sources.json`.
+
 ## 1. Rules that never change
 
 - Every request passes the ACQUIRE gate (`src/adp/permission_gate.py`) first. The real Kiro sources in `sources.json` are `UNCONFIRMED`, so the gate refuses them.

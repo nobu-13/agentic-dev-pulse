@@ -34,7 +34,8 @@ def _kiro_crew_only():
 def test_real_registry_unchanged_and_kiro_dev_stays_disabled():
     reg, cfg, ads, enabled = _kiro_crew_only()
     assert sorted(enabled) == ["kiro-crew-git-files", "kiro-crew-git-tags", "kiro-crew-release-meta"]
-    assert all(s["enabled"] is False for s in json.load(open(str(REGISTRY_PATH)))["sources"] if s["package_id"] == "kiro")  # kiro stays disabled on disk
+    on_disk = json.load(open(str(REGISTRY_PATH)))["sources"]
+    assert {s["source_id"] for s in on_disk if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement; every other Kiro source (release-meta, kiro.dev) stays disabled
     for s in reg.sources("kiro"):
         if "kiro.dev" in "".join(s["endpoints"]):
             assert s["enabled"] is False

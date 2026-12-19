@@ -48,6 +48,29 @@ def no_network(monkeypatch):
     monkeypatch.delenv("ADP_ENABLE_REMOTE_WRITES", raising=False)
 
 
+def use_pre_enablement_baseline(monkeypatch):
+    """Pilot 1 was written for a production registry with every Kiro source disabled. The owner enabled the two Crew sources afterwards
+    (Pilot 2 configuration), so the script now refuses on the real file (PRODUCTION_KIRO_ENABLED, covered by
+    test_production_kiro_source_enabled_is_refused). These tests keep exercising the Pilot 1 script against the pre-enablement baseline:
+    only the script's reads of the repository sources.json are served with the Kiro enablement record cleared. The file itself is untouched."""
+    real = P.read_json
+    shipped = os.path.join(REPO, "sources.json")
+
+    def baseline(path, *a, **k):
+        doc = real(path, *a, **k)
+        if os.path.abspath(str(path)) == shipped:
+            for s in doc["sources"]:
+                if s["package_id"] == "kiro":
+                    s.update(enabled=False, enabled_at=None, enabled_by=None, verified_at=None, verified_by=None)
+        return doc
+    monkeypatch.setattr(P, "read_json", baseline)
+
+
+@pytest.fixture(autouse=True)
+def pre_enablement_sources_json(monkeypatch):
+    use_pre_enablement_baseline(monkeypatch)
+
+
 def fake_git(head=HEAD, dirty=False):
     calls = []
 
@@ -303,7 +326,8 @@ def test_production_registry_is_untouched_and_the_overlay_stays_outside_the_repo
     assert sorted(s["source_id"] for s in doc["sources"] if s["enabled"] and s["package_id"] == "kiro") == sorted(P.PILOT_SOURCES)
     assert not P.inside(overlay, REPO)
     shipped = read_json(os.path.join(REPO, "sources.json"))
-    assert sum(1 for s in shipped["sources"] if s["enabled"]) == 4 and not any(s["enabled"] for s in shipped["sources"] if s["package_id"] == "kiro")
+    assert sum(1 for s in shipped["sources"] if s["enabled"] and s["package_id"] == "aidlc") == 4
+    assert sorted(s["source_id"] for s in shipped["sources"] if s["enabled"] and s["package_id"] == "kiro") == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # owner enablement (Pilot 2 configuration)
     assert subprocess.run(["git", "diff", "--quiet", "--", "sources.json"], cwd=REPO).returncode == 0  # the tracked file is not modified
     assert REG.PILOT_OVERLAY["path"] is None
 
@@ -379,7 +403,7 @@ def test_a_pilot_requested_a_real_git_dirty_tree_is_detected(tmp_path):
     repo.mkdir()
     for args in (["init", "-q"], ["config", "user.email", "t@example.invalid"], ["config", "user.name", "t"]):
         subprocess.run(["git"] + args, cwd=repo, check=True)
-    (repo / "sources.json").write_text(json.dumps(read_json(os.path.join(REPO, "sources.json"))))
+    (repo / "sources.json").write_text(json.dumps(P.read_json(os.path.join(REPO, "sources.json"))))  # P.read_json: the pre-enablement baseline (autouse fixture)
     subprocess.run(["git", "add", "sources.json"], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-qm", "x"], cwd=repo, check=True)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()

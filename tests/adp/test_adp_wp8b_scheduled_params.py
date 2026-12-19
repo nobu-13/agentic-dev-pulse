@@ -170,12 +170,12 @@ def test_write_refuses_a_directory_inside_the_repository():
     assert not os.path.exists(os.path.join(ROOT, "docs", "composed-out"))
 
 
-def test_parameters_still_register_nothing_and_no_kiro_source_is_enabled():
+def test_parameters_still_register_nothing_and_only_the_two_crew_sources_are_enabled():
     p = read_json(os.path.join(ROOT, PARAMS_REL))
     assert p["status"] == "NOT_REGISTERED" and p["enabled"] is False
     from adp.registry import Registry
     srcs = Registry.load().sources()
-    assert sum(1 for s in srcs if s["package_id"] == "kiro" and s["enabled"]) == 0
+    assert sorted(s["source_id"] for s in srcs if s["package_id"] == "kiro" and s["enabled"]) == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # owner enablement 2026-12-19; no task is registered
     assert sum(1 for s in srcs if s["package_id"] == "aidlc" and s["enabled"]) == 4
 
 

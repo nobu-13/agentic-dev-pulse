@@ -2,6 +2,7 @@
 Synthetic data only, no network. Nothing here is a real approval: the approvals below are synthetic test values."""
 import copy
 import os
+from datetime import datetime, timezone
 
 import pytest
 
@@ -138,14 +139,13 @@ def test_a_committed_per_run_declaration_keeps_precedence(tmp_path, monkeypatch)
     assert KS.declaration_for_package("syn", NOW) == own
 
 
-def test_the_shipped_proposal_is_not_approved_and_nothing_loads_it():
+def test_the_shipped_proposal_is_not_approved_and_nothing_loads_it():  # the proposal file itself; the approved policy is checked below
     pol = read_json(PROPOSAL)
     assert pol["status"] == "PROPOSAL_NOT_APPROVED" and "approval" not in pol and "digest" not in pol
     assert {"POLICY_NOT_APPROVED", "POLICY_APPROVAL_MISSING"} <= codes(KS.validate_policy(pol, NOW))
     assert KS.generate_declaration(pol, NOW)[0] is None
-    # the pipeline reads scope-policy.json only; neither it nor scope-declaration.json exists in the shipped tree
-    assert not os.path.exists(os.path.join(str(REPO_ROOT), "packages", "kiro", KS.POLICY_FILE))
-    assert KS.committed_policy("kiro") is None and KS.committed_declaration("kiro") is None and KS.declaration_for_package("kiro", NOW) is None
+    # the pipeline reads scope-policy.json (and scope-declaration.json) only, never the proposal
+    assert KS.POLICY_FILE != os.path.basename(PROPOSAL)
     # the proposal names only what the current package has, and expands nothing: every approved source is in the crew division
     assert {a["division"] for a in pol["approved_scope"]} == {"crew"}
     assert {u["item"] for u in pol["declared_unsupported"]} == set(KS.KD.ITEMS) - {"crew"}
@@ -163,3 +163,35 @@ def test_policy_module_text_has_no_em_dash():
     for rel in ("src/adp/kiro_scope.py", "schemas/kiro-scope-policy.schema.json", "packages/kiro/scope-policy.proposal.json",
                 "src/adp/division.py", "packages/kiro/package.json"):
         assert "\u2014" not in open(os.path.join(str(REPO_ROOT), rel), encoding="utf-8").read()
+
+
+# ---- the approved Crew-only policy and declaration committed by the owner (approval comment PR 18 issuecomment-7860922052, 2026-12-19) ----------
+OWNER_COMMENT = "https://github.com/nobu-13/agentic-dev-pulse/pull/18#issuecomment-7860922052"
+CREW_NOW = datetime(2026, 12, 19, tzinfo=timezone.utc)  # inside the policy period
+
+
+def test_the_committed_policy_is_approved_by_the_owner_for_the_crew_only_and_excludes_releases():
+    pol = KS.committed_policy("kiro")
+    assert pol is not None and KS.validate_policy(pol, CREW_NOW) == []
+    assert pol["status"] == "APPROVED" and pol["approval"]["approved_by"].startswith("nobu-13") and OWNER_COMMENT in pol["approval"]["approved_by"]
+    assert pol["approval"]["approved_at"] == "2026-12-19" and pol["approval"]["digest"] == pol["digest"] == KS.policy_digest(pol)
+    assert {a["division"] for a in pol["approved_scope"]} == {"crew"}
+    assert sorted(a["source_id"] for a in pol["approved_scope"]) == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # no Releases source in the approved scope
+    assert {u["item"] for u in pol["declared_unsupported"]} == {"ide", "cli", "web", "extensions", "models", "powers", "mobile", "agents"}
+    assert {u["reason_code"] for u in pol["declared_unsupported"]} == {"NO_SOURCE"}
+    assert "Releases" in pol["note"] and "does not represent formal permission from GitHub or the source owner" in pol["note"]
+    # the snapshot is the package's source list for the crew division (the report lists disabled sources too), so it must equal package.json
+    cfg = read_json(os.path.join(str(REPO_ROOT), "packages", "kiro", "package.json"))
+    assert pol["package_snapshot"]["crew"] == sorted(cfg["divisions"]["crew"]["source_ids"])
+    assert pol["package_snapshot"]["ide"] == pol["package_snapshot"]["cli"] == pol["package_snapshot"]["web"] == pol["package_snapshot"]["powers"] == []
+
+
+def test_the_committed_declaration_is_the_policy_generated_declaration_and_claims_no_whole_product_coverage():
+    pol, decl = KS.committed_policy("kiro"), KS.committed_declaration("kiro")
+    gen, errs = KS.generate_declaration(pol, CREW_NOW)
+    assert errs == [] and decl == gen and KS.declaration_for_package("kiro", CREW_NOW) == gen
+    assert decl["derived_from_policy"] == pol["digest"] and decl["approval"]["approved_by"] == pol["approval"]["approved_by"]
+    cfg = read_json(os.path.join(str(REPO_ROOT), "packages", "kiro", "package.json"))
+    assert cfg["whole_product_coverage"] is False
+    # real source ids are not in the approved scope of any other division
+    assert "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}

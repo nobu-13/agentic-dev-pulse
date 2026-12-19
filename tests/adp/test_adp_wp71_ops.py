@@ -376,7 +376,9 @@ def test_every_real_kiro_source_is_denied_by_the_approval_check():
         b = budget(source_id=s["source_id"], budget_id="syn-" + s["source_id"])
         with pytest.raises(AP.ApprovalError) as e:
             AP.verify_budget_approval(b, approval(b, reg), reg, NOW)
-        assert e.value.code == "APPROVAL_GATE_DENIED"
+        # a disabled source is stopped by the Gate. The two Crew sources enabled by the owner (2026-12-19) pass the collection-first Gate but hold no
+        # recorded permission evidence, so no backfill approval can be matched to one: still refused, never a grant.
+        assert e.value.code == ("APPROVAL_EVIDENCE_MISMATCH" if s["enabled"] else "APPROVAL_GATE_DENIED"), s["source_id"]
 
 
 @pytest.mark.parametrize("mutate", [

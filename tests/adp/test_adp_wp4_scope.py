@@ -154,9 +154,12 @@ def test_t4_unconfirmed_permission_fails_real_registry_and_synthetic_registry(re
 
 def test_real_kiro_sources_are_unconfirmed_so_a_declaration_naming_them_fails():
     reg = read_json(str(REGISTRY_PATH))
-    for sid in ("kiro-crew-git-tags", "kiro-changelog-feed"):
+    for sid in ("kiro-crew-release-meta", "kiro-changelog-feed"):  # disabled sources: refused at every required stage
         for st in KS.REQUIRED_STAGES:
             assert not PG.permit(sid, st, reg, NOW).allowed
+    for st in KS.REQUIRED_STAGES:  # the owner-enabled Crew source is allowed, but never as a recorded grant
+        d = PG.permit("kiro-crew-git-tags", st, reg, NOW)
+        assert d.allowed and d.state == "UNCONFIRMED" and d.code == PG.COLLECTABLE_CODE
 
 
 def test_t5_in_scope_source_collection_partial_blocks():

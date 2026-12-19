@@ -110,11 +110,16 @@ def test_real_registry_has_no_synthetic_permission_and_kiro_stays_disabled():
     with open(os.path.join(str(REPO_ROOT), "sources.json"), encoding="utf-8") as fh:
         raw = json.load(fh)
     kiro = [s for s in raw["sources"] if s["package_id"] == "kiro"]
-    assert kiro and all(s["enabled"] is False for s in kiro)
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner on 2026-12-19; every other Kiro source stays disabled
+    assert kiro and all(s["enabled"] is (s["source_id"] in crew) for s in kiro)
     reg = Registry.load()
     for s in reg.sources():
         if s["package_id"] == "kiro":
             for st in PG.STAGES:
-                assert not PG.permit(s["source_id"], st, reg, NOW)
+                d = PG.permit(s["source_id"], st, reg, NOW)
+                if s["source_id"] in crew and st != "REDISTRIBUTE":
+                    assert d.allowed and d.state == "UNCONFIRMED" and d.code == PG.COLLECTABLE_CODE  # allowed, never a recorded grant
+                else:
+                    assert not d
     assert "synthetic" not in json.dumps(raw).lower().replace("synthetic_fixture", "")
     assert not any("wp8a" in s["source_id"] for s in raw["sources"])

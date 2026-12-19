@@ -117,7 +117,7 @@ If the collected information cannot support a technically useful article (for ex
 
 ## 8a. Scope and PUBLISH: basis from the existing records (not a permission)
 
-Scope: the initial public scope is the Crew division only. `ide`, `cli`, `web` and `powers` are `NO_SOURCE` (`NOT_COVERED`), and nothing on the site says that Kiro as a whole is covered (`whole_product_coverage` false). This section decides nothing: Scope Policy, Scope Declaration, the PUBLISH condition and the enabling of sources stay with the owner (`packages/kiro/scope-policy.proposal.json` is `PROPOSAL_NOT_APPROVED`).
+Scope: the initial public scope is the Crew division only. `ide`, `cli`, `web` and `powers` are `NO_SOURCE` (`NOT_COVERED`), and nothing on the site says that Kiro as a whole is covered (`whole_product_coverage` false). Update 2026-12-19 (owner decision, [approval comment](https://github.com/nobu-13/agentic-dev-pulse/pull/18#issuecomment-7860922052) by nobu-13, start HEAD 64875d09): the owner enabled `kiro-crew-git-tags` and `kiro-crew-git-files`, approved the Crew-only Scope Policy (`packages/kiro/scope-policy.json`) and the matching Scope Declaration (`packages/kiro/scope-declaration.json`, generated from the policy), and accepted the publication policy below for these two sources. `kiro-crew-release-meta` (Releases) and every other Kiro source stay disabled, and Releases are excluded from the approved scope. `packages/kiro/scope-policy.proposal.json` stays as the earlier proposal (not read by the pipeline). The owner decision is not a formal permission from GitHub or the source owner and does not override applicable restrictions. `redistribution_permission` stays `UNCONFIRMED`. `scripts/wp8b_pilot1.py` now refuses with `PRODUCTION_KIRO_ENABLED` (expected: Pilot 1 needs all Kiro sources disabled in `sources.json`).
 
 Intended publication: public, non-personal technical information; technical research, analysis and education; original Japanese and English articles, free of charge; no copied source text, no full translation, no personal data; sources and licenses respected.
 
@@ -156,10 +156,10 @@ From `docs/ops/wp8b-pilot1-terms-check.md` sections 5 and 6 (FACT = quoted recor
 | This plan | Not an execution approval |
 | Pilot 1 | Not run |
 | Pilot 2 | Not run |
-| Source enablement | Not done. All 10 Kiro sources are `enabled: false`. A reviewed edit by a human is needed |
+| Source enablement | Done by the owner on 2026-12-19 for `kiro-crew-git-tags` and `kiro-crew-git-files` only (approval comment PR 18 issuecomment-7860922052). The other 8 Kiro sources, including `kiro-crew-release-meta`, are `enabled: false` |
 | Real Agent launch, real GitHub, real HTTPS to Kiro | Unverified |
 | Scheduled Task registration | `NOT_REGISTERED` |
-| Scope declaration for the Kiro view | Not written, needs human approval |
+| Scope declaration for the Kiro view | Crew only, approved by the owner on 2026-12-19 (`packages/kiro/scope-declaration.json`); whole-product coverage is not claimed |
 | Draft PR delivery | Can be public. Real remote write unverified |
 
 ## Addendum: GitHub path (WP8-B)

@@ -18,8 +18,9 @@ from adp_helpers import NOW, make_source
 
 DOC_DIR = os.path.join(str(REPO_ROOT), "docs", "design", "phase-2")
 FIRST = ("ACQUIRE", "PROCESS", "PUBLISH")
-SOURCES_ARRAY_SHA256 = "9bffcd79b2f09f31cd1de2b90f20b50ac8ecd115a6edf35dea99aad6279e48f0"  # canonical JSON of sources.json "sources" at 9877d24
+SOURCES_ARRAY_SHA256 = "166c221afb77b49c1c728d458acead43b8d36870bc33d47c4157a193081142aa"  # canonical JSON of sources.json "sources" after the owner enablement of the two Crew sources (Pilot 2 configuration; was 9bffcd79... at 9877d24)
 AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-release-meta"}
+CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"}  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 
 
 def classification(scope="IN_SCOPE", prohibitions=()):
@@ -269,9 +270,9 @@ def test_every_source_is_classified_with_a_scope_and_a_reason(raw):
 
 def test_enabled_states_are_unchanged_and_independent_of_scope(raw):
     enabled = {s["source_id"] for s in raw["sources"] if s["enabled"]}
-    assert enabled == AIDLC_ENABLED
+    assert enabled == AIDLC_ENABLED | CREW_ENABLED
     kiro = [s for s in raw["sources"] if s["package_id"] == "kiro"]
-    assert len(kiro) == 10 and all(s["enabled"] is False for s in kiro)
+    assert len(kiro) == 10 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
     assert all(raw["classifications"][i]["scope"] == "IN_SCOPE" for i in AIDLC_ENABLED)
     in_scope_disabled = [s["source_id"] for s in kiro if raw["classifications"][s["source_id"]]["scope"] == "IN_SCOPE"]
     assert "kiro-changelog-feed" in in_scope_disabled  # in scope and still disabled: scope never enables
@@ -299,11 +300,17 @@ def test_the_collection_first_properties_hold_for_every_shipped_source():
         assert G.evaluate_strict(s, "ACQUIRE", NOW).code != "PERMITTED"
 
 
-def test_kiro_stays_refused_at_runtime_because_it_is_disabled():
+def test_kiro_stays_refused_at_runtime_except_the_two_enabled_crew_sources():
     reg = Registry.load()
     for s in reg.sources(package_id="kiro"):
         for stage in G.STAGES:
-            assert G.permit(s["source_id"], stage, reg, NOW).code == "SOURCE_DISABLED"
+            d = G.permit(s["source_id"], stage, reg, NOW)
+            if s["source_id"] in CREW_ENABLED and stage != "REDISTRIBUTE":
+                assert d.allowed and d.code == G.COLLECTABLE_CODE and d.state == "UNCONFIRMED"  # allowed, never recorded as a grant
+            elif s["source_id"] in CREW_ENABLED:
+                assert not d.allowed  # redistribution stays unconfirmed
+            else:
+                assert d.code == "SOURCE_DISABLED"
 
 
 # ---- documents ---------------------------------------------------------------------------------------------------

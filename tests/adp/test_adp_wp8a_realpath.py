@@ -20,7 +20,7 @@ from adp import net_transport as NT
 from adp import permission_gate as PG
 from adp.registry import Registry
 from adp.util import read_json, write_json
-from adp_helpers import NOW
+from adp_helpers import NOW, all_kiro_disabled_registry
 from kiro_flow_fx import DEFN, World, uid_of
 from test_adp_kiro_generation import analyse, first
 from test_adp_wp8a_netfinal import Clock, Ctx, FakeSock, URL, http_ok, opener_for
@@ -100,9 +100,9 @@ def test_an_injected_client_is_not_a_measured_transport_and_reports_not_measured
 def test_the_shipped_state_refuses_before_any_request_on_the_real_path(tmp_path, no_gh):
     w, plan = world(tmp_path)
     op = ApiOpener(w)
-    rc, rep, a = run_real(tmp_path, w, plan, op, registry=Registry.load(now=NOW))  # every Kiro source disabled
+    rc, rep, a = run_real(tmp_path, w, plan, op, registry=all_kiro_disabled_registry(NOW))  # every Kiro source disabled (the state before the owner enabled the two Crew sources, in memory)
     assert rc == 1 and op.calls == [] and rep["analyses"] == [] and KC.PERMISSION_REFUSED in rep["stop_codes"] and rep["report"]["API_REQUESTS"] == KC.NOT_MEASURED
-    rc, rep, a = run_real(tmp_path, w, plan, op, registry=Registry.load(now=NOW), mode="EXECUTE", name="ex")
+    rc, rep, a = run_real(tmp_path, w, plan, op, registry=all_kiro_disabled_registry(NOW), mode="EXECUTE", name="ex")
     assert rc == 2 and op.calls == [] and not os.path.exists(a.state_root)  # EXECUTE stays refused
 
 
@@ -551,7 +551,8 @@ def test_analyze_prepare_for_kiro_without_state_root_exits_2_with_the_exact_mess
 
 def test_analyze_prepare_for_kiro_is_refused_while_the_sources_are_disabled(tmp_path, monkeypatch, no_gh, capsys):
     monkeypatch.setattr(NT, "https_opener", lambda *a, **k: (_ for _ in ()).throw(AssertionError("request")))
-    rc = cli.main(prep_args(tmp_path))  # the shipped registry: every Kiro source is disabled
+    monkeypatch.setattr(cli.Registry, "load", classmethod(lambda cls, now=None: all_kiro_disabled_registry(NOW)))  # every Kiro source disabled (in memory, as before the owner enablement)
+    rc = cli.main(prep_args(tmp_path))
     err = capsys.readouterr().err
     assert rc == 1 and "PERMISSION_REFUSED" in err and "NO_KIRO_SOURCE" in err and not (tmp_path / "ap").exists() and not (tmp_path / "kiro-state").exists()
 

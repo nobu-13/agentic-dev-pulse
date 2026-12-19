@@ -15,6 +15,7 @@ import contextlib
 import copy
 import json
 import os
+from unittest import mock
 
 from adp import adapters as A
 from adp import agentic as AG
@@ -105,8 +106,15 @@ class World:
         return load_package(pid, reg)  # the shipped packages/<pid> definition, never a copy
 
     def scope(self):
-        """The declaration as the committed one (adp.kiro_scope.committed_declaration test seam), or no declaration."""
-        return KS._testing_declaration(self.declaration) if self.declaration is not None else contextlib.nullcontext()
+        """The declaration as the committed one (adp.kiro_scope.committed_declaration test seam), or no declaration.
+        No declaration means neither a committed declaration nor a committed policy: packages/kiro now ships the owner approved Crew scope policy and
+        declaration (2026-12-19), so the no-declaration state is made explicit here (in process only, nothing is written)."""
+        if self.declaration is not None:
+            return KS._testing_declaration(self.declaration)
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(KS, "committed_declaration", lambda package: None))
+        stack.enter_context(mock.patch.object(KS, "committed_policy", lambda package: None))
+        return stack
 
     def make_client(self, text=None, versions=None):
         vs = versions or self.versions

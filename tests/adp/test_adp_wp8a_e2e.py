@@ -257,7 +257,7 @@ def test_gate_bypass_attempts_are_refused():
 
 def test_synthetic_data_never_enters_production():
     reg = Registry.load()
-    assert not [s for s in reg.sources() if s["enabled"] and s["package_id"] == "kiro"]
+    assert {s["source_id"] for s in reg.sources() if s["enabled"] and s["package_id"] == "kiro"} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; no synthetic source
     assert "kiro-syn-1" not in {s["source_id"] for s in reg.sources()} and SID not in {s["source_id"] for s in reg.sources()}
     assert P.execute_refusal(reg, NOW) == "SOURCE_DISABLED"
     from adp import kiro_transport as KT

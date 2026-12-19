@@ -115,9 +115,8 @@ def test_execute_without_publish_permission_is_refused_before_the_gate_and_any_r
 
 def test_execute_with_every_kiro_source_disabled_is_refused_before_any_remote_call(ready, monkeypatch, capsys):
     w, a, d = ready
-    from adp.registry import Registry
-    shipped = Registry.load(now=NOW)  # the shipped registry: all Kiro sources disabled, no PUBLISH
-    w.reg = shipped
+    from adp_helpers import all_kiro_disabled_registry
+    w.reg = all_kiro_disabled_registry(NOW)  # the earlier shipped state, in memory: all Kiro sources disabled, no PUBLISH (the owner enabled two Crew sources on 2026-12-19)
     monkeypatch.setenv(D.WRITE_ENV, "1")
     remote = D.SimulatedRemote()
     b = Boundary(monkeypatch, w, remote)

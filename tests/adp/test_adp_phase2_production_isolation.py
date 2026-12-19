@@ -25,6 +25,7 @@ from test_adp_agentic import _prepare
 ROOT = Path(REPO_ROOT)
 SRC = ROOT / "src" / "adp"
 AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}
+CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"}  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 KIRO_MODULES = sorted(p.stem for p in SRC.glob("kiro_*.py"))
 
 
@@ -45,25 +46,27 @@ def _non_kiro_python():
 
 # ---- sources: every Kiro source is disabled, the four AI-DLC sources are the ones enabled -------------------------------------------------------
 
-def test_every_kiro_source_is_disabled_and_has_no_enablement_record():
+def test_only_the_two_crew_sources_are_enabled_and_every_other_kiro_source_has_no_enablement_record():
     reg = Registry.load()
     kiro = [s for s in reg.sources() if s["package_id"] == "kiro"]
-    assert len(kiro) == 10 and all(s["enabled"] is False for s in kiro)
-    assert all(s["enabled_by"] is None and s["verified_by"] is None and s["enabled_at"] is None for s in kiro)
+    assert len(kiro) == 10 and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in kiro)
+    others = [s for s in kiro if s["source_id"] not in CREW_ENABLED]
+    assert all(s["enabled_by"] is None and s["verified_by"] is None and s["enabled_at"] is None for s in others)
+    assert all(s["enabled_by"] and s["verified_by"] and s["enabled_at"] and s["verified_at"] for s in kiro if s["source_id"] in CREW_ENABLED)
     raw = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
-    assert [s["enabled"] for s in raw if s["package_id"] == "kiro"] == [False] * 10
+    assert [s["source_id"] for s in raw if s["package_id"] == "kiro" and s["enabled"]] == ["kiro-crew-git-tags", "kiro-crew-git-files"]
     pkg = json.loads((ROOT / "packages" / "kiro" / "package.json").read_text(encoding="utf-8"))
     assert sorted(pkg["source_ids"]) == sorted(s["source_id"] for s in kiro)
-    for s in kiro:
+    for s in others:
         assert R.check_stage(s, "collect", NOW) == (False, "SOURCE_DISABLED"), s["source_id"]
 
 
-def test_the_four_enabled_sources_are_the_aidlc_sources_of_the_current_config():
+def test_the_enabled_sources_are_the_four_aidlc_sources_of_the_current_config_and_the_two_crew_sources():
     reg = Registry.load()
     enabled = {s["source_id"] for s in reg.sources() if s["enabled"]}
-    assert enabled == AIDLC_ENABLED
+    assert enabled == AIDLC_ENABLED | CREW_ENABLED
     pkg = json.loads((ROOT / "packages" / "aidlc" / "package.json").read_text(encoding="utf-8"))
-    assert AIDLC_ENABLED <= set(pkg["source_ids"]) and all(reg.get(i)["package_id"] == "aidlc" for i in enabled)
+    assert AIDLC_ENABLED <= set(pkg["source_ids"]) and all(reg.get(i)["package_id"] == ("kiro" if i in CREW_ENABLED else "aidlc") for i in enabled)
     assert reg.packages() == ["aidlc", "kiro"]
 
 

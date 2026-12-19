@@ -369,28 +369,37 @@ def test_check_stage_behaviour_unchanged_by_evidence():
 
 # ---- real registry -----------------------------------------------------------------------------------------------
 
-def test_every_kiro_source_denied_at_every_stage():
+CREW_ENABLED = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
+
+
+def test_every_kiro_source_denied_at_every_stage_except_the_two_enabled_crew_sources():
     reg = Registry.load()
     kiro = reg.sources(package_id="kiro")
     assert len(kiro) == 10
     for s in kiro:
-        assert s["enabled"] is False and "permission_evidence" not in s
+        assert "permission_evidence" not in s
         for stage in G.STAGES:
             d = G.permit(s["source_id"], stage, reg)
-            assert not d.allowed and d.state != "PERMITTED", (s["source_id"], stage, d)
-            assert d.code in G.DENIAL_CODES
+            assert d.state != "PERMITTED", (s["source_id"], stage, d)  # no Kiro source holds a valid per-stage permission record
+            if s["source_id"] in CREW_ENABLED and stage != "REDISTRIBUTE":
+                assert s["enabled"] is True and d.allowed and d.code == G.COLLECTABLE_CODE and d.state == "UNCONFIRMED"
+            else:
+                assert s["enabled"] is (s["source_id"] in CREW_ENABLED)
+                assert not d.allowed and d.code in G.DENIAL_CODES
+                if s["source_id"] not in CREW_ENABLED:
+                    assert d.code == "SOURCE_DISABLED"
 
 
 def test_every_real_source_is_denied_by_default_registry_load_with_real_clock():
     for s in Registry.load().sources():
         for stage in G.STAGES:
-            if s["package_id"] == "kiro":
+            if s["package_id"] == "kiro" and not (s["source_id"] in CREW_ENABLED and stage != "REDISTRIBUTE"):
                 assert not G.permit(s["source_id"], stage).allowed
 
 
 def test_real_kiro_permission_states_are_not_granted():
     for s in Registry.load().sources(package_id="kiro"):
-        assert s["enabled"] is False  # some kiro-crew-* entries record GRANTED states but stay disabled and without evidence
+        assert s["enabled"] is (s["source_id"] in CREW_ENABLED)  # kiro-crew-* entries record GRANTED states without evidence; only the two owner-enabled ones run
         assert s["redistribution_permission"]["state"] in ("UNCONFIRMED", "NOT_GRANTED")
 
 

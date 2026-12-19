@@ -18,10 +18,15 @@ def test_real_registry_loads_and_only_the_three_activated_sources_are_enabled():
     reg = Registry.load()
     assert len(reg.sources()) == 18  # + aidlc-pinned-files (TDC 2026-12-14)
     on = {s["source_id"] for s in reg.sources() if s["enabled"]}
-    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
     assert all(s["enabled_by"] is None and s["verified_by"] is None for s in reg.sources() if s["source_id"] not in on)
     for sid in on:  # a role label, never an invented person; the approval is a chat approval, not GitHub-verified
         s = reg.get(sid)
+        if sid.startswith("kiro-crew-"):  # owner enablement (approval comment PR 18 issuecomment-7860922052, 2026-12-19); named owner reference, no final_eligibility record
+            assert s["enabled_by"].startswith("nobu-13 (repository owner)") and s["verified_by"] == s["enabled_by"]
+            assert s["verified_at"] == s["enabled_at"] == "2026-12-19" and "final_eligibility" not in s
+            assert s["redistribution_permission"]["state"] == "UNCONFIRMED"
+            continue
         day, n_items = ("2026-12-14", 4) if sid == "aidlc-pinned-files" else ("2026-12-11", 8)
         assert s["enabled_by"].startswith("ROLE:project-lead") and s["verified_at"] == s["enabled_at"] == day
         assert s["final_eligibility"]["approval"]["github_verified"] is False and len(s["final_eligibility"]["approval"]["items"]) == n_items
@@ -219,7 +224,7 @@ def test_activated_entries_use_the_agreed_basis_and_never_claim_written_permissi
 def test_other_sources_stay_disabled_and_release_notes_stay_out():
     reg = Registry.load()
     for s in reg.sources():
-        if s["source_id"] not in THREE + ("aidlc-pinned-files",):  # pinned README/implementation files only (TDC 2026-12-14)
+        if s["source_id"] not in THREE + ("aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags"):  # pinned files (TDC 2026-12-14); the two Crew sources were enabled by the owner (2026-12-19)
             assert s["enabled"] is False, s["source_id"]
     assert reg.get("aidlc-release-notes")["eligibility_status"] == "CONDITIONAL"
     assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")

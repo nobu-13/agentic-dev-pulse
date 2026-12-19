@@ -14,6 +14,17 @@ H = lambda s: sha256_text(s)  # noqa: E731
 _BASE = None
 
 
+def all_kiro_disabled_registry(now=NOW):
+    """The shipped registry with the owner enablement of the two Crew sources (Pilot 2 configuration) cleared in memory: the earlier state in which
+    every Kiro source was disabled. Used by tests of the disabled-source behavior. sources.json is read only."""
+    from adp.util import REPO_ROOT, read_json
+    doc = read_json(os.path.join(str(REPO_ROOT), "sources.json"))
+    for s in doc["sources"]:
+        if s["package_id"] == "kiro":
+            s.update(enabled=False, enabled_at=None, enabled_by=None, verified_at=None, verified_by=None)
+    return Registry(doc, now=now)
+
+
 def base_source():
     global _BASE
     if _BASE is None:

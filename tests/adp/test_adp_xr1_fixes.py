@@ -82,7 +82,8 @@ def test_real_kiro_sources_are_refused_by_analysis_and_view():
     real_reg = Registry.load()
     real = [x["source_id"] for x in real_reg.sources() if x["source_id"].startswith("kiro-")]
     assert len(real) == 10
-    for sid in real:
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")  # enabled by the owner on 2026-12-19: the PROCESS gate passes, the other refusals below still hold for every other source
+    for sid in (r for r in real if r not in crew):
         for reg in (None, real_reg):  # None is the repository sources.json
             with pytest.raises(K.AnalysisError, match="PROCESS_NOT_PERMITTED"):
                 K.build_input("b1", [{"source_id": sid, "text": TEXT}], reg)

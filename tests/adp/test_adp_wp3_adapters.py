@@ -193,6 +193,12 @@ def test_every_real_kiro_source_is_refused_by_every_adapter():
     t = Transport({})
     for s in kiro:
         sid = s["source_id"]
+        if s["enabled"]:  # the two Crew sources enabled by the owner (2026-12-19): the Gate no longer refuses them, the synthetic-only transport still refuses a real endpoint
+            assert sid in ("kiro-crew-git-files", "kiro-crew-git-tags")
+            with pytest.raises(KT.TransportError) as te:
+                KH.github_entries(s, KT.synthetic_transport({}, label="gh"), reg)
+            assert te.value.args and "TRANSPORT_NOT_SYNTHETIC" in str(te.value)
+            continue
         for call in (lambda: KF.FeedAdapter(t).fetch(sid, reg), lambda: KH.HtmlAdapter(t).fetch(sid, reg),
                      lambda: KH.github_entries(s, KT.synthetic_transport({}, label="gh"), reg), lambda: KF.acquire(sid, reg)):
             with pytest.raises(A.AdapterError) as e:

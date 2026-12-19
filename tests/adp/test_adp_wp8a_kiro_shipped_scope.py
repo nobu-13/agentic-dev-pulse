@@ -82,7 +82,7 @@ def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_requir
                                             "kiro-crew-git-files": "REQUIRED"}
     raw = {s["source_id"]: s for s in read_json(REGISTRY_PATH)["sources"]}
     assert raw["kiro-changelog-feed"]["role"] == raw["kiro-changelog-page"]["role"] == "REQUIRED"
-    assert all(s["enabled"] is False for s in raw.values() if s["package_id"] == "kiro")
+    assert {sid for sid, s in raw.items() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement 2026-12-19; Releases stay disabled
 
 
 def test_a_role_override_can_only_make_a_package_source_auxiliary_or_required(tmp_path):
@@ -101,9 +101,14 @@ def test_the_pipeline_uses_the_same_exhaustive_scopes_as_the_adapters():
     assert KP.EXHAUSTIVE_SCOPES == A.EXHAUSTIVE_SCOPES
 
 
-def test_no_scope_declaration_is_committed_for_kiro():
-    assert not os.path.exists(os.path.join(os.path.dirname(PKG), KS.DECLARATION_FILE))
-    assert KS.committed_declaration("kiro") is None and KS.committed_declaration("../kiro") is None
+def test_the_committed_kiro_scope_declaration_is_the_owner_approved_crew_only_one():
+    """Since 2026-12-19 packages/kiro ships the Crew-only policy and declaration approved by the repository owner (approval comment PR 18 issuecomment-7860922052).
+    The fixtures here make the no-declaration state explicit (World.scope), so the other tests still prove the gate without a declaration."""
+    assert os.path.exists(os.path.join(os.path.dirname(PKG), KS.DECLARATION_FILE))
+    assert KS.committed_declaration("../kiro") is None
+    decl = KS.committed_declaration("kiro")
+    assert {a["division"] for a in decl["approved_scope"]} == {"crew"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
+    assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE"} and read_json(PKG)["whole_product_coverage"] is False
 
 
 # ----------------------------------------------------------------------------------------------- per division completion

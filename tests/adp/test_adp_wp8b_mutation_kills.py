@@ -214,6 +214,7 @@ def test_every_forbidden_key_is_rejected_by_the_redactor(key):
 
 def test_the_report_is_redacted_before_it_is_written(tmp_path, monkeypatch):
     import test_adp_wp8b_pilot1 as T
+    T.use_pre_enablement_baseline(monkeypatch)  # Pilot 1 reads the pre-enablement baseline of sources.json
     monkeypatch.setattr(T.P, "build_report", lambda **kw: {"body": "leak"})
     with pytest.raises(ValueError, match="REDACTION"):
         T.go(tmp_path, T.Net())

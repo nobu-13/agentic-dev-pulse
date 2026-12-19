@@ -187,7 +187,14 @@ def test_approved_records_untouched():
     old = subprocess.run(["git", "show", "b45371c:sources.json"], cwd=REPO_ROOT, capture_output=True, text=True)
     assert old.returncode == 0
     cur = json.loads((REPO_ROOT / "sources.json").read_text(encoding="utf-8"))
-    assert [s for s in cur["sources"] if s["source_id"] != "aidlc-pinned-files"] == json.loads(old.stdout)["sources"]
+    # and the owner's enablement of the two Crew sources (2026-12-19, approval comment PR 18 issuecomment-7860922052), which changes only the enablement record and the permission evidence text
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")
+    assert [s for s in cur["sources"] if s["source_id"] not in ("aidlc-pinned-files",) + crew] == [s for s in json.loads(old.stdout)["sources"] if s["source_id"] not in crew]
+    changed = {"enabled", "enabled_at", "enabled_by", "verified_at", "verified_by", "automation_permission", "processing_permission", "publication_permission"}
+    old_by = {s["source_id"]: s for s in json.loads(old.stdout)["sources"]}
+    for s in cur["sources"]:
+        if s["source_id"] in crew:
+            assert {k for k in s if s[k] != old_by[s["source_id"]][k]} <= changed and s["enabled"] is True
 
 
 # ---- triage -------------------------------------------------------------------------------------------------------------------------------

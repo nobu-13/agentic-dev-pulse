@@ -159,10 +159,20 @@ def test_all_ten_real_kiro_sources_are_refused_at_every_stage_and_call_site():
     t = transport()
     for s in REAL_KIRO:
         sid = s["source_id"]
+        crew = s["enabled"]  # kiro-crew-git-tags and kiro-crew-git-files, enabled by the owner on 2026-12-19; every other source is disabled
+        assert crew is (sid in ("kiro-crew-git-files", "kiro-crew-git-tags"))
         for stage in PG.STAGES:
             for reg in (None, real_reg):
-                assert not PG.permit(sid, stage, reg)
+                d = PG.permit(sid, stage, reg)
+                if crew and stage != "REDISTRIBUTE":
+                    assert d.allowed and d.state == "UNCONFIRMED" and d.code == PG.COLLECTABLE_CODE  # allowed, never a recorded grant
+                else:
+                    assert not d
         for reg in (None, real_reg):
+            if crew:
+                with pytest.raises(KA.AnalysisError, match="REDISTRIBUTE_NOT_PERMITTED"):  # redistribution stays unconfirmed
+                    KA.render(copy.deepcopy(make_entries()[0]["analysis"]) | {"anchors": [dict(a, source_id=sid) for a in make_entries()[0]["analysis"]["anchors"]]}, "en", reg)
+                continue
             for call in (lambda: KF.FeedAdapter(t).fetch(sid, reg), lambda: KH.HtmlAdapter(t).fetch(sid, reg),
                          lambda: KH.github_entries(s, t, reg), lambda: KF.plan_acquire(sid, reg)):
                 with pytest.raises(A.AdapterError) as e:

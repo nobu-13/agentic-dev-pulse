@@ -538,7 +538,7 @@ def test_transport_client_check_budget_reserves_a_hop_only_for_gh_endpoints():
     KC.TransportClient(reg, ["gh"], b, NOW, opener=lambda *a: None).check_budget(TAGS)  # NetTransport path: one request left is enough, as before
 
 
-def test_make_github_client_uses_the_permission_gate_and_the_shipped_sources_are_disabled():
+def test_make_github_client_uses_the_permission_gate_and_release_meta_stays_disabled():
     reg = Registry.load()
     b = NT.Budget(10)
     scope = sorted(s["source_id"] for s in reg.sources() if s["package_id"] == "kiro" and s["method"] == "GITHUB_API")
@@ -546,7 +546,7 @@ def test_make_github_client_uses_the_permission_gate_and_the_shipped_sources_are
     gh = KC.make_github_client(reg, scope, b, NOW, r)
     assert gh is not None and "repos/kirodotdev/KiroCrew/tags" in gh.allowed and "repos/kirodotdev/powers" not in gh.allowed
     with pytest.raises(A.AdapterError) as e:
-        gh.get("repos/kirodotdev/KiroCrew/tags")  # shipped state: Kiro sources are disabled, so the Gate refuses before anything starts
+        gh.get("repos/kirodotdev/KiroCrew/releases")  # shipped state: this Kiro source is disabled, so the Gate refuses before anything starts
     assert e.value.kind == "ENDPOINT_NOT_ALLOWED" and r.calls == [] and b.used == 0
     assert KC.make_github_client(reg, [], b, NOW, r) is None
 
