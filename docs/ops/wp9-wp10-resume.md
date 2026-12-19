@@ -217,6 +217,14 @@ The state needed for that follow-up is stored in the private repository as `kiro
 
 General, Extensions and Mobile have no index of their own (`extensions.md`, `mobile.md` and `general.md` do not exist), so their entries only appear in `changelog.md`, which is the same source `kiro-changelog-md`. The validator allows a source in exactly one division (`DIVISION_SOURCE_SHARED`), so those entries are judged under the `models` division by their own page evidence. `extensions` and `mobile` stay declared unsupported taxonomy items in the scope declaration (NOT_YET_BUILT, they have no division of their own); `powers` and `agents` stay NO_SOURCE.
 
+### General, Extensions and Mobile divisions (FEAT-002)
+
+General, Extensions and Mobile entries are no longer reported under Models. `packages/kiro/package.json` `category_divisions` names `general`, `extensions` and `mobile` with the source `kiro-changelog-md` and an update id prefix (`kiro-changelog-<category>-`); `division.update_review` reports an entry under that division and keeps the source owner in `source_divisions`. The source is still held by the `models` division only (`DIVISION_SOURCE_SHARED` unchanged), `review_eligible`, the division report sources, the approved scope (`scope-policy.json`, `scope-declaration.json`, digests) and every gate are unchanged. Candidate content hashes do not include the category, so no record, update id or hash changes: none of the 14 DONE items is a General, Extensions or Mobile entry (they are crew tags, cli, ide, web and 2 models entries), so nothing needs a re-ingest. The site label table gets `general` (Extensions, Mobile and Models existed).
+
+Powers: kiro.dev has no `powers.md` or `general.md` index (HTTP 404), robots.txt allows `/changelog/` and blog paths (it disallows `/launch/powers/add` only), the `kirodotdev/powers` repository has 0 releases and 0 tags and its commits are per-power catalog changes, not a changelog. So Powers has no source of its own and stays NOT_COVERED as a division. In the 492 collected candidates one entry mentions Powers in its id (`kiro-changelog-web-iam-roles-and-authorize-powers-for-third-party-services`): it is a Web entry and stays Web, listed under `powers_mentions` (the inventory has ids only, not titles, so mentions are matched on the id slug).
+
+Counts of the 492 candidates (`backfill_kiro.division_counts`, also `counts.by_division` of new inventories): ide 55, cli 72, web 27, crew 233 (18 kiro.dev entries, 213 git tags, 2 supporting files), models 42, general 29, extensions 6, mobile 3, powers 0, blog 25 (no division), other 0 = 492.
+
 ### Results
 
 | Batch | Items | Candidate Gate | Delivery DRY_RUN | Backfill |

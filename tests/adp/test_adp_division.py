@@ -218,7 +218,7 @@ def _bad(mut):
 def test_division_validation_rejects_bad_config():
     assert "DIVISION_SOURCE_SHARED" in _bad(lambda c: c["divisions"]["cli"].update(source_ids=["kiro-crew-git-tags"]))
     assert "DIVISION_OFFICIAL_SITE_SOURCE" in _bad(lambda c: c["divisions"]["crew"]["source_ids"].append("kiro-docs"))
-    assert "DIVISION_UNKNOWN" in _bad(lambda c: c["divisions"].update(mobile={"required_for_package": True, "verified_in_phase1": False, "source_ids": []}))
+    assert "DIVISION_UNKNOWN" in _bad(lambda c: c["divisions"].update(agents={"required_for_package": True, "verified_in_phase1": False, "source_ids": []}))
     assert "DIVISION_SOURCE_UNASSIGNED" in _bad(lambda c: c["package_wide_source_ids"].remove("kiro-docs"))
     assert "DIVISION_SOURCE_UNKNOWN" in _bad(lambda c: c["divisions"]["ide"].update(source_ids=["nope"]))
     assert "DIVISION_NONE_REQUIRED" in _bad(lambda c: [d.update(required_for_package=False) for d in c["divisions"].values()])

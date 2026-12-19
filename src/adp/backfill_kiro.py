@@ -54,6 +54,37 @@ def category_of(uid):
     return m.group(1) if m else "unknown"
 
 
+# Division of each plan category (WP10): crew covers its kiro.dev entries, its git tags and its supporting files; blog has no division.
+DIVISION_OF_CATEGORY = {"ide": "ide", "cli": "cli", "web": "web", "crew": "crew", "tag": "crew", "file": "crew", "models": "models",
+                        "general": "general", "extensions": "extensions", "mobile": "mobile"}
+DIVISION_ORDER = ("ide", "cli", "web", "crew", "models", "general", "extensions", "mobile", "powers")
+_POWERS_SLUG = re.compile(r"(?:^|-)powers?(?:-|$)")
+
+
+def division_counts(items):
+    """Candidates per division (ide, cli, web, crew, models, general, extensions, mobile, powers) plus `blog` (no division) and `other` (a category without a
+    division), summing to the number of items. A kiro.dev entry belongs to the division of the category in its update id. Powers has no category of its own
+    on kiro.dev (no powers.md index): `powers` counts entries whose update id slug names Powers as a category and is 0 otherwise; `powers_mentions` lists the
+    update ids whose slug mentions Powers (the entry keeps its own division)."""
+    out = dict.fromkeys(DIVISION_ORDER, 0)
+    out["blog"] = out["other"] = 0
+    mentions = []
+    for it in items:
+        cat = it["category"]
+        if cat == "blog":
+            out["blog"] += 1
+        elif cat == "powers":
+            out["powers"] += 1
+        elif cat in DIVISION_OF_CATEGORY:
+            out[DIVISION_OF_CATEGORY[cat]] += 1
+        else:
+            out["other"] += 1
+        if cat != "tag" and _POWERS_SLUG.search(it["update_id"]):
+            mentions.append(it["update_id"])
+    out["powers_mentions"] = sorted(mentions)
+    return out
+
+
 def crew_entry_version(uid):
     """The version a kiro.dev Crew entry key names (`0-16` is 0.16.0, `0-14-1` is 0.14.1), or None for a key that is not a version."""
     m = _CREW_ENTRY.match(uid)
@@ -182,7 +213,7 @@ def counts(snap):
     states = {}
     for r in snap.get("crew_map", []):
         states[r["state"]] = states.get(r["state"], 0) + 1
-    return {"candidates": len(items), "by_decision": by_dec, "by_category_decision": by_cat, "by_reason_code": by_reason,
+    return {"candidates": len(items), "by_division": division_counts(items), "by_decision": by_dec, "by_category_decision": by_cat, "by_reason_code": by_reason,
             "crew_sections": sum(1 for r in snap.get("crew_map", []) if r["section_version"]), "crew_map_states": states,
             "duplicates": sum(1 for it in items if it["duplicate_of"]), "with_run_state": sum(1 for it in items if it["run_state"])}
 

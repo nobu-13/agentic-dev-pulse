@@ -1,4 +1,9 @@
-"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers, models. Only crew is verified in Phase 1.
+"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers, models, general, extensions, mobile. Only crew is verified in Phase 1.
+
+Category divisions (WP10): general, extensions and mobile have no index of their own, so their entries are collected through a source another division
+owns (kiro-changelog-md). A source stays in exactly one division. package.json `category_divisions` names such a division and the update id prefix of its
+entries; update_review then reports the entries under that division instead of the source owner. Collection, review_eligible and every gate still read the
+source owner, so nothing about the approved scope, the division report sources or an update's content changes.
 
 Route groups (WP8b B1): package.json `route_groups` names alternate routes (RSS, Atom, HTML) to the same content, and a division lists
 `required_route_groups` when that content is required for it. The group is satisfied when at least one route was collected OK and
@@ -23,7 +28,7 @@ from . import collection as C
 from .adapters import EXHAUSTIVE_SCOPES
 from .util import read_json
 
-KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers", "models")
+KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers", "models", "general", "extensions", "mobile")
 REPORT_SCHEMA = "adp-division-report/v1"
 NOT_COVERED = "NOT_COVERED"
 ROUTE_FORMATS = ("RSS", "ATOM", "RSS_OR_ATOM", "HTML")
@@ -56,6 +61,33 @@ def validate_route_groups(cfg):
     return errs
 
 
+def validate_category_divisions(cfg):
+    """Config checks for packages/<id>/package.json `category_divisions`: {division: {"source_id", "update_id_prefix"}}. Returns [(code, detail)]."""
+    cats = cfg.get("category_divisions")
+    if cats is None:
+        return []
+    if not isinstance(cats, dict) or not cats:
+        return [("CATEGORY_DIVISIONS", "must be a non-empty object")]
+    errs, divs = [], cfg.get("divisions") or {}
+    owned = {s for d in divs.values() if isinstance(d, dict) for s in d.get("source_ids", [])}
+    prefixes = []
+    for name, c in cats.items():
+        if name not in KNOWN_DIVISIONS:
+            errs.append(("CATEGORY_DIVISION_UNKNOWN", str(name)[:40]))
+        if name in divs:
+            errs.append(("CATEGORY_DIVISION_ALSO_DIVISION", str(name)[:40]))
+        if not isinstance(c, dict) or not isinstance(c.get("source_id"), str) or not isinstance(c.get("update_id_prefix"), str) or not c.get("update_id_prefix"):
+            errs.append(("CATEGORY_DIVISION_FIELDS", str(name)[:40]))
+            continue
+        if c["source_id"] not in owned:
+            errs.append(("CATEGORY_DIVISION_SOURCE_UNOWNED", "%s: %s" % (name, c["source_id"])))
+        prefixes.append(c["update_id_prefix"])
+    for a in prefixes:
+        if sum(1 for b in prefixes if b.startswith(a)) > 1:
+            errs.append(("CATEGORY_DIVISION_PREFIX_OVERLAP", a))
+    return errs
+
+
 def validate_divisions(cfg, official_site_source_ids=()):
     """Config checks for packages/<id>/package.json `divisions`. Returns [(code, detail)]."""
     divs = cfg.get("divisions")
@@ -64,7 +96,7 @@ def validate_divisions(cfg, official_site_source_ids=()):
     if not isinstance(divs, dict) or not divs:
         return [("DIVISIONS", "must be a non-empty object")]
     all_ids = set(cfg["source_ids"])
-    errs = validate_route_groups(cfg)
+    errs = validate_route_groups(cfg) + validate_category_divisions(cfg)
     wide = cfg.get("package_wide_source_ids", [])
     seen = {}
     for did, d in divs.items():
@@ -179,6 +211,12 @@ def evaluate(cfg, collection, reg=None):
         }
         if d["required_for_package"] and state != "COMPLETE":
             blocking.append(did)
+    cat_divs = {}
+    for name, c in (cfg.get("category_divisions") or {}).items():
+        owner_div = next((k for k, v in rep_divs.items() if c["source_id"] in v["sources"]), None)
+        if owner_div is not None:
+            cat_divs[name] = {"source_id": c["source_id"], "update_id_prefix": c["update_id_prefix"], "source_division": owner_div,
+                              "collection_state": rep_divs[owner_div]["collection_state"], "review_eligible": rep_divs[owner_div]["review_eligible"]}
     package_state = base
     if base == "COMPLETE" and blocking:
         package_state = "COLLECTION_PARTIAL"
@@ -189,6 +227,7 @@ def evaluate(cfg, collection, reg=None):
             "package_wide_sources": {s: {"status": by_id[s].status, "role": by_id[s].role}
                                      for s in cfg.get("package_wide_source_ids", []) if s in by_id},
             "divisions": rep_divs,
+            **({"category_divisions": cat_divs} if cat_divs else {}),
             "base_package_state": base,
             "package_state": package_state,
             "blocking_divisions": blocking,
@@ -221,9 +260,12 @@ def update_review(report, plan, cfg=None):
         if d["decision"] not in ("NEW", "CONTENT_UPDATE"):
             continue
         divs = sorted({owner[s] for s in d["source_ids"] if s in owner})
+        cats = report.get("category_divisions") or {}
+        shown = sorted({next((n for n, c in cats.items() if s == c["source_id"] and d["update_id"].startswith(c["update_id_prefix"])), owner[s])
+                        for s in d["source_ids"] if s in owner})
         ok = bool(divs) and all(report["divisions"][x]["review_eligible"] for x in divs) \
             and all(s in owner for s in d["source_ids"] if s not in report["package_wide_sources"])
-        out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": ok if evidence_based else report["package_complete"] and ok}
+        out[d["update_id"]] = {"divisions": shown, **({"source_divisions": divs} if shown != divs else {}), "review_eligible": ok, "publishable": ok if evidence_based else report["package_complete"] and ok}
     return out
 
 

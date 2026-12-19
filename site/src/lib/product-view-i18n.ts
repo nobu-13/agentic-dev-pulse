@@ -55,7 +55,7 @@ export const kiroDict: Record<Lang, KiroDict> = {
     quotesH: "Evidence quotes from the source",
     anchorRef: "Evidence",
     type: { SOURCE_FACT: "Source fact", TECHNICAL_INTERPRETATION: "Interpretation (AI, unofficial)", ORIGINAL_INSIGHT: "Insight (AI, unofficial)", UNKNOWN: "Unknown" },
-    division: { ide: "IDE", cli: "CLI", web: "Web", crew: "Crew", powers: "Powers", extensions: "Extensions", models: "Models", mobile: "Mobile", agents: "Agents", unclassified: "Unclassified" },
+    division: { ide: "IDE", cli: "CLI", web: "Web", crew: "Crew", powers: "Powers", extensions: "Extensions", models: "Models", general: "General", mobile: "Mobile", agents: "Agents", unclassified: "Unclassified" },
   },
   ja: {
     title: "Kiro の更新（非公式）",
@@ -95,7 +95,7 @@ export const kiroDict: Record<Lang, KiroDict> = {
     quotesH: "出典からの根拠引用",
     anchorRef: "根拠",
     type: { SOURCE_FACT: "出典の事実", TECHNICAL_INTERPRETATION: "解釈（AI、非公式）", ORIGINAL_INSIGHT: "見解（AI、非公式）", UNKNOWN: "不明" },
-    division: { ide: "IDE", cli: "CLI", web: "Web", crew: "Crew", powers: "Powers", extensions: "拡張機能", models: "モデル", mobile: "モバイル", agents: "Agents", unclassified: "未分類" },
+    division: { ide: "IDE", cli: "CLI", web: "Web", crew: "Crew", powers: "Powers", extensions: "拡張機能", models: "モデル", general: "一般", mobile: "モバイル", agents: "Agents", unclassified: "未分類" },
   },
 };
 export const kt = (lang: Lang): KiroDict => kiroDict[lang];
