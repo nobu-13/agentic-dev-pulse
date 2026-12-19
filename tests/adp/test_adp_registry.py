@@ -237,3 +237,18 @@ def test_other_sources_stay_disabled_and_release_notes_stay_out():
     assert R.check_stage(reg.get("aidlc-release-notes"), "collect", NOW) == (False, "SOURCE_DISABLED")
     for sid in THREE:
         assert R.check_stage(reg.get(sid), "collect", NOW) == (True, None)
+
+
+def test_enabled_official_site_source_with_open_or_missing_prohibition_review_is_refused():
+    # Replaces the removed OFFICIAL_SITE_ENABLED package check: registry validation is the barrier for enabled kiro.dev sources.
+    # Classifications live in the top-level `classifications` map of sources.json.
+    from adp.util import REPO_ROOT, read_json
+    import os
+    raw = read_json(os.path.join(str(REPO_ROOT), "sources.json"))
+    kiro = [s["source_id"] for s in raw["sources"] if s["enabled"] and any("kiro.dev" in e for e in s["endpoints"])]
+    assert kiro and not validate_registry(raw, NOW)
+    for sid in kiro:
+        assert raw["classifications"][sid]["prohibition_review"] == "RESOLVED"
+        d = copy.deepcopy(raw)
+        d["classifications"][sid]["prohibition_review"] = "OPEN"
+        assert ("ENABLED_WITH_OPEN_PROHIBITION_QUESTION", sid) in validate_registry(d, NOW)

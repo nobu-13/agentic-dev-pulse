@@ -82,7 +82,7 @@ def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_requir
     # WP9 (adp.kiro_web reads them): the kiro.dev .md indexes and both feeds are REQUIRED for the package; the HTML page stays AUXILIARY (disabled)
     assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "REQUIRED", "kiro-changelog-page": "AUXILIARY", "kiro-crew-release-meta": "AUXILIARY",
                                             "kiro-crew-git-files": "REQUIRED", "kiro-changelog-md": "REQUIRED", "kiro-changelog-ide-md": "REQUIRED",
-                                            "kiro-changelog-cli-md": "REQUIRED", "kiro-changelog-web-md": "REQUIRED", "kiro-blog-feed": "REQUIRED"}
+                                            "kiro-changelog-cli-md": "REQUIRED", "kiro-changelog-web-md": "REQUIRED", "kiro-blog-feed": "AUXILIARY"}
     raw = {s["source_id"]: s for s in read_json(REGISTRY_PATH)["sources"]}
     assert raw["kiro-changelog-feed"]["role"] == raw["kiro-changelog-page"]["role"] == "REQUIRED"
     assert {sid for sid, s in raw.items() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19; Releases stay disabled

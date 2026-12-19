@@ -27,7 +27,7 @@ The ingest output directory cannot be rebuilt for every entry (a kiro.dev web en
 | batch 2b (cli-3-11, cli-3-12, ide-1-7-43, web approve-for-me, web cloud-configuration, tags v0.14.1 and v0.14.3) | `docs/ops/wp10-results/batch2/analysis-archive.tar.gz` (about 490 KB) | fb194915, b593eb84, c47afcc0, 72305a8d, 1d48935a, 0bae2d86, a84ad2b5 |
 | batch 2c (Models: claude-haiku-5-5, claude-fable-5-1-for-enterprise) | `docs/ops/wp10-results/batch2c/analysis-archive.tar.gz` (about 165 KB; `analyze/prepare-summary.json.orig` is the file before the divisions refresh) | 088e2414, 0562f236 |
 
-Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. kiro.dev entry pages inside are public changelog text (quotes stay at most 200 characters in the records).
+Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. `analyze/analysis-input/*.json` inside contain the kiro.dev entry page text (public changelog text). See section 1a.
 
 Prerequisites: a clone whose HEAD is `origin/main` (otherwise `DELIVERY_GATE_BLOCKED HEAD_NOT_REMOTE_MAIN_TIP`), the branch with these files merged, GitHub access through the existing wrapper (`GitHubSourceClient`), a work directory outside the repo.
 
@@ -74,7 +74,17 @@ State of 2026-12-19. Nothing here publishes anything, registers a Scheduled Task
 
 ### Terms of the entry pages
 
-Same basis as the indexes (`docs/ops/wp9-kiro-terms-check.md` section 4): robots.txt allows `/changelog/` and `/blog/`, kiro.dev advertises the `.md` twin of every page, no explicit prohibition found. That is an owner decision (WP10 instruction), not permission from AWS, and whether the AWS Site Terms govern kiro.dev stays unconfirmed. Quotes stay at most 200 characters; no page text is stored in git (bundles live in a temp directory).
+Same basis as the indexes (`docs/ops/wp9-kiro-terms-check.md` section 4): robots.txt allows `/changelog/` and `/blog/`, kiro.dev advertises the `.md` twin of every page, no explicit prohibition found. That is an owner decision (WP10 instruction), not permission from AWS, and whether the AWS Site Terms govern kiro.dev stays unconfirmed. Quotes stay at most 200 characters. The entry page text is NOT absent from git: the restore archives contain it (section 1a).
+
+### 1a. Entry page text in the restore archives (open owner question)
+
+What is committed: the `analysis-archive.tar.gz` files under `docs/ops/wp10-results/` contain `analyze/analysis-input/<id>.json`, whose `changelog_section` holds the kiro.dev entry page text (public changelog text, source_kind WEB). The analysis input needs it for verbatim-quote verification, and a web entry cannot be rebuilt from a pin. It is committed only as restore material for a later `deliver`. It is not published on the site: the site shows only articles with quotes of at most 200 characters.
+
+This is in tension with the `project_policy` of the kiro.dev sources (`no_full_reproduction`, no raw text redistributed). Their redistribution notes in `sources.json` now say what the archives contain. No permission is claimed: publication and redistribution permission stay `UNCONFIRMED`, and whether the AWS Site Terms govern kiro.dev is unconfirmed.
+
+Open copyright/terms question for the owner to confirm before merge: is committing this text as restore material acceptable?
+
+Alternative if not: strip `analysis-input` bodies from the archives and re-fetch the entry pages on restore. Cost: a restored entry is verified against a re-fetched page that may have changed (`BACKFILL_BATCH_STALE` when the origin hash differs, then re-analysis, which needs model calls), plus about one request per entry against kiro.dev, and the archives and their run states would have to be regenerated and re-committed.
 
 ## 2. How the manual batch passes through the gates (item b)
 

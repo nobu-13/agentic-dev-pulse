@@ -18,7 +18,7 @@ from adp_helpers import NOW, make_source, KIRO_DEV_ENABLED
 
 DOC_DIR = os.path.join(str(REPO_ROOT), "docs", "design", "phase-2")
 FIRST = ("ACQUIRE", "PROCESS", "PUBLISH")
-SOURCES_ARRAY_SHA256 = "b536f2e72d6a47c646ea4acf5ad41ee6ab6fdd7ff2950c453987da793dfd9544"  # canonical JSON of sources.json "sources" after the WP10 entry_pages field of the six kiro.dev sources (was 6b26acb8... after the WP9 kiro.dev collection targets, before that 166c221a... after the owner enablement of the two Crew sources, 9bffcd79... at 9877d24)
+SOURCES_ARRAY_SHA256 = "ff13b49bb6dae14130467f5681a4c1771bbfc77a37815f0b29f6b139b3c35e76"  # canonical JSON of sources.json "sources" after the review fix (redistribution notes of the six kiro.dev sources state the restore-archive content; was b536f2e7... after the WP10 entry_pages field of the six kiro.dev sources (was 6b26acb8... after the WP9 kiro.dev collection targets, before that 166c221a... after the owner enablement of the two Crew sources, 9bffcd79... at 9877d24)
 AIDLC_ENABLED = {"aidlc-git-files", "aidlc-pinned-files", "aidlc-tags", "aidlc-release-meta"}
 CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # Crew: enabled by the owner; KIRO_DEV_ENABLED: WP9 collection targets. Enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 
