@@ -1,0 +1,20 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Baseline: confirm pytest green at 97af330; read pilot reports; determine the existing persistence path (evidence/runs/<package>/<update_id>/<content8>/ via run-state-persist) for the v0.16.0 artifacts and persist them there (commit) so a later session can deliver without re-analysis.",
+  "status": "completed",
+  "steps": [
+    "Run full pytest",
+    "Read /projects/sandbox/wp8b-pilot2-run-c/{stage1,stage3,revision-r1,revision-r3}-report.md",
+    "Use run-state-persist / existing mechanism to commit v0.16.0 artifacts; write resume instructions"
+  ],
+  "acceptance_criteria": [
+    "pytest green",
+    "v0.16.0 artifacts committed under existing store"
+  ],
+  "verification": [
+    "pytest"
+  ],
+  "blocked_reason": null,
+  "findings": "pytest 6472 passed 1 skipped at 97af330. Persisted Pilot 2 state-r1 (stage INGESTED) to evidence/runs/kiro/kiro-tag-v0.16.0/65f28d9e; run-state-verify PASSED. Dry run from evidence/runs failed in sandbox with BAD_REPO_OR_REF (no GitHub read), not reproduced; Pilot 2 dry run was DRY_RUN_OK. deliver needs the uncommitted ingest dir, rebuilt via manifest-rebuild, run-state-restore, dual-ingest (see docs/ops/wp9-wp10-resume.md; the manifest-rebuild and dual-ingest flags there are elided, not verified). deliver --execute needs HEAD at origin/main."
+}
