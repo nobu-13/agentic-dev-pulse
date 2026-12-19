@@ -79,28 +79,35 @@ def test_the_transport_accepts_the_markdown_index_content_type():
     assert "text/markdown" in NT.DEFAULT_TYPES
 
 
-def test_the_package_maps_the_divisions_and_keeps_the_new_sources_auxiliary_until_an_adapter_reads_them():
+def test_the_package_maps_the_divisions_and_requires_the_kiro_dev_sources_that_the_adapter_reads():
     reg = Registry.load()
     cfg, _ = load_package("kiro", reg)
     assert {d: cfg["divisions"][d]["source_ids"] for d in ("ide", "cli", "web")} == {d: ["kiro-changelog-%s-md" % d] for d in ("ide", "cli", "web")}
     assert cfg["divisions"]["powers"]["source_ids"] == [] and "kiro-changelog-md" in cfg["package_wide_source_ids"]
-    assert all(cfg["source_role_overrides"][s] == "AUXILIARY" for s in KIRO_DEV_ENABLED)
+    assert all(cfg["source_role_overrides"][s] == "REQUIRED" for s in KIRO_DEV_ENABLED)
     assert all(not v["verified_in_phase1"] for k, v in cfg["divisions"].items() if k != "crew")
     assert cfg["whole_product_coverage"] is False
 
 
-def test_the_committed_declaration_still_validates_for_a_crew_run_with_the_new_sources():
-    """The package snapshot must equal the division report of a real-shaped run (PACKAGE_CHANGED otherwise), with the kiro.dev indexes not read."""
+def test_the_committed_declaration_validates_for_a_run_that_reads_the_crew_and_the_kiro_dev_sources():
+    """The package snapshot must equal the division report of a real-shaped run (PACKAGE_CHANGED otherwise); ide, cli and web are approved on the Markdown indexes."""
     from datetime import datetime, timezone
     from adp import collection as C
     from adp import division as DV
+    from adp import kiro_cli as KC
     from adp import kiro_scope as KS
-    from test_adp_division import _kiro_crew_only
-    reg, cfg, ads, _ = _kiro_crew_only()
-    rep = DV.apply(cfg, C.collect_package(reg, "kiro", ads, NOW, role_overrides=cfg["source_role_overrides"]), reg)
+    from adp_helpers import file_resp, releases_resp, tags_resp
+    import kiro_web_fx as FX
+    reg = Registry.load()
+    cfg, _ = load_package("kiro", reg)
+    routes = {"repos/kirodotdev/KiroCrew/tags": tags_resp("v0.14.3"), "repos/kirodotdev/KiroCrew/contents/CHANGELOG.md": file_resp("CHANGELOG.md", "# Changelog\n\n## [0.14.3] - 2026-12-01\n\nx\n"),
+              "repos/kirodotdev/KiroCrew/contents/README.md": file_resp("README.md", "readme"), **FX.routes()}
+    ads = KC._adapters(reg, FakeClient(routes), cfg["initial_tag_pages"])
+    col = C.collect_package(reg, "kiro", ads, NOW, role_overrides=cfg["source_role_overrides"], source_order=cfg["source_order"])
+    rep = DV.apply(cfg, col, reg)
     assert KS.validate_declaration(KS.committed_declaration("kiro"), rep, reg, datetime(2026, 12, 19, tzinfo=timezone.utc)) == []
-    assert rep["divisions"]["crew"]["collection_state"] == "COMPLETE"
-    assert all(rep["divisions"][d]["sources"]["kiro-changelog-%s-md" % d]["status"] == "FAILED" for d in ("ide", "cli", "web"))  # NO_ADAPTER
+    assert {d: rep["divisions"][d]["collection_state"] for d in ("crew", "ide", "cli", "web")} == {d: "COMPLETE" for d in ("crew", "ide", "cli", "web")}
+    assert rep["divisions"]["powers"]["collection_state"] == "NOT_COVERED" and rep["package_complete"] is False
 
 
 def test_the_tag_page_cap_is_configurable_and_defaults_to_the_latest_page():

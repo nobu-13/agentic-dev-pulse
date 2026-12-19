@@ -75,7 +75,7 @@ def test_definition_no_updates_session_cap_and_history(pkg):
     act = next(s["action"] for s in d["steps"] if s["id"] == "analyze_prepare")
     assert "--run-decision <work>/run-decision.json" in act and "run-targets-verify" in act and "--latest-stable" not in act
     assert "before analyze-prepare" in d["session"]["no_updates_rule"]
-    assert cap == 3 and pc["max_updates_per_session"] == 5
+    assert cap == 3 and pc["max_updates_per_session"] == {"aidlc": 5, "kiro": 300}[pkg]
     assert "No all-history" in d["session"]["history_rule"] and "never re-analyzed" in d["session"]["history_rule"]
     detect = next(s["action"] for s in d["steps"] if s["id"] == "detect")
     assert "NO_UPDATES" in detect and "Do not run steps 7 to 15" in detect
@@ -383,7 +383,7 @@ def test_run_prompt_records_target_sha_and_stops_on_unreadable_definition():
 def test_definition_cap_is_3_within_system_max(pkg):
     d = _defs()[pkg]
     pc = json.loads((ROOT / "packages" / pkg / "package.json").read_text(encoding="utf-8"))
-    assert d["session"]["session_cap"] == 3 <= pc["max_updates_per_session"] == 5
+    assert d["session"]["session_cap"] == 3 <= pc["max_updates_per_session"] == {"aidlc": 5, "kiro": 300}[pkg]  # kiro: raised for the WP9 backfill
     assert "carried over" in d["session"]["cap_rule"] and "SESSION_LIMIT" in d["session"]["cap_rule"]
 
 

@@ -60,7 +60,7 @@ def test_repo_files_keep_two_distinct_limits(pkg):
     cap = read_json(str(ROOT / "docs" / "ops" / "scheduled-tasks" / (pkg + ".json")))["session"]["session_cap"]
     mx = read_json(str(ROOT / "packages" / pkg / "package.json"))["max_updates_per_session"]
     assert cap <= mx
-    assert (cap, mx) == (3, 5)
+    assert (cap, mx) == (3, {"aidlc": 5, "kiro": 300}[pkg])  # kiro: raised for the WP9 backfill
     assert LIM.effective_session_cap(mx, cap) == (3, "SCHEDULED_SESSION_CAP")
 
 

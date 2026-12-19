@@ -107,6 +107,7 @@ ALLOWED_PRODUCTION_IMPORTS = {
     "kiro_view_adapter": set(),  # WP8-A final: converts a common-path record to the Kiro UI input; imports Kiro modules only
     "kiro_cli": {"adapters", "agentic", "delivery", "delivery_run", "github_source", "input_manifest", "kiro_pipeline", "kiro_run_state", "limits", "net_transport", "package", "permission_gate",
                  "pipeline", "registry", "run_state", "trust", "util"},  # WP8-A final: the lazy kiro-run entry, the shared bundle builder and the shared delivery contract
+    "kiro_web": {"adapters", "util"},  # WP9: the kiro.dev Markdown index and feed adapter (EndpointGuard of adapters, hashing helpers of util)
     "kiro_net_state": {"util"},  # WP8-A final: persists the 403/429 stop in the Kiro run state; imports no transport module
     "kiro_pipeline": {"generator_contracts", "limits", "registry", "run_state", "util"},  # WP8-A: the explicit path to the production Run State
 }

@@ -9,6 +9,13 @@ export type SourceScope = "IN_SCOPE" | "OUT_OF_SCOPE";
 export type CollectionStatus = "uncollected" | "failed" | "partial" | "complete";
 export const COLLECTION_STATUSES: readonly CollectionStatus[] = ["uncollected", "failed", "partial", "complete"];
 
+/**
+ * How the Sources list names a source. ENABLED: automation and publication are GRANTED. COLLECTION_TARGET: an enabled, in scope, eligible source whose permission is
+ * UNCONFIRMED (collection-first: no explicit prohibition found; never recorded or shown as granted). EXCLUDED: not collected (out of scope, disabled, or a permission is NOT_GRANTED).
+ * PENDING: anything else (a source that is neither enabled nor excluded by the registry).
+ */
+export type SourceDisplay = "ENABLED" | "COLLECTION_TARGET" | "EXCLUDED" | "PENDING";
+
 export interface SourceView {
   id: string;
   role: string;
@@ -17,6 +24,8 @@ export interface SourceView {
   endpoint: string | null;
   /** ENABLED only when automation and publication are both GRANTED. NOT_GRANTED in either gives DISABLED. Otherwise UNCONFIRMED. */
   enabled: SourceEnabled;
+  /** Label of the Sources list (see SourceDisplay). Display only: it grants nothing. */
+  display: SourceDisplay;
   /** Details for the expandable part of the Information Sources list. Display only; none of them changes the state above. */
   provider: string;
   /** Every endpoint of the source, as written in sources.json. */
@@ -73,6 +82,13 @@ export function sourceEnabled(src: Json): SourceEnabled {
   if (a === "GRANTED" && p === "GRANTED") return "ENABLED";
   if (a === "NOT_GRANTED" || p === "NOT_GRANTED") return "DISABLED";
   return "UNCONFIRMED";
+}
+
+export function sourceDisplay(src: Json, enabled: SourceEnabled, scope: SourceScope): SourceDisplay {
+  if (enabled === "ENABLED") return "ENABLED";
+  if (enabled === "DISABLED" || scope === "OUT_OF_SCOPE" || str(src.eligibility_status) === "EXCLUDED") return "EXCLUDED";
+  if (src.enabled === true && str(src.eligibility_status) === "ELIGIBLE") return "COLLECTION_TARGET";
+  return src.enabled === false ? "EXCLUDED" : "PENDING";
 }
 
 function permissionState(src: Json, key: string): string {
@@ -146,19 +162,22 @@ export function parseSources(raw: unknown): Map<string, SourceView[]> {
   for (const s of list) {
     if (!isObj(s) || !str(s.source_id) || !str(s.package_id)) continue;
     const endpoints = strs(s.endpoints);
+    const enabled = sourceEnabled(s);
+    const scope = sourceScope(s, classifications);
     const view: SourceView = {
       id: str(s.source_id),
       role: str(s.role),
       method: str(s.method),
       endpoint: endpoints[0] ?? null,
-      enabled: sourceEnabled(s),
+      enabled,
+      display: sourceDisplay(s, enabled, scope),
       provider: str(s.provider),
       endpoints,
       termsUrl: termsUrl(s),
       automation: permissionState(s, "automation_permission"),
       publication: permissionState(s, "publication_permission"),
       eligibility: str(s.eligibility_status),
-      scope: sourceScope(s, classifications),
+      scope,
       ...(collectionOverride(s, classifications) ? { collectionOverride: collectionOverride(s, classifications) } : {}),
       openConditions: Array.isArray(s.conditions)
         ? s.conditions.filter((c): c is Json => isObj(c) && c.satisfied !== true && str(c.text) !== "").map((c) => str(c.text))

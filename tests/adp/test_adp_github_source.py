@@ -506,7 +506,7 @@ def test_routing_by_source_type_and_transport_surface():
     tc = KC.TransportClient(reg, ["gh", "web"], b, NOW, opener=lambda *a: (_ for _ in ()).throw(AssertionError("net used")), github=gh)
     assert json.loads(tc.get(TAGS).body) == [{"name": "v1"}] and r.calls[0][-1] == TAGS
     assert tc.requests == 1 and tc.budget_remaining() == 9 and tc.stopped is None and tc.etags == {}
-    assert tc.transports == []  # the REST endpoints went to the gh client, a bare `repos/o/powers` is not a REST shape and nobody serves it
+    assert [t.source_id for t in tc.transports] == ["web"]  # the REST endpoints went to the gh client, a bare `repos/o/powers` is not a REST shape and nobody serves it; WP9: an https web source gets a NetTransport
     c = tc.count_state_client(Runner(ok([])))
     assert tc.state_check_requests == 0 and c.requests == 0
 

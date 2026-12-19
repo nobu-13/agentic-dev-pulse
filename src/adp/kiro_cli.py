@@ -30,6 +30,7 @@ from . import kiro_net_state as NS
 from . import kiro_pipeline as KP
 from . import kiro_run_state as KRS
 from . import kiro_scope as KS
+from . import kiro_web as KW
 from . import limits as LIM
 from . import net_transport as NT
 from . import permission_gate as PG
@@ -48,6 +49,7 @@ PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
 ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
 NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
 DEFAULT_REQUEST_BUDGET = 10  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
+WEB_METHODS = ("OFFICIAL_FEED", "PERMITTED_WEB")  # kiro.dev sources read by kiro_web.KiroWebAdapter through the same NetTransport and Permission Gate
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
 DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
@@ -176,7 +178,7 @@ class TransportClient:
         opener = opener or NT.https_opener
         for sid in source_ids:
             src = registry.get(sid)
-            if src.get("method") != "GITHUB_API":
+            if src.get("method") not in ("GITHUB_API",) + WEB_METHODS:
                 continue
             eps = []
             for e in src["endpoints"]:
@@ -286,7 +288,11 @@ def make_github_client(registry, source_ids, budget, now, runner=None, etags=Non
 def _adapters(registry, client, tag_pages=1):
     """GitHub adapters of the package. `tag_pages` is the package `initial_tag_pages` (default 1: the latest tags page only, the Pilot setting);
     a backfill raises it in package.json to read older tags."""
-    return PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set(), tag_pages=tag_pages)
+    out = PL.github_adapters(registry, KP.PACKAGE, client, "initial", 10, set(), tag_pages=tag_pages)
+    for s in registry.sources(KP.PACKAGE):  # WP9: the kiro.dev Markdown indexes and feeds (a disabled source is skipped by the collector before its adapter is used)
+        if s["method"] in WEB_METHODS and s.get("enabled") is True:
+            out[s["source_id"]] = KW.KiroWebAdapter(client)
+    return out
 
 
 def _write_sidecar(dirpath, uid, bundle, c, generation):

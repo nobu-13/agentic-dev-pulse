@@ -50,9 +50,16 @@ def _has_changelog_section(version, text):
 STABLE_EVIDENCE = ("CHANGELOG_SECTION",)
 
 
+# Candidate kinds of the official site changelog and blog entries (a Markdown index or feed adapter). They have no tag name, so the tag rules below do not apply: every entry is a
+# candidate (non-version updates included), its evidence is the entry page itself.
+WEB_KINDS = ("changelog", "blog")
+
+
 def _candidate_rule(c, rules, changelog_text):
     """(decision, reason_code) for a candidate under package rules that must not become NEW/CONTENT_UPDATE, else None.
     changelog_text is None when the changelog file was not collected (a collection anomaly, not a normal deferral)."""
+    if c.kind in WEB_KINDS:
+        return None
     name = c.version or c.title
     if not any(re.match(p, name) for p in rules.get("product_tag_patterns", ())):
         return "EXCLUDED", "PRODUCT_TAG_UNCONFIRMED"  # not established as a product release by name; re-evaluated each run
@@ -76,10 +83,12 @@ def order_ids(ids, by_id):
     newer date, then update_id."""
     ids = sorted(ids)
     ids.sort(key=lambda u: by_id[u].published or "", reverse=True)
-    ids.sort(key=lambda u: _version_key(by_id[u].version or by_id[u].title), reverse=True)
+    ids.sort(key=lambda u: _version_key(by_id[u].version or by_id[u].title) if by_id[u].kind not in WEB_KINDS else (), reverse=True)
 
     def tier(u):
         c = by_id[u]
+        if c.kind in WEB_KINDS:
+            return 0
         name = c.version or c.title
         return LABEL_RANK[prerelease_label(name)] if (c.release_status == "prerelease" or prerelease_label(name) != "other") else 0
     ids.sort(key=tier)

@@ -118,7 +118,7 @@ def test_the_shipped_kiro_package_cannot_produce_a_publishable_candidate_but_a_r
     an agent output without a title leaves the version-only seed title, a TITLE_VERSION_ONLY BLOCK. A BLOCK candidate is a
     diagnostic artifact for a human, never a publishable candidate: nothing is delivered. The REVIEW state of the AI-DLC contract is untouched."""
     w = World(tmp_path, versions=(V,), declared=False)
-    assert w.cfg == load_package("kiro", w.reg)[0]
+    assert w.cfg == w.loader("kiro", w.reg)[0] and w.cfg["divisions"] == load_package("kiro", w.reg)[0]["divisions"]
     plan = w.plan()
     assert plan["package_state"] == "COLLECTION_PARTIAL"
     rc, rep, a = kiro_run(tmp_path, w, plan)  # DRY_RUN: the decision only

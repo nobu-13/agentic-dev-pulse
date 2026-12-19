@@ -155,7 +155,7 @@ def test_the_shipped_kiro_config_loads_with_the_rules_and_only_the_two_crew_sour
     reg = Registry.load()
     cfg, gate = load_package("kiro", reg)
     assert cfg["prerelease_policy"] == gate["prerelease_policy"] == "INCLUDE_LABELED"
-    assert cfg["source_order"] == ["kiro-crew-git-files", "kiro-crew-release-meta", "kiro-crew-git-tags"] and cfg["initial_tag_pages"] == 1
+    assert cfg["source_order"][:3] == ["kiro-crew-git-files", "kiro-crew-release-meta", "kiro-crew-git-tags"] and cfg["initial_tag_pages"] == 3  # WP9: the kiro.dev sources follow; 3 tag pages for the backfill
     pats = cfg["candidate_rules"]["product_tag_patterns"]
     import re
     ok = ["v0.1.0", "v0.16.0", "v0.16.0-rc.1", "v0.16.0-insider.12", "v0.17.0-rc.2"]

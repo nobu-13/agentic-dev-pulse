@@ -72,16 +72,17 @@ def test_the_kiro_flow_fixtures_use_the_shipped_package_and_never_mutate_a_packa
 def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_required(tmp_path):
     w = World(tmp_path)
     cfg = read_json(PKG)
-    assert w.cfg == load_package("kiro", w.reg)[0]
+    assert w.cfg["divisions"] == load_package("kiro", w.reg)[0]["divisions"]  # the Crew world (World.loader) only makes its disabled kiro.dev sources AUXILIARY
     assert cfg["display_name"] == "Kiro" and cfg["whole_product_coverage"] is False
     assert all(d["required_for_package"] for d in cfg["divisions"].values())  # nothing lifted
     assert cfg["divisions"]["crew"]["source_ids"] == ["kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files", "kiro-crew-release-notes"]
     # the alternate RSS and HTML paths of the official changelog are AUXILIARY for this package only; the registry entries are unchanged
     # Pilot 2 readiness: Releases (release-meta) are AUXILIARY and stay disabled; git-files (CHANGELOG.md, README.md) is a primary (REQUIRED) Crew source for this package
     # WP9: the kiro.dev .md indexes and the blog feed are AUXILIARY for this package until an adapter reads them (the Crew run reports them NO_ADAPTER)
-    assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "AUXILIARY", "kiro-changelog-page": "AUXILIARY", "kiro-crew-release-meta": "AUXILIARY",
-                                            "kiro-crew-git-files": "REQUIRED", "kiro-changelog-md": "AUXILIARY", "kiro-changelog-ide-md": "AUXILIARY",
-                                            "kiro-changelog-cli-md": "AUXILIARY", "kiro-changelog-web-md": "AUXILIARY", "kiro-blog-feed": "AUXILIARY"}
+    # WP9 (adp.kiro_web reads them): the kiro.dev .md indexes and both feeds are REQUIRED for the package; the HTML page stays AUXILIARY (disabled)
+    assert cfg["source_role_overrides"] == {"kiro-changelog-feed": "REQUIRED", "kiro-changelog-page": "AUXILIARY", "kiro-crew-release-meta": "AUXILIARY",
+                                            "kiro-crew-git-files": "REQUIRED", "kiro-changelog-md": "REQUIRED", "kiro-changelog-ide-md": "REQUIRED",
+                                            "kiro-changelog-cli-md": "REQUIRED", "kiro-changelog-web-md": "REQUIRED", "kiro-blog-feed": "REQUIRED"}
     raw = {s["source_id"]: s for s in read_json(REGISTRY_PATH)["sources"]}
     assert raw["kiro-changelog-feed"]["role"] == raw["kiro-changelog-page"]["role"] == "REQUIRED"
     assert {sid for sid, s in raw.items() if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # owner enablement 2026-12-19; Releases stay disabled
@@ -109,8 +110,9 @@ def test_the_committed_kiro_scope_declaration_is_the_owner_approved_crew_only_on
     assert os.path.exists(os.path.join(os.path.dirname(PKG), KS.DECLARATION_FILE))
     assert KS.committed_declaration("../kiro") is None
     decl = KS.committed_declaration("kiro")
-    assert {a["division"] for a in decl["approved_scope"]} == {"crew"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
-    # WP9: items with an official changelog source but no reader yet are NOT_YET_BUILT; powers and agents have no source
+    assert {a["division"] for a in decl["approved_scope"]} == {"crew", "ide", "cli", "web"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
+    # WP9: items with an official changelog source but no division of their own are NOT_YET_BUILT; powers and agents have no source
+    assert {u["item"] for u in decl["declared_unsupported"]} == {"extensions", "models", "powers", "mobile", "agents"}
     assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE", "NOT_YET_BUILT"} and read_json(PKG)["whole_product_coverage"] is False
 
 

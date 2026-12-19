@@ -17,6 +17,10 @@ Label mapping for tests: `sourceCounts` `{enabled} permitted, {unconfirmed} pend
 (ui-hardening test); Kiro lineup `4 sources, 3 permitted` became `4 sources, 4 In Scope` (round3 test). The JA division coverage words `対象`/`対象外` became
 `取得を検証済み`/`未検証` so they do not collide with the scope label. The EN division coverage words follow the same meaning: `In scope`/`Not covered` became `Collection tested`/`Not verified`, so in English "In Scope" means only the classification (scope-labels test).
 
+## Source display label (WP9)
+
+The Sources list names a source by `SourceView.display`: `ENABLED` (automation and publication GRANTED), `COLLECTION_TARGET` (EN Collection target, JA 収集対象: enabled, ELIGIBLE, in scope, permission UNCONFIRMED, so collection-first: no explicit prohibition found, not a permission), `EXCLUDED` (EN Excluded, JA 除外: disabled, out of scope or a NOT_GRANTED permission) and `PENDING`. For the first two non-granted labels the Permissions row shows the label instead of `Not confirmed` and the help text says that no prohibition was found and that this is not a permission from the source owner. The registry state is not changed and `data-source-state` still reports the permission derived state.
+
 ## Completeness
 
 Package pages show overall completeness (`data-overall-completeness`) apart from per-division completeness (one pill per lineup tile).
@@ -35,7 +39,7 @@ A REAL view creates no approval. It is a display of records that are already pub
    `approved_review_digest` = digest of the reviewed form, marker equal to `record.approval` for APPROVED, stored revision equal to the record;
 3. approval-check route: a merge-gated marker (`PR_MERGE`, `github-pr-merge`, `pr-merge`), a marker without `approval_ref` (new flow), or an `approval_ref`
    registered in `docs/approvals/registry.json`. The merge itself is gated by `adp publish-check --merge-context main`, which the deploy runs;
-4. every source of the record is registered in `sources.json`, ELIGIBLE and publication GRANTED;
+4. every source of the record is registered in `sources.json` and ELIGIBLE, and either publication GRANTED, or a collection-first source (classification IN_SCOPE, prohibition review RESOLVED, no known prohibition at PUBLISH, state UNCONFIRMED or CONDITIONAL with satisfied conditions, no revoked evidence; `sourceDisplayable`, mirror of `permission_gate.display_allowed`). An UNCONFIRMED state is never rewritten to GRANTED;
 5. the item is that record: `record_sha256` equals the record content hash that the marker reviewed, and title, source URL, every quote and every statement text
    (except the adapter's "the record has no statement" lines) come from the published record; no `.invalid` source host.
 

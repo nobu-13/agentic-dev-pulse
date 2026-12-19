@@ -256,7 +256,7 @@ const crumbs = [
           <p class="card-sub" data-source-summary>{fmt(p.srcSummary, srcTotals)}</p>
           <ul class="rows src-list">
             {pkg.sources.map((s) => (
-              <li data-source={s.id} data-source-state={s.enabled} data-source-scope={s.scope} data-source-collection={sourceCollection(s)}>
+              <li data-source={s.id} data-source-state={s.enabled} data-source-display={s.display} data-source-scope={s.scope} data-source-collection={sourceCollection(s)}>
                 <details class="src">
                   <summary>
                     <span class="tile tile-sm" aria-hidden="true"><Icon name={srcIcon[sourceKind(s.method)]} size={16} /></span>
@@ -282,8 +282,8 @@ const crumbs = [
                     <dt>{p.srcTerms}</dt>
                     <dd>{s.termsUrl ? <a class="locator" href={s.termsUrl} rel="noopener noreferrer">{hostOf(s.termsUrl)}<Icon name="external" size={14} /></a> : <span class="meta">{p.srcNone}</span>}</dd>
                     <dt>{p.srcPermissions}</dt>
-                    <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
-                    <dt>{p.srcCollection}</dt><dd data-collection={sourceCountLine(s.id).state}>{sourceCountLine(s.id).text}<br /><span class="meta">{srcHelp[s.enabled]}</span>{sourceCountLine(s.id).drafts > 0 && <><br /><span class="meta" data-source-overlap>{p.srcOverlap}</span></>}</dd>
+                    <dd data-source-display-label={s.display}>{s.display === "COLLECTION_TARGET" ? p.srcCollectionTarget : s.display === "EXCLUDED" ? p.srcExcluded : <>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</>}</dd>
+                    <dt>{p.srcCollection}</dt><dd data-collection={sourceCountLine(s.id).state}>{sourceCountLine(s.id).text}<br /><span class="meta">{s.display === "COLLECTION_TARGET" ? p.srcCollectionTargetHelp : s.display === "EXCLUDED" ? p.srcExcludedHelp : srcHelp[s.enabled]}</span>{sourceCountLine(s.id).drafts > 0 && <><br /><span class="meta" data-source-overlap>{p.srcOverlap}</span></>}</dd>
                     <dt>{p.srcConstraints}</dt>
                     <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>

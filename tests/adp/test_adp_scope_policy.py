@@ -175,13 +175,13 @@ def test_the_committed_policy_is_approved_by_the_owner_for_the_crew_only_and_exc
     assert pol is not None and KS.validate_policy(pol, CREW_NOW) == []
     assert pol["status"] == "APPROVED" and pol["approval"]["approved_by"].startswith("nobu-13") and OWNER_COMMENT in pol["approval"]["approved_by"]
     assert pol["approval"]["approved_at"] == "2026-12-19" and pol["approval"]["digest"] == pol["digest"] == KS.policy_digest(pol)
-    assert {a["division"] for a in pol["approved_scope"]} == {"crew"}
-    assert sorted(a["source_id"] for a in pol["approved_scope"]) == ["kiro-crew-git-files", "kiro-crew-git-tags"]  # no Releases source in the approved scope
-    assert {u["item"] for u in pol["declared_unsupported"]} == {"ide", "cli", "web", "extensions", "models", "powers", "mobile", "agents"}
+    assert {a["division"] for a in pol["approved_scope"]} == {"crew", "ide", "cli", "web"}  # WP9: the kiro.dev Markdown index divisions joined the scope
+    assert sorted(a["source_id"] for a in pol["approved_scope"]) == ["kiro-changelog-cli-md", "kiro-changelog-ide-md", "kiro-changelog-web-md", "kiro-crew-git-files", "kiro-crew-git-tags"]  # no Releases source in the approved scope
+    assert {u["item"] for u in pol["declared_unsupported"]} == {"extensions", "models", "powers", "mobile", "agents"}
     # WP9: items with an official kiro.dev changelog source but no reader yet are NOT_YET_BUILT; powers and agents have no source
-    assert {u["item"]: u["reason_code"] for u in pol["declared_unsupported"]} == {**{i: "NOT_YET_BUILT" for i in ("ide", "cli", "web", "extensions", "models", "mobile")},
+    assert {u["item"]: u["reason_code"] for u in pol["declared_unsupported"]} == {**{i: "NOT_YET_BUILT" for i in ("extensions", "models", "mobile")},
                                                                                    "powers": "NO_SOURCE", "agents": "NO_SOURCE"}
-    assert "WP9 task instruction" in pol["approval"]["approved_by"] and "approved_scope unchanged" in pol["approval"]["approved_by"]
+    assert "WP9 task instruction" in pol["approval"]["approved_by"] and OWNER_COMMENT in pol["approval"]["approved_by"]
     assert "Releases" in pol["note"] and "does not represent formal permission from GitHub or the source owner" in pol["note"]
     # the snapshot is the package's source list for the crew division (the report lists disabled sources too), so it must equal package.json
     cfg = read_json(os.path.join(str(REPO_ROOT), "packages", "kiro", "package.json"))

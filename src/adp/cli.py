@@ -633,7 +633,12 @@ def _plan_collect(a, now, reg, cfg, overrides, session_cap, client, gh):
         published = _load_published(a)
         if published is None:
             return 2
-    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
+    pkg = a.package
+    if pkg == "kiro":  # WP9: the GitHub adapters plus the kiro.dev Markdown index and feed adapter (lazy hook, as for the other Kiro code)
+        from . import kiro_cli
+        adapters = kiro_cli._adapters(reg, client, cfg.get("initial_tag_pages") or 1)
+    else:
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
                      overrides=overrides, published_origin=origin, session_cap=session_cap)
     print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
@@ -1356,7 +1361,12 @@ def _analyze_prepare_run(a, now, reg, cfg, gate_cfg, overrides, client, gh, sess
         published = _load_published(a)
         if published is None:
             return 2
-    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
+    pkg = a.package
+    if pkg == "kiro":  # WP9: the GitHub adapters plus the kiro.dev Markdown index and feed adapter (lazy hook, as for the other Kiro code)
+        from . import kiro_cli
+        adapters = kiro_cli._adapters(reg, client, cfg.get("initial_tag_pages") or 1)
+    else:
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
     try:
         s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
                        published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,

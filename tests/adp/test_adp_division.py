@@ -25,6 +25,7 @@ def _kiro_crew_only():
     """Real kiro package, real registry, Crew sources enabled in memory, synthetic Crew responses."""
     reg, enabled = PL.local_enable(read_json(str(REGISTRY_PATH)), "kiro", NOW)
     cfg, _ = load_package("kiro", reg)
+    cfg = dict(cfg, source_role_overrides=dict(cfg["source_role_overrides"], **{sid: "AUXILIARY" for sid in KIRO_DEV_ENABLED}))  # a Crew only run does not read the kiro.dev sources (NO_ADAPTER)
     client = FakeClient({CREW_TAGS: tags_resp("v0.14.3"), CREW_REL: releases_resp(("v0.14.3", False, False)),
                          CREW_FILES[0]: file_resp("CHANGELOG.md", CHANGELOG), CREW_FILES[1]: file_resp("README.md", "readme")})
     ads = PL.github_adapters(reg, "kiro", client)

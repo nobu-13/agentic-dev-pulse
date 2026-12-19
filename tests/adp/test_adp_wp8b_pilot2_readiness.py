@@ -46,6 +46,7 @@ def _tags(next_page):
 def _world(next_page=True, files=True):
     reg = _crew_registry("kiro-crew-git-tags", "kiro-crew-git-files")
     cfg, quality = load_package("kiro", reg)
+    cfg = dict(cfg, source_role_overrides=dict(cfg["source_role_overrides"], **{sid: "AUXILIARY" for sid in KIRO_DEV_ENABLED}))  # a Crew only run does not read the kiro.dev sources (NO_ADAPTER)
     routes = {CREW_TAGS: _tags(next_page), CREW_FILES[0]: file_resp("CHANGELOG.md", CHANGELOG), CREW_FILES[1]: file_resp("README.md", "readme")}
     if not files:
         routes[CREW_FILES[0]] = A.AdapterError("HTTP", 500, "HTTP_500")

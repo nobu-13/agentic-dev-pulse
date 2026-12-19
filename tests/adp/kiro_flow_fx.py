@@ -61,6 +61,9 @@ def changelog(versions):
     return "# Changelog\n\n" + "".join(SECTION % (v, i % 9 + 1) for i, v in enumerate(versions)) + "## [0.0.1] - 2026-01-01\n\nold\n"
 
 
+KIRO_DEV_SOURCES = ("kiro-changelog-feed", "kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md", "kiro-blog-feed")
+
+
 def synthetic_kiro_registry(stages=ALL_STAGES, enabled=CREW):
     """In-memory copy of the shipped registry. `enabled` Kiro sources get synthetic permissions for `stages` (enabled="ALL": every Kiro source, which
     mode EXECUTE of kiro-run needs because it refuses while any Kiro source is disabled). Nothing is written to sources.json."""
@@ -70,6 +73,8 @@ def synthetic_kiro_registry(stages=ALL_STAGES, enabled=CREW):
             continue
         if s["source_id"] in ("kiro-changelog-feed", "kiro-changelog-page"):
             s["role"] = "AUXILIARY"  # the official site sources stay disabled; the pilot scope is the Crew repository (wp8b-pilot-plan.md section 4)
+        if s["source_id"] in KIRO_DEV_SOURCES and enabled != "ALL" and s["source_id"] not in enabled:
+            s.update(enabled=False, enabled_at=None, enabled_by=None, verified_at=None, verified_by=None)  # the Crew world: the kiro.dev collection targets are not read here (their adapter is tested in test_adp_wp9_kiro_web.py)
         if enabled == "ALL" or s["source_id"] in enabled:
             syn = synthetic_source(s["source_id"], stages)
             for k in ("eligibility_status", "permission_evidence", "automation_permission", "classification") + tuple(PG.STAGE_PERMISSION_KEY.values()):
@@ -103,7 +108,14 @@ class World:
         self.declaration = crew_declaration(self.cfg) if declared else None
 
     def loader(self, pid, reg):
-        return load_package(pid, reg)  # the shipped packages/<pid> definition, never a copy
+        cfg, gate_cfg = load_package(pid, reg)  # the shipped packages/<pid> definition, never a copy
+        if pid == "kiro":
+            roles = dict(cfg["source_role_overrides"])
+            for sid in KIRO_DEV_SOURCES:
+                if not reg.get(sid).get("enabled"):
+                    roles[sid] = "AUXILIARY"  # a disabled kiro.dev source is not required in the Crew world
+            cfg = dict(cfg, source_role_overrides=roles)
+        return cfg, gate_cfg
 
     def scope(self):
         """The declaration as the committed one (adp.kiro_scope.committed_declaration test seam), or no declaration.

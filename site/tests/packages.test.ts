@@ -23,6 +23,26 @@ describe("source enabled state", () => {
   });
 });
 
+describe("source display label (collection-first)", () => {
+  const view = (extra: Record<string, unknown>, a = "UNCONFIRMED", pub = "UNCONFIRMED") =>
+    parseSources({ sources: [{ ...src("k", "x", a, pub), eligibility_status: "ELIGIBLE", ...extra }] }).get("x")![0];
+  it("shows an enabled, eligible source with UNCONFIRMED permission as a collection target, never as granted", () => {
+    const v = view({ enabled: true });
+    expect(v.display).toBe("COLLECTION_TARGET");
+    expect(v.enabled).toBe("UNCONFIRMED");
+    expect(v.publication).toBe("UNCONFIRMED");
+  });
+  it("shows a disabled, out of scope or NOT_GRANTED source as excluded", () => {
+    expect(view({ enabled: false }).display).toBe("EXCLUDED");
+    expect(view({ enabled: true, classification: { scope: "OUT_OF_SCOPE" } }).display).toBe("EXCLUDED");
+    expect(view({ enabled: true }, "UNCONFIRMED", "NOT_GRANTED").display).toBe("EXCLUDED");
+  });
+  it("keeps a GRANTED source as ENABLED and a source without an enabled flag as PENDING", () => {
+    expect(view({ enabled: true }, "GRANTED", "GRANTED").display).toBe("ENABLED");
+    expect(view({}).display).toBe("PENDING");
+  });
+});
+
 describe("registry", () => {
   const pkg = { id: "p1", display_name: "P1", product: "Prod", repository: "o/r", repository_note: "n", source_ids: ["a"], whole_product_coverage: false };
   it("builds views from definitions and attaches sources", () => {
