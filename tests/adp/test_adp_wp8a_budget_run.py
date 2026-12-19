@@ -108,9 +108,9 @@ def test_classes_are_separate_and_unmeasured_ones_are_not_measured_never_zero(tm
     st = NS.record_class(root, NS.DELIVERY, 0, NOW)  # a measured 0 is a real 0
     rep = NS.class_report(st)
     assert rep["by_class"] == {"source_acquisition": 3, "state_check": 2, "delivery": 0} and rep["total"] == 5 and rep["not_measured_scopes"] == []
-    # the next process starts from the recorded total of all classes
+    # the next process starts its SOURCE budget from the source_acquisition count only (state_check and delivery are not part of it)
     _, _, used = NS.open_run(root, KC.NET_SOURCE_ID, KC.NET_BUDGET_ID, 10, NOW)
-    assert used == 5
+    assert used == 3
     st = _spend(root, 10, 1)
     assert st["requests_by_class"]["source_acquisition"] == 4 and st["requests_by_class"]["state_check"] == 2 and st["requests_total"] == 6
 
@@ -197,7 +197,7 @@ def test_kiro_run_budget_exhausted_by_earlier_processes_stays_exhausted(tmp_path
     assert rc == 2 and rep is None and op2.calls == [] and KRS.load(a.state_root)["request_budget"] == 2
 
 
-def test_own_repository_state_reads_are_counted_as_state_check_and_spend_the_run_budget(tmp_path, no_gh):
+def test_own_repository_state_reads_are_counted_as_state_check_and_do_not_spend_the_source_budget(tmp_path, no_gh):
     w, _ = world(tmp_path)
 
     class Own:
@@ -213,7 +213,7 @@ def test_own_repository_state_reads_are_counted_as_state_check_and_spend_the_run
     assert st["request_budget"] == 6 and st["requests_by_class"] == {"source_acquisition": NS.NOT_MEASURED, "state_check": 2, "delivery": NS.NOT_MEASURED}
     assert st["requests_total"] == 2
     _, _, used = NS.open_run(a.state_root, KC.NET_SOURCE_ID, KC.NET_BUDGET_ID, 6, NOW)
-    assert used == 2  # the next process sees them in the one Run budget
+    assert used == 0  # state_check is recorded apart: it does not use up the source budget
     with pytest.raises(KRS.KiroRunStateError) as e:
         KC.plan_client(plan_args(tmp_path, "x", a.state_root, budget=60), w.reg, NOW, ApiOpener(w))
     assert e.value.code == "BUDGET_CONFLICT"
@@ -280,3 +280,25 @@ def test_kiro_parameters_name_the_state_root_budget_classes_order_limits_and_gat
     assert "em dash" not in json.dumps(p) and "\u2014" not in json.dumps(p, ensure_ascii=False)
     # the parameters stay consistent with the code
     assert p["limits"]["max_analyses"] == KC.KP.MAX_ANALYSES
+
+
+def test_state_check_64_does_not_reduce_the_source_budget_and_exhaustion_still_stops(tmp_path):
+    root = str(tmp_path / "kiro-state")
+    st = _spend(root, 20, 3)  # plan: 3 source requests
+    NS.record_class(root, NS.STATE_CHECK, 64, NOW)
+    NS.record_class(root, NS.DELIVERY, 2, NOW)
+    _, _, used = NS.open_run(root, KC.NET_SOURCE_ID, KC.NET_BUDGET_ID, 20, NOW)
+    assert used == 3 and NT.Budget(20, used).remaining() == 17
+    st = _spend(root, 20, 2)  # kiro-run: source count accumulates across processes
+    assert st["requests_by_class"] == {"source_acquisition": 5, "state_check": 64, "delivery": 2} and st["requests_total"] == 71
+    assert NS.total_with_source(st, 5) == 71
+    st = _spend(root, 20, 15)  # real exhaustion of the source count
+    _, _, used = NS.open_run(root, KC.NET_SOURCE_ID, KC.NET_BUDGET_ID, 20, NOW)
+    assert used == 20 and NT.Budget(20, used).remaining() == 0
+    with pytest.raises(NT.NetError):
+        NT.Budget(20, used).take()
+
+
+def test_a_legacy_state_without_classes_starts_from_its_unclassified_total():
+    assert NS.source_used({"requests_total": 4}) == 4
+    assert NS.source_used({"requests_total": 4, "requests_by_class": {"state_check": 4}}) == 0

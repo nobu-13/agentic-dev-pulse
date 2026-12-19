@@ -4,20 +4,21 @@ This module imports no transport module: it reads `transport.budget.used`, `tran
 NetTransport (net_transport.py) can be passed in without the Kiro modules importing it.
 
 No new file format, ledger or receipt is added. The stop is the state's own `status = BLOCKED_ACCESS` with the same `block` record that
-kiro_backfill writes (`code`, `url`, `status`, `retry_after`, `blocked_at`), and `requests_total` carries the run's request count.
+kiro_backfill writes (`code`, `url`, `status`, `retry_after`, `blocked_at`), and `requests_total` carries the run's request count (the sum of the measured classes).
 Because the state is a file under the caller's `kiro-*` state root, the stop survives a process restart:
 
 - `open_run` refuses (ACCESS_RESTRICTED, resume info from Retry-After) while the saved state is BLOCKED_ACCESS. Only the existing human
   acknowledgement (`kiro_backfill.acknowledge`, which also enforces the same-day and Retry-After rules) clears it. Nothing here retries.
-- `open_run` returns the saved `requests_total` as the starting `used` of a `net_transport.Budget(max_requests, used)`, so the budget is
-  cumulative over restarts and is checked before each request by NetTransport.
+- `open_run` returns the saved `source_acquisition` count as the starting `used` of a `net_transport.Budget(max_requests, used)`, so the source
+  budget is cumulative over restarts and is checked before each request by NetTransport. `state_check` and `delivery` counts are never part of it.
+  Only a legacy state with no class measured at all (written before the classes existed) starts from its unclassified `requests_total`.
 - The Run budget is the SOURCE-ACQUISITION hard limit (Pilot 1: 10). It is NOT a limit on all requests: it is the most that the transport sends to the
   Kiro source repositories, and `state_check`, `delivery`, agent launches and credits are separate figures (see `usage_report`). It is stored as ONE number in the Run State (`request_budget`). It is fixed by the first process that sends a request (close_run) and cannot be
   changed by a later CLI process: a different `--request-budget` is refused (BUDGET_CONFLICT); an absent one means "the stored budget".
 - Requests are counted in three classes (`requests_by_class`): `source_acquisition` (the NetTransport, measured here), `state_check` (own
   repository REST reads) and `delivery` (own repository delivery calls). A class nobody measured is the string NOT_MEASURED, never 0.
-  `requests_total` is the sum of the measured classes; the transport starts its source count from it (so recorded state_check and delivery requests
-  leave less room for source requests, an existing behaviour kept as is). Only the transport checks the limit BEFORE a request: no source request is
+  `requests_total` is the sum of the measured classes (reporting only); the transport starts its source count from `source_acquisition` alone, so
+  recorded state_check and delivery requests leave the source budget untouched. Only the transport checks the limit BEFORE a request: no source request is
   sent once it is reached. state_check and delivery counts are recorded after the fact by `record_class` and are never stopped.
 - `close_run` writes the count and, when the transport stopped, the BLOCKED_ACCESS record. Call it in a `finally`.
 """
@@ -98,6 +99,23 @@ def resolve_budget(state_root, requested, default):
     return requested
 
 
+def source_used(state):
+    """The source-acquisition requests already made (the starting `used` of the source budget). state_check and delivery are not included. A legacy state
+    where no class is measured has only an unclassified `requests_total`, which is then all treated as source requests."""
+    cl = _classes(state)
+    if cl[SOURCE_ACQUISITION] != NOT_MEASURED:
+        return cl[SOURCE_ACQUISITION]
+    if all(v == NOT_MEASURED for v in cl.values()):
+        return int(state.get("requests_total", 0))
+    return 0
+
+
+def total_with_source(state, source_used_now):
+    """The reporting total: `source_used_now` plus the measured state_check and delivery counts of `state`."""
+    cl = _classes(state)
+    return source_used_now + sum(v for c, v in cl.items() if c != SOURCE_ACQUISITION and v != NOT_MEASURED)
+
+
 def open_run(state_root, source_id, budget_id, max_requests, now):
     """Returns (root, state, used). `used` is the cumulative request count to pass as `Budget(max_requests, used)`. Raises RunStopped when
     the saved state is a 403/429 stop."""
@@ -116,7 +134,7 @@ def open_run(state_root, source_id, budget_id, max_requests, now):
         blk = st.get("block") or {}
         raise RunStopped("saved stop HTTP %s; human acknowledgement required" % blk.get("status"),
                          {"status": blk.get("status"), "resume_at_epoch": blk.get("resume_at_epoch"), "source": blk.get("resume_source", "UNKNOWN")})
-    return root, st, min(int(st.get("requests_total", 0)), max_requests)
+    return root, st, min(source_used(st), max_requests)
 
 
 def resume_after_acknowledgement(root, now):
@@ -157,10 +175,9 @@ def close_run(root, state, transport, now):
         raise RS.KiroRunStateError("BUDGET_CONFLICT", "the Run budget stored in the Run State is %s; a later process cannot change it" % stored)
     state["request_budget"] = transport.budget.max_requests
     cl = _classes(state)
-    other = sum(v for c, v in cl.items() if c != SOURCE_ACQUISITION and v != NOT_MEASURED)
-    cl[SOURCE_ACQUISITION] = max(0, transport.budget.used - other)  # budget.used started at the saved total: the transport's own share is the rest
+    cl[SOURCE_ACQUISITION] = transport.budget.used  # budget.used started at the saved source count (open_run), so it is the source count
     state["requests_by_class"] = cl
-    state["requests_total"] = transport.budget.used
+    state["requests_total"] = sum(v for v in cl.values() if v != NOT_MEASURED)
     if transport.stopped:
         d = transport.stop_detail or {}
         state["status"] = "BLOCKED_ACCESS"

@@ -171,6 +171,7 @@ class TransportClient:
         self._state_counters = []
         self.transports, self._route = [], {}
         self.github = github
+        self.budget_exhausted = False  # set when a request was refused because the source budget had no room (REQUEST_BUDGET_EXHAUSTED)
         self._mono, self._sleep, self._last = mono, sleep, None
         opener = opener or NT.https_opener
         for sid in source_ids:
@@ -240,6 +241,7 @@ class TransportClient:
         t = self._route.get(A._path_only(endpoint))
         need = GS.RESERVE_PER_INVOCATION if t is not None and t is self.github else 1  # a gh invocation needs room for one redirect hop as well
         if self.budget.remaining() < need:
+            self.budget_exhausted = True
             raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXHAUSTED")
         if t is not None and t is self.github:
             self.github.check_budget(endpoint)  # the launch cap of the gh client (LAUNCH_CAP_REACHED)
@@ -632,6 +634,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             stop_codes.add(BUNDLE_FAILED)
             failure, rc = "FAILED_VALIDATION" if isinstance(e, AG.AgenticError) else "FAILED_PREFLIGHT", 1
             print("kiro-run: bundle build refused: %s" % str(e)[:200], file=sys.stderr)
+            if tclient is not None and tclient.budget_exhausted:
+                print("kiro-run: the source request budget is exhausted (REQUEST_BUDGET_EXHAUSTED: %d of %d used); the collection was incomplete, nothing was analysed" % (budget.used, max_requests), file=sys.stderr)
         requests = counter.requests
         if tclient is not None:
             if tclient.requests or tclient.stopped:
@@ -669,7 +673,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
                          api_requests=None, credits=getattr(a, "credits", None))  # always NOT_MEASURED: the `plan` step's requests were made by another process, so this run cannot know the total (requests_total in kiro-run.json is the cumulative persisted count)
     report.update(requests_in_bundle_stage=requests, analyses=analysed, delivery=res["delivery"], permission_refusals=refusals, stop_codes=sorted(stop_codes),
                   prepared=prepared, scope_source_ids=scope, access_stop=access_stop, request_budget=max_requests,
-                  requests_total=budget.used if tclient is not None else None, report=final,
+                  requests_total=NS.total_with_source(KRS.load(KRS.check_root(a.state_root)) or {}, budget.used) if tclient is not None else None, report=final,
                   request_scopes=_scopes_or_none(a), usage_report=_usage_or_none(a))
     write_json(os.path.join(a.out, "kiro-run.json"), report)
     with open(os.path.join(a.out, "kiro-report.txt"), "w", encoding="utf-8") as f:
