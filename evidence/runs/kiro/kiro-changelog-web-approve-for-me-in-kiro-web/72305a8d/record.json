@@ -1,0 +1,807 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro Web adds Approve for me, a model safety check for agent actions. Each session then shows which actions the model approved, blocked or sent to the user.",
+        "ja": "Kiro Web に、エージェントの操作に対するモデルの安全チェックである Approve for me が追加された。各セッションには、モデルが承認した操作、ブロックした操作、ユーザーに回した操作が表示される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "With Approve for me turned on in Agent Config > Tool approvals, a model approves actions it deems safe, blocks actions it deems unsafe and asks the user when it is unsure.",
+        "ja": "Agent Config > Tool approvals で Approve for me を有効にすると、モデルは安全と判断した操作を承認し、危険と判断した操作をブロックし、判断に迷う場合はユーザーに確認する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Existing behavior: by default Kiro Web approves every agent action, and this stays the case until Approve for me is turned on.",
+        "ja": "既存の動作: 既定では Kiro Web はすべてのエージェント操作を承認し、Approve for me を有効にするまでこの動作が続く。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Each tool call the model approved shows Approved for you. When the model asks the user to decide, the prompt shows why it flagged the action, and when it blocks an action, the tool call shows the reason.",
+        "ja": "モデルが承認した各ツール呼び出しには Approved for you と表示される。モデルがユーザーに判断を求める場合は、その操作にフラグを付けた理由がプロンプトに表示され、操作をブロックした場合はツール呼び出しにその理由が表示される。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry",
+        "entry-metadata"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service and states no effect on AWS resources or AWS development. Approve for me is described without an AWS link, so no AWS impact is determined from the entry.",
+        "ja": "このエントリーは AWS のサービス名を挙げておらず、AWS リソースや AWS 開発への影響も述べていない。Approve for me は AWS との関連なしに説明されており、エントリーから AWS への影響は判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e7",
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Approve for me lets a model handle routine approvals, while the user decides only on the actions the model asks about because it is unsure.",
+        "ja": "Approve for me により、モデルが定型的な承認を処理し、ユーザーはモデルが判断に迷って確認を求めた操作についてのみ判断すればよい。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To use it, turn on Approve for me in Agent Config > Tool approvals.",
+        "ja": "使うには、Agent Config > Tool approvals で Approve for me を有効にする。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To see why the model flagged or blocked an action, read the reason shown in the prompt or on the tool call.",
+        "ja": "モデルがある操作にフラグを付けた理由やブロックした理由を確認するには、プロンプトまたはツール呼び出しに表示される理由を読む。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The Approve for me setting applies to new sessions. The entry does not mention sessions that are already running.",
+        "ja": "Approve for me の設定は新しいセッションに適用される。すでに実行中のセッションについては、エントリーに記載がない。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Autonomous sessions are not affected, including sessions started from GitHub comments and scheduled tasks.",
+        "ja": "GitHub コメントやスケジュールされたタスクから開始されるセッションを含む、自律セッションは影響を受けない。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Because Kiro can now ask before an action runs, a session may pause while it waits for the user's input.",
+        "ja": "Kiro が操作の実行前に確認できるようになったため、セッションがユーザーの入力待ちで一時停止することがある。"
+      }
+    },
+    {
+      "basis": "Basis: the entry line that a session may pause while it waits for the user's input. Premise: some users start sessions and do not watch them (not stated in the entry). Reasoning: a model that asks for input stops progress until someone answers. Scope: new sessions with the setting on. Unverified: how long a paused session waits.",
+      "basis_i18n": {
+        "en": "Basis: the entry line that a session may pause while it waits for the user's input. Premise: some users start sessions and do not watch them (not stated in the entry). Reasoning: a model that asks for input stops progress until someone answers. Scope: new sessions with the setting on. Unverified: how long a paused session waits.",
+        "ja": "根拠: セッションが入力を待って一時停止することがあるというエントリーの行。前提: 一部の利用者はセッションを開始した後に見張っていない(エントリーには記載なし)。推論: モデルが入力を求めると、誰かが答えるまで処理が止まる。範囲: 設定を有効にした新しいセッション。未確認: 一時停止したセッションがどれだけ待つか。"
+      },
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Sessions that the user starts in Kiro Web and leaves unattended may pause once Approve for me is turned on, because the model can now ask for input. Autonomous sessions are stated as unaffected.",
+        "ja": "Kiro Web で開始して放置しているセッションは、Approve for me を有効にすると、モデルが入力を求められるようになるため、一時停止する可能性がある。自律セッションは影響を受けないと記載されている。"
+      }
+    },
+    {
+      "basis": "Basis: the entry says the model approves actions deemed safe and that autonomous sessions are not affected. Premise: a model judgment can be wrong (general, not stated in the entry). Reasoning: unaffected sessions get no screening from this setting. Scope: Kiro Web sessions. Unverified: the model's criteria and error rate.",
+      "basis_i18n": {
+        "en": "Basis: the entry says the model approves actions deemed safe and that autonomous sessions are not affected. Premise: a model judgment can be wrong (general, not stated in the entry). Reasoning: unaffected sessions get no screening from this setting. Scope: Kiro Web sessions. Unverified: the model's criteria and error rate.",
+        "ja": "根拠: モデルが安全と判断した操作を承認すること、自律セッションは影響を受けないことが記載されている。前提: モデルの判断は誤ることがある(一般論で、エントリーには記載なし)。推論: 影響を受けないセッションには、この設定による審査がない。範囲: Kiro Web のセッション。未確認: モデルの判断基準と誤り率。"
+      },
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A model's judgment that an action is safe or unsafe may be wrong, and autonomous sessions are outside this check, so actions in sessions started from GitHub comments or scheduled tasks are not screened by it.",
+        "ja": "ある操作が安全か危険かというモデルの判断は誤る可能性があり、自律セッションはこのチェックの対象外であるため、GitHub コメントやスケジュールされたタスクから開始されたセッションの操作はこのチェックで審査されない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry",
+        "entry-metadata"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which model decides, how the model judges an action safe or unsafe, or how reliable that judgment is.",
+        "ja": "どのモデルが判断するか、モデルが操作を安全か危険かをどう判断するか、その判断がどれだけ信頼できるかは、エントリーに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry",
+        "entry-metadata"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say whether the setting can be applied to autonomous sessions or to sessions already running, or what an administrator can enforce.",
+        "ja": "設定を自律セッションや実行中のセッションに適用できるか、管理者が何を強制できるかは、エントリーに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "72305a8dd24ea37dae68c5ab0419c027fb693b18e1c5b617a4481a4741d3516f",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-web-approve-for-me-in-kiro-web",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Each session then shows which actions the model approved, blocked, or sent to you.",
+      "file_line": 11,
+      "locator": "ENTRY.md:section-line-6",
+      "quote_sha256": "2b3171d328724f60d0f00db6444249767251d82cb171b37aa2e694714ee820e3",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "source_content_sha256": "8c6d6030cd9cb95160c5e956ff5666a868ce44357284c67d7bd2f830158eae81",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e62cfd0b731d8e1bf7cb854f3b1fa824ce0f91c1ed42993548a36d5989b13146",
+      "update_id": "kiro-changelog-web-approve-for-me-in-kiro-web",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web"
+    },
+    {
+      "excerpt": "By default, Kiro Web approves every agent action. Turn on **Approve for me** in **Agent Config > Tool approvals** and a model approves actions deemed safe, blocks ones deemed unsafe",
+      "file_line": 15,
+      "locator": "ENTRY.md:section-line-10",
+      "quote_sha256": "996808ea981b747c2151f297b08ac86459dfd38b68d729485567a38bca7835e8",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "source_content_sha256": "8c6d6030cd9cb95160c5e956ff5666a868ce44357284c67d7bd2f830158eae81",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c10ac36200e05a75c8c70dbcd67e118e406dca7ca07ebd13551e4feeb2bb1da5",
+      "update_id": "kiro-changelog-web-approve-for-me-in-kiro-web",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web"
+    },
+    {
+      "excerpt": "Each tool call the model approved shows **Approved for you**.",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "d2d985ed9a4154b9204998693527e747bb4f6d45ffded9bd2995068c6a29718a",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "source_content_sha256": "8c6d6030cd9cb95160c5e956ff5666a868ce44357284c67d7bd2f830158eae81",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ffe5dd4886c867eb1451b708def4bf10652abb1287504a768d3080597d9e20fd",
+      "update_id": "kiro-changelog-web-approve-for-me-in-kiro-web",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-06"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-19T19:51:36Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "b3b3a5f80aa67e03bb6a8b2a0b2f8860470fbefe8895e5a86fbb4371576a0d74",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "e0cdb4db0187d029d23c22af086e833381f42b417bfa0fd87071bfa625001270",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "With Approve for me turned on in Agent Config > Tool approvals, a model approves safe actions, blocks unsafe ones and asks the user when unsure; by default Kiro Web approves every agent action.",
+            "ja": "Agent Config > Tool approvals で Approve for me を有効にすると、モデルが安全な操作を承認し、危険な操作をブロックし、判断に迷う場合はユーザーに確認する。既定では Kiro Web はすべてのエージェント操作を承認する。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "applicability-1",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The setting applies to new sessions, and autonomous sessions, including those started from GitHub comments and scheduled tasks, are not affected.",
+            "ja": "設定は新しいセッションに適用され、GitHub コメントやスケジュールされたタスクから開始されるものを含む自律セッションは影響を受けない。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "A session may pause while it waits for the user's input, because Kiro can now ask before an action runs.",
+            "ja": "Kiro が操作の実行前に確認できるようになったため、セッションがユーザーの入力待ちで一時停止することがある。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "The model's judgment may be wrong, and autonomous sessions are not screened by this check.",
+            "ja": "モデルの判断は誤る可能性があり、自律セッションはこのチェックで審査されない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 3,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Release header lines (product, release date, canonical address) carry no behavior change for a user.",
+            "ja": "リリースのヘッダー行(製品、公開日、正規アドレス)で、利用者の挙動を変える内容ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 3,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1210,
+        "first_line": 5,
+        "last_line": 19,
+        "lines": 9
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1210,
+        "first_line": 5,
+        "last_line": 20,
+        "nonblank_lines": 9
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "d4ee3107c50296bb2466fa62618a57170f677add9a15afcbde8f06705c155933",
+          "run_id": "dual-556903ba3ac2-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f4f785fded474d0e826db94adeb7d6509bded89c76c76407b700ef7aad4835ac",
+          "run_id": "dual-556903ba3ac2-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "06ca644845ce56559bab626e0401d22d4abf1d4799753e7288249cdc46784345",
+          "run_id": "dual-556903ba3ac2-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 2,
+        "A_ONLY": 0,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-556903ba3ac2",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "b3b3a5f80aa67e03bb6a8b2a0b2f8860470fbefe8895e5a86fbb4371576a0d74",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 3
+          },
+          "analyzed_cited": 3,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 3,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 324,
+          "quotes": 3,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-4"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-7"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 2,
+            "P3": 9,
+            "P4": 0,
+            "entries_before_grouping": 19,
+            "total": 13
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "Sessions that the user starts in Kiro Web and leaves unattended may pause once Approve for me is turned on, because the "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "A model's judgment that an action is safe or unsafe may be wrong, and autonomous sessions are outside this check, so act"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "ed5a191eb0d0b1a61d80167521494dfbeac4f30580cc601353aebca1c51b71e7",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 2,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "72305a8dd24ea37dae68c5ab0419c027fb693b18e1c5b617a4481a4741d3516f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web.md"
+    },
+    {
+      "content_sha256": "72305a8dd24ea37dae68c5ab0419c027fb693b18e1c5b617a4481a4741d3516f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-web-md",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web.md"
+    },
+    {
+      "content_sha256": "8c6d6030cd9cb95160c5e956ff5666a868ce44357284c67d7bd2f830158eae81",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/web/approve-for-me-in-kiro-web.md",
+      "raw_sha256": "8c6d6030cd9cb95160c5e956ff5666a868ce44357284c67d7bd2f830158eae81",
+      "retrieved_at": "2026-12-19T19:13:24Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/web/approve-for-me-in-kiro-web.md",
+  "summary": {
+    "en": "Kiro Web adds Approve for me, a model safety check for agent actions. By default Kiro Web approves every agent action. With the setting turned on in Agent Config > Tool approvals, a model approves actions it deems safe, blocks actions it deems unsafe and asks the user when it is unsure, and each session shows which actions the model approved, blocked or sent to the user. The setting applies to new sessions, and autonomous sessions, including sessions started from GitHub comments and scheduled tasks, are not affected. Because Kiro can now ask before an action runs, a session may pause while it waits for the user's input.",
+    "ja": "Kiro Web に、エージェントの操作に対するモデルの安全チェックである Approve for me が追加された。既定では Kiro Web はすべてのエージェント操作を承認する。Agent Config > Tool approvals で設定を有効にすると、モデルは安全と判断した操作を承認し、危険と判断した操作をブロックし、判断に迷う場合はユーザーに確認し、各セッションにはモデルが承認、ブロック、ユーザーに回した操作が表示される。設定は新しいセッションに適用され、GitHub コメントやスケジュールされたタスクから開始されるセッションを含む自律セッションは影響を受けない。Kiro が操作の実行前に確認できるようになったため、セッションがユーザーの入力待ちで一時停止することがある。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro Web: Approve for me adds a model safety check that approves, blocks or escalates agent actions",
+    "ja": "Kiro Web: Approve for me を追加、エージェントの操作をモデルが承認、ブロック、またはユーザーに回す安全チェック"
+  },
+  "update_id": "kiro-changelog-web-approve-for-me-in-kiro-web",
+  "updated_date": null,
+  "version": null
+}

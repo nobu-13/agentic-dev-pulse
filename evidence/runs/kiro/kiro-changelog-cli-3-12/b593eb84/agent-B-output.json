@@ -1,0 +1,423 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-12",
+ "input_sha256": "71c0a0eecb40f34b5571e75d7ac83f3136cfddf81a328cb5d8cbaa42c2ea7b53",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-556903ba3ac2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.12.0: kmux side-by-side sessions, MCP tool-call timeouts and untrusted ACP workspace fixes",
+  "ja": "Kiro CLI 3.12.0: kmux による並列セッション、MCP ツール呼び出しのタイムアウト、信頼されない ACP ワークスペースの修正"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.12.0 adds kmux for several sessions in one saved project (sessions can read and message each other by default), themes through `/theme`, and MCP improvements: stalled tool calls now fail with a configurable `requestTimeout`, plus better sign-in handling. Fixes include no symlink following for `@file` references and attachments, and no MCP servers started from your configuration, a Power or a user agent in an untrusted ACP workspace.",
+  "ja": "Kiro CLI 3.12.0 では、保存された 1 つのプロジェクトで複数セッションを扱う kmux (セッションは既定で互いを読み取りメッセージを送れます)、`/theme` によるテーマ、MCP の改善が追加されました。応答しないツール呼び出しは失敗するようになり、`requestTimeout` で調整でき、サインイン処理も改善されています。`@file` 参照と添付でシンボリックリンクをたどらなくなり、信頼されていない ACP ワークスペースではユーザー設定、Power、ユーザーエージェントの MCP サーバーが起動しなくなる修正も含まれます。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Sessions in a project can read and message each other by default."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Run `/theme` to choose the Default or Classic look"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "show the session name by default"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Set `KIRO_NO_HYPERLINKS=1` to turn them off."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "now fails instead of hanging. Set `requestTimeout` to change the limit."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "requests the `oauthScopes` you configure"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "it can read the files that Skill includes"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "instead of cancelling the call"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "can run only in main sessions, sub-agent sessions, or workflow steps"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "can name a recipe file beside the workflow or in a configured recipe directory"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "no longer stops with a session lock error when your home folder is on NFS"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "no longer follow symlinks"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "An untrusted ACP workspace no longer starts MCP servers from your configuration, a Power, or a user agent"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "case variants of `.kiro` folders follow the same approval rules"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "no longer stalls when it requests write access under your home folder"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "no longer returns less than the 8,192 characters it reports"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "resolve from your home directory"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "no longer completes while a required sub-task remains open"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "no longer fail every tool call"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "start at the package version their registry entry specifies"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しい `kiro-cli kmux` は、ローカルの Kiro CLI セッションをタブと分割ペインで整理し、サイドバーで各セッションが注意を必要とする場所を示します。プロジェクト内のセッションは、既定で互いを読み取りメッセージを送れます。プロジェクトがレイアウトを保存するため、`kiro-cli kmux --resume` で最近の作業を再開でき、チャットで `Ctrl+Q` を 2 回押すと kmux が開きます。",
+     "en": "New `kiro-cli kmux` organizes local Kiro CLI sessions in tabs and split panes, with a sidebar showing where each session needs attention. Sessions in a project can read and message each other by default. The project saves its layout, so `kiro-cli kmux --resume` reopens recent work, and pressing `Ctrl+Q` twice in a chat opens kmux."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/theme` で、ターミナル UI 全体の Default または Classic の外観を選び、カラーパレットと組み合わせられます。自分の色や表示設定のためのテーマファイルを作成することも、Kiro にアクティブなテーマや外観設定の変更を依頼することもできます。",
+     "en": "`/theme` lets you choose the Default or Classic look for the full terminal UI and pair it with a color palette. You can also create a theme file for your own colors and presentation choices, or ask Kiro to change the active theme or an appearance setting."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナルのウィンドウとタブのタイトルに、既定でセッション名が表示されるようになりました。`/settings` の Appearance にある Terminal title をオフにすると無効になります。折り返された URL、`!` の出力、ツール出力を含むリンクが、Rex ターミナルを含むより多くのターミナルでクリック可能になり、`KIRO_NO_HYPERLINKS=1` でリンクを無効にできます。",
+     "en": "Terminal window and tab titles now show the session name by default. Terminal title under Appearance in `/settings` turns this off. Links (including wrapped URLs, `!` output and tool output) stay clickable in more terminals, including the Rex terminal, and `KIRO_NO_HYPERLINKS=1` turns links off."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の変更: 応答しなくなったツール呼び出しはハングせず失敗するようになり、`requestTimeout` で制限を変更できます。マルチテナントの Microsoft Entra ID サーバーへのサインインでは毎回の同意画面が出なくなり、設定した `oauthScopes` が要求され、更新が拒否された場合はサインインを求めます。MCP サーバーから読み込んだ Skill は含まれるファイルを読み取れます。Power は、ツール呼び出し中に呼び出しをキャンセルせず MCP のフォームまたはリンクを表示できます。",
+     "en": "MCP changes: a tool call that stops responding now fails instead of hanging, with `requestTimeout` to change the limit; sign-in to multi-tenant Microsoft Entra ID servers no longer shows a consent screen every time and requests the configured `oauthScopes`, and prompts for sign-in when a refresh is refused; a Skill loaded from an MCP server can read its included files; and a Power can show an MCP form or link during a tool call instead of cancelling it."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`SessionStart` と `SessionEnd` のフックを、メインセッション、サブエージェントセッション、ワークフローのステップのみに限定して実行できるようになりました。ワークフローの `include` ノードは、ワークフローと同じ場所または設定済みのレシピディレクトリにあるレシピファイルを指定できます。",
+     "en": "`SessionStart` and `SessionEnd` Hooks can now be limited to main sessions, sub-agent sessions or workflow steps. A workflow `include` node can name a recipe file beside the workflow or in a configured recipe directory."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティに関わる修正: `@file` 参照とファイル添付はシンボリックリンクをたどらなくなりました。信頼されていない ACP ワークスペースは、ユーザー設定、Power、ユーザーエージェントの MCP サーバーを起動しなくなりました。大文字小文字を区別しない Linux のマウントでは、`.kiro` フォルダーの大文字小文字違いにも同じ承認ルールが適用されます。",
+     "en": "Security-relevant fixes: `@file` references and file attachments no longer follow symlinks; an untrusted ACP workspace no longer starts MCP servers from your configuration, a Power or a user agent; and on case-folding Linux mounts, case variants of `.kiro` folders follow the same approval rules."
+    },
+    "evidence_refs": [
+     "e28",
+     "e29",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他の修正: ホームフォルダーが NFS 上にある場合に V3 チャットがセッションロックエラーで停止する問題、Windows のサンドボックス内コマンドがホームフォルダー配下への書き込みアクセスを要求すると停止する問題、切り詰めモードの `web_fetch` が報告する 8,192 文字より少なく返す問題が修正されました。`$HOME/` や `${HOME}/` を使うカスタムエージェントのリソースはホームディレクトリから解決されます。`/spec` の親タスクは、必須のサブタスクが未完了の間は完了しません。トップレベルに `anyOf`、`oneOf`、`allOf` を持つ入力スキーマの MCP サーバーで全ツール呼び出しが失敗する問題と、レジストリの MCP サーバーがレジストリエントリー指定のパッケージバージョンで起動する点も修正されました。",
+     "en": "Other fixes: V3 chat no longer stops with a session lock error when the home folder is on NFS; a sandboxed command on Windows no longer stalls when it requests write access under the home folder; `web_fetch` in truncated mode no longer returns fewer than the 8,192 characters it reports; custom agent resources using `$HOME/` or `${HOME}/` resolve from the home directory; a `/spec` parent task no longer completes while a required sub-task is open; MCP servers with a top-level `anyOf`, `oneOf` or `allOf` input schema no longer fail every tool call; and registry MCP servers start at the package version their registry entry specifies."
+    },
+    "evidence_refs": [
+     "e25",
+     "e32",
+     "e33",
+     "e34",
+     "e39",
+     "e40",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーには AWS のサービス名がありません。Microsoft Entra ID、NFS、Rex ターミナルは AWS との関連なしに記載されており、エントリーから AWS への影響は判断できません。",
+     "en": "The entry names no AWS service. Microsoft Entra ID, NFS and the Rex terminal are mentioned without an AWS link, so no AWS impact is determined from the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kmux は、保存された 1 つのプロジェクトで複数の Kiro CLI セッションを扱う作業に適しており、`kiro-cli kmux --resume` で最近の作業に戻れます。",
+     "en": "kmux suits work that needs several Kiro CLI sessions in one saved project, with `kiro-cli kmux --resume` to return to recent work."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: ターミナル自身のタイトルを維持するには、`/settings` の Appearance にある Terminal title をオフにします。",
+     "en": "Official action: to keep the terminal's own title, turn off Terminal title under Appearance in `/settings`."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: MCP ツール呼び出しの制限を変更するには `requestTimeout` を設定し、クリック可能なリンクを無効にするには `KIRO_NO_HYPERLINKS=1` を設定します。",
+     "en": "Official action: set `requestTimeout` to change the limit for MCP tool calls, and set `KIRO_NO_HYPERLINKS=1` to turn off clickable links."
+    },
+    "evidence_refs": [
+     "e17",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナルタイトルの変更は既定でセッション名を表示する動作で、`/settings` で無効にできます。フックのセッション種別指定は `SessionStart` と `SessionEnd` のフックにのみ適用されます。大文字小文字の修正は大文字小文字を区別しない Linux のマウントが対象で、NFS の修正はホームフォルダーが NFS 上にある場合が対象です。",
+     "en": "The terminal-title change applies to terminals that show the session name by default, and can be turned off in `/settings`. The Hooks session-type targeting applies only to `SessionStart` and `SessionEnd` Hooks. The case-folding fix applies on case-folding Linux mounts, and the NFS fix applies when the home folder is on NFS."
+    },
+    "evidence_refs": [
+     "e15",
+     "e21",
+     "e30",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エントリーで示されているテーマの選択肢は Default と Classic です。リンクの無効化は `KIRO_NO_HYPERLINKS=1` で行います。`requestTimeout` の既定値はエントリーに記載されていません。",
+     "en": "The theme choice named in the entry is Default or Classic. Links are turned off only through `KIRO_NO_HYPERLINKS=1`. The entry does not name a default value for `requestTimeout`."
+    },
+    "evidence_refs": [
+     "e13",
+     "e16",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "応答しない MCP ツール呼び出しがハングせず失敗するようになったため、非常に長いツール呼び出しに依存するワークフローでは、`requestTimeout` を変更しない限り失敗する可能性があります。既定の制限値はエントリーに記載されていません。",
+     "en": "Because MCP tool calls that stop responding now fail instead of hanging, a workflow that relied on a very long tool call may see a failure unless `requestTimeout` is changed. The entry does not give the default limit."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "Basis: the entry line on MCP calls that no longer wait forever. Premise: a call is long-running but still responding is not described. Reasoning: a lower or new limit can end a slow call. Scope: MCP tool calls. Unverified: the default limit and whether a responsive slow call is cut off.",
+    "basis_i18n": {
+     "ja": "根拠: 応答しない MCP 呼び出しがハングしなくなる旨のエントリー行。前提: 長時間でも応答している呼び出しの扱いは記載されていません。推論: 新しい制限により遅い呼び出しが打ち切られる可能性があります。範囲: MCP ツール呼び出し。未確認: 既定の制限値と、応答している遅い呼び出しが打ち切られるかどうか。",
+     "en": "Basis: the entry line on MCP calls that no longer wait forever. Premise: a call is long-running but still responding is not described. Reasoning: a lower or new limit can end a slow call. Scope: MCP tool calls. Unverified: the default limit and whether a responsive slow call is cut off."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kmux の 1 プロジェクト内のセッションは、既定で互いを読み取りメッセージを送れます。`@file` 参照と添付ではシンボリックリンクをたどらなくなり、信頼されていない ACP ワークスペースではユーザー設定、Power、ユーザーエージェントの MCP サーバーが起動しなくなりました。",
+     "en": "Sessions inside one kmux project can read and message each other by default. Symlinks are no longer followed for `@file` references and attachments, and untrusted ACP workspaces no longer start MCP servers from your configuration, a Power or a user agent."
+    },
+    "evidence_refs": [
+     "e11",
+     "e28",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーは、kmux のプロジェクト内セッション間の既定の共有を無効にする方法も、`requestTimeout` の既定値も述べていません。",
+     "en": "The entry does not say how to turn off the default sharing between kmux sessions in a project, nor the default value of `requestTimeout`."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースのヘッダー行 (製品、バージョン、公開日、最新パッチ日、正規アドレス) で、利用者の挙動を変える内容はありません。",
+    "en": "Release header lines (product, version, release date, latest patch date, canonical address) carry no behavior change for a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "概要の文は後続の節で詳しく説明される変更を言い換えたもので、新しい条件を追加していません。",
+    "en": "The overview sentence restates the changes that the following sections describe in detail and adds no new condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u22",
+    "u24",
+    "u25",
+    "u29",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u42"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "表示や操作の細かな修正 (レビューペインのスクロール、直前のタブタイトルの復元、Tab 補完の候補、通知音での Windows PowerShell の選択、削除済みフォルダーのメッセージ、ダブルクリックでの単語コピー、Plan モードの歓迎文、タブタイトルの消去) と 3.12.1 の文言改善で、ワークフローや権限は変わりません。",
+    "en": "Cosmetic terminal and interface corrections (review pane scrolling, restoring the previous tab title, a Tab suggestion, Windows PowerShell selection for sounds, a message about a deleted folder, double-click word copy, a Plan mode welcome line, tab title clearing) and the 3.12.1 wording update change no workflow or permission."
+   }
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "kmux sessions in one project can read and message each other by default.",
+    "ja": "kmux の同じプロジェクト内のセッションは、既定で互いを読み取りメッセージを送れます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Stalled MCP tool calls now fail instead of hanging; `requestTimeout` changes the limit, and the default is not given.",
+    "ja": "応答しない MCP ツール呼び出しはハングせず失敗します。`requestTimeout` で制限を変更でき、既定値は記載されていません。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Symlinks are no longer followed for `@file` references and attachments, and untrusted ACP workspaces start no MCP servers from your configuration, a Power or a user agent.",
+    "ja": "`@file` 参照と添付でシンボリックリンクをたどらなくなり、信頼されていない ACP ワークスペースではユーザー設定、Power、ユーザーエージェントの MCP サーバーが起動しません。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

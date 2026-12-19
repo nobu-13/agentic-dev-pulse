@@ -1,0 +1,367 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-11",
+ "input_sha256": "dbad75297d540037fa90e6e1b2cd6e7edd424266d9c31fe9d74caed2146a1f15",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-556903ba3ac2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.11.0: Browserless organization sign-in and untrusted headless runs for CI",
+  "ja": "Kiro CLI 3.11.0: ブラウザー不要の組織サインインと、CI 向けの信頼しないヘッドレス実行"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.11.0 lets `kiro-cli login --use-device-flow` sign in through an organization's identity provider without a browser (the administrator must allow device sign-in first), adds `--workspace-trust=untrusted` for headless chats (no folder configuration or hooks load; not a sandbox), and runs ACP client shell commands in the sandbox when `sandbox.json` enables it. Several transcript, input, clipboard and Windows fixes are included.",
+  "ja": "Kiro CLI 3.11.0 では、`kiro-cli login --use-device-flow` でブラウザーなしに組織の ID プロバイダー経由でサインインできます (事前に管理者がデバイスサインインを許可する必要があります)。ヘッドレスチャット向けに `--workspace-trust=untrusted` が追加され (フォルダーの設定とフックは読み込まれず、サンドボックスではありません)、`sandbox.json` で有効にした場合は ACP クライアントのシェルコマンドもサンドボックス内で実行されます。トランスクリプト、入力、クリップボード、Windows に関する修正も含まれます。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "now works with your organization's identity provider, such as Microsoft Entra ID or Okta"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Your user-level configuration still loads, and no hooks run, including your own. The flag does not sandbox the run."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "When `sandbox.json` turns the sandbox on, shell commands that ACP clients"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "the error names the missing program and tells you to restart Kiro CLI"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "no longer disappear from the transcript after 20 short exchanges"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "runs the command you typed"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "no longer reopens it when its reply arrives"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "no longer makes tmux redraw the whole pane"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "no longer briefly shows the old screen"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "no longer reports no image on WSL2"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "run in that folder instead of `C:\\Windows`"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "no longer hangs on a slow network lookup"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "no longer reads a partial entry"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "MCP App Views in Your Browser."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli login --use-device-flow` が、Microsoft Entra ID や Okta などの組織の ID プロバイダーで使えるようになりました。業務用メールアドレスまたは Kiro の開始 URL を入力し、ID プロバイダーのページで任意の端末からサインインを完了できます。SSH セッション、コンテナーなどブラウザーのない環境で役立ちます。",
+     "en": "`kiro-cli login --use-device-flow` now works with an organization's identity provider such as Microsoft Entra ID or Okta. You enter your work email or Kiro start URL and finish signing in on the identity provider's page from any device, which helps on SSH sessions, containers and other machines without a browser."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ヘッドレスの `kiro-cli chat` 実行で `--workspace-trust=untrusted` を指定できます。指定すると、そのフォルダー自身の MCP サーバー、エージェント、フック、その他のワークスペース設定は読み込まれません。ユーザーレベルの設定は引き続き読み込まれ、自分のフックを含めてフックは一切実行されません。このフラグは実行をサンドボックス化しません。",
+     "en": "A headless `kiro-cli chat` run accepts `--workspace-trust=untrusted`. Kiro then loads none of the folder's own MCP servers, agents, hooks or other workspace configuration. User-level configuration still loads, and no hooks run at all, including your own. The flag does not sandbox the run."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`sandbox.json` でサンドボックスを有効にしている場合、JetBrains IDE や Zed などの ACP クライアントが V3 の `kiro-cli acp` 経由で実行するシェルコマンドが、サンドボックス内で実行されるようになりました。",
+     "en": "When `sandbox.json` turns the sandbox on, shell commands that ACP clients (such as JetBrains IDEs or Zed) run through a V3 `kiro-cli acp` now run inside the sandbox."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション実行中に `kiro-cli` が置き換えられた場合、エラーに見つからないプログラム名が示され、Kiro CLI の再起動を促すようになりました。",
+     "en": "When `kiro-cli` is replaced while a session is running, the error now names the missing program and tells you to restart Kiro CLI."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正内容: 20 回の短いやり取りの後にトランスクリプトから以前のターンが消える問題、Enter で強調表示された別のコマンドではなく入力した `/recap` などが実行されるようになった点、`/usage` などのパネルを閉じても応答到着時に再度開く問題、SSH 経由の tmux で全ペインが再描画される問題、tmux 外で全画面表示を終了した際に古い画面が一瞬表示される問題、BMP のみを提供するクリップボード (WSL2 などの Linux) での `/paste`、Windows のネットワーク共有フォルダー内での `!` コマンド、遅いネットワーク参照で終了時にハングし `--resume` も遅くなる問題、途中で切れた履歴ファイルから不完全なプロンプト履歴を読み込む問題。",
+     "en": "Fixes cover: transcript turns vanishing after 20 short exchanges; Enter running the typed command (such as `/recap`) instead of a highlighted one; a closed panel such as `/usage` reopening on reply; tmux redrawing over SSH; a stale screen after leaving a full-screen view outside tmux; `/paste` on BMP-only clipboards (WSL2 and other Linux); `!` commands in a Windows network-share folder; an exit hang on a slow network lookup that also slowed `--resume`; and a partial prompt-history entry from a truncated history file."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "e20",
+     "e21",
+     "e22",
+     "e23",
+     "e24",
+     "e25",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.11.1 には「MCP App Views in Your Browser」という 1 件のみが記載されており、この項目にそれ以上の詳細はありません。",
+     "en": "Patch 3.11.1 is listed with the single entry \"MCP App Views in Your Browser\"; this section gives no further detail on it."
+    },
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーには AWS のサービス名がありません。Microsoft Entra ID、Okta、信頼しないヘッドレスモードは AWS との関連なしに説明されており、エントリーから AWS への影響は判断できません。",
+     "en": "The entry names no AWS service. Microsoft Entra ID, Okta and the untrusted headless mode are described without an AWS link, so no AWS impact is determined from the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デバイスサインインは SSH セッションやコンテナーに適しています。信頼しないヘッドレスモードは、そのリポジトリ自身の MCP サーバー、エージェント、フックを確認していない CI 実行に適しています。",
+     "en": "Device sign-in suits SSH sessions and containers. The untrusted headless mode suits CI runs on repositories whose own MCP servers, agents and hooks you have not reviewed."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: CI や未確認のリポジトリでは、ヘッドレスの `kiro-cli chat` 実行に `--workspace-trust=untrusted` を追加します。サンドボックスの代わりとは見なさないでください。",
+     "en": "Official action: for CI or a repository you have not reviewed, add `--workspace-trust=untrusted` to the headless `kiro-cli chat` run. Do not treat it as sandboxing."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: ブラウザーのないマシンで `kiro-cli login --use-device-flow` を実行し、業務用メールアドレスまたは Kiro の開始 URL を入力して、別の端末で ID プロバイダーのページからサインインを完了します。",
+     "en": "Official action: run `kiro-cli login --use-device-flow` on a machine without a browser, enter the work email or Kiro start URL, and finish on the identity provider's page from another device."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: このエントリーは、ID プロバイダー管理者が Kiro アプリのデバイスサインインを許可する手順を示していません。",
+     "en": "Method unconfirmed: this entry does not say how an identity provider administrator allows device sign-in for the Kiro app."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デバイスサインインは、組織の ID プロバイダー管理者が Kiro アプリのデバイスサインインを許可した後にのみ利用できます。`--workspace-trust=untrusted` はヘッドレスの `kiro-cli chat` 実行が対象です。ACP のサンドボックス動作は、`sandbox.json` でサンドボックスを有効にしている場合のみ適用されます。",
+     "en": "Device sign-in works only after the organization's identity provider administrator has allowed device sign-in for the Kiro app. The `--workspace-trust=untrusted` flag applies to headless `kiro-cli chat` runs. The ACP sandbox behavior applies only when `sandbox.json` turns the sandbox on."
+    },
+    "evidence_refs": [
+     "e11",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`--workspace-trust=untrusted` は設定の読み込みを制限するもので、サンドボックスではありません。実行を隔離せず、その実行では自分のフックも動作しません。",
+     "en": "`--workspace-trust=untrusted` is a configuration-loading restriction and not a sandbox. It does not isolate the run, and it also disables your own hooks for that run."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ACP のサンドボックス変更は、`sandbox.json` でサンドボックスが有効な場合の V3 `kiro-cli acp` のシェルコマンドにのみ影響します。従来サンドボックス外で動いていたコマンドは、サンドボックス内で実行されます。",
+     "en": "The ACP sandbox change affects V3 `kiro-cli acp` shell commands only when `sandbox.json` enables the sandbox. Commands that ran outside the sandbox before now run inside it."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`--workspace-trust=untrusted` により、ヘッドレス実行でフォルダー自身の MCP サーバー、エージェント、フックが読み込まれなくなります。ユーザーレベルの設定は読み込まれます。ACP クライアントのサンドボックスは、有効な場合にそのシェルコマンドへサンドボックスの適用範囲を広げます。",
+     "en": "`--workspace-trust=untrusted` prevents a folder's own MCP servers, agents and hooks from loading in a headless run; user-level configuration still loads. The sandbox for ACP clients extends sandbox coverage to their shell commands when enabled."
+    },
+    "evidence_refs": [
+     "e13",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーは、`--workspace-trust=untrusted` が対話型チャットにも適用されるか、また指定しないヘッドレス実行の挙動がどうなるかを述べていません。",
+     "en": "The entry does not say whether `--workspace-trust=untrusted` also applies to interactive chats, or what happens to a headless run that does not set it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースのヘッダー行 (製品、バージョン、公開日、最新パッチ日、正規アドレス) で、利用者の挙動を変える内容はありません。",
+    "en": "Release header lines (product, version, release date, latest patch date, canonical address) carry no behavior change for a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "概要の文は後続の節で詳しく説明される変更を言い換えたもので、新しい条件を追加していません。",
+    "en": "The overview sentence restates the changes that the following sections describe in detail and adds no new condition."
+   }
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Device-flow sign-in needs the identity provider administrator to allow it first.",
+    "ja": "デバイスフローのサインインには、事前に ID プロバイダー管理者の許可が必要です。"
+   },
+   "claim_ids": [
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`--workspace-trust=untrusted` blocks folder configuration and all hooks in headless runs but is not a sandbox.",
+    "ja": "`--workspace-trust=untrusted` はヘッドレス実行でフォルダーの設定とすべてのフックを読み込まないようにしますが、サンドボックスではありません。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "ACP client shell commands run in the sandbox when `sandbox.json` turns it on.",
+    "ja": "`sandbox.json` でサンドボックスを有効にしている場合、ACP クライアントのシェルコマンドはサンドボックス内で実行されます。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

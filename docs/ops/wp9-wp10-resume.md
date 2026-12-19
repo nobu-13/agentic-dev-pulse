@@ -24,6 +24,8 @@ The ingest output directory cannot be rebuilt for every entry (a kiro.dev web en
 |---|---|---|
 | v0.16.0 | `docs/ops/wp10-results/v0.16.0/analysis-archive.tar.gz` (about 290 KB) | `evidence/runs/kiro/kiro-tag-v0.16.0/65f28d9e` |
 | batch 1 (cli-3-13, ide-1-7-54, web autonomous agent, tag v0.11.1) | `docs/ops/wp10-results/batch1/analysis-archive.tar.gz` (about 340 KB) | `evidence/runs/kiro/<update id>/<origin8>` for 7a9de846, 477a8f57, 44e21488, 511c26da |
+| batch 2b (cli-3-11, cli-3-12, ide-1-7-43, web approve-for-me, web cloud-configuration, tags v0.14.1 and v0.14.3) | `docs/ops/wp10-results/batch2/analysis-archive.tar.gz` (about 490 KB) | fb194915, b593eb84, c47afcc0, 72305a8d, 1d48935a, 0bae2d86, a84ad2b5 |
+| batch 2c (Models: claude-haiku-5-5, claude-fable-5-1-for-enterprise) | `docs/ops/wp10-results/batch2c/analysis-archive.tar.gz` (about 165 KB; `analyze/prepare-summary.json.orig` is the file before the divisions refresh) | 088e2414, 0562f236 |
 
 Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. kiro.dev entry pages inside are public changelog text (quotes stay at most 200 characters in the records).
 
@@ -44,11 +46,11 @@ ADP_ENABLE_REMOTE_WRITES=1 python3 -m adp.cli deliver --package kiro --out $D/an
   --state-keys-plan $D/kiro-plan.json --state-dir evidence/runs --execute
 ```
 
-`deliver` creates at most one Draft PR per run (`SHARED_INDEX_ONE_PER_RUN`: all articles change `data/site-data/index.json`). In batch 1 the first accepted update (sorted order, `kiro-changelog-cli-3-13`) gets the PR and the other three come back `CARRIED_OVER`. Delivering N articles needs N runs: merge the Draft PR (human review), update the clone to the new `origin/main`, restore again into a fresh `$D` and run the same command; the published-state read then sees the merged article. That second run is expected, not yet observed. Stop on any exit other than 0, any `STOP_STATE_STALE` or any REFUSED item. The Human gate and the Publication Gate are unchanged.
+`deliver` creates at most one Draft PR per run (`SHARED_INDEX_ONE_PER_RUN`: all articles change `data/site-data/index.json`). In batch 1 the first accepted update (sorted order, `kiro-changelog-cli-3-13`) gets the PR and the other three come back `CARRIED_OVER`. Batch 2b and 2c behave the same (2b: `kiro-changelog-cli-3-11` first; 2c: `kiro-changelog-models-claude-fable-5-1-for-enterprise` first, haiku `CARRIED_OVER`). Delivering N articles needs N runs: merge the Draft PR (human review), update the clone to the new `origin/main`, restore again into a fresh `$D` and run the same command; the published-state read then sees the merged article. That second run is expected, not yet observed. Stop on any exit other than 0, any `STOP_STATE_STALE` or any REFUSED item. The Human gate and the Publication Gate are unchanged.
 
 ### Backfill DONE is not delivered
 
-In `backfill-state.json` DONE means analysed and ingested (run state verified, gate not BLOCK). The state has no delivered status and the machinery cannot tell delivered from not delivered: delivery is visible only as a Draft PR and, after the merge, as `data/updates/<update id>/` on main. `backfill-status` now prints `done_means` with this wording (`backfill_kiro.DONE_MEANS`). Current state (`docs/ops/wp10-results/backfill-status.json`): 5 DONE (v0.16.0, v0.11.1, cli-3-13, ide-1-7-54, web autonomous agent), none delivered.
+In `backfill-state.json` DONE means analysed and ingested (run state verified, gate not BLOCK). The state has no delivered status and the machinery cannot tell delivered from not delivered: delivery is visible only as a Draft PR and, after the merge, as `data/updates/<update id>/` on main. `backfill-status` now prints `done_means` with this wording (`backfill_kiro.DONE_MEANS`). Current state (`docs/ops/wp10-results/backfill-status.json`): 14 DONE (v0.16.0, v0.11.1, cli-3-13, ide-1-7-54, web autonomous agent, plus the 7 of batch 2b and the 2 Models items of batch 2c), 1 PREPARED (`kiro-changelog-ide-1-7-25`, DUAL_REFUSED, see section 8), 272 PENDING, 205 SKIPPED, 0 FAILED; none delivered.
 
 ## Verification status
 
@@ -193,5 +195,32 @@ Test count: collected tests per commit (`pytest --collect-only`): 97af330 6,473;
 ## 8. Batch 2 findings (partial batches, Models, ide-1-7-25)
 
 - Partial batches: when `dual-ingest` accepts fewer ids than the plan's `limits.this_run`, `agentic.narrow_plan` now drops the refused ids from `this_run` (they become PENDING). Before, `schema.plan` BLOCKed with `LIMITS_THIS_RUN_INVALID` and hid every other check. With no accepted output at all, `this_run` is left as planned and the Gate still BLOCKs.
-- Models entries (`kiro-changelog-models-*`) have no division of their own (`packages/kiro/scope-policy.json`: NOT_YET_BUILT). Under EVIDENCE_BASED publishability the Gate BLOCKs their records with `completeness.failed` ("update is not publishable by its own evidence"). That is the scope policy, not a defect. They cannot pass until the owner extends the scope. Their A/B/Integration outputs are kept in `wp10-work/batch2b-9items-block`.
-- `kiro-changelog-ide-1-7-25` was DUAL_REFUSED at `dual-integration-prepare`: Agent B output contains the text `kiro://` (specific_changes[6], [7]), which the URL validator refuses (scheme is not https). Every role has exactly one validator-feedback revision. A fresh Agent B (not this session) must revise `analysis-output-b/kiro-changelog-ide-1-7-25.json`: write the deep links as inline code without a URL scheme form the validator reads as a URL (for example describe the `kiro.mcp/add` deep link in words), keep everything else, re-run the validator, then `dual-register-run --role B`, `run-state-persist`, `dual-integration-prepare`, the Integration agent, `manifest-bind`, and `dual-ingest` as in batch 2.
+- Models entries (`kiro-changelog-models-*`) had no division of their own (scope policy: NOT_YET_BUILT), so under EVIDENCE_BASED publishability the Gate BLOCKed their records with `completeness.failed` ("update is not publishable by its own evidence"). Resolved in WP10 batch 2c, see "Models division" below. Their A/B/Integration outputs had been kept in `wp10-work/batch2b-9items-block`.
+- `kiro-changelog-ide-1-7-25` (optional REVIEW follow-up, not hidden) was DUAL_REFUSED at `dual-integration-prepare`: Agent B output contains the text `kiro://` (specific_changes[6], [7]), which the URL validator refuses (scheme is not https). Every role has exactly one validator-feedback revision. A fresh Agent B (not this session) must revise `analysis-output-b/kiro-changelog-ide-1-7-25.json`: write the deep links as inline code without a URL scheme form the validator reads as a URL (for example describe the `kiro.mcp/add` deep link in words), keep everything else, re-run the validator, then `dual-register-run --role B`, `run-state-persist`, `dual-integration-prepare`, the Integration agent, `manifest-bind`, and `dual-ingest` as in batch 2.
+
+The state needed for that follow-up is committed as `docs/ops/wp10-results/batch2/pending-ide-1-7-25.tar.gz` (analysis input, Agent A and B outputs, target, manifest, dual run manifest, the `dual-integration-prepare.json` refusal, the PREPARED run state `ed560ce8`). The item stays PREPARED in the backfill state (not DONE, not FAILED).
+
+## 9. Batch 2b and 2c results (owner instruction: all Kiro categories, quality bar unchanged, no new audit machinery)
+
+### Models division
+
+`packages/kiro/package.json` gets a `models` division (`required_for_package` true, `verified_in_phase1` false, `evidence_reviewable` true like ide, cli and web) that holds the source `kiro-changelog-md` (changelog.md, models.md, crew.md, govcloud.md); the source left `package_wide_source_ids`. `adp.division.KNOWN_DIVISIONS` lists `models`. `scope-policy.json` and `scope-declaration.json` (re-derived with `generate_declaration`, new digests) add `models` to the package snapshot and the approved scope (`APPROVED_BACKFILL`, 2025-01-01 to 2026-12-31) on the basis of the owner's WP9 instruction (all Kiro categories are collected, collection-first). No permission from AWS is claimed and no gate changed: Quality Gate, Candidate Gate, Delivery Gate, Human gate and the source checks of `review_eligible` are as before.
+
+General, Extensions and Mobile have no index of their own (`extensions.md`, `mobile.md` and `general.md` do not exist), so their entries only appear in `changelog.md`, which is the same source `kiro-changelog-md`. The validator allows a source in exactly one division (`DIVISION_SOURCE_SHARED`), so those entries are judged under the `models` division by their own page evidence. `extensions` and `mobile` stay declared unsupported taxonomy items in the scope declaration (NOT_YET_BUILT, they have no division of their own); `powers` and `agents` stay NO_SOURCE.
+
+### Results
+
+| Batch | Items | Candidate Gate | Delivery DRY_RUN | Backfill |
+|---|---|---|---|---|
+| 2b | cli-3-11, cli-3-12, ide-1-7-43, web approve-for-me, web cloud-configuration, tag v0.14.1, tag v0.14.3 | REVIEW (no BLOCK) | DRY_RUN_OK for `kiro-changelog-cli-3-11`, the other six CARRIED_OVER (`SHARED_INDEX_ONE_PER_RUN`) | 7 DONE |
+| 2c | models claude-haiku-5-5, claude-fable-5-1-for-enterprise | REVIEW (no BLOCK) | DRY_RUN_OK for fable-5-1, haiku-5-5 CARRIED_OVER | 2 DONE |
+| refused | ide-1-7-25 | none (DUAL_REFUSED at `dual-integration-prepare`) | none | PREPARED |
+
+Batch 2c was built as a copy of batch 2 before the ingest with only the two Models ids (agent outputs untouched), with `prepare-summary.json` `divisions` refreshed from a `kiro-run` DRY_RUN in a separate directory (`batch2c/refresh`), then `dual-ingest`, `run-state-persist`, `deliver` (dry run) and `backfill-complete`. The item states are `evidence/runs/kiro/<update id>/<origin8>` (`run-state-verify` PASSED for 14 items), nothing is a human approval (`human_approved` false).
+
+Optional REVIEW follow-ups (REVIEW is not BLOCK; none is hidden):
+- Restore check (2026-12-19): the batch 2b and 2c archives were extracted into scratch directories and `deliver` DRY_RUN with `--state-dir evidence/runs` returned `DRY_RUN_OK`, gate REVIEW (2b: 1 DRY_RUN_OK and 6 CARRIED_OVER; 2c: 1 DRY_RUN_OK and 1 CARRIED_OVER).
+- `kiro-changelog-ide-1-7-25`: needs a fresh Agent B revision (see section 8), then the steps listed there.
+- `kiro-tag-v0.14.3`: the Gate reports `phase11.aws_impact_class_mismatch` (REVIEW); an Integration revision of the `aws_impact_class` is possible before a human reviews it.
+- Other REVIEW findings per item are in the committed `gate-result.json` and `review-digest.json` of each run state.
+
