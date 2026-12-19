@@ -328,8 +328,13 @@ def test_approved_data_and_registered_evidence_are_unchanged(baseline):
     for p in ("data", "data/updates", "data/site-data"):
         assert registered_era_tree(p) == trees[p], p
     assert data_changes_beyond_content_updates() == []
-    for p in ("docs/approvals", "docs/evidence", "docs/evidence/phase-0", "docs/evidence/phase-1", "docs/evidence/phase-1.1"):
+    for p in ("docs/approvals", "docs/evidence/phase-0", "docs/evidence/phase-1", "docs/evidence/phase-1.1"):
         assert _git("rev-parse", "HEAD:" + p) == trees[p], p
+    # Since the integration of PR #18 docs/evidence also holds docs/evidence/phase-2. Everything else in docs/evidence stays the pinned tree
+    # entry for entry; the PR #18 files of phase-2 stay byte for byte (additions of later Phase 2 work are governed by the evidence guard).
+    from adp_helpers import evidence_entries_without_phase2, phase2_evidence_changes_since_pr18
+    assert evidence_entries_without_phase2("HEAD") == evidence_entries_without_phase2(trees["docs/evidence"])
+    assert phase2_evidence_changes_since_pr18() == []
     assert _git("status", "--porcelain", "--", "docs/evidence") == ""
 
 

@@ -106,6 +106,7 @@ class GhApiRemote:
         if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", repo or ""):
             raise DeliveryError("BAD_REPO")
         self.repo, self.runner, self.enabled = repo, runner, enabled
+        self.api_calls = 0  # `gh api` calls this remote really sent to the runner (the measured delivery request count)
         self.env = os.environ if env is None else env
         # Write Gate result (adp.trust.evaluate_write_gate: a verdict string or a dict with "verdict"). Writes need
         # WRITE_CONDITIONS_MET; BLOCKED and NOT_VERIFIABLE never write.
@@ -131,6 +132,7 @@ class GhApiRemote:
                 args += ["-F", "%s=%s" % (k, "true" if v else "false")]  # typed field: a JSON boolean, not the string "true"
             else:
                 args += ["-f", "%s=%s" % (k, v)]
+        self.api_calls += 1
         code, out, err = self.runner(args)
         if code != 0:
             # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the

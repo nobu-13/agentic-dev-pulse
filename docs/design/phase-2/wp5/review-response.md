@@ -1,0 +1,19 @@
+# WP5 review response (round 1)
+
+Review: `2026-wp5-review-v1` (verdict NEEDS_CHANGES) on commit f262ee7. Regression tests are in `tests/adp/test_adp_wp5_review_r1.py` (44 tests). 38 of them fail on the f262ee7 source and all pass now. One existing assertion in `test_adp_wp5_analysis.py` was updated for the new `integration_prompt(bundle, a, b)` signature.
+
+| # | Severity | Decision | Change |
+|---|----------|----------|--------|
+| 1 | Major | Fixed | `availability_marks(text)` in `kiro_analysis.py` counts GA or Preview only in a sentence with no negation cue (not, no longer, n't, ではない, 未提供, ...) and no future or planned cue (will, planned, soon, next year, 予定, 今後, ...). The validator (`_check_availability`), the stub agents and Integration all use it, so "not generally available", "Will be GA next year" and "no longer in preview" no longer support a status and the result stays UNKNOWN. The stub also no longer creates an orphan anchor (ANCHOR_UNUSED) when it falls back to UNKNOWN. |
+| 2 | Minor | Fixed | The GA marker is case-insensitive for the phrase and accepts "general availability". The cue lists are fail closed: a missed phrase gives UNKNOWN, never GA. |
+| 3 | Minor | Fixed | `basis` runs the same checks as the statement text (specifics, backticked terms, URLs not in the bundle, 200 character copy run). A non-string `basis` gives `BASIS_INVALID`. |
+| 4 | Minor | Fixed | `ANCHOR_INJECTION_FLAGGED` (anchor quotes a flagged phrase) and `TEXT_INJECTION_FLAGGED` (statement text or basis contains one) are findings in `validate_analysis`. They are review flag codes: `split_review_flags` separates them, and a caller that ignores the split fails closed. `BUNDLE_INJECTION_FLAGS_STALE` blocks a bundle whose stored flags do not match its text. |
+| 5 | Minor | Fixed for Integration, documented for agents | `integration_prompt(bundle, a, b)` carries the bundle hash, the untrusted-data rule and the A and B documents as JSON data blocks. `agent_prompt` still names the bundle by id and hash only, and the docstring now states that source text reaches the model as a separate data message. The transport itself is a WP6/7 decision (no model is called here). |
+| 6 | Minor | Documented, not fixed | Detection is a fixed phrase list and cannot catch split or paraphrased injections. This is stated as "flagging", not "resistance" (design section 7, evidence residual risks). A larger list would not change that limit. |
+| 7 | Minor | Fixed | The module docstring no longer says facts and numbers cannot diverge by construction. It says ids, axes, types, anchors and availability are shared data, and that a meaning flip with unchanged numbers is NOT detected and stays a human review item. `check_rendered_pair` validates the view shape and returns `MALFORMED_VIEW` instead of raising. |
+| 8 | Minor | Fixed | The comment now says the product name regex is built from parts so the literal is not typed in the table, and that docstrings still name AI-DLC. The test already only checks for the `aidlc` literal. |
+| 9 | Minor | Fixed | `report_matches_plan` returns `REPORT_SOURCE_IN_DIVISION_AND_PACKAGE_WIDE` when a source is in a division and in `package_wide_sources`, so a conflicting status is no longer overwritten. |
+
+Not changed, from the review details: when A has a fact and B has UNKNOWN the result stays `A_ONLY` with A's fact (matches the `adp.dual` class semantics; a human decision if a stricter rule is wanted). A final ORIGINAL_INSIGHT keeps its anchors when its base axis was downgraded; it remains labelled as an insight. `QUOTE_COVERS_MOST_OF_SOURCE` stays in the same list as blocking codes, which is documented in `validate_analysis` and handled by `split_review_flags`.
+
+AI-DLC `agentic.py`, `analysis.py`, `dual.py` and the prompt documents are unchanged. Phase 0/1 evidence, `data/` and existing ledger entries are unchanged. No network.

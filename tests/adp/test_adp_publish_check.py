@@ -170,7 +170,7 @@ def test_exporter_output_is_not_publishable(tmp_path):
 
 
 def test_registry_sources_stay_disabled():
-    assert {s["source_id"] for s in Registry.load().doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert {s["source_id"] for s in Registry.load().doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_deploy_workflow_is_main_only_and_checks_first():

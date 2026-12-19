@@ -263,6 +263,12 @@ class EndpointGuard:
         self.max_requests = source["rate_limit"]["self_imposed"]["max_requests_per_run"]
         self.min_interval_s = source["rate_limit"]["self_imposed"].get("min_interval_s", 0)
 
+    def budget_exhausted(self):
+        """True when the client owns a request budget and nothing is left of it."""
+        rem = getattr(self.client, "budget_remaining", None)
+        left = rem() if rem is not None else None
+        return left is not None and left <= 0
+
     def get(self, endpoint):
         if _path_only(endpoint) not in self.allowed:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "ENDPOINT_NOT_IN_REGISTRY")
@@ -272,6 +278,9 @@ class EndpointGuard:
             raise err
         if len(self.requests) >= self.max_requests:
             raise AdapterError("ENDPOINT_NOT_ALLOWED", "REQUEST_BUDGET_EXCEEDED")
+        pre = getattr(self.client, "check_budget", None)  # a client that owns a request budget refuses BEFORE the request is recorded
+        if pre is not None:
+            pre(endpoint)
         self.requests.append(_path_only(endpoint))
         pace_client(self.client, self.min_interval_s)  # production clients wait here; synthetic test clients have no pace() and do not wait
         resp = self.client.get(endpoint)
@@ -288,11 +297,16 @@ class EndpointGuard:
 class GhApiClient:
     """Production client: `gh api` REST only (GET). GraphQL is refused. The runner is injectable for tests."""
 
-    def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep):
+    CONDITIONAL_HEADERS = ("if-none-match", "if-modified-since")  # the only request headers a caller may add (WP8-B conditional GET)
+
+    def __init__(self, runner=None, include_headers=False, clock=time.monotonic, sleep=time.sleep, diagnostics=None):
         """include_headers=True adds `gh api -i` so Link and x-ratelimit-* headers reach the paginator.
-        clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting."""
+        clock and sleep are injectable so the registry `min_interval_s` can be tested without waiting.
+        diagnostics (optional, default None = no change): called as diagnostics(status, headers, body, stderr) for every failed call (gh exit code not 0)
+        before the body is dropped, so a caller can keep a scrubbed 403/429 diagnostic. It never changes the returned Response."""
         self.runner = read_only_runner(runner or self._run)
         self.include_headers = include_headers
+        self.diagnostics = diagnostics
         self.clock, self.sleep, self._last = clock, sleep, None
 
     def pace(self, min_interval_s):
@@ -307,11 +321,18 @@ class GhApiClient:
         p = subprocess.run(args, capture_output=True, timeout=60)
         return p.returncode, p.stdout, p.stderr
 
-    def get(self, endpoint):
+    def get(self, endpoint, request_headers=None):
+        """request_headers (optional, default None = the unchanged command line): a dict limited to If-None-Match and If-Modified-Since, sent as `-H`.
+        Any other header, or a value with a control character, is refused (CLIENT_REFUSED). Credentials can never be passed this way."""
         ep = endpoint.lstrip("/")
         if "graphql" in ep.lower() or ep.startswith("http") or ".." in ep or not re.match(r"^[A-Za-z0-9._/%?=&-]+$", ep):
             raise AdapterError("CLIENT_REFUSED", "ONLY_REST_PATHS")
-        args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + [ep]
+        extra = []
+        for k, v in (request_headers or {}).items():
+            if not isinstance(k, str) or not isinstance(v, str) or k.lower() not in self.CONDITIONAL_HEADERS or not v or re.search(r"[\x00-\x1f\x7f]", v):
+                raise AdapterError("CLIENT_REFUSED", "HEADER_NOT_ALLOWED")
+            extra += ["-H", "%s: %s" % (k, v)]
+        args = ["gh", "api", "--method", "GET"] + (["-i"] if self.include_headers else []) + extra + [ep]
         try:
             code, out, err = self.runner(args)
         finally:
@@ -325,6 +346,8 @@ class GhApiClient:
         status = int(m.group(1)) if m else (status if status != 200 else 0)
         if status == 0:
             raise AdapterError("NETWORK", "GH_API_FAILED")
+        if self.diagnostics is not None:
+            self.diagnostics(status, headers, body, err)
         return Response(status, b"", headers)
 
     @staticmethod
@@ -345,6 +368,17 @@ class GhApiClient:
 # ----------------------------------------------------------------------- GitHub
 
 PRERELEASE_TAG_RE = re.compile(r"^v?\d+(\.\d+){1,3}-[0-9A-Za-z][0-9A-Za-z.-]*$")
+# Wider form for packages that opt in (Kiro): PEP 440 style suffixes (v1.0.0a0, 1.0.0rc1) and a name prefix (kirocrew-client-v1.0.0a0).
+PRERELEASE_TAG_RE_WIDE = re.compile(r"^(?:[A-Za-z][0-9A-Za-z._-]*-)?v?\d+(\.\d+){1,3}(?:-[0-9A-Za-z][0-9A-Za-z.-]*|(?:a|b|rc)\d+)$")
+
+
+WIDE_TAG_PACKAGES = ("kiro",)  # AI-DLC keeps the narrow form so its inventory and plans do not change
+
+
+def _not_modified(resp):
+    """A 304 carries no data. The adapters keep no previous result, so a 304 is a stop, never a normal completion."""
+    if resp.status == 304:
+        raise AdapterError("HTTP_ERROR", "NOT_MODIFIED_NO_PREVIOUS_DATA", 304)
 
 
 def _day(ts):
@@ -354,10 +388,11 @@ def _day(ts):
 class GitHubAdapter:
     """Parses GitHub REST list/content responses. Release bodies and issue text are never read."""
 
-    def __init__(self, client, mode="initial", max_pages=10, known_ids=None, per_page=None):
+    def __init__(self, client, mode="initial", max_pages=10, known_ids=None, per_page=None, tag_pages=None):
         """mode initial: read every page up to max_pages. mode incremental: read /releases newest first and stop at
         the first page that contains an already published update_id (known_ids). Tags have no date order in the
-        API, so tags are always read in full up to max_pages."""
+        API, so tags are always read in full up to max_pages, unless tag_pages caps them (the first Pilot reads the latest tags page only;
+        the result is then LIMITED, never a complete history)."""
         if mode not in ("initial", "incremental"):
             raise ValueError("mode must be initial or incremental")
         if not isinstance(max_pages, int) or max_pages < 1:
@@ -366,6 +401,9 @@ class GitHubAdapter:
             raise ValueError("per_page must be 1..100 or None (GitHub default of 30)")
         self.client, self.mode, self.max_pages, self.per_page = client, mode, max_pages, per_page
         self.known_ids = set(known_ids or ())
+        if tag_pages is not None and not (isinstance(tag_pages, int) and not isinstance(tag_pages, bool) and tag_pages >= 1):
+            raise ValueError("tag_pages must be a positive integer or None")
+        self.tag_pages = tag_pages
 
     def fetch(self, source):
         guard = EndpointGuard(self.client, source)
@@ -389,13 +427,16 @@ class GitHubAdapter:
                 if p.endswith("/tags") or p.endswith("/releases"):
                     parse = self._tags if p.endswith("/tags") else self._releases
                     stop = self.mode == "incremental" and p.endswith("/releases")
-                    items, sc, n = self._paged(guard, source, ep, repo, parse, stop)
+                    items, sc, n = self._paged(guard, source, ep, repo, parse, stop,
+                                               self.tag_pages if p.endswith("/tags") else None)
                     add(items)
                     pages += n
                     if _SCOPE_RANK[sc] > _SCOPE_RANK[scope]:
                         scope = sc
                 elif "/contents/" in p:
-                    add([self._file(source, repo, p, guard.get(ep))])
+                    resp = guard.get(ep)
+                    _not_modified(resp)
+                    add([self._file(source, repo, p, resp)])
                     pages += 1
                 else:
                     raise AdapterError("PARSE_ERROR", "UNSUPPORTED_ENDPOINT_SHAPE")
@@ -409,7 +450,7 @@ class GitHubAdapter:
                 raise
         return AdapterResult(source["source_id"], cands, list(guard.requests), scope, pages)
 
-    def _paged(self, guard, source, ep, repo, parse, stop_at_known):
+    def _paged(self, guard, source, ep, repo, parse, stop_at_known, page_cap=None):
         """Follows Link rel=next. Returns (candidates, scope, pages)."""
         out, pages = [], 0
         nxt = ep
@@ -418,6 +459,7 @@ class GitHubAdapter:
         while True:
             try:
                 resp = guard.get(nxt)
+                _not_modified(resp)
                 page = parse(source, repo, resp)
             except AdapterError as e:
                 if pages == 0:
@@ -436,7 +478,7 @@ class GitHubAdapter:
                 return out, "COMPLETE_HISTORY", pages
             if stop_at_known and any(c.update_id in self.known_ids for c in page):
                 return out, "INCREMENTAL_REACHED_KNOWN", pages
-            if pages >= self.max_pages or len(guard.requests) >= guard.max_requests:
+            if pages >= self.max_pages or (page_cap is not None and pages >= page_cap) or len(guard.requests) >= guard.max_requests or guard.budget_exhausted():
                 return out, "LIMITED", pages
             if _rate_remaining(resp.headers) == 0:
                 raise AdapterPartial("ACCESS_RESTRICTED", "RATE_LIMIT_EXHAUSTED", resp.status,
@@ -456,7 +498,8 @@ class GitHubAdapter:
             url = "https://github.com/%s/releases/tag/%s" % (repo, name)
             h = sha256_text(canonical_json({"name": name, "commit": sha}))
             # A semver pre-release suffix (v1.2.3-rc.1, -preview.2026...) marks a tag-only prerelease (INFERENCE from the name).
-            status = "prerelease" if PRERELEASE_TAG_RE.match(name) else "unknown"
+            rx = PRERELEASE_TAG_RE_WIDE if source["package_id"] in WIDE_TAG_PACKAGES else PRERELEASE_TAG_RE
+            status = "prerelease" if rx.match(name) else "unknown"
             out.append(Candidate(make_update_id(source["package_id"], "tag", name), "tag", source["source_id"],
                                  canonical_key(url), url, name, name, None, h, sha256_bytes(resp.body), status,
                                  "AUTO", resp.status, commit_sha=sha if re.match(r"^[0-9a-f]{40}$", str(sha)) else None))

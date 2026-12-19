@@ -5,7 +5,7 @@
   "repository_note": "Kiro Crew is the GitHub repository kirodotdev/KiroCrew. It is the only Kiro source this site may read today. This site is an unofficial tracker. The Kiro official site sources (kiro.dev changelog, blog and docs) stay disabled until a permission or a documented human decision exists. Of the Kiro Crew repository (Apache-2.0), the candidate sources are its tags, Release metadata and repository files. Enabling a source needs a reviewed change to the source list. This package does not cover Kiro IDE, CLI or web as a whole.",
   "repository_note_ja": "Kiro Crew は GitHub リポジトリ kirodotdev/KiroCrew のことです。現時点でこのサイトが読み取ってよい Kiro の情報源は、これだけです。このサイトは非公式のトラッカーです。Kiro の公式サイト由来の情報源 (kiro.dev の changelog、ブログ、ドキュメント) は、許可、または記録された人間の判断が得られるまで無効のままです。Kiro Crew の GitHub リポジトリ (Apache-2.0) で候補となる情報源は、タグ、Release メタデータ、リポジトリ内のファイルです。情報源を有効にするには、情報源リストのレビュー済みの変更が必要です。このパッケージは Kiro IDE、CLI、Web の全体を対象にしていません。",
   "repository": "kirodotdev/KiroCrew",
-  "display_name": "kiro",
+  "display_name": "Kiro",
   "languages": [
     "en",
     "ja"
@@ -22,8 +22,42 @@
     "kiro-crew-release-notes",
     "kiro-github-other"
   ],
-  "prerelease_policy": "UNDECIDED",
-  "prerelease_policy_note": "No decision for Kiro Crew release candidates (v*-rc.*). They stay PENDING with PRERELEASE_POLICY_UNDECIDED until a human decides.",
+  "source_role_overrides": {
+    "kiro-changelog-feed": "AUXILIARY",
+    "kiro-changelog-page": "AUXILIARY",
+    "kiro-crew-release-meta": "AUXILIARY",
+    "kiro-crew-git-files": "REQUIRED"
+  },
+  "source_role_overrides_note": "kiro-changelog-feed (RSS/Atom) and kiro-changelog-page (HTML) are alternate paths to the same official changelog content and both stay disabled. For this package neither is a required source: a disabled or failed alternate path does not block a division that was collected and verified from its own required sources. Registry entries are not changed. kiro-crew-release-meta (GitHub Releases) is AUXILIARY and stays disabled for now: the Crew division and its candidates do not depend on it, so not reading Releases never blocks a candidate or an article. kiro-crew-git-tags and kiro-crew-git-files (CHANGELOG.md, README.md) are the Crew primary sources: git-files is REQUIRED for this package although the registry entry says AUXILIARY (the registry is not edited and no enabled flag changes).",
+  "route_groups": {
+    "kiro-changelog": {
+      "routes": [
+        { "source_id": "kiro-changelog-feed", "format": "RSS_OR_ATOM" },
+        { "source_id": "kiro-changelog-page", "format": "HTML" }
+      ]
+    }
+  },
+  "route_groups_note": "kiro-changelog names the alternate routes (RSS or Atom feed, HTML page) to the same official changelog. A division that needs the changelog lists it in required_route_groups and is then COMPLETE only when at least one route was collected OK and exhaustively; if every route fails, is disabled or is truncated the division is not COMPLETE. No division lists it yet: the changelog sources stay disabled, and attaching the group to a division is a package decision for when they are enabled. The Crew division does not use it.",
+  "per_update_publishability": "EVIDENCE_BASED",
+  "per_update_publishability_note": "EVIDENCE_BASED: Package and Division coverage (COLLECTION_PARTIAL) is UI and operations state and does not by itself make an update unpublishable. An update is a candidate when its own sources are collected and verified and its own evidence is sufficient (for example a CHANGELOG.md entry that names the technical change). This is not a publish permission: the existing Quality Gate, Candidate Gate, Delivery Gate and Human Gate decide, and a missing publication date or GA state is never inferred.",
+  "prerelease_policy": "INCLUDE_LABELED",
+  "prerelease_policy_note": "INCLUDE_LABELED: a stable Kiro Crew release is normal. A preview, beta, rc or alpha is eligible only when CHANGELOG.md names its version (a concrete technical change) and its article states the prerelease status. Insider and nightly builds are not individually articled. A change of only the tag name or version number is not articled (PRERELEASE_NO_TECHNICAL_EVIDENCE). Nothing waits in PENDING for PRERELEASE_POLICY_UNDECIDED.",
+  "candidate_rules": {
+    "order": "PRIORITY",
+    "changelog_file": "CHANGELOG.md",
+    "stable_evidence": "CHANGELOG_SECTION",
+    "product_tag_patterns": [
+      "^v?\\d+\\.\\d+\\.\\d+(-(rc|beta|preview|alpha|insider)\\.\\d+)?$"
+    ],
+    "product_tag_note": "Only a name that matches is treated as a Kiro Crew product release (v0.1.0 .. v0.16.0 and their -rc.N and -insider.N variants, v0.17.0-rc.N seen in the 208 tags of the stopped Pilot). Any other tag (lts-v*, surfaces-poc-ref, kirocrew-client-*, kiro-crew-ts-*, ffmpeg-decoder-*) is not established as a product release by its name: it is EXCLUDED with PRODUCT_TAG_UNCONFIRMED and is evaluated again on every run, so adding a pattern here (when evidence appears) brings it back. Order of work under the session cap: stable first, then rc, beta, preview, alpha; newer version, then newer date, then update_id. stable_evidence CHANGELOG_SECTION: a stable tag is a candidate only when the collected CHANGELOG.md has a heading section for its version; without one it is EXCLUDED with CHANGELOG_SECTION_NOT_FOUND for this run only (never recorded as published, evaluated again on every run, so a section added later brings it back) and the next evidenced candidate is chosen under the cap. If CHANGELOG.md was not collected the reason is CHANGELOG_UNAVAILABLE and the plan outcome is COLLECTION_FAILED, never NO_UPDATES. This is a pre-selection check; final sufficiency stays with the pinned CHANGELOG, INSUFFICIENT_SOURCES and the Quality Gate."
+  },
+  "source_order": [
+    "kiro-crew-git-files",
+    "kiro-crew-release-meta",
+    "kiro-crew-git-tags"
+  ],
+  "source_order_note": "Information needed to identify a technical change comes first: CHANGELOG.md (README.md is the second endpoint of the same source and only corroborates), then the latest Releases page, then the latest Tags page. The first Pilot reads one Tags page only (initial_tag_pages); the registry order in sources.json is not changed.",
+  "initial_tag_pages": 1,
   "max_updates_per_session": 5,
   "whole_product_coverage": false,
   "changelog_file": "CHANGELOG.md",

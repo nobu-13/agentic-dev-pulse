@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adp-kiro-identity-map-v1",
+  "title": "Agentic Dev Pulse - Kiro record identity map v1",
+  "description": "Persistent map from Kiro observations and identity keys to assigned record ids (WP7.1-A). Written and read by adp.kiro_identity (save_map, load_map) under a caller supplied kiro-* directory, never under data/ or docs/evidence/. Observations hold identity material only, never entry text. adp.kiro_identity.validate_map additionally checks: each observation ref equals the Entry.ref recomputed from its fields, no ref or alias under two ids, the alias index equals the aliases of the records, only CONFIRMED ids hold aliases, RETIRED ids point to a non retired id, and map_sha256. check_transition refuses removed or reassigned ids, aliases and observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package", "records", "aliases", "map_sha256"],
+  "definitions": {
+    "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$" },
+    "record_id": { "type": "string", "pattern": "^kiro-[a-z0-9][a-z0-9._-]*$" },
+    "nullable_string": { "type": ["string", "null"] },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "kind", "title_slug", "url", "guid", "anchor", "url_scope", "date", "version", "product", "products", "first_seen"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "kind": { "type": "string" },
+        "title_slug": { "type": "string" },
+        "url": { "type": "string" },
+        "guid": { "$ref": "#/definitions/nullable_string" },
+        "anchor": { "$ref": "#/definitions/nullable_string" },
+        "url_scope": { "enum": ["entry", "page"] },
+        "date": { "$ref": "#/definitions/nullable_string" },
+        "version": { "$ref": "#/definitions/nullable_string" },
+        "product": { "type": "string" },
+        "products": { "type": "array", "items": { "type": "string" } },
+        "first_seen": { "$ref": "#/definitions/at" }
+      }
+    },
+    "history_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "run_id", "event", "refs", "aliases", "detail"],
+      "properties": {
+        "at": { "$ref": "#/definitions/at" },
+        "run_id": { "type": "string" },
+        "event": { "enum": ["CREATED", "CREATED_PROVISIONAL", "OBSERVED", "CONFIRMED", "RETIRED", "ABSORBED"] },
+        "refs": { "type": "array", "items": { "type": "string" } },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "detail": { "$ref": "#/definitions/nullable_string" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "first_seen", "first_run", "origin", "observations", "aliases", "history", "merged_into", "merged_ids", "flags"],
+      "properties": {
+        "status": { "enum": ["CONFIRMED", "PROVISIONAL", "RETIRED"] },
+        "first_seen": { "$ref": "#/definitions/at" },
+        "first_run": { "type": "string" },
+        "origin": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the sorted member refs when the id was created" },
+        "observations": { "type": "object", "additionalProperties": { "$ref": "#/definitions/observation" }, "description": "keyed by Entry.ref" },
+        "aliases": { "type": "object", "additionalProperties": { "$ref": "#/definitions/at" }, "description": "identity key to first_seen; CONFIRMED ids only" },
+        "history": { "type": "array", "items": { "$ref": "#/definitions/history_event" }, "description": "append only" },
+        "merged_into": { "anyOf": [{ "$ref": "#/definitions/record_id" }, { "type": "null" }] },
+        "merged_ids": { "type": "array", "items": { "$ref": "#/definitions/record_id" } },
+        "flags": { "type": "array", "items": { "enum": ["IN_RUN_REVIEW", "AMBIGUOUS_MAP_MATCH", "ID_MERGE", "ID_SPLIT"] } }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "adp-kiro-identity-map/v1" },
+    "package": { "const": "kiro" },
+    "records": {
+      "type": "object",
+      "propertyNames": { "pattern": "^kiro-[a-z0-9][a-z0-9._-]*$" },
+      "additionalProperties": { "$ref": "#/definitions/record" }
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/record_id" },
+      "description": "derived index: identity key to the one CONFIRMED id that holds it"
+    },
+    "map_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

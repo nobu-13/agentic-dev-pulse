@@ -70,8 +70,9 @@ def test_call_path_candidate_paths_use_the_candidate_gate_and_reproductions_use_
         assert "CG.run_candidate_gate(" in src and "G.run_gate(" not in src.replace("CG.run_candidate_gate(", ""), rel
     for rel in ("scripts/backfill_gate_rerun.py", "scripts/integrated_wp7_verify.py"):  # historical reproductions keep the gate of that time
         assert "G.run_gate(" in (ROOT / rel).read_text(encoding="utf-8")
-    # The Quality Gate itself is byte identical to origin/main (Phase 2 pins its blob; the generator contract hashes its rule set).
-    assert PIN.git_blob_sha((ROOT / "src/adp/gate.py").read_bytes()) == "24cdebeb5cb1c6734fe6e7d2518f11f69c6c5a60"
+    # The Quality Gate source is pinned by blob (Phase 2 pins it too, GATE_BLOB_SHA; the generator contract hashes its rule set). origin/main was
+    # 24cdebeb; the only change since is the EVIDENCE_BASED per update completeness of COLLECTION_PARTIAL (Kiro only, rule set unchanged).
+    assert PIN.git_blob_sha((ROOT / "src/adp/gate.py").read_bytes()) == "07596fc8401bbca55adc97be4970f52bc18006ea"
 
 
 def test_call_path_publish_check_still_wires_phase11_findings():

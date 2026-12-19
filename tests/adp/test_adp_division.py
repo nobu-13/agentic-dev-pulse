@@ -34,7 +34,8 @@ def _kiro_crew_only():
 def test_real_registry_unchanged_and_kiro_dev_stays_disabled():
     reg, cfg, ads, enabled = _kiro_crew_only()
     assert sorted(enabled) == ["kiro-crew-git-files", "kiro-crew-git-tags", "kiro-crew-release-meta"]
-    assert all(s["enabled"] is False for s in json.load(open(str(REGISTRY_PATH)))["sources"] if s["package_id"] == "kiro")  # kiro stays disabled on disk
+    on_disk = json.load(open(str(REGISTRY_PATH)))["sources"]
+    assert {s["source_id"] for s in on_disk if s["package_id"] == "kiro" and s["enabled"]} == {"kiro-crew-git-files", "kiro-crew-git-tags"}  # owner enablement; every other Kiro source (release-meta, kiro.dev) stays disabled
     for s in reg.sources("kiro"):
         if "kiro.dev" in "".join(s["endpoints"]):
             assert s["enabled"] is False
@@ -56,14 +57,15 @@ def test_crew_ok_division_complete_but_kiro_package_not_complete():
     assert rep["package_scope"]["whole_product_coverage"] is False and rep["package_scope"]["verified_divisions"] == ["crew"]
 
 
-def test_plan_only_crew_updates_reviewable_but_not_publishable(tmp_path):
+def test_plan_only_crew_update_is_a_candidate_while_package_is_partial(tmp_path):
     reg, cfg, ads, _ = _kiro_crew_only()
     s = PL.plan_only(reg, cfg, ads, NOW, str(tmp_path / "p"), synthetic=True)
     assert s["outcome"] == "UPDATES" and s["package_state"] != "COMPLETE"
     assert s["to_process"] == ["kiro-release-v0.14.3"]
     r = s["update_review"]["kiro-release-v0.14.3"]
-    assert r == {"divisions": ["crew"], "review_eligible": True, "publishable": False}
-    assert s["divisions"]["package_complete"] is False
+    assert cfg["per_update_publishability"] == "EVIDENCE_BASED"
+    assert r == {"divisions": ["crew"], "review_eligible": True, "publishable": True}  # coverage does not block; the gates still decide
+    assert s["divisions"]["package_complete"] is False and s["package_state"] != "COMPLETE"
     assert "approv" not in json.dumps(s).lower()
 
 
@@ -186,3 +188,34 @@ def test_division_validation_rejects_bad_config():
     bad = read_json("packages/kiro/package.json")
     bad["divisions"]["cli"]["source_ids"] = ["kiro-crew-git-tags"]
     assert validate_package(bad, read_json("packages/kiro/quality.json"), reg, "kiro")
+
+
+def _report(**divs):
+    return {"divisions": {k: {"sources": {s: {} for s in v[0]}, "review_eligible": v[1]} for k, v in divs.items()},
+            "package_wide_sources": {}, "package_complete": False}
+
+
+def _plan(*pairs):
+    return {"candidates": [{"update_id": u, "decision": "NEW", "source_ids": list(s)} for u, s in pairs]}
+
+
+def test_evidence_based_update_with_own_sources_verified_is_publishable_while_package_partial():
+    rep = _report(crew=(["a"], True), ide=(["b"], False))
+    plan = _plan(("u1", ["a"]), ("u2", ["b"]), ("u3", ["zzz"]))
+    out = DV.update_review(rep, plan, {"per_update_publishability": "EVIDENCE_BASED"})
+    assert out["u1"]["publishable"] is True
+    assert out["u2"] == {"divisions": ["ide"], "review_eligible": False, "publishable": False}  # its own division is not verified
+    assert out["u3"]["publishable"] is False  # a source no division owns: no evidence, nothing guessed
+
+
+def test_default_and_ai_dlc_publishable_still_needs_complete_package():
+    rep = _report(crew=(["a"], True))
+    plan = _plan(("u1", ["a"]))
+    assert DV.update_review(rep, plan)["u1"]["publishable"] is False
+    assert DV.update_review(rep, plan, {"per_update_publishability": "PACKAGE_COMPLETE"})["u1"]["publishable"] is False
+    rep["package_complete"] = True
+    assert DV.update_review(rep, plan)["u1"]["publishable"] is True
+
+
+def test_ai_dlc_package_does_not_opt_in():
+    assert "per_update_publishability" not in read_json("packages/aidlc/package.json")

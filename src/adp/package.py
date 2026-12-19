@@ -65,10 +65,40 @@ def validate_package(cfg, quality, reg, dir_name=None):
         n = cfg["supplement_max_files"]
         if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= PIN.SUPPLEMENT_MAX_FILES_CEILING:
             errs.append(("SUPPLEMENT_MAX_FILES", "integer from 1 to %d required" % PIN.SUPPLEMENT_MAX_FILES_CEILING))
+    if cfg.get("per_update_publishability", "PACKAGE_COMPLETE") not in ("PACKAGE_COMPLETE", "EVIDENCE_BASED"):
+        errs.append(("PER_UPDATE_PUBLISHABILITY", "PACKAGE_COMPLETE or EVIDENCE_BASED"))
     if cfg.get("whole_product_coverage") is not False:
         errs.append(("COVERAGE_CLAIM", "whole_product_coverage must be false"))
     if quality.get("prerelease_policy", cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY)) != cfg.get("prerelease_policy", DEFAULT_PRERELEASE_POLICY):
         errs.append(("QUALITY_POLICY_MISMATCH", "quality.json prerelease_policy differs from package.json"))
+    rules = cfg.get("candidate_rules")
+    if rules is not None:
+        pats = rules.get("product_tag_patterns") if isinstance(rules, dict) else None
+        if not isinstance(pats, list) or not pats or not all(isinstance(x, str) for x in pats):
+            errs.append(("CANDIDATE_RULES", "product_tag_patterns must be a non-empty list of regular expressions"))
+        else:
+            for x in pats:
+                try:
+                    re.compile(x)
+                except re.error:
+                    errs.append(("CANDIDATE_RULES", "invalid pattern: %s" % x[:60]))
+        if isinstance(rules, dict) and rules.get("order", "PRIORITY") != "PRIORITY":
+            errs.append(("CANDIDATE_RULES", "order must be PRIORITY"))
+        if isinstance(rules, dict) and rules.get("stable_evidence") not in (None, "CHANGELOG_SECTION"):
+            errs.append(("CANDIDATE_RULES", "stable_evidence must be CHANGELOG_SECTION when present"))
+    so = cfg.get("source_order")
+    if so is not None and (not isinstance(so, list) or any(x not in cfg["source_ids"] for x in so) or len(set(so)) != len(so)):
+        errs.append(("SOURCE_ORDER", "must list distinct source_ids of this package"))
+    tp = cfg.get("initial_tag_pages")
+    if tp is not None and (not isinstance(tp, int) or isinstance(tp, bool) or tp < 1):
+        errs.append(("INITIAL_TAG_PAGES", "positive integer required"))
+    ov = cfg.get("source_role_overrides", {})
+    if not isinstance(ov, dict):
+        errs.append(("SOURCE_ROLE_OVERRIDES", "must be an object"))
+    else:
+        for sid, role in ov.items():
+            if sid not in cfg["source_ids"] or role not in ("AUXILIARY", "REQUIRED"):
+                errs.append(("SOURCE_ROLE_OVERRIDE", "%s: only a source of this package can be made AUXILIARY or REQUIRED" % str(sid)[:60]))
     official_ids = {s["source_id"] for s in reg.sources(pid) if any(h in e for e in s["endpoints"] for h in OFFICIAL_SITE_HOSTS)}
     errs += DV.validate_divisions(cfg, official_ids)
     try:
@@ -90,4 +120,6 @@ def load_package(package_id, reg, packages_dir=None):
     cfg = dict(cfg)
     cfg.setdefault("prerelease_policy", DEFAULT_PRERELEASE_POLICY)
     gate_cfg["prerelease_policy"] = cfg["prerelease_policy"]
+    if cfg.get("per_update_publishability") == "EVIDENCE_BASED":
+        gate_cfg["per_update_publishability"] = "EVIDENCE_BASED"  # only set when opted in: other packages' gate config is unchanged
     return cfg, gate_cfg

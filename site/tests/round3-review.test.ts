@@ -143,7 +143,7 @@ describe("round 3: rendered candidate build", () => {
     expect(aidlc).toMatch(/data-source="aidlc-release-meta"[\s\S]*?data-collection="(pending|mixed)"/);
     expect(aidlc).toMatch(/data-source="aidlc-pages"[\s\S]*?data-collection="none"/);
     const kiro = text(page("packages/kiro/index.html"));
-    expect(kiro).toContain("4 sources, 3 permitted");
+    expect(kiro).toContain("4 sources, 4 In Scope");
     expect(kiro).not.toContain("Data published");
   });
   it("words the privacy notice about the site's own events and the Google tag precisely", () => {

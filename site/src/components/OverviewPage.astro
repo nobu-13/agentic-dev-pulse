@@ -41,9 +41,8 @@ const sourceRows = registry
   .filter((p) => p.sources.length > 0)
   .map((p) => ({
     p,
-    enabled: p.sources.filter((s) => s.enabled === "ENABLED").length,
-    off: p.sources.filter((s) => s.enabled === "DISABLED").length,
-    unconfirmed: p.sources.filter((s) => s.enabled === "UNCONFIRMED").length,
+    inScope: p.sources.filter((s) => s.scope === "IN_SCOPE").length,
+    outScope: p.sources.filter((s) => s.scope === "OUT_OF_SCOPE").length,
   }));
 const newest = items.map((i) => i.published_date?.value ?? "").filter(Boolean).sort().at(-1);
 const timePart = checked && /T(\d\d:\d\d)/.test(checked) ? checked.match(/T(\d\d:\d\d)/)![1] : "";
@@ -208,7 +207,7 @@ const changesMeta = (c: ReturnType<typeof changeCounts>, state: string) =>
             {sourceRows.map((r) => (
               <li class="row-static stack">
                 <a href={href(lang, `packages/${r.p.id}/#sources`)}>{r.p.displayName}</a>
-                <span class="meta">{fmt(o.sourceCounts, { enabled: r.enabled, off: r.off, unconfirmed: r.unconfirmed })}</span>
+                <span class="meta">{fmt(o.sourceCounts, { inScope: r.inScope, outScope: r.outScope })}</span>
               </li>
             ))}
           </ul>

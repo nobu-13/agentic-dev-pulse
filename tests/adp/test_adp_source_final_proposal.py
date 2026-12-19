@@ -14,6 +14,14 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 
 TDC_ADDED = "aidlc-pinned-files"
+# Enabled by the repository owner on 2026-12-19 (approval comment PR 18 issuecomment-7860922052). Only the enablement record and the permission evidence text changed.
+CREW_ENABLED = ("kiro-crew-git-files", "kiro-crew-git-tags")
+CREW_CHANGED_FIELDS = {"enabled", "enabled_at", "enabled_by", "verified_at", "verified_by", "automation_permission", "processing_permission", "publication_permission"}
+
+
+def only_crew_enablement_differs(cur, old):
+    assert {k for k in set(cur) | set(old) if cur.get(k) != old.get(k)} <= CREW_CHANGED_FIELDS
+    assert cur["enabled"] is True and cur["redistribution_permission"]["state"] == "UNCONFIRMED"
 
 def by(doc):
     return {s["source_id"]: s for s in doc["sources"]}
@@ -38,7 +46,9 @@ def test_only_the_three_sources_changed_since_the_proposal_and_they_are_formally
     assert list(old) == [k for k in cur if k != TDC_ADDED]
     cur = {k: v for k, v in cur.items() if k != TDC_ADDED}
     for sid, s in cur.items():
-        if sid not in THREE:
+        if sid in CREW_ENABLED:
+            only_crew_enablement_differs(s, old[sid])
+        elif sid not in THREE:
             assert s == old[sid], sid
             assert s["enabled"] is False
     for sid in THREE:
@@ -62,7 +72,9 @@ def test_proposed_registry_is_valid_and_changes_only_the_three_entries():
     cur = {k: v for k, v in cur.items() if k != TDC_ADDED}  # the TDC addition is not part of the 2026-12-11 proposal
     assert list(cur) == list(new)
     for sid in cur:
-        if sid not in THREE:
+        if sid in CREW_ENABLED:
+            only_crew_enablement_differs(cur[sid], new[sid])
+        elif sid not in THREE:
             assert cur[sid] == new[sid], sid
 
 

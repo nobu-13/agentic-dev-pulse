@@ -1,5 +1,11 @@
 """Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers. Only crew is verified in Phase 1.
 
+Route groups (WP8b B1): package.json `route_groups` names alternate routes (RSS, Atom, HTML) to the same content, and a division lists
+`required_route_groups` when that content is required for it. The group is satisfied when at least one route was collected OK and
+exhaustively (its own outcome, never relaxed). When every route failed, was disabled or was truncated the group is NO_VALID_ROUTE and the
+division is not COMPLETE. Routes are ordinary sources (usually AUXILIARY via source_role_overrides), so one failed alternate alone never
+blocks. A division without required_route_groups (for example crew) is evaluated exactly as before.
+
 Six things are kept apart and reported separately:
   package scope        what the package claims (whole_product_coverage stays false; required divisions)
   division scope       per division: required for the package, verified in Phase 1
@@ -11,11 +17,43 @@ Six things are kept apart and reported separately:
 The Completeness Gate (collection.completeness, plan.verify_plan, gate.run_gate) is not changed. The package state can
 only be downgraded here, never upgraded: a COMPLETE division cannot make the package COMPLETE.
 """
+import os
+
 from . import collection as C
+from .adapters import EXHAUSTIVE_SCOPES
+from .util import read_json
 
 KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers")
 REPORT_SCHEMA = "adp-division-report/v1"
 NOT_COVERED = "NOT_COVERED"
+ROUTE_FORMATS = ("RSS", "ATOM", "RSS_OR_ATOM", "HTML")
+GROUP_COMPLETE, GROUP_NO_VALID_ROUTE = "COMPLETE", "NO_VALID_ROUTE"
+
+
+def validate_route_groups(cfg):
+    """Config checks for packages/<id>/package.json `route_groups`: {group_id: {"routes": [{"source_id", "format"}]}}. Returns [(code, detail)]."""
+    groups = cfg.get("route_groups")
+    if groups is None:
+        return []
+    if not isinstance(groups, dict) or not groups:
+        return [("ROUTE_GROUPS", "must be a non-empty object")]
+    errs, ids = [], set(cfg.get("source_ids", []))
+    for gid, g in groups.items():
+        routes = g.get("routes") if isinstance(g, dict) else None
+        if not isinstance(routes, list) or not routes:
+            errs.append(("ROUTE_GROUP_FIELDS", str(gid)[:40]))
+            continue
+        seen = set()
+        for r in routes:
+            if not isinstance(r, dict) or r.get("format") not in ROUTE_FORMATS or not isinstance(r.get("source_id"), str):
+                errs.append(("ROUTE_FIELDS", "%s: needs source_id and format in %s" % (str(gid)[:40], "/".join(ROUTE_FORMATS))))
+                continue
+            if r["source_id"] not in ids:
+                errs.append(("ROUTE_SOURCE_UNKNOWN", "%s: %s" % (gid, r["source_id"])))
+            if r["source_id"] in seen:
+                errs.append(("ROUTE_DUPLICATE", "%s: %s" % (gid, r["source_id"])))
+            seen.add(r["source_id"])
+    return errs
 
 
 def validate_divisions(cfg, official_site_source_ids=()):
@@ -23,10 +61,10 @@ def validate_divisions(cfg, official_site_source_ids=()):
     divs = cfg.get("divisions")
     if divs is None:
         return []
-    errs = []
     if not isinstance(divs, dict) or not divs:
         return [("DIVISIONS", "must be a non-empty object")]
     all_ids = set(cfg["source_ids"])
+    errs = validate_route_groups(cfg)
     wide = cfg.get("package_wide_source_ids", [])
     seen = {}
     for did, d in divs.items():
@@ -38,6 +76,10 @@ def validate_divisions(cfg, official_site_source_ids=()):
             continue
         if not isinstance(d.get("required_for_package"), bool) or not isinstance(d.get("verified_in_phase1"), bool):
             errs.append(("DIVISION_FIELDS", "%s needs boolean required_for_package and verified_in_phase1" % did))
+        req = d.get("required_route_groups", [])
+        groups = cfg.get("route_groups") if isinstance(cfg.get("route_groups"), dict) else {}
+        if not isinstance(req, list) or any(g not in groups for g in req):
+            errs.append(("DIVISION_ROUTE_GROUP_UNKNOWN", did))
         for sid in d["source_ids"]:
             if sid not in all_ids:
                 errs.append(("DIVISION_SOURCE_UNKNOWN", "%s: %s" % (did, sid)))
@@ -59,11 +101,44 @@ def validate_divisions(cfg, official_site_source_ids=()):
     return errs
 
 
+def route_group_state(group, by_id):
+    """Status of one route group from the outcomes of its routes. COMPLETE needs at least one route that is OK and exhaustive."""
+    routes, valid = {}, []
+    for r in group["routes"]:
+        o = by_id.get(r["source_id"])
+        ok = o is not None and o.status == "OK" and (o.scope is None or o.scope in EXHAUSTIVE_SCOPES)
+        routes[r["source_id"]] = {"format": r["format"], "status": o.status if o is not None else "NOT_RUN", "valid": ok}
+        if ok:
+            valid.append(r["source_id"])
+    return {"state": GROUP_COMPLETE if valid else GROUP_NO_VALID_ROUTE, "valid_routes": valid, "routes": routes}
+
+
+def _with_groups(own, groups):
+    """Division state when route groups are required. Never COMPLETE unless the own sources (when any) and every group are."""
+    if own not in (None, "COMPLETE"):
+        return own
+    bad = [g for g in groups.values() if g["state"] != GROUP_COMPLETE]
+    if not bad:
+        return "COMPLETE"
+    statuses = {r["status"] for g in bad for r in g["routes"].values()}
+    return "COLLECTION_PARTIAL" if "OK" in statuses else ("COLLECTION_FAILED" if "FAILED" in statuses else "NOT_ENABLED")
+
+
 def _availability(outcomes):
     if not outcomes:
         return "NONE_MAPPED"
     n = sum(1 for o in outcomes if o.status != "DISABLED")
     return "ALL_ENABLED" if n == len(outcomes) else ("PARTIALLY_ENABLED" if n else "ALL_DISABLED")
+
+
+def _evidence_eligible(outs, groups):
+    """EVIDENCE_BASED: a division can be reviewed when every REQUIRED source it holds was read OK and every required route group has a valid route. A LIMITED
+    scope (for example one page of tags) alone does not make it ineligible: the collection_state stays the independent coverage indicator and the Quality Gate,
+    the pinned evidence of the update and the Human Gate judge each article. A failed, disabled or INCOMPLETE REQUIRED source still makes it ineligible."""
+    req = [o for o in outs if o.role == "REQUIRED"]
+    if not req or any(o.status != "OK" or (o.scope is not None and o.scope not in EXHAUSTIVE_SCOPES and o.scope != "LIMITED") for o in req):
+        return False
+    return all(g["state"] == GROUP_COMPLETE for g in groups.values())
 
 
 def evaluate(cfg, collection, reg=None):
@@ -74,12 +149,16 @@ def evaluate(cfg, collection, reg=None):
     by_id = {o.source_id: o for o in collection.outcomes}
     base = collection.state
     rep_divs, blocking = {}, []
+    evidence_based = cfg.get("per_update_publishability", "PACKAGE_COMPLETE") == "EVIDENCE_BASED"
     for did in KNOWN_DIVISIONS:
         d = divs.get(did)
         if d is None:
             continue
         outs = [by_id[s] for s in d["source_ids"] if s in by_id]
         state = C.completeness(outs) if outs else NOT_COVERED
+        groups = {g: route_group_state(cfg["route_groups"][g], by_id) for g in d.get("required_route_groups", [])}
+        if groups:
+            state = _with_groups(state if outs else None, groups)
         avail = _availability(outs)
         verified = bool(d["verified_in_phase1"])
         rep_divs[did] = {
@@ -87,11 +166,12 @@ def evaluate(cfg, collection, reg=None):
             "sources": {o.source_id: {"status": o.status, "role": o.role,
                                       **({"eligibility": reg.get(o.source_id)["eligibility_status"]} if reg is not None and reg.has(o.source_id) else {})}
                         for o in outs},
+            **({"route_groups": groups} if groups else {}),
             "source_availability": avail,
             "collection_state": state,
             # A division can be reviewed when its own collection is COMPLETE and it is a verified division. This is not
             # a publish permission: the package state and the Gate decide delivery.
-            "review_eligible": state == "COMPLETE" and verified,
+            "review_eligible": (_evidence_eligible(outs, groups) if evidence_based else state == "COMPLETE") and verified,
         }
         if d["required_for_package"] and state != "COMPLETE":
             blocking.append(did)
@@ -119,12 +199,19 @@ def apply(cfg, collection, reg=None):
     return rep
 
 
-def update_review(report, plan):
+PER_UPDATE_PUBLISHABILITY = ("PACKAGE_COMPLETE", "EVIDENCE_BASED")
+
+
+def update_review(report, plan, cfg=None):
     """Per update (NEW or CONTENT_UPDATE): which divisions its sources belong to and whether it is reviewable.
-    publishable is true only when the whole package is COMPLETE. Neither flag records an approval."""
+    publishable (default per_update_publishability PACKAGE_COMPLETE, the AI-DLC behavior) is true only when the whole package is COMPLETE.
+    With EVIDENCE_BASED (package.json) Package and Division coverage stay UI and operations state: publishable then depends only on the update's
+    own sources (review_eligible, which no other division can change). It is not a publish permission and records no approval: the Quality Gate,
+    Candidate Gate, Delivery Gate and Human Gate still decide, and nothing is inferred for a source or date that was not verified."""
     if report is None:
         return {}
     owner = {s: did for did, d in report["divisions"].items() for s in d["sources"]}
+    evidence_based = (cfg or {}).get("per_update_publishability", "PACKAGE_COMPLETE") == "EVIDENCE_BASED"
     out = {}
     for d in plan["candidates"]:
         if d["decision"] not in ("NEW", "CONTENT_UPDATE"):
@@ -132,5 +219,33 @@ def update_review(report, plan):
         divs = sorted({owner[s] for s in d["source_ids"] if s in owner})
         ok = bool(divs) and all(report["divisions"][x]["review_eligible"] for x in divs) \
             and all(s in owner for s in d["source_ids"] if s not in report["package_wide_sources"])
-        out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": report["package_complete"] and ok}
+        out[d["update_id"]] = {"divisions": divs, "review_eligible": ok, "publishable": ok if evidence_based else report["package_complete"] and ok}
     return out
+
+
+def bound_run_report(run_dir, plan):
+    """The division report the run wrote next to its gate directory (<out>/prepare-summary.json `divisions`, gate directory <out>/run), or None
+    when it is absent, malformed or not for this plan: same sources with the same status, same package state, base state COMPLETE or
+    COLLECTION_PARTIAL and no package wide REQUIRED source that is not OK. The gate uses it only for EVIDENCE_BASED packages."""
+    try:
+        rep = read_json(os.path.join(os.path.dirname(os.path.abspath(run_dir)), "prepare-summary.json")).get("divisions")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(rep, dict) or not isinstance(rep.get("divisions"), dict) or not isinstance(rep.get("package_wide_sources", {}), dict):
+        return None
+    pkg = rep.get("package_wide_sources", {})
+    if rep.get("base_package_state") not in ("COMPLETE", "COLLECTION_PARTIAL") or rep.get("package_state") != plan.get("package_state"):
+        return None
+    if any(not isinstance(v, dict) or (v.get("role") == "REQUIRED" and v.get("status") != "OK") for v in pkg.values()):
+        return None
+    seen = {}
+    for d in rep["divisions"].values():
+        if not isinstance(d, dict) or not isinstance(d.get("sources"), dict) or not isinstance(d.get("review_eligible"), bool):
+            return None
+        if any(s in seen or s in pkg for s in d["sources"]):
+            return None  # a source belongs to exactly one division or is package wide
+        seen.update({s: v["status"] for s, v in d["sources"].items()})
+    seen.update({s: v["status"] for s, v in pkg.items()})
+    sc = plan["source_completeness"]
+    want = {r["source_id"]: r["status"] for r in sc["required"] + [x for x in sc.get("auxiliary", []) if isinstance(x, dict) and "source_id" in x]}
+    return {**rep, "package_wide_sources": pkg} if want == seen else None

@@ -340,7 +340,40 @@
       "FAILED",
       "INCOMPLETE"
     ],
-    "runtime_gate": "Runtime Gate (step 2): trust-check --runtime. HEAD must equal the REST main tip of the tracker repository (id 1486524687), the clone must not be shallow, git fsck must pass and the tree must be clean. api_endpoint stays NOT_VERIFIABLE."
+    "runtime_gate": "Runtime Gate (step 2): trust-check --runtime. HEAD must equal the REST main tip of the tracker repository (id 1486524687), the clone must not be shallow, git fsck must pass and the tree must be clean. api_endpoint stays NOT_VERIFIABLE.",
+    "product_parameters": {
+      "parameter_file": "docs/ops/scheduled-task-parameters/kiro.json",
+      "required": true,
+      "note": "The common steps and run-prompt.md are shared with the other package and are not changed. A Kiro run applies the parameter file by code: it runs the compose step below before step collect and passes the result to every Kiro command. Nothing is typed by hand and nothing is registered.",
+      "compose_step": {
+        "before_step": "collect",
+        "command": "PYTHONPATH=src python3 -m adp.cli scheduled-compose --package kiro --work <work> --state-root <work>/kiro-state --request-budget 10 --out <work>/composed",
+        "writes": [
+          "<work>/composed/composed.json",
+          "<work>/composed/agent-prompt.md",
+          "<work>/composed/integration-prompt.md"
+        ],
+        "use": "<work>/composed/agent-prompt.md and integration-prompt.md are the prompts of Agent A, Agent B and the Integration Agent (steps 8, 9 and 11) instead of the generic blocks of run-prompt.md; failure: FAILED_PREFLIGHT."
+      },
+      "arguments_added_to_the_common_commands": {
+        "plan": "--state-root <work>/kiro-state --request-budget 10 --composed <work>/composed",
+        "analyze-prepare": "--state-root <work>/kiro-state --composed <work>/composed",
+        "kiro-run": "--plan <work>/plan/plan.json --state-root <work>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --composed <work>/composed --out <work>/kiro-out",
+        "deliver": "the run state directory <work>/kiro-state/runs and --composed <work>/composed (the shared run state directory of the common definition is not used for package kiro)"
+      },
+      "runtime_enforcement": {
+        "exit": 2,
+        "nothing_requested": true,
+        "reason_codes": [
+          "STATE_ROOT_MISMATCH",
+          "REQUEST_BUDGET_MISMATCH",
+          "REQUEST_BUDGET_REQUIRED",
+          "PARAMS_NOT_COMPOSED",
+          "PROMPT_ADDITIONS_ABSENT"
+        ],
+        "rule": "plan, analyze-prepare (with --scheduled-definition), kiro-run and deliver of package kiro load the parameter file themselves and refuse when the state root is not <work>/kiro-state, the request budget differs from the parameter value (plan must carry it), the composed record is missing or its prompts lack the prompt additions. --manual-run is the explicit manual mode (the Pilot); a scheduled run never uses it. Package aidlc has no parameter file and is not affected."
+      }
+    }
   },
   "ci_check": {
     "command": "python3 -m adp.cli ci-status (--sha <TARGET_SHA> | --repo <owner/name> --pr <number>) --wait <seconds>",

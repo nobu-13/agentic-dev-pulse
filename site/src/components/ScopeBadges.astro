@@ -1,0 +1,11 @@
+---
+// Shared by every product page (AI-DLC, Kiro, future products). Scope and collection status are two separate facts.
+import type { CollectionStatus, SourceScope } from "../lib/packages";
+import type { Ui } from "../lib/i18n-ui";
+
+interface Props { ui: Ui["pkg"]; scope?: SourceScope; status?: CollectionStatus }
+const { ui, scope, status } = Astro.props;
+const statusClass = { uncollected: "pill-muted", failed: "pill-warning", partial: "pill-info", complete: "pill-success" } as const;
+---
+{scope && <span class={`pill ${scope === "IN_SCOPE" ? "pill-success" : "pill-muted"}`} data-scope-label={scope} title={ui.scopeLabel}>{scope === "IN_SCOPE" ? ui.scopeIn : ui.scopeOut}</span>}
+{status && <span class={`pill ${statusClass[status]}`} data-collection-status={status} title={ui.collectionLabel}>{ui.collectionNames[status]}</span>}

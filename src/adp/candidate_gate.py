@@ -35,9 +35,14 @@ def check_id(code):
 
 
 def approved_source_ids(reg):
-    """Same definition as the Publication Gate (adp.publish_check._approved_source_ids): ELIGIBLE and publication permission GRANTED."""
-    return {s["source_id"] for s in reg.doc["sources"]
-            if s.get("eligibility_status") == "ELIGIBLE" and (s.get("publication_permission") or {}).get("state") == "GRANTED"}
+    """ELIGIBLE and either publication permission GRANTED or an enabled collection-first source that the PUBLISH gate allows
+    (COLLECTABLE_PERMISSION_UNCONFIRMED, never recorded as GRANTED). New processing needs the source enabled; the Publication Gate
+    (adp.publish_check._approved_source_ids) applies the same rule to already published records without the enabled requirement."""
+    from . import permission_gate as PG
+    return {s["source_id"] for s in reg.sources()
+            if s.get("eligibility_status") == "ELIGIBLE"
+            and ((s.get("publication_permission") or {}).get("state") == "GRANTED"
+                 or (isinstance(s.get("classification"), dict) and bool(PG.evaluate(s, PG.STAGE_PUBLISH))))}
 
 
 def _verdict(checks):
@@ -213,10 +218,12 @@ def _run_records(run_dir):
     return out
 
 
-def run_candidate_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None, base_records=None):
-    """adp.gate.run_gate over run_dir, then the Phase 1.1 checks over the same stored records."""
+def run_candidate_gate(run_dir, reg, config=None, published=None, open_prs=None, now=None, base_records=None, quality_gate=None):
+    """adp.gate.run_gate over run_dir, then the Phase 1.1 checks over the same stored records.
+    quality_gate: None (adp.gate.run_gate) or a function with the same signature that runs run_gate first and may only add the scoped waivers
+    of an approved scope declaration. Only a package entry point passes one (through adp.cli, lazily); no shared module chooses it."""
     from . import delivery as D
-    gate_res = G.run_gate(run_dir, reg, config, published, open_prs, now)
+    gate_res = (quality_gate or G.run_gate)(run_dir, reg, config, published, open_prs, now)
     records = _run_records(run_dir)
     # The result is bound to the records it judged (adp.delivery.bind_gate_result); adp.delivery.deliver refuses an unbound result.
     return D.bind_gate_result(apply_phase11(gate_res, records, reg, base_records), records)

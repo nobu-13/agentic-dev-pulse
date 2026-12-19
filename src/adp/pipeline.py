@@ -37,10 +37,10 @@ def local_enable(reg_doc, package_id, now, who="adp-local-dry-run"):
     return Registry(doc, now), enabled
 
 
-def github_adapters(reg, package_id, client, mode="initial", max_pages=10, known_ids=None, per_page=100):
+def github_adapters(reg, package_id, client, mode="initial", max_pages=10, known_ids=None, per_page=100, tag_pages=None):
     """mode initial reads all pages up to max_pages; incremental stops at the first page with a known published item
-    (releases only). Costs: initial is about pages x sources requests, incremental is usually 1 page per source."""
-    return {s["source_id"]: A.GitHubAdapter(client, mode, max_pages, known_ids, per_page)
+    (releases only). tag_pages caps the tags source (the first Pilot of a package passes 1: latest page only). Costs: initial is about pages x sources requests, incremental is usually 1 page per source."""
+    return {s["source_id"]: A.GitHubAdapter(client, mode, max_pages, known_ids, per_page, tag_pages)
             for s in reg.sources(package_id) if s["method"] == "GITHUB_API"}
 
 
@@ -90,11 +90,13 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store)
+        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"),
+                                source_order=cfg.get("source_order"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-plan-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
-                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"],
+                            rules=cfg.get("candidate_rules"))
     finally:
         store.cleanup()
     cap_fields = LIM.summary_fields(cfg["max_updates_per_session"], session_cap)
@@ -108,6 +110,8 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
         by_id = {m.update_id: m.candidate for m in col.candidates}
         stable = sorted((u for u in to_process if by_id[u].kind == "release" and by_id[u].release_status == "stable"),
                         key=lambda u: (by_id[u].published or "", u), reverse=True)
+        if (cfg.get("candidate_rules") or {}).get("order") == "PRIORITY":
+            stable = P.order_ids(to_process, by_id)  # one deterministic order over every candidate, not update_id order
         this_run, carried_over = LIM.plan_run_split(to_process, stable, cap_fields["effective_session_cap"])
         plan["limits"]["this_run"], plan["limits"]["carried_over"] = this_run, carried_over
     os.makedirs(out_dir, exist_ok=True)
@@ -125,7 +129,7 @@ def plan_only(reg, cfg, adapters, now, out_dir, published=None, open_prs=None, o
     summary.update(AGGR.summary_fields(col, plan))  # OPS-005
     if divisions is not None:
         summary["divisions"] = divisions
-        summary["update_review"] = DV.update_review(divisions, plan)
+        summary["update_review"] = DV.update_review(divisions, plan, cfg)
     write_json(os.path.join(out_dir, "plan-summary.json"), summary)
     return summary
 
@@ -140,7 +144,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store, manual)
+        col = C.collect_package(reg, pid, adapters, now, store, manual, role_overrides=cfg.get("source_role_overrides"),
+                                source_order=cfg.get("source_order"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         if remote is not None and open_prs is None and orphan_branches is None:
@@ -148,7 +153,8 @@ def run_package(reg, cfg, gate_cfg, adapters, now, out_dir, remote=None, session
                 remote, [m for m in col.candidates if m.candidate.kind != "file"])
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
                             max_updates=cfg["max_updates_per_session"],
-                            synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+                            synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"],
+                            rules=cfg.get("candidate_rules"))
         cl = _changelog(col, cfg)
         run_dir = os.path.join(out_dir, "run")
         os.makedirs(os.path.join(run_dir, "updates"), exist_ok=True)

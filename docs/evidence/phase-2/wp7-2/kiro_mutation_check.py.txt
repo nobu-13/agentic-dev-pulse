@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""WP7.2-D mutation check (non-mutating harness). Proves that each preview control is covered by a test.
+
+The repository is never modified. For every mutation the harness copies the files the tests need (src, schemas, tests/adp, scripts/poc-04d,
+sources.json, pytest.ini) into a fresh directory under the system temp directory, applies ONE textual mutation to the copy that
+disables one control, runs the named tests there and expects at least one failure. The control is `KILLED` when a test fails,
+`SURVIVED` when every test still passes (a gap), and `NOT_APPLIED` when the text to mutate was not found (the harness is stale).
+It refuses to run when the temporary directory is inside the repository. No network, no model.
+
+Usage: python3 docs/evidence/phase-2/wp7-2/kiro_mutation_check.py.txt [--json OUT.json]   (OUT must be outside the repository; the result is also printed)
+Exit code 0 when every control was KILLED, 1 otherwise.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+COPY = ("src", "schemas", "tests/adp", "scripts/poc-04d", "sources.json", "pytest.ini")
+REVIEW_TESTS = ["tests/adp/test_adp_wp72_review.py"]
+E2E_TESTS = ["tests/adp/test_adp_wp72_review.py", "tests/adp/test_adp_wp71_e2e.py"]
+R = "src/adp/kiro_review.py"
+D = "src/adp/kiro_dryrun.py"
+
+# (control, file, old text, new text, tests)
+MUTATIONS = [
+    ("REVIEW refusal", R, 'return {"allowed": False, "code": GATE_REVIEW_REFUSED}', 'return {"allowed": True, "code": "PASS"}', REVIEW_TESTS),
+    ("BLOCK refusal", R, 'return {"allowed": False, "code": "GATE_BLOCK"}', 'return {"allowed": True, "code": "PASS"}', REVIEW_TESTS),
+    ("UNKNOWN verdict refusal", R, 'return {"allowed": False, "code": "GATE_VERDICT_UNKNOWN"}', 'return {"allowed": True, "code": "PASS"}', REVIEW_TESTS),
+    ("missing gate refusal", R, 'return {"allowed": False, "code": "GATE_MISSING"}', 'return {"allowed": True, "code": "PASS"}', REVIEW_TESTS),
+    ("strict preview stop in dry run", D, "if r.strict_preview or elig[\"code\"] != KR.GATE_REVIEW_REFUSED:", "if elig[\"code\"] != KR.GATE_REVIEW_REFUSED:", REVIEW_TESTS),
+    ("artifact hash check", R, 'codes.add("ARTIFACT_HASH_MISMATCH")', "pass", REVIEW_TESTS),
+    ("manifest / evidence check", R, 'codes.add("EVIDENCE_MISMATCH")', "pass", REVIEW_TESTS),
+    ("prompt generation check", R, 'codes.add("PROMPT_GENERATION_MISMATCH")', "pass", REVIEW_TESTS),
+    ("registry check", R, 'codes.add("REGISTRY_MISMATCH")', "pass", REVIEW_TESTS),
+    ("stale gate check", R, 'codes.add("GATE_STALE")', "pass", REVIEW_TESTS),
+    ("swapped gate result check", R, 'codes.add("GATE_RESULT_MISMATCH")', "pass", REVIEW_TESTS),
+    ("permission gate (binding)", R, 'codes.add("PERMISSION_REVOKED")', "pass", REVIEW_TESTS),
+    ("permission gate (dry run PUBLISH)", D, "            if not dec:\n                raise _Stop(15, \"PUBLISH_NOT_PERMITTED\"", "            if False:\n                raise _Stop(15, \"PUBLISH_NOT_PERMITTED\"", E2E_TESTS),
+    ("stale approval rejection", R, 'except KAP.ApprovalError:\n                codes.add("APPROVAL_STALE")\n            try:',
+     'except KAP.ApprovalError:\n                pass\n            try:', REVIEW_TESTS),
+    ("evidence tamper detection (binding self hash)", R, 'return ["BINDING_SELF_HASH_MISMATCH"]', "pass", REVIEW_TESTS),
+    ("binding check at preview time", D, "        raise _Stop(15, \"PREVIEW_BINDING_REFUSED\", \",\".join(codes))", "        pass", REVIEW_TESTS),
+    ("package: no approval state", R, 'errs.append("PACKAGE_STATE_NOT_PENDING")', "pass", REVIEW_TESTS),
+    ("package: no approval fields", R, 'errs.append("PACKAGE_FORBIDDEN_KEYS:" + ",".join(bad))', "pass", REVIEW_TESTS),
+    ("package: never inside the repository", R, "    if _inside(d, repo) or _inside(repo, d):", "    if False:", REVIEW_TESTS),
+]
+
+
+def _copy(dst):
+    for rel in COPY:
+        src = os.path.join(ROOT, rel)
+        out = os.path.join(dst, rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        if os.path.isdir(src):
+            shutil.copytree(src, out, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        else:
+            shutil.copy2(src, out)
+
+
+def _pytest(cwd, tests):
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"] + tests, cwd=cwd, capture_output=True, text=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    return p.returncode, p.stdout.strip().splitlines()[-1] if p.stdout.strip() else p.stderr.strip()[-200:]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json")
+    a = ap.parse_args(argv)
+    tmp = os.path.realpath(tempfile.gettempdir())
+    if tmp == ROOT or tmp.startswith(ROOT + os.sep):
+        print("refused: the temporary directory is inside the repository")
+        return 2
+    if a.json and os.path.realpath(a.json).startswith(ROOT + os.sep):
+        print("refused: --json must be outside the repository")
+        return 2
+    results = []
+    base_dir = tempfile.mkdtemp(prefix="kiro-mut-base-")
+    try:
+        _copy(base_dir)
+        rc, line = _pytest(base_dir, E2E_TESTS)
+        results.append({"control": "BASELINE (no mutation)", "result": "PASSED" if rc == 0 else "BASELINE_FAILED", "detail": line})
+        if rc != 0:
+            print(json.dumps(results, indent=1))
+            return 1
+    finally:
+        shutil.rmtree(base_dir, ignore_errors=True)
+    for control, rel, old, new, tests in MUTATIONS:
+        d = tempfile.mkdtemp(prefix="kiro-mut-")
+        try:
+            _copy(d)
+            path = os.path.join(d, rel)
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            if text.count(old) != 1:
+                results.append({"control": control, "file": rel, "result": "NOT_APPLIED", "detail": "mutation text found %d times" % text.count(old)})
+                continue
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.replace(old, new))
+            rc, line = _pytest(d, tests)
+            results.append({"control": control, "file": rel, "result": "KILLED" if rc != 0 else "SURVIVED", "detail": line})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    out = json.dumps(results, indent=1, ensure_ascii=False)
+    print(out)
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as f:
+            f.write(out + "\n")
+    return 0 if all(r["result"] in ("KILLED", "PASSED") for r in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

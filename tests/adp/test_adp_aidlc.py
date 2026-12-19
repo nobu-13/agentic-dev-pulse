@@ -108,8 +108,8 @@ def test_packages_load_and_aidlc_policy_is_exclude_mvp():
     assert cfg["prerelease_policy"] == "EXCLUDE_MVP" and gate_cfg["prerelease_policy"] == "EXCLUDE_MVP"
     assert cfg["whole_product_coverage"] is False
     kcfg, kgate = load_package("kiro", reg)
-    assert kcfg["prerelease_policy"] == "UNDECIDED"
-    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert kcfg["prerelease_policy"] == "INCLUDE_LABELED"
+    assert {s["source_id"] for s in reg.sources() if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_package_validation_rejects_bad_configs(tmp_path):

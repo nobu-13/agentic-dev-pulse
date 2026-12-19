@@ -22,6 +22,36 @@ ALLOWED_KIRO = {
     "division.py": "KNOWN_DIVISIONS vocabulary is Kiro product divisions (a new package with divisions needs it extended)",
     "gate.py": "'kiro-agent' agent identity",
     "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
+    # Phase 2 WP3 (additive): Kiro specific pipeline modules; synthetic fixtures only, new ids use the kiro- namespace
+    "kiro_dedupe.py": "WP3: kiro- record id namespace and Kiro product division tokens",
+    "kiro_feed.py": "WP3: module docstring (real Kiro sources denied by the gate)",
+    "kiro_html.py": "WP3: module docstring (synthetic page convention)",
+    # Phase 2 WP4 (additive): Kiro specific pinning, taxonomy v2 and scope declaration; synthetic fixtures only
+    "scheduled_params.py": "WP8-B Track C: the command name kiro-run in the list of commands that a product parameter file may name",
+    "kiro_cli.py": "WP8-A final: module name; the lazy kiro-run entry of the common CLI",
+    "kiro_net_state.py": "WP8-A final: module name; 403/429 stop and request count in the Kiro run state",
+    "kiro_pinning.py": "WP4: module docstring (non-Git pin and Kiro input manifest)",
+    "kiro_division.py": "WP4: Kiro product item vocabulary and kiro- record ids",
+    "kiro_scope.py": "WP4: module docstring and public statement sentence about Kiro changes",
+    # Phase 2 WP5 (additive): Kiro common analysis foundation; synthetic fixtures only
+    "kiro_analysis.py": "WP5: module docstring, stub agent labels and Kiro audit marker table",
+    # Phase 2 WP6 (additive): Kiro run state and Backfill machinery; simulated transport only
+    "kiro_run_state.py": "WP6: Kiro specific run state (package id, kiro- root prefix); separate from the AI-DLC run state",
+    "kiro_view_adapter.py": "WP8-A final: module name; converts a common-path Kiro record to the Kiro UI input (kiro_* imports, schema ids)",
+    "kiro_view.py": "WP7: Kiro display view builder (adp-kiro-view/v1); separate from the AI-DLC site data",
+    "kiro_backfill.py": "WP6: Kiro Backfill execution mechanism (module docstring, kiro_* imports)",
+    # Phase 2 WP7.1 (additive): Kiro specific hardening modules; synthetic fixtures only
+    "kiro_identity.py": "WP7.1-A: persistent Kiro record identity mapping (kiro- id namespace)",
+    "kiro_transport.py": "WP7.1-B: Kiro transport boundary (synthetic transports only until H-1)",
+    "kiro_approval.py": "WP7.1-D: gate-verifiable Kiro backfill budget approval records",
+    "kiro_dryrun.py": "WP7.1-E: synthetic-only Kiro dry-run runner (kiro_* imports, kiro- prefixes)",
+    # Phase 2 WP7.2 (additive): Kiro GitHub metadata collection, conditional GET and update detection; synthetic only
+    "kiro_collect.py": "WP7.2-A/B: Kiro collection, conditional GET, update detection and trace (kiro_* imports, module docstring)",
+    "kiro_review.py": "WP7.2-D: Kiro preview eligibility, gate artifact binding and Human Review Package (kiro_* imports, schema ids)",
+    "kiro_release.py": "WP7.2 completion Track E: evidence bound release_status for Kiro records (kiro_* imports, module docstring)",
+    "kiro_revision_compat.py": "WP7.2-C: Kiro analysis revision compatibility and JA/EN parity stub (kiro_* imports, schema ids)",
+    "kiro_pipeline.py": "WP8-A3/A4: explicit Kiro path to the Run State decision, connected but disabled (kiro_* imports, kiro- id prefix, module docstring)",
+    "kiro_update_detect.py": "WP7.2 completion Track C: per source update detection for Kiro records (kiro_* imports, schema id)",
 }
 
 

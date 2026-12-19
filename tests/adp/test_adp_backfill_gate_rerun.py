@@ -46,7 +46,7 @@ def test_in_memory_local_enable_explains_the_difference_and_changes_nothing_on_d
     assert all(r["match"] and not r["source_disabled_checks"] and r["rerun_verdict_raw"] == "REVIEW" for r in formal.values())
     assert open(os.path.join(ROOT, "sources.json"), "rb").read() == before
     on = {s["source_id"] for s in read_json(os.path.join(ROOT, "sources.json"))["sources"] if s["enabled"]}
-    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
+    assert on == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"}  # + aidlc-pinned-files: pinned README/implementation files only (TDC 2026-12-14, decisions 6 and 7)
 
 
 def test_formal_registry_grants_record_the_chat_approval_and_no_github_verified_identity():

@@ -389,3 +389,49 @@ def test_v1_record_in_run_is_rejected(tmp_path):
     p["candidates"][0]["content_sha256"] = v1["content_sha256"]
     res = run(tmp_path, [v1], p)
     assert res["verdict"] == "BLOCK" and "schema.record" in failed(res)
+
+
+# ---- EVIDENCE_BASED per update publishability (Kiro only): COLLECTION_PARTIAL alone does not block a record
+EV = {"per_update_publishability": "EVIDENCE_BASED"}
+
+
+def _partial_run(tmp_path, state="COLLECTION_PARTIAL", div_state="COMPLETE", report=True, config=None):
+    r = make_record()
+    r["collection"]["status"] = "COLLECTION_PARTIAL"
+    p = make_plan([r], state=state)
+    if report:
+        rep = {"divisions": {
+            "own": {"sources": {"syn-tags": {"status": "OK", "role": "REQUIRED"}}, "collection_state": div_state, "review_eligible": div_state == "COMPLETE"},
+            "other": {"sources": {}, "collection_state": "NOT_COVERED", "review_eligible": False}},
+            "package_wide_sources": {}, "base_package_state": "COMPLETE", "package_state": state, "package_complete": False}
+        os.makedirs(tmp_path, exist_ok=True)
+        import json
+        (tmp_path / "prepare-summary.json").write_text(json.dumps({"divisions": rep}))
+    return run(tmp_path, [r], p, config=config)
+
+
+def test_evidence_based_partial_with_publishable_record_passes_completeness(tmp_path):
+    res = _partial_run(tmp_path, config=EV)
+    assert failed(res) == {"completeness.partial"} and res["verdict"] == "REVIEW"  # reported for the Human Gate, not blocked
+    assert "completeness.failed" not in res["reason_codes"]
+
+
+def test_evidence_based_partial_with_unpublishable_record_blocks(tmp_path):
+    res = _partial_run(tmp_path, div_state="PARTIAL", config=EV)
+    assert res["verdict"] == "BLOCK" and "completeness.failed" in failed(res)
+
+
+def test_evidence_based_partial_without_division_report_blocks(tmp_path):
+    res = _partial_run(tmp_path, report=False, config=EV)
+    assert res["verdict"] == "BLOCK" and "completeness.failed" in failed(res)
+
+
+def test_evidence_based_collection_failed_still_blocks(tmp_path):
+    p = make_plan([], state="COLLECTION_FAILED", req_status="FAILED")
+    res = run(tmp_path, [], p, config=EV)
+    assert res["verdict"] == "BLOCK" and "completeness.failed" in failed(res)
+
+
+def test_default_package_partial_with_records_still_blocks_even_with_report(tmp_path):
+    res = _partial_run(tmp_path)
+    assert res["verdict"] == "BLOCK" and failed(res) == {"completeness.partial", "completeness.failed"}
