@@ -16,30 +16,44 @@ Files: `input-manifest.json`, `agent-A-output.json`, `agent-B-output.json`, `int
 
 `deliver --execute` was refused once with `DELIVERY_GATE_BLOCKED HEAD_NOT_REMOTE_MAIN_TIP` because the branch HEAD is not the remote main tip. Nothing was written. Delivery can run only from a checkout whose HEAD is `origin/main`, so it has to wait until the branch is merged.
 
-## Resume after the branch is merged
+## Resume after the branch is merged: restore and deliver
 
-`deliver` also needs an ingest output directory (`--out`, with the prepared data and site-data). That directory is not committed (bundles hold source excerpts). It is rebuilt from the persisted state without a model call. Use a fresh work directory `$W`, a clone at `origin/main`, and the plan of the run (`plan.json` with the candidate `kiro-tag-v0.16.0`, content hash above, `record_content_sha256` as in the Pilot 2 `kiro-plan.json`):
+The ingest output directory cannot be rebuilt for every entry (a kiro.dev web entry has no `manifest-rebuild`), so the files `deliver` needs are committed as one compact archive per set (no model call, no re-analysis, no absolute paths inside):
+
+| Set | Archive (tar.gz, reproducible) | Run states (already committed) |
+|---|---|---|
+| v0.16.0 | `docs/ops/wp10-results/v0.16.0/analysis-archive.tar.gz` (about 290 KB) | `evidence/runs/kiro/kiro-tag-v0.16.0/65f28d9e` |
+| batch 1 (cli-3-13, ide-1-7-54, web autonomous agent, tag v0.11.1) | `docs/ops/wp10-results/batch1/analysis-archive.tar.gz` (about 340 KB) | `evidence/runs/kiro/<update id>/<origin8>` for 7a9de846, 477a8f57, 44e21488, 511c26da |
+
+Archive content: `analyze/` (analysis-input, analysis-output-a/b, integration-input/output, dual-final, gate-result, dual-run-manifest, manifests, kiro-target, prepare/ingest summaries, run/, site-data), `kiro-plan.json`, `manifests/`, `kiro-run-state.json`. kiro.dev entry pages inside are public changelog text (quotes stay at most 200 characters in the records).
+
+Prerequisites: a clone whose HEAD is `origin/main` (otherwise `DELIVERY_GATE_BLOCKED HEAD_NOT_REMOTE_MAIN_TIP`), the branch with these files merged, GitHub access through the existing wrapper (`GitHubSourceClient`), a work directory outside the repo.
 
 ```
+cd <clone at origin/main>
 export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src
-U=kiro-tag-v0.16.0; R=$W/analyze-r1
-# 1. rebuild the Input Bundle from the manifest and the official source at the pinned commit (network read of the Contents API)
-python3 -m adp.cli manifest-rebuild ...   # see --help; manifest: evidence/runs/kiro/$U/65f28d9e/input-manifest.json, output $R/analysis-input/$U.json
-# 2. register the stored outputs (no model call)
-python3 -m adp.cli run-state-restore --package kiro --update-id $U --plan $W/kiro-plan.json --out $R --state-root evidence/runs
-# 3. verify and ingest the dual outputs (dual-ingest), then check the Candidate Gate result equals evidence/runs/kiro/$U/65f28d9e/gate-result.json
-# 4. delivery dry run, then execute (one command each)
-python3 -m adp.cli deliver --package kiro --out $R --repo nobu-13/agentic-dev-pulse --manual-run --expect-dual \
-  --state-keys-plan $W/kiro-plan.json --state-dir evidence/runs
-ADP_ENABLE_REMOTE_WRITES=1 python3 -m adp.cli deliver ... --execute
+python3 -m adp.cli run-state-verify --package kiro --state-root evidence/runs    # PASSED, 5 items
+SET=batch1            # or v0.16.0
+D=$(mktemp -d)        # scratch work directory
+tar xzf docs/ops/wp10-results/$SET/analysis-archive.tar.gz -C $D
+# dry run first (read-only, about 2.5 minutes because of the published-state reads)
+python3 -m adp.cli deliver --package kiro --out $D/analyze --repo nobu-13/agentic-dev-pulse --manual-run --expect-dual \
+  --state-keys-plan $D/kiro-plan.json --state-dir evidence/runs
+# real delivery: one Draft PR per run
+ADP_ENABLE_REMOTE_WRITES=1 python3 -m adp.cli deliver --package kiro --out $D/analyze --repo nobu-13/agentic-dev-pulse --manual-run --expect-dual \
+  --state-keys-plan $D/kiro-plan.json --state-dir evidence/runs --execute
 ```
 
-Stop on any exit other than 0, any hash mismatch (`STOP_STATE_STALE`) or any REFUSED item. The `dual-ingest` flags and `manifest-rebuild` flags are in `python3 -m adp.cli <cmd> --help` and in `docs/ops/scheduled-run-state.md`. The Human gate and the Publication Gate are unchanged: the Draft PR needs a human review before merge.
+`deliver` creates at most one Draft PR per run (`SHARED_INDEX_ONE_PER_RUN`: all articles change `data/site-data/index.json`). In batch 1 the first accepted update (sorted order, `kiro-changelog-cli-3-13`) gets the PR and the other three come back `CARRIED_OVER`. Delivering N articles needs N runs: merge the Draft PR (human review), update the clone to the new `origin/main`, restore again into a fresh `$D` and run the same command; the published-state read then sees the merged article. That second run is expected, not yet observed. Stop on any exit other than 0, any `STOP_STATE_STALE` or any REFUSED item. The Human gate and the Publication Gate are unchanged.
+
+### Backfill DONE is not delivered
+
+In `backfill-state.json` DONE means analysed and ingested (run state verified, gate not BLOCK). The state has no delivered status and the machinery cannot tell delivered from not delivered: delivery is visible only as a Draft PR and, after the merge, as `data/updates/<update id>/` on main. `backfill-status` now prints `done_means` with this wording (`backfill_kiro.DONE_MEANS`). Current state (`docs/ops/wp10-results/backfill-status.json`): 5 DONE (v0.16.0, v0.11.1, cli-3-13, ide-1-7-54, web autonomous agent), none delivered.
 
 ## Verification status
 
 - `run-state-verify` on `evidence/runs`: PASSED.
-- Delivery dry run read from `evidence/runs` with a copy of the Pilot 2 ingest directory: in this sandbox the remote published-state read failed (`BAD_REPO_OR_REF`, no GitHub access), so the dry run was not reproduced here. The Pilot 2 dry run itself (state-dir `state-r1`, same bytes) was `DRY_RUN_OK`, branch `adp/kiro-tag-v0.16.0/65f28d9e`, 11 files.
+- Restore recipe checked in this sandbox (2026-12-19): both archives were extracted into a scratch directory and `deliver` DRY_RUN returned `DRY_RUN_OK`, gate REVIEW (batch 1: 1 DRY_RUN_OK and 3 CARRIED_OVER; v0.16.0: DRY_RUN_OK, branch `adp/kiro-tag-v0.16.0/65f28d9e`). The earlier `BAD_REPO_OR_REF` read failure did not recur. The Pilot 2 dry run itself (state-dir `state-r1`, same bytes) was `DRY_RUN_OK`, branch `adp/kiro-tag-v0.16.0/65f28d9e`, 11 files.
 
 # WP10: coverage backfill (FEAT-003)
 

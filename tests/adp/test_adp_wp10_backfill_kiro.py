@@ -168,6 +168,7 @@ def test_the_common_backfill_commands_serve_a_kiro_snapshot(tmp_path, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["counts"]["by_status"]["PREPARED"] == 2 and out["counts"]["by_status"]["SKIPPED"] == 5 and "tag" in out["by_category"]
     assert out["estimate"]["launches_per_article"] == {"min": 3, "max": 6}
+    assert "NOT mean delivered" in out["done_means"] or "does NOT mean delivered" in out["done_means"]
 
 
 # ------------------------------------------------------------------------------------------------ kiro-run with a manual batch

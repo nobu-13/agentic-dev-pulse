@@ -1,0 +1,550 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.11.1",
+ "input_sha256": "65be53d416e07d1c76a26143ceb1708482806d99ece4086e14940b29175a69f4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-dcc1bf859f4d-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.11.1: Hot patch fixes memory loss, KAS spec enforcement and shell-guard gaps",
+  "ja": "Kiro Crew v0.11.1: メモリ消失、KAS の仕様適用、シェルガードの抜けを修正するホットパッチ"
+ },
+ "summary": {
+  "en": "Kiro Crew v0.11.1 is a hot patch for 0.11.0, and it exists as a Git tag only, not a formal GitHub Release. It keeps memory fast and intact under load, makes the KAS engine follow agent specs the way kiro-cli does (deny-by-default shell commands and file paths, hooks that block only on exit code 2, no secrets for MCP servers), and fixes chat, settings, security and installer behavior. Check hooks and MCP servers written for 0.11.0 against these rules; the entry gives no upgrade procedure.",
+  "ja": "Kiro Crew v0.11.1 は 0.11.0 に対するホットパッチで、Git タグのみが存在し、正式な GitHub Release ではありません。負荷時にもメモリが高速かつ無傷で保たれるようにし、KAS エンジンがエージェント仕様を kiro-cli と同様に扱うようにし(デフォルト拒否のシェルコマンドとファイルパス、終了コード 2 の場合にのみブロックするフック、MCP サーバーにシークレットを渡さない)、チャット、設定、セキュリティ、インストーラーの動作も修正します。0.11.0 向けに書いたフックや MCP サーバーをこれらのルールに照らして確認してください。更新手順はエントリに記載がありません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro Crew 0.11.1 is a hot patch for 0.11.0 and a Git tag only, not a formal GitHub Release.",
+    "ja": "Kiro Crew 0.11.1 は 0.11.0 に対するホットパッチで、Git タグのみが存在し、正式な GitHub Release ではありません。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Memory: reads no longer wait behind a write, a busy pool returns a retryable error, and the write log is kept when another process closes the database.",
+    "ja": "メモリ: 読み取りは書き込みを待たず、混み合ったプールは再試行可能なエラーを返し、別のプロセスがデータベースを閉じても書き込みログは保持されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "KAS follows agent specs the way kiro-cli does: it refuses shell commands and file writes outside what a deny-by-default spec allows, and hooks block a tool only on exit code 2.",
+    "ja": "KAS はエージェント仕様を kiro-cli と同様に扱います。デフォルト拒否の仕様が許可する範囲外のシェルコマンドとファイル書き込みを拒否し、フックは終了コード 2 の場合にのみツールをブロックします。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Security: the shell reader finds a `-c` script after options and redirections, every agent process counts as an agent in the cloud guard for human-only actions, and a rule that wrongly refused `find -type f` and `od -tx1` is removed.",
+    "ja": "セキュリティ: シェルリーダーはオプションとリダイレクトの後ろの `-c` スクリプトを検出し、人間専用の操作に対するクラウドガードではすべてのエージェントプロセスがエージェントとして扱われ、`find -type f` や `od -tx1` を誤って拒否していたルールは削除されました。"
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Hooks that block with an exit code other than 2, and MCP servers that expect secrets, may behave differently after the update; the upgrade method is not confirmed.",
+    "ja": "終了コード 2 以外でブロックしていたフックや、シークレットを期待する MCP サーバーは、更新後に動作が変わる可能性があります。更新方法は未確認です。"
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "how-to-use-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e3",
+   "quote": "## [0.11.1] - 2026-10-31"
+  },
+  {
+   "ref_id": "e4",
+   "quote": "A hot patch for 0.11.0"
+  },
+  {
+   "ref_id": "e5",
+   "quote": "engine follows your agent specs the way kiro-cli does"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "**Memory.** Reading memory no longer waits behind a write, a busy memory pool"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "KAS auto-approves the built-in tools a spec grants once Crew's"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "own checks pass, honors a spec's allowed shell commands at the gate and"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "refuses the rest when the spec denies by default, refuses a file write outside"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Agent spec hooks block a tool only on exit code 2, as on"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "an MCP server gets its boolean env flags but never its secrets, and"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "each background tool approval gets its own id so one answer"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Settings refuses a save that `config.local.json` would"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "**Security.** The shell reader finds a `-c` script placed after options and"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "every agent process counts as an agent in the cloud guard"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "for human-only actions. A deny rule that wrongly refused commands such as"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "models install a `filelock` with its published advisory fixed."
+  },
+  {
+   "ref_id": "e37",
+   "quote": "built-in KAS engine by default (`--no-kas` skips it), `kirocrew restart` says"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "restart` refuse a gateway the desktop app supervises. Quitting the desktop app"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 9,
+   "range_sha256": "98cbb48b4cdd2c9f5633877b544da4305c578234aa9f5ca9334f703685911e1d",
+   "note": "Introductory summary of the hot patch."
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 18,
+   "range_sha256": "a9060c94a4c00a477494af6111a303aa68d9e407196948f42770f79d8e26baee",
+   "note": "Memory fixes of the notable fixes list."
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 20,
+   "last_line": 27,
+   "range_sha256": "a63e46f5161fda7547705343da98a6571e37e6c770d7f901a82c912a61e338fa",
+   "note": "KAS engine fixes of the notable fixes list."
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 37,
+   "range_sha256": "33cba66abe5d0c7c036b745412bd3365da54cff99643eec1bd51ec35d26a01cc",
+   "note": "Chat and settings fixes of the notable fixes list."
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 39,
+   "last_line": 43,
+   "range_sha256": "5f880820f1657f7457fedabcb476dd06c0c7b882d9d3144099f66b174b105ce6",
+   "note": "Security fixes of the notable fixes list."
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 45,
+   "last_line": 53,
+   "range_sha256": "91ba115d3e2f5fdfeb92526df0e02dc2d55a5a132d59aa21265ecb96671f5ccf",
+   "note": "Desktop and CLI fixes of the notable fixes list."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew 0.11.1 は 0.11.0 に対するホットパッチで、CHANGELOG では 2026-10-31 の日付で記載されています。これは Git タグのみで、GitHub Release は記録されていないため、正式な Release ではありません。",
+     "en": "Version 0.11.1 of Kiro Crew is a hot patch for 0.11.0, listed in the CHANGELOG under the date 2026-10-31. It is a Git tag only: the pipeline records no GitHub Release for it, so it is not a formal Release."
+    },
+    "evidence_refs": [
+     "e3",
+     "e4",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ: メモリの読み取りが書き込みの後ろで待たされなくなりました。メモリプールが混み合っている場合は、ターンを待たせ続けず再試行可能なエラーで終了します。再起動後の最初の返信が早く始まります。別のプロセスがメモリデータベースを閉じても書き込みログが保持されるため、直近のメモリが失われなくなりました。起動時のプリフェッチでメモリインデックスが破損することもなくなりました。",
+     "en": "Memory: reading memory no longer waits behind a write; a busy memory pool ends a turn with a retryable error instead of leaving it waiting; the first replies after a restart start sooner; the memory database keeps its write log when another process closes it, so recent memories are no longer lost; and the startup prefetch can no longer let the memory index be corrupted."
+    },
+    "evidence_refs": [
+     "e8",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS エンジン: エージェント仕様を kiro-cli と同じ方法で扱うようになりました。KAS は、仕様が許可する組み込みツールを、Crew 自身のチェックを通過した後に自動承認します。仕様の許可するシェルコマンドはゲートで尊重し、仕様がデフォルトで拒否する場合はそれ以外を拒否し、デフォルト拒否の仕様の許可パス外へのファイル書き込みも拒否します。エージェント仕様のフックは kiro-cli と同様に終了コード 2 の場合にのみツールをブロックし、再開した KAS セッションはターンが返らないときに履歴を再生します。",
+     "en": "KAS engine: it follows your agent specs the way kiro-cli does. KAS auto-approves the built-in tools a spec grants once Crew's own checks pass, honors a spec's allowed shell commands at the gate and refuses the rest when the spec denies by default, and refuses a file write outside a deny-by-default spec's allowed paths. Agent spec hooks block a tool only on exit code 2, as on kiro-cli, and a resumed KAS session replays its history when no turns come back."
+    },
+    "evidence_refs": [
+     "e5",
+     "e14",
+     "e15",
+     "e16",
+     "e18",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットと設定: kiro-cli v3 の書き込みツールによるファイル変更が、再びトランスクリプトに表示されます。バックグラウンドのツール承認ごとに固有の ID が付くため、1 つの回答が別の承認を確定させることはなくなりました。`config.local.json` が上書きしてしまう保存は、設定画面が拒否します。無限大や非数の値を保存したワークフロー実行が再び開けるようになり、スケジュールの時刻ラベルは夏時間の切り替え後も壁時計の時刻を保ちます。",
+     "en": "Chat and settings: File changes from kiro-cli v3 write tools show in the transcript again; each background tool approval gets its own id so one answer no longer settles another; Settings refuses a save that `config.local.json` would override; workflow runs that stored an infinite or not-a-number value open again; and a schedule's time label keeps its wall-clock hour across a daylight saving change."
+    },
+    "evidence_refs": [
+     "e23",
+     "e26",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティ: シェルリーダーは、オプションとリダイレクトの後ろに置かれた `-c` スクリプトを検出し、すべてのエージェントプロセスが、人間専用の操作に対するクラウドガードでエージェントとして扱われます。`find -type f` や `od -tx1` のようなコマンドを curl によるアップロードと誤って拒否していた拒否ルールは削除されました。ローカルの判定モデルは、公表済みのアドバイザリが修正された `filelock` をインストールします。",
+     "en": "Security: the shell reader finds a `-c` script placed after options and redirections, and every agent process counts as an agent in the cloud guard for human-only actions. A deny rule that wrongly refused commands such as `find -type f` and `od -tx1` as a curl upload is removed. The local decision models install a `filelock` with its published advisory fixed."
+    },
+    "evidence_refs": [
+     "e31",
+     "e32",
+     "e33",
+     "e35",
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デスクトップと CLI: ワンライナーと `install.sh` のインストーラーは、既定で Crew 組み込みの KAS エンジンをダウンロードします(`--no-kas` でスキップできます)。`kirocrew restart` は、別のゲートウェイがまだそのポートで動いている場合にそれを知らせ、`kirocrew stop` と `kirocrew restart` は、デスクトップアプリが管理しているゲートウェイを拒否します。デスクトップアプリの起動中に終了しても、背後でゲートウェイが動き続けなくなり、Windows の復旧は失敗したネットワークチェックを諦める前に再試行します。",
+     "en": "Desktop and CLI: the one-line and `install.sh` installers download Crew's built-in KAS engine by default (`--no-kas` skips it); `kirocrew restart` says when another gateway still serves the port; and `kirocrew stop` and `kirocrew restart` refuse a gateway the desktop app supervises. Quitting the desktop app while it starts no longer leaves a gateway running behind it, and Windows recovery retries a failed network check before it gives up."
+    },
+    "evidence_refs": [
+     "e37",
+     "e39",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Crew のエージェントが AWS の認証情報を環境に持つ構成では、MCP サーバーにシークレットを渡さないというルールと、人間専用の操作に対するクラウドガードが、その認証情報をエージェントの手の届かないところに保つ点で関係する可能性があります。CHANGELOG は AWS のサービスに触れていません。",
+     "en": "In a setup where Crew agents are used in an environment that holds AWS credentials, the rule that an MCP server never gets secrets and the cloud guard for human-only actions are relevant to how those credentials stay out of agent reach. The CHANGELOG names no AWS service."
+    },
+    "evidence_refs": [
+     "e19",
+     "e32",
+     "r3",
+     "r5"
+    ],
+    "basis": "Basis: the entry says an MCP server never gets its secrets and every agent process counts as an agent in the cloud guard for human-only actions. Premises: the team uses Crew agents close to AWS credentials, which the entry does not state. Reasoning: withholding secrets from MCP servers and guarding human-only actions limit what an agent process can do with credentials. Scope: only that assumed setup. Unverified: which secrets and which cloud actions the rules cover.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、MCP サーバーにシークレットは決して渡されないこと、人間専用の操作に対するクラウドガードですべてのエージェントプロセスがエージェントとして扱われることを述べています。前提: チームが AWS の認証情報の近くで Crew のエージェントを動かしている(エントリには記載がありません)。推論: MCP サーバーにシークレットを渡さず、人間専用の操作をガードすることで、エージェントプロセスが認証情報でできることが限定されます。適用範囲: 想定した構成のみ。未確認: ルールが対象とするシークレットとクラウド操作の範囲。",
+     "en": "Basis: the entry says an MCP server never gets its secrets and every agent process counts as an agent in the cloud guard for human-only actions. Premises: the team uses Crew agents close to AWS credentials, which the entry does not state. Reasoning: withholding secrets from MCP servers and guarding human-only actions limit what an agent process can do with credentials. Scope: only that assumed setup. Unverified: which secrets and which cloud actions the rules cover."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE"
+    ],
+    "contextual": {
+     "reasoning": {
+      "en": "Withholding secrets from MCP servers and treating every agent process as an agent in the guard for human-only actions reduce what an agent process can do with credentials it can reach.",
+      "ja": "MCP サーバーにシークレットを渡さず、人間専用の操作のガードですべてのエージェントプロセスをエージェントとして扱うことで、エージェントプロセスが手の届く認証情報でできることが減ります。"
+     },
+     "assumed_aws_context": {
+      "en": "A team uses Crew agents in a machine or pipeline whose environment or files hold AWS credentials.",
+      "ja": "チームが、環境変数やファイルに AWS の認証情報がある環境やパイプラインで Crew のエージェントを動かしている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "Crew 0.11.1 or later with the KAS engine and MCP servers.",
+       "ja": "KAS エンジンと MCP サーバーを使う Crew 0.11.1 以降。"
+      },
+      {
+       "en": "The credentials reach the agent as secrets that the rules cover.",
+       "ja": "認証情報が、ルールの対象となるシークレットとしてエージェントに届く。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Which secrets and cloud actions the rules cover is not stated.",
+       "ja": "ルールが対象とするシークレットとクラウド操作の範囲は記載がありません。"
+      },
+      {
+       "en": "How these rules behave next to AWS credentials is not stated in the entry.",
+       "ja": "これらのルールが AWS の認証情報の近くでどう動作するかは、エントリに記載がありません。"
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "同時負荷の下でメモリを使う Crew エージェントを運用するチームや、シェルコマンドとファイルパスを限定したデフォルト拒否の仕様をエージェントに与えるチームが、メモリと KAS の修正の対象となる場面です。",
+     "en": "Teams that run Crew agents with memory under concurrent load, or that give agents deny-by-default specs with limited shell commands and file paths, are the cases the memory and KAS fixes address."
+    },
+    "evidence_refs": [
+     "e8",
+     "e16",
+     "r2",
+     "r3"
+    ],
+    "basis": "Basis: the memory fixes mention load and a busy memory pool, and the KAS fixes mention deny-by-default specs with allowed commands and paths. Premises: the team uses those features. Reasoning: a fix for a named condition matters to those who meet it. Scope: Crew 0.11.1 with memory or KAS. Unverified: how often the fixed problems occurred.",
+    "basis_i18n": {
+     "ja": "根拠: メモリの修正は負荷と混み合ったメモリプールに触れ、KAS の修正は許可コマンドとパスを持つデフォルト拒否の仕様に触れています。前提: チームがそれらの機能を使っている。推論: 名指しされた条件の修正は、その条件に当たる人に関係します。適用範囲: メモリまたは KAS を使う Crew 0.11.1。未確認: 修正された問題の発生頻度。",
+     "en": "Basis: the memory fixes mention load and a busy memory pool, and the KAS fixes mention deny-by-default specs with allowed commands and paths. Premises: the team uses those features. Reasoning: a fix for a named condition matters to those who meet it. Scope: Crew 0.11.1 with memory or KAS. Unverified: how often the fixed problems occurred."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の記載: インストーラーは組み込みの KAS エンジンを既定でダウンロードし、`--no-kas` でスキップできます。",
+     "en": "Official statement: the installers download the built-in KAS engine by default, and `--no-kas` skips it."
+    },
+    "evidence_refs": [
+     "e37"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kirocrew stop` と `kirocrew restart` は、デスクトップアプリが管理しているゲートウェイを拒否します。代わりに何を使うかはエントリに記載がなく、その方法は未確認です。",
+     "en": "`kirocrew stop` and `kirocrew restart` refuse a gateway the desktop app supervises. The entry does not say what to use instead, so that method is not confirmed."
+    },
+    "evidence_refs": [
+     "e39",
+     "r6"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: 0.11.0 から移行した後、ツールをブロックするエージェント仕様のフックと、シークレットを必要とする MCP サーバーを、上記の動作に照らして見直してください。更新手順そのものはこのエントリでは確認できません。",
+     "en": "Conditional recommendation: after moving from 0.11.0, review agent spec hooks that block tools and MCP servers that need secrets against the behavior above. The upgrade procedure itself is not confirmed in this entry."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "r3"
+    ],
+    "basis": "Basis: the hook exit-code rule and the env-flag rule stated in the entry. Premises: the user has hooks or MCP servers written for 0.11.0. Reasoning: a stated behavior rule is worth checking against existing configuration. Scope: users of the KAS engine. Unverified: the earlier behavior and the upgrade method.",
+    "basis_i18n": {
+     "ja": "根拠: エントリが述べるフックの終了コードのルールと環境フラグのルール。前提: 0.11.0 向けに書かれたフックや MCP サーバーがある。推論: 明記された動作ルールは、既存の設定に照らして確認する価値があります。適用範囲: KAS エンジンの利用者。未確認: 以前の動作と更新方法。",
+     "en": "Basis: the hook exit-code rule and the env-flag rule stated in the entry. Premises: the user has hooks or MCP servers written for 0.11.0. Reasoning: a stated behavior rule is worth checking against existing configuration. Scope: users of the KAS engine. Unverified: the earlier behavior and the upgrade method."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS のルールは仕様に依存します。自動承認は仕様が許可する組み込みツールに対して、Crew 自身のチェックを通過した後にのみ適用され、シェルコマンドとファイルパスの拒否は仕様がデフォルトで拒否する場合に適用され、フックは終了コード 2 の場合にのみツールをブロックします。",
+     "en": "The KAS rules depend on the spec: auto-approval applies to the built-in tools a spec grants and only once Crew's own checks pass, the shell-command and file-path refusals apply when the spec denies by default, and the hook rule is that a hook blocks a tool only on exit code 2."
+    },
+    "evidence_refs": [
+     "e14",
+     "e16",
+     "e18",
+     "r3"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`--no-kas` はワンライナーと `install.sh` のインストーラーに適用されます。`kirocrew stop` と `kirocrew restart` が拒否するのは、デスクトップアプリが管理しているゲートウェイに限られます。",
+     "en": "`--no-kas` applies to the one-line and `install.sh` installers; `kirocrew stop` and `kirocrew restart` refuse only a gateway that the desktop app supervises."
+    },
+    "evidence_refs": [
+     "e37",
+     "e39",
+     "r6"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーには真偽値の環境フラグは渡されますが、シークレットは渡されません。",
+     "en": "An MCP server gets its boolean env flags but never its secrets."
+    },
+    "evidence_refs": [
+     "e19",
+     "r3"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "人間専用の操作に対するクラウドガードは、すべてのエージェントプロセスをエージェントとして扱います。",
+     "en": "The cloud guard for human-only actions counts every agent process as an agent."
+    },
+    "evidence_refs": [
+     "e32",
+     "r5"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エージェント仕様のフックが終了コード 2 以外でツールをブロックしていた場合、この更新後はブロックされなくなる可能性があります。また、MCP サーバーが Crew の環境フラグ経由でシークレットを受け取る前提だった場合、受け取れなくなる可能性があります。",
+     "en": "If an agent spec hook used an exit code other than 2 to block a tool, it may no longer block after this update; and if an MCP server relied on receiving secrets through Crew's env flags, it may no longer get them."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "r3"
+    ],
+    "basis": "Basis: the entry says hooks block a tool only on exit code 2 and that an MCP server gets boolean env flags but never its secrets. Premises: some hook or MCP server was set up against the earlier behavior, which the entry does not describe. Reasoning: a rule that applies only on one value leaves other values unblocked, and a never-pass rule withholds secrets. Scope: Crew 0.11.1 and later, KAS engine. Unverified: the behavior of 0.11.0 and whether any setup is affected.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、フックが終了コード 2 の場合にのみツールをブロックすること、MCP サーバーには真偽値の環境フラグは渡されるがシークレットは渡されないことを述べています。前提: 以前の動作に合わせて設定されたフックや MCP サーバーがある(エントリは以前の動作を記載していません)。推論: 1 つの値でのみ適用されるルールでは他の値はブロックされず、決して渡さないというルールではシークレットが渡されません。適用範囲: Crew 0.11.1 以降の KAS エンジン。未確認: 0.11.0 の動作と、影響を受ける設定があるかどうか。",
+     "en": "Basis: the entry says hooks block a tool only on exit code 2 and that an MCP server gets boolean env flags but never its secrets. Premises: some hook or MCP server was set up against the earlier behavior, which the entry does not describe. Reasoning: a rule that applies only on one value leaves other values unblocked, and a never-pass rule withholds secrets. Scope: Crew 0.11.1 and later, KAS engine. Unverified: the behavior of 0.11.0 and whether any setup is affected."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "シェルリーダーはオプションとリダイレクトの後ろに置かれた `-c` スクリプトを検出します。人間専用の操作に対するクラウドガードではすべてのエージェントプロセスがエージェントとして扱われ、KAS はデフォルト拒否の仕様の許可パス外へのファイル書き込みを拒否します。ローカルの判定モデルは、公表済みのアドバイザリが修正された `filelock` をインストールします。",
+     "en": "The shell reader finds a `-c` script placed after options and redirections, every agent process counts as an agent in the cloud guard for human-only actions, KAS refuses a file write outside a deny-by-default spec's allowed paths, and the local decision models install a `filelock` with its published advisory fixed."
+    },
+    "evidence_refs": [
+     "e31",
+     "e32",
+     "e16",
+     "e35",
+     "r5"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`find -type f` や `od -tx1` のようなコマンドを curl によるアップロードと誤って拒否していた拒否ルールは削除されました。エントリはこれを、無害なコマンドを誤って拒否していたルールの削除として記載しており、ガード全般を緩めるものとしては記載していません。",
+     "en": "A deny rule that wrongly refused commands such as `find -type f` and `od -tx1` as a curl upload is removed. The entry presents this as the removal of a rule that refused harmless commands by mistake, not as a general loosening of the guard."
+    },
+    "evidence_refs": [
+     "e33",
+     "r5"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.11.0 でフックと MCP サーバーがどう動作していたかはエントリに記載がなく、終了コード 2 のルールと環境フラグのルールが既存の構成に与える影響は判断できません。",
+     "en": "The entry does not say how hooks and MCP servers behaved in 0.11.0, so the effect of the exit code 2 rule and the env flag rule on existing setups is not determinable."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "再起動後の最初の返信がどれだけ早くなるか、メモリがどの程度の頻度で失われていたか、ルールがどのシークレットを対象とするかは、エントリに数値や記載がありません。",
+     "en": "The entry gives no figure for how much faster the first replies after a restart start, how often memory was lost, or which secrets the rules cover."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このバージョンは GitHub Release のないタグであり、確認した情報源には、今後正式な Release が出るかどうかや更新方法の記載がありません。",
+     "en": "The release class is a tag without a GitHub Release, and the sources checked do not say whether a formal Release will follow or how to upgrade."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "release-metadata",
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

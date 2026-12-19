@@ -1177,7 +1177,7 @@ def _backfill(a, now):
                 print("backfill-status: no state in %s" % a.work_dir, file=sys.stderr)
                 return 2
             if BK.is_state(st):  # WP10: the same counts, plus the split by category and the launch estimate of the work still to do
-                print(json.dumps({"counts": BF.status_counts(st), "by_category": BK.status_by_category(st), "estimate": BK.estimate(st)}, indent=2, sort_keys=True))
+                print(json.dumps({"counts": BF.status_counts(st), "by_category": BK.status_by_category(st), "done_means": BK.DONE_MEANS, "estimate": BK.estimate(st)}, indent=2, sort_keys=True))
                 return 0
             print(json.dumps({"counts": BF.status_counts(st), "estimate": BF.estimate(st)}, indent=2, sort_keys=True))
             return 0

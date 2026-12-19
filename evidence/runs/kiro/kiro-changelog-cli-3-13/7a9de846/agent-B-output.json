@@ -1,0 +1,464 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-13",
+ "input_sha256": "c5b397278c45d3def103338ba6dbd00e75cd2a044070914d2293042e2591ed5c",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-dcc1bf859f4d-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.13.0: Approve for me asks after one blocked step and the fullscreen UI sends less output over SSH and tmux",
+  "ja": "Kiro CLI 3.13.0: Approve for me が 1 回のブロックで確認を求め、SSH と tmux でフルスクリーン UI の出力を削減"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.13.0 makes Approve for me ask about a flagged action after one blocked step in a row instead of three, and the block count can be changed. The fullscreen UI usually redraws only the changed parts of a row, which cuts output over SSH and tmux. The sandbox is tightened on Windows and macOS; on Windows the entry tells you to rerun `/sandbox setup` as an administrator and update your other Kiro clients. It also adds `oauth.resource` for Entra ID sign-in to MCP servers and `welcome.tips`, plus agent, MCP, ACP and V2 session fixes.",
+  "ja": "Kiro CLI 3.13.0 では、Approve for me がフラグの付いた操作について、3 回ではなく連続 1 回のブロックの後で確認を求めるようになり、ブロック回数は変更できます。フルスクリーン UI は行のうち変更部分だけを再描画するのが通常になり、SSH と tmux での出力が減ります。Windows と macOS ではサンドボックスが強化され、Windows ではエントリが `/sandbox setup` を管理者として再実行し、他の Kiro クライアントも更新するよう案内しています。あわせて、MCP サーバーの Entra ID サインイン用の `oauth.resource` と `welcome.tips` が加わり、エージェント、MCP、ACP、V2 セッションの修正も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Approve for me asks after one blocked step in a row instead of three; the count can be changed, but this entry names no setting for it.",
+    "ja": "Approve for me は 3 回ではなく連続 1 回のブロックの後で確認を求めます。回数は変更できますが、このエントリに設定名は記載されていません。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Windows: rerun `/sandbox setup` as an administrator and update your other Kiro clients, as the entry states for the sandbox network fix. macOS: a home-folder workspace no longer allows writes to its dotfiles or LaunchAgents.",
+    "ja": "Windows: サンドボックスのネットワーク修正についてエントリが述べているとおり、`/sandbox setup` を管理者として再実行し、他の Kiro クライアントも更新します。macOS: ホームフォルダーがワークスペースの場合、そのドットファイルや LaunchAgents へ書き込めなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "how-to-use-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The fullscreen UI usually redraws only the changed parts of a row, so SSH and tmux sessions carry far less output.",
+    "ja": "フルスクリーン UI は行のうち変更部分だけを再描画するのが通常になり、SSH と tmux のセッションで流れる出力が大きく減ります。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`oauth.resource` can be set for an MCP server when Entra ID sign-in fails, and `welcome.tips` turns off the welcome tip.",
+    "ja": "Entra ID のサインインが失敗する場合は MCP サーバーに `oauth.resource` を設定でき、`welcome.tips` でウェルカムのヒントを非表示にできます。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Long or unattended Approve for me runs may stop for a confirmation sooner than before.",
+    "ja": "Approve for me での長時間または無人の実行は、以前より早く確認で止まる可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "instead of three, so you see a risky run sooner. You can change how many blocks it allows before it asks, or have it ask about every one. A change applies the next time you start Kiro CLI."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "now usually redraws only the parts of a row that changed, instead of whole rows"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Notices from Kiro about the service that affect your account now appear in the chat"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Set `oauth.resource` for an MCP server when Entra ID sign-in fails"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Turn off the \"Did you know?\" tip on the welcome screen with `welcome.tips`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "sandboxed commands with blocked or limited network access can no longer reach other services on your computer. Rerun `/sandbox setup` as an administrator and update your other Kiro clients"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "when your workspace is your home folder, sandboxed commands can no longer write its dotfiles or LaunchAgents"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "An agent `tools` entry that matches tools on two MCP servers no longer offers either tool"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "`kiro-cli acp --workspace-trust=untrusted` refuses requests on cloud sessions it did not open"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Approve for me no longer asks you right away when many tool calls run at once"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "MCP servers that answer an expired sign-in with a 403 scope error refresh the sign-in"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "An OCI MCP server with an invalid image reference is listed as unresolved"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Saving a memory with a long run of spaces or tabs no longer freezes Kiro"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "`web_fetch` reports a failed page extraction as an error"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "`--effort` in `--no-interactive` runs waits for the model list"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "V2 sessions keep real tool results when a request fails"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry metadata lines (product, version, date, address) and an overview that the sections below restate.",
+    "ja": "エントリのメタデータ行(製品、バージョン、日付、アドレス)と、以下の各節が繰り返す概要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u26",
+    "u27"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small interface fixes (kmux sidebar tab order, an error code shown when a settings check fails) with no stated condition that changes how users act.",
+    "ja": "利用者の行動を変える条件が記載されていない小さな画面上の修正(kmux サイドバーのタブ順、設定チェック失敗時のエラーコード表示)です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u30"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Turning the sandbox off no longer waits for MCP servers that never ran in it to restart; a minor responsiveness fix. In V2 ACP sessions, diffs for auto-approved file creates and inserts show the file as it was before the write, a display fix.",
+    "ja": "サンドボックスをオフにする際、そこで動いていなかった MCP サーバーの再起動を待たなくなった、軽微な応答性の修正です。また、V2 ACP セッションで自動承認されたファイルの作成と挿入の差分を書き込み前の状態で表示する、表示上の修正も含まれます。"
+   }
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approve for me は、フラグが付いた操作について、3 回ではなく連続 1 回のブロックの後で確認を求めるようになり、リスクのある実行に早く気づけます。確認を求めるまでに許容するブロック回数を変更することも、ブロックのたびに確認を求めるようにすることもできます。",
+     "en": "Approve for me now asks you about a flagged action after one blocked step in a row, instead of three, so a risky run surfaces sooner. You can change how many blocks it allows before it asks, or have it ask about every one."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フルスクリーンのターミナル UI は、行全体ではなく変更があった部分だけを再描画するのが通常になり、SSH 接続と tmux セッションで流れる出力が大きく減ります。tmux 内では、Kiro の再描画中にカーソルが画面上を飛び回ることもなくなりました。",
+     "en": "The fullscreen terminal UI now usually redraws only the parts of a row that changed, instead of whole rows, so SSH connections and tmux sessions carry far less output. Inside tmux, the cursor also no longer jumps across the screen while Kiro redraws."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows では、ネットワークアクセスがブロックまたは制限されたサンドボックス内のコマンドが、コンピューター上の他のサービスに到達できなくなりました。macOS では、ワークスペースがホームフォルダーの場合、サンドボックス内のコマンドがそのドットファイルや LaunchAgents に書き込めなくなりました。",
+     "en": "On Windows, sandboxed commands with blocked or limited network access can no longer reach other services on your computer. On macOS, when your workspace is your home folder, sandboxed commands can no longer write its dotfiles or LaunchAgents."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定まわりの追加です。アカウントに影響するサービスについての Kiro からのお知らせがチャットに表示されます。Entra ID でのサインインが失敗する場合は MCP サーバーに `oauth.resource` を設定できます。`welcome.tips` でウェルカム画面の「Did you know?」のヒントを非表示にできます。",
+     "en": "Three configuration items were added or documented: notices from Kiro about the service that affect your account now appear in the chat; `oauth.resource` can be set for an MCP server when Entra ID sign-in fails; and `welcome.tips` turns off the \"Did you know?\" tip on the welcome screen."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントと MCP の修正です。2 つの MCP サーバーのツールに一致するエージェントの `tools` エントリは、どちらのツールも提示しなくなりました。期限切れのサインインに 403 のスコープエラーで応答する MCP サーバーでは、失敗せずサインインを更新します。無効なイメージ参照を持つ OCI の MCP サーバーは、起動されず未解決として一覧に表示されます。多数のツール呼び出しが同時に走っても、Approve for me がすぐには確認を求めなくなりました。",
+     "en": "Agent and MCP fixes: an agent `tools` entry that matches tools on two MCP servers no longer offers either tool; MCP servers that answer an expired sign-in with a 403 scope error refresh the sign-in instead of failing; an OCI MCP server with an invalid image reference is listed as unresolved instead of launched; and Approve for me no longer asks right away when many tool calls run at once."
+    },
+    "evidence_refs": [
+     "e20",
+     "e22",
+     "e23",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他の修正です。`kiro-cli acp --workspace-trust=untrusted` は、自身が開いていないクラウドセッションへのリクエストを拒否します。長い連続した空白やタブを含むメモリを保存しても Kiro がフリーズしなくなりました。`web_fetch` はページ抽出の失敗をエラーとして報告します。`--no-interactive` 実行での `--effort` は、無視されずにモデル一覧を待ちます。V2 セッションはリクエスト失敗時も実際のツール結果を保持します。",
+     "en": "Other fixes: `kiro-cli acp --workspace-trust=untrusted` refuses requests on cloud sessions it did not open; saving a memory with a long run of spaces or tabs no longer freezes Kiro; `web_fetch` reports a failed page extraction as an error; `--effort` in `--no-interactive` runs waits for the model list instead of being dropped; and V2 sessions keep real tool results when a request fails."
+    },
+    "evidence_refs": [
+     "e21",
+     "e25",
+     "e27",
+     "e30",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS のサービスや AWS 固有の動作に触れておらず、AWS への影響は述べられません。",
+     "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS impact can be stated."
+    },
+    "classification": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Kiro が返信をストリーミングしている間に、SSH 越しまたは tmux 内でフルスクリーン UI を使う作業が、この再描画の変更が対象とする場面です。",
+     "en": "Working in the fullscreen UI over SSH or inside tmux while Kiro streams replies is the case the redraw change addresses."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: the entry says SSH connections and tmux sessions carry far less output so remote and multiplexed sessions keep up while Kiro streams replies. Premises: the user works remotely or in tmux. Reasoning: less output per redraw helps slower links. Scope: the fullscreen terminal UI only. Unverified: measured latency or bandwidth, which the entry does not give.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、SSH 接続と tmux セッションで流れる出力が大きく減り、Kiro の返信ストリーミング中もリモートや多重化セッションが追従できると述べています。前提: ユーザーがリモートまたは tmux で作業している。推論: 再描画ごとの出力が減れば、低速な回線で助けになります。適用範囲: フルスクリーンのターミナル UI のみ。未確認: 実測した遅延や帯域(エントリには記載がありません)。",
+     "en": "Basis: the entry says SSH connections and tmux sessions carry far less output so remote and multiplexed sessions keep up while Kiro streams replies. Premises: the user works remotely or in tmux. Reasoning: less output per redraw helps slower links. Scope: the fullscreen terminal UI only. Unverified: measured latency or bandwidth, which the entry does not give."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows での公式の対応: `/sandbox setup` を管理者として再実行し、他の Kiro クライアントも更新します。エントリはこれを、ネットワークアクセスがブロックまたは制限されたサンドボックス内のコマンドの修正と並べて記載しています。",
+     "en": "Official action for Windows: rerun `/sandbox setup` as an administrator and update your other Kiro clients. The entry states this next to the fix for sandboxed commands with blocked or limited network access."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "方法は未確認です。エントリは、Approve for me が確認を求めるまでに許容するブロック回数を変更できる(またはブロックのたびに確認を求めるようにできる)と述べていますが、このエントリには設定名も値も記載がありません。",
+     "en": "Method unconfirmed: the entry says you can change how many blocks Approve for me allows before it asks, or have it ask about every one, but this entry names no setting or value for it."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の対応: Entra ID でのサインインが失敗する場合は MCP サーバーに `oauth.resource` を設定し、「Did you know?」のヒントを消すには `welcome.tips` を使います。どちらについても、エントリに値は記載されていません。",
+     "en": "Official actions: set `oauth.resource` for an MCP server when Entra ID sign-in fails, and use `welcome.tips` to turn off the \"Did you know?\" tip. The entry gives no value for either."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approve for me の変更は Approve for me の利用者に適用されます。許容するブロック回数を変更した場合、その変更は次に Kiro CLI を起動したときに反映されます。",
+     "en": "The Approve for me change applies to users of Approve for me. A change to the allowed block count applies the next time you start Kiro CLI."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows のサンドボックス修正は、ネットワークアクセスがブロックまたは制限されたサンドボックス内のコマンドが対象です。macOS の修正は、ワークスペースがホームフォルダーである場合が対象です。",
+     "en": "The Windows sandbox fix concerns sandboxed commands with blocked or limited network access. The macOS fix concerns the case where your workspace is your home folder."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`oauth.resource` は Entra ID でのサインインが失敗する場合の MCP サーバー向けです。`kiro-cli acp --workspace-trust=untrusted` による拒否は、自身が開いていないクラウドセッションへのリクエストに適用されます。",
+     "en": "`oauth.resource` is for an MCP server when Entra ID sign-in fails. The `kiro-cli acp --workspace-trust=untrusted` refusal applies to requests on cloud sessions it did not open."
+    },
+    "evidence_refs": [
+     "e15",
+     "e21"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フルスクリーンの再描画の削減は「通常は」と記載されており、出力がどれだけ減るかの数値はエントリにありません。",
+     "en": "The fullscreen redraw reduction is stated as \"usually\", and the entry gives no figure for how much less output is sent."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Approve for me で長時間または無人のタスクを実行している場合、連続して許容されるブロック回数が 3 回から 1 回になったため、以前より早く確認が求められる可能性があります。",
+     "en": "People who run long or unattended tasks under Approve for me may see a confirmation prompt sooner than before, because the allowed block count in a row dropped from three to one."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: the entry says Approve for me now asks after one blocked step in a row instead of three. Premises: the user has not already changed the block count, and the run reaches a blocked step. Reasoning: a lower threshold triggers the question earlier in the same run. Scope: Kiro CLI 3.13.0 and later, Approve for me users. Unverified: whether existing user settings keep their earlier values, which the entry does not say.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、Approve for me が 3 回ではなく連続 1 回のブロックの後で確認を求めると述べています。前提: ユーザーがブロック回数をまだ変更しておらず、実行中にブロックされる手順がある。推論: しきい値が下がると、同じ実行の中でより早く確認が求められます。適用範囲: Kiro CLI 3.13.0 以降の Approve for me 利用者。未確認: 既存のユーザー設定が以前の値を保つかどうか(エントリには記載がありません)。",
+     "en": "Basis: the entry says Approve for me now asks after one blocked step in a row instead of three. Premises: the user has not already changed the block count, and the run reaches a blocked step. Reasoning: a lower threshold triggers the question earlier in the same run. Scope: Kiro CLI 3.13.0 and later, Approve for me users. Unverified: whether existing user settings keep their earlier values, which the entry does not say."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが Windows(ネットワークアクセスがブロックまたは制限されている場合にコンピューター上の他のサービスへ到達できない)と macOS(ホームフォルダーがワークスペースの場合にドットファイルや LaunchAgents へ書き込めない)で強化されました。",
+     "en": "The sandbox is tightened on Windows (blocked or limited network access no longer reaches other services on your computer) and on macOS (a home-folder workspace no longer allows writes to its dotfiles or LaunchAgents)."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli acp --workspace-trust=untrusted` は自身が開いていないクラウドセッションへのリクエストを拒否し、無効なイメージ参照を持つ OCI の MCP サーバーは起動されず未解決として一覧に表示されます。",
+     "en": "`kiro-cli acp --workspace-trust=untrusted` refuses requests on cloud sessions it did not open, and an OCI MCP server with an invalid image reference is listed as unresolved instead of launched."
+    },
+    "evidence_refs": [
+     "e21",
+     "e24"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Approve for me のブロック回数の設定名や値はエントリになく、3 回から 1 回への変更後に既存の設定が以前の値を保つかどうかも記載がありません。",
+     "en": "The entry names no setting or value for the Approve for me block count, and it does not say whether existing settings keep their earlier values after the change from three to one."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "管理者として `/sandbox setup` を再実行する前の Windows ユーザーがどのような状態にあるのか、また他の Kiro クライアントを更新する必要がある理由は、エントリに記載がありません。",
+     "en": "The entry does not say what a Windows user is exposed to before rerunning `/sandbox setup` as an administrator, or why the other Kiro clients must be updated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`oauth.resource` に設定する値や、フルスクリーン UI の出力がどれだけ減るかの数値は、エントリに記載がありません。",
+     "en": "The entry does not give the value to use for `oauth.resource`, or a figure for how much less output the fullscreen UI sends."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

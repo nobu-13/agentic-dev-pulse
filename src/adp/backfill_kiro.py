@@ -11,7 +11,7 @@ kind KIRO_ENTRY. The existing statuses carry the answer to "collected, generated
 
   PENDING      collected, a candidate for analysis, not prepared yet
   PREPARED     in the current batch (batch.json) or analysed once already (candidate.kind RUN_STATE): waits for run-state-persist / ingest, Quality Gate
-  DONE         analysis persisted in the run state (stage INGESTED, gate verdict PASS or REVIEW, files verified): an article can be delivered; never published here
+  DONE         analysis persisted in the run state (stage INGESTED, gate verdict PASS or REVIEW, files verified): an article can be delivered; never published here. DONE does NOT mean delivered: the state has no delivered status, delivery is tracked by Draft PRs (see DONE_MEANS)
   FAILED       the analysis or its run state is not valid (error says why); INSUFFICIENT_SOURCES outputs end here with that code
   SKIPPED      not analysed on purpose; `error` starts with a code: EXCLUDED:<plan reason code> (prerelease, insider, unconfirmed product tag, no CHANGELOG section,
                supporting file) or DUPLICATE_OF:<update id> (a kiro.dev Crew entry whose release has its own tag article)
@@ -333,6 +333,10 @@ def complete_item(work_dir, update_id, runs_root, now, generation_hash=None):
                                                        "publishable": False, "publication_gate": "NOT_EXECUTED", "human_approval": "NOT_GRANTED"})
     BF.save_state(work_dir, st)
     return it
+
+
+DONE_MEANS = ("DONE = analysed and ingested (run state verified, gate not BLOCK). It does NOT mean delivered: a Draft PR is created by "
+              "deliver --execute, at most one per run (SHARED_INDEX_ONE_PER_RUN), and the backfill state does not record it")
 
 
 def status_by_category(st):
