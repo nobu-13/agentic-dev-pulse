@@ -15,8 +15,9 @@
     "argument": "--state-root <WORK>/kiro-state"
   },
   "request_budget": {
-    "value": 10,
-    "argument": "--request-budget 10",
+    "value": 60,
+    "argument": "--request-budget 60",
+    "sizing": "A full plan of the Kiro sources costs 16 source requests (measured 2026-12-19 with initial_tag_pages 3: the kiro.dev Markdown indexes and feeds, the Crew tag pages, CHANGELOG.md and README.md). The kiro-run bundle stage collects again and reads each analysed entry (the pinned CHANGELOG.md of a tag, or the per-entry .md page of a kiro.dev entry): the measured Run with 3 tag analyses used 35 source requests (plan 16 plus bundle stage 19), at most 3 analyses per scheduled run. 60 covers one plan, one bundle stage with 3 analyses and a retry margin. The value was 10 (the Pilot 1 cap), which could not cover even the plan.",
     "rule": "The value is the SOURCE-ACQUISITION hard limit of the Run (requests to the Kiro sources): it is not a limit on all requests. state_check and delivery requests are counted apart, and agent launches and credits are separate figures (kiro-run.json usage_report, NOT_MEASURED unless measured). ONE Run budget. The first process that sends a request stores it in the Kiro Run State. A later CLI process cannot change it: a different --request-budget is refused (BUDGET_CONFLICT, exit 2); no --request-budget means the stored value. requests_total is the sum of the measured request classes and is for reporting only; the transport starts its source count from the stored source_acquisition count alone (adp.kiro_net_state.open_run) and checks it against the limit before each source request, so earlier state_check and delivery requests never use up the source budget. Only source requests are stopped BEFORE they are sent. state_check and delivery counts are recorded after the fact, so a run can end with requests_total above the limit; that is reported (requests_total and the limit are both in kiro-run.json), it is not prevented.",
     "reuses": "kiro_run_state requests_total and the existing BLOCKED_ACCESS stop; no new ledger, receipt or file"
   },
@@ -27,7 +28,7 @@
     "report": "kiro-run.json request_scopes lists the measured and the NOT_MEASURED classes. The API_REQUESTS item of the 14-item report is a number only when all three classes are measured; otherwise it is NOT_MEASURED, never 0 and never a partial sum. kiro-run.json usage_report lists source_acquisition_hard_limit, source_acquisition_requests, state_check_requests, delivery_requests, agent_launches and credits as separate fields (kiro-run --agent-launches N --credits X when measured, else NOT_MEASURED)."
   },
   "cli_arguments": {
-    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 10",
+    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 60",
     "analyze-prepare": "--package kiro ... --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state (budget absent: the stored one)",
     "kiro-run": "--plan <WORK>/plan/plan.json --state-root <WORK>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --out <WORK>/kiro-out (--open-pr-branch <branch> for each open PR branch, budget absent: the stored one)",
     "deliver": "--package kiro --out <dir> --repo <OWNER/NAME> --expect-dual --state-keys-plan <WORK>/kiro-out/kiro-plan.json --state-dir <WORK>/kiro-state/runs"
@@ -58,8 +59,8 @@
   ],
   "prompt_additions": {
     "applies_to": "package kiro only. run-prompt.md, aidlc.json and kiro.json role prompts are not changed, so an AI-DLC run is asked nothing new. The Kiro run appends these sentences to the Agent A, Agent B and Integration agent prompts it sends (step 8, 9 and 11).",
-    "reading_list": "Also read section T of docs/ops/agentic-analysis-instructions.md (the article title).",
-    "agent": "In the optional top-level `title` object write the article title in en and ja per section T of the instructions: it names the product and the version and states the main confirmed change and its technical value, taken only from the bundle evidence, never invented and never only a version or a product name. If the sources do not give enough information for such a title, do not write an article: set status INSUFFICIENT_SOURCES and omit `title`.",
-    "integration": "Write the final `title` {en, ja} per section T of the instructions (the confirmed main change and its technical value, from verified evidence only, never only a version or a product name; omit it and use status INSUFFICIENT_SOURCES when the sources are not enough)."
+    "reading_list": "Also read section T and section U of docs/ops/agentic-analysis-instructions.md (the article title; pipeline status lines and basis_i18n).",
+    "agent": "In the optional top-level `title` object write the article title in en and ja per section T of the instructions: it names the product and the version and states the main confirmed change and its technical value, taken only from the bundle evidence, never invented and never only a version or a product name. If the sources do not give enough information for such a title, do not write an article: set status INSUFFICIENT_SOURCES and omit `title`. Section U of the same instructions applies: cite a pipeline status line (bundle entry e2, any locator ending in status-and-date, release classification) only as a LINK reference or as classification wording, never as a QUOTE; and give every INFERENCE and CONTEXTUAL_IMPACT `basis` a `basis_i18n` with both ja and en.",
+    "integration": "Write the final `title` {en, ja} per section T of the instructions (the confirmed main change and its technical value, from verified evidence only, never only a version or a product name; omit it and use status INSUFFICIENT_SOURCES when the sources are not enough). Section U applies: a pipeline status line (e2, status-and-date) is cited as a LINK or classification, never as a QUOTE; every kept INFERENCE or CONTEXTUAL_IMPACT `basis` has `basis_i18n` with ja and en."
   }
 }

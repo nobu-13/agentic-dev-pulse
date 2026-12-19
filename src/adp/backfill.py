@@ -68,7 +68,7 @@ def item_key(version, commit, ihash):
 
 
 def _safe(version):
-    if not re.match(r"^[A-Za-z0-9._-]{1,80}$", version) or ".." in version:
+    if not re.match(r"^[A-Za-z0-9._-]{1,120}$", version) or ".." in version:
         raise BackfillError("unsafe version name")
     return version
 

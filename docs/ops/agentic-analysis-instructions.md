@@ -415,3 +415,10 @@ The output may carry a top-level `title` object with `en` and `ja`. For package 
 - If the sources do not give enough confirmed information for such a title, write no article: set `status` to `INSUFFICIENT_SOURCES` and omit `title` (a title with that status is refused). The run reports INSUFFICIENT_SOURCES and no record is published.
 - The Integration agent keeps the better grounded title of A and B, or writes one from the verified claims, and never a title that the kept claims do not support.
 - AI-DLC: not asked for. `AI-DLC vX.Y.Z: Main technical changes` stays the AI-DLC title and is unchanged.
+
+## U. Pipeline status lines and basis_i18n (additive, WP10 correction of two Pilot 2 findings)
+
+Two rules that the Quality Gate already enforced and that Pilot 2 broke in the first draft. No generation, wire identifier or schema changes (the CURRENT prompt contract stamp is unchanged, see `docs/ops/wp9-wp10-resume.md`).
+
+- **A line made by the pipeline is not a quote of the official source.** The bundle entry `e2` (locator `...-metadata:status-and-date`, for example `github_release_exists=false (tag only, ...); release_status=unknown ...` or a kiro.dev entry's `published=...; product=...`) is written by the program from collected metadata. It is not text of the official source. Cite it only as a `LINK` reference or in `classification` wording (for example the release classification TAG_ONLY), never as a `QUOTE` and never inside an `evidence` entry `{ref_id, quote}`. A verbatim quote must come from a line of `changelog_section` (the official CHANGELOG or kiro.dev entry text) or from a supplement. The Quality Gate blocks a status line cited as a QUOTE (`QUOTE_NOT_VERBATIM`).
+- **Every `basis` needs `basis_i18n`.** An `INFERENCE` item and a `CONTEXTUAL_IMPACT` item carry a `basis` string. Write `basis_i18n` with both `ja` and `en` next to it (`basis_i18n.ja` is what the Japanese page shows; without it the Japanese page would show English and the Gate reports `MISSING_LANGUAGE_FIELD`). `basis` and `basis_i18n.en` say the same thing. This also holds for the Integration output: copy `basis_i18n` when you keep a claim.

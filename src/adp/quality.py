@@ -512,7 +512,7 @@ def quote_problems(rec, source_lines=None):
             continue
         if e.get("quote_sha256") and e["quote_sha256"] != _sha(ex):
             out.append(("QUOTE_MISMATCH", rid, "quote_sha256 does not match the excerpt"))
-        if e.get("source_kind") in ("TAG_META", "RELEASE_META") and any(str(e.get("locator", "")).endswith(s) for s in PIPELINE_GENERATED_LOCATORS):
+        if e.get("source_kind") in ("TAG_META", "RELEASE_META", "WEB") and any(str(e.get("locator", "")).endswith(s) for s in PIPELINE_GENERATED_LOCATORS):
             out.append(("QUOTE_NOT_VERBATIM", rid, "excerpt is a status line made by the pipeline, not a text of the official source; cite it as a LINK reference"))
         if source_lines is not None and rid in source_lines and _squash(ex) not in _squash(source_lines[rid]):
             out.append(("QUOTE_MISMATCH", rid, "excerpt is not contained in the cited official lines"))

@@ -100,12 +100,14 @@ def _bind(c, origin, target):
         c["content_sha256"], c["record_content_sha256"] = target, origin
 
 
-def _retarget(plan, kstate, runs_root, generation):
-    """(derived plan, stops). Candidates to analyse whose earlier analysis belongs to another generation are bound to a new hash."""
+def _retarget(plan, kstate, runs_root, generation, only=None):
+    """(derived plan, stops). Candidates to analyse whose earlier analysis belongs to another generation are bound to a new hash.
+    only (WP10, a manual backfill batch): candidates outside the batch are no target of this run, so they are not re-targeted and raise no stop; their stored
+    analysis (for example the committed kiro-tag-v0.16.0) stays untouched."""
     gens = (kstate or {}).get("generations", {})
     derived, stops = copy.deepcopy(plan), []
     for c in derived.get("candidates", []):
-        if not _is_todo(c):
+        if not _is_todo(c) or (only is not None and c["update_id"] not in only):
             continue
         uid, h = c["update_id"], c["content_sha256"]
         rec = gens.get(uid)
@@ -166,12 +168,18 @@ def _collection_complete(plan, evidence_based=False):
     return all(r.get("scope") is None or r.get("scope") in ok_scopes for r in req)
 
 
-def _limits(plan):
+def _limits(plan, max_analyses=None, only=None):
+    """(cap, limits). max_analyses: the ceiling of the cap, MAX_ANALYSES unless a human started a backfill batch (WP10: backfill_kiro.BATCH_MAX at most, and only
+    through `kiro-run --backfill-work-dir`). only: the batch ids, put first so that exactly they are this run's targets."""
     lim = plan.get("limits") if isinstance(plan.get("limits"), dict) else {}
+    ceiling = max_analyses or MAX_ANALYSES
     cap = lim.get("effective_session_cap")
-    cap = min(MAX_ANALYSES, cap) if isinstance(cap, int) and not isinstance(cap, bool) and cap >= 1 else MAX_ANALYSES
+    cap = min(ceiling, cap) if isinstance(cap, int) and not isinstance(cap, bool) and cap >= 1 else ceiling
     todo = [c["update_id"] for c in plan.get("candidates", []) if c.get("decision") in ("NEW", "CONTENT_UPDATE")]
-    ordered = [u for u in lim.get("this_run", []) if u in todo] + [u for u in todo if u not in lim.get("this_run", [])]
+    first = [u for u in (only or []) if u in todo] if only is not None else [u for u in lim.get("this_run", []) if u in todo]
+    if only is not None:
+        cap = min(cap, len(first)) or cap
+    ordered = first + [u for u in todo if u not in first]
     this_run, carried = LIM.plan_run_split(todo, ordered, cap)
     mx = lim.get("max_updates_per_session")
     return cap, {"effective_session_cap": cap, "effective_session_cap_source": LIM.SCHEDULED_SESSION_CAP,
@@ -186,7 +194,8 @@ def _open_adp_branches(branches):
     return sorted(b for b in (branches or ()) if isinstance(b, str) and b.startswith("adp/"))
 
 
-def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1", source_ids=None):
+def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), registry=None, bundle_hashes=None, run_id="kiro-run-1", source_ids=None,
+                max_analyses=None, only_ids=None):
     """The Kiro run decision for a plan. Returns a dict: decision (the run-state-decide result for the derived plan), plan (the derived plan the
     decision and run-targets-verify are bound to), stops, analyses, delivery, carried_over, outcome. In DRY_RUN nothing is written.
     source_ids: the Kiro sources in scope for the EXECUTE check (adp.kiro_cli passes the enabled ones, so the WP8-B pilot can enable the Crew sources alone: the
@@ -222,11 +231,11 @@ def prepare_run(plan, state_root, now, mode=MODE_DRY_RUN, open_pr_branches=(), r
     if plan.get("outcome") == "COLLECTION_FAILED" or not _collection_complete(plan, ev) or (kstate and kstate.get("status") in INCOMPLETE_STATUSES):
         return dict(base, outcome="STOPPED", reason="INCOMPLETE_COLLECTION")
     runs_root = os.path.join(root, RUNS_SUBDIR)
-    derived, stops = _retarget(plan, kstate, runs_root, generation)
+    derived, stops = _retarget(plan, kstate, runs_root, generation, set(only_ids) if only_ids is not None else None)
     for f in findings:  # the earlier run's analyses belong to another generation: they are re-targeted (new hash, new directory), never resumed or delivered
         f["action"] = "REPLANNED_UNDER_CURRENT_GENERATION" if stops else "NO_STORED_ANALYSIS_AFFECTED"
         f["replanned_ids"] = sorted(x["update_id"] for x in stops)
-    cap, derived["limits"] = _limits(derived)
+    cap, derived["limits"] = _limits(derived, max_analyses, only_ids)
     decision = RS.decide(derived, runs_root, bundle_hashes, open_pr_branches, cap)
     if decision["outcome"] == "AI_ANALYSIS_NEEDED":
         RS.validate_decision(decision, PACKAGE, cap)

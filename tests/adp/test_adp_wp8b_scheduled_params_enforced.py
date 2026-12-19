@@ -25,7 +25,7 @@ def run(tmp_path):
 
 
 def plan_argv(run, **kw):
-    a = {"--state-root": run["state"], "--request-budget": "10", "--composed": run["composed"]}
+    a = {"--state-root": run["state"], "--request-budget": "60", "--composed": run["composed"]}
     a.update(kw)
     argv = ["plan", "--package", "kiro", "--out", str(run["tmp"] / "plan"), "--scheduled-definition", SCHED]
     for k, v in a.items():

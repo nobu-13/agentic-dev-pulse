@@ -22,6 +22,8 @@ import time
 
 from . import adapters as A
 from . import agentic as AG
+from . import backfill as BF
+from . import backfill_kiro as BK
 from . import delivery as D
 from . import delivery_run as DR
 from . import github_source as GS
@@ -39,7 +41,7 @@ from . import run_state as RS
 from . import trust as TR
 from .package import load_package
 from .registry import Registry
-from .util import iso, read_json, utc_now, write_json
+from .util import iso, read_json, sha256_bytes, utc_now, write_json
 
 PERMISSION_REFUSED = "PERMISSION_REFUSED"
 BUNDLE_FAILED = "BUNDLE_BUILD_FAILED"
@@ -48,10 +50,11 @@ DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
 PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
 ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
 NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
-DEFAULT_REQUEST_BUDGET = 10  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/design/phase-2/wp8b-pilot-plan.md section 5: per run cap 10). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
+DEFAULT_REQUEST_BUDGET = 60  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/ops/scheduled-task-parameters/kiro.json: a full plan costs 16 source requests, the Pilot 1 cap of 10 was too small). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
 WEB_METHODS = ("OFFICIAL_FEED", "PERMITTED_WEB")  # kiro.dev sources read by kiro_web.KiroWebAdapter through the same NetTransport and Permission Gate
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
+KP_REPO = "kirodotdev/KiroCrew"
 DEFINITION = os.path.join("docs", "ops", "scheduled-tasks", "kiro.json")
 NOT_MEASURED = "NOT_MEASURED"
 REPORT_KEYS = ("TARGET_SHA", "OUTCOME", "NEW_UPDATES_DETECTED", "DEDUPED_EXCLUDED", "ANALYZED_IDS", "CARRIED_OVER_IDS", "QUALITY_GATE",
@@ -91,7 +94,7 @@ def origin_of(c):
     return c.get("kiro_origin_content_sha256") or c.get("content_sha256")
 
 
-def extra_target_checks(decision, plan, targets):
+def extra_target_checks(decision, plan, targets, max_analyses=None, only=None):
     """Kiro-only problems for run-targets-verify: id namespace, at most MAX_ANALYSES targets, and the origin hash kept apart from the target hash.
     The target hash of a re-analysis must equal target_hash(origin, current generation); a candidate without an origin is its own target."""
     problems = []
@@ -99,8 +102,11 @@ def extra_target_checks(decision, plan, targets):
     for uid in ids:
         if not uid.startswith(KP.ID_PREFIX):
             problems.append("%s is not in the %s namespace" % (uid, KP.ID_PREFIX))
-    if len(ids) > KP.MAX_ANALYSES:
-        problems.append("%d targets exceed the Kiro maximum %d" % (len(ids), KP.MAX_ANALYSES))
+    mx = max_analyses or KP.MAX_ANALYSES  # WP10: a human-started backfill batch raises the maximum (backfill_kiro.BATCH_MAX at most); never for a scheduled run
+    if len(ids) > mx:
+        problems.append("%d targets exceed the Kiro maximum %d" % (len(ids), mx))
+    if only is not None and not set(ids) <= set(only):
+        problems.append("targets outside the backfill batch: %s" % ", ".join(sorted(set(ids) - set(only))[:5]))
     by_id = {c.get("update_id"): c for c in plan.get("candidates") or [] if isinstance(c, dict)}
     for uid in ids:
         c = by_id.get(uid) or {}
@@ -194,7 +200,8 @@ class TransportClient:
                 eps = [e for e in eps if not GS.is_rest_endpoint(e)]
             if not eps:
                 continue
-            t = NT.NetTransport(sid, registry, eps, opener, budget, now=now, clock=clock)
+            pages = src.get("entry_pages") or {}  # WP10: per-entry Markdown pages below one https prefix (one GET each, same Permission Gate and Budget)
+            t = NT.NetTransport(sid, registry, eps, opener, budget, now=now, clock=clock, entry_prefixes=[pages["url_prefix"]] if pages.get("url_prefix") else ())
             self.transports.append(t)
             for e in eps:
                 self._route.setdefault(A._path_only(e), t)
@@ -237,10 +244,17 @@ class TransportClient:
         err.resume = self.stopped
         return err
 
+    def _transport_for(self, endpoint):
+        """The transport of a registry endpoint, else the one whose entry_pages prefix covers a per-entry Markdown URL, else None."""
+        t = self._route.get(A._path_only(endpoint))
+        if t is None:
+            t = next((x for x in self.transports if x.is_entry_url(endpoint)), None)
+        return t
+
     def check_budget(self, endpoint):
         if self.stopped:
             raise self._stop_error()
-        t = self._route.get(A._path_only(endpoint))
+        t = self._transport_for(endpoint)
         need = GS.RESERVE_PER_INVOCATION if t is not None and t is self.github else 1  # a gh invocation needs room for one redirect hop as well
         if self.budget.remaining() < need:
             self.budget_exhausted = True
@@ -255,7 +269,7 @@ class TransportClient:
                 self._sleep(wait)
 
     def get(self, endpoint):
-        t = self._route.get(A._path_only(endpoint))
+        t = self._transport_for(endpoint)
         if t is None:
             raise A.AdapterError("ENDPOINT_NOT_ALLOWED", "NO_TRANSPORT_FOR_ENDPOINT")
         if self.stopped:
@@ -572,6 +586,58 @@ def _usage_or_none(a):
     return NS.usage_report(st, getattr(a, "agent_launches", None), getattr(a, "credits", None))
 
 
+def inventory(a, now, registry=None, opener=None, gh_runner=None):
+    """`kiro-inventory`: the Kiro backfill inventory snapshot of one plan.json. The Crew CHANGELOG.md is read ONCE through the metered client (the same Run State, request
+    budget, Permission Gate and 403/429 stop as `plan`), or from --changelog-file (offline). Writes kiro-backfill-inventory.json and kiro-backfill-inventory.md to
+    --out-dir. Exit 0 (COMPLETE), 1 (INCOMPLETE: problems listed), 2 (refused or could not start)."""
+    try:
+        registry = registry or Registry.load_with_overlay(KP.PACKAGE, a.state_root, now)
+        plan = read_json(a.plan)
+        text, meta = None, None
+        if a.changelog_file:
+            with open(a.changelog_file, encoding="utf-8") as f:
+                text, meta = f.read(), {"source": "FILE", "path": os.path.basename(a.changelog_file)}
+        else:
+            client, finish = plan_client(a, registry, now, opener=opener, use_gh=True, gh_runner=gh_runner, gh_max_launches=getattr(a, "launch_cap", None))
+            try:
+                ep = "repos/%s/contents/%s" % (KP_REPO, BK.CHANGELOG_PATH)
+                resp = A.EndpointGuard(client, next(s for s in registry.sources(KP.PACKAGE) if ep in s["endpoints"])).get(ep)
+                text, meta = BK.decode_contents(resp.body)
+                meta["source"] = "GITHUB_CONTENTS_API at the default branch"
+            finally:
+                finish()
+        with open(a.plan, "rb") as f:
+            plan_sha = sha256_bytes(f.read())
+        snap = BK.build_inventory(plan, plan_sha, now, text, meta, a.runs_root)
+    except NS.RunStopped as e:
+        return _refuse_stopped(a, e, now, False)
+    except (A.AdapterError, NT.NetError, KRS.KiroRunStateError, BF.BackfillError, ValueError, OSError, KeyError, StopIteration) as e:
+        print("kiro-inventory refused: %s" % str(e)[:200], file=sys.stderr)
+        return 2
+    os.makedirs(a.out_dir, exist_ok=True)
+    write_json(os.path.join(a.out_dir, "kiro-backfill-inventory.json"), snap)
+    with open(os.path.join(a.out_dir, "kiro-backfill-inventory.md"), "w", encoding="utf-8") as f:
+        f.write(BK.render_report(snap))
+    print("kiro-inventory status=%s candidates=%d crew_sections=%d %s" % (snap["status"], snap["counts"]["candidates"], snap["counts"]["crew_sections"], json.dumps(snap["counts"]["by_decision"], sort_keys=True)))
+    return 0 if snap["status"] == "COMPLETE" else 1
+
+
+def backfill_batch(a, plan):
+    """(ids, hashes) of the manual backfill batch for kiro-run. Refused (KP.PipelineError) unless a human started it (--i-am-a-human-starting-a-historical-backfill) and
+    this is a manual run, the batch file is valid and every batch id is still a NEW/CONTENT_UPDATE candidate of the plan with the same origin hash."""
+    if not getattr(a, "human_start", False) or not getattr(a, "manual_run", False):
+        raise KP.PipelineError("BACKFILL_NOT_HUMAN_STARTED", "--backfill-work-dir needs --manual-run and %s" % BF.HUMAN_START_FLAG)
+    try:
+        ids, hashes = BK.load_batch(a.backfill_work_dir)
+    except BF.BackfillError as e:
+        raise KP.PipelineError("BACKFILL_BATCH_INVALID", str(e))
+    by_id = {c.get("update_id"): c for c in plan.get("candidates") or [] if isinstance(c, dict)}
+    bad = [u for u in ids if (by_id.get(u) or {}).get("decision") not in ("NEW", "CONTENT_UPDATE") or origin_of(by_id[u]) != hashes[u]]
+    if bad:
+        raise KP.PipelineError("BACKFILL_BATCH_STALE", "not a NEW/CONTENT_UPDATE candidate of this plan with the batch hash: %s" % ", ".join(bad[:5]))
+    return ids, hashes
+
+
 def run(a, verify_targets, registry=None, now=None, client=None, loader=load_package, opener=None, use_gh=False, gh_runner=None, gh_max_launches=None):
     """verify_targets: the cli run-targets-verify function (Namespace -> exit code). registry, now, client (a GET-only GitHub client, default the
     `TransportClient` over `net_transport.https_opener`, created only when a bundle is really needed; `opener` replaces the network in tests) and loader (package config loader) are injected by tests.
@@ -589,6 +655,11 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
         if isinstance(lim, dict) and lim.get("effective_session_cap") not in (None, cap):
             raise KP.PipelineError("CAP_MISMATCH", "plan cap %r, definition %r" % (lim.get("effective_session_cap"), cap))
         plan = dict(plan, limits=dict(lim if isinstance(lim, dict) else {}, effective_session_cap=cap))
+        batch_ids = None
+        if getattr(a, "backfill_work_dir", None):  # WP10: a human-started manual backfill batch (backfill-init / backfill-run); the cap is the batch size, nothing else changes
+            batch_ids, batch_hashes = backfill_batch(a, plan)
+            cap = len(batch_ids)
+            plan = dict(plan, limits=dict(plan["limits"], effective_session_cap=cap))
         scope = scope_source_ids(plan, registry)
         GS.validate_launch_cap(gh_max_launches)  # a bad cap is refused (exit 2) before any state or request
         max_requests = NS.resolve_budget(a.state_root, getattr(a, "request_budget", None), DEFAULT_REQUEST_BUDGET)
@@ -596,7 +667,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
         _root, _st, used = NS.open_run(a.state_root, net_ids[0], net_ids[1], max_requests, now)  # a saved 403/429 stop refuses here, before any plan or request
         budget = NT.Budget(max_requests, used)
         NS.resume_after_acknowledgement(_root, now)  # an acknowledged 403/429 stop lets this run start again (once)
-        res = KP.prepare_run(plan, a.state_root, now, a.mode, a.open_pr_branch, registry, source_ids=scope)
+        res = KP.prepare_run(plan, a.state_root, now, a.mode, a.open_pr_branch, registry, source_ids=scope,
+                             max_analyses=BK.BATCH_MAX if batch_ids else None, only_ids=batch_ids)
     except NS.RunStopped as e:
         return _refuse_stopped(a, e, now, measured_clock)
     except (NT.NetError, KP.PipelineError, KRS.KiroRunStateError, RS.RunStateError, ValueError, OSError) as e:
@@ -660,7 +732,8 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
         if failure is None:
             ns = argparse.Namespace(decision=os.path.join(a.out, "kiro-run-decision.json"), plan=os.path.join(a.out, "kiro-plan.json"),
                                     scheduled_definition=a.scheduled_definition, analyze_dir=os.path.join(a.out, "analyze"),
-                                    resume_root=os.path.join(a.out, "resume") if prepared["resume"] else None)
+                                    resume_root=os.path.join(a.out, "resume") if prepared["resume"] else None,
+                                    backfill_work_dir=getattr(a, "backfill_work_dir", None), human_start=getattr(a, "human_start", False))
             if verify_targets(ns) != 0:
                 stop_codes.add("TARGETS_VERIFY_FAILED")
                 failure, rc = "FAILED_VALIDATION", 1

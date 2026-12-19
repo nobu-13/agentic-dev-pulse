@@ -456,7 +456,9 @@ def evidence_index(bundle):
                    "line_sha256": ln.get("line_sha256"), "source_id": sec.get("source_id"),
                    "source_content_sha256": sec.get("source_content_sha256"), "unit_id": ln.get("unit_id"), "unit_kind": ln.get("unit_kind"),
                    "source_label": "changelog"}
-            if sec.get("commit_sha"):
+            if sec.get("source_kind") == "WEB":  # WP10: an official site entry page, no commit: the line is evidence by its text, url and line hash only
+                ent.update(source_kind="WEB", url=sec["url"], retrieved_at=sec.get("retrieved_at"))
+            elif sec.get("commit_sha"):
                 ent.update(source_kind="GIT_FILE", repo=sec.get("repo"), path=sec.get("path"), commit_sha=sec["commit_sha"],
                            blob_sha=sec.get("blob_sha"), url=PIN.permalink(sec["repo"], sec["commit_sha"], sec["path"], ln["file_line"]))
             idx[ln["ref_id"]] = ent
@@ -474,7 +476,7 @@ def source_lines(bundle):
     """label -> {meta, lines: {file_line: text}} for the git sources of a bundle (changelog and supplements)."""
     out = {}
     sec = bundle["changelog_section"]
-    if sec.get("chunks"):
+    if sec.get("chunks") and sec.get("source_kind") != "WEB":  # a WEB entry page has no commit: no reference link (permalink) can point into it
         out["changelog"] = {"meta": sec, "kind": "GIT_FILE", "path": sec.get("path"), "commit_sha": sec.get("commit_sha"),
                             "blob_sha": sec.get("blob_sha"), "repo": sec.get("repo"),
                             "lines": {ln["file_line"]: ln for ch in sec["chunks"] for ln in ch["lines"]},
@@ -538,7 +540,7 @@ def validate_analysis_output(out, bundle):
     if strict:
         if out["model"]["prompt_version"] != bundle["prompt_version"]:
             errs.append("model.prompt_version %s differs from the bundle %s" % (out["model"]["prompt_version"][:40], bundle["prompt_version"]))
-        if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") != "PINNED":
+        if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") not in ("PINNED", "WEB_PAGE"):
             errs.append("bundle: a CHANGELOG section without a commit pin cannot be analyzed")
     pairs = [("summary", out["summary"])]
     errs += _check_title(out, bundle)
@@ -742,7 +744,7 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle, refmeta=None, stri
             errs.append("%s: CONTEXTUAL_IMPACT requires kind INFERENCE" % where)
         if not refs:
             errs.append("%s: CONTEXTUAL_IMPACT needs evidence_refs (the official basis)" % where)
-        elif not any(str(idx.get(r, {}).get("locator", "")).startswith("CHANGELOG.md:") or idx.get(r, {}).get("source_kind") == "GIT_FILE"
+        elif not any(str(idx.get(r, {}).get("locator", "")).startswith(("CHANGELOG.md:", "ENTRY.md:")) or idx.get(r, {}).get("source_kind") in ("GIT_FILE", "WEB") and not str(idx.get(r, {}).get("locator", "")).startswith("web-entry-metadata:")
                      or (refmeta.get(r) or {}).get("kind") == "GIT_FILE" for r in refs):
             errs.append("%s: CONTEXTUAL_IMPACT must cite at least one CHANGELOG line, not only release metadata" % where)
         if not (it.get("basis") or "").strip():
@@ -1065,7 +1067,8 @@ def build_record_from_output(out, bundle, now):
         "schema_version": "adp-update-record/v2", "package": bundle["package"], "update_id": uid, "product": bundle["product"],
         "canonical_key": cand["canonical_key"], "title": copy.deepcopy(out.get("title") or seed["title"]), "summary": out["summary"],
         "primary_category": None, "related_categories": [], "version": cand["version"], "release_status": cand["release_status"],
-        "published_date": {"value": cand["published"], "precision": "day", "source": "github.published_at"} if cand["published"] else None,
+        "published_date": {"value": cand["published"], "precision": "day",
+                           "source": "web.entry_date" if cand["kind"] in ("changelog", "blog") else "github.published_at"} if cand["published"] else None,
         "updated_date": None, "retrieved_at": iso(now), "source_url": cand["url"], "source_type": seed["source_type"],
         "source_metadata": {"data_origin": "SYNTHETIC" if bundle["synthetic"] else "REAL", "analysis": analysis, "unofficial": True,
                             "repository": bundle["repository"], "changelog_section_found": bundle["changelog_section"]["found"],
@@ -1183,6 +1186,16 @@ def build_supplements(pin, parsed, now):
     return out
 
 
+def _web_entry_input(m, decision, reg, col, adapters, now, cfg, quality, max_input_chars):
+    """Input Bundle of an official site entry (kinds changelog and blog). The adapter of one of its sources (duck-typed: it has `entry_input`) reads the per-entry Markdown
+    page through its client (Permission Gate, request budget and 403/429 stop apply) and builds the bundle; this module names no product module. A page that cannot be
+    read (HTTP error or unparsable) gives a bundle without a section (INSUFFICIENT_SOURCES). A budget stop, a 403/429 or a refused endpoint ends the run."""
+    ad = next((adapters[s] for s in m.source_ids if hasattr(adapters.get(s), "entry_input")), None)
+    if ad is None:
+        raise AgenticError("%s: no adapter that can read the per-entry page (site source not in scope)" % m.update_id)
+    return ad.entry_input(m, decision, reg, col, now, cfg, quality, max_input_chars)
+
+
 def _require_current_prompt_contract():
     from . import generator_contracts as GC  # lazy: generator_contracts imports this module
     try:
@@ -1255,6 +1268,10 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         decisions = {d["update_id"]: d for d in plan["candidates"]}
         used = set()
         for uid in chosen:
+            if by_id[uid].candidate.kind in ("changelog", "blog"):  # WP10: a site entry; its evidence is the per-entry Markdown page, not a git file
+                write_json(os.path.join(out_dir, "analysis-input", uid + ".json"),
+                           _web_entry_input(by_id[uid], decisions[uid], reg, col, adapters, now, cfg, quality, max_input_chars))
+                continue
             pin = resolve_pin(col, by_id[uid].candidate, cl, adapters, reg, cfg)
             pin["prefixes"] = cfg.get("supplement_path_prefixes", [])
             pin["exact_paths"] = cfg.get("supplement_paths", [])

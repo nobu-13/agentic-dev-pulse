@@ -450,7 +450,7 @@ def test_hardcoding_audit_is_deterministic_and_pinned():
     h1, h2 = K.audit_hardcoding(SRC), K.audit_hardcoding(SRC)
     assert h1 == h2
     assert K.audit_summary(h1) == {
-        "agentic.py": {"KIRO_IDENTITY": 4, "AWS_DOMAIN": 22, "FIXED_AXES": 4, "CHANGELOG_SHAPE": 61},
+        "agentic.py": {"KIRO_IDENTITY": 4, "AWS_DOMAIN": 22, "FIXED_AXES": 4, "CHANGELOG_SHAPE": 64},  # WP10: +3 lines that name a changelog entry kind or locator (per-entry page bundles)
         "analysis.py": {"CHANGELOG_SHAPE": 21},
         "dual.py": {"FIXED_AXES": 4, "AWS_DOMAIN": 8, "CHANGELOG_SHAPE": 4, "PRODUCT_NAME": 1}}
     prod = [h for h in h1 if h["marker"] == "PRODUCT_NAME"]

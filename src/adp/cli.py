@@ -13,6 +13,7 @@ import sys
 
 from . import adapters as A
 from . import backfill as BF
+from . import backfill_kiro as BK
 from . import input_manifest as IM
 from . import limits as LIM
 from . import inventory as INV
@@ -149,6 +150,7 @@ def main(argv=None):
     rt.add_argument("--scheduled-definition", required=True, metavar="PATH")
     rt.add_argument("--analyze-dir", required=True, help="the --out directory of analyze-prepare for the ANALYZE items")
     rt.add_argument("--resume-root", default=None, help="directory holding <update_id>/analysis-input/<update_id>.json of the RESUME items")
+    _backfill_batch_args(rt)
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -196,6 +198,14 @@ def main(argv=None):
     iv.add_argument("--repo", default="awslabs/aidlc-workflows")
     iv.add_argument("--out-dir", required=True)
     iv.add_argument("--max-pages", type=int, default=INV.DEFAULT_MAX_PAGES)
+    iv.add_argument("--package", default=None, help="kiro: build the Kiro backfill inventory from --plan (every candidate with its decision and reason) and the Crew CHANGELOG.md sections (one metered read through the Kiro Run State, or --changelog-file); then backfill-init --snapshot")
+    iv.add_argument("--plan", default=None, help="package kiro: plan.json of `plan --package kiro`")
+    iv.add_argument("--state-root", default=None, help="package kiro: a directory named kiro-* (the same Run State as the plan; the CHANGELOG read is counted there)")
+    iv.add_argument("--request-budget", type=int, default=None, help="package kiro: the SOURCE-ACQUISITION hard limit of the Run (not a limit on all requests), the same one number as plan and kiro-run; absent means the stored one")
+    iv.add_argument("--launch-cap", type=int, default=None)
+    iv.add_argument("--runs-root", default=None, help="package kiro: committed run state root (evidence/runs): candidates that already have a stored analysis are marked")
+    iv.add_argument("--changelog-file", default=None, help="package kiro, offline: a CHANGELOG.md text instead of the metered read")
+    iv.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="package kiro: required, a human explicitly starts a historical backfill")
     bi = sub.add_parser("backfill-init", help="historical backfill: create the state file from a COMPLETE inventory snapshot (human-started mode)")
     bs = sub.add_parser("backfill-run", help="historical backfill: prepare one batch of versions (human-started mode)")
     bc = sub.add_parser("backfill-complete", help="historical backfill: record a version as DONE after dual-ingest and the Quality Gate accepted it")
@@ -1144,6 +1154,15 @@ def _verify_refs(a):
 def _backfill(a, now):
     """inventory (network, read-only), backfill-* (local files). Exit 0 ok, 1 not fully successful, 2 refused or cannot run."""
     try:
+        if a.cmd == "inventory" and a.package:
+            if a.package != BK.PACKAGE:
+                print("inventory --package: only %s has a backfill inventory" % BK.PACKAGE, file=sys.stderr)
+                return 2
+            if not a.human_start or not a.plan or not a.state_root:
+                print("inventory --package kiro refused: needs --plan, --state-root and %s" % BF.HUMAN_START_FLAG, file=sys.stderr)
+                return 2
+            from . import kiro_cli  # lazy: the metered Kiro transport
+            return kiro_cli.inventory(a, now)
         if a.cmd == "inventory":
             snap = INV.build_snapshot(INV.UrllibFetch(), now, a.repo, a.max_pages)
             os.makedirs(a.out_dir, exist_ok=True)
@@ -1157,6 +1176,9 @@ def _backfill(a, now):
             if st is None:
                 print("backfill-status: no state in %s" % a.work_dir, file=sys.stderr)
                 return 2
+            if BK.is_state(st):  # WP10: the same counts, plus the split by category and the launch estimate of the work still to do
+                print(json.dumps({"counts": BF.status_counts(st), "by_category": BK.status_by_category(st), "estimate": BK.estimate(st)}, indent=2, sort_keys=True))
+                return 0
             print(json.dumps({"counts": BF.status_counts(st), "estimate": BF.estimate(st)}, indent=2, sort_keys=True))
             return 0
         if not a.human_start:
@@ -1165,9 +1187,21 @@ def _backfill(a, now):
         if a.cmd == "backfill-init":
             with open(a.snapshot, "rb") as f:
                 raw = f.read()
+            if BK.is_snapshot(raw):
+                st = BK.init_state(a.work_dir, BK.load_inventory(a.snapshot), now, sha256_bytes(raw), a.version)
+                print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_status"], sort_keys=True)))
+                return 0
             st = BF.init_state(a.work_dir, INV.load_snapshot(a.snapshot), now, sha256_bytes(raw), a.version)
             print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
             return 0
+        if a.cmd == "backfill-run" and BK.is_state(BF.load_state(a.work_dir)):
+            r = BK.process_batch(a.work_dir, now, a.batch_size, retry_failed=a.retry_failed, ids=a.version, snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
+            print("backfill-run processed=%d remaining=%d batch=%s" % (len(r["processed"]), r["remaining"], (r["batch"] or {}).get("batch")))
+            return 0
+        if a.cmd == "backfill-complete" and BK.is_state(BF.load_state(a.work_dir)):
+            it = BK.complete_item(a.work_dir, a.version, a.out, now)
+            print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
+            return 0 if it["status"] == "DONE" else 1
         if a.cmd == "backfill-run":
             r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed, versions=a.version,
                              snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
@@ -1253,18 +1287,33 @@ def _kiro_args(p):
     p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
     p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
     p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
-    p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 10); a later process cannot change it (a different value is refused), absent means the stored one")
+    p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 60); a later process cannot change it (a different value is refused), absent means the stored one")
     p.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--composed", default=None, metavar="DIR", help="the --out of scheduled-compose (required unless --manual-run): state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json")
     p.add_argument("--manual-run", action="store_true", help="explicit manual run (the Pilot): the product parameters are not enforced")
+    _backfill_batch_args(p)
     p.add_argument("--out", required=True)
+
+
+def _backfill_batch_args(p):
+    p.add_argument("--backfill-work-dir", default=None, metavar="DIR", help="package kiro, manual backfill only: the --work-dir of backfill-init/backfill-run. The targets are exactly the items of its batch.json "
+                   "(1 to 25) and the analysis cap is the batch size instead of 3. Needs %s and (kiro-run) --manual-run; every other gate is unchanged" % BF.HUMAN_START_FLAG)
+    p.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required with --backfill-work-dir: a human explicitly starts the batch")
 
 
 def _decision_for(a, cfg_pkg, cfg):
     """(validated decision targets, session cap) for --decision/--run-decision with a scheduled definition. Raises ValueError or RunStateError."""
     cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
+    if getattr(a, "backfill_work_dir", None):  # WP10: the cap of a human-started manual backfill batch is its size (kiro only, 1 to 25)
+        from . import backfill_kiro as BK
+        if cfg_pkg != "kiro" or not getattr(a, "human_start", False):
+            raise ValueError("--backfill-work-dir is for package kiro and needs %s" % BF.HUMAN_START_FLAG)
+        try:
+            cap = len(BK.load_batch(a.backfill_work_dir)[0])
+        except BF.BackfillError as e:
+            raise ValueError(str(e))
     decision = read_json(getattr(a, "run_decision", None) or a.decision)
     return RUNS.validate_decision(decision, cfg_pkg, cap), decision, cap
 
@@ -1298,7 +1347,11 @@ def _run_targets_verify(a):
         problems.append("an id is both ANALYZE and RESUME")
     if pkg == "kiro":
         from . import kiro_cli  # lazy: only a package=kiro decision reaches Kiro code
-        problems += kiro_cli.extra_target_checks(decision, plan, targets)
+        bf_ids = None
+        if getattr(a, "backfill_work_dir", None):
+            from . import backfill_kiro as BK
+            bf_ids = BK.load_batch(a.backfill_work_dir)[0]
+        problems += kiro_cli.extra_target_checks(decision, plan, targets, BK.BATCH_MAX if bf_ids else None, bf_ids)
     if len(set(analyze) | set(resume)) > cap:
         problems.append("more targets than the session cap %d" % cap)
 

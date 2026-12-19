@@ -221,7 +221,7 @@ class NetTransport:
     """Call signature matches the other clients: t(url, headers=None) and t.get(url, headers=None) return adapters.Response."""
 
     def __init__(self, source_id, registry, endpoints, opener, budget, *, now=None, timeout=10, max_bytes=2_000_000,
-                 content_types=DEFAULT_TYPES, max_redirects=3, clock=time.time):
+                 content_types=DEFAULT_TYPES, max_redirects=3, clock=time.time, entry_prefixes=()):
         if not callable(opener):
             raise NetError("OPENER_INVALID", "opener must be callable")
         if not isinstance(endpoints, (list, tuple)) or not endpoints:
@@ -234,6 +234,14 @@ class NetTransport:
         if reg_keys is not None and not self.allowed <= reg_keys:
             raise NetError("CONFIG_INVALID", "endpoint is not an endpoint of the registry source")
         self.timeout, self.max_bytes, self.max_redirects, self.clock = timeout, max_bytes, max_redirects, clock
+        # WP10: registry `entry_pages` of a source (https prefix of per-entry Markdown pages). One page is one GET that passes the same guard, Permission Gate and Budget.
+        self.entry_prefixes = tuple(entry_prefixes or ())
+        for pre in self.entry_prefixes:
+            k, _ = check_url(pre)
+            if not pre.endswith("/") or k != pre:
+                raise NetError("CONFIG_INVALID", "entry prefix must be a normalized https URL ending in /")
+        if self.entry_prefixes and reg_keys is not None and not self._registry_entry_prefixes(registry, source_id) >= set(self.entry_prefixes):
+            raise NetError("CONFIG_INVALID", "entry prefix is not an entry_pages prefix of the registry source")
         self.content_types = tuple(t.lower() for t in content_types)
         self.stopped = None  # {"status", "resume_at_epoch", "source"} after a 403/429
         self.stop_detail = None  # {"url", "retry_after", "diagnostic"} of that response, for net_state.persist_stop
@@ -253,6 +261,26 @@ class NetTransport:
             except NetError:
                 pass  # not a valid https URL or an allowed REST path: it can never be fetched by this transport
         return frozenset(keys)
+
+    @staticmethod
+    def _registry_entry_prefixes(registry, source_id):
+        try:
+            return {registry.get(source_id)["entry_pages"]["url_prefix"]}
+        except (KeyError, AttributeError, TypeError):
+            return set()
+
+    def is_entry_url(self, url):
+        """True for an https `<prefix><path>.md` page below one of this transport's entry prefixes (no query, no fragment, no `..`)."""
+        try:
+            key, parts = check_url(resolve_endpoint(url))
+        except NetError:
+            return False
+        if parts.query or parts.fragment or ".." in key:
+            return False
+        return any(key.startswith(pre) and key.endswith(".md") and len(key) > len(pre) + 3 for pre in self.entry_prefixes)
+
+    def _permitted(self, url):
+        return _allow_key(url) in self.allowed or self.is_entry_url(url)
 
     def requests_left(self):
         return self.budget.remaining()
@@ -279,7 +307,7 @@ class NetTransport:
             err = NetError("ACCESS_RESTRICTED", "stopped after HTTP %d" % self.stopped["status"])
             err.resume = self.stopped
             raise err
-        if _allow_key(url) not in self.allowed:
+        if not self._permitted(url):
             raise NetError("URL_NOT_ALLOWED", "not an allowlisted endpoint")
         d = PG.acquire_allowed(self.source_id, self.registry, self.now)
         if not d:
@@ -321,7 +349,7 @@ class NetTransport:
                     raise NetError("REDIRECT_LIMIT", "too many redirects")
                 try:
                     url = urljoin(url, loc)
-                    if _allow_key(url) not in self.allowed:
+                    if not self._permitted(url):
                         raise NetError("URL_NOT_ALLOWED", "redirect target")
                 except NetError as e:
                     raise NetError("REDIRECT_REJECTED", e.code)

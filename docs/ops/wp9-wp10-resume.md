@@ -40,3 +40,138 @@ Stop on any exit other than 0, any hash mismatch (`STOP_STATE_STALE`) or any REF
 
 - `run-state-verify` on `evidence/runs`: PASSED.
 - Delivery dry run read from `evidence/runs` with a copy of the Pilot 2 ingest directory: in this sandbox the remote published-state read failed (`BAD_REPO_OR_REF`, no GitHub access), so the dry run was not reproduced here. The Pilot 2 dry run itself (state-dir `state-r1`, same bytes) was `DRY_RUN_OK`, branch `adp/kiro-tag-v0.16.0/65f28d9e`, 11 files.
+
+# WP10: coverage backfill (FEAT-003)
+
+State of 2026-12-19. Nothing here publishes anything, registers a Scheduled Task or changes the Human gate. Python calls no model.
+
+## 1. What was added
+
+| Item | Where |
+|---|---|
+| Per-entry `.md` pages of kiro.dev entries are fetchable evidence (registry field `entry_pages`: one https prefix per source, `.md` only, no query or fragment, one GET each through the same `NetTransport`, Permission Gate, request budget and 403/429 stop; at most 25 pages per process) | `sources.json` (six kiro.dev sources), `net_transport.NetTransport(entry_prefixes=...)`, `kiro_cli.TransportClient`, `kiro_web.KiroWebAdapter.fetch_entry`, `kiro_web.build_entry_input`, `agentic.prepare` |
+| Input Bundle of an entry: the page lines are `changelog_section` (source_kind WEB, locator `ENTRY.md:...`, no commit), `e2` is a pipeline status line (`web-entry-metadata:status-and-date`, never a quote), record `source_type` `changelog_page` or `blog_post`, evidence `source_kind` WEB | `kiro_web.build_entry_input`, `agentic.evidence_index` |
+| Kiro backfill: inventory, state, batch, completion on the existing machinery | `backfill_kiro.py`, `adp.cli inventory --package kiro`, `backfill-init`, `backfill-run`, `backfill-complete`, `backfill-status` |
+| Manual batch larger than 3 (1 to 25) | `kiro-run --manual-run --backfill-work-dir DIR` and the same flag of `run-targets-verify`; both need `--i-am-a-human-starting-a-historical-backfill` |
+| Prompt corrections | `docs/ops/agentic-analysis-instructions.md` section U, `docs/ops/scheduled-task-parameters/kiro.json` `prompt_additions` |
+| Request budget 10 to 60 | `docs/ops/scheduled-task-parameters/kiro.json`, `kiro_cli.DEFAULT_REQUEST_BUDGET`, the tests that pinned 10 |
+
+### Terms of the entry pages
+
+Same basis as the indexes (`docs/ops/wp9-kiro-terms-check.md` section 4): robots.txt allows `/changelog/` and `/blog/`, kiro.dev advertises the `.md` twin of every page, no explicit prohibition found. That is an owner decision (WP10 instruction), not permission from AWS, and whether the AWS Site Terms govern kiro.dev stays unconfirmed. Quotes stay at most 200 characters; no page text is stored in git (bundles live in a temp directory).
+
+## 2. How the manual batch passes through the gates (item b)
+
+`MAX_ANALYSES` stays 3 for every scheduled and every plain `kiro-run`. Only a human who starts the backfill gets a larger batch, and only through the backfill state:
+
+1. `inventory --package kiro` builds the snapshot, `backfill-init` creates `backfill-state.json` (a COMPLETE snapshot is required, as for AI-DLC).
+2. `backfill-run --batch-size N` (1 to 25) marks N PENDING items PREPARED and writes `batch.json` next to the state. A new batch is refused while the previous one still has PREPARED items.
+3. `kiro-run --manual-run --backfill-work-dir W --i-am-a-human-starting-a-historical-backfill ...` uses exactly the ids of `batch.json` as targets (each must still be a NEW or CONTENT_UPDATE candidate with the same origin hash, otherwise `BACKFILL_BATCH_STALE`), sets the cap to the batch size and carries every other candidate over. Not retargeted: candidates outside the batch (so the committed v0.16.0 raises no `ANALYSIS_PROMPT_GENERATION_STALE` in a batch run).
+4. Unchanged: Run State Decision, Permission Gate (PROCESS), request budget and 403/429 stop, `run-targets-verify` (it takes the same flags and checks `targets are inside the batch`), Agent A, Agent B and Integration agent, Quality Gate, Candidate Gate, Delivery Gate (at most 1 delivery per run), Human gate. The scheduled definition `docs/ops/scheduled-tasks/kiro.json` is still read and still limits a scheduled run to 3.
+5. After `run-state-persist` of an item, `backfill-complete --version <update id> --out <runs root>` marks it DONE only when `run_state.verify_item` is clean, the stage is INGESTED and the gate verdict is not BLOCK (`candidate.publishable` stays false, `human_approval` NOT_GRANTED). A failed or INSUFFICIENT_SOURCES item becomes FAILED with the codes.
+
+Status meaning in `backfill-state.json` for package kiro: PENDING collected, not analysed; PREPARED in the current batch or analysed once (RUN_STATE); DONE analysis persisted and verified; FAILED analysis or run state invalid or INSUFFICIENT_SOURCES; SKIPPED on purpose (`EXCLUDED:<plan reason>` or `DUPLICATE_OF:<update id>`). "Unobtainable" is FAILED (page 404) or EXCLUDED (`CHANGELOG_SECTION_NOT_FOUND`, a tag whose version has no technical basis).
+
+## 3. Prompt corrections and the generation effect (item c)
+
+Changed texts: `docs/ops/agentic-analysis-instructions.md` gets section U at the END (the file may only be appended to; `test_v3s_instructions_only_append_to_v3...` pins that) and `prompt_additions` of `docs/ops/scheduled-task-parameters/kiro.json` (Agent A and Integration sentences plus the reading list). Content: a pipeline status line (`e2`, any locator ending in `status-and-date`, the release classification) is cited only as a LINK or in classification wording and never as a QUOTE; every INFERENCE and CONTEXTUAL_IMPACT `basis` carries `basis_i18n` with ja and en. The Gate already blocked both (`QUOTE_NOT_VERBATIM`, `MISSING_LANGUAGE_FIELD`); the text now tells the agent first.
+
+Generation effect, checked in `src/adp/generator_contracts.py`: the CURRENT prompt contract `prompt-contract-v3-u` is a frozen stamp (architecture simplification, Option B). Its instruction, run prompt and schema hashes are NOT compared with the files on disk, and a prompt edit needs no new generation. So the minimal choice was: **no new generation entry and no wire identifier change**. `kiro_dryrun.PROMPT_GENERATION` (`adp-kiro-analysis/v1|adp-kiro-analysis-input/v1|prompt-contract-v3-u`) is byte-identical before and after, and so are the committed v0.16.0 artifacts (nothing under `evidence/runs` was touched).
+
+What happens to `kiro-tag-v0.16.0` (origin hash `65f28d9e199bea0e6bff43a03f2e32e56e4ae5163f814a743aebc20dec6155a5`):
+- Its record carries the stamp `prompt-contract-v3-u`, which is still CURRENT. It was written under the wording before section U (the two defects were fixed in Pilot 2 by the Integration revision R1). It is not re-analysed and stays valid for the Quality Gate, Candidate Gate and delivery.
+- Unchanged existing rule, not caused by this change: a stored analysis whose generation was never recorded in the Kiro Run State of the session (`generations` in `kiro-run-state.json`, written only by an EXECUTE run) is read as `UNRECORDED_PROMPT_GENERATION`. A plain `kiro-run` in a fresh state root then proposes `ANALYSIS_PROMPT_GENERATION_STALE` for v0.16.0, a new target hash and a new analysis (the old directory stays untouched). Test `test_a_stored_analysis_without_a_generation_record_is_never_read_as_current` pins this. Therefore: do not put v0.16.0 into a batch and do not run a plain `kiro-run` expecting a delivery of it. Deliver it with the procedure above (section "Resume after the branch is merged"), which uses the stored state and `--state-keys-plan`. In the backfill state v0.16.0 is DONE (verified by `backfill-complete`), so no batch selects it again.
+- A later change of the stamp (a new generation) WOULD stale it. If one is ever needed, the artifact has to be re-analysed or a documented decision taken first.
+
+## 4. Inventory (item d)
+
+Work directory `/projects/sandbox/wp10-work/inventory` (not in git): `plan.json` from a real `plan --package kiro --manual-run --request-budget 60` (initial_tag_pages 3), then `inventory --package kiro` (one CHANGELOG.md read through the Kiro transport, Run State requests: source_acquisition 20 of 60, plan 16 plus the CHANGELOG reads of the repeated command runs), then `backfill-init`, then `backfill-complete` for v0.16.0. Committed machine-readable results, `docs/ops/wp10-results/`:
+
+| File | Content |
+|---|---|
+| `kiro-backfill-inventory.json`, `.md` | snapshot `adp-kiro-backfill-inventory/v1`: 492 candidates with decision, reason, origin hash, tier, duplicate and run state link; the Crew section map |
+| `backfill/backfill-state.json` | the state to resume from (copy the directory to a work dir; `backfill-run` writes there) |
+| `backfill-status.json` | `backfill-status` output at the time of the commit |
+
+Plan 2026-12-19T16:57Z: 492 candidates, 304 NEW and 188 EXCLUDED, every REQUIRED source OK (`COLLECTION_PARTIAL` only because divisions without a source are not covered). The snapshot is COMPLETE.
+
+`backfill-status` (286 + 1 DONE + 205 SKIPPED = 492; tiers STANDARD 287, METADATA_ONLY 205, DETAILED 0):
+
+| Category | Candidates | PENDING | DONE | SKIPPED | Note |
+|---|---|---|---|---|---|
+| tag (Crew git tags) | 213 | 26 | 1 | 186 | 27 stable tags with a CHANGELOG section (v0.16.0 DONE); 98 insider, 74 rc without technical evidence, 10 unconfirmed product tags, 4 stable tags without a section |
+| crew (kiro.dev entries) | 18 | 1 | 0 | 17 | 17 are DUPLICATE_OF their tag article; `kiro-changelog-crew-0-1` is PENDING because tag v0.1.0 has no CHANGELOG section |
+| cli | 72 | 72 | 0 | 0 | |
+| ide | 55 | 55 | 0 | 0 | |
+| models | 42 | 42 | 0 | 0 | short entries: many will end as INSUFFICIENT_SOURCES (no technical basis for a title) |
+| general | 29 | 29 | 0 | 0 | same |
+| web | 27 | 27 | 0 | 0 | |
+| blog | 25 | 25 | 0 | 0 | context, not release facts (see `sources.json`): lowest priority |
+| extensions | 6 | 6 | 0 | 0 | |
+| mobile | 3 | 3 | 0 | 0 | |
+| file (CHANGELOG.md, README.md) | 2 | 0 | 0 | 2 | SUPPORTING_FILE_ONLY |
+
+Tiers: the Added/Features rule of `backfill.classify_tier` finds no Crew section (they use topic headings), so Crew tags are STANDARD unless a breaking marker exists. Web entries are STANDARD until their page is read.
+
+### The 28 Crew CHANGELOG.md sections (item d, mapping)
+
+Result in `kiro-backfill-inventory.json` `crew_map` and `.md`. Summary:
+
+| State | Count | Meaning |
+|---|---|---|
+| STABLE_TAG | 27 | section 0.1.2 to 0.16.0 each have a stable tag `vX.Y.Z` in the plan (all NEW) and are article targets, CHANGELOG section as evidence. 17 of them also have a kiro.dev Crew entry (duplicate, not a second article) |
+| RC_ONLY | 1 | section 0.17.0 (lines 5 to 145, dated 2026-12-17): only `v0.17.0-rc.1` to `rc.3` exist, no stable tag; no article until `v0.17.0` is tagged (a prerelease needs its own technical evidence) |
+| NO_TAG | 0 | every section has a tag |
+| STABLE_TAG_NO_SECTION | 4 (no section) | stable tags v0.1.0, v0.1.1, v0.11.2 and v0.16.1 have no CHANGELOG section: EXCLUDED `CHANGELOG_SECTION_NOT_FOUND`; only v0.1.0 has a kiro.dev entry (`kiro-changelog-crew-0-1`, PENDING) |
+
+So not all 28 sections give an article: 27 do (27 stable tags NEW), 1 does not yet (0.17.0). v0.16.1: the tag exists (plus rc.1), the CHANGELOG has no 0.16.1 section and kiro.dev has no entry, so there is no technical basis today. v0.17.0: section present, tag stable absent. Both turn into candidates by themselves when the CHANGELOG section (v0.16.1) or the stable tag (v0.17.0) appears: run `plan` again. The first heading dates (v0.17.0 2026-12-17) are CHANGELOG dates, not release dates.
+
+## 5. Agent launch estimate (item e)
+
+One article is Agent A, Agent B and the Integration agent: 3 launches. A validator or Quality Gate rejection may re-run a role once: up to 1 revision per role, so 3 to 6 launches (existing `backfill.DUAL_RUNS_PER_ANALYZED_VERSION` = 3). `backfill-status` prints the same numbers as `estimate`.
+
+| Category | Articles | Launches min | Launches max |
+|---|---|---|---|
+| tag (Crew, 26 left) | 26 | 78 | 156 |
+| crew entry | 1 | 3 | 6 |
+| cli | 72 | 216 | 432 |
+| ide | 55 | 165 | 330 |
+| models | 42 | 126 | 252 |
+| general | 29 | 87 | 174 |
+| web | 27 | 81 | 162 |
+| blog | 25 | 75 | 150 |
+| extensions | 6 | 18 | 36 |
+| mobile | 3 | 9 | 18 |
+| **Total** | **286** | **858** | **1,716** |
+
+Batches of 25 (the maximum): 12 batches, 72 to 150 launches each. Source requests per batch (measured with a batch of 6: plan 16, `kiro-run` bundle stage 22 = 16 collection + 1 pinned CHANGELOG + 5 entry pages): about 16 + 16 + N, so 57 for N = 25 plus one CHANGELOG read per Crew tag in the batch. Use a fresh state root per batch with `--request-budget 100`, or reuse one state root with the budget raised by the first process only. Credits stay NOT_MEASURED. Articles that end INSUFFICIENT_SOURCES still cost 3 launches. Sections above 20,000 characters (for example Crew 0.15.0, 307 lines) are cut by the input budget unless `analyze-prepare --max-input-chars` is used (existing behaviour: the bundle reports the unanalysed range and the agent must list it).
+
+## 6. Resume instructions
+
+```
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src
+W=<fresh work dir>; mkdir -p $W/kiro-state && cp -r evidence/runs $W/kiro-state/runs
+cp -r docs/ops/wp10-results/backfill $W/backfill                       # the state (or backfill-init again from kiro-backfill-inventory.json)
+H=--i-am-a-human-starting-a-historical-backfill
+# 1. a fresh plan (16 source requests), the batch, then the run
+python3 -m adp.cli plan --package kiro --out $W/plan --repo nobu-13/agentic-dev-pulse --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root $W/kiro-state --request-budget 100 --manual-run
+python3 -m adp.cli backfill-run --work-dir $W/backfill --snapshot docs/ops/wp10-results/kiro-backfill-inventory.json --batch-size 10 $H        # --version <id> (repeatable) picks items
+python3 -m adp.cli kiro-run --plan $W/plan/plan.json --state-root $W/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --out $W/kiro-out --manual-run --backfill-work-dir $W/backfill $H
+# 2. Agent A, Agent B, Integration agent, dual-ingest, run-state-persist (docs/ops/scheduled-run-state.md), per item
+# 3. python3 -m adp.cli backfill-complete --work-dir $W/backfill --version <update id> --out <runs root> $H
+# 4. python3 -m adp.cli backfill-status --work-dir $W/backfill
+```
+`backfill-run` needs `--snapshot` to be the file `backfill-init` used (its sha256 is checked). If the plan shows another origin hash for a batch item, `kiro-run` refuses with `BACKFILL_BATCH_STALE`: start a new work dir from a new inventory. After a batch, copy the new `backfill-state.json` into `docs/ops/wp10-results/backfill/` and commit it so the next session can resume.
+
+Order suggestion: Crew tags first (CHANGELOG evidence at a pinned commit, the best-tested path), then cli, ide, web, models, general, extensions, mobile, blog last.
+
+### What is NOT exercised yet
+
+- The Input Bundle of an entry page builds, validates and becomes a record in tests (`tests/adp/test_adp_wp10_entry_pages.py`) and was built for real from kiro.dev for a CLI, IDE, Web, Models and Blog entry (a `kiro-run` DRY_RUN with a batch of 6, 22 bundle-stage requests). No agent has analysed a web bundle, and `dual-ingest`, `manifest-rebuild` (stored manifests of a WEB bundle), the Candidate Gate and `deliver` have not run on a web entry. The first web article is the test; expect small fixes there.
+- `input_manifest.rebuild_bundle` knows git pins only. A RESUME of a web entry bundle is not supported yet: re-run `kiro-run` for it instead.
+
+## 7. Request budget and test count (item f)
+
+`docs/ops/scheduled-task-parameters/kiro.json` `request_budget.value` was 10 (the Pilot 1 cap) while a plan alone costs 16 source requests (35 for plan plus a bundle stage with 3 tag analyses). It is 60 now, with the sizing in `request_budget.sizing`; `kiro_cli.DEFAULT_REQUEST_BUDGET` is 60, `cli_arguments.plan` and the tests that pinned 10 (`test_adp_wp8b_scheduled_params.py`, `test_adp_wp8b_scheduled_params_enforced.py`, `test_adp_wp8a_budget_run.py` via the default) say 60. The value is the source-acquisition hard limit only. No Scheduled Task was registered or enabled.
+
+Test count: collected tests per commit (`pytest --collect-only`): 97af330 6,473; 5162f1b 6,473; 2c22959 6,484; 277eff1 6,510; this change 6,543 (full run: 6,542 passed, 1 skipped, 789 subtests passed). The count never decreased in git history, so no test was deleted. A reported "6,387 passed" against 6,483 is a smaller run than the full suite (for example a deselected or interrupted run), not a removal: only the full command `python3 -m pytest -q` (testpaths `scripts/poc-04d/tests tests`) counts, and it reports the whole figure.

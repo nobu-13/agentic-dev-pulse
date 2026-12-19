@@ -137,6 +137,17 @@
         "provider": { "type": "string", "minLength": 1 },
         "method": { "type": "string", "enum": ["OFFICIAL_FEED", "GITHUB_API", "PERMITTED_WEB", "MANUAL"] },
         "endpoints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "entry_pages": {
+          "type": "object",
+          "description": "WP10: per-entry Markdown pages below one https prefix that may be read as analysis evidence (one GET each, same Permission Gate and budget).",
+          "required": ["url_prefix", "suffix", "max_per_run"],
+          "properties": {
+            "url_prefix": { "type": "string", "pattern": "^https://[a-z0-9.-]+/[a-z0-9/_-]*/$" },
+            "suffix": { "const": ".md" },
+            "max_per_run": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "note": { "type": "string" }
+          }
+        },
         "content_types": { "type": "array", "items": { "type": "string" } },
         "terms_urls": { "type": "array", "items": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string" }, "last_updated": { "type": ["string", "null"] }, "checked_at": { "type": ["string", "null"] } } } },
         "license": { "type": "object", "required": ["spdx", "scope"], "properties": { "spdx": { "type": "string", "minLength": 1 }, "scope": { "type": "string" } } },

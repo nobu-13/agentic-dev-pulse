@@ -52,8 +52,8 @@ def test_compose_applies_state_root_budget_arguments_and_prompt_additions_withou
     c = SP.compose("kiro", WORK)
     p = read_json(os.path.join(ROOT, PARAMS_REL))
     assert c["product_parameters"] is True and c["registers"] is False
-    assert c["state_root"] == WORK + "/kiro-state" and c["request_budget"] == p["request_budget"]["value"] == 10
-    assert c["commands"]["plan"] == ["--state-root", WORK + "/kiro-state", "--request-budget", "10"]
+    assert c["state_root"] == WORK + "/kiro-state" and c["request_budget"] == p["request_budget"]["value"] == 60
+    assert c["commands"]["plan"] == ["--state-root", WORK + "/kiro-state", "--request-budget", "60"]
     for cmd in ("analyze-prepare", "kiro-run"):
         assert c["commands"][cmd] == ["--state-root", WORK + "/kiro-state"]  # the budget is the stored one
     pa = p["prompt_additions"]
@@ -108,10 +108,10 @@ def test_aidlc_json_keeps_its_execution_contract_properties():
 
 
 def test_the_cli_composes_checks_and_writes_outside_the_repository(tmp_path, capsys):
-    assert cli.main(["scheduled-compose", "--package", "kiro", "--work", WORK, "--state-root", WORK + "/kiro-state", "--request-budget", "10",
+    assert cli.main(["scheduled-compose", "--package", "kiro", "--work", WORK, "--state-root", WORK + "/kiro-state", "--request-budget", "60",
                      "--out", str(tmp_path / "composed")]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out["state_root"] == WORK + "/kiro-state" and out["commands"]["plan"][-2:] == ["--request-budget", "10"]
+    assert out["state_root"] == WORK + "/kiro-state" and out["commands"]["plan"][-2:] == ["--request-budget", "60"]
     assert sorted(os.listdir(tmp_path / "composed")) == ["agent-prompt.md", "composed.json", "integration-prompt.md"]
     assert "section T" in (tmp_path / "composed" / "agent-prompt.md").read_text(encoding="utf-8")
     assert cli.main(["scheduled-compose", "--package", "aidlc", "--work", WORK]) == 0
@@ -126,7 +126,7 @@ def test_the_cli_refuses_a_wrong_argument_and_writes_nothing(extra, capsys):
 
 def test_the_cli_refuses_a_relative_work_directory_and_arguments_for_a_package_without_parameters(capsys):
     assert cli.main(["scheduled-compose", "--package", "kiro", "--work", "relative/work"]) == 2
-    assert cli.main(["scheduled-compose", "--package", "aidlc", "--work", WORK, "--request-budget", "10"]) == 2
+    assert cli.main(["scheduled-compose", "--package", "aidlc", "--work", WORK, "--request-budget", "60"]) == 2
     assert cli.main(["scheduled-compose", "--package", "../kiro", "--work", WORK]) == 2
     capsys.readouterr()
 
