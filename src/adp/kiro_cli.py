@@ -39,7 +39,7 @@ from . import permission_gate as PG
 from . import pipeline as PL
 from . import run_state as RS
 from . import trust as TR
-from .package import load_package
+from .package import load_package, run_view
 from .registry import Registry
 from .util import iso, read_json, sha256_bytes, utc_now, write_json
 
@@ -50,7 +50,7 @@ DELIVERY_GATE_BLOCKED = "DELIVERY_GATE_BLOCKED"
 PLAN_BINDING_REFUSED = "PLAN_BINDING_REFUSED"
 ACCESS_RESTRICTED = "ACCESS_RESTRICTED"
 NET_SOURCE_ID, NET_BUDGET_ID = "kiro-pipeline", "kiro-run-1"  # the ids kiro_pipeline writes into the Kiro run state; the transport state shares that one file
-DEFAULT_REQUEST_BUDGET = 60  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/ops/scheduled-task-parameters/kiro.json: a full plan costs 16 source requests, the Pilot 1 cap of 10 was too small). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
+DEFAULT_REQUEST_BUDGET = 40  # the SOURCE-ACQUISITION hard limit of the Run, not a limit on all requests (docs/ops/scheduled-task-parameters/kiro.json: a full plan costs 16 source requests, the Pilot 1 cap of 10 was too small). ONE number kept in the Kiro Run State by the first process; a later process cannot change it (BUDGET_CONFLICT), and --request-budget absent means the stored one
 WEB_METHODS = ("OFFICIAL_FEED", "PERMITTED_WEB")  # kiro.dev sources read by kiro_web.KiroWebAdapter through the same NetTransport and Permission Gate
 TARGET_DIR = "kiro-target"
 TARGET_SCHEMA = "adp-kiro-target/v1"
@@ -315,7 +315,7 @@ def _write_sidecar(dirpath, uid, bundle, c, generation):
     write_json(os.path.join(d, uid + ".json"), target_record(uid, bundle, origin_of(c), c["content_sha256"], generation))
 
 
-def build_bundles(derived, decision, out_dir, generation, registry, now, state_root, client, loader, cap):
+def build_bundles(derived, decision, out_dir, generation, registry, now, state_root, client, loader, cap, backfill=False):
     """The real bundle builder: adp.agentic.prepare (collection, plan, pinned CHANGELOG, bundle) with the exact origin hash of every target, so a
     candidate that changed after the decision is refused. ANALYZE items go to out/analyze, each RESUME item to out/resume/<id> and is then restored
     from the committed run state. Returns {"analyze": [...], "resume": [...]}. Raises AG.AgenticError, A.AdapterError, IM.ManifestError or RS.RunStateError."""
@@ -324,6 +324,7 @@ def build_bundles(derived, decision, out_dir, generation, registry, now, state_r
     analyze = [it["update_id"] for it in items if it["action"] == "ANALYZE"]
     resume = [it["update_id"] for it in items if it["action"] != "ANALYZE"]
     cfg, gate_cfg = loader(KP.PACKAGE, registry)
+    cfg = run_view(cfg, backfill)  # a human-started backfill batch reads the backfill tags pages, a scheduled run the daily ones
     adapters = _adapters(registry, client, cfg.get("initial_tag_pages") or 1)
     runs_root = os.path.join(state_root, KP.RUNS_SUBDIR)
 
@@ -705,7 +706,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             tclient = TransportClient(registry, scope, budget, now, opener, github=github)
         counter = tclient or CountingClient(client)
         try:
-            prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap)
+            prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap, backfill=bool(batch_ids))
         except RS.RunStateError as e:
             stop_codes.add(RESTORE_FAILED)
             failure, rc = "FAILED_VALIDATION", 1

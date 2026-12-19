@@ -79,8 +79,8 @@
     "kiro-blog-feed"
   ],
   "source_order_note": "Information needed to identify a technical change comes first: CHANGELOG.md (README.md is the second endpoint of the same source and only corroborates), then the latest Releases page, then the latest Tags page. The first Pilot reads one Tags page only (initial_tag_pages); the registry order in sources.json is not changed.",
-  "initial_tag_pages": 3,
-  "max_updates_per_session": 300,
+  "initial_tag_pages": 1,
+  "max_updates_per_session": 5,
   "whole_product_coverage": false,
   "changelog_file": "CHANGELOG.md",
   "categories": [],
@@ -170,5 +170,6 @@
     "kiro-github-other"
   ],
   "division_note": "Divisions are reported separately from the package. A COMPLETE division never makes the package COMPLETE. See docs/design/phase-1/quality-integration/kiro-product-division.md.",
-  "max_updates_per_session_note": "WP9 backfill: the system ceiling is raised to 300 so a manual backfill run can plan the whole kiro.dev changelog (252 entries) and the blog feed. A scheduled run is still bound by its definition's session_cap (docs/ops/scheduled-tasks/kiro.json) and by adp.kiro_pipeline.MAX_ANALYSES."
+  "max_updates_per_session_note": "Daily scheduled values (restored to the pre-WP9 ones: system ceiling 5, one tags page). A scheduled run is bound by its definition session_cap (docs/ops/scheduled-tasks/kiro.json) and by adp.kiro_pipeline.MAX_ANALYSES. The manual backfill uses the `backfill` section below instead.",
+  "backfill": {"max_updates_per_session": 300, "initial_tag_pages": 3, "note": "Manual, human-started backfill only (plan/analyze-prepare without --scheduled-definition or with --manual-run, and kiro-run with --backfill-work-dir): the system ceiling is 300 so a plan covers the whole kiro.dev changelog (252 entries) and the blog feed, and 3 Crew tags pages are read. adp.package.run_view applies it. A scheduled run never reads it."}
 }

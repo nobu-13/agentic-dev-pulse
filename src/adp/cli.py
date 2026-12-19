@@ -36,7 +36,7 @@ from . import generator_contracts as GC
 from . import scheduled as SC
 from . import scheduled_params as SP
 from . import trust as TR
-from .package import load_package
+from .package import load_package, run_view
 from .registry import Registry
 from .util import is_inside_git_repo, iso, read_json, sha256_bytes, utc_now, write_json
 from .registry import REGISTRY_PATH
@@ -547,6 +547,11 @@ def _load_published(a):
         return None
 
 
+def _is_manual_kiro(a):
+    """True for a manual (backfill) run of package kiro: --manual-run, or plan/analyze-prepare without --scheduled-definition. Scheduled runs use the daily values."""
+    return getattr(a, "package", None) == "kiro" and (bool(getattr(a, "manual_run", False)) or not getattr(a, "scheduled_definition", None))
+
+
 def _resolve_session_cap(a, cfg):
     """OPS-003 A: the session cap of this run. With --scheduled-definition it comes from the definition and a conflicting
     --session-cap is refused. Raises ValueError (caller exits 2). None: manual run without an explicit cap (system max)."""
@@ -593,6 +598,7 @@ def _plan(a, now):
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, _ = load_package(a.package, reg)
+    cfg = run_view(cfg, _is_manual_kiro(a))
     if a.max_pages < 1:
         print("--max-pages must be at least 1", file=sys.stderr)
         return 2
@@ -1447,6 +1453,7 @@ def _agentic(a, now):
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
+    cfg = run_view(cfg, _is_manual_kiro(a))
     if a.cmd == "analyze-prepare":
         if a.max_pages < 1 or (a.latest_stable is not None and a.latest_stable < 1):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)

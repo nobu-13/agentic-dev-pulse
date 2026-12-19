@@ -60,7 +60,7 @@ def test_repo_files_keep_two_distinct_limits(pkg):
     cap = read_json(str(ROOT / "docs" / "ops" / "scheduled-tasks" / (pkg + ".json")))["session"]["session_cap"]
     mx = read_json(str(ROOT / "packages" / pkg / "package.json"))["max_updates_per_session"]
     assert cap <= mx
-    assert (cap, mx) == (3, {"aidlc": 5, "kiro": 300}[pkg])  # kiro: raised for the WP9 backfill
+    assert (cap, mx) == (3, {"aidlc": 5, "kiro": 5}[pkg])  # daily values; the backfill section raises it only for a manual backfill
     assert LIM.effective_session_cap(mx, cap) == (3, "SCHEDULED_SESSION_CAP")
 
 
@@ -182,3 +182,13 @@ def test_select_duplicates_count_once_without_a_session_cap(tmp_path):
     sel = ["syn-release-v1.6.0", "syn-release-v1.6.0"]
     AG.prepare(_reg(), CFG, QUALITY, _adapters(), NOW, str(tmp_path / "d"), select=sel, synthetic=True)
     assert len(_inputs(str(tmp_path / "d"))) == 1
+
+
+def test_kiro_backfill_values_are_apart_from_the_daily_ones():
+    from adp.package import run_view
+    cfg = read_json(str(ROOT / "packages" / "kiro" / "package.json"))
+    assert (cfg["max_updates_per_session"], cfg["initial_tag_pages"]) == (5, 1)
+    daily, bf = run_view(cfg, False), run_view(cfg, True)
+    assert (daily["max_updates_per_session"], daily["initial_tag_pages"]) == (5, 1)
+    assert (bf["max_updates_per_session"], bf["initial_tag_pages"]) == (300, 3)
+    assert run_view({"max_updates_per_session": 5}, True) == {"max_updates_per_session": 5}

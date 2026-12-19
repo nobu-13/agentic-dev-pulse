@@ -122,3 +122,14 @@ def load_package(package_id, reg, packages_dir=None):
     if cfg.get("per_update_publishability") == "EVIDENCE_BASED":
         gate_cfg["per_update_publishability"] = "EVIDENCE_BASED"  # only set when opted in: other packages' gate config is unchanged
     return cfg, gate_cfg
+
+
+def run_view(cfg, backfill):
+    """The package config a run sees. A manual, human-started backfill (backfill=True) takes the `backfill` section's max_updates_per_session and
+    initial_tag_pages over the daily scheduled values; a scheduled run (backfill=False) never reads that section. Returns a new dict."""
+    out = dict(cfg)
+    if backfill and isinstance(cfg.get("backfill"), dict):
+        for k in ("max_updates_per_session", "initial_tag_pages"):
+            if k in cfg["backfill"]:
+                out[k] = cfg["backfill"][k]
+    return out
