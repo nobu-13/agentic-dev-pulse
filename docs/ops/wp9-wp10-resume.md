@@ -241,3 +241,18 @@ Optional REVIEW follow-ups (REVIEW is not BLOCK; none is hidden):
 - `kiro-tag-v0.14.3`: the Gate reports `phase11.aws_impact_class_mismatch` (REVIEW); an Integration revision of the `aws_impact_class` is possible before a human reviews it.
 - Other REVIEW findings per item are in the committed `gate-result.json` and `review-digest.json` of each run state.
 
+
+## 10. Batched delivery: several gate-passed records in ONE Draft PR (Historical Backfill)
+
+Finding: no existing mechanism did this. `deliver` put one update in a Draft PR and carried every other record of the run over (`SHARED_INDEX_ONE_PER_RUN`), because each update PR rewrites the shared `data/site-data/index.json` and two open PRs would conflict. AI-DLC Phase 1.1 delivered its history by hand with `delivery-check` (one PR per update, `--update-id` there only picks the delivery set). `--update-id` of `delivery-check` is unchanged.
+
+Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only; any other package is refused with `BATCH_ONLY_FOR_KIRO`; `--update-id` without `--batch` is refused with `UPDATE_ID_NEEDS_BATCH`):
+- Selection: the accepted records of the run directory, or the repeated `--update-id` values (all must be accepted, no repeats, at least two). Default without `--batch`: unchanged, one update per run.
+- One branch `adp/batch-<n>/<hash8>` (`adp.delivery.batch_branch_name`, a pure function of the sorted `update_id/content8` members, so a rerun finds the same branch and is `PENDING`, never a second PR). It matches the existing branch pattern, so `guard_branch` and every path guard apply as before.
+- One index: each record is built with `build_files` on the index of the previous one, so the shared `index.json` is written once and holds every member. Per record: record file, detail file, run-state files (`--state-dir`).
+- Unchanged per record: `record_problems` (validated agent analysis, REVIEW_REQUIRED, dual evidence, prompt contract stamp, no synthetic with `--execute`), the run-wide Candidate Gate and Quality Gate (Dedup included), the Gate binding (`gate_binding_problem` is checked for EVERY member), the already-on-main re-check for every member, the open-PR carry-over (any open `adp/` PR carries the whole batch over), Kiro `deliver_guard` (PUBLISH permission, plan binding), the Delivery Gate for `--execute` and `ADP_ENABLE_REMOTE_WRITES=1`.
+- Main tip: `base_tip` is compared with the remote main tip as before; a moved main gives `STOPPED_BASE_MOVED` for every member and writes nothing. `HEAD_NOT_REMOTE_MAIN_TIP` of the Delivery Gate is evaluated by `evaluate_delivery_gate` exactly as before and is not touched.
+- All or nothing: one refused record (`REFUSED_RECORD`, the others `NOT_ATTEMPTED`) or one failed check delivers nothing. The result file carries `batch: {branch, members}` and one result per record with the shared branch and PR URL.
+- Human Gate: the PR is a Draft with the PR_MERGE marker per record; the merge is the human approval of ALL records in it. The PR body lists each record and how to drop one.
+- Limits: the Candidate Gate judges the whole run directory, so a BLOCK on an unselected record also blocks the batch (build the run directory with only the batch members). While a batch PR is open, the planner sees its members as not open (the branch name carries no update id); the open-PR rule still carries every delivery over. `docs/ops/scheduled-task-parameters/kiro.json` `max_deliveries` is the scheduled-run limit and is not changed; a batch is a manual backfill action (`--manual-run`).
+- Tests: `tests/adp/test_adp_batch_delivery.py` (SimulatedRemote only, no `gh`).

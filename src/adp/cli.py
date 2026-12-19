@@ -239,6 +239,8 @@ def main(argv=None):
     dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
     dl.add_argument("--state-keys-plan", default=None, metavar="PATH", help="plan.json whose candidates carry record_content_sha256 (a re-analysis): such an update keeps its record, branch and data path hash, and its run state is read under the candidate's content_sha256 (--state-dir)")
+    dl.add_argument("--batch", action="store_true", help="package kiro only (Historical Backfill): put several quality-gate-passed records of this run directory into ONE Draft PR (branch adp/batch-<n>/<hash8>). All or nothing. Default: one update per PR")
+    dl.add_argument("--update-id", action="append", default=None, metavar="ID", help="with --batch: the accepted update_id(s) to put in the PR (repeatable, at least two); default: every accepted record")
     vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
                         "commits (line number, line hash, quote, blob); writes a report, changes nothing")
     vr.add_argument("--package", required=True)
@@ -951,6 +953,12 @@ def _deliver(a, now):
     reg = Registry.load(now=now)
     pkg = a.package
     qgate = None
+    if (getattr(a, "batch", False) or getattr(a, "update_id", None)) and pkg != "kiro":
+        print("package=%s delivery=REFUSED reason_code=BATCH_ONLY_FOR_KIRO (--batch and --update-id are Kiro Historical Backfill options; nothing was written)" % pkg, file=sys.stderr)
+        return 2
+    if getattr(a, "update_id", None) and not getattr(a, "batch", False):
+        print("package=%s delivery=REFUSED reason_code=UPDATE_ID_NEEDS_BATCH (--update-id selects the members of a --batch delivery; nothing was written)" % pkg, file=sys.stderr)
+        return 2
     if pkg == "kiro":  # the same lazy hook form as run-targets-verify
         from . import kiro_cli  # lazy: the Kiro Draft PR contract (PUBLISH permission, plan binding) applies to this command too
         qgate = kiro_cli.quality_gate
@@ -996,7 +1004,7 @@ def _deliver(a, now):
             state_keys = {c["update_id"]: c["content_sha256"] for c in read_json(a.state_keys_plan).get("candidates", [])
                           if c.get("record_content_sha256") and c["record_content_sha256"] != c["content_sha256"]}
         res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package, state_keys=state_keys,
-                              quality_gate=qgate)
+                              quality_gate=qgate, batch=bool(getattr(a, "batch", False)), only_ids=getattr(a, "update_id", None))
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
