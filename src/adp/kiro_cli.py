@@ -454,7 +454,10 @@ def deliver_guard(a, registry, now):
         KP.check_identity(plan)
     except (OSError, ValueError, KP.PipelineError):
         return ["KIRO_PLAN_INVALID"]
-    return plan_binding_problems(a.out, plan)
+    out = plan_binding_problems(a.out, plan)
+    for d in getattr(a, "also_out", None) or ():  # --batch --also-out: every further run directory is bound to the same plan
+        out += plan_binding_problems(d, plan)
+    return out
 
 
 def derive_outcome(*, failure_code=None, nothing_to_do=False, pr_created=False, ci=None, incomplete=False):

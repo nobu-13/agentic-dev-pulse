@@ -147,3 +147,55 @@ def test_cli_refuses_batch_options_for_other_packages_and_update_id_without_batc
     assert "BATCH_ONLY_FOR_KIRO" in capsys.readouterr().err
     assert cli.main(["deliver", "--package", "kiro", "--out", "x", "--repo", "o/r", "--update-id", "a"]) == 2
     assert "UPDATE_ID_NEEDS_BATCH" in capsys.readouterr().err
+
+
+def _split(out, uids, tmp_path):
+    """Two run directories, each accepting one of the two records (copies of the same analysis run)."""
+    import shutil
+    dirs = []
+    for n, uid in enumerate(uids):
+        d = str(tmp_path / ("part%d" % n))
+        shutil.copytree(out, d)
+        summ = read_json(os.path.join(d, "ingest-summary.json"))
+        summ["accepted"] = [uid]
+        write_json(os.path.join(d, "ingest-summary.json"), summ)
+        os.remove(os.path.join(d, "run", "updates", [u for u in uids if u != uid][0] + ".json"))
+        dirs.append(d)
+    return dirs
+
+
+def test_extra_dirs_join_the_records_of_several_run_directories_in_one_batch(tmp_path):
+    reg, out, uids = _two(tmp_path)
+    d0, d1 = _split(out, uids, tmp_path)
+    r = D.SimulatedRemote()
+    res = DR.run_delivery(reg, QUALITY, d0, NOW, r, {}, set(), execute=True, base_tip="0" * 40, batch=True, extra_dirs=[d1])
+    assert res["overall"] == "DELIVERED" and res["batch"]["members"] == uids and r.log == ["write_branch", "create_pr"]
+    (name, files), = r.branches.items()
+    assert [i["update_id"] for i in json.loads(files[DR.SITE_INDEX_PATH])["items"]] == uids
+    # the same members as one directory give the same branch: a rerun of either form is PENDING
+    again = _run(reg, out, r, execute=True, batch=True)
+    assert again["overall"] == "PENDING" and r.count_prs(name) == 1
+    # one record of the extra directory is refused by its own directory's checks: nothing is delivered
+    p = os.path.join(d1, "run", "updates", uids[1] + ".json")
+    rec = read_json(p)
+    rec["review_status"] = "APPROVED"
+    write_json(p, rec)
+    r2 = D.SimulatedRemote()
+    bad = DR.run_delivery(reg, QUALITY, d0, NOW, r2, {}, set(), execute=True, base_tip="0" * 40, batch=True, extra_dirs=[d1])
+    assert bad["exit_code"] == 1 and r2.log == [] and bad["overall"] in ("REFUSED", "FAILED_DELIVERY")
+
+
+def test_extra_dirs_last_directory_wins_for_a_repeated_id_and_need_batch(tmp_path):
+    reg, out, uids = _two(tmp_path)
+    r = D.SimulatedRemote()
+    res = DR.run_delivery(reg, QUALITY, out, NOW, r, {}, set(), execute=False, base_tip="0" * 40, batch=True, extra_dirs=[out])
+    assert res["overall"] == "DRY_RUN_OK" and res["superseded_ids"] == uids and res["batch"]["members"] == uids and r.log == []
+    nob = DR.run_delivery(reg, QUALITY, out, NOW, r, {}, set(), execute=True, base_tip="0" * 40, extra_dirs=[out])
+    assert nob["results"][0]["reason_code"] == "EXTRA_OUT_NEEDS_BATCH" and r.log == []
+
+
+def test_cli_refuses_also_out_without_batch_or_for_other_packages(capsys):
+    assert cli.main(["deliver", "--package", "kiro", "--out", "x", "--repo", "o/r", "--also-out", "y"]) == 2
+    assert "ALSO_OUT_NEEDS_BATCH" in capsys.readouterr().err
+    assert cli.main(["deliver", "--package", "aidlc", "--out", "x", "--repo", "o/r", "--also-out", "y"]) == 2
+    assert "ALSO_OUT_NEEDS_BATCH" in capsys.readouterr().err

@@ -362,3 +362,30 @@ The batch driver lives outside the repository. The command sequence is the one i
 4. `backfill-complete --work-dir ... --version <id> --out <runs root>` per item, then `backfill-status`.
 5. After the merge: `deliver --package kiro --batch` (dry run first, then `--execute` with the Delivery Gate satisfied).
 6. Copy the new `backfill-state.json` and `backfill-status.json` into `docs/ops/wp10-results/` and commit.
+
+## 12. WP10 final state, delivery plan and remaining work (2026-12-20)
+
+### Final state (`backfill-status --work-dir docs/ops/wp10-results/backfill`, 492 items)
+
+- DONE 274: CLI 72, IDE 55, Web 27, Models 42, General 29, Extensions 6, Mobile 3, Blog 14, Crew 26 (1 kiro.dev entry and 25 tags).
+- SKIPPED 217: 205 metadata-only, 10 blog DUPLICATE_OF a changelog article, 2 tags INSUFFICIENT_SOURCES (`v0.1.3`, `v0.7.2`).
+- PENDING 1: `kiro-blog-hidden-defect-benchmarks`. It was refused at ingest: the Integration summary was over 1000 characters after the one Integration revision was used. The unfinished analysis is archived in the private repository at `kiro-backfill/wp10/s22b-r1-pending/analysis-archive.tar.gz`. It needs a Human Gate decision (accept as SKIPPED, or allow one more revision).
+- Gate verdict REVIEW for all 274 (REVIEW_REQUIRED, no human approval).
+- Known exceptions that the reviewer of the delivery PRs must look at: `kiro-tag-v0.16.0` has 7 claims that copy Apache-2.0 CHANGELOG sentences over 200 characters (its Integration revision was already used). `kiro-tag-v0.15.0` has a disclosed unanalyzed range (lines 408-548, 41,866 of 101,745 characters).
+- Preview results: `docs/ops/wp10-results/preview-check.md`.
+- Verification at the end of this step: `python3 -m pytest -q` 6599 passed, 1 skipped; `run-state-verify --package kiro --state-root evidence/runs` PASSED.
+
+### Delivery (not executed)
+
+`docs/ops/wp10-results/delivery-plan.md` and `docs/ops/wp10-results/delivery-groups.json`: 11 Draft PRs (canary 9, blog 14, web 27, general 29, crew 26, models 22 and 20, ide 28 and 27, cli 39 and 33), all DRY_RUN_OK against the real remote (main `c9d9ba6`). Batch delivery is all-or-nothing per run directory and one open `adp/` PR carries every other delivery over, so the PRs are created and merged one at a time; each needs a fresh `deliver` run from a checkout at the remote main tip. For a group that spans several restored archives, `deliver --batch` got `--also-out DIR` (repeatable; a later directory wins for an id it also holds, which is how `*-f4rev` archives supersede the originals; `tests/adp/test_adp_batch_delivery.py`). Restore and commands: `deliver_group.sh GROUP dry|execute` in the private repository `kiro-backfill/wp10/tools/`.
+
+### Resume steps
+
+1. Merge PR #18. Run the checks of section 6 of `delivery-plan.md` (prompt generation, `run-state-verify`, tests that pin the generation, canary dry run).
+2. Human decision on `kiro-blog-hidden-defect-benchmarks` (and, if wanted, on the two exceptions above before their PR).
+3. For each group in order: dry run, `--execute` with `ADP_ENABLE_REMOTE_WRITES=1`, human review and merge, fetch main, next group. Start with the canary.
+4. After the last merge: `backfill-status` and a check that `data/site-data/index.json` on main holds 274 Kiro items; delete the restore scratch directory `/projects/sandbox/wp10-delivery-restore` (raw text).
+
+### Driver issue fixed: merge-state reset `finished_at`
+
+Every work-dir state holds old copies of earlier items, so each later `merge-state` overwrote `finished_at` of earlier targets in the public state. `driver.sh merge-state NAME...` now merges only the ids listed in the work dir's `ids.txt` (the state file and the id list are passed as `state.json|ids.txt`). Copies: `/projects/sandbox/wp10-step2-tools/driver.sh` and `kiro-backfill/wp10/tools/driver.sh` of the private repository.
