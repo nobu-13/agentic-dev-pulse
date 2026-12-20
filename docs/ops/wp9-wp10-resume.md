@@ -325,6 +325,26 @@ Blog DONE (12): 1m-evals-lessons, agents-run-for-days, balancing-safety-autonomy
 - ja/en mismatches (Human Gate list, run states not edited): a mechanical comparison of backticked identifiers and numbers over all 245 new records found 6 of 5349 claims. Real omissions in ja: `kiro-tag-v0.10.0` `how-to-use-4` (`HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS`), `kiro-changelog-ide-1-0-89` `how-to-use-3` (the year 2026), `kiro-changelog-ide-1-3-11` `unknowns-2` (version 1.3.11, ja says "this version"), `kiro-changelog-models-glm-5-now-available-in-kiro` `unknowns-2` (the name GLM-5, ja refers to the explanation). Not a mismatch in meaning: `kiro-changelog-cli-3-7` `specific-changes-9` (`:<digits>` written as `:<数字>`), `kiro-tag-v0.12.1` `compatibility-2` ("more than 20" and "21 件以上").
 - Common Quality Gate REVIEW reasons are certainty parity, unknowns and `aws_impact_class_mismatch`. They go to the Human Gate.
 
+### Integration validator-feedback revisions (FEAT-004)
+
+The copy and ja findings above were sent back to the Integration agent once (role INTEGRATION, `dual-register-run --revision`, session label `wp10-f4-<batch>-integration-revision`). The feedback held only ids, json paths, lengths and the missing identifiers or numbers. Agent A and Agent B outputs were not revised. Each revised record keeps its update id and origin hash, so its run state dir `evidence/runs/kiro/<id>/<origin8>` was replaced in place (one dir per id, the old dir is kept outside the repository). The records get new content and record hashes and show `INTEGRATION: 1` revision.
+
+| Batch | Update id | Finding fixed |
+|---|---|---|
+| `s06` | `kiro-changelog-cli-2-29` | copy of 212 chars |
+| `s02` | `kiro-changelog-ide-0-11` | copy of 226 chars |
+| `batch2` | `kiro-changelog-ide-1-7-43`, `kiro-tag-v0.14.1`, `kiro-tag-v0.14.3` | copies (1, 4 and 2 claims) |
+| `r01` | `kiro-tag-v0.10.0` | `how-to-use-4` ja identifiers |
+| `s11` | `kiro-changelog-ide-1-0-89` | `how-to-use-3` ja year |
+| `s12` | `kiro-changelog-ide-1-3-11` | `unknowns-2` ja version |
+| `s15` | `kiro-changelog-models-glm-5-now-available-in-kiro` | `unknowns-2` ja name |
+
+- Gate results: all 9 items REVIEW (no BLOCK, no REFUSED), delivery dry run DRY_RUN_OK, backfill state DONE (only `finished_at` changed). `backfill-status`: 274 DONE, 1 PENDING (unchanged).
+- Exception `kiro-tag-v0.16.0`: not revised. Its Integration output already used the one validator-feedback revision per role (session `pilot2-run-c-integration-r1`). Its 7 claims with copies over 200 chars stay as a Human Gate item.
+- Copy and ja scan over all 274 DONE records, before and after: copied claims over 200 chars went from 16 in 6 records to 7 in 1 record (`kiro-tag-v0.16.0`). ja omissions went from 5 records to 1 (`kiro-tag-v0.12.1` `compatibility-2`, not a defect).
+- `s15` needed `restate` once: its first ingest was interrupted, and the retry hit `run-state-persist` ARTIFACT_CONFLICT.
+- Archives are in the private repository under `kiro-backfill/wp10/<batch>-f4rev/`.
+
 ### Driver command `restate`
 
 `driver.sh restate NAME` (private tools) handles a role revision registered after a run state already stored the earlier output (`run-state-persist` ARTIFACT_CONFLICT) or after an in-place ingest. It builds a fresh run dir and state root from the pre-ingest inputs, keeps the old copies as `*-pre-revision`, and the next step is `integ-ingest NAME` (registration is skipped because the roles are COMPLETED), then `finalize`. Archives of the last items are in the private repository under `kiro-backfill/wp10/blog-sdm`, `s23b-r1` and `tag-v0150`.

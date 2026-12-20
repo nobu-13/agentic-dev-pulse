@@ -36,8 +36,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Chat and MCP fixes: a new chat on Kiro's agent engine discounts time spent asleep, waits longer while the MCP startup queue keeps moving, and starts a server marked `waitForReady` ahead of the agent's other servers wherever it is listed. The MCP gateway daemon no longer restarts in a loop, and a chat keeps Kiro Crew's own tools when the daemon does restart. On a host whose platform profile is enterprise, eligible external stdio MCP servers are shared between chats again instead of one copy starting per chat.",
-        "ja": "チャットと MCP の修正: Kiro のエージェントエンジンの新しいチャットは、スリープ中の時間を差し引き、MCP の起動キューが進んでいる間はより長く待ち、`waitForReady` が付いたサーバーを一覧のどの位置にあってもエージェントの他のサーバーより先に起動する。MCP ゲートウェイのデーモンはループで再起動しなくなり、デーモンが再起動してもチャットは Kiro Crew 自身のツールを保持する。プラットフォームプロファイルが enterprise のホストでは、対象となる外部の stdio MCP サーバーが、チャットごとに 1 つずつ起動されるのではなく、再びチャット間で共有される。"
+        "en": "Chat and MCP fixes. A new chat on Kiro's agent engine no longer counts time the machine spent asleep, allows a longer wait while the MCP startup queue is still progressing, and launches any server flagged `waitForReady` before the agent's remaining servers, whatever its position in the list. The MCP gateway daemon stops restarting repeatedly, and a chat retains Kiro Crew's own tools after a daemon restart. On a host with the enterprise platform profile, qualifying external stdio MCP servers are once more shared across chats, rather than each chat spawning its own copy.",
+        "ja": "チャットと MCP の修正。Kiro のエージェントエンジンの新しいチャットは、マシンがスリープしていた時間を数えなくなり、MCP の起動キューが進行中の間はより長く待ち、`waitForReady` が指定されたサーバーを、一覧内の位置にかかわらずエージェントの残りのサーバーより先に起動する。MCP ゲートウェイのデーモンは繰り返し再起動しなくなり、デーモンの再起動後もチャットは Kiro Crew 自身のツールを保持する。プラットフォームプロファイルが enterprise のホストでは、対象となる外部の stdio MCP サーバーが、各チャットが独自のコピーを起動するのではなく、再びチャット間で共有される。"
       }
     },
     {
@@ -49,8 +49,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "On Kiro's agent engine, an allow rule for kiro-cli's AWS tool no longer makes the rest of an agent's permission rules go unused: that rule alone is left out, and the session-start notice names it. That allow rule and the AWS tool's grant settings also no longer stop the user from copying the agent's abilities under Edit bot > Abilities > Add abilities.",
-        "ja": "Kiro のエージェントエンジンでは、kiro-cli の AWS ツールに対する許可ルールが、エージェントの他の権限ルールを未使用にしなくなった。除外されるのはそのルールだけで、セッション開始時の通知にその名前が示される。また、その許可ルールと AWS ツールの付与設定が、Edit bot > Abilities > Add abilities でのエージェントの能力のコピーを妨げることもなくなった。"
+        "en": "With Kiro's agent engine, having an allow rule for the AWS tool of kiro-cli no longer causes the agent's other permission rules to be ignored. Only that single rule is dropped, and the notice shown when a session begins identifies it. Likewise, that allow rule and the AWS tool's grant settings no longer block copying the agent's abilities through Edit bot > Abilities > Add abilities.",
+        "ja": "Kiro のエージェントエンジンで、kiro-cli の AWS ツールに対する許可ルールがあっても、エージェントの他の権限ルールが無視されることはなくなった。破棄されるのはそのルール 1 つだけで、セッション開始時に表示される通知がそれを特定する。同様に、その許可ルールと AWS ツールの付与設定が、Edit bot > Abilities > Add abilities によるエージェントの能力のコピーを妨げることもなくなった。"
       }
     },
     {
@@ -73,8 +73,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Browser changes: on Windows, choosing Automatic under Settings > Browser > Which browser tries Edge before Kiro's Chromium when Chrome's policy allows debugging but Chrome refuses the connection, and skips Edge if its own policy blocks debugging. With the edition's sign in turned on under Settings > Browser, Kiro's Chromium can follow a console's redirect to another approved HTTPS site and, in editions that support it, sign in to an approved data service so the console can load its data on its next request. It can also warn the agent that a blocked sign-in request may keep part of the page from loading, or tell it to open an approved site directly before retrying the page.",
-        "ja": "ブラウザーの変更: Windows で Settings > Browser > Which browser の Automatic を選ぶと、Chrome のポリシーがデバッグを許可しているのに Chrome が接続を拒否する場合は Kiro の Chromium より先に Edge を試し、Edge 自身のポリシーがデバッグをブロックしている場合は Edge をスキップする。Settings > Browser でエディションのサインインがオンの場合、Kiro の Chromium はコンソールから別の承認済み HTTPS サイトへのリダイレクトをたどることができ、対応するエディションでは、コンソールが次のリクエストでデータを読み込めるよう承認済みのデータサービスにサインインできる。ブロックされたサインインリクエストによりページの一部が読み込まれない可能性があることをエージェントに警告したり、ページを再試行する前に承認済みサイトを直接開くよう伝えたりすることもできる。"
+        "en": "Browser updates. On Windows, when Automatic is selected under Settings > Browser > Which browser, Kiro tries Edge ahead of its own Chromium if Chrome's policy permits debugging yet Chrome rejects the connection; Edge is skipped when Edge's own policy blocks debugging. When the edition's sign in is enabled under Settings > Browser, Kiro's Chromium can follow a console redirect to a different approved HTTPS site. In editions that support it, it can also sign in to an approved data service, so the console can load its data on the next request. The agent can additionally be warned that a blocked sign-in request might leave part of the page unloaded, or told to open an approved site directly before it retries the page.",
+        "ja": "ブラウザーの更新。Windows で Settings > Browser > Which browser の Automatic を選択している場合、Chrome のポリシーがデバッグを許可しているのに Chrome が接続を拒否すると、Kiro は自前の Chromium より先に Edge を試す。Edge 自身のポリシーがデバッグをブロックしている場合、Edge は除外される。Settings > Browser でエディションのサインインが有効な場合、Kiro の Chromium はコンソールから別の承認済み HTTPS サイトへのリダイレクトをたどれる。対応するエディションでは、承認済みのデータサービスにもサインインでき、コンソールは次のリクエストでデータを読み込める。さらに、ブロックされたサインインリクエストによりページの一部が読み込まれない可能性があることをエージェントに警告したり、ページを再試行する前に承認済みサイトを直接開くよう伝えたりできる。"
       }
     },
     {
@@ -85,8 +85,8 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Claude Code chats show the browser live view card when the agent uses the browser and Show the live view in chat is on under Settings > Browser. When the connection to a remote crew reports that its machine is stopped, Kiro Crew tells the user to start the machine and connect again, instead of pointing at `ssh_host`.",
-        "ja": "Settings > Browser で Show the live view in chat がオンの場合、エージェントがブラウザーを使うと、Claude Code のチャットにブラウザーのライブビューカードが表示される。リモートクルーへの接続がそのマシンの停止を報告した場合、Kiro Crew は `ssh_host` を示す代わりに、マシンを起動してから再接続するよう案内する。"
+        "en": "The browser live view card now appears in Claude Code chats once the agent uses the browser, provided Show the live view in chat is enabled under Settings > Browser. If the link to a remote crew reports that the remote machine has stopped, Kiro Crew now asks the user to start that machine and reconnect, in place of directing them to `ssh_host`.",
+        "ja": "エージェントがブラウザーを使うと、Settings > Browser で Show the live view in chat が有効な場合に限り、Claude Code のチャットにブラウザーのライブビューカードが表示されるようになった。リモートクルーへのリンクがリモートマシンの停止を報告した場合、Kiro Crew は `ssh_host` を案内する代わりに、そのマシンを起動して再接続するようユーザーに求める。"
       }
     },
     {
@@ -545,7 +545,7 @@
   "published_date": null,
   "related_categories": [],
   "release_status": "unknown",
-  "retrieved_at": "2026-12-19T19:51:36Z",
+  "retrieved_at": "2026-12-20T12:48:03Z",
   "review_status": "REVIEW_REQUIRED",
   "schema_version": "adp-update-record/v2",
   "source_metadata": {
@@ -560,7 +560,7 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "e6f09888583788de5625ea4356c575a5188fa39a1f9a16c3e49551edbf61136b",
+      "output_sha256": "48b45e8686193ecac5a5f2c1ba0aacf823bd9992a42a135bef0ff25dd52ee79f",
       "prompt_contract": {
         "generation": "prompt-contract-v3-u",
         "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -741,7 +741,7 @@
         },
         "INTEGRATION": {
           "model_name": "UNKNOWN",
-          "output_sha256": "2004ab84cc6a173b2b118db635ddf592e8e8ef9857ae714f3e3f58557021dccd",
+          "output_sha256": "27c19283e79ad64aaeb287c02c1e92dd148530b98989dee79c08d8e6a0df4e2a",
           "run_id": "dual-556903ba3ac2-integration"
         }
       },
@@ -821,17 +821,17 @@
           {
             "code": "JA_EN_TOKEN_MISMATCH",
             "detail": "code or number tokens differ between ja and en: ['1']",
-            "where": "specific-changes-3"
+            "where": "specific-changes-4"
           }
         ],
         "review_queue": {
           "counts": {
             "P1": 1,
-            "P2": 3,
+            "P2": 2,
             "P3": 16,
             "P4": 0,
             "entries_before_grouping": 30,
-            "total": 20
+            "total": 19
           },
           "items": [
             {
@@ -852,6 +852,8 @@
             },
             {
               "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
                 "CONDITION_WITHOUT_APPLICABILITY"
               ],
               "priority": "P2",
@@ -860,19 +862,10 @@
             },
             {
               "codes": [
-                "VERBATIM_RUN_OVER_QUOTE_LIMIT"
-              ],
-              "priority": "P2",
-              "ref": "claims",
-              "text": "4 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 665): rewrite them in your own words: specific-changes-3,specific-changes-4,specific-changes-6,specific-change"
-            },
-            {
-              "codes": [
-                "JA_EN_TOKEN_MISMATCH",
-                "NEGATION_PARITY"
+                "JA_EN_TOKEN_MISMATCH"
               ],
               "priority": "P3",
-              "ref": "specific-changes-3",
+              "ref": "specific-changes-4",
               "text": "code or number tokens differ between ja and en: ['1']"
             },
             {
@@ -886,11 +879,11 @@
             },
             {
               "codes": [
-                "CONDITION_PARITY"
+                "NEGATION_PARITY"
               ],
               "priority": "P3",
-              "ref": "specific-changes-4",
-              "text": "condition word in ja has no counterpart in en"
+              "ref": "specific-changes-3",
+              "text": "negation in en has no counterpart in ja"
             },
             {
               "codes": [
@@ -1017,7 +1010,7 @@
       "revisions": {
         "A": 0,
         "B": 0,
-        "INTEGRATION": 0
+        "INTEGRATION": 1
       },
       "status": "INTEGRATED_VALIDATED",
       "unresolved_non_severe": []
@@ -1085,14 +1078,19 @@
         "where": "specific_changes[2]"
       },
       {
-        "code": "CONDITION_PARITY",
-        "detail": "condition word in ja has no counterpart in en",
-        "where": "specific_changes[3]"
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[6]"
       },
       {
         "code": "FACT_HEDGED",
         "detail": "a FACT item hedges; use INFERENCE with a basis",
-        "where": "specific_changes[5]"
+        "where": "specific_changes[6]"
       },
       {
         "code": "CONDITION_WITHOUT_APPLICABILITY",
@@ -1113,11 +1111,6 @@
         "code": "CERTAINTY_PARITY",
         "detail": "an unknown/unclear statement appears in ja only",
         "where": "use_cases[0]"
-      },
-      {
-        "code": "VERBATIM_RUN_OVER_QUOTE_LIMIT",
-        "detail": "4 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 665): rewrite them in your own words: specific-changes-3,specific-changes-4,specific-changes-6,specific-changes-7",
-        "where": "claims"
       },
       {
         "code": "HEDGE_PARITY",
