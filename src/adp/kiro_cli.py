@@ -315,7 +315,7 @@ def _write_sidecar(dirpath, uid, bundle, c, generation):
     write_json(os.path.join(d, uid + ".json"), target_record(uid, bundle, origin_of(c), c["content_sha256"], generation))
 
 
-def build_bundles(derived, decision, out_dir, generation, registry, now, state_root, client, loader, cap, backfill=False):
+def build_bundles(derived, decision, out_dir, generation, registry, now, state_root, client, loader, cap, backfill=False, max_input_chars=None):
     """The real bundle builder: adp.agentic.prepare (collection, plan, pinned CHANGELOG, bundle) with the exact origin hash of every target, so a
     candidate that changed after the decision is refused. ANALYZE items go to out/analyze, each RESUME item to out/resume/<id> and is then restored
     from the committed run state. Returns {"analyze": [...], "resume": [...]}. Raises AG.AgenticError, A.AdapterError, IM.ManifestError or RS.RunStateError."""
@@ -330,7 +330,7 @@ def build_bundles(derived, decision, out_dir, generation, registry, now, state_r
 
     def prepare(dirpath, ids):
         AG.prepare(registry, cfg, gate_cfg, adapters, now, dirpath, select=ids, session_cap=cap, published={}, open_prs=set(),
-                   orphan_branches=set(), expected_hashes={u: origin_of(by_id[u]) for u in ids})
+                   orphan_branches=set(), expected_hashes={u: origin_of(by_id[u]) for u in ids}, max_input_chars=max_input_chars)
 
     done = {"analyze": [], "resume": []}
     if analyze:
@@ -706,7 +706,7 @@ def run(a, verify_targets, registry=None, now=None, client=None, loader=load_pac
             tclient = TransportClient(registry, scope, budget, now, opener, github=github)
         counter = tclient or CountingClient(client)
         try:
-            prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap, backfill=bool(batch_ids))
+            prepared = build_bundles(res["plan"], res["decision"], a.out, res["prompt_generation"], registry, now, a.state_root, counter, loader, cap, backfill=bool(batch_ids), max_input_chars=getattr(a, "max_input_chars", None))
         except RS.RunStateError as e:
             stop_codes.add(RESTORE_FAILED)
             failure, rc = "FAILED_VALIDATION", 1

@@ -256,3 +256,56 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 - Human Gate: the PR is a Draft with the PR_MERGE marker per record; the merge is the human approval of ALL records in it. The PR body lists each record and how to drop one.
 - Limits: the Candidate Gate judges the whole run directory, so a BLOCK on an unselected record also blocks the batch (build the run directory with only the batch members). While a batch PR is open, the planner sees its members as not open (the branch name carries no update id); the open-PR rule still carries every delivery over. `docs/ops/scheduled-task-parameters/kiro.json` `max_deliveries` is the scheduled-run limit and is not changed; a batch is a manual backfill action (`--manual-run`).
 - Tests: `tests/adp/test_adp_batch_delivery.py` (SimulatedRemote only, no `gh`).
+
+## 11. WP10 Step 2 (2026-12-20): batched backfill with independent agents
+
+### Method
+
+- One shared plan, 24 batches: `s01` to `s20`, `s24` and the rework batches `r01` to `r04`, of 10 to 22 items each.
+- Per batch three independent agent launches: Agent A, Agent B and Integration. Each launch handled all ids of its batch.
+- Validator-feedback revisions per role: Agent A one launch (`r01`), Agent B one launch (`r01`), Integration three launches (`r02`, `r03`, `r04`).
+- DONE means analysed and ingested. The Quality Gate verdict was REVIEW in every case, no BLOCK was persisted and nothing was delivered.
+- Batch delivery: `deliver --package kiro --batch` returned `DRY_RUN_OK` for every batch. `--execute` is impossible before the merge (`HEAD_NOT_REMOTE_MAIN_TIP`).
+- Parameter `kiro-run --max-input-chars N` (1000 to 60000, default unchanged) reads a CHANGELOG section above the default 30,000 chars whole. It was used for Crew tags v0.13.0 (41k), v0.14.0 (56k), v0.7.0 (38k) and v0.8.0 (33k). The manifests record `max_input_chars` (pass the same value to `manifest-build`). Tests: `tests/adp/test_adp_wp10_max_input_chars.py`.
+
+### Counts reconciled to 492 (`backfill-status --work-dir docs/ops/wp10-results/backfill`)
+
+| Status | Count | Detail |
+|---|---|---|
+| DONE | 259 | cli 72, ide 55, web 27, models 42, general 29, extensions 6, mobile 3, crew entry 1, tags 24 |
+| SKIPPED | 205 | METADATA_ONLY: crew 17, files 2, tags 186 |
+| PENDING | 28 | blog 25, tags v0.1.3, v0.15.0, v0.7.2 |
+| FAILED | 0 | |
+| PREPARED | 0 | |
+
+`docs/ops/wp10-results/backfill-status.json` holds this output.
+
+### The 28 PENDING items and why
+
+| Item | Reason | Options |
+|---|---|---|
+| 25 blog items | Blog is an AUXILIARY source with no division, so there is no evidence-reviewable division. The Quality Gate BLOCKs their records with `completeness.failed` ("update is not publishable by its own evidence although package_state=COLLECTION_PARTIAL"). Analysis outputs of 24 of them are archived in the private repository under `kiro-backfill/wp10/s22-blocked` and `s23-blocked`. The 25th, `kiro-blog-small-decision-models`, has a 61,882 byte bundle and needs the larger input budget. | Owner decision: (1) add a `blog` division with `evidence_reviewable` true and a documented publishability decision, then re-run `dual-ingest` for the two archives; (2) leave blog out. |
+| `kiro-tag-v0.1.3` | No CHANGELOG section at the tag commit, nothing to analyse. | None needed. |
+| `kiro-tag-v0.15.0` | The section has 101,745 chars, above the 60000 ceiling of `--max-input-chars`. | Needs a splitting or excerpt design. |
+| `kiro-tag-v0.7.2` | INSUFFICIENT_SOURCES: the section is only the line "A small fix." Agent A, Agent B and Integration agree. The Gate BLOCKs it with `content.required_info_missing` and `content.title_version_only`. | None needed. |
+
+### Agent output rules and copy findings
+
+- Every launch carried a COPYING LIMIT paragraph: paraphrase, no copied source sentence above 200 chars. Integration was told to paraphrase.
+- `copycheck` found copied sentences above 200 chars in the intermediate outputs of Agent A and Agent B.
+- Copies remaining in published records (Human Gate note): `kiro-changelog-cli-2-29` (record claim, 212 chars) and `kiro-changelog-ide-0-11` (226 chars), plus the ones that already existed from Step 1.
+- Common Quality Gate REVIEW reasons are certainty parity, unknowns and `aws_impact_class_mismatch`. They go to the Human Gate.
+
+### Restore
+
+Each batch has an archive in the private repository: `kiro-backfill/wp10/<batch>/analysis-archive.tar.gz` for `s01` to `s20`, `s24` and `r01` to `r04`. Restore an archive and run `deliver --package kiro --batch --update-id ...` as in section 10. `kiro-changelog-ide-1-7-25` is DONE through `r01`; its earlier pending archive is superseded.
+
+### Resume (remaining work)
+
+The batch driver lives outside the repository. The command sequence is the one in section 6:
+1. Prepare the work dir (`kiro-state/runs` from `evidence/runs`, `backfill` from `docs/ops/wp10-results/backfill`), then `plan --package kiro ... --manual-run`.
+2. `backfill-run --work-dir ... --snapshot docs/ops/wp10-results/kiro-backfill-inventory.json --batch-size N --version <id>` for the chosen items, then `kiro-run ... --mode DRY_RUN --backfill-work-dir ...` (add `--max-input-chars N` for a section above 30,000 chars).
+3. Agent A, Agent B and Integration launches per batch, then `dual-ingest` and `run-state-persist`.
+4. `backfill-complete --work-dir ... --version <id> --out <runs root>` per item, then `backfill-status`.
+5. After the merge: `deliver --package kiro --batch` (dry run first, then `--execute` with the Delivery Gate satisfied).
+6. Copy the new `backfill-state.json` and `backfill-status.json` into `docs/ops/wp10-results/` and commit.

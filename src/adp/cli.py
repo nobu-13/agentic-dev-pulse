@@ -411,6 +411,9 @@ def main(argv=None):
     if a.cmd == "run-targets-verify":
         return _run_targets_verify(a)
     if a.cmd == "kiro-run":
+        if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
+            print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
+            return 2
         from . import kiro_cli  # lazy: the only place the default CLI loads Kiro code (explicit subcommand)
         return kiro_cli.run(a, _run_targets_verify, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))  # GitHub REST sources of Kiro go through the existing gh path
     if a.cmd == "scheduled-check":
@@ -1305,6 +1308,7 @@ def _kiro_args(p):
     p.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
     p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
+    p.add_argument("--max-input-chars", type=int, default=None, help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole (the same option as analyze-prepare; pass the same value to manifest-build)" % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
     p.add_argument("--composed", default=None, metavar="DIR", help="the --out of scheduled-compose (required unless --manual-run): state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json")
     p.add_argument("--manual-run", action="store_true", help="explicit manual run (the Pilot): the product parameters are not enforced")
     _backfill_batch_args(p)
